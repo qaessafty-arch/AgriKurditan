@@ -11,6 +11,7 @@ func after_each() -> void:
 	if is_instance_valid(ch):
 		ch.queue_free()
 	Chapter.chapter_override = 0
+	Campaign.new_campaign()
 	await frames(2)
 
 
@@ -52,7 +53,11 @@ func test_chapter_plays_from_spawn_to_exit_gate() -> void:
 		if a.boss:
 			assert_true(await _pump(4.0, func() -> bool:
 				return is_instance_valid(ch.boss) and ch.boss.process_mode == Node.PROCESS_MODE_INHERIT), "boss wakes")
+			var bag := Campaign.inventory.items.size()
 			ch.boss.take_hit(Hit.make(1e9, Hit.Kind.HEAVY, ch.player))
+			assert_true(await _pump(2.0, func() -> bool: return Campaign.inventory.items.size() >= bag + 2), "the Warden drops two pieces of gear")
+			for it: Dictionary in Campaign.inventory.items.slice(bag):
+				assert_true(ItemDB.rarity_index(str(it.rarity)) >= 2, "Warden gear is Rare or better")
 			assert_true(await _pump(10.0, func() -> bool: return is_instance_valid(ch.exit_gate)), "exit gate opens")
 		else:
 			assert_true(not ch.alive.is_empty(), "arena %d spawned enemies" % i)

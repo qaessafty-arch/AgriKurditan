@@ -1,6 +1,6 @@
 class_name LoadoutPanel
 extends PanelContainer
-## Skills, powers, blades and the journal. Opened from the pause menu, so
+## Character, gear, skills, powers, blades and the journal. Opened from the pause menu, so
 ## it runs while the tree is paused.
 
 signal closed
@@ -37,12 +37,15 @@ func refresh() -> void:
 	for c in _tabs.get_children():
 		_tabs.remove_child(c)
 		c.queue_free()
-	_points.text = "Level %d   ·   %d skill point%s   " % [Campaign.level, Campaign.skill_points, "" if Campaign.skill_points == 1 else "s"]
+	_points.text = "Level %d   ·   %d skill · %d attribute point%s   " % [Campaign.level, Campaign.skill_points,
+		Campaign.attr_points, "" if Campaign.attr_points == 1 else "s"]
+	_tabs.add_child(_character_tab())
+	_tabs.add_child(_gear_tab())
 	_tabs.add_child(_skills_tab())
 	_tabs.add_child(_powers_tab())
 	_tabs.add_child(_blades_tab())
 	_tabs.add_child(_journal_tab())
-	_tabs.current_tab = clampi(keep, 0, 3)
+	_tabs.current_tab = clampi(keep, 0, _tabs.get_tab_count() - 1)
 
 
 func _scroll(title: String) -> Array:
@@ -72,6 +75,90 @@ func _row(box: Control, title: String, desc: String, color: Color, buttons: Arra
 		btn.disabled = not b[2]
 		btn.pressed.connect(b[1])
 		row.add_child(btn)
+
+
+func _character_tab() -> Control:
+	var sb := _scroll("Character")
+	var box: VBoxContainer = sb[1]
+	var totals := Campaign.attribute_totals()
+	box.add_child(UITheme.label("ATTRIBUTES   ·   %d to spend" % Campaign.attr_points, UITheme.FONT_SMALL, UITheme.MUSTARD))
+	for k: String in Attributes.KEYS:
+		var info: Dictionary = Attributes.INFO[k]
+		var spent := int(Campaign.attributes.get(k, 0))
+		var gear := int(totals[k]) - spent
+		var title := "%s   %d" % [info.name, int(totals[k])]
+		if gear != 0:
+			title += "   (%d + %d from gear)" % [spent, gear]
+		var err := Attributes.spend_error(k, Campaign.attributes, Campaign.attr_points)
+		_row(box, title, info.desc, Color(info.color).lightened(0.2),
+			[["+1", func() -> void:
+				Campaign.spend_attribute(k)
+				Sfx.play_ui(&"unlock", -8.0)
+				refresh(), err == ""]])
+	_row(box, "Reset attributes", "Returns every spent attribute point.", UITheme.MUTED,
+		[["Reset", func() -> void:
+			Campaign.reset_attributes()
+			refresh(), Campaign.attr_points < Attributes.points_for_level(Campaign.level)]])
+	box.add_child(UITheme.label("TOTAL BONUSES (skills, attributes and gear)", UITheme.FONT_SMALL, UITheme.MUSTARD))
+	var lines: PackedStringArray = []
+	for stat: String in ItemDB.AFFIXES:
+		if Attributes.is_key(stat):
+			continue
+		var v := Campaign.stat(stat)
+		if v != 0.0:
+			lines.append(ItemDB.describe_affix(stat, v))
+	var l := UITheme.label("\n".join(lines) if not lines.is_empty() else "No bonuses yet.", UITheme.FONT_SMALL, UITheme.CREAM)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(l)
+	return sb[0]
+
+
+func _item_text(it: Dictionary) -> String:
+	var r := ItemDB.rarity(str(it.rarity))
+	return "%s · %s · item level %d\n%s" % [r.name, ItemDB.SLOT_NAMES[ItemDB.slot_of(it)], int(it.level), "  ·  ".join(ItemDB.describe(it))]
+
+
+func _gear_tab() -> Control:
+	var sb := _scroll("Gear")
+	var box: VBoxContainer = sb[1]
+	var inv := Campaign.inventory
+	box.add_child(UITheme.label("EQUIPPED   ·   %d essence   ·   bag %d/%d" % [inv.essence, inv.items.size(), Inventory.CAPACITY],
+		UITheme.FONT_SMALL, UITheme.MUSTARD))
+	for slot: String in ItemDB.SLOTS:
+		var it := inv.equipped_item(slot)
+		if it.is_empty():
+			_row(box, "%s   —" % ItemDB.SLOT_NAMES[slot], "Empty. Defeated enemies sometimes drop gear; Wardens always do.", UITheme.MUTED, [])
+			continue
+		var cost := ItemDB.temper_cost(it)
+		_row(box, ItemDB.display_name(it), _item_text(it), ItemDB.rarity_color(str(it.rarity)).lightened(0.15),
+			[["Temper (%d)" % cost if cost >= 0 else "Max temper", func() -> void:
+				Campaign.temper_item(int(it.uid))
+				Sfx.play_ui(&"unlock", -6.0)
+				refresh(), cost >= 0 and inv.essence >= cost],
+			["Remove", func() -> void:
+				Campaign.unequip_item(slot)
+				refresh(), true]])
+	box.add_child(UITheme.label("BAG", UITheme.FONT_SMALL, UITheme.MUSTARD))
+	var shown := 0
+	for it: Dictionary in inv.sorted_bag():
+		if inv.is_equipped(int(it.uid)):
+			continue
+		shown += 1
+		_row(box, ItemDB.display_name(it), _item_text(it), ItemDB.rarity_color(str(it.rarity)).lightened(0.15),
+			[["Equip", func() -> void:
+				Campaign.equip_item(int(it.uid))
+				refresh(), true, true],
+			["Salvage (+%d)" % ItemDB.salvage_value(it), func() -> void:
+				Campaign.salvage_item(int(it.uid))
+				refresh(), true]])
+	if shown == 0:
+		box.add_child(UITheme.label("Nothing spare in the bag.", UITheme.FONT_BODY, UITheme.MUTED))
+	else:
+		_row(box, "Salvage Common and Uncommon", "Turns every spare Common and Uncommon item into essence.", UITheme.MUTED,
+			[["Salvage", func() -> void:
+				Campaign.salvage_spare(1)
+				refresh(), true]])
+	return sb[0]
 
 
 func _skills_tab() -> Control:
