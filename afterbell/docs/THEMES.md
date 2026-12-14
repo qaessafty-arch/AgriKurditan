@@ -22,10 +22,12 @@ cannot drift apart.
 | Dimension | Status | Accent |
 |---|---|---|
 | Academy | built | sky blue `58c8ff` |
-| Echo Realm, Lost Garden, Shattered Halls, Forgotten Underground, City Without Sun, Crimson Frontier, Silent Archive, Mirror Kingdom, Storm Above, First Gate, Curator's Domain | planned | see registry |
+| Echo Realm, Lost Garden, Shattered Halls, Forgotten Underground, City Without Sun, Crimson Frontier, Silent Archive, Mirror Kingdom, Storm Above, First Gate, Curator's Domain | built (Chapters 2-12, generated; see CHAPTERS.md) | see registry |
 
-Colours for planned dimensions are proposals drawn from the directive's named
-palettes. They are not yet reviewed on a device.
+Each dimension's sky, fog, sun, props, weather and ambience live in
+`world/dimension_styles.gd`. The Silent Archive is the editorial world: black
+shelves, white pages and red ink. None of the colours have been reviewed on a
+device yet.
 
 ## Screens and what they do
 
