@@ -17,6 +17,7 @@ extends Node3D
 const HIT_COLOR := Color(0.75, 0.55, 1.0)
 ## Waves per combat arena (the boss arena has the boss plus summons).
 const WAVES := [1, 2, 2]
+const LOOT_CHANCE := 0.12
 const SCENE_PATH := "res://scenes/chapter/chapter.tscn"
 
 ## Tests and screenshots can force a chapter instead of Campaign.chapter.
@@ -53,9 +54,11 @@ var _step_i := 0
 var _lightning_t := 6.0
 var _sun: DirectionalLight3D
 var _sun_energy := 1.0
+var _loot_rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	_loot_rng.randomize()
 	for a in OS.get_cmdline_user_args():   # screenshot runner: --chapter=N
 		if a.begins_with("--chapter="):
 			chapter_override = int(a.get_slice("=", 1))
@@ -447,6 +450,7 @@ func _on_enemy_died(e: Enemy) -> void:
 		Pickup.drop(self, e.global_position, Pickup.Kind.HEALTH)
 	elif roll < 0.6:
 		Pickup.drop(self, e.global_position, Pickup.Kind.ENERGY)
+	_drop_loot(e)
 	if current_arena < 0 or e is Boss:
 		return
 	var a: Dictionary = builder.arenas[current_arena]
@@ -457,6 +461,23 @@ func _on_enemy_died(e: Enemy) -> void:
 			_spawn_wave()
 		else:
 			_clear_arena()
+
+
+## Gear from a defeated enemy: 12% for ordinary foes, two boss-grade
+## pieces from a Warden. Items go straight into the bag.
+func _drop_loot(e: Enemy) -> void:
+	var is_boss := e is Boss
+	var count := 2 if is_boss else (1 if _loot_rng.randf() < LOOT_CHANCE else 0)
+	for i in count:
+		var it := ItemDB.roll(_loot_rng, chapter, is_boss)
+		var stored := Campaign.loot(it)
+		var col := ItemDB.rarity_color(str(it.rarity))
+		VFX.burst(self, e.global_position + Vector3.UP * 1.2, col, 30, 3.5, 0.6)
+		if stored.is_empty():
+			hud.toast("Bag full: %s salvaged" % ItemDB.display_name(it), 2.0)
+		else:
+			hud.toast("%s  %s" % [ItemDB.rarity(str(it.rarity)).name, ItemDB.display_name(stored)], 2.2)
+		Sfx.play_ui(&"unlock", -10.0 if ItemDB.rarity_index(str(it.rarity)) < 2 else -4.0)
 
 
 func _clear_arena() -> void:

@@ -6,6 +6,7 @@ var main: Node3D
 
 
 func before_each() -> void:
+	Campaign.new_campaign()
 	main = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	add_child(main)
 	await physics_frames(10)

@@ -11,8 +11,9 @@ signal xp_changed(xp: int, level: int, into_level: int, level_span: int)
 signal leveled_up(level: int)
 signal unlocked(kind: String, id: String)      # kind: power | weapon | chapter
 signal loadout_changed
+signal item_found(item: Dictionary)
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const SAVE_PATH := "user://afterbell_campaign.json"
 const MAX_LEVEL := 40
 
@@ -37,6 +38,9 @@ var shards := {}                 # "chapter" -> count of echo shards found
 var kills := 0
 var deaths := 0
 var play_seconds := 0.0
+var attributes := Attributes.empty()   # points spent per attribute
+var attr_points := 0                   # unspent attribute points
+var inventory := Inventory.new()
 var _stats_cache := {}
 
 
@@ -69,6 +73,7 @@ func add_xp(amount: int) -> int:
 	while level < MAX_LEVEL and xp >= xp_to_reach(level + 1):
 		level += 1
 		skill_points += 1
+		attr_points += Attributes.POINTS_PER_LEVEL
 		gained += 1
 		leveled_up.emit(level)
 	_emit_xp()
@@ -106,12 +111,111 @@ func refund_skills() -> void:
 	_autosave()
 
 
-## Summed skill effect (0 if no skill provides it).
+## Summed effect of skills, attributes and equipped gear (0 if nothing
+## provides it).
 func stat(name: String) -> float:
 	if _stats_cache.is_empty():
 		_stats_cache = SkillTree.totals(skills)
+		var gear := inventory.totals()
+		for k: String in gear:
+			if not Attributes.is_key(k):
+				_stats_cache[k] = float(_stats_cache.get(k, 0.0)) + float(gear[k])
+		var derived := Attributes.derived(attribute_totals())
+		for k: String in derived:
+			_stats_cache[k] = float(_stats_cache.get(k, 0.0)) + float(derived[k])
 		_stats_cache["_"] = 0.0
 	return float(_stats_cache.get(name, 0.0))
+
+
+## Spent attribute points plus attribute bonuses from gear.
+func attribute_totals() -> Dictionary:
+	var gear := inventory.totals()
+	var out := {}
+	for k: String in Attributes.KEYS:
+		out[k] = int(attributes.get(k, 0)) + int(round(float(gear.get(k, 0.0))))
+	return out
+
+
+func _changed() -> void:
+	_stats_cache = {}
+	loadout_changed.emit()
+	_autosave()
+
+
+# --------------------------------------------------------------------------
+# attributes
+
+func spend_attribute(key: String) -> bool:
+	if Attributes.spend_error(key, attributes, attr_points) != "":
+		return false
+	attributes[key] = int(attributes.get(key, 0)) + 1
+	attr_points -= 1
+	_changed()
+	return true
+
+
+func reset_attributes() -> void:
+	for k: String in Attributes.KEYS:
+		attr_points += int(attributes.get(k, 0))
+	attributes = Attributes.empty()
+	_changed()
+
+
+# --------------------------------------------------------------------------
+# gear
+
+## Adds a found item. A full bag salvages the new item for essence instead.
+## Returns the stored item, or {} when it was salvaged.
+func loot(item: Dictionary) -> Dictionary:
+	var stored := inventory.add(item)
+	if stored.is_empty():
+		inventory.essence += ItemDB.salvage_value(item)
+	else:
+		# An empty slot is filled straight away so new players benefit.
+		var slot := ItemDB.slot_of(stored)
+		if inventory.equipped_item(slot).is_empty():
+			inventory.equip(int(stored.uid))
+			_stats_cache = {}
+			loadout_changed.emit()
+	item_found.emit(stored if not stored.is_empty() else item)
+	_autosave()
+	return stored
+
+
+func equip_item(uid: int) -> bool:
+	if not inventory.equip(uid):
+		return false
+	_changed()
+	return true
+
+
+func unequip_item(slot: String) -> bool:
+	if not inventory.unequip(slot):
+		return false
+	_changed()
+	return true
+
+
+func salvage_item(uid: int) -> int:
+	var v := inventory.salvage(uid)
+	if v > 0:
+		_changed()
+	return v
+
+
+## Salvages every spare item up to a rarity index; returns essence gained.
+func salvage_spare(max_rarity: int) -> int:
+	var v := inventory.salvage_below(max_rarity)
+	if v > 0:
+		_changed()
+	return v
+
+
+func temper_item(uid: int) -> bool:
+	if not inventory.temper(uid):
+		return false
+	_changed()
+	return true
 
 
 # --------------------------------------------------------------------------
@@ -262,6 +366,9 @@ func new_campaign() -> void:
 	kills = 0
 	deaths = 0
 	play_seconds = 0.0
+	attributes = Attributes.empty()
+	attr_points = 0
+	inventory.clear()
 	_stats_cache = {}
 	loadout_changed.emit()
 
@@ -274,7 +381,8 @@ func to_dict() -> Dictionary:
 		"completed": completed.duplicate(), "xp": xp, "level": level, "skill_points": skill_points,
 		"skills": skills.duplicate(), "powers": powers.duplicate(), "slot_a": slot_a, "slot_b": slot_b,
 		"ultimate": ultimate, "weapons": weapons.duplicate(), "weapon": weapon, "lore": lore.duplicate(),
-		"shards": shards.duplicate(), "kills": kills, "deaths": deaths, "play_seconds": play_seconds}
+		"shards": shards.duplicate(), "kills": kills, "deaths": deaths, "play_seconds": play_seconds,
+		"attributes": attributes.duplicate(), "attr_points": attr_points, "inventory": inventory.to_dict()}
 
 
 static func _is_int(v: Variant) -> bool:
@@ -297,7 +405,8 @@ static func parse_save(data: Variant) -> Dictionary:
 	if typeof(data) != TYPE_DICTIONARY:
 		return {}
 	var d: Dictionary = data
-	if d.get("version") != SAVE_VERSION:
+	var version: Variant = d.get("version")
+	if version != 1 and version != SAVE_VERSION:
 		return {}
 	for k in ["chapter", "unlocked_chapter", "xp", "level", "skill_points", "kills", "deaths"]:
 		if not _is_int(d.get(k)) or int(d[k]) < 0:
@@ -356,6 +465,33 @@ static func parse_save(data: Variant) -> Dictionary:
 	out.shards = shd
 	var ps: Variant = d.get("play_seconds", 0.0)
 	out.play_seconds = float(ps) if typeof(ps) in [TYPE_INT, TYPE_FLOAT] else 0.0
+	if version == 1:
+		# Version 1 saves predate attributes and gear: grant the attribute
+		# points the player's level has earned, with an empty bag.
+		out.attributes = Attributes.empty()
+		out.attr_points = Attributes.points_for_level(out.level)
+		out.inventory = Inventory.new().to_dict()
+		return out
+	var at: Variant = d.get("attributes")
+	if typeof(at) != TYPE_DICTIONARY or not _is_int(d.get("attr_points")) or int(d.attr_points) < 0:
+		return {}
+	var atd := Attributes.empty()
+	var spent := 0
+	for k: Variant in at:
+		if typeof(k) != TYPE_STRING or not Attributes.is_key(k) or not _is_int(at[k]):
+			return {}
+		var n := int(at[k])
+		if n < 0 or n > Attributes.MAX_SPENT:
+			return {}
+		atd[k] = n
+		spent += n
+	if spent + int(d.attr_points) > Attributes.points_for_level(out.level):
+		return {}
+	out.attributes = atd
+	out.attr_points = int(d.attr_points)
+	if not Inventory.new().from_dict(d.get("inventory")):
+		return {}
+	out.inventory = d.inventory
 	return out
 
 
@@ -395,6 +531,9 @@ func load_from_disk() -> bool:
 	kills = v.kills
 	deaths = v.deaths
 	play_seconds = v.play_seconds
+	attributes = v.attributes
+	attr_points = v.attr_points
+	inventory.from_dict(v.inventory)
 	_stats_cache = {}
 	return true
 
