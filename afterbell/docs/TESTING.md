@@ -5,14 +5,33 @@
 ```bash
 afterbell/tools/run_tests.sh                  # whole suite, headless, exit code 0 = pass
 afterbell/tools/run_tests.sh --filter=collision
-afterbell/tools/screenshot.sh /tmp/shot.png 1600x720 -- --touch=on --spawn=27,15
+afterbell/tools/screenshot.sh /tmp/shot.png 1280x720 --landscape --touch
+afterbell/tools/screenshot.sh /tmp/shot.png 720x1280 --portrait --touch --dim=veil
 ```
 
 Tests live in `game/tests/unit/test_*.gd`, extend `TestCase`, and may await
 physics frames, so movement, collision and interaction are tested in a real
 physics world, not mocked.
 
-## Stage 1 report (2026-12-14, Godot 4.7 stable, Linux headless)
+## 3D slice report (2026-12-14, Godot 4.7 stable, Linux headless)
+
+**23 tests, 0 failures, ~21 s.** Project `afterbell/game`.
+
+| File | Tests | Covers |
+|---|---|---|
+| `test_blink_solver` | 6 | open ground full range, wall stops the blink in front, gap falls back to ground, crossing a gap to a platform, no ground fails, low ceiling |
+| `test_player` | 6 | camera-relative walking, jump and land, Blink moves/costs/cools down, fails without energy, one air blink per jump, kill-plane respawn |
+| `test_player_stats` | 3 | stamina spend/regen delay, exhaustion threshold, energy and damage floor |
+| `test_hud_layout` | 5 | landscape, notched 20.5:9 phone, portrait (incl. tall), left-handed mirror; every control inside the safe area, no overlaps, minimum size; rotation releases held touches and blocks look input |
+| `test_zz_slice` | 3 | real main scene: only the Academy is active at start; the dormant ring is just a ring; the full loop (interact, portal, Veil chasm fall and respawn, 3 shards, return, objectives) |
+
+Visual checks (Xvfb + Mesa lavapipe Vulkan, Mobile renderer): 1280×720
+landscape in both realities, 720×1280 portrait, open portal with live view.
+
+Not tested: real Android/iOS hardware (performance, haptics, safe areas,
+touch feel), physical gamepads. See `SLICE_3D.md`.
+
+## Stage 1 (2D prototype) report (2026-12-14, Godot 4.7 stable, Linux headless)
 
 **45 tests, 0 failures, ~16 s.**
 

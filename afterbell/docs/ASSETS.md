@@ -1,5 +1,31 @@
 # Art direction and asset requirements
 
+## 3D slice assets (current, 2026-12-14)
+
+Every third-party file in `game/assets/` is CC0 1.0 (public domain). Licence
+text is stored next to the files.
+
+| Asset | Source | Licence | In repo |
+|---|---|---|---|
+| Body, hair styles | Quaternius, *Universal Base Characters* (Standard) | CC0 1.0 | `assets/characters/body`, `hair` (+ `LICENSE_Quaternius_UBC.txt`) |
+| Ranger outfit (3 texture variants) | Quaternius, *Modular Character Outfits - Fantasy* (Standard) | CC0 1.0 | `assets/characters/outfit_ranger` |
+| 43 animations | Quaternius, *Universal Animation Library* (Standard) | CC0 1.0 | `assets/characters/anim` |
+| Trees, bushes, grass, flowers, rocks | Quaternius, *Stylized Nature MegaKit* (free version) | CC0 1.0 | `assets/nature` |
+| Brick, limestone, slate, cobble, grass, rock, wood, plaster PBR sets | ambientCG (Bricks085, Bricks113A, RoofingTiles013A, PavingStones138, Grass004, Rock030, WoodFloor051, Plaster001), downscaled to 1024 px | CC0 1.0 | `assets/materials/*/SOURCE.txt` |
+| Sound effects and ambience | Synthesised by `tools/audiogen/build.py` | Original | `assets/audio` |
+| Architecture, portal, shards, sky, VFX, shaders | Written for this project | Original | code |
+
+Credit is not legally required for CC0, but the game credits screen will list
+Quaternius and ambientCG.
+
+Reference images supplied by the owner (hooded rogue, forest ruins, red-brick
+gothic courtyard, red-haired ranger, blue portal) were used as mood and colour
+references only. No pixels or models from them are in the game.
+
+---
+
+## 2D prototype (historical, see `prototype-2d/`)
+
 ## Direction
 
 * **Setting:** Port Calder, a windswept late-autumn harbour town, and Wexmoor

@@ -1,5 +1,26 @@
 # AFTERBELL: roadmap and acceptance criteria
 
+## 3D milestones (spec v3.0, current plan)
+
+The 2D stage table further down is historical (see D15). The 3D plan follows
+the spec's milestones; acceptance criteria are tests or recorded checks, never
+"the UI exists".
+
+| Milestone | Scope | Acceptance criteria | Status |
+|---|---|---|---|
+| 0 | Inspection and planning | Architecture, rendering, pipeline, performance, multiplayer, risk docs written | Done |
+| 1 | Vertical slice: courtyard, one animated character, Blink, one portal, landscape + portrait controls | 23 headless tests pass incl. full loop; screenshots in both orientations; APK builds; **runs at a steady frame rate on a real mid-range phone** | Done except the device criterion (pending owner test) |
+| 2 | Combat core: melee, lock-on, hit reactions, one enemy type, power cooldowns | Combat tests (hit detection, i-frames on dodge, damage), enemy AI states | Not started |
+| 3 | Academy expansion: interiors, more courtyards streamed as modules | Load/unload without hitches; memory stays in budget | Not started |
+| 4 | NPCs and schedules: students and staff with daily routines | Schedule tests; NPC LOD tiers | Not started |
+| 5 | Missions and progression: quests, XP, power unlocks, saves | Save/load round-trip tests; mission state machine tests | Not started |
+| 6 | More dimensions and portals | Portal network tests; per-dimension budgets | Not started |
+| 7 | Multiplayer (Nakama, authoritative) | Server-side validation tests; client never authoritative for position, combat or rewards | Not started |
+| 8 | Polish: audio, VFX, accessibility, localisation | Device matrix pass | Not started |
+| 9 | Release | Store submission **and approval** (not claimed before it happens) | Not started |
+
+---
+
 A stage is **done** only when every acceptance criterion passes, verified by
 an automated test, a recorded manual check, or both. "The UI exists" never
 counts. Status as of 2026-12-14.

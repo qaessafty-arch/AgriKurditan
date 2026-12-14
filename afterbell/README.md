@@ -4,8 +4,9 @@ Original open-world school-life action-adventure for Android and iOS, built with
 
 This folder is self-contained and independent of the other projects in this repository.
 
-* `game/` – Godot project (Stage 1 2D prototype; superseded by the 3D direction, see docs/DECISIONS.md)
-* `tools/` – art generator, test and screenshot scripts
+* `game/` – the 3D game (Godot 4.7, Mobile renderer). Current state: playable vertical slice, see `docs/SLICE_3D.md`
+* `prototype-2d/` – the earlier 2D Stage 1 prototype, kept for reference
+* `tools/` – test, screenshot and audio-generation scripts
 * `docs/` – architecture, roadmap, risks, assets, multiplayer, performance, decisions, testing, bugs
 
 Run tests: `afterbell/tools/run_tests.sh` (requires Godot 4.7 on PATH as `godot`).

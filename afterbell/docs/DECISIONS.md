@@ -18,3 +18,12 @@ Decisions made where the brief left details open. Newest last.
 | D12 | 2026-12-14 | Custom lightweight test runner (`tests/run_tests.tscn`) | No third-party addon needed; runs headless in CI; supports awaiting physics frames. |
 | D13 | 2026-12-14 | Currency shown as `$` | Placeholder symbol; the in-world name is decided with the economy (Stage 4). |
 | D14 | 2026-12-14 | Original setting: Wexmoor Academy in Port Calder | Original names and places (R12). |
+| D15 | 2026-12-14 | **Pivot to 3D** (spec v3.0). The 2D Stage 1 build moves unchanged to `prototype-2d/` | The owner's new direction. Kept rather than deleted so nothing working is silently lost. |
+| D16 | 2026-12-14 | Godot 4.7 **Mobile renderer**, Jolt physics, render scale 0.8, FPS cap 60 | Mobile renderer is built for phone GPUs; falls back to OpenGL ES 3 automatically. FSR is not available on Mobile, so plain bilinear scaling. |
+| D17 | 2026-12-14 | Landscape primary, portrait fully supported (sensor orientation); the canvas short side is always 720 units | Owner's request. Fixed short side keeps buttons the same physical size in both orientations. |
+| D18 | 2026-12-14 | Characters and animation from Quaternius CC0 packs (Universal Base Characters, Modular Outfits Fantasy, Universal Animation Library) on one shared skeleton | Real, fully rigged and animated characters now, with a clear licence; an artist can replace meshes later on the same skeleton. |
+| D19 | 2026-12-14 | Architecture generated in code (`MeshKit` + `AcademyBuilder`) with CC0 ambientCG PBR materials | Original layout, batched per material for mobile draw-call budgets, editable without a 3D artist. Hand-modelled hero pieces can replace sections later. |
+| D20 | 2026-12-14 | Both realities at the same coordinates; render layers plus disabling the inactive root's processing | Portal preview for free from the same camera pose; physics, Blink and interaction need no per-reality special cases. |
+| D21 | 2026-12-14 | Touch sprint is a toggle; keyboard/gamepad sprint is held | Holding a button while steering and looking is hard with two thumbs. |
+| D22 | 2026-12-14 | Blink destination validation as a pure query class (`BlinkSolver`) | Unit-testable, and reusable on an authoritative server for multiplayer. |
+| D23 | 2026-12-14 | First Android APK is a test build signed with a throwaway debug key | Lets the owner try it now. A release key must be created and kept by the owner, outside the repository, before any store upload. |
