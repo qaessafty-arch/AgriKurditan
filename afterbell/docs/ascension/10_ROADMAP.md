@@ -14,24 +14,19 @@ files exist.
 | 4 | Titan prototype: Stone Titan vs Talos in Greece | 2, 3 | Transform/revert, Stability, cooldown tests; destructibles; no navigation softlock after a Titan smash |
 | 5 | Remaining regions, in the order of 04: Echo Realm, then the rest; bestiary, bosses, remaining Titans | 3, 4 | Per region: the 04 checklist passes; each Warden beatable; full campaign playthrough |
 | 6 | UI/UX overhaul and icon set (inventory, character, map, quests, Titan HUD) | 1-3 | Every screen usable with touch and gamepad; text fits at 0.85-1.3 UI scale |
-| 7 | Backend foundation: Nakama + PostgreSQL, accounts, cloud save, one-time offline import | **Owner decision 1 (hosting)** | Two devices share one account; edited-save import is clamped; offline still works with no network |
-| 8 | Roles, owner bootstrap, audit log, admin API | 7, **owner decision 2 (identity)** | Bootstrap tests from 07/08; privilege escalation tests; audit append-only test |
-| 9 | Owner dashboard (web) | 8 | Every page shows real data or an empty state; destructive actions audited; security review |
-| 10 | Multiplayer M1-M3: hub, co-op 2-4 | 7 | 06 §6.2 gates and §6.5 anti-cheat tests |
-| 11 | Social, PvP, ranked (M4-M6) | 10, moderation staffing | 06 gates; moderation flow tested end-to-end |
-| 12 | Polish, live ops, world events (M7), store release | all | Performance budget (09) on low and mid devices; store review checklist |
+| 12 | Polish, offline world events, store release | 1-6 | Performance budget (09) on low and mid devices; store review checklist |
+
+Stages 7-11 (backend, accounts, owner roles, dashboard, online
+multiplayer, PvP) were removed on 2026-12-14: the owner decided the game
+stays offline. Stage numbers are kept so earlier references still match.
 
 ## Owner decisions that block stages
 
-1. Hosting provider and monthly budget → Stage 7.
-2. Identity provider (Google, Apple, email) and the owner's immutable
-   account ID, set only in the deployment secret store → Stage 8.
-3. Art sourcing (CC0 packs, commissioned, or generated with review) → Stage 5.
-4. Cultural review of the ten mythologies → Stage 5.
-5. Store accounts and the final package name (currently
-   `com.afterbell.slice`; changing it later means a new app listing) →
-   Stage 12, better decided before Stage 7.
-6. Moderation staffing → Stage 11.
+1. Art sourcing (CC0 packs, commissioned, or generated with review) → Stage 5.
+2. Cultural review of the ten mythologies → Stage 5 and release.
+3. Store accounts and the final package name (currently
+   `com.afterbell.slice`; changing it after release means a new listing) →
+   Stage 12.
 
 ## Next step
 
