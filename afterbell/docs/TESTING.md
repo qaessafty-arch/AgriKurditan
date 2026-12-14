@@ -1,0 +1,73 @@
+# Testing
+
+## How to run
+
+```bash
+afterbell/tools/run_tests.sh                  # whole suite, headless, exit code 0 = pass
+afterbell/tools/run_tests.sh --filter=collision
+afterbell/tools/screenshot.sh /tmp/shot.png 1280x720 --landscape --touch
+afterbell/tools/screenshot.sh /tmp/shot.png 720x1280 --portrait --touch --dim=veil
+```
+
+Tests live in `game/tests/unit/test_*.gd`, extend `TestCase`, and may await
+physics frames, so movement, collision and interaction are tested in a real
+physics world, not mocked.
+
+## 3D slice report (2026-12-14, Godot 4.7 stable, Linux headless)
+
+**70 tests, 0 failures, ~49 s** (0.4.0 menus build). Every run uses a scratch save file, so tests never overwrite a player save. Project `afterbell/game`.
+
+| File | Tests | Covers |
+|---|---|---|
+| `test_blink_solver` | 6 | open ground full range, wall stops the blink in front, gap falls back to ground, crossing a gap to a platform, no ground fails, low ceiling |
+| `test_player` | 6 | camera-relative walking, jump and land, Blink moves/costs/cools down, fails without energy, one air blink per jump, kill-plane respawn |
+| `test_player_stats` | 3 | stamina spend/regen delay, exhaustion threshold, energy and damage floor |
+| `test_hud_layout` | 6 | landscape, notched 20.5:9 phone, portrait (incl. tall), left-handed mirror; every control inside the safe area, no overlaps, minimum size; rotation releases held touches and blocks look input |
+| `test_combat_resolver` | 8 | cone hits front/not behind, reach and height, nearest first, radius targets, lock picks view direction, soft aim, damage floor and invulnerability, attack tokens |
+| `test_combat` | 11 | chain damage, chain reset, soft aim, no hits through walls, Hollow chases and hits, dodge i-frames and perfect dodge, Pulse, death and removal, Hollow stops at ledges, max two attackers, lock-on released on death |
+| `test_ui_foundation` | 17 | theme registry (12 dimensions, only Academy built, documented fields), title contents (no unbuilt sections; Continue first with a save), accessibility settings validated and effective (reduced motion, shake, high contrast, primary button), confirm dialog answers; every setting is on a tab, slider readouts, last tab remembered, selected tab highlighted alone |
+| `test_save_game` | 9 | save round trip, resume in courtyard, corrupt and invalid saves rejected with state unchanged, no double shard, autosave on objective change, fresh start, resumed main scene restores shards and the open portal |
+| `test_zz_slice` | 4 | real main scene: only the Academy is active at start; the dormant ring is just a ring; the full loop (interact, portal, Veil chasm fall and respawn, 3 shards, return, objectives); Hollows only targetable in the Veil, they attack, being downed resets them and respawns the player |
+
+Known log noise: headless runs print `Parameter "material" is null` from the dummy renderer for the Hollow shader; it does not occur with a real renderer.
+
+Visual checks (Xvfb + Mesa lavapipe Vulkan, Mobile renderer): fights in landscape and portrait (lock reticle, health bars, telegraph glow, Pulse); 1280×720
+landscape in both realities, 720×1280 portrait, open portal with live view.
+
+Not tested: real Android/iOS hardware (performance, haptics, safe areas,
+touch feel), physical gamepads. See `SLICE_3D.md`.
+
+## Stage 1 (2D prototype) report (2026-12-14, Godot 4.7 stable, Linux headless)
+
+**45 tests, 0 failures, ~16 s.**
+
+| File | Tests | Covers |
+|---|---|---|
+| `test_player_movement` | 8 | walk/run/sneak speeds, diagonal normalisation, exhaustion, friction stop, animation state, keyboard path through InputMap |
+| `test_collision` | 5 | walls, sliding, prop footprint, building footprint, no tunnelling through a thin wall at run speed |
+| `test_interaction` | 4 | gate block/open/close/refuse-when-occupied/walk-through, notice board message, sit + seat occupancy + stand, empty prompt |
+| `test_touch_controls` | 5 | floating stick → analogue move actions, zone rejection, multitouch move + RUN, tap button → action event → player, layout offsets |
+| `test_map_data` | 6 | parsing, error reporting, dual-grid masks, collision rect merging, campus map validity, spawns clear of buildings |
+| `test_world` | 3 | full campus build (layers, buildings, gates, interactables, minimap), world scene + pause + clock lifecycle, tutorial progression |
+| `test_settings` | 4 | validation and clamping, save/load roundtrip, corrupt file recovery, deadzone → InputMap |
+| `test_stamina` | 3 | drain/exhaust timing, regen delay and recovery threshold, bounds |
+| `test_game_clock` | 4 | start time, hour/day signals, fractional accumulation, week wrap |
+| `test_character_rig` | 3 | facing and animation switching, art layout ↔ texture sizes, appearance serialisation and validation |
+
+**Visual checks** (screenshots under Xvfb + Mesa OpenGL 3): 1600×720 (20:9
+phone), 1280×720 (16:9), 1280×960 (4:3 tablet); title screen, HUD with touch
+controls, contextual READ button at the notice board, pause menu, Spanish
+locale with keyboard prompts.
+
+### Not yet tested, and why
+
+| Item | Reason | When |
+|---|---|---|
+| Real Android/iOS devices (feel, FPS, haptics, safe-area insets on notched phones) | No device, Android SDK or export templates in the build environment | First Android test build; Stage 8 matrix |
+| Audio | No audio content exists yet (buses and volume settings exist and are tested only for persistence) | Stage 7 |
+| Save/load of game progress | Save system is Stage 4 (`GameState.to_dict()` exists) | Stage 4 |
+| Multiplayer | Stage 6 | Stage 6 |
+
+## Bug tracker
+
+See `BUGS.md`. Issues found during Stage 1 are listed there with their fixes.

@@ -1,0 +1,192 @@
+extends Node
+## Player preferences, persisted to user://settings.cfg.
+##
+## Every value is validated on load and on set, so a hand-edited or corrupt
+## settings file can never put the game into an unusable state.
+
+var path := "user://settings.cfg"
+
+## key -> [default, min, max] for numbers; [default, allowed values] for enums;
+## [default] for booleans and dictionaries.
+const SCHEMA := {
+	"audio/master": [1.0, 0.0, 1.0],
+	"audio/music": [0.8, 0.0, 1.0],
+	"audio/sfx": [0.9, 0.0, 1.0],
+	"ui/text_scale": [1.0, 0.85, 1.5],
+	"ui/button_scale": [1.0, 0.75, 1.5],
+	"ui/touch_controls": ["auto", ["auto", "on", "off"]],
+	"ui/layout": [{}],
+	"ui/subtitles": [true],
+	"controls/joystick_mode": ["floating", ["floating", "fixed"]],
+	"controls/joystick_deadzone": [0.15, 0.05, 0.4],
+	"controls/sensitivity": [1.0, 0.5, 1.5],
+	"controls/auto_run": [true],
+	"controls/haptics": [true],
+	"graphics/quality": ["medium", ["low", "medium", "high"]],
+	"graphics/resolution_scale": [1.0, 0.5, 1.0],
+	"game/language": ["en", ["en", "es"]],
+}
+
+const HAPTIC_MS := {"light": 12, "medium": 25, "heavy": 45}
+
+var _values: Dictionary = {}
+
+
+func _ready() -> void:
+	InputActions.register()
+	reset_to_defaults(false)
+	load_settings()
+	_ensure_audio_buses()
+	apply()
+	Events.haptic_requested.connect(_on_haptic_requested)
+
+
+func reset_to_defaults(emit := true) -> void:
+	for key in SCHEMA:
+		_values[key] = _copy(SCHEMA[key][0])
+	if emit:
+		apply()
+		Events.settings_changed.emit()
+
+
+func get_value(key: String) -> Variant:
+	assert(SCHEMA.has(key), "Unknown setting: " + key)
+	return _values.get(key, SCHEMA[key][0])
+
+
+## Sets a value after validating it. Returns false (and changes nothing)
+## when the value is invalid.
+func set_value(key: String, value: Variant, save := true) -> bool:
+	if not SCHEMA.has(key):
+		push_warning("Unknown setting: %s" % key)
+		return false
+	var valid: Variant = validate(key, value)
+	if valid == null:
+		return false
+	_values[key] = valid
+	apply()
+	if save:
+		save_settings()
+	Events.settings_changed.emit()
+	return true
+
+
+## Returns the sanitised value, or null if it cannot be made valid.
+func validate(key: String, value: Variant) -> Variant:
+	var spec: Array = SCHEMA[key]
+	var default: Variant = spec[0]
+	match typeof(default):
+		TYPE_FLOAT:
+			if typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT:
+				return null
+			return clampf(float(value), spec[1], spec[2])
+		TYPE_BOOL:
+			return value if typeof(value) == TYPE_BOOL else null
+		TYPE_STRING:
+			if typeof(value) != TYPE_STRING:
+				return null
+			return value if (spec[1] as Array).has(value) else null
+		TYPE_DICTIONARY:
+			return (value as Dictionary).duplicate(true) if typeof(value) == TYPE_DICTIONARY else null
+	return null
+
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	for key: String in _values:
+		var parts := key.split("/")
+		cfg.set_value(parts[0], parts[1], _values[key])
+	var err := cfg.save(path)
+	if err != OK:
+		push_warning("Could not save settings (%s)" % error_string(err))
+
+
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(path) != OK:
+		return  # first run or unreadable file: defaults stay in place
+	for key in SCHEMA:
+		var parts: PackedStringArray = key.split("/")
+		if cfg.has_section_key(parts[0], parts[1]):
+			var valid: Variant = validate(key, cfg.get_value(parts[0], parts[1]))
+			if valid != null:
+				_values[key] = valid
+
+
+## Per-control layout offsets for the adjustable HUD.
+func get_layout_offset(control_id: String) -> Vector2:
+	var layout: Dictionary = get_value("ui/layout")
+	var v: Variant = layout.get(control_id, [0.0, 0.0])
+	if v is Array and (v as Array).size() == 2:
+		return Vector2(float(v[0]), float(v[1]))
+	return Vector2.ZERO
+
+
+func set_layout_offset(control_id: String, offset: Vector2) -> void:
+	var layout: Dictionary = (get_value("ui/layout") as Dictionary).duplicate()
+	layout[control_id] = [offset.x, offset.y]
+	set_value("ui/layout", layout)
+
+
+func reset_layout() -> void:
+	set_value("ui/layout", {})
+
+
+## "phone" or "tablet", from the physical screen diagonal.
+func device_profile() -> String:
+	var dpi := float(DisplayServer.screen_get_dpi())
+	var size := Vector2(DisplayServer.screen_get_size())
+	if dpi <= 0.0:
+		return "phone"
+	var inches := size.length() / dpi
+	return "tablet" if inches >= 7.0 else "phone"
+
+
+func touch_controls_visible() -> bool:
+	match get_value("ui/touch_controls"):
+		"on":
+			return true
+		"off":
+			return false
+	return DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+
+
+func apply() -> void:
+	TranslationServer.set_locale(get_value("game/language"))
+	_apply_volume("Master", get_value("audio/master"))
+	_apply_volume("Music", get_value("audio/music"))
+	_apply_volume("SFX", get_value("audio/sfx"))
+	var dz: float = get_value("controls/joystick_deadzone")
+	for action in [InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT, InputActions.MOVE_UP, InputActions.MOVE_DOWN]:
+		if InputMap.has_action(action):
+			InputMap.action_set_deadzone(action, dz)
+	var vp := get_viewport()
+	if vp:
+		vp.scaling_3d_scale = get_value("graphics/resolution_scale")
+
+
+func _apply_volume(bus_name: String, linear: float) -> void:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx >= 0:
+		AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(linear, 0.0001)))
+		AudioServer.set_bus_mute(idx, linear <= 0.001)
+
+
+func _ensure_audio_buses() -> void:
+	for bus_name in ["Music", "SFX"]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			var idx := AudioServer.bus_count
+			AudioServer.add_bus(idx)
+			AudioServer.set_bus_name(idx, bus_name)
+			AudioServer.set_bus_send(idx, "Master")
+
+
+func _on_haptic_requested(strength: String) -> void:
+	if get_value("controls/haptics") and (OS.has_feature("android") or OS.has_feature("ios")):
+		Input.vibrate_handheld(HAPTIC_MS.get(strength, 20))
+
+
+func _copy(v: Variant) -> Variant:
+	if v is Dictionary:
+		return (v as Dictionary).duplicate(true)
+	return v

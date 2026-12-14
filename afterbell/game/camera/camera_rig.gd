@@ -1,0 +1,178 @@
+class_name CameraRig
+extends Node3D
+## Third-person orbit camera.
+##
+## Follows the player smoothly (independent of its rotation), orbits with
+## touch drags / mouse / right stick, collides with the world through a
+## SpringArm3D so it never shows the inside of a wall, and gently recentres
+## behind the player when the player is moving and not steering the camera.
+##
+## Landscape and portrait use separate framing: portrait pulls back and up
+## and keeps the full width visible (KEEP_WIDTH) so the character and
+## nearby threats stay in frame on a tall screen. Orientation changes blend
+## smoothly instead of jumping.
+
+const PITCH_MIN := -62.0
+const PITCH_MAX := 28.0
+const LOOK_SPEED_TOUCH := 0.22       # degrees per canvas unit of drag
+const LOOK_SPEED_STICK := 150.0      # degrees per second at full tilt
+const RECENTER_DELAY := 1.6
+const RECENTER_SPEED := 1.6
+
+var target: Node3D
+var yaw := 0.0                       # radians; 0 looks towards -Z
+var pitch := -16.0                   # degrees
+var arm: SpringArm3D
+var camera: Camera3D
+var _distance := 4.2
+var _height := 1.55
+var _fov := 60.0
+var _frame := {}                     # current framing target
+var _idle_look := 99.0
+var _follow := Vector3.ZERO
+var _fov_kick := 0.0
+var _mouse_look := false
+var lock_target: Node3D               # set by the player's lock-on
+var _trauma := 0.0                    # camera shake, 0..1
+
+
+func _ready() -> void:
+	top_level = true
+	arm = SpringArm3D.new()
+	arm.name = "Arm"
+	arm.collision_mask = 1
+	arm.margin = 0.12
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.22
+	arm.shape = sphere
+	add_child(arm)
+	camera = Camera3D.new()
+	camera.name = "Camera"
+	camera.near = 0.08
+	camera.far = 260.0
+	arm.add_child(camera)
+	camera.current = true
+	Events.orientation_changed.connect(func(_p: bool) -> void: _apply_framing(false))
+	Events.settings_changed.connect(func() -> void: _apply_framing(false))
+	_apply_framing(true)
+	if target:
+		snap()
+
+
+func set_target(t: Node3D) -> void:
+	target = t
+	snap()
+
+
+## Places the camera immediately (spawn, teleports between realities).
+func snap() -> void:
+	if target == null:
+		return
+	_follow = target.global_position
+	global_position = _follow + Vector3.UP * _height
+	_update_transform()
+
+
+func framing_for(portrait: bool) -> Dictionary:
+	var dist_scale: float = Settings.get_value("controls/camera_distance")
+	if portrait:
+		return {"distance": 5.6 * dist_scale, "height": 1.7, "fov": 66.0, "keep": Camera3D.KEEP_WIDTH, "pitch_bias": -6.0}
+	return {"distance": 4.2 * dist_scale, "height": 1.55, "fov": 60.0, "keep": Camera3D.KEEP_HEIGHT, "pitch_bias": 0.0}
+
+
+func _apply_framing(instant: bool) -> void:
+	_frame = framing_for(Screen.is_portrait())
+	if camera:
+		camera.keep_aspect = _frame["keep"]
+	if instant:
+		_distance = _frame["distance"]
+		_height = _frame["height"]
+		_fov = _frame["fov"]
+
+
+## Look input in canvas units (touch drag delta).
+func add_look_drag(delta: Vector2) -> void:
+	var sens: float = Settings.get_value("controls/camera_sensitivity")
+	var inv := -1.0 if Settings.get_value("controls/invert_y") else 1.0
+	yaw -= deg_to_rad(delta.x * LOOK_SPEED_TOUCH * sens)
+	pitch = clampf(pitch - delta.y * LOOK_SPEED_TOUCH * sens * inv, PITCH_MIN, PITCH_MAX)
+	_idle_look = 0.0
+
+
+func kick_fov(amount: float) -> void:
+	_fov_kick = amount
+
+
+## Adds camera shake (0..1). Shake falls off quickly and scales with
+## trauma squared, so small hits stay subtle.
+func add_shake(amount: float) -> void:
+	if Settings.reduced_motion():
+		return
+	var strength: float = Settings.get_value("gameplay/camera_shake")
+	_trauma = clampf(_trauma + amount * strength, 0.0, 1.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Desktop: hold the right mouse button to orbit.
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+		_mouse_look = (event as InputEventMouseButton).pressed
+	elif event is InputEventMouseMotion and _mouse_look:
+		add_look_drag((event as InputEventMouseMotion).relative)
+
+
+func _process(delta: float) -> void:
+	if target == null:
+		return
+	var stick := Input.get_vector(InputActions.LOOK_LEFT, InputActions.LOOK_RIGHT, InputActions.LOOK_UP, InputActions.LOOK_DOWN)
+	if stick.length() > 0.05:
+		var sens: float = Settings.get_value("controls/camera_sensitivity")
+		var inv := -1.0 if Settings.get_value("controls/invert_y") else 1.0
+		yaw -= deg_to_rad(stick.x * LOOK_SPEED_STICK * sens * delta)
+		pitch = clampf(pitch - stick.y * LOOK_SPEED_STICK * 0.6 * sens * inv * delta, PITCH_MIN, PITCH_MAX)
+		_idle_look = 0.0
+	_idle_look += delta
+	# Lock-on: keep the target in front, a little above the player's shoulder.
+	if lock_target and is_instance_valid(lock_target):
+		var to := lock_target.global_position - target.global_position
+		to.y = 0.0
+		if to.length() > 0.3:
+			var want_yaw := atan2(-to.x, -to.z)
+			yaw = lerp_angle(yaw, want_yaw, clampf(delta * 6.0, 0.0, 1.0))
+			pitch = lerpf(pitch, -18.0, clampf(delta * 3.0, 0.0, 1.0))
+	# Gentle recentre behind a moving player when the camera is left alone.
+	elif target is Player and _idle_look > RECENTER_DELAY:
+		var p := target as Player
+		var hv := Vector3(p.velocity.x, 0, p.velocity.z)
+		if hv.length() > 3.0 and p.move_input().y < 0.2:
+			var behind := atan2(-p.facing.x, -p.facing.z)
+			yaw = lerp_angle(yaw, behind, clampf(RECENTER_SPEED * delta * (hv.length() / 7.0), 0.0, 1.0))
+	# framing blends (orientation changes, settings)
+	var k := clampf(delta * 4.0, 0.0, 1.0)
+	_distance = lerpf(_distance, _frame["distance"], k)
+	_height = lerpf(_height, _frame["height"], k)
+	_fov = lerpf(_fov, _frame["fov"], k)
+	_fov_kick = move_toward(_fov_kick, 0.0, delta * 30.0)
+	_trauma = maxf(0.0, _trauma - delta * 2.2)
+	# follow: tight horizontally, softer vertically (jumps don't bob the view)
+	var tp := target.global_position
+	_follow.x = lerpf(_follow.x, tp.x, clampf(delta * 18.0, 0.0, 1.0))
+	_follow.z = lerpf(_follow.z, tp.z, clampf(delta * 18.0, 0.0, 1.0))
+	_follow.y = lerpf(_follow.y, tp.y, clampf(delta * 7.0, 0.0, 1.0))
+	if _follow.distance_to(tp) > 6.0:
+		_follow = tp   # teleport: catch up instantly
+	global_position = _follow + Vector3.UP * _height
+	_update_transform()
+	if target is Player:
+		(target as Player).camera_yaw = yaw
+
+
+func _update_transform() -> void:
+	rotation = Vector3(deg_to_rad(pitch + float(_frame.get("pitch_bias", 0.0))), yaw, 0)
+	arm.spring_length = _distance
+	if camera:
+		camera.fov = _fov + _fov_kick
+		# slight over-the-shoulder offset in landscape
+		camera.position.x = 0.35 if not Screen.is_portrait() else 0.0
+		var shake := _trauma * _trauma
+		camera.h_offset = (randf() * 2.0 - 1.0) * 0.18 * shake
+		camera.v_offset = (randf() * 2.0 - 1.0) * 0.14 * shake

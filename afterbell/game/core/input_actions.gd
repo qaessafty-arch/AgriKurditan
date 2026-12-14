@@ -1,0 +1,65 @@
+class_name InputActions
+extends RefCounted
+## All input actions are registered in code so they are reviewable in one
+## place and identical for keyboard, gamepad and the touch HUD.
+
+const MOVE_LEFT := &"move_left"
+const MOVE_RIGHT := &"move_right"
+const MOVE_FORWARD := &"move_forward"
+const MOVE_BACK := &"move_back"
+const LOOK_LEFT := &"look_left"
+const LOOK_RIGHT := &"look_right"
+const LOOK_UP := &"look_up"
+const LOOK_DOWN := &"look_down"
+const JUMP := &"jump"
+const SPRINT := &"sprint"
+const DODGE := &"dodge"
+const BLINK := &"blink"
+const INTERACT := &"interact"
+const PAUSE := &"pause"
+const ATTACK := &"attack"
+const POWER := &"power"
+const LOCK := &"lock_on"
+
+
+static func register() -> void:
+	_add(MOVE_LEFT, [KEY_A, KEY_LEFT], [], [[JOY_AXIS_LEFT_X, -1.0]])
+	_add(MOVE_RIGHT, [KEY_D, KEY_RIGHT], [], [[JOY_AXIS_LEFT_X, 1.0]])
+	_add(MOVE_FORWARD, [KEY_W, KEY_UP], [], [[JOY_AXIS_LEFT_Y, -1.0]])
+	_add(MOVE_BACK, [KEY_S, KEY_DOWN], [], [[JOY_AXIS_LEFT_Y, 1.0]])
+	_add(LOOK_LEFT, [], [], [[JOY_AXIS_RIGHT_X, -1.0]])
+	_add(LOOK_RIGHT, [], [], [[JOY_AXIS_RIGHT_X, 1.0]])
+	_add(LOOK_UP, [], [], [[JOY_AXIS_RIGHT_Y, -1.0]])
+	_add(LOOK_DOWN, [], [], [[JOY_AXIS_RIGHT_Y, 1.0]])
+	_add(JUMP, [KEY_SPACE], [JOY_BUTTON_A])
+	_add(SPRINT, [KEY_SHIFT], [JOY_BUTTON_LEFT_STICK])
+	_add(DODGE, [KEY_CTRL, KEY_C], [JOY_BUTTON_B])
+	_add(BLINK, [KEY_Q, KEY_F], [JOY_BUTTON_RIGHT_SHOULDER])
+	_add(INTERACT, [KEY_E, KEY_ENTER], [JOY_BUTTON_Y])
+	_add(ATTACK, [KEY_J], [JOY_BUTTON_X])   # real mouse clicks: PlayerCombat
+	_add(POWER, [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])
+	_add(LOCK, [KEY_TAB], [JOY_BUTTON_RIGHT_STICK], [], [MOUSE_BUTTON_MIDDLE])
+	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
+
+
+static func _add(action: StringName, keys: Array, buttons: Array, axes: Array = [], mouse: Array = []) -> void:
+	if InputMap.has_action(action):
+		return
+	InputMap.add_action(action, 0.2)
+	for k: int in keys:
+		var e := InputEventKey.new()
+		e.physical_keycode = k
+		InputMap.action_add_event(action, e)
+	for b: int in buttons:
+		var e := InputEventJoypadButton.new()
+		e.button_index = b
+		InputMap.action_add_event(action, e)
+	for m: int in mouse:
+		var e := InputEventMouseButton.new()
+		e.button_index = m
+		InputMap.action_add_event(action, e)
+	for a: Array in axes:
+		var e := InputEventJoypadMotion.new()
+		e.axis = a[0]
+		e.axis_value = a[1]
+		InputMap.action_add_event(action, e)

@@ -1,0 +1,14 @@
+# Bug tracker
+
+Move to GitHub Issues once the project has its own repository.
+
+| ID | Status | Found | Description | Resolution |
+|---|---|---|---|---|
+| B1 | Fixed | Stage 1 | `VirtualJoystick` class name collides with a native class added in Godot 4.7; scripts fail to parse | Renamed to `TouchJoystick` (D10) |
+| B2 | Fixed | Stage 1 | `Interactable.priority` shadows `Area2D.priority`; parse error | Renamed to `interact_priority` |
+| B3 | Fixed | Stage 1 | Tap buttons used `Input.parse_input_event`, which is not dispatched under the headless display server, so the behaviour could not be tested | Push `InputEventAction` through the viewport (D9) |
+| B4 | Fixed | Stage 1 | Minimap blurred by linear filtering | Nearest filter on the minimap control |
+| B5 | Fixed | Stage 1 | Lamp post at the quad crossing stood on the path | Moved in `campus.json` |
+| B6 | Open | Stage 1 | Building doors are visual only until interiors exist; no prompt is shown at them (intentional, no fake interaction) | Stage 2 interiors |
+| B7 | Open | Stage 1 | Default Godot font; Spanish accents render, but the font lacks character | Licensed OFL font (Stage 7) |
+| B8 | Open | Stage 1 | Safe-area insets computed but unverified on a notched device | Device test |

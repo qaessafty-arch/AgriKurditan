@@ -1,0 +1,45 @@
+{
+  "tile_size": 64,
+  "base": {
+    "texture": "grass.png",
+    "period": 4
+  },
+  "overlays": {
+    "dirt": {
+      "texture": "dirt.png",
+      "period": 2,
+      "blocks": false
+    },
+    "track": {
+      "texture": "track.png",
+      "period": 1,
+      "blocks": false
+    },
+    "asphalt": {
+      "texture": "asphalt.png",
+      "period": 2,
+      "blocks": false
+    },
+    "path": {
+      "texture": "path.png",
+      "period": 1,
+      "blocks": false
+    },
+    "floor_wood": {
+      "texture": "floor_wood.png",
+      "period": 1,
+      "blocks": false
+    }
+  },
+  "overlay_order": [
+    "dirt",
+    "track",
+    "asphalt",
+    "path",
+    "floor_wood"
+  ],
+  "decals": {
+    "texture": "decals.png",
+    "count": 8
+  }
+}

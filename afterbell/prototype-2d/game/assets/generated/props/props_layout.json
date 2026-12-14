@@ -1,0 +1,255 @@
+{
+  "tree_oak": {
+    "texture": "tree_oak.png",
+    "size": [
+      176,
+      216
+    ],
+    "origin": [
+      88,
+      206
+    ]
+  },
+  "tree_autumn": {
+    "texture": "tree_autumn.png",
+    "size": [
+      176,
+      216
+    ],
+    "origin": [
+      88,
+      206
+    ]
+  },
+  "tree_pine": {
+    "texture": "tree_pine.png",
+    "size": [
+      128,
+      216
+    ],
+    "origin": [
+      64,
+      206
+    ]
+  },
+  "bush": {
+    "texture": "bush.png",
+    "size": [
+      80,
+      64
+    ],
+    "origin": [
+      40,
+      56
+    ]
+  },
+  "bush_flower": {
+    "texture": "bush_flower.png",
+    "size": [
+      80,
+      64
+    ],
+    "origin": [
+      40,
+      56
+    ]
+  },
+  "hedge_h": {
+    "texture": "hedge_h.png",
+    "size": [
+      64,
+      72
+    ],
+    "origin": [
+      32,
+      64
+    ]
+  },
+  "hedge_v": {
+    "texture": "hedge_v.png",
+    "size": [
+      40,
+      96
+    ],
+    "origin": [
+      20,
+      88
+    ]
+  },
+  "bench": {
+    "texture": "bench.png",
+    "size": [
+      136,
+      80
+    ],
+    "origin": [
+      68,
+      70
+    ]
+  },
+  "lamp_post": {
+    "texture": "lamp_post.png",
+    "size": [
+      48,
+      168
+    ],
+    "origin": [
+      24,
+      158
+    ]
+  },
+  "fence_h": {
+    "texture": "fence_h.png",
+    "size": [
+      64,
+      72
+    ],
+    "origin": [
+      32,
+      64
+    ]
+  },
+  "fence_v": {
+    "texture": "fence_v.png",
+    "size": [
+      24,
+      96
+    ],
+    "origin": [
+      12,
+      88
+    ]
+  },
+  "gate_closed": {
+    "texture": "gate_closed.png",
+    "size": [
+      128,
+      80
+    ],
+    "origin": [
+      64,
+      72
+    ]
+  },
+  "gate_open": {
+    "texture": "gate_open.png",
+    "size": [
+      128,
+      80
+    ],
+    "origin": [
+      64,
+      72
+    ]
+  },
+  "notice_board": {
+    "texture": "notice_board.png",
+    "size": [
+      104,
+      120
+    ],
+    "origin": [
+      52,
+      110
+    ]
+  },
+  "trash_bin": {
+    "texture": "trash_bin.png",
+    "size": [
+      44,
+      60
+    ],
+    "origin": [
+      22,
+      54
+    ]
+  },
+  "bike_rack": {
+    "texture": "bike_rack.png",
+    "size": [
+      136,
+      64
+    ],
+    "origin": [
+      68,
+      56
+    ]
+  },
+  "picnic_table": {
+    "texture": "picnic_table.png",
+    "size": [
+      136,
+      96
+    ],
+    "origin": [
+      68,
+      84
+    ]
+  },
+  "flag_pole": {
+    "texture": "flag_pole.png",
+    "size": [
+      72,
+      232
+    ],
+    "origin": [
+      36,
+      220
+    ]
+  },
+  "vending_machine": {
+    "texture": "vending_machine.png",
+    "size": [
+      72,
+      120
+    ],
+    "origin": [
+      36,
+      110
+    ]
+  },
+  "basketball_hoop": {
+    "texture": "basketball_hoop.png",
+    "size": [
+      96,
+      200
+    ],
+    "origin": [
+      48,
+      190
+    ]
+  },
+  "building_main_hall": {
+    "texture": "building_main_hall.png",
+    "size": [
+      1024,
+      518
+    ],
+    "origin": [
+      0,
+      518
+    ]
+  },
+  "building_gym": {
+    "texture": "building_gym.png",
+    "size": [
+      704,
+      390
+    ],
+    "origin": [
+      0,
+      390
+    ]
+  },
+  "building_dorm_east": {
+    "texture": "building_dorm_east.png",
+    "size": [
+      640,
+      416
+    ],
+    "origin": [
+      0,
+      416
+    ]
+  }
+}

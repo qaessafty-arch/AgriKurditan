@@ -1,0 +1,58 @@
+extends Node
+## Headless test runner. Exit code 0 = all passed.
+##   godot --headless res://tests/run_tests.tscn [-- --filter=name]
+
+const DIR := "res://tests/unit/"
+
+
+func _ready() -> void:
+	# Every test run uses a scratch save, so tests that start the real game
+	# can never overwrite a player's progress.
+	GameState.save_path = "user://test_afterbell_save.json"
+	GameState.delete_save()
+	var filter := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--filter="):
+			filter = a.trim_prefix("--filter=")
+	var files: PackedStringArray = []
+	for f in DirAccess.get_files_at(DIR):
+		if f.begins_with("test_") and f.ends_with(".gd"):
+			files.append(f)
+	files.sort()
+	var total := 0
+	var failed := 0
+	var all_failures: PackedStringArray = []
+	var started := Time.get_ticks_msec()
+	for f in files:
+		var script: GDScript = load(DIR + f)
+		if script == null:
+			all_failures.append("%s: failed to load" % f)
+			failed += 1
+			continue
+		var methods: Array[String] = []
+		for m in script.get_script_method_list():
+			var mname: String = m["name"]
+			if mname.begins_with("test_") and not methods.has(mname) and (filter == "" or (f + ":" + mname).contains(filter)):
+				methods.append(mname)
+		for mname in methods:
+			var tc: TestCase = script.new()
+			tc.name = f.get_basename()
+			add_child(tc)
+			tc.current_test = "%s:%s" % [f.get_basename(), mname]
+			await tc.before_each()
+			await tc.call(mname)
+			await tc.after_each()
+			total += 1
+			if tc.failures.is_empty():
+				print("  PASS ", tc.current_test)
+			else:
+				failed += 1
+				print("  FAIL ", tc.current_test)
+				for msg in tc.failures:
+					print("       ", msg)
+				all_failures.append_array(tc.failures)
+			tc.queue_free()
+			await get_tree().process_frame
+	print("\n%d tests, %d failed (%.1fs)" % [total, failed, (Time.get_ticks_msec() - started) / 1000.0])
+	GameState.delete_save()
+	get_tree().quit(0 if failed == 0 else 1)
