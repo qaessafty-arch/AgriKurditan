@@ -27,6 +27,10 @@ const SCHEMA := {
 	"graphics/quality": ["medium", ["low", "medium", "high"]],
 	"graphics/resolution_scale": [0.8, 0.5, 1.0],
 	"graphics/fps_cap": [60, [30, 60]],
+	"ui/reduced_motion": [false],
+	"ui/high_contrast": [false],
+	"gameplay/camera_shake": [1.0, 0.0, 1.0],
+	"gameplay/aim_assist": [1.0, 0.0, 1.0],
 }
 
 const HAPTIC_MS := {"light": 12, "medium": 25, "heavy": 45}
@@ -159,6 +163,11 @@ func touch_controls_visible() -> bool:
 		"off":
 			return false
 	return DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+
+
+## True when the player asked for less motion. Effects read this directly.
+func reduced_motion() -> bool:
+	return get_value("ui/reduced_motion")
 
 
 func apply() -> void:

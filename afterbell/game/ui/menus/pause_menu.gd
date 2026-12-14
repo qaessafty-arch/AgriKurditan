@@ -37,9 +37,9 @@ func _ready() -> void:
 	var title := UITheme.label("Paused", UITheme.FONT_TITLE, UITheme.MUSTARD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_main.add_child(title)
-	_add_button("Resume", func(): resume_requested.emit())
+	_add_button("Resume", func(): resume_requested.emit(), UIButton.Variant.PRIMARY)
 	_add_button("Settings", _open_settings)
-	_add_button("Restart slice", func(): quit_requested.emit())
+	_add_button("Main menu", func(): quit_requested.emit())
 
 	_settings = SettingsPanel.new()
 	_settings.allow_layout_edit = true
@@ -55,10 +55,8 @@ func _ready() -> void:
 	(_main.get_child(1) as Button).grab_focus.call_deferred()
 
 
-func _add_button(text: String, cb: Callable) -> void:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(0, 72)
+func _add_button(text: String, cb: Callable, kind := UIButton.Variant.SECONDARY) -> void:
+	var b := UIButton.new(text, kind)
 	b.pressed.connect(cb)
 	_main.add_child(b)
 

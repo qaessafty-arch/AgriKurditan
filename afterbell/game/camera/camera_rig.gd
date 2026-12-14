@@ -106,7 +106,10 @@ func kick_fov(amount: float) -> void:
 ## Adds camera shake (0..1). Shake falls off quickly and scales with
 ## trauma squared, so small hits stay subtle.
 func add_shake(amount: float) -> void:
-	_trauma = clampf(_trauma + amount, 0.0, 1.0)
+	if Settings.reduced_motion():
+		return
+	var strength: float = Settings.get_value("gameplay/camera_shake")
+	_trauma = clampf(_trauma + amount * strength, 0.0, 1.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:

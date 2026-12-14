@@ -6,6 +6,10 @@ const DIR := "res://tests/unit/"
 
 
 func _ready() -> void:
+	# Every test run uses a scratch save, so tests that start the real game
+	# can never overwrite a player's progress.
+	GameState.save_path = "user://test_afterbell_save.json"
+	GameState.delete_save()
 	var filter := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--filter="):
@@ -50,4 +54,5 @@ func _ready() -> void:
 			tc.queue_free()
 			await get_tree().process_frame
 	print("\n%d tests, %d failed (%.1fs)" % [total, failed, (Time.get_ticks_msec() - started) / 1000.0])
+	GameState.delete_save()
 	get_tree().quit(0 if failed == 0 else 1)

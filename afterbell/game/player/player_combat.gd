@@ -117,7 +117,10 @@ func _start(idx: int) -> void:
 		var wish := player.wish_direction()
 		if wish.length() > 0.3:
 			facing = wish.normalized()
-		facing = CombatResolver.soft_aim(player.global_position, facing, SOFT_AIM_RANGE, SOFT_AIM_ARC, cands)
+		# Aim assist scales the soft-aim cone; 0 turns it off entirely.
+		var assist: float = Settings.get_value("gameplay/aim_assist")
+		if assist > 0.01:
+			facing = CombatResolver.soft_aim(player.global_position, facing, SOFT_AIM_RANGE, SOFT_AIM_ARC * assist, cands)
 	_aim = facing
 	player.facing = facing
 	player.velocity = Vector3(facing.x * a.lunge, player.velocity.y, facing.z * a.lunge)

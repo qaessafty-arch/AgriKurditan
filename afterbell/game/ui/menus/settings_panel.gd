@@ -27,6 +27,11 @@ const ROWS := [
 	["controls/joystick_mode", "Joystick", "choice", ["floating", "fixed"]],
 	["controls/joystick_deadzone", "Stick dead zone", "slider"],
 	["controls/haptics", "Vibration", "toggle"],
+	["Accessibility"],
+	["ui/reduced_motion", "Reduced motion", "toggle"],
+	["gameplay/camera_shake", "Camera shake", "slider"],
+	["ui/high_contrast", "High-contrast panels", "toggle"],
+	["gameplay/aim_assist", "Aim assist strength", "slider"],
 	["Interface"],
 	["ui/text_scale", "Text size", "slider"],
 ]

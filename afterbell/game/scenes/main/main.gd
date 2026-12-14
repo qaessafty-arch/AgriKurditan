@@ -33,7 +33,7 @@ var _met_hollows := false
 
 
 func _ready() -> void:
-	GameState.new_game()
+	GameState.start_session(GameState.resume_requested)
 	director = CombatDirector.new()
 	director.name = "CombatDirector"
 	add_child(director)
@@ -82,7 +82,7 @@ func _ready() -> void:
 
 	_setup_portal_view()
 	dims.set_dimension(&"academy")
-	Events.shards_changed.emit(0, GameState.SHARDS_TOTAL)
+	Events.shards_changed.emit(GameState.shards.size(), GameState.SHARDS_TOTAL)
 	Events.objective_changed.emit(GameState.objective_text())
 	get_tree().root.focus_exited.connect(func() -> void:
 		if hud:
@@ -101,6 +101,8 @@ func _build_dimension(dim: StringName) -> void:
 	root.add_child(portal)
 	portal.position = PORTAL_POS
 	portal.setup(dim, b.mats, dim == &"veil")
+	if dim == &"academy" and GameState.portal_awakened:
+		portal.awaken()   # resumed game: the ring is already open
 	portal.traversed.connect(_on_portal_traversed)
 	if portal.awaken_point:
 		portal.awaken_point.interacted.connect(func(_p: Player) -> void: _awaken_portal(portal))
@@ -110,7 +112,10 @@ func _build_dimension(dim: StringName) -> void:
 		motes.position = Vector3(0, 4, 0)
 		root.add_child(motes)
 		for i in b.shard_spots.size():
-			var s := EchoShard.create(StringName("shard_%d" % i))
+			var shard_id := StringName("shard_%d" % i)
+			if GameState.shards.has(shard_id):
+				continue   # already recovered in an earlier session
+			var s := EchoShard.create(shard_id)
 			root.add_child(s)
 			s.global_position = b.shard_spots[i]
 		for n in get_tree().get_nodes_in_group("veil_float"):
@@ -280,7 +285,7 @@ func _toggle_pause() -> void:
 	pause_menu.resume_requested.connect(_resume)
 	pause_menu.quit_requested.connect(func() -> void:
 		get_tree().paused = false
-		get_tree().reload_current_scene())
+		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH))
 	pause_menu.edit_layout_requested.connect(func() -> void:
 		_resume()
 		hud.set_editing(true))

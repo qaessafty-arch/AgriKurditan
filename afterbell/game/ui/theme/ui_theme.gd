@@ -28,6 +28,11 @@ static func panel_box(color: Color = PANEL, radius: int = RADIUS, border: Color 
 	sb.set_corner_radius_all(radius)
 	sb.border_color = border
 	sb.set_border_width_all(2)
+	if Settings.get_value("ui/high_contrast"):
+		# Opaque panels with a clear edge, for readability.
+		sb.bg_color = Color(color.r, color.g, color.b, maxf(color.a, 0.97))
+		sb.border_color = Color(1, 1, 1, 0.55)
+		sb.set_border_width_all(3)
 	sb.content_margin_left = 16
 	sb.content_margin_right = 16
 	sb.content_margin_top = 10
@@ -38,7 +43,7 @@ static func panel_box(color: Color = PANEL, radius: int = RADIUS, border: Color 
 static func build(text_scale: float = 1.0) -> Theme:
 	var t := Theme.new()
 	t.default_font_size = int(FONT_BODY * text_scale)
-	t.set_color("font_color", "Label", CREAM)
+	t.set_color("font_color", "Label", Color.WHITE if Settings.get_value("ui/high_contrast") else CREAM)
 	t.set_color("font_outline_color", "Label", INK)
 	t.set_constant("outline_size", "Label", 0)
 	t.set_stylebox("panel", "PanelContainer", panel_box())

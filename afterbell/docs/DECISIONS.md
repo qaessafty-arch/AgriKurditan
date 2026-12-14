@@ -32,3 +32,8 @@ Decisions made where the brief left details open. Newest last.
 | D26 | 2026-12-14 | Attack tokens (max 2 attackers) and a 0.6 s telegraph on every Hollow attack | Fair, readable fights on a small screen with thumbs. |
 | D27 | 2026-12-14 | Being downed resets the encounter and respawns at the portal; no game over | Single-player slice; keeps retries quick. Revisit with checkpoints and saves (milestone 5). |
 | D28 | 2026-12-14 | Hollows wear the cloak outfit, hood up, in a shadow-glass shader | Reads as an original spectral enemy and reuses the shared skeleton and animations. |
+| D29 | 2026-12-14 | Theme registry as data (`themes/theme_registry.gd`); dimensions only add accents | Keeps twelve worlds to one UI system, as the directive asks. Planned dimensions are documented, not reachable. |
+| D30 | 2026-12-14 | Title shows only working sections; Continue first when a save exists | No button leads to an empty page. Matches the directive's "no decorative control". |
+| D31 | 2026-12-14 | Local JSON save, autosave on objective change, resume in the courtyard | Works offline. Exact position is not saved; the slice is small enough that restarting the current objective is clear. |
+| D32 | 2026-12-14 | Accessibility settings change behaviour directly (motion, shake, contrast, aim assist) | The directive requires settings that actually affect the game. Subtitles, colour assist and language wait for their content. |
+| D33 | 2026-12-14 | Component named `UIButton`, not `MenuButton` | Godot already has a built-in `MenuButton`; the name would shadow it. |

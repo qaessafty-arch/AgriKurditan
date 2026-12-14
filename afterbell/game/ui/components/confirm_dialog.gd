@@ -1,0 +1,48 @@
+class_name ConfirmDialog
+extends PanelContainer
+## A modal question with two answers. The safe answer (cancel) has focus by
+## default, so pressing Enter or A on a controller never erases anything by
+## accident. The dialog does not decide anything itself: it emits.
+
+signal confirmed
+signal cancelled
+
+var _cancel: UIButton
+var _confirm: UIButton
+
+
+func setup(title_text: String, message: String, confirm_text: String, cancel_text: String, destructive := false) -> void:
+	add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.08, 0.075, 0.11, 0.98), 20))
+	custom_minimum_size = Vector2(560, 0)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 16)
+	add_child(box)
+	box.add_child(UITheme.label(title_text, UITheme.FONT_TITLE, UITheme.MUSTARD))
+	var body := UITheme.label(message, UITheme.FONT_BODY, UITheme.CREAM)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(body)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	_cancel = UIButton.new(cancel_text, UIButton.Variant.PRIMARY)
+	_cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cancel.pressed.connect(cancel)
+	row.add_child(_cancel)
+	_confirm = UIButton.new(confirm_text, UIButton.Variant.SECONDARY)
+	_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if destructive:
+		_confirm.add_theme_color_override("font_color", UITheme.RED)
+	_confirm.pressed.connect(confirm)
+	row.add_child(_confirm)
+
+
+func focus_default() -> void:
+	_cancel.grab_focus.call_deferred()
+
+
+func confirm() -> void:
+	confirmed.emit()
+
+
+func cancel() -> void:
+	cancelled.emit()
