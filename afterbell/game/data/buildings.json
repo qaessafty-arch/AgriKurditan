@@ -1,0 +1,28 @@
+{
+  "_doc": "Building specs. Read by tools/artgen (art) and by the game (footprint, doors). Units are tiles (64 px). w x d is the ground footprint; wall_h is the visible front wall height. Door x is measured from the building's left edge.",
+  "main_hall": {
+    "name": "Wexmoor Academy - Main Hall",
+    "w": 16, "d": 6, "wall_h": 3, "floors": 2,
+    "wall": "brick", "roof": "slate",
+    "cupola": true, "extra_top": 1.5,
+    "chimneys": [2.5, 13.5],
+    "sign": "WEXMOOR ACADEMY", "sign_x": 8,
+    "doors": [{"id": "main_entrance", "x": 7, "w": 2}]
+  },
+  "gym": {
+    "name": "Halloway Gymnasium",
+    "w": 11, "d": 6, "wall_h": 2.5, "floors": 1,
+    "wall": "plaster", "roof": "teal",
+    "window_w": 40, "window_spacing": 96,
+    "sign": "GYMNASIUM", "sign_x": 5.5,
+    "doors": [{"id": "gym_entrance", "x": 4.5, "w": 2}]
+  },
+  "dorm_east": {
+    "name": "East Dormitory",
+    "w": 10, "d": 5, "wall_h": 3.5, "floors": 3,
+    "wall": "brick", "roof": "red",
+    "chimneys": [2, 8],
+    "sign": "EAST HOUSE", "sign_x": 5,
+    "doors": [{"id": "dorm_east_entrance", "x": 4, "w": 2, "style": "wood"}]
+  }
+}

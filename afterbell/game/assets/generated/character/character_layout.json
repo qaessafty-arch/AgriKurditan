@@ -1,0 +1,84 @@
+{
+  "frame_size": [
+    64,
+    96
+  ],
+  "columns": 8,
+  "feet": [
+    32,
+    92
+  ],
+  "directions": [
+    "down",
+    "up",
+    "side"
+  ],
+  "layers_bottom_to_top": [
+    "shoes",
+    "legs",
+    "torso",
+    "body",
+    "face",
+    "hair"
+  ],
+  "hair_styles": [
+    "short",
+    "long",
+    "spiky",
+    "bun",
+    "buzz",
+    "curly"
+  ],
+  "animations": {
+    "idle": {
+      "frames": 4,
+      "fps": 4,
+      "loop": true,
+      "rows": {
+        "down": 0,
+        "up": 1,
+        "side": 2
+      }
+    },
+    "walk": {
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "rows": {
+        "down": 3,
+        "up": 4,
+        "side": 5
+      }
+    },
+    "run": {
+      "frames": 8,
+      "fps": 14,
+      "loop": true,
+      "rows": {
+        "down": 6,
+        "up": 7,
+        "side": 8
+      }
+    },
+    "sneak": {
+      "frames": 8,
+      "fps": 8,
+      "loop": true,
+      "rows": {
+        "down": 9,
+        "up": 10,
+        "side": 11
+      }
+    },
+    "sit": {
+      "frames": 1,
+      "fps": 1,
+      "loop": true,
+      "rows": {
+        "down": 12,
+        "up": 13,
+        "side": 14
+      }
+    }
+  }
+}

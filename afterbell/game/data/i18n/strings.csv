@@ -1,0 +1,70 @@
+keys,en,es
+PROMPT_SIT,SIT,SENTARSE
+PROMPT_STAND,STAND,LEVANTARSE
+PROMPT_READ,READ,LEER
+PROMPT_OPEN,OPEN,ABRIR
+PROMPT_CLOSE,CLOSE,CERRAR
+PROMPT_USE,USE,USAR
+PROMPT_TALK,TALK,HABLAR
+MSG_GATE_BLOCKED,Someone is standing in the gateway.,Hay alguien en la entrada.
+NOTICE_TITLE,Wexmoor Academy - Notices,Academia Wexmoor - Avisos
+NOTICE_BODY,"Welcome, new students! Term starts today. Report to the gymnasium for orientation. Lost property: see the caretaker. Skateboards are NOT permitted on the quad. - Headmistress Thorne","¡Bienvenidos, nuevos alumnos! El trimestre empieza hoy. Presentaos en el gimnasio para la orientación. Objetos perdidos: hablad con el conserje. Prohibido patinar en el patio. - Directora Thorne"
+OBJ_READ_NOTICE,Read the notice board on the quad,Lee el tablón de anuncios del patio
+OBJ_FIND_GYM,Find the gymnasium,Encuentra el gimnasio
+OBJ_SIT_BENCH,Orientation is late. Sit on a bench and wait,La orientación se retrasa. Siéntate en un banco a esperar
+MSG_TUTORIAL_DONE_TITLE,Settling in,Adaptándote
+MSG_TUTORIAL_DONE,You know your way around the grounds. Explore Wexmoor at your own pace.,Ya conoces el recinto. Explora Wexmoor a tu ritmo.
+MSG_GYM_LOCKED,The gym doors are shut. A note says orientation is delayed.,Las puertas del gimnasio están cerradas. Una nota dice que la orientación se retrasa.
+DAY_MON,MON,LUN
+DAY_TUE,TUE,MAR
+DAY_WED,WED,MIÉ
+DAY_THU,THU,JUE
+DAY_FRI,FRI,VIE
+DAY_SAT,SAT,SÁB
+DAY_SUN,SUN,DOM
+HINT_TAP_TO_CLOSE,Tap to close,Toca para cerrar
+BTN_RUN,RUN,CORRER
+BTN_SNEAK,SNEAK,SIGILO
+BTN_RESET,Reset,Restablecer
+BTN_DONE,Done,Hecho
+BTN_BACK,Back,Volver
+BTN_RESUME,Resume,Continuar
+BTN_QUIT_TITLE,Quit to title,Salir al título
+BTN_NEW_GAME,New game,Nueva partida
+BTN_QUIT,Quit,Salir
+LAYOUT_EDIT_HINT,Drag the controls where you want them.,Arrastra los controles donde quieras.
+MENU_SETTINGS,Settings,Ajustes
+MENU_PAUSED,Paused,Pausa
+SET_SECTION_AUDIO,AUDIO,AUDIO
+SET_SECTION_DISPLAY,DISPLAY,PANTALLA
+SET_SECTION_CONTROLS,CONTROLS,CONTROLES
+SET_SECTION_GAME,GAME,JUEGO
+SET_MASTER,Master volume,Volumen general
+SET_MUSIC,Music volume,Volumen de música
+SET_SFX,Effects volume,Volumen de efectos
+SET_TEXT_SIZE,Text size,Tamaño del texto
+SET_SUBTITLES,Subtitles,Subtítulos
+SET_QUALITY,Graphics quality,Calidad gráfica
+SET_RES_SCALE,Resolution scale,Escala de resolución
+SET_TOUCH,Touch controls,Controles táctiles
+SET_BUTTON_SIZE,Button size,Tamaño de botones
+SET_JOYSTICK,Joystick,Joystick
+SET_DEADZONE,Joystick dead zone,Zona muerta del joystick
+SET_SENSITIVITY,Movement sensitivity,Sensibilidad de movimiento
+SET_AUTO_RUN,Run at full tilt,Correr al inclinar a tope
+SET_HAPTICS,Vibration,Vibración
+SET_LANGUAGE,Language,Idioma
+SET_EDIT_LAYOUT,Move controls,Mover controles
+SET_RESET_ALL,Reset all,Restablecer todo
+OPT_LOW,Low,Baja
+OPT_MEDIUM,Medium,Media
+OPT_HIGH,High,Alta
+OPT_AUTO,Automatic,Automático
+OPT_ON,On,Activado
+OPT_OFF,Off,Desactivado
+OPT_FLOATING,Floating,Flotante
+OPT_FIXED,Fixed,Fijo
+OPT_EN,English,English
+OPT_ES,Español,Español
+MAP_CAMPUS,Wexmoor Academy,Academia Wexmoor
+TITLE_TAGLINE,School's out. The trouble isn't.,Se acabaron las clases. Los líos no.

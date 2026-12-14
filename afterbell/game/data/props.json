@@ -1,0 +1,32 @@
+{
+  "_doc": "Gameplay data for props: collision footprint relative to the art origin (ground contact point), in pixels. rect = [x, y, w, h]; circle = [x, y, r]. Optional interaction block. The art itself comes from assets/generated/props.",
+  "tree_oak": {"footprint": {"circle": [0, -4, 13]}},
+  "tree_autumn": {"footprint": {"circle": [0, -4, 13]}},
+  "tree_pine": {"footprint": {"circle": [0, -4, 12]}},
+  "bush": {"footprint": {"rect": [-30, -16, 60, 18]}},
+  "bush_flower": {"footprint": {"rect": [-30, -16, 60, 18]}},
+  "hedge_h": {"footprint": {"rect": [-32, -22, 64, 22]}},
+  "hedge_v": {"footprint": {"rect": [-15, -66, 30, 66]}},
+  "bench": {
+    "footprint": {"rect": [-60, -30, 120, 24]},
+    "interaction": {"kind": "seat", "prompt": "PROMPT_SIT", "icon": "sit", "seats": [[-30, -14], [30, -14]], "facing": "down", "reach": [-64, -36, 128, 56]}
+  },
+  "lamp_post": {"footprint": {"circle": [0, -4, 7]}},
+  "fence_h": {"footprint": {"rect": [-32, -10, 64, 10]}},
+  "fence_v": {"footprint": {"rect": [-5, -64, 10, 64]}},
+  "notice_board": {
+    "footprint": {"rect": [-44, -12, 88, 12]},
+    "interaction": {"kind": "read", "prompt": "PROMPT_READ", "icon": "read", "reach": [-52, -8, 104, 56]}
+  },
+  "trash_bin": {"footprint": {"circle": [0, -6, 14]}},
+  "bike_rack": {"footprint": {"rect": [-62, -14, 124, 14]}},
+  "picnic_table": {"footprint": {"rect": [-62, -60, 124, 56]}},
+  "flag_pole": {"footprint": {"circle": [0, -6, 12]}},
+  "vending_machine": {"footprint": {"rect": [-30, -22, 60, 22]}},
+  "basketball_hoop": {"footprint": {"circle": [0, -4, 8]}},
+  "gate": {
+    "footprint": {"rect": [-64, -10, 128, 10]},
+    "posts": [{"rect": [-70, -10, 12, 10]}, {"rect": [58, -10, 12, 10]}],
+    "interaction": {"kind": "gate", "prompt": "PROMPT_OPEN", "prompt_close": "PROMPT_CLOSE", "icon": "door", "reach": [-64, -72, 128, 144]}
+  }
+}

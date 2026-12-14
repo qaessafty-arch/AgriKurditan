@@ -1,0 +1,100 @@
+class_name UITheme
+## Builds the game's UI Theme in code from a small set of tokens, so text
+## size and colours stay consistent everywhere and follow the text-size
+## setting.
+
+const INK := Color("26222c")
+const PANEL := Color(0.105, 0.098, 0.141, 0.86)
+const PANEL_LIGHT := Color(0.18, 0.17, 0.23, 0.92)
+const CREAM := Color("f0e4c8")
+const MUSTARD := Color("d9a441")
+const TEAL := Color("2f7f7a")
+const RED := Color("c4463c")
+const HEALTH := Color("d45a4a")
+const STAMINA := Color("e2b54a")
+const MUTED := Color(0.94, 0.89, 0.78, 0.6)
+
+const FONT_BODY := 22
+const FONT_SMALL := 18
+const FONT_TITLE := 34
+const RADIUS := 14
+
+
+static func panel_box(color: Color = PANEL, radius: int = RADIUS, border: Color = Color(1, 1, 1, 0.08)) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.set_corner_radius_all(radius)
+	sb.border_color = border
+	sb.set_border_width_all(2)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	return sb
+
+
+static func build(text_scale: float = 1.0) -> Theme:
+	var t := Theme.new()
+	t.default_font_size = int(FONT_BODY * text_scale)
+	t.set_color("font_color", "Label", CREAM)
+	t.set_color("font_outline_color", "Label", INK)
+	t.set_constant("outline_size", "Label", 0)
+	t.set_stylebox("panel", "PanelContainer", panel_box())
+	t.set_stylebox("panel", "Panel", panel_box())
+
+	var normal := panel_box(PANEL_LIGHT, 12)
+	normal.content_margin_top = 14
+	normal.content_margin_bottom = 14
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.24, 0.22, 0.3, 0.95)
+	hover.border_color = MUSTARD
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = TEAL
+	var focus := normal.duplicate() as StyleBoxFlat
+	focus.border_color = MUSTARD
+	focus.set_border_width_all(3)
+	focus.draw_center = false
+	for type in ["Button", "OptionButton", "CheckButton"]:
+		t.set_stylebox("normal", type, normal)
+		t.set_stylebox("hover", type, hover)
+		t.set_stylebox("pressed", type, pressed)
+		t.set_stylebox("focus", type, focus)
+		t.set_stylebox("disabled", type, normal)
+		t.set_color("font_color", type, CREAM)
+		t.set_color("font_hover_color", type, Color.WHITE)
+		t.set_color("font_pressed_color", type, Color.WHITE)
+		t.set_color("font_focus_color", type, Color.WHITE)
+		t.set_font_size("font_size", type, int(FONT_BODY * text_scale))
+
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(1, 1, 1, 0.15)
+	track.set_corner_radius_all(6)
+	track.content_margin_top = 6
+	track.content_margin_bottom = 6
+	var fill := track.duplicate() as StyleBoxFlat
+	fill.bg_color = MUSTARD
+	t.set_stylebox("slider", "HSlider", track)
+	t.set_stylebox("grabber_area", "HSlider", fill)
+	t.set_stylebox("grabber_area_highlight", "HSlider", fill)
+	t.set_icon("grabber", "HSlider", _dot(28, CREAM))
+	t.set_icon("grabber_highlight", "HSlider", _dot(28, Color.WHITE))
+	return t
+
+
+static func _dot(size: int, color: Color) -> Texture2D:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var c := Vector2(size, size) / 2.0
+	for y in size:
+		for x in size:
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(c)
+			var a := clampf(size / 2.0 - d, 0.0, 1.0)
+			img.set_pixel(x, y, Color(color, a))
+	return ImageTexture.create_from_image(img)
+
+
+static func label(text: String, size: int = FONT_BODY, color: Color = CREAM) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", int(size * float(Settings.get_value("ui/text_scale"))))
+	l.add_theme_color_override("font_color", color)
+	return l
