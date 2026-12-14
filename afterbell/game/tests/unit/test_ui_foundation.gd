@@ -24,9 +24,9 @@ func test_every_dimension_documents_its_identity() -> void:
 		assert_true(d.status in [ThemeRegistry.STATUS_BUILT, ThemeRegistry.STATUS_PLANNED], "%s has bad status" % id)
 
 
-func test_only_academy_is_built() -> void:
+func test_every_dimension_is_built() -> void:
 	for id in ThemeRegistry.dimension_ids():
-		assert_eq(ThemeRegistry.is_built(id), id == &"academy", "%s built flag" % id)
+		assert_true(ThemeRegistry.is_built(id), "%s built flag" % id)
 
 
 func test_global_identity_is_complete() -> void:
@@ -44,6 +44,11 @@ func test_title_hides_unbuilt_sections() -> void:
 	assert_eq(items, ["new", "settings", "credits"], "no save: no Continue")
 	for banned in ["chapters", "dimensions", "multiplayer", "character", "weapons", "skills", "collection"]:
 		assert_false(items.has(banned), "%s must not appear before it is built" % banned)
+
+
+func test_chapters_appear_once_unlocked() -> void:
+	assert_true(TitleScreen.menu_items(true, true).has("chapters"), "chapter select after chapter 1")
+	assert_false(TitleScreen.menu_items(true, false).has("chapters"), "hidden before")
 
 
 func test_continue_is_first_when_a_save_exists() -> void:

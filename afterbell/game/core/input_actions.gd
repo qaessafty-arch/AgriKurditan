@@ -20,6 +20,8 @@ const PAUSE := &"pause"
 const ATTACK := &"attack"
 const POWER := &"power"
 const LOCK := &"lock_on"
+const POWER2 := &"power2"
+const ULT := &"ultimate"
 
 
 static func register() -> void:
@@ -38,6 +40,8 @@ static func register() -> void:
 	_add(INTERACT, [KEY_E, KEY_ENTER], [JOY_BUTTON_Y])
 	_add(ATTACK, [KEY_J], [JOY_BUTTON_X])   # real mouse clicks: PlayerCombat
 	_add(POWER, [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])
+	_add(POWER2, [KEY_T], [], [[JOY_AXIS_TRIGGER_LEFT, 1.0]])
+	_add(ULT, [KEY_G], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]])
 	_add(LOCK, [KEY_TAB], [JOY_BUTTON_RIGHT_STICK], [], [MOUSE_BUTTON_MIDDLE])
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 

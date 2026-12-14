@@ -9,6 +9,7 @@ extends Node3D
 const SPAWN := Vector3(0, 0.05, 19.0)
 const PORTAL_POS := Vector3.ZERO
 const BLINK_COLOR := Color(0.45, 0.8, 1.0)
+const CHAPTER_GATE_POS := Vector3(5.5, 0.05, 12.0)
 const VEIL_RESPAWN := Vector3(0, 0.1, 3.2)
 ## Hollow posts in the Veil: two guard the arcade shard, two the north lawns.
 const HOLLOW_POSTS := [Vector3(-17.0, 0.05, -3.0), Vector3(-17.5, 0.05, -9.5), Vector3(8.0, 0.05, -11.0), Vector3(13.0, 0.05, -6.0)]
@@ -20,6 +21,7 @@ var rig: CameraRig
 var hud: HUD
 var overlay: TransitionOverlay
 var pause_menu: PauseMenu
+var chapter_gate: Node3D
 var portal_view: SubViewport
 var portal_cam: Camera3D
 var _floaters: Array[Node3D] = []
@@ -84,6 +86,9 @@ func _ready() -> void:
 	dims.set_dimension(&"academy")
 	Events.shards_changed.emit(GameState.shards.size(), GameState.SHARDS_TOTAL)
 	Events.objective_changed.emit(GameState.objective_text())
+	Events.camera_shake_requested.connect(func(a: float) -> void: rig.add_shake(a))
+	if GameState.objective_key == "OBJ_DONE":
+		_open_chapter_gate()
 	get_tree().root.focus_exited.connect(func() -> void:
 		if hud:
 			hud.release_all())
@@ -192,6 +197,59 @@ func _on_portal_traversed(portal: Portal) -> void:
 			if GameState.shards.size() >= GameState.SHARDS_TOTAL:
 				GameState.objective_key = "OBJ_DONE"
 				hud.toast("You brought the echoes home", 3.0)
+				_open_chapter_gate()
+
+
+## Chapter One ends here: the bell remembers its first echo, and a second
+## gate opens in the courtyard onto the rest of the campaign.
+func _open_chapter_gate() -> void:
+	if chapter_gate:
+		return
+	Campaign.complete_chapter(1)
+	Campaign.chapter = maxi(Campaign.chapter, 2)
+	Campaign.save_to_disk()
+	var accent := DimensionStyles.accent(ChapterData.dimension_of(2))
+	chapter_gate = Node3D.new()
+	chapter_gate.name = "ChapterGate"
+	(dims.roots[&"academy"] as Node3D).add_child(chapter_gate)
+	chapter_gate.global_position = CHAPTER_GATE_POS
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 1.3
+	tm.outer_radius = 1.5
+	tm.rings = 48
+	ring.mesh = tm
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = accent
+	mat.emission_enabled = true
+	mat.emission = accent
+	mat.emission_energy_multiplier = 3.0
+	ring.material_override = mat
+	ring.rotation.x = PI * 0.5
+	ring.position.y = 1.8
+	chapter_gate.add_child(ring)
+	var parts := VFX.portal_particles(accent)
+	parts.position.y = 1.8
+	chapter_gate.add_child(parts)
+	var it := Interactable.create("Chapter Two", 2.2, 3.0)
+	chapter_gate.add_child(it)
+	it.interacted.connect(func(_p: Player) -> void: _enter_chapter_two(accent))
+	VFX.flash(self, CHAPTER_GATE_POS + Vector3.UP * 1.8, accent, 8.0, 0.6)
+	hud.toast("A new gate opens by the fountain: Chapter Two awaits", 3.5)
+
+
+func _enter_chapter_two(accent: Color) -> void:
+	if overlay.busy:
+		return
+	player.input_enabled = false
+	hud.release_all()
+	Sfx.play_ui(&"dimension_shift")
+	overlay.play(accent)
+	await overlay.midpoint
+	GameState.save_to_disk()
+	Campaign.chapter = maxi(Campaign.chapter, 2)
+	get_tree().change_scene_to_file(Chapter.SCENE_PATH)
 
 
 func _on_blinked(from: Vector3, to: Vector3) -> void:

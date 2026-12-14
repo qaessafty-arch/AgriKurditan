@@ -4,9 +4,9 @@ extends RefCounted
 ##
 ## The global identity is shared by every screen. Each dimension supplies
 ## only its accents, palette, materials, lighting and VFX, so a new world
-## never restyles the menus. Dimensions with status "planned" are documented
-## here so the art direction is recorded, but they are not built yet and
-## must not be reachable from any screen.
+## never restyles the menus. All twelve dimensions are built: the Academy
+## by AcademyBuilder (Chapter 1) and the other eleven by DimensionBuilder
+## from DimensionStyles (Chapters 2-12).
 ##
 ## Colours are hex strings without "#". The global palette is read from
 ## UITheme so the two cannot drift apart.
@@ -24,7 +24,7 @@ const DIMENSIONS := {
 		"vfx": "Blue echo rings, dust motes in sunlight",
 	},
 	"echo_realm": {
-		"name": "Echo Realm", "status": STATUS_PLANNED,
+		"name": "Echo Realm", "status": STATUS_BUILT,
 		"direction": "Ethereal surrealism", "identity": "Indigo, violet, silver",
 		"primary": "1d1b3a", "secondary": "b9b6d6", "accent": "9a86e6", "background": "0d0b1f",
 		"materials": "Translucent crystal, fog, silver filigree",
@@ -32,7 +32,7 @@ const DIMENSIONS := {
 		"vfx": "Drifting echo afterimages, slow ripples",
 	},
 	"lost_garden": {
-		"name": "Lost Garden", "status": STATUS_PLANNED,
+		"name": "Lost Garden", "status": STATUS_BUILT,
 		"direction": "Organic ancient fantasy", "identity": "Forest green, stone, gold",
 		"primary": "1f3b2b", "secondary": "8a8068", "accent": "d1a548", "background": "0f1a13",
 		"materials": "Moss-covered stone, roots, wet leaves",
@@ -40,7 +40,7 @@ const DIMENSIONS := {
 		"vfx": "Pollen and fireflies, slow gold pulses",
 	},
 	"shattered_halls": {
-		"name": "Shattered Halls", "status": STATUS_PLANNED,
+		"name": "Shattered Halls", "status": STATUS_BUILT,
 		"direction": "Geometric brutalism", "identity": "Ivory, black, muted gold",
 		"primary": "111111", "secondary": "ece6d6", "accent": "b89a5a", "background": "0b0b0b",
 		"materials": "Board-marked concrete, black steel, gold inlay",
@@ -48,7 +48,7 @@ const DIMENSIONS := {
 		"vfx": "Sharp shard fractures, minimal particles",
 	},
 	"forgotten_underground": {
-		"name": "Forgotten Underground", "status": STATUS_PLANNED,
+		"name": "Forgotten Underground", "status": STATUS_BUILT,
 		"direction": "Industrial dark fantasy", "identity": "Iron, charcoal, amber",
 		"primary": "3a3d42", "secondary": "26282b", "accent": "d98a2b", "background": "141517",
 		"materials": "Riveted iron, wet brick, rust",
@@ -56,7 +56,7 @@ const DIMENSIONS := {
 		"vfx": "Sparks, steam, drifting embers",
 	},
 	"city_without_sun": {
-		"name": "City Without Sun", "status": STATUS_PLANNED,
+		"name": "City Without Sun", "status": STATUS_BUILT,
 		"direction": "Cinematic noir", "identity": "Midnight blue, rain, warm light",
 		"primary": "142338", "secondary": "7d8fa3", "accent": "f2b766", "background": "080d16",
 		"materials": "Wet asphalt, neon-free brick, frosted glass",
@@ -64,7 +64,7 @@ const DIMENSIONS := {
 		"vfx": "Rain streaks, reflections on wet ground",
 	},
 	"crimson_frontier": {
-		"name": "Crimson Frontier", "status": STATUS_PLANNED,
+		"name": "Crimson Frontier", "status": STATUS_BUILT,
 		"direction": "Dark epic fantasy", "identity": "Oxide red, ash, bronze",
 		"primary": "6b2a1f", "secondary": "9b9088", "accent": "b8793a", "background": "1a0e0b",
 		"materials": "Weathered oxide metal, ash-grey earth, bronze",
@@ -72,7 +72,7 @@ const DIMENSIONS := {
 		"vfx": "Drifting ash, heat shimmer",
 	},
 	"silent_archive": {
-		"name": "Silent Archive", "status": STATUS_PLANNED,
+		"name": "Silent Archive", "status": STATUS_BUILT,
 		"direction": "Editorial surrealism", "identity": "Black, ivory, deep red",
 		"primary": "0c0c0d", "secondary": "e9e2d0", "accent": "7a1c1c", "background": "070707",
 		"materials": "Bookcloth, lacquered wood, paper",
@@ -80,7 +80,7 @@ const DIMENSIONS := {
 		"vfx": "Falling pages, slow ink",
 	},
 	"mirror_kingdom": {
-		"name": "Mirror Kingdom", "status": STATUS_PLANNED,
+		"name": "Mirror Kingdom", "status": STATUS_BUILT,
 		"direction": "Reflective royal fantasy", "identity": "Silver, midnight blue",
 		"primary": "1b2740", "secondary": "c7ced8", "accent": "dfe7f0", "background": "0b1220",
 		"materials": "Polished silver, mirror glass, midnight velvet",
@@ -88,7 +88,7 @@ const DIMENSIONS := {
 		"vfx": "Mirror flashes, doubled silhouettes",
 	},
 	"storm_above": {
-		"name": "Storm Above", "status": STATUS_PLANNED,
+		"name": "Storm Above", "status": STATUS_BUILT,
 		"direction": "Atmospheric sky fantasy", "identity": "Storm grey, electric blue",
 		"primary": "3c4550", "secondary": "aab4bf", "accent": "3fa9ff", "background": "1a2026",
 		"materials": "Cloud, stone sky-platforms, wind-worn metal",
@@ -96,7 +96,7 @@ const DIMENSIONS := {
 		"vfx": "Wind streaks, lightning arcs",
 	},
 	"first_gate": {
-		"name": "First Gate", "status": STATUS_PLANNED,
+		"name": "First Gate", "status": STATUS_BUILT,
 		"direction": "Monumental cosmic architecture", "identity": "Fractured monochrome, spectral accents",
 		"primary": "161616", "secondary": "d0d0d0", "accent": "9fe8e0", "background": "0a0a0a",
 		"materials": "Monolithic stone, fractured glass, star-field",
@@ -104,7 +104,7 @@ const DIMENSIONS := {
 		"vfx": "Spectral seams, slow orbit particles",
 	},
 	"curators_domain": {
-		"name": "Curator's Domain", "status": STATUS_PLANNED,
+		"name": "Curator's Domain", "status": STATUS_BUILT,
 		"direction": "Abstract dimensional fusion", "identity": "Controlled combination of all previous identities",
 		"primary": "1c1a20", "secondary": "d9cfbd", "accent": "58c8ff", "background": "100e14",
 		"materials": "Blend of the other worlds' materials, kept to one per room",

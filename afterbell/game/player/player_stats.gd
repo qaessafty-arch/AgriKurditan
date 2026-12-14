@@ -16,6 +16,11 @@ const STAMINA_RECOVER_AT := 30.0
 const ENERGY_REGEN := 9.0
 const ENERGY_DELAY := 1.0
 
+var max_health := MAX_HEALTH
+var max_stamina := MAX_STAMINA
+var max_energy := MAX_ENERGY
+var stamina_regen := STAMINA_REGEN
+var energy_regen := ENERGY_REGEN
 var health := MAX_HEALTH
 var stamina := MAX_STAMINA
 var energy := MAX_ENERGY
@@ -29,13 +34,13 @@ func _physics_process(delta: float) -> void:
 	if _stamina_wait > 0.0:
 		_stamina_wait -= delta
 	else:
-		stamina = minf(MAX_STAMINA, stamina + STAMINA_REGEN * delta)
+		stamina = minf(max_stamina, stamina + stamina_regen * delta)
 		if exhausted and stamina >= STAMINA_RECOVER_AT:
 			exhausted = false
 	if _energy_wait > 0.0:
 		_energy_wait -= delta
 	else:
-		energy = minf(MAX_ENERGY, energy + ENERGY_REGEN * delta)
+		energy = minf(max_energy, energy + energy_regen * delta)
 	if before != [health, stamina, energy]:
 		_emit()
 
@@ -71,7 +76,7 @@ func spend_energy(amount: float) -> bool:
 ## Non-lethal damage (falls) never takes the last point of health; combat
 ## damage can reach 0, which downs the player.
 func damage(amount: float, lethal := false) -> void:
-	health = clampf(health - amount, 0.0 if lethal else minf(1.0, health), MAX_HEALTH)
+	health = clampf(health - amount, 0.0 if lethal else minf(1.0, health), max_health)
 	_emit()
 
 
@@ -80,13 +85,39 @@ func is_down() -> bool:
 
 
 func heal_full() -> void:
-	health = MAX_HEALTH
-	stamina = MAX_STAMINA
-	energy = MAX_ENERGY
+	health = max_health
+	stamina = max_stamina
+	energy = max_energy
 	exhausted = false
 	_emit()
 
 
 func _emit() -> void:
 	changed.emit()
-	Events.player_vitals_changed.emit(health / MAX_HEALTH, stamina / MAX_STAMINA, energy / MAX_ENERGY)
+	Events.player_vitals_changed.emit(health / max_health, stamina / max_stamina, energy / max_energy)
+
+
+## Applies skill-tree bonuses (Campaign) to the maxima and regeneration.
+## Current values keep their fraction of the new maximum.
+func apply_skills(bonus: Dictionary) -> void:
+	var hf := health / max_health
+	var ef := energy / max_energy
+	max_health = MAX_HEALTH + float(bonus.get("max_health", 0.0))
+	max_energy = MAX_ENERGY + float(bonus.get("max_energy", 0.0))
+	stamina_regen = STAMINA_REGEN * (1.0 + float(bonus.get("stamina_regen", 0.0)))
+	energy_regen = ENERGY_REGEN * (1.0 + float(bonus.get("energy_regen", 0.0)))
+	health = hf * max_health
+	energy = ef * max_energy
+	_emit()
+
+
+func heal(amount: float) -> void:
+	if is_down():
+		return
+	health = minf(max_health, health + amount)
+	_emit()
+
+
+func add_energy(amount: float) -> void:
+	energy = minf(max_energy, energy + amount)
+	_emit()

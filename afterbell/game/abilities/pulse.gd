@@ -34,7 +34,7 @@ func _activate() -> bool:
 		var to := target.global_position - center
 		to.y = 0.0
 		var dir := to.normalized() if to.length() > 0.05 else -player.facing
-		var hit := Hit.make(DAMAGE, Hit.Kind.PULSE, player, dir * KNOCKBACK, STAGGER)
+		var hit := Hit.make(DAMAGE * power_mult(), Hit.Kind.PULSE, player, dir * KNOCKBACK, STAGGER)
 		hit.point = target.global_position + Vector3.UP * 1.0
 		if target.call(&"take_hit", hit):
 			count += 1
