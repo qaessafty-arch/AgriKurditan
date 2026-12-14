@@ -27,3 +27,8 @@ Decisions made where the brief left details open. Newest last.
 | D21 | 2026-12-14 | Touch sprint is a toggle; keyboard/gamepad sprint is held | Holding a button while steering and looking is hard with two thumbs. |
 | D22 | 2026-12-14 | Blink destination validation as a pure query class (`BlinkSolver`) | Unit-testable, and reusable on an authoritative server for multiplayer. |
 | D23 | 2026-12-14 | First Android APK is a test build signed with a throwaway debug key | Lets the owner try it now. A release key must be created and kept by the owner, outside the repository, before any store upload. |
+| D24 | 2026-12-14 | Combat rules in a pure `CombatResolver` (cones, radius, lock scoring, damage) | Unit-testable; the same code can validate hits on an authoritative server (spec: never trust the client for combat). |
+| D25 | 2026-12-14 | Unarmed chain plus a Veil palm strike, not weapons | Matches the available CC0 animations and the character; weapons need new animation work. |
+| D26 | 2026-12-14 | Attack tokens (max 2 attackers) and a 0.6 s telegraph on every Hollow attack | Fair, readable fights on a small screen with thumbs. |
+| D27 | 2026-12-14 | Being downed resets the encounter and respawns at the portal; no game over | Single-player slice; keeps retries quick. Revisit with checkpoints and saves (milestone 5). |
+| D28 | 2026-12-14 | Hollows wear the cloak outfit, hood up, in a shadow-glass shader | Reads as an original spectral enemy and reuses the shared skeleton and animations. |

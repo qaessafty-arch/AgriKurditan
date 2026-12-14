@@ -2,8 +2,9 @@ class_name VitalsBar
 extends Control
 ## Health, stamina and energy as three slim bars with a trailing "recent
 ## loss" segment, so damage and spending read at a glance on a phone.
+## Values are fractions 0..1 (as sent by Events.player_vitals_changed).
 
-const MAX := 100.0
+const MAX := 1.0
 
 var health := MAX
 var stamina := MAX
@@ -16,6 +17,9 @@ func _init() -> void:
 
 
 func set_values(h: float, s: float, e: float) -> void:
+	h = clampf(h, 0.0, MAX)
+	s = clampf(s, 0.0, MAX)
+	e = clampf(e, 0.0, MAX)
 	for i in 3:
 		var v: float = [h, s, e][i]
 		if v > _trail[i]:
@@ -31,7 +35,7 @@ func _process(delta: float) -> void:
 	var changed := false
 	for i in 3:
 		if _trail[i] > vals[i]:
-			_trail[i] = maxf(vals[i], _trail[i] - 60.0 * delta)
+			_trail[i] = maxf(vals[i], _trail[i] - 0.6 * delta)
 			changed = true
 	if changed:
 		queue_redraw()
@@ -50,7 +54,7 @@ func _draw() -> void:
 		draw_rect(r, Color(1, 1, 1, 0.08))
 		draw_rect(Rect2(0, y, w * _trail[i] / MAX, h), Color(1, 1, 1, 0.45))
 		var c := col
-		if i == 1 and v < 18.0:
+		if i == 1 and v < 0.18:
 			c = col.lerp(UITheme.RED, 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012))
 		draw_rect(Rect2(0, y, w * v / MAX, h), c)
 		y += h + 8.0

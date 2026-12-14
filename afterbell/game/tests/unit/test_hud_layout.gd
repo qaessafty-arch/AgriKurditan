@@ -2,7 +2,7 @@ extends TestCase
 ## Touch layouts in both orientations: inside the safe area, no overlap,
 ## big enough to hit, mirrored for left-handed play.
 
-const IDS := ["joystick", "jump", "blink", "dodge", "interact", "sprint", "pause"]
+const IDS := ["joystick", "attack", "jump", "blink", "dodge", "power", "interact", "lock", "sprint", "pause"]
 var hud: HUD
 
 
@@ -62,3 +62,13 @@ func test_rotation_releases_touches_and_blocks_input() -> void:
 	assert_false(Input.is_action_pressed(InputActions.MOVE_FORWARD), "released on rotation")
 	assert_true(hud.look.blocked_until > Time.get_ticks_msec(), "look input blocked briefly")
 	Events.orientation_changed.emit(false)
+
+
+func test_vitals_use_fractions() -> void:
+	Events.player_vitals_changed.emit(0.5, 1.0, 1.0)
+	assert_near(hud.vitals.health, 0.5, 0.001, "health fraction")
+	assert_false(hud.btn_dodge.dimmed, "full stamina: dodge usable")
+	assert_false(hud.btn_blink.dimmed, "full energy: blink usable")
+	Events.player_vitals_changed.emit(0.5, 0.1, 0.1)
+	assert_true(hud.btn_dodge.dimmed, "low stamina dims dodge")
+	assert_true(hud.btn_blink.dimmed, "low energy dims blink")

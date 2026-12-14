@@ -91,3 +91,40 @@ pad *= 0.7 + 0.3 * np.sin(2 * np.pi * tt / 8.0)
 shim = hp(noise(d), 6000) * 0.05 * (0.5 + 0.5 * np.sin(2 * np.pi * tt / 4.0))
 save('amb_veil', loopify(pad + shim + lp(noise(d), 90) * 0.4, 1.0), 0.6)
 print('audio written to', os.path.abspath(OUT))
+
+# ---------------------------------------------------------------- combat
+# swing whoosh: band-passed noise with a pitch sweep in the filter
+for i in range(2):
+    d = 0.22; n = noise(d); tt = t(d)
+    sweep = hp(lp(n, 1800 + i * 500), 500) * np.sin(np.pi * np.minimum(1, tt / d)) ** 2
+    save(f'whoosh_{i}', sweep, 0.55)
+# impacts: low thump + crack; heavy has a longer body
+for name, d, f0, crack in [('hit_light', 0.16, 120, 0.5), ('hit_heavy', 0.32, 80, 0.8)]:
+    tt = t(d); n = noise(d)
+    thump = np.sin(2 * np.pi * f0 * tt * (1 - tt * 1.5)) * env(len(tt), 0.001, d * 0.4)
+    cr = hp(n, 1500) * env(len(tt), 0.0005, 0.02) * crack
+    save(name, thump + cr + lp(n, 900) * env(len(tt), 0.001, 0.05) * 0.5, 0.9)
+# Veil pulse: rising tone into a burst
+d = 0.9; tt = t(d)
+rise = np.sin(2 * np.pi * (220 + 600 * tt) * tt) * np.minimum(1, tt / 0.15) * np.exp(-tt * 3.0)
+burst = lp(noise(d), 1400) * np.exp(-tt * 5.0) * 0.8
+save('pulse', rise + burst + np.sin(2 * np.pi * 55 * tt) * np.exp(-tt * 4) * 0.7, 0.85)
+# Hollow voices: hurt (short growl) and death (falling, glassy dissolve)
+d = 0.35; tt = t(d)
+growl = np.sign(np.sin(2 * np.pi * (110 - 60 * tt) * tt)) * lp(noise(d), 600) * env(len(tt), 0.01, 0.12)
+save('hollow_hurt', lp(growl, 1200), 0.6)
+d = 1.4; tt = t(d)
+fall = np.sin(2 * np.pi * (300 * np.exp(-tt * 1.5)) * tt) * np.exp(-tt * 1.8)
+glass = sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt * (2 + k)) for k, f in enumerate([1320, 1760, 2210])) * 0.25
+save('hollow_die', fall + glass + lp(noise(d), 500) * np.exp(-tt * 2) * 0.5, 0.75)
+# Hollow wind-up telegraph: a short rising hiss everyone learns to read
+d = 0.45; tt = t(d)
+save('hollow_windup', hp(noise(d), 2500) * (tt / d) ** 2 + np.sin(2 * np.pi * (180 + 300 * tt) * tt) * (tt / d) * 0.4, 0.55)
+# player hurt and the lock-on click
+d = 0.25; tt = t(d)
+save('player_hurt', lp(noise(d), 700) * env(len(tt), 0.001, 0.06) + np.sin(2 * np.pi * 70 * tt) * env(len(tt), 0.001, 0.1), 0.8)
+d = 0.12; tt = t(d)
+save('lock_on', np.sin(2 * np.pi * 880 * tt) * env(len(tt), 0.001, 0.03) + np.sin(2 * np.pi * 1320 * tt) * env(len(tt), 0.03, 0.04) * 0.6, 0.45)
+# perfect dodge: bright reverse shimmer
+d = 0.5; tt = t(d)
+save('perfect_dodge', sum(np.sin(2 * np.pi * f * tt) for f in [990, 1485, 1980]) * (tt / d) ** 2 * np.exp(-np.maximum(0, tt - 0.4) * 30), 0.6)

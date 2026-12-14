@@ -86,3 +86,34 @@ func test_full_slice_loop() -> void:
 	await _walk_through_ring(p)
 	assert_eq(d.current, &"academy", "back in the Academy")
 	assert_eq(GameState.objective_key, "OBJ_DONE")
+
+
+func test_veil_hollows_and_being_downed() -> void:
+	var p: Player = main.player
+	var d: DimensionManager = main.dims
+	var hollows := get_tree().get_nodes_in_group(&"hollow")
+	assert_eq(hollows.size(), 4, "four Hollows in the Veil")
+	assert_eq(PlayerCombat.candidates_for(get_tree(), &"player").size(), 0, "none targetable from the Academy")
+	d.set_dimension(&"veil")
+	await physics_frames(2)
+	assert_eq(PlayerCombat.candidates_for(get_tree(), &"player").size(), 4, "targetable in the Veil")
+	# walk into the arcade guards and stand still: they must come and fight
+	var h0 := hollows[0] as Hollow
+	p.global_position = h0.home + Vector3(4.0, 0.1, 0.0)
+	await physics_frames(240)
+	assert_true(p.stats.health < PlayerStats.MAX_HEALTH, "the Hollows attack")
+	# hurt one, then get downed: everyone resets, the player respawns
+	h0.take_hit(Hit.make(20.0, Hit.Kind.LIGHT, p))
+	p.stats.health = 1.0
+	var hit := Hit.make(50.0, Hit.Kind.LIGHT, h0)
+	p.combat._mercy = 0.0
+	p._dodge_time = 0.0
+	assert_true(p.take_hit(hit), "final blow lands")
+	assert_true(p.stats.is_down())
+	assert_false(p.input_enabled, "no control while down")
+	await get_tree().create_timer(2.6, false, true).timeout
+	assert_true(p.input_enabled, "back in control")
+	assert_near(p.stats.health, PlayerStats.MAX_HEALTH, 0.01, "healed")
+	assert_true(p.global_position.distance_to(main.VEIL_RESPAWN) < 1.0, "at the Veil respawn point")
+	assert_near(h0.health, Hollow.MAX_HEALTH, 0.01, "Hollows reset")
+	assert_true(h0.global_position.distance_to(h0.home) < 0.5, "back at their post")

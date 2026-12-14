@@ -15,17 +15,21 @@ physics world, not mocked.
 
 ## 3D slice report (2026-12-14, Godot 4.7 stable, Linux headless)
 
-**23 tests, 0 failures, ~21 s.** Project `afterbell/game`.
+**44 tests, 0 failures, ~48 s** (0.2.0 combat build). Project `afterbell/game`.
 
 | File | Tests | Covers |
 |---|---|---|
 | `test_blink_solver` | 6 | open ground full range, wall stops the blink in front, gap falls back to ground, crossing a gap to a platform, no ground fails, low ceiling |
 | `test_player` | 6 | camera-relative walking, jump and land, Blink moves/costs/cools down, fails without energy, one air blink per jump, kill-plane respawn |
 | `test_player_stats` | 3 | stamina spend/regen delay, exhaustion threshold, energy and damage floor |
-| `test_hud_layout` | 5 | landscape, notched 20.5:9 phone, portrait (incl. tall), left-handed mirror; every control inside the safe area, no overlaps, minimum size; rotation releases held touches and blocks look input |
-| `test_zz_slice` | 3 | real main scene: only the Academy is active at start; the dormant ring is just a ring; the full loop (interact, portal, Veil chasm fall and respawn, 3 shards, return, objectives) |
+| `test_hud_layout` | 6 | landscape, notched 20.5:9 phone, portrait (incl. tall), left-handed mirror; every control inside the safe area, no overlaps, minimum size; rotation releases held touches and blocks look input |
+| `test_combat_resolver` | 8 | cone hits front/not behind, reach and height, nearest first, radius targets, lock picks view direction, soft aim, damage floor and invulnerability, attack tokens |
+| `test_combat` | 11 | chain damage, chain reset, soft aim, no hits through walls, Hollow chases and hits, dodge i-frames and perfect dodge, Pulse, death and removal, Hollow stops at ledges, max two attackers, lock-on released on death |
+| `test_zz_slice` | 4 | real main scene: only the Academy is active at start; the dormant ring is just a ring; the full loop (interact, portal, Veil chasm fall and respawn, 3 shards, return, objectives); Hollows only targetable in the Veil, they attack, being downed resets them and respawns the player |
 
-Visual checks (Xvfb + Mesa lavapipe Vulkan, Mobile renderer): 1280×720
+Known log noise: headless runs print `Parameter "material" is null` from the dummy renderer for the Hollow shader; it does not occur with a real renderer.
+
+Visual checks (Xvfb + Mesa lavapipe Vulkan, Mobile renderer): fights in landscape and portrait (lock reticle, health bars, telegraph glow, Pulse); 1280×720
 landscape in both realities, 720×1280 portrait, open portal with live view.
 
 Not tested: real Android/iOS hardware (performance, haptics, safe areas,

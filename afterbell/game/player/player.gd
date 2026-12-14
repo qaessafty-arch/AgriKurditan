@@ -37,6 +37,9 @@ var model: CharacterModel
 var animator: PlayerAnimator
 var stats: PlayerStats
 var blink: Blink
+var pulse: Pulse
+var combat: PlayerCombat
+var team: StringName = &"player"
 var interaction: InteractionDetector
 var camera_yaw := 0.0                 # set by the camera rig every frame
 var input_enabled := true
@@ -56,7 +59,9 @@ var _busy := 0.0                      # seconds of locked movement (casting etc.
 
 func _ready() -> void:
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 1 | 4   # world, enemies
+	add_to_group(PlayerCombat.COMBATANT_GROUP)
+	add_to_group(&"player")
 	floor_snap_length = 0.35
 	floor_max_angle = deg_to_rad(48.0)
 	safe_margin = 0.02
@@ -80,6 +85,12 @@ func _ready() -> void:
 	blink = Blink.new()
 	blink.name = "Blink"
 	add_child(blink)
+	pulse = Pulse.new()
+	pulse.name = "Pulse"
+	add_child(pulse)
+	combat = PlayerCombat.new()
+	combat.name = "Combat"
+	add_child(combat)
 	interaction = InteractionDetector.new()
 	interaction.name = "Interaction"
 	add_child(interaction)
@@ -129,6 +140,35 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(InputActions.INTERACT):
 		if is_on_floor() and _busy <= 0.0:
 			interaction.interact()
+	elif event.is_action_pressed(InputActions.ATTACK):
+		combat.request_attack()
+	elif event.is_action_pressed(InputActions.POWER):
+		pulse.try_activate()
+	elif event.is_action_pressed(InputActions.LOCK):
+		combat.toggle_lock(view_direction())
+	elif event is InputEventMouseButton:
+		# A real mouse click attacks; clicks emulated from touch never do.
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and mb.device != InputEvent.DEVICE_ID_EMULATION:
+			combat.request_attack()
+
+
+func view_direction() -> Vector3:
+	return Vector3.FORWARD.rotated(Vector3.UP, camera_yaw)
+
+
+# --- combatant interface (see PlayerCombat.candidates_for) ---------------
+
+func is_alive() -> bool:
+	return not stats.is_down()
+
+
+func combat_candidate() -> Dictionary:
+	return {"pos": global_position, "radius": 0.3}
+
+
+func take_hit(hit: Hit) -> bool:
+	return combat.take_hit(hit)
 
 
 func request_jump() -> void:
@@ -136,14 +176,18 @@ func request_jump() -> void:
 
 
 func request_dodge() -> bool:
-	if _dodge_time > 0.0 or not is_on_floor() or _busy > 0.0:
+	if _dodge_time > 0.0 or not is_on_floor() or not input_enabled:
 		return false
+	if _busy > 0.0 and not combat.is_attacking():
+		return false   # dodge cancels attacks, not stagger
 	if not stats.spend_stamina(DODGE_STAMINA):
 		return false
 	var d := wish_direction()
 	_dodge_dir = (d if d.length() > 0.2 else facing).normalized()
 	facing = _dodge_dir
 	_dodge_time = DODGE_TIME
+	_busy = 0.0
+	combat.on_dodge()
 	animator.play_action(&"Roll", 1.35)
 	Events.haptic_requested.emit("light")
 	return true
@@ -214,7 +258,7 @@ func _track_safe_ground(delta: float) -> void:
 	var ok := true
 	for off: Vector3 in [Vector3(0.6, 0, 0), Vector3(-0.6, 0, 0), Vector3(0, 0, 0.6), Vector3(0, 0, -0.6)]:
 		var from := global_position + off + Vector3.UP * 0.5
-		var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.2, collision_mask)
+		var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.2, 1)   # world only
 		if space.intersect_ray(q).is_empty():
 			ok = false
 			break

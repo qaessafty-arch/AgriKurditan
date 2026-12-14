@@ -25,6 +25,10 @@ var btn_blink: TouchButton
 var btn_interact: TouchButton
 var btn_sprint: TouchButton
 var btn_pause: TouchButton
+var btn_attack: TouchButton
+var btn_power: TouchButton
+var btn_lock: TouchButton
+var combat_overlay: CombatOverlay
 var vitals: VitalsBar
 var objective_label: Label
 var shard_label: Label
@@ -47,6 +51,9 @@ func _ready() -> void:
 	_root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	add_child(_root)
 
+	combat_overlay = CombatOverlay.new()
+	_root.add_child(combat_overlay)
+
 	look = TouchLookArea.new()
 	look.look_drag.connect(func(d: Vector2) -> void: look_drag.emit(d))
 	_root.add_child(look)
@@ -62,6 +69,7 @@ func _ready() -> void:
 	toast_label = _make_label(22, UITheme.CREAM)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.modulate.a = 0.0
+	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	joystick = TouchJoystick.new()
 	joystick.layout_id = "joystick"
@@ -73,10 +81,13 @@ func _ready() -> void:
 	btn_blink = _button("blink", InputActions.BLINK, "tap", "BLINK", Color("3f6fd0"))
 	btn_jump = _button("jump", InputActions.JUMP, "tap", "JUMP", Color("6a5aa8"))
 	btn_interact = _button("interact", InputActions.INTERACT, "tap", "", Color("b07a2a"))
+	btn_attack = _button("attack", InputActions.ATTACK, "tap", "STRIKE", Color("b0463a"))
+	btn_power = _button("power", InputActions.POWER, "tap", "PULSE", Color("7a4fd0"))
+	btn_lock = _button("lock", InputActions.LOCK, "tap", "LOCK", Color("3a3a50"))
 	btn_pause = _button("pause", &"", "tap", "II", Color("2a2a3a"))
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_power, btn_lock, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
@@ -125,29 +136,37 @@ func _button(id: String, action: StringName, mode: String, text: String, accent:
 func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed: bool) -> Dictionary:
 	var L := {}
 	var s := button_scale
+	# Right thumb: ATTACK is the big home button; the rest sit on an arc
+	# around it, ordered by how often they are pressed.
 	if portrait:
-		var j := Vector2(sr.position.x + 170, sr.end.y - 250)
-		var a := Vector2(sr.end.x - 125, sr.end.y - 215)
+		var j := Vector2(sr.position.x + 150 * s, sr.end.y - 230 * s)
+		var a := Vector2(sr.end.x - 105 * s, sr.end.y - 190 * s)
 		L = {
-			"joystick": [j, 100.0 * s],
-			"jump": [a, 80.0 * s],
-			"blink": [a + Vector2(-168, 40) * s, 60.0 * s],
-			"dodge": [a + Vector2(-118, -138) * s, 56.0 * s],
-			"interact": [a + Vector2(10, -200) * s, 58.0 * s],
-			"sprint": [j + Vector2(118, -178) * s, 46.0 * s],
+			"joystick": [j, 96.0 * s],
+			"attack": [a, 74.0 * s],
+			"jump": [a + Vector2(-160, 50) * s, 54.0 * s],
+			"dodge": [a + Vector2(-158, -90) * s, 50.0 * s],
+			"blink": [a + Vector2(-60, -172) * s, 52.0 * s],
+			"power": [a + Vector2(40, -265) * s, 44.0 * s],
+			"interact": [a + Vector2(-205, -225) * s, 52.0 * s],
+			"lock": [a + Vector2(40, -360) * s, 38.0 * s],
+			"sprint": [j + Vector2(-20, -185) * s, 42.0 * s],
 			"pause": [Vector2(sr.end.x - 52, sr.position.y + 56), 36.0],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
 		}
 	else:
-		var j := Vector2(sr.position.x + 200, sr.end.y - 175)
-		var a := Vector2(sr.end.x - 140, sr.end.y - 135)
+		var j := Vector2(sr.position.x + 190 * s, sr.end.y - 170 * s)
+		var a := Vector2(sr.end.x - 125 * s, sr.end.y - 120 * s)
 		L = {
-			"joystick": [j, 92.0 * s],
-			"jump": [a, 72.0 * s],
-			"blink": [a + Vector2(-122, -118) * s, 56.0 * s],
-			"dodge": [a + Vector2(-162, 22) * s, 50.0 * s],
-			"interact": [a + Vector2(18, -182) * s, 54.0 * s],
-			"sprint": [j + Vector2(136, -150) * s, 44.0 * s],
+			"joystick": [j, 90.0 * s],
+			"attack": [a, 72.0 * s],
+			"jump": [a + Vector2(-175, 30) * s, 52.0 * s],
+			"dodge": [a + Vector2(-158, -98) * s, 48.0 * s],
+			"blink": [a + Vector2(-62, -170) * s, 50.0 * s],
+			"power": [a + Vector2(52, -190) * s, 42.0 * s],
+			"interact": [a + Vector2(-210, -215) * s, 48.0 * s],
+			"lock": [a + Vector2(-290, -80) * s, 36.0 * s],
+			"sprint": [j + Vector2(130, -140) * s, 42.0 * s],
 			"pause": [Vector2(sr.end.x - 50, sr.position.y + 50), 34.0],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.3, sr.size.x * 0.42, sr.size.y * 0.7),
 		}
@@ -197,7 +216,8 @@ func _layout() -> void:
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 90)
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.22)
 	prompt_label.size = Vector2(sr.size.x, 40)
-	toast_label.size = Vector2(sr.size.x, 40)
+	toast_label.size = Vector2(sr.size.x - 80, 90)
+	toast_label.position.x = sr.position.x + 40
 	prompt_label.visible = not touch and _prompt != ""
 	if edit_overlay:
 		edit_overlay.position = Vector2(sr.get_center().x - 200, sr.position.y + 24)
@@ -241,21 +261,37 @@ func _on_prompt(text: String) -> void:
 
 
 func _on_vitals(h: float, s: float, e: float) -> void:
+	var was := vitals.health
 	vitals.set_values(h, s, e)
-	btn_dodge.dimmed = s < 18.0
-	btn_sprint.dimmed = s < 10.0
+	if h < was - 0.001:
+		combat_overlay.flash_hurt()
+	# fractions 0..1
+	btn_dodge.dimmed = s < Player.DODGE_STAMINA / PlayerStats.MAX_STAMINA
+	btn_sprint.dimmed = s < 0.1
+	btn_blink.dimmed = e < Blink.ENERGY_COST / PlayerStats.MAX_ENERGY
+	btn_power.dimmed = e < Pulse.ENERGY_COST / PlayerStats.MAX_ENERGY
+	for b in [btn_dodge, btn_sprint, btn_blink]:
+		b.queue_redraw()
 	if s <= 0.0:
 		set_sprint(false)
 
 
 func _on_ability(id: StringName, left: float, total: float, _usable: bool) -> void:
-	if id == &"blink":
-		btn_blink.cooldown = left / total if total > 0.0 else 0.0
-		btn_blink.dimmed = vitals.energy < 20.0
-		btn_blink.queue_redraw()
+	var b: TouchButton = {&"blink": btn_blink, &"pulse": btn_power}.get(id)
+	if b:
+		b.cooldown = left / total if total > 0.0 else 0.0
+		b.queue_redraw()
 
 
 func _on_ability_failed(id: StringName, reason: String) -> void:
+	if id == &"lock":
+		toast("No target in view")
+		return
+	if id == &"pulse":
+		if reason == "energy":
+			toast("Not enough energy")
+			Sfx.play_ui(&"fail", -8.0)
+		return
 	if id != &"blink":
 		return
 	var msg := {"energy": "Not enough energy", "no_ground": "Nowhere safe to land", "blocked": "Something is in the way",

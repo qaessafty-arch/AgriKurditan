@@ -9,6 +9,10 @@ extends Node3D
 const SPAWN := Vector3(0, 0.05, 19.0)
 const PORTAL_POS := Vector3.ZERO
 const BLINK_COLOR := Color(0.45, 0.8, 1.0)
+const VEIL_RESPAWN := Vector3(0, 0.1, 3.2)
+## Hollow posts in the Veil: two guard the arcade shard, two the north lawns.
+const HOLLOW_POSTS := [Vector3(-17.0, 0.05, -3.0), Vector3(-17.5, 0.05, -9.5), Vector3(8.0, 0.05, -11.0), Vector3(13.0, 0.05, -6.0)]
+const HIT_COLOR := Color(0.75, 0.55, 1.0)
 
 var dims: DimensionManager
 var player: Player
@@ -23,10 +27,16 @@ var _float_base := {}
 var _step_accum := 0.0
 var _step_i := 0
 var _time := 0.0
+var director: CombatDirector
+var _timefx_until := 0
+var _met_hollows := false
 
 
 func _ready() -> void:
 	GameState.new_game()
+	director = CombatDirector.new()
+	director.name = "CombatDirector"
+	add_child(director)
 	dims = DimensionManager.new()
 	dims.name = "Dimensions"
 	add_child(dims)
@@ -63,6 +73,8 @@ func _ready() -> void:
 	hud.look_drag.connect(rig.add_look_drag)
 	hud.pause_pressed.connect(_toggle_pause)
 	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
+	hud.combat_overlay.camera = rig.camera
+	_wire_combat()
 	Events.pause_requested.connect(_toggle_pause)
 
 	overlay = TransitionOverlay.new()
@@ -104,6 +116,12 @@ func _build_dimension(dim: StringName) -> void:
 		for n in get_tree().get_nodes_in_group("veil_float"):
 			_floaters.append(n)
 			_float_base[n] = (n as Node3D).position
+		for pos: Vector3 in HOLLOW_POSTS:
+			var h := Hollow.new()
+			root.add_child(h)
+			h.global_position = pos
+			h.home = pos
+			h.facing = Vector3.BACK
 	dims.register(dim, root, sun, portal)
 
 
@@ -162,6 +180,9 @@ func _on_portal_traversed(portal: Portal) -> void:
 		&"veil":
 			if GameState.shards.size() < GameState.SHARDS_TOTAL:
 				GameState.objective_key = "OBJ_FIND_SHARDS"
+			if not _met_hollows:
+				_met_hollows = true
+				hud.toast("Hollows guard the shards. STRIKE, dodge their glow, PULSE when surrounded.", 4.5)
 		&"academy":
 			if GameState.shards.size() >= GameState.SHARDS_TOTAL:
 				GameState.objective_key = "OBJ_DONE"
@@ -177,6 +198,75 @@ func _on_blinked(from: Vector3, to: Vector3) -> void:
 	VFX.flash(self, to + up, BLINK_COLOR)
 	rig.kick_fov(9.0)
 	Sfx.play_at(&"blink", to + up)
+
+
+# --------------------------------------------------------------------------
+# combat feedback (everything here is presentation; rules live in combat/)
+
+func _wire_combat() -> void:
+	var c := player.combat
+	c.landed_hit.connect(_on_landed_hit)
+	c.hurt.connect(func(_h: Hit) -> void:
+		rig.add_shake(0.45)
+		time_fx(0.25, 0.06))
+	c.perfect_dodge.connect(func() -> void:
+		hud.toast("Perfect dodge  +energy", 1.2)
+		VFX.flash(self, player.global_position + Vector3.UP, BLINK_COLOR, 2.0, 0.4)
+		time_fx(0.3, 0.35))
+	c.lock_changed.connect(func(t: Node3D) -> void:
+		rig.lock_target = t
+		hud.combat_overlay.lock_target = t
+		hud.btn_lock.active = t != null
+		hud.btn_lock.queue_redraw())
+	c.downed.connect(_on_player_downed)
+	player.pulse.pulsed.connect(func(center: Vector3, _n: int) -> void:
+		VFX.shockwave(self, center + Vector3.UP * 0.1, HIT_COLOR, Pulse.RADIUS, 0.5)
+		VFX.burst(self, center + Vector3.UP, HIT_COLOR, 60, 7.0, 0.6)
+		VFX.flash(self, center + Vector3.UP, HIT_COLOR, 4.0, 0.35)
+		Sfx.play_at(&"pulse", center + Vector3.UP)
+		rig.add_shake(0.55)
+		rig.kick_fov(10.0))
+
+
+func _on_landed_hit(target: Node3D, hit: Hit) -> void:
+	var heavy := hit.kind != Hit.Kind.LIGHT
+	VFX.burst(self, hit.point, HIT_COLOR, 30 if heavy else 16, 5.0 if heavy else 3.0, 0.35)
+	VFX.flash(self, hit.point, HIT_COLOR, 2.5 if heavy else 1.2, 0.15)
+	Sfx.play_at(&"hit_heavy" if heavy else &"hit_light", hit.point, 0.0, randf_range(0.92, 1.08))
+	rig.add_shake(0.35 if heavy else 0.15)
+	hud.combat_overlay.note_damage(target)
+	Events.haptic_requested.emit("medium" if heavy else "light")
+	time_fx(0.05, 0.085 if heavy else 0.045)   # hit-stop
+
+
+## Brief global time scaling (hit-stop, perfect-dodge slow motion). Measured
+## in real time so it always ends; the longest request wins.
+func time_fx(scale: float, seconds: float) -> void:
+	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+	if until > _timefx_until:
+		_timefx_until = until
+		Engine.time_scale = scale
+
+
+func _on_player_downed() -> void:
+	player.input_enabled = false
+	hud.release_all()
+	hud.toast("The Veil pulls you back", 2.5)
+	await get_tree().create_timer(1.1, true, false, true).timeout
+	overlay.play(Color(0.5, 0.3, 0.8), 1.2)
+	await overlay.midpoint
+	for h in get_tree().get_nodes_in_group(&"hollow"):
+		(h as Hollow).reset_to_home()
+	director._holders.clear()
+	var spot := VEIL_RESPAWN if dims.current == &"veil" else SPAWN
+	player.global_position = spot
+	player.velocity = Vector3.ZERO
+	player.last_safe_position = spot
+	player.facing = Vector3.BACK if dims.current == &"veil" else Vector3.FORWARD
+	player.stats.heal_full()
+	player.animator.stop_action()
+	rig.snap()
+	player.input_enabled = true
 
 
 func _toggle_pause() -> void:
@@ -198,6 +288,10 @@ func _toggle_pause() -> void:
 	Events.pause_state_changed.emit(true)
 
 
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
 func _resume() -> void:
 	if pause_menu:
 		pause_menu.queue_free()
@@ -214,6 +308,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _timefx_until > 0 and Time.get_ticks_msec() >= _timefx_until:
+		_timefx_until = 0
+		Engine.time_scale = 1.0
 	if dims.current == &"veil":
 		for n in _floaters:
 			var base: Vector3 = _float_base[n]
@@ -267,3 +364,12 @@ func shot_setup(args: Dictionary) -> void:
 	if args.has("move"):
 		player.move_override = Vector2(0, -1)
 	await get_tree().create_timer(float(args.get("wait", "1.5"))).timeout
+	if args.has("fight"):
+		player.stats.health = 1000.0   # stay up for the shot
+		player.combat.toggle_lock(player.view_direction())
+		for i in int(args.get("swings", "2")):
+			player.combat.request_attack()
+			await get_tree().create_timer(0.42).timeout
+		if args.has("pulse"):
+			player.pulse.try_activate()
+			await get_tree().create_timer(0.12).timeout

@@ -6,6 +6,7 @@ extends Ability
 signal blinked(from: Vector3, to: Vector3)
 
 const RANGE := 7.5
+const ENERGY_COST := 20.0
 
 var air_charges := 1
 
@@ -14,7 +15,7 @@ func _init() -> void:
 	ability_id = &"blink"
 	display_name = "Blink"
 	cooldown = 1.1
-	energy_cost = 20.0
+	energy_cost = ENERGY_COST
 
 
 func _ready() -> void:

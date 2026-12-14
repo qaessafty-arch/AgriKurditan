@@ -45,6 +45,8 @@ const OUTFIT_TEXTURES := {
 @export var hood_up := false
 @export var hair := "long"
 @export var hair_color := Color(0.55, 0.16, 0.08)
+## When set, replaces every surface's material (enemies, silhouettes).
+@export var override_material: Material
 
 var skeleton: Skeleton3D
 var anim_player: AnimationPlayer
@@ -72,6 +74,8 @@ func build() -> void:
 	for m in skeleton.get_children():
 		if m is MeshInstance3D:
 			(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			if override_material:
+				(m as MeshInstance3D).material_override = override_material
 	anim_player = AnimationPlayer.new()
 	anim_player.name = "AnimationPlayer"
 	_body_root.add_child(anim_player)

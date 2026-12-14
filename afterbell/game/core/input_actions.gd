@@ -17,6 +17,9 @@ const DODGE := &"dodge"
 const BLINK := &"blink"
 const INTERACT := &"interact"
 const PAUSE := &"pause"
+const ATTACK := &"attack"
+const POWER := &"power"
+const LOCK := &"lock_on"
 
 
 static func register() -> void:
@@ -32,11 +35,14 @@ static func register() -> void:
 	_add(SPRINT, [KEY_SHIFT], [JOY_BUTTON_LEFT_STICK])
 	_add(DODGE, [KEY_CTRL, KEY_C], [JOY_BUTTON_B])
 	_add(BLINK, [KEY_Q, KEY_F], [JOY_BUTTON_RIGHT_SHOULDER])
-	_add(INTERACT, [KEY_E, KEY_ENTER], [JOY_BUTTON_X])
+	_add(INTERACT, [KEY_E, KEY_ENTER], [JOY_BUTTON_Y])
+	_add(ATTACK, [KEY_J], [JOY_BUTTON_X])   # real mouse clicks: PlayerCombat
+	_add(POWER, [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])
+	_add(LOCK, [KEY_TAB], [JOY_BUTTON_RIGHT_STICK], [], [MOUSE_BUTTON_MIDDLE])
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 
-static func _add(action: StringName, keys: Array, buttons: Array, axes: Array = []) -> void:
+static func _add(action: StringName, keys: Array, buttons: Array, axes: Array = [], mouse: Array = []) -> void:
 	if InputMap.has_action(action):
 		return
 	InputMap.add_action(action, 0.2)
@@ -47,6 +53,10 @@ static func _add(action: StringName, keys: Array, buttons: Array, axes: Array = 
 	for b: int in buttons:
 		var e := InputEventJoypadButton.new()
 		e.button_index = b
+		InputMap.action_add_event(action, e)
+	for m: int in mouse:
+		var e := InputEventMouseButton.new()
+		e.button_index = m
 		InputMap.action_add_event(action, e)
 	for a: Array in axes:
 		var e := InputEventJoypadMotion.new()

@@ -32,6 +32,8 @@ var _idle_look := 99.0
 var _follow := Vector3.ZERO
 var _fov_kick := 0.0
 var _mouse_look := false
+var lock_target: Node3D               # set by the player's lock-on
+var _trauma := 0.0                    # camera shake, 0..1
 
 
 func _ready() -> void:
@@ -101,6 +103,12 @@ func kick_fov(amount: float) -> void:
 	_fov_kick = amount
 
 
+## Adds camera shake (0..1). Shake falls off quickly and scales with
+## trauma squared, so small hits stay subtle.
+func add_shake(amount: float) -> void:
+	_trauma = clampf(_trauma + amount, 0.0, 1.0)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Desktop: hold the right mouse button to orbit.
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
@@ -120,8 +128,16 @@ func _process(delta: float) -> void:
 		pitch = clampf(pitch - stick.y * LOOK_SPEED_STICK * 0.6 * sens * inv * delta, PITCH_MIN, PITCH_MAX)
 		_idle_look = 0.0
 	_idle_look += delta
+	# Lock-on: keep the target in front, a little above the player's shoulder.
+	if lock_target and is_instance_valid(lock_target):
+		var to := lock_target.global_position - target.global_position
+		to.y = 0.0
+		if to.length() > 0.3:
+			var want_yaw := atan2(-to.x, -to.z)
+			yaw = lerp_angle(yaw, want_yaw, clampf(delta * 6.0, 0.0, 1.0))
+			pitch = lerpf(pitch, -18.0, clampf(delta * 3.0, 0.0, 1.0))
 	# Gentle recentre behind a moving player when the camera is left alone.
-	if target is Player and _idle_look > RECENTER_DELAY:
+	elif target is Player and _idle_look > RECENTER_DELAY:
 		var p := target as Player
 		var hv := Vector3(p.velocity.x, 0, p.velocity.z)
 		if hv.length() > 3.0 and p.move_input().y < 0.2:
@@ -133,6 +149,7 @@ func _process(delta: float) -> void:
 	_height = lerpf(_height, _frame["height"], k)
 	_fov = lerpf(_fov, _frame["fov"], k)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 30.0)
+	_trauma = maxf(0.0, _trauma - delta * 2.2)
 	# follow: tight horizontally, softer vertically (jumps don't bob the view)
 	var tp := target.global_position
 	_follow.x = lerpf(_follow.x, tp.x, clampf(delta * 18.0, 0.0, 1.0))
@@ -153,3 +170,6 @@ func _update_transform() -> void:
 		camera.fov = _fov + _fov_kick
 		# slight over-the-shoulder offset in landscape
 		camera.position.x = 0.35 if not Screen.is_portrait() else 0.0
+		var shake := _trauma * _trauma
+		camera.h_offset = (randf() * 2.0 - 1.0) * 0.18 * shake
+		camera.v_offset = (randf() * 2.0 - 1.0) * 0.14 * shake

@@ -68,9 +68,15 @@ func spend_energy(amount: float) -> bool:
 	return true
 
 
-func damage(amount: float) -> void:
-	health = clampf(health - amount, 1.0, MAX_HEALTH)   # the slice has no death state
+## Non-lethal damage (falls) never takes the last point of health; combat
+## damage can reach 0, which downs the player.
+func damage(amount: float, lethal := false) -> void:
+	health = clampf(health - amount, 0.0 if lethal else minf(1.0, health), MAX_HEALTH)
 	_emit()
+
+
+func is_down() -> bool:
+	return health <= 0.0
 
 
 func heal_full() -> void:

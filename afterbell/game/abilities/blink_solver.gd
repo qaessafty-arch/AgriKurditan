@@ -23,6 +23,7 @@ const CAST_HEIGHT := 0.45
 
 var space: PhysicsDirectSpaceState3D
 var mask := 1
+var ground_mask := 1   # what counts as ground: the world, never an enemy's head
 var bounds := AABB(Vector3(-46, -20, -48), Vector3(92, 80, 100))
 var exclude: Array[RID] = []
 
@@ -76,7 +77,7 @@ func _check_point(from: Vector3, p: Vector3) -> Dictionary:
 	if not bounds.has_point(p):
 		return {"ok": false, "reason": "bounds"}
 	var top := p + Vector3.UP * (MAX_RISE + 0.05)
-	var q := PhysicsRayQueryParameters3D.create(top, p + Vector3.DOWN * MAX_DROP, mask, exclude)
+	var q := PhysicsRayQueryParameters3D.create(top, p + Vector3.DOWN * MAX_DROP, ground_mask, exclude)
 	var hit := space.intersect_ray(q)
 	if hit.is_empty():
 		return {"ok": false, "reason": "no_ground"}

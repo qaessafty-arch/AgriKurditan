@@ -27,7 +27,34 @@ milestones 0 and 1 (see the table at the end).
 | Keyboard, mouse (right-drag orbit) and gamepad | Mapped | not tested on a physical gamepad |
 | Android build | **APK builds and verifies** (arm64-v8a, ETC2 textures, signature v2/v3) | `apksigner verify`, `aapt dump badging` |
 
-**Tests: 23 passed, 0 failed** (`afterbell/tools/run_tests.sh`, ~21 s headless).
+**Tests: 44 passed, 0 failed** (`afterbell/tools/run_tests.sh`, ~48 s headless).
+
+## Combat (milestone 2, build 0.2.0)
+
+| Feature | State | Verified by |
+|---|---|---|
+| Three-hit chain: jab, cross, Veil palm strike (cleaves, big knockback), buffered input, chain window, resets after a pause | Works | `test_combat` |
+| Soft aim (attacks turn toward the nearest enemy in front) and no hits through walls | Works | `test_combat`, `test_combat_resolver` |
+| Lock-on: picks the enemy nearest the view direction, camera follows, released when the target dies or leaves | Works | `test_combat`, `test_combat_resolver` |
+| Dodge roll: 0.32 s invulnerability; a "perfect dodge" (roll just before the blow) restores 15 energy with a short slow-motion | Works | `test_combat` |
+| Veil Pulse power: 35 energy, 6 s cooldown, damages, knocks back and staggers everything within 3.6 m | Works | `test_combat` |
+| Hollow enemy: sees, chases, circles while waiting its turn, telegraphs (orange glow + rising hiss), strikes, recovers; staggers when hit; dissolves on death; never walks into the chasm; returns home if led too far | Works | `test_combat` (6 Hollow tests) |
+| At most two Hollows attack at once (attack tokens) | Works | `test_combat`, `test_combat_resolver` |
+| Being downed: the Hollows reset, the player respawns at the Veil portal at full health | Works | `test_zz_slice` |
+| Feedback: hit-stop, camera shake, impact particles and sound, haptics, enemy health bars, lock reticle, red flash when hurt | Works | screenshots; no device check yet |
+| Encounter: 4 Hollows in the Veil, two guarding the arcade shard, two on the north lawns | Works | `test_zz_slice` |
+
+Controls: STRIKE (touch), J / left mouse / gamepad X; PULSE, R / LB; LOCK,
+Tab / middle mouse / R3. Interact moved to gamepad Y. Taps on a phone never
+count as mouse clicks, so touching the screen never attacks by accident.
+
+Bug fixed in this build: the 0.1.0 HUD treated health/stamina/energy as
+0–100 when the game sends 0–1, so the bars emptied and Dodge/Blink looked
+disabled after the first change. Now covered by `test_hud_layout`.
+
+Combat is tuned by numbers in `player/player_combat.gd` (attack table),
+`abilities/pulse.gd` and `enemies/hollow.gd`. **The tuning has not been
+played on a phone yet.**
 
 ## Not verified yet, said plainly
 
@@ -77,11 +104,12 @@ preset and paused while the ring is closed.
 |---|---|
 | 0 Inspection, architecture, plans | Done (`ARCHITECTURE.md`, `ROADMAP.md`, `PERFORMANCE.md`, `MULTIPLAYER.md`, `RISKS.md`, this file) |
 | 1 Vertical slice: courtyard, character, Blink, portal, both orientations | Done on desktop and headless; **device check pending** |
-| 2–9 (combat, NPC AI, missions, progression, more dimensions, multiplayer, polish, release) | Not started |
+| 2 Combat core | Done on desktop and headless (build 0.2.0); **device feel check pending** |
+| 3–9 (academy expansion, NPC AI, missions, progression, more dimensions, multiplayer, polish, release) | Not started |
 
 ## How to try it on an Android phone
 
-1. Copy `afterbell-slice.apk` to the phone.
+1. Copy the APK (`afterbell-combat.apk` for 0.2.0) to the phone. It installs over 0.1.0.
 2. Allow installs from the app you open it with (Files, Chrome, Drive).
 3. Open it and install. The app is called AFTERBELL.
 4. Landscape is the main layout; rotating to portrait switches layouts.
