@@ -1,5 +1,7 @@
 # 7. Owner administration architecture
 
+> **Shelved (owner decision, 2026-12-14).** The game stays offline; the owner account, roles and dashboard will not be built. Kept for reference only.
+
 Status: **Planned.** There is no backend, account system or dashboard yet.
 Nothing here grants anyone any power until Stage 8 is built and tested.
 

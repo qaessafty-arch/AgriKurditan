@@ -1,5 +1,7 @@
 # 6. Multiplayer architecture
 
+> **Shelved (owner decision, 2026-12-14).** The game stays offline; online multiplayer will not be built. Kept for reference only.
+
 Builds on [`../MULTIPLAYER.md`](../MULTIPLAYER.md), which chose Nakama. This
 document fixes the authority model, the modes in delivery order and the
 anti-cheat rules. Status: **Planned. No networking code exists.**

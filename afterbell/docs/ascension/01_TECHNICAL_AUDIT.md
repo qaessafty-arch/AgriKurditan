@@ -40,7 +40,7 @@ covers the whole project and the sections that audit did not.
 | Mobile controls | Built | Joystick, look area, touch buttons with cooldown rings, button scale | Not tested by a person on a phone |
 | Audio | Partial | Generated SFX, an ambience loop per world, combat and boss music (numpy synthesis) | No recorded or composed audio; no adaptive music layers; no footsteps per surface |
 | Save system | Built (local) | Versioned JSON, corrupted-save handling tested | No cloud save, no account binding, no tamper protection (acceptable offline) |
-| Multiplayer, backend, auth, database | Missing | `docs/MULTIPLAYER.md` plan (Nakama) only | Everything |
+| Multiplayer, backend, auth, database | Out of scope (offline game) | `docs/MULTIPLAYER.md` plan (Nakama) only | Everything |
 | Admin / owner | Missing | — | Everything |
 | Asset pipeline | Partial | glTF import; procedural `MeshKit` for architecture; audio generator script | No art pipeline for bespoke models, LODs or texture atlases |
 | Rendering config | Partial | Mobile renderer, quality presets (shadows, particles, glow), FPS cap | No LOD, no occlusion culling, no streaming |

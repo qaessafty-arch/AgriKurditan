@@ -1,5 +1,7 @@
 # 8. Security threat model
 
+> **Shelved (owner decision, 2026-12-14).** The game stays offline; the online services will not be built. Kept for reference only. Section 8.4 (signing keystore and asset licences) still applies.
+
 Scope: the online game (Nakama + PostgreSQL), the admin API and dashboard,
 and the client builds. The offline game has no server to attack; its only
 assets are the signing keystore and the player's own saves.
