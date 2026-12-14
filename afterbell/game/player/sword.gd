@@ -7,7 +7,7 @@ extends BoneAttachment3D
 ## `blade_axis` orients the blade relative to the hand bone; the default
 ## matches the Universal Animation Library's sword grip.
 
-const BLADE_ROT := Vector3(0.0, 0.0, -90.0)   # degrees, hand-bone space
+const BLADE_ROT := Vector3(90.0, 0.0, 0.0)   # degrees: blade +Y onto the bone +Z (thumb side, forward in the grip)
 const BLADE_OFFSET := Vector3(0.0, 0.08, 0.02)
 
 var weapon_id := ""

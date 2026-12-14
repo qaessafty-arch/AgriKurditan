@@ -56,6 +56,9 @@ var _sun_energy := 1.0
 
 
 func _ready() -> void:
+	for a in OS.get_cmdline_user_args():   # screenshot runner: --chapter=N
+		if a.begins_with("--chapter="):
+			chapter_override = int(a.get_slice("=", 1))
 	chapter = chapter_override if chapter_override >= ChapterData.FIRST_GENERATED else Campaign.chapter
 	chapter = clampi(chapter, ChapterData.FIRST_GENERATED, ChapterData.COUNT)
 	Campaign.chapter = chapter

@@ -262,6 +262,12 @@ func _layout() -> void:
 	if portrait:
 		boss_bar.position = Vector2(sr.position.x + 20, sr.position.y + 190)
 		boss_bar.size = Vector2(sr.size.x - 40, 54)
+	else:
+		# centred, but never under the vitals or the pause button
+		var left := maxf(sr.get_center().x - 300, vitals.position.x + vitals.size.x + 24)
+		var right := minf(sr.get_center().x + 300, sr.end.x - 96)
+		boss_bar.position = Vector2(left, sr.position.y + 18)
+		boss_bar.size = Vector2(maxf(240, right - left), 54)
 	dialogue.place(sr, portrait)
 	prompt_label.size = Vector2(sr.size.x, 40)
 	toast_label.size = Vector2(sr.size.x - 80, 90)

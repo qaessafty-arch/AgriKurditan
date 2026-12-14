@@ -219,13 +219,15 @@ func complete_chapter(n: int) -> Dictionary:
 ## every earlier chapter are present (they always are on a normal run; this
 ## protects saves edited by hand and test setups).
 func ensure_rewards_before(n: int) -> void:
+	# Every earlier chapter's power and blade, even when this chapter was
+	# reached another way (chapter select, a debug jump): later chapters are
+	# balanced around having them.
 	for c in range(1, n):
 		var d := ChapterData.get_chapter(c)
-		if completed.has(c):
-			if d.reward_power != "" and not has_power(d.reward_power):
-				unlock_power(d.reward_power)
-			if d.reward_weapon != "" and not weapons.has(d.reward_weapon):
-				unlock_weapon(d.reward_weapon)
+		if d.reward_power != "" and not has_power(d.reward_power):
+			unlock_power(d.reward_power)
+		if d.reward_weapon != "" and not weapons.has(d.reward_weapon):
+			unlock_weapon(d.reward_weapon)
 
 
 func find_lore(id: String) -> bool:

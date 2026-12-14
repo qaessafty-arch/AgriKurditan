@@ -23,7 +23,7 @@ static func stream(id: StringName) -> AudioStream:
 		var w := (s as AudioStreamWAV).duplicate() as AudioStreamWAV
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_begin = 0
-		w.loop_end = w.data.size() / 2
+		w.loop_end = int(round(w.get_length() * w.mix_rate))   # frames; data is compressed
 		s = w
 	_streams[id] = s
 	return s
