@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://0s3cld3a878t"
-path="res://.godot/imported/amb_storm.wav-cce2213229426cacf1872de97db2cf34.sample"
+uid="uid://1kynbxwm6jmy"
+path="res://.godot/imported/amb_slavic.wav-692090f6aa3bd1a29e95bd3424dde2a0.sample"
 
 [deps]
 
-source_file="res://assets/audio/amb_storm.wav"
-dest_files=["res://.godot/imported/amb_storm.wav-cce2213229426cacf1872de97db2cf34.sample"]
+source_file="res://assets/audio/amb_slavic.wav"
+dest_files=["res://.godot/imported/amb_slavic.wav-692090f6aa3bd1a29e95bd3424dde2a0.sample"]
 
 [params]
 

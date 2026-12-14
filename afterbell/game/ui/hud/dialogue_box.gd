@@ -7,7 +7,7 @@ extends Control
 signal finished
 
 const CHARS_PER_S := 55.0
-const SPEAKER_COLORS := {"Wren": "6fd6ff", "Marsh": "e0b35a", "Teo": "8fc05a", "The Curator": "e0b35a"}
+const SPEAKER_COLORS := {"Wren": "6fd6ff", "Marsh": "e0b35a", "Teo": "8fc05a", "The Curator": "e86a5a"}
 
 var lines: Array = []
 var index := -1

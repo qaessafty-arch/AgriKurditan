@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://de6jh0tga0r1e"
-path="res://.godot/imported/amb_echo.wav-796df5c3bec2921ab39aa96134450347.sample"
+uid="uid://cbsc3a4awalky"
+path="res://.godot/imported/amb_china.wav-80d9577b48a0df974a5efce886191530.sample"
 
 [deps]
 
-source_file="res://assets/audio/amb_echo.wav"
-dest_files=["res://.godot/imported/amb_echo.wav-796df5c3bec2921ab39aa96134450347.sample"]
+source_file="res://assets/audio/amb_china.wav"
+dest_files=["res://.godot/imported/amb_china.wav-80d9577b48a0df974a5efce886191530.sample"]
 
 [params]
 

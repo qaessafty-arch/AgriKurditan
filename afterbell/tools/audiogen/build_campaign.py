@@ -219,19 +219,84 @@ def ambience(name, x, gain=0.55):
     save(name, loopify(np.concatenate([x, x[:int(SR * 0.5)]]), 0.5), gain)
 
 
-ambience('amb_echo', wind(400, 1.0) + lp(noise(L), 900) * (0.5 + 0.5 * np.sin(2 * np.pi * tt / 6.0)) ** 3 * 0.8 + drone([110, 165], 0.15))
-ambience('amb_garden', wind(1200, 0.4, 0.2) + chirps(26, 2500, 5200) + drone([220, 330, 440], 0.06))
-halls = reverb(drips(10, 600, 1200, 0.4), 2.5, 0.7)[:N] + drone([73.4, 110, 146.8], 0.35, 0.4)
-ambience('amb_halls', halls + wind(200, 0.3))
-under = lp(noise(L), 90) * 1.6 + reverb(drips(16, 700, 1500, 0.5), 1.8, 0.6)[:N]
-for _ in range(4):
-    place(under, bell(rng.uniform(150, 260), 1.2, 0.15) * 0.15, rng.uniform(0, L))
-ambience('amb_underground', under + drone([41, 55], 0.4))
-buzz = np.sin(2 * np.pi * 120 * tt) * 0.04 + np.sin(2 * np.pi * 240 * tt) * 0.02
-ambience('amb_city', rain(0.9) + lp(noise(L), 160) * 0.6 + buzz + drone([65.4, 98], 0.12))
-howl = sum(bp(noise(L), f * 0.9, f * 1.1) * (0.5 + 0.5 * np.sin(2 * np.pi * (k + 1) / L * tt + k)) for k, f in enumerate([300, 520, 760]))
-ambience('amb_frontier', wind(700, 1.2, 0.25) + howl * 1.5)
-arch = drone([98, 146.8, 196], 0.12) + lp(noise(L), 400) * 0.2
+def swell(period):
+    # 0..1 envelope with whole cycles over the loop
+    return 0.5 + 0.5 * np.sin(2 * np.pi * round(L / period) / L * tt)
+
+
+def waves(amt=1.0):
+    return lp(noise(L), 700) * swell(4.0) ** 2 * amt + lp(noise(L), 200) * 0.4 * amt
+
+
+def cicadas(amt=1.0):
+    pulse = (np.sin(2 * np.pi * 48 * tt) > 0.2).astype(float)
+    return bp(noise(L), 4200, 6500) * pulse * swell(6.0) * amt
+
+
+def insects(n=40, amt=0.12):
+    buf = np.zeros(N)
+    for _ in range(n):
+        f = rng.uniform(3500, 6000)
+        d = 0.03
+        c = np.sin(2 * np.pi * f * t(d)) * np.sin(np.pi * t(d) / d)
+        at = rng.uniform(0, L - 1)
+        for r in range(rng.integers(3, 7)):
+            place(buf, c * amt, at + r * 0.07)
+    return buf
+
+
+def frogs(n=10, amt=0.25):
+    buf = np.zeros(N)
+    for _ in range(n):
+        d = 0.18
+        f = rng.uniform(260, 420)
+        c = sweep(f, f * 0.8, d) * np.sin(np.pi * t(d) / d) * (1 + 0.6 * np.sin(2 * np.pi * 30 * t(d)))
+        at = rng.uniform(0, L - 1)
+        for r in range(2):
+            place(buf, c * amt, at + r * 0.3)
+    return buf
+
+
+def chimes(freqs, n=6, amt=0.12):
+    buf = np.zeros(N)
+    for _ in range(n):
+        place(buf, bell(freqs[rng.integers(len(freqs))], 2.5, 1.2) * amt, rng.uniform(0, L - 2.5))
+    return buf
+
+
+def stream(amt=1.0):
+    return bp(noise(L), 600, 3000) * (0.7 + 0.3 * swell(1.7)) * 0.25 * amt + drips(40, 1200, 2600, 0.12) * amt
+
+
+def caws(n=3, amt=0.3):
+    buf = np.zeros(N)
+    for _ in range(n):
+        d = 0.32
+        c = bp(noise(d), 700, 1600) * np.sin(np.pi * t(d) / d) * (1 + np.sign(np.sin(2 * np.pi * 70 * t(d)))) * 0.5
+        at = rng.uniform(0, L - 1.2)
+        for r in range(rng.integers(1, 4)):
+            place(buf, c * amt, at + r * 0.42)
+    return buf
+
+
+# one loop per mythological world
+ambience('amb_mesopotamia', wind(900, 0.6, 0.15) + lp(noise(L), 300) * 0.35 + cicadas(0.12) + drone([110, 165], 0.05))
+ambience('amb_greece', waves(1.0) + cicadas(0.22) + wind(1500, 0.2, 0.2))
+ambience('amb_egypt', wind(1800, 0.7, 0.1) * swell(6.0) + hp(noise(L), 5000) * 0.05 + drone([73.4, 110], 0.12, 0.4))
+howl = sum(bp(noise(L), f * 0.92, f * 1.08) * swell(L / (k + 1)) for k, f in enumerate([320, 540]))
+ambience('amb_norse', wind(600, 1.2, 0.25) + howl * 1.1 + drone([55, 82.4], 0.08))
+ambience('amb_persia', stream(0.8) + chirps(14, 2600, 4800, 0.15) + drone([146.8, 220, 293.7], 0.06, 0.5))
+ambience('amb_celtic', wind(900, 0.6, 0.2) + chirps(16, 2200, 4200, 0.18) + rain(0.25) + drone([98, 147], 0.06))
+ambience('amb_japan', stream(0.6) + chimes([1046.5, 1174.7, 1318.5, 1568, 1760], 7, 0.1) + chirps(10, 3000, 5000, 0.12) + wind(800, 0.3))
+gong = np.zeros(N)
+place(gong, bell(82.4, 7.0, 3.0) * 0.4, 1.0)
+ambience('amb_china', wind(500, 0.6, 0.1) + stream(0.4) + reverb(gong, 2.5, 0.5)[:N] + drone([196, 293.7], 0.04))
+thunder = np.zeros(N)
+for at in [3.0, 9.0]:
+    place(thunder, lp(noise(2.5), 110) * env(int(SR * 2.5), 0.2, 1.0) * 1.6, at)
+ambience('amb_maya', insects(60, 0.1) + frogs(12, 0.22) + lp(noise(L), 250) * 0.25 + thunder)
+ambience('amb_slavic', wind(1100, 0.8, 0.18) * swell(4.0) + caws(3, 0.28) + lp(noise(L), 180) * 0.3 + drone([65.4, 98], 0.06))
+arch = drone([55, 82.4, 110], 0.22, 0.3) + lp(noise(L), 400) * 0.18
 tick = np.zeros(N)
 for k in range(int(L)):   # a slow clock, one tick a second
     place(tick, hp(noise(0.03), 2500) * env(int(SR * 0.03), 0.001, 0.006) * (0.35 if k % 2 else 0.25), k)
@@ -239,22 +304,9 @@ rustle = np.zeros(N)
 for _ in range(7):         # pages turning somewhere in the stacks
     d = rng.uniform(0.25, 0.5)
     place(rustle, bp(noise(d), 1500, 6000) * np.sin(np.pi * t(d) / d) * (rng.random(int(SR * d)) > 0.5) * 0.35, rng.uniform(0, L))
-ambience('amb_archive', arch + tick + reverb(rustle, 1.2, 0.5)[:N])
-glassy = drone([523.3, 659.3, 784, 1046.5], 0.2, 0.6) * (0.6 + 0.4 * np.sin(2 * np.pi * 2 / L * tt))
-ambience('amb_mirror', glassy + chirps(10, 3000, 6000, 0.08) + wind(300, 0.25))
-storm = rain(1.4) + wind(500, 1.0, 0.3)
-for at in [2.0, 7.5]:
-    place(storm, lp(noise(3.0), 120) * env(int(SR * 3.0), 0.3, 1.0) * 2.5, at)
-ambience('amb_storm', storm)
-gate = drone([55, 82.4, 110], 0.3, 0.3)
 for at in [0.5, 6.5]:
-    place(gate, bell(110, 5.5, 2.0) * 0.35, at)
-ambience('amb_gate', gate + wind(250, 0.5))
-beat = np.zeros(N)
-for k in range(int(L / 1.2)):   # slow heartbeat, 50 bpm
-    place(beat, lp(noise(0.25), 90) * env(int(SR * 0.25), 0.005, 0.07) * 1.6, k * 1.2)
-    place(beat, lp(noise(0.25), 90) * env(int(SR * 0.25), 0.005, 0.06) * 1.1, k * 1.2 + 0.32)
-ambience('amb_domain', drone([36.7, 55, 73.4, 77.8], 0.45, 0.8) + beat)
+    place(arch, bell(110, 5.5, 2.0) * 0.3, at)
+ambience('amb_gate', arch + tick + reverb(rustle, 1.2, 0.5)[:N])
 
 # ---------------------------------------------------------------- music loops
 

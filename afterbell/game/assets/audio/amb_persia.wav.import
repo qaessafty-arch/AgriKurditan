@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://jdge6753br8k"
-path="res://.godot/imported/amb_mirror.wav-2dd76d3ebeb9449298b5d2ccde7d3194.sample"
+uid="uid://i83y0lqd7p3j"
+path="res://.godot/imported/amb_persia.wav-121a7b2da9ef5c098ac5783edb0eb9cb.sample"
 
 [deps]
 
-source_file="res://assets/audio/amb_mirror.wav"
-dest_files=["res://.godot/imported/amb_mirror.wav-2dd76d3ebeb9449298b5d2ccde7d3194.sample"]
+source_file="res://assets/audio/amb_persia.wav"
+dest_files=["res://.godot/imported/amb_persia.wav-121a7b2da9ef5c098ac5783edb0eb9cb.sample"]
 
 [params]
 

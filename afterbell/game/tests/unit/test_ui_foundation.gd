@@ -11,8 +11,11 @@ func after_each() -> void:
 	Settings.reset_to_defaults(false)
 
 
-func test_registry_has_all_twelve_dimensions() -> void:
-	assert_eq(ThemeRegistry.dimension_ids().size(), 12, "the directive lists twelve dimensions")
+func test_registry_has_every_world() -> void:
+	assert_eq(ThemeRegistry.dimension_ids().size(), 13, "academy, echo realm, ten mythologies, first gate")
+	for n in range(2, ChapterData.COUNT + 1):
+		assert_true(ThemeRegistry.is_built(ChapterData.dimension_of(n)), "chapter %d world is in the registry" % n)
+		assert_true(DimensionStyles.has(ChapterData.dimension_of(n)), "chapter %d world has a style" % n)
 
 
 func test_every_dimension_documents_its_identity() -> void:

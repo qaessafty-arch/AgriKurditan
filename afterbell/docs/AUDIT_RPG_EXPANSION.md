@@ -101,15 +101,11 @@ outside the player's current scene.
 
 ## Conflicts with the directive
 
-1. **Different worlds.** The directive extends a "Twelve Myths"
-   specification whose worlds are Mesopotamia, Greece, Egypt, Norse, Persia,
-   Celtic, Japan, China, Maya, Slavic, the Echo Realm and the First Gate.
-   That specification is not in this repository. The shipped game's worlds
-   are the Echo Realm, Lost Garden, Shattered Halls, Forgotten Underground,
-   City Without Sun, Crimson Frontier, Silent Archive, Mirror Kingdom, Storm
-   Above, First Gate and Curator's Domain, with the story in `STORY.md`.
-   "Preserve all existing mythology" cannot hold for both lists. Only two
-   names appear in both: the Echo Realm and the First Gate.
+1. **Different worlds (resolved).** The directive's worlds (Mesopotamia,
+   Greece, Egypt, Norse, Persia, Celtic, Japan, China, Maya, Slavic, the Echo
+   Realm and the First Gate) replaced the earlier invented worlds. The story
+   was rewritten to fit them (`STORY.md`); the cast, the Afterbell and the
+   Curator were kept.
 2. **Scale.** Each item under A to G is weeks of work. The directive's own
    order (finish one complete region and real online co-op before
    expanding) is the only way to report honest, tested results.

@@ -155,6 +155,16 @@ func _make_materials() -> void:
 	g.roughness = 0.02
 	g.metallic = 0.5
 	mats[&"glass"] = g
+	mats[&"leaf"] = _plain(Color(0.13, 0.24, 0.12), 0.9)
+	mats[&"autumn"] = _plain(Color(0.78, 0.5, 0.18), 0.9)
+	mats[&"gold"] = _plain(Color(0.86, 0.66, 0.26), 0.25, 1.0)
+	mats[&"lacquer"] = _plain(Color(0.74, 0.14, 0.07), 0.45)
+	mats[&"roof"] = _plain(Color(0.12, 0.13, 0.15), 0.7)
+	mats[&"snow"] = _plain(Color(0.92, 0.95, 1.0), 0.8)
+	mats[&"birch"] = _plain(Color(0.9, 0.88, 0.82), 0.85)
+	mats[&"marble"] = _plain(Color(0.93, 0.91, 0.87), 0.5)
+	mats[&"tile"] = _plain(accent.darkened(0.15), 0.3, 0.1)
+	mats[&"hill"] = _tex("grass", Color(f[1]).darkened(0.25))
 	var red := _plain(Color(0.45, 0.08, 0.06), 0.8)
 	mats[&"banner"] = red
 	red.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -574,6 +584,209 @@ func _prop(kit: MeshKit, p: Vector3, toward: Vector3, s := 1.0) -> void:
 			if rng.randf() < 0.5:
 				kit.cylinder(&"metal", base + Vector3(1.3, 0, 0), 0.04, 0.04, 1.0, 5)
 				kit.cylinder(&"metal", base + Vector3(-1.3, 0, 0), 0.04, 0.04, 1.0, 5)
+		"ziggurat":
+			# a stepped mudbrick shrine with a lapis top, sometimes a cedar
+			var w := rng.randf_range(2.2, 3.4) * s
+			var th := rng.randf_range(0.7, 1.1) * s
+			kit.xform = Transform3D(Basis(Vector3.UP, yaw), base)
+			var y := 0.0
+			for t in 3:
+				var tw := w * (1.0 - t * 0.28)
+				kit.block(&"wall", Vector3(0, y, 0), Vector3(tw, th, tw))
+				y += th
+			kit.block(&"tile", Vector3(0, y, 0), Vector3(w * 0.32, th * 0.8, w * 0.32))
+			kit.block(&"tile", Vector3(0, th * 0.5, w * 0.5 + 0.01), Vector3(w * 0.7, th * 0.18, 0.04))
+			kit.block(&"wall", Vector3(0, 0, w * 0.5), Vector3(w * 0.22, th, w * 0.4))
+			kit.xform = Transform3D.IDENTITY
+			if rng.randf() < 0.35:
+				_tree(base + Vector3(rng.randf_range(-1.6, 1.6), 0, rng.randf_range(-1.6, 1.6)), rng.randf_range(0.9, 1.3) * s)
+		"columns":
+			# a marble column, whole or broken, on a stepped base
+			var h := rng.randf_range(3.5, 6.0) * s
+			var broken := rng.randf() < 0.35
+			if broken:
+				h *= rng.randf_range(0.35, 0.6)
+			kit.block(&"marble", base, Vector3(1.5, 0.25, 1.5))
+			kit.block(&"marble", base + Vector3(0, 0.25, 0), Vector3(1.2, 0.2, 1.2))
+			kit.cylinder(&"marble", base + Vector3(0, 0.45, 0), 0.48, 0.42, h, 16)
+			if not broken:
+				kit.cylinder(&"marble", base + Vector3(0, 0.45 + h, 0), 0.42, 0.62, 0.3, 16)
+				kit.block(&"marble", base + Vector3(0, 0.75 + h, 0), Vector3(1.4, 0.22, 1.4))
+				if rng.randf() < 0.4:
+					# a fallen lintel resting across the top
+					kit.xform = Transform3D(Basis(Vector3.UP, yaw + PI * 0.5), base + Vector3(0, 0.97 + h, 0))
+					kit.block(&"marble", Vector3(1.1, 0, 0), Vector3(3.0, 0.6, 0.9))
+					kit.block(&"trim", Vector3(1.1, 0.3, 0.46), Vector3(2.8, 0.05, 0.02))
+					kit.xform = Transform3D.IDENTITY
+			else:
+				kit.xform = Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, PI * 0.5), base + Vector3(rng.randf_range(-1.2, 1.2), 0.42, rng.randf_range(-1.2, 1.2)))
+				kit.cylinder(&"marble", Vector3.ZERO, 0.42, 0.42, rng.randf_range(1.0, 2.0), 16)
+				kit.xform = Transform3D.IDENTITY
+		"obelisks":
+			if rng.randf() < 0.6:
+				var h := rng.randf_range(4.0, 8.0) * s
+				kit.block(&"wall", base, Vector3(1.4, 0.5, 1.4))
+				kit.xform = Transform3D(Basis(Vector3.UP, PI * 0.25), base + Vector3(0, 0.5, 0))
+				kit.cylinder(&"wall", Vector3.ZERO, 0.62, 0.42, h, 4)
+				kit.cylinder(&"gold", Vector3(0, h, 0), 0.42, 0.0, 0.55, 4, false)
+				kit.xform = Transform3D.IDENTITY
+				kit.block(&"trim", base + Vector3(0, 0.5 + h * 0.55, 0.38), Vector3(0.1, h * 0.35, 0.03))
+			else:
+				# a small pyramid half buried in sand
+				var hw := rng.randf_range(1.4, 2.4) * s
+				kit.xform = Transform3D(Basis(Vector3.UP, yaw), base + Vector3(0, -0.3, 0))
+				kit.pyramid(&"wall", Vector3.ZERO, hw, hw * 1.25)
+				kit.pyramid(&"gold", Vector3(0, hw * 1.0, 0), hw * 0.2, hw * 0.25)
+				kit.xform = Transform3D.IDENTITY
+		"runestones":
+			var pick := rng.randf()
+			if pick < 0.5:
+				var h := rng.randf_range(2.0, 3.6) * s
+				kit.xform = Transform3D(Basis(Vector3.UP, yaw + rng.randf_range(-0.3, 0.3)) * Basis(Vector3.FORWARD, rng.randf_range(-0.1, 0.1)), base)
+				kit.cylinder(&"wall", Vector3(0, -0.2, 0), 0.75, 0.45, h, 6)
+				kit.block(&"glow", Vector3(0, h * 0.15, 0.5), Vector3(0.06, h * 0.6, 0.04))
+				kit.block(&"snow", Vector3(0, h - 0.25, 0), Vector3(0.75, 0.18, 0.6))
+				kit.xform = Transform3D.IDENTITY
+			elif pick < 0.8:
+				# a snowy pine
+				var h := rng.randf_range(4.0, 7.0) * s
+				kit.cylinder(&"dark", base, 0.18, 0.14, h * 0.3, 6)
+				for t in 3:
+					var r := (1.5 - t * 0.38) * s
+					kit.cylinder(&"leaf", base + Vector3(0, h * (0.22 + t * 0.22), 0), r, 0.0, h * 0.38, 8, false)
+					kit.cylinder(&"snow", base + Vector3(0, h * (0.22 + t * 0.22) + h * 0.2, 0), r * 0.48, 0.0, h * 0.18, 8, false)
+			else:
+				kit.cylinder(&"rock", base + Vector3(0, -0.3, 0), 1.3 * s, 0.7 * s, 1.1 * s, 7)
+				kit.cylinder(&"snow", base + Vector3(0, 0.75 * s, 0), 0.72 * s, 0.2 * s, 0.25 * s, 7)
+		"iwans":
+			if rng.randf() < 0.55:
+				# a tiled iwan arch facing the arena
+				var w := rng.randf_range(2.6, 3.6) * s
+				var h := rng.randf_range(3.6, 5.0) * s
+				kit.xform = Transform3D(Basis(Vector3.UP, yaw), base)
+				kit.block(&"wall", Vector3(0, 0, -0.6), Vector3(w, h, 0.6))
+				kit.block(&"wall", Vector3(-w * 0.39, 0, 0), Vector3(w * 0.22, h, 0.6))
+				kit.block(&"wall", Vector3(w * 0.39, 0, 0), Vector3(w * 0.22, h, 0.6))
+				kit.block(&"wall", Vector3(0, h * 0.78, 0), Vector3(w, h * 0.22, 0.6))
+				kit.block(&"mirror", Vector3(0, 0.2, -0.29), Vector3(w * 0.52, h * 0.55, 0.02))
+				kit.block(&"tile", Vector3(0, h * 0.8, 0.31), Vector3(w * 0.9, h * 0.16, 0.03))
+				kit.block(&"tile", Vector3(-w * 0.39, 0.0, 0.31), Vector3(w * 0.18, h * 0.12, 0.03))
+				kit.block(&"tile", Vector3(w * 0.39, 0.0, 0.31), Vector3(w * 0.18, h * 0.12, 0.03))
+				kit.block(&"gold", Vector3(0, h, 0), Vector3(w + 0.1, 0.12, 0.7))
+				kit.xform = Transform3D.IDENTITY
+			else:
+				# a cypress
+				var h := rng.randf_range(4.5, 7.5) * s
+				kit.cylinder(&"dark", base, 0.15, 0.12, 0.6, 6)
+				kit.cylinder(&"leaf", base + Vector3(0, 0.4, 0), 0.55 * s, 0.7 * s, h * 0.45, 9)
+				kit.cylinder(&"leaf", base + Vector3(0, 0.4 + h * 0.45, 0), 0.7 * s, 0.0, h * 0.55, 9, false)
+		"stones":
+			if rng.randf() < 0.5:
+				_tree(base, rng.randf_range(1.0, 1.5) * s)
+			else:
+				for k in rng.randi_range(1, 2):
+					var h := rng.randf_range(2.2, 4.2) * s
+					var off := Vector3(rng.randf_range(-0.9, 0.9), 0, rng.randf_range(-0.9, 0.9))
+					kit.xform = Transform3D(Basis(Vector3.UP, yaw + rng.randf_range(-0.4, 0.4)) * Basis(Vector3.FORWARD, rng.randf_range(-0.12, 0.12)), base + off)
+					kit.cylinder(&"wall", Vector3(0, -0.2, 0), 0.62, 0.38, h, 5)
+					if rng.randf() < 0.5:
+						kit.block(&"trim", Vector3(0, h * 0.2, 0.45), Vector3(0.05, h * 0.5, 0.04))
+					kit.xform = Transform3D.IDENTITY
+				if rng.randf() < 0.3:
+					# a lintel across two stones, like a trilithon
+					kit.xform = Transform3D(Basis(Vector3.UP, yaw + PI * 0.5), base)
+					kit.block(&"wall", Vector3(-1.0, 0, 0), Vector3(0.8, 3.2 * s, 0.7))
+					kit.block(&"wall", Vector3(1.0, 0, 0), Vector3(0.8, 3.2 * s, 0.7))
+					kit.block(&"wall", Vector3(0, 3.2 * s, 0), Vector3(3.0, 0.6, 0.8))
+					kit.xform = Transform3D.IDENTITY
+		"torii":
+			if rng.randf() < 0.45:
+				var w := rng.randf_range(2.8, 3.6) * s
+				var h := rng.randf_range(3.4, 4.4) * s
+				kit.xform = Transform3D(Basis(Vector3.UP, yaw + PI * 0.5), base)
+				for sx in [-1.0, 1.0]:
+					kit.cylinder(&"lacquer", Vector3(sx * w * 0.42, 0, 0), 0.17, 0.15, h, 10)
+					kit.cylinder(&"dark", Vector3(sx * w * 0.42, 0, 0), 0.22, 0.22, 0.35, 10)
+				kit.block(&"lacquer", Vector3(0, h * 0.74, 0), Vector3(w, 0.18, 0.2))
+				kit.block(&"lacquer", Vector3(0, h, 0), Vector3(w * 1.25, 0.24, 0.34))
+				kit.block(&"dark", Vector3(0, h + 0.24, 0), Vector3(w * 1.35, 0.14, 0.42))
+				kit.block(&"dark", Vector3(0, h * 0.74 + 0.18, 0), Vector3(0.16, h * 0.26 - 0.18, 0.16))
+				kit.xform = Transform3D.IDENTITY
+			else:
+				# a stone lantern, its fire box lit
+				var k2 := s * rng.randf_range(0.9, 1.2)
+				kit.block(&"rock", base, Vector3(0.9, 0.2, 0.9) * k2)
+				kit.cylinder(&"rock", base + Vector3(0, 0.2 * k2, 0), 0.16 * k2, 0.14 * k2, 0.9 * k2, 8)
+				kit.block(&"rock", base + Vector3(0, 1.1 * k2, 0), Vector3(0.75, 0.15, 0.75) * k2)
+				kit.block(&"window", base + Vector3(0, 1.25 * k2, 0), Vector3(0.46, 0.42, 0.46) * k2)
+				kit.xform = Transform3D(Basis(Vector3.UP, PI * 0.25), base + Vector3(0, 1.67 * k2, 0))
+				kit.pyramid(&"rock", Vector3.ZERO, 0.62 * k2, 0.42 * k2)
+				kit.xform = Transform3D.IDENTITY
+		"pagodas":
+			if rng.randf() < 0.45:
+				var w := rng.randf_range(1.8, 2.4) * s
+				var tiers := rng.randi_range(2, 4)
+				kit.xform = Transform3D(Basis(Vector3.UP, yaw), base)
+				kit.block(&"rock", Vector3.ZERO, Vector3(w * 1.3, 0.35, w * 1.3))
+				var y := 0.35
+				for t in tiers:
+					var tw := w * (1.0 - t * 0.16)
+					var th := 1.1 * s
+					for cx in [-1.0, 1.0]:
+						for cz in [-1.0, 1.0]:
+							kit.cylinder(&"lacquer", Vector3(cx * tw * 0.4, y, cz * tw * 0.4), 0.1, 0.1, th, 6)
+					kit.block(&"paper", Vector3(0, y, 0), Vector3(tw * 0.7, th, tw * 0.7))
+					y += th
+					kit.cylinder(&"roof", Vector3(0, y, 0), tw * 0.95, tw * 0.35, 0.45 * s, 4)
+					y += 0.45 * s
+				kit.cylinder(&"gold", Vector3(0, y, 0), 0.08, 0.02, 1.0, 6)
+				kit.xform = Transform3D.IDENTITY
+			else:
+				# a tall scholar's rock
+				var h := rng.randf_range(2.0, 4.5) * s
+				kit.xform = Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.15, 0.15), rng.randf() * TAU, rng.randf_range(-0.15, 0.15))), base)
+				kit.cylinder(&"rock", Vector3(0, -0.2, 0), 0.7, 0.9, h * 0.5, 7)
+				kit.cylinder(&"rock", Vector3(0.2, h * 0.45, 0), 0.9, 0.4, h * 0.55, 7)
+				kit.xform = Transform3D.IDENTITY
+		"stepped":
+			if rng.randf() < 0.4:
+				_tree(base, rng.randf_range(1.1, 1.6) * s)
+			else:
+				# a small stepped temple with a stair facing the arena
+				var w := rng.randf_range(2.6, 3.6) * s
+				var th := 0.55 * s
+				kit.xform = Transform3D(Basis(Vector3.UP, yaw), base)
+				var y := 0.0
+				for t in 4:
+					var tw := w * (1.0 - t * 0.2)
+					kit.block(&"wall", Vector3(0, y, 0), Vector3(tw, th, tw))
+					y += th
+				kit.block(&"wall", Vector3(0, y, 0), Vector3(w * 0.32, 0.9 * s, w * 0.32))
+				kit.block(&"dark", Vector3(0, y, w * 0.16 + 0.01), Vector3(w * 0.12, 0.6 * s, 0.02))
+				kit.block(&"trim", Vector3(0, y + 0.9 * s, 0), Vector3(w * 0.36, 0.08, w * 0.36))
+				for t in 4:
+					kit.block(&"rock", Vector3(0, t * th, w * (0.5 - t * 0.1)), Vector3(w * 0.22, th, w * 0.12))
+				kit.xform = Transform3D.IDENTITY
+		"birches":
+			if rng.randf() < 0.65:
+				for k in rng.randi_range(1, 3):
+					var h := rng.randf_range(5.0, 8.0) * s
+					var p2 := base + Vector3(rng.randf_range(-1.2, 1.2), 0, rng.randf_range(-1.2, 1.2))
+					kit.xform = Transform3D(Basis(Vector3.FORWARD, rng.randf_range(-0.08, 0.08)), p2)
+					kit.cylinder(&"birch", Vector3.ZERO, 0.17, 0.09, h, 7)
+					for b in 4:
+						kit.cylinder(&"dark", Vector3(0, rng.randf_range(0.5, h * 0.7), 0), 0.165, 0.165, 0.07, 7, false)
+					kit.cylinder(&"autumn", Vector3(0, h * 0.55, 0), 0.9, 0.0, h * 0.55, 7, false)
+					kit.xform = Transform3D.IDENTITY
+			else:
+				# a log house with a carved gable
+				var w := rng.randf_range(2.6, 3.4) * s
+				kit.xform = Transform3D(Basis(Vector3.UP, yaw), base + Vector3(0, 0, -w * 0.3))
+				kit.block(&"wall", Vector3.ZERO, Vector3(w, 2.0 * s, w * 0.9))
+				kit.block(&"window", Vector3(0, 0.8 * s, w * 0.45 + 0.01), Vector3(0.5, 0.55, 0.03))
+				kit.block(&"trim", Vector3(0, 0.75 * s, w * 0.45 + 0.02), Vector3(0.7, 0.06, 0.03))
+				kit.gable_roof(&"roof", Vector3(-w * 0.5, 2.0 * s, -w * 0.45), w, w * 0.9, 1.2 * s, 0.3, &"wall")
+				kit.xform = Transform3D.IDENTITY
 		_:
 			kit.block(&"wall", base, Vector3(1, 2, 1))
 
@@ -658,6 +871,90 @@ func _build_vista() -> void:
 					1: kit.block(&"wall", p + Vector3(0, base_y, 0), Vector3(10, rng.randf_range(20, 50), 10))
 					2: kit.cylinder(&"metal", p + Vector3(0, base_y, 0), 3, 3, rng.randf_range(25, 50), 10)
 					_: kit.cylinder(&"mirror", p + Vector3(0, base_y, 0), 5, 0.0, 30, 8)
+			"ziggurats":
+				if k % 3 == 0:
+					var w := rng.randf_range(16, 26)
+					var y := base_y
+					for t in 5:
+						var tw := w * (1.0 - t * 0.17)
+						var th := rng.randf_range(4, 6)
+						kit.block(&"wall", p + Vector3(0, y, 0), Vector3(tw, th, tw))
+						y += th
+					kit.block(&"tile", p + Vector3(0, y, 0), Vector3(w * 0.2, 4, w * 0.2))
+				else:
+					kit.block(&"wall", p + Vector3(0, base_y, 0), Vector3(rng.randf_range(6, 12), rng.randf_range(4, 9), rng.randf_range(6, 12)))
+			"acropolis":
+				var h := rng.randf_range(8, 22)
+				kit.cylinder(&"rock", p + Vector3(0, base_y, 0), rng.randf_range(10, 16), rng.randf_range(7, 11), h - base_y, 9)
+				if k % 3 == 0:
+					kit.xform = Transform3D(Basis(Vector3.UP, ang), p + Vector3(0, h, 0))
+					kit.block(&"marble", Vector3.ZERO, Vector3(12, 1, 7))
+					for c in 6:
+						for sz in [-1.0, 1.0]:
+							kit.cylinder(&"marble", Vector3(-5 + c * 2.0, 1, sz * 2.8), 0.4, 0.35, 5, 8)
+					kit.block(&"marble", Vector3(0, 6, 0), Vector3(12.4, 0.8, 7.2))
+					kit.xform = Transform3D.IDENTITY
+			"pyramids":
+				if k % 4 == 0:
+					var hw := rng.randf_range(16, 30)
+					kit.xform = Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p + Vector3(0, -0.5, 0))
+					kit.pyramid(&"wall", Vector3.ZERO, hw, hw * 1.27)
+					kit.xform = Transform3D.IDENTITY
+				else:
+					kit.cylinder(&"wall", p + Vector3(0, -1.5, 0), rng.randf_range(12, 22), rng.randf_range(4, 10), rng.randf_range(2, 5), 9)
+			"fjords":
+				var h := rng.randf_range(25, 60)
+				var r := rng.randf_range(9, 16)
+				kit.cylinder(&"rock", p + Vector3(0, base_y - 5, 0), r, r * 0.25, h - base_y, 6, false)
+				kit.cylinder(&"snow", p + Vector3(0, h * 0.72, 0), r * 0.44, 0.0, h * 0.28 + 1.0 - base_y * 0.28, 6, false)
+			"domes":
+				if k % 2 == 0:
+					var r := rng.randf_range(5, 9)
+					var h := rng.randf_range(10, 22)
+					kit.cylinder(&"wall", p + Vector3(0, base_y, 0), r, r, h, 12)
+					kit.cylinder(&"tile", p + Vector3(0, base_y + h, 0), r * 1.02, r * 0.86, r * 0.5, 12)
+					kit.cylinder(&"tile", p + Vector3(0, base_y + h + r * 0.5, 0), r * 0.86, r * 0.4, r * 0.45, 12)
+					kit.cylinder(&"tile", p + Vector3(0, base_y + h + r * 0.95, 0), r * 0.4, 0.0, r * 0.4, 12, false)
+					kit.cylinder(&"wall", p + Vector3(r * 1.8, base_y, 0), 0.9, 0.7, h * 1.6, 8)
+					kit.cylinder(&"tile", p + Vector3(r * 1.8, base_y + h * 1.6, 0), 1.0, 0.0, 2.2, 8, false)
+				else:
+					kit.cylinder(&"leaf", p + Vector3(0, base_y, 0), 1.8, 0.0, rng.randf_range(12, 20), 8, false)
+			"hills":
+				kit.cylinder(&"hill", p + Vector3(0, -2.0, 0), rng.randf_range(18, 30), rng.randf_range(6, 14), rng.randf_range(5, 14), 10)
+				if rng.randf() < 0.5:
+					_tree(p + Vector3(rng.randf_range(-6, 6), rng.randf_range(2, 4), rng.randf_range(-6, 6)), rng.randf_range(2.5, 4.0))
+			"mountains":
+				if k % 5 == 0:
+					var r := rng.randf_range(35, 50)
+					var h := r * 0.8
+					kit.cylinder(&"rock", p + Vector3(0, -1, 0), r, r * 0.3, h * 0.7, 14, false)
+					kit.cylinder(&"snow", p + Vector3(0, -1 + h * 0.7, 0), r * 0.3, r * 0.06, h * 0.22, 14)
+				else:
+					_tree(p + Vector3(0, -0.5, 0), rng.randf_range(3.0, 5.0))
+			"karst":
+				var h := rng.randf_range(25, 65)
+				var r := rng.randf_range(3.5, 7)
+				kit.xform = Transform3D(Basis(Vector3.FORWARD, rng.randf_range(-0.08, 0.08)), p + Vector3(0, base_y - 10, 0))
+				kit.cylinder(&"rock", Vector3.ZERO, r * 0.8, r, h * 0.5, 7)
+				kit.cylinder(&"rock", Vector3(0, h * 0.5, 0), r, r * 0.55, h * 0.5, 7)
+				kit.cylinder(&"leaf", Vector3(0, h, 0), r * 0.6, 0.0, 2.5, 7, false)
+				kit.xform = Transform3D.IDENTITY
+			"jungle":
+				if k % 5 == 0:
+					var w := rng.randf_range(18, 26)
+					var y := -0.5
+					for t in 6:
+						var tw := w * (1.0 - t * 0.14)
+						kit.block(&"wall", p + Vector3(0, y, 0), Vector3(tw, 3.5, tw))
+						y += 3.5
+					kit.block(&"wall", p + Vector3(0, y, 0), Vector3(w * 0.25, 5, w * 0.25))
+				else:
+					_tree(p + Vector3(0, -0.5, 0), rng.randf_range(3.5, 6.0))
+			"taiga":
+				var h := rng.randf_range(14, 26)
+				kit.cylinder(&"dark", p + Vector3(0, -0.5, 0), 0.6, 0.4, h * 0.25, 6)
+				for t in 3:
+					kit.cylinder(&"leaf", p + Vector3(0, h * (0.18 + t * 0.24), 0), (4.2 - t * 1.1), 0.0, h * 0.4, 8, false)
 		kit.xform = Transform3D.IDENTITY
 	if islands():
 		# drifting rocks under the platforms

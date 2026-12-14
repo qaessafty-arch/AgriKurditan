@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dmwl2xjaicl67"
-path="res://.godot/imported/amb_garden.wav-5b5251ae06d434cf08ff6b8ee7944a77.sample"
+uid="uid://ca8bcul0hoj83"
+path="res://.godot/imported/amb_egypt.wav-1be17169d81019d33a680b45256c42d2.sample"
 
 [deps]
 
-source_file="res://assets/audio/amb_garden.wav"
-dest_files=["res://.godot/imported/amb_garden.wav-5b5251ae06d434cf08ff6b8ee7944a77.sample"]
+source_file="res://assets/audio/amb_egypt.wav"
+dest_files=["res://.godot/imported/amb_egypt.wav-1be17169d81019d33a680b45256c42d2.sample"]
 
 [params]
 

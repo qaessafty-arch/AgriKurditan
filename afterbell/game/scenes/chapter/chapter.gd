@@ -144,11 +144,12 @@ func _intro() -> void:
 
 func _tip() -> String:
 	var tips := {
-		2: "New power: Crescent Wave. Assign it in Loadout (pause menu).",
-		3: "Islands give way to ground here. Enemies that hold their ground take heavy blows.",
+		2: "Casters keep their distance: close it. The Cedar Forest's guardian fights at range.",
+		3: "The cliffs here are islands: Blink across the gaps.",
 		4: "Brutes ignore light cuts: finish the chain or use a power.",
-		5: "Stalkers fade from sight until they are close. Listen for the hiss.",
-		6: "Lamps light the road. Casters keep their distance: close it.",
+		5: "The Frost Reach is islands too. Blink early; the snow hides the edges.",
+		6: "Stalkers fade from sight until they are close. Listen for the hiss.",
+		7: "Lore stones remember each world. Read them; the Wardens are bound, not wicked.",
 	}
 	return tips.get(chapter, "Clear each arena to open the way on. Lore stones remember this world.")
 
@@ -310,6 +311,27 @@ func _start_weather() -> void:
 			pm.angular_velocity_min = -90.0
 			pm.angular_velocity_max = 90.0
 			size = 0.16 if kind == "pages" else 0.07
+		"snow":
+			pm.gravity = Vector3(0.3, -1.4, 0.1)
+			pm.initial_velocity_min = 0.2
+			pm.initial_velocity_max = 0.6
+			pm.turbulence_enabled = true
+			size = 0.07
+		"petals", "leaves":
+			pm.gravity = Vector3(0.5, -0.7, 0.2)
+			pm.initial_velocity_min = 0.1
+			pm.initial_velocity_max = 0.5
+			pm.angular_velocity_min = -120.0
+			pm.angular_velocity_max = 120.0
+			pm.turbulence_enabled = true
+			size = 0.11 if kind == "petals" else 0.14
+		"sand":
+			pm.direction = Vector3(1, 0.05, 0.3)
+			pm.spread = 12.0
+			pm.initial_velocity_min = 3.0
+			pm.initial_velocity_max = 5.5
+			p.lifetime = 4.0
+			size = 0.05
 		"wind":
 			pm.direction = Vector3(1, 0, 0.2)
 			pm.spread = 8.0
@@ -326,8 +348,8 @@ func _start_weather() -> void:
 	p.process_material = pm
 	var q := QuadMesh.new()
 	q.size = Vector2(size, size * (8.0 if kind == "rain" else 1.0))
-	var m := VFX.additive(col, 1.2 if kind in ["pages", "ash"] else 2.0)
-	m.albedo_texture = VFX.soft_dot() if kind not in ["pages"] else null
+	var m := VFX.additive(col, 1.2 if kind in ["pages", "ash", "petals", "leaves", "sand"] else 2.0)
+	m.albedo_texture = VFX.soft_dot() if kind not in ["pages", "petals", "leaves"] else null
 	if kind in ["pages", "ash"]:
 		m.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
