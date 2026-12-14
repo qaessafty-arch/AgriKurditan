@@ -10,7 +10,9 @@ plays, and how to add or rebalance content. The story is in `STORY.md`.
    Veil, i.e. the original vertical slice. Bringing the three echoes home
    completes the chapter, grants the Veil Blade and opens a gate by the
    fountain to Chapter 2.
-3. **Chapters 2 to 12** (`scenes/chapter/chapter.tscn`): one generated world each.
+3. **Chapters 2 to 12** (`scenes/chapter/chapter.tscn`): one generated world each:
+   ten mythological worlds (Mesopotamia, Greece, Egypt, Norse, Persia, Celtic,
+   Japan, China, Maya, Slavic), then the First Gate.
    - The chapter card, then the intro dialogue.
    - Walk the route. Each of the three arenas seals behind barriers and
      sends waves of Hollows (1, 2 and 2 waves).
@@ -35,7 +37,7 @@ ground.
 | Powers and blades | `campaign/arsenal.gd` |
 | Skill tree (3 branches, 16 nodes) | `campaign/skill_tree.gd` |
 | Campaign state: chapter, XP, level, skills, loadout, journal; saved separately from the slice save | `autoload/campaign.gd` |
-| Look of each dimension: sky, fog, sun, palette, props, weather, ambience | `world/dimension_styles.gd` |
+| Look of each world: sky, fog, sun, palette, props, weather, ambience | `world/dimension_styles.gd` |
 | Level generator: route, arenas, sky islands with blink gaps, props, colliders | `world/dimension_builder.gd`, `world/barrier.gd`, `world/pickup.gd` |
 | Chapter flow | `scenes/chapter/chapter.gd` |
 | Enemies (grunt, caster, brute, swarm, stalker, sentinel) and bosses | `enemies/enemy.gd`, `enemies/boss.gd`, `combat/projectile.gd`, `vfx/telegraph.gd` |
@@ -43,22 +45,22 @@ ground.
 | Powers | `abilities/powers/*.gd` (each extends `abilities/ability.gd`) |
 | HUD: boss bar, XP bar, dialogue, chapter card, power and ultimate buttons | `ui/hud/` |
 | Menus: chapter select, loadout (Skills, Powers, Blades, Journal), results, ending | `ui/menus/` |
-| Sound: effects, one ambience per dimension, combat and boss music | `tools/audiogen/build_campaign.py` → `game/assets/audio/` |
+| Sound: effects, one ambience per world, combat and boss music | `tools/audiogen/build_campaign.py` → `game/assets/audio/` |
 
 ## Powers (one unlocked per chapter)
 
 | Ch | Power | Button | Effect |
 |---|---|---|---|
 | 1 | Veil Pulse | PULSE | Shockwave around you |
-| 2 | Crescent Wave | WAVE | Piercing ground crescent |
-| 3 | Thorn Snare | SNARE | Roots hold and bleed a group |
-| 4 | Shatter Dash | DASH | Untouchable dash that cuts through |
-| 5 | Ember Ward | WARD | Absorbs 60 damage, burns attackers |
-| 6 | Lantern Flare | FLARE | Stuns everything nearby |
-| 7 | Warbrand | BRAND | +50% blade damage, every cut burns |
-| 8 | Ink Stillness | STILL | Enemies and their bolts at quarter speed |
-| 9 | Mirror Double | DOUBLE | A decoy that draws aggro, then shatters |
-| 10 | Storm Call | STORM | Lightning on up to five enemies |
+| 2 | Crescent Wave | WAVE | Piercing crescent of moonlight (Mesopotamia) |
+| 3 | Shatter Dash | DASH | Untouchable dash that cuts through (Greece) |
+| 4 | Lantern Flare | FLARE | Stuns everything nearby (Egypt) |
+| 5 | Ember Ward | WARD | Absorbs 60 damage, burns attackers (Norse) |
+| 6 | Mirror Double | DOUBLE | A decoy that draws aggro, then shatters (Persia) |
+| 7 | Thorn Snare | SNARE | Roots hold and bleed a group (Celtic) |
+| 8 | Warbrand | BRAND | Foxfire blade: +50% damage, every cut burns (Japan) |
+| 9 | Ink Stillness | STILL | Enemies and their bolts at quarter speed (China) |
+| 10 | Storm Call | STORM | Lightning on up to five enemies (Maya) |
 | 11 | Afterbell Toll | TOLL | Ultimate, charged by fighting: huge shockwave, stun, heal |
 
 Two powers are equipped (slots A and B) plus the ultimate. Change them in
@@ -67,8 +69,8 @@ bumper and both triggers.
 
 ## Blades
 
-Veil Blade (Ch 1), Thornbrand (Ch 3, fast, bleed), Ember Edge (Ch 5, heavy,
-burn), Inkwell Sabre (Ch 8, every fourth cut crits), Stormcaller (Ch 10,
+Veil Blade (Ch 1), Ember Edge (Ch 5, heavy, burn), Thornbrand (Ch 7, fast,
+bleed), Inkwell Sabre (Ch 9, every fourth cut crits), Stormcaller (Ch 10,
 chain lightning), Afterbell (after Ch 12, for replays: burns, bleeds, chains and crits).
 
 ## Balancing and adding content
@@ -88,7 +90,7 @@ chain lightning), Afterbell (after Ch 12, for replays: burns, bleeds, chains and
 - `test_arsenal_combat.gd` covers the blade chain, every power, every
   archetype, boss phases and skills.
 - `test_dimension_builder.gd` builds all 11 worlds and ray-checks that the
-  floor is solid.
+  floor is solid in a ground world and an island world.
 - `test_scripts_compile.gd` loads every script in the project.
 - Screenshots of all 11 worlds: `tools/screenshot.sh out.png 1280x720 --scene=res://scenes/chapter/chapter.tscn --chapter=N [--arena=i] [--attack]`.
 

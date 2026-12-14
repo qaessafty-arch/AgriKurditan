@@ -1,6 +1,6 @@
 class_name ChapterCard
 extends CanvasLayer
-## "Chapter Three — The Lost Garden": a title card that fades in over a
+## "Chapter Three — The Bronze Shore": a title card that fades in over a
 ## dark band, holds, and fades out. Emits `done`.
 
 signal done

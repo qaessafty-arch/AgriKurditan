@@ -20,14 +20,17 @@ func test_every_dimension_builds() -> void:
 
 
 func test_floor_under_every_arena_centre() -> void:
-	var holder := Node3D.new()
-	add_child(holder)
-	var b := DimensionBuilder.new(&"echo_realm", 2)
-	b.build(holder)
-	await physics_frames(2)
-	var space := holder.get_world_3d().direct_space_state
-	for a in b.arenas:
-		var c: Vector3 = a.center
-		var q := PhysicsRayQueryParameters3D.create(c + Vector3.UP * 3, c + Vector3.DOWN * 3, 1)
-		assert_true(not space.intersect_ray(q).is_empty(), "floor at %s" % c)
-	holder.queue_free()
+	# one ground world and one island world
+	for dim: StringName in [&"mesopotamia", &"greece"]:
+		var holder := Node3D.new()
+		add_child(holder)
+		var b := DimensionBuilder.new(dim, 2)
+		b.build(holder)
+		await physics_frames(2)
+		var space := holder.get_world_3d().direct_space_state
+		for a in b.arenas:
+			var c: Vector3 = a.center
+			var q := PhysicsRayQueryParameters3D.create(c + Vector3.UP * 3, c + Vector3.DOWN * 3, 1)
+			assert_true(not space.intersect_ray(q).is_empty(), "%s floor at %s" % [dim, c])
+		holder.queue_free()
+		await frames(1)

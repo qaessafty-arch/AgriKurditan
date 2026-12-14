@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c6uxqqq8vf5bc"
-path="res://.godot/imported/amb_halls.wav-3dbe8ef56878050be49c33fd579016c0.sample"
+uid="uid://b7le7plw1sak8"
+path="res://.godot/imported/amb_japan.wav-c6912e3e1b56f7722af22fd648354e16.sample"
 
 [deps]
 
-source_file="res://assets/audio/amb_halls.wav"
-dest_files=["res://.godot/imported/amb_halls.wav-3dbe8ef56878050be49c33fd579016c0.sample"]
+source_file="res://assets/audio/amb_japan.wav"
+dest_files=["res://.godot/imported/amb_japan.wav-c6912e3e1b56f7722af22fd648354e16.sample"]
 
 [params]
 

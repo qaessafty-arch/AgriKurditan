@@ -11,7 +11,7 @@ const CHAPTER_SCENE := "res://scenes/chapter/chapter.tscn"
 ## [section heading, body]
 const CREDITS := [
 	["Game", "AFTERBELL is an original game. No characters, dialogue, maps or missions come from any other work."],
-	["Story", "Twelve chapters across twelve dimensions: Wren Halloway, Professor Odile Marsh, Teo, and the Curator who stopped eleven worlds in 1807."],
+	["Story", "Twelve chapters from Wexmoor Academy through ten mythological worlds to the First Gate: Wren Halloway, Professor Odile Marsh, Teo, and the Curator who froze the old stories in 1807."],
 	["Characters and animation", "Quaternius: Universal Base Characters, Universal Animation Library, Modular Character Outfits. CC0 1.0."],
 	["Environment", "Quaternius: Stylized Nature MegaKit. ambientCG: brick, stone, wood, plaster and ground materials. CC0 1.0."],
 	["Sound", "All sound effects are synthesised for this project."],

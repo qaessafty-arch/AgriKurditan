@@ -4,9 +4,10 @@ extends RefCounted
 ##
 ## The global identity is shared by every screen. Each dimension supplies
 ## only its accents, palette, materials, lighting and VFX, so a new world
-## never restyles the menus. All twelve dimensions are built: the Academy
-## by AcademyBuilder (Chapter 1) and the other eleven by DimensionBuilder
-## from DimensionStyles (Chapters 2-12).
+## never restyles the menus. All thirteen are built: the Academy and the
+## near shore of the Echo Realm by AcademyBuilder (Chapter 1), the ten
+## mythological worlds and the First Gate by DimensionBuilder from
+## DimensionStyles (Chapters 2-12).
 ##
 ## Colours are hex strings without "#". The global palette is read from
 ## UITheme so the two cannot drift apart.
@@ -27,89 +28,97 @@ const DIMENSIONS := {
 		"name": "Echo Realm", "status": STATUS_BUILT,
 		"direction": "Ethereal surrealism", "identity": "Indigo, violet, silver",
 		"primary": "1d1b3a", "secondary": "b9b6d6", "accent": "9a86e6", "background": "0d0b1f",
-		"materials": "Translucent crystal, fog, silver filigree",
-		"lighting": "Soft diffuse glow with no hard shadows",
-		"vfx": "Drifting echo afterimages, slow ripples",
+		"materials": "The academy's own stone, drained of colour; fog",
+		"lighting": "Soft violet glow with no hard shadows",
+		"vfx": "Drifting echo shards, slow ripples",
 	},
-	"lost_garden": {
-		"name": "Lost Garden", "status": STATUS_BUILT,
-		"direction": "Organic ancient fantasy", "identity": "Forest green, stone, gold",
-		"primary": "1f3b2b", "secondary": "8a8068", "accent": "d1a548", "background": "0f1a13",
-		"materials": "Moss-covered stone, roots, wet leaves",
-		"lighting": "Dappled light through canopy",
-		"vfx": "Pollen and fireflies, slow gold pulses",
+	"mesopotamia": {
+		"name": "Mesopotamia", "status": STATUS_BUILT,
+		"direction": "Sun-baked monumental antiquity", "identity": "Mudbrick, sand, lapis blue",
+		"primary": "4a3a24", "secondary": "e8d6b0", "accent": "3a7bd5", "background": "1a140c",
+		"materials": "Mudbrick terraces, limestone, glazed lapis tile, cedar",
+		"lighting": "High hard sun, warm bounce off the brick",
+		"vfx": "Drifting dust, lapis glints",
 	},
-	"shattered_halls": {
-		"name": "Shattered Halls", "status": STATUS_BUILT,
-		"direction": "Geometric brutalism", "identity": "Ivory, black, muted gold",
-		"primary": "111111", "secondary": "ece6d6", "accent": "b89a5a", "background": "0b0b0b",
-		"materials": "Board-marked concrete, black steel, gold inlay",
-		"lighting": "Hard single-source light, deep shadow",
-		"vfx": "Sharp shard fractures, minimal particles",
+	"greece": {
+		"name": "Greece", "status": STATUS_BUILT,
+		"direction": "Classical clarity", "identity": "Marble white, Aegean blue, bronze",
+		"primary": "1f3a5a", "secondary": "f2eee4", "accent": "d4a24a", "background": "0c1a28",
+		"materials": "Fluted marble, plaster, bronze",
+		"lighting": "Bright Mediterranean noon, crisp shadow",
+		"vfx": "Sea light motes, bronze sparks",
 	},
-	"forgotten_underground": {
-		"name": "Forgotten Underground", "status": STATUS_BUILT,
-		"direction": "Industrial dark fantasy", "identity": "Iron, charcoal, amber",
-		"primary": "3a3d42", "secondary": "26282b", "accent": "d98a2b", "background": "141517",
-		"materials": "Riveted iron, wet brick, rust",
-		"lighting": "Amber lamps in heavy dark",
-		"vfx": "Sparks, steam, drifting embers",
+	"egypt": {
+		"name": "Egypt", "status": STATUS_BUILT,
+		"direction": "Eternal noon", "identity": "Sandstone, gold, turquoise",
+		"primary": "5a4020", "secondary": "f0dcae", "accent": "e0b04a", "background": "1c140a",
+		"materials": "Sandstone, carved limestone, gold capstones",
+		"lighting": "Overhead sun that never moves",
+		"vfx": "Blowing sand, heat shimmer",
 	},
-	"city_without_sun": {
-		"name": "City Without Sun", "status": STATUS_BUILT,
-		"direction": "Cinematic noir", "identity": "Midnight blue, rain, warm light",
-		"primary": "142338", "secondary": "7d8fa3", "accent": "f2b766", "background": "080d16",
-		"materials": "Wet asphalt, neon-free brick, frosted glass",
-		"lighting": "Warm window light against blue night",
-		"vfx": "Rain streaks, reflections on wet ground",
+	"norse": {
+		"name": "Norse Realms", "status": STATUS_BUILT,
+		"direction": "Frozen saga", "identity": "Ice blue, iron grey, aurora green",
+		"primary": "1a2430", "secondary": "d8dee6", "accent": "8fd8ff", "background": "080e16",
+		"materials": "Snow-capped rock, carved rune stones, dark timber",
+		"lighting": "Low northern sun, aurora overhead",
+		"vfx": "Falling snow, frost breath",
 	},
-	"crimson_frontier": {
-		"name": "Crimson Frontier", "status": STATUS_BUILT,
-		"direction": "Dark epic fantasy", "identity": "Oxide red, ash, bronze",
-		"primary": "6b2a1f", "secondary": "9b9088", "accent": "b8793a", "background": "1a0e0b",
-		"materials": "Weathered oxide metal, ash-grey earth, bronze",
-		"lighting": "Low red sun, long shadows",
-		"vfx": "Drifting ash, heat shimmer",
+	"persia": {
+		"name": "Persia", "status": STATUS_BUILT,
+		"direction": "Garden and mirror", "identity": "Turquoise, sand gold, evening rose",
+		"primary": "26306a", "secondary": "f0e2c4", "accent": "1fa3a8", "background": "120f22",
+		"materials": "Glazed tile, brick iwans, mirror work, cypress",
+		"lighting": "Long evening light through arches",
+		"vfx": "Golden motes, mirror glints",
 	},
-	"silent_archive": {
-		"name": "Silent Archive", "status": STATUS_BUILT,
-		"direction": "Editorial surrealism", "identity": "Black, ivory, deep red",
-		"primary": "0c0c0d", "secondary": "e9e2d0", "accent": "7a1c1c", "background": "070707",
-		"materials": "Bookcloth, lacquered wood, paper",
-		"lighting": "Single lamp, paper-lit highlights",
-		"vfx": "Falling pages, slow ink",
+	"celtic": {
+		"name": "Celtic West", "status": STATUS_BUILT,
+		"direction": "Thin places", "identity": "Moss green, grey stone, spirit light",
+		"primary": "1f2a22", "secondary": "c8d0c0", "accent": "5fd08a", "background": "0e140f",
+		"materials": "Standing stones, oak, wet grass",
+		"lighting": "Overcast, soft, misty",
+		"vfx": "Fireflies and green spirit lights",
 	},
-	"mirror_kingdom": {
-		"name": "Mirror Kingdom", "status": STATUS_BUILT,
-		"direction": "Reflective royal fantasy", "identity": "Silver, midnight blue",
-		"primary": "1b2740", "secondary": "c7ced8", "accent": "dfe7f0", "background": "0b1220",
-		"materials": "Polished silver, mirror glass, midnight velvet",
-		"lighting": "Reflected light, strong specular",
-		"vfx": "Mirror flashes, doubled silhouettes",
+	"japan": {
+		"name": "Japan", "status": STATUS_BUILT,
+		"direction": "Transience", "identity": "Vermilion, blossom pink, ink",
+		"primary": "2a2028", "secondary": "f6e8e8", "accent": "e0402a", "background": "140e12",
+		"materials": "Lacquered torii, stone lanterns, dark timber",
+		"lighting": "Early morning, low and warm",
+		"vfx": "Falling blossom, foxfire",
 	},
-	"storm_above": {
-		"name": "Storm Above", "status": STATUS_BUILT,
-		"direction": "Atmospheric sky fantasy", "identity": "Storm grey, electric blue",
-		"primary": "3c4550", "secondary": "aab4bf", "accent": "3fa9ff", "background": "1a2026",
-		"materials": "Cloud, stone sky-platforms, wind-worn metal",
-		"lighting": "Flat overcast with lightning accents",
-		"vfx": "Wind streaks, lightning arcs",
+	"china": {
+		"name": "China", "status": STATUS_BUILT,
+		"direction": "Ink landscape", "identity": "Mist grey, jade, azure",
+		"primary": "3a4a48", "secondary": "eef2ec", "accent": "3ab8c8", "background": "141c1c",
+		"materials": "Karst stone, red-pillared pagodas, tiled roofs",
+		"lighting": "Diffuse mist, soft sky light",
+		"vfx": "Drifting mist, azure dragon light",
+	},
+	"maya": {
+		"name": "Maya Lands", "status": STATUS_BUILT,
+		"direction": "Night of trials", "identity": "Jungle green, limestone, jade",
+		"primary": "0f1a14", "secondary": "d8dcc0", "accent": "5fe0a0", "background": "050a08",
+		"materials": "Stepped limestone, carved stelae, jungle",
+		"lighting": "Moonlight and torches, distant lightning",
+		"vfx": "Fireflies, storm flashes",
+	},
+	"slavic": {
+		"name": "Slavic Forests", "status": STATUS_BUILT,
+		"direction": "Folk tale at dusk", "identity": "Birch white, autumn gold, deathless green",
+		"primary": "2a2a24", "secondary": "eae4d4", "accent": "b8e04a", "background": "10100c",
+		"materials": "Birch, log houses, carved gateposts",
+		"lighting": "Low autumn sun under heavy cloud, lantern light",
+		"vfx": "Falling leaves, pale green wisps",
 	},
 	"first_gate": {
-		"name": "First Gate", "status": STATUS_BUILT,
-		"direction": "Monumental cosmic architecture", "identity": "Fractured monochrome, spectral accents",
-		"primary": "161616", "secondary": "d0d0d0", "accent": "9fe8e0", "background": "0a0a0a",
-		"materials": "Monolithic stone, fractured glass, star-field",
-		"lighting": "Spectral rim light on monochrome",
-		"vfx": "Spectral seams, slow orbit particles",
-	},
-	"curators_domain": {
-		"name": "Curator's Domain", "status": STATUS_BUILT,
-		"direction": "Abstract dimensional fusion", "identity": "Controlled combination of all previous identities",
-		"primary": "1c1a20", "secondary": "d9cfbd", "accent": "58c8ff", "background": "100e14",
-		"materials": "Blend of the other worlds' materials, kept to one per room",
-		"lighting": "Borrowed from the worlds it joins",
-		"vfx": "Layered echoes from each world, used sparingly",
+		"name": "The First Gate", "status": STATUS_BUILT,
+		"direction": "Editorial archive", "identity": "Black, ivory, red ink",
+		"primary": "111111", "secondary": "ece6d6", "accent": "c8302a", "background": "0a0a0a",
+		"materials": "Ivory plaster, black shelving, glass cases, paper",
+		"lighting": "Hard reading-lamp pools in darkness",
+		"vfx": "Drifting pages, red ink seams",
 	},
 }
 

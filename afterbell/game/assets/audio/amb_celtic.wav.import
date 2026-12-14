@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://bsbajih7k81jo"
-path="res://.godot/imported/amb_domain.wav-ed205acbb0c90c29b8b0a504db7268f1.sample"
+uid="uid://dquwhbri6wg8v"
+path="res://.godot/imported/amb_celtic.wav-15ddd74997293d2bea00b8376dbc563d.sample"
 
 [deps]
 
-source_file="res://assets/audio/amb_domain.wav"
-dest_files=["res://.godot/imported/amb_domain.wav-ed205acbb0c90c29b8b0a504db7268f1.sample"]
+source_file="res://assets/audio/amb_celtic.wav"
+dest_files=["res://.godot/imported/amb_celtic.wav-15ddd74997293d2bea00b8376dbc563d.sample"]
 
 [params]
 
