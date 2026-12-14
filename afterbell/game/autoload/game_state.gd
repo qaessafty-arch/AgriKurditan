@@ -1,49 +1,52 @@
 extends Node
-## Session state of the single-player campaign that is not owned by a scene.
-##
-## Stage 1 holds the wallet, the current objective and the player's
-## appearance. Later stages add inventory, reputation and story flags here
-## (or in dedicated systems registered from here), and the save system
-## serialises it through to_dict()/from_dict().
+## Session state for the single-player slice. Saved locally only; the
+## campaign never needs a network connection.
 
-var money: int = 25:
-	set(value):
-		money = maxi(0, value)
-		Events.money_changed.emit(money)
+const SHARDS_TOTAL := 3
 
-var objective_key: String = "":
-	set(value):
-		objective_key = value
-		Events.objective_changed.emit(tr(value) if value != "" else "")
+var dimension: StringName = &"academy"   # academy | veil
+var shards: Array[StringName] = []
+var portal_awakened := false
+var objective_key := "OBJ_FIND_RING":
+	set(v):
+		objective_key = v
+		Events.objective_changed.emit(objective_text())
 
-var player_name: String = "Sam"
-var appearance := CharacterAppearance.new()
-var flags: Dictionary = {}
+const OBJECTIVES := {
+	"OBJ_FIND_RING": "Investigate the old stone ring in the courtyard",
+	"OBJ_ENTER_PORTAL": "Step through the portal",
+	"OBJ_FIND_SHARDS": "Recover the echo shards (%d/%d)",
+	"OBJ_RETURN": "Return through the portal",
+	"OBJ_DONE": "Explore freely",
+}
+
+
+func objective_text() -> String:
+	var t: String = OBJECTIVES.get(objective_key, objective_key)
+	if objective_key == "OBJ_FIND_SHARDS":
+		t = t % [shards.size(), SHARDS_TOTAL]
+	return t
 
 
 func new_game() -> void:
-	money = 25
-	player_name = "Sam"
-	appearance = CharacterAppearance.new()
-	flags = {}
-	GameClock.reset()
-	objective_key = "OBJ_READ_NOTICE"
+	dimension = &"academy"
+	shards.clear()
+	portal_awakened = false
+	objective_key = "OBJ_FIND_RING"
 
 
-func set_flag(flag: String, value: Variant = true) -> void:
-	flags[flag] = value
-
-
-func has_flag(flag: String) -> bool:
-	return bool(flags.get(flag, false))
+func collect_shard(id: StringName) -> bool:
+	if shards.has(id):
+		return false
+	shards.append(id)
+	Events.shards_changed.emit(shards.size(), SHARDS_TOTAL)
+	if shards.size() >= SHARDS_TOTAL:
+		objective_key = "OBJ_RETURN"
+	else:
+		objective_key = "OBJ_FIND_SHARDS"
+	return true
 
 
 func to_dict() -> Dictionary:
-	return {
-		"money": money,
-		"objective": objective_key,
-		"player_name": player_name,
-		"appearance": appearance.to_dict(),
-		"flags": flags.duplicate(true),
-		"clock": GameClock.total_minutes,
-	}
+	return {"version": 1, "dimension": String(dimension), "shards": shards.map(func(s): return String(s)),
+		"portal_awakened": portal_awakened, "objective": objective_key}

@@ -14,8 +14,10 @@ signal released
 @export var text: String = ""
 @export var icon: Texture2D
 @export var accent := Color("2f7f7a")
-var active := false          # visual "on" state (e.g. sneak toggled)
+var active := false          # visual "on" state (e.g. sprint toggled)
 var enabled := true
+var cooldown := 0.0          # 0..1 remaining, drawn as a ring sweep
+var dimmed := false          # usable but not affordable (e.g. low energy)
 var _finger := -1
 var _font: Font
 
@@ -101,9 +103,14 @@ func _draw() -> void:
 		bg = Color(accent.lightened(0.15), 0.95)
 	if not enabled:
 		bg = Color(0.1, 0.09, 0.14, 0.3)
+	if dimmed and not held:
+		bg = Color(bg, bg.a * 0.6)
 	draw_circle(c, radius, bg)
+	if cooldown > 0.0:
+		draw_circle(c, radius, Color(0, 0, 0, 0.35))
+		draw_arc(c, radius - 4.0, -PI * 0.5, -PI * 0.5 + TAU * cooldown, 48, Color(UITheme.CYAN, 0.9), 6.0, true)
 	draw_arc(c, radius, 0, TAU, 64, Color(1, 1, 1, 0.4 if enabled else 0.15), 3.0, true)
-	var alpha := 1.0 if enabled else 0.4
+	var alpha := (1.0 if enabled else 0.4) * (0.55 if (cooldown > 0.0 or dimmed) else 1.0)
 	if icon:
 		var isz := radius * (0.82 if text == "" else 0.7)
 		var icon_y := c.y - isz / 2.0 - (radius * 0.16 if text != "" else 0.0)

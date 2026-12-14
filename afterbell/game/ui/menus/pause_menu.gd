@@ -34,12 +34,12 @@ func _ready() -> void:
 	_main.custom_minimum_size = Vector2(420, 0)
 	_main.add_theme_constant_override("separation", 14)
 	panel.add_child(_main)
-	var title := UITheme.label(tr("MENU_PAUSED"), UITheme.FONT_TITLE, UITheme.MUSTARD)
+	var title := UITheme.label("Paused", UITheme.FONT_TITLE, UITheme.MUSTARD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_main.add_child(title)
-	_add_button(tr("BTN_RESUME"), func(): resume_requested.emit())
-	_add_button(tr("MENU_SETTINGS"), _open_settings)
-	_add_button(tr("BTN_QUIT_TITLE"), func(): quit_requested.emit())
+	_add_button("Resume", func(): resume_requested.emit())
+	_add_button("Settings", _open_settings)
+	_add_button("Restart slice", func(): quit_requested.emit())
 
 	_settings = SettingsPanel.new()
 	_settings.allow_layout_edit = true

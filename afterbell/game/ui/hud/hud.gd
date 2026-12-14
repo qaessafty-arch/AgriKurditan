@@ -1,358 +1,329 @@
 class_name HUD
 extends CanvasLayer
-## The in-game heads-up display.
+## Gameplay HUD for touch, keyboard and gamepad.
 ##
-##   top-left      portrait, name, health, stamina, current objective
-##   top-right     pause, day + clock, money, minimap
-##   bottom-left   virtual joystick (touch devices)
-##   bottom-right  contextual ACTION button, RUN, SNEAK (touch devices)
+## Two dedicated layouts (landscape primary, portrait alternative), both
+## computed from the safe area in canvas units where the short side is
+## always 720, so controls keep their physical size when the phone turns.
+## On rotation every held touch is released and new touches are ignored for
+## a moment, which prevents accidental presses while the hand moves.
 ##
-## It is driven only by Events signals and two references handed over by the
-## world (the tracked player and the minimap image). Positions respect the
-## device safe area (notches, rounded corners, gesture bars), scale with the
-## button-size setting, and can be dragged in layout-edit mode.
+## The HUD only writes InputMap actions and camera look deltas. It never
+## touches gameplay objects, so gameplay works identically without it.
 
-signal layout_edit_finished
+signal look_drag(delta: Vector2)
+signal pause_pressed
+signal sprint_toggled(on: bool)
 
-const MARGIN := 18.0
+const ROTATION_INPUT_BLOCK_MS := 350
 
-var player: Node2D
 var joystick: TouchJoystick
-var action_button: TouchButton
-var run_button: TouchButton
-var sneak_button: TouchButton
-var pause_button: TouchButton
-var minimap: Minimap
-var message_box: MessageBox
-
+var look: TouchLookArea
+var btn_jump: TouchButton
+var btn_dodge: TouchButton
+var btn_blink: TouchButton
+var btn_interact: TouchButton
+var btn_sprint: TouchButton
+var btn_pause: TouchButton
+var vitals: VitalsBar
+var objective_label: Label
+var shard_label: Label
+var prompt_label: Label
+var toast_label: Label
+var edit_overlay: Control
 var _root: Control
-var _top_left: PanelContainer
-var _top_right: VBoxContainer
-var _portrait: Portrait
-var _name_label: Label
-var _health: StatBar
-var _stamina: StatBar
-var _objective: Label
-var _clock_label: Label
-var _day_label: Label
-var _money_label: Label
-var _prompt_panel: PanelContainer
-var _prompt_label: Label
-var _edit_overlay: Control
-var _touch: Array[TouchControl] = []
-var _prompt: Dictionary = {}
+var _touch_controls: Array[TouchControl] = []
+var _prompt := ""
+var _toast_t := 0.0
+var editing := false
+var sprint_on := false
 
 
 func _ready() -> void:
 	layer = 10
 	_root = Control.new()
-	_root.name = "Root"
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	add_child(_root)
-	_build_top_left()
-	_build_top_right()
-	_build_touch_controls()
-	_build_prompt()
-	message_box = MessageBox.new()
-	message_box.name = "MessageBox"
-	_root.add_child(message_box)
-	_build_edit_overlay()
 
-	Events.player_vitals_changed.connect(_on_vitals)
-	Events.objective_changed.connect(_on_objective)
-	Events.money_changed.connect(_on_money)
-	Events.interaction_prompt_changed.connect(_on_prompt)
-	Events.player_mode_changed.connect(_on_mode)
-	Events.settings_changed.connect(_on_settings_changed)
-	GameClock.minute_changed.connect(func(_m): _update_clock())
-	get_viewport().size_changed.connect(_layout)
-	_on_objective(tr(GameState.objective_key) if GameState.objective_key != "" else "")
-	_on_money(GameState.money)
-	_update_clock()
-	_layout.call_deferred()
+	look = TouchLookArea.new()
+	look.look_drag.connect(func(d: Vector2) -> void: look_drag.emit(d))
+	_root.add_child(look)
 
+	vitals = VitalsBar.new()
+	_root.add_child(vitals)
+	objective_label = _make_label(20, UITheme.CREAM)
+	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	shard_label = _make_label(20, UITheme.CYAN)
+	shard_label.visible = false
+	prompt_label = _make_label(22, UITheme.CREAM)
+	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast_label = _make_label(22, UITheme.CREAM)
+	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast_label.modulate.a = 0.0
 
-func set_player(p: Node2D) -> void:
-	player = p
-	minimap.tracked = p
-	_portrait.appearance = GameState.appearance
-	_name_label.text = GameState.player_name
-
-
-func set_map_image(img: Image) -> void:
-	minimap.map_texture = ImageTexture.create_from_image(img)
-
-
-# ---------------------------------------------------------------------------
-# Construction
-# ---------------------------------------------------------------------------
-func _build_top_left() -> void:
-	_top_left = PanelContainer.new()
-	_top_left.name = "Status"
-	_top_left.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.PANEL, 18))
-	_root.add_child(_top_left)
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 12)
-	_top_left.add_child(hb)
-	_portrait = Portrait.new()
-	_portrait.custom_minimum_size = Vector2(84, 84)
-	hb.add_child(_portrait)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 5)
-	vb.custom_minimum_size = Vector2(230, 0)
-	hb.add_child(vb)
-	_name_label = UITheme.label("", UITheme.FONT_BODY, UITheme.CREAM)
-	vb.add_child(_name_label)
-	_health = StatBar.new()
-	_health.fill_color = UITheme.HEALTH
-	_health.custom_minimum_size = Vector2(220, 14)
-	vb.add_child(_health)
-	_stamina = StatBar.new()
-	_stamina.fill_color = UITheme.STAMINA
-	_stamina.custom_minimum_size = Vector2(220, 10)
-	vb.add_child(_stamina)
-	_objective = UITheme.label("", UITheme.FONT_SMALL, UITheme.MUSTARD)
-	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_objective.custom_minimum_size = Vector2(230, 0)
-	vb.add_child(_objective)
-
-
-func _build_top_right() -> void:
-	_top_right = VBoxContainer.new()
-	_top_right.name = "WorldInfo"
-	_top_right.add_theme_constant_override("separation", 8)
-	_top_right.alignment = BoxContainer.ALIGNMENT_BEGIN
-	_root.add_child(_top_right)
-	var info := PanelContainer.new()
-	info.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.PANEL, 14))
-	_top_right.add_child(info)
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 14)
-	info.add_child(hb)
-	_day_label = UITheme.label("", UITheme.FONT_SMALL, UITheme.MUTED)
-	_clock_label = UITheme.label("", UITheme.FONT_BODY + 2, UITheme.CREAM)
-	_money_label = UITheme.label("", UITheme.FONT_BODY, UITheme.MUSTARD)
-	hb.add_child(_day_label)
-	hb.add_child(_clock_label)
-	hb.add_child(_money_label)
-	minimap = Minimap.new()
-	minimap.name = "Minimap"
-	minimap.custom_minimum_size = Vector2(240, 150)
-	_top_right.add_child(minimap)
-
-	pause_button = TouchButton.new()
-	pause_button.name = "Pause"
-	pause_button.layout_id = "pause"
-	pause_button.icon = Assets.ui_icon("pause")
-	pause_button.pressed.connect(func(): Events.pause_requested.emit())
-	_root.add_child(pause_button)
-
-
-func _build_touch_controls() -> void:
 	joystick = TouchJoystick.new()
-	joystick.name = "Joystick"
 	joystick.layout_id = "joystick"
+	# Sprint on touch is a toggle (holding a button while steering and
+	# looking is awkward on a phone); keyboard/gamepad sprint is held.
+	btn_sprint = _button("sprint", &"", "tap", "SPRINT", Color("c98a2e"))
+	btn_sprint.pressed.connect(func() -> void: set_sprint(not sprint_on))
+	btn_dodge = _button("dodge", InputActions.DODGE, "tap", "DODGE", Color("3f7f6a"))
+	btn_blink = _button("blink", InputActions.BLINK, "tap", "BLINK", Color("3f6fd0"))
+	btn_jump = _button("jump", InputActions.JUMP, "tap", "JUMP", Color("6a5aa8"))
+	btn_interact = _button("interact", InputActions.INTERACT, "tap", "", Color("b07a2a"))
+	btn_pause = _button("pause", &"", "tap", "II", Color("2a2a3a"))
+	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
+	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_pause]
+	for c in _touch_controls:
+		if c != joystick:
+			_root.add_child(c)
+		c.layout_moved.connect(_layout)
 
-	action_button = TouchButton.new()
-	action_button.name = "Action"
-	action_button.layout_id = "action"
-	action_button.action = InputActions.INTERACT
-	action_button.accent = UITheme.TEAL
-	action_button.enabled = false
-	_root.add_child(action_button)
-
-	run_button = TouchButton.new()
-	run_button.name = "Run"
-	run_button.layout_id = "run"
-	run_button.action = InputActions.RUN
-	run_button.mode = "hold"
-	run_button.text = tr("BTN_RUN")
-	run_button.icon = Assets.ui_icon("run")
-	run_button.accent = Color("b8862f")
-	_root.add_child(run_button)
-
-	sneak_button = TouchButton.new()
-	sneak_button.name = "Sneak"
-	sneak_button.layout_id = "sneak"
-	sneak_button.action = InputActions.SNEAK
-	sneak_button.text = tr("BTN_SNEAK")
-	sneak_button.icon = Assets.ui_icon("sneak")
-	sneak_button.accent = Color("6a4a8a")
-	_root.add_child(sneak_button)
-	_touch = [joystick, action_button, run_button, sneak_button]
-	_refresh_action_button()
+	_build_edit_overlay()
+	Events.interaction_prompt_changed.connect(_on_prompt)
+	Events.objective_changed.connect(func(t: String) -> void: objective_label.text = t)
+	Events.shards_changed.connect(_on_shards)
+	Events.player_vitals_changed.connect(_on_vitals)
+	Events.ability_state_changed.connect(_on_ability)
+	Events.ability_failed.connect(_on_ability_failed)
+	Events.dimension_changed.connect(_on_dimension)
+	Events.orientation_changed.connect(_on_orientation)
+	Events.settings_changed.connect(_on_settings)
+	get_viewport().size_changed.connect(_layout)
+	objective_label.text = GameState.objective_text()
+	_on_prompt("")
+	_layout()
 
 
-func _build_prompt() -> void:
-	# Keyboard/gamepad prompt, shown when touch controls are hidden.
-	_prompt_panel = PanelContainer.new()
-	_prompt_panel.visible = false
-	_root.add_child(_prompt_panel)
-	_prompt_label = UITheme.label("", UITheme.FONT_BODY, UITheme.CREAM)
-	_prompt_panel.add_child(_prompt_label)
+func _make_label(size: int, color: Color) -> Label:
+	var l := UITheme.label("", size, color)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	l.add_theme_constant_override("outline_size", 6)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(l)
+	return l
 
 
-func _build_edit_overlay() -> void:
-	_edit_overlay = PanelContainer.new()
-	_edit_overlay.visible = false
-	_root.add_child(_edit_overlay)
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 16)
-	_edit_overlay.add_child(hb)
-	hb.add_child(UITheme.label(tr("LAYOUT_EDIT_HINT"), UITheme.FONT_BODY))
-	var reset := Button.new()
-	reset.text = tr("BTN_RESET")
-	reset.pressed.connect(func():
-		Settings.reset_layout()
-		_layout())
-	hb.add_child(reset)
-	var done := Button.new()
-	done.text = tr("BTN_DONE")
-	done.pressed.connect(end_layout_edit)
-	hb.add_child(done)
+func _button(id: String, action: StringName, mode: String, text: String, accent: Color) -> TouchButton:
+	var b := TouchButton.new()
+	b.layout_id = id
+	b.action = action
+	b.mode = mode
+	b.text = text
+	b.accent = accent
+	return b
 
 
-# ---------------------------------------------------------------------------
-# Layout
-# ---------------------------------------------------------------------------
-## Safe-area insets in viewport units: left, top, right, bottom.
-func safe_insets() -> Vector4:
-	var vp := _root.get_viewport_rect().size
-	var win := Vector2(DisplayServer.window_get_size())
-	if win.x <= 0 or win.y <= 0:
-		return Vector4.ZERO
-	var safe := Rect2(DisplayServer.get_display_safe_area())
-	var screen := Vector2(DisplayServer.screen_get_size())
-	if safe.size.x <= 0 or screen.x <= 0 or not (OS.has_feature("mobile")):
-		return Vector4.ZERO
-	var k := vp / win
-	return Vector4(safe.position.x * k.x, safe.position.y * k.y,
-		(screen.x - safe.end.x) * k.x, (screen.y - safe.end.y) * k.y)
+# --------------------------------------------------------------------------
+# layout
+
+## Returns control centres and radii for the current orientation; public so
+## tests can check the layouts without rendering.
+func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed: bool) -> Dictionary:
+	var L := {}
+	var s := button_scale
+	if portrait:
+		var j := Vector2(sr.position.x + 170, sr.end.y - 250)
+		var a := Vector2(sr.end.x - 125, sr.end.y - 215)
+		L = {
+			"joystick": [j, 100.0 * s],
+			"jump": [a, 80.0 * s],
+			"blink": [a + Vector2(-168, 40) * s, 60.0 * s],
+			"dodge": [a + Vector2(-118, -138) * s, 56.0 * s],
+			"interact": [a + Vector2(10, -200) * s, 58.0 * s],
+			"sprint": [j + Vector2(118, -178) * s, 46.0 * s],
+			"pause": [Vector2(sr.end.x - 52, sr.position.y + 56), 36.0],
+			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
+		}
+	else:
+		var j := Vector2(sr.position.x + 200, sr.end.y - 175)
+		var a := Vector2(sr.end.x - 140, sr.end.y - 135)
+		L = {
+			"joystick": [j, 92.0 * s],
+			"jump": [a, 72.0 * s],
+			"blink": [a + Vector2(-122, -118) * s, 56.0 * s],
+			"dodge": [a + Vector2(-162, 22) * s, 50.0 * s],
+			"interact": [a + Vector2(18, -182) * s, 54.0 * s],
+			"sprint": [j + Vector2(136, -150) * s, 44.0 * s],
+			"pause": [Vector2(sr.end.x - 50, sr.position.y + 50), 34.0],
+			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.3, sr.size.x * 0.42, sr.size.y * 0.7),
+		}
+	if left_handed:
+		var mx := sr.position.x + sr.end.x
+		for k in L:
+			if k == "pause":
+				continue
+			if k == "zone":
+				var z: Rect2 = L[k]
+				L[k] = Rect2(mx - z.end.x, z.position.y, z.size.x, z.size.y)
+			else:
+				var c: Vector2 = L[k][0]
+				L[k] = [Vector2(mx - c.x, c.y), L[k][1]]
+	return L
 
 
 func _layout() -> void:
-	if not is_inside_tree():
-		return
-	var vp := _root.get_viewport_rect().size
-	var ins := safe_insets()
-	var left := MARGIN + ins.x
-	var top := MARGIN * 0.75 + ins.y
-	var right := MARGIN + ins.z
-	var bottom := MARGIN + ins.w
-	var tablet := Settings.device_profile() == "tablet"
-	var k := float(Settings.get_value("ui/button_scale")) * (0.9 if tablet else 1.0)
-
-	_top_left.position = Vector2(left, top)
-	_top_left.reset_size()
-	_top_right.reset_size()
-	_top_right.position = Vector2(vp.x - right - _top_right.size.x, top)
-	pause_button.place(Vector2(_top_right.position.x - 40 * k - 14, top + 34 * k), 32 * k)
-
+	var portrait := Screen.is_portrait()
+	var sr := Screen.safe_rect()
+	var L := compute_layout(portrait, sr, Settings.get_value("ui/button_scale"), Settings.get_value("ui/left_handed"))
+	for c in _touch_controls:
+		var e: Array = L[c.layout_id]
+		c.place(e[0], e[1])
+	joystick.zone = L["zone"]
 	var touch := Settings.touch_controls_visible()
-	for c in _touch:
-		c.visible = touch
-	joystick.zone = Rect2(0, vp.y * 0.35, vp.x * 0.45, vp.y * 0.65)
-	joystick.place(Vector2(left + 120 * k, vp.y - bottom - 120 * k), 96 * k)
-	var a := Vector2(vp.x - right - 112 * k, vp.y - bottom - 112 * k)
-	action_button.place(a, 70 * k)
-	run_button.place(a + Vector2(-158, 24) * k, 50 * k)
-	sneak_button.place(a + Vector2(-34, -150) * k, 44 * k)
-
-	message_box.custom_minimum_size = Vector2(minf(720, vp.x * 0.6), 0)
-	message_box.reset_size()
-	message_box.position = Vector2((vp.x - message_box.size.x) / 2.0, vp.y - bottom - message_box.size.y - (20 if touch else 70))
-	_place_prompt()
-	_edit_overlay.reset_size()
-	_edit_overlay.position = Vector2((vp.x - _edit_overlay.size.x) / 2.0, vp.y * 0.42)
-
-
-func _place_prompt() -> void:
-	var vp := _root.get_viewport_rect().size
-	_prompt_panel.reset_size()
-	_prompt_panel.position = Vector2((vp.x - _prompt_panel.size.x) / 2.0, vp.y - _prompt_panel.size.y - 40)
-
-
-# ---------------------------------------------------------------------------
-# Signal handlers
-# ---------------------------------------------------------------------------
-func _on_vitals(v: Dictionary) -> void:
-	_health.value = float(v["health"]) / float(v["health_max"])
-	_stamina.value = float(v["stamina"]) / float(v["stamina_max"])
-	_stamina.warning = bool(v["exhausted"])
-
-
-func _on_objective(text: String) -> void:
-	_objective.text = ("▸ " + text) if text != "" else ""
-	_objective.visible = text != ""
-
-
-func _on_money(amount: int) -> void:
-	_money_label.text = "$%d" % amount
-
-
-func _update_clock() -> void:
-	_day_label.text = tr(GameClock.weekday_key())
-	_clock_label.text = GameClock.time_string()
-
-
-func _on_prompt(prompt: Dictionary) -> void:
-	_prompt = prompt
-	_refresh_action_button()
-	var show_text := not prompt.is_empty() and not Settings.touch_controls_visible()
-	_prompt_panel.visible = show_text
-	if show_text:
-		_prompt_label.text = "[E]  " + str(prompt["text"])
-		_place_prompt()
-
-
-func _refresh_action_button() -> void:
-	if _prompt.is_empty():
-		action_button.enabled = false
-		action_button.set_content("", Assets.ui_icon("hand"))
+	for c in _touch_controls:
+		c.visible = touch or c == btn_pause
+	btn_interact.visible = touch and _prompt != "" or editing
+	look.visible = touch
+	# text panels
+	var m := 18.0
+	if portrait:
+		vitals.position = sr.position + Vector2(m, m + 8)
+		vitals.size = Vector2(minf(330, sr.size.x - 140), 62)
+		objective_label.position = sr.position + Vector2(m, m + 80)
+		objective_label.size = Vector2(sr.size.x - 120, 60)
+		shard_label.position = sr.position + Vector2(m, m + 150)
+		prompt_label.position = Vector2(sr.position.x, sr.end.y - 520)
+		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.34)
 	else:
-		action_button.enabled = true
-		action_button.set_content(str(_prompt["text"]), Assets.ui_icon(str(_prompt.get("icon", "hand"))))
+		vitals.position = sr.position + Vector2(m, m)
+		vitals.size = Vector2(340, 62)
+		objective_label.position = sr.position + Vector2(m, m + 72)
+		objective_label.size = Vector2(minf(620, sr.size.x * 0.5), 60)
+		shard_label.position = sr.position + Vector2(m, m + 140)
+		prompt_label.position = Vector2(sr.position.x, sr.end.y - 90)
+		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.22)
+	prompt_label.size = Vector2(sr.size.x, 40)
+	toast_label.size = Vector2(sr.size.x, 40)
+	prompt_label.visible = not touch and _prompt != ""
+	if edit_overlay:
+		edit_overlay.position = Vector2(sr.get_center().x - 200, sr.position.y + 24)
 
 
-func _on_mode(mode: String) -> void:
-	sneak_button.active = mode == "sneak"
-	sneak_button.queue_redraw()
-	if mode == "sit":
-		action_button.enabled = true
-		action_button.set_content(tr("PROMPT_STAND"), Assets.ui_icon("sit"))
-	elif mode == "walk" or mode == "run" or mode == "sneak":
-		_refresh_action_button()
-
-
-func _on_settings_changed() -> void:
-	_root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
-	run_button.text = tr("BTN_RUN")
-	sneak_button.text = tr("BTN_SNEAK")
-	_update_clock()
+func _on_orientation(_portrait: bool) -> void:
+	release_all()
+	var until := Time.get_ticks_msec() + ROTATION_INPUT_BLOCK_MS
+	look.blocked_until = until
+	for c in _touch_controls:
+		c.set_process_input(false)
+	get_tree().create_timer(ROTATION_INPUT_BLOCK_MS / 1000.0, true).timeout.connect(func() -> void:
+		for c in _touch_controls:
+			c.set_process_input(true))
 	_layout.call_deferred()
 
 
-# ---------------------------------------------------------------------------
-# Layout editing
-# ---------------------------------------------------------------------------
-func begin_layout_edit() -> void:
-	for c in _touch:
-		c.visible = true
-		c.set_editing(true)
-	_edit_overlay.visible = true
+## Lets go of every held touch control (rotation, pause, focus loss).
+func release_all() -> void:
+	joystick.release()
+	look.release()
+	for c in _touch_controls:
+		if c is TouchButton:
+			(c as TouchButton)._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+
+
+func _on_settings() -> void:
+	_root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	_layout()
 
 
-func end_layout_edit() -> void:
-	for c in _touch:
-		c.set_editing(false)
-	_edit_overlay.visible = false
+# --------------------------------------------------------------------------
+# state from gameplay
+
+func _on_prompt(text: String) -> void:
+	_prompt = text
+	btn_interact.set_content(text.to_upper() if text.length() <= 10 else "USE", null)
+	var key := "E" if Input.get_connected_joypads().is_empty() else "X"
+	prompt_label.text = "[%s] %s" % [key, text] if text != "" else ""
 	_layout()
-	layout_edit_finished.emit()
 
 
-func is_editing_layout() -> bool:
-	return _edit_overlay.visible
+func _on_vitals(h: float, s: float, e: float) -> void:
+	vitals.set_values(h, s, e)
+	btn_dodge.dimmed = s < 18.0
+	btn_sprint.dimmed = s < 10.0
+	if s <= 0.0:
+		set_sprint(false)
+
+
+func _on_ability(id: StringName, left: float, total: float, _usable: bool) -> void:
+	if id == &"blink":
+		btn_blink.cooldown = left / total if total > 0.0 else 0.0
+		btn_blink.dimmed = vitals.energy < 20.0
+		btn_blink.queue_redraw()
+
+
+func _on_ability_failed(id: StringName, reason: String) -> void:
+	if id != &"blink":
+		return
+	var msg := {"energy": "Not enough energy", "no_ground": "Nowhere safe to land", "blocked": "Something is in the way",
+		"no_room": "No room there", "no_sight": "Something is in the way", "bounds": "Can't go that far", "air": "Blink recharges on landing",
+		"steep": "Too steep to land"}
+	if reason != "cooldown":
+		toast(msg.get(reason, "Can't blink there"))
+		Sfx.play_ui(&"fail", -8.0)
+
+
+func _on_shards(n: int, total: int) -> void:
+	shard_label.text = "Echo shards  %d / %d" % [n, total]
+
+
+func _on_dimension(dim: StringName) -> void:
+	shard_label.visible = dim == &"veil" or not GameState.shards.is_empty()
+	_on_shards(GameState.shards.size(), GameState.SHARDS_TOTAL)
+
+
+func toast(text: String, seconds := 1.6) -> void:
+	toast_label.text = text
+	_toast_t = seconds
+	toast_label.modulate.a = 1.0
+
+
+func _process(delta: float) -> void:
+	if _toast_t > 0.0:
+		_toast_t -= delta
+		if _toast_t < 0.4:
+			toast_label.modulate.a = maxf(0.0, _toast_t / 0.4)
+
+
+func set_sprint(on: bool) -> void:
+	if on == sprint_on:
+		return
+	sprint_on = on
+	btn_sprint.active = on
+	btn_sprint.queue_redraw()
+	sprint_toggled.emit(on)
+
+
+# --------------------------------------------------------------------------
+# layout editing
+
+func _build_edit_overlay() -> void:
+	edit_overlay = HBoxContainer.new()
+	edit_overlay.add_theme_constant_override("separation", 12)
+	edit_overlay.visible = false
+	var reset := Button.new()
+	reset.text = "Reset"
+	reset.custom_minimum_size = Vector2(180, 64)
+	reset.pressed.connect(func() -> void:
+		Settings.reset_layout()
+		_layout())
+	var done := Button.new()
+	done.text = "Done"
+	done.custom_minimum_size = Vector2(180, 64)
+	done.pressed.connect(func() -> void: set_editing(false))
+	edit_overlay.add_child(reset)
+	edit_overlay.add_child(done)
+	_root.add_child(edit_overlay)
+
+
+func set_editing(v: bool) -> void:
+	editing = v
+	edit_overlay.visible = v
+	for c in _touch_controls:
+		if c != btn_pause:
+			c.set_editing(v)
+	btn_pause.visible = not v
+	_layout()

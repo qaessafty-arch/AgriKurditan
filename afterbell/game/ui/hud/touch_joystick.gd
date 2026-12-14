@@ -51,8 +51,8 @@ func set_output(v: Vector2) -> void:
 	output = v
 	_press(InputActions.MOVE_LEFT, maxf(0.0, -v.x))
 	_press(InputActions.MOVE_RIGHT, maxf(0.0, v.x))
-	_press(InputActions.MOVE_UP, maxf(0.0, -v.y))
-	_press(InputActions.MOVE_DOWN, maxf(0.0, v.y))
+	_press(InputActions.MOVE_FORWARD, maxf(0.0, -v.y))
+	_press(InputActions.MOVE_BACK, maxf(0.0, v.y))
 	Input.set_meta("virtual_stick_active", v.length() > 0.0)
 	vector_changed.emit(v)
 

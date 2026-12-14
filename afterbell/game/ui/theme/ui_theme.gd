@@ -4,10 +4,12 @@ class_name UITheme
 ## setting.
 
 const INK := Color("26222c")
-const PANEL := Color(0.105, 0.098, 0.141, 0.86)
+const PANEL := Color(0.07, 0.075, 0.11, 0.82)
 const PANEL_LIGHT := Color(0.18, 0.17, 0.23, 0.92)
 const CREAM := Color("f0e4c8")
-const MUSTARD := Color("d9a441")
+const MUSTARD := Color("e0b35a")
+const CYAN := Color("6fd6ff")
+const ENERGY := Color("58c8ff")
 const TEAL := Color("2f7f7a")
 const RED := Color("c4463c")
 const HEALTH := Color("d45a4a")
@@ -49,7 +51,7 @@ static func build(text_scale: float = 1.0) -> Theme:
 	hover.bg_color = Color(0.24, 0.22, 0.3, 0.95)
 	hover.border_color = MUSTARD
 	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = TEAL
+	pressed.bg_color = Color("2b5f86")
 	var focus := normal.duplicate() as StyleBoxFlat
 	focus.border_color = MUSTARD
 	focus.set_border_width_all(3)
