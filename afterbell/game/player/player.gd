@@ -13,6 +13,7 @@ extends CharacterBody3D
 signal landed(fall_speed: float)
 signal respawned
 signal jumped
+signal toll_changed(value: float)
 
 const WALK_SPEED := 2.0
 const JOG_SPEED := 4.6
@@ -30,6 +31,22 @@ const DODGE_TIME := 0.45
 const DODGE_STAMINA := 18.0
 const SPRINT_STAMINA_PER_S := 16.0
 const KILL_Y := -14.0
+const TOLL_MAX := 100.0
+const TOLL_PER_HIT := 2.2
+const TOLL_PER_KILL := 6.0
+## Power id -> script. Pulse is built in (Player.pulse).
+const POWER_SCRIPTS := {
+	"crescent": preload("res://abilities/powers/crescent.gd"),
+	"thorn_snare": preload("res://abilities/powers/thorn_snare.gd"),
+	"shatter_dash": preload("res://abilities/powers/shatter_dash.gd"),
+	"ember_ward": preload("res://abilities/powers/ember_ward.gd"),
+	"lantern_flare": preload("res://abilities/powers/lantern_flare.gd"),
+	"warbrand": preload("res://abilities/powers/warbrand.gd"),
+	"ink_stillness": preload("res://abilities/powers/ink_stillness.gd"),
+	"mirror_double": preload("res://abilities/powers/mirror_double.gd"),
+	"storm_call": preload("res://abilities/powers/storm_call.gd"),
+	"afterbell_toll": preload("res://abilities/powers/afterbell_toll.gd"),
+}
 
 @export var camera_path: NodePath
 
@@ -39,6 +56,14 @@ var stats: PlayerStats
 var blink: Blink
 var pulse: Pulse
 var combat: PlayerCombat
+var sword: Sword
+var ward: EmberWard                   # set while an Ember Ward is up
+## Equipped powers (Campaign slots). Null when the slot is empty.
+var power_a: Ability
+var power_b: Ability
+var power_ult: Ability
+var toll := 0.0                       # ultimate gauge, 0..TOLL_MAX
+var _powers := {}                     # id -> Ability (pulse included)
 var team: StringName = &"player"
 var interaction: InteractionDetector
 var camera_yaw := 0.0                 # set by the camera rig every frame
@@ -95,6 +120,60 @@ func _ready() -> void:
 	interaction.name = "Interaction"
 	add_child(interaction)
 	last_safe_position = global_position
+	_powers["pulse"] = pulse
+	sword = Sword.attach(model)
+	combat.landed_hit.connect(func(_t: Node3D, _h: Hit) -> void: add_toll(TOLL_PER_HIT))
+	apply_campaign()
+	Campaign.loadout_changed.connect(apply_campaign)
+
+
+## Applies the campaign's loadout and skill bonuses: blade, power slots,
+## maxima, armour, dodge window, Blink range.
+func apply_campaign() -> void:
+	sword.set_weapon(Campaign.weapon)
+	var bonus := {}
+	for k in ["max_health", "max_energy", "stamina_regen", "energy_regen"]:
+		bonus[k] = Campaign.stat(k)
+	stats.apply_skills(bonus)
+	combat.armor = Campaign.stat("armor")
+	combat.iframe_bonus = Campaign.stat("dodge_iframes")
+	blink.range_bonus = Campaign.stat("blink_range")
+	power_a = _power(Campaign.slot_a)
+	power_b = _power(Campaign.slot_b)
+	power_ult = _power(Campaign.ultimate)
+	Events.power_slots_changed.emit()
+
+
+func _power(id: String) -> Ability:
+	if id == "":
+		return null
+	if _powers.has(id):
+		return _powers[id]
+	if not POWER_SCRIPTS.has(id):
+		return null
+	var a: Ability = POWER_SCRIPTS[id].new()
+	a.name = id.to_pascal_case()
+	add_child(a)
+	_powers[id] = a
+	return a
+
+
+func add_toll(amount: float) -> void:
+	if Campaign.ultimate == "":
+		return
+	var before := toll
+	toll = minf(TOLL_MAX, toll + amount * (1.0 + Campaign.stat("toll_gain")))
+	if toll != before:
+		toll_changed.emit(toll)
+		Events.toll_changed.emit(toll / TOLL_MAX)
+
+
+func use_power(slot: String) -> void:
+	var a: Ability = {"a": power_a, "b": power_b, "ult": power_ult}.get(slot)
+	if a == null:
+		Events.ability_failed.emit(StringName(slot), "empty")
+		return
+	a.try_activate()
 
 
 ## World-space desired move direction (length 0..1) from the stick, relative
@@ -143,7 +222,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(InputActions.ATTACK):
 		combat.request_attack()
 	elif event.is_action_pressed(InputActions.POWER):
-		pulse.try_activate()
+		use_power("a")
+	elif event.is_action_pressed(InputActions.POWER2):
+		use_power("b")
+	elif event.is_action_pressed(InputActions.ULT):
+		use_power("ult")
 	elif event.is_action_pressed(InputActions.LOCK):
 		combat.toggle_lock(view_direction())
 	elif event is InputEventMouseButton:

@@ -10,6 +10,9 @@ func _ready() -> void:
 	# can never overwrite a player's progress.
 	GameState.save_path = "user://test_afterbell_save.json"
 	GameState.delete_save()
+	Campaign.save_path = "user://test_afterbell_campaign.json"
+	Campaign.autosave_enabled = false
+	Campaign.new_campaign()
 	var filter := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--filter="):

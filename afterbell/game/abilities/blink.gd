@@ -9,6 +9,7 @@ const RANGE := 7.5
 const ENERGY_COST := 20.0
 
 var air_charges := 1
+var range_bonus := 0.0                # Long Step
 
 
 func _init() -> void:
@@ -35,7 +36,7 @@ func _activate() -> bool:
 		dir = player.facing
 	var solver := BlinkSolver.new(player.get_world_3d().direct_space_state, player.collision_mask)
 	solver.exclude = [player.get_rid()]
-	var res := solver.solve(player.global_position, dir, RANGE)
+	var res := solver.solve(player.global_position, dir, RANGE + range_bonus)
 	if not res.ok:
 		Events.haptic_requested.emit("light")
 		return _fail(res.reason)

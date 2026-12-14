@@ -211,3 +211,90 @@ static func _free_after(n: Node, seconds: float) -> void:
 	timer.timeout.connect(func() -> void:
 		if is_instance_valid(n):
 			n.queue_free())
+
+
+## A sword arc in front of a fighter. `facing` is the swing's forward;
+## `tilt` rolls the arc (0 = flat, +-1 = diagonal); `flip` mirrors the
+## direction of the sweep; `radius` is the reach.
+static func slash(parent: Node, origin: Vector3, facing: Vector3, color: Color, radius := 1.8, arc_deg := 150.0, tilt := 0.0, flip := false, life := 0.22, width := 0.75) -> MeshInstance3D:
+	var seg := 18
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half := deg_to_rad(arc_deg) * 0.5
+	var r0 := maxf(0.1, radius - width)
+	for i in seg:
+		var t0 := float(i) / seg
+		var t1 := float(i + 1) / seg
+		var a0 := lerpf(-half, half, t0) * (-1.0 if flip else 1.0)
+		var a1 := lerpf(-half, half, t1) * (-1.0 if flip else 1.0)
+		var d0 := Vector3(sin(a0), 0, cos(a0))
+		var d1 := Vector3(sin(a1), 0, cos(a1))
+		var p0 := d0 * r0
+		var p1 := d1 * r0
+		var q0 := d0 * radius
+		var q1 := d1 * radius
+		for v in [[p0, Vector2(t0, 0)], [q0, Vector2(t0, 1)], [q1, Vector2(t1, 1)], [p0, Vector2(t0, 0)], [q1, Vector2(t1, 1)], [p1, Vector2(t1, 0)]]:
+			st.set_uv(v[1])
+			st.add_vertex(v[0])
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var m := ShaderMaterial.new()
+	m.shader = _slash_shader()
+	m.set_shader_parameter("color", color)
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.layers = 1 << 19
+	parent.add_child(mi)
+	var f := Vector3(facing.x, 0, facing.z)
+	f = f.normalized() if f.length() > 0.01 else Vector3.FORWARD
+	var basis := Basis(Vector3.UP, atan2(f.x, f.z)) * Basis(Vector3.BACK, tilt * 0.7)
+	mi.global_transform = Transform3D(basis, origin)
+	var tw := mi.create_tween()
+	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("progress", v), 0.0, 1.0, life * 0.55)
+	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("fade", v), 1.0, 0.0, life * 0.6)
+	tw.tween_callback(mi.queue_free)
+	return mi
+
+
+static var _slash: Shader
+static func _slash_shader() -> Shader:
+	if _slash == null:
+		_slash = load("res://shaders/slash.gdshader")
+	return _slash
+
+
+## Bright cross-shaped hit spark plus sparks, at an impact point.
+static func impact(parent: Node, pos: Vector3, color: Color, big := false) -> void:
+	burst(parent, pos, color, 26 if big else 14, 6.0 if big else 4.0, 0.3)
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.4, 0.12) * (1.6 if big else 1.0)
+	var m := additive(color, 4.0)
+	m.vertex_color_use_as_albedo = false
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.albedo_texture = soft_dot()
+	q.material = m
+	mi.mesh = q
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.layers = 1 << 19
+	parent.add_child(mi)
+	mi.global_position = pos
+	mi.rotation.z = randf() * PI
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "scale", Vector3(1.6, 0.2, 1), 0.16)
+	tw.tween_callback(mi.queue_free)
+
+
+## A vertical bolt of lightning from the sky to `pos`.
+static func lightning(parent: Node, pos: Vector3, color: Color, height := 14.0) -> void:
+	var pts: Array[Vector3] = []
+	var n := 9
+	for i in n + 1:
+		var t := float(i) / n
+		var jitter := Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)) * (1.0 - absf(t - 0.5) * 1.4) if i > 0 and i < n else Vector3.ZERO
+		pts.append(pos + Vector3.UP * (height * (1.0 - t)) + jitter)
+	for i in n:
+		streak(parent, pts[i] - Vector3.UP * 0.9, pts[i + 1] - Vector3.UP * 0.9, color, 0.25)
+	flash(parent, pos + Vector3.UP, color, 8.0, 0.25)
+	shockwave(parent, pos, color, 1.4, 0.3)
+	burst(parent, pos + Vector3.UP * 0.3, color, 18, 6.0, 0.35)

@@ -4,7 +4,9 @@ extends RefCounted
 ## pooled per scene tree so rapid effects (footsteps) allocate nothing.
 ## Loop points are set here because the source files are plain WAV.
 
-const LOOPS := [&"portal_hum", &"amb_academy", &"amb_veil"]
+const LOOPS := [&"portal_hum", &"amb_academy", &"amb_veil", &"amb_echo", &"amb_garden", &"amb_halls",
+	&"amb_underground", &"amb_city", &"amb_frontier", &"amb_archive", &"amb_mirror", &"amb_storm", &"amb_gate",
+	&"amb_domain", &"music_combat", &"music_boss"]
 const POOL_SIZE := 12
 
 static var _streams: Dictionary = {}
@@ -21,7 +23,7 @@ static func stream(id: StringName) -> AudioStream:
 		var w := (s as AudioStreamWAV).duplicate() as AudioStreamWAV
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_begin = 0
-		w.loop_end = w.data.size() / 2
+		w.loop_end = int(round(w.get_length() * w.mix_rate))   # frames; data is compressed
 		s = w
 	_streams[id] = s
 	return s

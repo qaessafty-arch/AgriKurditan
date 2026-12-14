@@ -6,6 +6,10 @@ extends CanvasLayer
 signal resume_requested
 signal quit_requested
 signal edit_layout_requested
+signal loadout_requested
+
+## Shows "Loadout" (skills, powers, blades, journal) when true.
+var show_loadout := false
 
 var _main: VBoxContainer
 var _settings: SettingsPanel
@@ -38,6 +42,8 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_main.add_child(title)
 	_add_button("Resume", func(): resume_requested.emit(), UIButton.Variant.PRIMARY)
+	if show_loadout:
+		_add_button("Loadout", func(): loadout_requested.emit())
 	_add_button("Settings", _open_settings)
 	_add_button("Main menu", func(): quit_requested.emit())
 

@@ -28,6 +28,11 @@ var btn_pause: TouchButton
 var btn_attack: TouchButton
 var btn_power: TouchButton
 var btn_lock: TouchButton
+var btn_power2: TouchButton
+var btn_ult: TouchButton
+var boss_bar: BossBar
+var xp_bar: XPBar
+var dialogue: DialogueBox
 var combat_overlay: CombatOverlay
 var vitals: VitalsBar
 var objective_label: Label
@@ -84,16 +89,31 @@ func _ready() -> void:
 	btn_attack = _button("attack", InputActions.ATTACK, "tap", "STRIKE", Color("b0463a"))
 	btn_power = _button("power", InputActions.POWER, "tap", "PULSE", Color("7a4fd0"))
 	btn_lock = _button("lock", InputActions.LOCK, "tap", "LOCK", Color("3a3a50"))
+	btn_power2 = _button("power2", InputActions.POWER2, "tap", "", Color("4f7fd0"))
+	btn_ult = _button("ult", InputActions.ULT, "tap", "TOLL", Color("c89a3a"))
 	btn_pause = _button("pause", &"", "tap", "II", Color("2a2a3a"))
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_power, btn_lock, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_power, btn_lock, btn_power2, btn_ult, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
 		c.layout_moved.connect(_layout)
 
+	boss_bar = BossBar.new()
+	_root.add_child(boss_bar)
+	xp_bar = XPBar.new()
+	_root.add_child(xp_bar)
+	dialogue = DialogueBox.new()
+	_root.add_child(dialogue)
 	_build_edit_overlay()
+	Events.boss_changed.connect(boss_bar.show_boss)
+	Events.power_slots_changed.connect(_on_slots)
+	Events.toll_changed.connect(func(f: float) -> void:
+		btn_ult.cooldown = 1.0 - f
+		btn_ult.active = f >= 1.0
+		btn_ult.queue_redraw())
+	Campaign.xp_changed.connect(xp_bar.set_xp)
 	Events.interaction_prompt_changed.connect(_on_prompt)
 	Events.objective_changed.connect(func(t: String) -> void: objective_label.text = t)
 	Events.shards_changed.connect(_on_shards)
@@ -106,7 +126,21 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	objective_label.text = GameState.objective_text()
 	_on_prompt("")
+	_on_slots()
+	Campaign.emit_state()
 	_layout()
+
+
+## Power buttons follow the campaign loadout; empty slots hide.
+func _on_slots() -> void:
+	btn_power.text = Arsenal.power(Campaign.slot_a).get("label", "PULSE") if Campaign.slot_a != "" else "PULSE"
+	btn_power.accent = Arsenal.power_color(Campaign.slot_a) if Campaign.slot_a != "" else Color("7a4fd0")
+	btn_power2.text = Arsenal.power(Campaign.slot_b).get("label", "")
+	btn_power2.accent = Arsenal.power_color(Campaign.slot_b)
+	for b in [btn_power, btn_power2, btn_ult]:
+		b.queue_redraw()
+	if is_inside_tree():
+		_layout()
 
 
 func _make_label(size: int, color: Color) -> Label:
@@ -150,6 +184,8 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 			"power": [a + Vector2(40, -265) * s, 44.0 * s],
 			"interact": [a + Vector2(-205, -225) * s, 52.0 * s],
 			"lock": [a + Vector2(40, -360) * s, 38.0 * s],
+			"power2": [a + Vector2(-60, -300) * s, 42.0 * s],
+			"ult": [a + Vector2(-150, -370) * s, 40.0 * s],
 			"sprint": [j + Vector2(-20, -185) * s, 42.0 * s],
 			"pause": [Vector2(sr.end.x - 52, sr.position.y + 56), 36.0],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
@@ -166,6 +202,8 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 			"power": [a + Vector2(52, -190) * s, 42.0 * s],
 			"interact": [a + Vector2(-210, -215) * s, 48.0 * s],
 			"lock": [a + Vector2(-290, -80) * s, 36.0 * s],
+			"power2": [a + Vector2(52, -290) * s, 40.0 * s],
+			"ult": [a + Vector2(-60, -280) * s, 40.0 * s],
 			"sprint": [j + Vector2(130, -140) * s, 42.0 * s],
 			"pause": [Vector2(sr.end.x - 50, sr.position.y + 50), 34.0],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.3, sr.size.x * 0.42, sr.size.y * 0.7),
@@ -196,6 +234,10 @@ func _layout() -> void:
 	for c in _touch_controls:
 		c.visible = touch or c == btn_pause
 	btn_interact.visible = touch and _prompt != "" or editing
+	btn_power2.visible = touch and (Campaign.slot_b != "" or editing)
+	btn_ult.visible = touch and (Campaign.ultimate != "" or editing)
+	boss_bar.position = Vector2(sr.get_center().x - 300, sr.position.y + (110 if portrait else 18))
+	boss_bar.size = Vector2(600, 54)
 	look.visible = touch
 	# text panels
 	var m := 18.0
@@ -215,6 +257,18 @@ func _layout() -> void:
 		shard_label.position = sr.position + Vector2(m, m + 140)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 90)
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.22)
+	xp_bar.position = vitals.position + Vector2(0, 58)
+	xp_bar.size = Vector2(vitals.size.x, 10)
+	if portrait:
+		boss_bar.position = Vector2(sr.position.x + 20, sr.position.y + 190)
+		boss_bar.size = Vector2(sr.size.x - 40, 54)
+	else:
+		# centred, but never under the vitals or the pause button
+		var left := maxf(sr.get_center().x - 300, vitals.position.x + vitals.size.x + 24)
+		var right := minf(sr.get_center().x + 300, sr.end.x - 96)
+		boss_bar.position = Vector2(left, sr.position.y + 18)
+		boss_bar.size = Vector2(maxf(240, right - left), 54)
+	dialogue.place(sr, portrait)
 	prompt_label.size = Vector2(sr.size.x, 40)
 	toast_label.size = Vector2(sr.size.x - 80, 90)
 	toast_label.position.x = sr.position.x + 40
@@ -269,7 +323,8 @@ func _on_vitals(h: float, s: float, e: float) -> void:
 	btn_dodge.dimmed = s < Player.DODGE_STAMINA / PlayerStats.MAX_STAMINA
 	btn_sprint.dimmed = s < 0.1
 	btn_blink.dimmed = e < Blink.ENERGY_COST / PlayerStats.MAX_ENERGY
-	btn_power.dimmed = e < Pulse.ENERGY_COST / PlayerStats.MAX_ENERGY
+	btn_power.dimmed = e < float(Arsenal.power(Campaign.slot_a).get("energy", Pulse.ENERGY_COST)) / PlayerStats.MAX_ENERGY
+	btn_power2.dimmed = e < float(Arsenal.power(Campaign.slot_b).get("energy", 0.0)) / PlayerStats.MAX_ENERGY
 	for b in [btn_dodge, btn_sprint, btn_blink]:
 		b.queue_redraw()
 	if s <= 0.0:
@@ -277,7 +332,11 @@ func _on_vitals(h: float, s: float, e: float) -> void:
 
 
 func _on_ability(id: StringName, left: float, total: float, _usable: bool) -> void:
-	var b: TouchButton = {&"blink": btn_blink, &"pulse": btn_power}.get(id)
+	var b: TouchButton = {&"blink": btn_blink}.get(id)
+	if String(id) == Campaign.slot_a:
+		b = btn_power
+	elif String(id) == Campaign.slot_b:
+		b = btn_power2
 	if b:
 		b.cooldown = left / total if total > 0.0 else 0.0
 		b.queue_redraw()
@@ -287,9 +346,11 @@ func _on_ability_failed(id: StringName, reason: String) -> void:
 	if id == &"lock":
 		toast("No target in view")
 		return
-	if id == &"pulse":
-		if reason == "energy":
-			toast("Not enough energy")
+	if id != &"blink":
+		var why := {"energy": "Not enough energy", "no_target": "No enemy in reach", "charging": "The Toll is still charging",
+			"blocked": "Something is in the way", "no_blade": "Needs a blade", "empty": "No power in that slot", "air": "Needs solid ground"}
+		if why.has(reason):
+			toast(why[reason])
 			Sfx.play_ui(&"fail", -8.0)
 		return
 	if id != &"blink":

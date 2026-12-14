@@ -2,7 +2,7 @@ extends TestCase
 ## Touch layouts in both orientations: inside the safe area, no overlap,
 ## big enough to hit, mirrored for left-handed play.
 
-const IDS := ["joystick", "attack", "jump", "blink", "dodge", "power", "interact", "lock", "sprint", "pause"]
+const IDS := ["joystick", "attack", "jump", "blink", "dodge", "power", "power2", "ult", "interact", "lock", "sprint", "pause"]
 var hud: HUD
 
 
@@ -72,3 +72,14 @@ func test_vitals_use_fractions() -> void:
 	Events.player_vitals_changed.emit(0.5, 0.1, 0.1)
 	assert_true(hud.btn_dodge.dimmed, "low stamina dims dodge")
 	assert_true(hud.btn_blink.dimmed, "low energy dims blink")
+
+
+func test_boss_bar_clears_the_vitals() -> void:
+	hud._layout()
+	Events.boss_changed.emit("Test", "A title", 0.7, true)
+	assert_true(hud.boss_bar.visible, "boss bar shows")
+	var vit := Rect2(hud.vitals.position, hud.vitals.size + Vector2(0, 14))
+	var bar := Rect2(hud.boss_bar.position, hud.boss_bar.size)
+	assert_false(vit.intersects(bar), "boss bar does not cover the vitals")
+	Events.boss_changed.emit("", "", 0.0, false)
+	assert_false(hud.boss_bar.visible, "boss bar hides")

@@ -1,0 +1,548 @@
+class_name Enemy
+extends CharacterBody3D
+## Enemies of the generated chapters. One script, six archetypes:
+##   grunt     shadow-glass duellist; plain readable melee
+##   caster    keeps its distance and throws bolts
+##   brute     big and slow; telegraphed ground slam; ignores light hits
+##   swarm     small, fast, weak, attacks without waiting for a turn
+##   stalker   near-invisible until close, then lunges
+##   sentinel  a rooted construct that fires volleys
+## Every attack has a windup the player can read (glow + sound, and a
+## ground ring for area attacks). Status effects from the player's blade
+## and powers: burn and bleed (damage over time), slow, root, stun.
+## Enemy.time_scale slows every enemy and its bolts (Ink Stillness).
+
+signal died(enemy: Enemy)
+signal damaged(enemy: Enemy, hit: Hit)
+
+enum State { IDLE, CHASE, ORBIT, WINDUP, STRIKE, RECOVER, STAGGER, DEAD }
+
+const GRAVITY := 22.0
+const ACCEL := 14.0
+const ORBIT_RANGE := 3.2
+const BURN_DPS := 7.0
+const BLEED_DPS := 5.0
+
+const ARCHETYPES := {
+	"grunt": {"health": 70.0, "speed": 3.4, "scale": 1.05, "xp": 12, "poise": false, "token": true,
+		"attacks": [{"kind": "melee", "range": 1.8, "windup": 0.6, "hit_t": 0.14, "time": 0.45, "recover": 0.7, "damage": 14.0, "reach": 1.7, "arc": 90.0, "anim": &"Punch_Cross"}]},
+	"caster": {"health": 55.0, "speed": 2.6, "scale": 1.0, "xp": 16, "poise": false, "token": true, "keep_away": 7.0,
+		"attacks": [{"kind": "bolt", "range": 11.0, "windup": 0.8, "hit_t": 0.1, "time": 0.4, "recover": 1.1, "damage": 12.0, "speed": 11.0, "anim": &"Spell_Simple_Shoot"}]},
+	"brute": {"health": 220.0, "speed": 2.4, "scale": 1.5, "xp": 40, "poise": true, "token": true,
+		"attacks": [{"kind": "slam", "range": 2.6, "windup": 1.0, "hit_t": 0.12, "time": 0.6, "recover": 1.2, "damage": 26.0, "radius": 2.8, "anim": &"Punch_Cross"},
+			{"kind": "melee", "range": 2.2, "windup": 0.55, "hit_t": 0.15, "time": 0.5, "recover": 0.9, "damage": 18.0, "reach": 2.3, "arc": 120.0, "anim": &"Punch_Jab"}]},
+	"swarm": {"health": 28.0, "speed": 5.2, "scale": 0.72, "xp": 6, "poise": false, "token": false,
+		"attacks": [{"kind": "melee", "range": 1.3, "windup": 0.35, "hit_t": 0.1, "time": 0.3, "recover": 0.6, "damage": 7.0, "reach": 1.3, "arc": 100.0, "anim": &"Punch_Jab"}]},
+	"stalker": {"health": 80.0, "speed": 4.2, "scale": 1.0, "xp": 20, "poise": false, "token": true, "cloak": true,
+		"attacks": [{"kind": "lunge", "range": 5.5, "windup": 0.45, "hit_t": 0.0, "time": 0.45, "recover": 0.8, "damage": 18.0, "reach": 1.4, "speed": 13.0, "anim": &"Sword_Attack"}]},
+	"sentinel": {"health": 140.0, "speed": 0.0, "scale": 1.0, "xp": 24, "poise": true, "token": false, "construct": true,
+		"attacks": [{"kind": "volley", "range": 14.0, "windup": 0.9, "hit_t": 0.1, "time": 0.5, "recover": 1.6, "damage": 10.0, "speed": 10.0, "count": 3}]},
+}
+
+## Global enemy time scale (Ink Stillness). 1 = normal.
+static var time_scale := 1.0
+
+var archetype := "grunt"
+var team: StringName = &"enemy"
+var max_health := 70.0
+var health := 70.0
+var damage_mult := 1.0
+var color := Color(0.62, 0.36, 1.0)
+var xp := 12
+var state := State.IDLE
+var home := Vector3.ZERO
+var facing := Vector3.BACK
+var model: CharacterModel
+var animator: PlayerAnimator
+var mat: ShaderMaterial
+var aggro_range := 12.0
+var status := {}                 # name -> seconds left
+var _def := {}
+var _atk := {}
+var _t := 0.0
+var _hit_done := false
+var _knock := Vector3.ZERO
+var _orbit_dir := 1.0
+var _flash := 0.0
+var _think := 0.0
+var _dot_tick := 0.0
+var _slam_at := Vector3.ZERO
+var _construct: Node3D
+var _hv := Vector3.ZERO          # horizontal velocity before time_scale
+
+
+## Configure before adding to the tree.
+func setup(p_archetype: String, difficulty: float, p_color: Color) -> Enemy:
+	archetype = p_archetype if ARCHETYPES.has(p_archetype) else "grunt"
+	_def = ARCHETYPES[archetype]
+	max_health = float(_def.health) * difficulty
+	health = max_health
+	damage_mult = 1.0 + (difficulty - 1.0) * 0.7
+	color = p_color
+	xp = int(round(float(_def.xp) * (0.8 + difficulty * 0.2)))
+	name = archetype.capitalize()
+	return self
+
+
+func _ready() -> void:
+	if _def.is_empty():
+		setup(archetype, 1.0, color)
+	add_to_group(PlayerCombat.COMBATANT_GROUP)
+	add_to_group(&"enemy")
+	collision_layer = 4
+	collision_mask = 1 | 2 | 4
+	floor_snap_length = 0.35
+	var s: float = _def.scale
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.32 * s
+	shape.height = 1.8 * s
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.position.y = 0.9 * s
+	add_child(cs)
+	mat = ShaderMaterial.new()
+	mat.shader = load("res://shaders/hollow.gdshader")
+	mat.set_shader_parameter("rim", color)
+	mat.set_shader_parameter("base", color.darkened(0.93))
+	mat.set_shader_parameter("charge_color", Color(1.0, 0.42, 0.25))
+	if _def.get("construct", false):
+		_build_construct()
+	else:
+		model = CharacterModel.new()
+		model.name = "Model"
+		model.outfit = "ranger"
+		model.hood_up = true
+		model.hair = ""
+		model.override_material = mat
+		model.scale = Vector3.ONE * s
+		add_child(model)
+		animator = PlayerAnimator.new()
+		animator.name = "Animator"
+		add_child(animator)
+		animator.setup(model)
+		if archetype == "caster":
+			_add_orb()
+	home = global_position
+	_orbit_dir = 1.0 if randf() < 0.5 else -1.0
+	if _def.get("cloak", false):
+		mat.set_shader_parameter("dissolve", 0.55)
+
+
+func _build_construct() -> void:
+	_construct = Node3D.new()
+	add_child(_construct)
+	var body := MeshInstance3D.new()
+	var pm := PrismMesh.new()
+	pm.size = Vector3(1.0, 2.2, 1.0)
+	body.mesh = pm
+	body.material_override = mat
+	body.position.y = 1.4
+	body.rotation.z = PI
+	_construct.add_child(body)
+	var base := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.5
+	cm.bottom_radius = 0.7
+	cm.height = 0.35
+	base.mesh = cm
+	base.material_override = mat
+	base.position.y = 0.17
+	_construct.add_child(base)
+	var eye := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.16
+	sm.height = 0.32
+	eye.mesh = sm
+	var em := StandardMaterial3D.new()
+	em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	em.albedo_color = color.lightened(0.5)
+	eye.material_override = em
+	eye.position = Vector3(0, 1.85, 0.42)
+	_construct.add_child(eye)
+
+
+func _add_orb() -> void:
+	var orb := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.14
+	sm.height = 0.28
+	orb.mesh = sm
+	var em := StandardMaterial3D.new()
+	em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	em.albedo_color = color.lightened(0.4)
+	orb.material_override = em
+	var att := BoneAttachment3D.new()
+	att.bone_name = "hand_l"
+	model.skeleton.add_child(att)
+	att.add_child(orb)
+
+
+# --- combatant interface ---------------------------------------------------
+
+func is_alive() -> bool:
+	return state != State.DEAD
+
+
+func combat_candidate() -> Dictionary:
+	return {"pos": global_position, "radius": 0.35 * float(_def.scale)}
+
+
+func health_fraction() -> float:
+	return health / max_health
+
+
+func take_hit(hit: Hit) -> bool:
+	if state == State.DEAD:
+		return false
+	health = maxf(0.0, health - hit.amount)
+	_flash = 1.0
+	Events.damage_number.emit(hit.point, hit.amount, hit.crit, Color(1.0, 0.85, 0.4) if hit.crit else Color.WHITE)
+	for k in hit.status:
+		status[k] = maxf(float(status.get(k, 0.0)), float(hit.status[k]))
+	if _def.get("cloak", false):
+		mat.set_shader_parameter("dissolve", 0.0)
+	damaged.emit(self, hit)
+	if health <= 0.0:
+		_die(hit)
+		return true
+	_on_damaged(hit)
+	return true
+
+
+## Interrupts unless the enemy has poise and the hit is light.
+func _on_damaged(hit: Hit) -> void:
+	var poised: bool = _def.get("poise", false) and hit.kind == Hit.Kind.LIGHT and float(status.get("stun", 0.0)) <= 0.0
+	Sfx.play_at(&"hollow_hurt", global_position + Vector3.UP, -4.0, randf_range(0.9, 1.15) / sqrt(float(_def.scale)))
+	if poised:
+		return
+	_release_token()
+	_knock = hit.knockback / float(_def.scale)
+	_enter(State.STAGGER)
+	_t = -maxf(hit.stagger, float(status.get("stun", 0.0)))
+	if animator:
+		animator.play_action(&"Hit_Chest" if hit.kind == Hit.Kind.LIGHT else &"Hit_Head", 1.4)
+
+
+## Starts chasing right away (waves spawned into a locked arena).
+func aggro() -> void:
+	if state == State.IDLE:
+		_enter(State.CHASE)
+	aggro_range = 60.0
+
+
+# --- AI ------------------------------------------------------------------
+
+## Who to fight: a Mirror Double if there is one, else the player.
+func _target() -> Node3D:
+	for d in get_tree().get_nodes_in_group(&"decoy"):
+		if (d as Node3D).global_position.distance_to(global_position) < 16.0 and d.call(&"is_alive"):
+			return d
+	var p := get_tree().get_first_node_in_group(&"player") as Player
+	if p and p.is_alive() and p.can_process():
+		return p
+	return null
+
+
+func _enter(s: State) -> void:
+	state = s
+	_t = 0.0
+	_hit_done = false
+	mat.set_shader_parameter("charge", 0.0)
+
+
+func _release_token() -> void:
+	var d := CombatDirector.find(get_tree())
+	if d:
+		d.release_token(self)
+
+
+func _request_token() -> bool:
+	if not _def.get("token", true):
+		return true
+	var d := CombatDirector.find(get_tree())
+	return d == null or d.request_token(self)
+
+
+func _choose_attack(dist: float) -> Dictionary:
+	var list: Array = _def.attacks
+	var ok: Array = []
+	for a: Dictionary in list:
+		if dist <= float(a.range):
+			ok.append(a)
+	return ok[randi() % ok.size()] if not ok.is_empty() else {}
+
+
+func _speed() -> float:
+	var s: float = _def.speed
+	if float(status.get("slow", 0.0)) > 0.0:
+		s *= 0.5
+	if float(status.get("root", 0.0)) > 0.0:
+		s = 0.0
+	return s
+
+
+func _tick_status(delta: float) -> void:
+	_dot_tick += delta
+	var tick := _dot_tick >= 0.5
+	if tick:
+		_dot_tick = 0.0
+	for k in status.keys():
+		status[k] = float(status[k]) - delta
+		if tick and k in ["burn", "bleed"]:
+			var dps := BURN_DPS if k == "burn" else BLEED_DPS
+			var amount := dps * 0.5
+			health = maxf(0.0, health - amount)
+			Events.damage_number.emit(global_position + Vector3.UP * 2.0, amount, false, Color(1.0, 0.55, 0.2) if k == "burn" else Color(0.9, 0.2, 0.25))
+			VFX.burst(get_parent(), global_position + Vector3.UP * 1.2, Color(1.0, 0.5, 0.15) if k == "burn" else Color(0.7, 0.05, 0.1), 5, 1.5, 0.4)
+			if health <= 0.0:
+				var h := Hit.make(0.0, Hit.Kind.LIGHT, null)
+				_die(h)
+				return
+		if float(status[k]) <= 0.0:
+			status.erase(k)
+
+
+func _physics_process(real_delta: float) -> void:
+	var delta := real_delta * time_scale
+	_flash = maxf(0.0, _flash - real_delta * 6.0)
+	mat.set_shader_parameter("flash", _flash)
+	if state == State.DEAD:
+		_t += real_delta
+		mat.set_shader_parameter("dissolve", clampf((_t - 0.7) / 1.4, 0.0, 1.0))
+		velocity = velocity.move_toward(Vector3(0, velocity.y, 0), ACCEL * real_delta)
+		if not is_on_floor():
+			velocity.y -= GRAVITY * real_delta
+		move_and_slide()
+		return
+	_t += delta
+	_tick_status(delta)
+	if state == State.DEAD:
+		return
+	if animator:
+		animator.tree.set("parameters/action_speed/scale", time_scale)
+	var tgt := _target()
+	var to := Vector3.ZERO
+	var dist := INF
+	if tgt:
+		to = tgt.global_position - global_position
+		to.y = 0.0
+		dist = to.length()
+	var want := Vector3.ZERO
+	var spd := _speed()
+	_think -= delta
+	var stunned := float(status.get("stun", 0.0)) > 0.0
+	if stunned and state not in [State.STAGGER]:
+		_release_token()
+		_enter(State.STAGGER)
+		_t = -float(status.stun)
+	match state:
+		State.IDLE:
+			if tgt and dist < aggro_range:
+				_enter(State.CHASE)
+		State.CHASE, State.ORBIT:
+			if tgt == null:
+				_enter(State.IDLE)
+			else:
+				var atk := _choose_attack(dist) if _think <= 0.0 else {}
+				if not atk.is_empty() and _request_token():
+					_start_attack(atk, tgt)
+				elif _def.has("keep_away"):
+					var keep: float = _def.keep_away
+					var radial := to.normalized() * clampf(dist - keep, -1.0, 1.0)
+					var side := to.normalized().cross(Vector3.UP) * _orbit_dir * 0.6
+					want = (radial + side).limit_length(1.0) * spd
+				elif dist <= ORBIT_RANGE + 0.6 and _def.get("token", true) and not _request_token():
+					state = State.ORBIT
+					var side := to.normalized().cross(Vector3.UP) * _orbit_dir
+					var radial := to.normalized() * (dist - ORBIT_RANGE + 0.2)
+					want = (side + radial).limit_length(1.0) * spd * 0.5
+				else:
+					state = State.CHASE
+					want = to.normalized() * spd
+					if dist > ORBIT_RANGE + 3.0:
+						_release_token()
+				if _think <= 0.0:
+					_think = randf_range(0.2, 0.5)
+					if randf() < 0.1:
+						_orbit_dir = -_orbit_dir
+				if dist < INF and dist > 0.05:
+					facing = facing.slerp(to.normalized(), clampf(10.0 * delta, 0, 1)).normalized()
+		State.WINDUP:
+			mat.set_shader_parameter("charge", clampf(_t / float(_atk.windup), 0.0, 1.0))
+			if tgt and dist > 0.05 and _atk.kind != "slam":
+				facing = facing.slerp(to.normalized(), clampf(6.0 * delta, 0, 1)).normalized()
+			if _t >= float(_atk.windup):
+				_enter(State.STRIKE)
+				if animator:
+					animator.tree.set("parameters/action_speed/scale", 1.7 * time_scale)
+				if _atk.kind == "melee":
+					_knock = facing * 3.0
+		State.STRIKE:
+			mat.set_shader_parameter("charge", 1.0 - _t / float(_atk.time))
+			if _atk.kind == "lunge":
+				want = facing * float(_atk.speed)
+				_knock = facing * float(_atk.speed)
+				if not _hit_done and tgt and dist < float(_atk.reach) + 0.4:
+					_hit_done = true
+					_melee(tgt, _atk)
+			elif not _hit_done and _t >= float(_atk.hit_t):
+				_hit_done = true
+				_execute(_atk, tgt)
+			if _t >= float(_atk.time):
+				_release_token()
+				_enter(State.RECOVER)
+		State.RECOVER:
+			if _t >= float(_atk.recover):
+				_after_recover()
+				_enter(State.CHASE)
+		State.STAGGER:
+			if _t >= 0.0 and not stunned:
+				_enter(State.CHASE)
+	if float(_def.speed) <= 0.0:
+		want = Vector3.ZERO
+	want += _separation() * 1.5
+	var hv := _hv
+	if _knock.length() > 0.01:
+		hv = _knock
+		_knock = Vector3.ZERO
+	hv = hv.move_toward(want, ACCEL * delta)
+	hv = _avoid_ledges(hv)
+	_hv = hv
+	velocity.x = hv.x * time_scale
+	velocity.z = hv.z * time_scale
+	if float(status.get("root", 0.0)) > 0.0 or float(_def.speed) <= 0.0:
+		velocity.x = 0.0
+		velocity.z = 0.0
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	move_and_slide()
+	var yaw := atan2(facing.x, facing.z)
+	if model:
+		model.rotation.y = yaw
+		animator.update_locomotion(Vector3(velocity.x, 0, velocity.z).length(), is_on_floor(), velocity.y)
+	elif _construct:
+		_construct.rotation.y = yaw
+	if _def.get("cloak", false) and tgt and state != State.DEAD:
+		var vis := 0.0 if dist < 5.0 or state in [State.WINDUP, State.STRIKE, State.STAGGER] else 0.55
+		var cur: float = mat.get_shader_parameter("dissolve")
+		mat.set_shader_parameter("dissolve", move_toward(cur, vis, real_delta * 1.5))
+	if global_position.y < -14.0:
+		global_position = home
+		velocity = Vector3.ZERO
+
+
+func _start_attack(atk: Dictionary, tgt: Node3D) -> void:
+	_atk = atk
+	_enter(State.WINDUP)
+	if animator and atk.has("anim"):
+		animator.play_action(atk.anim, 0.3)
+	Sfx.play_at(&"hollow_windup", global_position + Vector3.UP * 1.2, -2.0, 1.0 / sqrt(float(_def.scale)))
+	_on_windup(atk, tgt)
+
+
+## Hook for telegraphs (slams mark the ground when the windup starts).
+func _on_windup(atk: Dictionary, tgt: Node3D) -> void:
+	if atk.kind == "slam":
+		_slam_at = global_position + facing * 1.2 if tgt == null else tgt.global_position
+		var r: float = atk.radius
+		Telegraph.spawn(get_parent(), _slam_at, r, float(atk.windup) / time_scale + float(atk.hit_t), Color(1.0, 0.35, 0.2))
+
+
+func _after_recover() -> void:
+	pass
+
+
+func _execute(atk: Dictionary, tgt: Node3D) -> void:
+	match String(atk.kind):
+		"melee":
+			_melee(tgt, atk)
+		"bolt":
+			_bolt(tgt, atk, 0.0)
+		"volley":
+			var n := int(atk.get("count", 3))
+			for i in n:
+				_bolt(tgt, atk, (i - (n - 1) * 0.5) * 0.22)
+		"slam":
+			_slam(_slam_at, atk)
+
+
+func _melee(tgt: Node3D, atk: Dictionary) -> void:
+	if tgt == null or not tgt.call(&"is_alive"):
+		return
+	var hits := CombatResolver.cone_targets(global_position, facing, float(atk.get("reach", 1.7)) * float(_def.scale) ** 0.5, float(atk.get("arc", 90.0)), [tgt.call(&"combat_candidate")])
+	if hits.is_empty():
+		return
+	var hit := Hit.make(float(atk.damage) * damage_mult, Hit.Kind.LIGHT, self, facing * 4.0, 0.35)
+	hit.point = tgt.global_position + Vector3.UP * 1.1
+	if tgt.call(&"take_hit", hit):
+		VFX.impact(get_parent(), hit.point, color)
+
+
+func _bolt(tgt: Node3D, atk: Dictionary, spread: float) -> void:
+	var from := global_position + Vector3.UP * 1.5 * float(_def.scale) + facing * 0.6
+	var aim := facing
+	if tgt:
+		aim = (tgt.global_position + Vector3.UP * 1.0 - from).normalized()
+	aim = aim.rotated(Vector3.UP, spread)
+	var p := Projectile.fire(get_parent(), from, aim * float(atk.speed), &"enemy", float(atk.damage) * damage_mult, color.lightened(0.2), self, 0.28)
+	p.homing = float(atk.get("homing", 0.0))
+	Sfx.play_at(&"bolt_fire", from, -6.0, randf_range(0.9, 1.1))
+
+
+func _slam(at: Vector3, atk: Dictionary) -> void:
+	var r: float = atk.radius
+	VFX.shockwave(get_parent(), at, color, r, 0.4)
+	VFX.burst(get_parent(), at + Vector3.UP * 0.3, color, 30, 5.0, 0.5)
+	Sfx.play_at(&"slam", at, 0.0, 1.0)
+	Events.camera_shake_requested.emit(0.35)
+	for c: Dictionary in PlayerCombat.candidates_for(get_tree(), team):
+		var d := Vector2((c.pos as Vector3).x - at.x, (c.pos as Vector3).z - at.z).length()
+		if d <= r + float(c.radius):
+			var n := c.id as Node3D
+			var dir := (n.global_position - at)
+			dir.y = 0
+			var hit := Hit.make(float(atk.damage) * damage_mult, Hit.Kind.HEAVY, self, dir.normalized() * 7.0, 0.6)
+			hit.point = n.global_position + Vector3.UP
+			n.call(&"take_hit", hit)
+
+
+func _separation() -> Vector3:
+	var push := Vector3.ZERO
+	for n in get_tree().get_nodes_in_group(&"enemy"):
+		if n == self or not (n as Enemy).is_alive():
+			continue
+		var d := global_position - (n as Node3D).global_position
+		d.y = 0.0
+		var l := d.length()
+		var min_d := 0.9 + 0.4 * float(_def.scale)
+		if l < min_d and l > 0.001:
+			push += d / l * (min_d - l)
+	return push
+
+
+func _avoid_ledges(v: Vector3) -> Vector3:
+	if v.length() < 0.05 or not is_on_floor():
+		return v
+	var ahead := global_position + v.normalized() * 0.8 + Vector3.UP * 0.5
+	var q := PhysicsRayQueryParameters3D.create(ahead, ahead + Vector3.DOWN * 1.6, 1)
+	if get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+		return Vector3.ZERO
+	return v
+
+
+func _die(hit: Hit) -> void:
+	_release_token()
+	_enter(State.DEAD)
+	status.clear()
+	collision_layer = 0
+	_knock = Vector3.ZERO
+	velocity = Vector3(hit.knockback.x, 0, hit.knockback.z) * 0.5
+	mat.set_shader_parameter("dissolve", 0.0)
+	if animator:
+		animator.tree.set("parameters/action_speed/scale", 1.0)
+		animator.play_action(&"Death01", 1.0)
+	VFX.burst(get_parent(), global_position + Vector3.UP, color, 24, 3.0, 0.7)
+	Sfx.play_at(&"hollow_die", global_position + Vector3.UP, 0.0, 1.0 / sqrt(float(_def.scale)))
+	Events.haptic_requested.emit("medium")
+	died.emit(self)
+	get_tree().create_timer(2.6, false).timeout.connect(queue_free)

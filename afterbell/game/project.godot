@@ -18,6 +18,7 @@ Events="*res://autoload/events.gd"
 Settings="*res://autoload/settings.gd"
 Screen="*res://autoload/screen.gd"
 GameState="*res://autoload/game_state.gd"
+Campaign="*res://autoload/campaign.gd"
 
 [display]
 

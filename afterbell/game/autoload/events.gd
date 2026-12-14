@@ -14,3 +14,10 @@ signal pause_requested
 signal pause_state_changed(paused: bool)
 signal settings_changed
 signal orientation_changed(portrait: bool)
+signal camera_shake_requested(amount: float)
+signal stillness_changed(active: bool)
+signal boss_changed(boss_name: String, title: String, fraction: float, visible: bool)
+signal damage_number(world_pos: Vector3, amount: float, crit: bool, color: Color)
+signal toll_changed(fraction: float)
+signal dialogue_requested(lines: Array)                # [[speaker, text], ...]
+signal power_slots_changed

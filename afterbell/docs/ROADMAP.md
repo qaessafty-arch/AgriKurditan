@@ -14,10 +14,10 @@ the spec's milestones; acceptance criteria are tests or recorded checks, never
 | 2.5 | UI foundation (directive phase 1): theme registry, title screen with Continue/New Game, save and resume, accessibility settings, components | 66 headless tests pass; title screen rendered in both states; resumed game restores world | Done in build 0.2.0+ (phone check pending). Remaining UI: inventory, map, journal, dialogue, chapter cards, localisation |
 | 3 | Academy expansion: interiors, more courtyards streamed as modules | Load/unload without hitches; memory stays in budget | Not started |
 | 4 | NPCs and schedules: students and staff with daily routines | Schedule tests; NPC LOD tiers | Not started |
-| 5 | Missions and progression: quests, XP, power unlocks, saves | Save/load round-trip tests; mission state machine tests | Not started |
-| 6 | More dimensions and portals | Portal network tests; per-dimension budgets | Not started |
+| 5 | Missions and progression: quests, XP, power unlocks, saves | Save/load round-trip tests; mission state machine tests | Campaign version done: 12 chapters, XP and levels, skill tree, power and blade unlocks, campaign save, chapter select (see CHAPTERS.md). Side quests not started |
+| 6 | More dimensions and portals | Portal network tests; per-dimension budgets | All 12 dimensions playable (11 generated); headless test plays a chapter end to end. Per-dimension device budgets not yet measured |
 | 7 | Multiplayer (Nakama, authoritative) | Server-side validation tests; client never authoritative for position, combat or rewards | Not started |
-| 8 | Polish: audio, VFX, accessibility, localisation | Device matrix pass | Not started |
+| 8 | Polish: audio, VFX, accessibility, localisation | Device matrix pass | In progress: synthesised SFX, ambience and music, slash and power VFX. Device pass and localisation not started |
 | 9 | Release | Store submission **and approval** (not claimed before it happens) | Not started |
 
 ---

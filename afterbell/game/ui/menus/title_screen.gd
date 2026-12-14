@@ -1,16 +1,17 @@
 class_name TitleScreen
 extends Node
-## The first screen. It offers only what works now: Continue (when a save
-## exists), New Game, Settings and Credits. Chapters, dimensions, weapons,
-## skills, collection and multiplayer are not listed until they are built,
-## so no button leads to an empty page.
+## The first screen: Continue (when a save exists), New Game, Chapters
+## (once a chapter beyond the first is unlocked), Settings and Credits.
+## Skills, powers and blades live in the in-game Loadout (pause menu).
 
 const SCENE_PATH := "res://scenes/title/title.tscn"
 const MAIN_SCENE := "res://scenes/main/main.tscn"
+const CHAPTER_SCENE := "res://scenes/chapter/chapter.tscn"
 
 ## [section heading, body]
 const CREDITS := [
 	["Game", "AFTERBELL is an original game. No characters, dialogue, maps or missions come from any other work."],
+	["Story", "Twelve chapters across twelve dimensions: Wren Halloway, Professor Odile Marsh, Teo, and the Curator who stopped eleven worlds in 1807."],
 	["Characters and animation", "Quaternius: Universal Base Characters, Universal Animation Library, Modular Character Outfits. CC0 1.0."],
 	["Environment", "Quaternius: Stylized Nature MegaKit. ambientCG: brick, stone, wood, plaster and ground materials. CC0 1.0."],
 	["Sound", "All sound effects are synthesised for this project."],
@@ -39,11 +40,13 @@ var _version: Label
 
 
 ## Which entries the title screen shows. Pure, so tests can check it.
-static func menu_items(has_save: bool) -> Array[String]:
+static func menu_items(has_save: bool, has_chapters := false) -> Array[String]:
 	var items: Array[String] = []
 	if has_save:
 		items.append("continue")
 	items.append("new")
+	if has_chapters:
+		items.append("chapters")
 	items.append("settings")
 	items.append("credits")
 	return items
@@ -105,7 +108,7 @@ func _ready() -> void:
 	_settings.closed.connect(_show_menu)
 	_root.add_child(_settings)
 
-	_version = UITheme.label("v%s  ·  Vertical slice" % ProjectSettings.get_setting("application/config/version", "dev"),
+	_version = UITheme.label("v%s  ·  12 chapters" % ProjectSettings.get_setting("application/config/version", "dev"),
 		UITheme.FONT_SMALL, Color(UITheme.CREAM, 0.4))
 	_version.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_version.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -244,14 +247,16 @@ func shot_setup(args: Dictionary) -> void:
 
 
 func _build_menu() -> void:
-	var has_save := GameState.has_save()
-	for item in menu_items(has_save):
+	var has_save := GameState.has_save() or Campaign.has_progress()
+	for item in menu_items(has_save, Campaign.unlocked_chapter > 1):
 		match item:
 			"continue":
 				_add(UIButton.new("Continue", UIButton.Variant.PRIMARY), _on_continue)
 			"new":
 				var kind := UIButton.Variant.SECONDARY if has_save else UIButton.Variant.PRIMARY
 				_add(UIButton.new("New Game", kind), _on_new)
+			"chapters":
+				_add(UIButton.new("Chapters"), _open_chapters)
 			"settings":
 				_add(UIButton.new("Settings"), func() -> void: _show(_settings))
 			"credits":
@@ -330,11 +335,42 @@ func _show_menu() -> void:
 
 func _on_continue() -> void:
 	GameState.resume_requested = true
+	if Campaign.chapter >= ChapterData.FIRST_GENERATED:
+		get_tree().change_scene_to_file(CHAPTER_SCENE)
+		return
 	_enter_game()
 
 
+func _open_chapters() -> void:
+	var sel := ChapterSelect.new()
+	sel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var m := 20.0 if Screen.is_portrait() else 60.0
+	sel.offset_left = m
+	sel.offset_right = -m
+	sel.offset_top = 30
+	sel.offset_bottom = -30
+	_column.visible = false
+	_version.visible = false
+	_root.add_child(sel)
+	sel.closed.connect(func() -> void:
+		sel.queue_free()
+		_show_menu())
+	sel.chosen.connect(_play_chapter)
+
+
+func _play_chapter(n: int) -> void:
+	Campaign.chapter = n
+	if n == 1:
+		GameState.delete_save()
+		GameState.resume_requested = false
+		_enter_game()
+	else:
+		Campaign.ensure_rewards_before(n)
+		get_tree().change_scene_to_file(CHAPTER_SCENE)
+
+
 func _on_new() -> void:
-	if GameState.has_save():
+	if GameState.has_save() or Campaign.has_progress():
 		_open_confirm()
 		_confirm.focus_default()
 	else:
@@ -363,6 +399,8 @@ func _set_menu_focusable(on: bool) -> void:
 
 func _start_new() -> void:
 	GameState.delete_save()
+	Campaign.new_campaign()
+	Campaign.delete_save()
 	GameState.resume_requested = false
 	_enter_game()
 

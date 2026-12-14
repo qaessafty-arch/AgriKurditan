@@ -35,7 +35,7 @@ func try_activate() -> bool:
 	if not _activate():
 		return false
 	player.stats.spend_energy(energy_cost)
-	cooldown_left = cooldown
+	cooldown_left = cooldown * (1.0 - clampf(Campaign.stat("cooldown"), 0.0, 0.5))
 	activated.emit()
 	_report()
 	return true
@@ -59,3 +59,35 @@ func _physics_process(delta: float) -> void:
 
 func _report() -> void:
 	Events.ability_state_changed.emit(ability_id, cooldown_left, cooldown, can_use() or cooldown_left > 0.0)
+
+
+## Skill-tree multiplier for power damage (Resonance).
+static func power_mult() -> float:
+	return 1.0 + Campaign.stat("power_damage")
+
+
+## Living enemies as combat candidates (see PlayerCombat.candidates_for).
+func enemies() -> Array:
+	return PlayerCombat.candidates_for(get_tree(), &"player")
+
+
+func fx_parent() -> Node:
+	var s := get_tree().current_scene
+	return s if s else player.get_parent()
+
+
+## Deals a power hit and reports it like a blade hit (Toll gauge, numbers).
+func strike(target: Node3D, damage: float, knockback := Vector3.ZERO, stagger := 0.5, status := {}) -> bool:
+	var hit := Hit.make(damage * power_mult(), Hit.Kind.PULSE, player, knockback, stagger)
+	hit.point = target.global_position + Vector3.UP
+	hit.status = status
+	if target.call(&"take_hit", hit):
+		player.combat.landed_hit.emit(target, hit)
+		return true
+	return false
+
+
+func cast_anim(speed := 1.4) -> void:
+	player.combat.cancel_attack()
+	player.lock_movement(0.3)
+	player.animator.play_action(&"Spell_Simple_Shoot", speed)
