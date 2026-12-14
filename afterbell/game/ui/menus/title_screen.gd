@@ -8,18 +8,26 @@ extends Node
 const SCENE_PATH := "res://scenes/title/title.tscn"
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 
-const CREDITS := """AFTERBELL
+## [section heading, body]
+const CREDITS := [
+	["Game", "AFTERBELL is an original game. No characters, dialogue, maps or missions come from any other work."],
+	["Characters and animation", "Quaternius: Universal Base Characters, Universal Animation Library, Modular Character Outfits. CC0 1.0."],
+	["Environment", "Quaternius: Stylized Nature MegaKit. ambientCG: brick, stone, wood, plaster and ground materials. CC0 1.0."],
+	["Sound", "All sound effects are synthesised for this project."],
+	["Engine", "Godot Engine, MIT licence."],
+]
 
-An original game. No characters, dialogue, maps or missions come from any other work.
+## Backdrop camera: a slow sway around the ring, never a full orbit, so the
+## composition (menu left, ring right) always holds.
+const CAM_TARGET := Vector3(0, 2.4, 0)
+const CAM_RADIUS := 15.5
+const CAM_HEIGHT := 3.2
+const CAM_BASE_ANGLE := 0.42
+const CAM_SWAY := 0.22
+const CAM_SWAY_SPEED := 0.045
 
-Third-party assets, all CC0 1.0 (public domain):
-Quaternius: Universal Base Characters, Universal Animation Library, Modular Character Outfits, Stylized Nature MegaKit.
-ambientCG: brick, stone, wood, plaster and ground materials.
-
-Sound effects are synthesised for this project.
-
-Built with the Godot Engine (MIT licence)."""
-
+var _cam: Camera3D
+var _time := 0.0
 var _root: Control
 var _column: VBoxContainer
 var _menu: VBoxContainer
@@ -27,6 +35,7 @@ var _settings: SettingsPanel
 var _credits: PanelContainer
 var _confirm: ConfirmDialog
 var _dim: ColorRect
+var _version: Label
 
 
 ## Which entries the title screen shows. Pure, so tests can check it.
@@ -41,6 +50,7 @@ static func menu_items(has_save: bool) -> Array[String]:
 
 
 func _ready() -> void:
+	_build_backdrop()
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -49,10 +59,7 @@ func _ready() -> void:
 	_root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	layer.add_child(_root)
 
-	var bg := ColorRect.new()
-	bg.color = Color(ThemeRegistry.global_theme().background)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(bg)
+	_root.add_child(_build_scrim())
 
 	var column := VBoxContainer.new()
 	column.set_anchors_preset(Control.PRESET_CENTER_LEFT)
@@ -62,13 +69,19 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 14)
 	_root.add_child(column)
 	_column = column
-	column.add_child(UITheme.label("AFTERBELL", UITheme.FONT_TITLE * 2, UITheme.CREAM))
+	var overline := UITheme.label("CHAPTER ONE", UITheme.FONT_SMALL, ThemeRegistry.accent(&"academy"))
+	overline.add_theme_font_override("font", _tracked_font(4))
+	column.add_child(overline)
+	var wordmark := UITheme.label("AFTERBELL", UITheme.FONT_TITLE * 2, UITheme.CREAM)
+	wordmark.add_theme_font_override("font", _tracked_font(10))
+	column.add_child(wordmark)
 	var rule := ColorRect.new()
-	rule.color = ThemeRegistry.accent(&"academy")
-	rule.custom_minimum_size = Vector2(120, 3)
+	rule.color = Color(UITheme.CREAM, 0.35)
+	rule.custom_minimum_size = Vector2(64, 2)
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	column.add_child(rule)
-	column.add_child(UITheme.label("Chapter One: The Courtyard", UITheme.FONT_BODY, UITheme.MUTED))
-	column.add_child(_spacer(24))
+	column.add_child(UITheme.label("The Courtyard", UITheme.FONT_BODY, UITheme.MUTED))
+	column.add_child(_spacer(28))
 
 	_menu = VBoxContainer.new()
 	_menu.custom_minimum_size = Vector2(420, 0)
@@ -92,6 +105,14 @@ func _ready() -> void:
 	_settings.closed.connect(_show_menu)
 	_root.add_child(_settings)
 
+	_version = UITheme.label("v%s  ·  Vertical slice" % ProjectSettings.get_setting("application/config/version", "dev"),
+		UITheme.FONT_SMALL, Color(UITheme.CREAM, 0.4))
+	_version.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_version.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_version.offset_left = 80
+	_version.offset_bottom = -28
+	_root.add_child(_version)
+
 	_credits = _build_credits()
 	_root.add_child(_credits)
 
@@ -108,6 +129,118 @@ func _ready() -> void:
 	_root.add_child(_confirm)
 
 	_show_menu()
+	_animate_in()
+	_fit_panels()
+	get_viewport().size_changed.connect(_fit_panels)
+
+
+## Full-screen panels keep wide margins in landscape and tight ones in
+## portrait, where every pixel of width counts.
+func _fit_panels() -> void:
+	var m := 20.0 if Screen.is_portrait() else 60.0
+	for p: Control in [_settings, _credits]:
+		p.offset_left = m
+		p.offset_right = -m
+
+
+## The real courtyard, lit as in the game, with the dormant ring in view.
+## It uses the same builder as the game, so the title always matches it.
+func _build_backdrop() -> void:
+	var world := Node3D.new()
+	world.name = "Backdrop"
+	add_child(world)
+	var b := AcademyBuilder.new(&"academy")
+	b.build(world)
+	var sun := DirectionalLight3D.new()
+	world.add_child(sun)
+	Atmosphere.configure_sun(sun, &"academy")
+	var env := WorldEnvironment.new()
+	env.environment = Atmosphere.environment(&"academy")
+	world.add_child(env)
+	var portal := Portal.new()
+	world.add_child(portal)
+	portal.setup(&"academy", b.mats, false)
+	_cam = Camera3D.new()
+	_cam.fov = 52.0
+	world.add_child(_cam)
+	_cam.current = true
+	_place_camera()
+
+
+func _place_camera() -> void:
+	var a := CAM_BASE_ANGLE + sin(_time * CAM_SWAY_SPEED * TAU) * CAM_SWAY
+	var pos := Vector3(sin(a) * CAM_RADIUS, CAM_HEIGHT, cos(a) * CAM_RADIUS)
+	_cam.look_at_from_position(pos, CAM_TARGET)
+	# Shift the frame so the ring sits right of centre, clear of the menu.
+	_cam.h_offset = -3.2
+
+
+func _process(delta: float) -> void:
+	if _cam == null or Settings.reduced_motion():
+		return
+	_time += delta
+	_place_camera()
+
+
+## Dark on the left, where the text is, clear on the right.
+func _build_scrim() -> TextureRect:
+	var bg := Color(ThemeRegistry.global_theme().background)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.38, 0.72])
+	g.colors = PackedColorArray([Color(bg, 0.94), Color(bg, 0.78), Color(bg, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill_from = Vector2(0, 0.5)
+	tex.fill_to = Vector2(1, 0.5)
+	tex.width = 256
+	tex.height = 4
+	var r := TextureRect.new()
+	r.texture = tex
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+func _tracked_font(spacing: int) -> FontVariation:
+	var f := FontVariation.new()
+	f.base_font = ThemeDB.fallback_font
+	f.spacing_glyph = spacing
+	return f
+
+
+## Staggered fade-in. Buttons can be pressed at once; nothing waits for it.
+## Skipped entirely under reduced motion.
+func _animate_in() -> void:
+	if Settings.reduced_motion():
+		return
+	var items: Array[Control] = []
+	for c in _column.get_children():
+		if c == _menu:
+			for b in _menu.get_children():
+				items.append(b as Control)
+		else:
+			items.append(c as Control)
+	for i in items.size():
+		var c := items[i]
+		c.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_interval(0.05 * i)
+		tw.tween_property(c, "modulate:a", 1.0, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## Screenshot hook: --view=settings|credits|confirm
+func shot_setup(args: Dictionary) -> void:
+	match str(args.get("view", "")):
+		"settings":
+			_show(_settings)
+			if args.has("tab"):
+				_settings._select_tab(int(args.tab))
+		"credits":
+			_show(_credits)
+		"confirm":
+			_open_confirm()
+			_confirm.focus_default()
 
 
 func _build_menu() -> void:
@@ -146,25 +279,41 @@ func _build_credits() -> PanelContainer:
 	panel.offset_bottom = -30
 	panel.visible = false
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 16)
+	box.add_theme_constant_override("separation", 14)
 	panel.add_child(box)
+	var header := HBoxContainer.new()
+	box.add_child(header)
+	var title := UITheme.label("Credits", UITheme.FONT_TITLE, UITheme.MUSTARD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var back := UIButton.new("Back")
+	back.custom_minimum_size = Vector2(150, 64)
+	back.pressed.connect(_show_menu)
+	header.add_child(back)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	box.add_child(scroll)
-	var body := UITheme.label(CREDITS, UITheme.FONT_BODY, UITheme.CREAM)
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(body)
-	var back := UIButton.new("Back")
-	back.custom_minimum_size = Vector2(200, 64)
-	back.pressed.connect(_show_menu)
-	box.add_child(back)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	for entry: Array in CREDITS:
+		var head := UITheme.label(str(entry[0]).to_upper(), UITheme.FONT_SMALL, ThemeRegistry.accent(&"academy"))
+		head.add_theme_font_override("font", _tracked_font(3))
+		list.add_child(head)
+		var body := UITheme.label(str(entry[1]), UITheme.FONT_BODY, UITheme.CREAM)
+		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_child(body)
+		list.add_child(_spacer(14))
 	return panel
 
 
 ## Shows one full-screen view (settings or credits) in place of the menu.
 func _show(view: Control) -> void:
 	_column.visible = false
+	_version.visible = false
 	_settings.visible = view == _settings
 	_credits.visible = view == _credits
 
@@ -173,6 +322,7 @@ func _show_menu() -> void:
 	_settings.visible = false
 	_credits.visible = false
 	_column.visible = true
+	_version.visible = true
 	var first := _menu.get_child(0) as Control
 	if first:
 		first.grab_focus.call_deferred()
@@ -185,17 +335,30 @@ func _on_continue() -> void:
 
 func _on_new() -> void:
 	if GameState.has_save():
-		_dim.visible = true
-		_confirm.visible = true
+		_open_confirm()
 		_confirm.focus_default()
 	else:
 		_start_new()
 
 
+## While the dialog is open the menu behind it cannot take focus, so a
+## controller or keyboard cannot wander off the question.
+func _open_confirm() -> void:
+	_dim.visible = true
+	_confirm.visible = true
+	_set_menu_focusable(false)
+
+
 func _hide_confirm() -> void:
 	_dim.visible = false
 	_confirm.visible = false
+	_set_menu_focusable(true)
 	_show_menu()
+
+
+func _set_menu_focusable(on: bool) -> void:
+	for b in _menu.get_children():
+		(b as Control).focus_mode = Control.FOCUS_ALL if on else Control.FOCUS_NONE
 
 
 func _start_new() -> void:

@@ -103,3 +103,48 @@ func test_confirm_dialog_reports_its_answer() -> void:
 	d.confirm()
 	assert_eq(answers, ["no", "yes"], "signals fire in order")
 	d.queue_free()
+
+
+func test_settings_sections_cover_every_row() -> void:
+	var count := 0
+	var names: Array[String] = []
+	for sec: Array in SettingsPanel.sections():
+		names.append(sec[0])
+		assert_false((sec[1] as Array).is_empty(), "%s has rows" % sec[0])
+		count += (sec[1] as Array).size()
+	var expected := 0
+	for row: Array in SettingsPanel.ROWS:
+		if row.size() > 1:
+			expected += 1
+	assert_eq(count, expected, "every setting is on a tab")
+	assert_true(names.has("Accessibility"), "accessibility tab exists")
+
+
+func test_slider_readouts() -> void:
+	assert_eq(SettingsPanel.format_value("audio/master", 0.8), "80%", "fraction as percent")
+	assert_eq(SettingsPanel.format_value("ui/text_scale", 1.25), "1.25×", "range as multiplier")
+
+
+func test_settings_tab_is_remembered() -> void:
+	SettingsPanel.last_tab = 0
+	var p := SettingsPanel.new()
+	add_child(p)
+	p._select_tab(3)
+	p.queue_free()
+	await frames(1)
+	var q := SettingsPanel.new()
+	add_child(q)
+	assert_eq(q.current_tab(), 3, "reopening returns to the last tab")
+	q.queue_free()
+	SettingsPanel.last_tab = 0
+
+
+func test_selecting_a_tab_highlights_it() -> void:
+	SettingsPanel.last_tab = 0
+	var p := SettingsPanel.new()
+	add_child(p)
+	p._select_tab(4)
+	assert_true(p._tabs[4].button_pressed, "selected tab is highlighted")
+	assert_false(p._tabs[0].button_pressed, "previous tab is not")
+	p.queue_free()
+	SettingsPanel.last_tab = 0

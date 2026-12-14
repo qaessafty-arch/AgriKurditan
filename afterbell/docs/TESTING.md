@@ -15,7 +15,7 @@ physics world, not mocked.
 
 ## 3D slice report (2026-12-14, Godot 4.7 stable, Linux headless)
 
-**66 tests, 0 failures, ~48 s** (UI foundation and save build). Every run uses a scratch save file, so tests never overwrite a player save. Project `afterbell/game`.
+**70 tests, 0 failures, ~49 s** (0.4.0 menus build). Every run uses a scratch save file, so tests never overwrite a player save. Project `afterbell/game`.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -25,7 +25,7 @@ physics world, not mocked.
 | `test_hud_layout` | 6 | landscape, notched 20.5:9 phone, portrait (incl. tall), left-handed mirror; every control inside the safe area, no overlaps, minimum size; rotation releases held touches and blocks look input |
 | `test_combat_resolver` | 8 | cone hits front/not behind, reach and height, nearest first, radius targets, lock picks view direction, soft aim, damage floor and invulnerability, attack tokens |
 | `test_combat` | 11 | chain damage, chain reset, soft aim, no hits through walls, Hollow chases and hits, dodge i-frames and perfect dodge, Pulse, death and removal, Hollow stops at ledges, max two attackers, lock-on released on death |
-| `test_ui_foundation` | 13 | theme registry (12 dimensions, only Academy built, documented fields), title contents (no unbuilt sections; Continue first with a save), accessibility settings validated and effective (reduced motion, shake, high contrast, primary button), confirm dialog answers |
+| `test_ui_foundation` | 17 | theme registry (12 dimensions, only Academy built, documented fields), title contents (no unbuilt sections; Continue first with a save), accessibility settings validated and effective (reduced motion, shake, high contrast, primary button), confirm dialog answers; every setting is on a tab, slider readouts, last tab remembered, selected tab highlighted alone |
 | `test_save_game` | 9 | save round trip, resume in courtyard, corrupt and invalid saves rejected with state unchanged, no double shard, autosave on objective change, fresh start, resumed main scene restores shards and the open portal |
 | `test_zz_slice` | 4 | real main scene: only the Academy is active at start; the dormant ring is just a ring; the full loop (interact, portal, Veil chasm fall and respawn, 3 shards, return, objectives); Hollows only targetable in the Veil, they attack, being downed resets them and respawns the player |
 

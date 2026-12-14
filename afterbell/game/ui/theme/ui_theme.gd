@@ -55,8 +55,11 @@ static func build(text_scale: float = 1.0) -> Theme:
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = Color(0.24, 0.22, 0.3, 0.95)
 	hover.border_color = MUSTARD
+	# Pressed and selected: a gold edge, not a colour fill, to keep one
+	# restrained accent across every screen.
 	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color("2b5f86")
+	pressed.bg_color = Color(0.13, 0.12, 0.17, 0.98)
+	pressed.border_color = MUSTARD
 	var focus := normal.duplicate() as StyleBoxFlat
 	focus.border_color = MUSTARD
 	focus.set_border_width_all(3)
@@ -69,9 +72,25 @@ static func build(text_scale: float = 1.0) -> Theme:
 		t.set_stylebox("disabled", type, normal)
 		t.set_color("font_color", type, CREAM)
 		t.set_color("font_hover_color", type, Color.WHITE)
-		t.set_color("font_pressed_color", type, Color.WHITE)
+		t.set_color("font_pressed_color", type, MUSTARD)
+		t.set_color("font_hover_pressed_color", type, MUSTARD)
 		t.set_color("font_focus_color", type, Color.WHITE)
 		t.set_font_size("font_size", type, int(FONT_BODY * text_scale))
+
+	# Switches: no box, a large drawn pill that reads clearly at arm's length.
+	var bare := StyleBoxEmpty.new()
+	for st in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
+		t.set_stylebox(st, "CheckButton", bare)
+	var ring := StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.border_color = MUSTARD
+	ring.set_border_width_all(2)
+	ring.set_corner_radius_all(20)
+	t.set_stylebox("focus", "CheckButton", ring)
+	t.set_icon("checked", "CheckButton", _switch(true))
+	t.set_icon("unchecked", "CheckButton", _switch(false))
+	t.set_icon("checked_disabled", "CheckButton", _switch(true, 0.4))
+	t.set_icon("unchecked_disabled", "CheckButton", _switch(false, 0.4))
 
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(1, 1, 1, 0.15)
@@ -86,6 +105,29 @@ static func build(text_scale: float = 1.0) -> Theme:
 	t.set_icon("grabber", "HSlider", _dot(28, CREAM))
 	t.set_icon("grabber_highlight", "HSlider", _dot(28, Color.WHITE))
 	return t
+
+
+## A 72x40 switch: gold track with the knob right when on, dim track with
+## the knob left when off.
+static func _switch(on: bool, alpha := 1.0) -> Texture2D:
+	var w := 72
+	var h := 40
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var r := h / 2.0
+	var track := Color(MUSTARD, alpha) if on else Color(1, 1, 1, 0.18 * alpha)
+	var knob_c := Vector2(w - r, r) if on else Vector2(r, r)
+	var knob := Color(INK, alpha) if on else Color(CREAM, alpha)
+	for y in h:
+		for x in w:
+			var p := Vector2(x + 0.5, y + 0.5)
+			var cx := clampf(p.x, r, w - r)
+			var d_track := p.distance_to(Vector2(cx, r))
+			var a_track := clampf(r - d_track, 0.0, 1.0)
+			var a_knob := clampf(r - 5.0 - p.distance_to(knob_c), 0.0, 1.0)
+			var c := Color(track, track.a * a_track)
+			c = c.blend(Color(knob, knob.a * a_knob))
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
 
 
 static func _dot(size: int, color: Color) -> Texture2D:

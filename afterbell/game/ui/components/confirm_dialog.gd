@@ -12,7 +12,9 @@ var _confirm: UIButton
 
 
 func setup(title_text: String, message: String, confirm_text: String, cancel_text: String, destructive := false) -> void:
-	add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.08, 0.075, 0.11, 0.98), 20))
+	var sb := UITheme.panel_box(Color(0.08, 0.075, 0.11, 0.98), 20)
+	sb.set_content_margin_all(28)
+	add_theme_stylebox_override("panel", sb)
 	custom_minimum_size = Vector2(560, 0)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 16)

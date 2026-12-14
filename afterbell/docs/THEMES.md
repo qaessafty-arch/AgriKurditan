@@ -31,9 +31,10 @@ palettes. They are not yet reviewed on a device.
 
 | Screen | Entries | Notes |
 |---|---|---|
-| Title (`scenes/title`, `ui/menus/title_screen.gd`) | Continue (only if a save exists, first), New Game, Settings, Credits | New Game asks for confirmation when a save exists; the safe answer has focus. |
+| Title (`scenes/title`, `ui/menus/title_screen.gd`) | Continue (only if a save exists, first), New Game, Settings, Credits | Live courtyard behind a left-side scrim, built by the same `AcademyBuilder` as the game; the camera sways slowly (still under reduced motion). Staggered fade-in that never blocks input. New Game asks for confirmation when a save exists; the safe answer has focus and the menu behind cannot take focus. |
 | Pause menu | Resume, Settings, Main menu | Main menu returns to the title; progress was already saved. |
-| Settings | Audio, Graphics, Camera, Controls, Accessibility, Interface | Each row changes real behaviour. |
+| Settings | Tabs: Audio, Graphics, Camera, Controls, Accessibility, Interface | Each row changes real behaviour. Sliders show their value. The last tab is remembered between openings. Tabs scroll sideways in portrait and the selected one stays in view. |
+| Credits | Game, characters and animation, environment, sound, engine | |
 
 Not shown until built: Chapters, Dimensions, Multiplayer, Character, Weapons,
 Skills, Collection.
@@ -64,5 +65,7 @@ position is not saved: resuming starts in the courtyard.
 `ui/components/`:
 - `UIButton`: primary (gold label) and secondary. Default, hover, pressed,
   focus and disabled states come from `UITheme`.
+- Selected and pressed states use a gold edge and gold text, never a colour
+  fill. Switches are drawn 72x40 pills (gold when on).
 - `ConfirmDialog`: two answers, emits `confirmed` or `cancelled`, focuses the
   safe answer by default.
