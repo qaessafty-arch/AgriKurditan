@@ -44,6 +44,10 @@ var bounds := AABB()
 var waypoints: Array[Vector3] = []
 
 var _openings := {}      # arena index -> Array of angles (radians, atan2(x, z))
+var _trees := {}         # "kit mesh|shadows" -> Array[Transform3D], drawn as MultiMeshes
+## Where each piece of ground cover stands (for tests: MultiMesh
+## transforms can't be read back from a headless renderer).
+var scatter_points: Array[Vector3] = []
 
 
 func _init(p_dim: StringName, p_chapter: int) -> void:
@@ -77,6 +81,8 @@ func build(parent: Node3D) -> Node3D:
 		_build_arena_dressing(i)
 	_build_path_dressing()
 	_build_vista()
+	_build_scatter()
+	_flush_trees()
 	_build_lights()
 	return root
 
@@ -119,6 +125,16 @@ static func _glow(c: Color, energy: float) -> StandardMaterial3D:
 	return m
 
 
+## Faceted crystal glass with a rim light and a slow, out-of-step flicker
+## (shaders/crystal.gdshader). Shared by the chapters and the regions.
+static func crystal_material(c: Color, energy := 1.8, alpha := 0.82) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/crystal.gdshader")
+	m.set_shader_parameter("color", Color(c, alpha))
+	m.set_shader_parameter("energy", energy)
+	return m
+
+
 func _make_materials() -> void:
 	var wet: bool = style.get("wet", false)
 	var mirror: bool = style.get("mirror", false)
@@ -138,17 +154,7 @@ func _make_materials() -> void:
 	mats[&"mirror"] = _plain(Color(0.82, 0.86, 0.92), 0.02, 1.0)
 	mats[&"cloud"] = _plain(Color(0.86, 0.88, 0.92), 1.0)
 	(mats[&"cloud"] as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
-	var c := StandardMaterial3D.new()
-	c.albedo_color = Color(accent, 0.82)
-	c.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	c.emission_enabled = true
-	c.emission = accent
-	c.emission_energy_multiplier = 1.8
-	c.roughness = 0.05
-	c.metallic = 0.3
-	c.rim_enabled = true
-	c.rim = 0.6
-	mats[&"crystal"] = c
+	mats[&"crystal"] = crystal_material(accent)
 	var g := StandardMaterial3D.new()
 	g.albedo_color = Color(0.7, 0.8, 0.9, 0.22)
 	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -159,11 +165,14 @@ func _make_materials() -> void:
 	mats[&"autumn"] = _plain(Color(0.78, 0.5, 0.18), 0.9)
 	mats[&"gold"] = _plain(Color(0.86, 0.66, 0.26), 0.25, 1.0)
 	mats[&"lacquer"] = _plain(Color(0.74, 0.14, 0.07), 0.45)
-	mats[&"roof"] = _plain(Color(0.12, 0.13, 0.15), 0.7)
+	mats[&"roof"] = _tex("slate", Color(0.32, 0.34, 0.38), 0.8)
 	mats[&"snow"] = _plain(Color(0.92, 0.95, 1.0), 0.8)
 	mats[&"birch"] = _plain(Color(0.9, 0.88, 0.82), 0.85)
-	mats[&"marble"] = _plain(Color(0.93, 0.91, 0.87), 0.5)
-	mats[&"tile"] = _plain(accent.darkened(0.15), 0.3, 0.1)
+	# bright marble: the stone's relief and roughness, not its grey colour
+	var marble := _tex("limestone", Color(0.93, 0.91, 0.87), 0.6)
+	marble.albedo_texture = null
+	mats[&"marble"] = marble
+	mats[&"tile"] = _tex("slate", accent.lightened(0.25), 0.45, 0.05)
 	mats[&"hill"] = _tex("grass", Color(f[1]).darkened(0.25))
 	var red := _plain(Color(0.45, 0.08, 0.06), 0.8)
 	mats[&"banner"] = red
@@ -175,6 +184,9 @@ func _kit() -> MeshKit:
 	k.set_scale(&"floor", 2.6)
 	k.set_scale(&"wall", 2.2)
 	k.set_scale(&"rock", 2.4)
+	k.set_scale(&"marble", 1.8)
+	k.set_scale(&"tile", 1.2)
+	k.set_scale(&"roof", 1.6)
 	return k
 
 
@@ -466,7 +478,7 @@ func _prop(kit: MeshKit, p: Vector3, toward: Vector3, s := 1.0) -> void:
 			for k in rng.randi_range(2, 4):
 				var h := rng.randf_range(1.5, 4.5) * s
 				kit.xform = Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.4, 0.4), rng.randf() * TAU, rng.randf_range(-0.4, 0.4))), base + Vector3(rng.randf_range(-0.8, 0.8), -0.3, rng.randf_range(-0.8, 0.8)))
-				kit.cylinder(&"crystal", Vector3.ZERO, h * 0.17, 0.0, h, 6, false)
+				kit.shard(&"crystal", Vector3.ZERO, h * 0.17, h)
 			kit.xform = Transform3D.IDENTITY
 			kit.cylinder(&"rock", base + Vector3(0, -0.4, 0), 1.0 * s, 0.6 * s, 0.7, 7)
 		"trees":
@@ -791,14 +803,82 @@ func _prop(kit: MeshKit, p: Vector3, toward: Vector3, s := 1.0) -> void:
 			kit.block(&"wall", base, Vector3(1, 2, 1))
 
 
-func _tree(p: Vector3, s: float) -> void:
+## A kit tree or flowering bush. Trees are gathered and drawn as one
+## MultiMesh per kind (with the wind shader) rather than one scene each:
+## a jungle vista of thirty trees used to cost sixty draw calls.
+func _tree(p: Vector3, s: float, shadows := true) -> void:
 	var names := ["CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5", "TwistedTree_1", "Bush_Common_Flowers"]
-	var scene: PackedScene = load("res://assets/nature/%s.gltf" % names[rng.randi() % names.size()])
-	var n := scene.instantiate() as Node3D
-	n.position = p
-	n.scale = Vector3.ONE * s
-	n.rotation.y = rng.randf() * TAU
-	root.add_child(n)
+	var key := "%s|%s" % [names[rng.randi() % names.size()], shadows]
+	if not _trees.has(key):
+		_trees[key] = [] as Array[Transform3D]
+	(_trees[key] as Array[Transform3D]).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), p))
+
+
+func _flush_trees() -> void:
+	if _trees.is_empty():
+		return
+	var holder := Node3D.new()
+	holder.name = "Trees"
+	root.add_child(holder)
+	for key: String in _trees:
+		var parts := key.split("|")
+		Foliage.scatter(holder, parts[0], _trees[key], Color.WHITE, 400.0, 0.0, parts[1] == "true")
+
+
+## Ground cover (DimensionStyles.SCATTER): stones, grass, ferns and flowers
+## in a band round each arena and the spawn, and along both sides of the
+## paths on ground levels. Its own random stream, so the set pieces stay
+## where they were.
+func _build_scatter() -> void:
+	var kinds := DimensionStyles.scatter_of(dim)
+	if kinds.is_empty():
+		return
+	var r2 := RandomNumberGenerator.new()
+	r2.seed = 7700 + chapter * 31
+	var rings := [[-1, Vector3.ZERO, SPAWN_R, 0.5]]
+	for i in arenas.size():
+		rings.append([i, arenas[i].center, arenas[i].radius, 1.0])
+	var holder := Node3D.new()
+	holder.name = "GroundCover"
+	root.add_child(holder)
+	for entry: Array in kinds:
+		var kind: String = entry[0]
+		var tint := Color(entry[2])
+		var xs: Array[Transform3D] = []
+		for rr: Array in rings:
+			var idx: int = rr[0]
+			var c: Vector3 = rr[1]
+			var r: float = rr[2]
+			var n := int(float(entry[1]) * float(rr[3]))
+			for k in n:
+				var ang := r2.randf() * TAU
+				# islands: the rim of the floor; ground: the band outside it
+				var rad := r2.randf_range(r - 2.6, r - 0.5) if islands() else r2.randf_range(r + 0.3, r + 5.0)
+				if _blocked(idx, ang, maxf(rad, 1.0)):
+					continue
+				xs.append(_cover_xform(r2, c + Vector3(sin(ang), 0, cos(ang)) * rad, entry))
+		if not islands():
+			for i in arenas.size():
+				var a: Dictionary = arenas[i]
+				var side := _side(i)
+				var m := int(float(entry[1]) * 0.6)
+				for k in m:
+					var p := (a.from as Vector3).lerp(a.to, r2.randf())
+					var off := PATH_W * 0.5 + r2.randf_range(0.3, 3.5)
+					xs.append(_cover_xform(r2, p + side * off * (1.0 if r2.randf() < 0.5 else -1.0), entry))
+		var grass := not (kind.begins_with("Rock") or kind.begins_with("Pebble") or kind.begins_with("Bush"))
+		Foliage.scatter(holder, kind, xs, tint, 400.0, 0.0, not grass)
+		for t in xs:
+			scatter_points.append(t.origin)
+
+
+static func _cover_xform(r2: RandomNumberGenerator, p: Vector3, entry: Array) -> Transform3D:
+	var s := r2.randf_range(float(entry[3]), float(entry[4]))
+	var b := Basis(Vector3.UP, r2.randf() * TAU)
+	if String(entry[0]).begins_with("Rock"):
+		b = Basis.from_euler(Vector3(r2.randf_range(-0.3, 0.3), r2.randf() * TAU, r2.randf_range(-0.3, 0.3)))
+		p.y -= 0.15 * s   # bedded in, not perched
+	return Transform3D(b.scaled(Vector3.ONE * s), Vector3(p.x, 0.0 if p.y > -0.5 else p.y, p.z))
 
 
 # --------------------------------------------------------------------------
@@ -821,7 +901,7 @@ func _build_vista() -> void:
 				kit.xform = Transform3D(Basis(Vector3.FORWARD, rng.randf_range(-0.2, 0.2)), p + Vector3(0, base_y, 0))
 				kit.cylinder(&"crystal", Vector3.ZERO, rng.randf_range(2, 5), 0.0, h, 6, false)
 			"canopy":
-				_tree(p + Vector3(0, -0.5, 0), rng.randf_range(3.5, 6.0))
+				_tree(p + Vector3(0, -0.5, 0), rng.randf_range(3.5, 6.0), false)
 			"brutal":
 				var h := rng.randf_range(18, 50)
 				var w := rng.randf_range(8, 16)
@@ -922,7 +1002,7 @@ func _build_vista() -> void:
 			"hills":
 				kit.cylinder(&"hill", p + Vector3(0, -2.0, 0), rng.randf_range(18, 30), rng.randf_range(6, 14), rng.randf_range(5, 14), 10)
 				if rng.randf() < 0.5:
-					_tree(p + Vector3(rng.randf_range(-6, 6), rng.randf_range(2, 4), rng.randf_range(-6, 6)), rng.randf_range(2.5, 4.0))
+					_tree(p + Vector3(rng.randf_range(-6, 6), rng.randf_range(2, 4), rng.randf_range(-6, 6)), rng.randf_range(2.5, 4.0), false)
 			"mountains":
 				if k % 5 == 0:
 					var r := rng.randf_range(35, 50)
@@ -930,7 +1010,7 @@ func _build_vista() -> void:
 					kit.cylinder(&"rock", p + Vector3(0, -1, 0), r, r * 0.3, h * 0.7, 14, false)
 					kit.cylinder(&"snow", p + Vector3(0, -1 + h * 0.7, 0), r * 0.3, r * 0.06, h * 0.22, 14)
 				else:
-					_tree(p + Vector3(0, -0.5, 0), rng.randf_range(3.0, 5.0))
+					_tree(p + Vector3(0, -0.5, 0), rng.randf_range(3.0, 5.0), false)
 			"karst":
 				var h := rng.randf_range(25, 65)
 				var r := rng.randf_range(3.5, 7)
@@ -949,7 +1029,7 @@ func _build_vista() -> void:
 						y += 3.5
 					kit.block(&"wall", p + Vector3(0, y, 0), Vector3(w * 0.25, 5, w * 0.25))
 				else:
-					_tree(p + Vector3(0, -0.5, 0), rng.randf_range(3.5, 6.0))
+					_tree(p + Vector3(0, -0.5, 0), rng.randf_range(3.5, 6.0), false)
 			"taiga":
 				var h := rng.randf_range(14, 26)
 				kit.cylinder(&"dark", p + Vector3(0, -0.5, 0), 0.6, 0.4, h * 0.25, 6)
