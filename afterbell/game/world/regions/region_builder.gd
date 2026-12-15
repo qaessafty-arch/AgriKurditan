@@ -112,7 +112,6 @@ func build(parent: Node3D) -> Node3D:
 			_ruins(kit, "ruins", 7, 9.0)
 			_watchtower(kit)
 			_sea_gate(kit)
-			_olives(kit)
 	for pd: Dictionary in data.get("portals", []):
 		_waystone(kit, pd)
 	var mi := MeshInstance3D.new()
@@ -120,6 +119,7 @@ func build(parent: Node3D) -> Node3D:
 	mi.mesh = kit.commit(mats)
 	root.add_child(mi)
 	_lamps()
+	_vegetation()
 	spawn = ground(data.spawn) + Vector3.UP * 0.2
 	var sf: Vector2 = data.spawn_facing
 	spawn_facing = Vector3(sf.x, 0, sf.y).normalized()
@@ -387,20 +387,135 @@ func _sea_gate(kit: MeshKit) -> void:
 	kit.block(&"marble", c - Vector3(0, 0.3, 0) - yaw_dir * 0.0, Vector3(3.0, 0.4, 5.0))
 
 
-func _olives(kit: MeshKit) -> void:
-	var c := area_center("olive_grove")
-	var r := area_radius("olive_grove") + 4.0
-	var count: int = data.olives
-	for i in count:
-		var a := _rng.randf() * TAU
-		var d := sqrt(_rng.randf()) * r
-		var p := c + Vector3(cos(a) * d, 0, sin(a) * d)
-		p.y = height_at(p.x, p.z)
-		var h := _rng.randf_range(1.6, 2.4)
-		kit.cylinder(&"trunk", p, 0.22, 0.14, h, 7, false)
-		kit.cylinder(&"olive", p + Vector3(0, h - 0.3, 0), 0.2, 1.5, 0.7, 9, false)
-		kit.cylinder(&"olive", p + Vector3(0, h + 0.4, 0), 1.5, 0.3, 1.0, 9)
-		_cyl_collider(p + Vector3(0, h * 0.5, 0), 0.25, h)
+## Counts of placed vegetation, for tests and the perf probe.
+var foliage_counts := {}
+## Placed vegetation transforms per kind (kept for tests: the headless
+## renderer does not keep MultiMesh instance data).
+var foliage_xforms := {}
+
+
+## Trees, bushes, ferns, rocks, flowers and grass from the CC0 nature kit,
+## kept off the village, the named areas (fights and landmarks need open
+## ground), the beaches and the sea. The olive grove gets its own small,
+## grey-green trees. Uses its own random stream so the rest of the layout
+## does not move when vegetation changes.
+func _vegetation() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(data.seed) * 31 + 101
+	var echo := str(data.get("kit", "greece")) == "echo"
+	var q: float = Settings.quality_value(0.5, 1.0, 1.5)
+	var ir: float = data.island_radius
+	var blocked: Array = []
+	var st: Dictionary = data.settlement
+	blocked.append([st.center, float(st.radius) + 4.0])
+	for id: String in data.areas:
+		if id != "olive_grove":
+			blocked.append([data.areas[id].center, area_radius(id) + 2.5])
+	var free := func(p: Vector2, margin: float) -> bool:
+		if p.length() > ir - 7.0 or height_at(p.x, p.y) < SEA_LEVEL + 1.1:
+			return false
+		for b: Array in blocked:
+			if p.distance_to(b[0]) < float(b[1]) + margin:
+				return false
+		return true
+	var sample := func(n: int, margin: float, spacing: float, taken: Array) -> Array[Vector2]:
+		var out: Array[Vector2] = []
+		var tries := n * 12
+		while out.size() < n and tries > 0:
+			tries -= 1
+			var a := rng.randf() * TAU
+			var r := sqrt(rng.randf()) * (ir - 7.0)
+			var p := Vector2(cos(a) * r, sin(a) * r)
+			if not free.call(p, margin):
+				continue
+			var ok := true
+			for t: Vector2 in taken:
+				if t.distance_to(p) < spacing:
+					ok = false
+					break
+			if ok:
+				out.append(p)
+				taken.append(p)
+		return out
+	var xf := func(p: Vector2, scale: float, sink := 0.08) -> Transform3D:
+		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * scale)
+		return Transform3D(basis, Vector3(p.x, height_at(p.x, p.y) - sink, p.y))
+	var groups := {}   # kind -> Array[Transform3D]
+	var tints := {}    # kind -> Array[Color], per instance
+	var add := func(kind: String, t: Transform3D, c := Color.WHITE) -> void:
+		if not groups.has(kind):
+			groups[kind] = [] as Array[Transform3D]
+			tints[kind] = [] as Array[Color]
+		(groups[kind] as Array[Transform3D]).append(t)
+		(tints[kind] as Array[Color]).append(c)
+	var taken: Array = []
+	# Trees (with trunk colliders).
+	var tree_kinds := ["DeadTree_2"] if echo else ["CommonTree_1", "CommonTree_2", "CommonTree_4"]
+	for p: Vector2 in sample.call(int(70 * q), 2.0, 7.0, taken):
+		var k: String = tree_kinds[rng.randi() % tree_kinds.size()]
+		var s := rng.randf_range(0.75, 1.15)
+		add.call(k, xf.call(p, s), Color(1, 1, 1).lerp(Color(0.86, 0.95, 0.8), rng.randf()))
+		_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 1.5, p.y), 0.35 * s, 3.0)
+	# The olive grove: small grey-green trees in loose rows.
+	if data.areas.has("olive_grove"):
+		var c: Vector2 = data.areas.olive_grove.center
+		var r := area_radius("olive_grove") + 4.0
+		var grove: Array = []
+		for i in int(data.get("olives", 20)) * 3:
+			if grove.size() >= int(data.get("olives", 20)):
+				break
+			var a := rng.randf() * TAU
+			var p := c + Vector2(cos(a), sin(a)) * sqrt(rng.randf()) * r
+			var ok := true
+			for g: Vector2 in grove:
+				ok = ok and g.distance_to(p) > 3.2
+			if not ok or height_at(p.x, p.y) < SEA_LEVEL + 1.0:
+				continue
+			grove.append(p)
+			var s := rng.randf_range(0.42, 0.55)
+			add.call("CommonTree_2", xf.call(p, s), Color(0.8, 0.88, 0.74))
+			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 1.0, p.y), 0.22, 2.0)
+	# Bushes, ferns, rocks.
+	for p: Vector2 in sample.call(int(55 * q), 0.5, 2.5, taken):
+		add.call("Fern_1" if echo or rng.randf() < 0.35 else "Bush_Common", xf.call(p, rng.randf_range(0.8, 1.3)))
+	for p: Vector2 in sample.call(int(28 * q), 0.0, 4.0, taken):
+		var k: String = ["Rock_Medium_1", "Rock_Medium_2"][rng.randi() % 2]
+		var s := rng.randf_range(0.5, 1.2)
+		add.call(k, xf.call(p, s, 0.35 * s))
+		if s > 0.8:
+			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 0.6, p.y), 1.1 * s, 1.2)
+	if not echo:
+		for p: Vector2 in sample.call(int(22 * q), 0.0, 1.5, taken):
+			add.call("Flower_3_Group", xf.call(p, rng.randf_range(0.6, 0.9)))
+	# Grass tufts everywhere there is open land (also between houses), on
+	# a looser free test: only the plaza, the beaches and the sea are bare.
+	var gn := int(1400 * q)
+	var plaza: Vector2 = data.get("agora", data.get("lighthouse", st.center))
+	for i in gn * 2:
+		if (groups.get("Grass_Common_Short", []) as Array).size() >= gn:
+			break
+		var a := rng.randf() * TAU
+		var p := Vector2(cos(a), sin(a)) * sqrt(rng.randf()) * (ir - 6.0)
+		if height_at(p.x, p.y) < SEA_LEVEL + 1.0 or p.distance_to(plaza) < 9.0:
+			continue
+		add.call("Grass_Common_Short", xf.call(p, rng.randf_range(0.35, 0.6), 0.02), Color(1, 1, 1).lerp(Color(0.85, 0.9, 0.62), rng.randf()))
+	var veg := Node3D.new()
+	veg.name = "Vegetation"
+	root.add_child(veg)
+	var tint_green := Color(0.95, 1.0, 0.92) if not echo else Color(0.72, 0.74, 1.0)
+	for kind: String in groups:
+		var tint := tint_green
+		if kind.begins_with("Rock"):
+			tint = Color(1, 1, 1) if not echo else Color(0.8, 0.8, 0.95)
+		var grass := kind.begins_with("Grass")
+		var tree := kind.contains("Tree")
+		var xs: Array[Transform3D] = groups[kind]
+		var cs: Array[Color] = tints[kind]
+		# Few, large cells: on mobile the draw count matters more than the
+		# vertices the culling would save. Grass fades out at 40 m.
+		Foliage.scatter(veg, kind, xs, tint, 40.0 if grass else 400.0, 40.0 if grass else (0.0 if tree else 70.0), tree, cs)
+		foliage_counts[kind] = xs.size()
+		foliage_xforms[kind] = xs
 
 
 # --------------------------------------------------------------------------
