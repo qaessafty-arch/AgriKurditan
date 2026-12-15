@@ -47,6 +47,7 @@ var dialogue: DialogueBox
 var combat_overlay: CombatOverlay
 var vitals: VitalsBar
 var objective_label: Label
+var minimap: Minimap               # open regions only (region sets region_id)
 var shard_label: Label
 var prompt_label: Label
 var toast_label: Label
@@ -83,6 +84,13 @@ func set_cinematic(on: bool) -> void:
 			if is_instance_valid(c):
 				c.visible = true
 		_hidden_for_cine.clear()
+
+
+## Shows the corner minimap for an open region.
+func show_minimap(region_id: String) -> void:
+	minimap.region_id = region_id
+	minimap.visible = region_id != ""
+	_layout()
 
 
 func is_cinematic() -> bool:
@@ -150,6 +158,9 @@ func _ready() -> void:
 
 	boss_bar = BossBar.new()
 	_root.add_child(boss_bar)
+	minimap = Minimap.new()
+	minimap.visible = false
+	_root.add_child(minimap)
 	xp_bar = XPBar.new()
 	_root.add_child(xp_bar)
 	dialogue = DialogueBox.new()
@@ -334,8 +345,10 @@ func _layout() -> void:
 		vitals.position = sr.position + Vector2(m, m + 8)
 		vitals.size = Vector2(minf(330, sr.size.x - 140), 62)
 		objective_label.position = sr.position + Vector2(m, m + 80)
-		objective_label.size = Vector2(sr.size.x - 120, 60)
+		objective_label.size = Vector2(sr.size.x - (140 if minimap.visible else 120), 60)
 		shard_label.position = sr.position + Vector2(m, m + 150)
+		minimap.position = Vector2(sr.end.x - 102, sr.position.y + 98)
+		minimap.size = Vector2(90, 90)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 520)
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.34)
 	else:
@@ -344,6 +357,8 @@ func _layout() -> void:
 		objective_label.position = sr.position + Vector2(m, m + 72)
 		objective_label.size = Vector2(minf(620, sr.size.x * 0.5), 60)
 		shard_label.position = sr.position + Vector2(m, m + 140)
+		minimap.position = Vector2(sr.end.x - 250, sr.position.y + 16)
+		minimap.size = Vector2(140, 140)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 90)
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.22)
 	xp_bar.position = vitals.position + Vector2(0, 58)
@@ -357,7 +372,7 @@ func _layout() -> void:
 	else:
 		# centred, but never under the vitals or the pause button
 		var left := maxf(sr.get_center().x - 300, vitals.position.x + vitals.size.x + 24)
-		var right := minf(sr.get_center().x + 300, sr.end.x - 96)
+		var right := minf(sr.get_center().x + 300, sr.end.x - (262 if minimap.visible else 96))
 		boss_bar.position = Vector2(left, sr.position.y + 18)
 		boss_bar.size = Vector2(maxf(240, right - left), 54)
 	dialogue.place(sr, portrait)

@@ -24,3 +24,4 @@ signal power_slots_changed
 signal buff_changed(id: String, seconds: float)    # food buff started ("" = ended)
 signal satchel_changed
 signal toast_requested(text: String)
+signal area_discovered(region: String, area: String)   # area first seen, or shrine attuned

@@ -66,6 +66,7 @@ var _phase := ""
 var _hour_int := -1
 var _life_tick := 0.0
 var nav: NavigationRegion3D
+var wayfinder: RegionTravel        # discovery, shrines, fast travel
 var _talking := false
 var _loot_rng := RandomNumberGenerator.new()
 var _timefx_until := 0
@@ -107,6 +108,10 @@ func _ready() -> void:
 	_place_rest()
 	_place_vault()
 	_place_portals()
+	wayfinder = RegionTravel.new()
+	wayfinder.name = "Wayfinder"
+	add_child(wayfinder)
+	wayfinder.setup(self)
 
 	player = Player.new()
 	player.name = "Player"
@@ -142,6 +147,7 @@ func _ready() -> void:
 	hud.combat_overlay.camera = rig.camera
 	hud.bind_titan(player.titan)
 	hud.shard_label.visible = true
+	hud.show_minimap(region_id)
 	overlay = TransitionOverlay.new()
 	add_child(overlay)
 	_wire_combat()
@@ -1272,6 +1278,11 @@ func _open_loadout() -> void:
 	loadout.map_player = Vector2(player.global_position.x, player.global_position.z)
 	loadout.map_facing = Vector2(player.facing.x, player.facing.z)
 	loadout.map_event = event_area()
+	loadout.map_travel_block = wayfinder.blocked_reason()
+	loadout.travel_requested.connect(func(id: String) -> void:
+		loadout.closed.emit()
+		_resume()
+		wayfinder.fast_travel(id))
 	loadout.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var m := 16.0 if Screen.is_portrait() else 50.0
 	loadout.offset_left = m
@@ -1319,6 +1330,9 @@ func _process(delta: float) -> void:
 		Campaign.world.hour = t.hour
 		Campaign.world.day = t.day
 		_apply_time()
+	if player and hud.minimap.visible:
+		hud.minimap.target_area = LoadoutPanel.tracked_area()
+		hud.minimap.update_player(Vector2(player.global_position.x, player.global_position.z), Vector2(player.facing.x, player.facing.z))
 	if _rain and player:
 		_rain.global_position = player.global_position + Vector3.UP * 8.0
 	var w0 := Weather.wetness
@@ -1342,6 +1356,7 @@ func _physics_process(_delta: float) -> void:
 	if a != _area:
 		_area = a
 		if a != "":
+			wayfinder.on_area(a)
 			_notify("reach", a, _ctx())
 	_check_colossus()
 	_check_minibosses()
