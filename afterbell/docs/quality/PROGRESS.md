@@ -250,3 +250,70 @@ in front.
   a charged heavy.
 - There is no tutorial prompt yet. The player learns "heavy breaks guard"
   from the blocked-hit number and the break effect.
+
+## Milestone E: character LOD and performance (audit C4)
+
+**Problem**: each character was 13 separate skinned meshes (body, eyes,
+eyebrows, nine outfit pieces and hair), about 31k triangles and 13 draw
+calls before shadows. The fight in the olive grove, with 9 hollows, cost
+458 draw calls, over the mid budget of 300.
+
+**What changed** (`player/character_model.gd`)
+- **One mesh per character.** After the parts are attached and coloured,
+  they are merged into one skinned mesh with one surface per material: 5
+  for a villager or the player, 4 for a hooded hollow. Every part is
+  skinned to the same skeleton by bone name, so binds are merged by bone
+  name and bind pose. Hidden parts (a lowered hood) are left out.
+- **Cached per look.** The merge is cached by outfit, variant, hood, hair
+  and hair colour. The first character of a look costs about 100 ms to
+  build; every later one costs about 9 ms and shares the same mesh.
+- **Mesh LODs.** The merged mesh gets automatic LODs (meshoptimizer
+  through `ImporterMesh.generate_lods`), so far characters draw fewer
+  triangles.
+- **Distance rules**, checked 4 times a second against the camera:
+
+  | Quality | No shadow beyond | Animation at ⅓ rate beyond |
+  |---|---|---|
+  | Low | 18 m | 14 m |
+  | Mid | 24 m | 18 m |
+  | High | 32 m | 26 m |
+
+  The sun's shadow range is 30–60 m, so the far characters still cast
+  shadows into it unless dropped here.
+- `merge` and `distance_lod` can be turned off per model. The tools that
+  need separate parts use this.
+
+**Tests**: `tests/unit/test_character_lod.gd` has 5 tests:
+- the parts merge into one mesh with a surface per material, with the
+  same visible triangle count as the separate parts
+- every bind names a real bone, and every vertex bone index is inside
+  the skin
+- two models with the same look share the mesh, and LODs were generated
+- a far model drops its shadow and switches to manual animation, and
+  both come back when it is near again
+- a throttled model still animates
+
+Full suite: 192 tests, 0 failed.
+
+**Measured** (software renderer counts, 1280×720, mid quality)
+
+| View | Before E | After E |
+|---|---|---|
+| Olive grove incursion (9 hollows) | 458 draws / 569k tris | **284** / 480k |
+| Village day | 304 / 314k | **238** / 263k |
+| Grove | 300 / 341k | **227** / 322k |
+| Echo field (9 hollows) | 314 / 329k | **233** / 282k |
+
+Every measured view is now inside the mid budget (300). This was not
+measured on an Android device. The draw-call and triangle numbers come
+from the engine's own counters, so device frame times may differ.
+
+**Screenshot**: `after/incursion_lod.jpg`, the same fight as
+`before/incursion.jpg`. Near hollows cast shadows and the far ones keep
+their look.
+
+**Not done or known limits**
+- LOD switching uses Godot's default screen-space threshold. It was not
+  tuned per quality level.
+- No occlusion culling. The open island has few large occluders, so the
+  benefit would be small for its cost.
