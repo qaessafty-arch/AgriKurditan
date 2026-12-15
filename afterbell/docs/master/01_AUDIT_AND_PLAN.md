@@ -27,9 +27,9 @@ against the "Complete Godot game architecture and implementation master plan".
 | Plan section | State | Where | Gap |
 |---|---|---|---|
 | 4 Open world | **Partial.** Two open regions (the Aegean Isles, the Echo Realm) with areas, a settlement, waystones, a day/night clock, weather, persistent world events and a region map. Chapters 2 to 12 are linear arena levels. | `scenes/region`, `world/regions`, `world/sim` | Only two regions. No threaded region streaming, minimap, dungeons, caves or underground. Chapters are not open regions. |
-| 5 Player controller | **Strong.** Walk, jog, sprint, jump with coyote time and buffering, dodge roll, blink, landing weight, death and revive, stride-fitted feet. Third-person camera with collision, lock-on, shake and a near-camera fade. | `player/`, `camera/` | Climbing and swimming exist only as animations: there is no climb surface or water volume logic. Camera distance is not adjustable. No cinematic camera tracks. |
+| 5 Player controller | **Strong.** Walk, jog, sprint, jump with coyote time and buffering, dodge roll, blink, landing weight, death and revive, stride-fitted feet. Third-person camera with collision, lock-on, shake and a near-camera fade. | `player/`, `camera/` | Climbing and swimming exist only as animations: there is no climb surface or water volume logic. Camera distance is a setting. No cinematic camera tracks. |
 | 6 Combat | **Strong.** Light, heavy and charged attacks, air attacks, per-weapon-family combos, guard and parry, stagger, finishers, crits, status effects, 11 powers, lock-on. Enemies guard and counter. | `player/player_combat.gd`, `combat/`, `abilities/` | Hit detection is arc and reach checks, not animation-driven hitboxes. That is reliable on mobile, but less exact. |
-| 7 RPG progression | **Strong.** XP and levels, a skill tree, attributes, 7 gear slots, 6 rarities with affixes, salvage and tempering, 8 blades. | `rpg/`, `campaign/` | Attributes are named differently from the plan (check `rpg/attributes.gd`). No consumables, no crafting recipes beyond tempering, no character customisation screen. |
+| 7 RPG progression | **Strong.** XP and levels, a skill tree, attributes, 7 gear slots, 6 rarities with affixes, salvage and tempering, 8 blades. | `rpg/`, `campaign/` | Attributes are Strength, Agility, Vitality, Intelligence and Dimension; the plan's Endurance is not there. No consumables, no crafting recipes beyond tempering, no character customisation screen. |
 | 8 Quests and dialogue | **Partial.** 8 quests in the open regions with objectives, rewards and saved progress. NPCs have schedules and lines. A quest journal exists. | `quests/`, `world/npc.gd` | No dialogue choices, no branching or decisions, no investigation or puzzle quests, no secret passages. |
 | 9 Twelve chapters | **Built, linear.** 12 chapters, each with a boss, enemies, lore, rewards and an art style. | `campaign/chapter_data.gd`, `world/dimension_builder.gd` | The plan names 12 different realms (Kingdom of Ash and so on): see decision D1. Chapters share one level grammar (arenas joined by paths). |
 | 10 Giant transformation | **One form.** The Stone Titan has a rise, scale, stability, a timer, punch combos, stomp, a thrown boulder, armour plating, footfalls and its own HUD. | `titans/` | 5 more forms are listed but not built. The Titan is the player rig scaled up and plated, not a separate model. |
@@ -74,8 +74,7 @@ to `PROGRESS.md`, and a report of what is still missing.
 3. Dialogue choices: dialogue nodes with options, conditions and effects
    (flags, quest start, reputation). The quest model gains branches and
    failure states.
-4. Adjustable camera distance, and a cinematic camera track used by boss
-   intros.
+4. A cinematic camera track used by boss intros.
 
 **M2: The first-playable region, built to the plan's list** (see D1 for the
 name and setting)
@@ -129,3 +128,15 @@ profiling on a device, optimisation and release preparation.
 - **Devices.** The plan asks for tests on a Galaxy S25 Ultra and lower-tier
   phones. Nothing here can run on a device. A connected computer with the
   phone on USB, or reports from the owner, are needed.
+
+## 5. Owner decisions (2026-12-15)
+
+- **D1:** keep the 12 mythological chapters. The Kingdom of Ash becomes
+  the first-playable open region, a prologue before them. The plan's themes
+  feed into the myth chapters.
+- **D2:** one art bible by default, with a light chapter grade. The 12 bold
+  styles stay as the "Bold chapter styles" setting, off by default. The
+  per-chapter play rules stay on.
+- **D3:** multiplayer as code boundaries only. Rewards, XP and loot go
+  through one authority seam a server could own later. No server, accounts
+  or admin.

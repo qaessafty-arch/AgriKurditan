@@ -35,8 +35,12 @@ func test_overlay_uses_the_chapter_mode() -> void:
 		var layer := ArtStyle.make_overlay(n)
 		var rect := layer.get_node("Pass") as ColorRect
 		var m := rect.material as ShaderMaterial
-		assert_eq(int(m.get_shader_parameter("mode")), int(ArtStyle.MODES[ArtStyle.of(n).id]))
+		assert_eq(int(m.get_shader_parameter("mode")), ArtStyle.GRADE_MODE, "light grade by default")
+		Settings.set_value("graphics/chapter_styles", true, false)
+		assert_eq(int(m.get_shader_parameter("mode")), int(ArtStyle.MODES[ArtStyle.of(n).id]), "bold style on")
+		Settings.set_value("graphics/chapter_styles", false, false)
 		assert_true(m.shader.code.contains("glyph_rain"), "style shader loaded")
+		add_child(layer)
 		layer.free()
 
 

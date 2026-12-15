@@ -13,6 +13,7 @@ const MODES := {
 	"editorial": 0, "brutalism": 1, "minimalism": 2, "art_deco": 3, "pixel": 4, "maximalism": 5,
 	"glass": 6, "ukiyo_e": 7, "cyberpunk": 8, "noir": 9, "pop_art": 10, "matrix": 11,
 }
+const GRADE_MODE := 12   ## default: a light chapter grade over the one art bible
 
 ## chapter -> style. "rules" keys:
 ##   speed, jump, gravity, dodge    player movement multipliers
@@ -69,6 +70,16 @@ static func apply_chapter(chapter: int) -> void:
 	rules = (of(chapter).get("rules", {}) as Dictionary).duplicate()
 
 
+## Bold per-chapter styles are an option (Settings: graphics/chapter_styles);
+## by default every chapter gets the light grade.
+static func bold() -> bool:
+	return bool(Settings.get_value("graphics/chapter_styles"))
+
+
+static func shader_mode(chapter: int) -> int:
+	return int(MODES.get(String(of(chapter).get("id", "")), 0)) if bold() else GRADE_MODE
+
+
 static func clear() -> void:
 	current = -1
 	rules = {}
@@ -86,12 +97,15 @@ static func make_overlay(chapter: int) -> CanvasLayer:
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/art_style.gdshader")
-	m.set_shader_parameter("mode", int(MODES.get(String(s.get("id", "")), 0)))
+	m.set_shader_parameter("mode", shader_mode(chapter))
 	m.set_shader_parameter("accent", Color(String(s.get("tint", "ffffff"))))
 	m.set_shader_parameter("strength", 1.0 if enabled and not s.is_empty() else 0.0)
 	rect.material = m
 	layer.add_child(rect)
 	layer.visible = enabled and not s.is_empty()
+	var refresh := func() -> void: m.set_shader_parameter("mode", shader_mode(chapter))
+	Events.settings_changed.connect(refresh)
+	layer.tree_exiting.connect(func() -> void: Events.settings_changed.disconnect(refresh))
 	return layer
 
 
@@ -99,7 +113,7 @@ static func make_overlay(chapter: int) -> CanvasLayer:
 ## each world (cel-ink in Editorial, neon trim in Cyberpunk, and so on).
 static func tint_player(player: Node3D, chapter: int) -> void:
 	var s := of(chapter)
-	if s.is_empty() or player == null:
+	if s.is_empty() or player == null or not bold():
 		return
 	var col := Color(String(s.tint))
 	for mi: Node in player.find_children("*", "MeshInstance3D", true, false):

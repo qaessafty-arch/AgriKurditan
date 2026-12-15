@@ -21,6 +21,7 @@ const int CYBERPUNK = 8;
 const int NOIR = 9;
 const int POP_ART = 10;
 const int MATRIX = 11;
+const int GRADE = 12;
 
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
@@ -232,6 +233,12 @@ void fragment() {
 		c += green * glyph_rain(frag, res, TIME) * 0.55;
 		c *= 0.9 + 0.1 * step(0.5, fract(frag.y * 0.33));
 		c *= vig;
+	} else if (mode == GRADE) {
+		// The default look: one art bible, with only a light chapter grade.
+		float l = luma(src);
+		c = mix(src, src * mix(accent.rgb, vec3(1.0), 0.55), (1.0 - l) * 0.35);
+		c = (c - 0.5) * 1.04 + 0.5;
+		c *= 0.97 + 0.03 * vig;
 	}
 	COLOR = vec4(mix(src, c, strength), 1.0);
 }

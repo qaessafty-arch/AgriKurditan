@@ -16,6 +16,7 @@ const ROWS := [
 	["graphics/quality", "Quality", "choice", ["low", "medium", "high"]],
 	["graphics/resolution_scale", "Render scale", "slider"],
 	["graphics/fps_cap", "Frame rate", "choice", [30, 60]],
+	["graphics/chapter_styles", "Bold chapter styles", "toggle"],
 	["Camera"],
 	["controls/camera_sensitivity", "Camera sensitivity", "slider"],
 	["controls/invert_y", "Invert vertical look", "toggle"],
