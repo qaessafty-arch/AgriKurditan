@@ -32,6 +32,9 @@ var camps: Array = []            # per camp: {def, enemies: Array[Enemy]}
 var urns: Array[Breakable] = []
 var gate: Interactable
 var rest: Interactable
+var vault_wall: TitanWall
+var vault_cache: Interactable
+var colossus: ColossusBoss
 var accent := Color.WHITE
 var clock_running := true
 var _env: Environment
@@ -79,6 +82,7 @@ func _ready() -> void:
 	_place_urns()
 	_place_gate()
 	_place_rest()
+	_place_vault()
 
 	player = Player.new()
 	player.name = "Player"
@@ -104,6 +108,7 @@ func _ready() -> void:
 	hud.pause_pressed.connect(_toggle_pause)
 	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
 	hud.combat_overlay.camera = rig.camera
+	hud.bind_titan(player.titan)
 	hud.shard_label.visible = true
 	overlay = TransitionOverlay.new()
 	add_child(overlay)
@@ -455,6 +460,147 @@ func _place_rest() -> void:
 
 
 # --------------------------------------------------------------------------
+# Stage 4: the Titan vault and the bronze watchman
+
+## A small stone vault in the ruins. Its door is a TitanWall; inside, a
+## cache that pays out once.
+func _place_vault() -> void:
+	var v: Dictionary = data.get("titan_vault", {})
+	if v.is_empty():
+		return
+	var door: Vector3 = builder.ground(v.door)
+	var f: Vector2 = v.facing
+	var rot := atan2(f.x, f.y)
+	var stone := StandardMaterial3D.new()
+	stone.albedo_texture = load("res://assets/materials/rock/rock_color.jpg")
+	stone.albedo_color = Color(0.82, 0.78, 0.7)
+	stone.uv1_triplanar = true
+	stone.uv1_scale = Vector3.ONE * 0.4
+	stone.roughness = 0.92
+	var shell := StaticBody3D.new()
+	shell.name = "TitanVault"
+	shell.collision_layer = 1
+	add_child(shell)
+	shell.global_position = door
+	shell.rotation.y = rot
+	# local: the door spans x in [-3, 3] at z = 0; the room is behind it (-z)
+	var parts := [
+		[Vector3(-3.4, 1.0, -2.75), Vector3(0.8, 6.0, 6.3)],    # left wall (sunk 2 m)
+		[Vector3(3.4, 1.0, -2.75), Vector3(0.8, 6.0, 6.3)],     # right wall
+		[Vector3(0, 1.0, -5.5), Vector3(7.6, 6.0, 0.8)],        # back wall
+		[Vector3(0, 4.35, -2.75), Vector3(7.6, 0.7, 6.3)],      # roof slab
+	]
+	for pr: Array in parts:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = pr[1]
+		mi.mesh = bm
+		mi.material_override = stone
+		mi.position = pr[0]
+		shell.add_child(mi)
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = pr[1]
+		cs.shape = bs
+		cs.position = pr[0]
+		shell.add_child(cs)
+	vault_wall = TitanWall.create(str(v.id), Vector3(6.0, 4.0, 1.0), stone)
+	add_child(vault_wall)
+	vault_wall.global_position = door
+	vault_wall.rotation.y = rot
+	if Campaign.is_destroyed(vault_wall.id):
+		vault_wall.set_broken()
+	vault_wall.broken.connect(func(_w: TitanWall) -> void:
+		hud.toast("The vault stands open", 2.0)
+		Campaign.save_to_disk())
+	var opened: bool = Campaign.world.flags.get(str(v.id) + "_opened", false)
+	if not opened:
+		vault_cache = Interactable.create("Open the cache", 1.6)
+		add_child(vault_cache)
+		vault_cache.global_position = door + Basis(Vector3.UP, rot) * Vector3(0, 0, -3.2)
+		var chest := MeshInstance3D.new()
+		var cm := BoxMesh.new()
+		cm.size = Vector3(1.2, 0.7, 0.8)
+		chest.mesh = cm
+		chest.material_override = DimensionBuilder._plain(Color(0.55, 0.38, 0.2), 0.6, 0.4)
+		chest.position.y = 0.35
+		vault_cache.add_child(chest)
+		vault_cache.interacted.connect(_open_cache.bind(str(v.id)))
+
+
+func _open_cache(_p: Player, vid: String) -> void:
+	if vault_cache == null:
+		return
+	Campaign.world.flags[vid + "_opened"] = true
+	var it := ItemDB.roll(_loot_rng, int(data.chapter), false, "", "epic")
+	var stored := Campaign.loot(it)
+	Campaign.inventory.essence += 15
+	VFX.burst(self, vault_cache.global_position + Vector3.UP, ItemDB.rarity_color(str(it.rarity)), 50, 4.0, 0.8)
+	Sfx.play_at(&"unlock", vault_cache.global_position, 0.0)
+	hud.toast("%s  %s  · +15 essence" % [ItemDB.rarity(str(it.rarity)).name, ItemDB.display_name(stored if not stored.is_empty() else it)], 2.6)
+	vault_cache.queue_free()
+	vault_cache = null
+	Campaign.save_to_disk()
+
+
+## The bronze watchman wakes when the player reaches its shore, once a
+## Titan has been awakened (without one the fight's last third would be a
+## slog, so the region says what is missing instead).
+func _check_colossus() -> void:
+	var c: Dictionary = data.get("colossus", {})
+	if c.is_empty() or Campaign.world.flags.get("colossus_defeated", false):
+		return
+	if is_instance_valid(colossus):
+		# leaving the shore puts it back to sleep, at full health
+		if player.global_position.distance_to(builder.area_center(c.area)) > builder.area_radius(c.area) * 3.5:
+			colossus.queue_free()
+			colossus = null
+			Events.boss_changed.emit("", "", 0.0, false)
+		return
+	if _area != str(c.area):
+		return
+	if Campaign.titans.is_empty():
+		hud.toast("A bronze giant sleeps in the surf. A sword will not wake it.", 3.0)
+		return
+	spawn_colossus()
+
+
+func spawn_colossus() -> ColossusBoss:
+	var c: Dictionary = data.colossus
+	colossus = ColossusBoss.new()
+	colossus.setup_boss(c, ChapterData.difficulty(int(data.chapter)))
+	add_child(colossus)
+	var center := builder.area_center(c.area)
+	var to_p := player.global_position - center
+	to_p.y = 0.0
+	var at := center - to_p.normalized() * 4.0 if to_p.length() > 0.5 else center
+	at.y = builder.height_at(at.x, at.z)
+	colossus.global_position = at + Vector3.UP * 0.2
+	colossus.home = at
+	colossus.died.connect(_on_colossus_died)
+	colossus.hide_closed.connect(func(_b: ColossusBoss) -> void:
+		hud.toast("Its hide turns to bronze: only a Titan can break it", 3.0))
+	colossus.aggro()
+	Sfx.play_at(&"boss_roar", at + Vector3.UP * 4.0, 3.0, 0.6)
+	Events.camera_shake_requested.emit(0.6)
+	return colossus
+
+
+func _on_colossus_died(_e: Enemy) -> void:
+	var r: Dictionary = data.colossus.reward
+	Campaign.world.flags["colossus_defeated"] = true
+	Campaign.kills += 1
+	Campaign.add_xp(int(r.xp))
+	Campaign.inventory.essence += int(r.essence)
+	var it := ItemDB.roll(_loot_rng, int(data.chapter), false, "", str(r.item))
+	var stored := Campaign.loot(it)
+	Events.boss_changed.emit("", "", 0.0, false)
+	hud.toast("The watchman falls  · %s %s" % [ItemDB.rarity(str(it.rarity)).name, ItemDB.display_name(stored if not stored.is_empty() else it)], 3.0)
+	colossus = null
+	Campaign.save_to_disk()
+
+
+# --------------------------------------------------------------------------
 # camps
 
 ## Spawns or clears each camp for the current time.
@@ -722,6 +868,11 @@ func _physics_process(_delta: float) -> void:
 		_area = a
 		if a != "":
 			_notify("reach", a, _ctx())
+	_check_colossus()
+	# No Titans among the houses.
+	var st: Dictionary = data.settlement
+	var pv := Vector2(player.global_position.x, player.global_position.z)
+	player.titan.restricted = "Not in the village" if pv.distance_to(st.center) < float(st.radius) + 4.0 else ""
 
 
 # --------------------------------------------------------------------------
@@ -740,4 +891,22 @@ func shot_setup(args: Dictionary) -> void:
 		rig.yaw = deg_to_rad(float(args["yaw"]))
 	if args.has("pitch"):
 		rig.pitch = float(args["pitch"])
+	if args.has("colossus"):
+		Campaign.titans.assign(["stone"])
+		var b := spawn_colossus()
+		b.state = Enemy.State.IDLE
+		b.aggro_range = 0.0      # posed for the shot, not fighting
+	if args.has("titan"):
+		Campaign.titans.assign(["stone"])
+		hud._layout()
+		player.stats.add_energy(player.stats.max_energy)
+		for i in 40:
+			await get_tree().physics_frame
+			if player.is_on_floor():
+				break
+		if not player.titan.activate():
+			push_warning("shot: Titan refused: " + player.titan.activation_error())
+		# The software renderer runs many physics ticks per drawn frame:
+		# keep the form standing for the picture.
+		player.titan.time_left = 600.0
 	rig.snap()

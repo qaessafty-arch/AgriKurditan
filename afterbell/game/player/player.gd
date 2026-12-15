@@ -66,6 +66,7 @@ var toll := 0.0                       # ultimate gauge, 0..TOLL_MAX
 var _powers := {}                     # id -> Ability (pulse included)
 var team: StringName = &"player"
 var interaction: InteractionDetector
+var titan: TitanController
 var camera_yaw := 0.0                 # set by the camera rig every frame
 var input_enabled := true
 var sprint_toggled := false           # touch HUD sprint toggle
@@ -79,6 +80,7 @@ var _dodge_dir := Vector3.ZERO
 var _was_on_floor := true
 var _air_peak_speed := 0.0
 var _safe_timer := 0.0
+var _body_shape: CollisionShape3D
 var _busy := 0.0                      # seconds of locked movement (casting etc.)
 
 
@@ -97,6 +99,7 @@ func _ready() -> void:
 	cs.shape = shape
 	cs.position.y = 0.86
 	add_child(cs)
+	_body_shape = cs
 	model = CharacterModel.new()
 	model.name = "Model"
 	add_child(model)
@@ -122,6 +125,10 @@ func _ready() -> void:
 	last_safe_position = global_position
 	_powers["pulse"] = pulse
 	sword = Sword.attach(model)
+	titan = TitanController.new()
+	titan.name = "Titan"
+	add_child(titan)
+	titan.setup(self, _body_shape)
 	combat.landed_hit.connect(func(_t: Node3D, _h: Hit) -> void: add_toll(TOLL_PER_HIT))
 	apply_campaign()
 	Campaign.loadout_changed.connect(apply_campaign)
@@ -210,6 +217,15 @@ func lock_movement(seconds: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not input_enabled:
 		return
+	if event.is_action_pressed(InputActions.TITAN):
+		titan.press()
+		return
+	if event.is_action_released(InputActions.TITAN):
+		titan.release()
+		return
+	if titan.is_giant():
+		_titan_input(event)
+		return
 	if event.is_action_pressed(InputActions.JUMP):
 		request_jump()
 	elif event.is_action_pressed(InputActions.DODGE):
@@ -245,6 +261,25 @@ func _unhandled_input(event: InputEvent) -> void:
 				combat.release_attack()
 
 
+## While giant: attack punches, power stomps, power 2 throws a boulder;
+## lock still works. Jump, dodge, Blink, guard and ult are off.
+func _titan_input(event: InputEvent) -> void:
+	if not titan.is_titan():
+		return
+	if event.is_action_pressed(InputActions.ATTACK):
+		titan.attack()
+	elif event.is_action_pressed(InputActions.POWER):
+		titan.stomp()
+	elif event.is_action_pressed(InputActions.POWER2):
+		titan.boulder()
+	elif event.is_action_pressed(InputActions.LOCK):
+		combat.toggle_lock(view_direction())
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.device != InputEvent.DEVICE_ID_EMULATION and mb.pressed:
+			titan.attack()
+
+
 func view_direction() -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.UP, camera_yaw)
 
@@ -256,10 +291,12 @@ func is_alive() -> bool:
 
 
 func combat_candidate() -> Dictionary:
-	return {"pos": global_position, "radius": 0.3}
+	return {"pos": global_position, "radius": 0.3 * titan.scale_factor()}
 
 
 func take_hit(hit: Hit) -> bool:
+	if titan.is_giant():
+		return titan.absorb(hit)
 	return combat.take_hit(hit)
 
 
@@ -268,7 +305,7 @@ func request_jump() -> void:
 
 
 func request_dodge() -> bool:
-	if _dodge_time > 0.0 or not is_on_floor() or not input_enabled:
+	if _dodge_time > 0.0 or not is_on_floor() or not input_enabled or titan.is_giant():
 		return false
 	if _busy > 0.0 and not combat.is_attacking():
 		return false   # dodge cancels attacks, not stagger
@@ -300,6 +337,8 @@ func _physics_process(delta: float) -> void:
 			speed = SPRINT_SPEED
 			stats.drain_stamina(SPRINT_STAMINA_PER_S * delta)
 		speed *= combat.move_factor()
+		if titan.is_giant():
+			speed = float(titan.form.speed) * (0.4 if not titan.is_titan() else 1.0)
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	if _dodge_time > 0.0:
 		_dodge_time -= delta
@@ -319,6 +358,8 @@ func _physics_process(delta: float) -> void:
 	if not on_floor:
 		velocity.y -= GRAVITY * delta
 		_air_peak_speed = minf(_air_peak_speed, velocity.y)
+	if titan.is_giant():
+		_jump_buffer = 0.0
 	if _jump_buffer > 0.0 and _coyote > 0.0 and _dodge_time <= 0.0 and _busy <= 0.0:
 		velocity.y = JUMP_VELOCITY
 		_jump_buffer = 0.0
@@ -337,7 +378,9 @@ func _physics_process(delta: float) -> void:
 	_track_safe_ground(delta)
 	if global_position.y < KILL_Y:
 		respawn()
-	animator.update_locomotion(Vector3(velocity.x, 0, velocity.z).length(), is_on_floor(), velocity.y)
+	# A giant's stride: feed the animator the speed a human-sized body would
+	# need to cover the same ground, so the feet don't skate.
+	animator.update_locomotion(Vector3(velocity.x, 0, velocity.z).length() / titan.scale_factor(), is_on_floor(), velocity.y)
 
 
 ## Remembers the last position with solid ground well inside a floor, so a

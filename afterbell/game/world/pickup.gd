@@ -10,6 +10,8 @@ const AMOUNT := {Kind.HEALTH: 14.0, Kind.ENERGY: 18.0}
 const COLORS := {Kind.HEALTH: Color(0.95, 0.3, 0.35), Kind.ENERGY: Color(0.45, 0.6, 1.0)}
 
 var kind := Kind.HEALTH
+var amount := -1.0                # overrides AMOUNT when >= 0
+var lasting := false              # never expires (guaranteed drops)
 var _vel := Vector3.ZERO
 var _life := 18.0
 var _t := 0.0
@@ -53,7 +55,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
-	_life -= delta
+	if not lasting:
+		_life -= delta
 	if _life <= 0.0:
 		queue_free()
 		return
@@ -62,9 +65,9 @@ func _physics_process(delta: float) -> void:
 		var to := p.global_position + Vector3.UP * 1.0 - global_position
 		if to.length() < 0.7:
 			if kind == Kind.HEALTH:
-				p.stats.heal(AMOUNT[kind])
+				p.stats.heal(amount if amount >= 0.0 else AMOUNT[kind])
 			else:
-				p.stats.add_energy(AMOUNT[kind])
+				p.stats.add_energy(amount if amount >= 0.0 else AMOUNT[kind])
 			Sfx.play_at(&"pickup", global_position, -6.0, 1.2 if kind == Kind.ENERGY else 1.0)
 			VFX.burst(get_parent(), global_position, COLORS[kind], 10, 2.0, 0.3)
 			queue_free()

@@ -117,3 +117,87 @@ Missing:
   clear).
 - No rain on surfaces and no wind.
 - The academy hub is a menu entry, not a 3D place.
+
+## Stage 4: Titan prototype (Stone Titan)
+
+Built:
+- `titans/titan_db.gd` holds the data for all six forms. Only Stone has
+  `implemented: true`. Infernal, Frost, Storm, Nature and Void are data only,
+  and the game refuses to raise them ("Unknown form").
+- `titans/titan_controller.gd` (one per player) runs the form.
+  - Hold the Titan button for 0.4 s. It needs a full energy bar, solid ground,
+    no cooldown, and not being in the village.
+  - The rise takes 1.2 s. Enemies slow to 0.3, a shockwave throws nearby ones
+    back, and the body, collision capsule and camera grow to 3.2×.
+  - The form lasts 20 s, then a 90 s cooldown follows.
+  - Hits drain Stability (420, 35 % armour) and leave health alone. Breaking
+    Stability ends the form and leaves 25 % health.
+  - The form never ends in mid-air.
+  - Moves: a punch chain on Attack, an earthquake stomp on Power (radius 7,
+    stun, costs 2 s of the form), and a boulder throw on Power 2 (costs
+    1.5 s). Jump, dodge, Blink, guard and the ultimate are off.
+- Unlock: completing Chapter 3 awakens the Stone Titan (`Campaign.titans`).
+  Choosing a later chapter grants it too. Saves have an optional `titans` key:
+  older saves start with none, and unknown or duplicate forms make the save
+  invalid.
+- Input: action `titan` on Y or X, and D-pad up on a gamepad.
+  - The HUD gets a TITAN button that reads HOLD while charging and REVERT while
+    giant. It shows the recovery ring, and refusals appear as toasts.
+  - While giant, the right-thumb buttons become PUNCH, STOMP and BOULDER, and
+    the buttons a Titan cannot use fade.
+  - A TIME / STABILITY bar sits under the clock line.
+  - Both layouts pass the no-overlap and safe-area tests.
+- Region: Titans are refused inside the village.
+  - A stone vault in the ruins has a door (`TitanWall`) that only Titan moves
+    break. Swords can't target it. Inside is a cache with an epic item and 15
+    essence that pays out once. The door stays broken across saves.
+  - The Bronze Watchman (Colossus of Talos, scale 4.5) wakes on the
+    south-east shore, but only once a Titan is unlocked. Without one, the shore
+    says so instead.
+  - Below 35 % health its hide closes: non-Titan hits deal 10 %. It drops a
+    lasting energy orb that fills the bar, so the player can always rise for
+    the finish.
+  - Leaving the shore resets it. Defeating it is permanent and gives 600 XP,
+    30 essence and an epic item.
+- Chapters keep Titans off ("Only in open lands"), because their levels are
+  built to human scale.
+
+Tested:
+- `tests/unit/test_titan_rules.gd`, 6 tests: the order of activation
+  refusals, armoured Stability damage, only implemented forms unlocking, the
+  Chapter 3 unlock granted once, the chapter-select grant, and the save round
+  trip with rejection of bad forms.
+- `tests/unit/test_zz_titan.gd`, 5 tests run in the real region:
+  - A tap does not rise, and the village refuses.
+  - Rise: the world slows, the bar is spent, body and collision reach 3.2×,
+    the camera pulls back, the Titan stands on the terrain and cannot dodge.
+    The time-out reverts it, restores size, starts the cooldown and blocks a
+    second rise.
+  - Hits go to Stability, not health. A Stability break ends the form at 25 %
+    health.
+  - The vault door is not a sword target, a Titan punch smashes it, and the
+    cache pays out once. The door is still broken and the cache still empty
+    after a save and reload.
+  - The Watchman's hide closes at 35 % and drops the orb. A human blow deals
+    about 10, a Titan blow deals 100, and the kill is recorded.
+- Full suite: 137 tests, 0 failed.
+- Screenshots checked: the Titan in landscape and portrait, the vault and the
+  Watchman. They exposed an overlapping Titan bar and a pale stone skin; both
+  were fixed and checked again.
+
+Placeholders, identified as such:
+- **The Titan body is a placeholder rig.** It is the player's own skeleton,
+  scaled up, with box-shaped stone plates on the bones and a rock-textured
+  skin. There is no dedicated Titan mesh or animation set. It reuses the
+  punch, landing and spell animations, slowed down.
+- The Watchman is the brute enemy scaled to 4.5 and tinted bronze.
+- The vault is built from boxes.
+
+Missing:
+- Five of the six Titan forms (data only).
+- Titan-vs-Titan elemental advantages are not wired up; `weak_to` is data.
+- Titan moves have no dedicated sound effects; existing ones are reused at a
+  lower pitch.
+- Stomp and boulder were checked through the code path. The automated tests
+  cover the punch, Stability and the walls; they do not aim a boulder at a
+  moving target.

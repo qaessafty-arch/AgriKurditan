@@ -26,6 +26,7 @@ const REGIONS := {
 			"ruins": {"center": Vector2(6, -46), "radius": 12.0},
 			"watchtower": {"center": Vector2(8, 46), "radius": 6.0},
 			"sea_gate": {"center": Vector2(52, -6), "radius": 5.0},
+			"colossus_shore": {"center": Vector2(38, 30), "radius": 12.0},
 		},
 		"camps": [
 			{"area": "olive_grove", "kinds": ["grunt", "grunt", "grunt", "grunt"], "respawn_hours": 6.0},
@@ -34,6 +35,13 @@ const REGIONS := {
 		],
 		"urns": [Vector2(2, -42), Vector2(10, -44), Vector2(4, -50), Vector2(12, -49), Vector2(0, -47), Vector2(9, -53)],
 		"urn_item": "old_bronze",
+		# Stage 4: a vault in the ruins sealed by a wall only a Titan can
+		# break, and Talos's bronze watchman on the south-east shore.
+		"titan_vault": {"id": "greece_vault", "door": Vector2(-2, -50), "facing": Vector2(1, 0)},
+		"colossus": {"area": "colossus_shore", "name": "The Bronze Watchman", "title": "Colossus of Talos",
+			"base": "brute", "scale": 4.5, "health": 2600.0, "color": "c8873a",
+			"patterns": ["slam", "combo", "volley", "dash"],
+			"reward": {"xp": 600, "essence": 30, "item": "epic"}},
 		"olives": 22,
 		# NPCs: look (outfit variant, hair, hair colour), and a schedule of
 		# [hour, position] entries: from that hour they walk to that spot.

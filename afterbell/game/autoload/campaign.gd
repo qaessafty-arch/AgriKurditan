@@ -44,6 +44,7 @@ var inventory := Inventory.new()
 var quests := QuestLog.new()
 ## Open-region state: clock, destroyed props (by id) and story flags.
 var world := default_world()
+var titans: Array[String] = []   # unlocked Titan forms (TitanDB ids)
 var _stats_cache := {}
 
 
@@ -312,6 +313,11 @@ func complete_chapter(n: int) -> Dictionary:
 		if data.reward_weapon != "":
 			unlock_weapon(data.reward_weapon)
 			out.weapon = data.reward_weapon
+	var tf := titan_for_chapter(n)
+	if tf != "" and not titans.has(tf):
+		titans.append(tf)
+		out["titan"] = tf
+		unlocked.emit("titan", tf)
 	if n < ChapterData.COUNT:
 		if unlocked_chapter < n + 1:
 			unlocked_chapter = n + 1
@@ -335,6 +341,9 @@ func ensure_rewards_before(n: int) -> void:
 			unlock_power(d.reward_power)
 		if d.reward_weapon != "" and not weapons.has(d.reward_weapon):
 			unlock_weapon(d.reward_weapon)
+		var tf := titan_for_chapter(c)
+		if tf != "" and not titans.has(tf):
+			titans.append(tf)
 
 
 func find_lore(id: String) -> bool:
@@ -348,6 +357,15 @@ func find_lore(id: String) -> bool:
 func add_shard(n: int) -> void:
 	var k := str(n)
 	shards[k] = int(shards.get(k, 0)) + 1
+
+
+## The Titan form a chapter's completion awakens ("" for none). Only the
+## Stone Titan is playable in this build (TitanDB marks the rest).
+static func titan_for_chapter(n: int) -> String:
+	for id: String in TitanDB.FORMS:
+		if int(TitanDB.FORMS[id].get("unlock_chapter", 0)) == n and bool(TitanDB.FORMS[id].get("implemented", false)):
+			return id
+	return ""
 
 
 static func default_world() -> Dictionary:
@@ -389,6 +407,7 @@ func new_campaign() -> void:
 	inventory.clear()
 	quests.clear()
 	world = default_world()
+	titans.clear()
 	_stats_cache = {}
 	loadout_changed.emit()
 
@@ -403,7 +422,7 @@ func to_dict() -> Dictionary:
 		"ultimate": ultimate, "weapons": weapons.duplicate(), "weapon": weapon, "lore": lore.duplicate(),
 		"shards": shards.duplicate(), "kills": kills, "deaths": deaths, "play_seconds": play_seconds,
 		"attributes": attributes.duplicate(), "attr_points": attr_points, "inventory": inventory.to_dict(),
-		"quests": quests.to_dict(), "world": world.duplicate(true)}
+		"quests": quests.to_dict(), "world": world.duplicate(true), "titans": titans.duplicate()}
 
 
 static func _is_int(v: Variant) -> bool:
@@ -494,6 +513,7 @@ static func parse_save(data: Variant) -> Dictionary:
 		out.inventory = Inventory.new().to_dict()
 		out.quests = {}
 		out.world = default_world()
+		out.titans = []
 		return out
 	var at: Variant = d.get("attributes")
 	if typeof(at) != TYPE_DICTIONARY or not _is_int(d.get("attr_points")) or int(d.attr_points) < 0:
@@ -525,6 +545,10 @@ static func parse_save(data: Variant) -> Dictionary:
 	if wd == null:
 		return {}
 	out.world = wd
+	var tt: Variant = _str_array(d.get("titans", []), func(t: String) -> bool: return TitanDB.is_form(t))
+	if tt == null:
+		return {}
+	out.titans = tt
 	return out
 
 
@@ -590,6 +614,7 @@ func load_from_disk() -> bool:
 	inventory.from_dict(v.inventory)
 	quests.from_dict(v.quests)
 	world = v.world
+	titans.assign(v.titans)
 	_stats_cache = {}
 	return true
 
