@@ -15,6 +15,7 @@ const LOOT_CHANCE := 0.12
 ## Real seconds per in-game minute is derived from WorldClock.DAY_MINUTES.
 
 static var region_override := ""
+static var arrive_from := ""      # region we came from by waystone ("" = normal spawn)
 
 var region_id := "greece"
 var data: Dictionary
@@ -35,6 +36,8 @@ var rest: Interactable
 var vault_wall: TitanWall
 var vault_cache: Interactable
 var colossus: ColossusBoss
+var portals: Array[Interactable] = []
+var minibosses := {}             # id -> Boss (alive)
 var accent := Color.WHITE
 var clock_running := true
 var _env: Environment
@@ -83,14 +86,23 @@ func _ready() -> void:
 	_place_gate()
 	_place_rest()
 	_place_vault()
+	_place_portals()
 
 	player = Player.new()
 	player.name = "Player"
 	player.add_to_group("player")
 	add_child(player)
-	player.global_position = builder.spawn
-	player.facing = builder.spawn_facing
-	player.last_safe_position = builder.spawn
+	var sp := builder.spawn
+	var sf := builder.spawn_facing
+	for pd: Dictionary in data.get("portals", []):
+		if str(pd.to) == arrive_from:
+			# step out of the waystone we arrived by
+			sp = builder.waystones[str(pd.area)] + Vector3(0, 0.4, 3.0)
+			sf = Vector3(0, 0, 1)
+	arrive_from = ""
+	player.global_position = sp
+	player.facing = sf
+	player.last_safe_position = sp
 	player.respawned.connect(func() -> void:
 		rig.snap()
 		hud.toast("The sea throws you back"))
@@ -166,7 +178,9 @@ func _apply_time(force := false) -> void:
 	_sun.light_color = sun.color
 	_sun.light_energy = float(sun.energy) * (0.55 if cloudy else 1.0) * float(_base.sun_energy) / 1.5
 	var k := clampf(float(sun.ambient), 0.0, 1.0)
-	_env.ambient_light_energy = float(_base.ambient) * lerpf(0.12, 1.0, k)
+	# night_floor: how much ambient light the region keeps at night (the
+	# Echo Realm glows faintly; Greece is dark)
+	_env.ambient_light_energy = float(_base.ambient) * lerpf(float(data.get("night_floor", 0.12)), 1.0, k)
 	_env.tonemap_exposure = float(_base.exposure) * lerpf(0.6, 1.0, k)
 	_env.background_energy_multiplier = lerpf(0.25, 1.0, k)
 	_env.fog_light_color = (_base.fog as Color).lerp(Color(0.06, 0.08, 0.14), 1.0 - k)
@@ -188,7 +202,15 @@ func _apply_time(force := false) -> void:
 	builder.set_lamps_lit(lit)
 	var beacon := builder.root.get_node_or_null("Beacon") as OmniLight3D
 	if beacon:
-		beacon.light_energy = 2.5 if night and not Campaign.quests.is_done("q_night_watch") else 0.0
+		var bd: Dictionary = data.get("beacon", {})
+		var done := Campaign.quests.is_done(str(bd.get("quest", "")))
+		match str(bd.get("lit", "")):
+			"until_done":   # a warning light while the trouble lasts
+				beacon.light_energy = 2.5 if night and not done else 0.0
+			"after_done":   # a lamp the player relit
+				beacon.light_energy = (2.5 if night else 0.8) if done else 0.0
+			_:
+				beacon.light_energy = 0.0
 	var ph := WorldClock.phase(h)
 	if ph != _phase:
 		if _phase != "" and not force:
@@ -340,14 +362,19 @@ func _notify(kind: String, target: String, ctx: Dictionary) -> void:
 func _refresh_objective() -> void:
 	var lines: Array[String] = []
 	for qid in Campaign.quests.active_ids():
-		lines.append(Campaign.quests.objective_text(qid))
+		if str(QuestDB.quest(qid).region) == region_id:
+			lines.append(Campaign.quests.objective_text(qid))
 	if lines.is_empty():
 		var any := false
 		for n: NPC in npcs.values():
 			for qid in QuestDB.given_by(n.id):
 				if Campaign.quests.can_start(qid):
 					any = true
-		lines.append("Talk to the villagers (!)" if any else ("Cross the sea gate to Crete" if Campaign.quests.is_done("q_talos_gate") else "Explore the isles"))
+		var gd: Dictionary = data.get("gate", {})
+		var idle := str(data.get("idle_objective", "Explore"))
+		if not gd.is_empty() and Campaign.quests.is_done(str(gd.requires)):
+			idle = str(gd.done_objective)
+		lines.append("Talk to the villagers (!)" if any else idle)
 	Events.objective_changed.emit("\n".join(lines.slice(0, 2)))
 
 
@@ -365,8 +392,8 @@ func _refresh_markers() -> void:
 					mark = "!"
 		n.set_marker(mark)
 	if gate:
-		gate.enabled = ql.is_done("q_talos_gate")
-		gate.prompt = "Cross to Crete"
+		gate.enabled = ql.is_done(str(data.gate.requires))
+		gate.prompt = str(data.gate.prompt)
 
 
 ## Plays dialogue lines with the player held still. Awaitable.
@@ -391,21 +418,30 @@ func _place_urns() -> void:
 	# Never leave the bronze quest unfinishable: if too few urns remain for
 	# what is still needed, the villagers have set out new ones.
 	var ql := Campaign.quests
-	if not ql.is_done("q_bronze"):
+	var uq := str(data.get("urn_quest", ""))
+	if uq != "" and not ql.is_done(uq):
 		var intact := 0
 		for id in ids:
 			if not Campaign.is_destroyed(id):
 				intact += 1
-		var need := 3
-		if ql.is_active("q_bronze") and int(ql.states.q_bronze.step) == 0:
-			need = 3 - int(ql.states.q_bronze.count)
+		# the collect step and how many are still needed
+		var need := 0
+		var steps: Array = QuestDB.quest(uq).steps
+		for si in steps.size():
+			if steps[si].type == "collect":
+				need = int(steps[si].count)
+				if ql.is_active(uq) and int(ql.states[uq].step) == si:
+					need -= int(ql.states[uq].count)
+				elif ql.is_active(uq) and int(ql.states[uq].step) > si:
+					need = 0
 		if intact < need:
 			for id in ids:
 				(Campaign.world.destroyed as Array).erase(id)
 	for i in spots.size():
 		if Campaign.is_destroyed(ids[i]):
 			continue
-		var u := Breakable.urn(ids[i], str(data.urn_item))
+		var u := Breakable.crystal(ids[i], str(data.urn_item)) if data.get("urn_look", "urn") == "crystal" \
+			else Breakable.urn(ids[i], str(data.urn_item))
 		add_child(u)
 		u.global_position = builder.ground(spots[i])
 		u.broken.connect(_on_urn_broken)
@@ -420,16 +456,18 @@ func _on_urn_broken(u: Breakable) -> void:
 		await _on_quest_event(ev)
 	if not counted:
 		Campaign.inventory.essence += 1
-		hud.toast("Shards of clay  +1 essence", 1.4)
+		hud.toast(("Splinters of light" if data.get("urn_look", "urn") == "crystal" else "Shards of clay") + "  +1 essence", 1.4)
 	Campaign.save_to_disk()
 
 
 func _place_gate() -> void:
-	gate = Interactable.create("Cross to Crete", 2.4)
+	if not data.has("gate"):
+		return
+	gate = Interactable.create(str(data.gate.prompt), 2.4)
 	add_child(gate)
 	gate.global_position = builder.gate_pos
 	gate.interacted.connect(func(_p: Player) -> void:
-		if not Campaign.quests.is_done("q_talos_gate"):
+		if not Campaign.quests.is_done(str(data.gate.requires)):
 			return
 		player.input_enabled = false
 		Campaign.chapter = int(data.chapter)
@@ -437,6 +475,31 @@ func _place_gate() -> void:
 		overlay.play(accent, 1.0)
 		await overlay.midpoint
 		get_tree().change_scene_to_file(Chapter.SCENE_PATH))
+
+
+## Waystones to other regions. Each opens once its destination is.
+func _place_portals() -> void:
+	for pd: Dictionary in data.get("portals", []):
+		var to := str(pd.to)
+		var it := Interactable.create(str(pd.prompt), 2.2)
+		add_child(it)
+		it.global_position = builder.waystones[str(pd.area)] + Vector3(0, 0, 1.2)
+		it.enabled = RegionData.is_unlocked(to)
+		it.interacted.connect(travel.bind(to).unbind(1))
+		portals.append(it)
+
+
+## Leaves for another region through a waystone.
+func travel(to: String) -> void:
+	if not RegionData.is_unlocked(to) or player.titan.is_giant():
+		return
+	player.input_enabled = false
+	arrive_from = region_id
+	region_override = to
+	Campaign.save_to_disk()
+	overlay.play(DimensionStyles.accent(StringName(RegionData.region(to).dim)), 1.0)
+	await overlay.midpoint
+	get_tree().change_scene_to_file(SCENE_PATH)
 
 
 ## A bench by the fountain: rest until nightfall or until morning.
@@ -565,6 +628,64 @@ func _check_colossus() -> void:
 	spawn_colossus()
 
 
+## Regional mini-bosses: each wakes when the player reaches its area,
+## once, until defeated (world flag); leaving resets it.
+func _check_minibosses() -> void:
+	for mb: Dictionary in data.get("minibosses", []):
+		var id := str(mb.id)
+		if Campaign.world.flags.get(str(mb.flag), false):
+			continue
+		var b: Boss = minibosses.get(id)
+		if is_instance_valid(b):
+			if player.global_position.distance_to(builder.area_center(mb.area)) > builder.area_radius(mb.area) * 3.5:
+				b.queue_free()
+				minibosses.erase(id)
+				Events.boss_changed.emit("", "", 0.0, false)
+		elif _area == str(mb.area):
+			spawn_miniboss(id)
+
+
+func spawn_miniboss(id: String) -> Boss:
+	var mb: Dictionary = {}
+	for m: Dictionary in data.get("minibosses", []):
+		if m.id == id:
+			mb = m
+	var b := Boss.new()
+	b.setup_boss(mb, ChapterData.difficulty(int(data.chapter)))
+	b.name = "Miniboss_" + id
+	add_child(b)
+	var at := builder.area_center(mb.area)
+	b.global_position = at + Vector3.UP * 0.5
+	b.home = at
+	b.set_meta(&"miniboss", id)
+	b.died.connect(_on_miniboss_died)
+	b.aggro()
+	minibosses[id] = b
+	Sfx.play_at(&"boss_roar", at + Vector3.UP * 2.0, 0.0, 0.9)
+	return b
+
+
+func _on_miniboss_died(e: Enemy) -> void:
+	var id := str(e.get_meta(&"miniboss", ""))
+	var mb: Dictionary = {}
+	for m: Dictionary in data.get("minibosses", []):
+		if m.id == id:
+			mb = m
+	minibosses.erase(id)
+	Campaign.world.flags[str(mb.flag)] = true
+	Campaign.record_kill(id)
+	Campaign.kills += 1
+	var r: Dictionary = mb.reward
+	Campaign.add_xp(int(r.xp))
+	Campaign.inventory.essence += int(r.essence)
+	var it := ItemDB.roll(_loot_rng, int(data.chapter), false, "", str(r.item))
+	var stored := Campaign.loot(it)
+	Events.boss_changed.emit("", "", 0.0, false)
+	hud.toast("%s falls  · %s %s" % [mb.name, ItemDB.rarity(str(it.rarity)).name, ItemDB.display_name(stored if not stored.is_empty() else it)], 3.0)
+	await _notify("kill", id, {"night": is_night(), "area": str(mb.area)})
+	Campaign.save_to_disk()
+
+
 func spawn_colossus() -> ColossusBoss:
 	var c: Dictionary = data.colossus
 	colossus = ColossusBoss.new()
@@ -590,6 +711,7 @@ func _on_colossus_died(_e: Enemy) -> void:
 	var r: Dictionary = data.colossus.reward
 	Campaign.world.flags["colossus_defeated"] = true
 	Campaign.kills += 1
+	Campaign.record_kill("bronze_watchman")
 	Campaign.add_xp(int(r.xp))
 	Campaign.inventory.essence += int(r.essence)
 	var it := ItemDB.roll(_loot_rng, int(data.chapter), false, "", str(r.item))
@@ -649,6 +771,7 @@ func _spawn_camp(i: int) -> void:
 
 func _on_enemy_died(e: Enemy) -> void:
 	Campaign.kills += 1
+	Campaign.record_kill(e.archetype)
 	Campaign.add_xp(e.xp)
 	player.add_toll(Player.TOLL_PER_KILL)
 	var heal := Campaign.stat("kill_heal")
@@ -869,6 +992,7 @@ func _physics_process(_delta: float) -> void:
 		if a != "":
 			_notify("reach", a, _ctx())
 	_check_colossus()
+	_check_minibosses()
 	# No Titans among the houses.
 	var st: Dictionary = data.settlement
 	var pv := Vector2(player.global_position.x, player.global_position.z)
@@ -891,6 +1015,13 @@ func shot_setup(args: Dictionary) -> void:
 		rig.yaw = deg_to_rad(float(args["yaw"]))
 	if args.has("pitch"):
 		rig.pitch = float(args["pitch"])
+	if args.has("bestiary"):
+		for id: String in ["grunt", "brute", "caster", "talos", "humbaba", "hollow_hound"]:
+			Campaign.record_kill(id)
+		_toggle_pause()
+		pause_menu._open_bestiary()
+		await get_tree().process_frame
+		(pause_menu.bestiary.rows["brute"] as Button).pressed.emit()
 	if args.has("colossus"):
 		Campaign.titans.assign(["stone"])
 		var b := spawn_colossus()

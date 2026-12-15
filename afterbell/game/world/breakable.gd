@@ -45,6 +45,23 @@ static func urn(p_id: String, p_drop: String) -> Breakable:
 	return b
 
 
+## A singing crystal (Echo Realm): same rules as an urn, glassy look.
+static func crystal(p_id: String, p_drop: String) -> Breakable:
+	var b := urn(p_id, p_drop)
+	b.name = "Crystal_" + p_id
+	b._mesh.queue_free()
+	var mi := MeshInstance3D.new()
+	var kit := MeshKit.new()
+	kit.cylinder(&"glass", Vector3.ZERO, 0.32, 0.04, 1.3, 6)
+	kit.cylinder(&"glass", Vector3(0.28, 0, 0.1), 0.2, 0.03, 0.8, 5)
+	kit.cylinder(&"glass", Vector3(-0.22, 0, -0.14), 0.18, 0.03, 0.7, 5)
+	var glass := DimensionBuilder._glow(Color(0.6, 0.75, 1.0), 1.6)
+	mi.mesh = kit.commit({&"glass": glass})
+	b.add_child(mi)
+	b._mesh = mi
+	return b
+
+
 func _ready() -> void:
 	add_to_group(PlayerCombat.COMBATANT_GROUP)
 

@@ -27,6 +27,7 @@ const REGIONS := {
 			"watchtower": {"center": Vector2(8, 46), "radius": 6.0},
 			"sea_gate": {"center": Vector2(52, -6), "radius": 5.0},
 			"colossus_shore": {"center": Vector2(38, 30), "radius": 12.0},
+			"waystone_aegean": {"center": Vector2(-30, -28), "radius": 4.0},
 		},
 		"camps": [
 			{"area": "olive_grove", "kinds": ["grunt", "grunt", "grunt", "grunt"], "respawn_hours": 6.0},
@@ -35,6 +36,11 @@ const REGIONS := {
 		],
 		"urns": [Vector2(2, -42), Vector2(10, -44), Vector2(4, -50), Vector2(12, -49), Vector2(0, -47), Vector2(9, -53)],
 		"urn_item": "old_bronze",
+		"urn_quest": "q_bronze",
+		"gate": {"prompt": "Cross to Crete", "requires": "q_talos_gate", "done_objective": "Cross the sea gate to Crete"},
+		"beacon": {"quest": "q_night_watch", "lit": "until_done"},
+		"idle_objective": "Explore the isles",
+		"portals": [{"area": "waystone_aegean", "to": "echo", "prompt": "Step into the Echo Realm"}],
 		# Stage 4: a vault in the ruins sealed by a wall only a Titan can
 		# break, and Talos's bronze watchman on the south-east shore.
 		"titan_vault": {"id": "greece_vault", "door": Vector2(-2, -50), "facing": Vector2(1, 0)},
@@ -59,6 +65,58 @@ const REGIONS := {
 				"idle": ["Keep your blade clean and your eyes open.", "Quiet night. I do not trust quiet nights."],
 				"schedule": [[6.0, Vector2(0, 18)], [12.0, Vector2(3, 4)], [16.0, Vector2(0, 18)], [23.0, Vector2(6, 15)]]},
 		},
+	},
+	"echo": ECHO,
+}
+
+
+const ECHO := {
+	"name": "The Echo Realm", "dim": "echo", "chapter": 2, "seed": 77,
+	"kit": "echo", "night_floor": 0.35, "size": 150.0, "island_radius": 58.0, "relief": 7.0,
+	"palette": {"grass": "8a93c0", "dry": "a098c0", "sand": "c4c4dc", "rock": "9a98ae",
+		"sea": "1a2148", "plaster": "b8bccc", "stone": "8a8ea0", "floor": "7c8094",
+		"marble": "c4c8d8", "roof": "3a3f5a", "glow": "7fa8ff", "lamp": "8fd0ff"},
+	"spawn": Vector2(0, 13), "spawn_facing": Vector2(0, -1),
+	"settlement": {"center": Vector2(0, 0), "radius": 16.0},
+	"houses": [[Vector2(-11, -4), 0.0], [Vector2(11, -4), 0.0], [Vector2(-7, 9), 1.57], [Vector2(7, 9), 1.57]],
+	"lighthouse": Vector2(0, -7),
+	"agora": Vector2(0, 3),
+	"areas": {
+		"shard_field": {"center": Vector2(-36, 8), "radius": 12.0},
+		"drowned_choir": {"center": Vector2(18, -36), "radius": 9.0},
+		"tide_steps": {"center": Vector2(34, 24), "radius": 8.0},
+		"reef": {"center": Vector2(-24, -32), "radius": 8.0},
+		"waystone_echo": {"center": Vector2(26, 2), "radius": 4.0},
+	},
+	"camps": [
+		{"area": "shard_field", "kinds": ["stalker", "stalker", "stalker", "grunt"], "respawn_hours": 6.0},
+		{"area": "reef", "kinds": ["swarm", "swarm", "swarm", "swarm", "swarm"], "respawn_hours": 4.0},
+		{"area": "drowned_choir", "kinds": ["caster", "caster"], "night_only": true, "respawn_hours": 24.0},
+	],
+	"urns": [Vector2(-30, 2), Vector2(-42, 4), Vector2(-38, 15), Vector2(-31, 12), Vector2(-44, 11), Vector2(-35, -1)],
+	"urn_item": "echo_shard",
+	"urn_look": "crystal",
+	"urn_quest": "q_echo_light",
+	"crystals": 20,
+	"beacon": {"quest": "q_echo_light", "lit": "after_done"},
+	"idle_objective": "Listen to the realm",
+	"portals": [{"area": "waystone_echo", "to": "greece", "prompt": "Step through to the Aegean"}],
+	"minibosses": [
+		{"id": "hollow_hound", "area": "tide_steps", "flag": "hound_defeated",
+			"name": "The Hollow Hound", "title": "What the Tide Remembers", "base": "stalker", "scale": 2.1,
+			"health": 900.0, "color": "7f6bff", "patterns": ["dash", "combo", "volley"],
+			"reward": {"xp": 250, "essence": 20, "item": "epic"}},
+	],
+	"npcs": {
+		"maren": {"name": "Maren", "title": "Keeper of the Light", "look": ["scholar", "long", "c8c8d0"],
+			"idle": ["Every voice that was ever lost washes up here. We listen so they are not lost twice.", "The lamp is the only thing here that does not echo. Sit by it if you need quiet."],
+			"schedule": [[6.0, Vector2(0, -3)], [12.0, Vector2(-3, 3)], [16.0, Vector2(0, -3)], [21.0, Vector2(1, -4)]]},
+		"osk": {"name": "Osk", "title": "Novice Listener", "look": ["forest", "parted", "3a2a1a"],
+			"idle": ["I heard my grandmother laugh in the shard field yesterday. She has been gone nine years.", "Maren says not to answer the voices. I answer them anyway, quietly."],
+			"schedule": [[7.0, Vector2(-14, 4)], [13.0, Vector2(-2, 4)], [17.0, Vector2(-14, 4)], [22.0, Vector2(-11, -1)]]},
+		"sefa": {"name": "Sefa", "title": "Cartographer of Echoes", "look": ["shadow", "buns", "6a3a8a"],
+			"idle": ["Maps of this place go out of date while you draw them. I draw anyway.", "At night the drowned choir sings. I have mapped every note."],
+			"schedule": [[8.0, Vector2(9, -1)], [12.0, Vector2(3, 4)], [15.0, Vector2(12, 3)], [20.0, Vector2(8, 6)]]},
 	},
 }
 

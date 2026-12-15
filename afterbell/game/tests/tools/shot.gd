@@ -15,6 +15,8 @@ func _ready() -> void:
 		Screen.force("landscape")
 	get_tree().create_timer(float(args.get("timeout", "240"))).timeout.connect(func():
 		push_error("shot timed out"); get_tree().quit(2))
+	if args.has("region"):
+		Region.region_override = str(args.region)
 	var path: String = args.get("scene", "res://scenes/main/main.tscn")
 	var scene: Node
 	if path.ends_with(".gd"):

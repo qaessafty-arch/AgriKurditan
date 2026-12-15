@@ -98,13 +98,23 @@ func build(parent: Node3D) -> Node3D:
 	kit.set_scale(&"floor", 2.6)
 	for h: Array in data.houses:
 		_house(kit, h[0], float(h[1]))
-	_temple(kit, data.temple)
-	_forge(kit, data.forge)
-	_agora(kit, data.agora)
-	_ruins(kit)
-	_watchtower(kit)
-	_sea_gate(kit)
-	_olives(kit)
+	match str(data.get("kit", "greece")):
+		"echo":
+			_lighthouse(kit, data.lighthouse)
+			_echo_stones(kit)
+			_ruins(kit, "drowned_choir", 8, 6.5)
+			_tide_steps(kit)
+			_crystals(kit)
+		_:
+			_temple(kit, data.temple)
+			_forge(kit, data.forge)
+			_agora(kit, data.agora)
+			_ruins(kit, "ruins", 7, 9.0)
+			_watchtower(kit)
+			_sea_gate(kit)
+			_olives(kit)
+	for pd: Dictionary in data.get("portals", []):
+		_waystone(kit, pd)
 	var mi := MeshInstance3D.new()
 	mi.name = "Structures"
 	mi.mesh = kit.commit(mats)
@@ -129,12 +139,20 @@ func _tex(set_name: String, tint: Color) -> StandardMaterial3D:
 	return m
 
 
+## A colour from the region's palette (Greek defaults).
+func _pal(key: String, fallback: Color) -> Color:
+	var p: Dictionary = data.get("palette", {})
+	return Color(p[key]) if p.has(key) else fallback
+
+
 func _make_materials() -> void:
-	mats[&"plaster"] = _tex("plaster", Color(0.95, 0.93, 0.88))
-	mats[&"stone"] = _tex("limestone", Color(0.92, 0.9, 0.84))
-	mats[&"floor"] = _tex("cobble", Color(0.85, 0.82, 0.76))
-	mats[&"marble"] = DimensionBuilder._plain(Color(0.93, 0.91, 0.87), 0.45)
-	mats[&"roof"] = DimensionBuilder._plain(Color(0.68, 0.3, 0.18), 0.75)
+	mats[&"plaster"] = _tex("plaster", _pal("plaster", Color(0.95, 0.93, 0.88)))
+	mats[&"stone"] = _tex("limestone", _pal("stone", Color(0.92, 0.9, 0.84)))
+	mats[&"floor"] = _tex("cobble", _pal("floor", Color(0.85, 0.82, 0.76)))
+	mats[&"marble"] = DimensionBuilder._plain(_pal("marble", Color(0.93, 0.91, 0.87)), 0.45)
+	mats[&"roof"] = DimensionBuilder._plain(_pal("roof", Color(0.68, 0.3, 0.18)), 0.75)
+	mats[&"crystal"] = DimensionBuilder._glow(_pal("glow", Color(0.55, 0.7, 1.0)), 0.9)
+	mats[&"portal"] = DimensionBuilder._glow(_pal("glow", Color(0.55, 0.7, 1.0)), 3.0)
 	mats[&"door"] = DimensionBuilder._plain(Color(0.16, 0.32, 0.5), 0.6)
 	mats[&"wood"] = _tex("wood", Color(0.62, 0.46, 0.3))
 	mats[&"trunk"] = DimensionBuilder._plain(Color(0.32, 0.25, 0.18), 0.9)
@@ -151,10 +169,10 @@ func _terrain() -> void:
 	var half := size * 0.5
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var grass := Color(0.62, 0.66, 0.42)
-	var dry := Color(0.78, 0.7, 0.5)
-	var sand := Color(0.92, 0.85, 0.66)
-	var rock := Color(0.7, 0.68, 0.64)
+	var grass := _pal("grass", Color(0.62, 0.66, 0.42))
+	var dry := _pal("dry", Color(0.78, 0.7, 0.5))
+	var sand := _pal("sand", Color(0.92, 0.85, 0.66))
+	var rock := _pal("rock", Color(0.7, 0.68, 0.64))
 	for zi in n + 1:
 		for xi in n + 1:
 			var x := -half + xi * MESH_STEP
@@ -208,7 +226,8 @@ func _sea() -> void:
 	pm.size = Vector2(900, 900)
 	mi.mesh = pm
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.1, 0.36, 0.55, 0.88)
+	m.albedo_color = _pal("sea", Color(0.1, 0.36, 0.55))
+	m.albedo_color.a = 0.88
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.roughness = 0.08
 	m.metallic = 0.3
@@ -318,11 +337,11 @@ func _agora(kit: MeshKit, at: Vector2) -> void:
 	kit.cylinder(&"floor", b - Vector3(0, 0.25, 0), 7.0, 7.0, 0.3, 28)
 
 
-func _ruins(kit: MeshKit) -> void:
-	var c := area_center("ruins")
-	for i in 7:
-		var a := TAU * i / 7.0
-		var p := c + Vector3(cos(a), 0, sin(a)) * 9.0
+func _ruins(kit: MeshKit, area: String, columns: int, ring: float) -> void:
+	var c := area_center(area)
+	for i in columns:
+		var a := TAU * i / float(columns)
+		var p := c + Vector3(cos(a), 0, sin(a)) * ring
 		p.y = height_at(p.x, p.z)
 		var h := _rng.randf_range(0.8, 4.2)
 		kit.cylinder(&"marble", p - Vector3(0, 0.3, 0), 0.42, 0.38, h + 0.3, 10)
@@ -384,10 +403,91 @@ func _olives(kit: MeshKit) -> void:
 		_cyl_collider(p + Vector3(0, h * 0.5, 0), 0.25, h)
 
 
+# --------------------------------------------------------------------------
+# Echo Realm pieces
+
+## The Lighthouse of Voices: a tapering stone tower with a lantern room.
+## Its light is the "Beacon" the region scene drives.
+func _lighthouse(kit: MeshKit, at: Vector2) -> void:
+	var b := ground(at)
+	kit.cylinder(&"stone", b - Vector3(0, 0.8, 0), 3.0, 2.2, 14.8, 16)
+	kit.cylinder(&"marble", b + Vector3(0, 14.0, 0), 2.9, 2.9, 0.5, 16)
+	for i in 8:
+		var a := TAU * i / 8.0
+		kit.cylinder(&"marble", b + Vector3(cos(a) * 2.0, 14.5, sin(a) * 2.0), 0.12, 0.12, 2.4, 6, false)
+	kit.cylinder(&"crystal", b + Vector3(0, 14.6, 0), 0.9, 0.6, 1.6, 10)
+	kit.pyramid(&"roof", b + Vector3(0, 16.9, 0), 2.6, 2.2)
+	kit.block(&"door", b + Vector3(0, 0, 2.62), Vector3(1.2, 2.2, 0.1))
+	_cyl_collider(b + Vector3(0, 7.0, 0), 2.7, 14.0)
+	var beacon := OmniLight3D.new()
+	beacon.name = "Beacon"
+	beacon.light_color = _pal("glow", Color(0.55, 0.7, 1.0))
+	beacon.light_energy = 0.0
+	beacon.omni_range = 30.0
+	root.add_child(beacon)
+	beacon.position = b + Vector3(0, 15.4, 0)
+
+
+## Standing stones around the settlement, each with a faint glowing band.
+func _echo_stones(kit: MeshKit) -> void:
+	var st: Dictionary = data.settlement
+	var r := float(st.radius) + 3.0
+	for i in 9:
+		var a := TAU * i / 9.0 + 0.2
+		var p := ground(st.center + Vector2(cos(a), sin(a)) * r)
+		var h := _rng.randf_range(2.6, 4.2)
+		kit.block(&"stone", p - Vector3(0, 0.4, 0), Vector3(1.0, h + 0.4, 0.7))
+		kit.block(&"crystal", p + Vector3(0, h * 0.6, 0), Vector3(1.04, 0.12, 0.74))
+		_box_collider(p + Vector3(0, h * 0.5, 0), Vector3(1.0, h, 0.7))
+
+
+## Low terraces climbing out of the surf at the tide steps.
+func _tide_steps(kit: MeshKit) -> void:
+	var c := area_center("tide_steps")
+	for i in 4:
+		var s := Vector3(12.0 - i * 2.6, 0.5, 12.0 - i * 2.6)
+		var p := Vector3(c.x, c.y - 0.3 + i * 0.45, c.z)
+		kit.block(&"stone", p, s)
+		_box_collider(p + Vector3(0, s.y * 0.5, 0), s)
+
+
+## Crystal clusters in the shard field (the realm's trees). Breakable
+## shard crystals are separate (Breakable.crystal).
+func _crystals(kit: MeshKit) -> void:
+	var c := area_center("shard_field")
+	var r := area_radius("shard_field") + 6.0
+	for i in int(data.get("crystals", 18)):
+		var a := _rng.randf() * TAU
+		var d := sqrt(_rng.randf()) * r
+		var p := c + Vector3(cos(a) * d, 0, sin(a) * d)
+		p.y = height_at(p.x, p.z)
+		var h := _rng.randf_range(1.2, 3.2)
+		kit.cylinder(&"crystal", p - Vector3(0, 0.2, 0), 0.35, 0.02, h, 5)
+		kit.cylinder(&"crystal", p + Vector3(0.5, -0.2, 0.2), 0.22, 0.02, h * 0.6, 5)
+		_cyl_collider(p + Vector3(0, h * 0.4, 0), 0.35, h * 0.8)
+
+
+## A waystone: two standing stones and a glowing ring between them, the
+## way to another region. The scene adds the Interactable.
+var waystones := {}   # portal area -> Vector3 (the ring's base)
+
+
+func _waystone(kit: MeshKit, pd: Dictionary) -> void:
+	var c := area_center(str(pd.area))
+	waystones[str(pd.area)] = c
+	for s: float in [-1.0, 1.0]:
+		var p := c + Vector3(s * 1.8, 0, 0)
+		kit.block(&"stone", p - Vector3(0, 0.3, 0), Vector3(0.8, 4.0, 0.8))
+		_box_collider(p + Vector3(0, 1.7, 0), Vector3(0.8, 3.7, 0.8))
+	kit.block(&"stone", c + Vector3(0, 3.7, 0), Vector3(4.6, 0.6, 1.0))
+	kit.block(&"portal", c + Vector3(0, 0.1, 0), Vector3(2.8, 3.5, 0.12))
+	kit.cylinder(&"floor", c - Vector3(0, 0.25, 0), 3.2, 3.2, 0.3, 20)
+
+
 ## Lamps in the settlement: lit at night by the region scene.
 var lamps: Array[OmniLight3D] = []
 
-var _lamp_mat := DimensionBuilder._glow(Color(1.0, 0.72, 0.4), 0.0)
+var _lamp_mat: StandardMaterial3D
 
 
 func set_lamps_lit(on: bool) -> void:
@@ -395,6 +495,8 @@ func set_lamps_lit(on: bool) -> void:
 
 
 func _lamps() -> void:
+	var lamp_c := _pal("lamp", Color(1.0, 0.72, 0.4))
+	_lamp_mat = DimensionBuilder._glow(lamp_c, 0.0)
 	var st: Dictionary = data.settlement
 	for i in 6:
 		var a := TAU * i / 6.0 + 0.3
@@ -417,7 +519,7 @@ func _lamps() -> void:
 		root.add_child(bulb)
 		bulb.position = p + Vector3(0, 2.72, 0)
 		var l := OmniLight3D.new()
-		l.light_color = Color(1.0, 0.7, 0.4)
+		l.light_color = lamp_c
 		l.omni_range = 9.0
 		l.light_energy = 0.0
 		root.add_child(l)

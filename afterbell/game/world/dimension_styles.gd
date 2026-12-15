@@ -31,6 +31,18 @@ const STYLES := {
 		"sun": [-58.0, 150.0], "sun_color": "fff8e6", "sun_energy": 2.0, "exposure": 0.98, "saturation": 1.1,
 		"ambience": "amb_greece",
 	},
+	# The Echo Realm as an open region (Stage 5): a dusk-violet sea of
+	# lost voices. Only RegionBuilder uses it; chapter one's veil keeps its
+	# own builder.
+	"echo": {
+		"layout": "islands", "floor": ["limestone", "8a8ea0"], "wall": ["plaster", "b8bccc"], "accent": "7fa8ff",
+		"props": "columns", "vista": "acropolis", "weather": "motes", "weather_color": "b8d0ff",
+		"zenith": "1c1f4a", "horizon": "8a7fc0", "ground": "10122a", "cloud_cover": 0.35, "cloud_color": "c8c8f0", "cloud_shadow": "5a5880",
+		"stars": 0.35, "nebula": "3a2a6a", "moon_size": 0.0, "sun_tint": "e0e0ff",
+		"fog": "5a5a90", "fog_density": 0.010, "ambient": "9aa2e0", "ambient_energy": 1.3,
+		"sun": [-40.0, 200.0], "sun_color": "d8dcff", "sun_energy": 1.5, "exposure": 1.0, "saturation": 1.0,
+		"ambience": "amb_veil",
+	},
 	"egypt": {
 		"layout": "ground", "floor": ["limestone", "e0c48a"], "wall": ["limestone", "c8a66a"], "accent": "e0b04a",
 		"props": "obelisks", "vista": "pyramids", "weather": "sand", "weather_color": "e8c890",
