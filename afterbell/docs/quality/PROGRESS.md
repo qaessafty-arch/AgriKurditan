@@ -317,3 +317,89 @@ their look.
   tuned per quality level.
 - No occlusion culling. The open island has few large occluders, so the
   benefit would be small for its cost.
+
+## Milestone F: weather, sea, fog and night (audit V2, V3, V4)
+
+**Problems**
+- Rain was particles only, falling straight down.
+- The square terrain edge showed through the transparent sea.
+- There was no shoreline and no horizon.
+- At night the ground away from lamps went black.
+
+**What changed**
+- **Wetness** (`world/weather.gd`, `wetness` in `project.godot`
+  `[shader_globals]`).
+  - It soaks in over 25 s of rain and dries over 70 s. Arriving in rain
+    finds the world already wet.
+  - The terrain darkens and turns glossier, rock and sand most of all.
+  - Puddles form on flat, non-sand ground, with expanding raindrop rings.
+  - Foliage darkens and glistens.
+  - Plaster, stone, cobble, wood and roof materials darken and gloss,
+    and they return exactly to their dry values.
+- **Rain**
+  - The rain slants with the same wind that bends the trees.
+  - The sun's shadows fade to 35% opacity, and the sun dims to 30%.
+  - The sky greys over.
+  - A synthesized rain loop plays (`tools/audiogen/build_weather.py`
+    writes `amb_rain.wav`).
+- **Sea** (`shaders/sea.gdshader`).
+  - The island's heights are baked into a one-texel-per-metre float
+    texture, so the water knows its depth.
+  - It is turquoise and clear over the shallows and deep blue and opaque
+    further out, which hides the terrain mesh edge.
+  - A foam line breathes along the shore.
+  - Two scrolling noise normals make the small waves.
+  - The sea no longer takes shadows, which removes the long square
+    shadows across the water.
+  - No depth-buffer reads and no vertex waves, so it stays mobile-safe.
+- **Horizon** (`shaders/horizon.gdshader`). Nine distant ridges, 260–380 m
+  out and 22–58 m tall, with snow above 38 m. They are hazed toward the
+  fog colour, which follows the time of day.
+- **Height fog** (`Environment.fog_height_density`). A thin mist sits in
+  the low ground. It is thicker at dawn (6:30), lighter at dusk and night,
+  and thicker in rain.
+- **Night**. Part of the ambient light is now a cool moon colour (sky
+  contribution 0.35 at night), so the ground away from lamps reads as
+  moonlit instead of black.
+- **Light**. The afternoon sun is warmer: the warm-to-white blend runs
+  over 70% of the sun's height instead of 45%, as in the owner's
+  reference shots.
+
+**Tests**: `tests/unit/test_zz_weather_world.gd` has 5 tests:
+- the soak and dry timing
+- height fog is thicker at dawn and in rain, and never a wall
+- built materials darken and recover exactly, and glowing ones are left
+  alone
+- the depth map matches the height function and its edge is deep water
+- in the running region: the depth-aware sea, at least 6 far mountains,
+  and rain that wets, falls and softens the light, then clears
+
+The headless renderer keeps no global shader values, so the published
+`wetness` value is only checked under a real renderer.
+
+Full suite: 197 tests, 0 failed.
+
+**Measured** (1280×720, mid quality)
+
+| View | Draws | Triangles |
+|---|---|---|
+| Village day | 239 | 263k |
+| Village in rain | 248 | 263k |
+| Shore | 174 | 168k |
+| Olive grove incursion | 286 | 479k |
+
+All are inside the mid budget.
+
+**Screenshots**: `after/rain.jpg` (wet ground, puddles, overcast light),
+`after/night.jpg` (moonlit ground; compare `before/region_night.jpg`),
+`after/shore.jpg` (shallows, foam line, sun glitter, hazed mountains).
+
+**Not done or known limits**
+- There are no rain splashes on surfaces. The rings in the puddles stand
+  in for them.
+- Thunder and lightning are not wired to rain. `lightning.wav` exists but
+  storms are not a weather type yet.
+- Characters do not get wet.
+- The horizon ridges are flat-shaded low-poly shapes. Up close they would
+  read as geometry; at 260 m and more, in haze, they read as distant
+  peaks.

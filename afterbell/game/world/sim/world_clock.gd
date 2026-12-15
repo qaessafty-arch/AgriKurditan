@@ -43,7 +43,7 @@ static func sun(hour: float) -> Dictionary:
 	var e := sin((hour - 6.0) / 12.0 * PI)          # 1 at noon, -1 at midnight
 	if e > -0.08:
 		var k := clampf(e, 0.0, 1.0)
-		var warm := Color(1.0, 0.62, 0.38).lerp(Color(1.0, 0.97, 0.92), smoothstep(0.0, 0.45, k))
+		var warm := Color(1.0, 0.6, 0.36).lerp(Color(1.0, 0.95, 0.88), smoothstep(0.0, 0.7, k))
 		return {"elevation": lerpf(6.0, 68.0, k), "energy": lerpf(0.35, 1.5, k), "color": warm,
 			"ambient": lerpf(0.35, 1.0, k), "night": false}
 	var m := clampf(-e, 0.0, 1.0)

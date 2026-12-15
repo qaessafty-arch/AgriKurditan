@@ -15,6 +15,7 @@ uniform float flutter = 0.04;        // fast leaf shiver
 uniform float wind = 1.0;            // 0 calm .. 1 breeze .. 2 storm
 uniform vec2 wind_dir = vec2(0.8, 0.6);
 uniform float roughness_v = 0.92;
+global uniform float wetness;
 
 // Per-instance tint (MultiMesh custom data), so variants share one draw.
 varying vec3 v_tint;
@@ -38,11 +39,12 @@ void vertex() {
 
 void fragment() {
 	vec4 c = texture(albedo_tex, UV);
-	ALBEDO = c.rgb * tint.rgb * v_tint;
+	// Rain (milestone F) darkens leaves and bark and makes them glisten.
+	ALBEDO = c.rgb * tint.rgb * v_tint * mix(1.0, 0.72, wetness);
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
-	ROUGHNESS = roughness_v;
-	SPECULAR = 0.25;
+	ROUGHNESS = mix(roughness_v, 0.42, wetness);
+	SPECULAR = mix(0.25, 0.5, wetness);
 	// Leaves lit from behind glow a little instead of going black.
 	BACKLIGHT = vec3(0.18, 0.2, 0.1) * tint.rgb;
 }
