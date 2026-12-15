@@ -69,6 +69,7 @@ var toll := 0.0                       # ultimate gauge, 0..TOLL_MAX
 var _powers := {}                     # id -> Ability (pulse included)
 var team: StringName = &"player"
 var interaction: InteractionDetector
+var traversal := PlayerTraversal.new(self)   # swimming and climbing
 var titan: TitanController
 var camera_yaw := 0.0                 # set by the camera rig every frame
 var input_enabled := true
@@ -220,7 +221,13 @@ func wish_direction() -> Vector3:
 
 
 func is_sprinting() -> bool:
-	if not is_on_floor() or stats.exhausted:
+	return is_on_floor() and sprint_held()
+
+
+## Sprint is held (or toggled on touch) with the stick pushed, whether or
+## not the feet are on the ground (swimming uses this).
+func sprint_held() -> bool:
+	if stats.exhausted:
 		return false
 	var held := input_enabled and (Input.is_action_pressed(InputActions.SPRINT) or sprint_toggled)
 	return held and move_input().length() > 0.3
@@ -248,7 +255,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(InputActions.JUMP):
 		request_jump()
-	elif event.is_action_pressed(InputActions.DODGE):
+		return
+	if traversal.busy():
+		_traversal_input(event)
+		return
+	if event.is_action_pressed(InputActions.DODGE):
 		request_dodge()
 	elif event.is_action_pressed(InputActions.BLINK):
 		blink.try_activate()
@@ -281,6 +292,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				combat.request_attack()
 			else:
 				combat.release_attack()
+
+
+## Swimming or climbing: only the quick item works (jump is handled above).
+func _traversal_input(event: InputEvent) -> void:
+	if event.is_action_pressed(InputActions.ITEM):
+		use_quick_item()
 
 
 ## While giant: attack punches, power stomps, power 2 throws a boulder;
@@ -327,7 +344,7 @@ func request_jump() -> void:
 
 
 func request_dodge() -> bool:
-	if _dodge_time > 0.0 or not is_on_floor() or not input_enabled or titan.is_giant():
+	if _dodge_time > 0.0 or not is_on_floor() or not input_enabled or titan.is_giant() or traversal.busy():
 		return false
 	if _busy > 0.0 and not combat.is_attacking():
 		return false   # dodge cancels attacks, not stagger
@@ -365,6 +382,12 @@ func _physics_process(delta: float) -> void:
 	_coyote = COYOTE_TIME if on_floor else maxf(0.0, _coyote - delta)
 
 	var wish := wish_direction()
+	if traversal.step(delta, wish, on_floor):
+		_dodge_time = 0.0
+		_air_peak_speed = 0.0
+		_was_on_floor = false
+		model.rotation.y = atan2(facing.x, facing.z)
+		return
 	var speed := 0.0
 	if wish.length() > 0.01:
 		var mag := wish.length()

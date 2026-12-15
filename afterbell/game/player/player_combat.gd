@@ -140,7 +140,7 @@ func on_dodge() -> void:
 
 
 func request_attack() -> void:
-	if not player.input_enabled or player.stats.is_down():
+	if not player.input_enabled or player.stats.is_down() or player.traversal.busy():
 		return
 	if charging:   # a fresh press means the button was let go: keep the chain going
 		charging = false

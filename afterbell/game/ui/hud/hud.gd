@@ -448,7 +448,7 @@ func _on_ability_failed(id: StringName, reason: String) -> void:
 			Sfx.play_ui(&"fail", -8.0)
 			return
 		var why := {"energy": "Not enough energy", "no_target": "No enemy in reach", "charging": "The Toll is still charging",
-			"blocked": "Something is in the way", "no_blade": "Needs a blade", "empty": "No power in that slot", "air": "Needs solid ground"}
+			"blocked": "Something is in the way", "no_blade": "Needs a blade", "empty": "No power in that slot", "air": "Needs solid ground", "busy": "Not while swimming or climbing"}
 		if why.has(reason):
 			toast(why[reason])
 			Sfx.play_ui(&"fail", -8.0)

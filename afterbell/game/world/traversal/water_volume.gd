@@ -1,0 +1,51 @@
+class_name WaterVolume
+extends Area3D
+## Swimmable water: a box whose top face is the surface. The player swims
+## once the water is chest deep (Player.traversal reads `surface`).
+
+var surface := 0.0
+
+
+## A box of water `size` wide/deep, its top at `center.y + size.y / 2`.
+static func make(center: Vector3, size: Vector3, visible_surface := true, color := Color(0.2, 0.32, 0.4, 0.7)) -> WaterVolume:
+	var w := WaterVolume.new()
+	w.position = center
+	var cs := CollisionShape3D.new()
+	var b := BoxShape3D.new()
+	b.size = size
+	cs.shape = b
+	w.add_child(cs)
+	w.set_meta("size", size)
+	if visible_surface:
+		var mi := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(size.x, size.z)
+		mi.mesh = pm
+		mi.position.y = size.y * 0.5 - 0.02
+		var m := StandardMaterial3D.new()
+		m.albedo_color = color
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.roughness = 0.05
+		m.metallic = 0.2
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		w.add_child(mi)
+	return w
+
+
+func _init() -> void:
+	collision_layer = 0
+	collision_mask = 2      # player body layer
+	monitoring = true
+	monitorable = false
+
+
+func _ready() -> void:
+	surface = global_position.y + (get_meta("size", Vector3.ONE) as Vector3).y * 0.5
+	body_entered.connect(func(b: Node3D) -> void:
+		if b is Player:
+			(b as Player).traversal.enter_water(self))
+	body_exited.connect(func(b: Node3D) -> void:
+		if b is Player:
+			(b as Player).traversal.leave_water(self))

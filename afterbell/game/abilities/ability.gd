@@ -28,6 +28,8 @@ func can_use() -> bool:
 func try_activate() -> bool:
 	if not unlocked:
 		return _fail("locked")
+	if player and player.traversal.busy():
+		return _fail("busy")
 	if cooldown_left > 0.0:
 		return _fail("cooldown")
 	if not player.stats.can_spend_energy(energy_cost):
