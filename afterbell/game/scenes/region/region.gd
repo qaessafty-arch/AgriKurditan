@@ -1187,7 +1187,7 @@ func _on_player_downed() -> void:
 	hud.release_all()
 	Campaign.deaths += 1
 	hud.toast("You wake at the shrine", 2.5)
-	await get_tree().create_timer(1.1, true, false, true).timeout
+	await get_tree().create_timer(1.8, true, false, true).timeout
 	overlay.play(Color(0.3, 0.3, 0.5), 1.2)
 	await overlay.midpoint
 	director._holders.clear()
@@ -1196,7 +1196,7 @@ func _on_player_downed() -> void:
 	player.velocity = Vector3.ZERO
 	player.last_safe_position = builder.spawn
 	player.stats.heal_full()
-	player.animator.stop_action()
+	player.revive()
 	rig.snap()
 	player.input_enabled = true
 
@@ -1345,6 +1345,10 @@ func shot_setup(args: Dictionary) -> void:
 		# which way the player faces, in the same degrees as --yaw
 		var fa := deg_to_rad(float(args["face"]))
 		player.facing = Vector3(-sin(fa), 0, -cos(fa))
+	if args.has("downed"):
+		# the death fall, held (the scene's revive is not run)
+		player.dead = true
+		player.animator.play_death()
 	if args.has("bestiary"):
 		for id: String in ["grunt", "brute", "caster", "talos", "humbaba", "hollow_hound"]:
 			Campaign.record_kill(id)

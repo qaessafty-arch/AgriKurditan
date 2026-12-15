@@ -27,6 +27,9 @@ const JUMP_VELOCITY := 7.0
 const COYOTE_TIME := 0.12
 const JUMP_BUFFER := 0.15
 const DODGE_SPEED := 8.5
+const LAND_SOFT := 5.0        # m/s of fall before a landing makes a sound
+const LAND_HARD := 9.0        # the knees take it: a short stop
+const LAND_HARD_MAX := 16.0
 const DODGE_TIME := 0.45
 const DODGE_STAMINA := 18.0
 const SPRINT_STAMINA_PER_S := 16.0
@@ -82,6 +85,10 @@ var _air_peak_speed := 0.0
 var _safe_timer := 0.0
 var _body_shape: CollisionShape3D
 var _busy := 0.0                      # seconds of locked movement (casting etc.)
+## Down: the death clip plays and the body stays where it fell until the
+## scene calls revive().
+var dead := false
+var _step_i := 0
 
 
 func _ready() -> void:
@@ -130,6 +137,7 @@ func _ready() -> void:
 	add_child(titan)
 	titan.setup(self, _body_shape)
 	combat.landed_hit.connect(func(_t: Node3D, _h: Hit) -> void: add_toll(TOLL_PER_HIT))
+	combat.downed.connect(_on_downed)
 	apply_campaign()
 	Campaign.loadout_changed.connect(apply_campaign)
 
@@ -323,6 +331,13 @@ func request_dodge() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if dead:
+		velocity.x = move_toward(velocity.x, 0.0, DECEL * delta)
+		velocity.z = move_toward(velocity.z, 0.0, DECEL * delta)
+		if not is_on_floor():
+			velocity.y -= GRAVITY * delta
+		move_and_slide()
+		return
 	_busy = maxf(0.0, _busy - delta)
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	var on_floor := is_on_floor()
@@ -372,6 +387,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and not _was_on_floor:
 		landed.emit(-_air_peak_speed)
 		animator.on_land(-_air_peak_speed)
+		_land_weight(-_air_peak_speed)
 		_air_peak_speed = 0.0
 	_was_on_floor = is_on_floor()
 	model.rotation.y = atan2(facing.x, facing.z)
@@ -400,6 +416,41 @@ func _track_safe_ground(delta: float) -> void:
 			break
 	if ok:
 		last_safe_position = global_position
+
+
+## Landing has weight: a thud and a puff of dust from a real drop, and from
+## a high one the knees take it (a short stop, a camera jolt, a haptic).
+func _land_weight(fall: float) -> void:
+	if titan.is_giant() or fall < LAND_SOFT:
+		return
+	var k := clampf((fall - LAND_SOFT) / (LAND_HARD_MAX - LAND_SOFT), 0.0, 1.0)
+	_step_i += 1
+	Sfx.play_at(StringName("step_%d" % (_step_i % 4)), global_position, lerpf(-6.0, 2.0, k), lerpf(0.9, 0.65, k))
+	if get_parent():
+		VFX.dust(get_parent(), global_position, lerpf(0.35, 0.8, k), Color(0.5, 0.46, 0.38))
+	Events.camera_shake_requested.emit(lerpf(0.04, 0.35, k))
+	if fall >= LAND_HARD:
+		_busy = maxf(_busy, lerpf(0.18, 0.45, k))
+		Events.haptic_requested.emit("light" if k < 0.6 else "medium")
+
+
+func _on_downed() -> void:
+	if dead:
+		return
+	dead = true
+	_dodge_time = 0.0
+	_busy = 0.0
+	animator.play_death()
+	Events.camera_shake_requested.emit(0.3)
+	Events.haptic_requested.emit("medium")
+
+
+## Back on their feet after being downed (the scene has moved them).
+func revive() -> void:
+	dead = false
+	_busy = 0.6
+	velocity = Vector3.ZERO
+	animator.revive()
 
 
 func respawn() -> void:

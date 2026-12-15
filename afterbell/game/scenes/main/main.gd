@@ -57,9 +57,6 @@ func _ready() -> void:
 	player.last_safe_position = SPAWN
 	DimensionManager.set_shared(player)
 	player.blink.blinked.connect(_on_blinked)
-	player.landed.connect(func(fall: float) -> void:
-		if fall > 4.0:
-			Sfx.play_at(&"step_%d" % (_step_i % 4), player.global_position, -4.0, 0.8))
 	player.respawned.connect(func() -> void:
 		rig.snap()
 		hud.toast("The ground gave way"))
@@ -315,7 +312,7 @@ func _on_player_downed() -> void:
 	player.input_enabled = false
 	hud.release_all()
 	hud.toast("The Veil pulls you back", 2.5)
-	await get_tree().create_timer(1.1, true, false, true).timeout
+	await get_tree().create_timer(1.8, true, false, true).timeout
 	overlay.play(Color(0.5, 0.3, 0.8), 1.2)
 	await overlay.midpoint
 	for h in get_tree().get_nodes_in_group(&"hollow"):
@@ -327,7 +324,7 @@ func _on_player_downed() -> void:
 	player.last_safe_position = spot
 	player.facing = Vector3.BACK if dims.current == &"veil" else Vector3.FORWARD
 	player.stats.heal_full()
-	player.animator.stop_action()
+	player.revive()
 	rig.snap()
 	player.input_enabled = true
 

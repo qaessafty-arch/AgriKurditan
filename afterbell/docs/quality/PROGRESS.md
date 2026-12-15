@@ -558,3 +558,61 @@ crack), same place and light.
 - There is no Titan-specific animation; it uses the player's clips at
   3.2× scale with slower playback.
 - Dust is not tinted by the ground it lands on (grass, sand, cobble).
+
+## Milestone I: the finished player
+
+**What changed**
+- **Feet hold the ground** (`PlayerAnimator.stride_rate`). Each clip's
+  ground speed was measured from the planted ball of the foot: Walk 1.0,
+  Jog_Fwd 6.1, Sprint 9.2 m/s. The game moves at 1.8–2.2 (walk), 4.6
+  (jog) and 7.2 (sprint) m/s. The locomotion speed scale is now set so
+  the planted foot keeps pace with the ground. The old scale was a rough
+  ratio that let the jog skate and the sprint moonwalk. A walk is capped
+  at 1.6× so it doesn't scurry, so a little slide is left at walking
+  pace.
+- **Death and recovery.** A "life" transition sits at the top of the
+  animation tree. When downed, the player plays the Death01 fall and
+  stays down: no movement, no actions, gravity still applies, with a
+  camera jolt and a haptic. The region, chapter and Veil scenes now call
+  `player.revive()` once they have moved and healed the player. The body
+  gets up through a slow crouch, the landing clip played at 0.75. The
+  first wait is now 1.8 s (was 1.1 s), so the fall can finish.
+- **Landing weight** (`Player._land_weight`). Landings were previously
+  a step sound played by each scene. Now any landing faster than 5 m/s
+  thuds (louder and lower the harder it is) and puffs dust. Above
+  9 m/s the knees take it: a short stop (0.18–0.45 s), a camera jolt
+  and a haptic. A hop makes no fuss.
+- Screenshot option `--downed` holds the death pose.
+
+**Tests**: `tests/unit/test_zz_player_finish.gd` has 4 tests:
+- the stride rate times each clip's ground speed gives the game's speed,
+  and stays within its limits
+- the planted foot's slide, measured on a flat test floor with the
+  fitted rate and with the clip at its own pace (same method, same
+  ground), must be lower with the fitted rate and under 0.6, 0.4 and
+  0.8 m/s for walk, jog and sprint
+- downed: the death clip plays, the player stays down and still, and
+  the scene revives them into control
+- a 7 m drop jolts the camera, raises dust and stops the player briefly;
+  a hop does none of that
+
+Full suite: 213 tests, 0 failed, no script errors.
+
+**Measured**: median slide of the planted foot, m/s, on flat ground
+
+| Gait | Clip at its own pace | Fitted rate |
+|---|---|---|
+| Walk (2.07 m/s) | 0.95 | 0.51 |
+| Jog (4.6 m/s) | 1.53 | 0.19 |
+| Sprint (7.2 m/s) | 2.00 | 0.40 |
+
+**Screenshots**: `after/player_downed_before.jpg` (before this
+milestone being downed left the body standing; this is that pose) and
+`after/player_downed_after.jpg` (the death fall, held).
+
+**Not done or known limits**
+- There is no foot IK. On slopes and steps the feet still float or sink
+  a little, because the clips are authored for flat ground.
+- There is one death clip and no hit-direction reactions. There are no
+  stagger or knock-down clips for heavy hits.
+- The walk keeps about 0.5 m/s of slide because of the 1.6× cap.
