@@ -59,6 +59,9 @@ var _sun: DirectionalLight3D
 var _rain: GPUParticles3D
 var _area := ""
 var _weather := ""
+## Forces the weather (screenshots and tests); "" follows the clock.
+var weather_override := ""
+var _rain_audio: AudioStreamPlayer
 var _phase := ""
 var _hour_int := -1
 var _talking := false
@@ -185,28 +188,56 @@ func _apply_time(force := false) -> void:
 	var h := hour()
 	var sun := WorldClock.sun(h)
 	var night: bool = sun.night
-	_weather = WorldClock.weather_at(day(), h, int(data.seed))
+	var was := _weather
+	_weather = weather_override if weather_override != "" else WorldClock.weather_at(day(), h, int(data.seed))
 	var cloudy := _weather != "clear"
+	if force or was == "":
+		# Arriving in rain finds the ground already wet.
+		Weather.set_wetness(1.0 if _weather == "rain" else 0.0)
+		builder.set_wetness(Weather.wetness)
 	_sun.rotation_degrees = Vector3(-float(sun.elevation), 150.0 if not night else 320.0, 0)
 	_sun.light_color = sun.color
-	_sun.light_energy = float(sun.energy) * (0.55 if cloudy else 1.0) * float(_base.sun_energy) / 1.5
+	_sun.light_energy = float(sun.energy) * {"rain": 0.3, "cloudy": 0.55}.get(_weather, 1.0) * float(_base.sun_energy) / 1.5
 	var k := clampf(float(sun.ambient), 0.0, 1.0)
+	# Overcast light is soft: rain and cloud fade the sun's shadows.
+	_sun.shadow_opacity = {"rain": 0.35, "cloudy": 0.7}.get(_weather, 1.0)
 	# night_floor: how much ambient light the region keeps at night (the
 	# Echo Realm glows faintly; Greece is dark)
-	_env.ambient_light_energy = float(_base.ambient) * lerpf(float(data.get("night_floor", 0.12)), 1.0, k)
+	_env.ambient_light_energy = float(_base.ambient) * lerpf(float(data.get("night_floor", 0.12)), 1.0, k) * (1.3 if _weather == "rain" else 1.0)
 	_env.tonemap_exposure = float(_base.exposure) * lerpf(0.6, 1.0, k)
 	_env.background_energy_multiplier = lerpf(0.25, 1.0, k)
 	_env.fog_light_color = (_base.fog as Color).lerp(Color(0.06, 0.08, 0.14), 1.0 - k)
+	if cloudy:
+		_env.fog_light_color = _env.fog_light_color.lerp(Color(0.55, 0.58, 0.62) * lerpf(0.2, 1.0, k), 0.45)
+	# Milestone F: moonlight. At night the sky is too dark to light the
+	# ground on its own, so part of the ambient is a cool moon colour.
+	_env.ambient_light_color = Color(0.4, 0.48, 0.7)
+	_env.ambient_light_sky_contribution = lerpf(0.35, 1.0, smoothstep(0.2, 0.6, k))
+	# Height fog: mist in the low ground at dawn and in rain.
+	_env.fog_height = Weather.FOG_HEIGHT + builder.SETTLE_HEIGHT
+	_env.fog_height_density = Weather.height_fog(h, _weather)
+	if builder.horizon_material:
+		builder.horizon_material.set_shader_parameter("haze", _env.fog_light_color)
+	if _rain_audio:
+		var want := _weather == "rain"
+		if want and not _rain_audio.playing:
+			_rain_audio.play()
+		elif not want and _rain_audio.playing:
+			_rain_audio.stop()
 	if _sky:
 		var night_zen := Color(0.02, 0.03, 0.08)
 		var night_hor := Color(0.08, 0.1, 0.18)
 		var dusk := Color(0.95, 0.55, 0.35)
 		var hor := (_base.horizon as Color).lerp(dusk, 0.6 * (1.0 - smoothstep(0.0, 0.5, k))) if not night else night_hor
-		_sky.set_shader_parameter("zenith", (_base.zenith as Color).lerp(night_zen, 1.0 - k))
+		var zen := (_base.zenith as Color).lerp(night_zen, 1.0 - k)
+		if _weather == "rain":
+			zen = zen.lerp(Color(0.42, 0.45, 0.5) * lerpf(0.15, 1.0, k), 0.75)
+			hor = hor.lerp(Color(0.62, 0.64, 0.67) * lerpf(0.15, 1.0, k), 0.6)
+		_sky.set_shader_parameter("zenith", zen)
 		_sky.set_shader_parameter("horizon", hor)
 		_sky.set_shader_parameter("stars", 0.9 if night else 0.0)
 		_sky.set_shader_parameter("moon_size", 0.0008 if night else 0.0)
-		_sky.set_shader_parameter("cloud_cover", clampf(float(_base.cloud) + (0.45 if cloudy else 0.0), 0.0, 1.0))
+		_sky.set_shader_parameter("cloud_cover", 1.0 if _weather == "rain" else clampf(float(_base.cloud) + (0.45 if cloudy else 0.0), 0.0, 1.0))
 	if _rain:
 		_rain.emitting = _weather == "rain"
 	Foliage.set_wind({"rain": 2.2, "clear": 0.8}.get(_weather, 1.3), Vector2(0.8, 0.6))
@@ -250,9 +281,10 @@ func _make_rain() -> void:
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = Vector3(18, 4, 18)
-	pm.direction = Vector3.DOWN
-	pm.spread = 6.0
-	pm.gravity = Vector3(0, -30, 0)
+	# Slanted with the wind that bends the trees (Foliage wind direction).
+	pm.direction = Vector3(0.22, -1.0, 0.16).normalized()
+	pm.spread = 4.0
+	pm.gravity = Vector3(3.5, -30, 2.6)
 	pm.initial_velocity_min = 14.0
 	pm.initial_velocity_max = 18.0
 	p.process_material = pm
@@ -267,6 +299,12 @@ func _make_rain() -> void:
 	p.emitting = false
 	add_child(p)
 	_rain = p
+	_rain_audio = AudioStreamPlayer.new()
+	_rain_audio.name = "RainAudio"
+	_rain_audio.bus = &"SFX"
+	_rain_audio.stream = Sfx.stream(&"amb_rain")
+	_rain_audio.volume_db = -8.0
+	add_child(_rain_audio)
 
 
 func _start_audio() -> void:
@@ -1175,6 +1213,9 @@ func _process(delta: float) -> void:
 		_apply_time()
 	if _rain and player:
 		_rain.global_position = player.global_position + Vector3.UP * 8.0
+	var w0 := Weather.wetness
+	if absf(Weather.step(_weather == "rain", delta) - w0) > 0.0 or Engine.get_process_frames() % 30 == 0:
+		builder.set_wetness(Weather.wetness)
 	_event_tick -= delta
 	if _event_tick <= 0.0 and player and not _talking:
 		_event_tick = 0.5
@@ -1205,6 +1246,9 @@ func shot_setup(args: Dictionary) -> void:
 	hud.dialogue.visible = false
 	player.input_enabled = true
 	clock_running = false
+	if args.has("weather"):
+		weather_override = str(args.weather)
+		_apply_time(true)
 	if args.has("hour"):
 		set_time(float(args.hour))
 	if args.has("at"):

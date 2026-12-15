@@ -20,6 +20,10 @@ var spawn_facing := Vector3.FORWARD
 var gate_pos := Vector3.ZERO
 var _flat: Array = []            # [Vector2 center, radius, height]
 var _rng := RandomNumberGenerator.new()
+var sea_material: ShaderMaterial
+var horizon_material: ShaderMaterial
+## Dry albedo colour and roughness of the built materials, for wetness.
+var _dry := {}
 
 
 func _init(p_data: Dictionary) -> void:
@@ -92,6 +96,7 @@ func build(parent: Node3D) -> Node3D:
 	_make_materials()
 	_terrain()
 	_sea()
+	_horizon()
 	var kit := MeshKit.new()
 	kit.set_scale(&"plaster", 2.2)
 	kit.set_scale(&"stone", 2.4)
@@ -212,6 +217,14 @@ func _terrain() -> void:
 	m.set_shader_parameter("rock_tint", rock)
 	m.set_shader_parameter("sand_tint", sand)
 	m.set_shader_parameter("sea_level", SEA_LEVEL)
+	var pn := NoiseTexture2D.new()
+	pn.seamless = true
+	pn.width = 256
+	pn.height = 256
+	pn.noise = FastNoiseLite.new()
+	(pn.noise as FastNoiseLite).seed = int(data.seed) + 3
+	(pn.noise as FastNoiseLite).frequency = 0.035
+	m.set_shader_parameter("puddle_noise", pn)
 	mi.material_override = m
 	root.add_child(mi)
 	# Collision: one-metre heightmap from the same function.
@@ -230,22 +243,114 @@ func _terrain() -> void:
 	body.add_child(cs)
 
 
+## The sea: a large plane whose shader knows the island's depth from a
+## baked height map (shaders/sea.gdshader), for shallows, a shore foam line
+## and an opaque deep that hides the terrain mesh's square edge.
 func _sea() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Sea"
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(900, 900)
 	mi.mesh = pm
-	var m := StandardMaterial3D.new()
-	m.albedo_color = _pal("sea", Color(0.1, 0.36, 0.55))
-	m.albedo_color.a = 0.88
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 0.08
-	m.metallic = 0.3
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/sea.gdshader")
+	var deep := _pal("sea", Color(0.1, 0.36, 0.55))
+	m.set_shader_parameter("deep", deep.darkened(0.25))
+	m.set_shader_parameter("shallow", deep.lerp(Color(0.25, 0.75, 0.7), 0.55))
+	m.set_shader_parameter("height_map", height_texture())
+	m.set_shader_parameter("map_size", float(data.size))
+	var wn := NoiseTexture2D.new()
+	wn.seamless = true
+	wn.as_normal_map = true
+	wn.bump_strength = 6.0
+	wn.width = 256
+	wn.height = 256
+	wn.noise = FastNoiseLite.new()
+	(wn.noise as FastNoiseLite).frequency = 0.03
+	m.set_shader_parameter("wave_nrm", wn)
+	var fn := NoiseTexture2D.new()
+	fn.seamless = true
+	fn.width = 128
+	fn.height = 128
+	fn.noise = FastNoiseLite.new()
+	(fn.noise as FastNoiseLite).frequency = 0.06
+	m.set_shader_parameter("foam_noise", fn)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position.y = SEA_LEVEL
 	root.add_child(mi)
+	sea_material = m
+
+
+## The island heights on the same grid as the terrain, as a float texture
+## (one texel per metre) for the sea shader.
+func height_texture() -> ImageTexture:
+	var size: float = data.size
+	var w := int(size) + 1
+	var half := size * 0.5
+	var img := Image.create_empty(w, w, false, Image.FORMAT_RF)
+	for zi in w:
+		for xi in w:
+			img.set_pixel(xi, zi, Color(height_at(-half + xi * size / (w - 1), -half + zi * size / (w - 1)), 0, 0))
+	return ImageTexture.create_from_image(img)
+
+
+## Distant islands on the horizon for depth: low, flat-shaded ridges far
+## past the playable area, hazed by their own shader (horizon.gdshader).
+func _horizon() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(data.seed) + 31
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/horizon.gdshader")
+	mat.set_shader_parameter("rock", _pal("rock", Color(0.7, 0.68, 0.64)).darkened(0.6))
+	horizon_material = mat
+	var count := 9
+	for i in count:
+		var ang := TAU * (float(i) + rng.randf_range(0.1, 0.8)) / float(count)
+		var dist := rng.randf_range(260.0, 380.0)
+		var mi := MeshInstance3D.new()
+		mi.name = "HorizonIsland%d" % i
+		mi.mesh = _ridge_mesh(rng, rng.randf_range(70.0, 150.0), rng.randf_range(22.0, 58.0))
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = Vector3(cos(ang) * dist, SEA_LEVEL - 1.0, sin(ang) * dist)
+		mi.rotation.y = -ang + PI * 0.5
+		root.add_child(mi)
+
+
+## A long, low island ridge: a grid along its length with a noisy crest.
+static func _ridge_mesh(rng: RandomNumberGenerator, length: float, peak: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nx := 22
+	var nz := 4
+	var n := FastNoiseLite.new()
+	n.seed = rng.randi()
+	n.frequency = 0.08
+	var pts := []
+	for zi in nz + 1:
+		var row := []
+		var fz := float(zi) / nz * 2.0 - 1.0
+		for xi in nx + 1:
+			var fx := float(xi) / nx * 2.0 - 1.0
+			var crest := pow(1.0 - absf(fx), 1.4) * (0.55 + 0.75 * absf(n.get_noise_1d(xi * 4.0)))
+			var h := peak * crest * (1.0 - absf(fz))
+			if zi == 0 or zi == nz or xi == 0 or xi == nx:
+				h = -2.0
+			row.append(Vector3(fx * length * 0.5, h, fz * length * 0.18 * (1.0 - fx * fx * 0.5)))
+		pts.append(row)
+	for zi in nz:
+		for xi in nx:
+			var a: Vector3 = pts[zi][xi]
+			var b: Vector3 = pts[zi][xi + 1]
+			var c: Vector3 = pts[zi + 1][xi]
+			var d: Vector3 = pts[zi + 1][xi + 1]
+			for tri in [[a, c, b], [b, c, d]]:
+				var nrm: Vector3 = ((tri[1] as Vector3) - (tri[0] as Vector3)).cross((tri[2] as Vector3) - (tri[0] as Vector3)).normalized()
+				for v: Vector3 in tri:
+					st.set_normal(nrm)
+					st.add_vertex(v)
+	return st.commit()
 
 
 func _box_collider(center: Vector3, size: Vector3, yaw := 0.0) -> void:
@@ -720,6 +825,17 @@ func _waystone(kit: MeshKit, pd: Dictionary) -> void:
 var lamps: Array[OmniLight3D] = []
 
 var _lamp_mat: StandardMaterial3D
+
+
+## Darkens and glosses the built materials for rain (milestone F).
+func set_wetness(w: float) -> void:
+	for k in mats:
+		var m := mats[k] as BaseMaterial3D
+		if m == null or m.emission_enabled:
+			continue
+		if not _dry.has(k):
+			_dry[k] = [m.albedo_color, m.roughness]
+		Weather.wet_material(m, _dry[k], w)
 
 
 func set_lamps_lit(on: bool) -> void:
