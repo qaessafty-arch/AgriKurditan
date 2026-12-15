@@ -932,6 +932,9 @@ func _open_loadout() -> void:
 	root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	layer.add_child(root)
 	loadout = LoadoutPanel.new()
+	loadout.map_region = region_id
+	loadout.map_player = Vector2(player.global_position.x, player.global_position.z)
+	loadout.map_facing = Vector2(player.facing.x, player.facing.z)
 	loadout.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var m := 16.0 if Screen.is_portrait() else 50.0
 	loadout.offset_left = m
@@ -1022,6 +1025,16 @@ func shot_setup(args: Dictionary) -> void:
 		pause_menu._open_bestiary()
 		await get_tree().process_frame
 		(pause_menu.bestiary.rows["brute"] as Button).pressed.emit()
+	if args.has("loadout_tab"):
+		Campaign.titans.assign(["stone"])
+		Campaign.quests.start("q_talos_gate")
+		Campaign.quests.start("q_lost_flock")
+		_toggle_pause()
+		_open_loadout()
+		await get_tree().process_frame
+		for i in loadout._tabs.get_tab_count():
+			if str(loadout._tabs.get_child(i).name).to_lower() == str(args.loadout_tab):
+				loadout._tabs.current_tab = i
 	if args.has("colossus"):
 		Campaign.titans.assign(["stone"])
 		var b := spawn_colossus()

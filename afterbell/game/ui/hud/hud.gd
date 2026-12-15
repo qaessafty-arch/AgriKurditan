@@ -16,6 +16,11 @@ signal pause_pressed
 signal sprint_toggled(on: bool)
 
 const ROTATION_INPUT_BLOCK_MS := 350
+## Layout id -> Icons name. Interact keeps a text label (it names the
+## action: TALK, OPEN, READ).
+const ICONS := {"sprint": "sprint", "dodge": "dodge", "blink": "blink", "jump": "jump",
+	"attack": "strike", "power": "pulse", "guard": "guard", "lock": "lock", "power2": "spark",
+	"ult": "toll", "titan": "titan", "pause": "pause"}
 
 var joystick: TouchJoystick
 var look: TouchLookArea
@@ -100,7 +105,7 @@ func _ready() -> void:
 	# Titan: hold to rise (the press/release reach TitanController through
 	# the input action, which times the hold).
 	btn_titan = _button("titan", InputActions.TITAN, "tap", "TITAN", Color("a07a3a"))
-	btn_pause = _button("pause", &"", "tap", "II", Color("2a2a3a"))
+	btn_pause = _button("pause", &"", "tap", "", Color("2a2a3a"))
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
 	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_pause]
@@ -170,6 +175,7 @@ func _button(id: String, action: StringName, mode: String, text: String, accent:
 	b.mode = mode
 	b.text = text
 	b.accent = accent
+	b.icon_name = ICONS.get(id, "")
 	return b
 
 
@@ -448,12 +454,18 @@ func _show_titan_controls(giant: bool) -> void:
 		btn_attack.text = "PUNCH"
 		btn_power.text = "STOMP"
 		btn_power2.text = "BOULDER"
+		btn_attack.icon_name = "punch"
+		btn_power.icon_name = "stomp"
+		btn_power2.icon_name = "boulder"
 		btn_power2.visible = Settings.touch_controls_visible()
 		for b: TouchButton in [btn_attack, btn_power, btn_power2]:
 			b.accent = Color("a07a3a")
 			b.queue_redraw()
 	else:
 		btn_attack.text = "STRIKE"
+		btn_attack.icon_name = "strike"
+		btn_power.icon_name = "pulse"
+		btn_power2.icon_name = "spark"
 		btn_attack.accent = Color("b0463a")
 		btn_attack.queue_redraw()
 		_on_slots()

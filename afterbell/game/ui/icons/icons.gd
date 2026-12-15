@@ -1,0 +1,76 @@
+class_name Icons
+extends RefCounted
+## The game's icon family: hand-drawn 24x24 SVG line icons, rasterised at
+## runtime at the exact pixel size each control asks for, so they stay sharp
+## on every screen density. White strokes; callers tint with modulate.
+## Original artwork made for this project (no third-party icon set).
+
+const _HEAD := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"%s\" stroke-linecap=\"round\" stroke-linejoin=\"round\">"
+
+const PATHS := {
+	# --- combat actions ---
+	"strike": "<path d=\"M5 19 19 5\"/><path d=\"M14.5 5H19v4.5\"/><path d=\"M4 14l6 6\"/><path d=\"M3 21l2-2\"/>",
+	"dodge": "<path d=\"M4 6l6 6-6 6\"/><path d=\"M11 6l6 6-6 6\"/><path d=\"M20 5v14\"/>",
+	"jump": "<path d=\"M12 18V4\"/><path d=\"M6 10l6-6 6 6\"/><path d=\"M5 21h14\"/>",
+	"guard": "<path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M12 7v10\"/>",
+	"blink": "<path d=\"M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z\"/>",
+	"pulse": "<circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M7.5 7.5a6.4 6.4 0 0 0 0 9\"/><path d=\"M16.5 7.5a6.4 6.4 0 0 1 0 9\"/><path d=\"M4.5 4.5a10.6 10.6 0 0 0 0 15\"/><path d=\"M19.5 4.5a10.6 10.6 0 0 1 0 15\"/>",
+	"lock": "<circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/><path d=\"M12 2v4\"/><path d=\"M12 18v4\"/><path d=\"M2 12h4\"/><path d=\"M18 12h4\"/>",
+	"sprint": "<path d=\"M9 12h11\"/><path d=\"M15 6l6 6-6 6\"/><path d=\"M3 8h5\"/><path d=\"M2 12h3\"/><path d=\"M3 16h5\"/>",
+	"titan": "<path d=\"M2 20l6-11 4 6 3-4 7 9z\"/><path d=\"M8 9l1.5 3\"/>",
+	"punch": "<path d=\"M6 11h10a3 3 0 0 1 3 3v2a5 5 0 0 1-5 5H10a4 4 0 0 1-4-4z\"/><path d=\"M6 11V8a2 2 0 0 1 4 0v3\"/><path d=\"M10 11V7a2 2 0 0 1 4 0v4\"/><path d=\"M14 11V8a2 2 0 0 1 4 0v4\"/>",
+	"stomp": "<path d=\"M12 3v10\"/><path d=\"M7.5 9l4.5 4.5L16.5 9\"/><path d=\"M3 18h18\"/><path d=\"M6 22l2-4\"/><path d=\"M18 22l-2-4\"/><path d=\"M12 22v-4\"/>",
+	"boulder": "<path d=\"M9 5l7 1 4 5-1 6-6 3-6-2-3-5 2-6z\"/><path d=\"M10 9l2 3-1 3\"/><path d=\"M12 12l3-1\"/>",
+	"toll": "<path d=\"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/><path d=\"M12 3V2\"/>",
+	"spark": "<path d=\"M13 2L5 13h6l-1 9 8-11h-6z\"/>",
+	"pause": "<path d=\"M9 5v14\"/><path d=\"M15 5v14\"/>",
+	"interact": "<path d=\"M8 13V5.5a1.5 1.5 0 0 1 3 0V12\"/><path d=\"M11 11.5v-2a1.5 1.5 0 0 1 3 0V12\"/><path d=\"M14 10.5a1.5 1.5 0 0 1 3 0V12\"/><path d=\"M17 11.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4.3 15.6a1.6 1.6 0 0 1 2.6-1.8L8 15\"/>",
+	# --- menus ---
+	"resume": "<path d=\"M7 4l13 8-13 8z\"/>",
+	"loadout": "<path d=\"M6 8h12l1 12H5z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/><path d=\"M9 13h6\"/>",
+	"bestiary": "<path d=\"M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z\"/><path d=\"M20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z\"/><path d=\"M6.5 9h3\"/><path d=\"M15.5 9h2\"/>",
+	"settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3\"/><path d=\"M12 19v3\"/><path d=\"M2 12h3\"/><path d=\"M19 12h3\"/><path d=\"M4.9 4.9l2.1 2.1\"/><path d=\"M17 17l2.1 2.1\"/><path d=\"M4.9 19.1L7 17\"/><path d=\"M17 7l2.1-2.1\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/>",
+	"quit": "<path d=\"M10 4H5v16h5\"/><path d=\"M14 8l4 4-4 4\"/><path d=\"M18 12H9\"/>",
+	"quests": "<path d=\"M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M12 7v6\"/><path d=\"M12 17h.01\"/>",
+	"map": "<path d=\"M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z\"/><path d=\"M9 3v15\"/><path d=\"M15 6v15\"/>",
+	"character": "<circle cx=\"12\" cy=\"7.5\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>",
+	"gear": "<path d=\"M5 4h14v6a7 7 0 0 1-14 0z\"/><path d=\"M9 4v8\"/><path d=\"M15 4v8\"/><path d=\"M8 21h8\"/><path d=\"M12 17v4\"/>",
+	"skills": "<circle cx=\"12\" cy=\"5\" r=\"2\"/><circle cx=\"6\" cy=\"19\" r=\"2\"/><circle cx=\"18\" cy=\"19\" r=\"2\"/><circle cx=\"12\" cy=\"13\" r=\"2\"/><path d=\"M12 7v4\"/><path d=\"M10.6 14.4l-3.2 3.2\"/><path d=\"M13.4 14.4l3.2 3.2\"/>",
+	"powers": "<path d=\"M13 2L5 13h6l-1 9 8-11h-6z\"/>",
+	"blades": "<path d=\"M5 19 19 5\"/><path d=\"M14.5 5H19v4.5\"/><path d=\"M4 14l6 6\"/><path d=\"M3 21l2-2\"/>",
+	"journal": "<path d=\"M5 4a2 2 0 0 1 2-2h12v17H7a2 2 0 0 0-2 2z\"/><path d=\"M5 21a2 2 0 0 0 2 1h12\"/><path d=\"M9 7h6\"/><path d=\"M9 11h4\"/>",
+	"back": "<path d=\"M15 5l-7 7 7 7\"/>",
+	"waystone": "<path d=\"M9 21V8l3-5 3 5v13\"/><path d=\"M6 21h12\"/><path d=\"M12 10v4\"/>",
+}
+
+static var _cache := {}
+
+
+static func has(icon_name: String) -> bool:
+	return PATHS.has(icon_name)
+
+
+## The SVG source for an icon, or "" if the name is unknown.
+static func svg(icon_name: String, stroke := 2.0) -> String:
+	if not PATHS.has(icon_name):
+		return ""
+	return (_HEAD % str(stroke)) + str(PATHS[icon_name]) + "</svg>"
+
+
+## A white icon texture `px` pixels square, or null if the name is unknown.
+static func tex(icon_name: String, px := 48) -> Texture2D:
+	if not PATHS.has(icon_name):
+		return null
+	px = clampi(px, 12, 256)
+	var key := "%s@%d" % [icon_name, px]
+	if _cache.has(key):
+		return _cache[key]
+	var img := Image.new()
+	# Thinner strokes at large sizes would look spidery; keep ~2px at 24.
+	var err := img.load_svg_from_string(svg(icon_name, 2.0), px / 24.0)
+	if err != OK:
+		push_warning("Icons: could not rasterise %s" % icon_name)
+		return null
+	var t := ImageTexture.create_from_image(img)
+	_cache[key] = t
+	return t

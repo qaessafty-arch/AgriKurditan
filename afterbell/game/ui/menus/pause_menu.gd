@@ -41,12 +41,12 @@ func _ready() -> void:
 	var title := UITheme.label("Paused", UITheme.FONT_TITLE, UITheme.MUSTARD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_main.add_child(title)
-	_add_button("Resume", func(): resume_requested.emit(), UIButton.Variant.PRIMARY)
+	_add_button("Resume", func(): resume_requested.emit(), UIButton.Variant.PRIMARY, "resume")
 	if show_loadout:
-		_add_button("Loadout", func(): loadout_requested.emit())
-	_add_button("Bestiary", _open_bestiary)
-	_add_button("Settings", _open_settings)
-	_add_button("Main menu", func(): quit_requested.emit())
+		_add_button("Loadout · Quests · Map", func(): loadout_requested.emit(), UIButton.Variant.SECONDARY, "loadout")
+	_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
+	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
+	_add_button("Main menu", func(): quit_requested.emit(), UIButton.Variant.SECONDARY, "quit")
 
 	_settings = SettingsPanel.new()
 	_settings.allow_layout_edit = true
@@ -62,8 +62,11 @@ func _ready() -> void:
 	(_main.get_child(1) as Button).grab_focus.call_deferred()
 
 
-func _add_button(text: String, cb: Callable, kind := UIButton.Variant.SECONDARY) -> void:
+func _add_button(text: String, cb: Callable, kind := UIButton.Variant.SECONDARY, icon_id := "") -> void:
 	var b := UIButton.new(text, kind)
+	if icon_id != "":
+		b.icon = Icons.tex(icon_id, int(28 * float(Settings.get_value("ui/text_scale"))))
+		b.add_theme_constant_override("h_separation", 12)
 	b.pressed.connect(cb)
 	_main.add_child(b)
 
