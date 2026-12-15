@@ -17,14 +17,14 @@ func _init() -> void:
 
 
 func can_use() -> bool:
-	return super() and player.toll >= Player.TOLL_MAX
+	return super() and (Cheats.boundless or player.toll >= Player.TOLL_MAX)
 
 
 func _activate() -> bool:
-	if player.toll < Player.TOLL_MAX:
+	if player.toll < Player.TOLL_MAX and not Cheats.boundless:
 		return _fail("charging")
-	player.toll = 0.0
-	player.toll_changed.emit(0.0)
+	player.toll = Player.TOLL_MAX if Cheats.boundless else 0.0
+	player.toll_changed.emit(player.toll)
 	var c := player.global_position
 	for h: Dictionary in CombatResolver.radius_targets(c, RADIUS, enemies()):
 		var dir := ((h.pos as Vector3) - c)

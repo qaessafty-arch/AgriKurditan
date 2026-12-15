@@ -331,6 +331,9 @@ func request_dodge() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if Cheats.boundless and toll < TOLL_MAX:
+		toll = TOLL_MAX
+		toll_changed.emit(toll)
 	if dead:
 		velocity.x = move_toward(velocity.x, 0.0, DECEL * delta)
 		velocity.z = move_toward(velocity.z, 0.0, DECEL * delta)

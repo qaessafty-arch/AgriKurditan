@@ -35,7 +35,7 @@ func try_activate() -> bool:
 	if not _activate():
 		return false
 	player.stats.spend_energy(energy_cost)
-	cooldown_left = cooldown * (1.0 - clampf(Campaign.stat("cooldown"), 0.0, 0.5))
+	cooldown_left = 0.0 if Cheats.no_cooldown else cooldown * (1.0 - clampf(Campaign.stat("cooldown"), 0.0, 0.5))
 	activated.emit()
 	_report()
 	return true

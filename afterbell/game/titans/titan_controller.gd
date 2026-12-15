@@ -255,6 +255,10 @@ func _physics_process(delta: float) -> void:
 	cooldown_left = maxf(0.0, cooldown_left - delta)
 	for k: String in _move_cd:
 		_move_cd[k] = maxf(0.0, float(_move_cd[k]) - delta)
+	if Cheats.no_cooldown:
+		cooldown_left = 0.0
+		for k: String in _move_cd:
+			_move_cd[k] = 0.0
 	match state:
 		State.HUMAN:
 			if _hold >= 0.0:
@@ -275,6 +279,8 @@ func _physics_process(delta: float) -> void:
 				changed.emit()
 		State.TITAN:
 			time_left -= delta
+			if Cheats.titan_forever:
+				time_left = maxf(time_left, float(form.duration))
 			if stability <= 0.0:
 				_pending_revert = "broken"
 			elif time_left <= 0.0 and _pending_revert == "":
@@ -399,7 +405,7 @@ func _do_boulder(m: Dictionary) -> void:
 func absorb(hit: Hit) -> bool:
 	if state == State.REVERTING:
 		return false
-	var dmg := TitanDB.stability_damage(form_id, hit.amount)
+	var dmg := 0.0 if Cheats.god else TitanDB.stability_damage(form_id, hit.amount)
 	stability = maxf(0.0, stability - dmg)
 	Sfx.play_at(&"hit_heavy", player.global_position + Vector3.UP * 3.0, -2.0, 0.5)
 	Events.damage_number.emit(player.global_position + Vector3.UP * 5.0, dmg, false, Color(0.85, 0.75, 0.6))

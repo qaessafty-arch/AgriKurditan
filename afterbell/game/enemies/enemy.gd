@@ -347,8 +347,11 @@ func health_fraction() -> float:
 func take_hit(hit: Hit) -> bool:
 	if state == State.DEAD:
 		return false
-	if state == State.GUARD and _try_block(hit):
+	var cheat_kill := Cheats.one_hit and Cheats.from_player(hit)
+	if not cheat_kill and state == State.GUARD and _try_block(hit):
 		return false
+	if cheat_kill:
+		hit.amount = maxf(hit.amount, health)
 	health = maxf(0.0, health - hit.amount)
 	_flash = 1.0
 	Events.damage_number.emit(hit.point, hit.amount, hit.crit, Color(1.0, 0.85, 0.4) if hit.crit else Color.WHITE)
