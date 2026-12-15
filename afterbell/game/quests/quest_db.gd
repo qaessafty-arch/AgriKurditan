@@ -146,7 +146,7 @@ const LINES_ECHO := {
 
 
 static func quest(id: String) -> Dictionary:
-	return QUESTS.get(id, {})
+	return QUESTS.get(id, QuestsAsh.QUESTS.get(id, {}))
 
 
 ## Rewards for quest `id`, with the outcome's overrides (quest "outcomes":
@@ -160,21 +160,31 @@ static func rewards(id: String, p_outcome := "") -> Dictionary:
 
 
 static func lines(id: String, kind: String) -> Array:
-	return LINES.get(id, LINES_ECHO.get(id, {})).get(kind, [])
+	return LINES.get(id, LINES_ECHO.get(id, QuestsAsh.LINES.get(id, {}))).get(kind, [])
 
 
 ## The quest an NPC gives in a region (in data order), or "".
 static func given_by(npc: String) -> Array[String]:
 	var out: Array[String] = []
-	for id: String in QUESTS:
-		if QUESTS[id].giver == npc:
+	for id: String in all_ids():
+		if quest(id).giver == npc:
 			out.append(id)
 	return out
 
 
 static func in_region(region: String) -> Array[String]:
 	var out: Array[String] = []
-	for id: String in QUESTS:
-		if QUESTS[id].region == region:
+	for id: String in all_ids():
+		if quest(id).region == region:
 			out.append(id)
+	return out
+
+
+## Every quest id: the Aegean and Echo quests, then the Kingdom of Ash.
+static func all_ids() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in QUESTS:
+		out.append(id)
+	for id: String in QuestsAsh.QUESTS:
+		out.append(id)
 	return out

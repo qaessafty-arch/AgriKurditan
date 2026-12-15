@@ -7,6 +7,11 @@ extends CharacterBody3D
 ##   swarm     small, fast, weak, attacks without waiting for a turn
 ##   stalker   near-invisible until close, then lunges
 ##   sentinel  a rooted construct that fires volleys
+## and three from the Kingdom of Ash (M2):
+##   ash_hound      low, fast pack hunter; a quick snap and a leaping bite
+##   cinder_knight  armoured, guards often, a sweeping cut and an overhead
+##                  slam; light blows do not stagger it
+##   ember_wisp     drifts at range and throws slow, homing embers
 ## Every attack has a windup the player can read (glow + sound, and a
 ## ground ring for area attacks). Status effects from the player's blade
 ## and powers: burn and bleed (damage over time), slow, root, stun.
@@ -51,6 +56,14 @@ const ARCHETYPES := {
 		"attacks": [{"kind": "lunge", "range": 5.5, "windup": 0.45, "hit_t": 0.0, "time": 0.45, "recover": 0.8, "damage": 18.0, "reach": 1.4, "speed": 13.0, "anim": &"Sword_Attack"}]},
 	"sentinel": {"health": 140.0, "speed": 0.0, "scale": 1.0, "xp": 24, "poise": true, "token": false, "construct": true,
 		"attacks": [{"kind": "volley", "range": 14.0, "windup": 0.9, "hit_t": 0.1, "time": 0.5, "recover": 1.6, "damage": 10.0, "speed": 10.0, "count": 3}]},
+	"ash_hound": {"health": 48.0, "speed": 5.6, "scale": 0.82, "xp": 10, "poise": false, "token": true, "retreat": false,
+		"attacks": [{"kind": "melee", "range": 1.4, "windup": 0.38, "hit_t": 0.1, "time": 0.32, "recover": 0.55, "damage": 9.0, "reach": 1.4, "arc": 80.0, "anim": &"Punch_Jab"},
+			{"kind": "lunge", "range": 6.0, "windup": 0.5, "hit_t": 0.0, "time": 0.4, "recover": 0.9, "damage": 14.0, "reach": 1.3, "speed": 12.0, "anim": &"Sword_Attack"}]},
+	"cinder_knight": {"health": 260.0, "speed": 2.7, "scale": 1.25, "xp": 45, "poise": true, "token": true, "guard": 0.5,
+		"attacks": [{"kind": "melee", "range": 2.3, "windup": 0.7, "hit_t": 0.15, "time": 0.55, "recover": 0.9, "damage": 22.0, "reach": 2.4, "arc": 140.0, "anim": &"Sword_Attack"},
+			{"kind": "slam", "range": 2.6, "windup": 1.1, "hit_t": 0.12, "time": 0.6, "recover": 1.3, "damage": 30.0, "radius": 3.0, "anim": &"Punch_Cross"}]},
+	"ember_wisp": {"health": 40.0, "speed": 3.2, "scale": 0.78, "xp": 14, "poise": false, "token": true, "keep_away": 8.0, "retreat": true,
+		"attacks": [{"kind": "bolt", "range": 12.0, "windup": 0.9, "hit_t": 0.1, "time": 0.4, "recover": 1.4, "damage": 11.0, "speed": 7.0, "homing": 1.6, "anim": &"Spell_Simple_Shoot"}]},
 }
 
 ## Global enemy time scale (Ink Stillness). 1 = normal.

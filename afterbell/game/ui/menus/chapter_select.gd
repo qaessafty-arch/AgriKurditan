@@ -36,7 +36,7 @@ func _ready() -> void:
 	for rid: String in RegionData.REGIONS:
 		var r := RegionData.region(rid)
 		var open_r := RegionData.is_unlocked(rid)
-		var rb := UIButton.new("Explore  ·  %s\n%s" % [r.name if open_r else "???", "Open region" if open_r else "Reach Chapter %d" % int(r.chapter)])
+		var rb := UIButton.new("%s\n%s" % [r.name if open_r else "???", "Explore region" if open_r else "Reach Chapter %d" % int(r.chapter)])
 		rb.custom_minimum_size = Vector2(300, 84)
 		rb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rb.disabled = not open_r

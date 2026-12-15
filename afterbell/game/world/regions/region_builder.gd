@@ -110,6 +110,8 @@ func build(parent: Node3D) -> Node3D:
 		_house(kit, h[0], float(h[1]))
 	_benches(kit)
 	match str(data.get("kit", "greece")):
+		"ash":
+			AshKit.build(self, kit)
 		"echo":
 			_lighthouse(kit, data.lighthouse)
 			_echo_stones(kit)
@@ -166,7 +168,7 @@ func _make_materials() -> void:
 	mats[&"crystal"] = DimensionBuilder._glow(_pal("glow", Color(0.55, 0.7, 1.0)), 0.9)
 	mats[&"shard"] = DimensionBuilder.crystal_material(_pal("glow", Color(0.55, 0.7, 1.0)), 1.6, 0.78)
 	mats[&"portal"] = DimensionBuilder._glow(_pal("glow", Color(0.55, 0.7, 1.0)), 3.0)
-	mats[&"door"] = DimensionBuilder._plain(Color(0.16, 0.32, 0.5), 0.6)
+	mats[&"door"] = DimensionBuilder._plain(_pal("door", Color(0.16, 0.32, 0.5)), 0.6)
 	mats[&"wood"] = _tex("wood", Color(0.62, 0.46, 0.3))
 	mats[&"trunk"] = DimensionBuilder._plain(Color(0.32, 0.25, 0.18), 0.9)
 	mats[&"olive"] = DimensionBuilder._plain(Color(0.38, 0.45, 0.28), 0.9)
@@ -657,7 +659,8 @@ var foliage_xforms := {}
 func _vegetation() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(data.seed) * 31 + 101
-	var echo := str(data.get("kit", "greece")) == "echo"
+	var echo := str(data.get("kit", "greece")) in ["echo", "ash"]   # dead trees, no olives
+	var ash := str(data.get("kit", "greece")) == "ash"
 	var q: float = Settings.quality_value(0.5, 1.0, 1.5)
 	var ir: float = data.island_radius
 	var blocked: Array = []
@@ -734,6 +737,10 @@ func _vegetation() -> void:
 			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 1.0, p.y), 0.22, 2.0)
 	# Bushes, ferns, rocks.
 	for p: Vector2 in sample.call(int(55 * q), 0.5, 2.5, taken):
+		if ash:   # nothing green grows in the burned kingdom: broken stone instead
+			var s := rng.randf_range(0.35, 0.7)
+			add.call("Rock_Medium_3", xf.call(p, s, 0.3 * s))
+			continue
 		add.call("Fern_1" if echo or rng.randf() < 0.35 else "Bush_Common", xf.call(p, rng.randf_range(0.8, 1.3)))
 	for p: Vector2 in sample.call(int(28 * q), 0.0, 4.0, taken):
 		var k: String = ["Rock_Medium_1", "Rock_Medium_2"][rng.randi() % 2]
@@ -759,11 +766,11 @@ func _vegetation() -> void:
 	var veg := Node3D.new()
 	veg.name = "Vegetation"
 	root.add_child(veg)
-	var tint_green := Color(0.95, 1.0, 0.92) if not echo else Color(0.72, 0.74, 1.0)
+	var tint_green := Color(0.95, 1.0, 0.92) if not echo else (Color(0.42, 0.36, 0.32) if ash else Color(0.72, 0.74, 1.0))
 	for kind: String in groups:
 		var tint := tint_green
 		if kind.begins_with("Rock"):
-			tint = Color(1, 1, 1) if not echo else Color(0.8, 0.8, 0.95)
+			tint = Color(1, 1, 1) if not echo else (Color(0.5, 0.44, 0.4) if ash else Color(0.8, 0.8, 0.95))
 		var grass := kind.begins_with("Grass")
 		var tree := kind.contains("Tree")
 		var xs: Array[Transform3D] = groups[kind]

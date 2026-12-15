@@ -75,6 +75,7 @@ const REGIONS := {
 		},
 	},
 	"echo": ECHO,
+	"ash": RegionAsh.DATA,
 }
 
 

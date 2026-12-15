@@ -11,6 +11,9 @@ const FOES := {
 	"swarm": {"name": "Swarmling", "text": "Small, fast, many. A pulse or a wide swing clears a nest."},
 	"stalker": {"name": "Stalker", "text": "Hides in its own shimmer and borrows voices. Strike when it uncloaks to attack."},
 	"sentinel": {"name": "Sentinel", "text": "A construct rooted in place. It cannot chase; it does not need to."},
+	"ash_hound": {"name": "Ash Hound", "text": "Hunts the burned fields in packs. Its leap is long but straight: step aside, not back."},
+	"cinder_knight": {"name": "Cinder Knight", "text": "A knight of Ash who kept his oath after his king fell. Breaks guards with heavy blows; dodge the overhead."},
+	"ember_wisp": {"name": "Ember Wisp", "text": "A cinder that remembers being a lamp. Its embers drift after you: turn and they lose you."},
 }
 
 ## Regional giants that are not chapter bosses.

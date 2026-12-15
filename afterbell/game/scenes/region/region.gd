@@ -67,6 +67,7 @@ var _hour_int := -1
 var _life_tick := 0.0
 var nav: NavigationRegion3D
 var wayfinder: RegionTravel        # discovery, shrines, fast travel
+var features: RegionFeatures       # gather spots, clues, digs, cisterns, climbs, caches
 var _talking := false
 var _loot_rng := RandomNumberGenerator.new()
 var _timefx_until := 0
@@ -112,6 +113,10 @@ func _ready() -> void:
 	wayfinder.name = "Wayfinder"
 	add_child(wayfinder)
 	wayfinder.setup(self)
+	features = RegionFeatures.new()
+	features.name = "Features"
+	add_child(features)
+	features.setup(self)
 
 	player = Player.new()
 	player.name = "Player"
@@ -421,8 +426,20 @@ func _talk(n: NPC) -> void:
 				reminded = true
 				break
 		if not reminded:
-			var idle: Array = data.npcs[n.id].idle
-			await _say([[n.display_name, idle[1] if is_night() else idle[0]]])
+			var nd: Dictionary = data.npcs[n.id]
+			var talked_key := "talked:%s:%s" % [region_id, n.id]
+			if nd.has("talk") and not bool(Campaign.world.flags.get(talked_key, false)):
+				# a first proper conversation, with a choice
+				Campaign.world.flags[talked_key] = true
+				await _say(nd.talk)
+			else:
+				var idle: Array = nd.idle
+				# what they say can change with what you have done
+				var alt: Dictionary = nd.get("idle_if", {})
+				for flag: String in alt:
+					if bool(Campaign.world.flags.get(flag, false)):
+						idle = alt[flag]
+				await _say([[n.display_name, idle[1] if is_night() else idle[0]]])
 	n.busy = false
 	_talking = false
 	Campaign.save_to_disk()
@@ -544,6 +561,8 @@ func _refresh_markers() -> void:
 				if ql.can_start(qid):
 					mark = "!"
 		n.set_marker(mark)
+	if features:
+		features.refresh()
 	if gate:
 		gate.enabled = ql.is_done(str(data.gate.requires))
 		gate.prompt = str(data.gate.prompt)
