@@ -148,8 +148,12 @@ func _process(delta: float) -> void:
 			yaw = lerp_angle(yaw, behind, clampf(RECENTER_SPEED * delta * (hv.length() / 7.0), 0.0, 1.0))
 	# framing blends (orientation changes, settings)
 	var k := clampf(delta * 4.0, 0.0, 1.0)
-	_distance = lerpf(_distance, _frame["distance"], k)
-	_height = lerpf(_height, _frame["height"], k)
+	# A Titan pulls the camera out and up with its size.
+	var size := 1.0
+	if target is Player and (target as Player).titan:
+		size = (target as Player).titan.camera_scale()
+	_distance = lerpf(_distance, float(_frame["distance"]) * size, k)
+	_height = lerpf(_height, float(_frame["height"]) * (1.0 + (size - 1.0) * 1.6), k)
 	_fov = lerpf(_fov, _frame["fov"], k)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 30.0)
 	_trauma = maxf(0.0, _trauma - delta * 2.2)

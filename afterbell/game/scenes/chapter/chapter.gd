@@ -117,6 +117,9 @@ func _ready() -> void:
 	hud.pause_pressed.connect(_toggle_pause)
 	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
 	hud.combat_overlay.camera = rig.camera
+	# Chapter levels are built to human scale: Titans rise in open regions.
+	player.titan.restricted = "Only in open lands"
+	hud.bind_titan(player.titan)
 	overlay = TransitionOverlay.new()
 	add_child(overlay)
 	_wire_combat()

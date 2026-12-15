@@ -1,0 +1,486 @@
+class_name TitanController
+extends Node
+## The player's Titan form (Stage 4: the Stone Titan).
+##
+## Hold the Titan button 0.4 s with a full energy bar to rise. The rise
+## takes 1.2 s: enemies slow to 0.3, a shockwave throws them back, the
+## body grows to the form's scale under procedural stone armour (the
+## placeholder Titan rig: the player's skeleton, see 05_TITANS.md) and the
+## collision capsule and camera grow with it. While a Titan:
+##   attack   heavy punch chain (3)
+##   power    earthquake stomp (area, stun; costs 2 s of duration)
+##   power 2  boulder throw (costs 1.5 s)
+##   titan    revert on demand
+## Hits drain Stability, a separate pool; health is untouched. The form
+## ends when time or Stability runs out, or on demand, and never in the
+## air. Breaking Stability reverts with 25% health. Then 90 s cooldown.
+## Titan moves break `destructible_titan` walls; nothing else breaks.
+
+signal transformed(form: String)
+signal reverted(reason: String)       # "time" | "broken" | "manual"
+signal changed
+
+enum State { HUMAN, RISING, TITAN, REVERTING }
+
+var player: Player
+var state := State.HUMAN
+var form_id := "stone"
+var form: Dictionary
+var time_left := 0.0
+var stability := 0.0
+var max_stability := 0.0
+var cooldown_left := 0.0
+var restricted := ""                  # set by the scene (e.g. "Not in the village")
+var _hold := -1.0                     # seconds the button has been held, -1 = not held
+var _t := 0.0                         # time in the current state
+var _scale := 1.0
+var _chain := 0
+var _move := ""                       # current move id
+var _move_t := 0.0
+var _move_hit := false
+var _move_cd := {}                    # move id -> cooldown left
+var _pending_revert := ""
+var _armor: Array[Node3D] = []
+var _overlay: StandardMaterial3D
+var _shape: CapsuleShape3D
+var _shape_node: CollisionShape3D
+
+
+func setup(p: Player, shape_node: CollisionShape3D) -> void:
+	player = p
+	_shape_node = shape_node
+	_shape = shape_node.shape as CapsuleShape3D
+	form = TitanDB.form(form_id)
+
+
+# --------------------------------------------------------------------------
+# queries
+
+func is_giant() -> bool:
+	return state != State.HUMAN
+
+
+func is_titan() -> bool:
+	return state == State.TITAN
+
+
+func scale_factor() -> float:
+	return _scale
+
+
+## Camera distance multiplier (CameraRig reads this).
+func camera_scale() -> float:
+	if state == State.HUMAN:
+		return 1.0
+	var k := (_scale - 1.0) / maxf(0.01, float(form.scale) - 1.0)
+	return lerpf(1.0, float(form.camera), clampf(k, 0.0, 1.0))
+
+
+func activation_error() -> String:
+	return TitanDB.activation_error(form_id, Campaign.titans, player.stats.energy, player.stats.max_energy,
+		cooldown_left, restricted, is_giant(), player.is_on_floor())
+
+
+func hold_fraction() -> float:
+	return clampf(_hold / TitanDB.HOLD_TIME, 0.0, 1.0) if _hold >= 0.0 else 0.0
+
+
+# --------------------------------------------------------------------------
+# input
+
+func press() -> void:
+	if state == State.TITAN:
+		request_revert("manual")
+		return
+	if state == State.HUMAN:
+		_hold = 0.0
+
+
+func release() -> void:
+	_hold = -1.0
+
+
+func attack() -> void:
+	if state != State.TITAN:
+		return
+	if _move == "punch" and _move_t < float(form.moves.punch.interval) * 0.6:
+		return
+	if _move != "" and _move != "punch":
+		return
+	_chain = (_chain + 1) % int(form.moves.punch.chain) if _move == "punch" else 0
+	_start_move("punch")
+
+
+func stomp() -> void:
+	_try_special("stomp")
+
+
+func boulder() -> void:
+	_try_special("boulder")
+
+
+func _try_special(id: String) -> void:
+	if state != State.TITAN or _move != "":
+		return
+	if float(_move_cd.get(id, 0.0)) > 0.0:
+		Events.ability_failed.emit(StringName(id), "cooldown")
+		return
+	var m: Dictionary = form.moves[id]
+	_move_cd[id] = float(m.cooldown)
+	time_left = maxf(0.5, time_left - float(m.time_cost))
+	_start_move(id)
+
+
+func _start_move(id: String) -> void:
+	_move = id
+	_move_t = 0.0
+	_move_hit = false
+	match id:
+		"punch":
+			var anims := [&"Punch_Jab", &"Punch_Cross", &"Punch_Jab"]
+			player.animator.play_action(anims[_chain % anims.size()], 0.75)
+			Sfx.play_at(&"whoosh_%d" % (_chain % 2), player.global_position + Vector3.UP * 4.0, 0.0, 0.55)
+		"stomp":
+			player.animator.play_action(&"Jump_Land", 0.55)
+		"boulder":
+			player.animator.play_action(&"Spell_Simple_Shoot", 0.6)
+	player.lock_movement(_move_duration(id))
+
+
+func _move_duration(id: String) -> float:
+	match id:
+		"punch":
+			return float(form.moves.punch.interval)
+		"stomp":
+			return 0.95
+		"boulder":
+			return 0.8
+	return 0.5
+
+
+# --------------------------------------------------------------------------
+# rise and revert
+
+func activate() -> bool:
+	if activation_error() != "":
+		return false
+	form = TitanDB.form(form_id)
+	player.stats.energy = 0.0
+	player.stats.changed.emit()
+	state = State.RISING
+	_t = 0.0
+	_hold = -1.0
+	max_stability = float(form.stability) * (1.0 + Campaign.stat("titan_stability"))
+	stability = max_stability
+	time_left = float(form.duration) * (1.0 + Campaign.stat("titan_duration")) + TitanDB.RISE_TIME
+	_move_cd = {}
+	_move = ""
+	player.combat.cancel_attack()
+	player.combat.set_guard(false)
+	player.combat.set_lock(null)
+	player.sword.visible = false
+	_build_armor()
+	Enemy.time_scale = TitanDB.ENEMY_SLOW
+	Sfx.play_at(&"rumble", player.global_position, 2.0, 0.6)
+	Sfx.play_at(&"portal_open", player.global_position + Vector3.UP, -2.0, 0.5)
+	Events.camera_shake_requested.emit(0.5)
+	var col := Color(form.glow)
+	VFX.shockwave(player.get_parent(), player.global_position, col, 8.0, 0.8)
+	VFX.burst(player.get_parent(), player.global_position + Vector3.UP, col, 80, 8.0, 1.0)
+	# The rise throws nearby enemies back.
+	for c: Dictionary in PlayerCombat.candidates_for(player.get_tree(), player.team):
+		var to: Vector3 = (c.pos as Vector3) - player.global_position
+		to.y = 0.0
+		if to.length() < 7.0 and c.id is Enemy:
+			var h := Hit.make(10.0, Hit.Kind.PULSE, player, to.normalized() * 12.0, 0.8)
+			h.point = c.pos
+			(c.id as Node).call(&"take_hit", h)
+	transformed.emit(form_id)
+	changed.emit()
+	return true
+
+
+func request_revert(reason: String) -> void:
+	if state != State.TITAN:
+		return
+	_pending_revert = reason
+
+
+func _begin_revert(reason: String) -> void:
+	state = State.REVERTING
+	_t = 0.0
+	_move = ""
+	player.animator.stop_action()
+	if reason == "broken":
+		player.stats.health = minf(player.stats.health, player.stats.max_health * TitanDB.BROKEN_HEALTH)
+		player.stats.changed.emit()
+	Sfx.play_at(&"shard", player.global_position + Vector3.UP * 3.0, 0.0, 0.5)
+	VFX.burst(player.get_parent(), player.global_position + Vector3.UP * 3.0, Color(form.color), 60, 6.0, 0.8)
+	cooldown_left = float(form.cooldown) * (1.0 - clampf(Campaign.stat("titan_cooldown"), 0.0, 0.5))
+	reverted.emit(reason)
+	changed.emit()
+
+
+func _finish_revert() -> void:
+	state = State.HUMAN
+	_set_scale(1.0)
+	_clear_armor()
+	player.sword.visible = true
+	Enemy.time_scale = 1.0
+	player.last_safe_position = player.global_position
+	changed.emit()
+
+
+func _set_scale(s: float) -> void:
+	_scale = s
+	player.model.scale = Vector3.ONE * s
+	_shape.radius = 0.3 * s
+	_shape.height = 1.72 * s
+	_shape_node.position.y = 0.86 * s
+	player.floor_snap_length = 0.35 * s
+
+
+# --------------------------------------------------------------------------
+# frame
+
+func _physics_process(delta: float) -> void:
+	if player == null:
+		return
+	cooldown_left = maxf(0.0, cooldown_left - delta)
+	for k: String in _move_cd:
+		_move_cd[k] = maxf(0.0, float(_move_cd[k]) - delta)
+	match state:
+		State.HUMAN:
+			if _hold >= 0.0:
+				_hold += delta
+				if _hold >= TitanDB.HOLD_TIME:
+					_hold = -1.0
+					if not activate():
+						Events.ability_failed.emit(&"titan", activation_error())
+		State.RISING:
+			_t += delta
+			var k := clampf(_t / TitanDB.RISE_TIME, 0.0, 1.0)
+			_set_scale(lerpf(1.0, float(form.scale), smoothstep(0.0, 1.0, k)))
+			if _t >= TitanDB.RISE_TIME:
+				state = State.TITAN
+				Enemy.time_scale = 1.0
+				Sfx.play_at(&"slam", player.global_position, 4.0, 0.5)
+				Events.camera_shake_requested.emit(0.6)
+				changed.emit()
+		State.TITAN:
+			time_left -= delta
+			if stability <= 0.0:
+				_pending_revert = "broken"
+			elif time_left <= 0.0 and _pending_revert == "":
+				_pending_revert = "time"
+			_update_move(delta)
+			# never revert in the air
+			if _pending_revert != "" and player.is_on_floor() and _move == "":
+				var r := _pending_revert
+				_pending_revert = ""
+				_begin_revert(r)
+		State.REVERTING:
+			_t += delta
+			var k := clampf(_t / TitanDB.REVERT_TIME, 0.0, 1.0)
+			_set_scale(lerpf(float(form.scale), 1.0, smoothstep(0.0, 1.0, k)))
+			if _t >= TitanDB.REVERT_TIME:
+				_finish_revert()
+
+
+func _update_move(delta: float) -> void:
+	if _move == "":
+		return
+	_move_t += delta
+	var m: Dictionary = form.moves[_move]
+	if not _move_hit and _move_t >= float(m.hit_t):
+		_move_hit = true
+		match _move:
+			"punch":
+				_do_punch(m)
+			"stomp":
+				_do_stomp(m)
+			"boulder":
+				_do_boulder(m)
+	if _move_t >= _move_duration(_move):
+		_move = ""
+
+
+## Damage scaling shared by the moves: power-damage bonuses apply.
+func _damage(base: float) -> float:
+	return base * (1.0 + Campaign.stat("power_damage")) * (1.0 + Campaign.stat("titan_damage"))
+
+
+func _do_punch(m: Dictionary) -> void:
+	var origin := player.global_position
+	var fwd := player.facing
+	var reach := float(m.reach) * _scale / float(form.scale) + 0.6 * _scale
+	var landed := false
+	for c: Dictionary in PlayerCombat.candidates_for(player.get_tree(), player.team):
+		var to: Vector3 = (c.pos as Vector3) - origin
+		to.y = 0.0
+		var d := to.length() - float(c.radius)
+		if d > reach:
+			continue
+		if to.length() > 0.2 and rad_to_deg(fwd.angle_to(to.normalized())) > float(m.arc) * 0.5:
+			continue
+		var h := Hit.make(_damage(float(m.damage)) * (1.4 if _chain == 2 else 1.0), Hit.Kind.HEAVY, player,
+			to.normalized() * float(m.knockback), float(m.stagger))
+		h.point = (c.pos as Vector3) + Vector3.UP * 1.0
+		if (c.id as Node).call(&"take_hit", h):
+			landed = true
+			player.combat.landed_hit.emit(c.id, h)
+	for w: Node in player.get_tree().get_nodes_in_group(TitanWall.GROUP):
+		var tw := w as TitanWall
+		var to := tw.center() - origin
+		to.y = 0.0
+		if to.length() - tw.reach_radius() <= reach and rad_to_deg(fwd.angle_to(to.normalized())) < 75.0:
+			tw.smash(origin)
+			landed = true
+	var at := origin + fwd * reach * 0.8 + Vector3.UP * 2.0
+	if landed:
+		Sfx.play_at(&"hit_heavy", at, 2.0, 0.6)
+		Events.camera_shake_requested.emit(0.35)
+	VFX.burst(player.get_parent(), at, Color(form.color), 18, 4.0, 0.4)
+
+
+func _do_stomp(m: Dictionary) -> void:
+	var origin := player.global_position
+	var r := float(m.radius)
+	for c: Dictionary in PlayerCombat.candidates_for(player.get_tree(), player.team):
+		var to: Vector3 = (c.pos as Vector3) - origin
+		to.y = 0.0
+		if to.length() - float(c.radius) > r:
+			continue
+		var fall := 1.0 - clampf(to.length() / r, 0.0, 1.0) * 0.5
+		var h := Hit.make(_damage(float(m.damage)) * fall, Hit.Kind.HEAVY, player,
+			(to.normalized() if to.length() > 0.1 else player.facing) * float(m.knockback), 1.0)
+		h.status = {"stun": float(m.stun)}
+		h.point = (c.pos as Vector3) + Vector3.UP
+		if (c.id as Node).call(&"take_hit", h):
+			player.combat.landed_hit.emit(c.id, h)
+	for w: Node in player.get_tree().get_nodes_in_group(TitanWall.GROUP):
+		var tw := w as TitanWall
+		var to := tw.center() - origin
+		to.y = 0.0
+		if to.length() - tw.reach_radius() <= r:
+			tw.smash(origin)
+	var col := Color(form.glow)
+	VFX.shockwave(player.get_parent(), origin + Vector3.UP * 0.1, col, r, 0.6)
+	VFX.burst(player.get_parent(), origin + Vector3.UP * 0.5, Color(form.color), 70, 9.0, 0.8)
+	Sfx.play_at(&"slam", origin, 4.0, 0.45)
+	Sfx.play_at(&"rumble", origin, 2.0, 0.7)
+	Events.camera_shake_requested.emit(0.8)
+	Events.haptic_requested.emit("heavy")
+
+
+func _do_boulder(m: Dictionary) -> void:
+	var from := player.global_position + Vector3.UP * 1.6 * _scale + player.facing * 1.2 * _scale
+	var aim := player.facing
+	var lock := player.combat.lock_target
+	if lock and is_instance_valid(lock):
+		aim = ((lock.global_position + Vector3.UP) - from).normalized()
+	var b := TitanBoulder.create(self, aim * float(m.speed), _damage(float(m.damage)), float(m.radius), float(m.range))
+	player.get_parent().add_child(b)
+	b.global_position = from
+	Sfx.play_at(&"whoosh_1", from, 2.0, 0.45)
+
+
+# --------------------------------------------------------------------------
+# damage
+
+## Called by the player's take_hit while giant.
+func absorb(hit: Hit) -> bool:
+	if state == State.REVERTING:
+		return false
+	var dmg := TitanDB.stability_damage(form_id, hit.amount)
+	stability = maxf(0.0, stability - dmg)
+	Sfx.play_at(&"hit_heavy", player.global_position + Vector3.UP * 3.0, -2.0, 0.5)
+	Events.damage_number.emit(player.global_position + Vector3.UP * 5.0, dmg, false, Color(0.85, 0.75, 0.6))
+	changed.emit()
+	return true
+
+
+# --------------------------------------------------------------------------
+# placeholder armour: stone plates on the player's bones, and a stone skin
+
+const PLATES := {
+	"spine_03": [Vector3(0.42, 0.36, 0.3), Vector3(0, 0.08, 0.02)],
+	"pelvis": [Vector3(0.4, 0.2, 0.28), Vector3(0, 0, 0)],
+	"Head": [Vector3(0.24, 0.16, 0.26), Vector3(0, 0.14, 0.02)],
+	"upperarm_l": [Vector3(0.16, 0.26, 0.16), Vector3(0, 0.13, 0)],
+	"upperarm_r": [Vector3(0.16, 0.26, 0.16), Vector3(0, 0.13, 0)],
+	"lowerarm_l": [Vector3(0.15, 0.24, 0.15), Vector3(0, 0.12, 0)],
+	"lowerarm_r": [Vector3(0.15, 0.24, 0.15), Vector3(0, 0.12, 0)],
+	"hand_l": [Vector3(0.16, 0.14, 0.16), Vector3(0, 0.06, 0)],
+	"hand_r": [Vector3(0.16, 0.14, 0.16), Vector3(0, 0.06, 0)],
+	"thigh_l": [Vector3(0.18, 0.34, 0.18), Vector3(0, 0.17, 0)],
+	"thigh_r": [Vector3(0.18, 0.34, 0.18), Vector3(0, 0.17, 0)],
+	"calf_l": [Vector3(0.15, 0.32, 0.15), Vector3(0, 0.16, 0)],
+	"calf_r": [Vector3(0.15, 0.32, 0.15), Vector3(0, 0.16, 0)],
+}
+
+
+func _build_armor() -> void:
+	_clear_armor()
+	var sk := player.model.skeleton
+	var stone := StandardMaterial3D.new()
+	stone.albedo_texture = load("res://assets/materials/rock/rock_color.jpg")
+	stone.albedo_color = Color(form.color)
+	stone.roughness = 0.95
+	stone.uv1_triplanar = true
+	stone.uv1_scale = Vector3.ONE * 3.0
+	var glow := DimensionBuilder._glow(Color(form.glow), 2.5)
+	for bone: String in PLATES:
+		if sk.find_bone(bone) < 0:
+			continue
+		var at := BoneAttachment3D.new()
+		at.bone_name = bone
+		sk.add_child(at)
+		var spec: Array = PLATES[bone]
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = (spec[0] as Vector3) * 1.25
+		mi.mesh = bm
+		mi.material_override = stone
+		mi.position = spec[1]
+		at.add_child(mi)
+		if bone in ["spine_03", "Head"]:
+			var seam := MeshInstance3D.new()
+			var sm := BoxMesh.new()
+			sm.size = Vector3((spec[0] as Vector3).x * 0.5, 0.04, 0.02)
+			seam.mesh = sm
+			seam.material_override = glow
+			seam.position = (spec[1] as Vector3) + Vector3(0, 0, (spec[0] as Vector3).z * 0.5 + 0.01)
+			at.add_child(seam)
+		_armor.append(at)
+	# Stone skin over the body: textured rock, mostly opaque, so the limbs
+	# between the plates read as stone too.
+	_overlay = StandardMaterial3D.new()
+	_overlay.albedo_texture = stone.albedo_texture
+	_overlay.albedo_color = Color(form.color).darkened(0.25)
+	_overlay.albedo_color.a = 0.92
+	_overlay.uv1_triplanar = true
+	_overlay.uv1_scale = Vector3.ONE * 4.0
+	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_overlay.roughness = 1.0
+	for c in sk.get_children():
+		if c is MeshInstance3D:
+			(c as MeshInstance3D).material_overlay = _overlay
+
+
+func _clear_armor() -> void:
+	for a in _armor:
+		if is_instance_valid(a):
+			a.queue_free()
+	_armor.clear()
+	if player and player.model and player.model.skeleton:
+		for c in player.model.skeleton.get_children():
+			if c is MeshInstance3D:
+				(c as MeshInstance3D).material_overlay = null
+
+
+## Enemy.time_scale is static: never leave the world slowed when the scene
+## goes away mid-rise.
+func _exit_tree() -> void:
+	if state == State.RISING:
+		Enemy.time_scale = 1.0
