@@ -185,3 +185,68 @@ dark, rimmed figures with visible hoods and faces.
   is surrounded.
 - Casters and volleys have no ground marker, only the rim and sound.
   Their projectiles are the readable part.
+
+## Milestone D: enemy guard and block (audit F2)
+
+**Problem**: hollows had no defence. Every light combo landed in full, so
+fights were a matter of mashing strike.
+
+**What changed** (`enemies/enemy.gd`, `shaders/hollow_skin.gdshader`)
+- New `GUARD` state. When a light hit lands, a grunt (35%), brute (20%) or
+  stalker (25%) may raise its guard. If it is poised, it does so at once.
+  If it is staggered, it does so when the stagger ends. The chance can be
+  set per enemy with `guard_chance`. Constructs and the other archetypes
+  never guard.
+- While guarding, the enemy faces its target and backs off slowly. Its
+  outfit takes an ice-blue rim (`guard` uniform), and a pale half-disc
+  ward shows in front of its chest. Both are on the existing single-pass
+  material, so they add no extra draw pass.
+- Light hits within 150° of the front are blocked:
+  - 12% chip damage, a grey damage number and a ward flare.
+  - The attacker is pushed back.
+  - The `guarded` signal is emitted, and `take_hit` returns false.
+- The guard has a soak of 30% of max health, which blocked hits wear
+  down. It breaks on:
+  - a heavy hit or pulse
+  - a hit larger than the remaining soak
+  - a hit from behind, which also lands in full
+
+  A broken guard stuns the enemy for 1.4 s (`guard_broken` signal, camera
+  shake, sound). Breaking the guard is the counterplay.
+- After 1.6 s the guard drops. The enemy counter-attacks if it can take an
+  attack token, and otherwise chases. A 4 s cooldown follows, so the guard
+  cannot be chained.
+
+**Tests**: `tests/unit/test_enemy_guard.gd` has 7 tests:
+- a light hit raises the guard
+- zero chance never guards
+- a frontal light hit is blocked (chip damage and the signal)
+- a hit from behind lands
+- a heavy hit breaks the guard into a stun
+- the soak runs out
+- the guard times out, and the cooldown then applies
+
+Full suite: 187 tests, 0 failed.
+
+**Measured**
+
+| View | Draw calls | Triangles |
+|---|---|---|
+| Incursion, before D | 459 | 569k |
+| Incursion, after D | 458 | 569k |
+| Village, after D | 304 | 314k |
+
+The guard adds no measurable cost.
+
+**Screenshot**: `after/guard.jpg`, taken with the `--guard` shot option.
+The grunt to the player's left is guarding: ice-blue body and pale ward
+in front.
+
+**Not done or known limits**
+- The character kit has no block animation. The guard uses the
+  `Spell_Simple_Idle` pose, which reads as a braced stance rather than a
+  raised weapon.
+- The guard is reactive only. Enemies do not pre-emptively guard against
+  a charged heavy.
+- There is no tutorial prompt yet. The player learns "heavy breaks guard"
+  from the blocked-hit number and the break effect.

@@ -1239,6 +1239,16 @@ func shot_setup(args: Dictionary) -> void:
 			rig.yaw = 0.0
 		for e: Enemy in event_band:
 			e.aggro_range = 0.0
+	if args.has("guard"):
+		# A hollow 3 m ahead of the camera's view, guard raised (milestone D).
+		var fwd := Vector3(-sin(rig.yaw), 0, -cos(rig.yaw))
+		var side := Vector3(fwd.z, 0, -fwd.x)
+		var at := player.global_position + fwd * 2.6 + side * 1.6
+		var g := _spawn_enemy("grunt", builder.ground(Vector2(at.x, at.z)))
+		g.aggro_range = 0.0
+		await get_tree().physics_frame
+		g.facing = -fwd
+		g._start_guard()
 	if args.has("loadout_tab"):
 		Campaign.titans.assign(["stone"])
 		Campaign.quests.start("q_talos_gate")

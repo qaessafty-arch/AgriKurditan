@@ -17,6 +17,8 @@ uniform vec3 charge_color : source_color = vec3(1.0, 0.42, 0.25);
 uniform float flash = 0.0;
 uniform float charge = 0.0;
 uniform float dissolve = 0.0;
+uniform float guard = 0.0;                     // raised guard: steady ice-blue rim
+uniform vec3 guard_color : source_color = vec3(0.55, 0.85, 1.0);
 
 float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 float noise(vec3 p) {
@@ -43,6 +45,7 @@ void fragment() {
 	float pulse = 0.65 + 0.35 * sin(TIME * (7.0 + charge * 16.0));
 	float rim_c = pow(1.0 - nv, mix(2.6, 1.9, charge));
 	e = mix(e, charge_color * rim_c * (1.4 + 2.2 * charge) * pulse, smoothstep(0.0, 0.25, charge));
+	e = mix(e, guard_color * (fres * 2.0 + 0.05), guard);
 	e += vec3(flash) * 2.0 + rim * edge * 4.0;
 	EMISSION = e;
 }
