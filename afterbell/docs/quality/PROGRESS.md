@@ -616,3 +616,92 @@ milestone being downed left the body standing; this is that pose) and
 - There is one death clip and no hit-direction reactions. There are no
   stagger or knock-down clips for heavy hits.
 - The walk keeps about 0.5 m/s of slide because of the 1.6× cap.
+
+## Milestone J: the chapters brought toward the slice
+
+**What changed**
+- **Trees are batched** (`DimensionBuilder._tree`, `_flush_trees`). Each
+  kit tree in a chapter used to be its own glTF scene, about two draws a
+  tree. They are now gathered per kind and drawn as MultiMeshes with the
+  wind shader, so chapter trees sway like the region's. Distant skyline
+  trees cast no shadows.
+- **Ground cover** (`_build_scatter`, data in `DimensionStyles.SCATTER`).
+  Ten dimensions get kit stones, grass, ferns, flowers or bushes:
+  - on ground levels, in a band round each arena and the spawn and
+    along both sides of every path
+  - on island levels, along the rim of each floor
+  - kept off the fighting floors and out of the path openings
+  - dry dimensions (Mesopotamia, Egypt, the Norse frost) get stones and
+    dry or frosted grass; green ones get grass, ferns and flowers
+  - the library at the end of time gets none
+  - the scatter has its own seeded random stream, so the set pieces stay
+    where they were
+- **Crystals** (`shaders/crystal.gdshader`, `MeshKit.shard`). A faceted
+  shard: a hexagonal prism that narrows to a point, with flat facets, a
+  fresnel rim, a darker core and a slow flicker. Each cluster flickers
+  out of step with its neighbours. Both the chapters and the Echo
+  realm's crystal field use it. The Echo realm's single smooth cones are
+  now clusters: one tall shard and two to four smaller ones leaning out
+  of the ground.
+- **Stone props**:
+  - Roofs and tiles use the slate PBR set (tiles tinted by the
+    dimension's accent).
+  - Marble keeps its bright colour but gains the limestone's relief and
+    roughness. A first try with the full limestone texture turned the
+    Greek columns grey; I reverted that.
+- Screenshot options: chapters `--view=N` (stand at an arena's entrance
+  without starting the fight) and `--toast=text`.
+
+**Tests**: `tests/unit/test_zz_chapter_dressing.gd` has 4 tests:
+- no chapter adds a tree as its own scene; trees are MultiMeshes on the
+  wind shader
+- the ten living dimensions have more than 80 pieces of ground cover
+  each, and none of it is on a fighting floor or in a path; island
+  cover sits only on the floor rims; the library has none
+- the chapter crystal material is the flickering crystal shader; a shard
+  has six flat-shaded sides and ends in a point at its height
+- the Echo realm's crystals use the crystal shader
+
+Full suite: 217 tests, 0 failed, no script errors.
+
+**Measured**: draw calls at 960×540, mid quality
+
+| Chapter | Arena 1 entrance, before | After | First fight, before | After |
+|---|---|---|---|---|
+| 2 Mesopotamia | 215 | 190 | 246 | 221 |
+| 3 Greece | 150 | 156 | 186 | 193 |
+| 4 Egypt | 149 | 155 | 189 | 186 |
+| 5 Norse | 186 | 193 | 222 | 229 |
+| 6 Persia | 179 | 185 | 236 | 241 |
+| 7 Celtic | 229 | 204 | 276 | 210 |
+| 8 Japan | 198 | 197 | 263 | 256 |
+| 9 China | 190 | 195 | 251 | 256 |
+| 10 Maya | 259 | 228 | **338** | 293 |
+| 11 Slavic | 192 | 199 | 213 | 216 |
+| 12 First Gate | 204 | 204 | 214 | 214 |
+
+The first-fight column has live enemies and effects, so it varies by a
+few draws between runs. Chapter 10's fight was over the 300 budget and
+now fits. Echo crystal field: 193 → 194.
+
+**Screenshots** (same spot, before and after):
+`after/chapter3_before.jpg` / `chapter3_after.jpg` (Greece),
+`chapter7_*` (Celtic), `chapter10_*` (Maya) and `echo_crystals_*`.
+
+**Bugs looked into and not changed**
+- A tall dark band in an earlier baseline shot of several chapters came
+  from the screenshot catching the downed swirl mid-transition. The
+  software renderer runs many physics steps per frame, so the waves won
+  the fight before the capture. It is not a game bug. `--view` avoids it.
+
+**Not done or known limits**
+- The First Gate (chapter 12, the library) is still bare: a white floor
+  and dark stacks. It needs set dressing of its own: shelves, lecterns,
+  floating pages.
+- Set pieces are still procedural primitives (stepped boxes, cones,
+  cylinders) with tiling textures. There are no sculpted assets for
+  ziggurats, pagodas or torii.
+- No vines, and no cypress trees in the Greek levels yet: the kit has no
+  cypress, and a scaled kit tree reads as the wrong species.
+- The tavern-style interior from the reference images is not attempted;
+  chapters have no interiors.

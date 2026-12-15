@@ -148,6 +148,24 @@ func cylinder(key: StringName, base: Vector3, r0: float, r1: float, h: float, se
 				tri(key, base + Vector3(0, h, 0), q1, q0)
 
 
+## A faceted crystal shard: a `seg`-sided prism that narrows a little and
+## ends in a point, its facets flat-shaded. `tip` is the share of the
+## height taken by the point.
+func shard(key: StringName, base: Vector3, r: float, h: float, seg := 6, tip := 0.28) -> void:
+	var body_h := h * (1.0 - tip)
+	var twist := 0.35
+	var apex := base + Vector3(0, h, 0)
+	for i in seg:
+		var a0 := TAU * i / seg
+		var a1 := TAU * (i + 1) / seg
+		var p0 := base + Vector3(cos(a0) * r, 0, sin(a0) * r)
+		var p1 := base + Vector3(cos(a1) * r, 0, sin(a1) * r)
+		var q0 := base + Vector3(cos(a0 + twist / seg) * r * 0.82, body_h, sin(a0 + twist / seg) * r * 0.82)
+		var q1 := base + Vector3(cos(a1 + twist / seg) * r * 0.82, body_h, sin(a1 + twist / seg) * r * 0.82)
+		quad(key, p1, p0, q0, q1)
+		tri(key, q1, q0, apex)
+
+
 ## Square pyramid (pinnacles, tower caps).
 func pyramid(key: StringName, base_center: Vector3, half: float, h: float) -> void:
 	var b := base_center

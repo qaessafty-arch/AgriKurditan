@@ -164,6 +164,7 @@ func _make_materials() -> void:
 	mats[&"marble"] = DimensionBuilder._plain(_pal("marble", Color(0.93, 0.91, 0.87)), 0.45)
 	mats[&"roof"] = DimensionBuilder._plain(_pal("roof", Color(0.68, 0.3, 0.18)), 0.75)
 	mats[&"crystal"] = DimensionBuilder._glow(_pal("glow", Color(0.55, 0.7, 1.0)), 0.9)
+	mats[&"shard"] = DimensionBuilder.crystal_material(_pal("glow", Color(0.55, 0.7, 1.0)), 1.6, 0.78)
 	mats[&"portal"] = DimensionBuilder._glow(_pal("glow", Color(0.55, 0.7, 1.0)), 3.0)
 	mats[&"door"] = DimensionBuilder._plain(Color(0.16, 0.32, 0.5), 0.6)
 	mats[&"wood"] = _tex("wood", Color(0.62, 0.46, 0.3))
@@ -833,8 +834,19 @@ func _crystals(kit: MeshKit) -> void:
 		var p := c + Vector3(cos(a) * d, 0, sin(a) * d)
 		p.y = height_at(p.x, p.z)
 		var h := _rng.randf_range(1.2, 3.2)
-		kit.cylinder(&"crystal", p - Vector3(0, 0.2, 0), 0.35, 0.02, h, 5)
-		kit.cylinder(&"crystal", p + Vector3(0.5, -0.2, 0.2), 0.22, 0.02, h * 0.6, 5)
+		# a cluster: one tall shard and a few smaller ones leaning out of
+		# the ground round it, faceted, each catching the light. Its own
+		# random stream, so the rest of the realm keeps its layout.
+		var cr := RandomNumberGenerator.new()
+		cr.seed = 9100 + i
+		kit.xform = Transform3D(Basis.from_euler(Vector3(cr.randf_range(-0.12, 0.12), cr.randf() * TAU, cr.randf_range(-0.12, 0.12))), p - Vector3(0, 0.25, 0))
+		kit.shard(&"shard", Vector3.ZERO, 0.32, h)
+		for k in cr.randi_range(2, 4):
+			var ang := cr.randf() * TAU
+			var lean := Basis(Vector3(cos(ang), 0, sin(ang)).cross(Vector3.UP).normalized(), -cr.randf_range(0.35, 0.8))
+			kit.xform = Transform3D(lean * Basis(Vector3.UP, cr.randf() * TAU), p + Vector3(cos(ang) * 0.35, -0.2, sin(ang) * 0.35))
+			kit.shard(&"shard", Vector3.ZERO, cr.randf_range(0.12, 0.22), h * cr.randf_range(0.3, 0.6), 5)
+		kit.xform = Transform3D.IDENTITY
 		_cyl_collider(p + Vector3(0, h * 0.4, 0), 0.35, h * 0.8)
 
 

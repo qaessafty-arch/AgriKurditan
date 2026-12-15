@@ -127,6 +127,28 @@ const STYLES := {
 }
 
 
+## Ground cover around the arenas and along the paths, from the CC0
+## nature kit: [kit mesh, count per arena, tint, min scale, max scale].
+## Dry dimensions get stones and wispy dry grass; green ones grass, ferns
+## and flowers. The library at the end of time has none.
+const SCATTER := {
+	"mesopotamia": [["Pebble_Round_1", 26, "d8c090", 0.7, 1.3], ["Grass_Wispy_Short", 40, "e0c07a", 0.8, 1.3], ["Rock_Medium_1", 5, "c8a878", 0.35, 0.7]],
+	"greece": [["Grass_Wispy_Short", 50, "ffffff", 0.8, 1.3], ["Flower_3_Group", 14, "ffffff", 0.8, 1.2], ["Pebble_Round_2", 16, "f0ece0", 0.7, 1.2]],
+	"egypt": [["Pebble_Round_1", 30, "e8c890", 0.7, 1.4], ["Rock_Medium_3", 7, "d8b880", 0.35, 0.8]],
+	"norse": [["Rock_Medium_2", 8, "8a94a0", 0.4, 0.9], ["Pebble_Round_1", 24, "a8b0b8", 0.7, 1.3], ["Grass_Wispy_Short", 30, "c0ccd8", 0.7, 1.1]],
+	"persia": [["Grass_Common_Short", 44, "ffffff", 0.8, 1.2], ["Flower_4_Group", 16, "ffffff", 0.8, 1.2], ["Pebble_Round_2", 14, "e8dcc8", 0.7, 1.1]],
+	"celtic": [["Grass_Common_Tall", 50, "ffffff", 0.8, 1.3], ["Fern_1", 14, "ffffff", 0.7, 1.1], ["Flower_3_Group", 12, "ffffff", 0.8, 1.2], ["Rock_Medium_1", 5, "9aa890", 0.35, 0.8]],
+	"japan": [["Grass_Common_Short", 40, "ffffff", 0.8, 1.2], ["Fern_1", 10, "ffffff", 0.7, 1.0], ["Pebble_Round_2", 18, "d0ccc4", 0.7, 1.2]],
+	"china": [["Grass_Wispy_Short", 40, "ffffff", 0.8, 1.3], ["Fern_1", 12, "ffffff", 0.7, 1.1], ["Rock_Medium_3", 5, "8a9a90", 0.35, 0.8]],
+	"maya": [["Fern_1", 30, "ffffff", 0.8, 1.3], ["Grass_Common_Tall", 40, "ffffff", 0.9, 1.4], ["Rock_Medium_1", 5, "8a9a78", 0.4, 0.9]],
+	"slavic": [["Grass_Common_Tall", 46, "ffffff", 0.8, 1.3], ["Fern_1", 14, "ffffff", 0.7, 1.1], ["Flower_3_Group", 10, "ffffff", 0.8, 1.1], ["Bush_Common", 4, "ffffff", 0.7, 1.0]],
+}
+
+
+static func scatter_of(dim: StringName) -> Array:
+	return SCATTER.get(String(dim), [])
+
+
 static func get_style(dim: StringName) -> Dictionary:
 	return STYLES.get(String(dim), {})
 

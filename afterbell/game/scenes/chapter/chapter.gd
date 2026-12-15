@@ -894,6 +894,13 @@ func shot_setup(args: Dictionary) -> void:
 		hud.dialogue.visible = false
 		if boss:
 			boss.process_mode = Node.PROCESS_MODE_INHERIT
+	if args.has("view"):
+		# stand at an arena's entrance looking in, without starting the fight
+		var a: Dictionary = builder.arenas[int(args.view)]
+		var d: Vector3 = a.entry_dir
+		player.global_position = (a.to as Vector3) - d * 2.0 + Vector3.UP * 0.1
+		player.facing = d
+		rig.yaw = atan2(-d.x, -d.z)
 	if args.has("at"):
 		var p: PackedStringArray = (args["at"] as String).split(",")
 		player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
@@ -903,4 +910,6 @@ func shot_setup(args: Dictionary) -> void:
 		rig.pitch = float(args["pitch"])
 	if args.has("attack"):
 		player.combat.request_attack()
+	if args.has("toast"):
+		hud.toast(str(args.toast), 30.0)
 	rig.snap()
