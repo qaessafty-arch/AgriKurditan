@@ -130,6 +130,11 @@ func _ready() -> void:
 	add_child(talk)
 	talk.interacted.connect(func(_p: Player) -> void: talked.emit(self))
 	_marker = _label(96, Color(1.0, 0.82, 0.3), 2.35)
+	# fade the marker out when the camera is right behind its owner, so a
+	# villager between the camera and the hero never blocks the view with it
+	_marker.visibility_range_begin = 4.0
+	_marker.visibility_range_begin_margin = 1.5
+	_marker.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	_bark = _label(40, Color(1, 0.97, 0.9), 2.05)
 	_bark.no_depth_test = false
 	_bark.outline_modulate = Color(0, 0, 0, 0.85)

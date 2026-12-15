@@ -34,6 +34,14 @@ var _fov_kick := 0.0
 var _mouse_look := false
 var lock_target: Node3D               # set by the player's lock-on
 var _trauma := 0.0                    # camera shake, 0..1
+## Combat framing: with enemies close the camera eases back and widens so
+## the player sees who is around them; exploring keeps the closer shot.
+const COMBAT_RANGE := 14.0
+const COMBAT_DISTANCE := 1.22
+const COMBAT_FOV := 5.0
+var combat := 0.0                     # 0 explore .. 1 combat (blended)
+var _combat_want := 0.0
+var _combat_check := 0.0
 
 
 func _ready() -> void:
@@ -152,9 +160,15 @@ func _process(delta: float) -> void:
 	var size := 1.0
 	if target is Player and (target as Player).titan:
 		size = (target as Player).titan.camera_scale()
-	_distance = lerpf(_distance, float(_frame["distance"]) * size, k)
+	_combat_check -= delta
+	if _combat_check <= 0.0:
+		_combat_check = 0.35
+		_combat_want = 1.0 if enemies_near() else 0.0
+	combat = move_toward(combat, _combat_want, delta * (1.5 if _combat_want > combat else 0.6))
+	var cs := smoothstep(0.0, 1.0, combat)
+	_distance = lerpf(_distance, float(_frame["distance"]) * size * lerpf(1.0, COMBAT_DISTANCE, cs), k)
 	_height = lerpf(_height, float(_frame["height"]) * (1.0 + (size - 1.0) * 1.6), k)
-	_fov = lerpf(_fov, _frame["fov"], k)
+	_fov = lerpf(_fov, float(_frame["fov"]) + COMBAT_FOV * cs, k)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 30.0)
 	_trauma = maxf(0.0, _trauma - delta * 2.2)
 	# follow: tight horizontally, softer vertically (jumps don't bob the view)
@@ -168,6 +182,19 @@ func _process(delta: float) -> void:
 	_update_transform()
 	if target is Player:
 		(target as Player).camera_yaw = yaw
+
+
+## A living enemy within COMBAT_RANGE of the target, or a lock-on.
+func enemies_near() -> bool:
+	if lock_target and is_instance_valid(lock_target):
+		return true
+	if target == null or not is_inside_tree():
+		return false
+	for e in get_tree().get_nodes_in_group(&"enemy"):
+		if e is Node3D and e.has_method("is_alive") and e.is_alive() \
+				and (e as Node3D).global_position.distance_squared_to(target.global_position) < COMBAT_RANGE * COMBAT_RANGE:
+			return true
+	return false
 
 
 func _update_transform() -> void:

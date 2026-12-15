@@ -156,3 +156,21 @@ func test_selecting_a_tab_highlights_it() -> void:
 	assert_false(p._tabs[0].button_pressed, "previous tab is not")
 	p.queue_free()
 	SettingsPanel.last_tab = 0
+
+
+func test_camera_pulls_back_in_combat() -> void:
+	var rig := CameraRig.new()
+	add_child(rig)
+	var t := Node3D.new()
+	add_child(t)
+	rig.set_target(t)
+	assert_false(rig.enemies_near(), "no enemies: explore framing")
+	rig.lock_target = t
+	assert_true(rig.enemies_near(), "lock-on counts as combat")
+	for i in 120:
+		rig._process(1.0 / 30.0)
+	assert_true(rig.combat > 0.99, "combat weight blends in")
+	assert_true(rig._distance > float(rig._frame["distance"]) * 1.15, "camera eased back")
+	assert_true(rig._fov > float(rig._frame["fov"]) + 4.0, "view widened")
+	rig.queue_free()
+	t.queue_free()

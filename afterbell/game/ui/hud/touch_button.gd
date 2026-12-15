@@ -20,6 +20,9 @@ var active := false          # visual "on" state (e.g. sprint toggled)
 var enabled := true
 var cooldown := 0.0          # 0..1 remaining, drawn as a ring sweep
 var dimmed := false          # usable but not affordable (e.g. low energy)
+## The primary button (STRIKE) is filled with its accent; the rest are
+## dark glass discs with an accent rim, so the eye finds the main action.
+var primary := false
 var _finger := -1
 var _font: Font
 
@@ -109,20 +112,30 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	var c := size / 2.0
 	var held := _finger != -1
-	var bg := Color(0.1, 0.09, 0.14, 0.62)
+	# pressed buttons sink a little; the hit area does not change
+	var r := radius * (0.93 if held else 1.0)
+	var rim := accent.lightened(0.25)
+	var bg := Color(0.05, 0.05, 0.07, 0.5)
+	if primary:
+		bg = Color(accent.darkened(0.3), 0.78)
 	if active:
-		bg = Color(accent, 0.85)
+		bg = Color(accent.darkened(0.1), 0.8)
 	if held:
-		bg = Color(accent.lightened(0.15), 0.95)
+		bg = Color(accent.lightened(0.1), 0.92)
 	if not enabled:
-		bg = Color(0.1, 0.09, 0.14, 0.3)
+		bg = Color(0.05, 0.05, 0.07, 0.25)
 	if dimmed and not held:
 		bg = Color(bg, bg.a * 0.6)
-	draw_circle(c, radius, bg)
+	# soft drop shadow, glass body, a faint top highlight
+	draw_circle(c + Vector2(0, 3), r + 1.5, Color(0, 0, 0, 0.22))
+	draw_circle(c, r, bg)
+	draw_circle(c - Vector2(0, r * 0.18), r * 0.78, Color(1, 1, 1, 0.05 if not held else 0.1))
 	if cooldown > 0.0:
-		draw_circle(c, radius, Color(0, 0, 0, 0.35))
-		draw_arc(c, radius - 4.0, -PI * 0.5, -PI * 0.5 + TAU * cooldown, 48, Color(UITheme.CYAN, 0.9), 6.0, true)
-	draw_arc(c, radius, 0, TAU, 64, Color(1, 1, 1, 0.4 if enabled else 0.15), 3.0, true)
+		draw_circle(c, r, Color(0, 0, 0, 0.35))
+		draw_arc(c, r - 4.0, -PI * 0.5, -PI * 0.5 + TAU * cooldown, 48, Color(UITheme.CYAN, 0.9), 5.0, true)
+	var ring_a := 0.85 if enabled and not dimmed else 0.3
+	draw_arc(c, r - 1.0, 0, TAU, 64, Color(rim, ring_a), 3.0 if (primary or active) else 2.0, true)
+	draw_arc(c, r + 1.0, 0, TAU, 64, Color(0, 0, 0, 0.35), 1.5, true)
 	var alpha := (1.0 if enabled else 0.4) * (0.55 if (cooldown > 0.0 or dimmed) else 1.0)
 	var tex := icon
 	if tex == null and icon_name != "":
@@ -130,12 +143,13 @@ func _draw() -> void:
 	# With an icon, the label is optional (Settings > Controls > Button labels).
 	var show_text := text != "" and (tex == null or bool(Settings.get_value("ui/button_labels")))
 	if tex:
-		var isz := radius * (0.9 if not show_text else 0.62)
-		var icon_y := c.y - isz / 2.0 - (radius * 0.2 if show_text else 0.0)
+		var isz := r * (0.86 if not show_text else 0.6)
+		var icon_y := c.y - isz / 2.0 - (r * 0.2 if show_text else 0.0)
 		draw_texture_rect(tex, Rect2(c.x - isz / 2.0, icon_y, isz, isz), false, Color(1, 1, 1, alpha))
 	if show_text:
 		var fs := label_font_size()
 		var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
-		var ty := c.y + (radius * 0.66 if tex else fs * 0.35)
+		var ty := c.y + (r * 0.64 if tex else fs * 0.35)
+		draw_string_outline(_font, Vector2(c.x - tw / 2.0, ty), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.6 * alpha))
 		draw_string(_font, Vector2(c.x - tw / 2.0, ty), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UITheme.CREAM, alpha))
 	_draw_edit_frame()

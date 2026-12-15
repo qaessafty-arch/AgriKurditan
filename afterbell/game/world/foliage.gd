@@ -65,6 +65,10 @@ static func mesh(kind: String, tint := Color.WHITE) -> Mesh:
 		sm.set_shader_parameter("albedo_tex", tex)
 		sm.set_shader_parameter("tint", old.albedo_color * tint)
 		sm.set_shader_parameter("alpha_cut", 0.5 if old.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED else 0.0)
+		# Per-instance colour (autumn crowns) on leaves, needles and grass
+		# blades; bark keeps its own colour.
+		var tex_name := tex.resource_path.get_file() if tex else ""
+		sm.set_shader_parameter("instance_tint", not tex_name.begins_with("Bark"))
 		sm.set_shader_parameter("height", maxf(m.get_aabb().end.y, 0.3))
 		sm.set_shader_parameter("sway", sw)
 		sm.set_shader_parameter("flutter", 0.0 if kind.begins_with("Grass") else 0.035)

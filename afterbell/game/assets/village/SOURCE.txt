@@ -1,0 +1,3 @@
+Quaternius Medieval Village MegaKit (free version), CC0 1.0.
+Source: https://quaternius.itch.io/medieval-village-megakit via the glTF mirror github.com/J-Ponzo/gltf-medieval-village-megakit.
+Textures downscaled from 2048 to 1024 for Android.

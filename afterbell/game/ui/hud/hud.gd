@@ -124,8 +124,10 @@ func _ready() -> void:
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.modulate.a = 0.0
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for l: Label in [objective_label, shard_label, toast_label]:
+	for l: Label in [shard_label, toast_label]:
 		l.add_theme_stylebox_override("normal", backing_plate())
+	objective_label.add_theme_stylebox_override("normal", quest_card())
+	shard_label.add_theme_font_size_override("font_size", 16)
 
 	joystick = TouchJoystick.new()
 	joystick.layout_id = "joystick"
@@ -138,6 +140,7 @@ func _ready() -> void:
 	btn_jump = _button("jump", InputActions.JUMP, "tap", "JUMP", Color("6a5aa8"))
 	btn_interact = _button("interact", InputActions.INTERACT, "tap", "", Color("b07a2a"))
 	btn_attack = _button("attack", InputActions.ATTACK, "tap", "STRIKE", Color("b0463a"))
+	btn_attack.primary = true
 	btn_power = _button("power", InputActions.POWER, "tap", "PULSE", Color("7a4fd0"))
 	btn_guard = _button("guard", InputActions.GUARD, "tap", "GUARD", Color("4a6a8a"))
 	btn_lock = _button("lock", InputActions.LOCK, "tap", "LOCK", Color("3a3a50"))
@@ -175,6 +178,8 @@ func _ready() -> void:
 		btn_ult.active = f >= 1.0
 		btn_ult.queue_redraw())
 	Campaign.xp_changed.connect(xp_bar.set_xp)
+	Campaign.xp_changed.connect(vitals.set_xp)
+	xp_bar.visible = false       # level and XP now live on the vitals medallion
 	Events.interaction_prompt_changed.connect(_on_prompt)
 	Events.satchel_changed.connect(_refresh_item)
 	Events.toast_requested.connect(toast)
@@ -217,6 +222,17 @@ static func backing_plate() -> StyleBoxFlat:
 	sb.content_margin_top = 4
 	sb.content_margin_bottom = 5
 	sb.anti_aliasing = true
+	return sb
+
+
+## The current-objective card: the dark plate with a gold quest edge.
+static func quest_card() -> StyleBoxFlat:
+	var sb := backing_plate()
+	sb.bg_color = Color(0.03, 0.035, 0.05, 0.58)
+	sb.border_color = Color("d8a84a")
+	sb.border_width_left = 4
+	sb.content_margin_left = 14
+	sb.set_corner_radius_all(6)
 	return sb
 
 
@@ -286,21 +302,24 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
 		}
 	else:
+		# Two rings around STRIKE: the inner ring holds movement and the
+		# main power (always shown), the outer ring holds the contextual
+		# buttons (talk, guard and lock in combat, second power, toll).
 		var j := Vector2(sr.position.x + 190 * s, sr.end.y - 170 * s)
 		var a := Vector2(sr.end.x - 125 * s, sr.end.y - 120 * s)
 		L = {
 			"joystick": [j, 90.0 * s],
 			"attack": [a, 72.0 * s],
-			"jump": [a + Vector2(-175, 30) * s, 52.0 * s],
-			"dodge": [a + Vector2(-158, -98) * s, 48.0 * s],
-			"blink": [a + Vector2(-62, -170) * s, 50.0 * s],
-			"power": [a + Vector2(52, -190) * s, 42.0 * s],
-			"interact": [a + Vector2(-210, -215) * s, 48.0 * s],
-			"lock": [a + Vector2(-290, -80) * s, 36.0 * s],
-			"guard": [a + Vector2(-300, 40) * s, 44.0 * s],
-			"power2": [a + Vector2(52, -290) * s, 40.0 * s],
-			"ult": [a + Vector2(-60, -280) * s, 40.0 * s],
-			"titan": [a + Vector2(-195, -322) * s, 42.0 * s],
+			"jump": [a + _ring(160, 200) * s, 50.0 * s],
+			"dodge": [a + _ring(160, 158) * s, 48.0 * s],
+			"blink": [a + _ring(160, 116) * s, 48.0 * s],
+			"power": [a + _ring(160, 74) * s, 44.0 * s],
+			"guard": [a + _ring(270, 182) * s, 44.0 * s],
+			"lock": [a + _ring(270, 155) * s, 38.0 * s],
+			"interact": [a + _ring(270, 128) * s, 48.0 * s],
+			"power2": [a + _ring(270, 100) * s, 42.0 * s],
+			"ult": [a + _ring(270, 73) * s, 40.0 * s],
+			"titan": [a + _ring(370, 150) * s, 42.0 * s],
 			"sprint": [j + Vector2(130, -140) * s, 42.0 * s],
 			"item": [j + Vector2(10, -215) * s, 36.0 * s],
 			"pause": [Vector2(sr.end.x - 50, sr.position.y + 50), 34.0],
@@ -320,6 +339,31 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 	return L
 
 
+## Offset on a ring around the home button: degrees, 0 = right, 90 = up.
+static func _ring(r: float, deg: float) -> Vector2:
+	return Vector2(cos(deg_to_rad(deg)), -sin(deg_to_rad(deg))) * r
+
+
+## GUARD and LOCK only matter in a fight: they show while a living enemy is
+## near, a boss is up, or the player is locked on, so exploring stays clean.
+const COMBAT_RANGE := 22.0
+var in_combat := false
+var _combat_check := 0.0
+
+
+func combat_near() -> bool:
+	if boss_bar and boss_bar.visible:
+		return true
+	var p := get_tree().get_first_node_in_group(&"player") as Node3D
+	if p == null:
+		return false
+	for e in get_tree().get_nodes_in_group(&"enemy"):
+		if e is Node3D and e.has_method("is_alive") and e.is_alive() \
+				and (e as Node3D).global_position.distance_squared_to(p.global_position) < COMBAT_RANGE * COMBAT_RANGE:
+			return true
+	return false
+
+
 func _layout() -> void:
 	var portrait := Screen.is_portrait()
 	var sr := Screen.safe_rect()
@@ -332,6 +376,8 @@ func _layout() -> void:
 	for c in _touch_controls:
 		c.visible = touch or c == btn_pause
 	btn_interact.visible = touch and _prompt != "" or editing
+	btn_guard.visible = touch and (in_combat or editing)
+	btn_lock.visible = touch and (in_combat or editing)
 	btn_power2.visible = touch and (Campaign.slot_b != "" or editing or _giant_shown)
 	btn_ult.visible = touch and (Campaign.ultimate != "" or editing)
 	btn_titan.visible = touch and (not Campaign.titans.is_empty() or editing)
@@ -359,6 +405,9 @@ func _layout() -> void:
 		shard_label.position = sr.position + Vector2(m, m + 140)
 		minimap.position = Vector2(sr.end.x - 250, sr.position.y + 16)
 		minimap.size = Vector2(140, 140)
+		if minimap.visible:
+			# the day, clock and weather sit small under the map
+			shard_label.position = minimap.position + Vector2(-40, 148)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 90)
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.22)
 	xp_bar.position = vitals.position + Vector2(0, 58)
@@ -381,7 +430,7 @@ func _layout() -> void:
 	toast_label.position.x = sr.position.x + 40
 	prompt_label.visible = not touch and _prompt != ""
 	_plate_max[objective_label] = objective_label.size.x
-	_plate_max[shard_label] = minf(560.0, sr.size.x - 40.0)
+	_plate_max[shard_label] = 220.0 if (minimap.visible and not portrait) else minf(560.0, sr.size.x - 40.0)
 	_plate_max[toast_label] = toast_label.size.x
 	_plate_text.clear()
 	if edit_overlay:
@@ -569,6 +618,13 @@ func _show_titan_controls(giant: bool) -> void:
 
 func _process(delta: float) -> void:
 	_update_titan()
+	_combat_check -= delta
+	if _combat_check <= 0.0:
+		_combat_check = 0.4
+		var c := combat_near()
+		if c != in_combat:
+			in_combat = c
+			_layout()
 	for l: Label in _plate_max:
 		if _plate_text.get(l, null) != l.text:
 			fit_plate(l, _plate_max[l], Screen.safe_rect().get_center().x if l == toast_label else NAN)

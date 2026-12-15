@@ -48,10 +48,13 @@ const STYLES := {
 	"ash": {
 		"layout": "islands", "floor": ["limestone", "5a5048"], "wall": ["plaster", "8a7a6a"], "accent": "ff8a3a",
 		"props": "columns", "vista": "acropolis", "weather": "dust", "weather_color": "c8b8a8",
-		"zenith": "3a2a28", "horizon": "d07a42", "ground": "1a1210", "cloud_cover": 0.55, "cloud_color": "a8887a", "cloud_shadow": "4a3430",
-		"stars": 0.05, "nebula": "000000", "moon_size": 0.0, "sun_tint": "ffb878",
-		"fog": "8a6250", "fog_density": 0.014, "ambient": "b08a70", "ambient_energy": 1.15,
-		"sun": [-34.0, 240.0], "sun_color": "ffc08a", "sun_energy": 1.7, "exposure": 1.0, "saturation": 0.92,
+		# Golden late light over a living village; smoke haze on the horizon
+		# where the kingdom burned. Cool ambient against a warm low sun
+		# gives the shadows their depth.
+		"zenith": "2f5f8e", "horizon": "f0c08a", "ground": "3a2a20", "cloud_cover": 0.38, "cloud_color": "fff1de", "cloud_shadow": "8a7680",
+		"stars": 0.05, "nebula": "000000", "moon_size": 0.0, "sun_tint": "ffd8a0",
+		"fog": "d8a47a", "fog_density": 0.008, "ambient": "b4aca8", "ambient_energy": 1.15,
+		"sun": [-34.0, 235.0], "sun_color": "ffd49a", "sun_energy": 2.4, "exposure": 1.12, "saturation": 1.08,
 		"ambience": "amb_mesopotamia",
 	},
 	"egypt": {

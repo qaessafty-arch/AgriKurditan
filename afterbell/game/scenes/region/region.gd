@@ -93,7 +93,7 @@ func _ready() -> void:
 	add_child(env)
 	_sky = _env.sky.sky_material as ShaderMaterial
 	var s := DimensionStyles.get_style(dim)
-	_base = {"zenith": Color(s.zenith), "horizon": Color(s.horizon), "ambient": float(s.ambient_energy),
+	_base = {"zenith": Color(s.zenith), "horizon": Color(s.horizon), "ambient": float(s.ambient_energy), "ambient_color": Color(s.ambient),
 		"cloud": float(s.cloud_cover), "fog": Color(s.fog), "sun_energy": float(s.sun_energy), "exposure": float(s.exposure)}
 	_sun = DirectionalLight3D.new()
 	_sun.name = "Sun"
@@ -225,8 +225,10 @@ func _apply_time(force := false) -> void:
 	if cloudy:
 		_env.fog_light_color = _env.fog_light_color.lerp(Color(0.55, 0.58, 0.62) * lerpf(0.2, 1.0, k), 0.45)
 	# Milestone F: moonlight. At night the sky is too dark to light the
-	# ground on its own, so part of the ambient is a cool moon colour.
-	_env.ambient_light_color = Color(0.4, 0.48, 0.7)
+	# ground on its own, so the ambient turns to a cool moon colour; by day
+	# it is the style's own ambient (a fixed moon blue all day turned every
+	# shaded wall blue).
+	_env.ambient_light_color = (_base.ambient_color as Color).lerp(Color(0.4, 0.48, 0.7), 1.0 - smoothstep(0.15, 0.7, k))
 	_env.ambient_light_sky_contribution = lerpf(0.35, 1.0, smoothstep(0.2, 0.6, k))
 	# Height fog: mist in the low ground at dawn and in rain.
 	_env.fog_height = Weather.FOG_HEIGHT + builder.SETTLE_HEIGHT

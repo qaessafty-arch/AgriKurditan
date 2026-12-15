@@ -21,16 +21,30 @@ extends RefCounted
 const DATA := {
 	"name": "The Kingdom of Ash", "dim": "ash", "chapter": 1, "seed": 113,
 	"kit": "ash", "night_floor": 0.3, "size": 160.0, "island_radius": 62.0, "relief": 8.0,
-	"palette": {"grass": "4a4234", "dry": "5a4a3a", "sand": "6a5e52", "rock": "3e3834",
+	# where the fire went (dead trees, broken stone); the rest is autumn
+	"burned_areas": ["ember_fields", "charred_wood", "broken_keep", "crown_vault"],
+	"palette": {"grass": "7a8240", "dry": "a8864c", "sand": "8a7a62", "rock": "5a524a",
 		"sea": "1e1614", "plaster": "6e6058", "door": "3a2418", "climb": "6a4a32", "stone": "6a625a", "floor": "5a524a",
 		"marble": "9a8e80", "roof": "2e2622", "glow": "ff8a3a", "lamp": "ffb060"},
 	"spawn": Vector2(0, 13), "spawn_facing": Vector2(0, -1),
 	"settlement": {"center": Vector2(0, 0), "radius": 18.0},
+	"house_style": "timber",
+	# [XZ, yaw (timber houses face the centre), cells across, cells deep, floors]
 	"houses": [
-		[Vector2(-12, -6), 0.0], [Vector2(-12, 7), 0.0], [Vector2(12, -7), 0.0],
-		[Vector2(12, 6), 0.0], [Vector2(-3, -14), 1.57],
+		[Vector2(-12, -6), 0.0, 3, 4, 2], [Vector2(-12, 7), 0.0, 2, 3, 2], [Vector2(12, -7), 0.0, 3, 4, 2],
+		[Vector2(12, 6), 0.0, 2, 3, 2], [Vector2(-4, -15), 0.0, 2, 2, 1],
+		[Vector2(-11, 18), 0.0, 2, 2, 1], [Vector2(11, 17), 0.0, 2, 3, 1],
 	],
 	"agora": Vector2(0, 2),
+	"dressing": {
+		"well": Vector2(0, 2),
+		"tower": [Vector2(7, -16), 2, 3],
+		"stalls": [[Vector2(-6.5, -2.0), PI * 0.5], [Vector2(6.8, 7.5), -PI * 0.5]],
+		"wagons": [[Vector2(6.5, -10.5), 0.0], [Vector2(-7.0, 13.5), PI * 0.5]],
+		"bunting": [[Vector2(-8.5, -3.5), Vector2(8.5, -4.5), 5.4], [Vector2(-9.5, 8.5), Vector2(9.5, 8.0), 5.0],
+			[Vector2(-4.0, -12.6), Vector2(5.5, -14.0), 4.6], [Vector2(-8.5, 18.5), Vector2(8.5, 17.0), 5.2]],
+		"lamps": [Vector2(-3.5, 10.0), Vector2(3.5, 10.0), Vector2(-3.5, -6.0), Vector2(3.5, -6.0), Vector2(-8.0, 2.0), Vector2(8.0, 2.5)],
+	},
 	"areas": {
 		"ember_fields": {"center": Vector2(-42, 0), "radius": 14.0},
 		"charred_wood": {"center": Vector2(32, -26), "radius": 12.0},

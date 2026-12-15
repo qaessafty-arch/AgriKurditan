@@ -25,7 +25,8 @@ static func _fountain(b: RegionBuilder, kit: MeshKit, at: Vector2) -> void:
 	var c := b.ground(at)
 	kit.cylinder(&"stone", c - Vector3(0, 0.3, 0), 2.2, 2.2, 0.85, 20)
 	kit.cylinder(&"metal", c + Vector3(0, 0.5, 0), 1.9, 1.9, 0.02, 20)   # dry, black basin
-	kit.cylinder(&"stone", c, 0.35, 0.25, 1.8, 10)
+	if not b.data.get("dressing", {}).has("well"):
+		kit.cylinder(&"stone", c, 0.35, 0.25, 1.8, 10)
 	b._cyl_collider(c + Vector3(0, 0.3, 0), 2.2, 0.8)
 	kit.cylinder(&"floor", c - Vector3(0, 0.25, 0), 7.0, 7.0, 0.3, 28)
 	# four braziers round the square, still lit
@@ -33,9 +34,12 @@ static func _fountain(b: RegionBuilder, kit: MeshKit, at: Vector2) -> void:
 		var a := TAU * (i + 0.5) / 4.0
 		var p := c + Vector3(cos(a), 0, sin(a)) * 5.6
 		p.y = b.height_at(p.x, p.z)
-		kit.cylinder(&"metal", p, 0.12, 0.12, 1.1, 6)
-		kit.cylinder(&"metal", p + Vector3(0, 1.1, 0), 0.22, 0.42, 0.28, 10)
-		kit.cylinder(&"ember", p + Vector3(0, 1.36, 0), 0.34, 0.2, 0.18, 10)
+		# squat stone pedestal, iron bowl, live coals
+		kit.cylinder(&"stone", p - Vector3(0, 0.1, 0), 0.42, 0.3, 0.35, 10)
+		kit.cylinder(&"stone", p + Vector3(0, 0.25, 0), 0.26, 0.24, 0.6, 10)
+		kit.cylinder(&"stone", p + Vector3(0, 0.85, 0), 0.3, 0.36, 0.12, 10)
+		kit.cylinder(&"metal", p + Vector3(0, 0.97, 0), 0.3, 0.5, 0.3, 12)
+		kit.cylinder(&"ember", p + Vector3(0, 1.1, 0), 0.42, 0.3, 0.14, 12)   # coals sit inside the rim
 		b._cyl_collider(p + Vector3(0, 0.7, 0), 0.4, 1.4)
 
 

@@ -111,6 +111,9 @@ func _ready() -> void:
 	_body_shape = cs
 	model = CharacterModel.new()
 	model.name = "Model"
+	# a crimson tunic reads against stone, grass and dusk, and marks the
+	# hero apart from the villagers (who wear the forest and scholar looks)
+	model.outfit_variant = "hero"
 	add_child(model)
 	stats = PlayerStats.new()
 	stats.name = "Stats"
