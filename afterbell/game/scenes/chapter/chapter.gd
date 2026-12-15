@@ -585,43 +585,25 @@ func _on_boss_died(_e: Enemy) -> void:
 	_open_exit()
 
 
+## The way out is the starter portal's ring, standing on the dais: it wakes
+## when the Warden falls and the player walks through it. The last chapter's
+## gate is a bell instead, rung by hand.
 func _open_exit() -> void:
-	exit_gate = Node3D.new()
-	add_child(exit_gate)
-	exit_gate.global_position = builder.exit_pos
-	var ring := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 1.5
-	tm.outer_radius = 1.75
-	tm.rings = 48
-	ring.mesh = tm
-	ring.material_override = VFX.additive(accent, 3.0)
-	(ring.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-	(ring.material_override as StandardMaterial3D).vertex_color_use_as_albedo = false
-	ring.rotation.x = PI * 0.5
-	ring.position.y = 2.0
-	exit_gate.add_child(ring)
-	var disc := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 1.5
-	cm.bottom_radius = 1.5
-	cm.height = 0.02
-	disc.mesh = cm
-	var dm := StandardMaterial3D.new()
-	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	dm.albedo_color = Color(accent, 0.35)
-	disc.material_override = dm
-	disc.rotation.x = PI * 0.5
-	disc.position.y = 2.0
-	exit_gate.add_child(disc)
-	var parts := VFX.portal_particles(accent)
-	parts.position.y = 2.0
-	exit_gate.add_child(parts)
-	var it := Interactable.create("Step through" if chapter < ChapterData.COUNT else "Ring the bell", 2.2, 3.0)
-	exit_gate.add_child(it)
-	it.interacted.connect(func(_p: Player) -> void: _finish())
+	var ring := Portal.new()
+	ring.name = "ExitGate"
+	exit_gate = ring
+	add_child(ring)
+	ring.global_position = builder.exit_pos + Vector3(0, 0.32, 0)
+	ring.setup_gate(accent, false)
+	if ring.awaken_point:
+		ring.awaken_point.enabled = false
+	ring.awaken()
+	ring.traversed.connect(func(_r: Portal) -> void: _finish())
+	if chapter >= ChapterData.COUNT:
+		var it := Interactable.create("Ring the bell", 2.2, 3.0)
+		ring.add_child(it)
+		it.position = Vector3(0, 0, 1.8)
+		it.interacted.connect(func(_p: Player) -> void: _finish())
 	VFX.flash(self, builder.exit_pos + Vector3.UP * 2.0, accent, 10.0, 0.8)
 	Sfx.play_at(&"gate", builder.exit_pos + Vector3.UP * 2.0)
 	_objective("Step through the gate")

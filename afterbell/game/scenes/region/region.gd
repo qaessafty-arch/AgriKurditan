@@ -42,7 +42,7 @@ var rest: Interactable
 var vault_wall: TitanWall
 var vault_cache: Interactable
 var colossus: ColossusBoss
-var portals: Array[Interactable] = []
+var portals: Array[Portal] = []
 var minibosses := {}             # id -> Boss (alive)
 # Offline world events (WorldEvents decides; these hold what is on the map)
 var event_band: Array[Enemy] = []
@@ -659,16 +659,32 @@ func _place_gate() -> void:
 		SceneLoader.go(Chapter.SCENE_PATH))
 
 
-## Waystones to other regions. Each opens once its destination is.
+## Waystones to other regions: the starter portal's ring, tinted with the
+## destination's accent. Dormant until touched (the touch is remembered),
+## cold while the destination is still closed, and walked through to travel.
 func _place_portals() -> void:
 	for pd: Dictionary in data.get("portals", []):
 		var to := str(pd.to)
-		var it := Interactable.create(str(pd.prompt), 2.2)
-		add_child(it)
-		it.global_position = builder.waystones[str(pd.area)] + Vector3(0, 0, 1.2)
-		it.enabled = RegionData.is_unlocked(to)
-		it.interacted.connect(travel.bind(to).unbind(1))
-		portals.append(it)
+		var flag := "portal:" + str(pd.area)
+		var unlocked := RegionData.is_unlocked(to)
+		var accent := DimensionStyles.accent(StringName(RegionData.region(to).dim))
+		var ring := Portal.new()
+		ring.name = "Waystone_" + str(pd.area)
+		add_child(ring)
+		ring.global_position = builder.waystones[str(pd.area)]
+		if unlocked and to == arrive_from:
+			Campaign.world.flags[flag] = true   # came through it: it stays awake
+		var woke: bool = unlocked and bool(Campaign.world.flags.get(flag, false))
+		ring.setup_gate(accent, woke, "Touch the ring" if unlocked else "Touch the cold ring")
+		if ring.awaken_point:
+			ring.awaken_point.interacted.connect(func(_p: Player) -> void:
+				if not RegionData.is_unlocked(to):
+					hud.toast("The ring is cold. %s is not open yet." % RegionData.region(to).get("name", "That land"), 2.5)
+					return
+				Campaign.world.flags[flag] = true
+				ring.awaken())
+		ring.traversed.connect(func(_r: Portal) -> void: travel(to))
+		portals.append(ring)
 
 
 ## Leaves for another region through a waystone.

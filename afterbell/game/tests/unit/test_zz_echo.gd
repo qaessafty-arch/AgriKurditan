@@ -85,12 +85,20 @@ func test_relighting_the_lighthouse() -> void:
 func test_waystones_link_the_regions() -> void:
 	Campaign.unlocked_chapter = 2
 	await _open()
-	assert_false(rg.portals[0].enabled, "Greece is still closed at Chapter Two")
+	var ring: Portal = rg.portals[0]
+	assert_true(ring.standalone, "the waystone is the starter portal's ring")
+	ring.awaken_point.interacted.emit(rg.player)
+	assert_false(ring.is_open() or ring.state == Portal.State.OPENING, "Greece is still closed at Chapter Two")
 	rg.queue_free()
 	await frames(2)
 	Campaign.unlocked_chapter = 3
 	await _open()
-	assert_true(rg.portals[0].enabled)
+	ring = rg.portals[0]
+	assert_eq(ring.state, Portal.State.DORMANT, "asleep until touched")
+	ring.awaken_point.interacted.emit(rg.player)
+	assert_eq(ring.state, Portal.State.OPENING, "touching it wakes the ring")
+	assert_true(bool(Campaign.world.flags.get("portal:waystone_echo", false)), "and the touch is remembered")
+	assert_true(await _pump(3.0, func() -> bool: return ring.is_open()), "the ring opens")
 	# arriving in Greece from the Echo Realm puts the player at its waystone
 	rg.queue_free()
 	await frames(2)

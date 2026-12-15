@@ -935,21 +935,16 @@ func _crystals(kit: MeshKit) -> void:
 		_cyl_collider(p + Vector3(0, h * 0.4, 0), 0.35, h * 0.8)
 
 
-## A waystone: two standing stones and a glowing ring between them, the
-## way to another region. The scene adds the Interactable.
+## A waystone: the way to another region. The scene stands the same stone
+## ring as the starter portal here (world/portal.gd); the builder only
+## records where, and sets a footing under the steps.
 var waystones := {}   # portal area -> Vector3 (the ring's base)
 
 
 func _waystone(kit: MeshKit, pd: Dictionary) -> void:
 	var c := area_center(str(pd.area))
 	waystones[str(pd.area)] = c
-	for s: float in [-1.0, 1.0]:
-		var p := c + Vector3(s * 1.8, 0, 0)
-		kit.block(&"stone", p - Vector3(0, 0.3, 0), Vector3(0.8, 4.0, 0.8))
-		_box_collider(p + Vector3(0, 1.7, 0), Vector3(0.8, 3.7, 0.8))
-	kit.block(&"stone", c + Vector3(0, 3.7, 0), Vector3(4.6, 0.6, 1.0))
-	kit.block(&"portal", c + Vector3(0, 0.1, 0), Vector3(2.8, 3.5, 0.12))
-	kit.cylinder(&"floor", c - Vector3(0, 0.25, 0), 3.2, 3.2, 0.3, 20)
+	kit.block(&"stone", c - Vector3(0, 0.6, 0), Vector3(7.2, 0.62, 4.0))
 
 
 ## Lamps in the settlement: lit at night by the region scene.

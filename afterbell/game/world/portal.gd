@@ -15,6 +15,10 @@ const RING_RADIUS := 2.2
 const CENTER_Y := 2.55
 
 var dimension: StringName = &"academy"
+## A gate ring (region waystones, chapter exits) is not tied to the academy
+## and veil pair: crossing it only emits `traversed`.
+var standalone := false
+var tint := Color(0, 0, 0, 0)
 var state := State.DORMANT
 var surface: MeshInstance3D
 var surface_mat: ShaderMaterial
@@ -26,6 +30,19 @@ var hum: AudioStreamPlayer3D
 var _open_t := 0.0
 var _ignore_until := 0.0
 var _player_side := {}
+
+
+## The same ring as the starter portal, for any other way between places:
+## tinted with the destination's accent, dormant until touched unless it
+## starts open. `prompt` is what touching the dormant ring says.
+func setup_gate(accent: Color, start_open: bool, prompt := "Touch the ring") -> void:
+	standalone = true
+	tint = accent
+	var mats: Dictionary = WorldMaterials.get_all(&"academy").duplicate()
+	mats[&"rune"] = WorldMaterials._emissive(accent.lightened(0.25), 3.0)
+	setup(&"", mats, start_open)
+	if awaken_point:
+		awaken_point.prompt = prompt
 
 
 func setup(p_dimension: StringName, mats: Dictionary, start_open: bool) -> void:
@@ -127,6 +144,10 @@ func _build_surface() -> void:
 		surface_mat.set_shader_parameter("color_a", Color(1.0, 0.85, 0.5))
 		surface_mat.set_shader_parameter("color_b", Color(0.95, 0.45, 0.2))
 		surface_mat.set_shader_parameter("color_c", Color(1.0, 0.95, 0.8))
+	if tint.a > 0.0:
+		surface_mat.set_shader_parameter("color_a", tint.lightened(0.3))
+		surface_mat.set_shader_parameter("color_b", tint.darkened(0.35))
+		surface_mat.set_shader_parameter("color_c", tint.lerp(Color.WHITE, 0.6))
 	surface.material_override = surface_mat
 	add_child(surface)
 
@@ -136,6 +157,8 @@ func _build_fx() -> void:
 	light.position = Vector3(0, CENTER_Y, 0.6)
 	light.omni_range = 9.0
 	light.light_color = Color(0.4, 0.75, 1.0) if dimension == &"academy" else Color(1.0, 0.75, 0.45)
+	if tint.a > 0.0:
+		light.light_color = tint.lightened(0.2)
 	light.light_energy = 0.0
 	light.shadow_enabled = false
 	add_child(light)
@@ -225,7 +248,7 @@ func _on_body_exited(body: Node3D) -> void:
 	if not body is Player or state != State.OPEN:
 		return
 	var p := body as Player
-	if GameState.dimension != dimension or not p.input_enabled:
+	if (not standalone and GameState.dimension != dimension) or not p.input_enabled:
 		return
 	if Time.get_ticks_msec() / 1000.0 < _ignore_until:
 		return
