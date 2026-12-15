@@ -1,5 +1,8 @@
 # Vertical slice plan: the Aegean Isles
 
+> Outcome: milestones F–J are done. The final state of each piece, with
+> measurements and open items, is in [`FINAL_REPORT.md`](FINAL_REPORT.md).
+
 Date: 2026-12-15. This answers the owner's slice standard: one polished
 environment, one finished player character, one high-quality enemy, one
 complete combat encounter, one giant transformation, and one complete
