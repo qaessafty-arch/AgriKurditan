@@ -69,3 +69,62 @@ camp next to that spot, as the baseline did.
 - Wind is a vertex sway only. There is no grass bending around the player.
 - Leaves are alpha-scissored, with no alpha-to-coverage, so edges shimmer a
   little at a distance.
+
+## Milestone B: houses, paths and ground (audit E2, E3)
+
+**Changed** (all in `world/regions/region_builder.gd`, plus one new shader)
+- `_house_details`: every house gets:
+  - a stone plinth and cornice
+  - shuttered windows with stone sills and lintels on each wall; the door
+    wall gets only the windows that clear the door
+  - a stone door step with two terracotta amphorae beside the door
+
+  All of it uses materials the houses already had, and the MeshKit keeps one
+  surface per material, so this adds triangles but no draw calls. The test
+  checks this.
+- `_paths`: a cobbled path from the village edge to every named area.
+  - Each path is a gentle quadratic bend whose quads follow the ground,
+    with a raised centre line, in the village paving material.
+  - Paths stop at the shore.
+  - `path_distance()` keeps trees, bushes, rocks and grass off the paths.
+- `shaders/terrain.gdshader` (new): grass with its normal map, tinted by the
+  vertex colour as before. Rock texture blends in on slopes. Grained sand
+  blends in at the shore and darkens where it is wet just above the sea. The
+  weights are per vertex in UV2, with a noisy sand line.
+
+**Tests**: `tests/unit/test_region_dressing.gd` has 6 tests:
+- paths exist, stay on land and reach the grove
+- paths miss every house
+- no vegetation within 1.8 m of a path
+- house details add no surfaces beyond the material set
+- the Echo Realm has paths too
+- shore vertices are sand and none inland are
+
+Full suite: 176 tests, 0 failed.
+
+**Measured** (same views as A)
+
+| View | After A | After B |
+|---|---|---|
+| Aegean village, day | 304 / 306k | 304 / 314k |
+| Olive grove | 297 / 298k | 300 / 341k |
+| Village from the south slope (new view) | n/a | 331 / 317k |
+
+**Screenshots**:
+- `after/region_day.jpg`: windows, plinths and amphorae.
+- `after/region_paths.jpg`: paths leaving the village.
+- `after/region_grove.jpg`: the cobbled path into the grove.
+- `after/region_night.jpg`
+
+**Not done or known limits**
+- With this follow camera, the sand band is hard to frame because the
+  island's edge falls away below the ridge. It is checked by the terrain
+  test, not by a screenshot.
+- New finding, for milestone F: the square edge of the terrain mesh shows
+  through the translucent sea as a lighter slab.
+- New finding, for milestone G: a quest NPC's "!" marker beside the camera
+  filled the left edge of a grove shot. This is the same near-camera issue
+  as K2.
+- Paths end in a straight cut at both ends, with no blending into the
+  plaza.
+- The houses have no interiors. The doors are painted panels.

@@ -114,6 +114,7 @@ func build(parent: Node3D) -> Node3D:
 			_sea_gate(kit)
 	for pd: Dictionary in data.get("portals", []):
 		_waystone(kit, pd)
+	_paths(kit)
 	var mi := MeshInstance3D.new()
 	mi.name = "Structures"
 	mi.mesh = kit.commit(mats)
@@ -180,11 +181,14 @@ func _terrain() -> void:
 			var h := height_at(x, z)
 			var nrm := Vector3(height_at(x - 0.5, z) - height_at(x + 0.5, z), 1.0, height_at(x, z - 0.5) - height_at(x, z + 0.5)).normalized()
 			var c := grass.lerp(dry, clampf(0.5 + detail.get_noise_2d(x * 0.4, z * 0.4), 0.0, 1.0))
-			c = c.lerp(rock, smoothstep(0.82, 0.62, nrm.y))
-			c = c.lerp(sand, 1.0 - smoothstep(0.4, 1.4, h))
+			# Rock on slopes and sand at the shore are blended in the shader
+			# (shaders/terrain.gdshader) from these two weights.
+			var rock_w := smoothstep(0.82, 0.62, nrm.y)
+			var sand_w := 1.0 - smoothstep(0.5 + 0.4 * detail.get_noise_2d(x * 0.9, z * 0.9), 1.6, h)
 			st.set_color(c)
 			st.set_normal(nrm)
 			st.set_uv(Vector2(x, z) / 3.0)
+			st.set_uv2(Vector2(rock_w, sand_w))
 			st.add_vertex(Vector3(x, h, z))
 	for zi in n:
 		for xi in n:
@@ -198,9 +202,16 @@ func _terrain() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Terrain"
 	mi.mesh = st.commit()
-	var m := _tex("grass", Color.WHITE)
-	m.vertex_color_use_as_albedo = true
-	m.roughness = 0.95
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/terrain.gdshader")
+	var tp := "res://assets/materials/%s/%s_%s.jpg"
+	m.set_shader_parameter("grass_tex", load(tp % ["grass", "grass", "color"]))
+	m.set_shader_parameter("grass_nrm", load(tp % ["grass", "grass", "normalgl"]))
+	m.set_shader_parameter("rock_tex", load(tp % ["rock", "rock", "color"]))
+	m.set_shader_parameter("rock_nrm", load(tp % ["rock", "rock", "normalgl"]))
+	m.set_shader_parameter("rock_tint", rock)
+	m.set_shader_parameter("sand_tint", sand)
+	m.set_shader_parameter("sea_level", SEA_LEVEL)
 	mi.material_override = m
 	root.add_child(mi)
 	# Collision: one-metre heightmap from the same function.
@@ -280,6 +291,110 @@ func _house(kit: MeshKit, at: Vector2, yaw: float) -> void:
 		door_c.x = base.x
 		kit.block(&"door", door_c, Vector3(1.1, 2.0, 0.08))
 	_box_collider(base + Vector3(0, sz.y * 0.5, 0), sz)
+	_house_details(kit, base, sz, to, door_c)
+
+
+## Stone plinth, a cornice, shuttered windows with sills and lintels on
+## the walls without the door, a step and a pair of amphorae at the door.
+## All in materials the houses already use, so it adds no draw calls.
+func _house_details(kit: MeshKit, base: Vector3, sz: Vector3, to: Vector2, door_c: Vector3) -> void:
+	kit.block(&"stone", base + Vector3(0, -0.35, 0), Vector3(sz.x + 0.18, 0.75, sz.z + 0.18), ["bottom"])
+	kit.block(&"stone", base + Vector3(0, sz.y - 0.12, 0), Vector3(sz.x + 0.12, 0.16, sz.z + 0.12))
+	var door_on_x := absf(door_c.x - base.x) > absf(door_c.z - base.z)
+	# One entry per wall: outward normal, wall half-width along it, wall length.
+	var walls := [
+		[Vector3(1, 0, 0), sz.x * 0.5, sz.z], [Vector3(-1, 0, 0), sz.x * 0.5, sz.z],
+		[Vector3(0, 0, 1), sz.z * 0.5, sz.x], [Vector3(0, 0, -1), sz.z * 0.5, sz.x],
+	]
+	var door_n := Vector3(signf(door_c.x - base.x), 0, 0) if door_on_x else Vector3(0, 0, signf(door_c.z - base.z))
+	for w: Array in walls:
+		var n: Vector3 = w[0]
+		var along := Vector3(n.z, 0, n.x).abs()
+		var count := 2 if float(w[2]) > 5.5 else 1
+		for i in count:
+			var off := 0.0 if count == 1 else (-1.0 if i == 0 else 1.0) * float(w[2]) * 0.25
+			if n == door_n and absf(off) < 1.2:
+				continue   # the door is in the middle of this wall
+			var c := base + n * (float(w[1]) + 0.04) + along * off + Vector3(0, 1.75, 0)
+			var flat := Vector3(along.x * 0.95 + n.x * 0.08, 1.05, along.z * 0.95 + n.z * 0.08)
+			kit.block(&"door", c, flat)
+			kit.block(&"stone", c + Vector3(0, -0.6, 0) + n * 0.06, Vector3(along.x * 1.2 + n.x * 0.2, 0.1, along.z * 1.2 + n.z * 0.2))
+			kit.block(&"stone", c + Vector3(0, 0.6, 0) + n * 0.04, Vector3(along.x * 1.15 + n.x * 0.14, 0.14, along.z * 1.15 + n.z * 0.14))
+	# Door step and amphorae beside it.
+	var dn := door_n
+	var side := Vector3(dn.z, 0, dn.x)
+	kit.block(&"stone", door_c + dn * 0.35 + Vector3(0, -0.05, 0), Vector3(side.abs().x * 1.6 + dn.abs().x * 0.7, 0.2, side.abs().z * 1.6 + dn.abs().z * 0.7))
+	for sgn: float in [-1.0, 1.0]:
+		var a := door_c + dn * 0.6 + side * sgn * 1.25
+		a.y = height_at(a.x, a.z)
+		kit.cylinder(&"roof", a, 0.16, 0.3, 0.45, 10, false)
+		kit.cylinder(&"roof", a + Vector3(0, 0.45, 0), 0.3, 0.12, 0.35, 10, false)
+		kit.cylinder(&"roof", a + Vector3(0, 0.8, 0), 0.1, 0.13, 0.12, 8)
+
+
+## Cobbled paths from the village to every named area: a bent strip that
+## follows the ground, in the village's paving material (no extra draw).
+## Stops at the shore. Vegetation keeps off them (see path_distance).
+var paths: Array = []   # Array of PackedVector2Array
+
+
+func _paths(kit: MeshKit) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(data.seed) * 13 + 5
+	var st: Dictionary = data.settlement
+	var c0: Vector2 = st.center
+	for id: String in data.areas:
+		var ac: Vector2 = data.areas[id].center
+		var dir := (ac - c0).normalized()
+		var a := c0 + dir * (float(st.radius) + 0.5)
+		var b := ac - dir * maxf(area_radius(id) * 0.5, 2.0)
+		if a.distance_to(b) < 6.0:
+			continue
+		var mid := (a + b) * 0.5 + Vector2(-dir.y, dir.x) * rng.randf_range(-0.12, 0.12) * a.distance_to(b)
+		var pts := PackedVector2Array()
+		var n := int(a.distance_to(b) / 1.2) + 1
+		for i in n + 1:
+			var t := float(i) / n
+			var p := a.lerp(mid, t).lerp(mid.lerp(b, t), t)
+			if height_at(p.x, p.y) < SEA_LEVEL + 0.9:
+				break
+			pts.append(p)
+		if pts.size() < 3:
+			continue
+		paths.append(pts)
+		_path_strip(kit, pts, 1.1)
+
+
+func _path_strip(kit: MeshKit, pts: PackedVector2Array, half: float) -> void:
+	var prev_l := Vector3.ZERO
+	var prev_c := Vector3.ZERO
+	var prev_r := Vector3.ZERO
+	for i in pts.size():
+		var p := pts[i]
+		var d := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var side := Vector2(-d.y, d.x) * half
+		var l := Vector3(p.x + side.x, 0, p.y + side.y)
+		var r := Vector3(p.x - side.x, 0, p.y - side.y)
+		var c := Vector3(p.x, 0, p.y)
+		l.y = height_at(l.x, l.z) + 0.05
+		r.y = height_at(r.x, r.z) + 0.05
+		c.y = height_at(c.x, c.z) + 0.06
+		if i > 0:
+			kit.quad(&"floor", prev_l, l, c, prev_c)
+			kit.quad(&"floor", prev_c, c, r, prev_r)
+		prev_l = l
+		prev_c = c
+		prev_r = r
+
+
+## Distance from p to the nearest path centre line (INF with no paths).
+func path_distance(p: Vector2) -> float:
+	var best := INF
+	for pts: PackedVector2Array in paths:
+		for i in pts.size() - 1:
+			var q := Geometry2D.get_closest_point_to_segment(p, pts[i], pts[i + 1])
+			best = minf(best, p.distance_to(q))
+	return best
 
 
 func _temple(kit: MeshKit, at: Vector2) -> void:
@@ -414,6 +529,8 @@ func _vegetation() -> void:
 	var free := func(p: Vector2, margin: float) -> bool:
 		if p.length() > ir - 7.0 or height_at(p.x, p.y) < SEA_LEVEL + 1.1:
 			return false
+		if path_distance(p) < 1.8 + margin:
+			return false
 		for b: Array in blocked:
 			if p.distance_to(b[0]) < float(b[1]) + margin:
 				return false
@@ -469,7 +586,7 @@ func _vegetation() -> void:
 			var ok := true
 			for g: Vector2 in grove:
 				ok = ok and g.distance_to(p) > 3.2
-			if not ok or height_at(p.x, p.y) < SEA_LEVEL + 1.0:
+			if not ok or height_at(p.x, p.y) < SEA_LEVEL + 1.0 or path_distance(p) < 2.2:
 				continue
 			grove.append(p)
 			var s := rng.randf_range(0.42, 0.55)
@@ -496,7 +613,7 @@ func _vegetation() -> void:
 			break
 		var a := rng.randf() * TAU
 		var p := Vector2(cos(a), sin(a)) * sqrt(rng.randf()) * (ir - 6.0)
-		if height_at(p.x, p.y) < SEA_LEVEL + 1.0 or p.distance_to(plaza) < 9.0:
+		if height_at(p.x, p.y) < SEA_LEVEL + 1.0 or p.distance_to(plaza) < 9.0 or path_distance(p) < 1.3:
 			continue
 		add.call("Grass_Common_Short", xf.call(p, rng.randf_range(0.35, 0.6), 0.02), Color(1, 1, 1).lerp(Color(0.85, 0.9, 0.62), rng.randf()))
 	var veg := Node3D.new()
