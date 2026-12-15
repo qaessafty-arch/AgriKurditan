@@ -221,6 +221,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			interaction.interact()
 	elif event.is_action_pressed(InputActions.ATTACK):
 		combat.request_attack()
+	elif event.is_action_released(InputActions.ATTACK):
+		combat.release_attack()
+	elif event.is_action_pressed(InputActions.GUARD):
+		combat.set_guard(true)
+	elif event.is_action_released(InputActions.GUARD):
+		combat.set_guard(false)
 	elif event.is_action_pressed(InputActions.POWER):
 		use_power("a")
 	elif event.is_action_pressed(InputActions.POWER2):
@@ -232,8 +238,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton:
 		# A real mouse click attacks; clicks emulated from touch never do.
 		var mb := event as InputEventMouseButton
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and mb.device != InputEvent.DEVICE_ID_EMULATION:
-			combat.request_attack()
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.device != InputEvent.DEVICE_ID_EMULATION:
+			if mb.pressed:
+				combat.request_attack()
+			else:
+				combat.release_attack()
 
 
 func view_direction() -> Vector3:
@@ -287,9 +296,10 @@ func _physics_process(delta: float) -> void:
 	if wish.length() > 0.01:
 		var mag := wish.length()
 		speed = lerpf(WALK_SPEED, JOG_SPEED, smoothstep(0.35, 0.85, mag)) if mag < 0.98 else JOG_SPEED
-		if is_sprinting():
+		if is_sprinting() and not combat.guarding:
 			speed = SPRINT_SPEED
 			stats.drain_stamina(SPRINT_STAMINA_PER_S * delta)
+		speed *= combat.move_factor()
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	if _dodge_time > 0.0:
 		_dodge_time -= delta

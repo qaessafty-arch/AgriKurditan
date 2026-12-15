@@ -32,3 +32,27 @@ damage and player health); the chapter end-to-end test now checks the
 Warden drop. Screenshots of both tabs checked.
 
 Missing: item icons (text only); no compare-to-equipped view.
+
+## Stage 2: combat depth (done)
+
+Built:
+- Guard and parry (`PlayerCombat.set_guard`, rules in
+  `CombatResolver.guard_outcome`): front 150° arc, 20% chip, stamina cost
+  (double for heavy hits), guard break, parry window 0.18 s that stuns the
+  attacker 1.3 s and restores energy. Guarding slows movement. New GUARD
+  input on keyboard, mouse, gamepad and a touch button.
+- Charged strikes: hold attack after a swing; release for up to 1.8x.
+- Aerial strikes (two per jump) and a plunge that hits around the landing.
+- Weapon families (`combat/weapon_family.gd`): sword, spear, axe, twin
+  blades, staff, each with chain, charged, aerial and plunge moves; two new
+  weapons (Bronze Lance, Ch 3; Sunreed Staff, Ch 4); each family has its own
+  silhouette in hand (twin blades use both hands).
+- Skills: Warden Stance (cheaper blocks), Riposte (longer parry window).
+
+Tested: `tests/unit/test_combat_depth.gd` (11 tests, including parry,
+block, guard break, back hits, charged damage, air strikes and plunge,
+spear reach and staff energy on real nodes); weapon preview screenshot.
+
+Missing: the animation library has one sword swing and no block pose, so
+families differ by timing, reach, arc and slash shape, and the guard pose
+reuses a spell stance; enemies do not yet guard or parry themselves.

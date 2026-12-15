@@ -30,19 +30,24 @@ const POWERS := {
 		"desc": "Ultimate. Ring the bell: a vast shockwave that devastates and stuns everything, and heals you. Charged by fighting."},
 }
 
-## Blades. damage/speed multiply the sword chain; special adds an effect.
+## Blades. family picks the moveset (WeaponFamily); damage/speed multiply
+## it; special adds an effect.
 const WEAPONS := {
-	"veil_blade": {"name": "Veil Blade", "chapter": 1, "damage": 1.0, "speed": 1.0, "color": "58c8ff", "special": "",
+	"veil_blade": {"name": "Veil Blade", "family": "sword", "chapter": 1, "damage": 1.0, "speed": 1.0, "color": "58c8ff", "special": "",
 		"desc": "Forged from the bell's first crack. Balanced and quick."},
-	"ember_edge": {"name": "Ember Edge", "chapter": 5, "damage": 1.2, "speed": 0.92, "color": "ff7a2e", "special": "burn",
-		"desc": "Kept in the last hall-fire of the Frost Reach. Heavy and hot: every hit burns."},
-	"thornbrand": {"name": "Thornbrand", "chapter": 7, "damage": 0.9, "speed": 1.18, "color": "8fc05a", "special": "bleed",
-		"desc": "Cut from the Antlered King's oak. Light and fast: cuts leave thorns that bleed."},
-	"inkwell_sabre": {"name": "Inkwell Sabre", "chapter": 9, "damage": 1.05, "speed": 1.05, "color": "b02a2a", "special": "crit",
+	"bronze_lance": {"name": "Bronze Lance", "family": "spear", "chapter": 3, "damage": 1.0, "speed": 1.0, "color": "e0a85a", "special": "",
+		"desc": "Pulled from Talos's heel when the ichor ran out. Long thrusts that keep foes at a distance."},
+	"sunreed_staff": {"name": "Sunreed Staff", "family": "staff", "chapter": 4, "damage": 1.0, "speed": 1.0, "color": "f2d27a", "special": "",
+		"desc": "A reed from the Sphinx's river, bound in faience. Wide sweeps; every hit restores energy."},
+	"ember_edge": {"name": "Ember Edge", "family": "axe", "chapter": 5, "damage": 1.05, "speed": 0.92, "color": "ff7a2e", "special": "burn",
+		"desc": "Kept in the last hall-fire of the Frost Reach. A hall-fire axe: slow, crushing, and every hit burns."},
+	"thornbrand": {"name": "Thornbrand", "family": "twin", "chapter": 7, "damage": 0.9, "speed": 1.18, "color": "8fc05a", "special": "bleed",
+		"desc": "Cut from the Antlered King's oak. A pair of light blades: cuts leave thorns that bleed."},
+	"inkwell_sabre": {"name": "Inkwell Sabre", "family": "sword", "chapter": 9, "damage": 1.05, "speed": 1.05, "color": "b02a2a", "special": "crit",
 		"desc": "Inked by the Azure Dragon. One cut in four is a critical."},
-	"stormcaller": {"name": "Stormcaller", "chapter": 10, "damage": 1.1, "speed": 1.08, "color": "7fd0ff", "special": "chain",
-		"desc": "Carries the storm that waited in Xibalba. Finishers arc lightning to two more enemies."},
-	"afterbell": {"name": "Afterbell", "chapter": 12, "damage": 1.4, "speed": 1.12, "color": "ffd27a", "special": "all",
+	"stormcaller": {"name": "Stormcaller", "family": "spear", "chapter": 10, "damage": 1.1, "speed": 1.08, "color": "7fd0ff", "special": "chain",
+		"desc": "Carries the storm that waited in Xibalba. A storm-spear: finishers arc lightning to two more enemies."},
+	"afterbell": {"name": "Afterbell", "family": "sword", "chapter": 12, "damage": 1.4, "speed": 1.12, "color": "ffd27a", "special": "all",
 		"desc": "The bell's own voice, as a blade. Burns, bleeds, chains and crits."},
 }
 
@@ -53,6 +58,10 @@ static func power(id: String) -> Dictionary:
 
 static func weapon(id: String) -> Dictionary:
 	return WEAPONS.get(id, {})
+
+
+static func family(id: String) -> String:
+	return str(weapon(id).get("family", "sword")) if id != "" else "fists"
 
 
 static func is_ultimate(id: String) -> bool:

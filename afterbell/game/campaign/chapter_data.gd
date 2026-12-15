@@ -59,7 +59,7 @@ const CHAPTERS := [
 		"boss_intro": [["Talos", "INTRUDER. I WALK THE SHORE. I HAVE ALWAYS WALKED THE SHORE. I WILL ALWAYS WALK THE SHORE."]],
 		"boss_outro": [["Talos", "...The nail is loose. I can feel the sea again. Thank you, traveller. Run as I used to run."]],
 		"outro": [["Marsh", "Two tolls. Every one of these worlds has a brass plaque with the same two letters."], ["Wren", "A.V. Aurel Vey. Wexmoor's founder. He vanished in 1807, the night the bell cracked."], ["Marsh", "Vanished, or moved somewhere quieter."]],
-		"reward_power": "shatter_dash", "reward_weapon": "",
+		"reward_power": "shatter_dash", "reward_weapon": "bronze_lance",
 	},
 	{
 		"n": 4, "dimension": "egypt", "title": "The Riddle of Noon", "place": "Egypt: the Western Sands",
@@ -71,7 +71,7 @@ const CHAPTERS := [
 		"boss_intro": [["The Sphinx", "I guard the way the sun goes down. No one has passed in two hundred years, because there is no evening left to pass into."]],
 		"boss_outro": [["The Sphinx", "The shadows are moving. Evening is coming, at last. Take the light of noon with you, child. It is too bright to keep."]],
 		"outro": [["Marsh", "Three tolls. You're faster than the Hollows now. Faster than I ever was."], ["Wren", "You talk like you've been here before."], ["Marsh", "...Later, Wren."]],
-		"reward_power": "lantern_flare", "reward_weapon": "",
+		"reward_power": "lantern_flare", "reward_weapon": "sunreed_staff",
 	},
 	{
 		"n": 5, "dimension": "norse", "title": "Before the Long Winter", "place": "The Norse Realms: the Frost Reach",

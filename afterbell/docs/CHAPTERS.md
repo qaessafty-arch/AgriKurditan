@@ -67,11 +67,34 @@ Two powers are equipped (slots A and B) plus the ultimate. Change them in
 Loadout, which you open from the pause menu. Keyboard: R, T, G. Gamepad:
 bumper and both triggers.
 
-## Blades
+## Weapons
 
-Veil Blade (Ch 1), Ember Edge (Ch 5, heavy, burn), Thornbrand (Ch 7, fast,
-bleed), Inkwell Sabre (Ch 9, every fourth cut crits), Stormcaller (Ch 10,
-chain lightning), Afterbell (after Ch 12, for replays: burns, bleeds, chains and crits).
+Each weapon belongs to a family with its own moveset (`combat/weapon_family.gd`):
+sword (balanced), spear (long narrow thrusts), axe (slow, crushing), twin
+blades (fast four-cut chain, one blade per hand) and staff (sweeps; hits
+restore energy).
+
+| Weapon | Chapter | Family | Special |
+|---|---|---|---|
+| Veil Blade | 1 | sword | — |
+| Bronze Lance | 3 | spear | — |
+| Sunreed Staff | 4 | staff | energy on hit |
+| Ember Edge | 5 | axe | burn |
+| Thornbrand | 7 | twin blades | bleed |
+| Inkwell Sabre | 9 | sword | every fourth cut crits |
+| Stormcaller | 10 | spear | chain lightning |
+| Afterbell | 12 | sword | all of the above (for replays) |
+
+## Combat controls
+
+- Attack (J / left mouse / X / STRIKE): chain of strikes. Hold after a swing
+  to charge; release for a charged strike (up to 1.8x damage).
+- In the air: two aerial strikes, then a third press plunges and strikes
+  everything around the landing point.
+- Guard (K or V / right mouse / D-pad down / GUARD): blocks hits from the
+  front for 20% chip damage, paid for in stamina (double for heavy hits).
+  Raising it within 0.18 s of a hit parries: no damage, the attacker is
+  stunned and you gain energy. Out of stamina, the guard breaks.
 
 ## Balancing and adding content
 

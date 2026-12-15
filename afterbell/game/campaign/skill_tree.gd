@@ -45,6 +45,10 @@ const NODES := {
 		"desc": "Each defeated enemy restores 4 health per rank.", "effect": {"kill_heal": 4.0}},
 	"stone_skin": {"branch": "body", "name": "Stone Skin", "max": 2, "cost": 2, "requires": "drink_the_echo",
 		"desc": "-10% damage taken per rank.", "effect": {"armor": 0.10}},
+	"warden_stance": {"branch": "body", "name": "Warden Stance", "max": 2, "cost": 1, "requires": "iron_lungs",
+		"desc": "Blocking costs 20% less stamina per rank.", "effect": {"guard_cost": 0.20}},
+	"riposte": {"branch": "body", "name": "Riposte", "max": 2, "cost": 1, "requires": "warden_stance",
+		"desc": "+0.05 s parry window per rank.", "effect": {"parry_window": 0.05}},
 }
 
 

@@ -87,3 +87,26 @@ static func apply_damage(health: float, amount: float, invulnerable: bool) -> Di
 		return {"health": health, "applied": 0.0}
 	var nh := maxf(0.0, health - amount)
 	return {"health": nh, "applied": health - nh}
+
+
+## A hit against a raised guard. to_attacker: from the defender to the
+## attacker. since_guard: seconds since the guard went up. cost_mult scales
+## the stamina cost (Warden Stance).
+## Returns {result: "parry" | "block" | "break" | "open", damage, stamina}.
+##  * open: the hit comes from outside the guard's front arc.
+##  * parry: the guard went up within parry_window: no damage.
+##  * block: chip damage; stamina pays for the rest (double for heavy hits).
+##  * break: not enough stamina: the guard collapses and the hit lands.
+static func guard_outcome(facing: Vector3, to_attacker: Vector3, since_guard: float, parry_window: float,
+		stamina: float, amount: float, heavy: bool, cost_mult := 1.0, arc_deg := 150.0, chip := 0.2,
+		stamina_per_damage := 0.9) -> Dictionary:
+	var f := Vector3(facing.x, 0, facing.z)
+	var t := Vector3(to_attacker.x, 0, to_attacker.z)
+	if f.length() > 0.001 and t.length() > 0.05 and rad_to_deg(f.angle_to(t)) > arc_deg * 0.5:
+		return {"result": "open", "damage": amount, "stamina": 0.0}
+	if since_guard <= parry_window:
+		return {"result": "parry", "damage": 0.0, "stamina": 0.0}
+	var cost := amount * stamina_per_damage * (2.0 if heavy else 1.0) * cost_mult
+	if cost > stamina:
+		return {"result": "break", "damage": amount, "stamina": stamina}
+	return {"result": "block", "damage": amount * chip, "stamina": cost}
