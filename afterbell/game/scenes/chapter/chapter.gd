@@ -97,9 +97,6 @@ func _ready() -> void:
 	player.global_position = builder.spawn
 	player.facing = builder.spawn_facing
 	player.last_safe_position = builder.spawn
-	player.landed.connect(func(fall: float) -> void:
-		if fall > 4.0:
-			Sfx.play_at(&"step_%d" % (_step_i % 4), player.global_position, -4.0, 0.8))
 	player.respawned.connect(func() -> void:
 		rig.snap()
 		hud.toast("The ground gave way"))
@@ -738,7 +735,7 @@ func _on_player_downed() -> void:
 	hud.release_all()
 	Campaign.deaths += 1
 	hud.toast("The dimension pulls you back", 2.5)
-	await get_tree().create_timer(1.1, true, false, true).timeout
+	await get_tree().create_timer(1.8, true, false, true).timeout
 	overlay.play(Color(0.4, 0.3, 0.6), 1.2)
 	await overlay.midpoint
 	var spot := builder.spawn
@@ -768,7 +765,7 @@ func _on_player_downed() -> void:
 	player.velocity = Vector3.ZERO
 	player.last_safe_position = spot
 	player.stats.heal_full()
-	player.animator.stop_action()
+	player.revive()
 	rig.snap()
 	player.input_enabled = true
 

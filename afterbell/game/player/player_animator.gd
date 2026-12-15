@@ -83,7 +83,19 @@ func setup(m: CharacterModel) -> void:
 	root.add_node(&"action", action, Vector2(800, 0))
 	root.connect_node(&"action", 0, &"upper")
 	root.connect_node(&"action", 1, &"action_speed")
-	root.connect_node(&"output", 0, &"action")
+	# Life: the whole body hands over to the death clip, which holds its
+	# last frame, until revive().
+	var death := AnimationNodeAnimation.new()
+	death.animation = &"Death01"
+	root.add_node(&"death_clip", death, Vector2(800, 200))
+	var life := AnimationNodeTransition.new()
+	life.add_input("alive")
+	life.add_input("dead")
+	life.xfade_time = 0.12
+	root.add_node(&"life", life, Vector2(1000, 0))
+	root.connect_node(&"life", 0, &"action")
+	root.connect_node(&"life", 1, &"death_clip")
+	root.connect_node(&"output", 0, &"life")
 
 	tree.tree_root = root
 	tree.active = true
@@ -91,6 +103,7 @@ func setup(m: CharacterModel) -> void:
 	# request; without this, anything that starts on the ground and never
 	# leaves it (villagers) stays in its bind pose.
 	tree.set("parameters/air/transition_request", "ground")
+	tree.set("parameters/life/transition_request", "alive")
 
 
 ## Swaps the clip held when standing still (villager activities: kneeling,
@@ -104,17 +117,40 @@ func set_idle(anim: StringName) -> void:
 		a.animation = anim
 
 
+## Ground speed (m/s) each clip covers at normal playback, measured from
+## the planted ball of the foot (tests/unit/test_zz_player_finish.gd):
+## Walk 1.0, Jog_Fwd 6.1, Sprint 9.2. The blend points sit at the game's
+## walk, jog and sprint speeds (1.8, 4.6, 7.2), so the walk must play
+## faster and the jog and sprint slower for the planted foot to hold.
+const CLIP_SPEED := [[0.0, 0.0], [1.8, 1.0], [4.6, 6.1], [7.2, 9.2], [8.0, 10.2]]
+## A walk played much faster than this reads as scurrying; below walking
+## pace a little slide is kept instead.
+const MAX_RATE := 1.6
+## Off only in tests, to measure the slide without the fitted rate.
+static var stride_fit := true
+
+
+## Playback rate that makes the planted foot keep pace with the ground at
+## `speed`, so the feet neither skate nor moonwalk.
+static func stride_rate(speed: float) -> float:
+	if speed < 0.15:
+		return 1.0
+	var nat := 0.0
+	for i in range(1, CLIP_SPEED.size()):
+		var a: Array = CLIP_SPEED[i - 1]
+		var b: Array = CLIP_SPEED[i]
+		if speed <= float(b[0]) or i == CLIP_SPEED.size() - 1:
+			var t := clampf((speed - float(a[0])) / (float(b[0]) - float(a[0])), 0.0, 1.5)
+			nat = lerpf(float(a[1]), float(b[1]), t)
+			break
+	return clampf(speed / maxf(nat, 0.01), 0.6, MAX_RATE)
+
+
 func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> void:
 	if tree == null:
 		return
 	tree.set("parameters/loco/blend_position", speed)
-	# Playback rate follows speed between blend points to limit foot sliding.
-	var rate := 1.0
-	if speed > 0.2 and speed < 1.8:
-		rate = clampf(speed / 1.8, 0.6, 1.0)
-	elif speed > 7.4:
-		rate = speed / 7.2
-	tree.set("parameters/loco_speed/scale", rate)
+	tree.set("parameters/loco_speed/scale", stride_rate(speed) if stride_fit else 1.0)
 	var want_air := not grounded and vertical_speed < -1.0
 	if not grounded and vertical_speed > 0.0:
 		want_air = true
@@ -142,6 +178,23 @@ func stop_action() -> void:
 
 func is_action_playing() -> bool:
 	return bool(tree.get("parameters/action/active"))
+
+
+## Falls with the death clip and stays down.
+func play_death() -> void:
+	stop_action()
+	tree.set("parameters/life/transition_request", "dead")
+
+
+## Stands back up: the body returns to locomotion through a slow crouch
+## (the landing clip, played gently), as if getting to their feet.
+func revive() -> void:
+	tree.set("parameters/life/transition_request", "alive")
+	play_action(&"Jump_Land", 0.75)
+
+
+func is_dead() -> bool:
+	return str(tree.get("parameters/life/current_state")) == "dead"
 
 
 func on_jump() -> void:
