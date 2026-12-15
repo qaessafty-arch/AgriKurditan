@@ -9,6 +9,7 @@ signal closed
 var map_region := ""
 var map_player := Vector2.ZERO
 var map_facing := Vector2(0, -1)
+var map_event := ""
 
 var _tabs: TabContainer
 var _points: Label
@@ -354,6 +355,7 @@ func _map_tab() -> Control:
 	m.player_pos = map_player
 	m.player_facing = map_facing
 	m.target_area = tracked_area()
+	m.event_area = map_event
 	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(m)

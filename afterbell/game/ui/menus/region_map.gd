@@ -8,6 +8,7 @@ var region_id := ""
 var player_pos := Vector2.ZERO      # world XZ
 var player_facing := Vector2(0, -1)
 var target_area := ""               # area id of the tracked objective
+var event_area := ""                # area id of a running world event
 
 var _font: Font
 
@@ -60,6 +61,9 @@ func _draw() -> void:
 			_label(mp + Vector2(0, fs * 1.4), "To " + str(RegionData.region(portal_areas[id]).get("name", "")), fs, UITheme.CYAN)
 			continue
 		var col := UITheme.MUSTARD if id == target_area else Color(UITheme.CREAM, 0.7)
+		if id == event_area:
+			col = UITheme.CYAN
+			draw_arc(mp, maxf(float(a.radius) * k, 6.0) + 6.0, 0, TAU, 32, UITheme.CYAN, 2.0, true)
 		draw_arc(mp, maxf(float(a.radius) * k, 6.0), 0, TAU, 32, col, 3.0 if id == target_area else 1.5, true)
 		_label(mp, id.capitalize(), fs, col)
 	# The player: a triangle pointing along the facing.

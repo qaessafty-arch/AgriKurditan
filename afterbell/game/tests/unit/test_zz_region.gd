@@ -50,6 +50,12 @@ func _talk_to(id: String) -> void:
 	await _pump(5.0, func() -> bool: return not rg._talking)
 
 
+## Camps only exist near the player (Region.CAMP_SPAWN_RADIUS).
+func _near_grove() -> void:
+	rg.player.global_position = rg.builder.area_center("olive_grove") + Vector3(20, 0.5, 0)
+	rg._update_camps()
+
+
 func test_region_builds_with_npcs_camps_and_ground() -> void:
 	await _open()
 	assert_eq(rg.npcs.size(), 4)
@@ -57,6 +63,8 @@ func test_region_builds_with_npcs_camps_and_ground() -> void:
 	await physics_frames(20)
 	assert_true(rg.player.is_on_floor(), "player stands on the terrain collision")
 	assert_eq(rg.urns.size(), 6)
+	assert_true(rg.camps[0].enemies.is_empty(), "camps far from the player are not spawned")
+	_near_grove()
 	var grove: Array = rg.camps[0].enemies
 	assert_eq(grove.size(), 4, "the olive grove camp is occupied in the day")
 	assert_true(rg.camps[2].enemies.is_empty(), "the watchtower casters only come at night")
@@ -96,6 +104,7 @@ func test_olive_grove_quest_in_the_running_scene() -> void:
 	await _talk_to("kleon")
 	assert_true(Campaign.quests.is_active("q_lost_flock"))
 	var bag := Campaign.inventory.items.size()
+	_near_grove()
 	for e: Enemy in rg.camps[0].enemies.duplicate():
 		e.take_hit(Hit.make(1e9, Hit.Kind.HEAVY, rg.player))
 	assert_true(await _pump(4.0, func() -> bool: return Campaign.quests.current_step("q_lost_flock").get("type", "") == "talk"), "four grove kills advance the quest")
@@ -105,7 +114,7 @@ func test_olive_grove_quest_in_the_running_scene() -> void:
 	assert_true(Campaign.inventory.items.size() > bag, "quest reward item in the bag")
 	assert_eq((rg.npcs.doros as NPC)._marker.text, "!", "Doros now offers the night watch")
 	# the grove stays clear until its respawn time has passed
-	rg._update_camps()
+	_near_grove()
 	assert_true(rg.camps[0].enemies.is_empty())
 	rg.set_time(fmod(rg.hour() + 7.0, 24.0), rg.day() + (1 if rg.hour() + 7.0 >= 24.0 else 0))
 	assert_eq(rg.camps[0].enemies.size(), 4, "hollows return after six hours")

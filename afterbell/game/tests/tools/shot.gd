@@ -29,6 +29,19 @@ func _ready() -> void:
 	for i in int(args.get("frames", "30")):
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
+	if args.has("perf"):
+		# Scene cost as rendered here. The renderer in CI is a software
+		# Vulkan device, so the counts (draw calls, primitives, memory) are
+		# meaningful; timings are not and are not printed.
+		var enemies := get_tree().get_nodes_in_group(PlayerCombat.COMBATANT_GROUP).filter(func(n: Node) -> bool: return n is Enemy).size()
+		print("PERF draw_calls=%d primitives=%d objects=%d nodes=%d static_mb=%.1f video_mb=%.1f enemies=%d" % [
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+			Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+			Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+			enemies])
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(args.get("out", "/tmp/shot.png"))
 	print("saved ", args.get("out"), " ", img.get_size())

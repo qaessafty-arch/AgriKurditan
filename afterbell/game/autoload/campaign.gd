@@ -595,21 +595,53 @@ static func parse_world(w: Variant) -> Variant:
 	return {"hour": float(hour), "day": int(day), "destroyed": Array(ds as Array), "flags": flags}
 
 
+## Writes the save atomically: the new file is written beside the old one
+## and renamed over it only once complete, and the previous good save is
+## kept as .bak. A crash or a full disk mid-write can then never leave a
+## half-written save as the only copy.
 func save_to_disk() -> bool:
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
+	var tmp := ProjectSettings.globalize_path(save_path + ".tmp")
+	var main := ProjectSettings.globalize_path(save_path)
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		push_warning("Could not write campaign save (%s)" % error_string(FileAccess.get_open_error()))
 		return false
 	f.store_string(JSON.stringify(to_dict(), "\t"))
+	var ok := f.get_error() == OK
+	f.close()
+	if not ok:
+		push_warning("Campaign save write failed; the previous save is kept")
+		DirAccess.remove_absolute(tmp)
+		return false
+	if FileAccess.file_exists(main):
+		var bak := main + ".bak"
+		if FileAccess.file_exists(bak):
+			DirAccess.remove_absolute(bak)
+		DirAccess.rename_absolute(main, bak)
+	if DirAccess.rename_absolute(tmp, main) != OK:
+		push_warning("Could not move the new save into place")
+		return false
 	return true
 
 
+## The parsed save, falling back to the backup if the main file is missing
+## or invalid. {} if neither can be used.
+func _read_save() -> Dictionary:
+	for path in [save_path, save_path + ".bak"]:
+		if not FileAccess.file_exists(path):
+			continue
+		var v := parse_save(JSON.parse_string(FileAccess.get_file_as_string(path)))
+		if not v.is_empty():
+			if path != save_path:
+				push_warning("Campaign save was invalid; restored the backup")
+			return v
+		push_warning("Campaign save %s is invalid and was ignored" % path.get_file())
+	return {}
+
+
 func load_from_disk() -> bool:
-	if not FileAccess.file_exists(save_path):
-		return false
-	var v := parse_save(JSON.parse_string(FileAccess.get_file_as_string(save_path)))
+	var v := _read_save()
 	if v.is_empty():
-		push_warning("Campaign save is invalid and was ignored")
 		return false
 	chapter = v.chapter
 	unlocked_chapter = v.unlocked_chapter
@@ -647,8 +679,10 @@ func has_progress() -> bool:
 
 
 func delete_save() -> void:
-	if FileAccess.file_exists(save_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	# The backup goes too, or a deleted game would come back on next load.
+	for path in [save_path, save_path + ".bak", save_path + ".tmp"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _autosave() -> void:
