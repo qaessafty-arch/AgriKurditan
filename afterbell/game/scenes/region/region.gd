@@ -1,0 +1,743 @@
+class_name Region
+extends Node3D
+## An open region (Stage 3): free exploration of a settlement and its
+## surroundings, with villagers on daily schedules, quests, a day/night
+## clock, weather, enemy camps that come back over time, and props that
+## stay broken. Everything persistent lives in Campaign (quests, world).
+##
+## Flow: arrive at the settlement -> talk to villagers to take quests ->
+## explore (olive grove, ruins, watchtower) -> hand quests in -> the sea
+## gate leads on to Chapter Three (Talos).
+
+const SCENE_PATH := "res://scenes/region/region.tscn"
+const HIT_COLOR := Color(0.75, 0.55, 1.0)
+const LOOT_CHANCE := 0.12
+## Real seconds per in-game minute is derived from WorldClock.DAY_MINUTES.
+
+static var region_override := ""
+
+var region_id := "greece"
+var data: Dictionary
+var dim: StringName
+var builder: RegionBuilder
+var player: Player
+var rig: CameraRig
+var hud: HUD
+var overlay: TransitionOverlay
+var director: CombatDirector
+var pause_menu: PauseMenu
+var loadout: LoadoutPanel
+var npcs := {}                   # id -> NPC
+var camps: Array = []            # per camp: {def, enemies: Array[Enemy]}
+var urns: Array[Breakable] = []
+var gate: Interactable
+var rest: Interactable
+var accent := Color.WHITE
+var clock_running := true
+var _env: Environment
+var _sky: ShaderMaterial
+var _sun: DirectionalLight3D
+var _rain: GPUParticles3D
+var _area := ""
+var _weather := ""
+var _phase := ""
+var _hour_int := -1
+var _talking := false
+var _loot_rng := RandomNumberGenerator.new()
+var _timefx_until := 0
+var _base := {}                  # daytime sky/env values from the style
+
+
+func _ready() -> void:
+	_loot_rng.randomize()
+	if region_override != "":
+		region_id = region_override
+	data = RegionData.region(region_id)
+	dim = StringName(data.dim)
+	accent = DimensionStyles.accent(dim)
+	Campaign.ensure_rewards_before(int(data.chapter))
+	director = CombatDirector.new()
+	director.name = "CombatDirector"
+	add_child(director)
+
+	var env := WorldEnvironment.new()
+	_env = DimensionStyles.environment(dim)
+	env.environment = _env
+	add_child(env)
+	_sky = _env.sky.sky_material as ShaderMaterial
+	var s := DimensionStyles.get_style(dim)
+	_base = {"zenith": Color(s.zenith), "horizon": Color(s.horizon), "ambient": float(s.ambient_energy),
+		"cloud": float(s.cloud_cover), "fog": Color(s.fog), "sun_energy": float(s.sun_energy), "exposure": float(s.exposure)}
+	_sun = DirectionalLight3D.new()
+	_sun.name = "Sun"
+	add_child(_sun)
+	DimensionStyles.configure_sun(_sun, dim)
+
+	builder = RegionBuilder.new(data)
+	builder.build(self)
+	_place_npcs()
+	_place_urns()
+	_place_gate()
+	_place_rest()
+
+	player = Player.new()
+	player.name = "Player"
+	player.add_to_group("player")
+	add_child(player)
+	player.global_position = builder.spawn
+	player.facing = builder.spawn_facing
+	player.last_safe_position = builder.spawn
+	player.respawned.connect(func() -> void:
+		rig.snap()
+		hud.toast("The sea throws you back"))
+
+	rig = CameraRig.new()
+	rig.name = "CameraRig"
+	add_child(rig)
+	rig.set_target(player)
+	rig.yaw = atan2(-builder.spawn_facing.x, -builder.spawn_facing.z)
+	rig.snap()
+
+	hud = HUD.new()
+	add_child(hud)
+	hud.look_drag.connect(rig.add_look_drag)
+	hud.pause_pressed.connect(_toggle_pause)
+	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
+	hud.combat_overlay.camera = rig.camera
+	hud.shard_label.visible = true
+	overlay = TransitionOverlay.new()
+	add_child(overlay)
+	_wire_combat()
+	Events.pause_requested.connect(_toggle_pause)
+	# Methods, not lambdas: autoload signals must drop us when we are freed.
+	Events.camera_shake_requested.connect(_on_shake)
+	Events.damage_number.connect(_damage_number)
+	Campaign.leveled_up.connect(_on_level_up)
+
+	_make_rain()
+	_start_audio()
+	for c: Dictionary in data.camps:
+		camps.append({"def": c, "enemies": []})
+	_apply_time(true)
+	_refresh_objective()
+	_refresh_markers()
+	hud.toast(data.name, 3.0)
+
+
+# --------------------------------------------------------------------------
+# time and weather
+
+func hour() -> float:
+	return float(Campaign.world.hour)
+
+
+func day() -> int:
+	return int(Campaign.world.day)
+
+
+func is_night() -> bool:
+	return WorldClock.is_night(hour())
+
+
+## Absolute in-game hours since day 1 (for camp respawn timers).
+func abs_hours() -> float:
+	return (day() - 1) * 24.0 + hour()
+
+
+func set_time(h: float, d := -1) -> void:
+	Campaign.world.hour = clampf(h, 0.0, 23.99)
+	if d >= 1:
+		Campaign.world.day = d
+	_apply_time(true)
+
+
+func _apply_time(force := false) -> void:
+	var h := hour()
+	var sun := WorldClock.sun(h)
+	var night: bool = sun.night
+	_weather = WorldClock.weather_at(day(), h, int(data.seed))
+	var cloudy := _weather != "clear"
+	_sun.rotation_degrees = Vector3(-float(sun.elevation), 150.0 if not night else 320.0, 0)
+	_sun.light_color = sun.color
+	_sun.light_energy = float(sun.energy) * (0.55 if cloudy else 1.0) * float(_base.sun_energy) / 1.5
+	var k := clampf(float(sun.ambient), 0.0, 1.0)
+	_env.ambient_light_energy = float(_base.ambient) * lerpf(0.12, 1.0, k)
+	_env.tonemap_exposure = float(_base.exposure) * lerpf(0.6, 1.0, k)
+	_env.background_energy_multiplier = lerpf(0.25, 1.0, k)
+	_env.fog_light_color = (_base.fog as Color).lerp(Color(0.06, 0.08, 0.14), 1.0 - k)
+	if _sky:
+		var night_zen := Color(0.02, 0.03, 0.08)
+		var night_hor := Color(0.08, 0.1, 0.18)
+		var dusk := Color(0.95, 0.55, 0.35)
+		var hor := (_base.horizon as Color).lerp(dusk, 0.6 * (1.0 - smoothstep(0.0, 0.5, k))) if not night else night_hor
+		_sky.set_shader_parameter("zenith", (_base.zenith as Color).lerp(night_zen, 1.0 - k))
+		_sky.set_shader_parameter("horizon", hor)
+		_sky.set_shader_parameter("stars", 0.9 if night else 0.0)
+		_sky.set_shader_parameter("moon_size", 0.0008 if night else 0.0)
+		_sky.set_shader_parameter("cloud_cover", clampf(float(_base.cloud) + (0.45 if cloudy else 0.0), 0.0, 1.0))
+	if _rain:
+		_rain.emitting = _weather == "rain"
+	var lit := night or k < 0.25
+	for l in builder.lamps:
+		l.light_energy = 2.2 if lit else 0.0
+	builder.set_lamps_lit(lit)
+	var beacon := builder.root.get_node_or_null("Beacon") as OmniLight3D
+	if beacon:
+		beacon.light_energy = 2.5 if night and not Campaign.quests.is_done("q_night_watch") else 0.0
+	var ph := WorldClock.phase(h)
+	if ph != _phase:
+		if _phase != "" and not force:
+			hud.toast({"night": "Night falls", "dawn": "Dawn", "day": "Morning", "dusk": "Dusk"}[ph], 2.0)
+		_phase = ph
+	if int(h) != _hour_int or force:
+		_hour_int = int(h)
+		for n: NPC in npcs.values():
+			if force:
+				n.settle(h)
+			else:
+				n.set_hour(h)
+		_update_camps()
+	hud.shard_label.text = "Day %d  ·  %s  ·  %s" % [day(), WorldClock.label(h), _weather.capitalize()]
+
+
+func _make_rain() -> void:
+	var p := GPUParticles3D.new()
+	p.name = "Rain"
+	p.amount = int(Settings.quality_value(300, 600, 1000))
+	p.lifetime = 1.0
+	p.visibility_aabb = AABB(Vector3(-20, -14, -20), Vector3(40, 30, 40))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(18, 4, 18)
+	pm.direction = Vector3.DOWN
+	pm.spread = 6.0
+	pm.gravity = Vector3(0, -30, 0)
+	pm.initial_velocity_min = 14.0
+	pm.initial_velocity_max = 18.0
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.03, 0.4)
+	var m := VFX.additive(Color(0.75, 0.82, 0.95), 1.2)
+	m.albedo_texture = VFX.soft_dot()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	q.material = m
+	p.draw_pass_1 = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.emitting = false
+	add_child(p)
+	_rain = p
+
+
+func _start_audio() -> void:
+	var amb := AudioStreamPlayer.new()
+	amb.bus = &"SFX"
+	amb.stream = Sfx.stream(StringName(DimensionStyles.get_style(dim).ambience))
+	amb.volume_db = -10.0
+	add_child(amb)
+	amb.play()
+
+
+# --------------------------------------------------------------------------
+# villagers and quests
+
+func _place_npcs() -> void:
+	for id: String in data.npcs:
+		var n := NPC.create(id, data.npcs[id], builder.height_at)
+		add_child(n)
+		n.settle(hour())
+		n.talked.connect(_talk)
+		npcs[id] = n
+
+
+func _talk(n: NPC) -> void:
+	if _talking:
+		return
+	_talking = true
+	n.busy = true
+	n.face(player.global_position)
+	var ql := Campaign.quests
+	var done_any := false
+	# 1. hand-ins and talk steps aimed at this villager
+	for ev: Dictionary in ql.notify("talk", n.id, _ctx()):
+		await _on_quest_event(ev)
+		done_any = true
+	if not done_any:
+		# 2. a quest to offer
+		for qid in QuestDB.given_by(n.id):
+			if ql.can_start(qid):
+				await _say(QuestDB.lines(qid, "offer"))
+				ql.start(qid)
+				Sfx.play_ui(&"unlock", -6.0)
+				hud.toast("New quest: %s" % QuestDB.quest(qid).title, 2.5)
+				for ev: Dictionary in ql.notify("talk", n.id, _ctx()):
+					await _on_quest_event(ev)
+				done_any = true
+				break
+	if not done_any:
+		# 3. a reminder for their active quest, else small talk
+		var reminded := false
+		for qid in QuestDB.given_by(n.id):
+			if ql.is_active(qid):
+				await _say(QuestDB.lines(qid, "remind"))
+				reminded = true
+				break
+		if not reminded:
+			var idle: Array = data.npcs[n.id].idle
+			await _say([[n.display_name, idle[1] if is_night() else idle[0]]])
+	n.busy = false
+	_talking = false
+	Campaign.save_to_disk()
+	_refresh_objective()
+	_refresh_markers()
+
+
+func _ctx() -> Dictionary:
+	return {"night": is_night(), "area": builder.area_at(player.global_position)}
+
+
+## Reacts to one quest update: progress toasts, step changes, completion
+## dialogue and rewards. Awaitable.
+func _on_quest_event(ev: Dictionary) -> void:
+	var qid: String = ev.id
+	var q := QuestDB.quest(qid)
+	match ev.event:
+		"progress":
+			hud.toast(Campaign.quests.objective_text(qid), 1.8)
+		"step":
+			Sfx.play_ui(&"unlock", -8.0)
+			hud.toast(Campaign.quests.objective_text(qid), 2.5)
+		"done":
+			await _say(QuestDB.lines(qid, "complete"))
+			_reward(qid)
+			hud.toast("Quest complete: %s" % q.title, 3.0)
+			Sfx.play_ui(&"level_up", -4.0)
+	_refresh_objective()
+	_refresh_markers()
+	Campaign.save_to_disk()
+
+
+func _reward(qid: String) -> void:
+	var r: Dictionary = QuestDB.quest(qid).rewards
+	Campaign.add_xp(int(r.xp))
+	Campaign.inventory.essence += int(r.essence)
+	if str(r.item) != "":
+		var it := ItemDB.roll(_loot_rng, int(data.chapter), false, "", str(r.item))
+		var stored := Campaign.loot(it)
+		if not stored.is_empty():
+			hud.toast("%s  %s" % [ItemDB.rarity(str(it.rarity)).name, ItemDB.display_name(stored)], 2.5)
+
+
+func _notify(kind: String, target: String, ctx: Dictionary) -> void:
+	for ev: Dictionary in Campaign.quests.notify(kind, target, ctx):
+		await _on_quest_event(ev)
+
+
+func _refresh_objective() -> void:
+	var lines: Array[String] = []
+	for qid in Campaign.quests.active_ids():
+		lines.append(Campaign.quests.objective_text(qid))
+	if lines.is_empty():
+		var any := false
+		for n: NPC in npcs.values():
+			for qid in QuestDB.given_by(n.id):
+				if Campaign.quests.can_start(qid):
+					any = true
+		lines.append("Talk to the villagers (!)" if any else ("Cross the sea gate to Crete" if Campaign.quests.is_done("q_talos_gate") else "Explore the isles"))
+	Events.objective_changed.emit("\n".join(lines.slice(0, 2)))
+
+
+func _refresh_markers() -> void:
+	var ql := Campaign.quests
+	for n: NPC in npcs.values():
+		var mark := ""
+		for qid in ql.active_ids():
+			var s := ql.current_step(qid)
+			if s.type == "talk" and s.target == n.id:
+				mark = "?"
+		if mark == "":
+			for qid in QuestDB.given_by(n.id):
+				if ql.can_start(qid):
+					mark = "!"
+		n.set_marker(mark)
+	if gate:
+		gate.enabled = ql.is_done("q_talos_gate")
+		gate.prompt = "Cross to Crete"
+
+
+## Plays dialogue lines with the player held still. Awaitable.
+func _say(lines: Array) -> void:
+	if lines.is_empty():
+		return
+	player.input_enabled = false
+	hud.release_all()
+	hud.dialogue.play(lines)
+	await hud.dialogue.finished
+	player.input_enabled = true
+
+
+# --------------------------------------------------------------------------
+# world pieces
+
+func _place_urns() -> void:
+	var spots: Array = data.urns
+	var ids: Array[String] = []
+	for i in spots.size():
+		ids.append("%s_urn_%d" % [region_id, i])
+	# Never leave the bronze quest unfinishable: if too few urns remain for
+	# what is still needed, the villagers have set out new ones.
+	var ql := Campaign.quests
+	if not ql.is_done("q_bronze"):
+		var intact := 0
+		for id in ids:
+			if not Campaign.is_destroyed(id):
+				intact += 1
+		var need := 3
+		if ql.is_active("q_bronze") and int(ql.states.q_bronze.step) == 0:
+			need = 3 - int(ql.states.q_bronze.count)
+		if intact < need:
+			for id in ids:
+				(Campaign.world.destroyed as Array).erase(id)
+	for i in spots.size():
+		if Campaign.is_destroyed(ids[i]):
+			continue
+		var u := Breakable.urn(ids[i], str(data.urn_item))
+		add_child(u)
+		u.global_position = builder.ground(spots[i])
+		u.broken.connect(_on_urn_broken)
+		urns.append(u)
+
+
+func _on_urn_broken(u: Breakable) -> void:
+	urns.erase(u)
+	var counted := false
+	for ev: Dictionary in Campaign.quests.notify("collect", u.drop, _ctx()):
+		counted = true
+		await _on_quest_event(ev)
+	if not counted:
+		Campaign.inventory.essence += 1
+		hud.toast("Shards of clay  +1 essence", 1.4)
+	Campaign.save_to_disk()
+
+
+func _place_gate() -> void:
+	gate = Interactable.create("Cross to Crete", 2.4)
+	add_child(gate)
+	gate.global_position = builder.gate_pos
+	gate.interacted.connect(func(_p: Player) -> void:
+		if not Campaign.quests.is_done("q_talos_gate"):
+			return
+		player.input_enabled = false
+		Campaign.chapter = int(data.chapter)
+		Campaign.save_to_disk()
+		overlay.play(accent, 1.0)
+		await overlay.midpoint
+		get_tree().change_scene_to_file(Chapter.SCENE_PATH))
+
+
+## A bench by the fountain: rest until nightfall or until morning.
+func _place_rest() -> void:
+	rest = Interactable.create("Rest", 1.6)
+	add_child(rest)
+	var c: Vector2 = data.agora
+	rest.global_position = builder.ground(c + Vector2(3.2, 0))
+	rest.interacted.connect(func(_p: Player) -> void:
+		player.input_enabled = false
+		overlay.play(Color(0.05, 0.05, 0.1), 1.4)
+		await overlay.midpoint
+		if is_night():
+			set_time(7.0, day() + (1 if hour() >= 12.0 else 0))
+		else:
+			set_time(20.5)
+		player.stats.heal_full()
+		player.input_enabled = true
+		hud.toast("You rest until %s" % ("morning" if not is_night() else "nightfall"), 2.0)
+		Campaign.save_to_disk())
+
+
+# --------------------------------------------------------------------------
+# camps
+
+## Spawns or clears each camp for the current time.
+func _update_camps() -> void:
+	var flags: Dictionary = Campaign.world.flags
+	for i in camps.size():
+		var c: Dictionary = camps[i]
+		var def: Dictionary = c.def
+		var alive: Array = c.enemies.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.is_alive())
+		c.enemies = alive
+		var key := "camp_%d_cleared" % i
+		var wanted: bool = not def.get("night_only", false) or is_night()
+		if flags.has(key) and abs_hours() - float(flags[key]) < float(def.respawn_hours):
+			wanted = false
+		if wanted and alive.is_empty():
+			flags.erase(key)
+			_spawn_camp(i)
+		elif not wanted and not alive.is_empty() and def.get("night_only", false):
+			# night visitors leave at dawn unless they are fighting
+			var engaged := alive.any(func(e: Enemy) -> bool: return e.state != Enemy.State.IDLE)
+			if not engaged:
+				for e: Enemy in alive:
+					e.queue_free()
+				c.enemies = []
+
+
+func _spawn_camp(i: int) -> void:
+	var c: Dictionary = camps[i]
+	var def: Dictionary = c.def
+	var center := builder.area_center(def.area)
+	var r := builder.area_radius(def.area) * 0.6
+	var kinds: Array = def.kinds
+	for k in kinds.size():
+		var a := TAU * k / kinds.size() + 0.4
+		var p := center + Vector3(cos(a) * r, 0, sin(a) * r)
+		p.y = builder.height_at(p.x, p.z)
+		var e := Enemy.new().setup(kinds[k], ChapterData.difficulty(int(data.chapter)), accent)
+		add_child(e)
+		e.global_position = p + Vector3.UP * 0.1
+		e.home = p
+		e.set_meta(&"camp", i)
+		e.set_meta(&"area", def.area)
+		e.died.connect(_on_enemy_died)
+		c.enemies.append(e)
+
+
+func _on_enemy_died(e: Enemy) -> void:
+	Campaign.kills += 1
+	Campaign.add_xp(e.xp)
+	player.add_toll(Player.TOLL_PER_KILL)
+	var heal := Campaign.stat("kill_heal")
+	if heal > 0.0:
+		player.stats.heal(heal)
+	var roll := randf()
+	if roll < 0.3:
+		Pickup.drop(self, e.global_position, Pickup.Kind.HEALTH)
+	elif roll < 0.6:
+		Pickup.drop(self, e.global_position, Pickup.Kind.ENERGY)
+	_drop_loot(e)
+	var i := int(e.get_meta(&"camp", -1))
+	if i >= 0:
+		var c: Dictionary = camps[i]
+		c.enemies.erase(e)
+		if c.enemies.filter(func(x: Enemy) -> bool: return is_instance_valid(x) and x.is_alive()).is_empty():
+			Campaign.world.flags["camp_%d_cleared" % i] = abs_hours()
+	await _notify("kill", e.archetype, {"night": is_night(), "area": str(e.get_meta(&"area", ""))})
+
+
+func _drop_loot(e: Enemy) -> void:
+	if _loot_rng.randf() >= LOOT_CHANCE:
+		return
+	var it := ItemDB.roll(_loot_rng, int(data.chapter), false)
+	var stored := Campaign.loot(it)
+	VFX.burst(self, e.global_position + Vector3.UP * 1.2, ItemDB.rarity_color(str(it.rarity)), 30, 3.5, 0.6)
+	if stored.is_empty():
+		hud.toast("Bag full: %s salvaged" % ItemDB.display_name(it), 2.0)
+	else:
+		hud.toast("%s  %s" % [ItemDB.rarity(str(it.rarity)).name, ItemDB.display_name(stored)], 2.2)
+
+
+# --------------------------------------------------------------------------
+# combat feedback (same rules as chapters)
+
+func _wire_combat() -> void:
+	var c := player.combat
+	c.landed_hit.connect(func(target: Node3D, hit: Hit) -> void:
+		var heavy := hit.kind != Hit.Kind.LIGHT or hit.crit
+		if Campaign.weapon == "" or hit.kind == Hit.Kind.PULSE:
+			VFX.burst(self, hit.point, HIT_COLOR, 20 if heavy else 12, 4.0, 0.35)
+			Sfx.play_at(&"hit_heavy" if heavy else &"hit_light", hit.point, 0.0, randf_range(0.92, 1.08))
+		rig.add_shake(0.35 if heavy else 0.15)
+		hud.combat_overlay.note_damage(target)
+		time_fx(0.05, 0.085 if heavy else 0.04))
+	c.hurt.connect(func(_h: Hit) -> void:
+		rig.add_shake(0.45)
+		time_fx(0.25, 0.06))
+	c.perfect_dodge.connect(func() -> void:
+		hud.toast("Perfect dodge  +energy", 1.2)
+		time_fx(0.3, 0.35))
+	c.lock_changed.connect(func(t: Node3D) -> void:
+		rig.lock_target = t
+		hud.combat_overlay.lock_target = t
+		hud.btn_lock.active = t != null
+		hud.btn_lock.queue_redraw())
+	c.downed.connect(_on_player_downed)
+	player.blink.blinked.connect(func(from: Vector3, to: Vector3) -> void:
+		var up := Vector3.UP * 0.9
+		VFX.streak(self, from + up, to + up, Color(0.45, 0.8, 1.0))
+		Sfx.play_at(&"blink", to + up))
+	player.pulse.pulsed.connect(func(center: Vector3, _n: int) -> void:
+		VFX.shockwave(self, center + Vector3.UP * 0.1, HIT_COLOR, Pulse.RADIUS, 0.5)
+		Sfx.play_at(&"pulse", center + Vector3.UP)
+		rig.add_shake(0.55))
+
+
+func _on_shake(a: float) -> void:
+	rig.add_shake(a)
+
+
+func _on_level_up(lvl: int) -> void:
+	hud.toast("Level %d  ·  +1 skill point (Loadout)" % lvl, 2.5)
+	Sfx.play_ui(&"level_up")
+
+
+func _damage_number(pos: Vector3, amount: float, crit: bool, color: Color) -> void:
+	if amount < 0.5:
+		return
+	var l := Label3D.new()
+	l.text = str(int(round(amount))) + ("!" if crit else "")
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.fixed_size = true
+	l.pixel_size = 0.0011 if not crit else 0.0015
+	l.font_size = 48
+	l.outline_size = 10
+	l.modulate = color
+	add_child(l)
+	l.global_position = pos + Vector3(randf_range(-0.3, 0.3), 0.4, randf_range(-0.3, 0.3))
+	var tw := l.create_tween()
+	tw.tween_property(l, "global_position:y", l.global_position.y + 0.9, 0.7)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.7).set_delay(0.3)
+	tw.tween_callback(l.queue_free)
+
+
+func time_fx(scale: float, seconds: float) -> void:
+	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
+	if until > _timefx_until:
+		_timefx_until = until
+		Engine.time_scale = scale
+
+
+func _on_player_downed() -> void:
+	player.input_enabled = false
+	hud.release_all()
+	Campaign.deaths += 1
+	hud.toast("You wake at the shrine", 2.5)
+	await get_tree().create_timer(1.1, true, false, true).timeout
+	overlay.play(Color(0.3, 0.3, 0.5), 1.2)
+	await overlay.midpoint
+	director._holders.clear()
+	Enemy.time_scale = 1.0
+	player.global_position = builder.spawn
+	player.velocity = Vector3.ZERO
+	player.last_safe_position = builder.spawn
+	player.stats.heal_full()
+	player.animator.stop_action()
+	rig.snap()
+	player.input_enabled = true
+
+
+# --------------------------------------------------------------------------
+# pause and loadout
+
+func _toggle_pause() -> void:
+	if loadout:
+		return
+	if pause_menu:
+		_resume()
+		return
+	hud.release_all()
+	hud.set_sprint(false)
+	pause_menu = PauseMenu.new()
+	pause_menu.show_loadout = true
+	add_child(pause_menu)
+	pause_menu.resume_requested.connect(_resume)
+	pause_menu.quit_requested.connect(func() -> void:
+		get_tree().paused = false
+		Campaign.save_to_disk()
+		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH))
+	pause_menu.edit_layout_requested.connect(func() -> void:
+		_resume()
+		hud.set_editing(true))
+	pause_menu.loadout_requested.connect(_open_loadout)
+	get_tree().paused = true
+	Events.pause_state_changed.emit(true)
+
+
+func _open_loadout() -> void:
+	pause_menu.visible = false
+	var layer := CanvasLayer.new()
+	layer.layer = 31
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
+	layer.add_child(root)
+	loadout = LoadoutPanel.new()
+	loadout.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var m := 16.0 if Screen.is_portrait() else 50.0
+	loadout.offset_left = m
+	loadout.offset_right = -m
+	loadout.offset_top = 20
+	loadout.offset_bottom = -20
+	root.add_child(loadout)
+	loadout.closed.connect(func() -> void:
+		layer.queue_free()
+		loadout = null
+		Campaign.save_to_disk()
+		if pause_menu:
+			pause_menu.visible = true)
+
+
+func _resume() -> void:
+	if pause_menu:
+		pause_menu.queue_free()
+		pause_menu = null
+	get_tree().paused = false
+	Events.pause_state_changed.emit(false)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(InputActions.PAUSE) and pause_menu == null:
+		_toggle_pause()
+		get_viewport().set_input_as_handled()
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+	Enemy.time_scale = 1.0
+
+
+# --------------------------------------------------------------------------
+# per frame
+
+func _process(delta: float) -> void:
+	if _timefx_until > 0 and Time.get_ticks_msec() >= _timefx_until:
+		_timefx_until = 0
+		Engine.time_scale = 1.0
+	Campaign.play_seconds += delta
+	if clock_running and not _talking:
+		var t := WorldClock.advance(hour(), day(), delta)
+		Campaign.world.hour = t.hour
+		Campaign.world.day = t.day
+		_apply_time()
+	if _rain and player:
+		_rain.global_position = player.global_position + Vector3.UP * 8.0
+
+
+func _physics_process(_delta: float) -> void:
+	if player == null:
+		return
+	var a := builder.area_at(player.global_position)
+	if a != _area:
+		_area = a
+		if a != "":
+			_notify("reach", a, _ctx())
+
+
+# --------------------------------------------------------------------------
+# screenshot / test hooks
+
+func shot_setup(args: Dictionary) -> void:
+	hud.dialogue.visible = false
+	player.input_enabled = true
+	clock_running = false
+	if args.has("hour"):
+		set_time(float(args.hour))
+	if args.has("at"):
+		var p: PackedStringArray = (args["at"] as String).split(",")
+		player.global_position = builder.ground(Vector2(float(p[0]), float(p[1]))) + Vector3.UP * 0.2
+	if args.has("yaw"):
+		rig.yaw = deg_to_rad(float(args["yaw"]))
+	if args.has("pitch"):
+		rig.pitch = float(args["pitch"])
+	rig.snap()

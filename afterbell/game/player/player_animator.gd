@@ -87,6 +87,10 @@ func setup(m: CharacterModel) -> void:
 
 	tree.tree_root = root
 	tree.active = true
+	# The ground/air Transition outputs nothing until it gets a first
+	# request; without this, anything that starts on the ground and never
+	# leaves it (villagers) stays in its bind pose.
+	tree.set("parameters/air/transition_request", "ground")
 
 
 func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> void:

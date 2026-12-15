@@ -356,6 +356,9 @@ func _open_chapters() -> void:
 		sel.queue_free()
 		_show_menu())
 	sel.chosen.connect(_play_chapter)
+	sel.region_chosen.connect(func(rid: String) -> void:
+		Region.region_override = rid
+		get_tree().change_scene_to_file(Region.SCENE_PATH))
 
 
 func _play_chapter(n: int) -> void:
