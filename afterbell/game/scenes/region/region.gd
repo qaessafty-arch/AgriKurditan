@@ -1341,6 +1341,10 @@ func shot_setup(args: Dictionary) -> void:
 		rig.yaw = deg_to_rad(float(args["yaw"]))
 	if args.has("pitch"):
 		rig.pitch = float(args["pitch"])
+	if args.has("face"):
+		# which way the player faces, in the same degrees as --yaw
+		var fa := deg_to_rad(float(args["face"]))
+		player.facing = Vector3(-sin(fa), 0, -cos(fa))
 	if args.has("bestiary"):
 		for id: String in ["grunt", "brute", "caster", "talos", "humbaba", "hollow_hound"]:
 			Campaign.record_kill(id)
