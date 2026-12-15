@@ -89,6 +89,8 @@ func spend_energy(amount: float) -> bool:
 func damage(amount: float, lethal := false) -> void:
 	if Cheats.god and amount > 0.0:
 		return
+	if lethal:
+		amount *= float(ArtStyle.rule("damage_in"))
 	health = clampf(health - amount, 0.0 if lethal else minf(1.0, health), max_health)
 	_emit()
 

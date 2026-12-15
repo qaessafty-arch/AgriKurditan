@@ -58,6 +58,12 @@ var _plate_text := {}            # plated Label -> text it was last fitted to
 var _plate_max := {}             # plated Label -> its maximum width
 var editing := false
 var sprint_on := false
+## Art-style HUD opacity (Minimalism thins the HUD). 1 = normal.
+var style_alpha := 1.0:
+	set(v):
+		style_alpha = v
+		if _root:
+			_root.modulate.a = v
 
 
 func _ready() -> void:

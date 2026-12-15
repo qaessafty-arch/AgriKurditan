@@ -118,9 +118,10 @@ func _weapon() -> String:
 
 
 func _attack_speed() -> float:
+	var style := float(ArtStyle.rule("attack_speed"))
 	if _weapon() == "":
-		return 1.0
-	return float(Arsenal.weapon(_weapon()).get("speed", 1.0)) * (1.0 + Campaign.stat("attack_speed"))
+		return style
+	return float(Arsenal.weapon(_weapon()).get("speed", 1.0)) * (1.0 + Campaign.stat("attack_speed")) * style
 
 
 func is_attacking() -> bool:
@@ -297,7 +298,7 @@ func blade_hit(a: Dictionary, target: Node3D, origin: Vector3) -> Hit:
 		if brand_time > 0.0:
 			dmg *= 1.5
 			status["burn"] = 3.0
-		var crit_chance := Campaign.stat("crit_chance") + (0.25 if _special(wid, "crit") else 0.0)
+		var crit_chance := Campaign.stat("crit_chance") + (0.25 if _special(wid, "crit") else 0.0) + float(ArtStyle.rule("crit", 0.0))
 		if randf() < crit_chance:
 			crit = true
 			dmg *= CRIT_MULT
@@ -310,7 +311,8 @@ func blade_hit(a: Dictionary, target: Node3D, origin: Vector3) -> Hit:
 			dmg *= 1.0 + Campaign.stat("execute")
 	var to := target.global_position - origin
 	to.y = 0.0
-	var hit := Hit.make(dmg, a.kind, player, to.normalized() * a.knockback, a.stagger)
+	dmg *= float(ArtStyle.rule("damage_out"))
+	var hit := Hit.make(dmg, a.kind, player, to.normalized() * a.knockback * float(ArtStyle.rule("knockback")), a.stagger)
 	hit.point = target.global_position + Vector3.UP * 1.1 - to.normalized() * 0.3
 	hit.status = status
 	hit.crit = crit

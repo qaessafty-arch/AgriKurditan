@@ -82,6 +82,9 @@ func _ready() -> void:
 	DimensionStyles.configure_sun(_sun, dim)
 	_sun_energy = _sun.light_energy
 
+	ArtStyle.apply_chapter(chapter)
+	add_child(ArtStyle.make_overlay(chapter))
+
 	builder = DimensionBuilder.new(dim, chapter)
 	builder.build(self)
 	for i in builder.arenas.size():
@@ -100,6 +103,7 @@ func _ready() -> void:
 	player.respawned.connect(func() -> void:
 		rig.snap()
 		hud.toast("The ground gave way"))
+	ArtStyle.tint_player(player, chapter)
 
 	rig = CameraRig.new()
 	rig.name = "CameraRig"
@@ -110,6 +114,7 @@ func _ready() -> void:
 
 	hud = HUD.new()
 	add_child(hud)
+	hud.style_alpha = float(ArtStyle.rule("hud_alpha"))
 	hud.look_drag.connect(rig.add_look_drag)
 	hud.pause_pressed.connect(_toggle_pause)
 	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
@@ -436,6 +441,7 @@ func _spawn(kind: String, pos: Vector3) -> Enemy:
 
 
 func _on_enemy_died(e: Enemy) -> void:
+	ArtStyle.kill_word(self, e.global_position)
 	alive.erase(e)
 	run.kills += 1
 	Campaign.kills += 1
@@ -840,6 +846,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 	Enemy.time_scale = 1.0
+	ArtStyle.clear()
 
 
 func _process(delta: float) -> void:

@@ -73,6 +73,7 @@ var _base := {}                  # daytime sky/env values from the style
 
 
 func _ready() -> void:
+	ArtStyle.clear()
 	_loot_rng.randomize()
 	if region_override != "":
 		region_id = region_override

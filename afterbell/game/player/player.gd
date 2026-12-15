@@ -88,6 +88,7 @@ var _busy := 0.0                      # seconds of locked movement (casting etc.
 ## Down: the death clip plays and the body stays where it fell until the
 ## scene calls revive().
 var dead := false
+var _bullet := 0.0                    # Matrix style: enemy slow-down after a dodge
 var _step_i := 0
 
 
@@ -177,7 +178,7 @@ func add_toll(amount: float) -> void:
 	if Campaign.ultimate == "":
 		return
 	var before := toll
-	toll = minf(TOLL_MAX, toll + amount * (1.0 + Campaign.stat("toll_gain")))
+	toll = minf(TOLL_MAX, toll + amount * (1.0 + Campaign.stat("toll_gain")) * float(ArtStyle.rule("toll")))
 	if toll != before:
 		toll_changed.emit(toll)
 		Events.toll_changed.emit(toll / TOLL_MAX)
@@ -324,6 +325,7 @@ func request_dodge() -> bool:
 	facing = _dodge_dir
 	_dodge_time = DODGE_TIME
 	_busy = 0.0
+	_bullet = float(ArtStyle.rule("bullet_time", 0.0))
 	combat.on_dodge()
 	animator.play_action(&"Roll", 1.35)
 	Events.haptic_requested.emit("light")
@@ -334,11 +336,14 @@ func _physics_process(delta: float) -> void:
 	if Cheats.boundless and toll < TOLL_MAX:
 		toll = TOLL_MAX
 		toll_changed.emit(toll)
+	if _bullet > 0.0:
+		_bullet -= delta
+		Enemy.time_scale = 0.3 if _bullet > 0.0 else 1.0
 	if dead:
 		velocity.x = move_toward(velocity.x, 0.0, DECEL * delta)
 		velocity.z = move_toward(velocity.z, 0.0, DECEL * delta)
 		if not is_on_floor():
-			velocity.y -= GRAVITY * delta
+			velocity.y -= GRAVITY * float(ArtStyle.rule("gravity")) * delta
 		move_and_slide()
 		return
 	_busy = maxf(0.0, _busy - delta)
@@ -354,14 +359,14 @@ func _physics_process(delta: float) -> void:
 		if is_sprinting() and not combat.guarding:
 			speed = SPRINT_SPEED
 			stats.drain_stamina(SPRINT_STAMINA_PER_S * delta)
-		speed *= combat.move_factor()
+		speed *= combat.move_factor() * float(ArtStyle.rule("speed"))
 		if titan.is_giant():
 			speed = float(titan.form.speed) * (0.4 if not titan.is_titan() else 1.0)
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	if _dodge_time > 0.0:
 		_dodge_time -= delta
 		var k := clampf(_dodge_time / DODGE_TIME, 0.0, 1.0)
-		hv = _dodge_dir * DODGE_SPEED * (0.35 + 0.65 * k)
+		hv = _dodge_dir * DODGE_SPEED * float(ArtStyle.rule("dodge")) * (0.35 + 0.65 * k)
 	elif _busy > 0.0:
 		hv = hv.move_toward(Vector3.ZERO, DECEL * delta)
 	else:
@@ -374,12 +379,12 @@ func _physics_process(delta: float) -> void:
 	velocity.z = hv.z
 
 	if not on_floor:
-		velocity.y -= GRAVITY * delta
+		velocity.y -= GRAVITY * float(ArtStyle.rule("gravity")) * delta
 		_air_peak_speed = minf(_air_peak_speed, velocity.y)
 	if titan.is_giant():
 		_jump_buffer = 0.0
 	if _jump_buffer > 0.0 and _coyote > 0.0 and _dodge_time <= 0.0 and _busy <= 0.0:
-		velocity.y = JUMP_VELOCITY
+		velocity.y = JUMP_VELOCITY * float(ArtStyle.rule("jump"))
 		_jump_buffer = 0.0
 		_coyote = 0.0
 		animator.on_jump()
