@@ -209,6 +209,7 @@ func _apply_time(force := false) -> void:
 		_sky.set_shader_parameter("cloud_cover", clampf(float(_base.cloud) + (0.45 if cloudy else 0.0), 0.0, 1.0))
 	if _rain:
 		_rain.emitting = _weather == "rain"
+	Foliage.set_wind({"rain": 2.2, "clear": 0.8}.get(_weather, 1.3), Vector2(0.8, 0.6))
 	var lit := night or k < 0.25
 	for l in builder.lamps:
 		l.light_energy = 2.2 if lit else 0.0
