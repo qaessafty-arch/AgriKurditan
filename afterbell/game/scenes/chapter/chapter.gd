@@ -121,7 +121,7 @@ func _ready() -> void:
 	add_child(overlay)
 	_wire_combat()
 	Events.pause_requested.connect(_toggle_pause)
-	Events.camera_shake_requested.connect(func(a: float) -> void: rig.add_shake(a))
+	Events.camera_shake_requested.connect(_on_shake)
 	Events.damage_number.connect(_damage_number)
 	Campaign.leveled_up.connect(_on_level_up)
 	Events.shards_changed.emit(int(Campaign.shards.get(str(chapter), 0)), 3)
@@ -709,6 +709,10 @@ func _damage_number(pos: Vector3, amount: float, crit: bool, color: Color) -> vo
 	tw.tween_property(l, "global_position:y", l.global_position.y + 0.9, 0.7).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.7).set_delay(0.3)
 	tw.tween_callback(l.queue_free)
+
+
+func _on_shake(a: float) -> void:
+	rig.add_shake(a)
 
 
 func _on_level_up(lvl: int) -> void:

@@ -41,6 +41,9 @@ var play_seconds := 0.0
 var attributes := Attributes.empty()   # points spent per attribute
 var attr_points := 0                   # unspent attribute points
 var inventory := Inventory.new()
+var quests := QuestLog.new()
+## Open-region state: clock, destroyed props (by id) and story flags.
+var world := default_world()
 var _stats_cache := {}
 
 
@@ -347,6 +350,21 @@ func add_shard(n: int) -> void:
 	shards[k] = int(shards.get(k, 0)) + 1
 
 
+static func default_world() -> Dictionary:
+	return {"hour": 9.0, "day": 1, "destroyed": [], "flags": {}}
+
+
+## Marks a breakable/prop in an open region as gone for good.
+func destroy_prop(id: String) -> void:
+	var d: Array = world.destroyed
+	if not d.has(id):
+		d.append(id)
+
+
+func is_destroyed(id: String) -> bool:
+	return (world.destroyed as Array).has(id)
+
+
 func new_campaign() -> void:
 	chapter = 1
 	unlocked_chapter = 1
@@ -369,6 +387,8 @@ func new_campaign() -> void:
 	attributes = Attributes.empty()
 	attr_points = 0
 	inventory.clear()
+	quests.clear()
+	world = default_world()
 	_stats_cache = {}
 	loadout_changed.emit()
 
@@ -382,7 +402,8 @@ func to_dict() -> Dictionary:
 		"skills": skills.duplicate(), "powers": powers.duplicate(), "slot_a": slot_a, "slot_b": slot_b,
 		"ultimate": ultimate, "weapons": weapons.duplicate(), "weapon": weapon, "lore": lore.duplicate(),
 		"shards": shards.duplicate(), "kills": kills, "deaths": deaths, "play_seconds": play_seconds,
-		"attributes": attributes.duplicate(), "attr_points": attr_points, "inventory": inventory.to_dict()}
+		"attributes": attributes.duplicate(), "attr_points": attr_points, "inventory": inventory.to_dict(),
+		"quests": quests.to_dict(), "world": world.duplicate(true)}
 
 
 static func _is_int(v: Variant) -> bool:
@@ -471,6 +492,8 @@ static func parse_save(data: Variant) -> Dictionary:
 		out.attributes = Attributes.empty()
 		out.attr_points = Attributes.points_for_level(out.level)
 		out.inventory = Inventory.new().to_dict()
+		out.quests = {}
+		out.world = default_world()
 		return out
 	var at: Variant = d.get("attributes")
 	if typeof(at) != TYPE_DICTIONARY or not _is_int(d.get("attr_points")) or int(d.attr_points) < 0:
@@ -492,7 +515,38 @@ static func parse_save(data: Variant) -> Dictionary:
 	if not Inventory.new().from_dict(d.get("inventory")):
 		return {}
 	out.inventory = d.inventory
+	# Quests and world state arrived after version 2 first shipped: absent
+	# keys default, present ones must be valid.
+	var qd: Variant = d.get("quests", {})
+	if not QuestLog.new().from_dict(qd):
+		return {}
+	out.quests = qd
+	var wd: Variant = parse_world(d.get("world", default_world()))
+	if wd == null:
+		return {}
+	out.world = wd
 	return out
+
+
+static func parse_world(w: Variant) -> Variant:
+	if typeof(w) != TYPE_DICTIONARY:
+		return null
+	var hour: Variant = w.get("hour")
+	var day: Variant = w.get("day")
+	if typeof(hour) not in [TYPE_INT, TYPE_FLOAT] or float(hour) < 0.0 or float(hour) >= 24.0:
+		return null
+	if not _is_int(day) or int(day) < 1:
+		return null
+	var ds: Variant = _str_array(w.get("destroyed", []), func(s: String) -> bool: return s.length() <= 48)
+	var fl: Variant = w.get("flags", {})
+	if ds == null or typeof(fl) != TYPE_DICTIONARY:
+		return null
+	var flags := {}
+	for k: Variant in fl:
+		if typeof(k) != TYPE_STRING or typeof(fl[k]) not in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING]:
+			return null
+		flags[k] = fl[k]
+	return {"hour": float(hour), "day": int(day), "destroyed": Array(ds as Array), "flags": flags}
 
 
 func save_to_disk() -> bool:
@@ -534,6 +588,8 @@ func load_from_disk() -> bool:
 	attributes = v.attributes
 	attr_points = v.attr_points
 	inventory.from_dict(v.inventory)
+	quests.from_dict(v.quests)
+	world = v.world
 	_stats_cache = {}
 	return true
 

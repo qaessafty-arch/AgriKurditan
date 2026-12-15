@@ -1,0 +1,425 @@
+class_name RegionBuilder
+extends RefCounted
+## Builds an open region from RegionData: heightmap terrain (mesh and
+## collision from the same height function), the sea, the settlement
+## (houses, temple, forge, agora), the olive grove, hillside ruins, the
+## watchtower and the sea gate.
+
+const SEA_LEVEL := 0.0
+const MESH_STEP := 2.0           # metres between terrain mesh vertices
+const SETTLE_HEIGHT := 1.6
+
+var data: Dictionary
+var root: Node3D
+var body: StaticBody3D
+var mats := {}
+var noise := FastNoiseLite.new()
+var detail := FastNoiseLite.new()
+var spawn := Vector3.ZERO
+var spawn_facing := Vector3.FORWARD
+var gate_pos := Vector3.ZERO
+var _flat: Array = []            # [Vector2 center, radius, height]
+var _rng := RandomNumberGenerator.new()
+
+
+func _init(p_data: Dictionary) -> void:
+	data = p_data
+	noise.seed = int(data.seed)
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.018
+	noise.fractal_octaves = 3
+	detail.seed = int(data.seed) + 7
+	detail.frequency = 0.09
+	_rng.seed = int(data.seed)
+	var st: Dictionary = data.settlement
+	_flat.append([st.center, float(st.radius), SETTLE_HEIGHT])
+	for id: String in data.areas:
+		var a: Dictionary = data.areas[id]
+		var c: Vector2 = a.center
+		_flat.append([c, float(a.radius), maxf(_raw(c.x, c.y), SETTLE_HEIGHT + 0.6)])
+
+
+## Unflattened island height.
+func _raw(x: float, z: float) -> float:
+	var relief: float = data.relief
+	var h := relief * (0.55 + 0.45 * noise.get_noise_2d(x, z)) + 0.35 * detail.get_noise_2d(x, z)
+	var r := Vector2(x, z).length()
+	var ir: float = data.island_radius
+	var edge := smoothstep(ir - 16.0, ir + 6.0, r)
+	return lerpf(h, -7.0, edge)
+
+
+## Ground height at X/Z: the island, with plateaus for the settlement and
+## each named area.
+func height_at(x: float, z: float) -> float:
+	var h := _raw(x, z)
+	for f: Array in _flat:
+		var d := Vector2(x, z).distance_to(f[0])
+		var t := 1.0 - smoothstep(float(f[1]), float(f[1]) + 10.0, d)
+		h = lerpf(h, float(f[2]), t)
+	return h
+
+
+func ground(p: Vector2) -> Vector3:
+	return Vector3(p.x, height_at(p.x, p.y), p.y)
+
+
+func area_center(id: String) -> Vector3:
+	return ground(data.areas[id].center)
+
+
+func area_radius(id: String) -> float:
+	return float(data.areas[id].radius)
+
+
+## Which named area a point is in ("" if none).
+func area_at(p: Vector3) -> String:
+	for id: String in data.areas:
+		if Vector2(p.x, p.z).distance_to(data.areas[id].center) <= area_radius(id):
+			return id
+	return ""
+
+
+func build(parent: Node3D) -> Node3D:
+	root = Node3D.new()
+	root.name = "Region"
+	parent.add_child(root)
+	body = StaticBody3D.new()
+	body.name = "Collision"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	root.add_child(body)
+	_make_materials()
+	_terrain()
+	_sea()
+	var kit := MeshKit.new()
+	kit.set_scale(&"plaster", 2.2)
+	kit.set_scale(&"stone", 2.4)
+	kit.set_scale(&"floor", 2.6)
+	for h: Array in data.houses:
+		_house(kit, h[0], float(h[1]))
+	_temple(kit, data.temple)
+	_forge(kit, data.forge)
+	_agora(kit, data.agora)
+	_ruins(kit)
+	_watchtower(kit)
+	_sea_gate(kit)
+	_olives(kit)
+	var mi := MeshInstance3D.new()
+	mi.name = "Structures"
+	mi.mesh = kit.commit(mats)
+	root.add_child(mi)
+	_lamps()
+	spawn = ground(data.spawn) + Vector3.UP * 0.2
+	var sf: Vector2 = data.spawn_facing
+	spawn_facing = Vector3(sf.x, 0, sf.y).normalized()
+	return root
+
+
+# --------------------------------------------------------------------------
+
+func _tex(set_name: String, tint: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var base := "res://assets/materials/%s/%s_%s.jpg"
+	m.albedo_texture = load(base % [set_name, set_name, "color"])
+	m.normal_enabled = true
+	m.normal_texture = load(base % [set_name, set_name, "normalgl"])
+	m.albedo_color = tint
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
+func _make_materials() -> void:
+	mats[&"plaster"] = _tex("plaster", Color(0.95, 0.93, 0.88))
+	mats[&"stone"] = _tex("limestone", Color(0.92, 0.9, 0.84))
+	mats[&"floor"] = _tex("cobble", Color(0.85, 0.82, 0.76))
+	mats[&"marble"] = DimensionBuilder._plain(Color(0.93, 0.91, 0.87), 0.45)
+	mats[&"roof"] = DimensionBuilder._plain(Color(0.68, 0.3, 0.18), 0.75)
+	mats[&"door"] = DimensionBuilder._plain(Color(0.16, 0.32, 0.5), 0.6)
+	mats[&"wood"] = _tex("wood", Color(0.62, 0.46, 0.3))
+	mats[&"trunk"] = DimensionBuilder._plain(Color(0.32, 0.25, 0.18), 0.9)
+	mats[&"olive"] = DimensionBuilder._plain(Color(0.38, 0.45, 0.28), 0.9)
+	mats[&"metal"] = DimensionBuilder._plain(Color(0.15, 0.15, 0.16), 0.35, 0.85)
+	mats[&"ember"] = DimensionBuilder._glow(Color(1.0, 0.45, 0.15), 3.0)
+	mats[&"water"] = DimensionBuilder._plain(Color(0.2, 0.5, 0.65), 0.1, 0.2)
+	mats[&"gate"] = DimensionBuilder._glow(Color(0.83, 0.64, 0.29), 2.4)
+
+
+func _terrain() -> void:
+	var size: float = data.size
+	var n := int(size / MESH_STEP)
+	var half := size * 0.5
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var grass := Color(0.62, 0.66, 0.42)
+	var dry := Color(0.78, 0.7, 0.5)
+	var sand := Color(0.92, 0.85, 0.66)
+	var rock := Color(0.7, 0.68, 0.64)
+	for zi in n + 1:
+		for xi in n + 1:
+			var x := -half + xi * MESH_STEP
+			var z := -half + zi * MESH_STEP
+			var h := height_at(x, z)
+			var nrm := Vector3(height_at(x - 0.5, z) - height_at(x + 0.5, z), 1.0, height_at(x, z - 0.5) - height_at(x, z + 0.5)).normalized()
+			var c := grass.lerp(dry, clampf(0.5 + detail.get_noise_2d(x * 0.4, z * 0.4), 0.0, 1.0))
+			c = c.lerp(rock, smoothstep(0.82, 0.62, nrm.y))
+			c = c.lerp(sand, 1.0 - smoothstep(0.4, 1.4, h))
+			st.set_color(c)
+			st.set_normal(nrm)
+			st.set_uv(Vector2(x, z) / 3.0)
+			st.add_vertex(Vector3(x, h, z))
+	for zi in n:
+		for xi in n:
+			var i := zi * (n + 1) + xi
+			st.add_index(i)
+			st.add_index(i + 1)
+			st.add_index(i + n + 1)
+			st.add_index(i + 1)
+			st.add_index(i + n + 2)
+			st.add_index(i + n + 1)
+	var mi := MeshInstance3D.new()
+	mi.name = "Terrain"
+	mi.mesh = st.commit()
+	var m := _tex("grass", Color.WHITE)
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.95
+	mi.material_override = m
+	root.add_child(mi)
+	# Collision: one-metre heightmap from the same function.
+	var w := int(size) + 1
+	var hm := HeightMapShape3D.new()
+	hm.map_width = w
+	hm.map_depth = w
+	var heights := PackedFloat32Array()
+	heights.resize(w * w)
+	for zi in w:
+		for xi in w:
+			heights[zi * w + xi] = height_at(-half + xi, -half + zi)
+	hm.map_data = heights
+	var cs := CollisionShape3D.new()
+	cs.shape = hm
+	body.add_child(cs)
+
+
+func _sea() -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "Sea"
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(900, 900)
+	mi.mesh = pm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.1, 0.36, 0.55, 0.88)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.08
+	m.metallic = 0.3
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position.y = SEA_LEVEL
+	root.add_child(mi)
+
+
+func _box_collider(center: Vector3, size: Vector3, yaw := 0.0) -> void:
+	var cs := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = size
+	cs.shape = s
+	cs.position = center
+	cs.rotation.y = yaw
+	body.add_child(cs)
+
+
+func _cyl_collider(center: Vector3, radius: float, height: float) -> void:
+	var cs := CollisionShape3D.new()
+	var s := CylinderShape3D.new()
+	s.radius = radius
+	s.height = height
+	cs.shape = s
+	cs.position = center
+	body.add_child(cs)
+
+
+## Whitewashed house with a tiled gable roof. yaw is 0 or PI/2.
+func _house(kit: MeshKit, at: Vector2, yaw: float) -> void:
+	var base := ground(at)
+	var rotated := absf(yaw) > 0.1
+	var sz := Vector3(5.0, 3.2, 6.5) if rotated else Vector3(6.5, 3.2, 5.0)
+	kit.block(&"plaster", base - Vector3(0, 0.6, 0), sz + Vector3(0, 0.6, 0), ["bottom"])
+	var o := base + Vector3(-sz.x * 0.5, sz.y, -sz.z * 0.5)
+	if rotated:
+		# MeshKit's gable runs along X; houses turned 90 degrees get a
+		# hipped (pyramid) roof instead.
+		kit.pyramid(&"roof", base + Vector3(0, sz.y, 0), maxf(sz.x, sz.z) * 0.55, 1.5)
+	else:
+		kit.gable_roof(&"roof", o, sz.x, sz.z, 1.5, 0.4, &"plaster")
+	# door on the face toward the settlement centre
+	var to := -Vector2(at).normalized()
+	var door_c := base + Vector3(to.x * (sz.x * 0.5 + 0.02), 0, to.y * (sz.z * 0.5 + 0.02))
+	if absf(to.x) * sz.z > absf(to.y) * sz.x:
+		door_c.z = base.z
+		kit.block(&"door", door_c, Vector3(0.08, 2.0, 1.1))
+	else:
+		door_c.x = base.x
+		kit.block(&"door", door_c, Vector3(1.1, 2.0, 0.08))
+	_box_collider(base + Vector3(0, sz.y * 0.5, 0), sz)
+
+
+func _temple(kit: MeshKit, at: Vector2) -> void:
+	var base := ground(at)
+	var w := 9.0
+	var d := 12.0
+	kit.block(&"marble", base - Vector3(0, 0.6, 0), Vector3(w + 1.2, 1.0, d + 1.2), ["bottom"])
+	kit.block(&"marble", base + Vector3(0, 0.4, 0), Vector3(w, 0.3, d), ["bottom"])
+	_box_collider(base + Vector3(0, 0.05, 0), Vector3(w + 1.2, 1.3, d + 1.2))
+	var top := base.y + 0.7
+	var ch := 4.6
+	for i in 4:
+		for side: int in [-1, 1]:
+			var p := Vector3(base.x + side * (w * 0.5 - 0.6), top, base.z - d * 0.5 + 0.8 + i * (d - 1.6) / 3.0)
+			kit.cylinder(&"marble", p, 0.38, 0.32, ch, 12, false)
+			_cyl_collider(p + Vector3(0, ch * 0.5, 0), 0.38, ch)
+	for i in 2:
+		var p := Vector3(base.x + (i - 0.5) * 2.6, top, base.z + d * 0.5 - 0.8)
+		kit.cylinder(&"marble", p, 0.38, 0.32, ch, 12, false)
+		_cyl_collider(p + Vector3(0, ch * 0.5, 0), 0.38, ch)
+	kit.block(&"marble", Vector3(base.x, top + ch, base.z), Vector3(w, 0.7, d))
+	kit.gable_roof(&"roof", Vector3(base.x - w * 0.5, top + ch + 0.7, base.z - d * 0.5), w, d, 1.6, 0.3, &"marble")
+	# altar and the cella wall at the back
+	kit.block(&"stone", Vector3(base.x, top, base.z - d * 0.5 + 1.2), Vector3(w - 2.4, 3.6, 0.6))
+	kit.block(&"marble", Vector3(base.x, top, base.z - 1.0), Vector3(1.6, 1.0, 1.0))
+	_box_collider(Vector3(base.x, top + 1.8, base.z - d * 0.5 + 1.2), Vector3(w - 2.4, 3.6, 0.6))
+
+
+func _forge(kit: MeshKit, at: Vector2) -> void:
+	var b := ground(at)
+	kit.block(&"stone", b + Vector3(1.6, 0, 0), Vector3(1.6, 1.6, 2.2))
+	kit.block(&"ember", b + Vector3(1.6, 1.6, 0), Vector3(1.0, 0.12, 1.4))
+	kit.block(&"metal", b + Vector3(-0.4, 0, 0), Vector3(0.5, 0.7, 0.5))
+	kit.block(&"metal", b + Vector3(-0.4, 0.7, 0), Vector3(1.1, 0.25, 0.45))
+	# awning on four posts
+	for c: Vector2 in [Vector2(-1.6, -1.6), Vector2(-1.6, 1.6), Vector2(2.6, -1.6), Vector2(2.6, 1.6)]:
+		kit.cylinder(&"wood", b + Vector3(c.x, 0, c.y), 0.1, 0.1, 2.8, 6, false)
+	kit.block(&"roof", b + Vector3(0.5, 2.8, 0), Vector3(4.8, 0.15, 3.8))
+	_box_collider(b + Vector3(1.6, 0.8, 0), Vector3(1.6, 1.6, 2.2))
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.55, 0.25)
+	light.light_energy = 1.6
+	light.omni_range = 6.0
+	root.add_child(light)
+	light.position = b + Vector3(1.6, 2.0, 0)
+
+
+func _agora(kit: MeshKit, at: Vector2) -> void:
+	var b := ground(at)
+	kit.cylinder(&"marble", b - Vector3(0, 0.3, 0), 2.2, 2.2, 0.85, 20)
+	kit.cylinder(&"water", b + Vector3(0, 0.5, 0), 1.9, 1.9, 0.02, 20)
+	kit.cylinder(&"marble", b, 0.35, 0.25, 1.8, 10)
+	_cyl_collider(b + Vector3(0, 0.1, 0), 2.2, 0.85)
+	# paving around the fountain
+	kit.cylinder(&"floor", b - Vector3(0, 0.25, 0), 7.0, 7.0, 0.3, 28)
+
+
+func _ruins(kit: MeshKit) -> void:
+	var c := area_center("ruins")
+	for i in 7:
+		var a := TAU * i / 7.0
+		var p := c + Vector3(cos(a), 0, sin(a)) * 9.0
+		p.y = height_at(p.x, p.z)
+		var h := _rng.randf_range(0.8, 4.2)
+		kit.cylinder(&"marble", p - Vector3(0, 0.3, 0), 0.42, 0.38, h + 0.3, 10)
+		_cyl_collider(p + Vector3(0, h * 0.5, 0), 0.42, h)
+	for i in 4:
+		var p := c + Vector3(_rng.randf_range(-6, 6), 0, _rng.randf_range(-6, 6))
+		p.y = height_at(p.x, p.z) - 0.2
+		var s := Vector3(_rng.randf_range(1.2, 2.4), _rng.randf_range(0.5, 0.9), _rng.randf_range(0.8, 1.4))
+		kit.block(&"stone", p, s)
+		_box_collider(p + Vector3(0, s.y * 0.5, 0), s)
+
+
+func _watchtower(kit: MeshKit) -> void:
+	var c := area_center("watchtower") + Vector3(0, 0, 3.0)
+	c.y = height_at(c.x, c.z)
+	kit.block(&"stone", c - Vector3(0, 0.5, 0), Vector3(3.6, 9.5, 3.6))
+	kit.block(&"stone", c + Vector3(0, 9.0, 0), Vector3(4.4, 0.5, 4.4))
+	for x: float in [-1.9, 1.9]:
+		for z: float in [-1.9, 1.9]:
+			kit.block(&"stone", c + Vector3(x, 9.5, z), Vector3(0.5, 0.9, 0.5))
+	kit.block(&"door", c + Vector3(0, 0, -1.82), Vector3(1.0, 2.0, 0.08))
+	_box_collider(c + Vector3(0, 4.25, 0), Vector3(3.6, 9.5, 3.6))
+	var beacon := OmniLight3D.new()
+	beacon.name = "Beacon"
+	beacon.light_color = Color(1.0, 0.6, 0.3)
+	beacon.light_energy = 0.0
+	beacon.omni_range = 14.0
+	root.add_child(beacon)
+	beacon.position = c + Vector3(0, 10.5, 0)
+
+
+func _sea_gate(kit: MeshKit) -> void:
+	var c := area_center("sea_gate")
+	gate_pos = c
+	var yaw_dir := Vector3(1, 0, 0)
+	var side := Vector3(0, 0, 1)
+	for s: float in [-1.0, 1.0]:
+		var p: Vector3 = c + side * s * 2.0
+		kit.cylinder(&"marble", p, 0.45, 0.4, 5.5, 12)
+		_cyl_collider(p + Vector3(0, 2.75, 0), 0.45, 5.5)
+	kit.block(&"marble", c + Vector3(0, 5.5, 0), Vector3(1.2, 0.7, 5.4))
+	kit.block(&"gate", c + Vector3(0.0, 5.45, 0), Vector3(0.3, 0.1, 4.0))
+	kit.block(&"marble", c - Vector3(0, 0.3, 0) - yaw_dir * 0.0, Vector3(3.0, 0.4, 5.0))
+
+
+func _olives(kit: MeshKit) -> void:
+	var c := area_center("olive_grove")
+	var r := area_radius("olive_grove") + 4.0
+	var count: int = data.olives
+	for i in count:
+		var a := _rng.randf() * TAU
+		var d := sqrt(_rng.randf()) * r
+		var p := c + Vector3(cos(a) * d, 0, sin(a) * d)
+		p.y = height_at(p.x, p.z)
+		var h := _rng.randf_range(1.6, 2.4)
+		kit.cylinder(&"trunk", p, 0.22, 0.14, h, 7, false)
+		kit.cylinder(&"olive", p + Vector3(0, h - 0.3, 0), 0.2, 1.5, 0.7, 9, false)
+		kit.cylinder(&"olive", p + Vector3(0, h + 0.4, 0), 1.5, 0.3, 1.0, 9)
+		_cyl_collider(p + Vector3(0, h * 0.5, 0), 0.25, h)
+
+
+## Lamps in the settlement: lit at night by the region scene.
+var lamps: Array[OmniLight3D] = []
+
+var _lamp_mat := DimensionBuilder._glow(Color(1.0, 0.72, 0.4), 0.0)
+
+
+func set_lamps_lit(on: bool) -> void:
+	_lamp_mat.emission_energy_multiplier = 4.0 if on else 0.0
+
+
+func _lamps() -> void:
+	var st: Dictionary = data.settlement
+	for i in 6:
+		var a := TAU * i / 6.0 + 0.3
+		var p := ground(st.center + Vector2(cos(a), sin(a)) * 9.0)
+		var mi := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.06
+		cm.bottom_radius = 0.08
+		cm.height = 2.6
+		mi.mesh = cm
+		mi.material_override = mats[&"metal"]
+		root.add_child(mi)
+		mi.position = p + Vector3(0, 1.3, 0)
+		var bulb := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.16
+		sm.height = 0.32
+		bulb.mesh = sm
+		bulb.material_override = _lamp_mat
+		root.add_child(bulb)
+		bulb.position = p + Vector3(0, 2.72, 0)
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.7, 0.4)
+		l.omni_range = 9.0
+		l.light_energy = 0.0
+		root.add_child(l)
+		l.position = p + Vector3(0, 2.8, 0)
+		lamps.append(l)
