@@ -108,6 +108,7 @@ var _ward: MeshInstance3D
 var _ward_mat: StandardMaterial3D
 var status := {}                 # name -> seconds left
 var _def := {}
+
 var _atk := {}
 var _t := 0.0
 var _hit_done := false
@@ -119,6 +120,20 @@ var _dot_tick := 0.0
 var _slam_at := Vector3.ZERO
 var _construct: Node3D
 var _hv := Vector3.ZERO          # horizontal velocity before time_scale
+
+
+## Body scale against a person (bosses are 2 to 4).
+func scale_factor() -> float:
+	return float(_def.get("scale", 1.0))
+
+
+## Holds the enemy still (no AI, no physics) while it keeps breathing:
+## its model and animation still play. For intros.
+func hold(on: bool) -> void:
+	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+	for n: Node in [model, animator]:
+		if n:
+			n.process_mode = Node.PROCESS_MODE_PAUSABLE if on else Node.PROCESS_MODE_INHERIT
 
 
 ## Configure before adding to the tree.

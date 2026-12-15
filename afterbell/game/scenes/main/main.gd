@@ -250,7 +250,7 @@ func _enter_chapter_two(accent: Color) -> void:
 	await overlay.midpoint
 	GameState.save_to_disk()
 	Campaign.chapter = maxi(Campaign.chapter, 2)
-	get_tree().change_scene_to_file(Chapter.SCENE_PATH)
+	SceneLoader.go(Chapter.SCENE_PATH)
 
 
 func _on_blinked(from: Vector3, to: Vector3) -> void:
@@ -344,7 +344,7 @@ func _toggle_pause() -> void:
 	pause_menu.resume_requested.connect(_resume)
 	pause_menu.quit_requested.connect(func() -> void:
 		get_tree().paused = false
-		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH))
+		SceneLoader.go(TitleScreen.SCENE_PATH))
 	pause_menu.edit_layout_requested.connect(func() -> void:
 		_resume()
 		hud.set_editing(true))

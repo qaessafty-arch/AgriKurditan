@@ -629,7 +629,7 @@ func _place_gate() -> void:
 		Campaign.save_to_disk()
 		overlay.play(accent, 1.0)
 		await overlay.midpoint
-		get_tree().change_scene_to_file(Chapter.SCENE_PATH))
+		SceneLoader.go(Chapter.SCENE_PATH))
 
 
 ## Waystones to other regions. Each opens once its destination is.
@@ -654,7 +654,7 @@ func travel(to: String) -> void:
 	Campaign.save_to_disk()
 	overlay.play(DimensionStyles.accent(StringName(RegionData.region(to).dim)), 1.0)
 	await overlay.midpoint
-	get_tree().change_scene_to_file(SCENE_PATH)
+	SceneLoader.go(SCENE_PATH)
 
 
 ## A bench by the fountain: rest until nightfall or until morning.
@@ -1248,7 +1248,7 @@ func _toggle_pause() -> void:
 	pause_menu.quit_requested.connect(func() -> void:
 		get_tree().paused = false
 		Campaign.save_to_disk()
-		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH))
+		SceneLoader.go(TitleScreen.SCENE_PATH))
 	pause_menu.edit_layout_requested.connect(func() -> void:
 		_resume()
 		hud.set_editing(true))

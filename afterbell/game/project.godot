@@ -19,6 +19,7 @@ Settings="*res://autoload/settings.gd"
 Screen="*res://autoload/screen.gd"
 GameState="*res://autoload/game_state.gd"
 Campaign="*res://autoload/campaign.gd"
+SceneLoader="*res://autoload/scene_loader.gd"
 
 [display]
 

@@ -520,7 +520,7 @@ func _begin_boss() -> void:
 	boss.global_position = at + Vector3.UP * 0.1
 	boss.home = at
 	boss.facing = -dir
-	boss.process_mode = Node.PROCESS_MODE_DISABLED
+	boss.hold(true)
 	boss.died.connect(_on_boss_died)
 	boss.died.connect(_on_enemy_died)
 	boss.summon_requested.connect(_on_summon)
@@ -531,9 +531,16 @@ func _begin_boss() -> void:
 	Sfx.play_at(&"boss_roar", at + Vector3.UP * 2.0)
 	rig.lock_target = boss
 	_set_music(&"music_boss")
+	var cine := CinematicCamera.new()
+	add_child(cine)
+	hud.set_cinematic(true)
+	cine.play(CinematicCamera.boss_shots(player.global_position, boss, boss.scale_factor()), rig.camera)
 	await _say(data.boss_intro)
+	cine.stop()
+	cine.queue_free()
+	hud.set_cinematic(false)
 	rig.lock_target = player.combat.lock_target
-	boss.process_mode = Node.PROCESS_MODE_INHERIT
+	boss.hold(false)
 	boss.aggro()
 	_objective("Defeat %s" % boss.boss_name)
 	Events.boss_changed.emit(boss.boss_name, boss.title, 1.0, true)
@@ -635,7 +642,7 @@ func _finish() -> void:
 	add_child(panel)
 	panel.menu_requested.connect(func() -> void:
 		get_tree().paused = false
-		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH))
+		SceneLoader.go(TitleScreen.SCENE_PATH))
 	panel.next_requested.connect(func() -> void:
 		panel.queue_free()
 		_next_chapter())
@@ -646,7 +653,7 @@ func _next_chapter() -> void:
 		var end := EndingScreen.new()
 		add_child(end)
 		await end.finished
-		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH)
+		SceneLoader.go(TitleScreen.SCENE_PATH)
 		return
 	chapter_override = 0
 	get_tree().reload_current_scene()
@@ -794,7 +801,7 @@ func _toggle_pause() -> void:
 	pause_menu.quit_requested.connect(func() -> void:
 		get_tree().paused = false
 		Campaign.save_to_disk()
-		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH))
+		SceneLoader.go(TitleScreen.SCENE_PATH))
 	pause_menu.edit_layout_requested.connect(func() -> void:
 		_resume()
 		hud.set_editing(true))
@@ -899,8 +906,14 @@ func shot_setup(args: Dictionary) -> void:
 		player.global_position = (builder.arenas[i].center as Vector3) - (builder.arenas[i].entry_dir as Vector3) * 4.0 + Vector3.UP * 0.1
 		_begin_arena(i)
 		hud.dialogue.visible = false
-		if boss:
-			boss.process_mode = Node.PROCESS_MODE_INHERIT
+		if boss and args.has("cine"):
+			# the boss intro track, still in progress
+			var c := CinematicCamera.new()
+			add_child(c)
+			hud.set_cinematic(true)
+			c.play(CinematicCamera.boss_shots(player.global_position, boss, boss.scale_factor()), rig.camera)
+		elif boss:
+			boss.hold(false)
 	if args.has("view"):
 		# stand at an arena's entrance looking in, without starting the fight
 		var a: Dictionary = builder.arenas[int(args.view)]

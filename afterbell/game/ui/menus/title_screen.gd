@@ -336,7 +336,7 @@ func _show_menu() -> void:
 func _on_continue() -> void:
 	GameState.resume_requested = true
 	if Campaign.chapter >= ChapterData.FIRST_GENERATED:
-		get_tree().change_scene_to_file(CHAPTER_SCENE)
+		SceneLoader.go(CHAPTER_SCENE)
 		return
 	_enter_game()
 
@@ -358,7 +358,7 @@ func _open_chapters() -> void:
 	sel.chosen.connect(_play_chapter)
 	sel.region_chosen.connect(func(rid: String) -> void:
 		Region.region_override = rid
-		get_tree().change_scene_to_file(Region.SCENE_PATH))
+		SceneLoader.go(Region.SCENE_PATH))
 
 
 func _play_chapter(n: int) -> void:
@@ -369,7 +369,7 @@ func _play_chapter(n: int) -> void:
 		_enter_game()
 	else:
 		Campaign.ensure_rewards_before(n)
-		get_tree().change_scene_to_file(CHAPTER_SCENE)
+		SceneLoader.go(CHAPTER_SCENE)
 
 
 func _on_new() -> void:
@@ -409,4 +409,4 @@ func _start_new() -> void:
 
 
 func _enter_game() -> void:
-	get_tree().change_scene_to_file(MAIN_SCENE)
+	SceneLoader.go(MAIN_SCENE)

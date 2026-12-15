@@ -66,6 +66,28 @@ var style_alpha := 1.0:
 			_root.modulate.a = v
 
 
+## Cinematic mode hides everything but the dialogue box (boss intros).
+var _hidden_for_cine: Array[CanvasItem] = []
+
+
+func set_cinematic(on: bool) -> void:
+	if on and _hidden_for_cine.is_empty():
+		release_all()
+		for c in _root.get_children():
+			if c is CanvasItem and c != dialogue and (c as CanvasItem).visible:
+				(c as CanvasItem).visible = false
+				_hidden_for_cine.append(c)
+	elif not on:
+		for c in _hidden_for_cine:
+			if is_instance_valid(c):
+				c.visible = true
+		_hidden_for_cine.clear()
+
+
+func is_cinematic() -> bool:
+	return not _hidden_for_cine.is_empty()
+
+
 func _ready() -> void:
 	layer = 10
 	_root = Control.new()
