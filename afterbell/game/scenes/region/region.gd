@@ -383,10 +383,17 @@ func _talk(n: NPC) -> void:
 	n.face(player.global_position)
 	var ql := Campaign.quests
 	var done_any := false
-	# 1. hand-ins and talk steps aimed at this villager
-	for ev: Dictionary in ql.notify("talk", n.id, _ctx()):
-		await _on_quest_event(ev)
-		done_any = true
+	# 1. a decision this villager waits for, then hand-ins and talk steps
+	for qid in ql.active_ids():
+		var cs := ql.current_step(qid)
+		if cs.type == "choose" and cs.target == n.id:
+			await _say(QuestDB.lines(qid, "choose"))
+			done_any = true
+			break
+	if not done_any:
+		for ev: Dictionary in ql.notify("talk", n.id, _ctx()):
+			await _on_quest_event(ev)
+			done_any = true
 	if not done_any:
 		# 2. a quest to offer
 		for qid in QuestDB.given_by(n.id):
@@ -470,13 +477,18 @@ func _on_quest_event(ev: Dictionary) -> void:
 			_reward(qid)
 			hud.toast("Quest complete: %s" % q.title, 3.0)
 			Sfx.play_ui(&"level_up", -4.0)
+		"started":
+			Sfx.play_ui(&"unlock", -6.0)
+			hud.toast("New quest: %s" % q.title, 2.5)
+		"failed":
+			hud.toast("Quest failed: %s" % q.title, 3.0)
 	_refresh_objective()
 	_refresh_markers()
 	Campaign.save_to_disk()
 
 
 func _reward(qid: String) -> void:
-	var r: Dictionary = QuestDB.quest(qid).rewards
+	var r: Dictionary = QuestDB.rewards(qid, Campaign.quests.outcome(qid))
 	Campaign.add_xp(int(r.xp))
 	Campaign.inventory.essence += int(r.essence)
 	if str(r.item) != "":
@@ -519,7 +531,7 @@ func _refresh_markers() -> void:
 		var mark := ""
 		for qid in ql.active_ids():
 			var s := ql.current_step(qid)
-			if s.type == "talk" and s.target == n.id:
+			if s.type in ["talk", "choose"] and s.target == n.id:
 				mark = "?"
 		if mark == "":
 			for qid in QuestDB.given_by(n.id):
@@ -531,15 +543,23 @@ func _refresh_markers() -> void:
 		gate.prompt = str(data.gate.prompt)
 
 
-## Plays dialogue lines with the player held still. Awaitable.
+## Plays dialogue lines with the player held still. Awaitable. Choices
+## made in the lines apply their effects; quest events they cause are
+## shown once the conversation ends.
 func _say(lines: Array) -> void:
 	if lines.is_empty():
 		return
 	player.input_enabled = false
 	hud.release_all()
+	var events: Array = []
+	var on_chose := func(opt: Dictionary) -> void: events.append_array(DialogueEffects.apply(opt))
+	hud.dialogue.chose.connect(on_chose)
 	hud.dialogue.play(lines)
 	await hud.dialogue.finished
+	hud.dialogue.chose.disconnect(on_chose)
 	player.input_enabled = true
+	for ev: Dictionary in events:
+		await _on_quest_event(ev)
 
 
 # --------------------------------------------------------------------------

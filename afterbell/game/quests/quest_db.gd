@@ -22,7 +22,8 @@ const QUESTS := {
 			{"type": "kill", "target": "grunt", "count": 4, "area": "olive_grove", "text": "Drive the hollows from the olive grove (%d/%d)"},
 			{"type": "talk", "target": "kleon", "count": 1, "text": "Tell Kleon the grove is clear"},
 		],
-		"rewards": {"xp": 120, "essence": 10, "item": "rare"}},
+		"rewards": {"xp": 120, "essence": 10, "item": "rare"},
+		"outcomes": {"refuse": {"xp": 180, "essence": 25, "item": ""}}},
 	"q_bronze": {"region": "greece", "title": "Bronze for the Forge", "giver": "thalia",
 		"summary": "Thalia the smith needs old bronze from the urns in the hillside ruins.",
 		"steps": [
@@ -66,9 +67,10 @@ const QUESTS := {
 		"summary": "Something large walks the tide steps on the eastern shore, built from every hound that was ever lost.",
 		"steps": [
 			{"type": "kill", "target": "hollow_hound", "count": 1, "area": "tide_steps", "text": "Face the Hollow Hound on the tide steps"},
-			{"type": "talk", "target": "maren", "count": 1, "text": "Return to Maren"},
+			{"type": "choose", "target": "maren", "options": {"rest": "end", "keep": "end"}, "text": "Tell Maren what the hound became"},
 		],
-		"rewards": {"xp": 300, "essence": 25, "item": "epic"}},
+		"rewards": {"xp": 300, "essence": 25, "item": "epic"},
+		"outcomes": {"keep": {"xp": 360, "essence": 70, "item": ""}}},
 }
 
 
@@ -86,7 +88,12 @@ const LINES := {
 		"offer": [["Kleon", "Hollows in my olive grove. Grey things, wearing faces they stole. The sheep will not go near."],
 			["Kleon", "Drive them out and I will tell the whole village you are no thief."]],
 		"remind": [["Kleon", "The grove is west, past the last wall. Four of them, maybe more."]],
-		"complete": [["Kleon", "The flock is already wandering back. Take this: my brother forged it before the war, and I have no use for it."]],
+		"complete": [["Kleon", "The flock is already wandering back."],
+			{"speaker": "Kleon", "text": "Take this: my brother forged it before the war, and I have no use for it.", "choices": [
+				{"id": "take", "text": "Take the blade", "effects": {"decide": ["q_lost_flock", "take"]},
+					"then": [["Kleon", "Use it well. He would have liked that."]]},
+				{"id": "refuse", "text": "Keep it. It was your brother's.", "effects": {"decide": ["q_lost_flock", "refuse"], "flag": "kleon_trust"},
+					"then": [["Kleon", "...Then it goes over the door, where he can see it. Coin and my thanks instead. The village will hear your name."]]}]}],
 	},
 	"q_bronze": {
 		"offer": [["Thalia", "My forge eats bronze and the ships bring none. There are old urns in the hillside ruins, north of here."],
@@ -127,6 +134,12 @@ const LINES_ECHO := {
 		"offer": [["Maren", "The field is quiet, and now the tide is loud. Something walks the steps on the eastern shore."],
 			["Maren", "It is made of every hound that was ever lost and called for. It does not know it is lost. Put it to rest."]],
 		"remind": [["Maren", "The tide steps, east. Be careful; it is fast."]],
+		"choose": [["Maren", "You are back. What was it, in the end?"],
+			{"speaker": "", "text": "When it fell, its collar bell rolled to my feet. It still rings.", "choices": [
+				{"id": "rest", "text": "Let the sea take the bell", "effects": {"decide": ["q_hollow_hound", "rest"]},
+					"then": [["", "I threw it past the breakers. The ringing stopped before it hit the water."]]},
+				{"id": "keep", "text": "Keep the bell", "effects": {"decide": ["q_hollow_hound", "keep"], "flag": "hound_bell"},
+					"then": [["Maren", "Then something lost will always know where you are. I hope that is a comfort, and not a leash."]]}]}],
 		"complete": [["Maren", "It is quiet out there. I will light a second lamp for the hounds. Take this, and come back when the bells call you."]],
 	},
 }
@@ -134,6 +147,16 @@ const LINES_ECHO := {
 
 static func quest(id: String) -> Dictionary:
 	return QUESTS.get(id, {})
+
+
+## Rewards for quest `id`, with the outcome's overrides (quest "outcomes":
+## {option: {xp, essence, item}}) applied on top.
+static func rewards(id: String, p_outcome := "") -> Dictionary:
+	var q := quest(id)
+	var r: Dictionary = (q.get("rewards", {}) as Dictionary).duplicate()
+	if p_outcome != "":
+		r.merge(q.get("outcomes", {}).get(p_outcome, {}), true)
+	return r
 
 
 static func lines(id: String, kind: String) -> Array:

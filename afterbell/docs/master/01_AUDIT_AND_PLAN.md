@@ -140,3 +140,12 @@ profiling on a device, optimisation and release preparation.
 - **D3:** multiplayer as code boundaries only. Rewards, XP and loot go
   through one authority seam a server could own later. No server, accounts
   or admin.
+
+## 6. M1 progress
+
+| Item | State | Where |
+|---|---|---|
+| 2. Enemy AI states and difficulty | Done. Patrol, sight cone with line-of-sight check, hearing, alert of nearby allies, search of the last seen spot, give-up and return home, retreat at low health, leash. Easy/Normal/Hard scale health, damage, wind-up and attack tokens. Movement steers directly; no baked `NavigationRegion3D` yet (camps sit on open ground). | `enemies/enemy_senses.gd`, `enemies/enemy.gd`, `combat/difficulty.gd`, `tests/unit/test_zz_enemy_ai.gd` |
+| 3. Dialogue choices and quest branches | Done. A dialogue line can carry options; each option has reply lines and effects (set or clear a flag, start a quest, decide a quest branch, fail a quest). Quests gain a "choose" step (an option leads to a step, completion or failure), outcomes that change rewards, and a failed state. All of it is saved. Live in play: Kleon's blade (Greece, "take" or "refuse") and the Hollow Hound's bell (Echo, "rest" or "keep"). Reputation is not a separate number; flags carry it for now. | `ui/hud/dialogue_box.gd`, `quests/quest_log.gd`, `quests/dialogue_effects.gd`, `quests/quest_db.gd`, `scenes/region/region.gd`, `tests/unit/test_zz_dialogue_choices.gd` |
+| 1. Region manager with threaded loading | Not started. | |
+| 4. Boss intro camera track | Not started. | |

@@ -3,7 +3,9 @@ extends RefCounted
 ## Quest progress. Pure rules: events come in through notify(); the region
 ## scene turns the returned updates into dialogue, toasts and rewards.
 
-## id -> {step: int, count: int, done: bool}
+## id -> {step: int, count: int, done: bool, [outcome: String], [failed: bool]}
+## outcome: the choice that decided the quest (dialogue choices); failed:
+## the quest ended badly (a choice, or a fail condition).
 var states := {}
 
 
@@ -36,6 +38,55 @@ func start(id: String) -> bool:
 		return false
 	states[id] = {"step": 0, "count": 0, "done": false}
 	return true
+
+
+func is_failed(id: String) -> bool:
+	return states.has(id) and bool(states[id].get("failed", false))
+
+
+func outcome(id: String) -> String:
+	return String(states[id].get("outcome", "")) if states.has(id) else ""
+
+
+## A dialogue choice decides quest `id`. A current step of type "choose"
+## maps options to what happens next:
+##   {"type": "choose", "target": topic, "options": {"spare": 2, "slay": "end", "refuse": "fail"}}
+## a step index, "end" (complete now) or "fail". Without a choose step the
+## choice is only recorded (rewards and lines can still depend on it).
+func choose(id: String, option: String) -> Array:
+	if not states.has(id):
+		return []
+	var st: Dictionary = states[id]
+	st["outcome"] = option
+	var s := current_step(id)
+	if s.is_empty() or s.type != "choose":
+		return []
+	var to: Variant = (s.get("options", {}) as Dictionary).get(option, null)
+	if to == null:
+		return []
+	if String(to) == "fail":
+		fail(id)
+		return [{"id": id, "event": "failed"}]
+	if String(to) == "end":
+		_finish(id)
+		return [{"id": id, "event": "done"}]
+	st.step = int(to)
+	st.count = 0
+	return [{"id": id, "event": "step"}]
+
+
+func fail(id: String) -> void:
+	if not states.has(id):
+		states[id] = {"step": 0, "count": 0, "done": false}
+	_finish(id)
+	states[id]["failed"] = true
+
+
+func _finish(id: String) -> void:
+	var st: Dictionary = states[id]
+	st.step = (QuestDB.quest(id).steps as Array).size()
+	st.count = 0
+	st.done = true
 
 
 func active_ids() -> Array[String]:
@@ -78,10 +129,10 @@ func notify(kind: String, target: String, ctx := {}) -> Array:
 		if int(st.count) < int(s.count):
 			out.append({"id": id, "event": "progress"})
 			continue
-		st.step = int(st.step) + 1
+		st.step = int(s.get("goto", int(st.step) + 1))
 		st.count = 0
-		if int(st.step) >= (QuestDB.quest(id).steps as Array).size():
-			st.done = true
+		if bool(s.get("end", false)) or int(st.step) >= (QuestDB.quest(id).steps as Array).size():
+			_finish(id)
 			out.append({"id": id, "event": "done"})
 		else:
 			out.append({"id": id, "event": "step"})
@@ -111,8 +162,16 @@ func from_dict(d: Variant) -> bool:
 		if done:
 			if int(step) != n:
 				return false
-		elif int(step) < 0 or int(step) >= n or int(count) < 0 or int(count) >= int(q.steps[int(step)].count):
+		elif int(step) < 0 or int(step) >= n or int(count) < 0 or int(count) >= int((q.steps[int(step)] as Dictionary).get("count", 1)):
 			return false
 		out[str(id)] = {"step": int(step), "count": int(count), "done": done}
+		var oc: Variant = st.get("outcome", "")
+		var failed: Variant = st.get("failed", false)
+		if typeof(oc) != TYPE_STRING or typeof(failed) != TYPE_BOOL:
+			return false
+		if oc != "":
+			out[str(id)]["outcome"] = oc
+		if failed:
+			out[str(id)]["failed"] = true
 	states = out
 	return true
