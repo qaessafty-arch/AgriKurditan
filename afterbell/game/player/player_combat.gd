@@ -311,7 +311,7 @@ func blade_hit(a: Dictionary, target: Node3D, origin: Vector3) -> Hit:
 			dmg *= 1.0 + Campaign.stat("execute")
 	var to := target.global_position - origin
 	to.y = 0.0
-	dmg *= float(ArtStyle.rule("damage_out"))
+	dmg *= float(ArtStyle.rule("damage_out")) * player.stats.buff_value("damage")
 	var hit := Hit.make(dmg, a.kind, player, to.normalized() * a.knockback * float(ArtStyle.rule("knockback")), a.stagger)
 	hit.point = target.global_position + Vector3.UP * 1.1 - to.normalized() * 0.3
 	hit.status = status

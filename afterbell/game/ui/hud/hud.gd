@@ -20,7 +20,7 @@ const ROTATION_INPUT_BLOCK_MS := 350
 ## action: TALK, OPEN, READ).
 const ICONS := {"sprint": "sprint", "dodge": "dodge", "blink": "blink", "jump": "jump",
 	"attack": "strike", "power": "pulse", "guard": "guard", "lock": "lock", "power2": "spark",
-	"ult": "toll", "titan": "titan", "pause": "pause"}
+	"ult": "toll", "titan": "titan", "pause": "pause", "item": "potion"}
 
 var joystick: TouchJoystick
 var look: TouchLookArea
@@ -37,6 +37,7 @@ var btn_guard: TouchButton
 var btn_power2: TouchButton
 var btn_ult: TouchButton
 var btn_titan: TouchButton
+var btn_item: TouchButton
 var titan_bar: TitanBar
 var titan: TitanController           # bound by the scene (bind_titan)
 var _giant_shown := false
@@ -137,10 +138,11 @@ func _ready() -> void:
 	# Titan: hold to rise (the press/release reach TitanController through
 	# the input action, which times the hold).
 	btn_titan = _button("titan", InputActions.TITAN, "tap", "TITAN", Color("a07a3a"))
+	btn_item = _button("item", InputActions.ITEM, "tap", "", Color("b0473a"))
 	btn_pause = _button("pause", &"", "tap", "", Color("2a2a3a"))
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
@@ -163,6 +165,8 @@ func _ready() -> void:
 		btn_ult.queue_redraw())
 	Campaign.xp_changed.connect(xp_bar.set_xp)
 	Events.interaction_prompt_changed.connect(_on_prompt)
+	Events.satchel_changed.connect(_refresh_item)
+	Events.toast_requested.connect(toast)
 	Events.objective_changed.connect(func(t: String) -> void: objective_label.text = t)
 	Events.shards_changed.connect(_on_shards)
 	Events.player_vitals_changed.connect(_on_vitals)
@@ -266,6 +270,7 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 			"ult": [a + Vector2(-150, -370) * s, 40.0 * s],
 			"titan": [a + Vector2(-255, -335) * s, 42.0 * s],
 			"sprint": [j + Vector2(-20, -185) * s, 42.0 * s],
+			"item": [j + Vector2(100, -215) * s, 36.0 * s],
 			"pause": [Vector2(sr.end.x - 52, sr.position.y + 56), 36.0],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
 		}
@@ -286,6 +291,7 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 			"ult": [a + Vector2(-60, -280) * s, 40.0 * s],
 			"titan": [a + Vector2(-195, -322) * s, 42.0 * s],
 			"sprint": [j + Vector2(130, -140) * s, 42.0 * s],
+			"item": [j + Vector2(10, -215) * s, 36.0 * s],
 			"pause": [Vector2(sr.end.x - 50, sr.position.y + 50), 34.0],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.3, sr.size.x * 0.42, sr.size.y * 0.7),
 		}
@@ -318,6 +324,7 @@ func _layout() -> void:
 	btn_power2.visible = touch and (Campaign.slot_b != "" or editing or _giant_shown)
 	btn_ult.visible = touch and (Campaign.ultimate != "" or editing)
 	btn_titan.visible = touch and (not Campaign.titans.is_empty() or editing)
+	_refresh_item()
 	boss_bar.position = Vector2(sr.get_center().x - 300, sr.position.y + (110 if portrait else 18))
 	boss_bar.size = Vector2(600, 54)
 	look.visible = touch
@@ -463,6 +470,16 @@ func _on_shards(n: int, total: int) -> void:
 func _on_dimension(dim: StringName) -> void:
 	shard_label.visible = dim == &"veil" or not GameState.shards.is_empty()
 	_on_shards(GameState.shards.size(), GameState.SHARDS_TOTAL)
+
+
+## The quick-use potion button shows how many potions are left.
+func _refresh_item() -> void:
+	if btn_item == null:
+		return
+	var n := Campaign.satchel.count("salve") + Campaign.satchel.count("draught")
+	btn_item.visible = Settings.touch_controls_visible() and (n > 0 or editing)
+	btn_item.text = str(n) if n > 0 else ""
+	btn_item.queue_redraw()
 
 
 func toast(text: String, seconds := 1.6) -> void:

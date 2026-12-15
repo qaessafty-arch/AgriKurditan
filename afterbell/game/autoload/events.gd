@@ -21,3 +21,6 @@ signal damage_number(world_pos: Vector3, amount: float, crit: bool, color: Color
 signal toll_changed(fraction: float)
 signal dialogue_requested(lines: Array)                # [[speaker, text], ...]
 signal power_slots_changed
+signal buff_changed(id: String, seconds: float)    # food buff started ("" = ended)
+signal satchel_changed
+signal toast_requested(text: String)

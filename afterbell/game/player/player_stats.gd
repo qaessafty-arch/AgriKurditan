@@ -27,10 +27,19 @@ var energy := MAX_ENERGY
 var exhausted := false
 var _stamina_wait := 0.0
 var _energy_wait := 0.0
+## Food buff (Satchel.BUFFS id) and seconds left; one at a time.
+var buff := ""
+var buff_left := 0.0
 
 
 func _physics_process(delta: float) -> void:
 	var before := [health, stamina, energy]
+	if buff != "":
+		buff_left -= delta
+		if buff_left <= 0.0:
+			set_buff("", 0.0)
+		elif health > 0.0:
+			health = minf(max_health, health + buff_value("regen", 0.0) * delta)
 	if Cheats.boundless:
 		stamina = max_stamina
 		energy = max_energy
@@ -41,7 +50,7 @@ func _physics_process(delta: float) -> void:
 	if _stamina_wait > 0.0:
 		_stamina_wait -= delta
 	else:
-		stamina = minf(max_stamina, stamina + stamina_regen * delta)
+		stamina = minf(max_stamina, stamina + stamina_regen * buff_value("stamina_regen") * delta)
 		if exhausted and stamina >= STAMINA_RECOVER_AT:
 			exhausted = false
 	if _energy_wait > 0.0:
@@ -124,6 +133,20 @@ func apply_skills(bonus: Dictionary) -> void:
 	health = hf * max_health
 	energy = ef * max_energy
 	_emit()
+
+
+## Starts food buff `id` for `secs` (replacing any other); "" clears it.
+func set_buff(id: String, secs: float) -> void:
+	buff = id if Satchel.BUFFS.has(id) else ""
+	buff_left = secs if buff != "" else 0.0
+	Events.buff_changed.emit(buff, buff_left)
+
+
+## A value of the active buff, or `default` when no buff sets it.
+func buff_value(key: String, default := 1.0) -> float:
+	if buff == "":
+		return default
+	return float((Satchel.BUFFS[buff] as Dictionary).get(key, default))
 
 
 func heal(amount: float) -> void:

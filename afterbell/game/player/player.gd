@@ -194,6 +194,17 @@ func use_power(slot: String) -> void:
 
 ## World-space desired move direction (length 0..1) from the stick, relative
 ## to the camera yaw.
+## Drinks the potion the moment calls for (Satchel.quick_pick).
+func use_quick_item() -> String:
+	var id := Campaign.satchel.quick_pick(stats)
+	var msg := Campaign.satchel.use(id, stats) if id != "" else ""
+	if msg != "":
+		Sfx.play_ui(&"pickup", -6.0)
+		Events.satchel_changed.emit()
+	Events.toast_requested.emit(msg if msg != "" else "Nothing to drink")
+	return msg
+
+
 func move_input() -> Vector2:
 	if move_override != Vector2.INF:
 		return move_override.limit_length(1.0)
@@ -258,6 +269,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		use_power("b")
 	elif event.is_action_pressed(InputActions.ULT):
 		use_power("ult")
+	elif event.is_action_pressed(InputActions.ITEM):
+		use_quick_item()
 	elif event.is_action_pressed(InputActions.LOCK):
 		combat.toggle_lock(view_direction())
 	elif event is InputEventMouseButton:
@@ -359,7 +372,7 @@ func _physics_process(delta: float) -> void:
 		if is_sprinting() and not combat.guarding:
 			speed = SPRINT_SPEED
 			stats.drain_stamina(SPRINT_STAMINA_PER_S * delta)
-		speed *= combat.move_factor() * float(ArtStyle.rule("speed"))
+		speed *= combat.move_factor() * float(ArtStyle.rule("speed")) * stats.buff_value("speed")
 		if titan.is_giant():
 			speed = float(titan.form.speed) * (0.4 if not titan.is_titan() else 1.0)
 	var hv := Vector3(velocity.x, 0, velocity.z)
