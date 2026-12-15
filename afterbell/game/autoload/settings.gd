@@ -16,6 +16,8 @@ const SCHEMA := {
 	"ui/button_scale": [1.0, 0.75, 1.4],
 	"ui/touch_controls": ["auto", ["auto", "on", "off"]],
 	"ui/left_handed": [false],
+	"ui/hud_opacity": [0.9, 0.3, 1.0],
+	"ui/button_labels": [true],
 	"ui/layout_landscape": [{}],
 	"ui/layout_portrait": [{}],
 	"controls/joystick_mode": ["floating", ["floating", "fixed"]],

@@ -263,3 +263,58 @@ Missing:
 - The other planned regions (data and art).
 - The other five Titan forms (still data only, from Stage 4).
 - Region-specific music. Echo reuses the `amb_veil` ambience.
+
+## Stage 6: UI/UX overhaul and icon set
+
+Built:
+- **Icon family** (`game/ui/icons/icons.gd`): 32 original 24×24 line icons
+  written as SVG in code. They are drawn at the exact pixel size each control
+  needs, so they stay sharp at any button size or screen density. No
+  third-party icon set and no image files.
+- **HUD:** every touch button has an icon with a short label under it. In
+  Titan form the buttons switch to the punch, stomp and boulder icons. The
+  label text shrinks to fit inside its circle at 130 % text size.
+- **New settings** (Controls): *Button opacity* (30–100 %, default 90 %;
+  full while moving buttons) and *Button labels* (icons only when off).
+- **Loadout gains three tabs**, and every tab now has an icon:
+  - **Quests:** the tracked quest first, with its region, summary and
+    current objective, then a completed list.
+  - **Titans:** the six forms. Unlocked forms show their timers, Stability
+    and move damage. Locked forms show the chapter that unlocks them. Forms
+    that aren't built yet say so plainly.
+  - **Map:** shown in open regions only. It draws the island, the village,
+    the named areas, waystones with where they lead, the player arrow and
+    the tracked objective's area in gold.
+- **Pause menu:** each button has an icon; Loadout reads "Loadout · Quests ·
+  Map".
+- **Gamepad:** LB and RB (or Page Up and Page Down) flip loadout tabs and
+  wrap around. The Settings panel now focuses its open tab whenever it is
+  shown. Before this, a gamepad player opening Settings had nothing focused.
+
+Defects found and fixed by the new fit test:
+- In portrait at 130 % text the loadout header ran 44 px off screen. The
+  points line now sits under the title on narrow screens.
+- In portrait, hint lines in the Titans and Journal tabs and long item titles
+  did not wrap. They wrap now.
+
+Verified:
+- `test_ui_fit` (8 tests):
+  - The fit check covers every loadout tab, every Settings section, the
+    bestiary, chapter select and the pause menu. Each runs at 0.85 and 1.3
+    text size, at 1280×720 and 720×1280. Every visible control must stay on
+    screen. Inside a scroll area, a control may only run past the edges
+    along the directions that area scrolls.
+  - Gamepad focus on open, LB/RB tab flipping and wrapping, Settings focus
+    when shown, and the opacity setting.
+  - Every icon renders at the requested size.
+- Full suite: 154 tests, 0 failed.
+- Screenshots checked: HUD in landscape and portrait, and the Quests, Titans
+  and Map tabs in landscape and portrait.
+
+Limits:
+- The map has no fog of war, no zoom and no NPC markers. Area names come
+  from their ids ("Colossus Shore").
+- The fit test checks bounds, not overlap between sibling controls. The title
+  screen and the HUD are checked by screenshot only.
+- Icons are simple line drawings. They are final for this build but have no
+  colour or filled variants.

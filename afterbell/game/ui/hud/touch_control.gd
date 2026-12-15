@@ -34,7 +34,14 @@ func _apply_layout() -> void:
 	var c := default_center + Settings.get_layout_offset(layout_id)
 	size = Vector2(radius, radius) * 2.0
 	position = c - Vector2(radius, radius)
+	apply_opacity()
 	queue_redraw()
+
+
+## Settings > Controls > Button opacity. self_modulate, so the HUD's own
+## modulate fades (Titan form) still multiply on top. Full while editing.
+func apply_opacity() -> void:
+	self_modulate.a = 1.0 if editing else float(Settings.get_value("ui/hud_opacity"))
 
 
 func center() -> Vector2:
@@ -82,6 +89,7 @@ func _edit_input(event: InputEvent) -> void:
 func set_editing(value: bool) -> void:
 	editing = value
 	_edit_finger = -1
+	apply_opacity()
 	_on_editing_changed()
 	queue_redraw()
 

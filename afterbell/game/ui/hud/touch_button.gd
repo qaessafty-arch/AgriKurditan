@@ -13,6 +13,8 @@ signal released
 @export var mode: String = "tap"
 @export var text: String = ""
 @export var icon: Texture2D
+## Name of an Icons entry; drawn when `icon` is not set.
+var icon_name := ""
 @export var accent := Color("2f7f7a")
 var active := false          # visual "on" state (e.g. sprint toggled)
 var enabled := true
@@ -80,6 +82,17 @@ func set_content(new_text: String, new_icon: Texture2D) -> void:
 	queue_redraw()
 
 
+## Label size: follows the text-size setting, then shrinks until the label
+## fits inside the circle (long power names at 130 % text size).
+func label_font_size() -> int:
+	var has_icon := icon != null or icon_name != ""
+	var fs := int(clampf(radius * (0.24 if has_icon else 0.3), 12, 26) * float(Settings.get_value("ui/text_scale")))
+	var max_w := radius * (1.55 if has_icon else 1.75)
+	while fs > 10 and _font and _font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x > max_w:
+		fs -= 1
+	return fs
+
+
 func _on_editing_changed() -> void:
 	if _finger != -1:
 		_finger = -1
@@ -111,13 +124,18 @@ func _draw() -> void:
 		draw_arc(c, radius - 4.0, -PI * 0.5, -PI * 0.5 + TAU * cooldown, 48, Color(UITheme.CYAN, 0.9), 6.0, true)
 	draw_arc(c, radius, 0, TAU, 64, Color(1, 1, 1, 0.4 if enabled else 0.15), 3.0, true)
 	var alpha := (1.0 if enabled else 0.4) * (0.55 if (cooldown > 0.0 or dimmed) else 1.0)
-	if icon:
-		var isz := radius * (0.82 if text == "" else 0.7)
-		var icon_y := c.y - isz / 2.0 - (radius * 0.16 if text != "" else 0.0)
-		draw_texture_rect(icon, Rect2(c.x - isz / 2.0, icon_y, isz, isz), false, Color(1, 1, 1, alpha))
-	if text != "":
-		var fs := int(clampf(radius * 0.3, 14, 26) * float(Settings.get_value("ui/text_scale")))
+	var tex := icon
+	if tex == null and icon_name != "":
+		tex = Icons.tex(icon_name, int(radius * 1.2))
+	# With an icon, the label is optional (Settings > Controls > Button labels).
+	var show_text := text != "" and (tex == null or bool(Settings.get_value("ui/button_labels")))
+	if tex:
+		var isz := radius * (0.9 if not show_text else 0.62)
+		var icon_y := c.y - isz / 2.0 - (radius * 0.2 if show_text else 0.0)
+		draw_texture_rect(tex, Rect2(c.x - isz / 2.0, icon_y, isz, isz), false, Color(1, 1, 1, alpha))
+	if show_text:
+		var fs := label_font_size()
 		var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
-		var ty := c.y + (radius * 0.62 if icon else fs * 0.35)
+		var ty := c.y + (radius * 0.66 if tex else fs * 0.35)
 		draw_string(_font, Vector2(c.x - tw / 2.0, ty), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UITheme.CREAM, alpha))
 	_draw_edit_frame()

@@ -24,6 +24,8 @@ const ROWS := [
 	["ui/touch_controls", "Touch controls", "choice", ["auto", "on", "off"]],
 	["ui/button_scale", "Button size", "slider"],
 	["ui/left_handed", "Left-handed layout", "toggle"],
+	["ui/hud_opacity", "Button opacity", "slider"],
+	["ui/button_labels", "Button labels", "toggle"],
 	["controls/joystick_mode", "Joystick", "choice", ["floating", "fixed"]],
 	["controls/joystick_deadzone", "Stick dead zone", "slider"],
 	["controls/haptics", "Vibration", "toggle"],
@@ -117,6 +119,10 @@ func _ready() -> void:
 	_scroll.add_child(_list)
 	_build_rows()
 	_reveal_tab.call_deferred()
+	# Gamepad and keyboard: focus the open section's tab whenever the panel
+	# is shown, so the D-pad has a starting point.
+	visibility_changed.connect(_focus_tab)
+	_focus_tab()
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 12)
@@ -133,6 +139,11 @@ func _ready() -> void:
 		Settings.save_settings()
 		_rebuild())
 	footer.add_child(reset)
+
+
+func _focus_tab() -> void:
+	if is_visible_in_tree() and not _tabs.is_empty():
+		_tabs[clampi(last_tab, 0, _tabs.size() - 1)].grab_focus.call_deferred()
 
 
 func current_tab() -> int:
