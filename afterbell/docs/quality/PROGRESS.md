@@ -128,3 +128,60 @@ Full suite: 176 tests, 0 failed.
 - Paths end in a straight cut at both ends, with no blending into the
   plaza.
 - The houses have no interiors. The doors are painted panels.
+
+## Milestone C: enemy readability and telegraphs (audit C3, F3)
+
+**Changed**
+- `shaders/hollow_skin.gdshader` (new): humanoid hollows now draw their own
+  outfit textures, darkened and cooled (tint 0.30/0.27/0.40), with the rim,
+  veins, hit flash, telegraph and death/cloak dissolve in **one pass**.
+  - Previously a whole-body override made them near-black silhouettes, so
+    hoods, faces and gear did not read (C3).
+  - Constructs keep `hollow.gdshader`.
+- Telegraph (F3): `charge` no longer fills the body. It turns the rim to the
+  charge colour, thickens it and pulses faster as the strike nears.
+- `vfx/telegraph.gd`: `spawn_arc()` draws a ground cone that grows from the
+  attacker and turns with its `facing` during the windup.
+  - `enemies/enemy.gd` spawns one for melee swings (the arc and reach of
+    the real hit test: `reach * sqrt(scale) + 0.35`) and for lunges (a
+    narrow 22° lane the length of the dash).
+  - Slams keep their ring.
+- `enemies/enemy.gd`: `_skin_model()` builds one skin material per
+  distinct outfit texture. `_sync_look()` copies the look parameters from
+  `mat` (the existing parameter holder, so boss and status code are
+  unchanged) only when they change.
+
+**Rejected first attempt**: an additive overlay pass over the textured
+outfit. It looked the same but doubled every hollow's draws: the incursion
+went to 566 draws and 930k triangles. It was replaced by the single-pass
+shader above.
+
+**Tests**: `tests/unit/test_enemy_readability.gd` has 4 tests:
+- the outfit is textured in one pass, with no override or overlay
+- the look parameters reach the outfit materials
+- a melee windup draws one cone whose arc and reach match the hit test,
+  turns with the enemy and is gone after the strike
+- slams still draw a ring
+
+Full suite: 180 tests, 0 failed.
+
+**Measured**: olive grove incursion, 9 hollows.
+
+| | Draw calls | Triangles |
+|---|---|---|
+| Baseline (before A) | 434 | 522k |
+| After C | 459 | 569k |
+
+The extra cost is the milestone A vegetation, not the hollows. The view is
+over the mid budget (300) and inside the high budget (500). Character LODs
+(milestone E) are the planned fix.
+
+**Screenshot**: `after/incursion.jpg`. Two hollows mid-windup have orange
+pulsing rims and their swing cones on the ground. The idle ones read as
+dark, rimmed figures with visible hoods and faces.
+
+**Not done or known limits**
+- Cones from several attackers overlap into a busy shape when the player
+  is surrounded.
+- Casters and volleys have no ground marker, only the rim and sound.
+  Their projectiles are the readable part.

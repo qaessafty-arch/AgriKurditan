@@ -55,6 +55,13 @@ var facing := Vector3.BACK
 var model: CharacterModel
 var animator: PlayerAnimator
 var mat: ShaderMaterial
+## Humanoid hollows: `mat` holds the look's parameters (flash, charge,
+## dissolve, rim) and `_skins` are the per-texture materials drawn on the
+## outfit, which `_sync_look` keeps in step. Constructs draw `mat` itself.
+var _skins: Array[ShaderMaterial] = []
+var _synced := {}
+const SKIN_TINT := Color(0.3, 0.27, 0.4)
+const SKIN_SHADER := preload("res://shaders/hollow_skin.gdshader")
 var aggro_range := 12.0
 var status := {}                 # name -> seconds left
 var _def := {}
@@ -113,9 +120,9 @@ func _ready() -> void:
 		model.outfit = "ranger"
 		model.hood_up = true
 		model.hair = ""
-		model.override_material = mat
 		model.scale = Vector3.ONE * s
 		add_child(model)
+		_skin_model()
 		animator = PlayerAnimator.new()
 		animator.name = "Animator"
 		add_child(animator)
@@ -126,6 +133,47 @@ func _ready() -> void:
 	_orbit_dir = 1.0 if randf() < 0.5 else -1.0
 	if _def.get("cloak", false):
 		mat.set_shader_parameter("dissolve", 0.55)
+
+
+## The outfit's own textures, darkened and cooled so faces and gear read at
+## fighting distance, with the rim, telegraph and dissolve in one pass
+## (shaders/hollow_skin.gdshader). One material per distinct texture.
+func _skin_model() -> void:
+	var by_tex := {}
+	for m in model.skeleton.get_children():
+		if not m is MeshInstance3D:
+			continue
+		var mi := m as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var src := mi.get_active_material(i) as StandardMaterial3D
+			var key: Variant = src.albedo_texture if src else null
+			if not by_tex.has(key):
+				var sk := ShaderMaterial.new()
+				sk.shader = SKIN_SHADER
+				sk.set_shader_parameter("has_tex", key != null)
+				if key != null:
+					sk.set_shader_parameter("albedo_tex", key)
+				var t := SKIN_TINT * (src.albedo_color if src else Color.WHITE)
+				sk.set_shader_parameter("tint", Color(t.r, t.g, t.b))
+				by_tex[key] = sk
+				_skins.append(sk)
+			mi.set_surface_override_material(i, by_tex[key])
+	for p in ["flash", "charge", "dissolve"]:
+		mat.set_shader_parameter(p, 0.0)
+	_sync_look()
+
+
+## Copies changed look parameters from `mat` to the outfit materials.
+func _sync_look() -> void:
+	if _skins.is_empty():
+		return
+	for p in ["flash", "charge", "dissolve", "rim", "base", "charge_color"]:
+		var v: Variant = mat.get_shader_parameter(p)
+		if v == null or _synced.get(p) == v:
+			continue
+		_synced[p] = v
+		for sk in _skins:
+			sk.set_shader_parameter(p, v)
 
 
 func _build_construct() -> void:
@@ -313,6 +361,7 @@ func _physics_process(real_delta: float) -> void:
 		if not is_on_floor():
 			velocity.y -= GRAVITY * real_delta
 		move_and_slide()
+		_sync_look()
 		return
 	_t += delta
 	_tick_status(delta)
@@ -426,6 +475,7 @@ func _physics_process(real_delta: float) -> void:
 		var vis := 0.0 if dist < 5.0 or state in [State.WINDUP, State.STRIKE, State.STAGGER] else 0.55
 		var cur: float = mat.get_shader_parameter("dissolve")
 		mat.set_shader_parameter("dissolve", move_toward(cur, vis, real_delta * 1.5))
+	_sync_look()
 	if global_position.y < -14.0:
 		global_position = home
 		velocity = Vector3.ZERO
@@ -446,6 +496,17 @@ func _on_windup(atk: Dictionary, tgt: Node3D) -> void:
 		_slam_at = global_position + facing * 1.2 if tgt == null else tgt.global_position
 		var r: float = atk.radius
 		Telegraph.spawn(get_parent(), _slam_at, r, float(atk.windup) / time_scale + float(atk.hit_t), Color(1.0, 0.35, 0.2))
+	elif atk.kind == "melee" or atk.kind == "lunge":
+		# The swing's reach and arc on the ground, turning with the enemy
+		# while it tracks the player, so the safe side is readable.
+		# Same reach as the hit test in _strike_melee (scaled by sqrt(scale)).
+		var reach: float = float(atk.get("reach", 1.7)) * float(_def.scale) ** 0.5 + 0.35
+		var arc: float = float(atk.get("arc", 90.0))
+		if atk.kind == "lunge":
+			reach = float(atk.range) + 0.5
+			arc = 22.0
+		Telegraph.spawn_arc(get_parent(), global_position, facing, reach, arc,
+			float(atk.windup) / time_scale + float(atk.hit_t), Color(1.0, 0.4, 0.2), self)
 
 
 func _after_recover() -> void:
