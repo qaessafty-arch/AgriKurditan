@@ -318,3 +318,65 @@ Limits:
   screen and the HUD are checked by screenshot only.
 - Icons are simple line drawings. They are final for this build but have no
   colour or filled variants.
+
+## Stage 12: polish, offline world events and release prep
+
+Built:
+- **Offline world events** (`game/world/world_events.gd`). The rules are
+  pure: each region's events for a day come from the region seed and the
+  day number, so they are the same on every device and after a reload, with
+  no network.
+  - *Hollow Incursion:* on about 60 % of days, a band of five gathers in a
+    wild area for three in-game hours. Break it for XP, essence and a rare
+    item; if time runs out, it scatters.
+  - *Starfall:* on about 45 % of ordinary nights, a glowing star lands at
+    the edge of a wild area, watched by two stalkers. Claim it before dawn
+    for an epic item.
+  - *Toll Night:* every fifth night, hollows spawned during it have 40 %
+    more health and give double XP.
+  - Events never use waystones, the Colossus shore or a miniboss lair. Each
+    event shows on the objective line and as a cyan ring on the map. Each
+    pays out at most once a day; its outcome is one save key per event
+    kind, so the save does not grow with play time.
+- **Camp streaming.** Camps exist only within 45 m of the player, and idle
+  ones leave past 65 m without counting as cleared. This came from the new
+  measurement below.
+- **Save safety.** Saves are written atomically to a temporary file and
+  renamed into place, and the previous save is kept as `.bak`. A damaged
+  save loads the backup, and deleting a game removes the backup too. Before
+  this, a write cut off mid-way left a half-written file that was rejected,
+  and all progress was lost.
+- **A `--perf` probe** in the screenshot runner. It prints draw calls,
+  triangles, objects, nodes, memory and the live enemy count.
+- **`docs/ascension/RELEASE_CHECKLIST.md`**: the store-review items with
+  their status.
+
+Verified:
+- `test_world_events` (7 tests):
+  - the schedule is deterministic and varies by day, with frequencies over
+    200 days;
+  - events keep off waystones and boss grounds;
+  - night events run past midnight and resolve once;
+  - an incursion spawns, pays out, then stays resolved, or scatters with no
+    reward when time runs out;
+  - a starfall can be claimed;
+  - the Toll Night stats apply;
+  - camps stream in and out by distance.
+- `test_save_safety` (3 tests).
+- `test_zz_region` was updated: it now walks to the grove before expecting
+  its camp, because the camp no longer exists from the village.
+- Full suite: 164 tests, 0 failed.
+- Screenshots checked: an incursion at the olive grove and a starfall by the
+  sea gate. The first starfall shot hid the star inside the sea-gate
+  structure; it now lands on open ground at the inland side of the area.
+- Measured scene cost: see RELEASE_CHECKLIST.md. The Echo village dropped
+  from 409 to 320 draw calls and from 20 to 9 live enemies.
+
+Not done (needs the owner, or open):
+- An AAB build (needs the Gradle template), the package name, a privacy
+  policy URL, the content rating, store art, and a cultural review.
+- No profiling on a real phone. An incursion fight is over the mid-tier
+  draw-call and triangle budget (434 draw calls, 522k triangles) because of
+  the per-character cost.
+- Events exist only in the two open regions. There is no event log or
+  history screen.

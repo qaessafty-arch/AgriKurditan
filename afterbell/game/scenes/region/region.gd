@@ -12,6 +12,12 @@ extends Node3D
 const SCENE_PATH := "res://scenes/region/region.tscn"
 const HIT_COLOR := Color(0.75, 0.55, 1.0)
 const LOOT_CHANCE := 0.12
+## Camps exist only near the player: they appear within SPAWN_RADIUS of a
+## camp's area and idle ones are removed past DESPAWN_RADIUS (no clear
+## timer: they come back when the player returns). Keeps active hollows
+## inside the performance budget (docs/ascension/09).
+const CAMP_SPAWN_RADIUS := 45.0
+const CAMP_DESPAWN_RADIUS := 65.0
 ## Real seconds per in-game minute is derived from WorldClock.DAY_MINUTES.
 
 static var region_override := ""
@@ -38,6 +44,13 @@ var vault_cache: Interactable
 var colossus: ColossusBoss
 var portals: Array[Interactable] = []
 var minibosses := {}             # id -> Boss (alive)
+# Offline world events (WorldEvents decides; these hold what is on the map)
+var event_band: Array[Enemy] = []
+var event_band_ev := {}
+var event_star: Interactable
+var event_star_ev := {}
+var toll_ev := {}
+var _event_tick := 0.0
 var accent := Color.WHITE
 var clock_running := true
 var _env: Environment
@@ -361,6 +374,9 @@ func _notify(kind: String, target: String, ctx: Dictionary) -> void:
 
 func _refresh_objective() -> void:
 	var lines: Array[String] = []
+	var ev_line := event_objective()
+	if ev_line != "":
+		lines.append(ev_line)
 	for qid in Campaign.quests.active_ids():
 		if str(QuestDB.quest(qid).region) == region_id:
 			lines.append(Campaign.quests.objective_text(qid))
@@ -737,7 +753,17 @@ func _update_camps() -> void:
 		var wanted: bool = not def.get("night_only", false) or is_night()
 		if flags.has(key) and abs_hours() - float(flags[key]) < float(def.respawn_hours):
 			wanted = false
-		if wanted and alive.is_empty():
+		var dist := INF
+		if player:
+			dist = player.global_position.distance_to(builder.area_center(def.area))
+		if not alive.is_empty() and dist > CAMP_DESPAWN_RADIUS:
+			var busy := alive.any(func(e: Enemy) -> bool: return e.state != Enemy.State.IDLE)
+			if not busy:
+				for e: Enemy in alive:
+					e.queue_free()
+				c.enemies = []
+				continue
+		if wanted and alive.is_empty() and dist < CAMP_SPAWN_RADIUS:
 			flags.erase(key)
 			_spawn_camp(i)
 		elif not wanted and not alive.is_empty() and def.get("night_only", false):
@@ -759,14 +785,24 @@ func _spawn_camp(i: int) -> void:
 		var a := TAU * k / kinds.size() + 0.4
 		var p := center + Vector3(cos(a) * r, 0, sin(a) * r)
 		p.y = builder.height_at(p.x, p.z)
-		var e := Enemy.new().setup(kinds[k], ChapterData.difficulty(int(data.chapter)), accent)
-		add_child(e)
-		e.global_position = p + Vector3.UP * 0.1
-		e.home = p
+		var e := _spawn_enemy(kinds[k], p)
 		e.set_meta(&"camp", i)
 		e.set_meta(&"area", def.area)
 		e.died.connect(_on_enemy_died)
 		c.enemies.append(e)
+
+
+## One hollow on the ground at p. Toll Night makes it tougher and richer.
+func _spawn_enemy(kind: String, p: Vector3) -> Enemy:
+	var e := Enemy.new().setup(kind, ChapterData.difficulty(int(data.chapter)), accent)
+	if not toll_ev.is_empty():
+		e.max_health *= WorldEvents.TOLL_HEALTH
+		e.health = e.max_health
+		e.xp = int(e.xp * WorldEvents.TOLL_XP)
+	add_child(e)
+	e.global_position = p + Vector3.UP * 0.1
+	e.home = p
+	return e
 
 
 func _on_enemy_died(e: Enemy) -> void:
@@ -802,6 +838,159 @@ func _drop_loot(e: Enemy) -> void:
 		hud.toast("Bag full: %s salvaged" % ItemDB.display_name(it), 2.0)
 	else:
 		hud.toast("%s  %s" % [ItemDB.rarity(str(it.rarity)).name, ItemDB.display_name(stored)], 2.2)
+
+
+# --------------------------------------------------------------------------
+# Stage 12: offline world events
+
+## Starts, tracks and ends the events WorldEvents schedules. Called twice a
+## second and after anything that moves the clock.
+func update_events() -> void:
+	var flags: Dictionary = Campaign.world.flags
+	var before := event_objective()
+	# Toll Night: announce at dusk, quiet at dawn.
+	var tev := WorldEvents.active(data, day(), hour(), "toll_night")
+	if not tev.is_empty() and toll_ev.is_empty():
+		toll_ev = tev
+		hud.toast(str(WorldEvents.INFO.toll_night.start), 3.5)
+		Sfx.play_ui(&"toll", -2.0)
+	elif tev.is_empty() and not toll_ev.is_empty():
+		toll_ev = {}
+	# Incursion.
+	var iev := WorldEvents.active(data, day(), hour(), "incursion")
+	if event_band_ev.is_empty():
+		if not iev.is_empty() and not WorldEvents.resolved(flags, iev):
+			_start_incursion(iev)
+	else:
+		var alive := event_band.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.is_alive())
+		event_band.assign(alive)
+		if alive.is_empty():
+			_end_event(event_band_ev, true)
+			event_band_ev = {}
+		elif iev.is_empty() or int(iev.day) != int(event_band_ev.day):
+			var engaged := alive.any(func(e: Enemy) -> bool: return e.state != Enemy.State.IDLE)
+			if not engaged:
+				for e: Enemy in alive:
+					e.queue_free()
+				event_band.clear()
+				_end_event(event_band_ev, false)
+				event_band_ev = {}
+	# Starfall.
+	var sev := WorldEvents.active(data, day(), hour(), "starfall")
+	if event_star_ev.is_empty():
+		if not sev.is_empty() and not WorldEvents.resolved(flags, sev):
+			_start_starfall(sev)
+	elif sev.is_empty() or int(sev.day) != int(event_star_ev.day):
+		if is_instance_valid(event_star):
+			event_star.queue_free()
+		event_star = null
+		_end_event(event_star_ev, false)
+		event_star_ev = {}
+	if event_objective() != before:
+		_refresh_objective()
+
+
+## The HUD line for a running event, or "".
+func event_objective() -> String:
+	if not event_band_ev.is_empty():
+		return str(WorldEvents.INFO.incursion.objective) % [WorldEvents.area_name(event_band_ev.area), event_band.size()]
+	if not event_star_ev.is_empty():
+		return str(WorldEvents.INFO.starfall.objective) % WorldEvents.area_name(event_star_ev.area)
+	return ""
+
+
+## Area of the running event (for the map), or "".
+func event_area() -> String:
+	if not event_band_ev.is_empty():
+		return str(event_band_ev.area)
+	if not event_star_ev.is_empty():
+		return str(event_star_ev.area)
+	return ""
+
+
+func _start_incursion(ev: Dictionary) -> void:
+	event_band_ev = ev
+	var center := builder.area_center(ev.area)
+	var r := builder.area_radius(ev.area) * 0.5
+	var kinds := ["grunt", "grunt", "brute", "caster", "grunt"] if int(data.chapter) >= 3 else ["grunt", "stalker", "grunt", "caster", "stalker"]
+	for k in kinds.size():
+		var a := TAU * k / kinds.size()
+		var p := center + Vector3(cos(a) * r, 0, sin(a) * r)
+		p.y = builder.height_at(p.x, p.z)
+		var e := _spawn_enemy(kinds[k], p)
+		e.set_meta(&"area", ev.area)
+		e.set_meta(&"event", "incursion")
+		e.died.connect(_on_enemy_died)
+		event_band.append(e)
+	hud.toast(str(WorldEvents.INFO.incursion.start) % WorldEvents.area_name(ev.area), 3.5)
+	Sfx.play_at(&"boss_roar", builder.area_center(ev.area) + Vector3.UP * 2.0, -2.0, 1.1)
+
+
+func _start_starfall(ev: Dictionary) -> void:
+	event_star_ev = ev
+	# On open ground at the island side of the area, clear of whatever
+	# landmark stands at its centre.
+	var c := builder.area_center(ev.area)
+	var inward := Vector2(-c.x, -c.z).normalized()
+	var off := inward * (builder.area_radius(ev.area) * 0.5 + 4.0)
+	var at := builder.ground(Vector2(c.x, c.z) + off)
+	event_star = Interactable.create("Claim the star", 1.8)
+	event_star.name = "FallenStar"
+	add_child(event_star)
+	event_star.global_position = at
+	var m := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.55
+	mesh.height = 1.1
+	m.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("fff2c0")
+	mat.emission_enabled = true
+	mat.emission = Color("ffd27a")
+	mat.emission_energy_multiplier = 2.2
+	m.material_override = mat
+	m.position.y = 0.7
+	event_star.add_child(m)
+	var light := OmniLight3D.new()
+	light.light_color = Color("ffd27a")
+	light.light_energy = 2.5
+	light.omni_range = 9.0
+	light.position.y = 1.5
+	event_star.add_child(light)
+	for k in 2:
+		var p := at + Vector3(3.0 if k == 0 else -3.0, 0, 2.0)
+		p.y = builder.height_at(p.x, p.z)
+		var e := _spawn_enemy("stalker", p)
+		e.set_meta(&"area", ev.area)
+		e.died.connect(_on_enemy_died)
+	event_star.interacted.connect(func(_p: Player) -> void:
+		if event_star_ev.is_empty():
+			return
+		VFX.burst(self, event_star.global_position + Vector3.UP, Color("ffd27a"), 40, 4.0, 0.8)
+		Sfx.play_at(&"pickup", event_star.global_position, 0.0, 0.8)
+		event_star.queue_free()
+		event_star = null
+		_end_event(event_star_ev, true)
+		event_star_ev = {}
+		_refresh_objective())
+	hud.toast(str(WorldEvents.INFO.starfall.start) % WorldEvents.area_name(ev.area), 3.5)
+	Sfx.play_ui(&"shard", -4.0)
+
+
+func _end_event(ev: Dictionary, won: bool) -> void:
+	WorldEvents.resolve(Campaign.world.flags, ev)
+	var info: Dictionary = WorldEvents.INFO[ev.id]
+	hud.toast(str(info.win if won else info.lose), 3.0)
+	if won:
+		var r: Dictionary = info.reward
+		Campaign.add_xp(int(r.xp))
+		Campaign.inventory.essence += int(r.essence)
+		var it := ItemDB.roll(_loot_rng, int(data.chapter), false, "", str(r.item))
+		var stored := Campaign.loot(it)
+		if not stored.is_empty():
+			hud.toast("%s  %s" % [ItemDB.rarity(str(it.rarity)).name, ItemDB.display_name(stored)], 2.5)
+		Sfx.play_ui(&"unlock")
+	Campaign.save_to_disk()
 
 
 # --------------------------------------------------------------------------
@@ -935,6 +1124,7 @@ func _open_loadout() -> void:
 	loadout.map_region = region_id
 	loadout.map_player = Vector2(player.global_position.x, player.global_position.z)
 	loadout.map_facing = Vector2(player.facing.x, player.facing.z)
+	loadout.map_event = event_area()
 	loadout.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var m := 16.0 if Screen.is_portrait() else 50.0
 	loadout.offset_left = m
@@ -984,6 +1174,11 @@ func _process(delta: float) -> void:
 		_apply_time()
 	if _rain and player:
 		_rain.global_position = player.global_position + Vector3.UP * 8.0
+	_event_tick -= delta
+	if _event_tick <= 0.0 and player and not _talking:
+		_event_tick = 0.5
+		update_events()
+		_update_camps()
 
 
 func _physics_process(_delta: float) -> void:
@@ -1025,6 +1220,24 @@ func shot_setup(args: Dictionary) -> void:
 		pause_menu._open_bestiary()
 		await get_tree().process_frame
 		(pause_menu.bestiary.rows["brute"] as Button).pressed.emit()
+	if args.has("event"):
+		# Jump to the first day that has this event, start it, stand near it.
+		for d in range(1, 200):
+			var hit := false
+			for ev: Dictionary in WorldEvents.schedule(data, d):
+				if ev.id == str(args.event):
+					set_time(float(ev.start) + (1.0 if ev.id != "incursion" else 0.3), d)
+					hit = true
+			if hit:
+				break
+		update_events()
+		var a := event_area()
+		if a != "":
+			var c := builder.area_center(a)
+			player.global_position = builder.ground(Vector2(c.x, c.z + 9.0)) + Vector3.UP * 0.3
+			rig.yaw = 0.0
+		for e: Enemy in event_band:
+			e.aggro_range = 0.0
 	if args.has("loadout_tab"):
 		Campaign.titans.assign(["stone"])
 		Campaign.quests.start("q_talos_gate")
