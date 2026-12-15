@@ -38,6 +38,37 @@ const QUESTS := {
 			{"type": "talk", "target": "doros", "count": 1, "text": "Report to Captain Doros"},
 		],
 		"rewards": {"xp": 220, "essence": 20, "item": "epic"}},
+	# --- the Echo Realm -----------------------------------------------------
+	"q_echo_light": {"region": "echo", "title": "Oil for the Lighthouse", "giver": "maren", "main": true,
+		"summary": "Maren keeps the Lighthouse of Voices burning on shard light. The lamp is going dark.",
+		"steps": [
+			{"type": "talk", "target": "maren", "count": 1, "text": "Speak with Maren at the lighthouse"},
+			{"type": "collect", "target": "echo_shard", "count": 4, "text": "Break singing crystals in the shard field (%d/%d)"},
+			{"type": "talk", "target": "maren", "count": 1, "text": "Bring the shards to Maren"},
+		],
+		"rewards": {"xp": 160, "essence": 12, "item": "rare"}},
+	"q_echo_hounds": {"region": "echo", "title": "Quiet in the Field", "giver": "osk",
+		"summary": "Stalkers wearing borrowed voices hunt the shard field. Osk can no longer listen there.",
+		"steps": [
+			{"type": "kill", "target": "stalker", "count": 3, "area": "shard_field", "text": "Silence the stalkers in the shard field (%d/%d)"},
+			{"type": "talk", "target": "osk", "count": 1, "text": "Tell Osk the field is quiet"},
+		],
+		"rewards": {"xp": 140, "essence": 10, "item": "rare"}},
+	"q_drowned_choir": {"region": "echo", "title": "The Drowned Choir", "giver": "sefa", "requires": "q_echo_light",
+		"summary": "Sefa has mapped the choir that sings from the sunken columns at night. Something is singing with it.",
+		"steps": [
+			{"type": "reach", "target": "drowned_choir", "count": 1, "night": true, "text": "Go to the drowned choir after nightfall"},
+			{"type": "kill", "target": "caster", "count": 2, "area": "drowned_choir", "text": "Silence the false singers (%d/%d)"},
+			{"type": "talk", "target": "sefa", "count": 1, "text": "Tell Sefa what you heard"},
+		],
+		"rewards": {"xp": 240, "essence": 20, "item": "epic"}},
+	"q_hollow_hound": {"region": "echo", "title": "What the Tide Remembers", "giver": "maren", "requires": "q_echo_hounds",
+		"summary": "Something large walks the tide steps on the eastern shore, built from every hound that was ever lost.",
+		"steps": [
+			{"type": "kill", "target": "hollow_hound", "count": 1, "area": "tide_steps", "text": "Face the Hollow Hound on the tide steps"},
+			{"type": "talk", "target": "maren", "count": 1, "text": "Return to Maren"},
+		],
+		"rewards": {"xp": 300, "essence": 25, "item": "epic"}},
 }
 
 
@@ -72,12 +103,41 @@ const LINES := {
 }
 
 
+const LINES_ECHO := {
+	"q_echo_light": {
+		"offer": [["Maren", "You came through without a bell. That is rare. Most who arrive here are voices, not people."],
+			["Maren", "This lamp keeps the lost voices from drifting out past hearing. It burns on shard light, and the shards are running low."],
+			["Maren", "The crystals in the shard field to the west sing when they are full. Break four and bring me what is inside."]],
+		"remind": [["Maren", "West, in the shard field. The crystals that sing. Four of them."]],
+		"complete": [["Maren", "Listen. The lamp is louder already. Take this; it washed up years ago and it was waiting for someone."]],
+	},
+	"q_echo_hounds": {
+		"offer": [["Osk", "There are stalkers in the field. They use voices. One of them used mine, and I answered."],
+			["Osk", "I cannot listen out there any more. Three of them, I think. Please."]],
+		"remind": [["Osk", "The shard field, west of the lamp. Three stalkers. Do not answer them."]],
+		"complete": [["Osk", "It is quiet. Not silent, quiet. That is what it is supposed to be. Thank you."]],
+	},
+	"q_drowned_choir": {
+		"offer": [["Sefa", "The lamp is bright again, so now I can hear it properly: the drowned choir, south-east, singing a note that is not on my map."],
+			["Sefa", "Go at night, when it sings. Find out who added the note."]],
+		"remind": [["Sefa", "Only at night. The sunken columns, south-east."]],
+		"complete": [["Sefa", "Casters. Singing to call more of the hollows in. I will mark the note as false. Here, a cartographer's fee."]],
+	},
+	"q_hollow_hound": {
+		"offer": [["Maren", "The field is quiet, and now the tide is loud. Something walks the steps on the eastern shore."],
+			["Maren", "It is made of every hound that was ever lost and called for. It does not know it is lost. Put it to rest."]],
+		"remind": [["Maren", "The tide steps, east. Be careful; it is fast."]],
+		"complete": [["Maren", "It is quiet out there. I will light a second lamp for the hounds. Take this, and come back when the bells call you."]],
+	},
+}
+
+
 static func quest(id: String) -> Dictionary:
 	return QUESTS.get(id, {})
 
 
 static func lines(id: String, kind: String) -> Array:
-	return LINES.get(id, {}).get(kind, [])
+	return LINES.get(id, LINES_ECHO.get(id, {})).get(kind, [])
 
 
 ## The quest an NPC gives in a region (in data order), or "".

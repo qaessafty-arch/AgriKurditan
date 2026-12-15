@@ -45,6 +45,7 @@ var quests := QuestLog.new()
 ## Open-region state: clock, destroyed props (by id) and story flags.
 var world := default_world()
 var titans: Array[String] = []   # unlocked Titan forms (TitanDB ids)
+var bestiary := {}               # bestiary id -> kills (BestiaryDB)
 var _stats_cache := {}
 
 
@@ -368,6 +369,16 @@ static func titan_for_chapter(n: int) -> String:
 	return ""
 
 
+## Counts a defeat in the bestiary. Returns true on the first one (a new
+## entry).
+func record_kill(id: String) -> bool:
+	if id == "":
+		return false
+	var first := not bestiary.has(id)
+	bestiary[id] = int(bestiary.get(id, 0)) + 1
+	return first
+
+
 static func default_world() -> Dictionary:
 	return {"hour": 9.0, "day": 1, "destroyed": [], "flags": {}}
 
@@ -408,6 +419,7 @@ func new_campaign() -> void:
 	quests.clear()
 	world = default_world()
 	titans.clear()
+	bestiary = {}
 	_stats_cache = {}
 	loadout_changed.emit()
 
@@ -422,7 +434,7 @@ func to_dict() -> Dictionary:
 		"ultimate": ultimate, "weapons": weapons.duplicate(), "weapon": weapon, "lore": lore.duplicate(),
 		"shards": shards.duplicate(), "kills": kills, "deaths": deaths, "play_seconds": play_seconds,
 		"attributes": attributes.duplicate(), "attr_points": attr_points, "inventory": inventory.to_dict(),
-		"quests": quests.to_dict(), "world": world.duplicate(true), "titans": titans.duplicate()}
+		"quests": quests.to_dict(), "world": world.duplicate(true), "titans": titans.duplicate(), "bestiary": bestiary.duplicate()}
 
 
 static func _is_int(v: Variant) -> bool:
@@ -514,6 +526,7 @@ static func parse_save(data: Variant) -> Dictionary:
 		out.quests = {}
 		out.world = default_world()
 		out.titans = []
+		out.bestiary = {}
 		return out
 	var at: Variant = d.get("attributes")
 	if typeof(at) != TYPE_DICTIONARY or not _is_int(d.get("attr_points")) or int(d.attr_points) < 0:
@@ -549,6 +562,15 @@ static func parse_save(data: Variant) -> Dictionary:
 	if tt == null:
 		return {}
 	out.titans = tt
+	var bd: Variant = d.get("bestiary", {})
+	if typeof(bd) != TYPE_DICTIONARY:
+		return {}
+	var best := {}
+	for k: Variant in bd:
+		if typeof(k) != TYPE_STRING or (k as String).length() > 48 or not _is_int(bd[k]) or int(bd[k]) < 0:
+			return {}
+		best[k] = int(bd[k])
+	out.bestiary = best
 	return out
 
 
@@ -615,6 +637,7 @@ func load_from_disk() -> bool:
 	quests.from_dict(v.quests)
 	world = v.world
 	titans.assign(v.titans)
+	bestiary = v.bestiary
 	_stats_cache = {}
 	return true
 

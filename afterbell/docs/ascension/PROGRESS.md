@@ -201,3 +201,65 @@ Missing:
 - Stomp and boulder were checked through the code path. The automated tests
   cover the punch, Stability and the walls; they do not aim a boulder at a
   moving target.
+
+## Stage 5: World expansion (slice), the Echo Realm, waystones and the bestiary
+
+What this stage built is a slice: one new region and the systems that connect
+it. It is not all eleven regions.
+
+Built:
+- **The Echo Realm** (`echo` in `region_data.gd`). It is an island with its
+  own palette, dimension style (violet sky, `amb_veil` ambience) and
+  night-light floor. It has:
+  - a lighthouse settlement with four houses and three villagers (Maren, Osk
+    and Sefa);
+  - five areas: the shard field, the drowned choir ruins, the tide steps, the
+    reef and a waystone;
+  - three enemy camps, one of them night-only;
+  - six echo crystals to break for shards.
+- **Region kits.** `RegionBuilder` now builds from `data.kit`. The Greek kit
+  is unchanged. The echo kit adds the lighthouse with a working beacon light,
+  standing stones, ruins, tide steps and crystal fields. The ruins and the
+  palette are now generic.
+- **Waystones.** Greece and the Echo Realm are linked both ways. A portal
+  works only once the target region is unlocked. `Region.arrive_from` puts
+  the player on the far waystone.
+- **Four quests:** q_echo_light (main), q_echo_hounds, q_drowned_choir (at
+  night only) and q_hollow_hound.
+- **Generic region rules,** replacing code that was specific to Greece:
+  - gates and beacons ("until_done" and "after_done");
+  - urn and crystal restock, tied to the quest's collect step;
+  - an objective filtered to the region's own quests.
+- **Minibosses.** A data-driven spawn, a one-time defeat flag and a reward.
+  The Hollow Hound is the first.
+- **The bestiary.** `Campaign.bestiary` keeps kill counts and is saved,
+  validated and cleared on a new campaign. Kills are recorded in chapters and
+  in regions. `BestiaryDB` holds six foes, the chapter wardens and two
+  regional bosses. The pause menu opens a bestiary panel: unmet entries show
+  "???", and it works with touch, the D-pad and Escape.
+
+Verified:
+- `test_zz_echo` (5 tests):
+  - the region builds;
+  - the lighthouse quest relights the beacon;
+  - the waystones are both ways and locked until the region opens;
+  - the Hollow Hound is beaten once and stays beaten after a reload;
+  - chapter select lists the realm.
+- `test_bestiary` (4 tests): kills are counted, saved, validated and cleared.
+- Full suite: 146 tests, 0 failed.
+- Screenshots checked: Echo by day, at night and in the crystal field, and the
+  bestiary panel. The first takes were too dark and the crystals bloomed
+  white. The palette, the ambient light and the crystal glow were fixed, and
+  the shots were taken again.
+
+Placeholders, identified as such:
+- The Hollow Hound is the stalker enemy scaled to 2.1.
+- The lighthouse, ruins and houses are primitive meshes with the shared
+  stone and plaster textures.
+- The echo crystals are glowing cones and cylinders with no dedicated model.
+- The Echo villagers reuse the Greek villager models.
+
+Missing:
+- The other planned regions (data and art).
+- The other five Titan forms (still data only, from Stage 4).
+- Region-specific music. Echo reuses the `amb_veil` ambience.

@@ -442,6 +442,7 @@ func _on_enemy_died(e: Enemy) -> void:
 	alive.erase(e)
 	run.kills += 1
 	Campaign.kills += 1
+	Campaign.record_kill(e.archetype if not e is Boss else (e as Boss).boss_name.to_snake_case())
 	run.xp += e.xp
 	Campaign.add_xp(e.xp)
 	player.add_toll(Player.TOLL_PER_KILL)
