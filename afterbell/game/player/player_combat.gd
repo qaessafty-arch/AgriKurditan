@@ -18,20 +18,15 @@ signal hurt(hit: Hit)
 signal perfect_dodge
 signal downed
 signal lock_changed(target: Node3D)
+signal parried(attacker: Node3D)
+signal blocked(hit: Hit)
+signal guard_broken
 
 const COMBATANT_GROUP := &"combatant"
 const ATTACKS := [
 	{"anim": &"Punch_Jab", "speed": 1.7, "hit_t": 0.16, "end_t": 0.36, "damage": 10.0, "reach": 1.4, "arc": 110.0, "knockback": 2.0, "stagger": 0.35, "lunge": 3.2, "kind": Hit.Kind.LIGHT},
 	{"anim": &"Punch_Cross", "speed": 1.6, "hit_t": 0.2, "end_t": 0.4, "damage": 12.0, "reach": 1.45, "arc": 110.0, "knockback": 2.5, "stagger": 0.4, "lunge": 3.6, "kind": Hit.Kind.LIGHT},
 	{"anim": &"Spell_Simple_Shoot", "speed": 1.1, "hit_t": 0.22, "end_t": 0.55, "damage": 22.0, "reach": 2.1, "arc": 80.0, "knockback": 9.0, "stagger": 0.9, "lunge": 2.0, "kind": Hit.Kind.HEAVY},
-]
-## With a blade: two quick cuts, a heavy overhead and (Fourth Verse) a
-## spinning cleave. tilt/flip shape the slash arc drawn for each.
-const SWORD_ATTACKS := [
-	{"anim": &"Sword_Attack", "speed": 2.1, "hit_t": 0.2, "end_t": 0.42, "damage": 16.0, "reach": 2.2, "arc": 140.0, "knockback": 2.5, "stagger": 0.35, "lunge": 3.6, "kind": Hit.Kind.LIGHT, "tilt": 0.5, "flip": false},
-	{"anim": &"Sword_Attack", "speed": 2.4, "hit_t": 0.18, "end_t": 0.4, "damage": 18.0, "reach": 2.2, "arc": 140.0, "knockback": 2.5, "stagger": 0.4, "lunge": 3.8, "kind": Hit.Kind.LIGHT, "tilt": -0.5, "flip": true},
-	{"anim": &"Sword_Attack", "speed": 1.55, "hit_t": 0.3, "end_t": 0.6, "damage": 30.0, "reach": 2.5, "arc": 170.0, "knockback": 8.0, "stagger": 0.9, "lunge": 4.2, "kind": Hit.Kind.HEAVY, "tilt": 1.3, "flip": false},
-	{"anim": &"Spell_Simple_Shoot", "speed": 1.15, "hit_t": 0.24, "end_t": 0.58, "damage": 38.0, "reach": 2.9, "arc": 360.0, "knockback": 10.0, "stagger": 1.0, "lunge": 1.5, "kind": Hit.Kind.HEAVY, "tilt": 0.0, "flip": false},
 ]
 const CRIT_MULT := 2.0
 const CHAIN_WINDOW := 0.35        # after an attack ends, time to continue the chain
@@ -43,6 +38,18 @@ const IFRAME_TIME := 0.32         # first part of a dodge roll ignores hits
 const PERFECT_WINDOW := 0.22      # dodge started this close before a hit
 const PERFECT_ENERGY := 15.0
 const HURT_IFRAMES := 0.5         # brief mercy after being hit
+const CHARGE_MIN := 0.25          # held this long after a swing: a charged strike
+const CHARGE_FULL := 1.0          # full charge
+const AIR_STRIKES := 2            # aerial strikes per jump before the plunge
+const PLUNGE_SPEED := 18.0
+const PARRY_WINDOW := 0.18        # guard raised this close before a hit
+const PARRY_STUN := 1.3
+const PARRY_ENERGY := 12.0
+const GUARD_ARC := 150.0          # degrees in front that the guard covers
+const BLOCK_CHIP := 0.2           # fraction of a blocked hit that still lands
+const BLOCK_STAMINA := 0.9        # stamina per point of blocked damage
+const GUARD_MOVE := 0.4           # movement speed while guarding
+const STAFF_ENERGY_PER_HIT := 2.0
 
 var player: Player
 var combo_index := -1             # attack playing, -1 = none
@@ -60,6 +67,16 @@ var brand_time := 0.0
 ## Fraction of incoming damage ignored (Stone Skin).
 var armor := 0.0
 var iframe_bonus := 0.0
+## The move being played (a chain step, charged, air or plunge strike).
+var _move := {}
+var _move_kind := ""
+var attack_held := false
+var charging := false
+var charge := 0.0
+var _air_count := 0
+var guarding := false
+var _since_guard := 99.0
+var _guard_fx: MeshInstance3D
 
 
 func _ready() -> void:
@@ -77,15 +94,23 @@ static func candidates_for(tree: SceneTree, team: StringName) -> Array:
 	return out
 
 
-## The active chain: fists until Wren has a blade.
+## The active chain: fists until Wren has a blade, then the blade's family
+## moveset, plus the Fourth Verse finisher when learned.
 func chain() -> Array:
-	return SWORD_ATTACKS if _weapon() != "" else ATTACKS
+	if _weapon() == "":
+		return ATTACKS
+	var c := WeaponFamily.chain(family())
+	if Campaign.stat("fourth_strike") > 0.0:
+		c.append(WeaponFamily.finisher())
+	return c
 
 
 func chain_length() -> int:
-	if _weapon() == "":
-		return ATTACKS.size()
-	return 4 if Campaign.stat("fourth_strike") > 0.0 else 3
+	return chain().size()
+
+
+func family() -> String:
+	return Arsenal.family(_weapon())
 
 
 func _weapon() -> String:
@@ -99,7 +124,7 @@ func _attack_speed() -> float:
 
 
 func is_attacking() -> bool:
-	return combo_index >= 0
+	return combo_index >= 0 or charging
 
 
 func is_invulnerable() -> bool:
@@ -110,38 +135,84 @@ func is_invulnerable() -> bool:
 func on_dodge() -> void:
 	_since_dodge = 0.0
 	cancel_attack()
+	set_guard(false)
 
 
 func request_attack() -> void:
 	if not player.input_enabled or player.stats.is_down():
 		return
+	if charging:   # a fresh press means the button was let go: keep the chain going
+		charging = false
+		_end_charge_fx()
+	attack_held = true
 	_buffered = BUFFER_TIME
+
+
+## The attack button was let go: release a charged strike if one is ready.
+func release_attack() -> void:
+	attack_held = false
+	if charging:
+		charging = false
+		if charge >= CHARGE_MIN and player.is_on_floor() and not player.stats.is_down():
+			_begin(WeaponFamily.charged(family()), "charged", 0)
+		else:
+			_end_charge_fx()
 
 
 func cancel_attack() -> void:
 	combo_index = -1
+	_move_kind = ""
 	_buffered = 0.0
+	charging = false
+	charge = 0.0
+
+
+## Damage multiplier of a charged strike: 1.0 at the minimum hold, 1.8 at
+## full charge.
+static func charge_multiplier(held: float) -> float:
+	var k := clampf((held - CHARGE_MIN) / (CHARGE_FULL - CHARGE_MIN), 0.0, 1.0)
+	return lerpf(1.0, 1.8, k)
 
 
 func _try_start() -> void:
-	if not player.is_on_floor() or player.is_dodging():
+	if player.is_dodging() or guarding or charging:
+		return
+	if not player.is_on_floor():
+		_try_air()
 		return
 	var idx := _next_index if _chain_left > 0.0 else 0
 	if combo_index >= 0:
-		var a: Dictionary = chain()[combo_index]
-		if _t < a.end_t / _attack_speed():
+		if _move_kind != "chain" or _t < float(_move.end_t) / _attack_speed():
 			return   # still swinging: keep the buffer
 		idx = (combo_index + 1) % chain_length()
 	idx = idx % chain_length()
 	_start(idx)
 
 
+func _try_air() -> void:
+	if combo_index >= 0:
+		return
+	_buffered = 0.0
+	if _air_count < AIR_STRIKES:
+		_air_count += 1
+		player.velocity.y = maxf(player.velocity.y, 2.2)   # hang for a moment
+		_begin(WeaponFamily.air(family()), "air", 0)
+	elif _move_kind != "plunge":
+		player.velocity = Vector3(0, -PLUNGE_SPEED, 0)
+		_begin(WeaponFamily.plunge(family()), "plunge", 0)
+
+
 func _start(idx: int) -> void:
+	_begin(chain()[idx], "chain", idx)
+
+
+func _begin(a: Dictionary, kind: String, idx: int) -> void:
 	_buffered = 0.0
 	combo_index = idx
+	_move = a
+	_move_kind = kind
 	_t = 0.0
 	_hit_done = false
-	var a: Dictionary = chain()[idx]
 	var spd := _attack_speed()
 	var cands := candidates_for(get_tree(), &"player")
 	var facing := player.facing
@@ -161,10 +232,13 @@ func _start(idx: int) -> void:
 	_aim = facing
 	player.facing = facing
 	player.velocity = Vector3(facing.x * a.lunge, player.velocity.y, facing.z * a.lunge)
-	player.lock_movement(a.end_t / spd)
+	player.lock_movement(a.end_t / spd if kind != "plunge" else 1.5)
+	if kind == "charged":
+		_end_charge_fx()
+		Sfx.play_at(&"whoosh_0", player.global_position + Vector3.UP, -2.0, 0.7)
 	player.animator.play_action(a.anim, a.speed * spd)
 	if _weapon() != "":
-		Sfx.play_at(&"sword_swing_%d" % mini(idx, 2), player.global_position + Vector3.UP, -4.0, randf_range(0.95, 1.08) * spd)
+		Sfx.play_at(&"sword_swing_%d" % (2 if a.kind == Hit.Kind.HEAVY else mini(idx, 1)), player.global_position + Vector3.UP, -4.0, randf_range(0.95, 1.08) * spd)
 		player.sword.pulse_glow(7.0)
 	else:
 		Sfx.play_at(&"whoosh_%d" % (idx % 2), player.global_position + Vector3.UP, -6.0, randf_range(0.95, 1.1))
@@ -173,13 +247,19 @@ func _start(idx: int) -> void:
 
 func _resolve_hit() -> void:
 	_hit_done = true
-	var a: Dictionary = chain()[combo_index]
+	var a: Dictionary = _move
 	var origin := player.global_position
 	var wid := _weapon()
 	var fx_parent: Node = get_tree().current_scene if get_tree().current_scene else player.get_parent()
 	if wid != "":
 		_draw_slash(a, fx_parent)
-	var hits := CombatResolver.cone_targets(origin, _aim, a.reach, a.arc, candidates_for(get_tree(), &"player"))
+	var cands := candidates_for(get_tree(), &"player")
+	var hits := CombatResolver.radius_targets(origin, a.reach, cands) if a.get("plunge", false) \
+		else CombatResolver.cone_targets(origin, _aim, a.reach, a.arc, cands)
+	if a.get("plunge", false):
+		VFX.shockwave(fx_parent, origin, Arsenal.weapon_color(wid) if wid != "" else Color(0.6, 0.85, 1.0), a.reach, 0.4)
+		Sfx.play_at(&"slam", origin, -2.0)
+		Events.haptic_requested.emit("heavy")
 	var struck: Array[Node3D] = []
 	for h: Dictionary in hits:
 		var target := h.id as Node3D
@@ -189,13 +269,15 @@ func _resolve_hit() -> void:
 		if target.call(&"take_hit", hit):
 			struck.append(target)
 			landed_hit.emit(target, hit)
+			if wid != "" and family() == "staff":
+				player.stats.add_energy(STAFF_ENERGY_PER_HIT)
 			if wid != "":
 				VFX.impact(fx_parent, hit.point, Color(1.0, 0.6, 0.3) if hit.crit else Arsenal.weapon_color(wid), hit.crit or a.kind == Hit.Kind.HEAVY)
 		if a.kind == Hit.Kind.LIGHT and wid == "":
 			break   # bare-handed light hits strike one target; blades cleave
 	if not struck.is_empty() and wid != "":
 		Sfx.play_at(&"sword_hit", struck[0].global_position + Vector3.UP, -2.0, randf_range(0.92, 1.1))
-		if combo_index >= 2 and _special(wid, "chain"):
+		if (combo_index >= 2 or _move_kind in ["charged", "plunge"]) and _special(wid, "chain"):
 			_chain_lightning(struck, fx_parent, a)
 	if a.kind == Hit.Kind.HEAVY and wid == "":
 		VFX.burst(fx_parent, origin + _aim * 1.2 + Vector3.UP * 1.1, Color(0.6, 0.85, 1.0), 24, 4.0, 0.35)
@@ -206,6 +288,8 @@ func _resolve_hit() -> void:
 func blade_hit(a: Dictionary, target: Node3D, origin: Vector3) -> Hit:
 	var wid := _weapon()
 	var dmg: float = a.damage
+	if a == _move and _move_kind == "charged":
+		dmg *= charge_multiplier(charge)
 	var status := {}
 	var crit := false
 	if wid != "":
@@ -279,22 +363,131 @@ func _physics_process(delta: float) -> void:
 	_buffered = maxf(0.0, _buffered - delta)
 	_chain_left = maxf(0.0, _chain_left - delta)
 	brand_time = maxf(0.0, brand_time - delta)
+	_since_guard += delta
+	if player.is_on_floor() and _move_kind != "plunge":
+		_air_count = 0
 	if combo_index >= 0:
 		_t += delta
-		var a: Dictionary = chain()[combo_index]
-		var spd := _attack_speed()
-		if not _hit_done and _t >= a.hit_t / spd:
+		_update_move(delta)
+	elif charging:
+		_update_charge(delta)
+	if _buffered > 0.0:
+		_try_start()
+	_update_lock()
+	_update_guard_fx()
+
+
+func _update_move(_delta: float) -> void:
+	var a := _move
+	var spd := _attack_speed()
+	if _move_kind == "plunge":
+		player.velocity.y = minf(player.velocity.y, -PLUNGE_SPEED * 0.5)
+		if not _hit_done and (player.is_on_floor() or _t > 1.4):
 			_resolve_hit()
-		if _t >= a.end_t / spd:
+			_t = 0.0
+			_move_kind = "plunge_land"
+			player.lock_movement(float(a.end_t))
+		return
+	if not _hit_done and _t >= a.hit_t / spd:
+		_resolve_hit()
+	if _t >= a.end_t / spd:
+		if _move_kind == "chain":
 			var n := chain_length()
 			_next_index = (combo_index + 1) % n
 			_chain_left = CHAIN_WINDOW if combo_index < n - 1 else 0.0
 			if combo_index == n - 1:
 				_next_index = 0
-			combo_index = -1
-	if _buffered > 0.0:
-		_try_start()
-	_update_lock()
+		else:
+			_next_index = 0
+			_chain_left = 0.0
+		var was_chain := _move_kind == "chain"
+		combo_index = -1
+		_move_kind = ""
+		# Still holding attack after a swing on the ground: start charging.
+		if was_chain and attack_held and player.is_on_floor() and _buffered <= 0.0 and player.input_enabled:
+			_start_charge()
+
+
+func _start_charge() -> void:
+	charging = true
+	charge = 0.0
+
+
+func _update_charge(delta: float) -> void:
+	if player.stats.is_down() or not player.is_on_floor():
+		charging = false
+		_end_charge_fx()
+		return
+	var before := charge
+	charge = minf(CHARGE_FULL, charge + delta)
+	player.lock_movement(0.1)
+	if player.sword:
+		player.sword.pulse_glow(3.0 + 6.0 * charge / CHARGE_FULL)
+	if before < CHARGE_FULL and charge >= CHARGE_FULL:
+		var col := Arsenal.weapon_color(_weapon()) if _weapon() != "" else Color(0.6, 0.85, 1.0)
+		var fx_parent: Node = get_tree().current_scene if get_tree().current_scene else player.get_parent()
+		VFX.burst(fx_parent, player.global_position + Vector3.UP, col, 20, 2.5, 0.35)
+		Sfx.play_ui(&"perfect_dodge", -8.0)
+
+
+func _end_charge_fx() -> void:
+	if player.sword:
+		player.sword.pulse_glow(2.5)
+
+
+# --------------------------------------------------------------------------
+# guard and parry
+
+func set_guard(on: bool) -> void:
+	if on == guarding:
+		return
+	if on:
+		if player.stats.is_down() or player.is_dodging() or not player.input_enabled:
+			return
+		cancel_attack()
+		guarding = true
+		_since_guard = 0.0
+		player.animator.play_action(&"Spell_Simple_Idle", 1.0)
+	else:
+		guarding = false
+
+
+## How much of normal speed the player keeps (guarding slows movement).
+func move_factor() -> float:
+	return GUARD_MOVE if guarding else 1.0
+
+
+func _update_guard_fx() -> void:
+	if not guarding:
+		if _guard_fx:
+			_guard_fx.visible = false
+		return
+	if _guard_fx == null:
+		_guard_fx = MeshInstance3D.new()
+		var m := CylinderMesh.new()
+		m.top_radius = 0.75
+		m.bottom_radius = 0.75
+		m.height = 0.04
+		m.radial_segments = 24
+		_guard_fx.mesh = m
+		var mat := StandardMaterial3D.new()
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(0.55, 0.8, 1.0, 0.28)
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_guard_fx.material_override = mat
+		_guard_fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		player.add_child(_guard_fx)
+	_guard_fx.visible = true
+	_guard_fx.global_position = player.global_position + Vector3.UP * 1.0 + player.facing * 0.6
+	_guard_fx.look_at(_guard_fx.global_position + player.facing, Vector3.UP)
+	_guard_fx.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	var mat := _guard_fx.material_override as StandardMaterial3D
+	mat.albedo_color.a = 0.55 if _since_guard < PARRY_WINDOW + parry_bonus() else 0.28
+
+
+func parry_bonus() -> float:
+	return Campaign.stat("parry_window")
 
 
 # --------------------------------------------------------------------------
@@ -345,6 +538,10 @@ func take_hit(hit: Hit) -> bool:
 	if player.ward and player.ward.absorb(hit):
 		_mercy = 0.25
 		return true
+	if guarding:
+		var g := _guard(hit)
+		if g >= 0.0:
+			return g > 0.0
 	player.stats.damage(hit.amount * (1.0 - clampf(armor, 0.0, 0.6)), true)
 	_mercy = HURT_IFRAMES
 	cancel_attack()
@@ -367,3 +564,48 @@ func _on_perfect_dodge() -> void:
 	Sfx.play_ui(&"perfect_dodge")
 	Events.haptic_requested.emit("medium")
 	perfect_dodge.emit()
+
+
+## Resolves a hit against a raised guard. Returns -1 when the guard does
+## not apply (hit from behind or guard broken), 0 when parried (no hit), 1
+## when blocked (chip damage only).
+func _guard(hit: Hit) -> float:
+	var from := hit.source.global_position if is_instance_valid(hit.source) else hit.point
+	var out := CombatResolver.guard_outcome(player.facing, from - player.global_position, _since_guard,
+		PARRY_WINDOW + parry_bonus(), player.stats.stamina, hit.amount, hit.kind == Hit.Kind.HEAVY,
+		1.0 - clampf(Campaign.stat("guard_cost"), 0.0, 0.6))
+	var fx_parent: Node = get_tree().current_scene if get_tree().current_scene else player.get_parent()
+	var at := player.global_position + Vector3.UP * 1.1 + player.facing * 0.6
+	match out.result:
+		"parry":
+			_since_guard = 99.0
+			_mercy = 0.3
+			player.stats.add_energy(PARRY_ENERGY)
+			if is_instance_valid(hit.source) and hit.source.get(&"status") is Dictionary:
+				var st: Dictionary = hit.source.get(&"status")
+				st["stun"] = maxf(float(st.get("stun", 0.0)), PARRY_STUN)
+			VFX.burst(fx_parent, at, Color(1.0, 0.95, 0.7), 30, 4.0, 0.4)
+			VFX.shockwave(fx_parent, player.global_position, Color(1.0, 0.9, 0.6), 1.6, 0.3)
+			Sfx.play_at(&"sword_hit", at, 0.0, 1.5)
+			Events.haptic_requested.emit("medium")
+			parried.emit(hit.source)
+			return 0.0
+		"block":
+			player.stats.drain_stamina(float(out.stamina))
+			player.stats.damage(float(out.damage) * (1.0 - clampf(armor, 0.0, 0.6)), true)
+			_mercy = 0.2
+			var push := player.global_position - from
+			push.y = 0.0
+			player.velocity += push.normalized() * 2.5
+			VFX.burst(fx_parent, at, Color(0.6, 0.85, 1.0), 12, 2.5, 0.25)
+			Sfx.play_at(&"sword_hit", at, -4.0, 0.8)
+			Events.haptic_requested.emit("light")
+			blocked.emit(hit)
+			return 1.0
+		"break":
+			player.stats.drain_stamina(player.stats.stamina + 1.0)
+			guarding = false
+			guard_broken.emit()
+			Sfx.play_at(&"sword_hit", at, 0.0, 0.6)
+			return -1.0
+	return -1.0

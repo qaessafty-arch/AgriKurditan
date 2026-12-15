@@ -22,6 +22,7 @@ const POWER := &"power"
 const LOCK := &"lock_on"
 const POWER2 := &"power2"
 const ULT := &"ultimate"
+const GUARD := &"guard"
 
 
 static func register() -> void:
@@ -42,6 +43,7 @@ static func register() -> void:
 	_add(POWER, [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])
 	_add(POWER2, [KEY_T], [], [[JOY_AXIS_TRIGGER_LEFT, 1.0]])
 	_add(ULT, [KEY_G], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]])
+	_add(GUARD, [KEY_K, KEY_V], [JOY_BUTTON_DPAD_DOWN], [], [MOUSE_BUTTON_RIGHT])
 	_add(LOCK, [KEY_TAB], [JOY_BUTTON_RIGHT_STICK], [], [MOUSE_BUTTON_MIDDLE])
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 

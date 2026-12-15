@@ -28,6 +28,7 @@ var btn_pause: TouchButton
 var btn_attack: TouchButton
 var btn_power: TouchButton
 var btn_lock: TouchButton
+var btn_guard: TouchButton
 var btn_power2: TouchButton
 var btn_ult: TouchButton
 var boss_bar: BossBar
@@ -88,13 +89,14 @@ func _ready() -> void:
 	btn_interact = _button("interact", InputActions.INTERACT, "tap", "", Color("b07a2a"))
 	btn_attack = _button("attack", InputActions.ATTACK, "tap", "STRIKE", Color("b0463a"))
 	btn_power = _button("power", InputActions.POWER, "tap", "PULSE", Color("7a4fd0"))
+	btn_guard = _button("guard", InputActions.GUARD, "tap", "GUARD", Color("4a6a8a"))
 	btn_lock = _button("lock", InputActions.LOCK, "tap", "LOCK", Color("3a3a50"))
 	btn_power2 = _button("power2", InputActions.POWER2, "tap", "", Color("4f7fd0"))
 	btn_ult = _button("ult", InputActions.ULT, "tap", "TOLL", Color("c89a3a"))
 	btn_pause = _button("pause", &"", "tap", "II", Color("2a2a3a"))
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_power, btn_lock, btn_power2, btn_ult, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
@@ -184,6 +186,7 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 			"power": [a + Vector2(40, -265) * s, 44.0 * s],
 			"interact": [a + Vector2(-205, -225) * s, 52.0 * s],
 			"lock": [a + Vector2(40, -360) * s, 38.0 * s],
+			"guard": [a + Vector2(-270, 110) * s, 44.0 * s],
 			"power2": [a + Vector2(-60, -300) * s, 42.0 * s],
 			"ult": [a + Vector2(-150, -370) * s, 40.0 * s],
 			"sprint": [j + Vector2(-20, -185) * s, 42.0 * s],
@@ -202,6 +205,7 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 			"power": [a + Vector2(52, -190) * s, 42.0 * s],
 			"interact": [a + Vector2(-210, -215) * s, 48.0 * s],
 			"lock": [a + Vector2(-290, -80) * s, 36.0 * s],
+			"guard": [a + Vector2(-300, 40) * s, 44.0 * s],
 			"power2": [a + Vector2(52, -290) * s, 40.0 * s],
 			"ult": [a + Vector2(-60, -280) * s, 40.0 * s],
 			"sprint": [j + Vector2(130, -140) * s, 42.0 * s],
