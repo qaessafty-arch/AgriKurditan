@@ -85,6 +85,62 @@ static func burst(parent: Node, pos: Vector3, color: Color, amount := 40, speed 
 	return p
 
 
+## A low ring of dust kicked out along the ground (giant footfalls,
+## landings). Alpha-blended, lit-looking brown puffs that rise a little
+## and fade.
+static func dust(parent: Node, pos: Vector3, radius := 1.0, color := Color(0.55, 0.48, 0.38)) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.amount = maxi(6, int(18 * _q()))
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.lifetime = 1.1
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	pm.emission_ring_axis = Vector3.UP
+	pm.emission_ring_radius = radius * 0.5
+	pm.emission_ring_inner_radius = radius * 0.3
+	pm.emission_ring_height = 0.05
+	pm.direction = Vector3(1, 0.25, 0)
+	pm.spread = 180.0
+	pm.flatness = 0.85
+	pm.initial_velocity_min = radius * 1.2
+	pm.initial_velocity_max = radius * 2.4
+	pm.gravity = Vector3(0, 0.35, 0)
+	pm.damping_min = radius * 2.0
+	pm.damping_max = radius * 3.0
+	pm.scale_min = 1.0
+	pm.scale_max = 1.8
+	var g := Gradient.new()
+	g.set_color(0, Color(color, 0.55))
+	g.set_color(1, Color(color.lightened(0.15), 0.0))
+	var gt := GradientTexture1D.new()
+	gt.gradient = g
+	pm.color_ramp = gt
+	var sc := Curve.new()
+	sc.add_point(Vector2(0, 0.5))
+	sc.add_point(Vector2(1, 1.6))
+	var st := CurveTexture.new()
+	st.curve = sc
+	pm.scale_curve = st
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * maxf(0.5, radius * 0.9)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.albedo_texture = soft_dot()
+	q.material = m
+	p.draw_pass_1 = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(p)
+	p.global_position = pos + Vector3.UP * 0.15
+	p.emitting = true
+	_free_after(p, 1.4)
+	return p
+
+
 ## Stretched streak of light between two points (Blink trail).
 static func streak(parent: Node, from: Vector3, to: Vector3, color: Color, life := 0.35) -> void:
 	var mi := MeshInstance3D.new()

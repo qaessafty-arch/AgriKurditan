@@ -42,6 +42,12 @@ var _move_cd := {}                    # move id -> cooldown left
 var _pending_revert := ""
 var _armor: Array[Node3D] = []
 var _overlay: StandardMaterial3D
+var _foot_up := {"foot_l": false, "foot_r": false}
+var _step_gap := 0.0
+## Footfalls landed while a Titan (tests and the HUD shake budget).
+var footfalls := 0
+## Rocks on the current stone body (0 when human).
+var rock_pieces := 0
 var _shape: CapsuleShape3D
 var _shape_node: CollisionShape3D
 
@@ -274,6 +280,7 @@ func _physics_process(delta: float) -> void:
 			elif time_left <= 0.0 and _pending_revert == "":
 				_pending_revert = "time"
 			_update_move(delta)
+			_footfalls(delta)
 			# never revert in the air
 			if _pending_revert != "" and player.is_on_floor() and _move == "":
 				var r := _pending_revert
@@ -401,74 +408,201 @@ func absorb(hit: Hit) -> bool:
 
 
 # --------------------------------------------------------------------------
-# placeholder armour: stone plates on the player's bones, and a stone skin
+# Stone body: rocks from the nature kit on the player's bones, a rock skin
+# over the body between them, and molten seams. Each entry: bone ->
+# list of [rock mesh 0..2, size, offset, rotation in degrees].
 
-const PLATES := {
-	"spine_03": [Vector3(0.42, 0.36, 0.3), Vector3(0, 0.08, 0.02)],
-	"pelvis": [Vector3(0.4, 0.2, 0.28), Vector3(0, 0, 0)],
-	"Head": [Vector3(0.24, 0.16, 0.26), Vector3(0, 0.14, 0.02)],
-	"upperarm_l": [Vector3(0.16, 0.26, 0.16), Vector3(0, 0.13, 0)],
-	"upperarm_r": [Vector3(0.16, 0.26, 0.16), Vector3(0, 0.13, 0)],
-	"lowerarm_l": [Vector3(0.15, 0.24, 0.15), Vector3(0, 0.12, 0)],
-	"lowerarm_r": [Vector3(0.15, 0.24, 0.15), Vector3(0, 0.12, 0)],
-	"hand_l": [Vector3(0.16, 0.14, 0.16), Vector3(0, 0.06, 0)],
-	"hand_r": [Vector3(0.16, 0.14, 0.16), Vector3(0, 0.06, 0)],
-	"thigh_l": [Vector3(0.18, 0.34, 0.18), Vector3(0, 0.17, 0)],
-	"thigh_r": [Vector3(0.18, 0.34, 0.18), Vector3(0, 0.17, 0)],
-	"calf_l": [Vector3(0.15, 0.32, 0.15), Vector3(0, 0.16, 0)],
-	"calf_r": [Vector3(0.15, 0.32, 0.15), Vector3(0, 0.16, 0)],
+const ROCKS := [
+	"res://assets/nature/Rock_Medium_1.gltf",
+	"res://assets/nature/Rock_Medium_2.gltf",
+	"res://assets/nature/Rock_Medium_3.gltf",
+]
+const BODY_ROCKS := {
+	"spine_03": [[0, Vector3(0.46, 0.34, 0.26), Vector3(0, 0.08, 0.07), Vector3(0, 0, 0)],
+		[1, Vector3(0.56, 0.44, 0.34), Vector3(0, 0.16, -0.12), Vector3(-12, 30, 0)],
+		[2, Vector3(0.3, 0.26, 0.3), Vector3(0.24, 0.26, -0.02), Vector3(0, 60, 15)],
+		[2, Vector3(0.3, 0.26, 0.3), Vector3(-0.24, 0.26, -0.02), Vector3(0, -40, -15)]],
+	"spine_01": [[1, Vector3(0.4, 0.26, 0.28), Vector3(0, 0.06, 0.01), Vector3(0, 90, 0)]],
+	"pelvis": [[0, Vector3(0.44, 0.24, 0.32), Vector3(0, 0, 0), Vector3(0, 20, 0)]],
+	"Head": [[2, Vector3(0.28, 0.24, 0.3), Vector3(0, 0.14, 0.0), Vector3(0, 15, 0)],
+		[0, Vector3(0.3, 0.08, 0.12), Vector3(0, 0.12, 0.12), Vector3(0, 0, 0)]],
+	"upperarm_l": [[1, Vector3(0.2, 0.3, 0.2), Vector3(0, 0.13, 0), Vector3(0, 30, 0)]],
+	"upperarm_r": [[1, Vector3(0.2, 0.3, 0.2), Vector3(0, 0.13, 0), Vector3(0, -30, 0)]],
+	"lowerarm_l": [[2, Vector3(0.19, 0.27, 0.19), Vector3(0, 0.13, 0), Vector3(0, 70, 0)]],
+	"lowerarm_r": [[2, Vector3(0.19, 0.27, 0.19), Vector3(0, 0.13, 0), Vector3(0, -70, 0)]],
+	"hand_l": [[0, Vector3(0.2, 0.18, 0.2), Vector3(0, 0.07, 0), Vector3(0, 0, 20)]],
+	"hand_r": [[0, Vector3(0.2, 0.18, 0.2), Vector3(0, 0.07, 0), Vector3(0, 0, -20)]],
+	"thigh_l": [[1, Vector3(0.22, 0.36, 0.22), Vector3(0, 0.18, 0), Vector3(0, 40, 0)]],
+	"thigh_r": [[1, Vector3(0.22, 0.36, 0.22), Vector3(0, 0.18, 0), Vector3(0, -40, 0)]],
+	"calf_l": [[2, Vector3(0.18, 0.34, 0.18), Vector3(0, 0.17, 0), Vector3(0, 10, 0)]],
+	"calf_r": [[2, Vector3(0.18, 0.34, 0.18), Vector3(0, 0.17, 0), Vector3(0, -10, 0)]],
+	"foot_l": [[0, Vector3(0.17, 0.12, 0.26), Vector3(0, 0.02, 0.06), Vector3(0, 0, 0)]],
+	"foot_r": [[0, Vector3(0.17, 0.12, 0.26), Vector3(0, 0.02, 0.06), Vector3(0, 0, 0)]],
 }
+## Molten seams: bone -> [size, offset].
+const SEAMS := {
+	"spine_03": [Vector3(0.022, 0.16, 0.02), Vector3(0.05, 0.1, 0.205)],
+	"Head": [Vector3(0.16, 0.025, 0.02), Vector3(0, 0.1, 0.165)],
+	"spine_01": [Vector3(0.16, 0.018, 0.02), Vector3(0, 0.06, 0.155)],
+}
+
+static var _rock_meshes: Array[Mesh] = []
+
+
+## The nature kit's rock meshes, loaded once.
+static func rock_meshes() -> Array[Mesh]:
+	if _rock_meshes.is_empty():
+		for path: String in ROCKS:
+			var scene := (load(path) as PackedScene).instantiate()
+			for n in scene.find_children("*", "MeshInstance3D", true, false):
+				_rock_meshes.append((n as MeshInstance3D).mesh)
+				break
+			scene.free()
+	return _rock_meshes
+
+
+## Rock-textured stone tinted for the form (shared by the rocks and the skin).
+func _stone_material(tint: Color, uv: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://assets/materials/rock/rock_color.jpg")
+	m.albedo_color = tint
+	m.normal_enabled = true
+	m.normal_texture = load("res://assets/materials/rock/rock_normalgl.jpg")
+	m.normal_scale = 1.4
+	m.roughness_texture = load("res://assets/materials/rock/rock_roughness.jpg")
+	m.ao_enabled = true
+	m.ao_texture = load("res://assets/materials/rock/rock_ambientocclusion.jpg")
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE * uv
+	return m
 
 
 func _build_armor() -> void:
 	_clear_armor()
 	var sk := player.model.skeleton
-	var stone := StandardMaterial3D.new()
-	stone.albedo_texture = load("res://assets/materials/rock/rock_color.jpg")
-	stone.albedo_color = Color(form.color)
-	stone.roughness = 0.95
-	stone.uv1_triplanar = true
-	stone.uv1_scale = Vector3.ONE * 3.0
-	var glow := DimensionBuilder._glow(Color(form.glow), 2.5)
-	for bone: String in PLATES:
-		if sk.find_bone(bone) < 0:
-			continue
-		var at := BoneAttachment3D.new()
-		at.bone_name = bone
-		sk.add_child(at)
-		var spec: Array = PLATES[bone]
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = (spec[0] as Vector3) * 1.25
-		mi.mesh = bm
-		mi.material_override = stone
-		mi.position = spec[1]
-		at.add_child(mi)
-		if bone in ["spine_03", "Head"]:
-			var seam := MeshInstance3D.new()
-			var sm := BoxMesh.new()
-			sm.size = Vector3((spec[0] as Vector3).x * 0.5, 0.04, 0.02)
-			seam.mesh = sm
-			seam.material_override = glow
-			seam.position = (spec[1] as Vector3) + Vector3(0, 0, (spec[0] as Vector3).z * 0.5 + 0.01)
-			at.add_child(seam)
-		_armor.append(at)
-	# Stone skin over the body: textured rock, mostly opaque, so the limbs
-	# between the plates read as stone too.
-	_overlay = StandardMaterial3D.new()
-	_overlay.albedo_texture = stone.albedo_texture
-	_overlay.albedo_color = Color(form.color).darkened(0.25)
-	_overlay.albedo_color.a = 0.92
-	_overlay.uv1_triplanar = true
-	_overlay.uv1_scale = Vector3.ONE * 4.0
-	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_overlay.roughness = 1.0
+	var stone := _stone_material(Color(form.color).lightened(0.45), 2.2)
+	var glow := DimensionBuilder._glow(Color(form.glow), 3.0)
+	var mi := MeshInstance3D.new()
+	mi.name = "StoneBody"
+	var built := build_body_mesh(sk, stone, glow)
+	mi.mesh = built[0]
+	mi.skin = built[1]
+	rock_pieces = int(built[2])
+	sk.add_child(mi)
+	mi.skeleton = mi.get_path_to(sk)
+	_armor.append(mi)
+	# Stone skin over the body between the rocks: the same rock texture,
+	# drawn as an overlay so the cloth and skin read as stone.
+	_overlay = _stone_material(Color(form.color).lightened(0.2), 4.0)
 	for c in sk.get_children():
-		if c is MeshInstance3D:
+		if c is MeshInstance3D and c != mi:
 			(c as MeshInstance3D).material_overlay = _overlay
 
 
+## All the body's rocks and seams baked into one skinned mesh: every
+## vertex is weighted fully to its bone, so the rocks ride the skeleton
+## like attachments but draw in two calls (stone and glow) instead of one
+## per rock. Returns [ArrayMesh, Skin, rock count].
+static func build_body_mesh(sk: Skeleton3D, stone: Material, glow: Material) -> Array:
+	var skin := Skin.new()
+	var rock_st := SurfaceTool.new()
+	rock_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var glow_st := SurfaceTool.new()
+	glow_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var meshes := rock_meshes()
+	var count := 0
+	for bone: String in BODY_ROCKS:
+		var b := sk.find_bone(bone)
+		if b < 0:
+			continue
+		var rest := sk.get_bone_global_rest(b)
+		var bind := skin.get_bind_count()
+		skin.add_named_bind(bone, rest.affine_inverse())
+		for spec: Array in BODY_ROCKS[bone]:
+			var mesh: Mesh = meshes[int(spec[0]) % meshes.size()]
+			var aabb := mesh.get_aabb()
+			var size: Vector3 = (spec[1] as Vector3) * 1.2
+			var k := Vector3(size.x / maxf(aabb.size.x, 0.001), size.y / maxf(aabb.size.y, 0.001), size.z / maxf(aabb.size.z, 0.001))
+			var r: Vector3 = spec[3]
+			var local := Transform3D(Basis.from_euler(Vector3(deg_to_rad(r.x), deg_to_rad(r.y), deg_to_rad(r.z))), spec[2]) \
+					* Transform3D(Basis.from_scale(k), -(aabb.get_center() * k))
+			_append(rock_st, mesh, rest * local, bind)
+			count += 1
+		if SEAMS.has(bone):
+			var bm := BoxMesh.new()
+			bm.size = SEAMS[bone][0]
+			_append(glow_st, bm, rest * Transform3D(Basis(), SEAMS[bone][1]), bind)
+	rock_st.generate_tangents()
+	var out := rock_st.commit()
+	out.surface_set_material(0, stone)
+	glow_st.commit(out)
+	out.surface_set_material(1, glow)
+	return [out, skin, count]
+
+
+## Appends surface 0 of `mesh`, moved by `xf` (skeleton space), weighted
+## fully to skin bind `bind`.
+static func _append(st: SurfaceTool, mesh: Mesh, xf: Transform3D, bind: int) -> void:
+	var a := mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var norms: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var uvs = a[Mesh.ARRAY_TEX_UV]
+	var idx = a[Mesh.ARRAY_INDEX]
+	var nb := xf.basis.inverse().transposed()
+	var bones := PackedInt32Array([bind, 0, 0, 0])
+	var weights := PackedFloat32Array([1.0, 0.0, 0.0, 0.0])
+	var order: PackedInt32Array = idx if idx != null and (idx as PackedInt32Array).size() > 0 else PackedInt32Array(range(verts.size()))
+	for i in order:
+		st.set_normal((nb * norms[i]).normalized())
+		if uvs != null and (uvs as PackedVector2Array).size() > i:
+			st.set_uv((uvs as PackedVector2Array)[i])
+		st.set_bones(bones)
+		st.set_weights(weights)
+		st.add_vertex(xf * verts[i])
+
+
+# --------------------------------------------------------------------------
+# heavy gait
+
+const FOOT_LIFT := 0.22      # a foot this far above the ground (x scale) is up
+const FOOT_DOWN := 0.1       # and this close has landed
+const STEP_MIN_GAP := 0.22   # seconds between two footfalls
+
+
+## Watches both feet; when a lifted foot comes down while walking, the
+## ground answers: a short camera shake, a ring of dust and a thud.
+func _footfalls(delta: float) -> void:
+	_step_gap = maxf(0.0, _step_gap - delta)
+	var sk := player.model.skeleton
+	if sk == null or not player.is_on_floor():
+		return
+	var moving := Vector2(player.velocity.x, player.velocity.z).length() > 1.0
+	for foot: String in _foot_up:
+		var b := sk.find_bone(foot)
+		if b < 0:
+			continue
+		var pos := sk.global_transform * sk.get_bone_global_pose(b).origin
+		var h := (pos.y - player.global_position.y) / maxf(_scale, 0.01)
+		if h > FOOT_LIFT:
+			_foot_up[foot] = true
+		elif h < FOOT_DOWN and _foot_up[foot]:
+			_foot_up[foot] = false
+			if moving and _step_gap <= 0.0:
+				_step_gap = STEP_MIN_GAP
+				footfall(Vector3(pos.x, player.global_position.y, pos.z))
+
+
+## One heavy step at `pos`.
+func footfall(pos: Vector3) -> void:
+	footfalls += 1
+	Events.camera_shake_requested.emit(0.22)
+	Sfx.play_at(StringName("step_%d" % (footfalls % 4)), pos, 4.0, 0.45)
+	Sfx.play_at(&"slam", pos, -10.0, 0.7)
+	VFX.dust(player.get_parent(), pos, 0.6 * _scale)
+
+
 func _clear_armor() -> void:
+	rock_pieces = 0
 	for a in _armor:
 		if is_instance_valid(a):
 			a.queue_free()

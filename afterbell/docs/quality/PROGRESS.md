@@ -499,3 +499,62 @@ dusk), `after/camera_inside_before.jpg` and `after/camera_inside_after.jpg`
 - Kneeling at the shrine uses the kit's `Fixing_Kneeling` clip; there is
   no dedicated prayer animation.
 - The torch flame is a lit sphere, not a particle fire.
+
+
+## Milestone H: Stone Titan body and heavy gait
+
+Date: 2026-12-15.
+
+**What changed**
+
+- **Body built from the nature kit's rocks** (`TitanController.BODY_ROCKS`,
+  `build_body_mesh`). The 13 box plates are gone. 24 rocks from
+  `Rock_Medium_1–3` are placed on 17 bones: a chest stone and a back
+  boulder (a hump), two shoulder boulders, a helm and brow, rocks along
+  each arm and leg, fists and feet. Each rock has its own size, offset and
+  turn, so no two read the same.
+- **One skinned mesh.** All rocks and the three molten seams (a chest
+  crack, eye slit and belt line) are baked into one `ArrayMesh` with
+  bone weights and a `Skin`. Every vertex is weighted fully to its bone,
+  so the rocks ride the skeleton like attachments, but draw in two calls
+  (stone and glow) instead of one per rock.
+- **Rock material.** The ambientCG rock set (colour, normal, roughness,
+  AO), triplanar, tinted to the form's colour. The body underneath gets
+  the same rock as an opaque-looking overlay so cloth and skin between
+  the rocks read as stone. The old skin was flat and nearly black.
+- **Heavy gait** (`_footfalls`, `footfall`). Both foot bones are watched
+  while the Titan walks. When a lifted foot comes down, the ground
+  answers: a short camera shake, a ring of dust along the ground
+  (`VFX.dust`, new: alpha puffs that roll outwards, rise a little and
+  fade) and a low thud (the step sounds pitched down under a quiet
+  slam). There are at most about four footfalls a second, and none when
+  standing.
+- Screenshot option `--face=deg` turns the player for portrait shots.
+
+**Tests**: `tests/unit/test_zz_titan_body.gd` has 2 tests:
+- the body is one skinned mesh of 24 kit rocks with bone weights,
+  tangents and two surfaces; the fist rock follows the hand bone when
+  posed; the normal-mapped skin is applied, and both go on reverting
+- walking as a Titan lands footfalls, each one shakes the camera and
+  raises a dust ring, and standing still lands none
+
+Full suite: 209 tests, 0 failed, no script errors.
+
+**Measured** (1280×720, mid quality, the Titan on the shore)
+
+| Body | Draws | Triangles |
+|---|---|---|
+| Old box plates | 282 | 299k |
+| Rocks as separate meshes (first try) | 300 | 313k |
+| Rocks baked into one skinned mesh | 261 | 313k |
+
+**Screenshots**: `after/titan_body_before.jpg` (box plates, flat dark
+skin) and `after/titan_body_after.jpg` (rock body, molten eyes and chest
+crack), same place and light.
+
+**Not done or known limits**
+- The rocks are rigid on their bones, so they can clip into each other
+  at extreme poses (deep crouch, wide punch).
+- There is no Titan-specific animation; it uses the player's clips at
+  3.2× scale with slower playback.
+- Dust is not tinted by the ground it lands on (grass, sand, cobble).
