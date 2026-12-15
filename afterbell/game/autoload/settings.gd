@@ -34,6 +34,7 @@ const SCHEMA := {
 	"ui/high_contrast": [false],
 	"gameplay/camera_shake": [1.0, 0.0, 1.0],
 	"gameplay/aim_assist": [1.0, 0.0, 1.0],
+	"gameplay/difficulty": ["normal", ["easy", "normal", "hard"]],
 }
 
 const HAPTIC_MS := {"light": 12, "medium": 25, "heavy": 45}

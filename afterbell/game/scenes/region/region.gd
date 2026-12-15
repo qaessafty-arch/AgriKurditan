@@ -876,7 +876,7 @@ func _update_camps() -> void:
 		if player:
 			dist = player.global_position.distance_to(builder.area_center(def.area))
 		if not alive.is_empty() and dist > CAMP_DESPAWN_RADIUS:
-			var busy := alive.any(func(e: Enemy) -> bool: return e.state != Enemy.State.IDLE)
+			var busy := alive.any(func(e: Enemy) -> bool: return not e.is_calm())
 			if not busy:
 				for e: Enemy in alive:
 					e.queue_free()
@@ -887,7 +887,7 @@ func _update_camps() -> void:
 			_spawn_camp(i)
 		elif not wanted and not alive.is_empty() and def.get("night_only", false):
 			# night visitors leave at dawn unless they are fighting
-			var engaged := alive.any(func(e: Enemy) -> bool: return e.state != Enemy.State.IDLE)
+			var engaged := alive.any(func(e: Enemy) -> bool: return not e.is_calm())
 			if not engaged:
 				for e: Enemy in alive:
 					e.queue_free()
@@ -909,6 +909,14 @@ func _spawn_camp(i: int) -> void:
 		e.set_meta(&"area", def.area)
 		e.died.connect(_on_enemy_died)
 		c.enemies.append(e)
+		# every other member walks a beat around the camp; the rest stand guard
+		if k % 2 == 0 and float(Enemy.ARCHETYPES.get(kinds[k], {}).get("speed", 0.0)) > 0.0:
+			for j in 4:
+				var pa := a + TAU * (j + 1) / 5.0
+				var q := center + Vector3(cos(pa) * r, 0, sin(pa) * r)
+				q.y = builder.height_at(q.x, q.z)
+				e.patrol.append(q)
+			e.patrol.append(p)
 
 
 ## One hollow on the ground at p. Toll Night makes it tougher and richer.
@@ -987,7 +995,7 @@ func update_events() -> void:
 			_end_event(event_band_ev, true)
 			event_band_ev = {}
 		elif iev.is_empty() or int(iev.day) != int(event_band_ev.day):
-			var engaged := alive.any(func(e: Enemy) -> bool: return e.state != Enemy.State.IDLE)
+			var engaged := alive.any(func(e: Enemy) -> bool: return not e.is_calm())
 			if not engaged:
 				for e: Enemy in alive:
 					e.queue_free()

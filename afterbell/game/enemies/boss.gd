@@ -44,9 +44,9 @@ func setup_boss(data: Dictionary, difficulty: float) -> Boss:
 	_def.erase("keep_away")
 	_def.erase("cloak")
 	_def.speed = 3.2
-	max_health = float(data.get("health", 800.0)) * (0.85 + difficulty * 0.15)
+	max_health = float(data.get("health", 800.0)) * (0.85 + difficulty * 0.15) * Difficulty.value("health")
 	health = max_health
-	damage_mult = 1.0 + (difficulty - 1.0) * 0.6
+	damage_mult = (1.0 + (difficulty - 1.0) * 0.6) * Difficulty.value("damage")
 	boss_name = data.get("name", "")
 	title = data.get("title", "")
 	final_boss = data.get("final", false)

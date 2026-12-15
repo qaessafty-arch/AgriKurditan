@@ -15,7 +15,21 @@ extends CharacterBody3D
 signal died(enemy: Enemy)
 signal damaged(enemy: Enemy, hit: Hit)
 
-enum State { IDLE, CHASE, ORBIT, WINDUP, STRIKE, RECOVER, STAGGER, DEAD, GUARD }
+enum State { IDLE, CHASE, ORBIT, WINDUP, STRIKE, RECOVER, STAGGER, DEAD, GUARD, PATROL, ALERT, RETREAT, RETURN }
+
+## Out of combat (open regions): an enemy idles or walks its patrol, sees
+## the player in a view cone with line of sight (or hears them close by),
+## calls allies within CALL_RANGE, and chases. If the player breaks line of
+## sight for LOSE_AFTER seconds or drags it past `leash` from home, it goes
+## to where the player was last seen, searches, then walks home. Archetypes
+## with "retreat" fall back once at low health toward an ally, then return
+## to the fight. aggro() (locked arenas) skips all of this: it never gives up.
+const LOSE_AFTER := 3.0
+const SEARCH_TIME := 3.0
+const RETREAT_AT := 0.3
+const RETREAT_TIME := 2.2
+const CALL_RANGE := 11.0
+const PATROL_PACE := 0.45
 
 const GRAVITY := 22.0
 const ACCEL := 14.0
@@ -26,14 +40,14 @@ const BLEED_DPS := 5.0
 const ARCHETYPES := {
 	"grunt": {"health": 70.0, "speed": 3.4, "scale": 1.05, "xp": 12, "poise": false, "token": true, "guard": 0.35,
 		"attacks": [{"kind": "melee", "range": 1.8, "windup": 0.6, "hit_t": 0.14, "time": 0.45, "recover": 0.7, "damage": 14.0, "reach": 1.7, "arc": 90.0, "anim": &"Punch_Cross"}]},
-	"caster": {"health": 55.0, "speed": 2.6, "scale": 1.0, "xp": 16, "poise": false, "token": true, "keep_away": 7.0,
+	"caster": {"health": 55.0, "speed": 2.6, "scale": 1.0, "xp": 16, "poise": false, "token": true, "keep_away": 7.0, "retreat": true,
 		"attacks": [{"kind": "bolt", "range": 11.0, "windup": 0.8, "hit_t": 0.1, "time": 0.4, "recover": 1.1, "damage": 12.0, "speed": 11.0, "anim": &"Spell_Simple_Shoot"}]},
 	"brute": {"health": 220.0, "speed": 2.4, "scale": 1.5, "xp": 40, "poise": true, "token": true, "guard": 0.2,
 		"attacks": [{"kind": "slam", "range": 2.6, "windup": 1.0, "hit_t": 0.12, "time": 0.6, "recover": 1.2, "damage": 26.0, "radius": 2.8, "anim": &"Punch_Cross"},
 			{"kind": "melee", "range": 2.2, "windup": 0.55, "hit_t": 0.15, "time": 0.5, "recover": 0.9, "damage": 18.0, "reach": 2.3, "arc": 120.0, "anim": &"Punch_Jab"}]},
-	"swarm": {"health": 28.0, "speed": 5.2, "scale": 0.72, "xp": 6, "poise": false, "token": false,
+	"swarm": {"health": 28.0, "speed": 5.2, "scale": 0.72, "xp": 6, "poise": false, "token": false, "retreat": true,
 		"attacks": [{"kind": "melee", "range": 1.3, "windup": 0.35, "hit_t": 0.1, "time": 0.3, "recover": 0.6, "damage": 7.0, "reach": 1.3, "arc": 100.0, "anim": &"Punch_Jab"}]},
-	"stalker": {"health": 80.0, "speed": 4.2, "scale": 1.0, "xp": 20, "poise": false, "token": true, "cloak": true, "guard": 0.25,
+	"stalker": {"health": 80.0, "speed": 4.2, "scale": 1.0, "xp": 20, "poise": false, "token": true, "cloak": true, "guard": 0.25, "retreat": true,
 		"attacks": [{"kind": "lunge", "range": 5.5, "windup": 0.45, "hit_t": 0.0, "time": 0.45, "recover": 0.8, "damage": 18.0, "reach": 1.4, "speed": 13.0, "anim": &"Sword_Attack"}]},
 	"sentinel": {"health": 140.0, "speed": 0.0, "scale": 1.0, "xp": 24, "poise": true, "token": false, "construct": true,
 		"attacks": [{"kind": "volley", "range": 14.0, "windup": 0.9, "hit_t": 0.1, "time": 0.5, "recover": 1.6, "damage": 10.0, "speed": 10.0, "count": 3}]},
@@ -63,6 +77,13 @@ var _synced := {}
 const SKIN_TINT := Color(0.3, 0.27, 0.4)
 const SKIN_SHADER := preload("res://shaders/hollow_skin.gdshader")
 var aggro_range := 12.0
+var senses := EnemySenses.new()
+var patrol: Array[Vector3] = []    ## patrol route (world points); empty = hold home
+var leash := 28.0                  ## gives up past this far from home
+var _patrol_i := 0
+var _retreated := false
+var _relentless := false           ## aggro(): locked arenas, never gives up
+var _search_t := -1.0
 
 ## Guarding (milestone D). After a light hit, an enemy with a "guard"
 ## chance may raise a guard for GUARD_TIME: light hits from the front are
@@ -104,9 +125,9 @@ var _hv := Vector3.ZERO          # horizontal velocity before time_scale
 func setup(p_archetype: String, difficulty: float, p_color: Color) -> Enemy:
 	archetype = p_archetype if ARCHETYPES.has(p_archetype) else "grunt"
 	_def = ARCHETYPES[archetype]
-	max_health = float(_def.health) * difficulty
+	max_health = float(_def.health) * difficulty * Difficulty.value("health")
 	health = max_health
-	damage_mult = 1.0 + (difficulty - 1.0) * 0.7
+	damage_mult = (1.0 + (difficulty - 1.0) * 0.7) * Difficulty.value("damage")
 	color = p_color
 	xp = int(round(float(_def.xp) * (0.8 + difficulty * 0.2)))
 	name = archetype.capitalize()
@@ -369,6 +390,11 @@ func take_hit(hit: Hit) -> bool:
 
 ## Interrupts unless the enemy has poise and the hit is light.
 func _on_damaged(hit: Hit) -> void:
+	if hit.source and is_instance_valid(hit.source):
+		var was_calm := is_calm() or state == State.ALERT
+		senses.alert(hit.source.global_position)
+		if was_calm:
+			_call_allies(hit.source.global_position)
 	var poised: bool = _def.get("poise", false) and hit.kind == Hit.Kind.LIGHT and float(status.get("stun", 0.0)) <= 0.0
 	Sfx.play_at(&"hollow_hurt", global_position + Vector3.UP, -4.0, randf_range(0.9, 1.15) / sqrt(float(_def.scale)))
 	var will_guard := hit.kind == Hit.Kind.LIGHT and state != State.GUARD and _guard_cd <= 0.0 \
@@ -388,9 +414,49 @@ func _on_damaged(hit: Hit) -> void:
 
 ## Starts chasing right away (waves spawned into a locked arena).
 func aggro() -> void:
-	if state == State.IDLE:
+	if state in [State.IDLE, State.PATROL, State.ALERT, State.RETURN]:
 		_enter(State.CHASE)
 	aggro_range = 60.0
+	_relentless = true
+	var t := _target()
+	if t:
+		senses.alert(t.global_position)
+
+
+## Out-of-combat states: the enemy is not fighting anyone.
+func is_calm() -> bool:
+	return state in [State.IDLE, State.PATROL, State.RETURN]
+
+
+## Wakes allies near this one (group coordination): they head for the
+## same spot. Only calm or searching allies answer.
+func _call_allies(at: Vector3) -> void:
+	for n in get_tree().get_nodes_in_group(&"enemy"):
+		var e := n as Enemy
+		if e == null or e == self or not e.is_alive():
+			continue
+		if e.global_position.distance_to(global_position) > CALL_RANGE:
+			continue
+		if e.is_calm() or e.state == State.ALERT:
+			e.senses.alert(at)
+			e._enter(State.CHASE)
+
+
+## Walks toward `p` at `pace` of full speed; returns the wish velocity and
+## turns to face the way it goes.
+func _walk_to(p: Vector3, pace: float, delta: float) -> Vector3:
+	var to := p - global_position
+	to.y = 0.0
+	if to.length() < 0.05:
+		return Vector3.ZERO
+	facing = facing.slerp(to.normalized(), clampf(6.0 * delta, 0, 1)).normalized()
+	return to.normalized() * _speed() * pace
+
+
+func _home_dist() -> float:
+	var d := global_position - home
+	d.y = 0.0
+	return d.length()
 
 
 # --- AI ------------------------------------------------------------------
@@ -400,8 +466,8 @@ func _target() -> Node3D:
 	for d in get_tree().get_nodes_in_group(&"decoy"):
 		if (d as Node3D).global_position.distance_to(global_position) < 16.0 and d.call(&"is_alive"):
 			return d
-	var p := get_tree().get_first_node_in_group(&"player") as Player
-	if p and p.is_alive() and p.can_process():
+	var p := get_tree().get_first_node_in_group(&"player") as Node3D
+	if p and p.has_method(&"is_alive") and p.call(&"is_alive") and p.can_process():
 		return p
 	return null
 
@@ -411,6 +477,7 @@ func _enter(s: State) -> void:
 		_drop_guard()
 	state = s
 	_t = 0.0
+	_search_t = -1.0
 	_hit_done = false
 	mat.set_shader_parameter("charge", 0.0)
 
@@ -502,13 +569,68 @@ func _physics_process(real_delta: float) -> void:
 		_release_token()
 		_enter(State.STAGGER)
 		_t = -float(status.stun)
+	senses.update(self, facing, tgt, aggro_range, delta)
+	if state in [State.CHASE, State.ORBIT, State.RECOVER] and not _relentless and tgt:
+		if bool(_def.get("retreat", false)) and not _retreated and health < max_health * RETREAT_AT:
+			_retreated = true
+			_release_token()
+			_enter(State.RETREAT)
+		elif senses.unseen_for > LOSE_AFTER or _home_dist() > leash:
+			_release_token()
+			_enter(State.ALERT)
 	match state:
-		State.IDLE:
-			if tgt and dist < aggro_range:
+		State.IDLE, State.PATROL, State.RETURN:
+			if tgt and (senses.sees or (_relentless and dist < aggro_range)):
+				_enter(State.CHASE)
+				_call_allies(tgt.global_position)
+			elif state == State.RETURN:
+				want = _walk_to(home, 0.6, delta)
+				if _home_dist() < 1.0:
+					_enter(State.IDLE)
+			elif not patrol.is_empty():
+				state = State.PATROL
+				var p: Vector3 = patrol[_patrol_i % patrol.size()]
+				want = _walk_to(p, PATROL_PACE, delta)
+				var d := p - global_position
+				d.y = 0.0
+				if d.length() < 0.8:
+					_patrol_i += 1
+			elif _home_dist() > 1.5:
+				_enter(State.RETURN)
+		State.ALERT:
+			# Search: go to the last seen spot (up to 8 s), then look around.
+			if tgt and senses.sees and _home_dist() <= leash:
+				_enter(State.CHASE)
+			elif not senses.has_memory() or _home_dist() > leash + 6.0:
+				senses.forget()
+				_enter(State.RETURN)
+			else:
+				var d := senses.last_seen - global_position
+				d.y = 0.0
+				if d.length() > 1.2 and _t < 8.0 and _search_t < 0.0:
+					want = _walk_to(senses.last_seen, 0.7, delta)
+				else:
+					_search_t = maxf(_search_t, 0.0) + delta
+					facing = facing.rotated(Vector3.UP, delta * 1.6 * _orbit_dir).normalized()
+					if _search_t >= SEARCH_TIME:
+						senses.forget()
+						_enter(State.RETURN)
+		State.RETREAT:
+			# Fall back toward the nearest ally (or straight away), then rejoin.
+			var away := -to.normalized() if dist < INF and dist > 0.05 else -facing
+			var ally := _nearest_ally()
+			if ally:
+				var ta := ally.global_position - global_position
+				ta.y = 0.0
+				if ta.length() > 2.0:
+					away = (away + ta.normalized() * 1.5).normalized()
+			want = away * _speed() * 1.1
+			facing = facing.slerp(away, clampf(8.0 * delta, 0, 1)).normalized()
+			if _t >= RETREAT_TIME:
 				_enter(State.CHASE)
 		State.CHASE, State.ORBIT:
 			if tgt == null:
-				_enter(State.IDLE)
+				_enter(State.ALERT if senses.has_memory() and not _relentless else State.IDLE)
 			else:
 				var atk := _choose_attack(dist) if _think <= 0.0 else {}
 				if not atk.is_empty() and _request_token():
@@ -618,6 +740,10 @@ func _physics_process(real_delta: float) -> void:
 
 
 func _start_attack(atk: Dictionary, tgt: Node3D) -> void:
+	var w := Difficulty.value("windup")
+	if not is_equal_approx(w, 1.0):
+		atk = atk.duplicate()
+		atk.windup = float(atk.windup) * w
 	_atk = atk
 	_enter(State.WINDUP)
 	if animator and atk.has("anim"):
@@ -701,6 +827,20 @@ func _slam(at: Vector3, atk: Dictionary) -> void:
 			var hit := Hit.make(float(atk.damage) * damage_mult, Hit.Kind.HEAVY, self, dir.normalized() * 7.0, 0.6)
 			hit.point = n.global_position + Vector3.UP
 			n.call(&"take_hit", hit)
+
+
+func _nearest_ally() -> Enemy:
+	var best: Enemy = null
+	var bd := 14.0
+	for n in get_tree().get_nodes_in_group(&"enemy"):
+		var e := n as Enemy
+		if e == null or e == self or not e.is_alive():
+			continue
+		var d := e.global_position.distance_to(global_position)
+		if d < bd:
+			bd = d
+			best = e
+	return best
 
 
 func _separation() -> Vector3:
