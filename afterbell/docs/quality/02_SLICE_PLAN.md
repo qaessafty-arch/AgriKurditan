@@ -22,6 +22,25 @@ The project audit is `01_AUDIT.md`, with the Ascension audit in
 | Giant transformation (Stone Titan) | Rise, moves, Stability, cooldown, wall breaking | The body is the player rig with box plates | H |
 | 12 chapters | Generated arenas per world | Untextured white columns, black block towers, cone crystals | J |
 
+## Reference look (owner's four reference images)
+
+The owner sent four references: a swamp fight with a giant under low
+warm sun and snowy peaks; a candle-lit timber tavern; a ruins and
+lighthouse vista; and a Greek village of blue and white plaster, cobbled
+lanes, cypress, bougainvillea, stone stairs and snowy mountains behind.
+They set the target for the Aegean Isles slice:
+
+- Warm, low afternoon light with soft haze, and mountains with snow on the
+  horizon (done in F).
+- White plaster, blue shutters, cobbles and stone steps (B, already in
+  the houses and paths).
+- Dressing still to add in J where the kits allow: tall cypress (scaled
+  nature-kit trees), flowers and vines on walls.
+- A tavern interior needs interior meshes, candles and props that are not
+  in the kits on disk. It is listed as not feasible here rather than faked.
+- Photoreal scanned people and buildings are out of reach with the CC0
+  kits; the references set palette, light and layout, not fidelity.
+
 ## Milestones from here
 
 - **F: environment atmosphere.**

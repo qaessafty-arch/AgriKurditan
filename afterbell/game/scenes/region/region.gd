@@ -64,6 +64,8 @@ var weather_override := ""
 var _rain_audio: AudioStreamPlayer
 var _phase := ""
 var _hour_int := -1
+var _life_tick := 0.0
+var nav: NavigationRegion3D
 var _talking := false
 var _loot_rng := RandomNumberGenerator.new()
 var _timefx_until := 0
@@ -97,6 +99,7 @@ func _ready() -> void:
 
 	builder = RegionBuilder.new(data)
 	builder.build(self)
+	_bake_nav()
 	_place_npcs()
 	_place_urns()
 	_place_gate()
@@ -319,10 +322,53 @@ func _start_audio() -> void:
 # --------------------------------------------------------------------------
 # villagers and quests
 
+## Bakes a navigation mesh over the settlement and its fields from the
+## static collision (terrain heightmap, houses, benches), so villagers walk
+## round buildings instead of through them. About 40 ms on load.
+func _bake_nav() -> void:
+	var st: Dictionary = data.settlement
+	var half := float(st.radius) + 24.0
+	var c: Vector2 = st.center
+	var nm := NavigationMesh.new()
+	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nm.geometry_collision_mask = 1
+	nm.cell_size = 0.25
+	nm.cell_height = 0.2
+	nm.agent_radius = 0.5
+	nm.agent_height = 1.8
+	nm.agent_max_climb = 0.4
+	nm.agent_max_slope = 40.0
+	nm.filter_baking_aabb = AABB(Vector3(c.x - half, -20.0, c.y - half), Vector3(half * 2.0, 80.0, half * 2.0))
+	var src := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(nm, src, builder.body)
+	NavigationServer3D.bake_from_source_geometry_data(nm, src)
+	nav = NavigationRegion3D.new()
+	nav.name = "VillageNav"
+	nav.navigation_mesh = nm
+	add_child(nav)
+
+
 func _place_npcs() -> void:
+	var flame := DimensionBuilder._glow(Color(1.0, 0.6, 0.25), 6.0)
 	for id: String in data.npcs:
 		var n := NPC.create(id, data.npcs[id], builder.height_at)
+		var hs: Variant = NPC.home_spot(n.schedule)
+		var anchor: Vector2 = hs if hs != null else NPC.schedule_spot(n.schedule, 0.0)
+		var best := 1e9
+		for d: Array in builder.doors:
+			var dd := (d[0] as Vector2).distance_to(anchor)
+			if dd < best and (hs != null or dd < 10.0):
+				best = dd
+				n.home_door = d[1]
+				n.has_home = true
+		for b: Array in builder.benches:
+			for e: Array in n.schedule:
+				if e.size() > 2 and str(e[2]) == "sit" and Vector2((b[0] as Vector3).x, (b[0] as Vector3).z).distance_to(e[1]) < 0.5:
+					n.seat_facing = b[1]
 		add_child(n)
+		for e: Array in n.schedule:
+			if e.size() > 2 and str(e[2]) == "torch":
+				n.add_torch(flame)
 		n.settle(hour())
 		n.talked.connect(_talk)
 		npcs[id] = n
@@ -368,6 +414,39 @@ func _talk(n: NPC) -> void:
 	Campaign.save_to_disk()
 	_refresh_objective()
 	_refresh_markers()
+
+
+## What each villager sees: the player, the nearest hollow, the weather,
+## who is close by (to keep their distance) and who to talk with.
+func _update_villagers() -> void:
+	var enemies: Array[Vector3] = []
+	for e in get_tree().get_nodes_in_group(&"enemy"):
+		if e is Enemy and (e as Enemy).is_alive():
+			enemies.append((e as Node3D).global_position)
+	var raining := _weather == "rain"
+	var night := is_night()
+	var all: Array = npcs.values()
+	for n: NPC in all:
+		var threat: Variant = null
+		var td := NPC.THREAT_RANGE
+		for p in enemies:
+			var dd := p.distance_to(n.global_position)
+			if dd < td:
+				td = dd
+				threat = p
+		n.neighbours.clear()
+		n.neighbours.append(player.global_position)
+		n.partner = null
+		var pd := 5.0
+		for o: NPC in all:
+			if o == n or o.indoors:
+				continue
+			n.neighbours.append(o.global_position)
+			var od := o.global_position.distance_to(n.global_position)
+			if n.activity == "talk" and o.activity == "talk" and od < pd:
+				pd = od
+				n.partner = o
+		n.sense(player.global_position, threat, raining, night)
 
 
 func _ctx() -> Dictionary:
@@ -1216,6 +1295,10 @@ func _process(delta: float) -> void:
 	var w0 := Weather.wetness
 	if absf(Weather.step(_weather == "rain", delta) - w0) > 0.0 or Engine.get_process_frames() % 30 == 0:
 		builder.set_wetness(Weather.wetness)
+	_life_tick -= delta
+	if _life_tick <= 0.0 and player:
+		_life_tick = 0.25
+		_update_villagers()
 	_event_tick -= delta
 	if _event_tick <= 0.0 and player and not _talking:
 		_event_tick = 0.5

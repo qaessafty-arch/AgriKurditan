@@ -54,6 +54,8 @@ var _root: Control
 var _touch_controls: Array[TouchControl] = []
 var _prompt := ""
 var _toast_t := 0.0
+var _plate_text := {}            # plated Label -> text it was last fitted to
+var _plate_max := {}             # plated Label -> its maximum width
 var editing := false
 var sprint_on := false
 
@@ -85,6 +87,8 @@ func _ready() -> void:
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.modulate.a = 0.0
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for l: Label in [objective_label, shard_label, toast_label]:
+		l.add_theme_stylebox_override("normal", backing_plate())
 
 	joystick = TouchJoystick.new()
 	joystick.layout_id = "joystick"
@@ -157,6 +161,34 @@ func _on_slots() -> void:
 		b.queue_redraw()
 	if is_inside_tree():
 		_layout()
+
+
+## A dark, soft-edged plate behind HUD text so it stays readable over
+## bright sky, sea glare or snow.
+static func backing_plate() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.03, 0.035, 0.05, 0.5)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 5
+	sb.anti_aliasing = true
+	return sb
+
+
+## Shrinks a plated label to its text (no wide empty plate), within `max_w`;
+## `centre_x` keeps centred labels (toasts) centred. Empty text hides it.
+func fit_plate(l: Label, max_w: float, centre_x := NAN) -> void:
+	_plate_text[l] = l.text
+	var font := l.get_theme_font(&"font")
+	var fs := l.get_theme_font_size(&"font_size")
+	var inner := max_w - 24.0
+	var w := font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, inner, fs).x if l.text != "" else 0.0
+	l.size = Vector2(minf(max_w, ceilf(w) + 28.0), 0)
+	if not is_nan(centre_x):
+		l.position.x = centre_x - l.size.x * 0.5
+	l.self_modulate.a = 1.0 if l.text != "" else 0.0
 
 
 func _make_label(size: int, color: Color) -> Label:
@@ -298,6 +330,10 @@ func _layout() -> void:
 	toast_label.size = Vector2(sr.size.x - 80, 90)
 	toast_label.position.x = sr.position.x + 40
 	prompt_label.visible = not touch and _prompt != ""
+	_plate_max[objective_label] = objective_label.size.x
+	_plate_max[shard_label] = minf(560.0, sr.size.x - 40.0)
+	_plate_max[toast_label] = toast_label.size.x
+	_plate_text.clear()
 	if edit_overlay:
 		edit_overlay.position = Vector2(sr.get_center().x - 200, sr.position.y + 24)
 
@@ -473,6 +509,9 @@ func _show_titan_controls(giant: bool) -> void:
 
 func _process(delta: float) -> void:
 	_update_titan()
+	for l: Label in _plate_max:
+		if _plate_text.get(l, null) != l.text:
+			fit_plate(l, _plate_max[l], Screen.safe_rect().get_center().x if l == toast_label else NAN)
 	if _toast_t > 0.0:
 		_toast_t -= delta
 		if _toast_t < 0.4:
