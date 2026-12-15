@@ -29,7 +29,11 @@ const VISIBLE_SKIN_BONES := ["Head", "neck_01", "hand_l", "hand_r", "thumb_01_l"
 	"pinky_01_l", "pinky_02_l", "pinky_03_l", "pinky_01_r", "pinky_02_r", "pinky_03_r"]
 
 const LOOPING := [&"Idle", &"Walk", &"Jog_Fwd", &"Sprint", &"Jump", &"Crouch_Idle", &"Crouch_Fwd",
-	&"Spell_Simple_Idle", &"Idle_Talking", &"Sitting_Idle", &"Swim_Fwd", &"Swim_Idle", &"Sword_Idle", &"Push"]
+	&"Spell_Simple_Idle", &"Idle_Talking", &"Sitting_Idle", &"Swim_Fwd", &"Swim_Idle", &"Sword_Idle", &"Push",
+	&"Fixing_Kneeling", &"Idle_Torch", &"Sitting_Talking"]
+
+const NEAR_FADE_START := 1.35   # camera this close to the body starts the fade
+const NEAR_FADE_END := 0.6      # and this close hides the body
 
 static var _anim_cache: AnimationLibrary
 static var _trimmed_body_cache: Dictionary = {}
@@ -68,6 +72,8 @@ var throttle_range := 18.0
 var far := false
 var shadowed := true
 var _lod_t := 0.0
+var _cam_d := 100.0
+var _faded := 0.0
 var _anim_acc := 0.0
 var _anim_frame := 0
 var _tree: AnimationMixer
@@ -81,14 +87,24 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	_lod_t -= delta
+	if _lod_t <= 0.0 and cam:
+		_lod_t = 0.25
+		_cam_d = cam.global_position.distance_to(global_position)
+		if distance_lod:
+			apply_distance(_cam_d)
+	# Near-camera fade: a camera pushed into someone by a wall would fill
+	# the screen with the inside of their head. Checked every frame only
+	# when the camera is already close.
+	if cam and (_cam_d < 3.5 or _faded > 0.0):
+		# distance to the body's centre line, feet to crown
+		var cp := cam.global_position
+		var y := clampf(cp.y - global_position.y, 0.3, 1.7)
+		var d := cp.distance_to(Vector3(global_position.x, global_position.y + y, global_position.z))
+		set_near_fade(clampf((NEAR_FADE_START - d) / (NEAR_FADE_START - NEAR_FADE_END), 0.0, 1.0))
 	if not distance_lod:
 		return
-	_lod_t -= delta
-	if _lod_t <= 0.0:
-		_lod_t = 0.25
-		var cam := get_viewport().get_camera_3d()
-		if cam:
-			apply_distance(cam.global_position.distance_to(global_position))
 	if far and _tree:
 		_anim_acc += delta
 		_anim_frame += 1
@@ -96,6 +112,23 @@ func _process(delta: float) -> void:
 			_tree.advance(_anim_acc)
 			_anim_acc = 0.0
 			_anim_frame = 0
+
+
+## Fades the body (0 = solid, 1 = gone) when the camera is inside it.
+## The skin and outfit materials are opaque (alpha would cost a sorted
+## pass for every character), so past the halfway mark the body is simply
+## hidden; below it, it stays solid.
+func set_near_fade(f: float) -> void:
+	if absf(f - _faded) < 0.02 and not (f == 0.0 and _faded != 0.0):
+		return
+	_faded = f
+	if skeleton == null:
+		return
+	for m in skeleton.get_children():
+		if m is MeshInstance3D:
+			(m as MeshInstance3D).visible = f < 0.5
+		elif m is BoneAttachment3D:
+			(m as Node3D).visible = f < 0.5
 
 
 ## Sets shadow casting and animation rate for a camera distance.

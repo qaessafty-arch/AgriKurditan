@@ -403,3 +403,99 @@ All are inside the mid budget.
 - The horizon ridges are flat-shaded low-poly shapes. Up close they would
   read as geometry; at 260 m and more, in haze, they read as distant
   peaks.
+
+
+## Milestone G: living village, HUD plates, near-camera hide
+
+Date: 2026-12-15.
+
+**What changed**
+
+- **Navigation mesh** (`Region._bake_nav`). On load the region bakes a
+  `NavigationMesh` from its static collision (terrain heightmap, houses,
+  benches) over the settlement and its fields, with
+  `NavigationServer3D.parse_source_geometry_data` and
+  `bake_from_source_geometry_data`. It takes about 40 ms and gives about
+  1,250 polygons in the Greek village. Villagers ask the server for a
+  route (`map_get_path`) and follow it, so they walk round houses instead
+  of through them. The map syncs a few frames after load; until then a
+  villager walks straight and asks again every 10 physics frames.
+- **Activities in the schedules** (`region_data.gd`, `world/npc.gd`). Each
+  schedule entry now carries what the villager does there:
+  - `pray`: kneels at the shrine (`Fixing_Kneeling`).
+  - `tend`: crouches in the field (`Crouch_Idle`), now and then kneels.
+  - `work`: stands at the forge or the chart table and reaches and lifts
+    (`Interact`, `PickUp_Table`) every few seconds.
+  - `talk`: pairs up with the nearest villager also at `talk` within 5 m;
+    they face each other and play `Idle_Talking`.
+  - `sit`: sits on a stone bench the builder now places at that spot,
+    facing into the square (`Sitting_Idle`).
+  - `patrol`: the watch captain walks a 5 m loop of four points with
+    pauses.
+  - `torch`: holds a torch at night (`Idle_Torch`); the torch is a stick,
+    a flame and a warm light on the right hand bone.
+  - `home`: walks to the door of the nearest house and goes in (hidden,
+    not talkable). Someone showing a quest marker is never hidden; setting
+    a marker brings them back out.
+  - `PlayerAnimator.set_idle()` swaps the clip held when standing still.
+- **Reactions** (`Region._update_villagers`, four times a second).
+  - Greeting: within 3.5 m of a villager standing still, they turn (if
+    their activity allows) and a line appears over their head. Once per
+    visit; it resets when the player is 8 m away. Day and night lines
+    are written per villager.
+  - Rain: anyone outdoors walks home, and comes back out when it stops.
+  - Hollows: a living enemy within 16 m makes them shout and run (4.2 m/s,
+    jog clip) to their door. They stay in until 8 s after the last
+    threat.
+  - Personal space: walkers sidestep other villagers and the player
+    within 0.9 m.
+- **Echo Realm villagers** got the same activities and greetings.
+- **HUD backing plates** (`HUD.backing_plate`, `HUD.fit_plate`). The
+  objective, clock and toast lines sit on a dark, rounded, half-opaque
+  plate fitted to the text width (short text, short plate), so they read
+  over bright sky and sea glare.
+- **Camera inside a character** (`CharacterModel.set_near_fade`). When the
+  spring arm is pushed within about 1 m of a body (the player against a
+  pillar, a villager walking past), that body is hidden until the camera
+  moves away. The materials are opaque, so a partial fade did not render;
+  hiding is what is done.
+
+**Tests**: `tests/unit/test_zz_village_life.gd` has 10 tests:
+- the navmesh is baked, the shepherd's path home never cuts a house, and
+  every villager but the priestess has a door
+- activities set the held pose (kneel, crouch, patrol)
+- two villagers pair up to talk at noon
+- the shepherd sits on the bench, facing out
+- the smith walks home through the village without crossing a wall,
+  goes in, can't be talked to, and comes out when given a marker
+- greetings fire once per visit and again after leaving and returning
+- rain sends villagers to their doors
+- a hollow nearby makes them run with a shout
+- bodies hide and reappear with the camera distance
+- HUD plates fit short and long text
+
+Full suite: 207 tests, 0 failed, no script errors.
+
+**Measured** (1280×720, mid quality)
+
+| View | Draws | Triangles |
+|---|---|---|
+| Village day (was 239) | 261 | 291k |
+| Olive grove incursion (was 286) | 282 | 480k |
+
+The village view has more villagers in frame at their activity spots and
+the new bench; both stay inside the mid budget of 300.
+
+**Screenshots**: `after/village_noon.jpg` (villagers talking at the shrine,
+HUD plates), `after/village_bench.jpg` (the shepherd on his bench at
+dusk), `after/camera_inside_before.jpg` and `after/camera_inside_after.jpg`
+(the camera pushed against the player by a temple pillar).
+
+**Not done or known limits**
+- Avoidance is a simple sidestep, not RVO. `NavigationAgent3D` avoidance
+  was not used, to keep movement deterministic for the tests.
+- Villagers going inside are hidden at the door; there are no interiors.
+- Barks are text only; there is no recorded or synthesized speech.
+- Kneeling at the shrine uses the kit's `Fixing_Kneeling` clip; there is
+  no dedicated prayer animation.
+- The torch flame is a lit sphere, not a particle fire.

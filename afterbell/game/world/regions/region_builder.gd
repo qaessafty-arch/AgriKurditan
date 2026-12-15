@@ -24,6 +24,11 @@ var sea_material: ShaderMaterial
 var horizon_material: ShaderMaterial
 ## Dry albedo colour and roughness of the built materials, for wetness.
 var _dry := {}
+## One entry per house: [Vector2 house centre, Vector3 point just outside
+## its door]. Villagers walk to these to go home.
+var doors: Array = []
+## Benches placed for villagers' "sit" activities: [Vector3 seat, Vector3 facing].
+var benches: Array = []
 
 
 func _init(p_data: Dictionary) -> void:
@@ -103,6 +108,7 @@ func build(parent: Node3D) -> Node3D:
 	kit.set_scale(&"floor", 2.6)
 	for h: Array in data.houses:
 		_house(kit, h[0], float(h[1]))
+	_benches(kit)
 	match str(data.get("kit", "greece")):
 		"echo":
 			_lighthouse(kit, data.lighthouse)
@@ -397,6 +403,34 @@ func _house(kit: MeshKit, at: Vector2, yaw: float) -> void:
 		kit.block(&"door", door_c, Vector3(1.1, 2.0, 0.08))
 	_box_collider(base + Vector3(0, sz.y * 0.5, 0), sz)
 	_house_details(kit, base, sz, to, door_c)
+	var dn := (door_c - base) * Vector3(1, 0, 1)
+	dn = Vector3(signf(dn.x), 0, 0) if absf(dn.x) > absf(dn.z) else Vector3(0, 0, signf(dn.z))
+	var outside := door_c + dn * 1.1
+	outside.y = height_at(outside.x, outside.z)
+	doors.append([at, outside])
+
+
+## A plain stone bench at each spot a villager's schedule says they sit,
+## its back to the settlement edge so the sitter looks into the square.
+func _benches(kit: MeshKit) -> void:
+	for id: String in data.get("npcs", {}):
+		for e: Array in data.npcs[id].schedule:
+			if e.size() < 3 or str(e[2]) != "sit":
+				continue
+			var at: Vector2 = e[1]
+			var face2 := (-at).normalized() if at.length() > 0.5 else Vector2(0, 1)
+			var face := Vector3(face2.x, 0, face2.y)
+			var seat := ground(at)
+			var side := Vector3(face.z, 0, -face.x)
+			var along_x := absf(side.x) > absf(side.z)
+			var sz := Vector3(1.8, 0.42, 0.55) if along_x else Vector3(0.55, 0.42, 1.8)
+			var c := seat - face * 0.12
+			kit.block(&"stone", c + Vector3(0, 0.32, 0), sz * Vector3(1, 0, 1) + Vector3(0, 0.12, 0))
+			for sg: float in [-0.65, 0.65]:
+				var leg := Vector3(0.22, 0.34, 0.45) if along_x else Vector3(0.45, 0.34, 0.22)
+				kit.block(&"stone", c + side * sg, leg)
+			_box_collider(c + Vector3(0, 0.22, 0), sz)
+			benches.append([seat, face])
 
 
 ## Stone plinth, a cornice, shuttered windows with sills and lintels on

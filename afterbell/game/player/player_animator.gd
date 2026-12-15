@@ -93,6 +93,17 @@ func setup(m: CharacterModel) -> void:
 	tree.set("parameters/air/transition_request", "ground")
 
 
+## Swaps the clip held when standing still (villager activities: kneeling,
+## sitting, holding a torch). The blend space keeps its other points.
+func set_idle(anim: StringName) -> void:
+	if tree == null:
+		return
+	var loco := (tree.tree_root as AnimationNodeBlendTree).get_node(&"loco") as AnimationNodeBlendSpace1D
+	var a := loco.get_blend_point_node(0) as AnimationNodeAnimation
+	if a.animation != anim:
+		a.animation = anim
+
+
 func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> void:
 	if tree == null:
 		return
