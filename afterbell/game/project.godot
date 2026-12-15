@@ -58,3 +58,10 @@ lights_and_shadows/positional_shadow/soft_shadow_filter_quality=1
 scaling_3d/mode=0
 scaling_3d/scale=0.8
 environment/defaults/default_clear_color=Color(0.06, 0.06, 0.09, 1)
+
+[shader_globals]
+
+wetness={
+"type": "float",
+"value": 0.0
+}

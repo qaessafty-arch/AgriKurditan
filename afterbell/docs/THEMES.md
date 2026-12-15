@@ -22,11 +22,13 @@ cannot drift apart.
 | Dimension | Status | Accent |
 |---|---|---|
 | Academy | built | sky blue `58c8ff` |
-| Echo Realm, Lost Garden, Shattered Halls, Forgotten Underground, City Without Sun, Crimson Frontier, Silent Archive, Mirror Kingdom, Storm Above, First Gate, Curator's Domain | built (Chapters 2-12, generated; see CHAPTERS.md) | see registry |
+| Echo Realm (near shore) | built (Chapter 1, AcademyBuilder's Veil variant) | violet `9a86e6` |
+| Mesopotamia, Greece, Egypt, Norse, Persia, Celtic, Japan, China, Maya, Slavic | built (Chapters 2-11, generated; see CHAPTERS.md) | see registry |
+| First Gate | built (Chapter 12, generated) | red ink `c8302a` |
 
 Each dimension's sky, fog, sun, props, weather and ambience live in
-`world/dimension_styles.gd`. The Silent Archive is the editorial world: black
-shelves, white pages and red ink. None of the colours have been reviewed on a
+`world/dimension_styles.gd`. The First Gate is the editorial world: the
+Curator's archive in black, ivory and red ink. None of the colours have been reviewed on a
 device yet.
 
 ## Screens and what they do

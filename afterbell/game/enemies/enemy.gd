@@ -15,7 +15,7 @@ extends CharacterBody3D
 signal died(enemy: Enemy)
 signal damaged(enemy: Enemy, hit: Hit)
 
-enum State { IDLE, CHASE, ORBIT, WINDUP, STRIKE, RECOVER, STAGGER, DEAD }
+enum State { IDLE, CHASE, ORBIT, WINDUP, STRIKE, RECOVER, STAGGER, DEAD, GUARD }
 
 const GRAVITY := 22.0
 const ACCEL := 14.0
@@ -24,16 +24,16 @@ const BURN_DPS := 7.0
 const BLEED_DPS := 5.0
 
 const ARCHETYPES := {
-	"grunt": {"health": 70.0, "speed": 3.4, "scale": 1.05, "xp": 12, "poise": false, "token": true,
+	"grunt": {"health": 70.0, "speed": 3.4, "scale": 1.05, "xp": 12, "poise": false, "token": true, "guard": 0.35,
 		"attacks": [{"kind": "melee", "range": 1.8, "windup": 0.6, "hit_t": 0.14, "time": 0.45, "recover": 0.7, "damage": 14.0, "reach": 1.7, "arc": 90.0, "anim": &"Punch_Cross"}]},
 	"caster": {"health": 55.0, "speed": 2.6, "scale": 1.0, "xp": 16, "poise": false, "token": true, "keep_away": 7.0,
 		"attacks": [{"kind": "bolt", "range": 11.0, "windup": 0.8, "hit_t": 0.1, "time": 0.4, "recover": 1.1, "damage": 12.0, "speed": 11.0, "anim": &"Spell_Simple_Shoot"}]},
-	"brute": {"health": 220.0, "speed": 2.4, "scale": 1.5, "xp": 40, "poise": true, "token": true,
+	"brute": {"health": 220.0, "speed": 2.4, "scale": 1.5, "xp": 40, "poise": true, "token": true, "guard": 0.2,
 		"attacks": [{"kind": "slam", "range": 2.6, "windup": 1.0, "hit_t": 0.12, "time": 0.6, "recover": 1.2, "damage": 26.0, "radius": 2.8, "anim": &"Punch_Cross"},
 			{"kind": "melee", "range": 2.2, "windup": 0.55, "hit_t": 0.15, "time": 0.5, "recover": 0.9, "damage": 18.0, "reach": 2.3, "arc": 120.0, "anim": &"Punch_Jab"}]},
 	"swarm": {"health": 28.0, "speed": 5.2, "scale": 0.72, "xp": 6, "poise": false, "token": false,
 		"attacks": [{"kind": "melee", "range": 1.3, "windup": 0.35, "hit_t": 0.1, "time": 0.3, "recover": 0.6, "damage": 7.0, "reach": 1.3, "arc": 100.0, "anim": &"Punch_Jab"}]},
-	"stalker": {"health": 80.0, "speed": 4.2, "scale": 1.0, "xp": 20, "poise": false, "token": true, "cloak": true,
+	"stalker": {"health": 80.0, "speed": 4.2, "scale": 1.0, "xp": 20, "poise": false, "token": true, "cloak": true, "guard": 0.25,
 		"attacks": [{"kind": "lunge", "range": 5.5, "windup": 0.45, "hit_t": 0.0, "time": 0.45, "recover": 0.8, "damage": 18.0, "reach": 1.4, "speed": 13.0, "anim": &"Sword_Attack"}]},
 	"sentinel": {"health": 140.0, "speed": 0.0, "scale": 1.0, "xp": 24, "poise": true, "token": false, "construct": true,
 		"attacks": [{"kind": "volley", "range": 14.0, "windup": 0.9, "hit_t": 0.1, "time": 0.5, "recover": 1.6, "damage": 10.0, "speed": 10.0, "count": 3}]},
@@ -55,7 +55,36 @@ var facing := Vector3.BACK
 var model: CharacterModel
 var animator: PlayerAnimator
 var mat: ShaderMaterial
+## Humanoid hollows: `mat` holds the look's parameters (flash, charge,
+## dissolve, rim) and `_skins` are the per-texture materials drawn on the
+## outfit, which `_sync_look` keeps in step. Constructs draw `mat` itself.
+var _skins: Array[ShaderMaterial] = []
+var _synced := {}
+const SKIN_TINT := Color(0.3, 0.27, 0.4)
+const SKIN_SHADER := preload("res://shaders/hollow_skin.gdshader")
 var aggro_range := 12.0
+
+## Guarding (milestone D). After a light hit, an enemy with a "guard"
+## chance may raise a guard for GUARD_TIME: light hits from the front are
+## blocked (chip damage, the attacker is pushed back) until GUARD_HP of the
+## enemy's health has been soaked; a heavy hit, a Pulse or the soak running
+## out breaks it into a long stagger. Hits from behind always land. A guard
+## that holds ends in an immediate counter. -1 = the archetype's chance.
+signal guarded(enemy: Enemy, hit: Hit)
+signal guard_broken(enemy: Enemy)
+const GUARD_TIME := 1.6
+const GUARD_ARC := 150.0
+const GUARD_CHIP := 0.12
+const GUARD_HP := 0.3
+const GUARD_BREAK_STUN := 1.4
+const GUARD_COOLDOWN := 4.0
+const GUARD_COLOR := Color(0.55, 0.85, 1.0)
+var guard_chance := -1.0
+var _guard_hp := 0.0
+var _guard_cd := 0.0
+var _guard_next := false
+var _ward: MeshInstance3D
+var _ward_mat: StandardMaterial3D
 var status := {}                 # name -> seconds left
 var _def := {}
 var _atk := {}
@@ -113,9 +142,10 @@ func _ready() -> void:
 		model.outfit = "ranger"
 		model.hood_up = true
 		model.hair = ""
-		model.override_material = mat
 		model.scale = Vector3.ONE * s
 		add_child(model)
+		_skin_model()
+		_make_ward()
 		animator = PlayerAnimator.new()
 		animator.name = "Animator"
 		add_child(animator)
@@ -126,6 +156,129 @@ func _ready() -> void:
 	_orbit_dir = 1.0 if randf() < 0.5 else -1.0
 	if _def.get("cloak", false):
 		mat.set_shader_parameter("dissolve", 0.55)
+
+
+## The outfit's own textures, darkened and cooled so faces and gear read at
+## fighting distance, with the rim, telegraph and dissolve in one pass
+## (shaders/hollow_skin.gdshader). One material per distinct texture.
+func _skin_model() -> void:
+	var by_tex := {}
+	for m in model.skeleton.get_children():
+		if not m is MeshInstance3D:
+			continue
+		var mi := m as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var src := mi.get_active_material(i) as StandardMaterial3D
+			var key: Variant = src.albedo_texture if src else null
+			if not by_tex.has(key):
+				var sk := ShaderMaterial.new()
+				sk.shader = SKIN_SHADER
+				sk.set_shader_parameter("has_tex", key != null)
+				if key != null:
+					sk.set_shader_parameter("albedo_tex", key)
+				var t := SKIN_TINT * (src.albedo_color if src else Color.WHITE)
+				sk.set_shader_parameter("tint", Color(t.r, t.g, t.b))
+				by_tex[key] = sk
+				_skins.append(sk)
+			mi.set_surface_override_material(i, by_tex[key])
+	for p in ["flash", "charge", "dissolve", "guard"]:
+		mat.set_shader_parameter(p, 0.0)
+	_sync_look()
+
+
+## The guard's ward: a pale half-disc in front of the chest, shown only
+## while guarding, that flares when it stops a blow.
+func _make_ward() -> void:
+	_ward = MeshInstance3D.new()
+	_ward.name = "Ward"
+	_ward.mesh = Telegraph._fan_mesh(deg_to_rad(80.0))
+	_ward_mat = StandardMaterial3D.new()
+	_ward_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ward_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_ward_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_ward_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_ward_mat.albedo_color = Color(GUARD_COLOR, 0.3)
+	_ward.material_override = _ward_mat
+	_ward.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ward.rotation.x = -PI * 0.5
+	_ward.position = Vector3(0, 0.55, 0.42)
+	_ward.scale = Vector3.ONE * 0.95
+	_ward.visible = false
+	model.add_child(_ward)
+
+
+func _guard_chance() -> float:
+	return guard_chance if guard_chance >= 0.0 else float(_def.get("guard", 0.0))
+
+
+func is_guarding() -> bool:
+	return state == State.GUARD
+
+
+func _start_guard() -> void:
+	_release_token()
+	_enter(State.GUARD)
+	_guard_hp = max_health * GUARD_HP
+	_guard_cd = GUARD_COOLDOWN + GUARD_TIME
+	mat.set_shader_parameter("guard", 1.0)
+	if _ward:
+		_ward.visible = true
+		_ward_mat.albedo_color.a = 0.3
+	if animator:
+		animator.play_action(&"Spell_Simple_Idle", 0.7)
+	Sfx.play_at(&"sword_hit", global_position + Vector3.UP * 1.2, -8.0, 0.6)
+
+
+func _drop_guard() -> void:
+	mat.set_shader_parameter("guard", 0.0)
+	if _ward:
+		_ward.visible = false
+
+
+## A blow against a raised guard. Returns true when it was blocked.
+func _try_block(hit: Hit) -> bool:
+	var from := hit.source.global_position if is_instance_valid(hit.source) else hit.point
+	var to := from - global_position
+	to.y = 0.0
+	var front := to.length() < 0.05 or rad_to_deg(Vector3(facing.x, 0, facing.z).angle_to(to)) <= GUARD_ARC * 0.5
+	if not front:
+		_drop_guard()
+		return false   # from behind: lands as normal
+	if hit.kind != Hit.Kind.LIGHT or hit.amount >= _guard_hp:
+		_drop_guard()
+		status["stun"] = maxf(float(status.get("stun", 0.0)), GUARD_BREAK_STUN)
+		VFX.burst(get_parent(), global_position + Vector3.UP * 1.2 + facing * 0.5, GUARD_COLOR, 26, 4.0, 0.5)
+		Sfx.play_at(&"sword_hit", global_position + Vector3.UP * 1.2, 2.0, 0.5)
+		Events.camera_shake_requested.emit(0.25)
+		guard_broken.emit(self)
+		return false
+	_guard_hp -= hit.amount
+	var chip := hit.amount * GUARD_CHIP
+	health = maxf(1.0, health - chip)
+	Events.damage_number.emit(hit.point, chip, false, Color(0.6, 0.8, 1.0))
+	if _ward:
+		_ward_mat.albedo_color.a = 0.9
+	VFX.burst(get_parent(), global_position + Vector3.UP * 1.2 + facing * 0.55, GUARD_COLOR, 10, 2.5, 0.25)
+	Sfx.play_at(&"sword_hit", global_position + Vector3.UP * 1.2, -2.0, 0.75)
+	_knock = -to.normalized() * 1.2
+	if is_instance_valid(hit.source) and hit.source is CharacterBody3D:
+		(hit.source as CharacterBody3D).velocity += to.normalized() * 3.5
+	Events.haptic_requested.emit("light")
+	guarded.emit(self, hit)
+	return true
+
+
+## Copies changed look parameters from `mat` to the outfit materials.
+func _sync_look() -> void:
+	if _skins.is_empty():
+		return
+	for p in ["flash", "charge", "dissolve", "rim", "base", "charge_color", "guard"]:
+		var v: Variant = mat.get_shader_parameter(p)
+		if v == null or _synced.get(p) == v:
+			continue
+		_synced[p] = v
+		for sk in _skins:
+			sk.set_shader_parameter(p, v)
 
 
 func _build_construct() -> void:
@@ -194,6 +347,8 @@ func health_fraction() -> float:
 func take_hit(hit: Hit) -> bool:
 	if state == State.DEAD:
 		return false
+	if state == State.GUARD and _try_block(hit):
+		return false
 	health = maxf(0.0, health - hit.amount)
 	_flash = 1.0
 	Events.damage_number.emit(hit.point, hit.amount, hit.crit, Color(1.0, 0.85, 0.4) if hit.crit else Color.WHITE)
@@ -213,8 +368,13 @@ func take_hit(hit: Hit) -> bool:
 func _on_damaged(hit: Hit) -> void:
 	var poised: bool = _def.get("poise", false) and hit.kind == Hit.Kind.LIGHT and float(status.get("stun", 0.0)) <= 0.0
 	Sfx.play_at(&"hollow_hurt", global_position + Vector3.UP, -4.0, randf_range(0.9, 1.15) / sqrt(float(_def.scale)))
+	var will_guard := hit.kind == Hit.Kind.LIGHT and state != State.GUARD and _guard_cd <= 0.0 \
+		and float(status.get("stun", 0.0)) <= 0.0 and randf() < _guard_chance()
 	if poised:
+		if will_guard:
+			_start_guard()
 		return
+	_guard_next = will_guard
 	_release_token()
 	_knock = hit.knockback / float(_def.scale)
 	_enter(State.STAGGER)
@@ -244,6 +404,8 @@ func _target() -> Node3D:
 
 
 func _enter(s: State) -> void:
+	if state == State.GUARD and s != State.GUARD:
+		_drop_guard()
 	state = s
 	_t = 0.0
 	_hit_done = false
@@ -313,6 +475,7 @@ func _physics_process(real_delta: float) -> void:
 		if not is_on_floor():
 			velocity.y -= GRAVITY * real_delta
 		move_and_slide()
+		_sync_look()
 		return
 	_t += delta
 	_tick_status(delta)
@@ -330,6 +493,7 @@ func _physics_process(real_delta: float) -> void:
 	var want := Vector3.ZERO
 	var spd := _speed()
 	_think -= delta
+	_guard_cd = maxf(0.0, _guard_cd - delta)
 	var stunned := float(status.get("stun", 0.0)) > 0.0
 	if stunned and state not in [State.STAGGER]:
 		_release_token()
@@ -397,7 +561,25 @@ func _physics_process(real_delta: float) -> void:
 				_enter(State.CHASE)
 		State.STAGGER:
 			if _t >= 0.0 and not stunned:
-				_enter(State.CHASE)
+				if _guard_next:
+					_guard_next = false
+					_start_guard()
+				else:
+					_enter(State.CHASE)
+		State.GUARD:
+			# Hold the line: face the target, give a little ground, then
+			# counter at once if it is in reach.
+			if tgt and dist > 0.05:
+				facing = facing.slerp(to.normalized(), clampf(12.0 * delta, 0, 1)).normalized()
+				want = -to.normalized() * spd * 0.15
+			if _ward:
+				_ward_mat.albedo_color.a = move_toward(_ward_mat.albedo_color.a, 0.3, delta * 2.0)
+			if _t >= GUARD_TIME:
+				var atk := _choose_attack(dist) if tgt else {}
+				if not atk.is_empty() and _request_token():
+					_start_attack(atk, tgt)
+				else:
+					_enter(State.CHASE)
 	if float(_def.speed) <= 0.0:
 		want = Vector3.ZERO
 	want += _separation() * 1.5
@@ -426,6 +608,7 @@ func _physics_process(real_delta: float) -> void:
 		var vis := 0.0 if dist < 5.0 or state in [State.WINDUP, State.STRIKE, State.STAGGER] else 0.55
 		var cur: float = mat.get_shader_parameter("dissolve")
 		mat.set_shader_parameter("dissolve", move_toward(cur, vis, real_delta * 1.5))
+	_sync_look()
 	if global_position.y < -14.0:
 		global_position = home
 		velocity = Vector3.ZERO
@@ -446,6 +629,17 @@ func _on_windup(atk: Dictionary, tgt: Node3D) -> void:
 		_slam_at = global_position + facing * 1.2 if tgt == null else tgt.global_position
 		var r: float = atk.radius
 		Telegraph.spawn(get_parent(), _slam_at, r, float(atk.windup) / time_scale + float(atk.hit_t), Color(1.0, 0.35, 0.2))
+	elif atk.kind == "melee" or atk.kind == "lunge":
+		# The swing's reach and arc on the ground, turning with the enemy
+		# while it tracks the player, so the safe side is readable.
+		# Same reach as the hit test in _strike_melee (scaled by sqrt(scale)).
+		var reach: float = float(atk.get("reach", 1.7)) * float(_def.scale) ** 0.5 + 0.35
+		var arc: float = float(atk.get("arc", 90.0))
+		if atk.kind == "lunge":
+			reach = float(atk.range) + 0.5
+			arc = 22.0
+		Telegraph.spawn_arc(get_parent(), global_position, facing, reach, arc,
+			float(atk.windup) / time_scale + float(atk.hit_t), Color(1.0, 0.4, 0.2), self)
 
 
 func _after_recover() -> void:

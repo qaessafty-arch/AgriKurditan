@@ -16,6 +16,11 @@ signal pause_pressed
 signal sprint_toggled(on: bool)
 
 const ROTATION_INPUT_BLOCK_MS := 350
+## Layout id -> Icons name. Interact keeps a text label (it names the
+## action: TALK, OPEN, READ).
+const ICONS := {"sprint": "sprint", "dodge": "dodge", "blink": "blink", "jump": "jump",
+	"attack": "strike", "power": "pulse", "guard": "guard", "lock": "lock", "power2": "spark",
+	"ult": "toll", "titan": "titan", "pause": "pause"}
 
 var joystick: TouchJoystick
 var look: TouchLookArea
@@ -28,8 +33,13 @@ var btn_pause: TouchButton
 var btn_attack: TouchButton
 var btn_power: TouchButton
 var btn_lock: TouchButton
+var btn_guard: TouchButton
 var btn_power2: TouchButton
 var btn_ult: TouchButton
+var btn_titan: TouchButton
+var titan_bar: TitanBar
+var titan: TitanController           # bound by the scene (bind_titan)
+var _giant_shown := false
 var boss_bar: BossBar
 var xp_bar: XPBar
 var dialogue: DialogueBox
@@ -44,6 +54,8 @@ var _root: Control
 var _touch_controls: Array[TouchControl] = []
 var _prompt := ""
 var _toast_t := 0.0
+var _plate_text := {}            # plated Label -> text it was last fitted to
+var _plate_max := {}             # plated Label -> its maximum width
 var editing := false
 var sprint_on := false
 
@@ -75,6 +87,8 @@ func _ready() -> void:
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.modulate.a = 0.0
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for l: Label in [objective_label, shard_label, toast_label]:
+		l.add_theme_stylebox_override("normal", backing_plate())
 
 	joystick = TouchJoystick.new()
 	joystick.layout_id = "joystick"
@@ -88,13 +102,17 @@ func _ready() -> void:
 	btn_interact = _button("interact", InputActions.INTERACT, "tap", "", Color("b07a2a"))
 	btn_attack = _button("attack", InputActions.ATTACK, "tap", "STRIKE", Color("b0463a"))
 	btn_power = _button("power", InputActions.POWER, "tap", "PULSE", Color("7a4fd0"))
+	btn_guard = _button("guard", InputActions.GUARD, "tap", "GUARD", Color("4a6a8a"))
 	btn_lock = _button("lock", InputActions.LOCK, "tap", "LOCK", Color("3a3a50"))
 	btn_power2 = _button("power2", InputActions.POWER2, "tap", "", Color("4f7fd0"))
 	btn_ult = _button("ult", InputActions.ULT, "tap", "TOLL", Color("c89a3a"))
-	btn_pause = _button("pause", &"", "tap", "II", Color("2a2a3a"))
+	# Titan: hold to rise (the press/release reach TitanController through
+	# the input action, which times the hold).
+	btn_titan = _button("titan", InputActions.TITAN, "tap", "TITAN", Color("a07a3a"))
+	btn_pause = _button("pause", &"", "tap", "", Color("2a2a3a"))
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_power, btn_lock, btn_power2, btn_ult, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
@@ -106,6 +124,8 @@ func _ready() -> void:
 	_root.add_child(xp_bar)
 	dialogue = DialogueBox.new()
 	_root.add_child(dialogue)
+	titan_bar = TitanBar.new()
+	_root.add_child(titan_bar)
 	_build_edit_overlay()
 	Events.boss_changed.connect(boss_bar.show_boss)
 	Events.power_slots_changed.connect(_on_slots)
@@ -143,6 +163,34 @@ func _on_slots() -> void:
 		_layout()
 
 
+## A dark, soft-edged plate behind HUD text so it stays readable over
+## bright sky, sea glare or snow.
+static func backing_plate() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.03, 0.035, 0.05, 0.5)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 5
+	sb.anti_aliasing = true
+	return sb
+
+
+## Shrinks a plated label to its text (no wide empty plate), within `max_w`;
+## `centre_x` keeps centred labels (toasts) centred. Empty text hides it.
+func fit_plate(l: Label, max_w: float, centre_x := NAN) -> void:
+	_plate_text[l] = l.text
+	var font := l.get_theme_font(&"font")
+	var fs := l.get_theme_font_size(&"font_size")
+	var inner := max_w - 24.0
+	var w := font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, inner, fs).x if l.text != "" else 0.0
+	l.size = Vector2(minf(max_w, ceilf(w) + 28.0), 0)
+	if not is_nan(centre_x):
+		l.position.x = centre_x - l.size.x * 0.5
+	l.self_modulate.a = 1.0 if l.text != "" else 0.0
+
+
 func _make_label(size: int, color: Color) -> Label:
 	var l := UITheme.label("", size, color)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
@@ -159,6 +207,7 @@ func _button(id: String, action: StringName, mode: String, text: String, accent:
 	b.mode = mode
 	b.text = text
 	b.accent = accent
+	b.icon_name = ICONS.get(id, "")
 	return b
 
 
@@ -184,8 +233,10 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 			"power": [a + Vector2(40, -265) * s, 44.0 * s],
 			"interact": [a + Vector2(-205, -225) * s, 52.0 * s],
 			"lock": [a + Vector2(40, -360) * s, 38.0 * s],
+			"guard": [a + Vector2(-270, 110) * s, 44.0 * s],
 			"power2": [a + Vector2(-60, -300) * s, 42.0 * s],
 			"ult": [a + Vector2(-150, -370) * s, 40.0 * s],
+			"titan": [a + Vector2(-255, -335) * s, 42.0 * s],
 			"sprint": [j + Vector2(-20, -185) * s, 42.0 * s],
 			"pause": [Vector2(sr.end.x - 52, sr.position.y + 56), 36.0],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
@@ -202,8 +253,10 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 			"power": [a + Vector2(52, -190) * s, 42.0 * s],
 			"interact": [a + Vector2(-210, -215) * s, 48.0 * s],
 			"lock": [a + Vector2(-290, -80) * s, 36.0 * s],
+			"guard": [a + Vector2(-300, 40) * s, 44.0 * s],
 			"power2": [a + Vector2(52, -290) * s, 40.0 * s],
 			"ult": [a + Vector2(-60, -280) * s, 40.0 * s],
+			"titan": [a + Vector2(-195, -322) * s, 42.0 * s],
 			"sprint": [j + Vector2(130, -140) * s, 42.0 * s],
 			"pause": [Vector2(sr.end.x - 50, sr.position.y + 50), 34.0],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.3, sr.size.x * 0.42, sr.size.y * 0.7),
@@ -234,8 +287,9 @@ func _layout() -> void:
 	for c in _touch_controls:
 		c.visible = touch or c == btn_pause
 	btn_interact.visible = touch and _prompt != "" or editing
-	btn_power2.visible = touch and (Campaign.slot_b != "" or editing)
+	btn_power2.visible = touch and (Campaign.slot_b != "" or editing or _giant_shown)
 	btn_ult.visible = touch and (Campaign.ultimate != "" or editing)
+	btn_titan.visible = touch and (not Campaign.titans.is_empty() or editing)
 	boss_bar.position = Vector2(sr.get_center().x - 300, sr.position.y + (110 if portrait else 18))
 	boss_bar.size = Vector2(600, 54)
 	look.visible = touch
@@ -259,6 +313,9 @@ func _layout() -> void:
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.22)
 	xp_bar.position = vitals.position + Vector2(0, 58)
 	xp_bar.size = Vector2(vitals.size.x, 10)
+	# below the clock line (and below the portrait boss bar)
+	titan_bar.position = Vector2(vitals.position.x, sr.position.y + (262.0 if portrait else 200.0))
+	titan_bar.size = Vector2(vitals.size.x, 62)
 	if portrait:
 		boss_bar.position = Vector2(sr.position.x + 20, sr.position.y + 190)
 		boss_bar.size = Vector2(sr.size.x - 40, 54)
@@ -273,6 +330,10 @@ func _layout() -> void:
 	toast_label.size = Vector2(sr.size.x - 80, 90)
 	toast_label.position.x = sr.position.x + 40
 	prompt_label.visible = not touch and _prompt != ""
+	_plate_max[objective_label] = objective_label.size.x
+	_plate_max[shard_label] = minf(560.0, sr.size.x - 40.0)
+	_plate_max[toast_label] = toast_label.size.x
+	_plate_text.clear()
 	if edit_overlay:
 		edit_overlay.position = Vector2(sr.get_center().x - 200, sr.position.y + 24)
 
@@ -347,6 +408,10 @@ func _on_ability_failed(id: StringName, reason: String) -> void:
 		toast("No target in view")
 		return
 	if id != &"blink":
+		if id == &"titan":
+			toast(reason)
+			Sfx.play_ui(&"fail", -8.0)
+			return
 		var why := {"energy": "Not enough energy", "no_target": "No enemy in reach", "charging": "The Toll is still charging",
 			"blocked": "Something is in the way", "no_blade": "Needs a blade", "empty": "No power in that slot", "air": "Needs solid ground"}
 		if why.has(reason):
@@ -378,7 +443,75 @@ func toast(text: String, seconds := 1.6) -> void:
 	toast_label.modulate.a = 1.0
 
 
+## Connects the Titan button and bar to the player's TitanController.
+func bind_titan(t: TitanController) -> void:
+	titan = t
+	t.reverted.connect(_on_titan_reverted)
+	_layout()
+
+
+func _on_titan_reverted(reason: String) -> void:
+	toast({"broken": "Stability broken", "time": "The stone falls away", "manual": "Titan released"}.get(reason, ""))
+
+
+## Button and bar state, refreshed every frame while a Titan is bound.
+func _update_titan() -> void:
+	if titan == null or not is_instance_valid(titan):
+		titan_bar.visible = false
+		return
+	var giant := titan.is_giant()
+	titan_bar.visible = giant
+	if giant != _giant_shown:
+		_show_titan_controls(giant)
+	if giant:
+		var f := titan.form
+		titan_bar.set_values(String(f.name).to_upper(), titan.time_left / float(f.duration),
+			titan.stability / maxf(1.0, titan.max_stability))
+	var err := titan.activation_error() if not giant else ""
+	var full_cd := float(titan.form.get("cooldown", 90.0))
+	var cd := titan.cooldown_left / full_cd if full_cd > 0.0 else 0.0
+	var txt := "REVERT" if titan.is_titan() else ("HOLD" if titan.hold_fraction() > 0.0 else "TITAN")
+	var dim := err != "" and not giant
+	if btn_titan.text != txt or not is_equal_approx(btn_titan.cooldown, cd) or btn_titan.dimmed != dim or btn_titan.active != giant:
+		btn_titan.text = txt
+		btn_titan.cooldown = cd
+		btn_titan.dimmed = dim
+		btn_titan.active = giant
+		btn_titan.queue_redraw()
+
+
+## While giant the right thumb's buttons become the Titan's moves; the
+## ones a Titan can't use fade out.
+func _show_titan_controls(giant: bool) -> void:
+	_giant_shown = giant
+	for b: TouchButton in [btn_jump, btn_dodge, btn_blink, btn_guard, btn_ult]:
+		b.modulate.a = 0.3 if giant else 1.0
+	if giant:
+		btn_attack.text = "PUNCH"
+		btn_power.text = "STOMP"
+		btn_power2.text = "BOULDER"
+		btn_attack.icon_name = "punch"
+		btn_power.icon_name = "stomp"
+		btn_power2.icon_name = "boulder"
+		btn_power2.visible = Settings.touch_controls_visible()
+		for b: TouchButton in [btn_attack, btn_power, btn_power2]:
+			b.accent = Color("a07a3a")
+			b.queue_redraw()
+	else:
+		btn_attack.text = "STRIKE"
+		btn_attack.icon_name = "strike"
+		btn_power.icon_name = "pulse"
+		btn_power2.icon_name = "spark"
+		btn_attack.accent = Color("b0463a")
+		btn_attack.queue_redraw()
+		_on_slots()
+
+
 func _process(delta: float) -> void:
+	_update_titan()
+	for l: Label in _plate_max:
+		if _plate_text.get(l, null) != l.text:
+			fit_plate(l, _plate_max[l], Screen.safe_rect().get_center().x if l == toast_label else NAN)
 	if _toast_t > 0.0:
 		_toast_t -= delta
 		if _toast_t < 0.4:

@@ -29,10 +29,16 @@ const VISIBLE_SKIN_BONES := ["Head", "neck_01", "hand_l", "hand_r", "thumb_01_l"
 	"pinky_01_l", "pinky_02_l", "pinky_03_l", "pinky_01_r", "pinky_02_r", "pinky_03_r"]
 
 const LOOPING := [&"Idle", &"Walk", &"Jog_Fwd", &"Sprint", &"Jump", &"Crouch_Idle", &"Crouch_Fwd",
-	&"Spell_Simple_Idle", &"Idle_Talking", &"Sitting_Idle", &"Swim_Fwd", &"Swim_Idle", &"Sword_Idle", &"Push"]
+	&"Spell_Simple_Idle", &"Idle_Talking", &"Sitting_Idle", &"Swim_Fwd", &"Swim_Idle", &"Sword_Idle", &"Push",
+	&"Fixing_Kneeling", &"Idle_Torch", &"Sitting_Talking"]
+
+const NEAR_FADE_START := 1.35   # camera this close to the body starts the fade
+const NEAR_FADE_END := 0.6      # and this close hides the body
 
 static var _anim_cache: AnimationLibrary
 static var _trimmed_body_cache: Dictionary = {}
+## Merged meshes and skins by look (see _merge_parts).
+static var _merged_cache: Dictionary = {}
 
 const OUTFIT_TEXTURES := {
 	"shadow": "res://assets/characters/outfit_ranger/T_Ranger_2_BaseColor.png",
@@ -47,14 +53,107 @@ const OUTFIT_TEXTURES := {
 @export var hair_color := Color(0.55, 0.16, 0.08)
 ## When set, replaces every surface's material (enemies, silhouettes).
 @export var override_material: Material
+## Merges the body, outfit and hair parts into one skinned mesh with one
+## surface per material and distance LODs (quality milestone E). Turn off
+## only for tools that need the separate parts.
+@export var merge := true
 
 var skeleton: Skeleton3D
 var anim_player: AnimationPlayer
 var _body_root: Node3D
 
+## Distance level of detail (quality milestone E), checked a few times a
+## second against the active camera. Beyond shadow_range the character
+## stops casting shadows; beyond throttle_range its animation is advanced
+## every third frame instead of every frame. Mesh LODs are automatic.
+@export var distance_lod := true
+var shadow_range := 24.0
+var throttle_range := 18.0
+var far := false
+var shadowed := true
+var _lod_t := 0.0
+var _cam_d := 100.0
+var _faded := 0.0
+var _anim_acc := 0.0
+var _anim_frame := 0
+var _tree: AnimationMixer
+
 
 func _ready() -> void:
 	build()
+	shadow_range = Settings.quality_value(18.0, 24.0, 32.0)
+	throttle_range = Settings.quality_value(14.0, 18.0, 26.0)
+	_lod_t = randf() * 0.25
+
+
+func _process(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	_lod_t -= delta
+	if _lod_t <= 0.0 and cam:
+		_lod_t = 0.25
+		_cam_d = cam.global_position.distance_to(global_position)
+		if distance_lod:
+			apply_distance(_cam_d)
+	# Near-camera fade: a camera pushed into someone by a wall would fill
+	# the screen with the inside of their head. Checked every frame only
+	# when the camera is already close.
+	if cam and (_cam_d < 3.5 or _faded > 0.0):
+		# distance to the body's centre line, feet to crown
+		var cp := cam.global_position
+		var y := clampf(cp.y - global_position.y, 0.3, 1.7)
+		var d := cp.distance_to(Vector3(global_position.x, global_position.y + y, global_position.z))
+		set_near_fade(clampf((NEAR_FADE_START - d) / (NEAR_FADE_START - NEAR_FADE_END), 0.0, 1.0))
+	if not distance_lod:
+		return
+	if far and _tree:
+		_anim_acc += delta
+		_anim_frame += 1
+		if _anim_frame >= 3:
+			_tree.advance(_anim_acc)
+			_anim_acc = 0.0
+			_anim_frame = 0
+
+
+## Fades the body (0 = solid, 1 = gone) when the camera is inside it.
+## The skin and outfit materials are opaque (alpha would cost a sorted
+## pass for every character), so past the halfway mark the body is simply
+## hidden; below it, it stays solid.
+func set_near_fade(f: float) -> void:
+	if absf(f - _faded) < 0.02 and not (f == 0.0 and _faded != 0.0):
+		return
+	_faded = f
+	if skeleton == null:
+		return
+	for m in skeleton.get_children():
+		if m is MeshInstance3D:
+			(m as MeshInstance3D).visible = f < 0.5
+		elif m is BoneAttachment3D:
+			(m as Node3D).visible = f < 0.5
+
+
+## Sets shadow casting and animation rate for a camera distance.
+func apply_distance(d: float) -> void:
+	var want_shadow := d < shadow_range
+	if want_shadow != shadowed:
+		shadowed = want_shadow
+		for m in skeleton.get_children():
+			if m is MeshInstance3D:
+				(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadowed \
+						else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var want_far := d > throttle_range
+	if want_far == far:
+		return
+	if _tree == null:
+		for c in _body_root.get_children():
+			if c is AnimationTree:
+				_tree = c
+		if _tree == null:
+			_tree = anim_player
+	far = want_far
+	_anim_acc = 0.0
+	_anim_frame = 0
+	_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if far \
+			else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 
 
 func build() -> void:
@@ -71,6 +170,8 @@ func build() -> void:
 	if HAIR.has(hair) and not hood_up:
 		for m in _attach_parts(HAIR[hair]):
 			_tint_hair(m)
+	if merge:
+		_merge_parts()
 	for m in skeleton.get_children():
 		if m is MeshInstance3D:
 			(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -80,6 +181,161 @@ func build() -> void:
 	anim_player.name = "AnimationPlayer"
 	_body_root.add_child(anim_player)
 	anim_player.add_animation_library(&"", animation_library())
+
+
+## Replaces the separate part meshes (13 draw calls for a hooded ranger)
+## with one mesh that has a surface per material (4 or 5 draw calls), and
+## adds LODs so characters far from the camera draw fewer triangles. Every
+## part is skinned to the same skeleton by bone name, so the binds are
+## merged by name and bind pose. The result is cached per look, so a crowd
+## of identical hollows pays the cost once.
+func _merge_parts() -> void:
+	var parts: Array[MeshInstance3D] = []
+	for c in skeleton.get_children():
+		if c is MeshInstance3D:
+			parts.append(c)
+	if parts.size() < 2:
+		return
+	var key := "%s|%s|%s|%s|%s" % [outfit, outfit_variant, hood_up, hair, hair_color.to_html()]
+	if not _merged_cache.has(key):
+		_merged_cache[key] = _build_merged(parts)
+	var entry: Array = _merged_cache[key]
+	for p in parts:
+		skeleton.remove_child(p)
+		p.free()
+	var mi := MeshInstance3D.new()
+	mi.name = "Merged"
+	mi.mesh = entry[0]
+	mi.skin = entry[1]
+	skeleton.add_child(mi)
+	mi.skeleton = NodePath("..")
+
+
+func _build_merged(parts: Array[MeshInstance3D]) -> Array:
+	var binds: Array = []
+	var bind_index := {}
+	var groups := {}
+	var order: Array = []
+	for p in parts:
+		if not p.visible or p.skin == null:
+			continue
+		var sk := p.skin
+		var remap := PackedInt32Array()
+		for b in sk.get_bind_count():
+			var bname := String(sk.get_bind_name(b))
+			if bname.is_empty():
+				bname = skeleton.get_bone_name(sk.get_bind_bone(b))
+			var pose := sk.get_bind_pose(b)
+			var k := bname + str(pose)
+			if not bind_index.has(k):
+				bind_index[k] = binds.size()
+				binds.append([bname, pose])
+			remap.append(bind_index[k])
+		for s in p.mesh.get_surface_count():
+			var mat := p.get_active_material(s)
+			if not groups.has(mat):
+				groups[mat] = []
+				order.append(mat)
+			(groups[mat] as Array).append([p.mesh.surface_get_arrays(s), remap])
+	var im := ImporterMesh.new()
+	for mat: Material in order:
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, _concat(groups[mat]), [], {}, mat)
+	im.generate_lods(60.0, 25.0, [])
+	var lods := PackedInt32Array()
+	for i in im.get_surface_count():
+		lods.append(im.get_surface_lod_count(i))
+	var skin := Skin.new()
+	for b in binds:
+		skin.add_named_bind(b[0], b[1])
+	return [im.get_mesh(), skin, lods]
+
+
+## LOD levels per surface of this character's merged mesh (tests, report).
+func merged_lod_counts() -> PackedInt32Array:
+	for k: String in _merged_cache:
+		var e: Array = _merged_cache[k]
+		for m in skeleton.get_children():
+			if m is MeshInstance3D and (m as MeshInstance3D).mesh == e[0]:
+				return e[2]
+	return PackedInt32Array()
+
+
+## Concatenates part surfaces that share a material. Channels some parts
+## lack are filled with neutral values; per-part extras (UV2, custom) are
+## dropped unless every part has them.
+static func _concat(list: Array) -> Array:
+	var has_color := false
+	var has_uv2 := true
+	for item in list:
+		var a: Array = item[0]
+		has_color = has_color or a[Mesh.ARRAY_COLOR] != null
+		has_uv2 = has_uv2 and a[Mesh.ARRAY_TEX_UV2] != null
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var tangents := PackedFloat32Array()
+	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var uv2s := PackedVector2Array()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	var indices := PackedInt32Array()
+	for item in list:
+		var a: Array = item[0]
+		var remap: PackedInt32Array = item[1]
+		var base := verts.size()
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var n := v.size()
+		verts.append_array(v)
+		normals.append_array(a[Mesh.ARRAY_NORMAL])
+		if a[Mesh.ARRAY_TANGENT] != null:
+			tangents.append_array(a[Mesh.ARRAY_TANGENT])
+		else:
+			var t := PackedFloat32Array([1.0, 0.0, 0.0, 1.0])
+			for i in n:
+				tangents.append_array(t)
+		if has_color:
+			if a[Mesh.ARRAY_COLOR] != null:
+				colors.append_array(a[Mesh.ARRAY_COLOR])
+			else:
+				var c := PackedColorArray()
+				c.resize(n)
+				c.fill(Color.WHITE)
+				colors.append_array(c)
+		if a[Mesh.ARRAY_TEX_UV] != null:
+			uvs.append_array(a[Mesh.ARRAY_TEX_UV])
+		else:
+			var z := PackedVector2Array()
+			z.resize(n)
+			uvs.append_array(z)
+		if has_uv2:
+			uv2s.append_array(a[Mesh.ARRAY_TEX_UV2])
+		var b: PackedInt32Array = a[Mesh.ARRAY_BONES]
+		var nb := b.size()
+		var off := bones.size()
+		bones.resize(off + nb)
+		for i in nb:
+			bones[off + i] = remap[b[i]]
+		weights.append_array(a[Mesh.ARRAY_WEIGHTS])
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var ni := idx.size()
+		var io := indices.size()
+		indices.resize(io + ni)
+		for i in ni:
+			indices[io + i] = idx[i] + base
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = verts
+	out[Mesh.ARRAY_NORMAL] = normals
+	out[Mesh.ARRAY_TANGENT] = tangents
+	if has_color:
+		out[Mesh.ARRAY_COLOR] = colors
+	out[Mesh.ARRAY_TEX_UV] = uvs
+	if has_uv2:
+		out[Mesh.ARRAY_TEX_UV2] = uv2s
+	out[Mesh.ARRAY_BONES] = bones
+	out[Mesh.ARRAY_WEIGHTS] = weights
+	out[Mesh.ARRAY_INDEX] = indices
+	return out
 
 
 ## Moves the skinned meshes of another part scene onto our skeleton.

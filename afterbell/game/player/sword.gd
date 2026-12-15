@@ -14,6 +14,7 @@ var weapon_id := ""
 var _pivot: Node3D
 var _edge_mat: StandardMaterial3D
 var _glow := 1.0
+var _offhand: BoneAttachment3D
 
 
 static func attach(model: CharacterModel) -> Sword:
@@ -38,6 +39,9 @@ func set_weapon(id: String) -> void:
 		c.queue_free()
 	if id == "":
 		visible = false
+		if _offhand:
+			_offhand.queue_free()
+			_offhand = null
 		return
 	visible = true
 	var w := Arsenal.weapon(id)
@@ -61,6 +65,13 @@ func set_weapon(id: String) -> void:
 	gold.albedo_color = Color(0.7, 0.55, 0.28)
 	gold.metallic = 1.0
 	gold.roughness = 0.3
+	var fam := Arsenal.family(id)
+	if _offhand:
+		_offhand.queue_free()
+		_offhand = null
+	if fam != "sword":
+		_build_family(fam, color, dark, steel, gold)
+		return
 	# grip (along +Y in pivot space), guard, blade, edges, tip
 	_box(Vector3(0, -0.06, 0), Vector3(0.035, 0.2, 0.035), dark)
 	_box(Vector3(0, -0.17, 0), Vector3(0.06, 0.05, 0.06), gold)
@@ -86,6 +97,65 @@ func set_weapon(id: String) -> void:
 		ring.position = Vector3(0, 0.06, 0)
 		ring.rotation_degrees.x = 90
 		_pivot.add_child(ring)
+
+
+## Spear, axe, staff and twin blades: distinct silhouettes from primitives.
+func _build_family(fam: String, color: Color, dark: Material, steel: Material, gold: Material) -> void:
+	match fam:
+		"spear":
+			_box(Vector3(0, 0.35, 0), Vector3(0.035, 1.7, 0.035), dark)
+			_box(Vector3(0, 1.18, 0), Vector3(0.09, 0.04, 0.05), gold)
+			_tip(Vector3(0, 1.36, 0), Vector3(0.09, 0.32, 0.02), steel)
+			_box(Vector3(0, 1.32, 0.012), Vector3(0.02, 0.24, 0.006), _edge_mat)
+		"axe":
+			_box(Vector3(0, 0.3, 0), Vector3(0.04, 1.05, 0.04), dark)
+			_box(Vector3(0.14, 0.72, 0), Vector3(0.24, 0.26, 0.03), steel)
+			_box(Vector3(0.265, 0.72, 0), Vector3(0.02, 0.3, 0.034), _edge_mat)
+			_box(Vector3(-0.06, 0.72, 0), Vector3(0.08, 0.1, 0.05), gold)
+		"staff":
+			_box(Vector3(0, 0.3, 0), Vector3(0.04, 1.6, 0.04), dark)
+			_box(Vector3(0, 1.08, 0), Vector3(0.07, 0.06, 0.07), gold)
+			var orb := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 0.09
+			sm.height = 0.18
+			orb.mesh = sm
+			orb.material_override = _edge_mat
+			orb.position = Vector3(0, 1.2, 0)
+			_pivot.add_child(orb)
+		"twin":
+			_short_blade(_pivot, steel, gold, dark)
+			_offhand = BoneAttachment3D.new()
+			_offhand.bone_name = "hand_l"
+			get_parent().add_child(_offhand)
+			var p2 := Node3D.new()
+			p2.position = BLADE_OFFSET
+			p2.rotation_degrees = BLADE_ROT
+			_offhand.add_child(p2)
+			_short_blade(p2, steel, gold, dark)
+
+
+func _short_blade(parent: Node3D, steel: Material, gold: Material, dark: Material) -> void:
+	for spec: Array in [[Vector3(0, -0.04, 0), Vector3(0.03, 0.16, 0.03), dark], [Vector3(0, 0.05, 0), Vector3(0.16, 0.03, 0.05), gold],
+			[Vector3(0, 0.4, 0), Vector3(0.05, 0.66, 0.014), steel], [Vector3(0.031, 0.4, 0), Vector3(0.01, 0.64, 0.012), _edge_mat],
+			[Vector3(-0.031, 0.4, 0), Vector3(0.01, 0.64, 0.012), _edge_mat]]:
+		var mi := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = spec[1]
+		mi.mesh = b
+		mi.material_override = spec[2]
+		mi.position = spec[0]
+		parent.add_child(mi)
+
+
+func _tip(pos: Vector3, size: Vector3, mat: Material) -> void:
+	var tip := MeshInstance3D.new()
+	var pm := PrismMesh.new()
+	pm.size = size
+	tip.mesh = pm
+	tip.material_override = mat
+	tip.position = pos
+	_pivot.add_child(tip)
 
 
 func _box(pos: Vector3, size: Vector3, mat: Material) -> void:

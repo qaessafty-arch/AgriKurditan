@@ -17,6 +17,7 @@ extends Node3D
 const HIT_COLOR := Color(0.75, 0.55, 1.0)
 ## Waves per combat arena (the boss arena has the boss plus summons).
 const WAVES := [1, 2, 2]
+const LOOT_CHANCE := 0.12
 const SCENE_PATH := "res://scenes/chapter/chapter.tscn"
 
 ## Tests and screenshots can force a chapter instead of Campaign.chapter.
@@ -53,9 +54,11 @@ var _step_i := 0
 var _lightning_t := 6.0
 var _sun: DirectionalLight3D
 var _sun_energy := 1.0
+var _loot_rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	_loot_rng.randomize()
 	for a in OS.get_cmdline_user_args():   # screenshot runner: --chapter=N
 		if a.begins_with("--chapter="):
 			chapter_override = int(a.get_slice("=", 1))
@@ -94,9 +97,6 @@ func _ready() -> void:
 	player.global_position = builder.spawn
 	player.facing = builder.spawn_facing
 	player.last_safe_position = builder.spawn
-	player.landed.connect(func(fall: float) -> void:
-		if fall > 4.0:
-			Sfx.play_at(&"step_%d" % (_step_i % 4), player.global_position, -4.0, 0.8))
 	player.respawned.connect(func() -> void:
 		rig.snap()
 		hud.toast("The ground gave way"))
@@ -114,11 +114,14 @@ func _ready() -> void:
 	hud.pause_pressed.connect(_toggle_pause)
 	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
 	hud.combat_overlay.camera = rig.camera
+	# Chapter levels are built to human scale: Titans rise in open regions.
+	player.titan.restricted = "Only in open lands"
+	hud.bind_titan(player.titan)
 	overlay = TransitionOverlay.new()
 	add_child(overlay)
 	_wire_combat()
 	Events.pause_requested.connect(_toggle_pause)
-	Events.camera_shake_requested.connect(func(a: float) -> void: rig.add_shake(a))
+	Events.camera_shake_requested.connect(_on_shake)
 	Events.damage_number.connect(_damage_number)
 	Campaign.leveled_up.connect(_on_level_up)
 	Events.shards_changed.emit(int(Campaign.shards.get(str(chapter), 0)), 3)
@@ -144,11 +147,12 @@ func _intro() -> void:
 
 func _tip() -> String:
 	var tips := {
-		2: "New power: Crescent Wave. Assign it in Loadout (pause menu).",
-		3: "Islands give way to ground here. Enemies that hold their ground take heavy blows.",
+		2: "Casters keep their distance: close it. The Cedar Forest's guardian fights at range.",
+		3: "The cliffs here are islands: Blink across the gaps.",
 		4: "Brutes ignore light cuts: finish the chain or use a power.",
-		5: "Stalkers fade from sight until they are close. Listen for the hiss.",
-		6: "Lamps light the road. Casters keep their distance: close it.",
+		5: "The Frost Reach is islands too. Blink early; the snow hides the edges.",
+		6: "Stalkers fade from sight until they are close. Listen for the hiss.",
+		7: "Lore stones remember each world. Read them; the Wardens are bound, not wicked.",
 	}
 	return tips.get(chapter, "Clear each arena to open the way on. Lore stones remember this world.")
 
@@ -310,6 +314,27 @@ func _start_weather() -> void:
 			pm.angular_velocity_min = -90.0
 			pm.angular_velocity_max = 90.0
 			size = 0.16 if kind == "pages" else 0.07
+		"snow":
+			pm.gravity = Vector3(0.3, -1.4, 0.1)
+			pm.initial_velocity_min = 0.2
+			pm.initial_velocity_max = 0.6
+			pm.turbulence_enabled = true
+			size = 0.07
+		"petals", "leaves":
+			pm.gravity = Vector3(0.5, -0.7, 0.2)
+			pm.initial_velocity_min = 0.1
+			pm.initial_velocity_max = 0.5
+			pm.angular_velocity_min = -120.0
+			pm.angular_velocity_max = 120.0
+			pm.turbulence_enabled = true
+			size = 0.11 if kind == "petals" else 0.14
+		"sand":
+			pm.direction = Vector3(1, 0.05, 0.3)
+			pm.spread = 12.0
+			pm.initial_velocity_min = 3.0
+			pm.initial_velocity_max = 5.5
+			p.lifetime = 4.0
+			size = 0.05
 		"wind":
 			pm.direction = Vector3(1, 0, 0.2)
 			pm.spread = 8.0
@@ -326,8 +351,8 @@ func _start_weather() -> void:
 	p.process_material = pm
 	var q := QuadMesh.new()
 	q.size = Vector2(size, size * (8.0 if kind == "rain" else 1.0))
-	var m := VFX.additive(col, 1.2 if kind in ["pages", "ash"] else 2.0)
-	m.albedo_texture = VFX.soft_dot() if kind not in ["pages"] else null
+	var m := VFX.additive(col, 1.2 if kind in ["pages", "ash", "petals", "leaves", "sand"] else 2.0)
+	m.albedo_texture = VFX.soft_dot() if kind not in ["pages", "petals", "leaves"] else null
 	if kind in ["pages", "ash"]:
 		m.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -414,6 +439,7 @@ func _on_enemy_died(e: Enemy) -> void:
 	alive.erase(e)
 	run.kills += 1
 	Campaign.kills += 1
+	Campaign.record_kill(e.archetype if not e is Boss else (e as Boss).boss_name.to_snake_case())
 	run.xp += e.xp
 	Campaign.add_xp(e.xp)
 	player.add_toll(Player.TOLL_PER_KILL)
@@ -425,6 +451,7 @@ func _on_enemy_died(e: Enemy) -> void:
 		Pickup.drop(self, e.global_position, Pickup.Kind.HEALTH)
 	elif roll < 0.6:
 		Pickup.drop(self, e.global_position, Pickup.Kind.ENERGY)
+	_drop_loot(e)
 	if current_arena < 0 or e is Boss:
 		return
 	var a: Dictionary = builder.arenas[current_arena]
@@ -435,6 +462,23 @@ func _on_enemy_died(e: Enemy) -> void:
 			_spawn_wave()
 		else:
 			_clear_arena()
+
+
+## Gear from a defeated enemy: 12% for ordinary foes, two boss-grade
+## pieces from a Warden. Items go straight into the bag.
+func _drop_loot(e: Enemy) -> void:
+	var is_boss := e is Boss
+	var count := 2 if is_boss else (1 if _loot_rng.randf() < LOOT_CHANCE else 0)
+	for i in count:
+		var it := ItemDB.roll(_loot_rng, chapter, is_boss)
+		var stored := Campaign.loot(it)
+		var col := ItemDB.rarity_color(str(it.rarity))
+		VFX.burst(self, e.global_position + Vector3.UP * 1.2, col, 30, 3.5, 0.6)
+		if stored.is_empty():
+			hud.toast("Bag full: %s salvaged" % ItemDB.display_name(it), 2.0)
+		else:
+			hud.toast("%s  %s" % [ItemDB.rarity(str(it.rarity)).name, ItemDB.display_name(stored)], 2.2)
+		Sfx.play_ui(&"unlock", -10.0 if ItemDB.rarity_index(str(it.rarity)) < 2 else -4.0)
 
 
 func _clear_arena() -> void:
@@ -668,6 +712,10 @@ func _damage_number(pos: Vector3, amount: float, crit: bool, color: Color) -> vo
 	tw.tween_callback(l.queue_free)
 
 
+func _on_shake(a: float) -> void:
+	rig.add_shake(a)
+
+
 func _on_level_up(lvl: int) -> void:
 	hud.toast("Level %d  ·  +1 skill point (Loadout)" % lvl, 2.5)
 	Sfx.play_ui(&"level_up")
@@ -687,7 +735,7 @@ func _on_player_downed() -> void:
 	hud.release_all()
 	Campaign.deaths += 1
 	hud.toast("The dimension pulls you back", 2.5)
-	await get_tree().create_timer(1.1, true, false, true).timeout
+	await get_tree().create_timer(1.8, true, false, true).timeout
 	overlay.play(Color(0.4, 0.3, 0.6), 1.2)
 	await overlay.midpoint
 	var spot := builder.spawn
@@ -717,7 +765,7 @@ func _on_player_downed() -> void:
 	player.velocity = Vector3.ZERO
 	player.last_safe_position = spot
 	player.stats.heal_full()
-	player.animator.stop_action()
+	player.revive()
 	rig.snap()
 	player.input_enabled = true
 
@@ -846,6 +894,13 @@ func shot_setup(args: Dictionary) -> void:
 		hud.dialogue.visible = false
 		if boss:
 			boss.process_mode = Node.PROCESS_MODE_INHERIT
+	if args.has("view"):
+		# stand at an arena's entrance looking in, without starting the fight
+		var a: Dictionary = builder.arenas[int(args.view)]
+		var d: Vector3 = a.entry_dir
+		player.global_position = (a.to as Vector3) - d * 2.0 + Vector3.UP * 0.1
+		player.facing = d
+		rig.yaw = atan2(-d.x, -d.z)
 	if args.has("at"):
 		var p: PackedStringArray = (args["at"] as String).split(",")
 		player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
@@ -855,4 +910,6 @@ func shot_setup(args: Dictionary) -> void:
 		rig.pitch = float(args["pitch"])
 	if args.has("attack"):
 		player.combat.request_attack()
+	if args.has("toast"):
+		hud.toast(str(args.toast), 30.0)
 	rig.snap()

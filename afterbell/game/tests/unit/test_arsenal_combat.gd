@@ -37,7 +37,7 @@ func test_blade_replaces_fists() -> void:
 	Campaign.unlock_weapon("veil_blade")
 	await physics_frames(1)
 	assert_true(p.sword.visible, "blade in hand")
-	assert_eq(p.combat.chain(), PlayerCombat.SWORD_ATTACKS, "sword chain")
+	assert_eq(p.combat.chain(), WeaponFamily.chain("sword"), "sword chain")
 	assert_eq(p.combat.chain_length(), 3, "three cuts without Fourth Verse")
 
 

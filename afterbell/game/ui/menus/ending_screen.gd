@@ -5,10 +5,11 @@ extends CanvasLayer
 signal finished
 
 const EPILOGUE := [
-	"The Afterbell rang once, and eleven worlds remembered how to move.",
-	"In the Echo Realm the choir sang out of tune, gloriously. In the Lost Garden the roses grew wrong, and wild, and theirs.",
-	"Professor Marsh did not come back through the gate. Wren keeps her chalk in a jar on the windowsill of the north tower.",
-	"Teo reads the archive's unfinished books aloud on Thursdays. Nobody has asked him to stop.",
+	"The Afterbell rang once, backwards, and ten old worlds remembered how to move.",
+	"In the Cedar Forest the heroes finally came, and the guardian met them as the tablets say. On Crete the bronze giant walked his shore again, and the sun over the western sands went down for the first time in two hundred years.",
+	"Snow melted in the Frost Reach. The Simurgh flew. The year turned at the standing stones, the blossoms landed, the rain came to the East, and in the House of Bats two brothers walked out into a sunrise.",
+	"Koschei's story ended the way every child knew it would. Teo says he looked relieved.",
+	"Professor Marsh did not come back through the First Gate. She stayed to read the archive aloud, so that every tale in it could be told again. Wren keeps her chalk in a jar on the windowsill of the north tower.",
 	"Wexmoor Academy rings its bells at the wrong times now. Everyone agrees it is an improvement.",
 ]
 
