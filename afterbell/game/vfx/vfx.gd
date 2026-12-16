@@ -263,10 +263,9 @@ static func ambient_motes(color: Color) -> GPUParticles3D:
 
 
 static func _free_after(n: Node, seconds: float) -> void:
-	var timer := n.get_tree().create_timer(seconds)
-	timer.timeout.connect(func() -> void:
-		if is_instance_valid(n):
-			n.queue_free())
+	# bound to n itself: if n goes first (a region unloading) the
+	# connection goes with it instead of calling into a freed capture
+	n.get_tree().create_timer(seconds).timeout.connect(n.queue_free)
 
 
 ## A sword arc in front of a fighter. `facing` is the swing's forward;

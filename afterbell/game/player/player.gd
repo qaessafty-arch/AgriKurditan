@@ -77,6 +77,10 @@ var titan: TitanController
 var camera_yaw := 0.0                 # set by the camera rig every frame
 var input_enabled := true
 var sprint_toggled := false           # touch HUD sprint toggle
+## Hands full (PropSync): "carry" a box, "drag" a crate, or "" free.
+var hold_mode := ""
+const CARRY_SPEED := 0.78
+const DRAG_SPEED := 0.7
 var move_override := Vector2.INF      # tests: forced stick vector
 var facing := Vector3.FORWARD
 var last_safe_position := Vector3.ZERO
@@ -274,8 +278,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(InputActions.BLINK):
 		blink.try_activate()
 	elif event.is_action_pressed(InputActions.INTERACT):
-		if is_on_floor() and _busy <= 0.0:
+		if hold_mode != "" and PropSync.current:
+			PropSync.current.release_local(false)   # set it down / let go
+		elif is_on_floor() and _busy <= 0.0:
 			interaction.interact()
+	elif event.is_action_pressed(InputActions.ATTACK) and hold_mode != "" and PropSync.current:
+		PropSync.current.release_local(hold_mode == "carry")   # throw a box, let go of a crate
 	elif event.is_action_pressed(InputActions.ATTACK):
 		combat.request_attack()
 	elif event.is_action_released(InputActions.ATTACK):
@@ -410,6 +418,10 @@ func _physics_process(delta: float) -> void:
 		speed *= combat.move_factor() * float(ArtStyle.rule("speed")) * stats.buff_value("speed")
 		if titan.is_giant():
 			speed = float(titan.form.speed) * (0.4 if not titan.is_titan() else 1.0)
+		if hold_mode == "carry":
+			speed = minf(speed, JOG_SPEED) * CARRY_SPEED
+		elif hold_mode == "drag":
+			speed = minf(speed, WALK_SPEED) * DRAG_SPEED
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	if _dodge_time > 0.0:
 		_dodge_time -= delta
@@ -421,7 +433,7 @@ func _physics_process(delta: float) -> void:
 		var target := wish.normalized() * speed
 		var rate := (ACCEL if target.length() > hv.length() else DECEL) * (1.0 if on_floor else AIR_CONTROL)
 		hv = hv.move_toward(target, rate * delta)
-		if wish.length() > 0.05:
+		if wish.length() > 0.05 and hold_mode != "drag":   # dragging: face the load
 			# Turn about the up axis (slerp errors on nearly opposite or
 			# slightly non-unit vectors and spams the log).
 			var ang := Vector3(facing.x, 0.0, facing.z).signed_angle_to(Vector3(wish.x, 0.0, wish.z), Vector3.UP)

@@ -109,6 +109,8 @@ func _ready() -> void:
 	_bake_nav()
 	_place_npcs()
 	_place_urns()
+	prop_sync = PropSync.new().setup(self)
+	add_child(prop_sync)
 	_place_props.call_deferred()
 	_place_gate()
 	_place_rest()
@@ -620,14 +622,18 @@ func ground_surface(pos: Vector3) -> StringName:
 ## they come back on every visit. Spots that overlap a building or sit on a
 ## slope or a path are skipped, so the count can come out lower.
 var props: Array[PhysicsProp] = []
+var prop_sync: PropSync      # who owns the props (the host in co-op)
 const PROP_CLUSTERS := 4
 const BEACH_BARRELS := 3
+const CACHES := 1
 
 
 func _place_props() -> void:
 	await get_tree().physics_frame   # the static world is in the physics space
 	if not is_inside_tree():
 		return
+	if Net.is_client():
+		return   # the host's props arrive as a roster (PropSync)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(data.seed) * 31 + 7
 	var st: Dictionary = data.settlement
@@ -651,6 +657,17 @@ func _place_props() -> void:
 				and _prop_spot_ok(p, true):
 			_add_prop("barrel", builder.ground(p), rng.randf() * TAU)
 			placed += 1
+	# A loot cache just outside the settlement: opens once per save.
+	var caches := 0
+	for i in 40:
+		if caches >= CACHES:
+			break
+		var a := rng.randf() * TAU
+		var p := c0 + Vector2(cos(a), sin(a)) * (float(st.radius) + rng.randf_range(3.0, 14.0))
+		if _prop_spot_ok(p, false):
+			var g := builder.ground(p)
+			_add_prop("cache", g, atan2(c0.x - p.x, c0.y - p.y), "%s/cache/%d" % [region_id, caches])
+			caches += 1
 
 
 func _prop_spot_ok(p: Vector2, beach: bool) -> bool:
@@ -686,14 +703,18 @@ func _prop_stack(p: Vector2, rng: RandomNumberGenerator) -> void:
 		if rng.randf() < 0.5:
 			_add_prop("crate", g + b * Vector3(0.0, 0.92, 0), yaw + rng.randf_range(-0.4, 0.4))
 	_add_prop("barrel", g + b * Vector3(0.2, 0, 1.0), rng.randf() * TAU)
+	# a small box to pick up and throw
+	_add_prop("box", g + b * Vector3(-1.2, 0, 0.9), rng.randf() * TAU)
 
 
-func _add_prop(kind: String, at: Vector3, yaw: float) -> PhysicsProp:
+func _add_prop(kind: String, at: Vector3, yaw: float, key := "") -> PhysicsProp:
 	var pr := PhysicsProp.make(kind)
 	add_child(pr)
 	pr.global_transform = Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * 0.02)
 	props.append(pr)
 	pr.broken.connect(func(x: PhysicsProp) -> void: props.erase(x))
+	if prop_sync:
+		prop_sync.register(pr, key if key != "" else "%s/prop/%d" % [region_id, props.size() - 1])
 	return pr
 
 

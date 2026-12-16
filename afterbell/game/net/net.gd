@@ -23,7 +23,7 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 2                 # bump when any message changes
+const PROTOCOL := 3                 # bump when any message changes
 const COOP_SAVE := "user://afterbell_coop.json"
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
 const HIT_RANGE := 14.0             # how far a client may be from what it hits
@@ -540,3 +540,79 @@ func send_kill_reward(id: int, archetype: String, xp: int, area: String) -> void
 func _kill_reward(archetype: String, xp: int, area: String) -> void:
 	if world:
 		world.call(&"on_kill_reward", archetype, clampi(xp, 0, 5000), area)
+
+
+# --------------------------------------------------------------------------
+# shared props (PropSync): the host owns them, clients ask
+
+## Client → host: the whole prop set of our region, please (on arrival and
+## after a reconnect).
+func request_props() -> void:
+	_request_props.rpc_id(1)
+
+
+@rpc("any_peer", "reliable")
+func _request_props() -> void:
+	if not is_host() or PropSync.current == null:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if peers.has(id):
+		_prop_roster.rpc_id(id, PropSync.current.roster())
+
+
+@rpc("authority", "reliable")
+func _prop_roster(list: Array) -> void:
+	if PropSync.current and is_client():
+		PropSync.current.on_roster(list)
+
+
+## Client → host: use / drop / throw / push / hit a prop. The host checks
+## it (PropSync.apply_request).
+func request_prop(id: int, action: StringName, v: Vector3, f: float) -> void:
+	_request_prop.rpc_id(1, id, action, v, f)
+
+
+@rpc("any_peer", "reliable")
+func _request_prop(id: int, action: StringName, v: Vector3, f: float) -> void:
+	if not is_host() or PropSync.current == null:
+		return
+	var peer := multiplayer.get_remote_sender_id()
+	if not peers.has(peer) or not (action in [&"use", &"drop", &"throw", &"push", &"hit"]):
+		return
+	if not (is_finite(f) and is_finite(v.x) and is_finite(v.y) and is_finite(v.z)):
+		return
+	PropSync.current.apply_request(peer, id, action, v, f)
+
+
+## Host → everyone: props that moved since the last snapshot.
+func send_props(list: Array) -> void:
+	_props.rpc(list)
+
+
+@rpc("authority", "unreliable_ordered")
+func _props(list: Array) -> void:
+	if PropSync.current and is_client():
+		PropSync.current.on_snapshot(list)
+
+
+## Host → everyone: a prop broke or a cache opened.
+func send_prop_event(id: int, ev: StringName, v: Vector3) -> void:
+	_prop_event.rpc(id, ev, v)
+
+
+@rpc("authority", "reliable")
+func _prop_event(id: int, ev: StringName, v: Vector3) -> void:
+	if PropSync.current and is_client():
+		PropSync.current.on_event(id, ev, v)
+
+
+## Host → the one player who opened a cache: what was in it.
+func send_prop_loot(id: int, item: Dictionary) -> void:
+	_prop_loot.rpc_id(id, item)
+
+
+@rpc("authority", "reliable")
+func _prop_loot(item: Dictionary) -> void:
+	if PropSync.current and is_client():
+		PropSync.current.grant_loot(item)
+

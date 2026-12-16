@@ -77,8 +77,153 @@ class Driver extends Node:
 		print("NET_INFO [host] enemy health %.0f" % h0)
 		_check(await _wait(func() -> bool: return not is_instance_valid(e) or e.health < h0, 90.0), "the client's blow lands on the host's enemy")
 		_check(await _wait(func() -> bool: return not is_instance_valid(e) or not e.is_alive(), 30.0), "the client kills it")
-		# give the reward a moment to arrive before the client checks
-		await _wait(func() -> bool: return Net.peers.is_empty(), 20.0)
+		await _host_props(r)
+
+	## Shared props: the host keeps writing where its props are (for the
+	## client to compare) and watches what the client does to them.
+	func _host_props(r: Region) -> void:
+		var ps := r.prop_sync
+		_check(ps != null and ps.props.size() > 0, "the host owns %d props" % (ps.props.size() if ps else 0))
+		var start := {}
+		for id: int in ps.props:
+			start[id] = (ps.props[id] as PhysicsProp).global_position
+		var items0: int = Campaign.inventory.items.size()
+		var cid: int = Net.peers.keys()[0] if not Net.peers.is_empty() else 0
+		var seen := {"held": false, "pushed": false, "thrown": false, "opened": false}
+		var until := Time.get_ticks_msec() + 120000
+		var t := 0.0
+		while Time.get_ticks_msec() < until and not Net.peers.is_empty():
+			t += get_process_delta_time()
+			if t > 0.25:
+				t = 0.0
+				_write_positions(ps)
+			for id: int in ps.props:
+				var p: PhysicsProp = ps.props[id]
+				if not is_instance_valid(p):
+					continue
+				if p.holder == cid and cid != 0:
+					seen.held = true
+				var moved := p.global_position.distance_to(start.get(id, p.global_position))
+				if p.kind == "crate" and p.holder == 0 and moved > 0.5:
+					seen.pushed = true
+				if p.kind == "box" and p.holder == 0 and moved > 3.0:
+					seen.thrown = true
+				if p.kind == "cache" and p.is_open:
+					seen.opened = true
+			await get_tree().process_frame
+		_check(seen.pushed, "the client's push moved a crate on the host")
+		_check(seen.held, "the client picked up a box on the host")
+		_check(seen.thrown, "the client's throw carried the box on the host")
+		_check(seen.opened, "the client opened the cache on the host")
+		_check(Campaign.inventory.items.size() == items0, "the cache's loot went to the client, not the host")
+		var held := 0
+		for p: PhysicsProp in ps.props.values():
+			if is_instance_valid(p) and p.holder != 0:
+				held += 1
+		_check(held == 0, "the client left holding a box: the host let it go")
+		print("NET_INFO [host] props %s" % ps.stats())
+
+	func _client_props(r: Region) -> void:
+		var ps := r.prop_sync
+		_check(await _wait(func() -> bool: return ps.props.size() > 0, 10.0), "the host's props arrived (%d)" % ps.props.size())
+		var own := 0
+		for p: PhysicsProp in ps.props.values():
+			own += 0 if p.puppet else 1
+		_check(own == 0, "every prop here is a puppet of the host's")
+		# same place on both machines: compare with what the host wrote
+		var same := [0, 0]
+		await _wait(func() -> bool:
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_props.json"))
+			if not (d is Dictionary):
+				return false
+			same[0] = 0
+			same[1] = 0
+			for k: String in d:
+				var e: Array = d[k]
+				var p := ps.prop(int(k))
+				if p == null or not bool(e[3]):
+					continue
+				same[1] += 1
+				if p.global_position.distance_to(Vector3(e[0], e[1], e[2])) < 0.05:
+					same[0] += 1
+			return same[1] > 0 and same[0] == same[1], 10.0)
+		_check(same[1] > 0 and same[0] == same[1], "both machines see the props in the same place (%d/%d within 5 cm)" % [same[0], same[1]])
+		var pl := r.player
+		# push: walk into a crate
+		var crate := _nearest(ps, "crate", pl.global_position)
+		if crate:
+			var c0 := crate.global_position
+			var dir := Vector3(1, 0, 0)
+			pl.global_position = c0 - dir * 1.4 + Vector3.UP * 0.3
+			pl.facing = dir
+			await get_tree().create_timer(0.4).timeout
+			# steer at the crate every frame (the stick is camera-relative and
+			# the camera swings round behind a moving player)
+			var ok := await _wait(func() -> bool:
+				var to := crate.global_position - pl.global_position
+				var v := Vector3(to.x, 0, to.z).normalized().rotated(Vector3.UP, -pl.camera_yaw)
+				pl.move_override = Vector2(v.x, v.z)
+				return crate.global_position.distance_to(c0) > 0.6, 8.0)
+			pl.move_override = Vector2.INF
+			print("NET_INFO [client] push: crate at %s y %.2f, player %s, %s" % [c0, crate.global_position.y, pl.global_position, ps.stats()])
+			_check(ok, "walking into a crate pushes it, through the host (%.2f m)" % crate.global_position.distance_to(c0))
+		else:
+			_check(false, "found a crate to push")
+		# carry and throw a box
+		var box := _nearest(ps, "box", pl.global_position)
+		if box:
+			pl.global_position = box.global_position + Vector3(0, 0.3, -1.0)
+			pl.facing = Vector3(0, 0, 1)
+			await get_tree().create_timer(0.5).timeout
+			ps.use(box)
+			_check(await _wait(func() -> bool: return box.holder == Net.my_id() and pl.hold_mode == "carry", 5.0), "the host lets us pick up a box")
+			await get_tree().create_timer(0.4).timeout
+			var b0 := box.global_position
+			ps.release_local(true)
+			_check(await _wait(func() -> bool: return box.holder == 0 and box.global_position.distance_to(b0) > 3.0, 6.0),
+				"our throw flies on the host and comes back to us (%.1f m)" % box.global_position.distance_to(b0))
+			_check(pl.hold_mode == "", "hands free after the throw")
+		else:
+			_check(false, "found a box to carry")
+		# the cache: loot once
+		var cache := _nearest(ps, "cache", pl.global_position)
+		if cache:
+			var got := [0]
+			Campaign.item_found.connect(func(_i: Dictionary) -> void: got[0] += 1)
+			pl.global_position = cache.global_position + cache.global_basis.z * 1.3 + Vector3.UP * 0.3
+			await get_tree().create_timer(0.5).timeout
+			ps.use(cache)
+			_check(await _wait(func() -> bool: return got[0] >= 1 and cache.is_open, 5.0), "opening the cache gives us loot (%d)" % got[0])
+			ps.use(cache)
+			Net.request_prop(cache.net_id, &"use", Vector3.ZERO, 0.0)   # a second ask, straight to the host
+			await get_tree().create_timer(1.0).timeout
+			_check(got[0] == 1, "only once (%d items)" % got[0])
+		else:
+			_check(false, "found the cache")
+		# leave holding a box: the host must let it go
+		if box and is_instance_valid(box):
+			pl.global_position = box.global_position + Vector3(0, 0.3, -1.0)
+			await get_tree().create_timer(0.6).timeout
+			ps.use(box)
+			_check(await _wait(func() -> bool: return box.holder == Net.my_id(), 5.0), "holding a box as we leave")
+
+	func _nearest(ps: PropSync, kind: String, at: Vector3) -> PhysicsProp:
+		var best: PhysicsProp = null
+		for p: PhysicsProp in ps.props.values():
+			if is_instance_valid(p) and p.kind == kind and p.is_alive() and (best == null or p.global_position.distance_to(at) < best.global_position.distance_to(at)):
+				best = p
+		return best
+
+	func _write_positions(ps: PropSync) -> void:
+		var d := {}
+		for id: int in ps.props:
+			var p: PhysicsProp = ps.props[id]
+			if is_instance_valid(p):
+				var q := p.global_position
+				d[str(id)] = [q.x, q.y, q.z, p.sleeping and p.holder == 0]
+		var f := FileAccess.open("user://net_smoke_props.json", FileAccess.WRITE)
+		if f:
+			f.store_string(JSON.stringify(d))
 
 	func _client() -> void:
 		await get_tree().create_timer(4.0).timeout   # let the host open its port
@@ -123,6 +268,7 @@ class Driver extends Node:
 			await get_tree().create_timer(0.25).timeout
 		_check(tries > 0 and (not is_instance_valid(puppet) or puppet.health < hf0 or not puppet.is_alive()), "the host's snapshots show our damage")
 		_check(await _wait(func() -> bool: return Campaign.xp > xp0, 10.0), "the kill reward reached us (+%d XP)" % (Campaign.xp - xp0))
+		await _client_props(r)
 		_check(Campaign.save_path == Net.COOP_SAVE, "co-op uses its own save")
 		Net.leave("")
 		_check(Campaign.save_path == "user://net_smoke_client.json", "leaving restores the story save path")

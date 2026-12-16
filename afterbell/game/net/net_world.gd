@@ -42,6 +42,7 @@ func _ready() -> void:
 		Projectile.on_enemy_fire = _on_enemy_fire
 	else:
 		Enemy.net_hit_hook = _forward_hit
+		Net.request_props()   # the host's props replace ours (PropSync)
 	var player: Player = region.get(&"player")
 	if player and player.animator:
 		player.animator.action_played.connect(_on_own_action)
@@ -260,6 +261,8 @@ func _on_own_action(anim: StringName, speed: float) -> void:
 
 
 func remove_remote(id: int) -> void:
+	if PropSync.current and PropSync.current.authority():
+		PropSync.current.release_peer(id)   # what they held drops where it is
 	var r: RemotePlayer = remotes.get(id)
 	if r:
 		r.queue_free()

@@ -40,6 +40,9 @@ func setup(id: int, p_name: String, look: int) -> RemotePlayer:
 
 func _ready() -> void:
 	add_to_group(&"net_player")
+	# Grass bends around friends too: each device bends its own blades from
+	# this replicated position; no blade state crosses the network.
+	add_to_group(Reactions.GROUP)
 	if Net.is_host():
 		add_to_group(PlayerCombat.COMBATANT_GROUP)
 	add_child(model)
@@ -96,6 +99,11 @@ func _process(delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, _yaw, k)
 	if animator:
 		animator.update_locomotion(_speed, _grounded, _vy)
+
+
+## How far round it the grass bends (m): a person.
+func bend_radius() -> float:
+	return 1.0
 
 
 # --- what enemies on the host see -----------------------------------------
