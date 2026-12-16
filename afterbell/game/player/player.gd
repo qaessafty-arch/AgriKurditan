@@ -13,6 +13,9 @@ extends CharacterBody3D
 signal landed(fall_speed: float)
 signal respawned
 signal jumped
+## A foot came down on the ground: where, and the ground it struck
+## (&"" hard, &"sand", &"ash", &"mud", &"snow"; see Reactions).
+signal stepped(pos: Vector3, surface: StringName)
 signal toll_changed(value: float)
 
 const WALK_SPEED := 2.0
@@ -91,6 +94,9 @@ var _busy := 0.0                      # seconds of locked movement (casting etc.
 var dead := false
 var _bullet := 0.0                    # Matrix style: enemy slow-down after a dodge
 var _step_i := 0
+var _step_accum := 0.0
+## Footsteps taken (tests).
+var steps := 0
 
 
 func _ready() -> void:
@@ -98,6 +104,7 @@ func _ready() -> void:
 	collision_mask = 1 | 4   # world, enemies
 	add_to_group(PlayerCombat.COMBATANT_GROUP)
 	add_to_group(&"player")
+	add_to_group(Reactions.GROUP)   # grass parts around the player
 	floor_snap_length = 0.35
 	floor_max_angle = deg_to_rad(48.0)
 	safe_margin = 0.02
@@ -415,7 +422,10 @@ func _physics_process(delta: float) -> void:
 		var rate := (ACCEL if target.length() > hv.length() else DECEL) * (1.0 if on_floor else AIR_CONTROL)
 		hv = hv.move_toward(target, rate * delta)
 		if wish.length() > 0.05:
-			facing = facing.slerp(wish.normalized(), clampf(TURN_SPEED * delta, 0.0, 1.0)).normalized()
+			# Turn about the up axis (slerp errors on nearly opposite or
+			# slightly non-unit vectors and spams the log).
+			var ang := Vector3(facing.x, 0.0, facing.z).signed_angle_to(Vector3(wish.x, 0.0, wish.z), Vector3.UP)
+			facing = Vector3(facing.x, 0.0, facing.z).rotated(Vector3.UP, ang * clampf(TURN_SPEED * delta, 0.0, 1.0)).normalized()
 	velocity.x = hv.x
 	velocity.z = hv.z
 
@@ -432,6 +442,8 @@ func _physics_process(delta: float) -> void:
 		jumped.emit()
 
 	move_and_slide()
+	_push_props(delta)
+	_footsteps(delta)
 
 	if is_on_floor() and not _was_on_floor:
 		landed.emit(-_air_peak_speed)
@@ -516,3 +528,53 @@ func teleport_to(pos: Vector3) -> void:
 	velocity = Vector3(velocity.x, 0, velocity.z) * 0.4
 	_was_on_floor = false
 	_air_peak_speed = 0.0
+
+
+# --------------------------------------------------------------------------
+# weight in the world: steps, prints, pushing props
+
+## How big the player is for the world: 1, or the Titan's size.
+func bulk() -> float:
+	return titan.scale_factor() if titan != null and titan.is_giant() else 1.0
+
+
+## Radius of grass parted around the player (Reactions).
+func bend_radius() -> float:
+	return 1.0 * bulk()
+
+
+## Walking into a loose prop leans on it (PhysicsProp). A Titan shoves hard.
+func _push_props(delta: float) -> void:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var prop := c.get_collider() as PhysicsProp
+		if prop == null:
+			continue
+		var n := -c.get_normal()
+		n.y = 0.0
+		var into := Vector3(velocity.x, 0.0, velocity.z).dot(n.normalized()) if n.length_squared() > 0.0001 else 0.0
+		var wish := wish_direction()
+		if into > 0.05 or wish.dot(n) > 0.3:
+			prop.push_from(n, delta, 8.0 * bulk() if bulk() > 1.0 else 1.0)
+
+
+## Footsteps by distance walked: a sound, and a print on soft ground. A
+## Titan's steps are its own (TitanController.footfall).
+func _footsteps(delta: float) -> void:
+	if not is_on_floor() or is_dodging() or dead or bulk() > 1.0:
+		return
+	var v := Vector2(velocity.x, velocity.z).length()
+	if v <= 0.6:
+		return
+	_step_accum += v * delta
+	var stride := lerpf(0.75, 1.55, clampf(v / SPRINT_SPEED, 0.0, 1.0))
+	if _step_accum < stride:
+		return
+	_step_accum = 0.0
+	_step_i += 1
+	steps += 1
+	var side := 1 if _step_i % 2 == 0 else -1
+	var surf := Reactions.step(global_position, Vector3(velocity.x, 0.0, velocity.z), side, get_floor_normal())
+	Sfx.play_at(&"step_%d" % (_step_i % 4), global_position, -12.0 if surf == &"" else -15.0,
+		randf_range(0.92, 1.08) * (0.85 if surf != &"" else 1.0))
+	stepped.emit(global_position, surf)

@@ -12,6 +12,14 @@ const SWAY := {
 	"Flower": 0.08, "Grass": 0.12, "Rock": 0.0, "Pebble": 0.0,
 }
 
+## How far bodies and blasts push a kind aside, in metres at its top
+## (world/physics/world_reactions.gd). Grass parts around your legs; a
+## tree's crown only answers a big blast.
+const BEND := {
+	"CommonTree": 0.25, "TwistedTree": 0.3, "DeadTree": 0.1, "Bush": 0.35, "Fern": 0.45,
+	"Flower": 0.4, "Grass": 0.5, "Rock": 0.0, "Pebble": 0.0,
+}
+
 ## Kit textures swapped per kind: the kit's bush uses the red autumn leaves
 ## of the twisted tree, which reads as a fire on a summer island.
 const TEXTURE_SWAP := {"Bush_Common": {"Leaves_TwistedTree_C": "Leaves_NormalTree_C"}}
@@ -19,6 +27,13 @@ const TEXTURE_SWAP := {"Bush_Common": {"Leaves_TwistedTree_C": "Leaves_NormalTre
 static var _meshes := {}            # "name|tint" -> Mesh with wind materials
 static var _materials: Array[ShaderMaterial] = []
 static var _wind := 1.0
+
+
+static func bend_for(kind: String) -> float:
+	for k: String in BEND:
+		if kind.begins_with(k):
+			return BEND[k]
+	return 0.3
 
 
 static func sway_for(kind: String) -> float:
@@ -73,6 +88,7 @@ static func mesh(kind: String, tint := Color.WHITE) -> Mesh:
 		sm.set_shader_parameter("sway", sw)
 		sm.set_shader_parameter("flutter", 0.0 if kind.begins_with("Grass") else 0.035)
 		sm.set_shader_parameter("wind", _wind)
+		sm.set_shader_parameter("bend", bend_for(kind))
 		m.surface_set_material(i, sm)
 		_materials.append(sm)
 	_meshes[key] = m

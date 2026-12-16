@@ -261,6 +261,7 @@ func _resolve_hit() -> void:
 		VFX.shockwave(fx_parent, origin, Arsenal.weapon_color(wid) if wid != "" else Color(0.6, 0.85, 1.0), a.reach, 0.4)
 		Sfx.play_at(&"slam", origin, -2.0)
 		Events.haptic_requested.emit("heavy")
+		Reactions.blast(origin, a.reach + 0.8, 4.5)
 	var struck: Array[Node3D] = []
 	for h: Dictionary in hits:
 		var target := h.id as Node3D
@@ -274,6 +275,8 @@ func _resolve_hit() -> void:
 				player.stats.add_energy(STAFF_ENERGY_PER_HIT)
 			if wid != "":
 				VFX.impact(fx_parent, hit.point, Color(1.0, 0.6, 0.3) if hit.crit else Arsenal.weapon_color(wid), hit.crit or a.kind == Hit.Kind.HEAVY)
+			if a.kind == Hit.Kind.HEAVY:
+				Reactions.blast(target.global_position, 1.8, 0.0, 0.6)
 		if a.kind == Hit.Kind.LIGHT and wid == "":
 			break   # bare-handed light hits strike one target; blades cleave
 	if not struck.is_empty() and wid != "":

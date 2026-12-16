@@ -21,6 +21,7 @@ GameState="*res://autoload/game_state.gd"
 Campaign="*res://autoload/campaign.gd"
 SceneLoader="*res://autoload/scene_loader.gd"
 Net="*res://net/net.gd"
+Reactions="*res://world/physics/world_reactions.gd"
 
 [display]
 
@@ -42,6 +43,7 @@ pointing/emulate_touch_from_mouse=true
 3d_physics/layer_3="npc"
 3d_physics/layer_4="interactable"
 3d_physics/layer_5="portal"
+3d_physics/layer_6="prop"
 
 [physics]
 
@@ -70,4 +72,44 @@ wetness={
 sea_time={
 "type": "float",
 "value": 0.0
+}
+bend_p0={
+"type": "vec4",
+"value": Vector4(0, -1000, 0, 0.1)
+}
+bend_p1={
+"type": "vec4",
+"value": Vector4(0, -1000, 0, 0.1)
+}
+bend_p2={
+"type": "vec4",
+"value": Vector4(0, -1000, 0, 0.1)
+}
+bend_p3={
+"type": "vec4",
+"value": Vector4(0, -1000, 0, 0.1)
+}
+bend_p4={
+"type": "vec4",
+"value": Vector4(0, -1000, 0, 0.1)
+}
+bend_p5={
+"type": "vec4",
+"value": Vector4(0, -1000, 0, 0.1)
+}
+bend_p6={
+"type": "vec4",
+"value": Vector4(0, -1000, 0, 0.1)
+}
+bend_p7={
+"type": "vec4",
+"value": Vector4(0, -1000, 0, 0.1)
+}
+bend_s0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+bend_s1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }

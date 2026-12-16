@@ -81,6 +81,7 @@ func _explode(player: Player) -> void:
 				player.combat.landed_hit.emit(c.id, h)
 	VFX.burst(get_parent(), global_position, Color(0.75, 0.68, 0.58), 50, 7.0, 0.7)
 	VFX.shockwave(get_parent(), global_position, Color(0.95, 0.6, 0.25), radius + 2.0, 0.5)
+	Reactions.blast(global_position, radius + 2.5, 8.0)
 	Sfx.play_at(&"slam", global_position, 3.0, 0.6)
 	Events.camera_shake_requested.emit(0.45)
 	queue_free()

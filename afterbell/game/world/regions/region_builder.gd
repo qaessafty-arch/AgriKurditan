@@ -597,6 +597,44 @@ func _path_strip(kit: MeshKit, pts: PackedVector2Array, half: float) -> void:
 		prev_r = r
 
 
+## Where the fire went (the Kingdom of Ash's burned areas and their edges).
+func is_burned(p: Vector2) -> bool:
+	for id: String in data.get("burned_areas", []):
+		if p.distance_to(data.areas[id].center) < area_radius(id) + 14.0:
+			return true
+	return false
+
+
+## How much the terrain is sand at (x, z), 0..1: the same weight the
+## terrain shader blends with (see _terrain).
+func sand_weight(x: float, z: float) -> float:
+	return 1.0 - smoothstep(0.5 + 0.4 * detail.get_noise_2d(x * 0.9, z * 0.9), 1.6, height_at(x, z))
+
+
+## What a foot on the ground at `pos` steps in, for footprints
+## (Reactions.ground_at): &"" on stone, paths, buildings and rock slopes;
+## &"sand" on beaches; &"ash" where the fire went; &"mud" on earth in the
+## rain (`wet` 0..1).
+func ground_kind(pos: Vector3, wet: float) -> StringName:
+	var g := height_at(pos.x, pos.z)
+	if absf(pos.y - g) > 0.3 or pos.y < SEA_LEVEL - 0.1:
+		return &""          # on a floor, a bridge or a step; or under water
+	var p := Vector2(pos.x, pos.z)
+	if path_distance(p) < 1.2:
+		return &""          # paved path
+	var slope := Vector3(height_at(pos.x - 0.5, pos.z) - height_at(pos.x + 0.5, pos.z), 1.0,
+		height_at(pos.x, pos.z - 0.5) - height_at(pos.x, pos.z + 0.5)).normalized().y
+	if slope < 0.72:
+		return &""          # bare rock
+	if sand_weight(pos.x, pos.z) > 0.5:
+		return &"sand"
+	if is_burned(p):
+		return &"ash"
+	if wet > 0.4:
+		return &"mud"
+	return &""
+
+
 ## Distance from p to the nearest path centre line (INF with no paths).
 func path_distance(p: Vector2) -> float:
 	var best := INF
@@ -781,11 +819,7 @@ func _vegetation() -> void:
 	var tree_kinds := ["DeadTree_2"] if echo else ["CommonTree_1", "CommonTree_2", "CommonTree_4"]
 	# Ash: the fire took the north and west; round the village the trees
 	# still live, in autumn colour. burned() says where the fire went.
-	var burned := func(p: Vector2) -> bool:
-		for id: String in data.get("burned_areas", []):
-			if p.distance_to(data.areas[id].center) < area_radius(id) + 14.0:
-				return true
-		return false
+	var burned := func(p: Vector2) -> bool: return is_burned(p)
 	var autumn := [Color(1.0, 0.6, 0.34), Color(1.0, 0.8, 0.44), Color(0.92, 0.46, 0.3), Color(0.86, 0.92, 0.56), Color(1.0, 0.7, 0.4)]
 	for p: Vector2 in sample.call(int(70 * q), 2.0, 7.0, taken):
 		var k: String = tree_kinds[rng.randi() % tree_kinds.size()]

@@ -105,9 +105,11 @@ func _ready() -> void:
 
 	builder = RegionBuilder.new(data)
 	builder.build(self)
+	Reactions.surface_source = self   # footprints read the ground from us
 	_bake_nav()
 	_place_npcs()
 	_place_urns()
+	_place_props.call_deferred()
 	_place_gate()
 	_place_rest()
 	_place_vault()
@@ -606,6 +608,94 @@ func _say(lines: Array) -> void:
 
 # --------------------------------------------------------------------------
 # world pieces
+
+## What a foot at `pos` steps in (Reactions.ground_at): sand, ash, mud in
+## the rain, or &"" for hard ground.
+func ground_surface(pos: Vector3) -> StringName:
+	return builder.ground_kind(pos, Weather.wetness)
+
+
+## Loose crates and barrels (PhysicsProp): a few stacks at the edge of the
+## village and some barrels washed up on the beach. They are scenery, so
+## they come back on every visit. Spots that overlap a building or sit on a
+## slope or a path are skipped, so the count can come out lower.
+var props: Array[PhysicsProp] = []
+const PROP_CLUSTERS := 4
+const BEACH_BARRELS := 3
+
+
+func _place_props() -> void:
+	await get_tree().physics_frame   # the static world is in the physics space
+	if not is_inside_tree():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(data.seed) * 31 + 7
+	var st: Dictionary = data.settlement
+	var c0: Vector2 = st.center
+	var made := 0
+	for i in PROP_CLUSTERS * 12:
+		if made >= PROP_CLUSTERS:
+			break
+		var a := rng.randf() * TAU
+		var p := c0 + Vector2(cos(a), sin(a)) * (float(st.radius) + rng.randf_range(1.0, 10.0))
+		if _prop_spot_ok(p, false):
+			_prop_stack(p, rng)
+			made += 1
+	var placed := 0
+	for i in 60:
+		if placed >= BEACH_BARRELS:
+			break
+		var a := rng.randf() * TAU
+		var p := Vector2(cos(a), sin(a)) * rng.randf_range(0.5, 1.0) * float(data.island_radius)
+		if builder.sand_weight(p.x, p.y) > 0.6 and builder.height_at(p.x, p.y) > RegionBuilder.SEA_LEVEL + 0.25 \
+				and _prop_spot_ok(p, true):
+			_add_prop("barrel", builder.ground(p), rng.randf() * TAU)
+			placed += 1
+
+
+func _prop_spot_ok(p: Vector2, beach: bool) -> bool:
+	var g := builder.ground(p)
+	if g.y < RegionBuilder.SEA_LEVEL + 0.2 or builder.path_distance(p) < 2.2:
+		return false
+	if not beach and builder.sand_weight(p.x, p.y) > 0.3:
+		return false
+	var n := Vector3(builder.height_at(p.x - 0.5, p.y) - builder.height_at(p.x + 0.5, p.y), 1.0,
+		builder.height_at(p.x, p.y - 0.5) - builder.height_at(p.x, p.y + 0.5)).normalized()
+	if n.y < 0.93:
+		return false
+	var q := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	# Clear of buildings, trees and other props. The box starts 0.6 m up, so
+	# the terrain itself (the slope limit allows 0.5 m rise across it) and
+	# low path edges do not count.
+	box.size = Vector3(2.6, 1.4, 2.6)
+	q.shape = box
+	q.transform = Transform3D(Basis(), g + Vector3.UP * 1.3)
+	q.collision_mask = 1
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## Two or three props: crates side by side, maybe one on top, and a barrel.
+func _prop_stack(p: Vector2, rng: RandomNumberGenerator) -> void:
+	var yaw := rng.randf() * TAU
+	var b := Basis(Vector3.UP, yaw)
+	var g := builder.ground(p)
+	_add_prop("crate", g + b * Vector3(-0.5, 0, 0), yaw)
+	if rng.randf() < 0.7:
+		_add_prop("crate", g + b * Vector3(0.5, 0, 0.05), yaw + rng.randf_range(-0.2, 0.2))
+		if rng.randf() < 0.5:
+			_add_prop("crate", g + b * Vector3(0.0, 0.92, 0), yaw + rng.randf_range(-0.4, 0.4))
+	_add_prop("barrel", g + b * Vector3(0.2, 0, 1.0), rng.randf() * TAU)
+
+
+func _add_prop(kind: String, at: Vector3, yaw: float) -> PhysicsProp:
+	var pr := PhysicsProp.make(kind)
+	add_child(pr)
+	pr.global_transform = Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * 0.02)
+	props.append(pr)
+	pr.broken.connect(func(x: PhysicsProp) -> void: props.erase(x))
+	return pr
+
 
 func _place_urns() -> void:
 	var spots: Array = data.urns
@@ -1372,6 +1462,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 	Enemy.time_scale = 1.0
+	if Reactions.surface_source == self:
+		Reactions.surface_source = null
 
 
 # --------------------------------------------------------------------------
@@ -1458,6 +1550,8 @@ func shot_setup(args: Dictionary) -> void:
 		# which way the player faces, in the same degrees as --yaw
 		var fa := deg_to_rad(float(args["face"]))
 		player.facing = Vector3(-sin(fa), 0, -cos(fa))
+	if args.has("physics"):
+		await _shot_physics(str(args.physics))
 	if args.has("vault") and vault:
 		vault.shot(str(args.vault))
 	if args.has("downed"):
@@ -1528,3 +1622,105 @@ func shot_setup(args: Dictionary) -> void:
 		# keep the form standing for the picture.
 		player.titan.time_left = 600.0
 	rig.snap()
+
+
+## Screenshot set-ups for the physics-driven world (stage 8):
+##  grass   the player standing in a patch of tall grass, which parts
+##  blast   the same patch flattened by a blast in front of the player
+##  props   a stack of crates and a barrel, one crate just smashed
+##  prints  footprints left walking along the beach
+## The grass patch is added for the shot (the same Foliage meshes and
+## shader the island uses), so the effect is seen up close.
+func _shot_physics(mode: String) -> void:
+	match mode:
+		"grass", "blast":
+			# A dense patch of the island's own grass tufts at their usual
+			# size; the player stands at its edge looking in. The two shots
+			# differ only by the blast at the patch centre.
+			var c2 := _shot_open_spot()
+			var c := builder.ground(c2)
+			var f := Vector3(player.facing.x, 0.0, player.facing.z).normalized()
+			player.global_position = builder.ground(c2 - Vector2(f.x, f.z) * 3.4) + Vector3.UP * 0.1
+			var xf: Array[Transform3D] = []
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 5
+			for i in 1100:
+				var p := c2 + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * 3.0
+				xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.4, 0.6)), builder.ground(p)))
+			Foliage.set_wind(0.2)
+			Foliage.scatter(self, "Grass_Common_Short", xf, Color(1, 1, 1), 32.0, 0.0, false)
+			rig.yaw = atan2(-f.x, -f.z)
+			rig.pitch = -32.0   # degrees
+			for i in 4:
+				await get_tree().physics_frame
+			if mode == "blast":
+				Reactions.blast(c, 3.2, 0.0, 30.0)   # held for the shot
+		"props":
+			for i in 30:   # placement waits a physics frame after load
+				if not props.is_empty():
+					break
+				await get_tree().physics_frame
+			if props.is_empty():
+				return
+			var pr: PhysicsProp = props[0]
+			var to := pr.global_position
+			player.global_position = builder.ground(Vector2(to.x + 3.2, to.z + 1.2)) + Vector3.UP * 0.2
+			var d := (to - player.global_position)
+			player.facing = Vector3(d.x, 0, d.z).normalized()
+			rig.yaw = atan2(-d.x, -d.z) + 0.35
+			for i in 10:
+				await get_tree().physics_frame
+			# a crate in front of the player, smashed just before the shot
+			var right := player.facing.cross(Vector3.UP).normalized()
+			var victim := _add_prop("crate", builder.ground(Vector2(player.global_position.x, player.global_position.z)
+				+ Vector2(player.facing.x + right.x * 0.5, player.facing.z + right.z * 0.5) * 1.9), 0.3)
+			for i in 12:
+				await get_tree().physics_frame
+			for i in 3:
+				victim.take_hit(Hit.make(15.0, Hit.Kind.HEAVY, player, (victim.global_position - player.global_position).normalized() * 6.0))
+		"prints":
+			Weather.set_wetness(0.0)
+			var beach := _shot_beach()        # [start, walking direction]
+			var t: Vector2 = beach[1]
+			player.global_position = builder.ground(beach[0]) + Vector3.UP * 0.1
+			for i in 150:
+				var d := Vector3(t.x, 0.0, t.y).rotated(Vector3.UP, -player.camera_yaw)
+				player.move_override = Vector2(d.x, d.z)
+				await get_tree().physics_frame
+			player.move_override = Vector2.ZERO
+			for i in 10:
+				await get_tree().physics_frame
+			player.move_override = Vector2.INF
+			# look back along the trail
+			rig.yaw = atan2(t.x, t.y)
+			rig.pitch = -35.0   # degrees
+
+
+## A flat, open, unburned spot off the paths (screenshots).
+func _shot_open_spot() -> Vector2:
+	for i in 200:
+		var a := i * 2.4
+		var p := Vector2(cos(a), sin(a)) * (24.0 + (i % 16))
+		if builder.is_burned(p) or builder.sand_weight(p.x, p.y) > 0.1 or builder.path_distance(p) < 6.0:
+			continue
+		if _prop_spot_ok(p, false):
+			return p
+	return Vector2(builder.spawn.x, builder.spawn.z)
+
+
+## A stretch of beach at least 8 m long (screenshots): [start, direction].
+func _shot_beach() -> Array:
+	for i in 180:
+		var a := i * TAU / 180.0
+		for r: float in [44.0, 48.0, 52.0, 56.0]:
+			var p := Vector2(cos(a), sin(a)) * r
+			var t := Vector2(-sin(a), cos(a))
+			var ok := true
+			for k in 9:
+				var q := p + t * k
+				if builder.ground_kind(builder.ground(q), 0.0) != &"sand" or builder.height_at(q.x, q.y) < 0.4:
+					ok = false
+					break
+			if ok:
+				return [p, t]
+	return [Vector2(builder.spawn.x, builder.spawn.z), Vector2(0, -1)]

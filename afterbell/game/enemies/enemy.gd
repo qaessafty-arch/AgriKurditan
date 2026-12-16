@@ -173,6 +173,7 @@ func _ready() -> void:
 		setup(archetype, 1.0, color)
 	add_to_group(PlayerCombat.COMBATANT_GROUP)
 	add_to_group(&"enemy")
+	add_to_group(Reactions.GROUP)   # grass parts around them
 	collision_layer = 4
 	collision_mask = 1 | 2 | 4
 	floor_snap_length = 0.35
@@ -866,6 +867,7 @@ func _bolt(tgt: Node3D, atk: Dictionary, spread: float) -> void:
 func _slam(at: Vector3, atk: Dictionary) -> void:
 	var r: float = atk.radius
 	VFX.shockwave(get_parent(), at, color, r, 0.4)
+	Reactions.blast(at, r + 1.0, 4.0)
 	VFX.burst(get_parent(), at + Vector3.UP * 0.3, color, 30, 5.0, 0.5)
 	Sfx.play_at(&"slam", at, 0.0, 1.0)
 	Events.camera_shake_requested.emit(0.35)

@@ -94,6 +94,7 @@ func _enter_phase_two() -> void:
 	Sfx.play_at(&"boss_roar", global_position + Vector3.UP * 2.0, 2.0)
 	Events.camera_shake_requested.emit(0.6)
 	VFX.shockwave(get_parent(), global_position, color, 6.0, 0.7)
+	Reactions.blast(global_position, 7.0, 3.0, 1.2)
 	VFX.flash(get_parent(), global_position + Vector3.UP * 3.0, color, 10.0, 0.6)
 	mat.set_shader_parameter("rim", color.lightened(0.35))
 	phase_changed.emit(self, phase)
@@ -146,6 +147,7 @@ func _execute(atk: Dictionary, tgt: Node3D) -> void:
 				var dir := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / n + randf() * 0.1)
 				Projectile.fire(get_parent(), global_position + Vector3.UP * 1.3 + dir, dir * float(atk.speed), &"enemy", float(atk.damage) * damage_mult, color.lightened(0.2), self, 0.32)
 			VFX.shockwave(get_parent(), global_position, color, 3.0, 0.4)
+			Reactions.blast(global_position, 4.0, 0.0, 0.6)
 			Sfx.play_at(&"bolt_fire", global_position + Vector3.UP * 2.0, 0.0, 0.7)
 		"summon":
 			_since_summon = 0.0
@@ -189,4 +191,5 @@ func _die(hit: Hit) -> void:
 	Sfx.play_at(&"boss_roar", global_position + Vector3.UP * 2.0, 0.0, 0.6)
 	VFX.flash(get_parent(), global_position + Vector3.UP * 2.0, color, 12.0, 1.0)
 	VFX.shockwave(get_parent(), global_position, color, 8.0, 1.0)
+	Reactions.blast(global_position, 9.0, 0.0, 1.4)
 	Events.camera_shake_requested.emit(0.7)

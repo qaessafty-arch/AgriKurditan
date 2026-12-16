@@ -26,8 +26,6 @@ var portal_view: SubViewport
 var portal_cam: Camera3D
 var _floaters: Array[Node3D] = []
 var _float_base := {}
-var _step_accum := 0.0
-var _step_i := 0
 var _time := 0.0
 var director: CombatDirector
 var _timefx_until := 0
@@ -392,19 +390,6 @@ func _process(delta: float) -> void:
 		portal_cam.environment = dims.envs[other]
 		var open: bool = (dims.portals[dims.current] as Portal).is_open()
 		portal_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if open else SubViewport.UPDATE_DISABLED
-
-
-func _physics_process(delta: float) -> void:
-	# Footsteps by distance travelled on the ground.
-	if player.is_on_floor() and not player.is_dodging():
-		var v := Vector2(player.velocity.x, player.velocity.z).length()
-		if v > 0.6:
-			_step_accum += v * delta
-			var stride := lerpf(0.75, 1.55, clampf(v / Player.SPRINT_SPEED, 0.0, 1.0))
-			if _step_accum >= stride:
-				_step_accum = 0.0
-				_step_i += 1
-				Sfx.play_at(&"step_%d" % (_step_i % 4), player.global_position, -12.0, randf_range(0.92, 1.08))
 
 
 # --------------------------------------------------------------------------

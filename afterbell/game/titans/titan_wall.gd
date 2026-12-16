@@ -76,6 +76,7 @@ func smash(from: Vector3) -> void:
 	Sfx.play_at(&"rumble", center(), 0.0, 0.8)
 	VFX.burst(parent, center(), Color(0.8, 0.74, 0.62), 60, 7.0, 0.9)
 	VFX.shockwave(parent, global_position, Color(0.95, 0.6, 0.25), 5.0, 0.6)
+	Reactions.blast(global_position, 6.0, 6.0)
 	Events.camera_shake_requested.emit(0.7)
 	_rubble(from)
 	broken.emit(self)

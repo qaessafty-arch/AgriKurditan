@@ -7,7 +7,8 @@ extends Node
 ##  - the swell clock shared by the sea shader and the swimmer's bob;
 ##  - the underwater view: when the camera goes under, a blue-green fog
 ##    closes in, a tint covers the screen and the sound is muffled;
-##  - splashes and bubbles where bodies cross the surface;
+##  - splashes and bubbles where bodies cross the surface, and a wake
+##    behind a swimmer (WaterFx);
 ##  - the HUD's swim buttons (DIVE / RISE) and breath meter;
 ##  - the surf sound, louder near the shore.
 
@@ -25,6 +26,9 @@ var _lowpass_idx := -1
 var _was_swimming := false
 var _was_head_under := false
 var _bubble_t := 0.0
+var _wake_d := 0.0
+## Wake beats made (tests).
+var wakes := 0
 
 
 func setup(p_region: Node) -> void:
@@ -116,10 +120,20 @@ func _update_swimmer(delta: float) -> void:
 	var tr := p.traversal
 	var sw := tr.swimming
 	var hu := tr.head_under()
+	var size := p.bulk()
 	if sw != _was_swimming and sw:
-		splash(p.global_position + Vector3.UP * 1.1, 1.0)
+		splash(p.global_position + Vector3.UP * 1.1, size)
 	if hu != _was_head_under:
-		splash(p.global_position + Vector3.UP * 1.5, 0.5)
+		splash(p.global_position + Vector3.UP * 1.5, 0.5 * size)
+	# A wake while swimming at the surface: a beat per ~0.8 m travelled.
+	if sw and not hu:
+		var v := Vector2(p.velocity.x, p.velocity.z).length()
+		_wake_d += v * delta
+		if _wake_d >= 0.8 * size:
+			_wake_d = 0.0
+			var at := p.global_position
+			WaterFx.wake(self, Vector3(at.x, RegionBuilder.SEA_LEVEL + sea.wave_at(at), at.z), p.velocity, size)
+			wakes += 1
 	_was_swimming = sw
 	_was_head_under = hu
 	if hu:
@@ -142,63 +156,9 @@ func _update_shore() -> void:
 
 
 ## A burst of spray and a ring on the surface; bigger `scale` for bigger
-## bodies (a giant or a creature throws a bigger splash).
+## bodies (a giant or a creature throws a bigger splash). See WaterFx.
 func splash(at: Vector3, scale := 1.0) -> void:
-	var surface_y := RegionBuilder.SEA_LEVEL + sea.wave_at(at)
-	var pos := Vector3(at.x, surface_y, at.z)
-	var cp := CPUParticles3D.new()
-	cp.one_shot = true
-	cp.emitting = false
-	cp.amount = int(24 * scale) + 8
-	cp.lifetime = 0.9
-	cp.explosiveness = 0.95
-	cp.direction = Vector3.UP
-	cp.spread = 35.0
-	cp.initial_velocity_min = 2.5 * scale
-	cp.initial_velocity_max = 5.0 * scale
-	cp.gravity = Vector3(0, -12, 0)
-	cp.scale_amount_min = 0.5
-	cp.scale_amount_max = 1.2
-	var qm := QuadMesh.new()
-	qm.size = Vector2(0.14, 0.14) * sqrt(scale)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(0.9, 0.97, 1.0, 0.85)
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	qm.material = m
-	cp.mesh = qm
-	add_child(cp)
-	cp.global_position = pos
-	cp.emitting = true
-	_ring(pos, scale)
-	Sfx.play_at(&"splash", pos, -4.0 + 4.0 * minf(scale - 1.0, 1.0), randf_range(0.9, 1.1) / sqrt(maxf(scale, 0.3)))
-	get_tree().create_timer(1.6).timeout.connect(cp.queue_free)
-
-
-## A ring that spreads on the water and fades.
-func _ring(pos: Vector3, scale: float) -> void:
-	var mi := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.42
-	tm.outer_radius = 0.5
-	tm.rings = 24
-	tm.ring_segments = 4
-	mi.mesh = tm
-	mi.scale = Vector3(1, 0.05, 1)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(0.92, 0.97, 1.0, 0.7)
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-	mi.global_position = pos + Vector3.UP * 0.03
-	var tw := mi.create_tween().set_parallel(true)
-	var r := 3.0 * scale + 1.0
-	tw.tween_property(mi, "scale", Vector3(r, 0.05, r), 1.4).set_ease(Tween.EASE_OUT)
-	tw.tween_property(m, "albedo_color:a", 0.0, 1.4)
-	tw.chain().tween_callback(mi.queue_free)
+	WaterFx.splash(self, Vector3(at.x, RegionBuilder.SEA_LEVEL + sea.wave_at(at), at.z), scale)
 
 
 func _bubbles(at: Vector3) -> void:

@@ -15,7 +15,7 @@ physics world, not mocked.
 
 ## 3D slice report (2026-12-14, Godot 4.7 stable, Linux headless)
 
-**70 tests, 0 failures, ~49 s** (0.4.0 menus build). Every run uses a scratch save file, so tests never overwrite a player save. Project `afterbell/game`.
+**314 tests, 0 failures, ~240 s** (0.9.0 plus the stage 8 physics slice, `test_zz_physics_world`). Every run uses a scratch save file, so tests never overwrite a player save. Project `afterbell/game`.
 
 | File | Tests | Covers |
 |---|---|---|

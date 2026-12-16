@@ -49,8 +49,6 @@ var _rewards := {}
 var _amb: AudioStreamPlayer
 var _music: AudioStreamPlayer
 var _timefx_until := 0
-var _step_accum := 0.0
-var _step_i := 0
 var _lightning_t := 6.0
 var _sun: DirectionalLight3D
 var _sun_energy := 1.0
@@ -858,17 +856,8 @@ func _process(delta: float) -> void:
 			Sfx.play_at(&"lightning", at, -2.0, 0.6)
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	_check_arenas()
-	if player.is_on_floor() and not player.is_dodging():
-		var v := Vector2(player.velocity.x, player.velocity.z).length()
-		if v > 0.6:
-			_step_accum += v * delta
-			var stride := lerpf(0.75, 1.55, clampf(v / Player.SPRINT_SPEED, 0.0, 1.0))
-			if _step_accum >= stride:
-				_step_accum = 0.0
-				_step_i += 1
-				Sfx.play_at(&"step_%d" % (_step_i % 4), player.global_position, -12.0, randf_range(0.92, 1.08))
 
 
 # --------------------------------------------------------------------------

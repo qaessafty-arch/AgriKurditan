@@ -192,6 +192,7 @@ func activate() -> bool:
 	Events.camera_shake_requested.emit(0.5)
 	var col := Color(form.glow)
 	VFX.shockwave(player.get_parent(), player.global_position, col, 8.0, 0.8)
+	Reactions.blast(player.global_position, 9.0, 7.0, 1.2)
 	VFX.burst(player.get_parent(), player.global_position + Vector3.UP, col, 80, 8.0, 1.0)
 	# The rise throws nearby enemies back.
 	for c: Dictionary in PlayerCombat.candidates_for(player.get_tree(), player.team):
@@ -379,6 +380,7 @@ func _do_stomp(m: Dictionary) -> void:
 			tw.smash(origin)
 	var col := Color(form.glow)
 	VFX.shockwave(player.get_parent(), origin + Vector3.UP * 0.1, col, r, 0.6)
+	Reactions.blast(origin, r + 1.5, 10.0)
 	VFX.burst(player.get_parent(), origin + Vector3.UP * 0.5, Color(form.color), 70, 9.0, 0.8)
 	Sfx.play_at(&"slam", origin, 4.0, 0.45)
 	Sfx.play_at(&"rumble", origin, 2.0, 0.7)
@@ -605,6 +607,7 @@ func footfall(pos: Vector3) -> void:
 	Sfx.play_at(StringName("step_%d" % (footfalls % 4)), pos, 4.0, 0.45)
 	Sfx.play_at(&"slam", pos, -10.0, 0.7)
 	VFX.dust(player.get_parent(), pos, 0.6 * _scale)
+	Reactions.footfall(pos, clampf(_scale / 3.0, 0.5, 1.5))
 
 
 func _clear_armor() -> void:
