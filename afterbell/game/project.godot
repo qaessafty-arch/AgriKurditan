@@ -69,6 +69,10 @@ wetness={
 "type": "float",
 "value": 0.0
 }
+snow_cover={
+"type": "float",
+"value": 0.0
+}
 sea_time={
 "type": "float",
 "value": 0.0

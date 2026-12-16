@@ -80,6 +80,14 @@ var sprint_toggled := false           # touch HUD sprint toggle
 ## Hands full (PropSync): "carry" a box, "drag" a crate, or "" free.
 var hold_mode := ""
 const CARRY_SPEED := 0.78
+## Deep snow off the paths slows every gait; ice keeps your speed but
+## takes away your grip, so starting, stopping and turning slide.
+const SNOW_SPEED := 0.8
+const ICE_GRIP := 0.14
+## What the ground underfoot is (Reactions surfaces: &"snow", &"ice"...),
+## read a few times a second while on the floor.
+var footing := &""
+var _footing_t := 0.0
 const DRAG_SPEED := 0.7
 var move_override := Vector2.INF      # tests: forced stick vector
 var facing := Vector3.FORWARD
@@ -422,6 +430,13 @@ func _physics_process(delta: float) -> void:
 			speed = minf(speed, JOG_SPEED) * CARRY_SPEED
 		elif hold_mode == "drag":
 			speed = minf(speed, WALK_SPEED) * DRAG_SPEED
+		if footing == &"snow" and not titan.is_giant():
+			speed *= SNOW_SPEED
+	if on_floor:
+		_footing_t -= delta
+		if _footing_t <= 0.0:
+			_footing_t = 0.12
+			footing = Reactions.ground_at(global_position)
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	if _dodge_time > 0.0:
 		_dodge_time -= delta
@@ -432,6 +447,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		var target := wish.normalized() * speed
 		var rate := (ACCEL if target.length() > hv.length() else DECEL) * (1.0 if on_floor else AIR_CONTROL)
+		if on_floor and footing == &"ice":
+			rate *= ICE_GRIP
 		hv = hv.move_toward(target, rate * delta)
 		if wish.length() > 0.05 and hold_mode != "drag":   # dragging: face the load
 			# Turn about the up axis (slerp errors on nearly opposite or
@@ -589,4 +606,6 @@ func _footsteps(delta: float) -> void:
 	var surf := Reactions.step(global_position, Vector3(velocity.x, 0.0, velocity.z), side, get_floor_normal())
 	Sfx.play_at(&"step_%d" % (_step_i % 4), global_position, -12.0 if surf == &"" else -15.0,
 		randf_range(0.92, 1.08) * (0.85 if surf != &"" else 1.0))
+	if surf == &"snow" and v > JOG_SPEED * 1.1 and _step_i % 2 == 0:
+		VFX.dust(get_parent(), global_position, 0.5, Color(0.92, 0.95, 1.0))   # powder off a running stride
 	stepped.emit(global_position, surf)

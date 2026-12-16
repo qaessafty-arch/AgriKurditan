@@ -5,6 +5,8 @@ shader_type spatial;
 // slope work of its own. Sand darkens where it is wet, just above the sea.
 // In rain (global wetness, milestone F) everything darkens and turns
 // glossy, and puddles form on flat grass and paths with rain rings in them.
+// Under snow (global snow_cover, the Frostmarch) flat ground above the
+// tide line turns white in drifts; steep rock stays bare and dark.
 render_mode cull_back;
 
 uniform sampler2D grass_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -17,6 +19,7 @@ uniform float sea_level = 0.0;
 uniform float wet_band = 0.55;
 uniform sampler2D puddle_noise : filter_linear_mipmap, repeat_enable;
 global uniform float wetness;
+global uniform float snow_cover;
 
 varying float v_height;
 varying vec2 v_xz;
@@ -55,6 +58,20 @@ void fragment() {
 	n = mix(n, vec3(0.5, 0.5, 1.0), sw * 0.7);
 	float rough = mix(0.95, 0.55, wet * sw);
 	float spec = mix(0.3, 0.5, wet * sw);
+	if (snow_cover > 0.001) {
+		// Drifts: the snow line wanders with noise; rock shows through on
+		// slopes, and the shingle at the waterline stays dark and wet.
+		float drift = texture(puddle_noise, v_xz * 0.02).r;
+		float above = smoothstep(sea_level + 0.3, sea_level + 0.9 + drift * 0.7, v_height);
+		float sn = snow_cover * above * (1.0 - smoothstep(0.35, 0.85, rw - drift * 0.25));
+		vec3 white = vec3(0.9, 0.93, 0.98) * (0.88 + 0.16 * grain);
+		// faint blue in the hollows between drifts
+		white = mix(white, vec3(0.74, 0.8, 0.92), smoothstep(0.55, 0.2, drift) * 0.5);
+		alb = mix(alb, white, sn);
+		n = mix(n, vec3(0.5, 0.5, 1.0), sn * 0.6);
+		rough = mix(rough, 0.72, sn);
+		spec = mix(spec, 0.42, sn);
+	}
 	if (wetness > 0.001) {
 		// Soaked ground: darker and glossier; rock and sand gloss most.
 		alb *= mix(vec3(1.0), vec3(0.6, 0.64, 0.6), wetness);

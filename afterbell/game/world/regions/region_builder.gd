@@ -130,6 +130,8 @@ func build(parent: Node3D) -> Node3D:
 	match str(data.get("kit", "greece")):
 		"ash":
 			AshKit.build(self, kit)
+		"frost":
+			FrostKit.build(self, kit)
 		"echo":
 			_lighthouse(kit, data.lighthouse)
 			_echo_stones(kit)
@@ -152,6 +154,8 @@ func build(parent: Node3D) -> Node3D:
 	root.add_child(mi)
 	_lamps()
 	_vegetation()
+	if snowy():
+		_snow_cover()
 	spawn = ground(data.spawn) + Vector3.UP * 0.2
 	var sf: Vector2 = data.spawn_facing
 	spawn_facing = Vector3(sf.x, 0, sf.y).normalized()
@@ -339,6 +343,8 @@ func _horizon() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/horizon.gdshader")
 	mat.set_shader_parameter("rock", _pal("rock", Color(0.7, 0.68, 0.64)).darkened(0.6))
+	if snowy():
+		mat.set_shader_parameter("snow_line", 6.0)   # the far islands are white to the shore
 	horizon_material = mat
 	var count := 9
 	for i in count:
@@ -614,18 +620,25 @@ func sand_weight(x: float, z: float) -> float:
 ## What a foot on the ground at `pos` steps in, for footprints
 ## (Reactions.ground_at): &"" on stone, paths, buildings and rock slopes;
 ## &"sand" on beaches; &"ash" where the fire went; &"mud" on earth in the
-## rain (`wet` 0..1).
+## rain (`wet` 0..1). In a snowy region (the Frostmarch) all open ground
+## above the tide line is &"snow", and frozen ponds are &"ice".
 func ground_kind(pos: Vector3, wet: float) -> StringName:
 	var g := height_at(pos.x, pos.z)
 	if absf(pos.y - g) > 0.3 or pos.y < SEA_LEVEL - 0.1:
 		return &""          # on a floor, a bridge or a step; or under water
 	var p := Vector2(pos.x, pos.z)
+	if pond_at(p) >= 0:
+		return &"ice"
 	if path_distance(p) < 1.2:
-		return &""          # paved path
+		return &""          # paved path (trodden snow holds no prints)
 	var slope := Vector3(height_at(pos.x - 0.5, pos.z) - height_at(pos.x + 0.5, pos.z), 1.0,
 		height_at(pos.x, pos.z - 0.5) - height_at(pos.x, pos.z + 0.5)).normalized().y
 	if slope < 0.72:
 		return &""          # bare rock
+	if snowy():
+		# the terrain shader's snow line (terrain.gdshader) starts ~0.6 m
+		# above the sea; below it is wet shingle
+		return &"snow" if g > SEA_LEVEL + 0.6 else &""
 	if sand_weight(pos.x, pos.z) > 0.5:
 		return &"sand"
 	if is_burned(p):
@@ -633,6 +646,50 @@ func ground_kind(pos: Vector3, wet: float) -> StringName:
 	if wet > 0.4:
 		return &"mud"
 	return &""
+
+
+## The region lies under snow (data "snow" > 0).
+func snowy() -> bool:
+	return float(data.get("snow", 0.0)) > 0.0
+
+
+## Index of the frozen pond whose ice covers p (data "ponds"), or -1.
+func pond_at(p: Vector2) -> int:
+	var ponds: Array = data.get("ponds", [])
+	for i in ponds.size():
+		if p.distance_to(ponds[i][0]) < float(ponds[i][1]):
+			return i
+	return -1
+
+
+## Snow on everything built: a second pass (shaders/snow_cover.gdshader)
+## over the region's own materials whitens what faces the sky (roofs, wall
+## tops, ledges, the well's roof). Glowing and icy materials are left bare.
+## The village kit's materials are shared with other regions, so meshes
+## using them get their own copies.
+var snow_pass: ShaderMaterial
+
+
+func _snow_cover() -> void:
+	snow_pass = ShaderMaterial.new()
+	snow_pass.shader = preload("res://shaders/snow_cover.gdshader")
+	var own := {}
+	for k: StringName in mats:
+		var m := mats[k] as BaseMaterial3D
+		if m == null or k in [&"crystal", &"shard", &"portal", &"ember", &"gate", &"water"]:
+			continue
+		m.next_pass = snow_pass
+		own[m] = true
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if mi.name == &"Terrain" or mi.name == &"Sea" or str(mi.name).begins_with("Horizon") or mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i) as BaseMaterial3D
+			if m == null or own.has(m) or m.emission_enabled or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			var d := m.duplicate() as BaseMaterial3D
+			d.next_pass = snow_pass
+			mi.set_surface_override_material(i, d)
 
 
 ## Distance from p to the nearest path centre line (INF with no paths).
@@ -767,6 +824,9 @@ func _vegetation() -> void:
 	rng.seed = int(data.seed) * 31 + 101
 	var echo := str(data.get("kit", "greece")) in ["echo", "ash"]   # dead trees, no olives
 	var ash := str(data.get("kit", "greece")) == "ash"
+	# Frostmarch: snow-laden pines, a few dead trees, rocks and bare scrub;
+	# no flowers, and only wisps of dry grass poking through.
+	var frost := str(data.get("kit", "greece")) == "frost"
 	var q: float = Settings.quality_value(0.5, 1.0, 1.5)
 	var ir: float = data.island_radius
 	var blocked: Array = []
@@ -776,7 +836,7 @@ func _vegetation() -> void:
 		if id != "olive_grove":
 			blocked.append([data.areas[id].center, area_radius(id) + 2.5])
 	var free := func(p: Vector2, margin: float) -> bool:
-		if p.length() > ir - 7.0 or height_at(p.x, p.y) < SEA_LEVEL + 1.1:
+		if p.length() > ir - 7.0 or height_at(p.x, p.y) < SEA_LEVEL + 1.1 or pond_at(p) >= 0:
 			return false
 		if path_distance(p) < 1.8 + margin:
 			return false
@@ -817,14 +877,19 @@ func _vegetation() -> void:
 	var taken: Array = []
 	# Trees (with trunk colliders).
 	var tree_kinds := ["DeadTree_2"] if echo else ["CommonTree_1", "CommonTree_2", "CommonTree_4"]
+	if frost:
+		tree_kinds = ["Pine_1", "Pine_3", "Pine_5", "Pine_1", "Pine_3", "DeadTree_2"]
 	# Ash: the fire took the north and west; round the village the trees
 	# still live, in autumn colour. burned() says where the fire went.
 	var burned := func(p: Vector2) -> bool: return is_burned(p)
 	var autumn := [Color(1.0, 0.6, 0.34), Color(1.0, 0.8, 0.44), Color(0.92, 0.46, 0.3), Color(0.86, 0.92, 0.56), Color(1.0, 0.7, 0.4)]
-	for p: Vector2 in sample.call(int(70 * q), 2.0, 7.0, taken):
+	for p: Vector2 in sample.call(int((95 if frost else 70) * q), 2.0, 6.0 if frost else 7.0, taken):
 		var k: String = tree_kinds[rng.randi() % tree_kinds.size()]
 		var s := rng.randf_range(0.75, 1.15)
 		var c := Color(1, 1, 1).lerp(Color(0.86, 0.95, 0.8), rng.randf())
+		if frost:
+			s = rng.randf_range(0.8, 1.35)
+			c = Color(0.78, 0.86, 0.84).lerp(Color(0.95, 1.0, 0.95), rng.randf())   # dark, cold needles
 		if ash and not burned.call(p):
 			k = ["CommonTree_1", "CommonTree_3", "CommonTree_5", "TwistedTree_1", "CommonTree_2"][rng.randi() % 5]
 			c = autumn[rng.randi() % autumn.size()]
@@ -858,6 +923,13 @@ func _vegetation() -> void:
 			var s := rng.randf_range(0.35, 0.7)
 			add.call("Rock_Medium_3", xf.call(p, s, 0.3 * s), Color(0.5, 0.44, 0.4))
 			continue
+		if frost:
+			if rng.randf() < 0.55:
+				var rs := rng.randf_range(0.3, 0.6)
+				add.call("Rock_Medium_2", xf.call(p, rs, 0.3 * rs), Color(0.8, 0.84, 0.9))
+			else:
+				add.call("Bush_Common", xf.call(p, rng.randf_range(0.6, 1.0)), Color(0.7, 0.72, 0.62))
+			continue
 		if ash:
 			add.call("Bush_Common_Flowers" if rng.randf() < 0.4 else "Bush_Common", xf.call(p, rng.randf_range(0.8, 1.3)),
 					Color(1, 1, 1).lerp(Color(1.0, 0.78, 0.5), rng.randf() * 0.6))
@@ -869,25 +941,35 @@ func _vegetation() -> void:
 		add.call(k, xf.call(p, s, 0.35 * s))
 		if s > 0.8:
 			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 0.6, p.y), 1.1 * s, 1.2)
-	if not echo or ash:
+	if (not echo or ash) and not frost:
 		for p: Vector2 in sample.call(int(22 * q), 0.0, 1.5, taken):
 			add.call("Flower_3_Group", xf.call(p, rng.randf_range(0.6, 0.9)))
 	# Grass tufts everywhere there is open land (also between houses), on
 	# a looser free test: only the plaza, the beaches and the sea are bare.
-	var gn := int(1400 * q)
+	var gn := int((380 if frost else 1400) * q)
+	var grass_kind := "Grass_Wispy_Short" if frost else "Grass_Common_Short"
 	var plaza: Vector2 = data.get("agora", data.get("lighthouse", st.center))
 	for i in gn * 2:
-		if (groups.get("Grass_Common_Short", []) as Array).size() >= gn:
+		if (groups.get(grass_kind, []) as Array).size() >= gn:
 			break
 		var a := rng.randf() * TAU
 		var p := Vector2(cos(a), sin(a)) * sqrt(rng.randf()) * (ir - 6.0)
-		if height_at(p.x, p.y) < SEA_LEVEL + 1.0 or p.distance_to(plaza) < 9.0 or path_distance(p) < 1.3:
+		if height_at(p.x, p.y) < SEA_LEVEL + 1.0 or p.distance_to(plaza) < 9.0 or path_distance(p) < 1.3 or pond_at(p) >= 0:
 			continue
-		add.call("Grass_Common_Short", xf.call(p, rng.randf_range(0.35, 0.6), 0.02), Color(1, 1, 1).lerp(Color(0.85, 0.9, 0.62), rng.randf()))
+		if frost:
+			add.call(grass_kind, xf.call(p, rng.randf_range(0.5, 0.8), 0.02), Color(0.86, 0.8, 0.6).lerp(Color(0.7, 0.66, 0.5), rng.randf()))
+			continue
+		add.call(grass_kind, xf.call(p, rng.randf_range(0.35, 0.6), 0.02), Color(1, 1, 1).lerp(Color(0.85, 0.9, 0.62), rng.randf()))
 	var veg := Node3D.new()
 	veg.name = "Vegetation"
 	root.add_child(veg)
 	var tint_green := Color(0.95, 1.0, 0.92) if not echo else (Color(1.0, 0.96, 0.9) if ash else Color(0.72, 0.74, 1.0))
+	if frost:
+		tint_green = Color(0.92, 0.97, 1.0)
+		# rocks and pebbles do not sway, so they keep the kit's material:
+		# the snow lands on them through the same pass as the buildings
+		Foliage.snow_pass = ShaderMaterial.new()
+		(Foliage.snow_pass as ShaderMaterial).shader = preload("res://shaders/snow_cover.gdshader")
 	for kind: String in groups:
 		var tint := tint_green
 		if kind.begins_with("Rock"):
@@ -901,6 +983,7 @@ func _vegetation() -> void:
 		Foliage.scatter(veg, kind, xs, tint, 40.0 if grass else 400.0, 40.0 if grass else (0.0 if tree else 70.0), tree, cs)
 		foliage_counts[kind] = xs.size()
 		foliage_xforms[kind] = xs
+	Foliage.snow_pass = null
 
 
 # --------------------------------------------------------------------------

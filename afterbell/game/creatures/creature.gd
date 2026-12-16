@@ -51,6 +51,22 @@ const SPECIES := {
 		"colors": {},
 		"cry": &"hollow_windup",
 	},
+	# The Frostmarch's wolf: the same body and clips, a pale winter coat,
+	# a little tougher. Snow slows it like anyone; on ice it slides.
+	"frost_wolf": {
+		"name": "Frost Wolf", "medium": "land",
+		"model": "res://assets/creatures/Wolf_UAA.glb", "scale": 0.36,
+		"health": 110.0, "walk": 2.0, "run": 7.6, "turn": 7.0,
+		"damage": 14.0, "reach": 1.9, "aggro": 16.0, "leash": 34.0, "xp": 24,
+		"radius": 0.44, "height": 1.0, "bend": 1.2, "paw": 0.9,
+		"attack_cd": 1.4, "hit_at": 0.42, "lunge": 7.5,
+		"anims": {"idle": "Idle", "idle_b": "Idle_2_HeadLow", "move": "Walk", "run": "Gallop",
+			"attack": "Attack", "death": "Death", "hit_l": "Idle_HitReact_Left",
+			"hit_r": "Idle_HitReact_Right", "eat": "Eating"},
+		"loops": ["idle", "idle_b", "move", "run", "eat"],
+		"colors": {}, "tint": Color(1.6, 1.66, 1.78),
+		"cry": &"hollow_windup",
+	},
 	"storm_eagle": {
 		"name": "Storm Eagle", "medium": "air",
 		"model": "res://assets/creatures/Eagle.fbx", "scale": 0.19,
@@ -134,6 +150,14 @@ var asleep := false
 var prints_made := 0
 var splashes_made := 0
 var wakes_made := 0
+var puffs_made := 0          # snow kicked up (gallops, downdrafts)
+## What the ground under it is (Reactions surfaces: &"snow", &"ice"...);
+## refreshed by the paws and every half second.
+var footing := &""
+var _footing_t := 0.0
+## Snow is heavy going; ice gives almost no grip.
+const SNOW_SLOW := 0.82
+const ICE_GRIP := 3.5
 
 
 static func make(p_species: String) -> Creature:
@@ -201,6 +225,7 @@ func _build_model() -> void:
 			var mn := src.resource_name if src else ""
 			if colors.has(mn):
 				m.albedo_color = colors[mn]
+			m.albedo_color *= def.get("tint", Color.WHITE)
 			m.roughness = 0.85
 			mi.set_surface_override_material(i, m)
 			_mats.append(m)
@@ -496,7 +521,15 @@ func _land(delta: float) -> void:
 	# wading: slow in water
 	if _wet:
 		want *= 0.55
-	hv = hv.move_toward(want, 18.0 * delta)
+	_footing_t -= delta
+	if _footing_t <= 0.0:
+		_footing_t = 0.5
+		footing = Reactions.ground_at(global_position) if is_on_floor() else footing
+	if footing == &"snow":
+		want *= SNOW_SLOW
+		if hv.length() > float(def.run) * 0.6 and randf() < delta * 3.0:
+			_snow_puff(global_position, 0.7)   # powder flung up by the gallop
+	hv = hv.move_toward(want, (ICE_GRIP if footing == &"ice" else 18.0) * delta)
 	if want.length() > 0.1 and state != State.ATTACK:
 		_turn_to(want, delta)
 	velocity.x = hv.x
@@ -565,8 +598,10 @@ func _paws(delta: float, speed: float) -> void:
 	for k: float in [half_len, -half_len * 0.8]:
 		var at := global_position + facing * k + right * 0.13 * _side
 		at.y = _ground(at.x, at.z)
-		if Reactions.step(at, facing, _side, Vector3.UP, float(def.paw)) != &"":
+		var surf := Reactions.step(at, facing, _side, Vector3.UP, float(def.paw))
+		if surf != &"" and surf != &"ice":
 			prints_made += 1
+		footing = surf
 	if speed > float(def.walk) * 1.5:
 		Sfx.play_at(&"step_%d" % (randi() % 4), global_position, -22.0, 1.4)
 
@@ -662,6 +697,8 @@ func _air(delta: float) -> void:
 			_down_t = 0.35
 			var below := Vector3(global_position.x, _ground(global_position.x, global_position.z), global_position.z)
 			Reactions.blast(below, 2.2, 0.0, 0.5)
+			if Reactions.ground_at(below) == &"snow":
+				_snow_puff(below, 1.6)   # the wings lift a cloud of powder
 			for w: WaterVolume in _all_waters():
 				if _in_volume(w, Vector3(below.x, w.surface - 0.1, below.z)) and global_position.y - w.surface < 2.0:
 					WaterFx.splash(get_parent(), Vector3(below.x, w.surface, below.z), 0.6)
@@ -669,6 +706,12 @@ func _air(delta: float) -> void:
 					break
 	elif is_in_group(Reactions.GROUP):
 		remove_from_group(Reactions.GROUP)
+
+
+## Powder snow thrown up round `at` (a dust burst in white).
+func _snow_puff(at: Vector3, radius: float) -> void:
+	VFX.dust(get_parent(), at, radius, Color(0.92, 0.95, 1.0))
+	puffs_made += 1
 
 
 # ---------------------------------------------------------------- water

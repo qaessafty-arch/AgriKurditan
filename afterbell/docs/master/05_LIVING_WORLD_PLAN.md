@@ -31,11 +31,11 @@ game, with screenshots and numbers, never "the script exists".
 |---|---|---|
 | World | 3 separate island regions (Ash 160 m, Aegean 160 m, Echo 150 m) and 11 chapter arenas, linked by waystone portals with a loading fade | No continuous world; no streaming cells |
 | Territories | Ash is the quality bar (village, keep, vault dungeon, Ash King boss, 6 quests) | 11 territories to build |
-| Creatures | Enemies with patrol, investigate, chase and retreat AI; bosses with phases; a Titan transformation | No wildlife, mounts, taming, flyers or sea life |
+| Creatures | Enemies with patrol, investigate, chase and retreat AI; bosses with phases; a Titan transformation. Since 2026-12-16: three wildlife species (land wolf, flying eagle, aquatic piranha) plus a winter variant of the wolf, see P3 | Mounts, taming, more species, creature co-op not yet tested between two processes |
 | Riding / flight | None | All of it |
 | Ocean | Being rebuilt (P1, below): swell, swimming anywhere, diving, breath, underwater view, splashes | Coast content, sea life, underwater civilization, Leviathan |
-| Physics reactions | Foliage sways in wind and bends around bodies and blasts; pushable, breakable, floating props with debris; footprints on sand, ash and mud; splashes and swim wakes (P1, P2) | Snow (no snow territory yet), creature waves and creature weight (no creatures yet), co-op sync of props |
-| Weather | Day and night, clear, cloudy and rain, height fog, wetness | Storms, snow, sandstorm, per-territory climate |
+| Physics reactions | Foliage sways in wind and bends around bodies and blasts; pushable, breakable, floating props with debris; footprints on sand, ash, mud and snow; splashes and swim wakes (P1, P2); host-authoritative props in co-op; creatures print, splash, wake, bend grass and kick up snow (P3) | Creature weight on props, stone and wall destruction |
+| Weather | Day and night, clear, cloudy and rain, height fog, wetness; snow cover, snowfall and snowstorms in the Frostmarch (P3) | Sandstorm, other territories' climates, snow that builds and melts over time |
 | RPG | Levels, XP, skill tree, gear and rarity, satchel, crafting, quests with choices | Weapon categories (old gate 5), attributes, creature progression |
 | Multiplayer | Peer-to-peer ENet co-op for 2 to 4 players, with host-authoritative hits and rewards (M3) | Mount sync, creature sync, invitations, reconnection |
 | Audio | All synthesized: ambience per region, combat music, weather, ocean | Per-territory adaptive music, footsteps by surface |
@@ -43,12 +43,14 @@ game, with screenshots and numbers, never "the script exists".
 
 ### Asset sourcing (constraint)
 
-This build machine can reach package registries and GitHub, but not
-Sketchfab, Fab, Poly Haven, OpenGameArt or Kenney: the network proxy refuses
-those hosts. The project's own CC0 assets (Quaternius characters and village
-kit, ambientCG materials, see `docs/ASSETS.md`) stay in use. New creatures
-and props are built in code (procedural meshes and rigs), which keeps one
-consistent art style and a small mobile cost. Where a hand-made model would
+At the audit this build machine could reach package registries and GitHub
+but not Sketchfab, Fab, Poly Haven, OpenGameArt or Kenney. Since then
+OpenGameArt and some mirrors of Quaternius kits have been reachable, and
+the creatures and pines came from there (P3; each checked and recorded in
+`docs/ASSETS.md`). The project's own CC0 assets (Quaternius characters,
+nature and village kits, ambientCG materials) stay in use, and new pieces
+must match them. Props and structures are still built in code where that
+keeps one style and a small mobile cost. Where a hand-made model would
 clearly be better (a riggable dragon, a whale), it is listed as a
 **production dependency** with what it needs: licence, poly budget and rig,
 and never faked.
@@ -60,12 +62,12 @@ and never faked.
 | 1 | Audit | VERIFIED | The table above |
 | 2 | Continuous world foundation: world map of the 12 territories, streaming cells, one save | NOT STARTED | Plan: one world grid; each territory is a cell group loaded in a background thread as the player nears it, with neighbours kept warm; the portals become the borders between territories |
 | 3 | Kingdom of Ash to the bar | VERIFIED (0.9.0) | Reopened only for coast content |
-| 4 | Creature framework and land riding (wilderness experience) | NOT STARTED | Next after P1 |
+| 4 | Creature framework and land riding (wilderness experience) | IN PROGRESS | P3 below: one framework, three species. Riding not started |
 | 5 | Flying mounts and sky islands (sky experience) | NOT STARTED | |
 | 6 | Ocean and underwater world | IN PROGRESS | P1 work below |
 | 7 | Aquatic creatures, sea mount, Leviathan (ocean experience) | NOT STARTED | |
-| 8 | Physics and environment reactions | IN PROGRESS | P2 below: grass bending, props, debris, footprints, wakes. Creature parts wait on stage 4 |
-| 9 | Remaining territories | NOT STARTED | |
+| 8 | Physics and environment reactions | IN PROGRESS | P2 and P3 below: grass bending, props, debris, footprints, wakes, shared props in co-op, creature reactions, snow and ice |
+| 9 | Remaining territories | IN PROGRESS | The Frostmarch (snow territory) is the first, P3 below |
 | 10 | Weapons, combat and RPG | NOT STARTED | Old gate 5 |
 | 11 | Online multiplayer extension | IN PROGRESS | Co-op exists (M3); mounts and creatures to sync |
 | 12 | Audio, polish, optimization, release | IN PROGRESS | Old gate 6 |
@@ -228,7 +230,7 @@ attacks cause reactions in the environment.
 
 ### Not done yet in this slice (honest list)
 
-- Snow: footprints support it, but no territory has snow yet.
+- Snow: footprints support it, but no territory has snow yet (done in P3).
 - Creatures making waves, and large creatures moving objects, wait for the
   creature framework (stage 4). The hooks (`WaterFx.wake`,
   `Reactions.footfall`) are in and used by the player and the Titan.
@@ -239,6 +241,131 @@ attacks cause reactions in the environment.
 - No stone or wall destruction beyond the existing Titan walls.
 - Not measured on a phone. The cost to watch is the foliage vertex shader:
   8 sources per vertex, skipped entirely when nothing is near.
+
+## Stage 8 / P3: shared props, the first creatures, the snow territory
+
+Owner's priority list for this slice: fix shared multiplayer physics; build
+the first real creatures (three, with genuinely different movement,
+attacks, reactions and animation, rather than many); connect them to water
+and vegetation; add the snow territory; then multiplayer grass and
+performance. Status words follow the rule at the top of this file:
+nothing here is VERIFIED, because none of it has been played on a phone or
+between two real devices. "Tested" below means automated tests in the
+running engine, plus screenshots where stated.
+
+### Shared props in co-op (`world/physics/prop_sync.gd`)
+
+- The host owns every crate, barrel, box and cache. Clients draw puppets
+  moved by snapshots (10 Hz deltas, a keyframe every 2 s) and send only
+  requests: use, drop, throw, push and hit, rate-limited and range-checked
+  on the host.
+- Carry (box) and drag (crate, barrel), throw, and the loot cache: opened
+  once, recorded in the campaign so it stays open, and its loot goes only
+  to the player who opened it.
+- Tested: `test_zz_prop_hands` (6 tests), and `tools/net_smoke.sh`, which
+  runs a host and a client as two processes over ENet on loopback. All 19
+  props matched to within 5 cm; push, carry, throw, cache loot once and
+  leaving mid-carry all checked. Loopback on one machine is not two
+  phones: no latency, loss or mobile network was involved.
+
+### The first creatures (`creatures/creature.gd`)
+
+| Species | Movement | Attack | Reactions | Model |
+|---|---|---|---|---|
+| Ash Wolf (land) | walks, gallops, turns | lunging bite | paw prints, parts grass, splashes and wakes when wading, refuses deep water | Quaternius *Ultimate Animated Animals* wolf, 12 clips |
+| Storm Eagle (air) | orbits at altitude, banks and pitches | dives on its prey, strikes, climbs away | its downdraft flattens grass, ruffles the sea and lifts snow | Quaternius *Animal Pack Vol.2* eagle |
+| Reef Piranha (water) | swims inside its water body only | chases swimmers, bites, leaps clear | wakes, splashes on re-entry | Quaternius *Animal Pack Vol.2* piranha |
+| Frost Wolf | the Ash Wolf's body and clips, pale coat, a little tougher | as the Ash Wolf | as the Ash Wolf, plus slowed by snow, slides on ice, throws up powder at a gallop | same model, re-tinted: **a variant, not a fourth animal** |
+
+- Each dies its own way: the wolf plays its death clip, the eagle tumbles,
+  the fish rolls belly-up and floats. Far creatures sleep (85 m) and hide
+  (140 m).
+- In co-op the host runs the creatures. Clients see snapshots, and their
+  hits go through the host with range and rate checks.
+- Tested: `test_zz_creatures` (8 tests). **Not yet tested**: creatures in
+  the two-process net smoke test. The eagle's mesh is about 28,800
+  vertices; its cost on a phone has not been measured.
+
+### The snow territory: the Frostmarch
+
+`world/regions/region_frost.gd` (data), `world/regions/frost_kit.gd`
+(structures), reached by a new waystone in the Kingdom of Ash (south of the
+village) and back.
+
+- **Snow terrain and material.** A global `snow_cover`
+  (`Weather.set_snow`, set by every region on load, so leaving clears it)
+  drives the terrain shader. Flat ground above the tide line turns white
+  in drifts, steep rock stays bare and dark, and the shingle at the water
+  stays wet. The foliage shader lays snow on what faces the sky.
+  `shaders/snow_cover.gdshader` is a second pass on the region's built
+  materials and on rocks. It whitens roofs, ledges, wall tops and boulder
+  tops, and leaves walls, fire and crystal bare.
+- **Footprints.** The ground reports `&"snow"` everywhere off the paths,
+  so the existing snow prints appear for the player and for wolves. Ice
+  and hard ground keep no prints.
+- **Snowfall and wind.** Flakes fall around the camera, drifting with the
+  wind (the same direction the trees lean). There are flurries in fair
+  weather and a full storm when the weather would rain elsewhere: rain
+  becomes snow there, with a pale flat sky, weaker sun and no wetness. The
+  island is windier than the others. The flake count scales with the
+  quality setting (400, 800 or 1,400).
+- **Frozen water.** The lake is a slab of ice with its own collider and an
+  ice shader: depth colour, cracks, trapped bubbles and blown snow. Players
+  and wolves walk on it and slide: grip drops to 14% for the player.
+  Nothing grows on it. The well's basin is iced over. No piranhas are
+  placed in the cold sea.
+- **Snow movement.** Deep snow off the paths slows every gait to 80%.
+  Sprinting kicks up powder.
+- **Creature interactions.** A pack of three Frost Wolves dens on the
+  south-east slope. They print and are slowed in snow, slide on ice and
+  throw powder at a gallop. The eagle's downdraft lifts snow when it flies
+  low.
+- **Place.** Rimehold, a hamlet of five timber houses with snow on the
+  roofs, two fire baskets by the frozen well, two villagers with schedules
+  and first talks, a ring of rune stones (camp) and cairns (night camp),
+  two shrines, ice-fishing and coal gather spots.
+- **Pines.** Three pine models (`Pine_1`, `Pine_3`, `Pine_5`) from the
+  same CC0 Quaternius nature kit the project already uses. They match its
+  materials and vertex budget, their import settings match the kit's, and
+  they are recorded in `docs/ASSETS.md`.
+
+Evidence:
+
+- `tests/unit/test_zz_frost.gd`, 7 tests:
+  - data consistency and the two-way waystones;
+  - snow, ice or bare ground at chosen points, and no snow in Ash;
+  - the region under snow: snowfall, rain turning to snow without
+    wetness, flurries in fair weather, snow on houses and stone but not on
+    fire, a pine forest with no flowers, and leaving clears the snow;
+  - the player slowed to 80% in snow, still sliding on ice where hard
+    ground stops them, and leaving prints in snow but not on ice;
+  - the Frost Wolf: pale coat, slowed, prints, powder, sliding;
+  - the Frostmarch's wildlife: three wolves at the den, one eagle, no fish;
+  - the eagle's downdraft lifting snow.
+- Screenshots (Xvfb + lavapipe Vulkan, 1280×720):
+  - `shots/p6_frost_village.png`: Rimehold at 11:00;
+  - `shots/p6_frost_lake.png`: the frozen lake, with the ice fisher at
+    work;
+  - `shots/p6_frost_storm.png`: the pine forest in a snowstorm.
+- Fixed on the way: `Reactions.reset()` now also clears the footprint
+  layer. Prints from one test had been counted in the next.
+
+### Not done yet (honest list)
+
+- Nothing measured on Android. The snow pass adds a second, transparent
+  draw over every built surface and rock in the Frostmarch. Snowfall adds
+  up to 1,400 particles on high quality. Both need numbers from a phone,
+  and may need a low-quality switch.
+- The Frostmarch has no quest line of its own: only first talks, two enemy
+  camps, world events and gathering.
+- Snow does not build up or melt, and the ice never cracks or breaks.
+- Co-op in the Frostmarch was not run in the two-process test.
+- The Frost Wolf reuses the Ash Wolf's model. A real cold-climate species
+  (an elk, a bear, a snow fox) would need a new licensed, rigged model.
+- Remaining items from the owner's list: grass bending under co-op peers is
+  in (remote avatars bend grass) but not tested between two processes;
+  profiling and quality settings on a weak device (TASK 7) need a phone;
+  the two-device test (TASK 8) can only be substituted here by loopback.
 
 ## Handover
 

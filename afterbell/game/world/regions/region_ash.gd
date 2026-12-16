@@ -53,6 +53,7 @@ const DATA := {
 		"barrow_hill": {"center": Vector2(44, 16), "radius": 8.0},
 		"crown_vault": {"center": Vector2(-38, -34), "radius": 6.0},
 		"waystone_ash": {"center": Vector2(22, 42), "radius": 4.0},
+		"waystone_frost": {"center": Vector2(-6, 40), "radius": 4.0},
 		"cinder_shrine": {"center": Vector2(10, -25), "radius": 4.0},
 		"field_shrine": {"center": Vector2(-34, 18), "radius": 4.0},
 	},
@@ -76,7 +77,8 @@ const DATA := {
 	"urn_item": "royal_seal",
 	"urn_quest": "q_ash_crown",
 	"idle_objective": "Walk the burned kingdom",
-	"portals": [{"area": "waystone_ash", "to": "greece", "prompt": "Step through to the Aegean"}],
+	"portals": [{"area": "waystone_ash", "to": "greece", "prompt": "Step through to the Aegean"},
+		{"area": "waystone_frost", "to": "frost", "prompt": "Step through to the Frostmarch"}],
 	"gather": [
 		["ash_pepper_0", "pepper", Vector2(-36, -6), 1, 10.0], ["ash_pepper_1", "pepper", Vector2(-47, 6), 1, 10.0],
 		["ash_grain_0", "grain", Vector2(-38, 8), 2, 8.0], ["ash_grain_1", "grain", Vector2(-50, -4), 2, 8.0],

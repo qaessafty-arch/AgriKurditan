@@ -57,6 +57,9 @@ var _env: Environment
 var _sky: ShaderMaterial
 var _sun: DirectionalLight3D
 var _rain: GPUParticles3D
+## Snowfall in a snowy region: light flurries in any weather, a storm in
+## "snow" (what rain becomes there). Follows the player like the rain.
+var snowfall: GPUParticles3D
 var _area := ""
 var _weather := ""
 ## Forces the weather (screenshots and tests); "" follows the clock.
@@ -85,6 +88,8 @@ func _ready() -> void:
 	data = RegionData.region(region_id)
 	dim = StringName(data.dim)
 	accent = DimensionStyles.accent(dim)
+	# every region sets the snow cover, so leaving the Frostmarch clears it
+	Weather.set_snow(float(data.get("snow", 0.0)))
 	Campaign.ensure_rewards_before(int(data.chapter))
 	director = CombatDirector.new()
 	director.name = "CombatDirector"
@@ -178,6 +183,8 @@ func _ready() -> void:
 	Campaign.leveled_up.connect(_on_level_up)
 
 	_make_rain()
+	if builder.snowy():
+		_make_snow()
 	_start_audio()
 	for c: Dictionary in data.camps:
 		camps.append({"def": c, "enemies": []})
@@ -223,6 +230,8 @@ func _apply_time(force := false) -> void:
 	var night: bool = sun.night
 	var was := _weather
 	_weather = weather_override if weather_override != "" else WorldClock.weather_at(day(), h, int(data.seed))
+	if builder.snowy() and _weather == "rain":
+		_weather = "snow"   # it does not rain on the Frostmarch
 	var cloudy := _weather != "clear"
 	if force or was == "":
 		# Arriving in rain finds the ground already wet.
@@ -230,10 +239,10 @@ func _apply_time(force := false) -> void:
 		builder.set_wetness(Weather.wetness)
 	_sun.rotation_degrees = Vector3(-float(sun.elevation), 150.0 if not night else 320.0, 0)
 	_sun.light_color = sun.color
-	_sun.light_energy = float(sun.energy) * {"rain": 0.3, "cloudy": 0.55}.get(_weather, 1.0) * float(_base.sun_energy) / 1.5
+	_sun.light_energy = float(sun.energy) * {"rain": 0.3, "snow": 0.4, "cloudy": 0.55}.get(_weather, 1.0) * float(_base.sun_energy) / 1.5
 	var k := clampf(float(sun.ambient), 0.0, 1.0)
 	# Overcast light is soft: rain and cloud fade the sun's shadows.
-	_sun.shadow_opacity = {"rain": 0.35, "cloudy": 0.7}.get(_weather, 1.0)
+	_sun.shadow_opacity = {"rain": 0.35, "snow": 0.45, "cloudy": 0.7}.get(_weather, 1.0)
 	# night_floor: how much ambient light the region keeps at night (the
 	# Echo Realm glows faintly; Greece is dark)
 	_env.ambient_light_energy = float(_base.ambient) * lerpf(float(data.get("night_floor", 0.12)), 1.0, k) * (1.3 if _weather == "rain" else 1.0)
@@ -268,14 +277,24 @@ func _apply_time(force := false) -> void:
 		if _weather == "rain":
 			zen = zen.lerp(Color(0.42, 0.45, 0.5) * lerpf(0.15, 1.0, k), 0.75)
 			hor = hor.lerp(Color(0.62, 0.64, 0.67) * lerpf(0.15, 1.0, k), 0.6)
+		elif _weather == "snow":   # a white-out: pale, flat sky
+			zen = zen.lerp(Color(0.62, 0.66, 0.72) * lerpf(0.15, 1.0, k), 0.7)
+			hor = hor.lerp(Color(0.84, 0.86, 0.9) * lerpf(0.15, 1.0, k), 0.7)
 		_sky.set_shader_parameter("zenith", zen)
 		_sky.set_shader_parameter("horizon", hor)
 		_sky.set_shader_parameter("stars", 0.9 if night else 0.0)
 		_sky.set_shader_parameter("moon_size", 0.0008 if night else 0.0)
-		_sky.set_shader_parameter("cloud_cover", 1.0 if _weather == "rain" else clampf(float(_base.cloud) + (0.45 if cloudy else 0.0), 0.0, 1.0))
+		_sky.set_shader_parameter("cloud_cover", 1.0 if _weather in ["rain", "snow"] else clampf(float(_base.cloud) + (0.45 if cloudy else 0.0), 0.0, 1.0))
 	if _rain:
 		_rain.emitting = _weather == "rain"
-	Foliage.set_wind({"rain": 2.2, "clear": 0.8}.get(_weather, 1.3), Vector2(0.8, 0.6))
+	var wind: float = {"rain": 2.2, "snow": 2.0, "clear": 0.8}.get(_weather, 1.3)
+	if builder.snowy():
+		wind += 0.3   # the high, open island is always windy
+	Foliage.set_wind(wind, WIND_DIR)
+	if snowfall:
+		snowfall.amount_ratio = 1.0 if _weather == "snow" else (0.45 if cloudy else 0.22)
+		var pm := snowfall.process_material as ParticleProcessMaterial
+		pm.gravity = Vector3(WIND_DIR.x * wind * 1.3, -1.2, WIND_DIR.y * wind * 1.3)
 	var lit := night or k < 0.25
 	for l in builder.lamps:
 		l.light_energy = 2.2 if lit else 0.0
@@ -307,6 +326,54 @@ func _apply_time(force := false) -> void:
 	if vault and vault.inside:
 		vault.light_interior(_env, _sun, _rain)
 	hud.shard_label.text = "Day %d  ·  %s  ·  %s" % [day(), WorldClock.label(h), _weather.capitalize()]
+
+
+const WIND_DIR := Vector2(0.8, 0.6)
+
+
+## Snowfall: soft flakes drifting down and sideways with the wind (the same
+## direction the trees lean), round the player. The count scales with the
+## quality setting; amount_ratio thins it to flurries in fair weather.
+func _make_snow() -> void:
+	var p := GPUParticles3D.new()
+	p.name = "Snowfall"
+	p.amount = int(Settings.quality_value(400, 800, 1400))
+	p.lifetime = 3.0
+	p.preprocess = 3.0
+	p.visibility_aabb = AABB(Vector3(-16, -12, -16), Vector3(32, 22, 32))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	# a tight box round the camera: flakes are only seen up close, so
+	# spreading them wide spends the count where no one looks
+	pm.emission_box_extents = Vector3(11, 4, 11)
+	pm.direction = Vector3(0, -1, 0)
+	pm.spread = 25.0
+	pm.initial_velocity_min = 0.8
+	pm.initial_velocity_max = 1.4
+	pm.gravity = Vector3(1.6, -1.2, 1.2)
+	# flakes wander as they fall
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.6
+	pm.turbulence_noise_scale = 3.0
+	pm.turbulence_influence_min = 0.05
+	pm.turbulence_influence_max = 0.15
+	pm.scale_min = 0.6
+	pm.scale_max = 1.3
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.14, 0.14)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(1, 1, 1, 0.9)
+	m.albedo_texture = VFX.soft_dot()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	q.material = m
+	p.draw_pass_1 = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.emitting = true
+	add_child(p)
+	snowfall = p
 
 
 func _make_rain() -> void:
@@ -738,19 +805,28 @@ func _place_wildlife() -> void:
 	var st: Dictionary = data.settlement
 	var c0: Vector2 = st.center
 	var ir := float(data.island_radius)
+	# what lives here (region data "wildlife"; the defaults are Ash's)
+	var wl: Dictionary = data.get("wildlife", {})
+	var wolf := str(wl.get("wolf", "ash_wolf"))
+	var wolves := int(wl.get("wolves", WOLVES))
+	if wl.has("den"):
+		var dc: Vector2 = data.areas[str(wl.den)].center
+		for k in wolves:
+			_add_creature(wolf, builder.ground(dc + Vector2(k * 1.6 - 1.6, (k % 2) * 1.2)))
+		wolves = 0
 	# wolves: a den well away from the settlement and its paths
-	for i in 60:
+	for i in (60 if wolves > 0 else 0):
 		var a := rng.randf() * TAU
 		var p := Vector2(cos(a), sin(a)) * rng.randf_range(0.3, 0.75) * ir
 		if p.distance_to(c0) < float(st.radius) + 22.0 or builder.path_distance(p) < 5.0:
 			continue
 		if builder.height_at(p.x, p.y) < RegionBuilder.SEA_LEVEL + 1.5:
 			continue
-		for k in WOLVES:
-			_add_creature("ash_wolf", builder.ground(p + Vector2(k * 1.6, k * 0.9)))
+		for k in wolves:
+			_add_creature(wolf, builder.ground(p + Vector2(k * 1.6, k * 0.9)))
 		break
 	# an eagle circling over the high ground
-	for i in EAGLES:
+	for i in int(wl.get("eagles", EAGLES)):
 		var a := rng.randf() * TAU
 		var p := Vector2(cos(a), sin(a)) * rng.randf_range(0.1, 0.4) * ir
 		var g := builder.ground(p)
@@ -760,7 +836,7 @@ func _place_wildlife() -> void:
 	if ocean and ocean.sea:
 		var n := 0
 		for i in 120:
-			if n >= PIRANHAS:
+			if n >= int(wl.get("piranhas", PIRANHAS)):   # none in the Frostmarch's cold sea
 				break
 			var a := rng.randf() * TAU
 			var p := Vector2(cos(a), sin(a)) * rng.randf_range(0.95, 1.25) * ir
@@ -1581,6 +1657,8 @@ func _process(delta: float) -> void:
 		hud.minimap.update_player(Vector2(player.global_position.x, player.global_position.z), Vector2(player.facing.x, player.facing.z))
 	if _rain and player:
 		_rain.global_position = player.global_position + Vector3.UP * 8.0
+	if snowfall and rig and rig.camera:
+		snowfall.global_position = rig.camera.global_position + Vector3.UP * 4.0
 	var w0 := Weather.wetness
 	if absf(Weather.step(_weather == "rain", delta) - w0) > 0.0 or Engine.get_process_frames() % 30 == 0:
 		builder.set_wetness(Weather.wetness)

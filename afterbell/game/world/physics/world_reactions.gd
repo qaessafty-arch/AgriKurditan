@@ -21,7 +21,7 @@ const BODY_RANGE := 45.0
 const BLAST_GROW := 0.15
 
 ## The scene's ground: an object with `ground_surface(pos: Vector3) -> StringName`
-## (&"" for hard ground, else &"sand", &"ash", &"mud" or &"snow"). Regions set
+## (&"" for hard ground, else &"sand", &"ash", &"mud", &"snow" or &"ice"). Regions set
 ## this; the academy's stone courtyard leaves it empty (no prints).
 var surface_source: Object
 
@@ -49,10 +49,13 @@ func _process(delta: float) -> void:
 	_write()
 
 
-## Clears blasts and the ground source (tests; a new scene sets its own).
+## Clears blasts, prints and the ground source (tests; a new scene sets its own).
 func reset() -> void:
 	_blasts.clear()
 	surface_source = null
+	if _prints != null and is_instance_valid(_prints):
+		_prints.queue_free()   # and clean ground: no prints carried over
+	_prints = null
 	_write()
 
 
@@ -91,7 +94,7 @@ func footfall(pos: Vector3, weight := 1.0) -> void:
 ## ground is soft. `side` -1 left, 1 right. Returns the surface stepped on.
 func step(pos: Vector3, facing: Vector3, side: int, normal := Vector3.UP, size := 1.0) -> StringName:
 	var surf := ground_at(pos)
-	if surf != &"":
+	if Footprints.SURFACES.has(surf):   # ice and hard ground keep no prints
 		footprints().stamp(pos, facing, side, normal, surf, size)
 	return surf
 

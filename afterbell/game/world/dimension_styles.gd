@@ -57,6 +57,17 @@ const STYLES := {
 		"sun": [-34.0, 235.0], "sun_color": "ffd49a", "sun_energy": 2.4, "exposure": 1.12, "saturation": 1.08,
 		"ambience": "amb_mesopotamia",
 	},
+	# The Frostmarch (the snow territory): a low white sun over deep snow,
+	# a pale cold sky, blue shadows and a light haze of blowing snow.
+	"frost": {
+		"layout": "islands", "floor": ["limestone", "c8ccd4"], "wall": ["plaster", "a8a294"], "accent": "8fd8ff",
+		"props": "columns", "vista": "acropolis", "weather": "snow", "weather_color": "ffffff",
+		"zenith": "3a6a9a", "horizon": "dce6ee", "ground": "2a3038", "cloud_cover": 0.45, "cloud_color": "f4f8ff", "cloud_shadow": "8a96a8",
+		"stars": 0.1, "nebula": "000000", "moon_size": 0.0, "sun_tint": "fff2e0",
+		"fog": "c8d4e0", "fog_density": 0.012, "ambient": "8a9cb8", "ambient_energy": 1.05,
+		"sun": [-22.0, 210.0], "sun_color": "ffeedd", "sun_energy": 1.7, "exposure": 0.92, "saturation": 0.92,
+		"ambience": "amb_norse",
+	},
 	"egypt": {
 		"layout": "ground", "floor": ["limestone", "e0c48a"], "wall": ["limestone", "c8a66a"], "accent": "e0b04a",
 		"props": "obelisks", "vista": "pyramids", "weather": "sand", "weather_color": "e8c890",

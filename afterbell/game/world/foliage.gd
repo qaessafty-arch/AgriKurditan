@@ -8,7 +8,7 @@ extends RefCounted
 const SHADER := preload("res://shaders/foliage.gdshader")
 ## Sway in metres at the crown, per kind. 0 = static (rocks, pebbles).
 const SWAY := {
-	"CommonTree": 0.35, "TwistedTree": 0.45, "DeadTree": 0.15, "Bush": 0.12, "Fern": 0.1,
+	"CommonTree": 0.35, "TwistedTree": 0.45, "DeadTree": 0.15, "Pine": 0.28, "Bush": 0.12, "Fern": 0.1,
 	"Flower": 0.08, "Grass": 0.12, "Rock": 0.0, "Pebble": 0.0,
 }
 
@@ -16,7 +16,7 @@ const SWAY := {
 ## (world/physics/world_reactions.gd). Grass parts around your legs; a
 ## tree's crown only answers a big blast.
 const BEND := {
-	"CommonTree": 0.25, "TwistedTree": 0.3, "DeadTree": 0.1, "Bush": 0.35, "Fern": 0.45,
+	"CommonTree": 0.25, "TwistedTree": 0.3, "DeadTree": 0.1, "Pine": 0.2, "Bush": 0.35, "Fern": 0.45,
 	"Flower": 0.4, "Grass": 0.5, "Rock": 0.0, "Pebble": 0.0,
 }
 
@@ -27,6 +27,9 @@ const TEXTURE_SWAP := {"Bush_Common": {"Leaves_TwistedTree_C": "Leaves_NormalTre
 static var _meshes := {}            # "name|tint" -> Mesh with wind materials
 static var _materials: Array[ShaderMaterial] = []
 static var _wind := 1.0
+## While set (a snowy region building its vegetation), static kinds such as
+## rocks get this as a second pass, so snow lies on their tops.
+static var snow_pass: Material
 
 
 static func bend_for(kind: String) -> float:
@@ -45,7 +48,7 @@ static func sway_for(kind: String) -> float:
 
 ## The kit mesh with its materials swapped for the wind shader (cached).
 static func mesh(kind: String, tint := Color.WHITE) -> Mesh:
-	var key := "%s|%s" % [kind, tint.to_html()]
+	var key := "%s|%s|%s" % [kind, tint.to_html(), snow_pass != null]
 	if _meshes.has(key):
 		return _meshes[key]
 	var path := "res://assets/nature/%s.gltf" % kind
@@ -66,9 +69,10 @@ static func mesh(kind: String, tint := Color.WHITE) -> Mesh:
 		if old == null:
 			continue
 		if sw <= 0.0:
-			if tint != Color.WHITE:
+			if tint != Color.WHITE or snow_pass != null:
 				var t := old.duplicate() as StandardMaterial3D
 				t.albedo_color = t.albedo_color * tint
+				t.next_pass = snow_pass
 				m.surface_set_material(i, t)
 			continue
 		var sm := ShaderMaterial.new()
