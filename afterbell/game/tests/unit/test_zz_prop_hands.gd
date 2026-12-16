@@ -216,23 +216,33 @@ func test_client_puppets_follow_the_host() -> void:
 	var list := [[3, "crate", Vector3(1, 0, 2), Quaternion(Vector3.UP, 0.5), 0, false],
 		[4, "cache", Vector3(4, 0, 2), Quaternion(), 0, true],
 		[5, "nonsense", Vector3.ZERO, Quaternion(), 0, false]]
-	_sync.on_roster(list)
+	_sync.on_roster("another_land", list)
+	assert_eq(_sync.props.size(), 0, "a roster for another land is ignored")
+	assert_false(_sync.has_roster, "and does not count as ours")
+	_sync.on_roster(_sync.land, list)
 	assert_eq(_sync.props.size(), 2, "the roster's props are built (bad kinds skipped)")
+	assert_true(_sync.has_roster, "the roster of our land is held")
 	var c := _sync.prop(3)
 	assert_true(c.puppet and c.freeze, "as frozen puppets")
 	assert_true(c.global_position.distance_to(Vector3(1, 0, 2)) < 0.01, "where the host has them")
 	assert_true(_sync.prop(4).is_open, "an opened cache arrives open")
-	_sync.on_snapshot([[3, Vector3(3, 0, 2), Quaternion(), 0]])
+	_sync.on_snapshot("another_land", [[3, Vector3(9, 0, 9), Quaternion(), 0]])
+	_sync.on_snapshot(_sync.land, [[3, Vector3(3, 0, 2), Quaternion(), 0]])
 	await physics_frames(30)
 	assert_true(c.global_position.distance_to(Vector3(3, 0, 2)) < 0.05, "snapshots move them smoothly (%s)" % c.global_position)
 	assert_true(c.freeze and c.freeze_mode == RigidBody3D.FREEZE_MODE_KINEMATIC, "a puppet runs no physics of its own")
 	c.shove(Vector3(10, 0, 0))
 	await physics_frames(5)
 	assert_true(c.global_position.distance_to(Vector3(3, 0, 2)) < 0.05, "a client cannot shove the host's prop")
-	_sync.on_event(3, &"break", Vector3.RIGHT)
+	_sync.on_event("another_land", 3, &"break", Vector3.RIGHT)
+	await frames(2)
+	assert_true(is_instance_valid(c), "another land's break leaves ours alone")
+	_sync.on_event(_sync.land, 3, &"break", Vector3.RIGHT)
 	await frames(2)
 	assert_false(is_instance_valid(c), "it breaks on the host's word")
 	assert_true(_sync.prop(3) == null, "and is forgotten")
+	_sync.on_snapshot(_sync.land, [[99, Vector3.ZERO, Quaternion(), 0]])
+	assert_false(_sync.has_roster, "a prop we never had: the roster is asked for again")
 
 
 func test_friends_bend_the_grass() -> void:

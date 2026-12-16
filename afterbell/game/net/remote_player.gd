@@ -24,6 +24,10 @@ var _speed := 0.0
 var _grounded := true
 var _vy := 0.0
 var _placed := false
+var _step_accum := 0.0
+var _step_i := 0
+var _last := Vector3.INF
+var steps := 0                # footfalls worked out here (tests)
 
 
 func setup(id: int, p_name: String, look: int) -> RemotePlayer:
@@ -100,6 +104,33 @@ func _process(delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, _yaw, k)
 	if animator:
 		animator.update_locomotion(_speed, _grounded, _vy)
+	_footfalls()
+
+
+## Prints and footstep sounds for a friend, worked out on this device from
+## the replicated movement, as for the grass: no print crosses the network.
+func _footfalls() -> void:
+	var here := global_position
+	if _last == Vector3.INF:
+		_last = here
+		return
+	var moved := Vector2(here.x - _last.x, here.z - _last.z)
+	_last = here
+	if not _grounded or health <= 0.0 or moved.length() > 3.0:
+		return   # in the air, down, or a teleport
+	var v := maxf(_speed, 0.0)
+	if v <= 0.6:
+		return
+	_step_accum += moved.length()
+	var stride := lerpf(0.75, 1.55, clampf(v / Player.SPRINT_SPEED, 0.0, 1.0))
+	if _step_accum < stride:
+		return
+	_step_accum = 0.0
+	_step_i += 1
+	steps += 1
+	var side := 1 if _step_i % 2 == 0 else -1
+	var surf := Reactions.step(here, Vector3(moved.x, 0.0, moved.y), side)
+	Sfx.play_at(&"step_%d" % (_step_i % 4), here, -16.0 if surf == &"" else -19.0, randf_range(0.92, 1.08))
 
 
 ## How far round it the grass bends (m): a person.

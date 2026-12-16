@@ -369,6 +369,8 @@ func _welcome(region: String, hour: float, day: int, roster: Dictionary) -> void
 	Campaign.world.day = day
 	_set_status("In %s's world" % str(roster.get(1, {}).get("name", "the host")))
 	if world and str(world.get(&"region_id")) == region:
+		if PropSync.current:
+			PropSync.current.resync()   # the host's props may have moved meanwhile
 		return   # a reconnect into the region we are already in
 	session_started.emit(false)
 	Region.region_override = region
@@ -555,25 +557,29 @@ func _kill_reward(archetype: String, xp: int, area: String) -> void:
 # --------------------------------------------------------------------------
 # shared props (PropSync): the host owns them, clients ask
 
-## Client → host: the whole prop set of our region, please (on arrival and
-## after a reconnect).
-func request_props() -> void:
-	_request_props.rpc_id(1)
+## Client → host: the whole prop set of `land`, please. Asked again until
+## it comes (PropSync._ask_roster).
+func request_props(land: String) -> void:
+	_request_props.rpc_id(1, land)
 
 
 @rpc("any_peer", "reliable")
-func _request_props() -> void:
+func _request_props(land: String) -> void:
 	if not is_host() or PropSync.current == null:
+		return
+	var ps := PropSync.current
+	# only the land the host is in, and only once all of it is placed
+	if land != ps.land or not ps.placed:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if peers.has(id):
-		_prop_roster.rpc_id(id, PropSync.current.roster())
+		_prop_roster.rpc_id(id, ps.land, ps.roster())
 
 
 @rpc("authority", "reliable")
-func _prop_roster(list: Array) -> void:
+func _prop_roster(land: String, list: Array) -> void:
 	if PropSync.current and is_client():
-		PropSync.current.on_roster(list)
+		PropSync.current.on_roster(land, list)
 
 
 ## Client → host: use / drop / throw / push / hit a prop. The host checks
@@ -595,25 +601,25 @@ func _request_prop(id: int, action: StringName, v: Vector3, f: float) -> void:
 
 
 ## Host → everyone: props that moved since the last snapshot.
-func send_props(list: Array) -> void:
-	_props.rpc(list)
+func send_props(land: String, list: Array) -> void:
+	_props.rpc(land, list)
 
 
 @rpc("authority", "unreliable_ordered")
-func _props(list: Array) -> void:
+func _props(land: String, list: Array) -> void:
 	if PropSync.current and is_client():
-		PropSync.current.on_snapshot(list)
+		PropSync.current.on_snapshot(land, list)
 
 
 ## Host → everyone: a prop broke or a cache opened.
-func send_prop_event(id: int, ev: StringName, v: Vector3) -> void:
-	_prop_event.rpc(id, ev, v)
+func send_prop_event(land: String, id: int, ev: StringName, v: Vector3) -> void:
+	_prop_event.rpc(land, id, ev, v)
 
 
 @rpc("authority", "reliable")
-func _prop_event(id: int, ev: StringName, v: Vector3) -> void:
+func _prop_event(land: String, id: int, ev: StringName, v: Vector3) -> void:
 	if PropSync.current and is_client():
-		PropSync.current.on_event(id, ev, v)
+		PropSync.current.on_event(land, id, ev, v)
 
 
 ## Host → the one player who opened a cache: what was in it.

@@ -16,6 +16,14 @@ extends Node
 ## not too many requests a second, nobody else holds it, a cache is still
 ## shut. Loot from a cache is rolled by the host and handed to the one
 ## player who opened it, once; the opened cache is kept in the host's save.
+##
+## Every roster, snapshot and event names its land. The host answers a
+## roster request only for the land it has finished placing; a client keeps
+## asking (ROSTER_RETRY) until it holds the roster of its own land, ignores
+## traffic about any other land, and asks again when a snapshot names a prop
+## it does not have. This is what keeps a crate in the same place on every
+## phone when the session moves between lands (the host's old land lives on
+## through the fade, and a fast client could otherwise be handed its props).
 
 const SNAP_HZ := 10.0
 const KEYFRAME := 2.0
@@ -26,6 +34,7 @@ const PUSH_SEND := 0.1          # a client batches its pushes this often (s)
 ## Carry: in front of the chest. Drag: wherever it was grabbed, kept there.
 const CARRY_OFFSET := Vector3(0.0, 1.05, 0.55)
 const DRAG_REACH := 1.6
+const ROSTER_RETRY := 1.0       # s between a client's roster requests
 
 static var current: PropSync
 
@@ -38,7 +47,13 @@ var _sent := {}            # net id -> [pos, quat, holder] last sent
 var _push_acc := {}        # client: net id -> [dir sum, delta sum, strength]
 var _push_t := 0.0
 var _rate := {}            # host: peer -> Array of msec
-var _roster_asked := false
+var land := ""             # the region these props belong to
+## Host: every prop of the land is placed (a roster now is complete).
+var placed := false
+## Client: we hold the host's roster for our land.
+var has_roster := false
+var _ask_t := 0.0
+var roster_requests := 0
 ## Counters for tests and the profiler overlay.
 var sent_snapshots := 0
 var sent_entries := 0
@@ -49,6 +64,7 @@ var rejected_requests := 0
 
 func setup(p_region: Node) -> PropSync:
 	region = p_region
+	land = str(region.get(&"region_id")) if region else ""
 	name = "PropSync"
 	return self
 
@@ -254,7 +270,7 @@ func _open(peer: int, p: PhysicsProp) -> void:
 	if p.key != "":
 		Campaign.destroy_prop(p.key)   # stays open in this save
 	if Net.is_host():
-		Net.send_prop_event(p.net_id, &"open", Vector3.ZERO)
+		Net.send_prop_event(land, p.net_id, &"open", Vector3.ZERO)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var item := ItemDB.roll(rng, maxi(1, int(Campaign.chapter)))
@@ -335,7 +351,7 @@ func _on_broken(p: PhysicsProp) -> void:
 	if p.holder != 0:
 		_set_hold_mode(p.holder, "")
 	if Net.is_host():
-		Net.send_prop_event(p.net_id, &"break", Vector3.ZERO)
+		Net.send_prop_event(land, p.net_id, &"break", Vector3.ZERO)
 
 
 # --------------------------------------------------------------------------
@@ -347,8 +363,27 @@ func _physics_process(delta: float) -> void:
 		if Net.is_host():
 			_snapshots(delta)
 	else:
+		_ask_roster(delta)
 		_send_pushes(delta)
 		_watch_own_hold()
+
+
+## Client: until the host's roster for our land is here, ask for it.
+func _ask_roster(delta: float) -> void:
+	if has_roster or not Net.is_client():
+		return
+	_ask_t -= delta
+	if _ask_t > 0.0:
+		return
+	_ask_t = ROSTER_RETRY
+	roster_requests += 1
+	Net.request_props(land)
+
+
+## Client: forget the roster and ask again (a reconnect, a gap).
+func resync() -> void:
+	has_roster = false
+	_ask_t = 0.0
 
 
 func _drive_holds(delta: float) -> void:
@@ -419,7 +454,7 @@ func _snapshots(delta: float) -> void:
 		return
 	sent_snapshots += 1
 	sent_entries += out.size()
-	Net.send_props(out)
+	Net.send_props(land, out)
 
 
 func _send_now(p: PhysicsProp) -> void:
@@ -437,7 +472,9 @@ func roster() -> Array:
 
 
 ## Client: the host's roster replaces whatever we had.
-func on_roster(list: Array) -> void:
+func on_roster(p_land: String, list: Array) -> void:
+	if p_land != land:
+		return   # meant for a land we are not in (yet, or any more)
 	for p: PhysicsProp in props.values():
 		if is_instance_valid(p):
 			p.queue_free()
@@ -456,14 +493,19 @@ func on_roster(list: Array) -> void:
 			p.open_now()
 		props[p.net_id] = p
 		arr.append(p)
-	_roster_asked = true
+	has_roster = true
 
 
-func on_snapshot(list: Array) -> void:
+func on_snapshot(p_land: String, list: Array) -> void:
+	if p_land != land or not has_roster:
+		return
 	for e: Array in list:
 		if e.size() < 4:
 			continue
 		var p := prop(int(e[0]))
+		if p == null and not props.has(int(e[0])):
+			resync()   # a prop we never had: our roster is stale
+			return
 		if p:
 			var was := p.holder
 			p.net_place(Transform3D(Basis(e[2] as Quaternion), e[1] as Vector3), int(e[3]))
@@ -473,7 +515,9 @@ func on_snapshot(list: Array) -> void:
 				p.drop(Vector3.ZERO)
 
 
-func on_event(id: int, ev: StringName, v: Vector3) -> void:
+func on_event(p_land: String, id: int, ev: StringName, v: Vector3) -> void:
+	if p_land != land:
+		return
 	var p := prop(id)
 	if p == null:
 		return
@@ -492,4 +536,5 @@ func stats() -> Dictionary:
 		if is_instance_valid(p) and not p.sleeping and not p.freeze:
 			moving += 1
 	return {"props": props.size(), "awake": moving, "snapshots": sent_snapshots, "entries": sent_entries,
-		"applied": applied_requests, "rejected": rejected_requests, "pushes_sent": forwarded_pushes}
+		"applied": applied_requests, "rejected": rejected_requests, "pushes_sent": forwarded_pushes,
+		"land": land, "roster_requests": roster_requests}

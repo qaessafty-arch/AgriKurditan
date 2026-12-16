@@ -56,7 +56,8 @@ class Driver extends Node:
 		return get_tree().current_scene as Region
 
 	func _host() -> void:
-		for f in ["user://net_smoke_fire.json", "user://net_smoke_fire_client.json"]:
+		for f in ["user://net_smoke_fire.json", "user://net_smoke_fire_client.json", "user://net_smoke_props_done.json",
+				"user://net_smoke_props2.json"]:
 			DirAccess.remove_absolute(f)
 		_check(Net.host(PORT) == OK, "server opened on %d" % PORT)
 		Net.region_id = "ash"
@@ -123,7 +124,8 @@ class Driver extends Node:
 		var released := {}   # box id -> where the client let it go
 		var until := Time.get_ticks_msec() + 120000
 		var t := 0.0
-		while Time.get_ticks_msec() < until and not Net.peers.is_empty():
+		while Time.get_ticks_msec() < until and not Net.peers.is_empty() \
+				and not FileAccess.file_exists("user://net_smoke_props_done.json"):
 			t += get_process_delta_time()
 			if t > 0.25:
 				t = 0.0
@@ -150,12 +152,43 @@ class Driver extends Node:
 		_check(seen.thrown, "the client's throw carried the box on the host")
 		_check(seen.opened, "the client opened the cache on the host")
 		_check(Campaign.inventory.items.size() == items0, "the cache's loot went to the client, not the host")
+		print("NET_INFO [host] props %s" % ps.stats())
+		ps = await _host_new_land(r)
+		if ps == null:
+			return
 		var held := 0
 		for p: PhysicsProp in ps.props.values():
 			if is_instance_valid(p) and p.holder != 0:
 				held += 1
 		_check(held == 0, "the client left holding a box: the host let it go")
 		print("NET_INFO [host] props %s" % ps.stats())
+
+	## The host leads the session over a border, the way a walk across one
+	## does: the old land lives on through the fade while the client loads
+	## the new one (the race that once left each phone its own crates). The
+	## host then keeps writing where the new land's props are.
+	func _host_new_land(r: Region) -> PropSync:
+		var to: String = Continent.neighbours("ash")[0]
+		Region.region_override = to
+		Net.go_region(to, Vector3.INF)
+		await get_tree().create_timer(1.5).timeout   # the fade: old land still answering
+		SceneLoader.go(Region.SCENE_PATH)
+		_check(await _wait(func() -> bool: return _region() != null and _region() != r and _region().region_id == to \
+				and _region().prop_sync != null and _region().prop_sync.placed, 60.0), "the host walked on into %s" % to)
+		var nr := _region()
+		if nr == null or nr.prop_sync == null:
+			return null
+		var ps := nr.prop_sync
+		_check(ps.land == to and ps.props.size() > 0, "the new land's props are placed (%d)" % ps.props.size())
+		var t := 0.0
+		var until := Time.get_ticks_msec() + 90000
+		while Time.get_ticks_msec() < until and not Net.peers.is_empty():
+			t += get_process_delta_time()
+			if t > 0.25:
+				t = 0.0
+				_write_positions(ps, "user://net_smoke_props2.json")
+			await get_tree().process_frame
+		return ps
 
 	## Fire: the host lights grass, the client sees it burn and char; the
 	## client asks for a fire of its own (lit by the host, so it comes
@@ -331,6 +364,39 @@ class Driver extends Node:
 			_check(got[0] == 1, "only once (%d items)" % got[0])
 		else:
 			_check(false, "found the cache")
+		# the host walks on into the next land; we follow
+		_write_json("user://net_smoke_props_done.json", {"done": true})
+		var to: String = Continent.neighbours("ash")[0]
+		_check(await _wait(func() -> bool: return _region() != null and _region() != r and _region().region_id == to \
+				and _region().prop_sync != null, 60.0), "we followed the host into %s" % to)
+		r = _region()
+		if r == null or r.prop_sync == null:
+			return
+		ps = r.prop_sync
+		pl = r.player
+		_check(await _wait(func() -> bool: return ps.has_roster, 20.0), "the host's roster for %s arrived (%d asks)" % [to, ps.roster_requests])
+		var own2 := 0
+		for p: PhysicsProp in ps.props.values():
+			own2 += 0 if (is_instance_valid(p) and p.puppet) else 1
+		_check(own2 == 0 and ps.props.size() > 0, "every prop in the new land is a puppet of the host's (%d)" % ps.props.size())
+		var same2: Array = await _same_props(ps, "user://net_smoke_props2.json")
+		_check(same2[1] > 0 and same2[0] == same2[1], "both machines see the new land's props in the same place (%d/%d)" % [same2[0], same2[1]])
+		var crate2 := _nearest(ps, "crate", pl.global_position)
+		if crate2:
+			var c2 := crate2.global_position
+			pl.global_position = c2 + Vector3(-1.4, 0.3, 0)
+			pl.facing = Vector3(1, 0, 0)
+			await get_tree().create_timer(0.5).timeout
+			var pushed := await _wait(func() -> bool:
+				ps.forward_push(crate2, Vector3(1, 0, 0), 0.05, 1.0)
+				return crate2.global_position.distance_to(c2) > 0.4, 10.0)
+			_check(pushed, "a crate pushed in the new land moves through the host (%.2f m)" % crate2.global_position.distance_to(c2))
+			await get_tree().create_timer(2.5).timeout   # let it settle on both
+			var same3: Array = await _same_props(ps, "user://net_smoke_props2.json")
+			_check(same3[1] > 0 and same3[0] == same3[1], "after the push both machines agree where it rests (%d/%d)" % [same3[0], same3[1]])
+		else:
+			_check(false, "found a crate in the new land")
+		box = _nearest(ps, "box", pl.global_position)
 		# leave holding a box: the host must let it go
 		if box and is_instance_valid(box):
 			pl.global_position = box.global_position + Vector3(0, 0.3, -1.0)
@@ -345,16 +411,36 @@ class Driver extends Node:
 				best = p
 		return best
 
-	func _write_positions(ps: PropSync) -> void:
+	func _write_positions(ps: PropSync, path := "user://net_smoke_props.json") -> void:
 		var d := {}
 		for id: int in ps.props:
 			var p: PhysicsProp = ps.props[id]
 			if is_instance_valid(p):
 				var q := p.global_position
 				d[str(id)] = [q.x, q.y, q.z, p.sleeping and p.holder == 0]
-		var f := FileAccess.open("user://net_smoke_props.json", FileAccess.WRITE)
+		var f := FileAccess.open(path, FileAccess.WRITE)
 		if f:
 			f.store_string(JSON.stringify(d))
+
+	## Both machines' props, compared: the ones at rest within 5 cm.
+	func _same_props(ps: PropSync, path: String) -> Array:
+		var same := [0, 0]
+		await _wait(func() -> bool:
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if not (d is Dictionary):
+				return false
+			same[0] = 0
+			same[1] = 0
+			for k: String in d:
+				var e: Array = d[k]
+				if not bool(e[3]):
+					continue
+				var p := ps.prop(int(k))
+				same[1] += 1
+				if p and p.global_position.distance_to(Vector3(e[0], e[1], e[2])) < 0.05:
+					same[0] += 1
+			return same[1] > 0 and same[0] == same[1] and (d as Dictionary).size() == ps.props.size(), 15.0)
+		return same
 
 	func _client() -> void:
 		await get_tree().create_timer(4.0).timeout   # let the host open its port

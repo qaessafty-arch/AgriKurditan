@@ -50,7 +50,7 @@ func _ready() -> void:
 	else:
 		Enemy.net_hit_hook = _forward_hit
 		creature_hit_hook = _forward_creature_hit
-		Net.request_props()   # the host's props replace ours (PropSync)
+		# the host's props replace ours: PropSync asks until they come
 	var player: Player = region.get(&"player")
 	if player and player.animator:
 		player.animator.action_played.connect(_on_own_action)

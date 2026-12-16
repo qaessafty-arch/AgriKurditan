@@ -947,6 +947,12 @@ func _place_props() -> void:
 		return
 	if Net.is_client():
 		return   # the host's props arrive as a roster (PropSync)
+	_place_props_now()
+	if prop_sync:
+		prop_sync.placed = true   # now a client may have the roster
+
+
+func _place_props_now() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(data.seed) * 31 + 7
 	var st: Dictionary = data.settlement
