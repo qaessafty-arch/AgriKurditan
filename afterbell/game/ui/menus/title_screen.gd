@@ -11,7 +11,7 @@ const CHAPTER_SCENE := "res://scenes/chapter/chapter.tscn"
 ## [section heading, body]
 const CREDITS := [
 	["Created by", "Q.brz / null-tech"],
-	["Game","AFTERBELL is an original game. No characters, dialogue, maps or missions come from any other work."],
+	["Game","null-mythology is an original game. No characters, dialogue, maps or missions come from any other work."],
 	["Story", "Twelve chapters from Wexmoor Academy through ten mythological worlds to the First Gate: Wren Halloway, Professor Odile Marsh, Teo, and the Curator who froze the old stories in 1807."],
 	["Characters and animation", "Quaternius: Universal Base Characters, Universal Animation Library, Modular Character Outfits. CC0 1.0."],
 	["Environment", "Quaternius: Stylized Nature MegaKit. ambientCG: brick, stone, wood, plaster and ground materials. CC0 1.0."],
@@ -34,6 +34,7 @@ var _cam: Camera3D
 var _time := 0.0
 var _root: Control
 var _column: VBoxContainer
+var _wordmark: Label
 var _menu: VBoxContainer
 var _settings: SettingsPanel
 var _credits: PanelContainer
@@ -82,9 +83,10 @@ func _ready() -> void:
 	var overline := UITheme.label("CHAPTER ONE", UITheme.FONT_SMALL, ThemeRegistry.accent(&"academy"))
 	overline.add_theme_font_override("font", _tracked_font(4))
 	column.add_child(overline)
-	var wordmark := UITheme.label("AFTERBELL", UITheme.FONT_TITLE * 2, UITheme.CREAM)
-	wordmark.add_theme_font_override("font", _tracked_font(10))
+	var wordmark := UITheme.label("null-mythology", UITheme.FONT_TITLE * 2, UITheme.CREAM)
+	wordmark.add_theme_font_override("font", _tracked_font(6))
 	column.add_child(wordmark)
+	_wordmark = wordmark
 	var rule := ColorRect.new()
 	rule.color = Color(UITheme.CREAM, 0.35)
 	rule.custom_minimum_size = Vector2(64, 2)
@@ -162,6 +164,9 @@ func _ready() -> void:
 ## portrait, where every pixel of width counts.
 func _fit_panels() -> void:
 	var m := 20.0 if Screen.is_portrait() else 60.0
+	if _wordmark:
+		# the name is long: a little smaller on a narrow phone, so it fits
+		_wordmark.add_theme_font_size_override("font_size", int(UITheme.FONT_TITLE * (1.7 if Screen.is_portrait() else 2.0)))
 	for p: Control in [_settings, _credits]:
 		p.offset_left = m
 		p.offset_right = -m

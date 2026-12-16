@@ -1,4 +1,4 @@
-# AFTERBELL
+# null-mythology (formerly AFTERBELL)
 
 Original open-world school-life action-adventure for Android and iOS, built with Godot 4.
 

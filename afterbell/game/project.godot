@@ -3,9 +3,9 @@ config_version=5
 
 [application]
 
-config/name="AFTERBELL"
+config/name="null-mythology"
 config/description="Original 3D school-life fantasy action-adventure."
-config/version="0.11.1"
+config/version="0.11.2"
 run/main_scene="res://scenes/title/title.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
