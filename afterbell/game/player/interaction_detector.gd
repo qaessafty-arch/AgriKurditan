@@ -5,6 +5,7 @@ extends Area3D
 
 var player: Player
 var current: Interactable
+var _ride_prompt := ""
 
 
 func _ready() -> void:
@@ -22,6 +23,17 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if player.mount_rider.riding():
+		# in the saddle the button dismounts (on the ground)
+		var want := "Dismount" if player.mount_rider.phase == "ground" else ""
+		if current != null or _ride_prompt != want:
+			current = null
+			_ride_prompt = want
+			Events.interaction_prompt_changed.emit(want)
+		return
+	if _ride_prompt != "":
+		_ride_prompt = ""
+		Events.interaction_prompt_changed.emit("")
 	var best: Interactable = null
 	var best_score := -INF
 	for a in get_overlapping_areas():

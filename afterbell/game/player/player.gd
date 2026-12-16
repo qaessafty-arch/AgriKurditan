@@ -73,6 +73,7 @@ var _powers := {}                     # id -> Ability (pulse included)
 var team: StringName = &"player"
 var interaction: InteractionDetector
 var traversal := PlayerTraversal.new(self)   # swimming and climbing
+var mount_rider := MountRider.new(self)       # in the saddle of a bonded mount
 var titan: TitanController
 var camera_yaw := 0.0                 # set by the camera rig every frame
 var input_enabled := true
@@ -273,6 +274,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_released(InputActions.TITAN):
 		titan.release()
 		return
+	if mount_rider.riding():
+		_ride_input(event)
+		return
 	if titan.is_giant():
 		_titan_input(event)
 		return
@@ -319,6 +323,35 @@ func _unhandled_input(event: InputEvent) -> void:
 				combat.request_attack()
 			else:
 				combat.release_attack()
+
+
+## In the saddle: JUMP takes off (held: climbs), DODGE held dives, ATTACK
+## kicks or buffets, INTERACT dismounts, the quick item still works.
+func _ride_input(event: InputEvent) -> void:
+	if event.is_action_pressed(InputActions.JUMP):
+		mount_rider.climb_held = true
+		mount_rider.jump()
+	elif event.is_action_released(InputActions.JUMP):
+		mount_rider.climb_held = false
+	elif event.is_action_pressed(InputActions.DODGE):
+		mount_rider.dive_held = true
+	elif event.is_action_released(InputActions.DODGE):
+		mount_rider.dive_held = false
+	elif event.is_action_pressed(InputActions.ATTACK):
+		mount_rider.strike()
+	elif event.is_action_pressed(InputActions.INTERACT):
+		mount_rider.dismount()
+	elif event.is_action_pressed(InputActions.ITEM):
+		use_quick_item()
+
+
+## Tells the HUD how the ride goes (phase, the mount's stamina 0..1).
+func emit_mount_state() -> void:
+	if mount_rider.riding():
+		Events.mount_changed.emit(mount_rider.phase, mount_rider.stamina / float(mount_rider.ride().stamina))
+	else:
+		Events.mount_changed.emit("", 0.0)
+		stats._emit()   # the bar shows our own stamina again
 
 
 ## Swimming or climbing: only the quick item works (jump is handled above).
@@ -398,6 +431,8 @@ func _physics_process(delta: float) -> void:
 	if _bullet > 0.0:
 		_bullet -= delta
 		Enemy.time_scale = 0.3 if _bullet > 0.0 else 1.0
+	if dead and mount_rider.mount != null:
+		mount_rider.force_off()
 	if dead:
 		velocity.x = move_toward(velocity.x, 0.0, DECEL * delta)
 		velocity.z = move_toward(velocity.z, 0.0, DECEL * delta)
@@ -411,6 +446,9 @@ func _physics_process(delta: float) -> void:
 	_coyote = COYOTE_TIME if on_floor else maxf(0.0, _coyote - delta)
 
 	var wish := wish_direction()
+	if mount_rider.step(delta, wish):
+		animator.update_locomotion(0.0, true, 0.0)
+		return
 	if traversal.step(delta, wish, on_floor):
 		_dodge_time = 0.0
 		_air_peak_speed = 0.0

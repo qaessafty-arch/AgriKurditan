@@ -1,0 +1,220 @@
+extends TestCase
+## The Pegasus, end to end in a real land (Greece): the wild one lands to
+## graze, grain wins it over, and then it is a mount: walk, gallop on its
+## stamina, take off, climb, glide down, land, kick what is in front, get
+## off. Once bonded it follows into other lands and is never wild again.
+
+var rg: Region
+
+
+func before_each() -> void:
+	Campaign.new_campaign()
+	Reactions.reset()
+
+
+func after_each() -> void:
+	if is_instance_valid(rg):
+		if rg.player and rg.player.mount_rider.riding():
+			rg.player.mount_rider.force_off()
+		rg.queue_free()
+	rg = null
+	Region.region_override = ""
+	Campaign.new_campaign()
+	await frames(2)
+
+
+func _load(id: String) -> void:
+	Region.region_override = id
+	rg = (load(Region.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rg)
+	await frames(3)
+	await physics_frames(4)
+
+
+## Dry, gentle ground with room to run 40 m along +x.
+func _open_spot() -> Vector3:
+	var b := rg.builder
+	var c := rg.player.global_position
+	for r in range(6, 160, 6):
+		for i in 16:
+			var a := TAU * float(i) / 16.0
+			var p := Vector2(c.x, c.z) + Vector2(cos(a), sin(a)) * float(r)
+			var ok := true
+			var h0 := b.height_at(p.x, p.y)
+			for k in 9:
+				var q := p + Vector2(float(k) * 5.0, 0.0)
+				var h := b.height_at(q.x, q.y)
+				if h < RegionBuilder.SEA_LEVEL + 0.6 or absf(h - h0) > 4.0:
+					ok = false
+					break
+			if ok:
+				return Vector3(p.x, h0, p.y)
+	return Vector3.INF
+
+
+func _pegasus_at(at: Vector3) -> Creature:
+	var c := rg._add_creature("pegasus", at + Vector3.UP * 9.0)
+	c.home = at
+	c._begin_graze()
+	return c
+
+
+func _place_player(at: Vector3) -> void:
+	var p := rg.player
+	p.global_position = Vector3(at.x, rg.builder.height_at(at.x, at.z) + 0.3, at.z)
+	p.reset_physics_interpolation()
+	p.camera_yaw = 0.0
+
+
+func _land_and_tame() -> Creature:
+	var at := _open_spot()
+	assert_true(at != Vector3.INF, "Greece has open ground")
+	if at == Vector3.INF:
+		return null
+	_place_player(at + Vector3(0, 0, 9))
+	var c := _pegasus_at(at)
+	for i in 900:
+		await physics_frames(1)
+		if c.ground_phase == "ground":
+			break
+	assert_eq(c.ground_phase, "ground", "the pegasus came down to graze")
+	assert_true(c.graze_landings > 0, "and counted the landing")
+	c._graze_t = 999.0   # hold it there for the test
+	rg.player.global_position = c.global_position + c.facing.cross(Vector3.UP) * 2.5 + Vector3.UP * 0.3
+	rg.player.reset_physics_interpolation()
+	for i in 60:
+		await physics_frames(1)
+		if rg.player.is_on_floor():
+			break
+	c._on_bond_used(rg.player)
+	assert_near(c.trust, 0.0, 0.01, "an empty hand wins no trust")
+	Campaign.satchel.add("grain", 3)
+	for i in 3:
+		assert_false(c.bonded, "not yet bonded after %d grain" % i)
+		c._on_bond_used(rg.player)
+	assert_true(c.bonded, "three grain and it trusts you")
+	assert_eq(Campaign.satchel.count("grain"), 0, "the grain was eaten")
+	assert_true(Campaign.world.flags.get(Creature.mount_flag("pegasus"), false), "the bond is saved")
+	assert_false(c.is_in_group(PlayerCombat.COMBATANT_GROUP), "and it is no longer game")
+	return c
+
+
+func test_wild_pegasus_grazes_and_is_tamed() -> void:
+	await _load("greece")
+	var wild := false
+	for c: Creature in rg.creatures:
+		if is_instance_valid(c) and c.species == "pegasus":
+			wild = true
+	assert_true(wild, "a wild pegasus lives in Greece")
+	var c := await _land_and_tame()
+	if c == null:
+		return
+	await physics_frames(2)
+	var it := c.get_node("Bond") as Interactable
+	assert_eq(it.prompt, "Ride", "now it offers a ride")
+	assert_true(it.enabled, "while it stands on the ground")
+
+
+func test_ride_walk_gallop_fly_land_dismount() -> void:
+	await _load("greece")
+	var c := await _land_and_tame()
+	if c == null:
+		return
+	var p := rg.player
+	var mr := p.mount_rider
+	await physics_frames(4)
+	assert_true(mr.mount_on(c), "you climb on")
+	assert_true(mr.riding(), "riding")
+	assert_eq(p.collision_layer, 0, "the rider does not collide on its own")
+	# walk it along the open ground
+	var start := c.global_position
+	p.move_override = Vector2(1, 0)
+	await physics_frames(90)
+	var walked := Vector2(c.global_position.x - start.x, c.global_position.z - start.z).length()
+	assert_true(walked > 4.0, "it carries you along (%.1f m)" % walked)
+	assert_true(p.global_position.distance_to(c.global_position) < 2.6, "you sit on its back")
+	# gallop: faster, and it tires
+	var st := mr.stamina
+	p.sprint_toggled = true
+	await physics_frames(150)
+	var sp := Vector2(c.velocity.x, c.velocity.z).length()
+	assert_true(sp > float(c.def.ride.trot), "a gallop beats a trot (%.1f m/s)" % sp)
+	assert_true(mr.stamina < st, "galloping costs its stamina (%.0f -> %.0f)" % [st, mr.stamina])
+	p.sprint_toggled = false
+	# take off
+	mr.jump()
+	assert_eq(mr.phase, "takeoff", "JUMP takes off")
+	for i in 240:
+		await physics_frames(1)
+		if mr.phase == "air":
+			break
+	assert_eq(mr.phase, "air", "and it is flying")
+	mr.climb_held = true
+	await physics_frames(150)
+	mr.climb_held = false
+	var g := c._ground(c.global_position.x, c.global_position.z)
+	assert_true(c.global_position.y - g > 6.0, "holding RISE climbs (%.1f m up)" % (c.global_position.y - g))
+	assert_true(mr.max_height > 6.0, "max height %.1f" % mr.max_height)
+	assert_false(mr.dismount(), "no stepping off in the air")
+	assert_true(mr.riding(), "still riding")
+	# stick pulled back to brake into a slow glide, dive held: it comes down
+	# where it is (over land) and lands
+	p.move_override = Vector2(-c.facing.x, -c.facing.z)
+	mr.dive_held = true
+	for i in 900:
+		await physics_frames(1)
+		if mr.phase == "ground":
+			break
+	mr.dive_held = false
+	p.move_override = Vector2.ZERO
+	assert_eq(mr.phase, "ground", "it came down and landed")
+	assert_eq(mr.takeoffs, 1, "one takeoff")
+	assert_eq(mr.landings, 1, "one landing")
+	await physics_frames(10)
+	assert_true(mr.dismount(), "off on the ground")
+	assert_false(mr.riding(), "not riding")
+	assert_true(p.collision_layer != 0, "the rider collides again")
+	await physics_frames(20)
+	assert_true(p.is_on_floor(), "and stands on the ground")
+	assert_true(c.rider == null and c.follow_target == p, "the pegasus keeps near you")
+
+
+func test_mounted_kick_hits() -> void:
+	await _load("greece")
+	var c := await _land_and_tame()
+	if c == null:
+		return
+	var mr := rg.player.mount_rider
+	var p := rg.player
+	await physics_frames(4)
+	assert_true(mr.mount_on(c), "mounted")
+	await physics_frames(2)
+	var at := c.global_position + c.facing * (float(c.def.radius) + 1.4)
+	var wolf := rg._add_creature("ash_wolf", at)
+	wolf.state = Creature.State.WANDER
+	await physics_frames(1)
+	wolf.global_position = Vector3(at.x, c._ground(at.x, at.z) + 0.1, at.z)
+	var hp := wolf.health
+	var n := mr.strike()
+	assert_true(n >= 1, "the kick lands (%d)" % n)
+	assert_true(wolf.health < hp, "and hurts (%.0f -> %.0f)" % [hp, wolf.health])
+	assert_eq(mr.strike(), 0, "not again before it recovers")
+
+
+func test_bonded_pegasus_follows_into_other_lands() -> void:
+	Campaign.world.flags[Creature.mount_flag("pegasus")] = true
+	await _load("ash")
+	await physics_frames(6)
+	assert_eq(rg.companions.size(), 1, "your pegasus came with you to the Kingdom of Ash")
+	var c: Creature = rg.companions[0]
+	assert_true(c.bonded, "bonded")
+	assert_eq(c.get_parent(), rg, "kept by the region, not the land, so it crosses borders")
+	assert_true(c.global_position.distance_to(rg.player.global_position) < 12.0, "beside you")
+	rg.queue_free()
+	await frames(2)
+	await _load("greece")
+	await physics_frames(6)
+	for w: Creature in rg.creatures:
+		if is_instance_valid(w):
+			assert_true(w.species != "pegasus", "no wild pegasus once yours is tamed")
+	assert_eq(rg.companions.size(), 1, "only your own")

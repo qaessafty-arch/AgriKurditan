@@ -176,6 +176,16 @@ const SPECIES := {
 		"colors": {},
 		"aura": {"color": Color(0.86, 0.94, 1.0), "motes": "feathers", "grow": 0.02, "power": 2.6, "strength": 1.2},
 		"cry": &"whoosh_1",
+		# A mount (MountRider): it lands to graze, takes grain from a calm
+		# hand, and once bonded carries a rider on the ground and in the air.
+		# The model has a walk and a flight cycle only: trot and gallop play
+		# the walk faster; takeoff and landing are flown, not clips.
+		"ride": {"saddle": Vector3(0.0, 1.55, 0.25), "seat_drop": 0.62, "walk_clip_speed": 2.4,
+			"walk": 2.6, "trot": 6.5, "gallop": 11.0, "turn": 2.6, "accel": 6.0,
+			"fly": 12.0, "boost": 20.0, "climb": 5.5, "sink": 0.8, "dive": 9.0, "air_turn": 1.7, "ceiling": 70.0,
+			"stamina": 100.0, "gallop_cost": 16.0, "boost_cost": 20.0, "climb_cost": 9.0, "takeoff_cost": 12.0,
+			"regen": 12.0, "tame_item": "grain", "tame_need": 3, "graze_every": [22.0, 40.0], "graze_for": [20.0, 32.0],
+			"hoof": 1.3},
 	},
 	# A wyvern that prowls the burned kingdom on foot, wings folded; it
 	# rears with wings spread (its "Landing" clip) when it spots prey.
@@ -260,6 +270,24 @@ var puffs_made := 0          # snow kicked up (gallops, downdrafts)
 ## refreshed by the paws and every half second.
 var footing := &""
 var _footing_t := 0.0
+
+# --- mounts (species with "ride") ------------------------------------------
+## The player in the saddle: MountRider moves us and our AI rests.
+var rider: Node3D = null
+## Bonded to the player for good (saved): follows them between lands.
+var bonded := false
+## 0..100: grain taken from a calm hand. 100 bonds (wild ones only).
+var trust := 0.0
+## On foot: "" in the air as usual; "down" landing, "ground" standing or
+## walking, "up" taking off again.
+var ground_phase := ""
+var follow_target: Node3D = null
+var _graze_t := 0.0
+var _graze_spot := Vector3.ZERO
+var _bond_it: Interactable
+var graze_landings := 0     # tests
+var _stuck_t := 0.0
+signal bond_changed(c: Creature)
 ## Snow is heavy going; ice gives almost no grip.
 const SNOW_SLOW := 0.82
 const ICE_GRIP := 3.5
@@ -275,6 +303,95 @@ static func make(p_species: String) -> Creature:
 	c.xp = int(c.def.xp)
 	c.name = str(c.def.name).replace(" ", "")
 	return c
+
+
+func rideable() -> bool:
+	return def.has("ride")
+
+
+static func mount_flag(sp: String) -> String:
+	return "mount_" + sp
+
+
+## The Interactable that offers grain (wild) or a ride (bonded).
+func _make_bond_interactable() -> void:
+	if not rideable() or _bond_it:
+		return
+	_bond_it = Interactable.create("Offer grain", float(def.radius) + 1.6, 2.4)
+	_bond_it.name = "Bond"
+	_bond_it.interact_priority = 2
+	_bond_it.enabled = false
+	add_child(_bond_it)
+	_bond_it.interacted.connect(_on_bond_used)
+
+
+func _refresh_bond_prompt() -> void:
+	if _bond_it == null:
+		return
+	var on_ground := ground_phase == "ground" and rider == null and state != State.DEAD
+	if bonded:
+		_bond_it.prompt = "Ride"
+		_bond_it.enabled = on_ground and not puppet
+	else:
+		var need := int(def.ride.tame_need)
+		var got := int(round(trust / 100.0 * need))
+		_bond_it.prompt = "Offer grain %d/%d" % [got, need]
+		_bond_it.enabled = on_ground and not puppet and not Net.is_client()
+
+
+func _on_bond_used(player: Player) -> void:
+	if bonded:
+		if player.mount_rider:
+			player.mount_rider.mount_on(self)
+		return
+	var item := str(def.ride.tame_item)
+	if not Campaign.satchel.take(item):
+		Events.toast_requested.emit("It sniffs your empty hand. Bring %s" % ItemDB_name(item))
+		return
+	Events.satchel_changed.emit()
+	trust = minf(100.0, trust + 100.0 / float(def.ride.tame_need) + 0.01)
+	Campaign.world.flags[mount_flag(species) + "_trust"] = trust
+	_graze_t = maxf(_graze_t, 8.0)   # a fed animal stays a little longer
+	if trust >= 100.0:
+		bond(player)
+		Events.toast_requested.emit("%s trusts you. It will follow you now" % display_name())
+		Sfx.play_at(def.cry, global_position, -4.0, 0.9)
+	else:
+		Events.toast_requested.emit("%s eats from your hand" % display_name())
+	_refresh_bond_prompt()
+
+
+static func ItemDB_name(id: String) -> String:
+	return str(Satchel.ITEMS.get(id, {}).get("name", id)).to_lower()
+
+
+## Bonded for good: no longer wild game, it keeps near `player`.
+func bond(player: Node3D) -> void:
+	bonded = true
+	trust = 100.0
+	team = &"ally"
+	remove_from_group(PlayerCombat.COMBATANT_GROUP)
+	target = null
+	state = State.WANDER
+	follow_target = player
+	Campaign.world.flags[mount_flag(species)] = true
+	Campaign.world.flags[mount_flag(species) + "_trust"] = 100.0
+	_make_bond_interactable()
+	_refresh_bond_prompt()
+	bond_changed.emit(self)
+
+
+## Something frightened it on the ground: off it goes, a little less sure.
+func spook() -> void:
+	if bonded or not rideable():
+		return
+	if ground_phase == "ground" or ground_phase == "down":
+		ground_phase = "up"
+		trust = maxf(0.0, trust - 100.0 / float(def.ride.tame_need))
+		Campaign.world.flags[mount_flag(species) + "_trust"] = trust
+		_graze_t = randf_range(def.ride.graze_every[0], def.ride.graze_every[1])
+		Sfx.play_at(def.cry, global_position, -6.0, 1.2)
+		_refresh_bond_prompt()
 
 
 func display_name() -> String:
@@ -300,6 +417,8 @@ func _ready() -> void:
 	else:
 		cs.rotation.x = PI * 0.5   # lying along the body
 		cap.height = maxf(float(def.radius) * 2.0 + 0.3, cap.radius * 2.0)
+		if def.has("ride"):
+			cs.position.y = cap.radius + 0.05   # a mount stands: its origin is at the hooves
 	add_child(cs)
 	_build_model()
 	home = global_position if home == Vector3.ZERO else home
@@ -309,6 +428,11 @@ func _ready() -> void:
 	facing = Vector3(sin(_yaw), 0, cos(_yaw))
 	if medium == "land":
 		add_to_group(Reactions.GROUP)
+	if rideable():
+		_make_bond_interactable()
+		if not bonded:
+			trust = float(Campaign.world.flags.get(mount_flag(species) + "_trust", 0.0))
+		_graze_t = randf_range(def.ride.graze_every[0] * 0.4, def.ride.graze_every[1] * 0.6)
 	_play("idle")
 
 
@@ -484,6 +608,9 @@ func bend_radius() -> float:
 
 
 func take_hit(hit: Hit) -> bool:
+	if bonded:
+		return false   # your own mount does not take your blows
+	spook()
 	if not is_alive():
 		return false
 	if puppet:
@@ -597,6 +724,18 @@ func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		_dead_step(delta)
 		return
+	if rider:
+		return   # MountRider moves us
+	if bonded:
+		_companion(delta)
+		_pose(delta)
+		_refresh_bond_prompt()
+		return
+	if ground_phase != "":
+		_graze(delta)
+		_pose(delta)
+		_refresh_bond_prompt()
+		return
 	_cd = maxf(0.0, _cd - delta)
 	_think -= delta
 	if _think <= 0.0:
@@ -632,7 +771,8 @@ func _check_far() -> void:
 		return
 	# weaker devices (quality low) stop animating and drawing wildlife sooner
 	var d := cam.global_position.distance_to(global_position) / float(Settings.quality_value(0.7, 1.0, 1.2))
-	var far := d > SLEEP_DIST and state != State.DEAD and target == null
+	var far := d > SLEEP_DIST and state != State.DEAD and target == null and rider == null and not bonded \
+		and (ground_phase == "" or ground_phase == "ground")   # never asleep in mid-landing
 	if far != asleep:
 		asleep = far
 		if anim:
@@ -859,6 +999,10 @@ func _air(delta: float) -> void:
 	var key := "move"
 	match state:
 		State.WANDER, State.RECOVER:
+			if rideable() and state == State.WANDER:
+				_graze_t -= delta
+				if _graze_t <= 0.0:
+					_begin_graze()
 			# circle the home on the wind; glide most of the time
 			_orbit_a += delta * float(def.walk) / float(def.orbit)
 			var p := home + Vector3(cos(_orbit_a), 0, sin(_orbit_a)) * float(def.orbit)
@@ -926,6 +1070,224 @@ func _air(delta: float) -> void:
 					break
 	elif is_in_group(Reactions.GROUP):
 		remove_from_group(Reactions.GROUP)
+
+
+# --------------------------------------------------------------------------
+# a mount on its own: grazing (wild) and keeping near its rider (bonded)
+
+func _begin_graze() -> void:
+	_graze_spot = _open_ground_near(home, 1.0, 7.0)
+	ground_phase = "down"
+	_t = 0.0
+	_stuck_t = 0.0
+
+
+## A spot round `c` with nothing standing on it (no tree, rock or roof
+## above the bare ground), so a landing body can reach it. Falls back to
+## the last try.
+func _open_ground_near(c: Vector3, r0: float, r1: float) -> Vector3:
+	var p := c
+	var space := get_world_3d().direct_space_state if is_inside_tree() else null
+	for i in 10:
+		var a := randf() * TAU
+		p = c + Vector3(cos(a), 0.0, sin(a)) * randf_range(r0, r1)
+		p.y = _ground(p.x, p.z)
+		if p.y < RegionBuilder.SEA_LEVEL + 0.2:
+			continue
+		if space == null:
+			return p
+		var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 25.0, p + Vector3.DOWN * 0.5, 1)
+		q.exclude = [get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or (hit.position as Vector3).y < p.y + 0.35:
+			var ok := true
+			for o: Vector3 in [Vector3(1.2, 0, 0), Vector3(-1.2, 0, 0), Vector3(0, 0, 1.2), Vector3(0, 0, -1.2)]:
+				var q2 := PhysicsRayQueryParameters3D.create(p + o + Vector3.UP * 25.0, p + o + Vector3.DOWN * 0.5, 1)
+				q2.exclude = [get_rid()]
+				var h2 := space.intersect_ray(q2)
+				if not h2.is_empty() and (h2.position as Vector3).y > _ground(p.x + o.x, p.z + o.z) + 0.6:
+					ok = false
+					break
+			if ok:
+				return p
+	return p
+
+
+## Wild: lands near home, grazes a while (the only time a hand can reach
+## it), then takes to the air again. A player running at it spooks it.
+func _graze(delta: float) -> void:
+	_t += delta
+	match ground_phase:
+		"down":
+			if _descend_to(_graze_spot, delta):
+				ground_phase = "ground"
+				graze_landings += 1
+				_graze_t = randf_range(def.ride.graze_for[0], def.ride.graze_for[1])
+				_touchdown()
+		"ground":
+			_graze_t -= delta
+			_stand(delta, Vector3.ZERO)
+			for pl: Node in get_tree().get_nodes_in_group(&"player"):
+				var pp := pl as Player
+				if pp and pp.global_position.distance_to(global_position) < 7.0 and pp.is_sprinting() \
+						and Vector2(pp.velocity.x, pp.velocity.z).length() > 5.0:
+					spook()
+					return
+			if _graze_t <= 0.0:
+				ground_phase = "up"
+		"up":
+			if _ascend(delta, float(def.altitude) * 0.8):
+				ground_phase = ""
+				state = State.WANDER
+				_graze_t = randf_range(def.ride.graze_every[0], def.ride.graze_every[1])
+
+
+## Bonded: walks after its rider on the ground, flies to catch up when far
+## (or over water), lands beside them.
+func _companion(delta: float) -> void:
+	var t := follow_target
+	if t == null or not is_instance_valid(t):
+		for pl: Node in get_tree().get_nodes_in_group(&"player"):
+			t = pl as Node3D
+			break
+		follow_target = t
+	if t == null:
+		_stand(delta, Vector3.ZERO)
+		return
+	var to := t.global_position - global_position
+	to.y = 0.0
+	var dist := to.length()
+	if ground_phase == "":
+		ground_phase = "ground" if global_position.y - _ground(global_position.x, global_position.z) < 0.5 else "fly"
+	match ground_phase:
+		"ground":
+			var spot := t.global_position - to.normalized() * 3.5
+			var want := Vector3.ZERO
+			if dist > 4.5:
+				var sp: float = def.ride.walk if dist < 9.0 else def.ride.trot
+				want = to.normalized() * sp
+			var ahead := global_position + to.normalized() * 1.5
+			var wet := _ground(ahead.x, ahead.z) < RegionBuilder.SEA_LEVEL - 0.5
+			if dist > 30.0 or (dist > 6.0 and wet) or absf(t.global_position.y - global_position.y) > 6.0:
+				ground_phase = "up"
+				_t = 0.0
+			_stand(delta, want)
+			_graze_spot = spot
+		"up":
+			if _ascend(delta, 7.0):
+				ground_phase = "fly"
+		"fly":
+			var aim := t.global_position + Vector3.UP * 6.0 - to.normalized() * 4.0
+			var v := (aim - global_position)
+			var sp2 := clampf(v.length() * 1.2, 4.0, float(def.ride.fly))
+			velocity = velocity.move_toward(v.normalized() * sp2, 10.0 * delta)
+			_turn_to(velocity, delta, float(def.ride.air_turn) * 2.0)
+			_pitch = lerpf(_pitch, clampf(-velocity.y / maxf(4.0, velocity.length()), -0.6, 0.5), 3.0 * delta)
+			move_and_slide()
+			_play_if("move", 1.2)
+			var below := t.global_position
+			var dry := _ground(below.x, below.z) > RegionBuilder.SEA_LEVEL + 0.2
+			if dist < 7.0 and dry and t is Player and (t as Player).is_on_floor():
+				_graze_spot = _open_ground_near(t.global_position, 3.0, 5.0)
+				ground_phase = "down"
+				_stuck_t = 0.0
+		"down":
+			if _descend_to(_graze_spot, delta):
+				ground_phase = "ground"
+				_touchdown()
+
+
+## Flies down to `spot`; true once standing on it.
+func _descend_to(spot: Vector3, delta: float) -> bool:
+	var to := spot - global_position
+	var flat := Vector3(to.x, 0.0, to.z)
+	var hv := flat.limit_length(1.0) * minf(float(def.walk), flat.length() * 1.5 + 1.0)
+	# settle steadily (never an ever-slower creep): at least 1.4 m/s down
+	# until the hooves touch, slower when still well off to the side
+	var vy := clampf(to.y * 1.5, -5.0, 1.0)
+	if to.y < 0.0:
+		vy = minf(vy, -1.4 if flat.length() < 2.5 else -0.4)
+	velocity = velocity.move_toward(Vector3(hv.x, vy, hv.z), 10.0 * delta)
+	_turn_to(flat if flat.length() > 0.3 else facing, delta)
+	_pitch = lerpf(_pitch, 0.15, 3.0 * delta)
+	_roll = lerpf(_roll, 0.0, 3.0 * delta)
+	move_and_slide()
+	_play_if("move", 1.3)
+	var touched := get_slide_collision_count() > 0 and global_position.y - spot.y < 0.6
+	# caught on something above the spot (a branch, a roof): try elsewhere
+	if get_slide_collision_count() > 0 and not touched and velocity.length() < 1.0 + absf(vy):
+		_stuck_t += delta
+		if _stuck_t > 1.2:
+			_stuck_t = 0.0
+			_graze_spot = _open_ground_near(global_position, 3.0, 9.0)
+			velocity.y = 3.0
+	return (global_position.y - spot.y < 0.15 or touched) and flat.length() < 1.5
+
+
+## Climbs to `alt` above the ground; true once there.
+func _ascend(delta: float, alt: float) -> bool:
+	var g := _ground(global_position.x, global_position.z)
+	velocity = velocity.move_toward(facing * 3.0 + Vector3.UP * 5.0, 10.0 * delta)
+	_pitch = lerpf(_pitch, -0.35, 4.0 * delta)
+	move_and_slide()
+	_play_if("move", 1.6)
+	if anim and _t < 0.1:
+		Reactions.blast(Vector3(global_position.x, g, global_position.z), 3.0, 0.0, 0.7)
+	return global_position.y - g > alt
+
+
+## On its feet: walks toward `want` (m/s, flat), held on the ground.
+func _stand(delta: float, want: Vector3) -> void:
+	var g := _ground(global_position.x, global_position.z)
+	var hv := Vector3(velocity.x, 0.0, velocity.z).move_toward(want, 6.0 * delta)
+	velocity = Vector3(hv.x, (g - global_position.y) * 10.0, hv.z)
+	if want.length() > 0.1:
+		_turn_to(want, delta, float(def.ride.turn))
+	_pitch = lerpf(_pitch, 0.0, 4.0 * delta)
+	_roll = lerpf(_roll, 0.0, 4.0 * delta)
+	move_and_slide()
+	var sp := hv.length()
+	walk_anim(sp)
+	if def.ride.has("hoof") and sp > 0.4:
+		_paws_with(delta, sp, float(def.ride.hoof))
+
+
+## The walk cycle at the speed we cover ground (a still pose when stopped).
+func walk_anim(speed: float) -> void:
+	_play_if("walk", 1.0)
+	if anim and anim_key == "walk":
+		anim.speed_scale = clampf(speed / float(def.ride.walk_clip_speed), 0.0, 4.5)
+
+
+func _play_if(key: String, speed: float) -> void:
+	if anim_key != key:
+		_play(key, 1.0, 0.35)
+	if anim and key != "walk":
+		anim.speed_scale = speed
+
+
+## Hooves on the ground after a landing: a thud, dust, the grass pressed.
+func _touchdown() -> void:
+	var at := global_position
+	Reactions.blast(at, 2.6, 0.0, 0.8)
+	Sfx.play_at(&"step_2", at, -6.0, 0.55)
+	if Reactions.ground_at(at) == &"snow":
+		_snow_puff(at, 1.6)
+	velocity = Vector3.ZERO
+
+
+## Hoof prints at a stride for any body size (`size` the print scale).
+func _paws_with(delta: float, speed: float, size: float) -> void:
+	_stride += speed * delta
+	var stride := lerpf(0.7, 1.8, clampf(speed / 11.0, 0.0, 1.0))
+	if _stride < stride:
+		return
+	_stride = 0.0
+	_side = -_side
+	var at := global_position + facing.cross(Vector3.UP) * 0.25 * float(_side)
+	var surf := Reactions.step(at, facing, _side, Vector3.UP, size)
+	if surf != &"":
+		prints_made += 1
 
 
 ## Powder snow thrown up round `at` (a dust burst in white).

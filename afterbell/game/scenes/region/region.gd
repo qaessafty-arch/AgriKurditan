@@ -221,7 +221,8 @@ func _land_logic_rest() -> Array[Callable]:
 			prop_sync = PropSync.new().setup(self)
 			land.add_child(prop_sync)
 			_place_props.call_deferred()
-			_place_wildlife.call_deferred(),
+			_place_wildlife.call_deferred()
+			_place_companions.call_deferred(),
 		func() -> void:
 			_place_gate()
 			_place_rest()
@@ -1094,6 +1095,8 @@ func _place_wildlife() -> void:
 			var off := Vector2.from_angle(k * 2.4 + 0.6) * (2.5 + k * 1.5)
 			var g := builder.ground(ac + off)
 			var sp := str(entry[0])
+			if Campaign.world.flags.get(Creature.mount_flag(sp), false):
+				continue   # that one is yours now, and travels with you
 			if str(Creature.SPECIES.get(sp, {}).get("medium", "land")) == "air":
 				var b := _add_creature(sp, g + Vector3.UP * float(Creature.SPECIES[sp].altitude))
 				b.home = g
@@ -1113,6 +1116,47 @@ func _place_wildlife() -> void:
 			var f := _add_creature("reef_piranha", Vector3(p.x, lerpf(h, RegionBuilder.SEA_LEVEL, 0.5), p.y))
 			f.water = ocean.sea
 			n += 1
+
+
+## Bonded mounts (Campaign flags) come with the player into every land.
+## They are the Region's children, not the land's, so a land swap under a
+## rider in the air keeps them; each device places its own player's mounts.
+var companions: Array[Creature] = []
+
+
+func _place_companions() -> void:
+	await get_tree().physics_frame
+	if not is_inside_tree() or player == null:
+		return
+	for sp: String in Creature.SPECIES:
+		if not Creature.SPECIES[sp].has("ride") or not Campaign.world.flags.get(Creature.mount_flag(sp), false):
+			continue
+		var have := false
+		for c: Creature in companions:
+			if is_instance_valid(c) and c.species == sp:
+				have = true
+				c.ground_at = builder.height_at
+		if have:
+			continue
+		summon_companion(sp)
+
+
+func summon_companion(sp: String) -> Creature:
+	var c := Creature.make(sp)
+	c.ground_at = builder.height_at
+	var side := player.facing.cross(Vector3.UP).normalized()
+	var at := player.global_position + side * 3.5 - player.facing * 1.5
+	at.y = builder.height_at(at.x, at.z)
+	if at.y < RegionBuilder.SEA_LEVEL:
+		at.y = player.global_position.y + 6.0
+	c.home = at
+	add_child(c)
+	c.global_position = at
+	c.bond(player)
+	c.ground_phase = "ground" if at.y <= builder.height_at(at.x, at.z) + 0.2 else "fly"
+	companions.append(c)
+	c.tree_exited.connect(func() -> void: companions.erase(c))
+	return c
 
 
 func _add_creature(sp: String, at: Vector3) -> Creature:

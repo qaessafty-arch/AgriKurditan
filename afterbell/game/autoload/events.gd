@@ -25,4 +25,5 @@ signal buff_changed(id: String, seconds: float)    # food buff started ("" = end
 signal satchel_changed
 signal toast_requested(text: String)
 signal area_discovered(region: String, area: String)   # area first seen, or shrine attuned
+signal mount_changed(phase: String, stamina: float)   # "" = on foot
 signal land_entered(region: String)   # walked over a border into another land (no reload)

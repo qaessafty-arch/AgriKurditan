@@ -136,6 +136,8 @@ const MODE_CLIPS := {
 	"ground": [&"Idle", &"Walk", &"Jog_Fwd", &"Sprint"],
 	"swim": [&"Swim_Idle", &"Swim_Fwd", &"Swim_Fwd", &"Swim_Fwd"],
 	"climb": [&"Jump", &"Jump", &"Jump", &"Jump"],
+	# in the saddle: seated, both hands forward on the reins
+	"ride": [&"Driving", &"Driving", &"Driving", &"Driving"],
 }
 var mode := "ground"
 

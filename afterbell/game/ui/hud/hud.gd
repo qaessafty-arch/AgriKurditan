@@ -186,6 +186,7 @@ func _ready() -> void:
 	Events.objective_changed.connect(func(t: String) -> void: objective_label.text = t)
 	Events.shards_changed.connect(_on_shards)
 	Events.player_vitals_changed.connect(_on_vitals)
+	Events.mount_changed.connect(set_riding)
 	Events.ability_state_changed.connect(_on_ability)
 	Events.ability_failed.connect(_on_ability_failed)
 	Events.dimension_changed.connect(_on_dimension)
@@ -489,6 +490,8 @@ func _on_prompt(text: String) -> void:
 
 
 func _on_vitals(h: float, s: float, e: float) -> void:
+	if ride_mode != "":
+		s = mount_stamina   # in the saddle the bar is the mount's stamina
 	var was := vitals.health
 	vitals.set_values(h, s, e)
 	if h < was - 0.001:
@@ -672,6 +675,32 @@ func set_swim(mode: String, breath: float) -> void:
 		b.modulate.a = 0.3 if mode != "" else 1.0
 	btn_dodge.queue_redraw()
 	btn_jump.queue_redraw()
+
+
+## In the saddle (Events.mount_changed): JUMP becomes FLY on the ground
+## and RISE in the air, DODGE becomes DIVE in the air; the stamina bar shows
+## the mount's. Powers and Blink rest; STRIKE kicks or buffets.
+var ride_mode := ""
+var mount_stamina := 1.0
+
+
+func set_riding(phase: String, stamina: float) -> void:
+	mount_stamina = stamina
+	if ride_mode != "" or phase != "":
+		vitals.set_values(vitals.health, stamina if phase != "" else vitals.stamina, vitals.energy)
+	if phase == ride_mode:
+		return
+	ride_mode = phase
+	var air := phase in ["takeoff", "air", "landing"]
+	btn_jump.text = ("RISE" if air else "FLY") if phase != "" else "JUMP"
+	btn_dodge.text = "DIVE" if air else "DODGE"
+	btn_dodge.modulate.a = 0.3 if phase == "ground" else 1.0
+	for b: TouchButton in [btn_blink, btn_power, btn_power2, btn_guard]:
+		if b:
+			b.modulate.a = 0.3 if phase != "" else 1.0
+	for b: TouchButton in [btn_dodge, btn_jump, btn_blink, btn_power, btn_power2, btn_guard]:
+		if b:
+			b.queue_redraw()
 
 
 func set_sprint(on: bool) -> void:
