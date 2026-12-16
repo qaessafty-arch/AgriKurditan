@@ -5,7 +5,8 @@ extends Node
 ## with you at the same place on the continent, facing the same way. A
 ## sealed land (its chapter not reached) is closed by a ward across its
 ## pass, and the border pushes you back. In co-op only the host crosses;
-## the others follow to where the host crossed.
+## the others follow to where the host crossed. Out of co-op the next land
+## is streamed in place (RegionStreamer, Region.switch_land): no fade.
 
 const CROSS_FADE := 0.6
 const WARD_HEIGHT := 9.0
@@ -120,9 +121,15 @@ func _herald(here: Vector2) -> void:
 	_heralded = near
 
 
-## Goes on into the land across the border.
+## Goes on into the land across the border: streamed in place when we
+## can (no reload, no fade); with the old fade and reload in co-op.
 func cross(to: String) -> void:
 	crossing = true
+	if region.streamer and not Net.active():
+		region.streamer.complete(to)
+		var got: Array = region.streamer.take()
+		region.switch_land(to, got[0], got[1])
+		return
 	var p: Player = region.player
 	p.input_enabled = false
 	Region.arrive_at = p.global_position + Vector3(Continent.offset(region.region_id).x, 0, Continent.offset(region.region_id).y)

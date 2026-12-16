@@ -80,6 +80,12 @@ var vault: AshVault                # the region's dungeon, if it has one (M2.5)
 var net: NetWorld                  # co-op layer while a session is active (M3)
 var ocean: RegionOcean             # the swimmable sea and the underwater view (P1)
 var borders: RegionBorders         # the passes to the continent's other lands
+## Everything the current land owns (its terrain, villagers, camps,
+## creatures, props, shrines, sea...) lives under `land`, so the land can be
+## swapped for the next one in place, without a reload (switch_land).
+var land: Node3D
+var streamer: RegionStreamer       # builds the next land as you near its border
+var switching := false             # a land swap is under way
 var _talking := false
 var _loot_rng := RandomNumberGenerator.new()
 var _timefx_until := 0
@@ -114,31 +120,14 @@ func _ready() -> void:
 	add_child(_sun)
 	DimensionStyles.configure_sun(_sun, dim)
 
+	land = Node3D.new()
+	land.name = "Land"
+	add_child(land)
 	builder = RegionBuilder.new(data)
-	builder.build(self)
+	builder.build(land)
 	Reactions.surface_source = self   # footprints read the ground from us
-	_bake_nav()
-	_place_npcs()
-	_place_urns()
-	prop_sync = PropSync.new().setup(self)
-	add_child(prop_sync)
-	_place_props.call_deferred()
-	_place_wildlife.call_deferred()
-	_place_gate()
-	_place_rest()
-	_place_vault()
-	_place_portals()
-	wayfinder = RegionTravel.new()
-	wayfinder.name = "Wayfinder"
-	add_child(wayfinder)
-	wayfinder.setup(self)
-	features = RegionFeatures.new()
-	features.name = "Features"
-	add_child(features)
-	features.setup(self)
-	if data.has("vault"):
-		vault = AshVault.new().setup(self)
-		add_child(vault)
+	for st: Callable in _land_logic():
+		st.call()
 
 	player = Player.new()
 	player.name = "Player"
@@ -165,10 +154,6 @@ func _ready() -> void:
 	player.respawned.connect(func() -> void:
 		rig.snap()
 		hud.toast("The sea throws you back"))
-	ocean = RegionOcean.new()
-	ocean.name = "Ocean"
-	add_child(ocean)
-	ocean.setup(self)
 
 	rig = CameraRig.new()
 	rig.name = "CameraRig"
@@ -176,10 +161,6 @@ func _ready() -> void:
 	rig.set_target(player)
 	rig.yaw = arrive_yaw if over_border else atan2(-builder.spawn_facing.x, -builder.spawn_facing.z)
 	rig.snap()
-	borders = RegionBorders.new()
-	borders.name = "Borders"
-	add_child(borders)
-	borders.setup(self)
 
 	hud = HUD.new()
 	add_child(hud)
@@ -189,7 +170,6 @@ func _ready() -> void:
 	hud.combat_overlay.camera = rig.camera
 	hud.bind_titan(player.titan)
 	hud.shard_label.visible = true
-	hud.show_minimap(region_id)
 	overlay = TransitionOverlay.new()
 	add_child(overlay)
 	_wire_combat()
@@ -200,18 +180,243 @@ func _ready() -> void:
 	Campaign.leveled_up.connect(_on_level_up)
 
 	_make_rain()
-	if builder.snowy():
-		_make_snow()
-	_start_audio()
-	for c: Dictionary in data.camps:
-		camps.append({"def": c, "enemies": []})
-	_apply_time(true)
-	_refresh_objective()
-	_refresh_markers()
+	_land_logic_late()
 	hud.toast(data.name, 3.0)
+	streamer = RegionStreamer.new()
+	streamer.name = "Streamer"
+	add_child(streamer)
+	streamer.setup(self)
 	if Net.active():
 		net = NetWorld.new().setup(self)
 		add_child(net)
+
+
+# --------------------------------------------------------------------------
+# the land: set up, torn down and swapped in place
+
+## The land's own life, as steps (switch_land spreads them over frames):
+## villagers and their paths, urns, props, wildlife, the gate, the rest
+## bench, the vault, waystones, shrines and features.
+func _land_logic(streamed := false) -> Array[Callable]:
+	var steps: Array[Callable] = []
+	if streamed:
+		# walking in: the navmesh bakes on a worker and villagers arrive one a
+		# frame, so the crossing never stalls
+		steps.append(_bake_nav.bind(true))
+		var flame := DimensionBuilder._glow(Color(1.0, 0.6, 0.25), 6.0)
+		for id: String in data.npcs:
+			steps.append(_place_npc.bind(id, flame))
+	else:
+		steps.append(_bake_nav)
+		steps.append(_place_npcs)
+	steps.append_array(_land_logic_rest())
+	return steps
+
+
+func _land_logic_rest() -> Array[Callable]:
+	return [
+		func() -> void:
+			_place_urns()
+			prop_sync = PropSync.new().setup(self)
+			land.add_child(prop_sync)
+			_place_props.call_deferred()
+			_place_wildlife.call_deferred(),
+		func() -> void:
+			_place_gate()
+			_place_rest()
+			_place_vault()
+			_place_portals(),
+		func() -> void:
+			wayfinder = RegionTravel.new()
+			wayfinder.name = "Wayfinder"
+			land.add_child(wayfinder)
+			wayfinder.setup(self)
+			features = RegionFeatures.new()
+			features.name = "Features"
+			land.add_child(features)
+			features.setup(self)
+			if data.has("vault"):
+				vault = AshVault.new().setup(self)
+				land.add_child(vault),
+	]
+
+
+## The rest of a land's set-up, once the player is in it: the sea, its
+## borders, snowfall, ambience, camps, the minimap, light and the quest.
+func _land_logic_late() -> void:
+	for st: Callable in _land_late_steps():
+		st.call()
+
+
+func _land_late_steps() -> Array[Callable]:
+	return [
+		func() -> void:
+			ocean = RegionOcean.new()
+			ocean.name = "Ocean"
+			land.add_child(ocean)
+			ocean.setup(self)
+			borders = RegionBorders.new()
+			borders.name = "Borders"
+			land.add_child(borders)
+			borders.setup(self),
+		func() -> void:
+			snowfall = null
+			if builder.snowy():
+				_make_snow()
+			_start_audio(),
+		func() -> void:
+			camps.clear()
+			for c: Dictionary in data.camps:
+				camps.append({"def": c, "enemies": []})
+			hud.show_minimap(region_id),
+		func() -> void:
+			_apply_time(true)
+			_refresh_objective()
+			_refresh_markers(),
+	]
+
+
+## Everything the current land owns, gone; its terrain is handed back to
+## the caller (to stay in view as a neighbour) unless `keep_ground` is off.
+func _teardown_land(keep_ground: bool) -> Node3D:
+	var ground: Node3D = builder.root if keep_ground else null
+	if ground:
+		land.remove_child(ground)
+	land.queue_free()
+	npcs.clear()
+	camps.clear()
+	urns.clear()
+	props.clear()
+	creatures.clear()
+	portals.clear()
+	minibosses.clear()
+	event_band.clear()
+	event_band_ev = {}
+	event_star = null
+	event_star_ev = {}
+	toll_ev = {}
+	gate = null
+	rest = null
+	vault_wall = null
+	vault_cache = null
+	colossus = null
+	vault = null
+	wayfinder = null
+	features = null
+	ocean = null
+	borders = null
+	nav = null
+	prop_sync = null
+	snowfall = null
+	_area = ""
+	land = Node3D.new()
+	land.name = "Land"
+	add_child(land)
+	return ground
+
+
+## Walks on into the next land without a reload: its ground is already
+## built (RegionStreamer). The world shifts so the new land sits at the
+## origin; the old land's ground stays in view next door; the new land's
+## life is set up over a few frames while the sky turns to its colours.
+func switch_land(to: String, nb: RegionBuilder, ground: Node3D) -> void:
+	if switching:
+		return
+	switching = true
+	var from := region_id
+	var d2 := Continent.offset(to) - Continent.offset(from)
+	var d3 := Vector3(d2.x, 0, d2.y)
+	# the old land's life ends; its ground stays, as the new neighbour
+	var old_ground := _teardown_land(true)
+	var old_builder := builder
+	# the new ground becomes the land, at the origin; everything else moves
+	# by the same step, so nothing on screen jumps
+	if ground.get_parent():
+		ground.get_parent().remove_child(ground)
+	ground.position = Vector3.ZERO
+	land.add_child(ground)
+	for c: Node in get_children():
+		if c is Node3D and c != land and c != streamer:
+			(c as Node3D).global_position -= d3
+	if player:
+		player.last_safe_position -= d3
+		player.reset_physics_interpolation()
+	if rig:
+		rig.reset_physics_interpolation()
+	builder = nb
+	builder.activate(true)
+	old_builder.activate(false)
+	region_id = to
+	data = RegionData.region(to)
+	var old_dim := dim
+	dim = StringName(data.dim)
+	accent = DimensionStyles.accent(dim)
+	Weather.set_snow(float(data.get("snow", 0.0)))
+	Campaign.ensure_rewards_before(int(data.chapter))
+	_blend_style(old_dim, dim)
+	streamer.adopt(from, old_builder, old_ground)
+	# the land's life, a step a frame
+	for st: Callable in _land_logic(true):
+		st.call()
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	for st: Callable in _land_late_steps():
+		st.call()
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	hud.toast(data.name, 3.0)
+	Campaign.save_to_disk()
+	switching = false
+	Events.land_entered.emit(to)
+
+
+# --------------------------------------------------------------------------
+# style blend: sky, fog and light turn to the next land's over a few seconds
+
+const BLEND_SECONDS := 4.0
+var _blend_from := {}
+var _blend_to := {}
+var _blend_t := 1.0
+
+
+static func _style_base(d: StringName) -> Dictionary:
+	var s := DimensionStyles.get_style(d)
+	var out := {"zenith": Color(s.zenith), "horizon": Color(s.horizon), "ambient": float(s.ambient_energy), "ambient_color": Color(s.ambient),
+		"cloud": float(s.cloud_cover), "fog": Color(s.fog), "sun_energy": float(s.sun_energy), "exposure": float(s.exposure),
+		"fog_density": float(s.fog_density), "saturation": float(s.saturation)}
+	for k in ["ground", "cloud_color", "cloud_shadow", "nebula", "sun_tint"]:
+		out["sky_" + k] = Color(s[k])
+	return out
+
+
+func _blend_style(a: StringName, b: StringName) -> void:
+	if a == b:
+		return
+	_blend_from = _style_base(a)
+	_blend_to = _style_base(b)
+	_blend_t = 0.0
+
+
+func _blend_step(delta: float) -> void:
+	if _blend_t >= 1.0:
+		return
+	_blend_t = minf(1.0, _blend_t + delta / BLEND_SECONDS)
+	var t := smoothstep(0.0, 1.0, _blend_t)
+	for k: String in _blend_to:
+		var v: Variant = _blend_from[k]
+		var w: Variant = _blend_to[k]
+		var m: Variant = (v as Color).lerp(w, t) if v is Color else lerpf(float(v), float(w), t)
+		if k.begins_with("sky_"):
+			if _sky:
+				_sky.set_shader_parameter(k.trim_prefix("sky_"), m)
+		elif k == "fog_density":
+			_env.fog_density = m
+		elif k == "saturation":
+			_env.adjustment_saturation = m
+		else:
+			_base[k] = m
 
 
 # --------------------------------------------------------------------------
@@ -391,7 +596,7 @@ func _make_snow() -> void:
 	p.draw_pass_1 = q
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.emitting = true
-	add_child(p)
+	land.add_child(p)
 	snowfall = p
 
 
@@ -435,7 +640,7 @@ func _start_audio() -> void:
 	amb.bus = &"SFX"
 	amb.stream = Sfx.stream(StringName(DimensionStyles.get_style(dim).ambience))
 	amb.volume_db = -10.0
-	add_child(amb)
+	land.add_child(amb)
 	amb.play()
 
 
@@ -445,7 +650,7 @@ func _start_audio() -> void:
 ## Bakes a navigation mesh over the settlement and its fields from the
 ## static collision (terrain heightmap, houses, benches), so villagers walk
 ## round buildings instead of through them. About 40 ms on load.
-func _bake_nav() -> void:
+func _bake_nav(threaded := false) -> void:
 	var st: Dictionary = data.settlement
 	var half := float(st.radius) + 24.0
 	var c: Vector2 = st.center
@@ -461,37 +666,50 @@ func _bake_nav() -> void:
 	nm.filter_baking_aabb = AABB(Vector3(c.x - half, -20.0, c.y - half), Vector3(half * 2.0, 80.0, half * 2.0))
 	var src := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(nm, src, builder.body)
-	NavigationServer3D.bake_from_source_geometry_data(nm, src)
 	nav = NavigationRegion3D.new()
 	nav.name = "VillageNav"
-	nav.navigation_mesh = nm
-	add_child(nav)
+	if not threaded:
+		NavigationServer3D.bake_from_source_geometry_data(nm, src)
+		nav.navigation_mesh = nm
+		land.add_child(nav)
+		return
+	# the region joins the map once its mesh is baked; a land left before
+	# that just drops it
+	var r := nav
+	land.add_child(r)
+	NavigationServer3D.bake_from_source_geometry_data_async(nm, src, func() -> void:
+		if is_instance_valid(r):
+			r.navigation_mesh = nm)
 
 
 func _place_npcs() -> void:
 	var flame := DimensionBuilder._glow(Color(1.0, 0.6, 0.25), 6.0)
 	for id: String in data.npcs:
-		var n := NPC.create(id, data.npcs[id], builder.height_at)
-		var hs: Variant = NPC.home_spot(n.schedule)
-		var anchor: Vector2 = hs if hs != null else NPC.schedule_spot(n.schedule, 0.0)
-		var best := 1e9
-		for d: Array in builder.doors:
-			var dd := (d[0] as Vector2).distance_to(anchor)
-			if dd < best and (hs != null or dd < 10.0):
-				best = dd
-				n.home_door = d[1]
-				n.has_home = true
-		for b: Array in builder.benches:
-			for e: Array in n.schedule:
-				if e.size() > 2 and str(e[2]) == "sit" and Vector2((b[0] as Vector3).x, (b[0] as Vector3).z).distance_to(e[1]) < 0.5:
-					n.seat_facing = b[1]
-		add_child(n)
+		_place_npc(id, flame)
+
+
+func _place_npc(id: String, flame: Material) -> void:
+	var n := NPC.create(id, data.npcs[id], builder.height_at)
+	var hs: Variant = NPC.home_spot(n.schedule)
+	var anchor: Vector2 = hs if hs != null else NPC.schedule_spot(n.schedule, 0.0)
+	var best := 1e9
+	for d: Array in builder.doors:
+		var dd := (d[0] as Vector2).distance_to(anchor)
+		if dd < best and (hs != null or dd < 10.0):
+			best = dd
+			n.home_door = d[1]
+			n.has_home = true
+	for b: Array in builder.benches:
 		for e: Array in n.schedule:
-			if e.size() > 2 and str(e[2]) == "torch":
-				n.add_torch(flame)
-		n.settle(hour())
-		n.talked.connect(_talk)
-		npcs[id] = n
+			if e.size() > 2 and str(e[2]) == "sit" and Vector2((b[0] as Vector3).x, (b[0] as Vector3).z).distance_to(e[1]) < 0.5:
+				n.seat_facing = b[1]
+	land.add_child(n)
+	for e: Array in n.schedule:
+		if e.size() > 2 and str(e[2]) == "torch":
+			n.add_torch(flame)
+	n.settle(hour())
+	n.talked.connect(_talk)
+	npcs[id] = n
 
 
 func _talk(n: NPC) -> void:
@@ -796,7 +1014,7 @@ func _prop_stack(p: Vector2, rng: RandomNumberGenerator) -> void:
 
 func _add_prop(kind: String, at: Vector3, yaw: float, key := "") -> PhysicsProp:
 	var pr := PhysicsProp.make(kind)
-	add_child(pr)
+	land.add_child(pr)
 	pr.global_transform = Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * 0.02)
 	props.append(pr)
 	pr.broken.connect(func(x: PhysicsProp) -> void: props.erase(x))
@@ -887,7 +1105,7 @@ func _add_creature(sp: String, at: Vector3) -> Creature:
 	var c := Creature.make(sp)
 	c.ground_at = builder.height_at
 	c.home = at
-	add_child(c)
+	land.add_child(c)
 	c.global_position = at + Vector3.UP * (0.1 if c.medium == "land" else 0.0)
 	c.died.connect(_on_creature_died)
 	creatures.append(c)
@@ -937,7 +1155,7 @@ func _place_urns() -> void:
 			continue
 		var u := Breakable.crystal(ids[i], str(data.urn_item)) if data.get("urn_look", "urn") == "crystal" \
 			else Breakable.urn(ids[i], str(data.urn_item))
-		add_child(u)
+		land.add_child(u)
 		u.global_position = builder.ground(spots[i])
 		u.broken.connect(_on_urn_broken)
 		urns.append(u)
@@ -959,7 +1177,7 @@ func _place_gate() -> void:
 	if not data.has("gate"):
 		return
 	gate = Interactable.create(str(data.gate.prompt), 2.4)
-	add_child(gate)
+	land.add_child(gate)
 	gate.global_position = builder.gate_pos
 	gate.interacted.connect(func(_p: Player) -> void:
 		if not Campaign.quests.is_done(str(data.gate.requires)):
@@ -983,7 +1201,7 @@ func _place_portals() -> void:
 		var accent := DimensionStyles.accent(StringName(RegionData.region(to).dim))
 		var ring := Portal.new()
 		ring.name = "Waystone_" + str(pd.area)
-		add_child(ring)
+		land.add_child(ring)
 		ring.global_position = builder.waystones[str(pd.area)]
 		if unlocked and to == arrive_from:
 			Campaign.world.flags[flag] = true   # came through it: it stays awake
@@ -1023,7 +1241,7 @@ func travel(to: String) -> void:
 ## A bench by the fountain: rest until nightfall or until morning.
 func _place_rest() -> void:
 	rest = Interactable.create("Rest", 1.6)
-	add_child(rest)
+	land.add_child(rest)
 	var c: Vector2 = data.agora
 	rest.global_position = builder.ground(c + Vector2(3.2, 0))
 	rest.interacted.connect(func(_p: Player) -> void:
@@ -1061,7 +1279,7 @@ func _place_vault() -> void:
 	var shell := StaticBody3D.new()
 	shell.name = "TitanVault"
 	shell.collision_layer = 1
-	add_child(shell)
+	land.add_child(shell)
 	shell.global_position = door
 	shell.rotation.y = rot
 	# local: the door spans x in [-3, 3] at z = 0; the room is behind it (-z)
@@ -1086,7 +1304,7 @@ func _place_vault() -> void:
 		cs.position = pr[0]
 		shell.add_child(cs)
 	vault_wall = TitanWall.create(str(v.id), Vector3(6.0, 4.0, 1.0), stone)
-	add_child(vault_wall)
+	land.add_child(vault_wall)
 	vault_wall.global_position = door
 	vault_wall.rotation.y = rot
 	if Campaign.is_destroyed(vault_wall.id):
@@ -1097,7 +1315,7 @@ func _place_vault() -> void:
 	var opened: bool = Campaign.world.flags.get(str(v.id) + "_opened", false)
 	if not opened:
 		vault_cache = Interactable.create("Open the cache", 1.6)
-		add_child(vault_cache)
+		land.add_child(vault_cache)
 		vault_cache.global_position = door + Basis(Vector3.UP, rot) * Vector3(0, 0, -3.2)
 		var chest := MeshInstance3D.new()
 		var cm := BoxMesh.new()
@@ -1171,7 +1389,7 @@ func spawn_miniboss(id: String) -> Boss:
 	var b := Boss.new()
 	b.setup_boss(mb, ChapterData.difficulty(int(data.chapter)))
 	b.name = "Miniboss_" + id
-	add_child(b)
+	land.add_child(b)
 	var at := builder.area_center(mb.area)
 	b.global_position = at + Vector3.UP * 0.5
 	b.home = at
@@ -1208,7 +1426,7 @@ func spawn_colossus() -> ColossusBoss:
 	var c: Dictionary = data.colossus
 	colossus = ColossusBoss.new()
 	colossus.setup_boss(c, ChapterData.difficulty(int(data.chapter)))
-	add_child(colossus)
+	land.add_child(colossus)
 	var center := builder.area_center(c.area)
 	var to_p := player.global_position - center
 	to_p.y = 0.0
@@ -1309,7 +1527,7 @@ func _spawn_enemy(kind: String, p: Vector3) -> Enemy:
 		e.max_health *= WorldEvents.TOLL_HEALTH
 		e.health = e.max_health
 		e.xp = int(e.xp * WorldEvents.TOLL_XP)
-	add_child(e)
+	land.add_child(e)
 	e.global_position = p + Vector3.UP * 0.1
 	e.home = p
 	return e
@@ -1446,7 +1664,7 @@ func _start_starfall(ev: Dictionary) -> void:
 	var at := builder.ground(Vector2(c.x, c.z) + off)
 	event_star = Interactable.create("Claim the star", 1.8)
 	event_star.name = "FallenStar"
-	add_child(event_star)
+	land.add_child(event_star)
 	event_star.global_position = at
 	var m := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
@@ -1680,6 +1898,7 @@ func _exit_tree() -> void:
 # per frame
 
 func _process(delta: float) -> void:
+	_blend_step(delta)
 	if _timefx_until > 0 and Time.get_ticks_msec() >= _timefx_until:
 		_timefx_until = 0
 		Engine.time_scale = 1.0

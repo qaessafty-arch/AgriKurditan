@@ -198,7 +198,9 @@ func _merge_parts() -> void:
 			parts.append(c)
 	if parts.size() < 2:
 		return
-	var key := "%s|%s|%s|%s|%s" % [outfit, outfit_variant, hood_up, hair, hair_color.to_html()]
+	var key := _look_key()
+	if _pending.has(key):
+		_settle(key, true)
 	if not _merged_cache.has(key):
 		_merged_cache[key] = _build_merged(parts)
 	var entry: Array = _merged_cache[key]
@@ -213,7 +215,69 @@ func _merge_parts() -> void:
 	mi.skeleton = NodePath("..")
 
 
+func _look_key() -> String:
+	return "%s|%s|%s|%s|%s" % [outfit, outfit_variant, hood_up, hair, hair_color.to_html()]
+
+
 func _build_merged(parts: Array[MeshInstance3D]) -> Array:
+	var src := _merge_source(parts)
+	(src[0] as ImporterMesh).generate_lods(60.0, 25.0, [])
+	return _merge_finish(src)
+
+
+## Looks being merged ahead of need: key -> [worker task, ImporterMesh, binds].
+static var _pending: Dictionary = {}
+
+
+## Starts building a look's merged mesh before any character wears it: the
+## parts are read here, the slow LOD reduction runs on a worker thread, and
+## the first character of that look later finds it ready (see settle_prewarm).
+## Used while a neighbouring land streams in, so its villagers appear
+## without a stall.
+static func prewarm(p_outfit: String, variant: String, p_hair: String, p_hair_color: Color, hood := false) -> void:
+	var m := CharacterModel.new()
+	m.outfit = p_outfit
+	m.outfit_variant = variant
+	m.hair = p_hair
+	m.hair_color = p_hair_color
+	m.hood_up = hood
+	var key := m._look_key()
+	if _merged_cache.has(key) or _pending.has(key):
+		m.free()
+		return
+	m.merge = false
+	m.build()
+	var parts: Array[MeshInstance3D] = []
+	for c in m.skeleton.get_children():
+		if c is MeshInstance3D:
+			parts.append(c)
+	if parts.size() >= 2:
+		var src := m._merge_source(parts)
+		var im: ImporterMesh = src[0]
+		var tid := WorkerThreadPool.add_task(im.generate_lods.bind(60.0, 25.0, []), false, "look lods")
+		_pending[key] = [tid, im, src[1]]
+	m.free()
+
+
+## True once every look started by prewarm has finished on its worker; the
+## finished ones are stored for use. Never blocks.
+static func settle_prewarm() -> bool:
+	for key: String in _pending.keys():
+		_settle(key, false)
+	return _pending.is_empty()
+
+
+static func _settle(key: String, wait: bool) -> void:
+	var e: Array = _pending[key]
+	if not wait and not WorkerThreadPool.is_task_completed(e[0]):
+		return
+	WorkerThreadPool.wait_for_task_completion(e[0])
+	_pending.erase(key)
+	_merged_cache[key] = _merge_finish([e[1], e[2]])
+
+
+## The merged surfaces (no LODs yet) and binds of a set of skinned parts.
+func _merge_source(parts: Array[MeshInstance3D]) -> Array:
 	var binds: Array = []
 	var bind_index := {}
 	var groups := {}
@@ -242,7 +306,12 @@ func _build_merged(parts: Array[MeshInstance3D]) -> Array:
 	var im := ImporterMesh.new()
 	for mat: Material in order:
 		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, _concat(groups[mat]), [], {}, mat)
-	im.generate_lods(60.0, 25.0, [])
+	return [im, binds]
+
+
+static func _merge_finish(src: Array) -> Array:
+	var im: ImporterMesh = src[0]
+	var binds: Array = src[1]
 	var lods := PackedInt32Array()
 	for i in im.get_surface_count():
 		lods.append(im.get_surface_lod_count(i))

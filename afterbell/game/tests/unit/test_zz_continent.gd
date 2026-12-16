@@ -97,31 +97,66 @@ func test_the_other_lands_are_drawn_where_they_lie() -> void:
 	assert_true(rg.borders.wards.is_empty(), "nothing is sealed at chapter 3")
 
 
-func test_walking_over_a_border_goes_on_into_the_next_land() -> void:
+func test_walking_over_a_border_streams_the_next_land_in_without_a_reload() -> void:
 	Campaign.unlocked_chapter = 3
 	await _load("ash")
+	var scene := rg
 	var road := 22.0
-	rg.player.global_position = Vector3(road, rg.builder.height_at(road, -79.0) + 0.2, -79.0)
-	rg.player.facing = Vector3.FORWARD
+	var p := rg.player
+	# nearing the border, the Frostmarch is built where it lies
+	p.global_position = Vector3(road, rg.builder.height_at(road, -40.0) + 0.3, -40.0)
+	await physics_frames(2)
+	assert_eq(rg.streamer.wanted(), "frost", "the Frostmarch is wanted as we near its border")
+	for i in 240:
+		await frames(1)
+		if rg.streamer.ready_for("frost"):
+			break
+	assert_true(rg.streamer.ready_for("frost"), "and built in full before we reach it")
+	assert_true(rg.streamer.worst_ms < 120.0, "a few milliseconds a frame (worst %.0f ms here)" % rg.streamer.worst_ms)
+	assert_false(rg.builder.far_lands.filter(func(m: MeshInstance3D) -> bool: return m.name == "FarLand_frost")[0].visible,
+		"its far mesh gives way to the real land")
+	# the real ground is there to stand on, past the border
+	var space := rg.get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(road, 30, -90), Vector3(road, -30, -90)))
+	assert_false(hit.is_empty(), "solid ground over the border")
+	# walk over: the same scene goes on, now in the Frostmarch
+	p.global_position = Vector3(road, rg.builder.height_at(road, -79.5) + 0.3, -79.5)
 	rg.rig.yaw = 0.3
 	await physics_frames(2)
-	assert_false(rg.borders.crossing, "still in Ash at the border")
-	rg.player.global_position.z = -80.6
-	await physics_frames(2)
-	assert_true(rg.borders.crossing, "over it, we go on")
-	assert_eq(Region.region_override, "frost", "into the Frostmarch")
-	var at := Region.arrive_at
-	rg.queue_free()
-	await frames(2)
-	Region.arrive_at = at
-	await _load("frost")
-	var p := rg.player.global_position
-	assert_near(p.x, road, 0.01, "same road")
-	assert_between(p.z, 75.0, 77.0, "a step in from Frost's southern border")
-	assert_near(p.y, rg.builder.height_at(p.x, p.z) + 0.3, 0.4, "on the pass")
+	p.global_position.z = -80.6
+	var t_last := Time.get_ticks_usec()
+	var swap_worst := 0.0
+	for i in 30:
+		await frames(1)
+		swap_worst = maxf(swap_worst, (Time.get_ticks_usec() - t_last) / 1000.0)
+		t_last = Time.get_ticks_usec()
+		if rg.region_id == "frost" and not rg.switching:
+			break
+	# desktop measured ~36 ms; the bound only catches a return of the stall
+	assert_true(swap_worst < 120.0, "crossing frame %.1f ms" % swap_worst)
+	assert_true(rg == scene and is_instance_valid(scene), "no reload: the same scene")
+	assert_eq(rg.region_id, "frost", "we are in the Frostmarch")
+	assert_eq(rg.builder.region_id, "frost", "on its ground")
+	assert_near(p.global_position.x, road, 0.01, "same road")
+	assert_between(p.global_position.z, 78.5, 80.0, "just inside its southern border: no jump")
 	assert_near(rg.rig.yaw, 0.3, 0.001, "looking the same way")
-	assert_false(rg.borders.crossing, "and not straight back")
-	assert_true(rg.builder.far_lands.any(func(m: MeshInstance3D) -> bool: return m.name == "FarLand_ash"), "Ash is behind us")
+	assert_true(rg.npcs.size() > 0, "its villagers are about")
+	assert_true(rg.npcs.values().all(func(n: NPC) -> bool: return n.get_parent() == rg.land), "its villagers, not Ash's")
+	assert_eq(rg.streamer.id, "ash", "Ash stays built behind us")
+	assert_true(rg.streamer.ready_for("ash"), "ready to walk back into")
+	assert_false(rg.builder.far_lands.filter(func(m: MeshInstance3D) -> bool: return m.name == "FarLand_ash")[0].visible,
+		"Ash shows as the real land, not its far mesh")
+	assert_true(rg.borders != null and rg.ocean != null, "the Frostmarch's borders and sea are set up")
+	# and back again, at once
+	p.global_position = Vector3(road, rg.builder.height_at(road, 79.5) + 0.3, 79.5)
+	await physics_frames(2)
+	p.global_position.z = 80.6
+	for i in 30:
+		await physics_frames(1)
+		if rg.region_id == "ash" and not rg.switching:
+			break
+	assert_eq(rg.region_id, "ash", "back in Ash, still no reload")
+	assert_between(p.global_position.z, -80.0, -78.5, "just inside Ash's northern border")
 
 
 func test_a_sealed_land_is_warded_and_its_border_holds() -> void:

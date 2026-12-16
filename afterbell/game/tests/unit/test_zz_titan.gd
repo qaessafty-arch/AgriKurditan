@@ -174,7 +174,7 @@ func test_watchman_hide_needs_a_titan_and_the_fight_ends() -> void:
 	b.take_hit(h)
 	await physics_frames(2)
 	assert_true(b.hide_closed_flag, "the hide closes below 35%")
-	var orb := rg.get_node_or_null("TitanOrb") as Pickup
+	var orb := rg.land.get_node_or_null("TitanOrb") as Pickup
 	assert_true(orb != null, "a lasting energy orb drops")
 	assert_true(orb.lasting and orb.amount >= p.stats.max_energy, "big enough to fill the bar")
 	var before := b.health

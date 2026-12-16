@@ -78,8 +78,52 @@ func _raw(x: float, z: float) -> float:
 
 
 ## Ground height at X/Z: the island, with plateaus for the settlement and
-## each named area.
+## each named area. Once the one-metre height grid is filled (build step)
+## this reads it, bilinearly, at a fraction of the cost: the terrain mesh,
+## its collision and the sea's depth map are all made from that grid.
 func height_at(x: float, z: float) -> float:
+	if grid_rows < grid_w:
+		return height_exact(x, z)
+	var half := float(data.size) * 0.5
+	var gx := x + half
+	var gz := z + half
+	if gx < 0.0 or gz < 0.0 or gx > grid_w - 1 or gz > grid_w - 1:
+		return height_exact(x, z)
+	var x0 := mini(int(gx), grid_w - 2)
+	var z0 := mini(int(gz), grid_w - 2)
+	var fx := gx - x0
+	var fz := gz - z0
+	var i := z0 * grid_w + x0
+	var a := lerpf(grid[i], grid[i + 1], fx)
+	var b := lerpf(grid[i + grid_w], grid[i + grid_w + 1], fx)
+	return lerpf(a, b, fz)
+
+
+## The height grid: one sample per metre over the land's square.
+var grid := PackedFloat32Array()
+var grid_w := 0
+var grid_rows := 0      # rows filled so far (the grid is in use once full)
+
+
+func _grid_begin() -> void:
+	grid_w = int(data.size) + 1
+	grid.resize(grid_w * grid_w)
+	grid_rows = 0
+
+
+## Fills up to `count` rows of the grid; true when it is full.
+func _grid_fill(count: int) -> bool:
+	var half := float(data.size) * 0.5
+	var end := mini(grid_rows + count, grid_w)
+	for zi in range(grid_rows, end):
+		for xi in grid_w:
+			grid[zi * grid_w + xi] = height_exact(-half + xi, -half + zi)
+	grid_rows = end
+	return grid_rows >= grid_w
+
+
+## Ground height from the height function itself (no grid).
+func height_exact(x: float, z: float) -> float:
 	var h := _raw(x, z)
 	for f: Array in _flat:
 		var d := Vector2(x, z).distance_to(f[0])
@@ -109,6 +153,39 @@ func area_at(p: Vector3) -> String:
 
 
 func build(parent: Node3D) -> Node3D:
+	for st: Callable in build_steps(parent):
+		st.call()
+	return root
+
+
+## The land's build as small steps, in order, each a few milliseconds, so a
+## streamer can run them over several frames while you walk (RegionStreamer).
+## build() runs them all at once. `far` adds the continent's other lands
+## (the active land does it; a streamed neighbour has no need).
+func build_steps(parent: Node3D, far := true) -> Array[Callable]:
+	var steps: Array[Callable] = [_step_begin.bind(parent)]
+	for i in ceili((float(data.size) + 1.0) / GRID_ROWS_PER_STEP):
+		steps.append(_grid_fill.bind(GRID_ROWS_PER_STEP))
+	steps.append(_terrain)
+	steps.append(_sea)
+	steps.append(_horizon)
+	if far:
+		steps.append(_far_lands)
+	steps.append(_step_kits)
+	var hs: Array = data.houses
+	for i in range(0, hs.size(), HOUSES_PER_STEP):
+		steps.append(_step_houses.bind(i))
+	steps.append(_step_village)
+	steps.append(_step_landmarks)
+	steps.append(_step_structures)
+	steps.append(_vegetation)
+	for i in VEG_KINDS_MAX:
+		steps.append(_veg_scatter_next)
+	steps.append(_step_finish)
+	return steps
+
+
+func _step_begin(parent: Node3D) -> void:
 	root = Node3D.new()
 	root.name = "Region"
 	parent.add_child(root)
@@ -118,68 +195,95 @@ func build(parent: Node3D) -> Node3D:
 	body.collision_mask = 0
 	root.add_child(body)
 	_make_materials()
-	_terrain()
-	_sea()
-	_horizon()
-	_far_lands()
-	var kit := MeshKit.new()
-	kit.set_scale(&"plaster", 2.2)
-	kit.set_scale(&"stone", 2.4)
-	kit.set_scale(&"floor", 2.6)
-	var timber := str(data.get("house_style", "")) == "timber"
+	_grid_begin()
+
+
+func _step_kits() -> void:
+	_kit = MeshKit.new()
+	_kit.set_scale(&"plaster", 2.2)
+	_kit.set_scale(&"stone", 2.4)
+	_kit.set_scale(&"floor", 2.6)
+	_timber = str(data.get("house_style", "")) == "timber"
 	# All timber houses share one kit and become one mesh with one surface
 	# per material: the village costs ~10 draws per pass instead of ~10 per
 	# house (the village is compact, so per-house culling would save little).
-	var houses_kit := ModuleKit.new() if timber else null
-	for h: Array in data.houses:
-		if timber:
-			_timber_house(h, houses_kit)
+	_houses_kit = ModuleKit.new() if _timber else null
+
+
+func _step_houses(from: int) -> void:
+	for h: Array in (data.houses as Array).slice(from, from + HOUSES_PER_STEP):
+		if _timber:
+			_timber_house(h, _houses_kit)
 		else:
-			_house(kit, h[0], float(h[1]))
-	if timber:
+			_house(_kit, h[0], float(h[1]))
+
+
+func _step_village() -> void:
+	if _timber:
 		var mi := MeshInstance3D.new()
 		mi.name = "Houses"
-		mi.mesh = houses_kit.commit()
+		mi.mesh = _houses_kit.commit()
 		root.add_child(mi)
 		VillageDressing.build(self)
 	for f: Array in _footings:
 		var fb: Vector3 = f[0]
 		var fs: Vector3 = f[1]
-		kit.block(&"stone", fb - Vector3(0, 1.2, 0), Vector3(fs.x + 0.4, 1.25, fs.z + 0.4))
-	_benches(kit)
+		_kit.block(&"stone", fb - Vector3(0, 1.2, 0), Vector3(fs.x + 0.4, 1.25, fs.z + 0.4))
+	_benches(_kit)
+
+
+func _step_landmarks() -> void:
 	match str(data.get("kit", "greece")):
 		"ash":
-			AshKit.build(self, kit)
+			AshKit.build(self, _kit)
 		"frost":
-			FrostKit.build(self, kit)
+			FrostKit.build(self, _kit)
 		"echo":
-			_lighthouse(kit, data.lighthouse)
-			_echo_stones(kit)
-			_ruins(kit, "drowned_choir", 8, 6.5)
-			_tide_steps(kit)
-			_crystals(kit)
+			_lighthouse(_kit, data.lighthouse)
+			_echo_stones(_kit)
+			_ruins(_kit, "drowned_choir", 8, 6.5)
+			_tide_steps(_kit)
+			_crystals(_kit)
+		"wild":
+			pass
 		_:
-			_temple(kit, data.temple)
-			_forge(kit, data.forge)
-			_agora(kit, data.agora)
-			_ruins(kit, "ruins", 7, 9.0)
-			_watchtower(kit)
-			_sea_gate(kit)
+			_temple(_kit, data.temple)
+			_forge(_kit, data.forge)
+			_agora(_kit, data.agora)
+			_ruins(_kit, "ruins", 7, 9.0)
+			_watchtower(_kit)
+			_sea_gate(_kit)
+
+
+func _step_structures() -> void:
 	for pd: Dictionary in data.get("portals", []):
-		_waystone(kit, pd)
-	_paths(kit)
+		_waystone(_kit, pd)
+	_paths(_kit)
 	var mi := MeshInstance3D.new()
 	mi.name = "Structures"
-	mi.mesh = kit.commit(mats)
+	mi.mesh = _kit.commit(mats)
 	root.add_child(mi)
+	_kit = null
+	_houses_kit = null
 	_lamps()
-	_vegetation()
+
+
+func _step_finish() -> void:
+	while not _veg.is_empty() and not (_veg.kinds as Array).is_empty():
+		_veg_scatter_next()   # more kinds than steps: finish them here
+	_veg = {}
 	if snowy() and snow_detail():
 		_snow_cover()
 	spawn = ground(data.spawn) + Vector3.UP * 0.2
 	var sf: Vector2 = data.spawn_facing
 	spawn_facing = Vector3(sf.x, 0, sf.y).normalized()
-	return root
+
+
+const GRID_ROWS_PER_STEP := 12
+const HOUSES_PER_STEP := 2
+var _kit: MeshKit
+var _houses_kit: ModuleKit
+var _timber := false
 
 
 # --------------------------------------------------------------------------
@@ -234,8 +338,14 @@ func _terrain() -> void:
 		for xi in n + 1:
 			var x := -half + xi * MESH_STEP
 			var z := -half + zi * MESH_STEP
-			var h := height_at(x, z)
-			var nrm := Vector3(height_at(x - 0.5, z) - height_at(x + 0.5, z), 1.0, height_at(x, z - 0.5) - height_at(x, z + 0.5)).normalized()
+			# from the grid: vertex (xi, zi) is grid sample (2xi, 2zi); the
+			# normal from the neighbouring samples one metre either side
+			var gx := xi * 2
+			var gz := zi * 2
+			var h := grid[gz * grid_w + gx]
+			var hx := (grid[gz * grid_w + mini(gx + 1, grid_w - 1)] - grid[gz * grid_w + maxi(gx - 1, 0)]) / float(mini(gx + 1, grid_w - 1) - maxi(gx - 1, 0))
+			var hz := (grid[mini(gz + 1, grid_w - 1) * grid_w + gx] - grid[maxi(gz - 1, 0) * grid_w + gx]) / float(mini(gz + 1, grid_w - 1) - maxi(gz - 1, 0))
+			var nrm := Vector3(-hx, 1.0, -hz).normalized()
 			var c := grass.lerp(dry, clampf(0.5 + detail.get_noise_2d(x * 0.4, z * 0.4), 0.0, 1.0))
 			# Rock on slopes and sand at the shore are blended in the shader
 			# (shaders/terrain.gdshader) from these two weights.
@@ -283,12 +393,8 @@ func _terrain() -> void:
 	var hm := HeightMapShape3D.new()
 	hm.map_width = w
 	hm.map_depth = w
-	var heights := PackedFloat32Array()
-	heights.resize(w * w)
-	for zi in w:
-		for xi in w:
-			heights[zi * w + xi] = height_at(-half + xi, -half + zi)
-	hm.map_data = heights
+	hm.map_data = grid   # the same one-metre grid
+	assert(w == grid_w)
 	var cs := CollisionShape3D.new()
 	cs.shape = hm
 	body.add_child(cs)
@@ -337,6 +443,7 @@ func _sea() -> void:
 	mi.extra_cull_margin = 2.0
 	root.add_child(mi)
 	sea_material = m
+	sea_node = mi
 	# A seabed under the whole sea: the terrain ends at the map's edge, and
 	# a diver out past it must not sink forever.
 	_box_collider(Vector3(0, -8.05, 0), Vector3(900, 2.0, 900))
@@ -353,9 +460,14 @@ func height_texture() -> ImageTexture:
 	var w := int(size) + 1
 	var half := size * 0.5
 	var img := Image.create_empty(w, w, false, Image.FORMAT_RH)
-	for zi in w:
-		for xi in w:
-			img.set_pixel(xi, zi, Color(height_at(-half + xi * size / (w - 1), -half + zi * size / (w - 1)), 0, 0))
+	if grid_rows >= grid_w and grid_w == w:
+		for zi in w:
+			for xi in w:
+				img.set_pixel(xi, zi, Color(grid[zi * w + xi], 0, 0))
+	else:
+		for zi in w:
+			for xi in w:
+				img.set_pixel(xi, zi, Color(height_at(-half + xi * size / (w - 1), -half + zi * size / (w - 1)), 0, 0))
 	return ImageTexture.create_from_image(img)
 
 
@@ -384,6 +496,7 @@ func _horizon() -> void:
 		mi.position = Vector3(cos(ang) * dist, SEA_LEVEL - 1.0, sin(ang) * dist)
 		mi.rotation.y = -ang + PI * 0.5
 		root.add_child(mi)
+		horizon_nodes.append(mi)
 
 
 ## True where a point (this realm's coordinates) is over another land of
@@ -408,23 +521,51 @@ var far_material: ShaderMaterial
 
 
 func _far_lands() -> void:
-	if region_id == "":
+	if region_id == "" or not far_lands.is_empty():
 		return
 	far_material = ShaderMaterial.new()
 	far_material.shader = preload("res://shaders/far_land.gdshader")
 	for id: String in Continent.OFFSET:
 		if id == region_id:
 			continue
-		var other := RegionBuilder.new(RegionData.region(id))
+		if not _far_mesh_cache.has(id):
+			_far_mesh_cache[id] = RegionBuilder.new(RegionData.region(id)).far_mesh()
 		var mi := MeshInstance3D.new()
 		mi.name = "FarLand_" + id
-		mi.mesh = other.far_mesh()
+		mi.mesh = _far_mesh_cache[id]
 		mi.material_override = far_material
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var at := Continent.offset(id) - Continent.offset(region_id)
 		mi.position = Vector3(at.x, 0, at.y)
 		root.add_child(mi)
 		far_lands.append(mi)
+
+
+## Each land's far mesh, made once per run (they never change).
+static var _far_mesh_cache := {}
+var sea_node: MeshInstance3D
+var horizon_nodes: Array[MeshInstance3D] = []
+
+
+## The land you stand in shows its sea, horizon and the far lands round
+## it; a streamed neighbour shows only its ground (the active land's sea
+## and sky are the ones in view).
+func activate(on: bool) -> void:
+	if on:
+		_far_lands()
+	if sea_node:
+		sea_node.visible = on
+	for h: MeshInstance3D in horizon_nodes:
+		h.visible = on
+	for f: MeshInstance3D in far_lands:
+		f.visible = on
+
+
+## Hides or shows one far land (a neighbour streamed in full replaces it).
+func set_far_visible(id: String, on: bool) -> void:
+	for f: MeshInstance3D in far_lands:
+		if f.name == "FarLand_" + id:
+			f.visible = on
 
 
 ## This land as a coarse, vertex-coloured terrain mesh (for far views).
@@ -1116,25 +1257,40 @@ func _vegetation() -> void:
 	var tint_green := Color(0.95, 1.0, 0.92) if not echo else (Color(1.0, 0.96, 0.9) if ash else Color(0.72, 0.74, 1.0))
 	if frost:
 		tint_green = Color(0.92, 0.97, 1.0)
-	if frost and snow_detail():
+	# the planting is laid out; the kinds are scattered one per step
+	_veg = {"node": veg, "groups": groups, "tints": tints, "green": tint_green, "echo": echo, "ash": ash,
+		"snow": frost and snow_detail(), "kinds": groups.keys()}
+
+
+## Scatters the next kind of plant laid out by _vegetation (one per step).
+func _veg_scatter_next() -> void:
+	if _veg.is_empty() or (_veg.kinds as Array).is_empty():
+		return
+	var kind: String = (_veg.kinds as Array).pop_front()
+	var echo: bool = _veg.echo
+	var ash: bool = _veg.ash
+	if _veg.snow:
 		# rocks and pebbles do not sway, so they keep the kit's material:
 		# the snow lands on them through the same pass as the buildings
 		Foliage.snow_pass = ShaderMaterial.new()
 		(Foliage.snow_pass as ShaderMaterial).shader = preload("res://shaders/snow_cover.gdshader")
-	for kind: String in groups:
-		var tint := tint_green
-		if kind.begins_with("Rock"):
-			tint = Color(1, 1, 1) if not echo else (Color(0.86, 0.8, 0.74) if ash else Color(0.8, 0.8, 0.95))
-		var grass := kind.begins_with("Grass")
-		var tree := kind.contains("Tree")
-		var xs: Array[Transform3D] = groups[kind]
-		var cs: Array[Color] = tints[kind]
-		# Few, large cells: on mobile the draw count matters more than the
-		# vertices the culling would save. Grass fades out at 40 m.
-		Foliage.scatter(veg, kind, xs, tint, 40.0 if grass else 400.0, 40.0 if grass else (0.0 if tree else 70.0), tree, cs)
-		foliage_counts[kind] = xs.size()
-		foliage_xforms[kind] = xs
+	var tint: Color = _veg.green
+	if kind.begins_with("Rock"):
+		tint = Color(1, 1, 1) if not echo else (Color(0.86, 0.8, 0.74) if ash else Color(0.8, 0.8, 0.95))
+	var grass := kind.begins_with("Grass")
+	var tree := kind.contains("Tree")
+	var xs: Array[Transform3D] = _veg.groups[kind]
+	var cs: Array[Color] = _veg.tints[kind]
+	# Few, large cells: on mobile the draw count matters more than the
+	# vertices the culling would save. Grass fades out at 40 m.
+	Foliage.scatter(_veg.node, kind, xs, tint, 40.0 if grass else 400.0, 40.0 if grass else (0.0 if tree else 70.0), tree, cs)
+	foliage_counts[kind] = xs.size()
+	foliage_xforms[kind] = xs
 	Foliage.snow_pass = null
+
+
+var _veg := {}
+const VEG_KINDS_MAX := 16
 
 
 # --------------------------------------------------------------------------
