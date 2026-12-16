@@ -32,6 +32,9 @@ var benches: Array = []
 ## This realm's id and its land passes to the neighbouring realms
 ## (Continent.passes_of), empty for a realm off the continent.
 var region_id := ""
+## Detailed set pieces standing on the land: [Vector2 centre, radius]
+## (EnvProps); trees and bushes keep off them.
+var prop_spots: Array = []
 var passes: Array = []
 
 
@@ -178,6 +181,7 @@ func build_steps(parent: Node3D, far := true) -> Array[Callable]:
 	steps.append(_step_village)
 	steps.append(_step_landmarks)
 	steps.append(_step_structures)
+	steps.append(_step_props)
 	steps.append(_vegetation)
 	for i in VEG_KINDS_MAX:
 		steps.append(_veg_scatter_next)
@@ -267,6 +271,21 @@ func _step_structures() -> void:
 	_kit = null
 	_houses_kit = null
 	_lamps()
+
+
+## Cliffs and arches on the outskirts, once the roads are known.
+func _step_props() -> void:
+	match str(data.get("kit", "greece")):
+		"wild":
+			EnvProps.outskirts(self, 5, ["cliff_b", "cliff_c", "stone_arch", "cliff_a"])
+		"frost":
+			EnvProps.outskirts(self, 4, ["cliff_a", "cliff_c", "cliff_b"])
+		"ash":
+			EnvProps.outskirts(self, 3, ["cliff_a", "stone_arch", "cliff_c"])
+		"echo":
+			EnvProps.outskirts(self, 2, ["stone_arch", "cliff_c"])
+		_:
+			EnvProps.outskirts(self, 3, ["cliff_c", "cliff_b", "stone_arch"])
 
 
 func _step_finish() -> void:
@@ -1010,30 +1029,34 @@ func path_distance(p: Vector2) -> float:
 	return best
 
 
+## The temple: the detailed Greco-Roman model (EnvProps), its long axis
+## north-south and its steps to the village. Colliders: the stepped
+## platform, the two colonnades, the back wall; the altar is ours.
 func _temple(kit: MeshKit, at: Vector2) -> void:
 	var base := ground(at)
-	var w := 9.0
-	var d := 12.0
-	kit.block(&"marble", base - Vector3(0, 0.6, 0), Vector3(w + 1.2, 1.0, d + 1.2), ["bottom"])
-	kit.block(&"marble", base + Vector3(0, 0.4, 0), Vector3(w, 0.3, d), ["bottom"])
-	_box_collider(base + Vector3(0, 0.05, 0), Vector3(w + 1.2, 1.3, d + 1.2))
-	var top := base.y + 0.7
-	var ch := 4.6
-	for i in 4:
-		for side: int in [-1, 1]:
-			var p := Vector3(base.x + side * (w * 0.5 - 0.6), top, base.z - d * 0.5 + 0.8 + i * (d - 1.6) / 3.0)
-			kit.cylinder(&"marble", p, 0.38, 0.32, ch, 12, false)
-			_cyl_collider(p + Vector3(0, ch * 0.5, 0), 0.38, ch)
-	for i in 2:
-		var p := Vector3(base.x + (i - 0.5) * 2.6, top, base.z + d * 0.5 - 0.8)
-		kit.cylinder(&"marble", p, 0.38, 0.32, ch, 12, false)
-		_cyl_collider(p + Vector3(0, ch * 0.5, 0), 0.38, ch)
-	kit.block(&"marble", Vector3(base.x, top + ch, base.z), Vector3(w, 0.7, d))
-	kit.gable_roof(&"roof", Vector3(base.x - w * 0.5, top + ch + 0.7, base.z - d * 0.5), w, d, 1.6, 0.3, &"marble")
-	# altar and the cella wall at the back
-	kit.block(&"stone", Vector3(base.x, top, base.z - d * 0.5 + 1.2), Vector3(w - 2.4, 3.6, 0.6))
-	kit.block(&"marble", Vector3(base.x, top, base.z - 1.0), Vector3(1.6, 1.0, 1.0))
-	_box_collider(Vector3(base.x, top + 1.8, base.z - d * 0.5 + 1.2), Vector3(w - 2.4, 3.6, 0.6))
+	var h := 11.3   # makes it 9 m wide and 14 m deep
+	var t := EnvProps.place(self, "temple", base, h, 0.0, 0.25, [
+		[Vector3(0, 0.055, -0.115), Vector3(1.0, 0.11, 0.77)],   # behind the steps' ramp
+		[Vector3(-0.42, 0.5, -0.1), Vector3(0.1, 0.8, 0.7)],
+		[Vector3(0.42, 0.5, -0.1), Vector3(0.1, 0.8, 0.7)],
+		[Vector3(0, 0.5, -0.43), Vector3(0.84, 0.8, 0.06)],
+	])
+	var size: Vector3 = t.get_meta("size")
+	prop_spots.append([at, maxf(size.x, size.z) * 0.5])
+	var floor_y := base.y - 0.25 + size.y * 0.11
+	# the front steps as a walkable ramp up to the floor
+	var rise := floor_y - base.y
+	var run := 3.2
+	var front := base.z + size.z * 0.5
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(size.x * 0.8, 0.2, sqrt(run * run + rise * rise))
+	cs.shape = bs
+	cs.position = Vector3(base.x, base.y + rise * 0.5 - 0.1, front - run * 0.5)
+	cs.rotation.x = atan2(rise, run)
+	body.add_child(cs)
+	kit.block(&"marble", Vector3(base.x, floor_y, base.z - 1.0), Vector3(1.6, 1.0, 1.0))
+	_box_collider(Vector3(base.x, floor_y + 0.5, base.z - 1.0), Vector3(1.6, 1.0, 1.0))
 
 
 func _forge(kit: MeshKit, at: Vector2) -> void:
@@ -1065,15 +1088,32 @@ func _agora(kit: MeshKit, at: Vector2) -> void:
 	kit.cylinder(&"floor", b - Vector3(0, 0.25, 0), 7.0, 7.0, 0.3, 28)
 
 
+## A ruin at `area`: the detailed pieces (EnvProps) where the land has
+## them, else a ring of broken columns; fallen blocks either way.
 func _ruins(kit: MeshKit, area: String, columns: int, ring: float) -> void:
 	var c := area_center(area)
-	for i in columns:
-		var a := TAU * i / float(columns)
-		var p := c + Vector3(cos(a), 0, sin(a)) * ring
-		p.y = height_at(p.x, p.z)
-		var h := _rng.randf_range(0.8, 4.2)
-		kit.cylinder(&"marble", p - Vector3(0, 0.3, 0), 0.42, 0.38, h + 0.3, 10)
-		_cyl_collider(p + Vector3(0, h * 0.5, 0), 0.42, h)
+	var kind := str(data.get("kit", "greece"))
+	if kind == "wild":
+		var towers := ["tower_a", "tower_b", "tower_c"]
+		var at := c + Vector3(-ring * 0.55, 0, -ring * 0.45)
+		at.y = height_at(at.x, at.z)
+		EnvProps.place(self, towers[int(data.seed) % 3], at, 8.5, _rng.randf() * TAU, 0.5,
+				[[Vector3(0, 0.5, 0), Vector3(0.8, 1.0, 0.8)]])
+	elif kind == "greece":
+		var cols := c + Vector3(0, 0, -ring * 0.6)
+		cols.y = height_at(cols.x, cols.z)
+		EnvProps.place(self, "doric", cols, 6.5, 0.15, 0.3, [[Vector3(0, 0.5, 0), Vector3(0.95, 1.0, 0.5)]])
+		var sh := c + Vector3(ring * 0.65, 0, ring * 0.35)
+		sh.y = height_at(sh.x, sh.z)
+		EnvProps.place(self, "ruin_shrine", sh, 5.0, -0.6, 0.3, [[Vector3(0, 0.5, 0), Vector3(0.5, 1.0, 0.5)]])
+	else:
+		for i in columns:
+			var a := TAU * i / float(columns)
+			var p := c + Vector3(cos(a), 0, sin(a)) * ring
+			p.y = height_at(p.x, p.z)
+			var h := _rng.randf_range(0.8, 4.2)
+			kit.cylinder(&"marble", p - Vector3(0, 0.3, 0), 0.42, 0.38, h + 0.3, 10)
+			_cyl_collider(p + Vector3(0, h * 0.5, 0), 0.42, h)
 	for i in 4:
 		var p := c + Vector3(_rng.randf_range(-6, 6), 0, _rng.randf_range(-6, 6))
 		p.y = height_at(p.x, p.z) - 0.2
@@ -1147,6 +1187,8 @@ func _vegetation() -> void:
 	for id: String in data.areas:
 		if id != "olive_grove":
 			blocked.append([data.areas[id].center, area_radius(id) + 2.5])
+	for ps: Array in prop_spots:
+		blocked.append([ps[0], float(ps[1]) + 1.5])
 	var free := func(p: Vector2, margin: float) -> bool:
 		if p.length() > ir - 7.0 or height_at(p.x, p.y) < SEA_LEVEL + 1.1 or pond_at(p) >= 0:
 			return false
@@ -1386,22 +1428,16 @@ var foliage_node: Node3D
 ## Its light is the "Beacon" the region scene drives.
 func _lighthouse(kit: MeshKit, at: Vector2) -> void:
 	var b := ground(at)
-	kit.cylinder(&"stone", b - Vector3(0, 0.8, 0), 3.0, 2.2, 14.8, 16)
-	kit.cylinder(&"marble", b + Vector3(0, 14.0, 0), 2.9, 2.9, 0.5, 16)
-	for i in 8:
-		var a := TAU * i / 8.0
-		kit.cylinder(&"marble", b + Vector3(cos(a) * 2.0, 14.5, sin(a) * 2.0), 0.12, 0.12, 2.4, 6, false)
-	kit.cylinder(&"crystal", b + Vector3(0, 14.6, 0), 0.9, 0.6, 1.6, 10)
-	kit.pyramid(&"roof", b + Vector3(0, 16.9, 0), 2.6, 2.2)
-	kit.block(&"door", b + Vector3(0, 0, 2.62), Vector3(1.2, 2.2, 0.1))
-	_cyl_collider(b + Vector3(0, 7.0, 0), 2.7, 14.0)
+	var h := 18.0
+	EnvProps.place(self, "lighthouse", b, h, PI, 0.4, [[Vector3(0, 0.5, 0), Vector3(0.42, 1.0, 0.42)]])
+	prop_spots.append([at, 6.0])
 	var beacon := OmniLight3D.new()
 	beacon.name = "Beacon"
 	beacon.light_color = _pal("glow", Color(0.55, 0.7, 1.0))
 	beacon.light_energy = 0.0
 	beacon.omni_range = 30.0
 	root.add_child(beacon)
-	beacon.position = b + Vector3(0, 15.4, 0)
+	beacon.position = b + Vector3(0, h * 0.86, 0)
 
 
 ## Standing stones around the settlement, each with a faint glowing band.

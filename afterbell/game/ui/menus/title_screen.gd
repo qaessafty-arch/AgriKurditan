@@ -18,6 +18,7 @@ const CREDITS := [
 	["Environment", "Quaternius: Stylized Nature MegaKit. ambientCG: brick, stone, wood, plaster and ground materials. CC0 1.0."],
 	["Wildlife", "Quaternius: Ultimate Animated Animals, Animal Pack Vol.2 (wolf, eagle, piranha). CC0 1.0."],
 	["Mythic creatures (CC BY 4.0)", "\"Infernal Magma Hound\" and \"Minotaur Berserker\" by Yury Misiyuk (Tim0). \"Hell Hound\" by Mateus Schwaab (Mehrus), also the Rime Hound. \"Pegasus\" by Batuhan13. \"Prowler Dragon Variant Rig\" by DM-913 (SuperKapoo913). From Sketchfab, licensed under Creative Commons Attribution 4.0; re-scaled, re-tinted, with auras and motion added."],
+	["Set pieces (CC BY 4.0)", "\"Roman Greco Temple Aged\" by mdsz13. \"Doric Order Columns\" by Samuel Francis Johnson (Oneironauticus). \"Old Ruined Temple\" by Muhammet Gündel. \"Pack of old towers in ruins\" by JB3D. \"Cliff\", \"Rockcliff\" and \"Stone Entrance\" by DJMaesen. \"Free_cliff_rock\" by Kwinto. \"lighthouse\" by Lora. From Sketchfab, licensed under Creative Commons Attribution 4.0; scaled and set into the lands."],
 	["Sound", "All sound effects are synthesised for this project."],
 	["Engine", "Godot Engine, MIT licence."],
 ]
