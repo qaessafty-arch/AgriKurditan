@@ -24,7 +24,7 @@ class Driver extends Node:
 	var _fails := 0
 
 	func _ready() -> void:
-		get_tree().create_timer(150.0).timeout.connect(func() -> void:
+		get_tree().create_timer(260.0).timeout.connect(func() -> void:
 			_check(false, "timed out")
 			_finish())
 		Campaign.save_path = "user://net_smoke_%s.json" % role
@@ -77,7 +77,34 @@ class Driver extends Node:
 		print("NET_INFO [host] enemy health %.0f" % h0)
 		_check(await _wait(func() -> bool: return not is_instance_valid(e) or e.health < h0, 90.0), "the client's blow lands on the host's enemy")
 		_check(await _wait(func() -> bool: return not is_instance_valid(e) or not e.is_alive(), 30.0), "the client kills it")
+		await _host_creatures(r)
 		await _host_props(r)
+
+	## Wildlife: the host runs it and keeps writing where it is; the client
+	## hunts a wolf through its puppet.
+	func _host_creatures(r: Region) -> void:
+		_check(await _wait(func() -> bool: return r.creatures.size() > 0, 10.0), "the host's wildlife is placed (%d)" % r.creatures.size())
+		var cid: int = Net.peers.keys()[0] if not Net.peers.is_empty() else 0
+		var killed := [false]
+		for c: Creature in r.creatures:
+			c.died.connect(func(dc: Creature) -> void:
+				if r.net._creature_hitters.get(dc.net_id, {}).has(cid) or dc.health <= 0.0:
+					killed[0] = true)
+		var until := Time.get_ticks_msec() + 60000
+		var t := 0.0
+		while Time.get_ticks_msec() < until and not killed[0]:
+			t += get_process_delta_time()
+			if t > 0.2:
+				t = 0.0
+				var d := {}
+				for c: Creature in r.creatures:
+					if is_instance_valid(c) and c.net_id != 0:
+						d[str(c.net_id)] = [c.global_position.x, c.global_position.y, c.global_position.z, c.species]
+				var f := FileAccess.open("user://net_smoke_creatures.json", FileAccess.WRITE)
+				if f:
+					f.store_string(JSON.stringify(d))
+			await get_tree().process_frame
+		_check(killed[0], "the client's blows killed a wolf on the host")
 
 	## Shared props: the host keeps writing where its props are (for the
 	## client to compare) and watches what the client does to them.
@@ -90,6 +117,7 @@ class Driver extends Node:
 		var items0: int = Campaign.inventory.items.size()
 		var cid: int = Net.peers.keys()[0] if not Net.peers.is_empty() else 0
 		var seen := {"held": false, "pushed": false, "thrown": false, "opened": false}
+		var released := {}   # box id -> where the client let it go
 		var until := Time.get_ticks_msec() + 120000
 		var t := 0.0
 		while Time.get_ticks_msec() < until and not Net.peers.is_empty():
@@ -106,8 +134,11 @@ class Driver extends Node:
 				var moved := p.global_position.distance_to(start.get(id, p.global_position))
 				if p.kind == "crate" and p.holder == 0 and moved > 0.5:
 					seen.pushed = true
-				if p.kind == "box" and p.holder == 0 and moved > 3.0:
-					seen.thrown = true
+				if p.kind == "box":
+					if p.holder == cid and cid != 0:
+						released[id] = p.global_position
+					elif released.has(id) and p.global_position.distance_to(released[id]) > 2.0:
+						seen.thrown = true   # flew on from where it left the client's hands
 				if p.kind == "cache" and p.is_open:
 					seen.opened = true
 			await get_tree().process_frame
@@ -268,7 +299,55 @@ class Driver extends Node:
 			await get_tree().create_timer(0.25).timeout
 		_check(tries > 0 and (not is_instance_valid(puppet) or puppet.health < hf0 or not puppet.is_alive()), "the host's snapshots show our damage")
 		_check(await _wait(func() -> bool: return Campaign.xp > xp0, 10.0), "the kill reward reached us (+%d XP)" % (Campaign.xp - xp0))
+		await _client_creatures(r)
 		await _client_props(r)
 		_check(Campaign.save_path == Net.COOP_SAVE, "co-op uses its own save")
 		Net.leave("")
 		_check(Campaign.save_path == "user://net_smoke_client.json", "leaving restores the story save path")
+
+	func _client_creatures(r: Region) -> void:
+		_check(r.creatures.is_empty(), "the client places no wildlife of its own")
+		var cs: Dictionary = r.net._creatures
+		_check(await _wait(func() -> bool: return cs.size() >= 3, 15.0), "the host's wildlife arrived as puppets (%d)" % cs.size())
+		var own := 0
+		for c: Creature in cs.values():
+			own += 0 if (is_instance_valid(c) and c.puppet) else 1
+		_check(own == 0, "every creature here is a puppet")
+		# where they are, compared with what the host wrote (they move, and
+		# the puppets ease toward each snapshot: within 1.5 m counts)
+		var same := [0, 0]
+		await _wait(func() -> bool:
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_creatures.json"))
+			if not (d is Dictionary):
+				return false
+			same[0] = 0
+			same[1] = 0
+			for k: String in d:
+				var c: Creature = cs.get(int(k))
+				if c == null or not is_instance_valid(c):
+					continue
+				same[1] += 1
+				var e: Array = d[k]
+				if c.global_position.distance_to(Vector3(e[0], e[1], e[2])) < 1.5 and c.species == str(e[3]):
+					same[0] += 1
+			return same[1] >= 3 and same[0] == same[1], 10.0)
+		_check(same[1] >= 3 and same[0] == same[1], "both machines see the wildlife in the same place (%d/%d within 1.5 m)" % [same[0], same[1]])
+		# hunt a wolf: stand beside its puppet and strike it
+		var wolf: Creature = null
+		for c: Creature in cs.values():
+			if is_instance_valid(c) and c.medium == "land" and c.is_alive():
+				wolf = c
+				break
+		if wolf == null:
+			_check(false, "found a wolf")
+			return
+		var xp0 := Campaign.xp
+		var tries := 0
+		while is_instance_valid(wolf) and wolf.is_alive() and tries < 60:
+			r.player.global_position = wolf.global_position + Vector3(1.5, 0.4, 0)
+			await get_tree().create_timer(0.15).timeout
+			wolf.take_hit(Hit.make(30.0, Hit.Kind.LIGHT, r.player))
+			tries += 1
+			await get_tree().create_timer(0.2).timeout
+		_check(not is_instance_valid(wolf) or not wolf.is_alive(), "the wolf's puppet dies by the host's word (%d blows)" % tries)
+		_check(await _wait(func() -> bool: return Campaign.xp > xp0, 10.0), "the wolf's reward reached us (+%d XP)" % (Campaign.xp - xp0))

@@ -154,7 +154,7 @@ func build(parent: Node3D) -> Node3D:
 	root.add_child(mi)
 	_lamps()
 	_vegetation()
-	if snowy():
+	if snowy() and snow_detail():
 		_snow_cover()
 	spawn = ground(data.spawn) + Vector3.UP * 0.2
 	var sf: Vector2 = data.spawn_facing
@@ -648,6 +648,12 @@ func ground_kind(pos: Vector3, wet: float) -> StringName:
 	return &""
 
 
+## Snow on buildings and rocks (a second, transparent pass) is skipped on
+## low quality; the ground and the trees still carry snow in their own pass.
+static func snow_detail() -> bool:
+	return Settings.get_value("graphics/quality") != "low"
+
+
 ## The region lies under snow (data "snow" > 0).
 func snowy() -> bool:
 	return float(data.get("snow", 0.0)) > 0.0
@@ -966,6 +972,7 @@ func _vegetation() -> void:
 	var tint_green := Color(0.95, 1.0, 0.92) if not echo else (Color(1.0, 0.96, 0.9) if ash else Color(0.72, 0.74, 1.0))
 	if frost:
 		tint_green = Color(0.92, 0.97, 1.0)
+	if frost and snow_detail():
 		# rocks and pebbles do not sway, so they keep the kit's material:
 		# the snow lands on them through the same pass as the buildings
 		Foliage.snow_pass = ShaderMaterial.new()

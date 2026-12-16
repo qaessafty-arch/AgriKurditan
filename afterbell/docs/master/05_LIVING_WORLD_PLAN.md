@@ -282,9 +282,13 @@ running engine, plus screenshots where stated.
   (140 m).
 - In co-op the host runs the creatures. Clients see snapshots, and their
   hits go through the host with range and rate checks.
-- Tested: `test_zz_creatures` (8 tests). **Not yet tested**: creatures in
-  the two-process net smoke test. The eagle's mesh is about 28,800
-  vertices; its cost on a phone has not been measured.
+- Tested: `test_zz_creatures` (8 tests), and the two-process net smoke
+  test (`tools/net_smoke.sh`, host and client over ENet on loopback). The
+  client places no wildlife of its own. All six of the host's creatures
+  arrive as puppets within 1.5 m of the host's positions. The client's
+  blows kill a wolf on the host (4 blows), and the XP reward reaches the
+  client. This ran clean twice in a row. The eagle's mesh is about
+  28,800 vertices; its cost on a phone has not been measured.
 
 ### The snow territory: the Frostmarch
 
@@ -350,22 +354,37 @@ Evidence:
 - Fixed on the way: `Reactions.reset()` now also clears the footprint
   layer. Prints from one test had been counted in the next.
 
+### Quality presets and scene counts (TASK 7, desktop part)
+
+- `tools/profile.sh` loads ash, greece, echo and frost on each preset and
+  reports draw calls, primitives, objects, nodes and memory. The renderer
+  is software Vulkan, so the script gives **no frame times**. The table
+  and what it shows are in `docs/PERFORMANCE.md`.
+- The low preset now does the following:
+  - one body bends grass instead of four;
+  - the Frostmarch's snow overlay pass is off (on medium it nearly
+    triples the primitives);
+  - wildlife sleeps and hides at 0.7× distance;
+  - it keeps the existing half density of vegetation and 400 snowflakes.
+- Tested: `test_zz_quality` (3 tests).
+
 ### Not done yet (honest list)
 
-- Nothing measured on Android. The snow pass adds a second, transparent
-  draw over every built surface and rock in the Frostmarch. Snowfall adds
-  up to 1,400 particles on high quality. Both need numbers from a phone,
-  and may need a low-quality switch.
+- Nothing measured on Android: no frame times, GPU memory or thermal
+  numbers from a phone. The counts per preset are known; whether low
+  holds 30 FPS on a Mali-G52-class phone is not.
 - The Frostmarch has no quest line of its own: only first talks, two enemy
   camps, world events and gathering.
 - Snow does not build up or melt, and the ice never cracks or breaks.
-- Co-op in the Frostmarch was not run in the two-process test.
+- Co-op in the Frostmarch was not run in the two-process test (it runs in
+  Ash).
 - The Frost Wolf reuses the Ash Wolf's model. A real cold-climate species
   (an elk, a bear, a snow fox) would need a new licensed, rigged model.
-- Remaining items from the owner's list: grass bending under co-op peers is
-  in (remote avatars bend grass) but not tested between two processes;
-  profiling and quality settings on a weak device (TASK 7) need a phone;
-  the two-device test (TASK 8) can only be substituted here by loopback.
+- Grass bending under co-op peers is in (remote avatars bend grass) but is
+  not tested between two processes.
+- The two-device test (TASK 8) is substituted here by two processes on
+  loopback. That covers props, creatures, saves and leaving, but not real
+  Wi-Fi latency, packet loss or two different phones.
 
 ## Handover
 

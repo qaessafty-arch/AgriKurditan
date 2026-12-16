@@ -138,6 +138,13 @@ func _blast_strength(b: Array) -> float:
 	return float(b[2]) * (1.0 - t * t)
 
 
+## How many bodies bend plants: on low quality only the nearest one (the
+## player, as a rule), which keeps the grass's vertex work small on weak
+## GPUs; blasts always count.
+func body_slots() -> int:
+	return int(Settings.quality_value(1, BODY_SLOTS, BODY_SLOTS))
+
+
 ## The bodies nearest the camera (or the origin with no camera).
 func _body_sources() -> Array[Vector4]:
 	var vp := get_viewport()
@@ -155,7 +162,7 @@ func _body_sources() -> Array[Vector4]:
 		found.append([d, Vector4(b.global_position.x, b.global_position.y, b.global_position.z, r)])
 	found.sort_custom(func(a: Array, c: Array) -> bool: return float(a[0]) < float(c[0]))
 	var out: Array[Vector4] = []
-	for i in mini(found.size(), BODY_SLOTS):
+	for i in mini(found.size(), body_slots()):
 		out.append(found[i][1])
 	return out
 

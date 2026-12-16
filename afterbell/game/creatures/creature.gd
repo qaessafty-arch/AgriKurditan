@@ -426,7 +426,8 @@ func _check_far() -> void:
 	if cam == null:
 		asleep = false
 		return
-	var d := cam.global_position.distance_to(global_position)
+	# weaker devices (quality low) stop animating and drawing wildlife sooner
+	var d := cam.global_position.distance_to(global_position) / float(Settings.quality_value(0.7, 1.0, 1.2))
 	var far := d > SLEEP_DIST and state != State.DEAD and target == null
 	if far != asleep:
 		asleep = far
