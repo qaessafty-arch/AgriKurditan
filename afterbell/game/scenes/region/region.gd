@@ -832,6 +832,22 @@ func _place_wildlife() -> void:
 		var g := builder.ground(p)
 		var e := _add_creature("storm_eagle", g + Vector3.UP * 13.0)
 		e.home = g
+	# mythic beasts at their haunts: land ones on the ground round the
+	# area's centre, flyers circling above it
+	for entry: Array in wl.get("myth", []):
+		var area: Dictionary = data.areas.get(str(entry[1]), {})
+		if area.is_empty():
+			continue
+		var ac: Vector2 = area.center
+		for k in int(entry[2]):
+			var off := Vector2.from_angle(k * 2.4 + 0.6) * (2.5 + k * 1.5)
+			var g := builder.ground(ac + off)
+			var sp := str(entry[0])
+			if str(Creature.SPECIES.get(sp, {}).get("medium", "land")) == "air":
+				var b := _add_creature(sp, g + Vector3.UP * float(Creature.SPECIES[sp].altitude))
+				b.home = g
+			else:
+				_add_creature(sp, g)
 	# piranhas: in the shallows off the beach
 	if ocean and ocean.sea:
 		var n := 0

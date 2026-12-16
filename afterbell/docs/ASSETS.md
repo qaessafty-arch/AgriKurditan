@@ -13,6 +13,7 @@ text is stored next to the files.
 | Trees, bushes, grass, flowers, rocks | Quaternius, *Stylized Nature MegaKit* (free version) | CC0 1.0 | `assets/nature` |
 | Pines (`Pine_1`, `Pine_3`, `Pine_5`, leaf texture `Leaf_Pine_C` downscaled to 512 px like the rest of the kit) | Quaternius, *Stylized Nature MegaKit* (Standard), the same kit as above; fetched from a university course repository that vendors the kit unchanged (eae-git.eng.utah.edu), checked against the kit's file names and materials | CC0 1.0 | `assets/nature` |
 | Creatures: wolf (12 clips), eagle, piranha | Quaternius, *Ultimate Animated Animals* (wolf) and *Animal Pack Vol.2* (eagle, piranha) | CC0 1.0 | `assets/creatures` (+ `SOURCE.txt`) |
+| Mythic creatures: Magma Hound, Shade/Rime Hound, Minotaur, Pegasus, Ember Drake | Sketchfab artists Yury Misiyuk (Tim0), Mateus Schwaab (Mehrus), Batuhan13, DM-913 (SuperKapoo913); titles and links in `CREDITS.txt` | **CC-BY 4.0** (credit required: in-game Credits screen and `CREDITS.txt`) | `assets/creatures/myth` |
 | Village buildings and props (incl. the loose crate, `Prop_Crate`) | Quaternius, *Medieval Village* kit | CC0 1.0 | `assets/village` (+ `LICENSE_Quaternius_MedievalVillage.txt`) |
 | Brick, limestone, slate, cobble, grass, rock, wood, plaster PBR sets | ambientCG (Bricks085, Bricks113A, RoofingTiles013A, PavingStones138, Grass004, Rock030, WoodFloor051, Plaster001), downscaled to 1024 px | CC0 1.0 | `assets/materials/*/SOURCE.txt` |
 | Sound effects and ambience | Synthesised by `tools/audiogen/build.py` | Original | `assets/audio` |

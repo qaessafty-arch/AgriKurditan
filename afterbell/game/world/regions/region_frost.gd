@@ -48,7 +48,8 @@ const DATA := {
 	},
 	"shrines": ["rime_shrine", "ridge_shrine"],
 	"ponds": [[Vector2(-30, -22), 10.5]],
-	"wildlife": {"wolf": "frost_wolf", "wolves": 3, "den": "wolf_den", "eagles": 1, "piranhas": 0},
+	"wildlife": {"wolf": "frost_wolf", "wolves": 3, "den": "wolf_den", "eagles": 1, "piranhas": 0,
+		"myth": [["rime_hound", "pine_hollow", 2]]},
 	"camps": [
 		{"area": "rune_circle", "kinds": ["grunt", "grunt", "brute"], "respawn_hours": 8.0},
 		{"area": "cairn_ridge", "kinds": ["stalker", "stalker"], "night_only": true, "respawn_hours": 12.0},

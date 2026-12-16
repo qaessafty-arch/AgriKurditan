@@ -94,6 +94,105 @@ const SPECIES := {
 			"Black": Color(0.05, 0.05, 0.05), "White": Color(0.95, 0.95, 0.95)},
 		"cry": &"hit_light",
 	},
+	# ---------------------------------------------------------- mythic
+	# Detailed models by Sketchfab artists under CC-BY 4.0; credits in
+	# assets/creatures/myth/CREDITS.txt and on the title screen's credits.
+	# "aura" wraps the body in a glowing rim (aura_rim.gdshader) with
+	# drifting motes (not on low quality); "pbr" keeps the artist's
+	# textures and roughness; "model_yaw" turns a model that faces away
+	# from +Z; a clip the model lacks falls back to motion (a charge for
+	# "attack", a topple for "death").
+	"magma_hound": {
+		"name": "Magma Hound", "title": "Hound of the Ember Fields", "medium": "land", "myth": true,
+		"model": "res://assets/creatures/myth/magma_hound.glb", "scale": 1.45, "pbr": true,
+		"health": 160.0, "walk": 2.2, "run": 8.2, "turn": 6.5,
+		"damage": 18.0, "reach": 2.3, "aggro": 16.0, "leash": 34.0, "xp": 45,
+		"radius": 0.55, "height": 1.3, "bend": 1.6, "paw": 1.1,
+		"attack_cd": 1.6, "hit_at": 0.45, "lunge": 9.0,
+		"anims": {"idle": "Idle", "move": "Walk", "run": "Walk"},
+		"run_speed": 2.1,
+		"loops": ["idle", "move", "run"],
+		"colors": {},
+		"aura": {"color": Color(1.0, 0.42, 0.08), "motes": "embers", "grow": 0.03, "power": 2.0, "strength": 1.4},
+		"cry": &"hollow_windup",
+	},
+	"shade_hound": {
+		"name": "Shade Hound", "title": "What Echoes Hunt", "medium": "land", "myth": true,
+		"model_yaw": PI * 0.5, "model": "res://assets/creatures/myth/shade_hound.glb", "scale": 0.00085, "pbr": true,
+		"health": 150.0, "walk": 2.0, "run": 8.6, "turn": 7.0,
+		"damage": 17.0, "reach": 2.2, "aggro": 17.0, "leash": 34.0, "xp": 42,
+		"radius": 0.5, "height": 1.2, "bend": 1.5, "paw": 1.0,
+		"attack_cd": 1.5, "hit_at": 0.4, "lunge": 9.5,
+		"anims": {"idle": "IddleBreathing", "idle_b": "IddleLook", "move": "Walk", "run": "Walk",
+			"attack": "AttackStance", "roar": "Roar"},
+		"run_speed": 2.2,
+		"loops": ["idle", "idle_b", "move", "run"],
+		"colors": {},
+		"aura": {"color": Color(0.45, 0.62, 1.0), "motes": "wisps", "grow": 0.025, "power": 1.8, "strength": 1.6},
+		"cry": &"hollow_windup",
+	},
+	"minotaur": {
+		"name": "Minotaur", "title": "Bull of the Labyrinth", "medium": "land", "myth": true,
+		"model": "res://assets/creatures/myth/minotaur.glb", "scale": 1.3, "pbr": true,
+		"health": 260.0, "walk": 1.6, "run": 6.4, "turn": 4.5,
+		"damage": 26.0, "reach": 2.6, "aggro": 15.0, "leash": 30.0, "xp": 70,
+		"radius": 0.6, "height": 2.6, "bend": 1.4, "paw": 1.2,
+		"attack_cd": 2.4, "hit_at": 0.55, "lunge": 11.0,
+		"anims": {"idle": "Warrior_Idle", "move": "Warrior_Walk", "run": "Warrior_Walk"},
+		"run_speed": 1.9,
+		"loops": ["idle", "move", "run"],
+		"colors": {},
+		"aura": {"color": Color(1.0, 0.74, 0.3), "motes": "dust", "grow": 0.02, "power": 3.2, "strength": 0.75},
+		"cry": &"hollow_windup",
+	},
+	# The Frostmarch's hound: the Shade Hound's body and clips in a rime-white
+	# coat with a snow aura. A variant, not a new animal (the frost wyrm we
+	# tried, 729 bones, broke on import and was too heavy for phones).
+	"rime_hound": {
+		"name": "Rime Hound", "title": "Hunter of the Frozen March", "medium": "land", "myth": true,
+		"model_yaw": PI * 0.5, "model": "res://assets/creatures/myth/shade_hound.glb", "scale": 0.00085, "pbr": true,
+		"health": 170.0, "walk": 2.0, "run": 8.0, "turn": 6.5,
+		"damage": 19.0, "reach": 2.4, "aggro": 17.0, "leash": 34.0, "xp": 48,
+		"radius": 0.55, "height": 1.3, "bend": 1.6, "paw": 1.1,
+		"attack_cd": 1.6, "hit_at": 0.42, "lunge": 9.0,
+		"anims": {"idle": "IddleBreathing", "idle_b": "IddleLook", "move": "Walk", "run": "Walk",
+			"attack": "AttackStance", "roar": "Roar"},
+		"run_speed": 2.1,
+		"loops": ["idle", "idle_b", "move", "run"],
+		"colors": {}, "tint": Color(1.7, 1.85, 2.1),
+		"aura": {"color": Color(0.62, 0.86, 1.0), "motes": "snow", "grow": 0.03, "power": 2.0, "strength": 1.3},
+		"cry": &"hollow_windup",
+	},
+	"pegasus": {
+		"name": "Pegasus", "title": "Winged Horse of the Isles", "medium": "air", "myth": true,
+		"model": "res://assets/creatures/myth/pegasus.glb", "scale": 1.6, "pbr": true,
+		"health": 120.0, "walk": 6.0, "run": 13.0, "turn": 2.0,
+		"damage": 12.0, "reach": 1.8, "aggro": 0.0, "leash": 50.0, "xp": 35,
+		"radius": 0.7, "height": 1.6, "bend": 2.8, "paw": 0.0,
+		"attack_cd": 4.0, "hit_at": 0.0, "lunge": 0.0,
+		"altitude": 11.0, "orbit": 16.0,
+		"anims": {"idle": "Fly", "move": "Fly", "run": "Fly", "glide": "Fly", "walk": "HorseWalk"},
+		"loops": ["idle", "move", "run", "glide", "walk"],
+		"colors": {},
+		"aura": {"color": Color(0.86, 0.94, 1.0), "motes": "feathers", "grow": 0.02, "power": 2.6, "strength": 1.2},
+		"cry": &"whoosh_1",
+	},
+	# A wyvern that prowls the burned kingdom on foot, wings folded; it
+	# rears with wings spread (its "Landing" clip) when it spots prey.
+	"ember_drake": {
+		"name": "Ember Drake", "title": "Wyvern of the Burned Kingdom", "medium": "land", "myth": true,
+		"model": "res://assets/creatures/myth/ember_drake.glb", "scale": 4.6, "pbr": true,
+		"health": 300.0, "walk": 1.8, "run": 6.8, "turn": 3.6,
+		"damage": 28.0, "reach": 3.2, "aggro": 20.0, "leash": 36.0, "xp": 85,
+		"radius": 0.9, "height": 1.8, "bend": 2.4, "paw": 1.4,
+		"attack_cd": 2.4, "hit_at": 0.5, "lunge": 10.0,
+		"anims": {"idle": "PoseLib", "move": "Walk", "run": "Walk", "roar": "Landing"},
+		"run_speed": 2.6,
+		"loops": ["move", "run"],
+		"colors": {},
+		"aura": {"color": Color(1.0, 0.36, 0.06), "motes": "embers", "grow": 0.02, "power": 2.0, "strength": 1.3},
+		"cry": &"hollow_windup",
+	},
 }
 
 enum State { WANDER, CHASE, ATTACK, RECOVER, DEAD }
@@ -143,6 +242,12 @@ var _roll := 0.0
 var _net_to := Vector3.ZERO
 var _net_yaw := 0.0
 var _mats: Array[StandardMaterial3D] = []
+## Mythic creatures: the aura's rim pass (shared by its surfaces) and motes.
+var aura: ShaderMaterial
+var motes: GPUParticles3D
+var _flare := 0.0
+## Time left in the threat display (rearing, roaring) before a charge.
+var _roar_t := 0.0
 var _wake_t := 0.0
 var _far_t := 0.0
 var asleep := false
@@ -226,9 +331,18 @@ func _build_model() -> void:
 			if colors.has(mn):
 				m.albedo_color = colors[mn]
 			m.albedo_color *= def.get("tint", Color.WHITE)
-			m.roughness = 0.85
+			if def.get("pbr", false):
+				# keep the artist's maps; blended feathers and membranes become
+				# alpha-tested, which sorts correctly and costs less on a phone
+				if m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+					m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+					m.alpha_scissor_threshold = 0.4
+			else:
+				m.roughness = 0.85
 			mi.set_surface_override_material(i, m)
 			_mats.append(m)
+	if def.has("aura"):
+		_build_aura(def.aura)
 	var aps := model.find_children("*", "AnimationPlayer", true, false)
 	if aps.is_empty():
 		return
@@ -247,12 +361,99 @@ func _build_model() -> void:
 			a.loop_mode = Animation.LOOP_LINEAR
 
 
-## Plays one of our clips ("idle", "run"...) blending from the last.
+## The aura: a glowing rim pass over every surface, and (above low
+## quality) motes drifting off the body: embers, snow, wisps, dust or
+## feathers. Both flare when it attacks or is hit and fade as it dies.
+func _build_aura(a: Dictionary) -> void:
+	aura = ShaderMaterial.new()
+	aura.shader = preload("res://shaders/aura_rim.gdshader")
+	var col: Color = a.get("color", Color(1, 0.5, 0.2))
+	aura.set_shader_parameter("aura_color", col)
+	# grow is in metres; the shell is pushed out in the mesh's own units,
+	# which differ from model to model (centimetre rigs, scaled skeletons)
+	var unit := float(def.scale)
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		unit = (global_transform.affine_inverse() * mi.global_transform).basis.get_scale().x
+		break
+	aura.set_shader_parameter("grow", float(a.get("grow", 0.02)) / maxf(0.000001, unit))
+	aura.set_shader_parameter("power", float(a.get("power", 2.2)))
+	aura.set_shader_parameter("strength", float(a.get("strength", 1.3)))
+	aura.set_shader_parameter("phase", randf() * TAU)
+	for m in _mats:
+		m.next_pass = aura
+	var n := int(Settings.quality_value(0, 18, 32))
+	if n == 0 or not a.has("motes"):
+		return
+	motes = GPUParticles3D.new()
+	motes.name = "AuraMotes"
+	motes.amount = n
+	motes.lifetime = 1.8
+	motes.local_coords = false
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	var hh := float(def.height) * 0.5
+	pm.emission_box_extents = Vector3(float(def.radius) * 1.3, hh, float(def.radius) * 1.3)
+	pm.direction = Vector3.UP
+	pm.spread = 25.0
+	pm.initial_velocity_min = 0.2
+	pm.initial_velocity_max = 0.7
+	pm.scale_min = 0.6
+	pm.scale_max = 1.2
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(col, 0.0))
+	ramp.add_point(0.2, Color(col.lightened(0.3), 0.95))
+	ramp.set_color(ramp.get_point_count() - 1, Color(col, 0.0))
+	var gt := GradientTexture1D.new()
+	gt.gradient = ramp
+	pm.color_ramp = gt
+	match str(a.motes):
+		"embers":
+			pm.gravity = Vector3(0, 1.2, 0)
+			pm.turbulence_enabled = true
+		"snow":
+			pm.gravity = Vector3(0, -0.6, 0)
+			pm.direction = Vector3.DOWN
+		"wisps":
+			pm.gravity = Vector3(0, 0.5, 0)
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 2.0
+		"feathers":
+			pm.gravity = Vector3(0, -1.0, 0)
+			pm.angular_velocity_min = -90.0
+			pm.angular_velocity_max = 90.0
+		_:
+			pm.gravity = Vector3(0, 0.3, 0)
+	motes.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.09, 0.09) if str(a.motes) != "feathers" else Vector2(0.12, 0.2)
+	var qm := StandardMaterial3D.new()
+	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	qm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if str(a.motes) != "feathers" else BaseMaterial3D.BLEND_MODE_MIX
+	qm.vertex_color_use_as_albedo = true
+	quad.material = qm
+	motes.draw_pass_1 = quad
+	motes.position = Vector3.UP * (hh if medium == "land" else 0.0)
+	motes.visibility_aabb = AABB(Vector3(-4, -4, -4), Vector3(8, 8, 8))
+	add_child(motes)
+
+
+## Plays one of our clips ("idle", "run"...) blending from the last. A
+## model without an attack clip charges on its run clip instead.
 func _play(key: String, speed := 1.0, blend := 0.2) -> void:
 	anim_key = key
-	if anim == null or not _clips.has(key):
+	if anim == null:
 		return
+	if not _clips.has(key):
+		if key == "attack" and _clips.has("run"):
+			key = "run"
+			speed *= 1.6
+		else:
+			return
 	var clip: String = _clips[key]
+	if key == "run":
+		speed *= float(def.get("run_speed", 1.0))
 	if anim.current_animation != clip:
 		anim.play(clip, blend)
 	anim.speed_scale = speed
@@ -406,6 +607,9 @@ func _physics_process(delta: float) -> void:
 			if state == State.WANDER:
 				state = State.CHASE
 				Sfx.play_at(def.cry, global_position, -10.0, 0.7 if medium == "land" else 1.3)
+				if medium == "land" and has_clip("roar"):
+					_roar_t = minf(_clip_len("roar", 1.5), 2.2)
+					_flare = 1.0
 		elif target and (not is_instance_valid(target) or not _reachable(target) \
 				or target.global_position.distance_to(home) > float(def.leash) * 1.2 or not target.call(&"is_alive")):
 			target = null
@@ -448,7 +652,16 @@ func _turn_to(dir: Vector3, delta: float, rate := -1.0) -> void:
 
 func _pose(delta: float) -> void:
 	if model:
-		model.rotation = Vector3(_pitch, _yaw, _roll)
+		model.rotation = Vector3(_pitch, _yaw + float(def.get("model_yaw", 0.0)), _roll)
+		if def.has("model_pitch"):
+			# a model authored upright (the drake's flight clip) flies level
+			model.rotate_object_local(Vector3.RIGHT, float(def.model_pitch))
+	if aura:
+		_flare = maxf(_flare - delta * 1.8, 0.6 if state == State.ATTACK else (0.3 if state == State.CHASE else 0.0))
+		aura.set_shader_parameter("flare", maxf(_flare, _flash * 6.0))
+		aura.set_shader_parameter("fade", clampf(1.0 - _dead_t / 2.5, 0.0, 1.0) if state == State.DEAD else 1.0)
+		if motes:
+			motes.emitting = state != State.DEAD
 	for m in _mats:
 		m.emission_enabled = _flash > 0.0
 		if _flash > 0.0:
@@ -487,7 +700,13 @@ func _land(delta: float) -> void:
 			else:
 				key = "idle_b" if fmod(_wander_t, 6.0) > 3.0 and has_clip("idle_b") else "idle"
 		State.CHASE:
-			if target:
+			if _roar_t > 0.0:
+				# the threat display: it rears and roars, facing its prey
+				_roar_t -= delta
+				key = "roar"
+				if target:
+					_turn_to(target.global_position - global_position, delta)
+			elif target:
 				var to := target.global_position - global_position
 				to.y = 0.0
 				var d := to.length()
@@ -831,6 +1050,11 @@ func _dead_step(delta: float) -> void:
 			velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
 			velocity.y = velocity.y - GRAVITY * delta if not is_on_floor() else -1.0
 			move_and_slide()
+			if not has_clip("death"):
+				# no death clip: it staggers and topples onto its side
+				_roll = lerpf(_roll, PI * 0.5 * float(_side), clampf(delta * 3.2, 0.0, 1.0))
+				if anim:
+					anim.speed_scale = maxf(0.0, anim.speed_scale - delta * 1.5)
 		"air":
 			# tumbles out of the sky, wings limp
 			velocity.y -= GRAVITY * 0.7 * delta

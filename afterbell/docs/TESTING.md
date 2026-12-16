@@ -15,7 +15,7 @@ physics world, not mocked.
 
 ## 3D slice report (2026-12-14, Godot 4.7 stable, Linux headless)
 
-**339 tests, 0 failures, ~293 s** (0.9.0, the stage 8 physics slice `test_zz_physics_world`, and P3: `test_zz_prop_hands` 6, `test_zz_creatures` 8, `test_zz_frost` 7, `test_zz_quality` 3). The two-process co-op test `tools/net_smoke.sh` now also covers creatures. Every run uses a scratch save file, so tests never overwrite a player save. Project `afterbell/game`.
+**347 tests, 0 failures, ~311 s** (0.9.2 plus `test_zz_myth` 8: the mythic creatures' clips, auras, roar, charge without an attack clip, topple death, realms and credits; earlier: 0.9.0, the stage 8 physics slice `test_zz_physics_world`, and P3: `test_zz_prop_hands` 6, `test_zz_creatures` 8, `test_zz_frost` 7, `test_zz_quality` 3). The two-process co-op test `tools/net_smoke.sh` now also covers creatures. Every run uses a scratch save file, so tests never overwrite a player save. Project `afterbell/game`. One full run saw `test_zz_player_finish:test_downed_falls_and_stays_down_then_revives` fail once and pass on the rerun and alone (timing-sensitive under load; watch it).
 
 | File | Tests | Covers |
 |---|---|---|

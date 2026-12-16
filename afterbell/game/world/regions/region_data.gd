@@ -13,6 +13,7 @@ const REGIONS := {
 		"name": "The Aegean Isles", "dim": "greece", "chapter": 3, "seed": 31,
 		"size": 160.0, "island_radius": 66.0, "relief": 9.0,
 		"spawn": Vector2(0, 14), "spawn_facing": Vector2(0, -1),
+		"wildlife": {"myth": [["minotaur", "ruins", 1], ["pegasus", "olive_grove", 1]]},
 		"settlement": {"center": Vector2(0, 0), "radius": 20.0},
 		"houses": [
 			[Vector2(-12, -8), 0.0], [Vector2(-13, 5), 0.0], [Vector2(12, -9), 0.0],
@@ -87,6 +88,7 @@ const ECHO := {
 		"sea": "1a2148", "plaster": "b8bccc", "stone": "8a8ea0", "floor": "7c8094",
 		"marble": "c4c8d8", "roof": "3a3f5a", "glow": "7fa8ff", "lamp": "8fd0ff"},
 	"spawn": Vector2(0, 13), "spawn_facing": Vector2(0, -1),
+	"wildlife": {"myth": [["shade_hound", "shard_field", 2]]},
 	"settlement": {"center": Vector2(0, 0), "radius": 16.0},
 	"houses": [[Vector2(-11, -4), 0.0], [Vector2(11, -4), 0.0], [Vector2(-7, 9), 1.57], [Vector2(7, 9), 1.57]],
 	"lighthouse": Vector2(0, -7),

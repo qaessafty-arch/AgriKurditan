@@ -75,6 +75,8 @@ const DATA := {
 	],
 	"urns": [Vector2(-5, -41), Vector2(5, -40), Vector2(-7, -48), Vector2(7, -49), Vector2(0, -52), Vector2(-2, -37)],
 	"urn_item": "royal_seal",
+	# mythic beasts (Creature.SPECIES), [species, area, count]
+	"wildlife": {"myth": [["magma_hound", "ember_fields", 2], ["ember_drake", "charred_wood", 1]]},
 	"urn_quest": "q_ash_crown",
 	"idle_objective": "Walk the burned kingdom",
 	"portals": [{"area": "waystone_ash", "to": "greece", "prompt": "Step through to the Aegean"},
