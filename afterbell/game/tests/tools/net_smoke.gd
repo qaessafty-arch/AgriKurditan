@@ -56,6 +56,8 @@ class Driver extends Node:
 		return get_tree().current_scene as Region
 
 	func _host() -> void:
+		for f in ["user://net_smoke_fire.json", "user://net_smoke_fire_client.json"]:
+			DirAccess.remove_absolute(f)
 		_check(Net.host(PORT) == OK, "server opened on %d" % PORT)
 		Net.region_id = "ash"
 		Region.region_override = "ash"
@@ -78,6 +80,7 @@ class Driver extends Node:
 		_check(await _wait(func() -> bool: return not is_instance_valid(e) or e.health < h0, 90.0), "the client's blow lands on the host's enemy")
 		_check(await _wait(func() -> bool: return not is_instance_valid(e) or not e.is_alive(), 30.0), "the client kills it")
 		await _host_creatures(r)
+		await _host_fire(r)
 		await _host_props(r)
 
 	## Wildlife: the host runs it and keeps writing where it is; the client
@@ -153,6 +156,103 @@ class Driver extends Node:
 				held += 1
 		_check(held == 0, "the client left holding a box: the host let it go")
 		print("NET_INFO [host] props %s" % ps.stats())
+
+	## Fire: the host lights grass, the client sees it burn and char; the
+	## client asks for a fire of its own (lit by the host, so it comes
+	## back), and one far out of its reach (refused); the host puts it all out.
+	func _host_fire(r: Region) -> void:
+		var el := r.elements
+		_check(await _wait(func() -> bool: return el != null and el.ready_done, 15.0), "the host's elements are ready")
+		if el == null or r.net.remotes.is_empty():
+			return
+		r.weather_override = "clear"
+		Weather.set_wetness(0.0)
+		var rp: RemotePlayer = r.net.remotes.values()[0]
+		var a := _dry(el, el.to_land(rp.global_position), 18.0, 40.0, Vector2.INF)
+		_check(a != Vector2.INF and el.ignite(a, 3.0), "the host lights grass at %s" % a)
+		_write_json("user://net_smoke_fire.json", {"a": [a.x, a.y]})
+		var asked := {}
+		_check(await _wait(func() -> bool:
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_fire_client.json"))
+			if d is Dictionary and d.has("b"):
+				asked.merge(d)
+				return true
+			return false, 60.0), "the client asked for fires")
+		if asked.is_empty():
+			return
+		var b := Vector2(asked.b[0], asked.b[1])
+		var far := Vector2(asked.f[0], asked.f[1])
+		_check(await _wait(func() -> bool: return _burns_near(el, b, 3.0), 8.0), "the client's fire request lit the host's grass")
+		await get_tree().create_timer(1.0).timeout
+		_check(el.fire[el.index(far)] == 0.0, "a request far from the client is refused")
+		_check(el.cells_burnt > 0 or await _wait(func() -> bool: return el.cells_burnt > 0, 30.0), "the host's fire burns out cells (%d)" % el.cells_burnt)
+		_check(await _wait(func() -> bool:
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_fire_client.json"))
+			return d is Dictionary and d.has("charred"), 40.0), "the client saw the ground char")
+		for i: int in el.burning.keys():
+			if not el.hearths.has(i):
+				el._put_out(i, true)
+		_write_json("user://net_smoke_fire.json", {"a": [a.x, a.y], "out": true})
+		print("NET_INFO [host] fire: %d cells burnt" % el.cells_burnt)
+
+	func _client_fire(r: Region) -> void:
+		var el := r.elements
+		_check(await _wait(func() -> bool: return el != null and el.ready_done, 15.0), "the client's elements are ready")
+		if el == null:
+			return
+		var a := [Vector2.INF]
+		_check(await _wait(func() -> bool:
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_fire.json"))
+			if d is Dictionary:
+				a[0] = Vector2(d.a[0], d.a[1])
+			return a[0] != Vector2.INF and _burns_near(el, a[0], 4.0), 20.0), "the host's fire burns here too")
+		var me := el.to_land(r.player.global_position)
+		var b := _dry(el, me, 4.0, 24.0, a[0])
+		var far := _dry(el, me, 50.0, 110.0, a[0])
+		_check(b != Vector2.INF and far != Vector2.INF, "found grass near and far (%s, %s from %s)" % [b, far, me])
+		if b == Vector2.INF or far == Vector2.INF:
+			return
+		_check(not Elements.ignite_at(Vector3(b.x, el.builder.height_at(b.x, b.y), b.y), 3.0) and el.fire[el.index(b)] == 0.0,
+			"a client does not light the ground itself")
+		Net.request_ignite(far, 3.0)
+		_write_json("user://net_smoke_fire_client.json", {"b": [b.x, b.y], "f": [far.x, far.y]})
+		_check(await _wait(func() -> bool: return _burns_near(el, b, 3.0), 8.0), "our fire, lit by the host, burns here")
+		_check(await _wait(func() -> bool: return el.cells_burnt > 0, 40.0), "ground burnt out on the host chars here (%d)" % el.cells_burnt)
+		_write_json("user://net_smoke_fire_client.json", {"b": [b.x, b.y], "f": [far.x, far.y], "charred": true})
+		_check(await _wait(func() -> bool:
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_fire.json"))
+			if not (d is Dictionary and d.has("out")):
+				return false
+			for i: int in el.burning:
+				if not el.hearths.has(i):
+					return false
+			return true, 30.0), "the host put it out: out here too")
+		r.player.stats.health = r.player.stats.max_health
+		el.player_burn = 0.0
+
+	func _dry(el: Elements, near: Vector2, lo: float, hi: float, away: Vector2) -> Vector2:
+		var best := Vector2.INF
+		for i in el.kind.size():
+			if el.kind[i] != Elements.LAND or el.fuel[i] < 0.8 or el.damp[i] > 0.0 or el.scorch[i] > 0.5 or el.fire[i] > 0.0:
+				continue
+			var c := el.center(i)
+			var dd := c.distance_to(near)
+			if dd < lo or dd > hi or (away != Vector2.INF and c.distance_to(away) < 30.0):
+				continue
+			if best == Vector2.INF or dd < best.distance_to(near):
+				best = c
+		return best
+
+	func _burns_near(el: Elements, p: Vector2, r: float) -> bool:
+		for i: int in el.burning:
+			if not el.hearths.has(i) and el.center(i).distance_to(p) <= r:
+				return true
+		return false
+
+	func _write_json(path: String, d: Dictionary) -> void:
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f:
+			f.store_string(JSON.stringify(d))
 
 	func _client_props(r: Region) -> void:
 		var ps := r.prop_sync
@@ -300,6 +400,7 @@ class Driver extends Node:
 		_check(tries > 0 and (not is_instance_valid(puppet) or puppet.health < hf0 or not puppet.is_alive()), "the host's snapshots show our damage")
 		_check(await _wait(func() -> bool: return Campaign.xp > xp0, 10.0), "the kill reward reached us (+%d XP)" % (Campaign.xp - xp0))
 		await _client_creatures(r)
+		await _client_fire(r)
 		await _client_props(r)
 		_check(Campaign.save_path == Net.COOP_SAVE, "co-op uses its own save")
 		Net.leave("")

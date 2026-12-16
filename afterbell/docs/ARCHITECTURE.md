@@ -165,4 +165,6 @@ Not done: weather and sky blending across a border (each land's sky and weather 
 
 The grid is drawn through an RGBA8 texture (scorch, melt, ice, crust) read by `shaders/terrain.gdshader` and `shaders/lava.gdshader`. Flames and smoke are billboard MultiMesh layers (`shaders/flame.gdshader`) with one light. `Region.ground_surface` reports ice, ash and mud for footsteps. The grid is built in slices across frames when a land is streamed in (~26–69 ms in total on the desktop test machine, depending on the land).
 
-Not done: fire is off in co-op (the grid is not synced, and a client's fire would not be authoritative). Ponds' ice is not thawed by fire.
+In co-op the host runs the grid. Every 0.5 s it sends the texture rows that changed and the burning cells (`Elements.net_delta`). A client draws what it is sent (`net_apply`): it chars the plants of cells burnt out, and steam rises where fires were put out. A client asks the host to light a fire (`Net.request_ignite`, range and rate checked); see MULTIPLAYER.md.
+
+Not done: ponds' ice is not thawed by fire.

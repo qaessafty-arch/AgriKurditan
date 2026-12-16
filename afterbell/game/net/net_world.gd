@@ -12,6 +12,7 @@ extends Node
 const SEND_HZ := 15.0
 const SNAP_HZ := 10.0
 const CLOCK_EVERY := 2.0
+const ELEMENTS_EVERY := 0.5
 const REWARD_RANGE := 45.0
 
 var region: Node
@@ -25,6 +26,7 @@ var _next_enemy := 1
 var _send_t := 0.0
 var _snap_t := 0.0
 var _clock_t := 0.0
+var _elements_t := 0.0
 var _boss_id := 0
 ## Creatures (Creature): host: net id -> the real one; client: its puppet.
 static var creature_hit_hook: Callable
@@ -98,12 +100,42 @@ func _physics_process(delta: float) -> void:
 		_snap_t = 1.0 / SNAP_HZ
 		Net.send_enemies(snapshot())
 		Net.send_creatures(creature_snapshot())
+	_elements_t -= delta
+	if _elements_t <= 0.0:
+		_elements_t = ELEMENTS_EVERY
+		_send_elements()
 	_clock_t -= delta
 	if _clock_t <= 0.0:
 		_clock_t = CLOCK_EVERY
 		var hud: HUD = region.get(&"hud")
 		Net._clock.rpc(float(Campaign.world.hour), int(Campaign.world.day), str(region.get(&"weather_override")),
 			hud.objective_label.text if hud else "")
+
+
+## Host: the fire grid to whoever arrived, then what changed to everyone.
+func _send_elements() -> void:
+	var el := Elements.current
+	if el == null or not is_instance_valid(el) or not el.ready_done or Net.peers.is_empty():
+		return
+	for id: int in Net.elements_wanted.keys():
+		if Net.peers.has(id):
+			Net.send_elements(id, region_id, el.net_full())
+	Net.elements_wanted.clear()
+	var pk := el.net_delta()
+	if not pk.is_empty():
+		Net.send_elements(0, region_id, pk)
+
+
+## Host: a client's blade, lightning or fire beast lights the ground; only
+## within reach of where that player is.
+func apply_remote_ignite(peer: int, p: Vector2, power: float, max_range: float) -> void:
+	var r: RemotePlayer = remotes.get(peer)
+	var el := Elements.current
+	if r == null or el == null or not is_instance_valid(el) or not el.ready_done:
+		return
+	if el.to_land(r.global_position).distance_to(p) > max_range:
+		return
+	el.ignite(p, power)
 
 
 # --------------------------------------------------------------------------

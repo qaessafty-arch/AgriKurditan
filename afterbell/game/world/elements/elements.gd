@@ -21,7 +21,11 @@ extends Node3D
 ## The ground's look follows through one small texture the terrain shader
 ## reads (R scorch, G snow melted, B ice); footsteps follow through
 ## ground_kind. Standing in flames burns: the player, enemies and beasts.
-## Single-player only: in co-op nothing here runs (it is not synced).
+## In co-op the host runs all of this. Twice a second it sends what
+## changed: the rows of the ground texture and the burning cells
+## (net_delta, Net.send_elements). Clients only draw what they are sent,
+## burn their own player in it, and ask the host to light a fire
+## (Net.request_ignite).
 
 const CELL := 2.0
 const TICK := 0.25
@@ -280,6 +284,10 @@ func _grid_finish() -> void:
 	ready_done = true
 	_dirty = true
 	_upload()
+	_net_base = _img.get_data()     # the land as built, the same on every machine
+	_net_sent = _net_base
+	if Net.is_client():
+		Net.request_elements()      # the fire as the host has it now
 
 
 func _threshold(i: int, wet: float) -> float:
@@ -315,10 +323,13 @@ func to_land(pos: Vector3) -> Vector2:
 
 
 func ignite(p: Vector2, power := 1.0) -> bool:
-	if Net.active():
-		return false
 	var i := index(p)
 	if i < 0 or kind[i] != LAND or fuel[i] <= 0.05 or fire[i] > 0.0:
+		return false
+	if Net.is_client():
+		# the host's fire: ask, and draw it when the host's grid comes back
+		if scorch[i] < 0.999:
+			Net.request_ignite(p, power)
 		return false
 	heat[i] += power * 2.0
 	if heat[i] < _threshold(i, Weather.wetness):
@@ -386,8 +397,6 @@ func _steam(p: Vector2, big := false) -> void:
 # the step
 
 func _physics_process(delta: float) -> void:
-	if Net.active():
-		return
 	if not _build.is_empty():
 		_build.pop_front().call()    # still reading the land, a slice a frame
 		return
@@ -396,7 +405,20 @@ func _physics_process(delta: float) -> void:
 	if _acc < TICK:
 		return
 	_acc -= TICK
-	step(TICK)
+	if Net.is_client():
+		_client_step(TICK)
+	else:
+		step(TICK)
+
+
+## A co-op client: the host steps the fire; here it only burns our own
+## player and is drawn.
+func _client_step(dt: float) -> void:
+	_hurt(dt)
+	_draw_fire()
+	_upload_cd -= dt
+	if _dirty and _upload_cd <= 0.0:
+		_upload()
 
 
 ## One step of the simulation, `dt` seconds of it (tests call this).
@@ -588,9 +610,13 @@ func _hurt(dt: float) -> void:
 		if player_burn > 0.0:
 			player_burn -= dt
 			p.stats.damage(BURN_DPS * dt * maxf(f, 0.5), true)
+	if Net.is_client():
+		return    # the host's flames burn the host's enemies and beasts
 	for e: Node in get_tree().get_nodes_in_group(&"combatant"):
 		if e == p or not (e is Node3D) or not e.has_method("take_hit"):
 			continue
+		if e.is_in_group(&"net_player"):
+			continue  # each player burns on their own machine
 		var i := index(to_land((e as Node3D).global_position))
 		if i >= 0 and fire[i] > 0.3 and not hearths.has(i):
 			# no source: flames are nobody's blow, nothing turns to chase them
@@ -753,3 +779,116 @@ func ground_kind(pos: Vector3) -> StringName:
 
 func burning_count() -> int:
 	return burning.size() - hearths.size()
+
+
+# --------------------------------------------------------------------------
+# co-op: the host's fire, sent to the clients
+
+var _net_base := PackedByteArray()    # the ground texture as built
+var _net_sent := PackedByteArray()    # ... as last sent to everyone
+var _net_fires := PackedByteArray()
+
+
+## Host: what changed since the last call, as [rows (zstd), raw size,
+## fires], or [] when nothing did.
+func net_delta() -> Array:
+	if _dirty:
+		_upload()
+	var rows := _rows_unlike(_net_sent)
+	var fires := _fire_bytes()
+	if rows.is_empty() and fires == _net_fires:
+		return []
+	_net_sent = _img.get_data()
+	_net_fires = fires
+	return _net_pack(rows, fires)
+
+
+## Host: everything that differs from the land as built, for a client
+## arriving (or catching up).
+func net_full() -> Array:
+	if _dirty:
+		_upload()
+	return _net_pack(_rows_unlike(_net_base), _fire_bytes())
+
+
+func _net_pack(rows: PackedByteArray, fires: PackedByteArray) -> Array:
+	return [rows.compress(FileAccess.COMPRESSION_ZSTD), rows.size(), fires]
+
+
+## The texture's rows unlike `ref`: [u16 row, n RGBA8 pixels] each.
+func _rows_unlike(ref: PackedByteArray) -> PackedByteArray:
+	var data := _img.get_data()
+	var w := n * 4
+	var out := PackedByteArray()
+	var head := PackedByteArray()
+	head.resize(2)
+	for z in n:
+		var row := data.slice(z * w, (z + 1) * w)
+		if ref.size() == data.size() and row == ref.slice(z * w, (z + 1) * w):
+			continue
+		head.encode_u16(0, z)
+		out.append_array(head)
+		out.append_array(row)
+	return out
+
+
+## Every burning cell: [u16 cell, u8 strength] each.
+func _fire_bytes() -> PackedByteArray:
+	var b := PackedByteArray()
+	b.resize(burning.size() * 3)
+	var o := 0
+	for i: int in burning:
+		b.encode_u16(o, i)
+		b[o + 2] = clampi(ceili(fire[i] * 255.0), 1, 255)
+		o += 3
+	return b
+
+
+## Client: the host's grid. The ground rows are taken as sent; the cells
+## burning are exactly the ones listed. Burnt-out cells char their plants,
+## put-out ones steam, and newly crusted lava hisses.
+func net_apply(land: String, rows_z: PackedByteArray, raw: int, fires: PackedByteArray) -> void:
+	if not ready_done or land != str(region.get(&"region_id")) or n * n > 65536:
+		return
+	var w := n * 4
+	if raw < 0 or raw > n * (w + 2) or raw % (w + 2) != 0 or fires.size() % 3 != 0:
+		return
+	var rows := rows_z.decompress(raw, FileAccess.COMPRESSION_ZSTD) if raw > 0 else PackedByteArray()
+	if rows.size() != raw:
+		return
+	var hiss := -1
+	for o in range(0, raw, w + 2):
+		var z := rows.decode_u16(o)
+		if z >= n:
+			continue
+		for x in n:
+			var i := z * n + x
+			var b := o + 2 + x * 4
+			var sc := rows[b] / 255.0
+			if sc >= 0.999 and scorch[i] < 0.999 and kind[i] == LAND:
+				cells_burnt += 1       # burnt out on the host
+				_char_plants(i)
+			scorch[i] = sc
+			melt[i] = rows[b + 1] / 255.0
+			ice[i] = rows[b + 2] / 255.0
+			if kind[i] == LAVA:
+				var c := rows[b + 3] / 255.0
+				if c > crust[i] + 0.3:
+					hiss = i
+				crust[i] = c
+	if hiss >= 0:
+		_steam(center(hiss), true)
+	var now := {}
+	for o in range(0, fires.size(), 3):
+		var i := fires.decode_u16(o)
+		if i >= fire.size():
+			continue
+		now[i] = true
+		fire[i] = fires[o + 2] / 255.0
+	for i: int in burning:
+		if not now.has(i):
+			fire[i] = 0.0
+			if scorch[i] < 0.999:
+				_steam(center(i))      # put out, not burnt out
+	burning = now
+	_dirty = true

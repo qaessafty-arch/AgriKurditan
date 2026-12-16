@@ -294,3 +294,54 @@ func test_lava_burns_lights_and_water_crusts_it_in_steam() -> void:
 	assert_false(el.molten_at(c), "rain crusts it")
 	assert_true(el.steam_puffs > steam0, "hissing as it does")
 	assert_true(el._img.get_pixelv(Vector2i(x % el.n, x / el.n)).a > 0.9, "the crust shows on the lava")
+
+
+## Co-op: what the host sends rebuilds its fire on a fresh copy of the land.
+func test_coop_the_hosts_fire_arrives_whole_on_a_fresh_land() -> void:
+	var el := await _load("greywood")
+	el.net_delta()    # the first one carries the hearth
+	assert_true(el.net_delta().is_empty(), "nothing changed: nothing sent")
+	var at := _grass(el, Vector2(30, 30))
+	assert_true(el.ignite(at, 1.0), "the host lights a fire")
+	_run(el, 25.0)
+	assert_true(el.cells_burnt > 0 and el.burning.size() > 1, "some has burnt out, some still burns")
+	var d := el.net_delta()
+	assert_false(d.is_empty(), "a delta goes out")
+	assert_true(el.net_delta().is_empty(), "and only once")
+	var full := el.net_full()
+	assert_true(int(full[1]) < el.n * (el.n * 4 + 2), "only the changed rows travel (%d bytes raw, %d zstd)" % [int(full[1]), (full[0] as PackedByteArray).size()])
+	var scorch := el.scorch.duplicate()
+	var fires := {}
+	for i: int in el.burning:
+		fires[i] = el.fire[i]
+	var burnt := el.cells_burnt
+	# the client: the same land, freshly built
+	rg.queue_free()
+	await frames(2)
+	var cl := await _load("greywood")
+	assert_eq(cl.cells_burnt, 0, "a fresh land has burnt nothing")
+	cl.net_apply("hushwood", full[0], full[1], full[2])
+	assert_eq(cl.burning.size(), 1, "a packet for another land is ignored (only the hearth burns)")
+	cl.net_apply("greywood", full[0], full[1], full[2])
+	var same := 0
+	for i in scorch.size():
+		if absf(cl.scorch[i] - scorch[i]) <= 1.0 / 255.0 + 0.0001:
+			same += 1
+	assert_eq(same, scorch.size(), "the scorched ground matches the host's")
+	assert_eq(cl.burning.size(), fires.size(), "the same cells burn")
+	var close := 0
+	for i: int in fires:
+		if cl.burning.has(i) and absf(cl.fire[i] - fires[i]) < 0.01:
+			close += 1
+	assert_eq(close, fires.size(), "at the same strength")
+	assert_eq(cl.cells_burnt, burnt, "the burnt-out cells char their plants here too")
+	# a malformed packet changes nothing
+	cl.net_apply("greywood", PackedByteArray([1, 2, 3]), 999999, PackedByteArray([1]))
+	assert_eq(cl.burning.size(), fires.size(), "a malformed packet is dropped")
+	# put out on the host: steam here, and the cell no longer burns
+	var steam0 := cl.steam_puffs
+	var empty := cl._net_pack(PackedByteArray(), PackedByteArray())
+	cl._steam_cd = 0.0
+	cl.net_apply("greywood", empty[0], empty[1], empty[2])
+	assert_eq(cl.burning.size(), 0, "nothing listed: nothing burns")
+	assert_true(cl.steam_puffs > steam0, "the fires the host put out hiss here")

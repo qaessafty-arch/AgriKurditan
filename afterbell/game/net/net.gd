@@ -23,11 +23,13 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 3                 # bump when any message changes
+const PROTOCOL := 4                 # bump when any message changes
 const COOP_SAVE := "user://afterbell_coop.json"
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
 const HIT_RANGE := 14.0             # how far a client may be from what it hits
 const HITS_PER_SECOND := 10
+const IGNITE_RANGE := 30.0         # how far from itself a client may light a fire (lightning reaches)
+const IGNITES_PER_SECOND := 8
 const NAME_MAX := 16
 
 enum Mode { OFFLINE, HOST, CLIENT }
@@ -100,6 +102,7 @@ func host(port := PORT) -> Error:
 	mode = Mode.HOST
 	_port = port
 	peers.clear()
+	elements_wanted.clear()
 	_use_coop_save()
 	_set_status("Hosting  ·  code %s" % join_code())
 	session_started.emit(true)
@@ -146,6 +149,7 @@ func leave(reason := "You left the session") -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	mode = Mode.OFFLINE
 	peers.clear()
+	elements_wanted.clear()
 	world = null
 	region_id = ""
 	_closing = false
@@ -260,7 +264,7 @@ static func _sanitize(p: Variant) -> Dictionary:
 	var d: Dictionary = p if p is Dictionary else {}
 	return {"name": clean_name(str(d.get("name", ""))), "level": clampi(int(d.get("level", 1)), 1, 99),
 		"outfit": clampi(int(d.get("outfit", 0)), 0, 3), "pos": Vector3.ZERO, "yaw": 0.0, "health": 1.0,
-		"region": "", "hits": []}
+		"region": "", "hits": [], "ignites": []}
 
 
 func public_roster() -> Dictionary:
@@ -659,3 +663,61 @@ func _request_creature_hit(id: int, amount: float, kind: int, point: Vector3) ->
 	hits.append(now)
 	world.call(&"apply_creature_hit", peer, id, clampf(amount, 0.0, hit_cap(int(p.level), kind)),
 		clampi(kind, 0, Hit.Kind.size() - 1), point, HIT_RANGE)
+
+
+# --------------------------------------------------------------------------
+# fire and the elements (Elements): the host runs them, clients draw them
+
+## Peers that asked for the whole fire state before the host's was ready.
+var elements_wanted := {}
+
+
+## Client → host: light the ground at `p` (land XZ) with `power`.
+func request_ignite(p: Vector2, power: float) -> void:
+	_request_ignite.rpc_id(1, p, power)
+
+
+## Rate limited, power clamped, and only near the one asking.
+@rpc("any_peer", "reliable")
+func _request_ignite(p: Vector2, power: float) -> void:
+	if not is_host() or world == null:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if not peers.has(id) or not (is_finite(p.x) and is_finite(p.y) and is_finite(power)):
+		return
+	var now := Time.get_ticks_msec()
+	var ig: Array = peers[id].ignites
+	while not ig.is_empty() and now - int(ig[0]) > 1000:
+		ig.pop_front()
+	if ig.size() >= IGNITES_PER_SECOND:
+		return
+	ig.append(now)
+	world.call(&"apply_remote_ignite", id, p, clampf(power, 0.0, 3.0), IGNITE_RANGE)
+
+
+## Client → host: the whole fire state, please (on arrival).
+func request_elements() -> void:
+	_request_elements.rpc_id(1)
+
+
+@rpc("any_peer", "reliable")
+func _request_elements() -> void:
+	if not is_host():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if peers.has(id):
+		elements_wanted[id] = true    # NetWorld sends it once the host's grid is ready
+
+
+## Host → one peer (`to` > 0) or everyone: the fire grid (Elements.net_delta / net_full).
+func send_elements(to: int, land: String, pk: Array) -> void:
+	if to > 0:
+		_elements.rpc_id(to, land, pk[0], pk[1], pk[2])
+	else:
+		_elements.rpc(land, pk[0], pk[1], pk[2])
+
+
+@rpc("authority", "reliable")
+func _elements(land: String, rows: PackedByteArray, raw: int, fires: PackedByteArray) -> void:
+	if is_client() and Elements.current and is_instance_valid(Elements.current):
+		Elements.current.net_apply(land, rows, raw, fires)
