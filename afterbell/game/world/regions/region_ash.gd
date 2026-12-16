@@ -57,6 +57,16 @@ const DATA := {
 		"field_shrine": {"center": Vector2(-34, 18), "radius": 4.0},
 	},
 	"shrines": ["cinder_shrine", "field_shrine"],
+	# the crown vault dungeon (M2.5; scenes/region/ash_vault.gd): built away
+	# from the island and reached through the door in the vault mound
+	"vault": {"area": "crown_vault", "origin": Vector3(0, 40, 240), "requires": "q_ash_crown", "quest": "q_ash_vault",
+		"boss": {"name": "The Ash King", "title": "Who Rang the Afterbell", "base": "cinder_knight", "color": "ff7a2a",
+			"scale": 2.1, "health": 1500.0, "patterns": ["combo", "slam", "volley"]},
+		"intro": [["The Ash King", "Ten years I have held the fire in this room. Ten years, so it would not leave."],
+			["The Ash King", "You carry my seal. Then you came to take my crown, or to take my place. Either way, come."]],
+		"hoard": {"salve": 2, "coal": 3},
+		"inscription": [["", "Letters cut deep and filled with soot: HE ROSE WITH THE SUN, RULED AT ITS HEIGHT, AND BURNED WHEN IT SET."],
+			["", "Three levers wait along the walls, each marked with a sun."]]},
 	"camps": [
 		{"area": "ember_fields", "kinds": ["ash_hound", "ash_hound", "ash_hound", "ash_hound"], "respawn_hours": 6.0},
 		{"area": "broken_keep", "kinds": ["cinder_knight", "grunt", "grunt"], "respawn_hours": 10.0},

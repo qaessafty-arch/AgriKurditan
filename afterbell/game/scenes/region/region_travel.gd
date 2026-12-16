@@ -41,6 +41,8 @@ func blocked_reason() -> String:
 		return "Not now"
 	if p.traversal.busy():
 		return "Not while swimming or climbing"
+	if region.vault and region.vault.inside:
+		return "Leave the vault first"
 	var dir := CombatDirector.find(get_tree())
 	if dir and dir.attackers() > 0:
 		return "Not while enemies are on you"

@@ -68,6 +68,7 @@ var _life_tick := 0.0
 var nav: NavigationRegion3D
 var wayfinder: RegionTravel        # discovery, shrines, fast travel
 var features: RegionFeatures       # gather spots, clues, digs, cisterns, climbs, caches
+var vault: AshVault                # the region's dungeon, if it has one (M2.5)
 var _talking := false
 var _loot_rng := RandomNumberGenerator.new()
 var _timefx_until := 0
@@ -117,6 +118,9 @@ func _ready() -> void:
 	features.name = "Features"
 	add_child(features)
 	features.setup(self)
+	if data.has("vault"):
+		vault = AshVault.new().setup(self)
+		add_child(vault)
 
 	player = Player.new()
 	player.name = "Player"
@@ -286,6 +290,8 @@ func _apply_time(force := false) -> void:
 			else:
 				n.set_hour(h)
 		_update_camps()
+	if vault and vault.inside:
+		vault.light_interior(_env, _sun, _rain)
 	hud.shard_label.text = "Day %d  ·  %s  ·  %s" % [day(), WorldClock.label(h), _weather.capitalize()]
 
 
@@ -1401,6 +1407,8 @@ func _physics_process(_delta: float) -> void:
 	var st: Dictionary = data.settlement
 	var pv := Vector2(player.global_position.x, player.global_position.z)
 	player.titan.restricted = "Not in the village" if pv.distance_to(st.center) < float(st.radius) + 4.0 else ""
+	if vault and vault.inside:
+		player.titan.restricted = "Not in the vault"
 
 
 # --------------------------------------------------------------------------
@@ -1426,6 +1434,8 @@ func shot_setup(args: Dictionary) -> void:
 		# which way the player faces, in the same degrees as --yaw
 		var fa := deg_to_rad(float(args["face"]))
 		player.facing = Vector3(-sin(fa), 0, -cos(fa))
+	if args.has("vault") and vault:
+		vault.shot(str(args.vault))
 	if args.has("downed"):
 		# the death fall, held (the scene's revive is not run)
 		player.dead = true

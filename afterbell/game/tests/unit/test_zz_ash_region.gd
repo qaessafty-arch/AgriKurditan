@@ -42,7 +42,9 @@ func test_data_is_consistent() -> void:
 	for g: Array in d.gather:
 		assert_eq(String(Satchel.item(str(g[1])).get("kind", "")), "material", "%s gathers a material" % g[0])
 	var ash_ids := QuestDB.in_region("ash")
-	assert_eq(ash_ids.size(), 5, "one main quest and four side quests")
+	assert_eq(ash_ids.size(), 6, "two main quests (the seal, the vault) and four side quests")
+	# the vault's own steps: its lever gate and its king (scenes/region/ash_vault.gd)
+	var vault_steps := {"examine": "vault_gate", "kill": "ash_king"}
 	var mains := 0
 	for qid: String in ash_ids:
 		var q := QuestDB.quest(qid)
@@ -50,6 +52,8 @@ func test_data_is_consistent() -> void:
 		assert_true(d.npcs.has(str(q.giver)), "%s giver lives in Ash" % qid)
 		assert_false(QuestDB.lines(qid, "offer").is_empty(), "%s has an offer" % qid)
 		for s: Dictionary in q.steps:
+			if vault_steps.get(str(s.type), "") == str(s.target):
+				continue
 			match str(s.type):
 				"talk", "choose":
 					assert_true(d.npcs.has(str(s.target)), "%s talks to a villager" % qid)
@@ -68,7 +72,7 @@ func test_data_is_consistent() -> void:
 					assert_true(dig_targets.has(str(s.target)), "%s has a dig spot" % qid)
 				_:
 					assert_true(false, "%s unknown step %s" % [qid, s.type])
-	assert_eq(mains, 1)
+	assert_eq(mains, 2)
 	for k: String in ["ash_hound", "cinder_knight", "ember_wisp"]:
 		assert_true(BestiaryDB.FOES.has(k), "%s in the bestiary" % k)
 

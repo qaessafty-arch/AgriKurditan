@@ -18,6 +18,15 @@ const QUESTS := {
 		],
 		"rewards": {"xp": 260, "essence": 20, "item": "rare"},
 		"outcomes": {"pip": {"xp": 300, "essence": 10, "item": "epic"}}},
+	"q_ash_vault": {"region": "ash", "title": "The Crown Vault", "giver": "aldric", "main": true, "requires": "q_ash_crown",
+		"summary": "With the royal seal, the crown vault in the north-west will open. Whatever the king left in it is still awake.",
+		"steps": [
+			{"type": "reach", "target": "crown_vault", "count": 1, "text": "Open the crown vault in the north-west"},
+			{"type": "examine", "target": "vault_gate", "count": 1, "text": "Open the sealed gate in the hall of levers"},
+			{"type": "kill", "target": "ash_king", "count": 1, "text": "Face what waits on the throne"},
+			{"type": "talk", "target": "aldric", "count": 1, "text": "Tell Aldric what you found in the vault"},
+		],
+		"rewards": {"xp": 420, "essence": 40, "item": "epic"}},
 	"q_ash_hounds": {"region": "ash", "title": "Hot Ground", "giver": "bryn",
 		"summary": "Ash hounds run the ember fields and Bryn cannot reach her grain.",
 		"steps": [
@@ -67,6 +76,13 @@ const LINES := {
 				{"id": "pip", "text": "Give the seal to Pip", "effects": {"decide": ["q_ash_crown", "pip"], "flag": "ash_seal_pip"},
 					"then": [["Pip", "...It is warm."], ["Aldric", "You know, then. I hoped no one would. He is the king's son. Keep him alive, stranger, and the vault will open for him."]]}]}],
 		"complete": [["Aldric", "Take this. It was the captain's, and the captain will not need it. The crown vault is waiting, in the north-west."]],
+	},
+	"q_ash_vault": {
+		"offer": [["Aldric", "The seal is the key. Not a metaphor: the vault door has a hollow the exact shape of it."],
+			["Aldric", "The king went into the vault the night of the fire and did not come out. If you go, go armed. If he is still there, he is not the king any more."]],
+		"remind": [["Aldric", "North-west, the mound with the ember lintel. The seal opens it."]],
+		"complete": [["Aldric", "...So he rang the bell, and then he sat on his throne and burned for ten years so the fire would not leave the vault."],
+			["Aldric", "And you let him stop. Thank you. Take this. It was meant for whoever finished his reign."]],
 	},
 	"q_ash_hounds": {
 		"offer": [["Bryn", "Hounds in my fields. Grey, hot, hungry. They like the ground warm and so do I."],
