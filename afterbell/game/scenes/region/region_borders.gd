@@ -80,6 +80,10 @@ func _physics_process(delta: float) -> void:
 	var p: Player = region.player if region else null
 	if p == null or crossing:
 		return
+	# underground (the Ash vault's halls lie past the western border) the
+	# borders of the land above do not apply
+	if region.vault and region.vault.inside:
+		return
 	var here := Vector2(p.global_position.x, p.global_position.z)
 	var to := Continent.across(region.region_id, here)
 	if to == "":

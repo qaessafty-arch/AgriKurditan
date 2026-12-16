@@ -44,6 +44,8 @@ func wanted() -> String:
 	var p: Player = region.player
 	if p == null or not Continent.has(region.region_id):
 		return ""
+	if region.vault and region.vault.inside:
+		return ""   # underground: the land beyond is not in view
 	var here := Vector2(p.global_position.x, p.global_position.z)
 	var best := ""
 	var bd := START

@@ -139,8 +139,11 @@ const ECHO := {
 }
 
 
+## A land's data: a realm's from REGIONS, a wild tile's from WildLands.
 static func region(id: String) -> Dictionary:
-	return REGIONS.get(id, {})
+	if REGIONS.has(id):
+		return REGIONS[id]
+	return WildLands.data(id)
 
 
 static func is_unlocked(id: String) -> bool:

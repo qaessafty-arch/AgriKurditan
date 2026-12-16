@@ -47,8 +47,9 @@ func test_every_realm_is_on_the_continent_and_linked() -> void:
 			if not seen.has(n):
 				seen[n] = true
 				todo.append(n)
-	assert_eq(seen.size(), RegionData.REGIONS.size(), "one connected land (%s)" % str(seen.keys()))
-	assert_eq(Continent.across("ash", Vector2(0, -81)), "frost", "north of Ash is the Frostmarch")
+	assert_eq(seen.size(), Continent.OFFSET.size(), "one connected land (%s)" % str(seen.keys()))
+	assert_eq(Continent.across("ash", Vector2(0, -81)), "greywood", "north of Ash is the Greywood")
+	assert_eq(Continent.across("whitepine", Vector2(0, -81)), "frost", "and the Frostmarch past the Whitepine Reach")
 	assert_eq(Continent.across("ash", Vector2(0, -70)), "", "but not yet")
 	assert_eq(Continent.across("ash", Vector2(81, 0)), "", "east of Ash is open sea")
 
@@ -85,7 +86,9 @@ func test_the_other_lands_are_drawn_where_they_lie() -> void:
 	Campaign.unlocked_chapter = 3
 	await _load("ash")
 	var far := rg.builder.far_lands
-	assert_eq(far.size(), Continent.OFFSET.size() - 1, "every other land is in view")
+	var near := Continent.OFFSET.keys().filter(func(id: String) -> bool:
+		return id != "ash" and Continent.tiles_apart(id, "ash") <= 2)
+	assert_eq(far.size(), near.size(), "every land within two tiles is in view")
 	for mi: MeshInstance3D in far:
 		var id := mi.name.trim_prefix("FarLand_")
 		var at := Continent.offset(id) - Continent.offset("ash")
@@ -99,7 +102,7 @@ func test_the_other_lands_are_drawn_where_they_lie() -> void:
 
 func test_walking_over_a_border_streams_the_next_land_in_without_a_reload() -> void:
 	Campaign.unlocked_chapter = 3
-	await _load("ash")
+	await _load("whitepine")
 	var scene := rg
 	var road := 22.0
 	var p := rg.player
@@ -141,11 +144,11 @@ func test_walking_over_a_border_streams_the_next_land_in_without_a_reload() -> v
 	assert_between(p.global_position.z, 78.5, 80.0, "just inside its southern border: no jump")
 	assert_near(rg.rig.yaw, 0.3, 0.001, "looking the same way")
 	assert_true(rg.npcs.size() > 0, "its villagers are about")
-	assert_true(rg.npcs.values().all(func(n: NPC) -> bool: return n.get_parent() == rg.land), "its villagers, not Ash's")
-	assert_eq(rg.streamer.id, "ash", "Ash stays built behind us")
-	assert_true(rg.streamer.ready_for("ash"), "ready to walk back into")
-	assert_false(rg.builder.far_lands.filter(func(m: MeshInstance3D) -> bool: return m.name == "FarLand_ash")[0].visible,
-		"Ash shows as the real land, not its far mesh")
+	assert_true(rg.npcs.values().all(func(n: NPC) -> bool: return n.get_parent() == rg.land), "its villagers, in its land")
+	assert_eq(rg.streamer.id, "whitepine", "the Reach stays built behind us")
+	assert_true(rg.streamer.ready_for("whitepine"), "ready to walk back into")
+	assert_false(rg.builder.far_lands.filter(func(m: MeshInstance3D) -> bool: return m.name == "FarLand_whitepine")[0].visible,
+		"the Reach shows as the real land, not its far mesh")
 	assert_true(rg.borders != null and rg.ocean != null, "the Frostmarch's borders and sea are set up")
 	# and back again, at once
 	p.global_position = Vector3(road, rg.builder.height_at(road, 79.5) + 0.3, 79.5)
@@ -153,18 +156,25 @@ func test_walking_over_a_border_streams_the_next_land_in_without_a_reload() -> v
 	p.global_position.z = 80.6
 	for i in 30:
 		await physics_frames(1)
-		if rg.region_id == "ash" and not rg.switching:
+		if rg.region_id == "whitepine" and not rg.switching:
 			break
-	assert_eq(rg.region_id, "ash", "back in Ash, still no reload")
-	assert_between(p.global_position.z, -80.0, -78.5, "just inside Ash's northern border")
+	assert_eq(rg.region_id, "whitepine", "back in the Reach, still no reload")
+	assert_between(p.global_position.z, -80.0, -78.5, "just inside the Reach's northern border")
 
 
 func test_a_sealed_land_is_warded_and_its_border_holds() -> void:
 	Campaign.unlocked_chapter = 1
 	await _load("ash")
+	assert_true(rg.borders.wards.is_empty(), "the wilds round Ash are open from the start")
+	rg.queue_free()
+	await frames(2)
+	await _load("fading_fen")
+	assert_true(rg.borders.wards.has("echo"), "the Echo pass is warded at the fen's far side (chapter 2)")
+	assert_false(rg.borders.wards.has("hushwood"), "the way back is open")
+	rg.queue_free()
+	await frames(2)
+	await _load("sunheath")
 	assert_true(rg.borders.wards.has("greece"), "the Aegean pass is warded (chapter 3)")
-	assert_true(rg.borders.wards.has("echo"), "and the Echo pass (chapter 2)")
-	assert_false(rg.borders.wards.has("frost"), "the Frostmarch is open")
 	# the ward stands across the road
 	var w: MeshInstance3D = rg.borders.wards["greece"]
 	assert_near(w.global_position.x, 46.0, 0.5, "on the road")
@@ -219,4 +229,4 @@ func test_nearing_a_border_names_the_land_ahead() -> void:
 	await _load("ash")
 	rg.player.global_position = Vector3(22, rg.builder.height_at(22, -66) + 0.2, -66)
 	await physics_frames(2)
-	assert_eq(rg.borders._heralded, "frost", "the Frostmarch is named ahead")
+	assert_eq(rg.borders._heralded, "greywood", "the Greywood is named ahead")

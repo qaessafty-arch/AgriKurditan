@@ -7,9 +7,10 @@ extends RefCounted
 ## raised neck of land with a road, straight across the shared border, at
 ## the same height on both sides so the two lands meet.
 ##
-## Only the land you stand in is fully loaded; the others are drawn as
-## far terrain (RegionBuilder._far_lands). Walking over a border hands
-## you to the next land (RegionBorders). The waystones stay, as fast travel.
+## The land you stand in is fully loaded and the nearest neighbour is
+## streamed in as you near its border (RegionStreamer); the rest are drawn
+## as far terrain (RegionBuilder._far_lands). The waystones stay, as fast
+## travel.
 
 const TILE := 160.0
 const HALF := TILE * 0.5
@@ -20,21 +21,37 @@ const PASS_HALF := 8.0
 ## How far in from the coast a pass starts (it begins on solid land).
 const PASS_INLAND := 22.0
 
-## Realm -> centre on the continent (X east, Y = Z south; north is -Z).
+## Land -> centre on the continent (X east, Y = Z south; north is -Z).
+## Between the Kingdom of Ash and each other realm lie two tiles of
+## wilderness (WildLands), so a road north to the Frostmarch crosses the
+## Greywood and the Whitepine Reach first.
 const OFFSET := {
 	"ash": Vector2(0, 0),
-	"frost": Vector2(0, -TILE),
-	"echo": Vector2(-TILE, 0),
-	"greece": Vector2(0, TILE),
+	"greywood": Vector2(0, -TILE),
+	"whitepine": Vector2(0, -TILE * 2.0),
+	"frost": Vector2(0, -TILE * 3.0),
+	"hushwood": Vector2(-TILE, 0),
+	"fading_fen": Vector2(-TILE * 2.0, 0),
+	"echo": Vector2(-TILE * 3.0, 0),
+	"oakhills": Vector2(0, TILE),
+	"sunheath": Vector2(0, TILE * 2.0),
+	"greece": Vector2(0, TILE * 3.0),
 }
 
-## One pass per shared border: the two realms and the cross-coordinate of
+## One pass per shared border: the two lands and the cross-coordinate of
 ## its road (X for a north-south border, Z for an east-west one), chosen to
-## miss every named area on both sides.
+## miss every named area on both sides. Each realm keeps the crossing it
+## always had; the roads wander between the wilds.
 const PASSES := [
-	{"a": "ash", "b": "frost", "at": 22.0},
-	{"a": "ash", "b": "echo", "at": -18.0},
-	{"a": "ash", "b": "greece", "at": 46.0},
+	{"a": "ash", "b": "greywood", "at": 22.0},
+	{"a": "greywood", "b": "whitepine", "at": -16.0},
+	{"a": "whitepine", "b": "frost", "at": 22.0},
+	{"a": "ash", "b": "hushwood", "at": -18.0},
+	{"a": "hushwood", "b": "fading_fen", "at": 14.0},
+	{"a": "fading_fen", "b": "echo", "at": -18.0},
+	{"a": "ash", "b": "oakhills", "at": 46.0},
+	{"a": "oakhills", "b": "sunheath", "at": -10.0},
+	{"a": "sunheath", "b": "greece", "at": 46.0},
 ]
 
 
@@ -51,7 +68,18 @@ static func id_of(data: Dictionary) -> String:
 	for id: String in RegionData.REGIONS:
 		if RegionData.REGIONS[id] == data:
 			return id
-	return ""
+	return WildLands.id_of(data)
+
+
+## True for a tile of wilderness (no village), false for a realm.
+static func is_wild(id: String) -> bool:
+	return WildLands.DEFS.has(id)
+
+
+## Tiles between two lands (0 for neighbours), on the continent grid.
+static func tiles_apart(a: String, b: String) -> int:
+	var d := (offset(a) - offset(b)) / TILE
+	return int(roundf(absf(d.x) + absf(d.y)))
 
 
 ## A point in realm `from`'s coordinates, in realm `to`'s.

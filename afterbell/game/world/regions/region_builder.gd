@@ -245,7 +245,7 @@ func _step_landmarks() -> void:
 			_tide_steps(_kit)
 			_crystals(_kit)
 		"wild":
-			pass
+			WildKit.build(self, _kit)
 		_:
 			_temple(_kit, data.temple)
 			_forge(_kit, data.forge)
@@ -526,7 +526,8 @@ func _far_lands() -> void:
 	far_material = ShaderMaterial.new()
 	far_material.shader = preload("res://shaders/far_land.gdshader")
 	for id: String in Continent.OFFSET:
-		if id == region_id:
+		# beyond two tiles a land is lost in the haze; not drawn at all
+		if id == region_id or Continent.tiles_apart(id, region_id) > 2:
 			continue
 		if not _far_mesh_cache.has(id):
 			_far_mesh_cache[id] = RegionBuilder.new(RegionData.region(id)).far_mesh()
@@ -837,6 +838,20 @@ func _paths(kit: MeshKit) -> void:
 			continue
 		paths.append(pts)
 		_path_strip(kit, pts, 1.1)
+	# A wild tile's roads run from its waycamp to each pass.
+	if data.get("roads_to_passes", false):
+		for ps: Dictionary in passes:
+			var a: Vector2 = c0 + (ps.from as Vector2).normalized() * (float(st.radius) + 0.5)
+			var b: Vector2 = ps.from
+			var dir := (b - a).normalized()
+			var mid := (a + b) * 0.5 + Vector2(-dir.y, dir.x) * rng.randf_range(-0.15, 0.15) * a.distance_to(b)
+			var pts := PackedVector2Array()
+			var n := int(a.distance_to(b) / 1.5) + 1
+			for i in n + 1:
+				var t := float(i) / n
+				pts.append(a.lerp(mid, t).lerp(mid.lerp(b, t), t))
+			paths.append(pts)
+			_path_strip(kit, pts, 1.6)
 	# The pass roads, wider, from inland out to the border; the land on the
 	# other side carries the same road on.
 	for ps: Dictionary in passes:
@@ -1113,11 +1128,13 @@ var foliage_xforms := {}
 func _vegetation() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(data.seed) * 31 + 101
-	var echo := str(data.get("kit", "greece")) in ["echo", "ash"]   # dead trees, no olives
-	var ash := str(data.get("kit", "greece")) == "ash"
+	# what grows follows the kit, or a wild tile's own flora (WildLands)
+	var flora := str(data.get("flora", data.get("kit", "greece")))
+	var echo := flora in ["echo", "ash", "fen"]   # dead trees, no olives
+	var ash := flora == "ash"
 	# Frostmarch: snow-laden pines, a few dead trees, rocks and bare scrub;
 	# no flowers, and only wisps of dry grass poking through.
-	var frost := str(data.get("kit", "greece")) == "frost"
+	var frost := flora in ["frost", "pine"]
 	var q: float = Settings.quality_value(0.5, 1.0, 1.5)
 	var ir: float = data.island_radius
 	var blocked: Array = []
@@ -1174,7 +1191,12 @@ func _vegetation() -> void:
 	# still live, in autumn colour. burned() says where the fire went.
 	var burned := func(p: Vector2) -> bool: return is_burned(p)
 	var autumn := [Color(1.0, 0.6, 0.34), Color(1.0, 0.8, 0.44), Color(0.92, 0.46, 0.3), Color(0.86, 0.92, 0.56), Color(1.0, 0.7, 0.4)]
-	for p: Vector2 in sample.call(int((95 if frost else 70) * q), 2.0, 6.0 if frost else 7.0, taken):
+	var tree_count := int(data.get("trees", 95 if frost else 70))
+	var spacing := 6.0 if frost else 7.0
+	if flora == "wood":   # wild forest: close-set, mixed broadleaf
+		tree_kinds = ["CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5", "TwistedTree_1"]
+		spacing = 4.6
+	for p: Vector2 in sample.call(int(tree_count * q), 2.0, spacing, taken):
 		var k: String = tree_kinds[rng.randi() % tree_kinds.size()]
 		var s := rng.randf_range(0.75, 1.15)
 		var c := Color(1, 1, 1).lerp(Color(0.86, 0.95, 0.8), rng.randf())
@@ -1406,6 +1428,17 @@ func _lamps() -> void:
 	_lamp_mat = DimensionBuilder._glow(lamp_c, 0.0)
 	var st: Dictionary = data.settlement
 	var posts: Array = data.get("dressing", {}).get("lamps", [])
+	if str(data.get("kit", "")) == "wild":
+		# no lamp posts in the wilds: the waycamp's fire is the light
+		var fire := OmniLight3D.new()
+		fire.name = "CampfireLight"
+		fire.light_color = Color(1.0, 0.62, 0.3)
+		fire.omni_range = 11.0
+		fire.light_energy = 0.0
+		root.add_child(fire)
+		fire.position = ground(data.agora) + Vector3(0, 0.9, 0)
+		lamps.append(fire)
+		return
 	if str(data.get("house_style", "")) == "timber" and not posts.is_empty():
 		# lantern posts drawn by VillageDressing; here the glass and the light
 		var glass := BoxMesh.new()
