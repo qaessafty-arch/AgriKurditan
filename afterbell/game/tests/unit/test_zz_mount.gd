@@ -218,3 +218,62 @@ func test_bonded_pegasus_follows_into_other_lands() -> void:
 		if is_instance_valid(w):
 			assert_true(w.species != "pegasus", "no wild pegasus once yours is tamed")
 	assert_eq(rg.companions.size(), 1, "only your own")
+
+
+## Co-op: a friend's mount is drawn here from what their device sends, as a
+## puppet nobody here can strike, feed or ride; they sit in its saddle.
+func test_friends_mount_is_drawn_from_their_word() -> void:
+	await _load("greece")
+	var r := RemotePlayer.new().setup(31, "Friend", 0)
+	rg.add_child(r)
+	var at := rg.player.global_position + Vector3(6, 0, 0)
+	r.set_state(at + Vector3.UP * 1.0, 0.0, 0.0, true, 0.0, 1.0, rg.region_id)
+	await frames(2)
+	r.set_mount("pegasus", "ground", at, 0.3, 0.0, 0.0, "walk")
+	await physics_frames(2)
+	var m := r.mount
+	assert_true(m != null and is_instance_valid(m), "their pegasus appears")
+	assert_true(m.puppet and m.bonded, "a puppet, already bonded")
+	assert_false(m.is_in_group(PlayerCombat.COMBATANT_GROUP), "not a target")
+	assert_false(m.take_hit(Hit.make(50.0, Hit.Kind.HEAVY, rg.player, Vector3.ZERO)), "our blows pass it by")
+	assert_eq(r.animator.mode, "ride", "they sit in its saddle")
+	# their device flies it up: ours follows
+	var up := at + Vector3(4, 12, 0)
+	for i in 30:
+		r.set_state(up + Vector3.UP * 1.0, 0.0, 9.0, true, 0.0, 1.0, rg.region_id)
+		r.set_mount("pegasus", "air", up, 0.3, -0.2, 0.1, "move")
+		await physics_frames(1)
+	assert_true(m.global_position.distance_to(up) < 1.5, "it follows them into the air")
+	# they get off: still there, they stand up
+	r.set_mount("pegasus", "", at, 0.3, 0.0, 0.0, "walk")
+	await frames(1)
+	assert_eq(r.animator.mode, "ground", "off the saddle")
+	assert_true(is_instance_valid(m), "the mount stays by them")
+	# no mount any more, or they leave: it goes
+	r.set_mount("", "", Vector3.ZERO, 0.0, 0.0, 0.0, "")
+	await frames(2)
+	assert_false(is_instance_valid(m), "gone with no word of it")
+	r.set_mount("pegasus", "ground", at, 0.0, 0.0, 0.0, "idle")
+	var m2 := r.mount
+	r.queue_free()
+	await frames(2)
+	assert_false(is_instance_valid(m2), "and gone when they leave")
+
+
+## The host's snapshot of wildlife leaves our own mount out: it goes to the
+## others as ours, so it is never drawn twice or ridden off by the host.
+func test_own_mount_is_not_wildlife() -> void:
+	Campaign.world.flags[Creature.mount_flag("pegasus")] = true
+	await _load("greece")
+	await physics_frames(6)
+	assert_eq(rg.companions.size(), 1, "our pegasus is here")
+	var nw := NetWorld.new().setup(rg)
+	rg.add_child(nw)
+	await frames(1)
+	var snap := nw.creature_snapshot()
+	for e: Array in snap:
+		assert_true(str(e[1]) != "pegasus", "the snapshot holds no pegasus")
+	assert_true(snap.size() > 0, "but the wildlife is there (%d)" % snap.size())
+	assert_eq(nw.own_mount(), rg.companions[0], "it goes out as ours instead")
+	nw.queue_free()
+	await frames(1)

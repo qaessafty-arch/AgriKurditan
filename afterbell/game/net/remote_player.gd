@@ -28,6 +28,9 @@ var _step_accum := 0.0
 var _step_i := 0
 var _last := Vector3.INF
 var steps := 0                # footfalls worked out here (tests)
+## Their bonded mount, drawn here as a puppet from what their device sends.
+var mount: Creature
+var ride_phase := ""
 
 
 func setup(id: int, p_name: String, look: int) -> RemotePlayer:
@@ -83,6 +86,50 @@ func set_state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float
 		_placed = true
 
 
+## Their mount's word (species "" = none). A puppet that cannot be struck,
+## fed or ridden here; their device moves it.
+func set_mount(species: String, p_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float, key: String) -> void:
+	if species == "" or (mount and is_instance_valid(mount) and mount.species != species):
+		_drop_mount()
+	if species == "":
+		_set_ride_phase("")
+		return
+	if mount == null or not is_instance_valid(mount):
+		var parent := get_parent()
+		if parent == null:
+			return
+		mount = Creature.make(species)
+		mount.puppet = true
+		mount.name = "MountOf%d" % peer_id
+		parent.add_child(mount)
+		mount.bonded = true   # take_hit refuses, as for our own
+		mount.team = &"ally"
+		mount.remove_from_group(PlayerCombat.COMBATANT_GROUP)
+		mount.global_position = pos
+	mount.net_update(pos, yaw, pitch, roll, key, 1.0, false)
+	_set_ride_phase(p_phase)
+
+
+func _set_ride_phase(p_phase: String) -> void:
+	if p_phase == ride_phase:
+		return
+	ride_phase = p_phase
+	if animator:
+		animator.set_mode("ride" if p_phase != "" else "ground")
+	if p_phase == "" and model:
+		model.rotation = Vector3.ZERO
+
+
+func _drop_mount() -> void:
+	if mount and is_instance_valid(mount):
+		mount.queue_free()
+	mount = null
+
+
+func _exit_tree() -> void:
+	_drop_mount()
+
+
 func play(anim: StringName, speed: float) -> void:
 	if animator:
 		animator.play_action(anim, speed)
@@ -102,6 +149,14 @@ func _process(delta: float) -> void:
 	var k := 1.0 - exp(-FOLLOW * delta)
 	global_position = global_position.lerp(_to, k)
 	rotation.y = lerp_angle(rotation.y, _yaw, k)
+	if ride_phase != "":
+		# in their saddle: seated on the puppet, tilted with it
+		if mount and is_instance_valid(mount) and model:
+			model.rotation = Vector3(mount._pitch, 0.0, mount._roll)
+		if animator:
+			animator.update_locomotion(0.0, true, 0.0)
+		_last = global_position
+		return
 	if animator:
 		animator.update_locomotion(_speed, _grounded, _vy)
 	_footfalls()

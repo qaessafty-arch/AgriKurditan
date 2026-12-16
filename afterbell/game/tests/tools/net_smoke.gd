@@ -57,7 +57,7 @@ class Driver extends Node:
 
 	func _host() -> void:
 		for f in ["user://net_smoke_fire.json", "user://net_smoke_fire_client.json", "user://net_smoke_props_done.json",
-				"user://net_smoke_props2.json"]:
+				"user://net_smoke_props2.json", "user://net_smoke_mount.json"]:
 			DirAccess.remove_absolute(f)
 		_check(Net.host(PORT) == OK, "server opened on %d" % PORT)
 		Net.region_id = "ash"
@@ -181,13 +181,28 @@ class Driver extends Node:
 		var ps := nr.prop_sync
 		_check(ps.land == to and ps.props.size() > 0, "the new land's props are placed (%d)" % ps.props.size())
 		var t := 0.0
-		var until := Time.get_ticks_msec() + 90000
+		var until := Time.get_ticks_msec() + 120000
+		var seen_up := 0.0       # how high we saw the client's pegasus carry them
+		var seen_rider := false
+		var seen_wild := false   # their mount must never show up as our wildlife
 		while Time.get_ticks_msec() < until and not Net.peers.is_empty():
 			t += get_process_delta_time()
 			if t > 0.25:
 				t = 0.0
 				_write_positions(ps, "user://net_smoke_props2.json")
+				for rp: RemotePlayer in nr.net.remotes.values():
+					if rp.mount and is_instance_valid(rp.mount):
+						var m := rp.mount
+						var g := nr.builder.height_at(m.global_position.x, m.global_position.z)
+						if rp.ride_phase == "air":
+							seen_up = maxf(seen_up, m.global_position.y - g)
+							seen_rider = seen_rider or (rp.global_position.distance_to(m.global_position) < 3.0)
+				for e: Array in nr.net.creature_snapshot():
+					seen_wild = seen_wild or str(e[1]) == "pegasus" and nr.companions.is_empty()
 			await get_tree().process_frame
+		_check(seen_up > 6.0, "we saw the client fly its pegasus (%.1f m up)" % seen_up)
+		_check(seen_rider, "with the client in the saddle")
+		_check(not seen_wild, "their pegasus never became our wildlife")
 		return ps
 
 	## Fire: the host lights grass, the client sees it burn and char; the
@@ -396,6 +411,7 @@ class Driver extends Node:
 			_check(same3[1] > 0 and same3[0] == same3[1], "after the push both machines agree where it rests (%d/%d)" % [same3[0], same3[1]])
 		else:
 			_check(false, "found a crate in the new land")
+		await _client_mount(r)
 		box = _nearest(ps, "box", pl.global_position)
 		# leave holding a box: the host must let it go
 		if box and is_instance_valid(box):
@@ -403,6 +419,32 @@ class Driver extends Node:
 			await get_tree().create_timer(0.6).timeout
 			ps.use(box)
 			_check(await _wait(func() -> bool: return box.holder == Net.my_id(), 5.0), "holding a box as we leave")
+
+	## Our bonded pegasus: up into the sky for the host to see, then down
+	## again and off it.
+	func _client_mount(r: Region) -> void:
+		Campaign.world.flags[Creature.mount_flag("pegasus")] = true
+		var c := r.summon_companion("pegasus")
+		var pl := r.player
+		_check(await _wait(func() -> bool: return c.ground_phase == "ground", 10.0), "our pegasus stands by us")
+		pl.global_position = c.global_position + c.facing.cross(Vector3.UP) * 2.0 + Vector3.UP * 0.3
+		await _wait(func() -> bool: return pl.is_on_floor(), 3.0)
+		var mr := pl.mount_rider
+		_check(mr.mount_on(c), "we climb on")
+		mr.jump()
+		mr.climb_held = true
+		_check(await _wait(func() -> bool: return mr.phase == "air" and mr.max_height > 8.0, 15.0), "and fly (%.1f m up)" % mr.max_height)
+		_write_json("user://net_smoke_mount.json", {"flying": true})
+		await get_tree().create_timer(3.0).timeout   # the host looks up
+		mr.climb_held = false
+		pl.move_override = Vector2(-c.facing.x, -c.facing.z)   # brake into a glide
+		mr.dive_held = true
+		_check(await _wait(func() -> bool: return mr.phase == "ground", 30.0), "we land again")
+		mr.dive_held = false
+		pl.move_override = Vector2.INF
+		await get_tree().create_timer(0.5).timeout
+		_check(mr.dismount(), "and get off")
+		await get_tree().create_timer(1.0).timeout
 
 	func _nearest(ps: PropSync, kind: String, at: Vector3) -> PhysicsProp:
 		var best: PhysicsProp = null

@@ -458,6 +458,37 @@ func _state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, h
 		world.call(&"on_state", id, pos, yaw, speed, grounded, vy, p.health, region)
 
 
+## Our bonded mount, as our own device moves it (like our position): what
+## it is, where, its pose and clip, and the saddle phase ("" = not riding).
+## An empty species: no mount with us.
+func send_mount(species: String, ride_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float, key: String) -> void:
+	_mount.rpc(species, ride_phase, pos, yaw, pitch, roll, key)
+
+
+const MOUNT_PHASES := ["", "ground", "takeoff", "air", "landing"]
+const MOUNT_KEYS := ["", "idle", "move", "run", "glide", "walk"]
+const MOUNT_REACH := 80.0   # from the sender's own reported position
+
+
+@rpc("any_peer", "unreliable_ordered")
+func _mount(species: String, ride_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float, key: String) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not peers.has(id) and id != 1:
+		return
+	if species != "" and (not Creature.SPECIES.has(species) or not Creature.SPECIES[species].has("ride")):
+		return
+	if not MOUNT_PHASES.has(ride_phase) or not MOUNT_KEYS.has(key):
+		return
+	if not (is_finite(pos.x) and is_finite(pos.y) and is_finite(pos.z)):
+		return
+	var known: Variant = peers.get(id, {}).get("pos")
+	if species != "" and known is Vector3 and (known as Vector3).distance_to(pos) > MOUNT_REACH:
+		return   # nowhere near its rider: not believed
+	if world:
+		world.call(&"on_mount", id, species, ride_phase, pos, wrapf(yaw, -PI, PI),
+			clampf(pitch, -1.2, 1.2), clampf(roll, -1.0, 1.0), key)
+
+
 func send_action(anim: StringName, speed: float) -> void:
 	_action.rpc(anim, speed)
 

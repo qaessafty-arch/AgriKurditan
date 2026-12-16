@@ -111,6 +111,7 @@ func _leave() -> void:
 	p.collision_layer = _saved_layer
 	p.collision_mask = _saved_mask
 	p.animator.set_mode("ground")
+	p.model.rotation = Vector3(0.0, p.model.rotation.y, 0.0)   # sit up straight again
 	_emit()
 
 

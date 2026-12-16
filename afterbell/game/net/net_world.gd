@@ -92,7 +92,8 @@ func _physics_process(delta: float) -> void:
 		_send_t = 1.0 / SEND_HZ
 		var hv := Vector3(player.velocity.x, 0, player.velocity.z)
 		Net.send_state(player.global_position, atan2(player.facing.x, player.facing.z), hv.length(),
-			player.is_on_floor(), player.velocity.y, player.stats.health / player.stats.max_health, region_id)
+			player.is_on_floor() or player.mount_rider.riding(), player.velocity.y, player.stats.health / player.stats.max_health, region_id)
+		_send_mount(player)
 	if not Net.is_host():
 		return
 	_snap_t -= delta
@@ -282,6 +283,8 @@ func creature_snapshot() -> Array:
 		var c := n as Creature
 		if c == null or c.puppet or not region.is_ancestor_of(c):
 			continue
+		if c.bonded and c.get_parent() == region:
+			continue   # our own mount: it goes out as ours (send_mount), not as wildlife
 		if c.net_id == 0:
 			c.net_id = _next_creature
 			_next_creature += 1
@@ -362,6 +365,39 @@ func on_state(id: int, pos: Vector3, yaw: float, speed: float, grounded: bool, v
 		region.add_child(r)
 		remotes[id] = r
 	r.set_state(pos, yaw, speed, grounded, vy, health, p_region)
+
+
+var _mount_quiet_t := 0.0
+
+
+## Our companion mount (bonded, ours alone) to the others, every send while
+## we have one, and now and then an empty one so theirs disappears.
+func _send_mount(player: Player) -> void:
+	var c := own_mount()
+	if c == null:
+		_mount_quiet_t -= 1.0 / SEND_HZ
+		if _mount_quiet_t <= 0.0:
+			_mount_quiet_t = 1.0
+			Net.send_mount("", "", Vector3.ZERO, 0.0, 0.0, 0.0, "")
+		return
+	_mount_quiet_t = 0.0
+	var ride_phase := player.mount_rider.phase if player.mount_rider.mount == c else ""
+	Net.send_mount(c.species, ride_phase, c.global_position, c._yaw, c._pitch, c._roll, c.anim_key)
+
+
+func own_mount() -> Creature:
+	var list: Variant = region.get(&"companions")
+	if list is Array:
+		for c: Variant in list:
+			if c is Creature and is_instance_valid(c):
+				return c
+	return null
+
+
+func on_mount(id: int, species: String, ride_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float, key: String) -> void:
+	var r: RemotePlayer = remotes.get(id)
+	if r:
+		r.set_mount(species, ride_phase, pos, yaw, pitch, roll, key)
 
 
 func on_action(id: int, anim: StringName, speed: float) -> void:

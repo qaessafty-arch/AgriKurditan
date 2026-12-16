@@ -1485,4 +1485,7 @@ func _puppet_step(delta: float) -> void:
 	var v := (global_position - before) / maxf(delta, 0.001)
 	if medium == "land" and is_alive():
 		_paws(delta, Vector2(v.x, v.z).length())
+	elif def.has("ride") and def.ride.has("hoof") and is_alive() \
+			and global_position.y - _ground(global_position.x, global_position.z) < 0.3:
+		_paws_with(delta, Vector2(v.x, v.z).length(), float(def.ride.hoof))   # a mount on its feet
 	_pose(delta)
