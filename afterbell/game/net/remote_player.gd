@@ -32,6 +32,7 @@ func setup(id: int, p_name: String, look: int) -> RemotePlayer:
 	name = "Remote_%d" % id
 	model = CharacterModel.new()
 	model.name = "Model"
+	model.outfit = "huntress"   # every player is the hero
 	var l: Array = LOOKS[clampi(look, 0, LOOKS.size() - 1)]
 	model.outfit_variant = l[0]
 	model.hair_color = l[1]

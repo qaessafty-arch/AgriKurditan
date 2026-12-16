@@ -9,7 +9,8 @@ extends Node
 ##
 ## Blend times are short so animation never delays control response.
 
-const UPPER_BONES_PREFIX := ["spine_02", "spine_03", "neck_01", "Head", "clavicle", "upperarm", "lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky"]
+## The upper body (for casting while moving): this bone and all below it.
+const UPPER_ROOT := "spine_02"
 
 var tree: AnimationTree
 var model: CharacterModel
@@ -17,6 +18,11 @@ var _action_anim: AnimationNodeAnimation
 var _upper_anim: AnimationNodeAnimation
 var _grounded := true
 var current_action: StringName = &""
+## Pins planted feet (the detailed hero only: its retargeted stride skates).
+var foot_lock: FootLock
+## Set by the player each frame its feet may be planted (ordinary running
+## on the ground); traversal, villagers and enemies leave it off.
+var plant_feet := false
 
 
 func setup(m: CharacterModel) -> void:
@@ -24,7 +30,7 @@ func setup(m: CharacterModel) -> void:
 	tree = AnimationTree.new()
 	tree.name = "AnimationTree"
 	m.get_node("Rig").add_child(tree)
-	tree.add_animation_library(&"", CharacterModel.animation_library())
+	tree.add_animation_library(&"", m.anim_library())
 	var root := AnimationNodeBlendTree.new()
 
 	var loco := AnimationNodeBlendSpace1D.new()
@@ -62,11 +68,13 @@ func setup(m: CharacterModel) -> void:
 	upper.fadeout_time = 0.18
 	upper.filter_enabled = true
 	var skel_path := String(m.get_node("Rig").get_path_to(m.skeleton))
+	var top := m.skeleton.find_bone(m.bone(UPPER_ROOT))
 	for i in m.skeleton.get_bone_count():
-		var bn := m.skeleton.get_bone_name(i)
-		for pre: String in UPPER_BONES_PREFIX:
-			if bn.begins_with(pre):
-				upper.set_filter_path(NodePath(skel_path + ":" + bn), true)
+		var b := i
+		while b >= 0 and b != top:
+			b = m.skeleton.get_bone_parent(b)
+		if b == top and top >= 0:
+			upper.set_filter_path(NodePath(skel_path + ":" + m.skeleton.get_bone_name(i)), true)
 	root.add_node(&"upper", upper, Vector2(600, 0))
 	root.connect_node(&"upper", 0, &"air")
 	root.connect_node(&"upper", 1, &"upper_speed")
@@ -99,6 +107,11 @@ func setup(m: CharacterModel) -> void:
 
 	tree.tree_root = root
 	tree.active = true
+	if m.hero:
+		foot_lock = FootLock.new()
+		foot_lock.name = "FootLock"
+		m.skeleton.add_child(foot_lock)
+		foot_lock.setup(m)
 	# The ground/air Transition outputs nothing until it gets a first
 	# request; without this, anything that starts on the ground and never
 	# leaves it (villagers) stays in its bind pose.
@@ -143,6 +156,9 @@ func set_mode(m: String) -> void:
 ## walk, jog and sprint speeds (1.8, 4.6, 7.2), so the walk must play
 ## faster and the jog and sprint slower for the planted foot to hold.
 const CLIP_SPEED := [[0.0, 0.0], [1.8, 1.0], [4.6, 6.1], [7.2, 9.2], [8.0, 10.2]]
+## The same clips retargeted onto the detailed hero, whose legs and stride
+## differ: Walk 1.07, Jog_Fwd 5.74, Sprint 8.67 (measured the same way).
+const HERO_CLIP_SPEED := [[0.0, 0.0], [1.8, 1.07], [4.6, 5.74], [7.2, 8.67], [8.0, 9.6]]
 ## A walk played much faster than this reads as scurrying; below walking
 ## pace a little slide is kept instead.
 const MAX_RATE := 1.6
@@ -152,14 +168,14 @@ static var stride_fit := true
 
 ## Playback rate that makes the planted foot keep pace with the ground at
 ## `speed`, so the feet neither skate nor moonwalk.
-static func stride_rate(speed: float) -> float:
+static func stride_rate(speed: float, clips: Array = CLIP_SPEED) -> float:
 	if speed < 0.15:
 		return 1.0
 	var nat := 0.0
-	for i in range(1, CLIP_SPEED.size()):
-		var a: Array = CLIP_SPEED[i - 1]
-		var b: Array = CLIP_SPEED[i]
-		if speed <= float(b[0]) or i == CLIP_SPEED.size() - 1:
+	for i in range(1, clips.size()):
+		var a: Array = clips[i - 1]
+		var b: Array = clips[i]
+		if speed <= float(b[0]) or i == clips.size() - 1:
 			var t := clampf((speed - float(a[0])) / (float(b[0]) - float(a[0])), 0.0, 1.5)
 			nat = lerpf(float(a[1]), float(b[1]), t)
 			break
@@ -170,7 +186,12 @@ func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> v
 	if tree == null:
 		return
 	tree.set("parameters/loco/blend_position", speed)
-	tree.set("parameters/loco_speed/scale", stride_rate(speed) if stride_fit else 1.0)
+	var clips: Array = HERO_CLIP_SPEED if model and model.hero else CLIP_SPEED
+	tree.set("parameters/loco_speed/scale", stride_rate(speed, clips) if stride_fit else 1.0)
+	if foot_lock:
+		foot_lock.planting = plant_feet and stride_fit and grounded and speed > 0.3 \
+				and mode == "ground" and not is_action_playing() and not is_dead()
+	plant_feet = false
 	var want_air := not grounded and vertical_speed < -1.0
 	if not grounded and vertical_speed > 0.0:
 		want_air = true

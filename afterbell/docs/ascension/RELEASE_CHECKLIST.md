@@ -10,7 +10,7 @@ decision or an account that only the owner has. **Open** means work remains.
 |---|---|---|
 | Release-signed APK builds | Done earlier | Signed with the new release keystore (kept outside the repo; credentials come from `GODOT_ANDROID_KEYSTORE_RELEASE_*` environment variables). Not rebuilt for this stage. |
 | Google Play needs an AAB, not an APK | **Open** | `export_presets.cfg` has `gradle_build/use_gradle_build=false` and `export_format=0` (APK). An AAB needs the Godot Android build template and Gradle. |
-| Package name | **Owner** | Still `com.afterbell.slice`. It cannot change after the first upload. |
+| Package name | **Owner** | `com.nulltech.nullmythology` (chosen by the owner, 2026-12-16). It cannot change after the first upload. |
 | Version code and name | Open | Bump `version/code` (4) and `version/name` (0.4.0) for each upload. |
 | 64-bit only (arm64-v8a) | Done | Play requires 64-bit; armeabi-v7a is off, which drops very old 32-bit phones. |
 | Target SDK | Open | Set by the Godot export template. Check it meets Play's current target-API rule at upload time. |

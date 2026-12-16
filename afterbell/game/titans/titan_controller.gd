@@ -492,7 +492,7 @@ func _build_armor() -> void:
 	var glow := DimensionBuilder._glow(Color(form.glow), 3.0)
 	var mi := MeshInstance3D.new()
 	mi.name = "StoneBody"
-	var built := build_body_mesh(sk, stone, glow)
+	var built := build_body_mesh(sk, stone, glow, player.model)
 	mi.mesh = built[0]
 	mi.skin = built[1]
 	rock_pieces = int(built[2])
@@ -502,16 +502,15 @@ func _build_armor() -> void:
 	# Stone skin over the body between the rocks: the same rock texture,
 	# drawn as an overlay so the cloth and skin read as stone.
 	_overlay = _stone_material(Color(form.color).lightened(0.2), 4.0)
-	for c in sk.get_children():
-		if c is MeshInstance3D and c != mi:
-			(c as MeshInstance3D).material_overlay = _overlay
+	for c in player.model.meshes():
+		c.material_overlay = _overlay
 
 
 ## All the body's rocks and seams baked into one skinned mesh: every
 ## vertex is weighted fully to its bone, so the rocks ride the skeleton
 ## like attachments but draw in two calls (stone and glow) instead of one
 ## per rock. Returns [ArrayMesh, Skin, rock count].
-static func build_body_mesh(sk: Skeleton3D, stone: Material, glow: Material) -> Array:
+static func build_body_mesh(sk: Skeleton3D, stone: Material, glow: Material, model: CharacterModel = null) -> Array:
 	var skin := Skin.new()
 	var rock_st := SurfaceTool.new()
 	rock_st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -520,12 +519,13 @@ static func build_body_mesh(sk: Skeleton3D, stone: Material, glow: Material) -> 
 	var meshes := rock_meshes()
 	var count := 0
 	for bone: String in BODY_ROCKS:
-		var b := sk.find_bone(bone)
+		var own := model.bone(bone) if model else bone   # the hero's humanoid names
+		var b := sk.find_bone(own)
 		if b < 0:
 			continue
 		var rest := sk.get_bone_global_rest(b)
 		var bind := skin.get_bind_count()
-		skin.add_named_bind(bone, rest.affine_inverse())
+		skin.add_named_bind(own, rest.affine_inverse())
 		for spec: Array in BODY_ROCKS[bone]:
 			var mesh: Mesh = meshes[int(spec[0]) % meshes.size()]
 			var aabb := mesh.get_aabb()
@@ -586,7 +586,7 @@ func _footfalls(delta: float) -> void:
 		return
 	var moving := Vector2(player.velocity.x, player.velocity.z).length() > 1.0
 	for foot: String in _foot_up:
-		var b := sk.find_bone(foot)
+		var b := sk.find_bone(player.model.bone(foot))
 		if b < 0:
 			continue
 		var pos := sk.global_transform * sk.get_bone_global_pose(b).origin
@@ -617,9 +617,8 @@ func _clear_armor() -> void:
 			a.queue_free()
 	_armor.clear()
 	if player and player.model and player.model.skeleton:
-		for c in player.model.skeleton.get_children():
-			if c is MeshInstance3D:
-				(c as MeshInstance3D).material_overlay = null
+		for c in player.model.meshes():
+			c.material_overlay = null
 
 
 ## Enemy.time_scale is static: never leave the world slowed when the scene

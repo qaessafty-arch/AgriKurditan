@@ -132,6 +132,7 @@ func _ready() -> void:
 	model.name = "Model"
 	# a crimson tunic reads against stone, grass and dusk, and marks the
 	# hero apart from the villagers (who wear the forest and scholar looks)
+	model.outfit = "huntress"     # the detailed hero (CharacterModel._build_hero)
 	model.outfit_variant = "hero"
 	add_child(model)
 	stats = PlayerStats.new()
@@ -486,6 +487,7 @@ func _physics_process(delta: float) -> void:
 		respawn()
 	# A giant's stride: feed the animator the speed a human-sized body would
 	# need to cover the same ground, so the feet don't skate.
+	animator.plant_feet = true
 	animator.update_locomotion(Vector3(velocity.x, 0, velocity.z).length() / titan.scale_factor(), is_on_floor(), velocity.y)
 
 

@@ -10,6 +10,13 @@ extends Node3D
 ## Body triangles that are hidden under clothing are removed once at load
 ## (by dominant bone weight), which prevents skin poking through cloth when
 ## limbs bend and saves fill rate.
+##
+## The player's hero (outfit "huntress") is one detailed model instead
+## (see assets/characters/hero/CREDITS.txt). Both it and a copy of the
+## animation library are imported through Godot's humanoid retargeting
+## (bone maps in the same folder), so the same 43 clips drive it; its
+## bones carry the humanoid profile's names, and bone() translates the
+## library's names for code that looks bones up.
 
 const BODY := "res://assets/characters/body/Superhero_Female_FullBody.gltf"
 const OUTFITS := {
@@ -21,6 +28,11 @@ const HAIR := {
 	"parted": "res://assets/characters/hair/Hair_SimpleParted.gltf",
 }
 const ANIM_LIBRARY := "res://assets/characters/anim/UAL1_Standard.glb"
+const HERO := "res://assets/characters/hero/huntress.glb"
+const HERO_ANIM_LIBRARY := "res://assets/characters/hero/UAL1_Humanoid.glb"
+const HERO_BONE_MAP := "res://assets/characters/hero/ual_bonemap.tres"
+## The original model's own props, not used (the game draws its own blades).
+const HERO_HIDDEN := ["Gun", "Knife"]
 ## Bones whose skin stays visible when an outfit is worn.
 const VISIBLE_SKIN_BONES := ["Head", "neck_01", "hand_l", "hand_r", "thumb_01_l", "thumb_02_l", "thumb_03_l",
 	"thumb_01_r", "thumb_02_r", "thumb_03_r", "index_01_l", "index_02_l", "index_03_l", "index_01_r",
@@ -36,6 +48,8 @@ const NEAR_FADE_START := 1.35   # camera this close to the body starts the fade
 const NEAR_FADE_END := 0.6      # and this close hides the body
 
 static var _anim_cache: AnimationLibrary
+static var _hero_anim_cache: AnimationLibrary
+static var _hero_bones: Dictionary = {}
 static var _trimmed_body_cache: Dictionary = {}
 ## Merged meshes and skins by look (see _merge_parts).
 static var _merged_cache: Dictionary = {}
@@ -62,6 +76,9 @@ const OUTFIT_TEXTURES := {
 
 var skeleton: Skeleton3D
 var anim_player: AnimationPlayer
+## True for the detailed hero (humanoid bone names).
+var hero := false
+var _mesh_list: Array[MeshInstance3D] = []
 var _body_root: Node3D
 
 ## Distance level of detail (quality milestone E), checked a few times a
@@ -126,10 +143,10 @@ func set_near_fade(f: float) -> void:
 	_faded = f
 	if skeleton == null:
 		return
+	for m in meshes():
+		m.visible = f < 0.5
 	for m in skeleton.get_children():
-		if m is MeshInstance3D:
-			(m as MeshInstance3D).visible = f < 0.5
-		elif m is BoneAttachment3D:
+		if m is BoneAttachment3D:
 			(m as Node3D).visible = f < 0.5
 
 
@@ -138,10 +155,9 @@ func apply_distance(d: float) -> void:
 	var want_shadow := d < shadow_range
 	if want_shadow != shadowed:
 		shadowed = want_shadow
-		for m in skeleton.get_children():
-			if m is MeshInstance3D:
-				(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadowed \
-						else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for m in meshes():
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadowed \
+					else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var want_far := d > throttle_range
 	if want_far == far:
 		return
@@ -160,6 +176,9 @@ func apply_distance(d: float) -> void:
 
 func build() -> void:
 	if _body_root:
+		return
+	if outfit == "huntress":
+		_build_hero()
 		return
 	_body_root = (load(BODY) as PackedScene).instantiate()
 	_body_root.name = "Rig"
@@ -183,6 +202,74 @@ func build() -> void:
 	anim_player.name = "AnimationPlayer"
 	_body_root.add_child(anim_player)
 	anim_player.add_animation_library(&"", animation_library())
+
+
+## The detailed hero: one imported model, its own skinned meshes, the
+## retargeted library. Not merged (it is already a few surfaces).
+func _build_hero() -> void:
+	hero = true
+	_body_root = (load(HERO) as PackedScene).instantiate()
+	_body_root.name = "Rig"
+	add_child(_body_root)
+	skeleton = _body_root.get_node("%GeneralSkeleton")
+	var own := _body_root.get_node_or_null("AnimationPlayer")
+	if own:
+		_body_root.remove_child(own)
+		own.free()             # the model's own showcase take
+	for m: MeshInstance3D in _body_root.find_children("*", "MeshInstance3D", true, false):
+		var drop := false
+		for h: String in HERO_HIDDEN:
+			drop = drop or String(m.name).begins_with(h)
+		if drop:
+			m.get_parent().remove_child(m)
+			m.free()
+			continue
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if override_material:
+			m.material_override = override_material
+	anim_player = AnimationPlayer.new()
+	anim_player.name = "AnimationPlayer"
+	_body_root.add_child(anim_player)
+	anim_player.add_animation_library(&"", anim_library())
+
+
+## Every drawn mesh of the character (the merged body, or the hero's parts).
+func meshes() -> Array[MeshInstance3D]:
+	_mesh_list = _mesh_list.filter(func(m: MeshInstance3D) -> bool: return is_instance_valid(m))
+	if _mesh_list.is_empty() and _body_root:
+		for m: MeshInstance3D in _body_root.find_children("*", "MeshInstance3D", true, false):
+			if not String(m.name).begins_with("StoneBody"):
+				_mesh_list.append(m)
+	return _mesh_list
+
+
+## This character's name for a bone of the animation library's skeleton
+## ("hand_r", "spine_03", "ball_l"...): the same name, or the humanoid
+## profile's for the hero ("RightHand", "UpperChest", "LeftToes").
+func bone(library_name: String) -> String:
+	if not hero:
+		return library_name
+	if _hero_bones.is_empty():
+		var bm: BoneMap = load(HERO_BONE_MAP)
+		for i in bm.profile.bone_size:
+			var pn := bm.profile.get_bone_name(i)
+			var ln := String(bm.get_skeleton_bone_name(pn))
+			if ln != "":
+				_hero_bones[ln] = String(pn)
+	return _hero_bones.get(library_name, library_name)
+
+
+## The clips for this character's skeleton.
+func anim_library() -> AnimationLibrary:
+	return hero_animation_library() if hero else animation_library()
+
+
+## The library retargeted to the humanoid profile (the hero's), loaded once.
+static func hero_animation_library() -> AnimationLibrary:
+	if _hero_anim_cache:
+		return _hero_anim_cache
+	_hero_anim_cache = _library_from(HERO_ANIM_LIBRARY)
+	return _hero_anim_cache
 
 
 ## Replaces the separate part meshes (13 draw calls for a hooded ranger)
@@ -499,7 +586,12 @@ func _build_trimmed(src: ArrayMesh) -> ArrayMesh:
 static func animation_library() -> AnimationLibrary:
 	if _anim_cache:
 		return _anim_cache
-	var scene := (load(ANIM_LIBRARY) as PackedScene).instantiate()
+	_anim_cache = _library_from(ANIM_LIBRARY)
+	return _anim_cache
+
+
+static func _library_from(path: String) -> AnimationLibrary:
+	var scene := (load(path) as PackedScene).instantiate()
 	var ap := scene.get_node("AnimationPlayer") as AnimationPlayer
 	var lib := AnimationLibrary.new()
 	for n in ap.get_animation_list():
@@ -508,12 +600,11 @@ static func animation_library() -> AnimationLibrary:
 			a.loop_mode = Animation.LOOP_LINEAR
 		lib.add_animation(n, a)
 	scene.free()
-	_anim_cache = lib
 	return lib
 
 
-func bone_global_position(bone: String) -> Vector3:
-	var i := skeleton.find_bone(bone)
+func bone_global_position(library_bone: String) -> Vector3:
+	var i := skeleton.find_bone(bone(library_bone))
 	if i < 0:
 		return global_position
 	return skeleton.global_transform * skeleton.get_bone_global_pose(i).origin
