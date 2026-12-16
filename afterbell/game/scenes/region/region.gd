@@ -22,6 +22,11 @@ const CAMP_DESPAWN_RADIUS := 65.0
 
 static var region_override := ""
 static var arrive_from := ""      # region we came from by waystone ("" = normal spawn)
+## Set when we walked in over a border (RegionBorders): where we were on
+## the continent, facing and camera yaw. INF = not arriving that way.
+static var arrive_at := Vector3.INF
+static var arrive_facing := Vector3.FORWARD
+static var arrive_yaw := 0.0
 
 var region_id := "greece"
 var data: Dictionary
@@ -74,6 +79,7 @@ var features: RegionFeatures       # gather spots, clues, digs, cisterns, climbs
 var vault: AshVault                # the region's dungeon, if it has one (M2.5)
 var net: NetWorld                  # co-op layer while a session is active (M3)
 var ocean: RegionOcean             # the swimmable sea and the underwater view (P1)
+var borders: RegionBorders         # the passes to the continent's other lands
 var _talking := false
 var _loot_rng := RandomNumberGenerator.new()
 var _timefx_until := 0
@@ -146,6 +152,13 @@ func _ready() -> void:
 			sp = builder.waystones[str(pd.area)] + Vector3(0, 0.4, 3.0)
 			sf = Vector3(0, 0, 1)
 	arrive_from = ""
+	var over_border := arrive_at.is_finite() and Continent.has(region_id)
+	if over_border:
+		# walked in over a border: the same spot on the continent
+		var lp := RegionBorders.arrival_point(region_id, arrive_at)
+		sp = Vector3(lp.x, maxf(builder.height_at(lp.x, lp.y), RegionBuilder.SEA_LEVEL - 0.6) + 0.3, lp.y)
+		sf = arrive_facing
+	arrive_at = Vector3.INF
 	player.global_position = sp
 	player.facing = sf
 	player.last_safe_position = sp
@@ -161,8 +174,12 @@ func _ready() -> void:
 	rig.name = "CameraRig"
 	add_child(rig)
 	rig.set_target(player)
-	rig.yaw = atan2(-builder.spawn_facing.x, -builder.spawn_facing.z)
+	rig.yaw = arrive_yaw if over_border else atan2(-builder.spawn_facing.x, -builder.spawn_facing.z)
 	rig.snap()
+	borders = RegionBorders.new()
+	borders.name = "Borders"
+	add_child(borders)
+	borders.setup(self)
 
 	hud = HUD.new()
 	add_child(hud)
@@ -262,6 +279,8 @@ func _apply_time(force := false) -> void:
 	_env.fog_height_density = Weather.height_fog(h, _weather)
 	if builder.horizon_material:
 		builder.horizon_material.set_shader_parameter("haze", _env.fog_light_color)
+	if builder.far_material:
+		builder.far_material.set_shader_parameter("haze", _env.fog_light_color)
 	if _rain_audio:
 		var want := _weather == "rain"
 		if want and not _rain_audio.playing:
@@ -987,6 +1006,8 @@ func travel(to: String) -> void:
 		return
 	if Net.is_client():
 		hud.toast("The host leads the way between lands")
+		return
+	if borders and borders.crossing:
 		return
 	if Net.is_host():
 		Net.go_region(to)

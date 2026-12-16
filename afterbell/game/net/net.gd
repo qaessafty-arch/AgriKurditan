@@ -404,14 +404,20 @@ func _apply_roster(roster: Dictionary) -> void:
 # --------------------------------------------------------------------------
 # the host's region and clock
 
-func go_region(id: String) -> void:
+## The host moves the session to another land: by waystone (`at` INF,
+## the others step out of the same waystone) or over a border (`at` is
+## where the host crossed, on the continent; the others arrive beside it).
+func go_region(id: String, at := Vector3.INF) -> void:
 	region_id = id
 	if is_host():
-		_go_region.rpc(id)
+		_go_region.rpc(id, at)
 
 
 @rpc("authority", "reliable")
-func _go_region(id: String) -> void:
+func _go_region(id: String, at: Vector3) -> void:
+	Region.arrive_from = region_id if not at.is_finite() else ""
+	if at.is_finite():
+		Region.arrive_at = at + Vector3(1.5, 0, 1.5)
 	region_id = id
 	Region.region_override = id
 	SceneLoader.go(Region.SCENE_PATH)

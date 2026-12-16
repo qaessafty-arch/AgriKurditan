@@ -142,3 +142,11 @@ kinds: `Gate` (refuses to close on someone in the opening), `ReadInteractable`,
 | `systems/inventory` | 4 | item defs in JSON, stacks, equipment slots, shops |
 | `systems/save` | 4 | versioned JSON saves, slots, checksums, backup rotation |
 | `net/` | 6 | Nakama client wrapper; separate scenes; server-authoritative matches |
+
+## The continent (0.10)
+
+All realms are lands on one continent (`world/regions/continent.gd`): 160 m squares with the Kingdom of Ash in the middle, the Frostmarch to the north, the Echo Realm to the west and the Aegean Isles to the south. Each land keeps its own coordinates; `Continent.OFFSET` places it. Neighbours are joined by land passes (`Continent.PASSES`): `RegionBuilder._raw` raises a neck of land at `PASS_HEIGHT` with a road out to the border. At the border the height depends only on the distance from the road, so the two lands meet exactly (tested).
+
+Only the land you stand in is loaded. The others are drawn as coarse terrain in their own colours (`RegionBuilder._far_lands`, `shaders/far_land.gdshader`), and the horizon's made-up islands are kept off them. `scenes/region/region_borders.gd` watches the border. Walk or swim over it and the next land loads behind a 0.6 s fade, with you at the same continent spot, facing and camera yaw, 4 m in so you don't cross straight back. A land whose chapter is not reached has a ward across its pass, and its border pushes you back. In co-op the host crosses (`Net.go_region(id, at)`) and clients arrive beside that point. The waystones stay as fast travel. The map tab has a Continent view (`ui/menus/continent_map.gd`). The minimap and the land map draw the passes and the other lands.
+
+Not done: true streaming (the next land is loaded at the border, not before), and weather and sky blending across a border (each land's own sky and weather start when you arrive).

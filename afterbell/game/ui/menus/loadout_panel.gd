@@ -351,7 +351,12 @@ func _titans_tab() -> Control:
 func _map_tab() -> Control:
 	var v := VBoxContainer.new()
 	v.name = "Map"
-	v.add_child(UITheme.label(str(RegionData.region(map_region).get("name", "")), UITheme.FONT_BODY, UITheme.MUSTARD))
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	var title := UITheme.label(str(RegionData.region(map_region).get("name", "")), UITheme.FONT_BODY, UITheme.MUSTARD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	v.add_child(head)
 	var m := RegionMap.new()
 	m.region_id = map_region
 	m.player_pos = map_player
@@ -362,6 +367,24 @@ func _map_tab() -> Control:
 	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(m)
+	# the whole continent, one tap away
+	var world := ContinentMap.new()
+	world.name = "ContinentMap"
+	world.region_id = map_region
+	world.player_pos = map_player
+	world.visible = false
+	world.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	world.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(world)
+	if Continent.has(map_region):
+		var flip := UIButton.new("Continent", UIButton.Variant.SECONDARY)
+		flip.name = "MapToggle"
+		flip.pressed.connect(func() -> void:
+			world.visible = not world.visible
+			m.visible = not world.visible
+			title.text = "The Continent" if world.visible else str(RegionData.region(map_region).get("name", ""))
+			flip.text = "This land" if world.visible else "Continent")
+		head.add_child(flip)
 	v.add_child(_travel_row())
 	return v
 

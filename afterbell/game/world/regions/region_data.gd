@@ -83,7 +83,7 @@ const REGIONS := {
 
 const ECHO := {
 	"name": "The Echo Realm", "dim": "echo", "chapter": 2, "seed": 77,
-	"kit": "echo", "night_floor": 0.35, "size": 150.0, "island_radius": 58.0, "relief": 7.0,
+	"kit": "echo", "night_floor": 0.35, "size": 160.0, "island_radius": 58.0, "relief": 7.0,
 	"palette": {"grass": "8a93c0", "dry": "a098c0", "sand": "c4c4dc", "rock": "9a98ae",
 		"sea": "1a2148", "plaster": "b8bccc", "stone": "8a8ea0", "floor": "7c8094",
 		"marble": "c4c8d8", "roof": "3a3f5a", "glow": "7fa8ff", "lamp": "8fd0ff"},

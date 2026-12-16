@@ -29,6 +29,10 @@ var _dry := {}
 var doors: Array = []
 ## Benches placed for villagers' "sit" activities: [Vector3 seat, Vector3 facing].
 var benches: Array = []
+## This realm's id and its land passes to the neighbouring realms
+## (Continent.passes_of), empty for a realm off the continent.
+var region_id := ""
+var passes: Array = []
 
 
 func _init(p_data: Dictionary) -> void:
@@ -40,6 +44,8 @@ func _init(p_data: Dictionary) -> void:
 	detail.seed = int(data.seed) + 7
 	detail.frequency = 0.09
 	_rng.seed = int(data.seed)
+	region_id = Continent.id_of(data)
+	passes = Continent.passes_of(region_id, float(data.island_radius))
 	var st: Dictionary = data.settlement
 	_flat.append([st.center, float(st.radius), SETTLE_HEIGHT])
 	for id: String in data.areas:
@@ -55,7 +61,20 @@ func _raw(x: float, z: float) -> float:
 	var r := Vector2(x, z).length()
 	var ir: float = data.island_radius
 	var edge := smoothstep(ir - 16.0, ir + 6.0, r)
-	return lerpf(h, -7.0, edge)
+	h = lerpf(h, -7.0, edge)
+	# The passes: a neck of land at PASS_HEIGHT out to the border, its
+	# shoulders falling to the seabed. At the border it depends only on the
+	# distance from the road, so the land on the other side meets it.
+	for ps: Dictionary in passes:
+		var q := Vector2(x, z)
+		var e: Vector2 = ps.edge + ps.dir * 12.0
+		var d := q.distance_to(Geometry2D.get_closest_point_to_segment(q, ps.from, e))
+		var m := 1.0 - smoothstep(Continent.PASS_HALF, Continent.PASS_HALF + 10.0, d)
+		if m <= 0.0:
+			continue
+		var t := smoothstep(ir - Continent.PASS_INLAND, ir - 8.0, r)
+		h = lerpf(h, Continent.PASS_HEIGHT, m * t)
+	return h
 
 
 ## Ground height at X/Z: the island, with plateaus for the settlement and
@@ -102,6 +121,7 @@ func build(parent: Node3D) -> Node3D:
 	_terrain()
 	_sea()
 	_horizon()
+	_far_lands()
 	var kit := MeshKit.new()
 	kit.set_scale(&"plaster", 2.2)
 	kit.set_scale(&"stone", 2.4)
@@ -354,6 +374,8 @@ func _horizon() -> void:
 	for i in count:
 		var ang := TAU * (float(i) + rng.randf_range(0.1, 0.8)) / float(count)
 		var dist := rng.randf_range(260.0, 380.0)
+		if _over_land(Vector2(cos(ang), sin(ang)) * dist):
+			continue
 		var mi := MeshInstance3D.new()
 		mi.name = "HorizonIsland%d" % i
 		mi.mesh = _ridge_mesh(rng, rng.randf_range(70.0, 150.0), rng.randf_range(22.0, 58.0))
@@ -362,6 +384,97 @@ func _horizon() -> void:
 		mi.position = Vector3(cos(ang) * dist, SEA_LEVEL - 1.0, sin(ang) * dist)
 		mi.rotation.y = -ang + PI * 0.5
 		root.add_child(mi)
+
+
+## True where a point (this realm's coordinates) is over another land of
+## the continent, where a made-up horizon island must not stand.
+func _over_land(p: Vector2) -> bool:
+	if region_id == "":
+		return false
+	var w := p + Continent.offset(region_id)
+	for id: String in Continent.OFFSET:
+		if id != region_id and w.distance_to(Continent.offset(id)) < Continent.HALF + 70.0:
+			return true
+	return false
+
+
+## The continent's other lands, drawn where they lie: each a coarse
+## terrain from its own height function and palette, no collision (you
+## never stand on one: crossing a border loads that land). Their passes
+## meet ours at the border at the same height.
+const FAR_STEP := 5.0
+var far_lands: Array[MeshInstance3D] = []
+var far_material: ShaderMaterial
+
+
+func _far_lands() -> void:
+	if region_id == "":
+		return
+	far_material = ShaderMaterial.new()
+	far_material.shader = preload("res://shaders/far_land.gdshader")
+	for id: String in Continent.OFFSET:
+		if id == region_id:
+			continue
+		var other := RegionBuilder.new(RegionData.region(id))
+		var mi := MeshInstance3D.new()
+		mi.name = "FarLand_" + id
+		mi.mesh = other.far_mesh()
+		mi.material_override = far_material
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var at := Continent.offset(id) - Continent.offset(region_id)
+		mi.position = Vector3(at.x, 0, at.y)
+		root.add_child(mi)
+		far_lands.append(mi)
+
+
+## This land as a coarse, vertex-coloured terrain mesh (for far views).
+func far_mesh() -> ArrayMesh:
+	var n := int(Continent.TILE / FAR_STEP) + 1
+	var half := Continent.HALF
+	var grass := _pal("grass", Color(0.45, 0.5, 0.28))
+	var sand := _pal("sand", Color(0.76, 0.7, 0.55))
+	var rock := _pal("rock", Color(0.5, 0.48, 0.45))
+	var hs := PackedFloat32Array()
+	hs.resize(n * n)
+	for zi in n:
+		for xi in n:
+			hs[zi * n + xi] = height_at(-half + xi * FAR_STEP, -half + zi * FAR_STEP)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for zi in n:
+		for xi in n:
+			var h := hs[zi * n + xi]
+			var x := -half + xi * FAR_STEP
+			var z := -half + zi * FAR_STEP
+			var c := grass.lerp(_pal("dry", grass), clampf(0.5 + detail.get_noise_2d(x * 0.4, z * 0.4), 0.0, 1.0))
+			# woods: darker patches where this land grows its trees
+			var wood := smoothstep(0.05, 0.35, noise.get_noise_2d(x * 2.1 + 40.0, z * 2.1))
+			if snowy():
+				c = Color(0.8, 0.83, 0.88).lerp(Color(0.2, 0.27, 0.25), wood * 0.85)
+			else:
+				c = c.lerp(c.darkened(0.45), wood * 0.8)
+			if h < SEA_LEVEL + 1.2:
+				c = sand.lerp(sand.darkened(0.5), clampf(-h / 4.0, 0.0, 1.0))
+			elif h > float(data.relief) * 0.95:
+				c = c.lerp(rock, 0.55)
+			var hx := hs[zi * n + mini(xi + 1, n - 1)] - hs[zi * n + maxi(xi - 1, 0)]
+			var hz := hs[mini(zi + 1, n - 1) * n + xi] - hs[maxi(zi - 1, 0) * n + xi]
+			st.set_normal(Vector3(-hx, 2.0 * FAR_STEP, -hz).normalized())
+			st.set_color(c.srgb_to_linear())   # the shader takes COLOR as linear
+			st.add_vertex(Vector3(-half + xi * FAR_STEP, h, -half + zi * FAR_STEP))
+	for zi in n - 1:
+		for xi in n - 1:
+			var i := zi * n + xi
+			# skip quads wholly under the sea: they are never seen
+			if maxf(maxf(hs[i], hs[i + 1]), maxf(hs[i + n], hs[i + n + 1])) < SEA_LEVEL - 1.5:
+				continue
+			st.add_index(i)
+			st.add_index(i + 1)
+			st.add_index(i + n)
+			st.add_index(i + 1)
+			st.add_index(i + n + 1)
+			st.add_index(i + n)
+	return st.commit()
 
 
 ## A long, low island ridge: a grid along its length with a noisy crest.
@@ -583,6 +696,18 @@ func _paths(kit: MeshKit) -> void:
 			continue
 		paths.append(pts)
 		_path_strip(kit, pts, 1.1)
+	# The pass roads, wider, from inland out to the border; the land on the
+	# other side carries the same road on.
+	for ps: Dictionary in passes:
+		var a: Vector2 = ps.from
+		var b: Vector2 = ps.edge - ps.dir * 0.3
+		var pts := PackedVector2Array()
+		var n := int(a.distance_to(b) / 1.5) + 1
+		for i in n + 1:
+			pts.append(a.lerp(b, float(i) / n))
+		paths.append(pts)
+		_path_strip(kit, pts, 1.8)
+		_pass_marker(kit, ps)
 
 
 func _path_strip(kit: MeshKit, pts: PackedVector2Array, half: float) -> void:
@@ -605,6 +730,21 @@ func _path_strip(kit: MeshKit, pts: PackedVector2Array, half: float) -> void:
 		prev_l = l
 		prev_c = c
 		prev_r = r
+
+
+## Two stone posts where a pass road meets the border, a lintel across.
+func _pass_marker(kit: MeshKit, ps: Dictionary) -> void:
+	var dir: Vector2 = ps.dir
+	var side := Vector2(-dir.y, dir.x)
+	var at: Vector2 = ps.edge - dir * 6.0
+	for k in [-1.0, 1.0]:
+		var q: Vector2 = at + side * 3.2 * k
+		var g := ground(q)
+		kit.block(&"stone", g + Vector3(0, -0.4, 0), Vector3(0.8, 4.6, 0.8))
+		_box_collider(g + Vector3(0, 1.9, 0), Vector3(0.8, 4.6, 0.8))
+	var mid := ground(at)
+	var len_v := Vector3(side.x, 0, side.y) * 7.2 + Vector3(dir.x, 0, dir.y) * 0.9
+	kit.block(&"stone", mid + Vector3(0, 4.0, 0), Vector3(absf(len_v.x) + 0.0, 0.6, absf(len_v.z)))
 
 
 ## Where the fire went (the Kingdom of Ash's burned areas and their edges).

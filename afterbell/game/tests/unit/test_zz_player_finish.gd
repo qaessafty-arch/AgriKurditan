@@ -130,6 +130,9 @@ func test_downed_falls_and_stays_down_then_revives() -> void:
 	p.move_override = Vector2(0, -1)
 	assert_true(p.take_hit(Hit.make(50.0, Hit.Kind.LIGHT, p)), "the final blow lands")
 	await physics_frames(2)
+	# the AnimationTree changes state on process (idle) frames; under load two
+	# physics frames can pass without one, so let the tree catch up
+	await frames(2)
 	assert_true(p.dead, "the player is down")
 	assert_true(p.animator.is_dead(), "the death clip plays")
 	await physics_frames(30)

@@ -13,3 +13,5 @@ Move to GitHub Issues once the project has its own repository.
 | B7 | Open | Stage 1 | Default Godot font; Spanish accents render, but the font lacks character | Licensed OFL font (Stage 7) |
 | B8 | Open | Stage 1 | Safe-area insets computed but unverified on a notched device | Device test |
 - 2026-12-16: Blink could land on the floor of a water basin (Ash cistern), under the water: the player ended up below the surface (reported from a phone). BlinkSolver now refuses landing points under more than 0.9 m of water. The sea's depth map changed from RF to RH, because phones need not filter 32-bit floats.
+- 2026-12-16: `test_zz_player_finish:test_downed_falls_and_stays_down_then_revives` failed now and then in full runs: it read the AnimationTree's state after two physics frames, but the tree changes state on render (idle) frames, and under load none had run yet. The test now waits two render frames as well. A test timing bug, not a game bug.
+- 2026-12-16: Known: in the screenshot harness (Xvfb + lavapipe) a region scene saves its picture but hangs on quit, on old code as well as new. Wrap `tools/screenshot.sh` in `timeout`. Not seen on device.

@@ -43,6 +43,25 @@ func _draw() -> void:
 	draw_rect(Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side)), SEA)
 	draw_circle(c, float(d.island_radius) * k, LAND)
 	draw_arc(c, float(d.island_radius) * k, 0, TAU, 96, Color(UITheme.CREAM, 0.35), 2.0, true)
+	# the passes out to the continent's other lands, named at the map's edge
+	var box := Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side))
+	for ps: Dictionary in Continent.passes_of(region_id, float(d.island_radius)):
+		var a := to_map(ps.from)
+		var b := to_map(ps.edge)
+		var hit = null   # where the road leaves the map
+		for edge: Array in [[box.position, box.position + Vector2(box.size.x, 0)], [box.end, box.position + Vector2(box.size.x, 0)],
+				[box.end, box.position + Vector2(0, box.size.y)], [box.position, box.position + Vector2(0, box.size.y)]]:
+			var x = Geometry2D.segment_intersects_segment(a, b, edge[0], edge[1])
+			if x != null:
+				hit = x
+		var end: Vector2 = hit if hit != null else b
+		draw_line(a, end, LAND, Continent.PASS_HALF * 2.0 * k)
+		var to := str(ps.to)
+		var open := RegionData.is_unlocked(to)
+		var name := str(RegionData.region(to).get("name", to))
+		var col := UITheme.CYAN if open else Color(UITheme.CREAM, 0.45)
+		var inward: Vector2 = -ps.dir * fs * (1.6 if absf(ps.dir.y) > 0.5 else 0.0)
+		_label(end + inward, ("To " + name) if open else (name + " (sealed)"), fs, col)
 	var st: Dictionary = d.get("settlement", {})
 	if not st.is_empty():
 		draw_circle(to_map(st.center), float(st.radius) * k, Color(UITheme.CREAM, 0.18))
