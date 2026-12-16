@@ -100,7 +100,7 @@ var _tree: AnimationMixer
 
 func _ready() -> void:
 	build()
-	shadow_range = Settings.quality_value(18.0, 24.0, 32.0)
+	shadow_range = Settings.quality_value(18.0, 24.0, 32.0, 45.0)
 	throttle_range = Settings.quality_value(14.0, 18.0, 26.0)
 	_lod_t = randf() * 0.25
 

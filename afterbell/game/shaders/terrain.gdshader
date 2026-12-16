@@ -52,14 +52,35 @@ float rain_rings(vec2 p) {
 void fragment() {
 	float rw = clamp(UV2.x, 0.0, 1.0);
 	float sw = clamp(UV2.y, 0.0, 1.0);
-	vec3 g = texture(grass_tex, UV).rgb * COLOR.rgb;
+	// Large-scale variation, so a hillside is not one tile repeated:
+	// a slow field (m1, ~70 m) and a patchy one (m2, ~15 m).
+	float m1 = texture(puddle_noise, v_xz * 0.014).r;
+	float m2 = texture(puddle_noise, v_xz * 0.067 + vec2(0.37, 0.11)).r;
+	// grass sampled twice at unrelated scales and blended by the noise
+	// hides the tile's repeat
+	vec3 ga = texture(grass_tex, UV).rgb;
+	vec3 gb = texture(grass_tex, UV * 0.37 + vec2(0.21, 0.63)).rgb;
+	vec3 g = mix(ga, gb, smoothstep(0.35, 0.65, m2) * 0.6) * COLOR.rgb;
+	// lush hollows and sun-dried rises
+	vec3 dry = g * vec3(1.18, 1.04, 0.62);
+	vec3 lush = g * vec3(0.82, 0.95, 0.78);
+	g = mix(lush, dry, smoothstep(0.3, 0.75, m1));
+	g *= 0.88 + 0.24 * m2;
 	vec3 r = texture(rock_tex, UV * 0.6).rgb * rock_tint * 1.35;
 	float grain = dot(texture(rock_tex, UV * 2.7).rgb, vec3(0.333));
 	vec3 s = sand_tint * (0.78 + 0.45 * grain);
 	float wet = 1.0 - smoothstep(sea_level, sea_level + wet_band, v_height);
 	s *= mix(1.0, 0.68, wet);
+	// Bare earth where the grass wears thin, and stony ground at the
+	// foot of slopes: patches, not a pattern.
+	float earth = smoothstep(0.6, 0.78, m2 * 0.65 + m1 * 0.35 + grain * 0.12) * (1.0 - sw);
+	float stony = smoothstep(0.15, 0.45, rw) * (1.0 - smoothstep(0.55, 0.9, rw)) * 0.6;
+	vec3 soil = vec3(0.4, 0.31, 0.22) * (0.62 + 0.7 * grain);
+	vec3 pebbles = mix(soil, r * 1.1, smoothstep(0.45, 0.7, grain));
+	g = mix(g, soil, earth * 0.85);
+	g = mix(g, pebbles, stony);
 	vec3 alb = mix(mix(g, r, rw), s, sw);
-	vec3 n = mix(texture(grass_nrm, UV).rgb, texture(rock_nrm, UV * 0.6).rgb, rw);
+	vec3 n = mix(texture(grass_nrm, UV).rgb, texture(rock_nrm, UV * 0.6).rgb, max(rw, max(earth * 0.7, stony)));
 	n = mix(n, vec3(0.5, 0.5, 1.0), sw * 0.7);
 	float rough = mix(0.95, 0.55, wet * sw);
 	float spec = mix(0.3, 0.5, wet * sw);

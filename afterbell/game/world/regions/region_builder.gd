@@ -1177,7 +1177,7 @@ func _vegetation() -> void:
 	# Frostmarch: snow-laden pines, a few dead trees, rocks and bare scrub;
 	# no flowers, and only wisps of dry grass poking through.
 	var frost := flora in ["frost", "pine"]
-	var q: float = Settings.quality_value(0.5, 1.0, 1.5)
+	var q: float = Settings.quality_value(0.5, 1.0, 1.5, 1.9)
 	var ir: float = data.island_radius
 	var blocked: Array = []
 	var st: Dictionary = data.settlement

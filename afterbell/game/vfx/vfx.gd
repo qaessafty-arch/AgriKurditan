@@ -246,7 +246,7 @@ static func ambient_motes(color: Color) -> GPUParticles3D:
 	pm.initial_velocity_min = 0.1
 	pm.initial_velocity_max = 0.5
 	pm.gravity = Vector3(0, 0.05, 0)
-	pm.turbulence_enabled = Settings.get_value("graphics/quality") == "high"
+	pm.turbulence_enabled = Settings.quality_at_least("high")
 	pm.scale_min = 0.4
 	pm.scale_max = 1.2
 	var g := Gradient.new()

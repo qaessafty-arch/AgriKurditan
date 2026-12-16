@@ -13,7 +13,7 @@ const ROWS := [
 	["audio/music", "Ambience", "slider"],
 	["audio/sfx", "Effects", "slider"],
 	["Graphics"],
-	["graphics/quality", "Quality", "choice", ["low", "medium", "high"]],
+	["graphics/quality", "Quality", "choice", ["low", "medium", "high", "ultra"]],
 	["graphics/resolution_scale", "Render scale", "slider"],
 	["graphics/fps_cap", "Frame rate", "choice", [30, 60]],
 	["graphics/chapter_styles", "Bold chapter styles", "toggle"],

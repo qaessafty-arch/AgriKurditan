@@ -61,8 +61,10 @@ static func environment(dimension: StringName) -> Environment:
 
 static func configure_sun(sun: DirectionalLight3D, dimension: StringName) -> void:
 	sun.shadow_enabled = Settings.get_value("graphics/quality") != "low"
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = Settings.quality_value(30.0, 42.0, 60.0)
+	# Ultra: four cascades reaching further, softer edges
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if Settings.quality_at_least("ultra") \
+			else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = Settings.quality_value(30.0, 42.0, 60.0, 95.0)
 	sun.shadow_blur = 1.2
 	sun.shadow_bias = 0.04
 	sun.shadow_normal_bias = 1.2

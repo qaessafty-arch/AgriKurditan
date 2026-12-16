@@ -26,7 +26,7 @@ const SCHEMA := {
 	"controls/invert_y": [false],
 	"controls/camera_distance": [1.0, 0.7, 1.4],
 	"controls/haptics": [true],
-	"graphics/quality": ["medium", ["low", "medium", "high"]],
+	"graphics/quality": ["medium", ["low", "medium", "high", "ultra"]],
 	"graphics/resolution_scale": [0.8, 0.5, 1.0],
 	"graphics/fps_cap": [60, [30, 60]],
 	"graphics/chapter_styles": [false],
@@ -180,17 +180,29 @@ func apply() -> void:
 	var vp := get_viewport()
 	if vp:
 		vp.scaling_3d_scale = get_value("graphics/resolution_scale")
+		# Ultra: 4x multisampling (the project's default is 2x)
+		vp.msaa_3d = Viewport.MSAA_4X if get_value("graphics/quality") == "ultra" \
+				else ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d", Viewport.MSAA_2X)
 	Engine.max_fps = get_value("graphics/fps_cap")
 
 
 ## Values that depend on the quality preset; world builders read these.
-func quality_value(low: Variant, medium: Variant, high: Variant) -> Variant:
+## Ultra uses `ultra` where given, else the high value.
+func quality_value(low: Variant, medium: Variant, high: Variant, ultra: Variant = null) -> Variant:
 	match get_value("graphics/quality"):
 		"low":
 			return low
 		"high":
 			return high
+		"ultra":
+			return high if ultra == null else ultra
 	return medium
+
+
+## True at `level` or a richer preset (low < medium < high < ultra).
+func quality_at_least(level: String) -> bool:
+	var order := ["low", "medium", "high", "ultra"]
+	return order.find(str(get_value("graphics/quality"))) >= order.find(level)
 
 
 func _apply_volume(bus_name: String, linear: float) -> void:

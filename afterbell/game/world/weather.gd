@@ -51,7 +51,7 @@ static func height_fog(hour: float, weather: String) -> float:
 	var dawn := 1.0 - smoothstep(0.0, 2.6, absf(hour - 6.5))
 	var dusk := 0.4 * (1.0 - smoothstep(0.0, 2.0, absf(hour - 19.5)))
 	var night := 0.25 if hour < 5.0 or hour > 21.0 else 0.0
-	var d := 0.004 + 0.05 * maxf(dawn, maxf(dusk, night))
+	var d := 0.008 + 0.05 * maxf(dawn, maxf(dusk, night))   # a faint haze in the low ground all day
 	match weather:
 		"rain":
 			d += 0.03
