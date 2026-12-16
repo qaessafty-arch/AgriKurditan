@@ -372,7 +372,7 @@ func _layout() -> void:
 		var e: Array = L[c.layout_id]
 		c.place(e[0], e[1])
 	joystick.zone = L["zone"]
-	var touch := Settings.touch_controls_visible()
+	var touch := Settings.touch_controls_visible() or editing
 	for c in _touch_controls:
 		c.visible = touch or c == btn_pause
 	btn_interact.visible = touch and _prompt != "" or editing
@@ -381,6 +381,10 @@ func _layout() -> void:
 	btn_power2.visible = touch and (Campaign.slot_b != "" or editing or _giant_shown)
 	btn_ult.visible = touch and (Campaign.ultimate != "" or editing)
 	btn_titan.visible = touch and (not Campaign.titans.is_empty() or editing)
+	if not editing:
+		for c in _touch_controls:
+			if HudLayout.is_hidden(c.layout_id):
+				c.visible = false
 	_refresh_item()
 	boss_bar.position = Vector2(sr.get_center().x - 300, sr.position.y + (110 if portrait else 18))
 	boss_bar.size = Vector2(600, 54)
@@ -393,8 +397,9 @@ func _layout() -> void:
 		objective_label.position = sr.position + Vector2(m, m + 80)
 		objective_label.size = Vector2(sr.size.x - (140 if minimap.visible else 120), 60)
 		shard_label.position = sr.position + Vector2(m, m + 150)
-		minimap.position = Vector2(sr.end.x - 102, sr.position.y + 98)
-		minimap.size = Vector2(90, 90)
+		var mp := 90.0 * HudLayout.map_scale()
+		minimap.position = Vector2(sr.end.x - 12 - mp, sr.position.y + 98)
+		minimap.size = Vector2(mp, mp)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 520)
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.34)
 	else:
@@ -403,14 +408,20 @@ func _layout() -> void:
 		objective_label.position = sr.position + Vector2(m, m + 72)
 		objective_label.size = Vector2(minf(620, sr.size.x * 0.5), 60)
 		shard_label.position = sr.position + Vector2(m, m + 140)
-		minimap.position = Vector2(sr.end.x - 250, sr.position.y + 16)
-		minimap.size = Vector2(140, 140)
+		var ml := 140.0 * HudLayout.map_scale()
+		minimap.position = Vector2(sr.end.x - 110 - ml, sr.position.y + 16)
+		minimap.size = Vector2(ml, ml)
 		if minimap.visible:
 			# the day, clock and weather sit small under the map
-			shard_label.position = minimap.position + Vector2(-40, 148)
+			shard_label.position = minimap.position + Vector2(-40, ml + 8)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 90)
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.22)
-	xp_bar.position = vitals.position + Vector2(0, 58)
+	# text panel scale (HUD editor): the cards keep their corner, grow down
+	var ps := HudLayout.panel_scale()
+	for p: Control in [vitals, objective_label, xp_bar, titan_bar]:
+		p.scale = Vector2(ps, ps)
+	objective_label.position.y = vitals.position.y + (objective_label.position.y - vitals.position.y) * ps
+	xp_bar.position = vitals.position + Vector2(0, 58.0 * ps)
 	xp_bar.size = Vector2(vitals.size.x, 10)
 	# below the clock line (and below the portrait boss bar)
 	titan_bar.position = Vector2(vitals.position.x, sr.position.y + (262.0 if portrait else 200.0))
@@ -433,8 +444,11 @@ func _layout() -> void:
 	_plate_max[shard_label] = 220.0 if (minimap.visible and not portrait) else minf(560.0, sr.size.x - 40.0)
 	_plate_max[toast_label] = toast_label.size.x
 	_plate_text.clear()
-	if edit_overlay:
-		edit_overlay.position = Vector2(sr.get_center().x - 200, sr.position.y + 24)
+	if editor_bar:
+		editor_bar.reset_size()
+		var bw := editor_bar.get_combined_minimum_size().x
+		editor_bar.position = Vector2(sr.get_center().x - bw / 2.0, sr.position.y + (150.0 if portrait else 12.0))
+		editor_bar.refresh()
 
 
 func _on_orientation(_portrait: bool) -> void:
@@ -646,30 +660,72 @@ func set_sprint(on: bool) -> void:
 # --------------------------------------------------------------------------
 # layout editing
 
+## Layout editor (P4): the toolbar, the snap guide lines, and selection.
+signal editing_finished
+
+var editor_bar: HudEditorBar
+var _guides: Control
+var _guide := Vector2(NAN, NAN)
+
+
 func _build_edit_overlay() -> void:
-	edit_overlay = HBoxContainer.new()
-	edit_overlay.add_theme_constant_override("separation", 12)
-	edit_overlay.visible = false
-	var reset := Button.new()
-	reset.text = "Reset"
-	reset.custom_minimum_size = Vector2(180, 64)
-	reset.pressed.connect(func() -> void:
-		Settings.reset_layout()
-		_layout())
-	var done := Button.new()
-	done.text = "Done"
-	done.custom_minimum_size = Vector2(180, 64)
-	done.pressed.connect(func() -> void: set_editing(false))
-	edit_overlay.add_child(reset)
-	edit_overlay.add_child(done)
-	_root.add_child(edit_overlay)
+	_guides = Control.new()
+	_guides.name = "Guides"
+	_guides.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guides.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_guides.visible = false
+	_guides.draw.connect(_draw_guides)
+	_root.add_child(_guides)
+	editor_bar = HudEditorBar.new(self)
+	editor_bar.visible = false
+	editor_bar.done.connect(func() -> void:
+		set_editing(false)
+		editing_finished.emit())
+	_root.add_child(editor_bar)
+	edit_overlay = editor_bar
+	for c in _touch_controls:
+		c.snap_targets = _snap_targets
+		c.selected.connect(_select_control)
+		c.guides_changed.connect(func(gx: float, gy: float) -> void:
+			_guide = Vector2(gx, gy)
+			_guides.queue_redraw())
+
+
+func _snap_targets(except: TouchControl) -> Array:
+	var out := []
+	for c in _touch_controls:
+		if c != except and c.visible:
+			out.append(c.center())
+	var sr := Screen.safe_rect()
+	out.append(sr.get_center())   # the screen's centre lines too
+	return out
+
+
+func _select_control(c: TouchControl) -> void:
+	for o in _touch_controls:
+		o.is_selected = o == c
+		o.queue_redraw()
+	editor_bar.select(c.layout_id)
+
+
+func _draw_guides() -> void:
+	var vp := _guides.size
+	var col := Color(UITheme.CYAN, 0.8)
+	if not is_nan(_guide.x):
+		_guides.draw_dashed_line(Vector2(_guide.x, 0), Vector2(_guide.x, vp.y), col, 2.0, 10.0)
+	if not is_nan(_guide.y):
+		_guides.draw_dashed_line(Vector2(0, _guide.y), Vector2(vp.x, _guide.y), col, 2.0, 10.0)
 
 
 func set_editing(v: bool) -> void:
 	editing = v
-	edit_overlay.visible = v
+	editor_bar.visible = v
+	_guides.visible = v
+	_guide = Vector2(NAN, NAN)
 	for c in _touch_controls:
+		c.is_selected = false
 		if c != btn_pause:
 			c.set_editing(v)
+	editor_bar.select("")
 	btn_pause.visible = not v
 	_layout()

@@ -56,3 +56,29 @@ func test_puppet_forwards_blows_and_keeps_health() -> void:
 
 func test_title_offers_coop() -> void:
 	assert_true(TitleScreen.menu_items(false).has("coop"), "Online Co-op on the title screen")
+
+
+func test_teammate_markers_only_for_friends_out_of_view() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(1280, 720)
+	add_child(vp)
+	var cam := Camera3D.new()
+	vp.add_child(cam)
+	cam.position = Vector3.ZERO
+	cam.look_at(Vector3(0, 0, -10))
+	var view := Rect2(0, 0, 1280, 720)
+	assert_true(TeammateMarkers.edge_point(cam, Vector3(0, 0, -10), view) == null, "in front: the name tag is enough")
+	var right: Variant = TeammateMarkers.edge_point(cam, Vector3(60, 0, -5), view)
+	assert_true(right != null and (right as Vector2).x > 1100.0, "far right: arrow on the right edge (%s)" % [right])
+	var behind: Variant = TeammateMarkers.edge_point(cam, Vector3(0, 0, 10), view)
+	assert_true(behind != null and view.has_point(behind), "behind: still an arrow, on screen (%s)" % [behind])
+	vp.queue_free()
+
+
+func test_party_goal_line() -> void:
+	var p := PartyPanel.new()
+	add_child(p)
+	p.set_party_goal("Find the crown")
+	assert_eq(p._goal.text, "Host: Find the crown", "the host's objective is shown")
+	assert_false(p._goal.visible, "only to clients (offline here)")
+	p.queue_free()

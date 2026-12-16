@@ -130,7 +130,7 @@ func _ready() -> void:
 	footer.add_theme_constant_override("separation", 12)
 	outer.add_child(footer)
 	if allow_layout_edit:
-		var edit := UIButton.new("Move buttons")
+		var edit := UIButton.new("Edit HUD")
 		edit.custom_minimum_size = Vector2(220, 64)
 		edit.pressed.connect(func(): edit_layout_requested.emit())
 		footer.add_child(edit)

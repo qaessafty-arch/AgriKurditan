@@ -23,7 +23,7 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 1                 # bump when any message changes
+const PROTOCOL := 2                 # bump when any message changes
 const COOP_SAVE := "user://afterbell_coop.json"
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
 const HIT_RANGE := 14.0             # how far a client may be from what it hits
@@ -418,9 +418,9 @@ func _go_region(id: String) -> void:
 
 
 @rpc("authority", "reliable")
-func _clock(hour: float, day: int, weather: String) -> void:
+func _clock(hour: float, day: int, weather: String, objective: String) -> void:
 	if world:
-		world.call(&"on_clock", hour, day, weather)
+		world.call(&"on_clock", hour, day, weather, objective.left(160))
 
 
 # --------------------------------------------------------------------------

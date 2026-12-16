@@ -8,6 +8,7 @@ extends PanelContainer
 var _status: Label
 var _rows: VBoxContainer
 var _bars := {}        # peer id -> ProgressBar
+var _goal: Label       # clients: what the host is working on
 
 
 func _ready() -> void:
@@ -18,6 +19,11 @@ func _ready() -> void:
 	add_child(box)
 	_status = UITheme.label("", UITheme.FONT_SMALL - 2, UITheme.CYAN)
 	box.add_child(_status)
+	_goal = UITheme.label("", UITheme.FONT_SMALL - 2, UITheme.MUSTARD)
+	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_goal.custom_minimum_size.x = 270
+	_goal.visible = false
+	box.add_child(_goal)
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 3)
 	box.add_child(_rows)
@@ -64,6 +70,12 @@ func rebuild() -> void:
 		_rows.add_child(row)
 		_bars[id] = bar
 	_refresh_status()
+
+
+## Clients: the host's current objective, so the party can follow it.
+func set_party_goal(text: String) -> void:
+	_goal.text = ("Host: " + text) if text != "" else ""
+	_goal.visible = text != "" and Net.is_client()
 
 
 func _process(_delta: float) -> void:

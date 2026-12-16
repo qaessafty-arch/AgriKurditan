@@ -134,21 +134,15 @@ func _layout_key() -> String:
 
 
 func get_layout_offset(control_id: String) -> Vector2:
-	var layout: Dictionary = get_value(_layout_key())
-	var v: Variant = layout.get(control_id, [0.0, 0.0])
-	if v is Array and (v as Array).size() == 2:
-		return Vector2(float(v[0]), float(v[1]))
-	return Vector2.ZERO
+	return HudLayout.offset(control_id)
 
 
 func set_layout_offset(control_id: String, offset: Vector2) -> void:
-	var layout: Dictionary = (get_value(_layout_key()) as Dictionary).duplicate()
-	layout[control_id] = [offset.x, offset.y]
-	set_value(_layout_key(), layout)
+	HudLayout.set_offset(control_id, offset)
 
 
 func reset_layout() -> void:
-	set_value(_layout_key(), {})
+	HudLayout.reset()
 
 
 ## "phone" or "tablet", from the physical screen diagonal.

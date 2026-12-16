@@ -18,6 +18,7 @@ var region: Node
 var region_id := ""
 var remotes := {}            # peer id -> RemotePlayer
 var panel: PartyPanel
+var markers: TeammateMarkers   # edge arrows for friends off screen
 var _enemies := {}           # net id -> Enemy (host: real; client: puppet)
 var _hitters := {}           # host: net id -> {peer id: true}
 var _next_enemy := 1
@@ -47,6 +48,9 @@ func _ready() -> void:
 	Net.session_ended.connect(_on_session_ended)
 	var hud: HUD = region.get(&"hud")
 	if hud:
+		markers = TeammateMarkers.new()
+		markers.world = self
+		hud.get_child(0).add_child(markers)
 		panel = PartyPanel.new()
 		panel.name = "PartyPanel"
 		var parent := hud.objective_label.get_parent()
@@ -88,7 +92,9 @@ func _physics_process(delta: float) -> void:
 	_clock_t -= delta
 	if _clock_t <= 0.0:
 		_clock_t = CLOCK_EVERY
-		Net._clock.rpc(float(Campaign.world.hour), int(Campaign.world.day), str(region.get(&"weather_override")))
+		var hud: HUD = region.get(&"hud")
+		Net._clock.rpc(float(Campaign.world.hour), int(Campaign.world.day), str(region.get(&"weather_override")),
+			hud.objective_label.text if hud else "")
 
 
 # --------------------------------------------------------------------------
@@ -279,9 +285,11 @@ func on_kill_reward(target: String, xp: int, area: String) -> void:
 	region.call(&"_notify", "kill", target, {"night": region.call(&"is_night"), "area": area})
 
 
-func on_clock(hour: float, day: int, weather: String) -> void:
+func on_clock(hour: float, day: int, weather: String, objective := "") -> void:
 	if Net.is_host():
 		return
+	if panel:
+		panel.set_party_goal(objective)
 	Campaign.world.hour = hour
 	Campaign.world.day = day
 	region.set(&"weather_override", weather)

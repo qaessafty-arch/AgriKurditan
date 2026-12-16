@@ -110,6 +110,8 @@ func _ready() -> void:
 	_settings.offset_bottom = -30
 	_settings.visible = false
 	_settings.closed.connect(_show_menu)
+	_settings.allow_layout_edit = true   # opens a live HUD preview (P4)
+	_settings.edit_layout_requested.connect(_open_hud_editor)
 	_root.add_child(_settings)
 
 	_version = UITheme.label("v%s  ·  12 chapters" % ProjectSettings.get_setting("application/config/version", "dev"),
@@ -259,6 +261,9 @@ func shot_setup(args: Dictionary) -> void:
 			_show(_credits)
 		"coop":
 			_show(_coop)
+		"hud":
+			_show(_settings)
+			_open_hud_editor()
 		"confirm":
 			_open_confirm()
 			_confirm.focus_default()
@@ -342,6 +347,25 @@ func _show(view: Control) -> void:
 	_settings.visible = view == _settings
 	_credits.visible = view == _credits
 	_coop.visible = view == _coop
+
+
+## Settings > Edit HUD from the title: the real HUD over a dimmed courtyard,
+## already in edit mode. Done returns to Settings.
+func _open_hud_editor() -> void:
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.03, 0.05, 0.45)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(dim)
+	_settings.visible = false
+	var hud := HUD.new()
+	hud.name = "HudPreview"
+	add_child(hud)
+	hud.set_editing(true)
+	hud.editing_finished.connect(func() -> void:
+		hud.queue_free()
+		dim.queue_free()
+		_show(_settings))
 
 
 func _show_menu() -> void:
