@@ -61,6 +61,14 @@ func _exit_tree() -> void:
 	Projectile.on_enemy_fire = Callable()
 
 
+func _process(_delta: float) -> void:
+	# under the quest card, wherever the HUD layout put it this frame
+	var hud: HUD = region.get(&"hud")
+	if panel and hud:
+		var o := hud.objective_label
+		panel.position = o.position + Vector2(0, (o.size.y + 10.0) if o.visible and o.text != "" else 0.0)
+
+
 func _physics_process(delta: float) -> void:
 	if not Net.active():
 		return

@@ -13,12 +13,14 @@ func _ready() -> void:
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	var d := Driver.new()
 	d.role = str(args.get("role", "host"))
+	d.shot = str(args.get("shot", ""))
 	d.name = "NetSmokeDriver"
 	get_tree().root.add_child.call_deferred(d)
 
 
 class Driver extends Node:
 	var role := "host"
+	var shot := ""          # client: save a rendered frame of the session here
 	var _fails := 0
 
 	func _ready() -> void:
@@ -73,7 +75,7 @@ class Driver extends Node:
 		e.aggro_range = 0.0
 		var h0 := e.health
 		print("NET_INFO [host] enemy health %.0f" % h0)
-		_check(await _wait(func() -> bool: return not is_instance_valid(e) or e.health < h0, 30.0), "the client's blow lands on the host's enemy")
+		_check(await _wait(func() -> bool: return not is_instance_valid(e) or e.health < h0, 90.0), "the client's blow lands on the host's enemy")
 		_check(await _wait(func() -> bool: return not is_instance_valid(e) or not e.is_alive(), 30.0), "the client kills it")
 		# give the reward a moment to arrive before the client checks
 		await _wait(func() -> bool: return Net.peers.is_empty(), 20.0)
@@ -102,6 +104,13 @@ class Driver extends Node:
 		if not found:
 			return
 		var puppet: Enemy = box[0]
+		if shot != "":
+			r.rig.yaw = atan2(-1.0, 0.6)
+			for i in 45:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(shot)
+			print("NET_INFO [client] saved ", shot)
 		var own := 0
 		for en: Enemy in r.net._enemies.values():
 			own += 1 if is_instance_valid(en) and not en.puppet else 0

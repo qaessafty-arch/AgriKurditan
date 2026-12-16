@@ -114,10 +114,12 @@ func _ready() -> void:
 
 	_version = UITheme.label("v%s  ·  12 chapters" % ProjectSettings.get_setting("application/config/version", "dev"),
 		UITheme.FONT_SMALL, Color(UITheme.CREAM, 0.4))
-	_version.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	# bottom right, clear of the menu however many entries it has
+	_version.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_version.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_version.offset_left = 80
-	_version.offset_bottom = -28
+	_version.offset_right = -28
+	_version.offset_bottom = -20
 	_root.add_child(_version)
 
 	_credits = _build_credits()
