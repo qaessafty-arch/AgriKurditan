@@ -12,3 +12,4 @@ Move to GitHub Issues once the project has its own repository.
 | B6 | Open | Stage 1 | Building doors are visual only until interiors exist; no prompt is shown at them (intentional, no fake interaction) | Stage 2 interiors |
 | B7 | Open | Stage 1 | Default Godot font; Spanish accents render, but the font lacks character | Licensed OFL font (Stage 7) |
 | B8 | Open | Stage 1 | Safe-area insets computed but unverified on a notched device | Device test |
+- 2026-12-16: Blink could land on the floor of a water basin (Ash cistern), under the water: the player ended up below the surface (reported from a phone). BlinkSolver now refuses landing points under more than 0.9 m of water. The sea's depth map changed from RF to RH, because phones need not filter 32-bit floats.

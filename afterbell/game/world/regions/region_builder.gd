@@ -323,12 +323,16 @@ func _sea() -> void:
 
 
 ## The island heights on the same grid as the terrain, as a float texture
-## (one texel per metre) for the sea shader.
+## (one texel per metre) for the sea shader. Half float (RH), not RF: Vulkan
+## only guarantees linear filtering of 16-bit floats, and phone GPUs (Mali,
+## Adreno) read an RF texture as 0 when filtered, so the sea took itself for
+## 0 m deep and drew shore foam over its whole surface (a white sea on
+## Android). Half float keeps a centimetre of precision at these heights.
 func height_texture() -> ImageTexture:
 	var size: float = data.size
 	var w := int(size) + 1
 	var half := size * 0.5
-	var img := Image.create_empty(w, w, false, Image.FORMAT_RF)
+	var img := Image.create_empty(w, w, false, Image.FORMAT_RH)
 	for zi in w:
 		for xi in w:
 			img.set_pixel(xi, zi, Color(height_at(-half + xi * size / (w - 1), -half + zi * size / (w - 1)), 0, 0))
