@@ -63,3 +63,190 @@ device yet, so no frame times are claimed. Godot's mobile renderer has no
 volumetric fog, SSAO or GI. Paths are not yet worn into the ground (Stage 4).
 
 Missing assets: none for this stage.
+
+---
+
+## 4. Open-world RPG master directive (2026-12-16)
+
+The owner's "Ultimate open-world fantasy RPG transformation" directive
+(Parts 1–20) asks for a 12-territory streamed world, mounts and flight,
+taming, ocean, deep RPG systems, 2–4 player co-op with server authority,
+a HUD editor and Android performance work, in ten milestones. That is many
+sessions of work. Following its own rule ("complete the highest-priority
+integrated milestone first, document the exact remaining work"), this
+session took, in order: the co-op crate bug the directive names, friends'
+footprints, and the first of its three creature exemplars, the flying
+mount, end to end and in co-op. The name stays null-mythology (the brief's
+"NULL-METHOLOGY" read as a typo).
+
+Checkpoint: the last pushed commit before this work ("Stage 1 look …").
+A git tag for it could not be pushed from here.
+
+### What exists already (audit against the directive, kept as is)
+
+- **World**: one continent, 10 lands plus wild land between, streamed
+  without fades, portals kept as fast travel (`world/continent`,
+  `scenes/region`). Not 12 named territories yet.
+- **Kingdom of Ash**: settlement, scheduled NPCs, branching quests, camps,
+  gathering and clues, the Crown Vault dungeon with the Ash King boss.
+- **Movement**: walk, jog, sprint, jump, climb, vault, swim and dive with
+  breath, foot IK. **Combat**: chains, charged and aerial strikes, dodge,
+  block, parry, lock-on, weapon families, telegraphs, attack tokens.
+  **Titan** (giant) and Blink, Dash, Pulse, Still, Toll all keep working.
+- **Physics**: props, crates, grab and throw, breakables, fire and elements,
+  water ripples and splashes, footprints in sand, ash, mud and snow, grass
+  bent by players, friends and creatures.
+- **RPG**: attributes, skill tree, gear with affixes, satchel, crafting,
+  quests with choices, dialogue, world flags, JSON saves.
+- **Co-op**: host-authoritative enemies, creatures, props and fire; request
+  validation (rate, size, range); kill rewards; reconnect.
+- **HUD**: landscape and portrait layouts with an in-game layout editor.
+- **Graphics presets**: Low, Medium, High, Ultra (Stage 1).
+
+### Implemented this session
+
+1. **Shared crates stayed apart on each phone** (the bug the directive
+   names). Cause: when the host leads into a new land, its old land lives
+   on through the fade; a quick client asked for the prop roster in that
+   window, got the old land's (or an empty) list and never asked again,
+   and every snapshot after that was keyed by ids the client did not have
+   (ids restart per land). Fix (`prop_sync.gd`, `net.gd`, `region.gd`):
+   every roster, snapshot and event carries its land; the host answers a
+   roster only once the new land's props are placed; the client asks
+   again each second until it holds one and drops another land's packets.
+2. **Friends leave footprints** (`remote_player.gd`): each device works out
+   a friend's steps from their replicated movement and stamps prints and
+   step sounds locally, as it already did for bending grass. No print
+   crosses the network.
+3. **Pegasus, a flying mount** (`creature.gd`, new `player/mount_rider.gd`):
+   - Wild in Greece (and a glade of the wild lands). It lands to graze on
+     clear ground (no tree, rock or roof over the spot), the only time a
+     hand can reach it. A sprinting player or a blow spooks it into the
+     air and costs trust.
+   - **Taming**: offer grain (satchel item) three times. The bond is saved
+     in the world flags, so it survives save and reload.
+   - **Bonded**: it follows on foot, flies to catch up when far, over water
+     or high above, and lands beside you. It comes with you into every land
+     and is kept by the region, not the land, so it crosses borders, even in
+     the air. It is never placed wild again.
+   - **Riding** on the ground: walk, trot and gallop on the mount's own
+     stamina. Steep and deep ground stops it. It turns at its own rate and
+     slows to turn sharply.
+   - **Flight**: JUMP takes off (a real climb-out phase that costs stamina).
+     RISE and DIVE are held. SPRINT boosts. Pulling the stick back brakes
+     into a slow glide. It banks into turns, pitches with the climb, drifts
+     with the wind and skims water with splashes. Its ceiling is 70 m.
+     Low over dry ground it lands itself in a landing phase, with a hoof
+     thud, dust and the grass pressed. You can't dismount in the air.
+   - **ATTACK in the saddle**: a rear-kick on the ground, a wing buffet in
+     the air. These are real hits through each target's `take_hit`. In
+     co-op a client's hit is forwarded to the host and checked there, like
+     any blow.
+   - **Presentation**: the hero sits on its back (the "Driving" seated clip)
+     and tilts with it. The camera pulls back. The HUD shows the mount's
+     stamina and relabels its buttons (FLY/RISE, DIVE, DISMOUNT) and dims
+     the abilities that can't be used mounted.
+   - **Hoof prints**: ridden or not, it leaves prints in snow, sand, ash and
+     mud.
+4. **Mounts in co-op** (`net.gd`, `net_world.gd`, `remote_player.gd`): your
+   own device moves your mount, the way it moves you. It sends the mount's
+   species, pose, clip and saddle phase next to your state. Other devices
+   draw it as a puppet that can't be struck, fed or ridden. Your friend is
+   shown seated and tilting with it. Every message is checked: known
+   rideable species, known phase and clip, finite numbers, within 80 m of
+   your reported position. The host's own mount is left out of the
+   wildlife snapshot, so it is never drawn twice.
+
+### Assets
+
+No new assets. The Pegasus model (CC-BY, already vetted and credited in
+`ASSETS.md`) has only a flight cycle and a walk; trot and gallop play the
+walk faster, and takeoff and landing are flown in code, not clips. The
+rider uses the Universal Animation Library's seated "Driving" clip. It is
+**not** a finished creature by the directive's standard: it needs gallop,
+rear, takeoff and landing clips and a saddle mesh.
+
+### Tests
+
+- `test_zz_prop_hands` (updated): rosters, snapshots and events for another
+  land are ignored; an unknown id makes the client ask again.
+- `test_zz_snow_prints` (new, 2): in the real Frostmarch the player and a
+  replicated friend leave prints in snow; none while standing still or in
+  the air.
+- `test_zz_mount` (new, 6), in real lands (Greece, Kingdom of Ash):
+  - a wild pegasus lands to graze, an empty hand wins no trust, three grain
+    bond it;
+  - mount, walk, gallop (faster than trot, costs stamina), take off, climb
+    held, no dismount in the air, braked dive to a landing (one takeoff, one
+    landing), dismount with collision restored;
+  - the mounted kick hurts a wolf, once per cooldown;
+  - the bonded pegasus follows into the Kingdom of Ash, parented to the
+    region, and no wild pegasus appears in Greece afterwards;
+  - a friend's mount is drawn from their messages as an unhittable puppet,
+    follows them into the air with them seated, and is removed when they
+    stop sending or leave;
+  - our own mount is not in the host's wildlife snapshot.
+- `tools/net_smoke.sh` (two processes over ENet on one machine) gained two
+  phases:
+  - the host leads into a new land after a delay while its old land lives
+    on. The client's roster arrives (after retries), every prop is a host
+    puppet, both machines agree on every prop's position, and a crate
+    pushed by the client rests in the same place on both.
+  - the client bonds, mounts and flies its pegasus, and the host sees it
+    fly with the client in the saddle; the client lands and gets off.
+- Full suite: 384 tests, 383 passing. The one failure is a flaky foot-slip
+  measurement that was already flaky before this session (BUGS.md, checked
+  against the earlier commit). `net_smoke`: host and client, 0 fails.
+
+### Mandatory checks (directive Part 19)
+
+| Check | Status |
+|---|---|
+| Enter the Kingdom of Ash | TESTED (`test_zz_ash_region`, `test_zz_continent`) |
+| Complete a quest | TESTED (`test_world_sim`, `test_zz_dialogue_choices`) |
+| Fight with real hit detection | TESTED (`test_combat`, `test_combat_depth`, `test_combat_resolver`) |
+| Mount and control a land creature | PARTIAL: ground riding is tested on the Pegasus; no land-only mount yet |
+| Take off and land with a flyer | TESTED (`test_zz_mount`) |
+| Swim | TESTED (`test_zz_ocean`, `test_zz_physics_world`) |
+| Snow footprints in a snowy region | TESTED (`test_zz_snow_prints`, `test_zz_frost`) |
+| Remote characters bend local grass | TESTED (`test_zz_prop_hands`) |
+| A shared crate agrees on both clients | TESTED in two processes (`net_smoke`); NOT VERIFIED on two phones |
+| No duplicate rewards | TESTED (`net_smoke`: cache loot once, to the opener) |
+| Giant transformation | TESTED (`test_titan_rules`) |
+| Save and reload | TESTED (`test_save_game`, `test_save_safety`; the mount bond is a world flag) |
+| Android build | Debug APK built from this commit (signed with a debug key) |
+| Two real devices | NOT VERIFIED (no devices here) |
+| Performance on a phone (Low to Ultra) | NOT VERIFIED: no device; no frame times are claimed |
+
+Nothing is VERIFIED by real play yet: that needs the owner on a phone.
+
+### Remaining work (in the directive's milestone order)
+
+1. **Audit and identity**: this audit is done. A one-page style guide for
+   the 12 territories is still to write.
+2. **Kingdom of Ash benchmark**: richer village dressing (textured houses,
+   Stage 3), worn paths and denser forest (Stage 4), more NPC routines.
+3. **Character and combat**: directional hit reactions, blade-bound trails,
+   ragdolls where rigs allow (Stage 5–6); turn-in-place clips.
+4. **Living ecosystem**: the other two exemplars:
+   - a **land mount**: a vetted rigged horse, stag or great wolf with
+     gallop clips; `MountRider` already handles ground riding;
+   - an **aquatic creature** that swims with you or carries you (the
+     ocean and swim code exist).
+   Then herd behaviour, predator and prey, and taming of other species.
+   Taming by a co-op client (its request checked by the host) is not done.
+   A client can ride a mount it bonded alone.
+5. **Ocean and sky**: boats, deep-water creatures, weather that changes
+   flight (storms already push the wind).
+6. **RPG systems**: mount gear and mount levels; mount stamina upgrades.
+7. **Multiplayer**: a dedicated server for more than LAN or relay hosting.
+   Mount sync is client-authoritative for the rider's own mount, like
+   player position. The host checks any blow a mount deals.
+8. **Remaining territories**: from 10 lands to the directive's 12 named
+   territories (Kingdom of Ash … Last Eternity), and a mapping of existing
+   lands to those names.
+9. **UI and audio**: HUD redesign with icon buttons and presets (Stage 2);
+   recorded sounds in place of the synthesised ones (no "land" thud exists:
+   the mount uses a low-pitched step).
+10. **Optimization**: frame times on real phones for each preset, profiled
+    on device. None are claimed until measured.
