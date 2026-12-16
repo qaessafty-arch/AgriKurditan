@@ -6,9 +6,9 @@ and a device check where touch or performance matters.
 
 | Gate | Status |
 |---|---|
-| Ocean and coastline | NOT STARTED |
+| Ocean and coastline | IN PROGRESS: sea, swimming, diving, breath and underwater view done and tested; coast set pieces and sea life not started (see 05_LIVING_WORLD_PLAN.md) |
 | Character production | NOT STARTED |
-| Remaining chapters | NOT STARTED (needs a naming decision, see below) |
+| Remaining chapters | NOT STARTED (decided: the twelve named territories, see 05) |
 | HUD customization | IN PROGRESS: built and tested in-engine; a touch check on a phone is still due |
 | Weapon expansion | NOT STARTED |
 | Audio polish | NOT STARTED |

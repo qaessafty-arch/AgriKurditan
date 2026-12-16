@@ -70,6 +70,7 @@ var wayfinder: RegionTravel        # discovery, shrines, fast travel
 var features: RegionFeatures       # gather spots, clues, digs, cisterns, climbs, caches
 var vault: AshVault                # the region's dungeon, if it has one (M2.5)
 var net: NetWorld                  # co-op layer while a session is active (M3)
+var ocean: RegionOcean             # the swimmable sea and the underwater view (P1)
 var _talking := false
 var _loot_rng := RandomNumberGenerator.new()
 var _timefx_until := 0
@@ -141,6 +142,10 @@ func _ready() -> void:
 	player.respawned.connect(func() -> void:
 		rig.snap()
 		hud.toast("The sea throws you back"))
+	ocean = RegionOcean.new()
+	ocean.name = "Ocean"
+	add_child(ocean)
+	ocean.setup(self)
 
 	rig = CameraRig.new()
 	rig.name = "CameraRig"
@@ -1437,6 +1442,14 @@ func shot_setup(args: Dictionary) -> void:
 	if args.has("at"):
 		var p: PackedStringArray = (args["at"] as String).split(",")
 		player.global_position = builder.ground(Vector2(float(p[0]), float(p[1]))) + Vector3.UP * 0.2
+	if args.has("swim"):
+		# afloat at the sea surface (P1)
+		player.global_position.y = RegionBuilder.SEA_LEVEL - PlayerTraversal.FLOAT_DEPTH
+	if args.has("dive"):
+		# under the sea, `dive` metres down (P1)
+		player.global_position.y = RegionBuilder.SEA_LEVEL - float(args.dive)
+		player.traversal.diving = true
+		player.set_physics_process(false)   # hold the diver still for the shot
 	if args.has("yaw"):
 		rig.yaw = deg_to_rad(float(args["yaw"]))
 	if args.has("pitch"):

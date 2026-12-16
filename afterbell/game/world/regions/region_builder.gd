@@ -278,11 +278,15 @@ func _sea() -> void:
 	mi.name = "Sea"
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(900, 900)
+	# ~4.5 m between vertices: enough for the long swell (13 to 31 m waves)
+	pm.subdivide_width = 199
+	pm.subdivide_depth = 199
 	mi.mesh = pm
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/sea.gdshader")
 	var deep := _pal("sea", Color(0.1, 0.36, 0.55))
 	m.set_shader_parameter("deep", deep.darkened(0.25))
+	m.set_shader_parameter("shelf", deep.lerp(Color(0.12, 0.5, 0.55), 0.45))
 	m.set_shader_parameter("shallow", deep.lerp(Color(0.25, 0.75, 0.7), 0.55))
 	m.set_shader_parameter("height_map", height_texture())
 	m.set_shader_parameter("map_size", float(data.size))
@@ -305,8 +309,13 @@ func _sea() -> void:
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position.y = SEA_LEVEL
+	# the swell lifts the surface a little past its own box
+	mi.extra_cull_margin = 2.0
 	root.add_child(mi)
 	sea_material = m
+	# A seabed under the whole sea: the terrain ends at the map's edge, and
+	# a diver out past it must not sink forever.
+	_box_collider(Vector3(0, -8.05, 0), Vector3(900, 2.0, 900))
 
 
 ## The island heights on the same grid as the terrain, as a float texture

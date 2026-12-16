@@ -6,7 +6,7 @@ extends RefCounted
 
 const LOOPS := [&"portal_hum", &"amb_rain", &"amb_academy", &"amb_veil", &"amb_mesopotamia", &"amb_greece",
 	&"amb_egypt", &"amb_norse", &"amb_persia", &"amb_celtic", &"amb_japan", &"amb_china", &"amb_maya",
-	&"amb_slavic", &"amb_gate", &"music_combat", &"music_boss"]
+	&"amb_slavic", &"amb_gate", &"amb_underwater", &"amb_shore", &"music_combat", &"music_boss"]
 const POOL_SIZE := 12
 
 static var _streams: Dictionary = {}

@@ -67,3 +67,7 @@ wetness={
 "type": "float",
 "value": 0.0
 }
+sea_time={
+"type": "float",
+"value": 0.0
+}

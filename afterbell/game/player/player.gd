@@ -347,6 +347,8 @@ func request_jump() -> void:
 
 
 func request_dodge() -> bool:
+	if traversal.swimming and input_enabled:
+		return traversal.request_dive()
 	if _dodge_time > 0.0 or not is_on_floor() or not input_enabled or titan.is_giant() or traversal.busy():
 		return false
 	if _busy > 0.0 and not combat.is_attacking():

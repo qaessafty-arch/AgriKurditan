@@ -24,7 +24,7 @@ const DATA := {
 	# where the fire went (dead trees, broken stone); the rest is autumn
 	"burned_areas": ["ember_fields", "charred_wood", "broken_keep", "crown_vault"],
 	"palette": {"grass": "7a8240", "dry": "a8864c", "sand": "8a7a62", "rock": "5a524a",
-		"sea": "1e1614", "plaster": "6e6058", "door": "3a2418", "climb": "6a4a32", "stone": "6a625a", "floor": "5a524a",
+		"sea": "1a3a42", "plaster": "6e6058", "door": "3a2418", "climb": "6a4a32", "stone": "6a625a", "floor": "5a524a",
 		"marble": "9a8e80", "roof": "2e2622", "glow": "ff8a3a", "lamp": "ffb060"},
 	"spawn": Vector2(0, 13), "spawn_facing": Vector2(0, -1),
 	"settlement": {"center": Vector2(0, 0), "radius": 18.0},

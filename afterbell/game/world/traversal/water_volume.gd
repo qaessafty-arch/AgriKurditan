@@ -4,6 +4,18 @@ extends Area3D
 ## once the water is chest deep (Player.traversal reads `surface`).
 
 var surface := 0.0
+## The open sea moves with the swell (SeaWaves); a cistern is still.
+var waves := false
+## Ground height function for the swell's shallows (sea only).
+var ground_at: Callable
+
+
+## Surface offset from the swell at a point (0 for still water).
+func wave_at(at: Vector3) -> float:
+	if not waves:
+		return 0.0
+	var depth := surface - (float(ground_at.call(at.x, at.z)) if ground_at.is_valid() else -7.0)
+	return SeaWaves.height(at.x, at.z, SeaWaves.amplitude(depth, Weather.wetness))
 
 
 ## A box of water `size` wide/deep, its top at `center.y + size.y / 2`.

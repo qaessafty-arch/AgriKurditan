@@ -648,6 +648,32 @@ func _process(delta: float) -> void:
 			toast_label.modulate.a = maxf(0.0, _toast_t / 0.4)
 
 
+## Swimming (P1 ocean): at the surface DODGE becomes DIVE; under the water
+## JUMP becomes RISE. `breath` is the air left, 0 to 1.
+var swim_mode := ""
+var breath_meter: BreathMeter
+
+
+func set_swim(mode: String, breath: float) -> void:
+	if breath_meter == null:
+		breath_meter = BreathMeter.new()
+		_root.add_child(breath_meter)
+	var sr := Screen.safe_rect()
+	breath_meter.position = Vector2(sr.get_center().x - BreathMeter.BUBBLES * 11, sr.position.y + sr.size.y * 0.16)
+	breath_meter.size = breath_meter.custom_minimum_size
+	breath_meter.set_frac(breath)
+	if mode == swim_mode:
+		return
+	swim_mode = mode
+	btn_dodge.text = "DIVE" if mode == "surface" else "DODGE"
+	btn_jump.text = "RISE" if mode == "dive" else "JUMP"
+	btn_dodge.modulate.a = 0.3 if mode == "dive" else 1.0
+	for b: TouchButton in [btn_attack, btn_blink, btn_power]:
+		b.modulate.a = 0.3 if mode != "" else 1.0
+	btn_dodge.queue_redraw()
+	btn_jump.queue_redraw()
+
+
 func set_sprint(on: bool) -> void:
 	if on == sprint_on:
 		return
