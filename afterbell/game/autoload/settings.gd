@@ -35,6 +35,7 @@ const SCHEMA := {
 	"gameplay/camera_shake": [1.0, 0.0, 1.0],
 	"gameplay/aim_assist": [1.0, 0.0, 1.0],
 	"gameplay/difficulty": ["normal", ["easy", "normal", "hard"]],
+	"net/profile": [{}],          # co-op name and look (net/net.gd)
 }
 
 const HAPTIC_MS := {"light": 12, "medium": 25, "heavy": 45}

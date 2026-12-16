@@ -179,7 +179,12 @@ func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> v
 		tree.set("parameters/air/transition_request", "air" if want_air else "ground")
 
 
+## Every one-shot this animator plays (co-op sends the player's to friends).
+signal action_played(anim: StringName, speed: float)
+
+
 func play_action(anim: StringName, speed := 1.0) -> void:
+	action_played.emit(anim, speed)
 	_action_anim.animation = anim
 	current_action = anim
 	tree.set("parameters/action_speed/scale", speed)

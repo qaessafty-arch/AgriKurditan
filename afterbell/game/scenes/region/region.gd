@@ -69,6 +69,7 @@ var nav: NavigationRegion3D
 var wayfinder: RegionTravel        # discovery, shrines, fast travel
 var features: RegionFeatures       # gather spots, clues, digs, cisterns, climbs, caches
 var vault: AshVault                # the region's dungeon, if it has one (M2.5)
+var net: NetWorld                  # co-op layer while a session is active (M3)
 var _talking := false
 var _loot_rng := RandomNumberGenerator.new()
 var _timefx_until := 0
@@ -174,6 +175,9 @@ func _ready() -> void:
 	_refresh_objective()
 	_refresh_markers()
 	hud.toast(data.name, 3.0)
+	if Net.active():
+		net = NetWorld.new().setup(self)
+		add_child(net)
 
 
 # --------------------------------------------------------------------------
@@ -697,6 +701,11 @@ func _place_portals() -> void:
 func travel(to: String) -> void:
 	if not RegionData.is_unlocked(to) or player.titan.is_giant():
 		return
+	if Net.is_client():
+		hud.toast("The host leads the way between lands")
+		return
+	if Net.is_host():
+		Net.go_region(to)
 	player.input_enabled = false
 	arrive_from = region_id
 	region_override = to
@@ -1368,7 +1377,7 @@ func _process(delta: float) -> void:
 		_timefx_until = 0
 		Engine.time_scale = 1.0
 	Campaign.play_seconds += delta
-	if clock_running and not _talking:
+	if clock_running and not (_talking and not Net.active()):
 		var t := WorldClock.advance(hour(), day(), delta)
 		Campaign.world.hour = t.hour
 		Campaign.world.day = t.day
@@ -1388,8 +1397,9 @@ func _process(delta: float) -> void:
 	_event_tick -= delta
 	if _event_tick <= 0.0 and player and not _talking:
 		_event_tick = 0.5
-		update_events()
-		_update_camps()
+		if not Net.is_client():
+			update_events()
+			_update_camps()
 
 
 func _physics_process(_delta: float) -> void:
@@ -1401,8 +1411,9 @@ func _physics_process(_delta: float) -> void:
 		if a != "":
 			wayfinder.on_area(a)
 			_notify("reach", a, _ctx())
-	_check_colossus()
-	_check_minibosses()
+	if not Net.is_client():   # a co-op client draws the host's enemies instead
+		_check_colossus()
+		_check_minibosses()
 	# No Titans among the houses.
 	var st: Dictionary = data.settlement
 	var pv := Vector2(player.global_position.x, player.global_position.z)

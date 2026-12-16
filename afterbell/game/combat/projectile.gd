@@ -19,7 +19,15 @@ var _hit: Array = []
 var _mesh: MeshInstance3D
 
 
+## Co-op host: told about every enemy bolt so clients can draw it.
+static var on_enemy_fire: Callable
+## A bolt drawn on a co-op client: the host's copy does the damage.
+var cosmetic := false
+
+
 static func fire(parent: Node, from: Vector3, vel: Vector3, p_team: StringName, p_damage: float, p_color: Color, p_source: Node3D = null, p_radius := 0.35) -> Projectile:
+	if p_team == &"enemy" and on_enemy_fire.is_valid():
+		on_enemy_fire.call(from, vel, p_color)
 	var p := Projectile.new()
 	p.team = p_team
 	p.velocity = vel
@@ -77,6 +85,10 @@ func _physics_process(delta: float) -> void:
 	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
 	var wall := get_world_3d().direct_space_state.intersect_ray(q)
 	global_position = to
+	if cosmetic:
+		if not wall.is_empty():
+			queue_free()
+		return
 	for c: Dictionary in PlayerCombat.candidates_for(get_tree(), team):
 		var n := c.id as Node3D
 		if n in _hit:

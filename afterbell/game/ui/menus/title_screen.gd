@@ -34,6 +34,7 @@ var _column: VBoxContainer
 var _menu: VBoxContainer
 var _settings: SettingsPanel
 var _credits: PanelContainer
+var _coop: CoopPanel
 var _confirm: ConfirmDialog
 var _dim: ColorRect
 var _version: Label
@@ -47,12 +48,15 @@ static func menu_items(has_save: bool, has_chapters := false) -> Array[String]:
 	items.append("new")
 	if has_chapters:
 		items.append("chapters")
+	items.append("coop")
 	items.append("settings")
 	items.append("credits")
 	return items
 
 
 func _ready() -> void:
+	# back at the title: any co-op session is over, the story save returns
+	Net.leave("")
 	_build_backdrop()
 	var layer := CanvasLayer.new()
 	layer.layer = 5
@@ -118,6 +122,16 @@ func _ready() -> void:
 
 	_credits = _build_credits()
 	_root.add_child(_credits)
+
+	_coop = CoopPanel.new()
+	_coop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_coop.offset_left = 60
+	_coop.offset_right = -60
+	_coop.offset_top = 30
+	_coop.offset_bottom = -30
+	_coop.visible = false
+	_coop.closed.connect(_show_menu)
+	_root.add_child(_coop)
 
 	_confirm = ConfirmDialog.new()
 	_confirm.setup("Start a new game?",
@@ -241,6 +255,8 @@ func shot_setup(args: Dictionary) -> void:
 				_settings._select_tab(int(args.tab))
 		"credits":
 			_show(_credits)
+		"coop":
+			_show(_coop)
 		"confirm":
 			_open_confirm()
 			_confirm.focus_default()
@@ -257,6 +273,8 @@ func _build_menu() -> void:
 				_add(UIButton.new("New Game", kind), _on_new)
 			"chapters":
 				_add(UIButton.new("Chapters"), _open_chapters)
+			"coop":
+				_add(UIButton.new("Online Co-op"), func() -> void: _show(_coop))
 			"settings":
 				_add(UIButton.new("Settings"), func() -> void: _show(_settings))
 			"credits":
@@ -321,11 +339,13 @@ func _show(view: Control) -> void:
 	_version.visible = false
 	_settings.visible = view == _settings
 	_credits.visible = view == _credits
+	_coop.visible = view == _coop
 
 
 func _show_menu() -> void:
 	_settings.visible = false
 	_credits.visible = false
+	_coop.visible = false
 	_column.visible = true
 	_version.visible = true
 	var first := _menu.get_child(0) as Control

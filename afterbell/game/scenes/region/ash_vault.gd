@@ -131,6 +131,9 @@ func _place_door() -> void:
 func enter() -> void:
 	if _busy:
 		return
+	if Net.active():
+		region.hud.toast("The vault is a trial for one. Leave the co-op session to enter.", 3.0)
+		return
 	var need := str(cfg.requires)
 	if not Campaign.quests.is_done(need):
 		region.hud.toast("A hollow in the door, the shape of a seal. It will not open without one.", 3.0)

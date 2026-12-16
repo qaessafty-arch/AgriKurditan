@@ -68,6 +68,12 @@ const ARCHETYPES := {
 
 ## Global enemy time scale (Ink Stillness). 1 = normal.
 static var time_scale := 1.0
+## Co-op (net/net_world.gd): on a client the region's enemies are puppets of
+## the host's; a blow on one goes to the host through this hook.
+static var net_hit_hook: Callable
+var puppet := false
+var net_id := 0
+var _net_to := Vector3.ZERO
 
 var archetype := "grunt"
 var team: StringName = &"enemy"
@@ -396,6 +402,12 @@ func health_fraction() -> float:
 func take_hit(hit: Hit) -> bool:
 	if state == State.DEAD:
 		return false
+	if puppet:
+		# the host decides; show the blow landing now so it feels immediate
+		_flash = 1.0
+		if net_hit_hook.is_valid():
+			net_hit_hook.call(self, hit)
+		return true
 	var cheat_kill := Cheats.one_hit and Cheats.from_player(hit)
 	if not cheat_kill and state == State.GUARD and _try_block(hit):
 		return false
@@ -494,10 +506,18 @@ func _target() -> Node3D:
 	for d in get_tree().get_nodes_in_group(&"decoy"):
 		if (d as Node3D).global_position.distance_to(global_position) < 16.0 and d.call(&"is_alive"):
 			return d
+	var best: Node3D = null
+	var bd := INF
 	var p := get_tree().get_first_node_in_group(&"player") as Node3D
 	if p and p.has_method(&"is_alive") and p.call(&"is_alive") and p.can_process():
-		return p
-	return null
+		best = p
+		bd = p.global_position.distance_squared_to(global_position)
+	for r in get_tree().get_nodes_in_group(&"net_player"):
+		var n := r as Node3D
+		if n.call(&"is_alive") and n.global_position.distance_squared_to(global_position) < bd:
+			best = n
+			bd = n.global_position.distance_squared_to(global_position)
+	return best
 
 
 func _enter(s: State) -> void:
@@ -574,6 +594,9 @@ func _physics_process(real_delta: float) -> void:
 			velocity.y -= GRAVITY * real_delta
 		move_and_slide()
 		_sync_look()
+		return
+	if puppet:
+		_puppet_step(real_delta)
 		return
 	_t += delta
 	_tick_status(delta)
@@ -893,6 +916,31 @@ func _avoid_ledges(v: Vector3) -> Vector3:
 	if get_world_3d().direct_space_state.intersect_ray(q).is_empty():
 		return Vector3.ZERO
 	return v
+
+
+## A puppet's state from the host's snapshot.
+func net_update(pos: Vector3, yaw: float, health_frac: float, dead: bool) -> void:
+	if dead:
+		if is_alive():
+			_die(Hit.make(0.0, Hit.Kind.LIGHT, null))
+		return
+	health = clampf(health_frac, 0.0, 1.0) * max_health
+	_net_to = pos
+	facing = Vector3(sin(yaw), 0, cos(yaw))
+
+
+func _puppet_step(delta: float) -> void:
+	if _net_to == Vector3.ZERO:
+		_net_to = global_position
+	var before := global_position
+	global_position = global_position.lerp(_net_to, 1.0 - exp(-12.0 * delta))
+	var v := (global_position - before) / maxf(delta, 0.001)
+	if model:
+		model.rotation.y = atan2(facing.x, facing.z)
+		animator.update_locomotion(Vector3(v.x, 0, v.z).length(), true, 0.0)
+	elif _construct:
+		_construct.rotation.y = atan2(facing.x, facing.z)
+	_sync_look()
 
 
 func _die(hit: Hit) -> void:
