@@ -11,6 +11,7 @@ text is stored next to the files.
 | Ranger outfit (3 texture variants) | Quaternius, *Modular Character Outfits - Fantasy* (Standard) | CC0 1.0 | `assets/characters/outfit_ranger` |
 | 43 animations | Quaternius, *Universal Animation Library* (Standard) | CC0 1.0 | `assets/characters/anim` |
 | Trees, bushes, grass, flowers, rocks | Quaternius, *Stylized Nature MegaKit* (free version) | CC0 1.0 | `assets/nature` |
+| Creatures: wolf (12 clips), eagle, piranha | Quaternius, *Ultimate Animated Animals* (wolf) and *Animal Pack Vol.2* (eagle, piranha) | CC0 1.0 | `assets/creatures` (+ `SOURCE.txt`) |
 | Village buildings and props (incl. the loose crate, `Prop_Crate`) | Quaternius, *Medieval Village* kit | CC0 1.0 | `assets/village` (+ `LICENSE_Quaternius_MedievalVillage.txt`) |
 | Brick, limestone, slate, cobble, grass, rock, wood, plaster PBR sets | ambientCG (Bricks085, Bricks113A, RoofingTiles013A, PavingStones138, Grass004, Rock030, WoodFloor051, Plaster001), downscaled to 1024 px | CC0 1.0 | `assets/materials/*/SOURCE.txt` |
 | Sound effects and ambience | Synthesised by `tools/audiogen/build.py` | Original | `assets/audio` |

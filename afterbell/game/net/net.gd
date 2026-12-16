@@ -616,3 +616,40 @@ func _prop_loot(item: Dictionary) -> void:
 	if PropSync.current and is_client():
 		PropSync.current.grant_loot(item)
 
+
+
+# --------------------------------------------------------------------------
+# creatures (NetWorld): the host runs them, clients draw puppets
+
+func send_creatures(snap: Array) -> void:
+	_creatures.rpc(snap)
+
+
+@rpc("authority", "unreliable_ordered")
+func _creatures(snap: Array) -> void:
+	if world and is_client():
+		world.call(&"on_creatures", snap)
+
+
+func request_creature_hit(id: int, amount: float, kind: int, point: Vector3) -> void:
+	_request_creature_hit.rpc_id(1, id, amount, kind, point)
+
+
+## Same checks as an enemy blow: rate, size, range.
+@rpc("any_peer", "reliable")
+func _request_creature_hit(id: int, amount: float, kind: int, point: Vector3) -> void:
+	if not is_host() or world == null:
+		return
+	var peer := multiplayer.get_remote_sender_id()
+	if not peers.has(peer):
+		return
+	var p: Dictionary = peers[peer]
+	var now := Time.get_ticks_msec()
+	var hits: Array = p.hits
+	while not hits.is_empty() and now - int(hits[0]) > 1000:
+		hits.pop_front()
+	if hits.size() >= HITS_PER_SECOND:
+		return
+	hits.append(now)
+	world.call(&"apply_creature_hit", peer, id, clampf(amount, 0.0, hit_cap(int(p.level), kind)),
+		clampi(kind, 0, Hit.Kind.size() - 1), point, HIT_RANGE)

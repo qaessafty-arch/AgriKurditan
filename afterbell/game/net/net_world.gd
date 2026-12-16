@@ -26,6 +26,11 @@ var _send_t := 0.0
 var _snap_t := 0.0
 var _clock_t := 0.0
 var _boss_id := 0
+## Creatures (Creature): host: net id -> the real one; client: its puppet.
+static var creature_hit_hook: Callable
+var _creatures := {}
+var _creature_hitters := {}   # host: net id -> {peer: true}
+var _next_creature := 1
 
 
 func setup(p_region: Node) -> NetWorld:
@@ -42,6 +47,7 @@ func _ready() -> void:
 		Projectile.on_enemy_fire = _on_enemy_fire
 	else:
 		Enemy.net_hit_hook = _forward_hit
+		creature_hit_hook = _forward_creature_hit
 		Net.request_props()   # the host's props replace ours (PropSync)
 	var player: Player = region.get(&"player")
 	if player and player.animator:
@@ -63,6 +69,7 @@ func _exit_tree() -> void:
 	if Net.world == self:
 		Net.world = null
 	Enemy.net_hit_hook = Callable()
+	creature_hit_hook = Callable()
 	Projectile.on_enemy_fire = Callable()
 
 
@@ -90,6 +97,7 @@ func _physics_process(delta: float) -> void:
 	if _snap_t <= 0.0:
 		_snap_t = 1.0 / SNAP_HZ
 		Net.send_enemies(snapshot())
+		Net.send_creatures(creature_snapshot())
 	_clock_t -= delta
 	if _clock_t <= 0.0:
 		_clock_t = CLOCK_EVERY
@@ -231,6 +239,81 @@ func on_bolt(from: Vector3, vel: Vector3, color: Color) -> void:
 		return
 	var p := Projectile.fire(region, from, vel, &"enemy", 0.0, color)
 	p.cosmetic = true
+
+
+# --------------------------------------------------------------------------
+# creatures: the host runs them, clients draw puppets
+
+func creature_snapshot() -> Array:
+	var out := []
+	for n in get_tree().get_nodes_in_group(Creature.GROUP):
+		var c := n as Creature
+		if c == null or c.puppet or not region.is_ancestor_of(c):
+			continue
+		if c.net_id == 0:
+			c.net_id = _next_creature
+			_next_creature += 1
+			_creatures[c.net_id] = c
+			c.died.connect(_on_creature_died_host)
+		out.append(c.net_state())
+	return out
+
+
+func on_creatures(snap: Array) -> void:
+	if Net.is_host():
+		return
+	var seen := {}
+	for e: Array in snap:
+		if e.size() < 9 or not Creature.SPECIES.has(str(e[1])):
+			continue
+		var id := int(e[0])
+		seen[id] = true
+		var c: Creature = _creatures.get(id)
+		if c == null or not is_instance_valid(c):
+			if bool(e[8]):
+				continue   # do not raise the dead
+			c = Creature.make(str(e[1]))
+			c.puppet = true
+			c.net_id = id
+			region.add_child(c)
+			c.global_position = e[2]
+			_creatures[id] = c
+		c.net_update(e[2], float(e[3]), float(e[4]), float(e[5]), str(e[6]), float(e[7]), bool(e[8]))
+	for id: int in _creatures.keys():
+		if not seen.has(id):
+			var c: Creature = _creatures[id]
+			if is_instance_valid(c):
+				c.queue_free()
+			_creatures.erase(id)
+
+
+func _forward_creature_hit(c: Creature, hit: Hit) -> void:
+	if c.net_id != 0:
+		Net.request_creature_hit(c.net_id, hit.amount, hit.kind, hit.point)
+
+
+func apply_creature_hit(peer: int, id: int, amount: float, kind: int, point: Vector3, max_range: float) -> void:
+	var c: Creature = _creatures.get(id)
+	var r: RemotePlayer = remotes.get(peer)
+	if c == null or not is_instance_valid(c) or not c.is_alive() or r == null:
+		return
+	if r.global_position.distance_to(c.global_position) > max_range:
+		return
+	var hit := Hit.make(amount, kind as Hit.Kind, r, (c.global_position - r.global_position).normalized() * 3.0)
+	hit.point = point
+	var hs: Dictionary = _creature_hitters.get(id, {})
+	hs[peer] = true
+	_creature_hitters[id] = hs
+	c.take_hit(hit)
+
+
+func _on_creature_died_host(c: Creature) -> void:
+	var hs: Dictionary = _creature_hitters.get(c.net_id, {})
+	for peer: int in hs:
+		var r: RemotePlayer = remotes.get(peer)
+		if r and r.global_position.distance_to(c.global_position) < REWARD_RANGE:
+			Net.send_kill_reward(peer, c.species, c.xp, "")
+	_creature_hitters.erase(c.net_id)
 
 
 # --------------------------------------------------------------------------

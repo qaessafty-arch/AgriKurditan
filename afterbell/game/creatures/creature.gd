@@ -1,0 +1,855 @@
+class_name Creature
+extends CharacterBody3D
+## A wild animal of the open regions. One class, three ways to move:
+##
+##  land   (Ash Wolf)    walks, gallops and lunges on the ground under
+##         gravity; leaves paw prints on soft ground, parts the grass,
+##         wades into shallows (wake, splash) and will not swim.
+##  air    (Storm Eagle) circles high over its home on the wind, then dives
+##         at its prey, strikes and climbs away; its downdraft flattens the
+##         grass when it flies low, and it snatches at the sea (splash).
+##  water  (Reef Piranha) swims inside one body of water and never leaves
+##         it; chases swimmers and bites; leaves a wake near the surface and
+##         sometimes leaps clear, hitting the water hard on the way back.
+##
+## Models and their clips are Quaternius' (CC0): the wolf from *Ultimate
+## Animated Animals*, the eagle and piranha from *Animal Pack Vol.2*. The
+## eagle's dive and tumble and the piranha's leap and belly-up are motion
+## laid on the authored clips here (those packs have no such clips).
+##
+## Combat speaks the same tongue as Enemy (team, combat_candidate, take_hit,
+## the combatant group), so the player's blows, lock-on and abilities work
+## on creatures unchanged. In co-op the host runs them; clients draw
+## puppets (NetWorld) and ask the host to apply their blows.
+
+signal died(c: Creature)
+signal damaged(c: Creature, hit: Hit)
+
+const GROUP := &"creature"
+const GRAVITY := 22.0
+## Far from the camera a creature stops thinking and its clips stop (and
+## past HIDE_DIST it is not drawn): a region's wildlife costs nothing while
+## the player is elsewhere.
+const SLEEP_DIST := 85.0
+const HIDE_DIST := 140.0
+
+## Everything a species is. anims maps our names to the clip names (suffix
+## match, so "Walk" finds "AnimalArmature|Walk"). colors re-tints surfaces
+## by material name (the Vol.2 FBX materials import grey).
+const SPECIES := {
+	"ash_wolf": {
+		"name": "Ash Wolf", "medium": "land",
+		"model": "res://assets/creatures/Wolf_UAA.glb", "scale": 0.34,
+		"health": 95.0, "walk": 2.0, "run": 7.8, "turn": 7.0,
+		"damage": 13.0, "reach": 1.9, "aggro": 15.0, "leash": 32.0, "xp": 20,
+		"radius": 0.42, "height": 0.95, "bend": 1.2, "paw": 0.85,
+		"attack_cd": 1.4, "hit_at": 0.42, "lunge": 7.5,
+		"anims": {"idle": "Idle", "idle_b": "Idle_2_HeadLow", "move": "Walk", "run": "Gallop",
+			"attack": "Attack", "death": "Death", "hit_l": "Idle_HitReact_Left",
+			"hit_r": "Idle_HitReact_Right", "eat": "Eating"},
+		"loops": ["idle", "idle_b", "move", "run", "eat"],
+		"colors": {},
+		"cry": &"hollow_windup",
+	},
+	"storm_eagle": {
+		"name": "Storm Eagle", "medium": "air",
+		"model": "res://assets/creatures/Eagle.fbx", "scale": 0.19,
+		"health": 60.0, "walk": 6.5, "run": 15.0, "turn": 2.2,
+		"damage": 11.0, "reach": 1.4, "aggro": 22.0, "leash": 45.0, "xp": 22,
+		"radius": 0.45, "height": 0.6, "bend": 2.6, "paw": 0.0,
+		"attack_cd": 3.5, "hit_at": 0.0, "lunge": 0.0,
+		"altitude": 13.0, "orbit": 14.0,
+		"anims": {"idle": "Flying", "move": "Flying", "run": "Flying", "glide": "Idle"},
+		"loops": ["idle", "move", "run", "glide"],
+		"colors": {"Wings": Color(0.27, 0.16, 0.1), "Head": Color(0.94, 0.93, 0.9),
+			"Beak": Color(0.96, 0.72, 0.18), "Claws": Color(0.93, 0.7, 0.2)},
+		"cry": &"whoosh_1",
+	},
+	"reef_piranha": {
+		"name": "Reef Piranha", "medium": "water",
+		"model": "res://assets/creatures/Piranha.fbx", "scale": 0.17,
+		"health": 45.0, "walk": 1.6, "run": 5.6, "turn": 4.0,
+		"damage": 9.0, "reach": 1.1, "aggro": 11.0, "leash": 24.0, "xp": 14,
+		"radius": 0.4, "height": 0.5, "bend": 0.0, "paw": 0.0,
+		"attack_cd": 1.1, "hit_at": 0.3, "lunge": 4.0,
+		"anims": {"idle": "Swimming", "move": "Swimming", "run": "Swimming", "attack": "Bite"},
+		"loops": ["idle", "move", "run"],
+		"colors": {"Brown": Color(0.74, 0.36, 0.3), "LightYellow": Color(0.95, 0.86, 0.68),
+			"Black": Color(0.05, 0.05, 0.05), "White": Color(0.95, 0.95, 0.95)},
+		"cry": &"hit_light",
+	},
+}
+
+enum State { WANDER, CHASE, ATTACK, RECOVER, DEAD }
+
+var species := "ash_wolf"
+var def: Dictionary = {}
+var medium := "land"
+var team: StringName = &"enemy"
+var max_health := 90.0
+var health := 90.0
+var xp := 20
+var state := State.WANDER
+var home := Vector3.ZERO
+var facing := Vector3.BACK
+var target: Node3D
+## Height of the ground at (x, z); set by the region (its builder). Without
+## one the creature casts a ray.
+var ground_at: Callable
+## Water: the one body of water it lives in.
+var water: WaterVolume
+## Co-op: a client's copy, moved by the host's snapshots (NetWorld).
+var puppet := false
+var net_id := 0
+var anim_key := ""
+var model: Node3D
+var anim: AnimationPlayer
+var _clips := {}            # our key -> clip name
+var _t := 0.0
+var _think := 0.0
+var _cd := 0.0
+var _hit_done := false
+var _wander_to := Vector3.ZERO
+var _wander_t := 0.0
+var _stride := 0.0
+var _side := 1
+var _waters: Array[WaterVolume] = []
+var _wet := false
+var _flash := 0.0
+var _dead_t := 0.0
+var _down_t := 0.0          # air: downdraft puffs
+var _orbit_a := 0.0
+var _dive_from := Vector3.ZERO
+var _leap := false
+var _yaw := 0.0
+var _pitch := 0.0
+var _roll := 0.0
+var _net_to := Vector3.ZERO
+var _net_yaw := 0.0
+var _mats: Array[StandardMaterial3D] = []
+var _wake_t := 0.0
+var _far_t := 0.0
+var asleep := false
+## For tests and the profiler: prints, splashes, wakes and bends made.
+var prints_made := 0
+var splashes_made := 0
+var wakes_made := 0
+
+
+static func make(p_species: String) -> Creature:
+	var c := Creature.new()
+	c.species = p_species if SPECIES.has(p_species) else "ash_wolf"
+	c.def = SPECIES[c.species]
+	c.medium = str(c.def.medium)
+	c.max_health = float(c.def.health)
+	c.health = c.max_health
+	c.xp = int(c.def.xp)
+	c.name = str(c.def.name).replace(" ", "")
+	return c
+
+
+func display_name() -> String:
+	return str(def.get("name", "Creature"))
+
+
+func _ready() -> void:
+	if def.is_empty():
+		def = SPECIES[species]
+	add_to_group(GROUP)
+	add_to_group(PlayerCombat.COMBATANT_GROUP)
+	collision_layer = 4
+	collision_mask = 1 | 2 | 4 if medium == "land" else 1
+	if medium != "land":
+		motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = float(def.radius)
+	cap.height = maxf(float(def.height), cap.radius * 2.0)
+	cs.shape = cap
+	if medium == "land":
+		cs.position.y = cap.height * 0.5
+	else:
+		cs.rotation.x = PI * 0.5   # lying along the body
+		cap.height = maxf(float(def.radius) * 2.0 + 0.3, cap.radius * 2.0)
+	add_child(cs)
+	_build_model()
+	home = global_position if home == Vector3.ZERO else home
+	_wander_to = home
+	_orbit_a = randf() * TAU
+	_yaw = randf() * TAU
+	facing = Vector3(sin(_yaw), 0, cos(_yaw))
+	if medium == "land":
+		add_to_group(Reactions.GROUP)
+	_play("idle")
+
+
+func _build_model() -> void:
+	var ps := load(str(def.model)) as PackedScene
+	if ps == null:
+		push_error("Creature: no model for %s" % species)
+		return
+	model = ps.instantiate() as Node3D
+	model.name = "Model"
+	model.scale = Vector3.ONE * float(def.scale)
+	add_child(model)
+	var colors: Dictionary = def.colors
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		for i in mi.mesh.get_surface_count():
+			var src := mi.get_active_material(i)
+			var m := (src.duplicate() if src is StandardMaterial3D else StandardMaterial3D.new()) as StandardMaterial3D
+			var mn := src.resource_name if src else ""
+			if colors.has(mn):
+				m.albedo_color = colors[mn]
+			m.roughness = 0.85
+			mi.set_surface_override_material(i, m)
+			_mats.append(m)
+	var aps := model.find_children("*", "AnimationPlayer", true, false)
+	if aps.is_empty():
+		return
+	anim = aps[0]
+	var names := anim.get_animation_list()
+	var anims: Dictionary = def.anims
+	for k: String in anims:
+		var want := str(anims[k])
+		for n: String in names:
+			if n == want or n.ends_with("|" + want):
+				_clips[k] = n
+				break
+	for k: String in def.loops:
+		if _clips.has(k):
+			var a := anim.get_animation(_clips[k])
+			a.loop_mode = Animation.LOOP_LINEAR
+
+
+## Plays one of our clips ("idle", "run"...) blending from the last.
+func _play(key: String, speed := 1.0, blend := 0.2) -> void:
+	anim_key = key
+	if anim == null or not _clips.has(key):
+		return
+	var clip: String = _clips[key]
+	if anim.current_animation != clip:
+		anim.play(clip, blend)
+	anim.speed_scale = speed
+
+
+func has_clip(key: String) -> bool:
+	return _clips.has(key)
+
+
+# --------------------------------------------------------------------------
+# combat interface (same as Enemy)
+
+func is_alive() -> bool:
+	return state != State.DEAD
+
+
+func health_fraction() -> float:
+	return health / maxf(1.0, max_health)
+
+
+func combat_candidate() -> Dictionary:
+	var c := global_position + Vector3.UP * (float(def.height) * 0.5 if medium == "land" else 0.0)
+	return {"pos": c, "radius": float(def.radius) + 0.15}
+
+
+func bend_radius() -> float:
+	return float(def.bend)
+
+
+func take_hit(hit: Hit) -> bool:
+	if not is_alive():
+		return false
+	if puppet:
+		if NetWorld.creature_hit_hook.is_valid():
+			NetWorld.creature_hit_hook.call(self, hit)
+		_flash = 0.15
+		return true
+	health -= hit.amount
+	_flash = 0.15
+	damaged.emit(self, hit)
+	var src := hit.source as Node3D
+	if src and is_instance_valid(src) and (target == null or not is_instance_valid(target)):
+		target = src
+		state = State.CHASE
+	var kb := Vector3(hit.knockback.x, 0, hit.knockback.z)
+	if kb.length() > 0.1 and medium == "land":
+		velocity += kb.limit_length(8.0) * 0.6
+	Sfx.play_at(&"hit_light", global_position, -6.0, randf_range(0.8, 0.95))
+	if health <= 0.0:
+		_die(hit)
+	elif medium == "land" and state != State.ATTACK:
+		var side := (hit.point - global_position).dot(facing.cross(Vector3.UP))
+		_play("hit_l" if side > 0.0 else "hit_r", 1.2, 0.08)
+		_t = 0.0
+		state = State.RECOVER
+	return true
+
+
+func _die(_hit: Hit) -> void:
+	state = State.DEAD
+	health = 0.0
+	_dead_t = 0.0
+	remove_from_group(PlayerCombat.COMBATANT_GROUP)
+	remove_from_group(Reactions.GROUP)
+	collision_layer = 0
+	collision_mask = 1
+	if has_clip("death"):
+		_play("death", 1.0, 0.1)
+		if anim:
+			anim.get_animation(_clips["death"]).loop_mode = Animation.LOOP_NONE
+	Sfx.play_at(&"hollow_die", global_position, -8.0, 1.35 if medium != "land" else 1.1)
+	died.emit(self)
+
+
+# --------------------------------------------------------------------------
+# senses
+
+## The nearest living player (or friend's character) this creature can
+## reach in its own medium.
+func _pick_target() -> Node3D:
+	var best: Node3D = null
+	var bd := float(def.aggro)
+	var cands: Array = []
+	var p := get_tree().get_first_node_in_group(&"player") as Node3D
+	if p:
+		cands.append(p)
+	cands.append_array(get_tree().get_nodes_in_group(&"net_player"))
+	for n: Node in cands:
+		var b := n as Node3D
+		if b == null or not b.has_method(&"is_alive") or not b.call(&"is_alive"):
+			continue
+		if not _reachable(b):
+			continue
+		var d := b.global_position.distance_to(global_position)
+		if d < bd and b.global_position.distance_to(home) < float(def.leash):
+			best = b
+			bd = d
+	return best
+
+
+func _reachable(b: Node3D) -> bool:
+	match medium:
+		"water":
+			return water != null and _in_volume(water, b.global_position + Vector3.UP * 0.6, 0.6)
+		"land":
+			# not someone swimming out of its depth
+			return not (b is Player and (b as Player).traversal.swimming)
+	return true
+
+
+static func _in_volume(w: WaterVolume, p: Vector3, pad := 0.0) -> bool:
+	var size: Vector3 = w.get_meta("size", Vector3.ONE)
+	var c := w.global_position
+	return absf(p.x - c.x) < size.x * 0.5 + pad and absf(p.z - c.z) < size.z * 0.5 + pad \
+		and p.y < w.surface + pad and p.y > c.y - size.y * 0.5 - pad
+
+
+func _ground(x: float, z: float) -> float:
+	if ground_at.is_valid():
+		return float(ground_at.call(x, z))
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, global_position.y + 30.0, z), Vector3(x, global_position.y - 60.0, z), 1)
+	var r := space.intersect_ray(q)
+	return (r.position as Vector3).y if not r.is_empty() else global_position.y
+
+
+# --------------------------------------------------------------------------
+# the loop
+
+func _physics_process(delta: float) -> void:
+	_flash = maxf(0.0, _flash - delta)
+	_far_t -= delta
+	if _far_t <= 0.0:
+		_far_t = 0.5
+		_check_far()
+	if asleep:
+		return
+	if puppet:
+		_puppet_step(delta)
+		return
+	if state == State.DEAD:
+		_dead_step(delta)
+		return
+	_cd = maxf(0.0, _cd - delta)
+	_think -= delta
+	if _think <= 0.0:
+		_think = 0.25
+		var t := _pick_target()
+		if t:
+			target = t
+			if state == State.WANDER:
+				state = State.CHASE
+				Sfx.play_at(def.cry, global_position, -10.0, 0.7 if medium == "land" else 1.3)
+		elif target and (not is_instance_valid(target) or not _reachable(target) \
+				or target.global_position.distance_to(home) > float(def.leash) * 1.2 or not target.call(&"is_alive")):
+			target = null
+			if state == State.CHASE:
+				state = State.WANDER
+	match medium:
+		"land":
+			_land(delta)
+		"air":
+			_air(delta)
+		"water":
+			_swim(delta)
+	_pose(delta)
+
+
+func _check_far() -> void:
+	var cam := get_viewport().get_camera_3d() if get_viewport() else null
+	if cam == null:
+		asleep = false
+		return
+	var d := cam.global_position.distance_to(global_position)
+	var far := d > SLEEP_DIST and state != State.DEAD and target == null
+	if far != asleep:
+		asleep = far
+		if anim:
+			anim.active = not far
+	if model:
+		model.visible = d < HIDE_DIST
+
+
+func _turn_to(dir: Vector3, delta: float, rate := -1.0) -> void:
+	var d := Vector3(dir.x, 0, dir.z)
+	if d.length_squared() < 0.0001:
+		return
+	var want := atan2(d.x, d.z)
+	_yaw = lerp_angle(_yaw, want, clampf((float(def.turn) if rate < 0.0 else rate) * delta, 0.0, 1.0))
+	facing = Vector3(sin(_yaw), 0, cos(_yaw))
+
+
+func _pose(delta: float) -> void:
+	if model:
+		model.rotation = Vector3(_pitch, _yaw, _roll)
+	for m in _mats:
+		m.emission_enabled = _flash > 0.0
+		if _flash > 0.0:
+			m.emission = Color(1, 0.4, 0.3)
+			m.emission_energy_multiplier = 1.5
+
+
+func _strike(tgt: Node3D, amount: float) -> void:
+	if tgt == null or not is_instance_valid(tgt) or not tgt.has_method(&"take_hit"):
+		return
+	var kb := (tgt.global_position - global_position)
+	kb.y = 0.0
+	var hit := Hit.make(amount, Hit.Kind.LIGHT, self, kb.normalized() * 4.0)
+	hit.point = tgt.global_position + Vector3.UP
+	tgt.call(&"take_hit", hit)
+
+
+# ----------------------------------------------------------------- land
+
+func _land(delta: float) -> void:
+	var hv := Vector3(velocity.x, 0, velocity.z)
+	var want := Vector3.ZERO
+	var key := "idle"
+	match state:
+		State.WANDER:
+			_wander_t -= delta
+			if _wander_t <= 0.0:
+				_wander_t = randf_range(3.0, 7.0)
+				var a := randf() * TAU
+				_wander_to = home + Vector3(cos(a), 0, sin(a)) * randf_range(2.0, 9.0)
+			var to := _wander_to - global_position
+			to.y = 0.0
+			if to.length() > 0.8:
+				want = to.normalized() * float(def.walk)
+				key = "move"
+			else:
+				key = "idle_b" if fmod(_wander_t, 6.0) > 3.0 and has_clip("idle_b") else "idle"
+		State.CHASE:
+			if target:
+				var to := target.global_position - global_position
+				to.y = 0.0
+				var d := to.length()
+				if d < float(def.reach) and _cd <= 0.0:
+					_begin_attack()
+				elif d > float(def.reach) * 0.8:
+					want = to.normalized() * float(def.run)
+					key = "run"
+				else:
+					_turn_to(to, delta)
+		State.ATTACK:
+			_t += delta
+			key = "attack"
+			var hit_at := float(def.hit_at)
+			if _t < hit_at:
+				want = facing * float(def.lunge) * (_t / hit_at)
+			if not _hit_done and _t >= hit_at:
+				_hit_done = true
+				if target and target.global_position.distance_to(global_position) < float(def.reach) + 0.9:
+					_strike(target, float(def.damage))
+					Sfx.play_at(&"sword_hit", global_position + facing, -6.0, 0.6)
+			if _t > _clip_len("attack", 1.0):
+				state = State.RECOVER
+				_t = 0.0
+				_cd = float(def.attack_cd)
+		State.RECOVER:
+			_t += delta
+			key = anim_key if anim_key.begins_with("hit") else "idle"
+			if _t > 0.5:
+				state = State.CHASE if target else State.WANDER
+	want = _avoid_water(want)
+	# wading: slow in water
+	if _wet:
+		want *= 0.55
+	hv = hv.move_toward(want, 18.0 * delta)
+	if want.length() > 0.1 and state != State.ATTACK:
+		_turn_to(want, delta)
+	velocity.x = hv.x
+	velocity.z = hv.z
+	velocity.y = velocity.y - GRAVITY * delta if not is_on_floor() else -1.0
+	move_and_slide()
+	if key != anim_key or (state == State.ATTACK and anim_key != "attack"):
+		var sp := 1.0
+		if key == "move":
+			sp = clampf(hv.length() / float(def.walk), 0.6, 1.5)
+		_play(key, sp, 0.15 if key != "attack" else 0.08)
+	_paws(delta, hv.length())
+	_land_water(delta, hv)
+
+
+func _begin_attack() -> void:
+	state = State.ATTACK
+	_t = 0.0
+	_hit_done = false
+	if target:
+		var to := target.global_position - global_position
+		_yaw = atan2(to.x, to.z)
+		facing = Vector3(sin(_yaw), 0, cos(_yaw))
+	_play("attack", 1.25, 0.08)
+	Sfx.play_at(&"hollow_windup", global_position, -9.0, 1.4)
+
+
+func _clip_len(key: String, fallback: float) -> float:
+	if anim and _clips.has(key):
+		return anim.get_animation(_clips[key]).length / maxf(0.1, anim.speed_scale)
+	return fallback
+
+
+## Land animals turn back from water deeper than their shoulder.
+func _avoid_water(want: Vector3) -> Vector3:
+	if want.length_squared() < 0.01:
+		return want
+	var ahead := global_position + want.normalized() * 1.6
+	var g := _ground(ahead.x, ahead.z)
+	for w: WaterVolume in _all_waters():
+		if _in_volume(w, Vector3(ahead.x, g + 0.1, ahead.z)) and w.surface - g > float(def.height) * 0.75:
+			return Vector3.ZERO
+	return want
+
+
+func _all_waters() -> Array:
+	var out := []
+	for n: Node in get_tree().get_nodes_in_group(&"water_volume"):
+		out.append(n)
+	return out
+
+
+## A paw print per stride on soft ground (Reactions decides which is soft),
+## front and back feet on alternate sides.
+func _paws(delta: float, speed: float) -> void:
+	if not is_on_floor() or speed < 0.4:
+		return
+	_stride += speed * delta
+	var stride := lerpf(0.55, 1.3, clampf(speed / float(def.run), 0.0, 1.0))
+	if _stride < stride:
+		return
+	_stride = 0.0
+	_side = -_side
+	var right := facing.cross(Vector3.UP).normalized()
+	var half_len := 0.5
+	for k: float in [half_len, -half_len * 0.8]:
+		var at := global_position + facing * k + right * 0.13 * _side
+		at.y = _ground(at.x, at.z)
+		if Reactions.step(at, facing, _side, Vector3.UP, float(def.paw)) != &"":
+			prints_made += 1
+	if speed > float(def.walk) * 1.5:
+		Sfx.play_at(&"step_%d" % (randi() % 4), global_position, -22.0, 1.4)
+
+
+func _land_water(delta: float, hv: Vector3) -> void:
+	_waters = _waters.filter(func(w: WaterVolume) -> bool: return is_instance_valid(w))
+	var wet := not _waters.is_empty() and global_position.y < _waters[0].surface - 0.05
+	if wet and not _wet and hv.length() + absf(velocity.y) > 1.5:
+		WaterFx.splash(get_parent(), Vector3(global_position.x, _waters[0].surface, global_position.z), 0.8)
+		splashes_made += 1
+	_wet = wet
+	if wet and hv.length() > 0.8:
+		_wake_t -= delta
+		if _wake_t <= 0.0:
+			_wake_t = 0.2
+			WaterFx.wake(get_parent(), Vector3(global_position.x, _waters[0].surface, global_position.z), hv, 0.9)
+			wakes_made += 1
+
+
+func enter_water(w: WaterVolume) -> void:
+	if w not in _waters:
+		_waters.append(w)
+
+
+func leave_water(w: WaterVolume) -> void:
+	_waters.erase(w)
+
+
+# ------------------------------------------------------------------ air
+
+func _air(delta: float) -> void:
+	var alt := float(def.altitude)
+	var g := _ground(global_position.x, global_position.z)
+	var want := Vector3.ZERO
+	var key := "move"
+	match state:
+		State.WANDER, State.RECOVER:
+			# circle the home on the wind; glide most of the time
+			_orbit_a += delta * float(def.walk) / float(def.orbit)
+			var p := home + Vector3(cos(_orbit_a), 0, sin(_orbit_a)) * float(def.orbit)
+			var gp := _ground(p.x, p.z)
+			p.y = maxf(home.y, gp) + alt
+			want = (p - global_position).limit_length(1.0) * float(def.walk)
+			key = "glide" if sin(_orbit_a * 3.0) > -0.2 and has_clip("glide") else "move"
+			if state == State.RECOVER:
+				_t += delta
+				if _t > 2.0:
+					state = State.CHASE if target else State.WANDER
+			elif target and _cd <= 0.0:
+				state = State.CHASE
+		State.CHASE:
+			if target == null:
+				state = State.WANDER
+			elif _cd > 0.0:
+				state = State.RECOVER
+				_t = 0.0
+			else:
+				# dive: aim at the prey's chest, from above
+				var aim := target.global_position + Vector3.UP * 1.1
+				var to := aim - global_position
+				want = to.normalized() * float(def.run)
+				key = "move"
+				if to.length() < float(def.reach) + 0.4:
+					_strike(target, float(def.damage))
+					Sfx.play_at(&"whoosh_0", global_position, -4.0, 0.7)
+					_cd = float(def.attack_cd)
+					state = State.RECOVER
+					_t = 0.0
+					velocity.y = 6.0
+	velocity = velocity.move_toward(want, (9.0 if state == State.CHASE else 4.0) * delta)
+	# never into the ground
+	var h := global_position.y - g
+	if h < 0.8 and velocity.y < 0.0:
+		velocity.y = maxf(velocity.y, 2.0)
+	_turn_to(velocity, delta, float(def.turn) * (2.0 if state == State.CHASE else 1.0))
+	# bank into turns, pitch with the climb
+	var lat := velocity.normalized().dot(facing.cross(Vector3.UP))
+	_roll = lerpf(_roll, clampf(-lat * 1.2, -0.7, 0.7), 3.0 * delta)
+	_pitch = lerpf(_pitch, clampf(-velocity.y / maxf(4.0, velocity.length()), -0.8, 0.6), 3.0 * delta)
+	move_and_slide()
+	if key != anim_key:
+		_play(key, 1.0, 0.4)
+	if anim and anim_key == "move":
+		anim.speed_scale = 1.6 if state == State.CHASE else 1.0
+	# downdraft: low over the ground, grass flattens under the wings; low
+	# over the sea, it snatches at the water
+	h = global_position.y - _ground(global_position.x, global_position.z)
+	if h < 3.0:
+		if not is_in_group(Reactions.GROUP):
+			add_to_group(Reactions.GROUP)
+		_down_t -= delta
+		if _down_t <= 0.0:
+			_down_t = 0.35
+			var below := Vector3(global_position.x, _ground(global_position.x, global_position.z), global_position.z)
+			Reactions.blast(below, 2.2, 0.0, 0.5)
+			for w: WaterVolume in _all_waters():
+				if _in_volume(w, Vector3(below.x, w.surface - 0.1, below.z)) and global_position.y - w.surface < 2.0:
+					WaterFx.splash(get_parent(), Vector3(below.x, w.surface, below.z), 0.6)
+					splashes_made += 1
+					break
+	elif is_in_group(Reactions.GROUP):
+		remove_from_group(Reactions.GROUP)
+
+
+# ---------------------------------------------------------------- water
+
+func _swim(delta: float) -> void:
+	if water == null or not is_instance_valid(water):
+		return
+	var top := water.surface + water.wave_at(global_position)
+	var floor_y := _ground(global_position.x, global_position.z)
+	var want := Vector3.ZERO
+	var key := "move"
+	if _leap:
+		# out of the water: a ballistic arc back in
+		velocity.y -= GRAVITY * delta
+		move_and_slide()
+		_pitch = lerpf(_pitch, clampf(-velocity.y * 0.12, -1.2, 1.2), 6.0 * delta)
+		if global_position.y < top and velocity.y < 0.0:
+			_leap = false
+			WaterFx.splash(get_parent(), Vector3(global_position.x, top, global_position.z), 1.3)
+			Sfx.play_at(&"splash", global_position, -6.0, 1.1)
+			splashes_made += 1
+		_pose(delta)
+		return
+	match state:
+		State.WANDER:
+			_wander_t -= delta
+			if _wander_t <= 0.0 or global_position.distance_to(_wander_to) < 0.8:
+				_wander_t = randf_range(3.0, 6.0)
+				var a := randf() * TAU
+				_wander_to = home + Vector3(cos(a), randf_range(-0.6, 0.6), sin(a)) * randf_range(1.5, 6.0)
+			want = (_wander_to - global_position).normalized() * float(def.walk)
+		State.CHASE:
+			if target:
+				var aim := target.global_position + Vector3.UP * 0.5
+				var to := aim - global_position
+				if to.length() < float(def.reach) and _cd <= 0.0:
+					state = State.ATTACK
+					_t = 0.0
+					_hit_done = false
+					_play("attack", 1.6, 0.08)
+				else:
+					want = to.normalized() * float(def.run)
+				# a fast fish just under the surface sometimes leaps clear
+				if top - global_position.y < 0.7 and velocity.length() > 3.5 and randf() < delta * 0.35:
+					_leap = true
+					velocity = Vector3(velocity.x, 6.5, velocity.z)
+					WaterFx.splash(get_parent(), Vector3(global_position.x, top, global_position.z), 0.9)
+					splashes_made += 1
+		State.ATTACK:
+			_t += delta
+			key = "attack"
+			if target:
+				want = (target.global_position + Vector3.UP * 0.5 - global_position).normalized() * float(def.lunge)
+			if not _hit_done and _t >= float(def.hit_at):
+				_hit_done = true
+				if target and target.global_position.distance_to(global_position) < float(def.reach) + 0.8:
+					_strike(target, float(def.damage))
+					Sfx.play_at(&"hit_light", global_position, -4.0, 1.6)
+			if _t > 0.6:
+				state = State.RECOVER
+				_t = 0.0
+				_cd = float(def.attack_cd)
+		State.RECOVER:
+			_t += delta
+			want = -facing * float(def.walk)
+			if _t > 0.5:
+				state = State.CHASE if target else State.WANDER
+	velocity = velocity.move_toward(want, 8.0 * delta)
+	# stay in the water: under the surface, over the bed, inside the box
+	var p := global_position + velocity * delta
+	var size: Vector3 = water.get_meta("size", Vector3.ONE)
+	var c := water.global_position
+	var lo := Vector3(c.x - size.x * 0.5 + 0.5, floor_y + 0.3, c.z - size.z * 0.5 + 0.5)
+	var hi := Vector3(c.x + size.x * 0.5 - 0.5, top - 0.25, c.z + size.z * 0.5 - 0.5)
+	if p.y > hi.y:
+		velocity.y = minf(velocity.y, (hi.y - global_position.y) / maxf(delta, 0.001))
+	if p.y < lo.y:
+		velocity.y = maxf(velocity.y, (lo.y - global_position.y) / maxf(delta, 0.001))
+	for ax: int in [0, 2]:
+		if p[ax] < lo[ax] or p[ax] > hi[ax]:
+			velocity[ax] = 0.0
+	_turn_to(velocity, delta)
+	_pitch = lerpf(_pitch, clampf(-velocity.y / maxf(2.0, velocity.length()), -0.6, 0.6), 4.0 * delta)
+	move_and_slide()
+	if key != anim_key:
+		_play(key, 1.0, 0.15)
+	if anim and anim_key == "move":
+		anim.speed_scale = clampf(velocity.length() / float(def.walk), 0.7, 2.5)
+	# a wake when it runs just under the surface
+	if top - global_position.y < 0.6 and Vector2(velocity.x, velocity.z).length() > 1.5:
+		_wake_t -= delta
+		if _wake_t <= 0.0:
+			_wake_t = 0.25
+			WaterFx.wake(get_parent(), Vector3(global_position.x, top, global_position.z), velocity, 0.6)
+			wakes_made += 1
+
+
+## Making it leap now (tests, and a hook for later behaviour).
+func leap() -> void:
+	if medium == "water" and not _leap:
+		_leap = true
+		velocity = Vector3(facing.x * 3.0, 6.5, facing.z * 3.0)
+
+
+func is_leaping() -> bool:
+	return _leap
+
+
+# ----------------------------------------------------------------- death
+
+func _dead_step(delta: float) -> void:
+	_dead_t += delta
+	match medium:
+		"land":
+			velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
+			velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
+			velocity.y = velocity.y - GRAVITY * delta if not is_on_floor() else -1.0
+			move_and_slide()
+		"air":
+			# tumbles out of the sky, wings limp
+			velocity.y -= GRAVITY * 0.7 * delta
+			velocity.x = move_toward(velocity.x, 0.0, 2.0 * delta)
+			velocity.z = move_toward(velocity.z, 0.0, 2.0 * delta)
+			_roll += delta * 6.0
+			_pitch = lerpf(_pitch, -1.2, 2.0 * delta)
+			if anim:
+				anim.speed_scale = maxf(0.0, anim.speed_scale - delta * 2.0)
+			var g := _ground(global_position.x, global_position.z)
+			if global_position.y > g + 0.2:
+				move_and_slide()
+			else:
+				velocity = Vector3.ZERO
+		"water":
+			# belly up, drifting to the surface
+			_roll = lerpf(_roll, PI, 2.5 * delta)
+			if anim:
+				anim.speed_scale = maxf(0.0, anim.speed_scale - delta)
+			if water and is_instance_valid(water):
+				var top := water.surface + water.wave_at(global_position)
+				global_position.y = move_toward(global_position.y, top - 0.15, 0.8 * delta)
+	_pose(delta)
+	if _dead_t > 6.0:
+		var k := clampf((_dead_t - 6.0) / 1.0, 0.0, 1.0)
+		if model:
+			model.scale = Vector3.ONE * float(def.scale) * (1.0 - k * 0.98)
+		if k >= 1.0:
+			queue_free()
+
+
+# ---------------------------------------------------------------- co-op
+
+## Host side: what a client needs to draw us.
+func net_state() -> Array:
+	return [net_id, species, global_position, _yaw, _pitch, _roll, anim_key, health_fraction(), not is_alive()]
+
+
+## Client side: the host's word.
+func net_update(pos: Vector3, yaw: float, pitch: float, roll: float, key: String, frac: float, dead: bool) -> void:
+	if _net_to == Vector3.ZERO or global_position.distance_to(pos) > 15.0:
+		global_position = pos
+	_net_to = pos
+	_net_yaw = yaw
+	_pitch = pitch
+	_roll = roll
+	health = frac * max_health
+	if dead and state != State.DEAD:
+		state = State.DEAD
+		remove_from_group(PlayerCombat.COMBATANT_GROUP)
+		remove_from_group(Reactions.GROUP)
+		collision_layer = 0
+	if key != "" and key != anim_key:
+		_play(key, 1.0, 0.15)
+
+
+func _puppet_step(delta: float) -> void:
+	var k := 1.0 - exp(-12.0 * delta)
+	var before := global_position
+	global_position = global_position.lerp(_net_to, k)
+	_yaw = lerp_angle(_yaw, _net_yaw, k)
+	facing = Vector3(sin(_yaw), 0, cos(_yaw))
+	var v := (global_position - before) / maxf(delta, 0.001)
+	if medium == "land" and is_alive():
+		_paws(delta, Vector2(v.x, v.z).length())
+	_pose(delta)

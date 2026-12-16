@@ -112,6 +112,7 @@ func _ready() -> void:
 	prop_sync = PropSync.new().setup(self)
 	add_child(prop_sync)
 	_place_props.call_deferred()
+	_place_wildlife.call_deferred()
 	_place_gate()
 	_place_rest()
 	_place_vault()
@@ -716,6 +717,81 @@ func _add_prop(kind: String, at: Vector3, yaw: float, key := "") -> PhysicsProp:
 	if prop_sync:
 		prop_sync.register(pr, key if key != "" else "%s/prop/%d" % [region_id, props.size() - 1])
 	return pr
+
+
+# --------------------------------------------------------------------------
+# wildlife (Creature): a wolf pair in the wilds, an eagle over the island,
+# piranhas in the shallows. The host runs them in co-op.
+
+var creatures: Array[Creature] = []
+const WOLVES := 2
+const EAGLES := 1
+const PIRANHAS := 3
+
+
+func _place_wildlife() -> void:
+	await get_tree().physics_frame
+	if not is_inside_tree() or Net.is_client():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(data.seed) * 53 + 11
+	var st: Dictionary = data.settlement
+	var c0: Vector2 = st.center
+	var ir := float(data.island_radius)
+	# wolves: a den well away from the settlement and its paths
+	for i in 60:
+		var a := rng.randf() * TAU
+		var p := Vector2(cos(a), sin(a)) * rng.randf_range(0.3, 0.75) * ir
+		if p.distance_to(c0) < float(st.radius) + 22.0 or builder.path_distance(p) < 5.0:
+			continue
+		if builder.height_at(p.x, p.y) < RegionBuilder.SEA_LEVEL + 1.5:
+			continue
+		for k in WOLVES:
+			_add_creature("ash_wolf", builder.ground(p + Vector2(k * 1.6, k * 0.9)))
+		break
+	# an eagle circling over the high ground
+	for i in EAGLES:
+		var a := rng.randf() * TAU
+		var p := Vector2(cos(a), sin(a)) * rng.randf_range(0.1, 0.4) * ir
+		var g := builder.ground(p)
+		var e := _add_creature("storm_eagle", g + Vector3.UP * 13.0)
+		e.home = g
+	# piranhas: in the shallows off the beach
+	if ocean and ocean.sea:
+		var n := 0
+		for i in 120:
+			if n >= PIRANHAS:
+				break
+			var a := rng.randf() * TAU
+			var p := Vector2(cos(a), sin(a)) * rng.randf_range(0.95, 1.25) * ir
+			var h := builder.height_at(p.x, p.y)
+			if h > RegionBuilder.SEA_LEVEL - 2.2 or h < RegionBuilder.SEA_LEVEL - 9.0:
+				continue
+			var f := _add_creature("reef_piranha", Vector3(p.x, lerpf(h, RegionBuilder.SEA_LEVEL, 0.5), p.y))
+			f.water = ocean.sea
+			n += 1
+
+
+func _add_creature(sp: String, at: Vector3) -> Creature:
+	var c := Creature.make(sp)
+	c.ground_at = builder.height_at
+	c.home = at
+	add_child(c)
+	c.global_position = at + Vector3.UP * (0.1 if c.medium == "land" else 0.0)
+	c.died.connect(_on_creature_died)
+	creatures.append(c)
+	return c
+
+
+func _on_creature_died(c: Creature) -> void:
+	creatures.erase(c)
+	Campaign.kills += 1
+	Campaign.record_kill(c.species)
+	Campaign.add_xp(c.xp)
+	hud.toast("%s  +%d XP" % [c.display_name(), c.xp])
+	var roll := randf()
+	if roll < 0.35:
+		Pickup.drop(self, c.global_position + Vector3.UP * 0.3, Pickup.Kind.HEALTH)
 
 
 func _place_urns() -> void:
@@ -1699,6 +1775,47 @@ func _shot_physics(mode: String) -> void:
 				await get_tree().physics_frame
 			for i in 3:
 				victim.take_hit(Hit.make(15.0, Hit.Kind.HEAVY, player, (victim.global_position - player.global_position).normalized() * 6.0))
+		"creatures":
+			# the three creatures side on in front of the player, heads to
+			# the right of the screen: a wolf galloping, the eagle low, a
+			# piranha leaping (each held in its pose for the shot)
+			for c: Creature in creatures:
+				c.queue_free()
+			creatures.clear()
+			var c2 := _shot_open_spot()
+			var f3 := Vector3(player.facing.x, 0.0, player.facing.z).normalized()
+			player.global_position = builder.ground(c2 - Vector2(f3.x, f3.z) * 4.5) + Vector3.UP * 0.1
+			rig.yaw = atan2(-f3.x, -f3.z)
+			rig.pitch = -8.0
+			player.visible = false
+			for i in 40:   # let the camera settle behind the player
+				await get_tree().process_frame
+			var cam := get_viewport().get_camera_3d()
+			var right := cam.global_basis.x
+			right.y = 0.0
+			right = right.normalized()
+			var fwd := -cam.global_basis.z
+			fwd.y = 0.0
+			fwd = fwd.normalized()
+			var o := cam.global_position
+			var at := func(k_fwd: float, k_right: float) -> Vector3:
+				var q := o + fwd * k_fwd + right * k_right
+				return builder.ground(Vector2(q.x, q.z))
+			var w := _add_creature("ash_wolf", at.call(6.0, -1.6))
+			var e := _add_creature("storm_eagle", at.call(7.5, 0.6) + Vector3.UP * 2.4)
+			var f := _add_creature("reef_piranha", at.call(5.0, 1.9) + Vector3.UP * 0.7)
+			for i in 3:
+				await get_tree().physics_frame
+			for c: Creature in [w, e, f]:
+				c.set_physics_process(false)
+				c._yaw = atan2(right.x, right.z)
+			w._play("run")
+			e._play("move")
+			f._pitch = -0.3
+			for c: Creature in [w, e, f]:
+				c._pose(0.0)
+			for i in 6:
+				await get_tree().physics_frame
 		"prints":
 			Weather.set_wetness(0.0)
 			var beach := _shot_beach()        # [start, walking direction]

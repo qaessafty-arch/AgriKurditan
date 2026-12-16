@@ -1,0 +1,16 @@
+Creature models and animations, all CC0 1.0 (public domain), by Quaternius.
+
+Wolf_UAA.glb  - "Wolf" from Quaternius "Ultimate Animated Animals"
+                (https://quaternius.com/packs/ultimateanimatedanimals.html), CC0 1.0.
+                12 clips: Attack, Death, Eating, Gallop, Gallop_Jump, Idle, Idle_2,
+                Idle_2_HeadLow, Idle_HitReact_Left/Right, Jump_ToIdle, Walk.
+                Copied from the CC0 mirror in github.com/mpark070/blender-render-farm
+                (studio/blender/animals, itself from poly.pizza).
+Eagle.fbx     - "Eagle" from Quaternius "Animal Pack Vol.2" (clips: Flying, Idle).
+Piranha.fbx   - "Piranha" from Quaternius "Animal Pack Vol.2" (clips: Swimming, Bite).
+                https://opengameart.org/content/animated-animales-low-poly
+                (licence on the page: CC0; author: quaternius).
+
+The FBX materials import grey; Creature re-tints them by material name.
+The eagle's dive/tumble and the piranha's leap/belly-up are procedural motion
+layered on these clips in creatures/creature.gd (the packs have no such clips).

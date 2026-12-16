@@ -48,26 +48,26 @@ static func make(center: Vector3, size: Vector3, visible_surface := true, color 
 
 func _init() -> void:
 	collision_layer = 0
-	collision_mask = 2 | PhysicsProp.PROP_LAYER   # the player and loose props
+	collision_mask = 2 | 4 | PhysicsProp.PROP_LAYER   # the player, creatures, loose props
 	monitoring = true
 	monitorable = false
 
 
 func _ready() -> void:
+	add_to_group(&"water_volume")
 	surface = global_position.y + (get_meta("size", Vector3.ONE) as Vector3).y * 0.5
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(func(b: Node3D) -> void:
 		if b is Player:
 			(b as Player).traversal.leave_water(self)
-		elif b is PhysicsProp:
-			(b as PhysicsProp).leave_water(self))
+		elif b.has_method(&"leave_water"):
+			b.call(&"leave_water", self))
 
 
 func _on_body_entered(b: Node3D) -> void:
-	if b is PhysicsProp:
-		(b as PhysicsProp).enter_water(self)   # it splashes when it reaches the surface
-		return
 	if not b is Player:
+		if b.has_method(&"enter_water"):
+			b.call(&"enter_water", self)   # props and creatures splash for themselves
 		return
 	var p := b as Player
 	p.traversal.enter_water(self)
