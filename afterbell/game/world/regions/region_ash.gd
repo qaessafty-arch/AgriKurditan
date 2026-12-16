@@ -23,6 +23,9 @@ const DATA := {
 	"kit": "ash", "night_floor": 0.3, "size": 160.0, "island_radius": 62.0, "relief": 8.0,
 	# where the fire went (dead trees, broken stone); the rest is autumn
 	"burned_areas": ["ember_fields", "charred_wood", "broken_keep", "crown_vault"],
+	# a fissure the old fire left open: molten rock (Elements: it lights
+	# what is near; water crusts it over in a hiss of steam)
+	"lava": [[Vector2(-25, -11), 3.2]],
 	"palette": {"grass": "7a8240", "dry": "a8864c", "sand": "8a7a62", "rock": "5a524a",
 		"sea": "1a3a42", "plaster": "6e6058", "door": "3a2418", "climb": "6a4a32", "stone": "6a625a", "floor": "5a524a",
 		"marble": "9a8e80", "roof": "2e2622", "glow": "ff8a3a", "lamp": "ffb060"},

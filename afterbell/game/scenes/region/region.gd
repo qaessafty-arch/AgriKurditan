@@ -80,6 +80,7 @@ var vault: AshVault                # the region's dungeon, if it has one (M2.5)
 var net: NetWorld                  # co-op layer while a session is active (M3)
 var ocean: RegionOcean             # the swimmable sea and the underwater view (P1)
 var borders: RegionBorders         # the passes to the continent's other lands
+var elements: Elements             # fire, heat, water and cold on this land
 ## Everything the current land owns (its terrain, villagers, camps,
 ## creatures, props, shrines, sea...) lives under `land`, so the land can be
 ## swapped for the next one in place, without a reload (switch_land).
@@ -258,7 +259,9 @@ func _land_late_steps() -> Array[Callable]:
 			borders = RegionBorders.new()
 			borders.name = "Borders"
 			land.add_child(borders)
-			borders.setup(self),
+			borders.setup(self)
+			elements = Elements.new().setup(self, switching)
+			land.add_child(elements),
 		func() -> void:
 			snowfall = null
 			if builder.snowy():
@@ -305,6 +308,7 @@ func _teardown_land(keep_ground: bool) -> Node3D:
 	features = null
 	ocean = null
 	borders = null
+	elements = null
 	nav = null
 	prop_sync = null
 	snowfall = null
@@ -919,6 +923,10 @@ func _say(lines: Array) -> void:
 ## What a foot at `pos` steps in (Reactions.ground_at): sand, ash, mud in
 ## the rain, or &"" for hard ground.
 func ground_surface(pos: Vector3) -> StringName:
+	if elements:
+		var k := elements.ground_kind(pos)
+		if k != &"":
+			return k
 	return builder.ground_kind(pos, Weather.wetness)
 
 
@@ -1981,6 +1989,18 @@ func shot_setup(args: Dictionary) -> void:
 		# which way the player faces, in the same degrees as --yaw
 		var fa := deg_to_rad(float(args["face"]))
 		player.facing = Vector3(-sin(fa), 0, -cos(fa))
+	if args.has("fire") and elements:
+		# a grass fire lit ahead of the player, `fire` seconds old
+		var ahead := player.global_position - Vector3(sin(rig.yaw), 0, cos(rig.yaw)) * 9.0
+		Elements.ignite_at(ahead, 3.0)
+		for i in int(float(args.fire) / Elements.TICK):
+			elements.step(Elements.TICK)
+	if args.has("douse") and elements:
+		# water poured on the ground ahead (crusts lava, puts out fire)
+		var spot := player.global_position - Vector3(sin(rig.yaw), 0, cos(rig.yaw)) * float(args.douse)
+		Elements.douse_at(spot, 4.0)
+		elements.step(Elements.TICK)
+		elements._upload()
 	if args.has("physics"):
 		await _shot_physics(str(args.physics))
 	if args.has("vault") and vault:

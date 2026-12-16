@@ -259,6 +259,7 @@ func _step_structures() -> void:
 	for pd: Dictionary in data.get("portals", []):
 		_waystone(_kit, pd)
 	_paths(_kit)
+	_lava_pools(_kit)
 	var mi := MeshInstance3D.new()
 	mi.name = "Structures"
 	mi.mesh = _kit.commit(mats)
@@ -387,6 +388,7 @@ func _terrain() -> void:
 	(pn.noise as FastNoiseLite).frequency = 0.035
 	m.set_shader_parameter("puddle_noise", pn)
 	mi.material_override = m
+	terrain_material = m
 	root.add_child(mi)
 	# Collision: one-metre heightmap from the same function.
 	var w := int(size) + 1
@@ -1140,6 +1142,8 @@ func _vegetation() -> void:
 	var blocked: Array = []
 	var st: Dictionary = data.settlement
 	blocked.append([st.center, float(st.radius) + 4.0])
+	for lv: Array in data.get("lava", []):
+		blocked.append([lv[0], float(lv[1]) + 2.5])
 	for id: String in data.areas:
 		if id != "olive_grove":
 			blocked.append([data.areas[id].center, area_radius(id) + 2.5])
@@ -1194,7 +1198,7 @@ func _vegetation() -> void:
 	var tree_count := int(data.get("trees", 95 if frost else 70))
 	var spacing := 6.0 if frost else 7.0
 	if flora == "wood":   # wild forest: close-set, mixed broadleaf
-		tree_kinds = ["CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5", "TwistedTree_1"]
+		tree_kinds = ["CommonTree_1", "CommonTree_2", "CommonTree_4", "CommonTree_1", "CommonTree_2", "TwistedTree_1", "CommonTree_4", "CommonTree_3"]
 		spacing = 4.6
 	for p: Vector2 in sample.call(int(tree_count * q), 2.0, spacing, taken):
 		var k: String = tree_kinds[rng.randi() % tree_kinds.size()]
@@ -1280,6 +1284,7 @@ func _vegetation() -> void:
 	if frost:
 		tint_green = Color(0.92, 0.97, 1.0)
 	# the planting is laid out; the kinds are scattered one per step
+	foliage_node = veg
 	_veg = {"node": veg, "groups": groups, "tints": tints, "green": tint_green, "echo": echo, "ash": ash,
 		"snow": frost and snow_detail(), "kinds": groups.keys()}
 
@@ -1313,6 +1318,65 @@ func _veg_scatter_next() -> void:
 
 var _veg := {}
 const VEG_KINDS_MAX := 16
+## The terrain's material (Elements feeds it the scorch / melt / ice map).
+var terrain_material: ShaderMaterial
+
+
+## Lava pools (data "lava": [[centre, radius]]): molten rock a little
+## below the ground in a rim of black stones. Its look follows Elements
+## (shaders/lava.gdshader reads where water has crusted it).
+var lava_material: ShaderMaterial
+var lava_glows: Array[OmniLight3D] = []   # one per pool, dimmed by Elements as it crusts
+
+
+func _lava_pools(kit: MeshKit) -> void:
+	var pools: Array = data.get("lava", [])
+	if pools.is_empty():
+		return
+	lava_material = ShaderMaterial.new()
+	lava_material.shader = preload("res://shaders/lava.gdshader")
+	for k in pools.size():
+		var c: Vector2 = pools[k][0]
+		var r := float(pools[k][1])
+		var g := ground(c)
+		var disc := CylinderMesh.new()
+		disc.top_radius = r
+		disc.bottom_radius = r
+		disc.height = 0.1
+		disc.radial_segments = 28
+		var mi := MeshInstance3D.new()
+		mi.name = "LavaPool_%d" % k
+		mi.mesh = disc
+		mi.material_override = lava_material
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+		# a touch above the lowest ground under it, so no slope pokes through
+		var low := g.y
+		for i in 12:
+			var a := TAU * i / 12.0
+			low = minf(low, height_at(c.x + cos(a) * r, c.y + sin(a) * r))
+		mi.position = Vector3(c.x, maxf(low, g.y - 0.25) + 0.06, c.y)
+		for i in 14:
+			var a := TAU * i / 14.0
+			var p := Vector3(c.x + cos(a) * (r + 0.35), 0, c.y + sin(a) * (r + 0.35))
+			p.y = height_at(p.x, p.z) - 0.15
+			kit.cylinder(&"metal", p, 0.42, 0.28, 0.42, 7)
+		var glow := OmniLight3D.new()
+		glow.name = "LavaGlow_%d" % k
+		lava_glows.append(glow)
+		glow.light_color = Color(1.0, 0.42, 0.12)
+		glow.light_energy = 1.4
+		glow.omni_range = r * 3.5
+		root.add_child(glow)
+		glow.position = mi.position + Vector3.UP * 1.2
+
+
+## The node holding the foliage's MultiMeshInstances, once planted.
+func veg_node() -> Node3D:
+	return foliage_node
+
+
+var foliage_node: Node3D
 
 
 # --------------------------------------------------------------------------

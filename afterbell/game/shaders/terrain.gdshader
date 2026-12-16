@@ -20,6 +20,11 @@ uniform float wet_band = 0.55;
 uniform sampler2D puddle_noise : filter_linear_mipmap, repeat_enable;
 global uniform float wetness;
 global uniform float snow_cover;
+// What the elements did to the ground (world/elements/elements.gd), one
+// texel per 2 m cell over the land's square: R scorched by fire, G snow
+// melted by heat, B frozen over. Black (nothing) when unset.
+uniform sampler2D elements_map : hint_default_black, filter_linear, repeat_disable;
+uniform float elements_size = 160.0;
 
 varying float v_height;
 varying vec2 v_xz;
@@ -58,12 +63,24 @@ void fragment() {
 	n = mix(n, vec3(0.5, 0.5, 1.0), sw * 0.7);
 	float rough = mix(0.95, 0.55, wet * sw);
 	float spec = mix(0.3, 0.5, wet * sw);
+	vec3 el = texture(elements_map, v_xz / elements_size + 0.5).rgb;
+	if (el.r > 0.001) {
+		// burnt ground: charcoal and grey ash, the grass gone
+		// the ground's own texture shows through, blackened; drifts of pale
+		// ash lie in patches, and the edge of the burn is only singed
+		float patch = smoothstep(0.45, 0.85, texture(puddle_noise, v_xz * 0.23).r + grain * 0.3);
+		vec3 coal = alb * vec3(0.2, 0.18, 0.16) + vec3(0.015);
+		vec3 ash = vec3(0.19, 0.18, 0.17) * (0.8 + 0.4 * grain);
+		vec3 burnt = mix(coal, ash, patch * 0.55);
+		alb = mix(alb, burnt, smoothstep(0.0, 0.7, el.r) * (1.0 - sw));
+		rough = mix(rough, 0.98, el.r);
+	}
 	if (snow_cover > 0.001) {
 		// Drifts: the snow line wanders with noise; rock shows through on
 		// slopes, and the shingle at the waterline stays dark and wet.
 		float drift = texture(puddle_noise, v_xz * 0.02).r;
 		float above = smoothstep(sea_level + 0.3, sea_level + 0.9 + drift * 0.7, v_height);
-		float sn = snow_cover * above * (1.0 - smoothstep(0.35, 0.85, rw - drift * 0.25));
+		float sn = snow_cover * above * (1.0 - smoothstep(0.35, 0.85, rw - drift * 0.25)) * (1.0 - el.g);
 		vec3 white = vec3(0.9, 0.93, 0.98) * (0.88 + 0.16 * grain);
 		// faint blue in the hollows between drifts
 		white = mix(white, vec3(0.74, 0.8, 0.92), smoothstep(0.55, 0.2, drift) * 0.5);
@@ -87,6 +104,13 @@ void fragment() {
 		spec = mix(spec, 0.42, puddle);
 		n = mix(n, vec3(0.5, 0.5, 1.0), puddle * 0.9);
 		n.xy += vec2(ring) * 0.2;
+	}
+	if (el.b > 0.001) {
+		// a frozen puddle: pale, glassy, smooth
+		alb = mix(alb, vec3(0.7, 0.8, 0.9), el.b * 0.55);
+		rough = mix(rough, 0.06, el.b);
+		spec = mix(spec, 0.55, el.b);
+		n = mix(n, vec3(0.5, 0.5, 1.0), el.b);
 	}
 	ALBEDO = alb;
 	NORMAL_MAP = n;

@@ -989,6 +989,9 @@ func _swim(delta: float) -> void:
 				_hit_done = true
 				if target and target.global_position.distance_to(global_position) < float(def.reach) + 0.8:
 					_strike(target, float(def.damage))
+					# a fire beast's bite sets the ground under its prey alight
+					if str(def.get("aura", {}).get("motes", "")) == "embers":
+						Elements.ignite_at(target.global_position, 1.5)
 					Sfx.play_at(&"hit_light", global_position, -4.0, 1.6)
 			if _t > 0.6:
 				state = State.RECOVER

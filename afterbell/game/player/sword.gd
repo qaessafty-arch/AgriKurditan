@@ -178,7 +178,12 @@ func pulse_glow(energy := 6.0) -> void:
 	_edge_mat.emission_energy_multiplier = energy
 
 
+## The blade is alight (Warbrand): its swings set dry ground on fire.
+var burning := false
+
+
 func set_burning(on: bool) -> void:
+	burning = on
 	if _edge_mat:
 		_edge_mat.emission = Color(1.0, 0.45, 0.15) if on else Color(Arsenal.weapon(weapon_id).get("color", "ffffff"))
 
