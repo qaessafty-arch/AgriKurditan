@@ -44,8 +44,8 @@ func test_accent_falls_back_to_global_for_unknown_id() -> void:
 
 func test_title_hides_unbuilt_sections() -> void:
 	var items := TitleScreen.menu_items(false)
-	assert_eq(items, ["new", "settings", "credits"], "no save: no Continue")
-	for banned in ["chapters", "dimensions", "multiplayer", "character", "weapons", "skills", "collection"]:
+	assert_eq(items, ["new", "coop", "settings", "credits"], "no save: no Continue")
+	for banned in ["chapters", "dimensions", "character", "weapons", "skills", "collection"]:
 		assert_false(items.has(banned), "%s must not appear before it is built" % banned)
 
 
@@ -57,7 +57,7 @@ func test_chapters_appear_once_unlocked() -> void:
 func test_continue_is_first_when_a_save_exists() -> void:
 	var items := TitleScreen.menu_items(true)
 	assert_eq(items[0], "continue", "Continue leads when there is a save")
-	assert_eq(items.size(), 4, "continue, new, settings, credits")
+	assert_eq(items.size(), 5, "continue, new, coop, settings, credits")
 
 
 func test_reduced_motion_is_a_boolean() -> void:
@@ -156,3 +156,21 @@ func test_selecting_a_tab_highlights_it() -> void:
 	assert_false(p._tabs[0].button_pressed, "previous tab is not")
 	p.queue_free()
 	SettingsPanel.last_tab = 0
+
+
+func test_camera_pulls_back_in_combat() -> void:
+	var rig := CameraRig.new()
+	add_child(rig)
+	var t := Node3D.new()
+	add_child(t)
+	rig.set_target(t)
+	assert_false(rig.enemies_near(), "no enemies: explore framing")
+	rig.lock_target = t
+	assert_true(rig.enemies_near(), "lock-on counts as combat")
+	for i in 120:
+		rig._process(1.0 / 30.0)
+	assert_true(rig.combat > 0.99, "combat weight blends in")
+	assert_true(rig._distance > float(rig._frame["distance"]) * 1.15, "camera eased back")
+	assert_true(rig._fov > float(rig._frame["fov"]) + 4.0, "view widened")
+	rig.queue_free()
+	t.queue_free()

@@ -1,90 +1,108 @@
-# Multiplayer infrastructure plan (Stage 6)
+# Online co-op (M3)
 
-Status: **plan only.** Nothing online exists yet, and the game shows no
-online buttons until this works end to end.
+Status: **working peer-to-peer co-op for 2 to 4 players**, tested with two
+real game processes over ENet (see "Proof" below). There is no account
+server, matchmaking or relay. The owner chose no hosting costs, so one
+player's game is the server.
 
-## Choice: Nakama
+## How players use it
 
-Open source (Apache-2.0), self-hostable, has an official Godot 4 client, and
-covers accounts, friends, groups, parties, chat, matchmaking, leaderboards,
-storage and **authoritative real-time matches** with server-side game loops
-(TypeScript or Go runtime). One server process plus PostgreSQL or CockroachDB.
+Title screen → **Online Co-op**:
 
-## Topology
+* **Your name / your look**: stored in settings (`net/profile`), cleaned to
+  letters, digits, spaces, `-` and `_`, at most 16 characters.
+* **Host World**: opens UDP port 24711 and shows a 10-character join code
+  (`XXXXX-XXXXX`, which encodes the host's LAN address and port) and the
+  plain address. **Enter World** loads the Kingdom of Ash.
+* **Join Friend**: type the code (any case) or an `address[:port]`. The host's
+  welcome message moves you into the host's region.
+* **Back** ends any session.
 
-```
-Godot client  --TLS-->  Load balancer  -->  Nakama x N (stateless API + match handlers)
-                                               |
-                                          PostgreSQL (primary + replica, daily backups)
-```
+Co-op uses its own character and save (`user://afterbell_coop.json`). The story
+save is saved first, switched out for the session and restored when the
+session ends. Returning to the title screen always ends the session.
 
-* Region: start with one region near the target audience; add regions by
-  deploying more Nakama clusters with region-tagged matchmaking.
-* Hosting: Heroic Cloud (managed Nakama) or self-hosted on Kubernetes/VMs.
-  Docker Compose for local development lives in `server/` (Stage 6).
-* Secrets (server key, DB passwords, social-login keys) come from the
-  deployment's secret store. Never in the repo or the client build.
+### Networks
 
-## Client architecture
+| Setup | Works? |
+|---|---|
+| Same Wi-Fi / LAN | Yes, as is. |
+| Over the internet, host forwards UDP 24711 on their router | Yes. Friends type `public-ip:24711`. The join code only carries the LAN address. |
+| Over the internet through a shared VPN (Tailscale, ZeroTier, …) | Yes. Use the VPN address or the code shown on the VPN interface. |
+| Over the internet with no port forward or VPN (carrier NAT, most mobile data) | **No.** That needs a relay or NAT punch-through server, which does not exist. |
 
-* `net/` module, loaded only by the multiplayer scene tree. The single-player
-  campaign never imports it and never needs a connection.
-* `NetSession`: login, token refresh, socket lifecycle, reconnection with
-  backoff, app-background handling.
-* Network failure states are explicit UI (offline, reconnecting, kicked,
-  version mismatch), not silent hangs.
+## What is shared
 
-## Features
-
-| Area | Nakama feature | Notes |
+| Thing | Who decides | How it travels |
 |---|---|---|
-| Registration, login | Email/password, device ID (guest), Apple/Google sign-in | Guest accounts can be linked later; usernames unique and filtered |
-| Profile, avatar | Account metadata + storage object holding `CharacterAppearance.to_dict()` | Validated server-side against allowed styles and colours |
-| Friends, block | Friends API (blocked state) | Block also hides chat and prevents invites |
-| Report | RPC `report_player` → storage + moderation queue | Rate-limited |
-| Parties | Parties API | Up to 4 |
-| Lobby, rooms | Authoritative match listing with labels (public/private, mode) | Private rooms by code |
-| Matchmaking | Matchmaker with properties (mode, region, skill) | |
-| Chat | Channels (room, party, DM) | Server-side profanity filter hook, mute list |
-| Persistence | Storage engine, owner-write-only for cosmetic data, server-only for rewards | |
+| Player position, facing, speed, health | each player for themself | 15 Hz, unreliable ordered |
+| Player attack/action animations | each player | reliable, from `PlayerAnimator.action_played` |
+| Enemies (camps, events, minibosses, the colossus) | **host only** | 10 Hz snapshots: id, type, position, yaw, health fraction, dead, colour, scale, boss name/title |
+| Enemy attack animations, enemy bolts | host | reliable / unreliable; clients draw cosmetic bolts with no damage |
+| A client's blow on an enemy | **host** applies it | `request_hit` → rate limited to 10/s, damage clamped by `Net.hit_cap(level, kind)`, reach checked (≤14 m from the sender's last known position) |
+| An enemy's blow on a remote player | host detects, owner applies | `send_damage` to that player, so their own dodge and guard still count |
+| Kill XP | host | every player who hit it or stood within 45 m gets `_kill_reward`; quests count it as their own kill |
+| Time of day, weather | host | every 2 s |
+| Region | host | host travel takes everyone (`go_region`); clients cannot use waystones ("The host leads the way") |
+| Quests, inventory, level | each player's own co-op save | not shared |
 
-## Authoritative matches
+Not in co-op: the Ash crown vault (a solo trial; the door says so) and
+chapter scenes. NPC dialogue, gathering and loot are per player.
 
-Each mode is a server match handler (TypeScript runtime):
+## Security notes
 
-* Clients send **inputs only** (move vector, action buttons, sequence
-  number) at 30 Hz.
-* The server simulates movement and combat with the same rules as the client
-  (speeds, stamina and hit frames from shared JSON definitions), validates
-  input rate and magnitude, and broadcasts **snapshots** at 20 Hz.
-* The client predicts its own player and reconciles against snapshots;
-  remote players are interpolated ~100 ms in the past.
-* Hit detection and outcomes are decided on the server only. Rewards are
-  written by the server at match end. The client never reports a result.
-* Disconnect: the slot is held for 30 s for reconnection; then the player is
-  replaced by a bot or forfeited, depending on the mode.
+* The host never trusts client damage numbers: they are clamped, rate
+  limited and range checked. A modified client can still lie about its own
+  position and health; with no dedicated server that cannot be prevented,
+  only bounded.
+* Names are sanitised on receipt as well as on send. Rosters are rebuilt by
+  the host.
+* Protocol version (`Net.PROTOCOL`) is checked on join; a mismatch is
+  rejected with a message. The host can kick players (`Net.kick`).
+* No accounts, passwords or tokens exist, so none are stored.
 
-Modes: Free Roam (16 players, schoolyard map), 1v1 Arena, Team Challenges
-(2v2/4v4), Schoolyard Competition (rotating events), Hide and Seek (server
-line-of-sight checks), Time Trials (server-timed checkpoints, ghosts from
-stored runs), Cooperative Missions (2–4 players, server-run mission graph).
+## Disconnects
 
-## Security checklist
+A client that loses the host retries after 2, 4 and 8 s, then returns to the
+title screen with a message. A host that quits ends the session for everyone.
+A client leaving is removed from everyone's view.
 
-* TLS everywhere; server key not embedded as an admin credential (the client
-  key only grants client APIs).
-* Per-user and per-IP rate limits on RPCs and chat; message size limits.
-* Server validation of every RPC payload (schema + ranges).
-* Anti-cheat: speed and teleport checks against server positions, action
-  cooldowns enforced server-side, statistical outlier flags on results.
-* Match results and rewards are idempotent (match id + user id), so retries
-  cannot duplicate rewards.
-* Audit log for moderation actions; data-deletion flow for account removal.
+## Code
 
-## Tests (required before Stage 6 sign-off)
+| File | Role |
+|---|---|
+| `game/net/net.gd` (autoload `Net`) | ENet peer, sessions, join codes, all RPCs, validation |
+| `game/net/net_world.gd` | per-region sync: state, snapshots, puppets, rewards, clock |
+| `game/net/remote_player.gd` | another player: model, animation, name and health tag |
+| `game/ui/hud/party_panel.gd` | party list on the HUD |
+| `game/ui/menus/coop_panel.gd` | the title-screen co-op menu |
+| `Enemy.puppet` / `net_update` / `net_hit_hook` | puppet enemies on clients |
+| `Projectile.cosmetic` / `on_enemy_fire` | drawn-only bolts on clients |
 
-Authentication (all providers, token expiry, refresh), matchmaking (parties,
-regions, timeouts), disconnection (kill socket mid-match, background the app,
-switch Wi-Fi → mobile), latency/jitter/packet-loss simulation (tc/netem),
-cheat attempts (speed hack, forged reward RPC, replayed inputs), load test
-(1,000 concurrent clients via a headless bot client).
+Android: the export adds `INTERNET`, `ACCESS_NETWORK_STATE` and
+`ACCESS_WIFI_STATE`.
+
+## Proof
+
+`tools/net_smoke.sh` starts a headless host and a headless client on
+localhost over real ENet and checks, in both processes:
+
+1. the server opens; the client connects;
+2. the host's welcome loads the client into the same region (Ash);
+3. each side sees the other's character, and the host sees the client move;
+4. the client runs no enemies of its own and draws a puppet of the host's;
+5. the client's blows (through `request_hit`) lower the host's enemy and kill it;
+6. the kill reward reaches the client (+XP);
+7. co-op used its own save and leaving restored the previous one.
+
+Last run: 19/19 checks passed. Unit tests: `tests/unit/test_zz_net.gd`.
+
+Not tested here: two phones on real Wi-Fi, internet play through a router
+or VPN, more than two players at once. These need devices.
+
+## Later (needs a server and a budget)
+
+Matchmaking, friend lists, play over mobile data without a VPN, and
+server-side anti-cheat need hosted infrastructure, for example Nakama (open
+source, self-hostable) plus a relay. See the earlier plan in
+`docs/ascension/` for that design. None of it is built.

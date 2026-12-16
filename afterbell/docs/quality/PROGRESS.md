@@ -705,3 +705,31 @@ now fits. Echo crystal field: 193 → 194.
   cypress, and a scaled kit tree reads as the wrong species.
 - The tavern-style interior from the reference images is not attempted;
   chapters have no interiors.
+
+## Chapter dimensions: art styles and play rules
+
+Every chapter now has its own art style, drawn as one full-screen pass
+(`game/shaders/art_style.gdshader`). Each style also brings play rules
+(`game/world/art_style.gd`). The rules are set when a chapter starts and
+cleared in regions and menus.
+
+| Ch | World | Style | Rules |
+|---|---|---|---|
+| 1 | Academy | Editorial | Comic headlines on kills |
+| 2 | Mesopotamia | Brutalism | Speed ×0.88, damage ×1.45, knockback ×1.8, attack speed ×0.85 |
+| 3 | Greece | Minimalism | HUD at 75%; damage dealt and taken ×1.5 |
+| 4 | Egypt | Art Deco | +30% crit chance |
+| 5 | Norse | Pixel | Speed ×1.15, jump ×1.3, gravity ×1.35 |
+| 6 | Persia | Maximalism | Toll gain ×2, knockback ×1.3 |
+| 7 | Celtic | Glassmorphism | Gravity ×0.55, jump ×1.15, dodge ×1.25 |
+| 8 | Japan | Ukiyo-e | Attack speed ×1.3 |
+| 9 | China | Cyberpunk | Speed ×1.2, power cooldowns ×0.5 |
+| 10 | Maya | Noir | Damage taken ×1.3, damage dealt ×1.2 |
+| 11 | Slavic | Pop Art | Knockback ×2.2; comic words on kills |
+| 12 | First Gate | Matrix | Enemies slow to 30% for 1.4 s after a dodge; dodge ×1.2 |
+
+The chapter card names the dimension and its rule. Wren's outfit takes
+the style's tint. Tests: `tests/unit/test_zz_art_style.gd`.
+
+Test cheats are in Pause > Cheats (`game/campaign/cheats.gd`), with
+tests in `tests/unit/test_zz_cheats.gd`.

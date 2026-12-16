@@ -12,6 +12,7 @@ var _holders: Array[Node] = []
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	max_attackers = int(Difficulty.value("tokens"))
 
 
 static func find(tree: SceneTree) -> CombatDirector:

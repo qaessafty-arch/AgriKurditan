@@ -34,6 +34,7 @@ var _column: VBoxContainer
 var _menu: VBoxContainer
 var _settings: SettingsPanel
 var _credits: PanelContainer
+var _coop: CoopPanel
 var _confirm: ConfirmDialog
 var _dim: ColorRect
 var _version: Label
@@ -47,12 +48,15 @@ static func menu_items(has_save: bool, has_chapters := false) -> Array[String]:
 	items.append("new")
 	if has_chapters:
 		items.append("chapters")
+	items.append("coop")
 	items.append("settings")
 	items.append("credits")
 	return items
 
 
 func _ready() -> void:
+	# back at the title: any co-op session is over, the story save returns
+	Net.leave("")
 	_build_backdrop()
 	var layer := CanvasLayer.new()
 	layer.layer = 5
@@ -106,18 +110,32 @@ func _ready() -> void:
 	_settings.offset_bottom = -30
 	_settings.visible = false
 	_settings.closed.connect(_show_menu)
+	_settings.allow_layout_edit = true   # opens a live HUD preview (P4)
+	_settings.edit_layout_requested.connect(_open_hud_editor)
 	_root.add_child(_settings)
 
 	_version = UITheme.label("v%s  ·  12 chapters" % ProjectSettings.get_setting("application/config/version", "dev"),
 		UITheme.FONT_SMALL, Color(UITheme.CREAM, 0.4))
-	_version.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	# bottom right, clear of the menu however many entries it has
+	_version.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_version.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_version.offset_left = 80
-	_version.offset_bottom = -28
+	_version.offset_right = -28
+	_version.offset_bottom = -20
 	_root.add_child(_version)
 
 	_credits = _build_credits()
 	_root.add_child(_credits)
+
+	_coop = CoopPanel.new()
+	_coop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_coop.offset_left = 60
+	_coop.offset_right = -60
+	_coop.offset_top = 30
+	_coop.offset_bottom = -30
+	_coop.visible = false
+	_coop.closed.connect(_show_menu)
+	_root.add_child(_coop)
 
 	_confirm = ConfirmDialog.new()
 	_confirm.setup("Start a new game?",
@@ -241,6 +259,11 @@ func shot_setup(args: Dictionary) -> void:
 				_settings._select_tab(int(args.tab))
 		"credits":
 			_show(_credits)
+		"coop":
+			_show(_coop)
+		"hud":
+			_show(_settings)
+			_open_hud_editor()
 		"confirm":
 			_open_confirm()
 			_confirm.focus_default()
@@ -257,6 +280,8 @@ func _build_menu() -> void:
 				_add(UIButton.new("New Game", kind), _on_new)
 			"chapters":
 				_add(UIButton.new("Chapters"), _open_chapters)
+			"coop":
+				_add(UIButton.new("Online Co-op"), func() -> void: _show(_coop))
 			"settings":
 				_add(UIButton.new("Settings"), func() -> void: _show(_settings))
 			"credits":
@@ -321,11 +346,32 @@ func _show(view: Control) -> void:
 	_version.visible = false
 	_settings.visible = view == _settings
 	_credits.visible = view == _credits
+	_coop.visible = view == _coop
+
+
+## Settings > Edit HUD from the title: the real HUD over a dimmed courtyard,
+## already in edit mode. Done returns to Settings.
+func _open_hud_editor() -> void:
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.03, 0.05, 0.45)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(dim)
+	_settings.visible = false
+	var hud := HUD.new()
+	hud.name = "HudPreview"
+	add_child(hud)
+	hud.set_editing(true)
+	hud.editing_finished.connect(func() -> void:
+		hud.queue_free()
+		dim.queue_free()
+		_show(_settings))
 
 
 func _show_menu() -> void:
 	_settings.visible = false
 	_credits.visible = false
+	_coop.visible = false
 	_column.visible = true
 	_version.visible = true
 	var first := _menu.get_child(0) as Control
@@ -336,7 +382,7 @@ func _show_menu() -> void:
 func _on_continue() -> void:
 	GameState.resume_requested = true
 	if Campaign.chapter >= ChapterData.FIRST_GENERATED:
-		get_tree().change_scene_to_file(CHAPTER_SCENE)
+		SceneLoader.go(CHAPTER_SCENE)
 		return
 	_enter_game()
 
@@ -358,7 +404,7 @@ func _open_chapters() -> void:
 	sel.chosen.connect(_play_chapter)
 	sel.region_chosen.connect(func(rid: String) -> void:
 		Region.region_override = rid
-		get_tree().change_scene_to_file(Region.SCENE_PATH))
+		SceneLoader.go(Region.SCENE_PATH))
 
 
 func _play_chapter(n: int) -> void:
@@ -369,7 +415,7 @@ func _play_chapter(n: int) -> void:
 		_enter_game()
 	else:
 		Campaign.ensure_rewards_before(n)
-		get_tree().change_scene_to_file(CHAPTER_SCENE)
+		SceneLoader.go(CHAPTER_SCENE)
 
 
 func _on_new() -> void:
@@ -409,4 +455,4 @@ func _start_new() -> void:
 
 
 func _enter_game() -> void:
-	get_tree().change_scene_to_file(MAIN_SCENE)
+	SceneLoader.go(MAIN_SCENE)

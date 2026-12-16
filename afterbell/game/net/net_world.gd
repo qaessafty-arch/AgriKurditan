@@ -1,0 +1,309 @@
+class_name NetWorld
+extends Node
+## The co-op layer of one loaded region (M3). Region adds it once the player
+## exists, only while a session is active.
+##
+## Host: runs the real enemies, sends snapshots of them, applies the blows
+## clients ask for (Net checks rate and size first), damages remote players
+## through their owners and pays kill rewards to everyone who helped.
+## Client: spawns no enemies of its own; it draws puppets of the host's and
+## forwards its blows. Both: send their own player state and draw the others.
+
+const SEND_HZ := 15.0
+const SNAP_HZ := 10.0
+const CLOCK_EVERY := 2.0
+const REWARD_RANGE := 45.0
+
+var region: Node
+var region_id := ""
+var remotes := {}            # peer id -> RemotePlayer
+var panel: PartyPanel
+var markers: TeammateMarkers   # edge arrows for friends off screen
+var _enemies := {}           # net id -> Enemy (host: real; client: puppet)
+var _hitters := {}           # host: net id -> {peer id: true}
+var _next_enemy := 1
+var _send_t := 0.0
+var _snap_t := 0.0
+var _clock_t := 0.0
+var _boss_id := 0
+
+
+func setup(p_region: Node) -> NetWorld:
+	region = p_region
+	region_id = str(region.get(&"region_id"))
+	name = "NetWorld"
+	return self
+
+
+func _ready() -> void:
+	Net.world = self
+	if Net.is_host():
+		Net.region_id = region_id
+		Projectile.on_enemy_fire = _on_enemy_fire
+	else:
+		Enemy.net_hit_hook = _forward_hit
+	var player: Player = region.get(&"player")
+	if player and player.animator:
+		player.animator.action_played.connect(_on_own_action)
+	Net.session_ended.connect(_on_session_ended)
+	var hud: HUD = region.get(&"hud")
+	if hud:
+		markers = TeammateMarkers.new()
+		markers.world = self
+		hud.get_child(0).add_child(markers)
+		panel = PartyPanel.new()
+		panel.name = "PartyPanel"
+		var parent := hud.objective_label.get_parent()
+		parent.add_child(panel)
+		parent.move_child(panel, hud.objective_label.get_index() + 1)
+
+
+func _exit_tree() -> void:
+	if Net.world == self:
+		Net.world = null
+	Enemy.net_hit_hook = Callable()
+	Projectile.on_enemy_fire = Callable()
+
+
+func _process(_delta: float) -> void:
+	# under the quest card, wherever the HUD layout put it this frame
+	var hud: HUD = region.get(&"hud")
+	if panel and hud:
+		var o := hud.objective_label
+		panel.position = o.position + Vector2(0, (o.size.y + 10.0) if o.visible and o.text != "" else 0.0)
+
+
+func _physics_process(delta: float) -> void:
+	if not Net.active():
+		return
+	var player: Player = region.get(&"player")
+	_send_t -= delta
+	if player and _send_t <= 0.0:
+		_send_t = 1.0 / SEND_HZ
+		var hv := Vector3(player.velocity.x, 0, player.velocity.z)
+		Net.send_state(player.global_position, atan2(player.facing.x, player.facing.z), hv.length(),
+			player.is_on_floor(), player.velocity.y, player.stats.health / player.stats.max_health, region_id)
+	if not Net.is_host():
+		return
+	_snap_t -= delta
+	if _snap_t <= 0.0:
+		_snap_t = 1.0 / SNAP_HZ
+		Net.send_enemies(snapshot())
+	_clock_t -= delta
+	if _clock_t <= 0.0:
+		_clock_t = CLOCK_EVERY
+		var hud: HUD = region.get(&"hud")
+		Net._clock.rpc(float(Campaign.world.hour), int(Campaign.world.day), str(region.get(&"weather_override")),
+			hud.objective_label.text if hud else "")
+
+
+# --------------------------------------------------------------------------
+# host: enemies
+
+## Every live (or freshly dead) enemy of this region, as plain arrays.
+func snapshot() -> Array:
+	var out := []
+	for n in get_tree().get_nodes_in_group(&"enemy"):
+		var e := n as Enemy
+		if e == null or e.puppet or not region.is_ancestor_of(e):
+			continue
+		var id := _id_of(e)
+		var boss := e as Boss
+		out.append([id, e.archetype, e.global_position, atan2(e.facing.x, e.facing.z),
+			e.health / maxf(1.0, e.max_health), not e.is_alive(), e.color.to_html(false),
+			_scale_of(e), boss.boss_name if boss else "", boss.title if boss else ""])
+	return out
+
+
+func _scale_of(e: Enemy) -> float:
+	if e.model:
+		return e.model.scale.x
+	return float(e._def.get("scale", 1.0))
+
+
+func _id_of(e: Enemy) -> int:
+	if e.net_id == 0:
+		e.net_id = _next_enemy
+		_next_enemy += 1
+		_enemies[e.net_id] = e
+		e.died.connect(_on_enemy_died_host)
+		if e.animator:
+			var id := e.net_id
+			e.animator.action_played.connect(func(a: StringName, s: float) -> void:
+				if Net.is_host():
+					Net.send_enemy_action(id, a, s))
+	return e.net_id
+
+
+func apply_remote_hit(peer: int, enemy_id: int, amount: float, kind: int, point: Vector3, max_range: float) -> void:
+	var e: Enemy = _enemies.get(enemy_id)
+	var r: RemotePlayer = remotes.get(peer)
+	if e == null or not is_instance_valid(e) or not e.is_alive() or r == null:
+		return
+	if r.global_position.distance_to(e.global_position) > max_range:
+		return   # out of reach: a stale or forged blow
+	var away := e.global_position - r.global_position
+	away.y = 0
+	var hit := Hit.make(amount, kind as Hit.Kind, r,
+		away.normalized() * (6.0 if kind == Hit.Kind.HEAVY else 2.5))
+	hit.point = point
+	if not _hitters.has(enemy_id):
+		_hitters[enemy_id] = {}
+	_hitters[enemy_id][peer] = true
+	e.take_hit(hit)
+
+
+func _on_enemy_died_host(e: Enemy) -> void:
+	var helped: Dictionary = _hitters.get(e.net_id, {})
+	_hitters.erase(e.net_id)
+	var target := str(e.get_meta(&"miniboss", e.archetype))
+	var area := str(e.get_meta(&"area", ""))
+	for id: int in remotes:
+		var r: RemotePlayer = remotes[id]
+		if helped.has(id) or r.global_position.distance_to(e.global_position) <= REWARD_RANGE:
+			Net.send_kill_reward(id, target, e.xp, area)
+
+
+func _on_enemy_fire(from: Vector3, vel: Vector3, color: Color) -> void:
+	Net.send_bolt(from, vel, color)
+
+
+# --------------------------------------------------------------------------
+# client: puppets
+
+func on_enemies(snap: Array) -> void:
+	if Net.is_host():
+		return
+	var seen := {}
+	var boss_shown := 0
+	for s: Array in snap:
+		if s.size() < 10:
+			continue
+		var id := int(s[0])
+		seen[id] = true
+		var e: Enemy = _enemies.get(id)
+		if e == null or not is_instance_valid(e):
+			if bool(s[5]):
+				continue   # it died before we ever saw it
+			e = Boss.new() if str(s[8]) != "" else Enemy.new()
+			e.setup(str(s[1]), 1.0, Color.html(str(s[6])))
+			e.puppet = true
+			e.net_id = id
+			e.position = s[2]   # the region sits at the origin
+			region.add_child(e)
+			if e.model:
+				e.model.scale = Vector3.ONE * clampf(float(s[7]), 0.2, 8.0)
+			if e is Boss:
+				(e as Boss).boss_name = str(s[8])
+				(e as Boss).title = str(s[9])
+			_enemies[id] = e
+		e.net_update(s[2], float(s[3]), float(s[4]), bool(s[5]))
+		if str(s[8]) != "" and not bool(s[5]):
+			boss_shown = id
+			Events.boss_changed.emit(str(s[8]), str(s[9]), float(s[4]), true)
+	if _boss_id != 0 and boss_shown == 0:
+		Events.boss_changed.emit("", "", 0.0, false)
+	_boss_id = boss_shown
+	for id: int in _enemies.keys():
+		if not seen.has(id):
+			var e: Enemy = _enemies[id]
+			if is_instance_valid(e):
+				e.queue_free()
+			_enemies.erase(id)
+
+
+func _forward_hit(e: Enemy, hit: Hit) -> void:
+	if e.net_id == 0 or not e.is_alive():
+		return
+	Net.request_hit(e.net_id, hit.amount, hit.kind, hit.point)
+	Events.damage_number.emit(e.global_position + Vector3.UP * 1.8, hit.amount, hit.kind == Hit.Kind.HEAVY, Color(1, 0.9, 0.6))
+
+
+func on_enemy_action(id: int, anim: StringName, speed: float) -> void:
+	var e: Enemy = _enemies.get(id)
+	if e and is_instance_valid(e) and e.puppet and e.animator:
+		e.animator.play_action(anim, speed)
+
+
+func on_bolt(from: Vector3, vel: Vector3, color: Color) -> void:
+	if Net.is_host():
+		return
+	var p := Projectile.fire(region, from, vel, &"enemy", 0.0, color)
+	p.cosmetic = true
+
+
+# --------------------------------------------------------------------------
+# players
+
+func on_state(id: int, pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, health: float, p_region: String) -> void:
+	if p_region != region_id:
+		remove_remote(id)
+		return
+	var r: RemotePlayer = remotes.get(id)
+	if r == null:
+		var p: Dictionary = Net.peers.get(id, {})
+		r = RemotePlayer.new().setup(id, str(p.get("name", "Friend")), int(p.get("outfit", 0)))
+		region.add_child(r)
+		remotes[id] = r
+	r.set_state(pos, yaw, speed, grounded, vy, health, p_region)
+
+
+func on_action(id: int, anim: StringName, speed: float) -> void:
+	var r: RemotePlayer = remotes.get(id)
+	if r:
+		r.play(anim, speed)
+
+
+func _on_own_action(anim: StringName, speed: float) -> void:
+	if Net.active():
+		Net.send_action(anim, speed)
+
+
+func remove_remote(id: int) -> void:
+	var r: RemotePlayer = remotes.get(id)
+	if r:
+		r.queue_free()
+		remotes.erase(id)
+
+
+## Host → this client: an enemy struck us.
+func on_damage(amount: float, kind: int, knock: Vector3, point: Vector3) -> void:
+	var player: Player = region.get(&"player")
+	if player == null:
+		return
+	var hit := Hit.make(clampf(amount, 0.0, 500.0), kind as Hit.Kind, null, knock)
+	hit.point = point
+	player.take_hit(hit)
+
+
+## Host → this client: our share of a kill.
+func on_kill_reward(target: String, xp: int, area: String) -> void:
+	Campaign.kills += 1
+	Campaign.record_kill(target)
+	Campaign.add_xp(xp)
+	toast("+%d XP" % xp)
+	region.call(&"_notify", "kill", target, {"night": region.call(&"is_night"), "area": area})
+
+
+func on_clock(hour: float, day: int, weather: String, objective := "") -> void:
+	if Net.is_host():
+		return
+	if panel:
+		panel.set_party_goal(objective)
+	Campaign.world.hour = hour
+	Campaign.world.day = day
+	region.set(&"weather_override", weather)
+	region.call(&"_apply_time", false)
+
+
+## The session closed under us (host left, kicked, gave up reconnecting):
+## back to the title, where the story save is restored.
+func _on_session_ended(reason: String) -> void:
+	toast(reason if reason != "" else "The session ended")
+	SceneLoader.go(TitleScreen.SCENE_PATH)
+
+
+func toast(text: String) -> void:
+	var hud: HUD = region.get(&"hud")
+	if hud:
+		hud.toast(text)

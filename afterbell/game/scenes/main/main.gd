@@ -45,6 +45,8 @@ func _ready() -> void:
 	dims.world_env = WorldEnvironment.new()
 	add_child(dims.world_env)
 
+	ArtStyle.apply_chapter(1)
+	add_child(ArtStyle.make_overlay(1))
 	for dim in [&"academy", &"veil"]:
 		_build_dimension(dim)
 
@@ -56,6 +58,7 @@ func _ready() -> void:
 	player.facing = Vector3.FORWARD
 	player.last_safe_position = SPAWN
 	DimensionManager.set_shared(player)
+	ArtStyle.tint_player(player, 1)
 	player.blink.blinked.connect(_on_blinked)
 	player.respawned.connect(func() -> void:
 		rig.snap()
@@ -129,6 +132,7 @@ func _build_dimension(dim: StringName) -> void:
 			h.global_position = pos
 			h.home = pos
 			h.facing = Vector3.BACK
+			h.died.connect(func(x: Hollow) -> void: ArtStyle.kill_word(self, x.global_position))
 	dims.register(dim, root, sun, portal)
 
 
@@ -246,7 +250,7 @@ func _enter_chapter_two(accent: Color) -> void:
 	await overlay.midpoint
 	GameState.save_to_disk()
 	Campaign.chapter = maxi(Campaign.chapter, 2)
-	get_tree().change_scene_to_file(Chapter.SCENE_PATH)
+	SceneLoader.go(Chapter.SCENE_PATH)
 
 
 func _on_blinked(from: Vector3, to: Vector3) -> void:
@@ -340,7 +344,7 @@ func _toggle_pause() -> void:
 	pause_menu.resume_requested.connect(_resume)
 	pause_menu.quit_requested.connect(func() -> void:
 		get_tree().paused = false
-		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH))
+		SceneLoader.go(TitleScreen.SCENE_PATH))
 	pause_menu.edit_layout_requested.connect(func() -> void:
 		_resume()
 		hud.set_editing(true))
@@ -350,6 +354,8 @@ func _toggle_pause() -> void:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	Enemy.time_scale = 1.0
+	ArtStyle.clear()
 
 
 func _resume() -> void:

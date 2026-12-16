@@ -28,6 +28,8 @@ func can_use() -> bool:
 func try_activate() -> bool:
 	if not unlocked:
 		return _fail("locked")
+	if player and player.traversal.busy():
+		return _fail("busy")
 	if cooldown_left > 0.0:
 		return _fail("cooldown")
 	if not player.stats.can_spend_energy(energy_cost):
@@ -35,7 +37,7 @@ func try_activate() -> bool:
 	if not _activate():
 		return false
 	player.stats.spend_energy(energy_cost)
-	cooldown_left = cooldown * (1.0 - clampf(Campaign.stat("cooldown"), 0.0, 0.5))
+	cooldown_left = 0.0 if Cheats.no_cooldown else cooldown * (1.0 - clampf(Campaign.stat("cooldown"), 0.0, 0.5)) * float(ArtStyle.rule("cooldown"))
 	activated.emit()
 	_report()
 	return true

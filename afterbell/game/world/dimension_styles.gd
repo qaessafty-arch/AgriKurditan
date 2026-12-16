@@ -43,6 +43,20 @@ const STYLES := {
 		"sun": [-40.0, 200.0], "sun_color": "d8dcff", "sun_energy": 1.5, "exposure": 1.0, "saturation": 1.0,
 		"ambience": "amb_veil",
 	},
+	# The Kingdom of Ash (M2, the prologue region): a burned kingdom under
+	# a smoke-orange sky, falling ash, the ground still warm.
+	"ash": {
+		"layout": "islands", "floor": ["limestone", "5a5048"], "wall": ["plaster", "8a7a6a"], "accent": "ff8a3a",
+		"props": "columns", "vista": "acropolis", "weather": "dust", "weather_color": "c8b8a8",
+		# Golden late light over a living village; smoke haze on the horizon
+		# where the kingdom burned. Cool ambient against a warm low sun
+		# gives the shadows their depth.
+		"zenith": "2f5f8e", "horizon": "f0c08a", "ground": "3a2a20", "cloud_cover": 0.38, "cloud_color": "fff1de", "cloud_shadow": "8a7680",
+		"stars": 0.05, "nebula": "000000", "moon_size": 0.0, "sun_tint": "ffd8a0",
+		"fog": "d8a47a", "fog_density": 0.008, "ambient": "b4aca8", "ambient_energy": 1.15,
+		"sun": [-34.0, 235.0], "sun_color": "ffd49a", "sun_energy": 2.4, "exposure": 1.12, "saturation": 1.08,
+		"ambience": "amb_mesopotamia",
+	},
 	"egypt": {
 		"layout": "ground", "floor": ["limestone", "e0c48a"], "wall": ["limestone", "c8a66a"], "accent": "e0b04a",
 		"props": "obelisks", "vista": "pyramids", "weather": "sand", "weather_color": "e8c890",
@@ -141,6 +155,7 @@ const SCATTER := {
 	"japan": [["Grass_Common_Short", 40, "ffffff", 0.8, 1.2], ["Fern_1", 10, "ffffff", 0.7, 1.0], ["Pebble_Round_2", 18, "d0ccc4", 0.7, 1.2]],
 	"china": [["Grass_Wispy_Short", 40, "ffffff", 0.8, 1.3], ["Fern_1", 12, "ffffff", 0.7, 1.1], ["Rock_Medium_3", 5, "8a9a90", 0.35, 0.8]],
 	"maya": [["Fern_1", 30, "ffffff", 0.8, 1.3], ["Grass_Common_Tall", 40, "ffffff", 0.9, 1.4], ["Rock_Medium_1", 5, "8a9a78", 0.4, 0.9]],
+	"ash": [["Pebble_Round_1", 30, "6a5e56", 0.7, 1.3], ["Rock_Medium_2", 8, "4a423e", 0.4, 0.9], ["Grass_Wispy_Short", 24, "8a7a5a", 0.7, 1.1]],
 	"slavic": [["Grass_Common_Tall", 46, "ffffff", 0.8, 1.3], ["Fern_1", 14, "ffffff", 0.7, 1.1], ["Flower_3_Group", 10, "ffffff", 0.8, 1.1], ["Bush_Common", 4, "ffffff", 0.7, 1.0]],
 }
 

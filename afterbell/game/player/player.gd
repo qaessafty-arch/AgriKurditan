@@ -69,6 +69,7 @@ var toll := 0.0                       # ultimate gauge, 0..TOLL_MAX
 var _powers := {}                     # id -> Ability (pulse included)
 var team: StringName = &"player"
 var interaction: InteractionDetector
+var traversal := PlayerTraversal.new(self)   # swimming and climbing
 var titan: TitanController
 var camera_yaw := 0.0                 # set by the camera rig every frame
 var input_enabled := true
@@ -88,6 +89,7 @@ var _busy := 0.0                      # seconds of locked movement (casting etc.
 ## Down: the death clip plays and the body stays where it fell until the
 ## scene calls revive().
 var dead := false
+var _bullet := 0.0                    # Matrix style: enemy slow-down after a dodge
 var _step_i := 0
 
 
@@ -109,6 +111,9 @@ func _ready() -> void:
 	_body_shape = cs
 	model = CharacterModel.new()
 	model.name = "Model"
+	# a crimson tunic reads against stone, grass and dusk, and marks the
+	# hero apart from the villagers (who wear the forest and scholar looks)
+	model.outfit_variant = "hero"
 	add_child(model)
 	stats = PlayerStats.new()
 	stats.name = "Stats"
@@ -177,7 +182,7 @@ func add_toll(amount: float) -> void:
 	if Campaign.ultimate == "":
 		return
 	var before := toll
-	toll = minf(TOLL_MAX, toll + amount * (1.0 + Campaign.stat("toll_gain")))
+	toll = minf(TOLL_MAX, toll + amount * (1.0 + Campaign.stat("toll_gain")) * float(ArtStyle.rule("toll")))
 	if toll != before:
 		toll_changed.emit(toll)
 		Events.toll_changed.emit(toll / TOLL_MAX)
@@ -193,6 +198,17 @@ func use_power(slot: String) -> void:
 
 ## World-space desired move direction (length 0..1) from the stick, relative
 ## to the camera yaw.
+## Drinks the potion the moment calls for (Satchel.quick_pick).
+func use_quick_item() -> String:
+	var id := Campaign.satchel.quick_pick(stats)
+	var msg := Campaign.satchel.use(id, stats) if id != "" else ""
+	if msg != "":
+		Sfx.play_ui(&"pickup", -6.0)
+		Events.satchel_changed.emit()
+	Events.toast_requested.emit(msg if msg != "" else "Nothing to drink")
+	return msg
+
+
 func move_input() -> Vector2:
 	if move_override != Vector2.INF:
 		return move_override.limit_length(1.0)
@@ -208,7 +224,13 @@ func wish_direction() -> Vector3:
 
 
 func is_sprinting() -> bool:
-	if not is_on_floor() or stats.exhausted:
+	return is_on_floor() and sprint_held()
+
+
+## Sprint is held (or toggled on touch) with the stick pushed, whether or
+## not the feet are on the ground (swimming uses this).
+func sprint_held() -> bool:
+	if stats.exhausted:
 		return false
 	var held := input_enabled and (Input.is_action_pressed(InputActions.SPRINT) or sprint_toggled)
 	return held and move_input().length() > 0.3
@@ -236,7 +258,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(InputActions.JUMP):
 		request_jump()
-	elif event.is_action_pressed(InputActions.DODGE):
+		return
+	if traversal.busy():
+		_traversal_input(event)
+		return
+	if event.is_action_pressed(InputActions.DODGE):
 		request_dodge()
 	elif event.is_action_pressed(InputActions.BLINK):
 		blink.try_activate()
@@ -257,6 +283,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		use_power("b")
 	elif event.is_action_pressed(InputActions.ULT):
 		use_power("ult")
+	elif event.is_action_pressed(InputActions.ITEM):
+		use_quick_item()
 	elif event.is_action_pressed(InputActions.LOCK):
 		combat.toggle_lock(view_direction())
 	elif event is InputEventMouseButton:
@@ -267,6 +295,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				combat.request_attack()
 			else:
 				combat.release_attack()
+
+
+## Swimming or climbing: only the quick item works (jump is handled above).
+func _traversal_input(event: InputEvent) -> void:
+	if event.is_action_pressed(InputActions.ITEM):
+		use_quick_item()
 
 
 ## While giant: attack punches, power stomps, power 2 throws a boulder;
@@ -313,7 +347,9 @@ func request_jump() -> void:
 
 
 func request_dodge() -> bool:
-	if _dodge_time > 0.0 or not is_on_floor() or not input_enabled or titan.is_giant():
+	if traversal.swimming and input_enabled:
+		return traversal.request_dive()
+	if _dodge_time > 0.0 or not is_on_floor() or not input_enabled or titan.is_giant() or traversal.busy():
 		return false
 	if _busy > 0.0 and not combat.is_attacking():
 		return false   # dodge cancels attacks, not stagger
@@ -324,6 +360,7 @@ func request_dodge() -> bool:
 	facing = _dodge_dir
 	_dodge_time = DODGE_TIME
 	_busy = 0.0
+	_bullet = float(ArtStyle.rule("bullet_time", 0.0))
 	combat.on_dodge()
 	animator.play_action(&"Roll", 1.35)
 	Events.haptic_requested.emit("light")
@@ -331,11 +368,17 @@ func request_dodge() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if Cheats.boundless and toll < TOLL_MAX:
+		toll = TOLL_MAX
+		toll_changed.emit(toll)
+	if _bullet > 0.0:
+		_bullet -= delta
+		Enemy.time_scale = 0.3 if _bullet > 0.0 else 1.0
 	if dead:
 		velocity.x = move_toward(velocity.x, 0.0, DECEL * delta)
 		velocity.z = move_toward(velocity.z, 0.0, DECEL * delta)
 		if not is_on_floor():
-			velocity.y -= GRAVITY * delta
+			velocity.y -= GRAVITY * float(ArtStyle.rule("gravity")) * delta
 		move_and_slide()
 		return
 	_busy = maxf(0.0, _busy - delta)
@@ -344,6 +387,12 @@ func _physics_process(delta: float) -> void:
 	_coyote = COYOTE_TIME if on_floor else maxf(0.0, _coyote - delta)
 
 	var wish := wish_direction()
+	if traversal.step(delta, wish, on_floor):
+		_dodge_time = 0.0
+		_air_peak_speed = 0.0
+		_was_on_floor = false
+		model.rotation.y = atan2(facing.x, facing.z)
+		return
 	var speed := 0.0
 	if wish.length() > 0.01:
 		var mag := wish.length()
@@ -351,14 +400,14 @@ func _physics_process(delta: float) -> void:
 		if is_sprinting() and not combat.guarding:
 			speed = SPRINT_SPEED
 			stats.drain_stamina(SPRINT_STAMINA_PER_S * delta)
-		speed *= combat.move_factor()
+		speed *= combat.move_factor() * float(ArtStyle.rule("speed")) * stats.buff_value("speed")
 		if titan.is_giant():
 			speed = float(titan.form.speed) * (0.4 if not titan.is_titan() else 1.0)
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	if _dodge_time > 0.0:
 		_dodge_time -= delta
 		var k := clampf(_dodge_time / DODGE_TIME, 0.0, 1.0)
-		hv = _dodge_dir * DODGE_SPEED * (0.35 + 0.65 * k)
+		hv = _dodge_dir * DODGE_SPEED * float(ArtStyle.rule("dodge")) * (0.35 + 0.65 * k)
 	elif _busy > 0.0:
 		hv = hv.move_toward(Vector3.ZERO, DECEL * delta)
 	else:
@@ -371,12 +420,12 @@ func _physics_process(delta: float) -> void:
 	velocity.z = hv.z
 
 	if not on_floor:
-		velocity.y -= GRAVITY * delta
+		velocity.y -= GRAVITY * float(ArtStyle.rule("gravity")) * delta
 		_air_peak_speed = minf(_air_peak_speed, velocity.y)
 	if titan.is_giant():
 		_jump_buffer = 0.0
 	if _jump_buffer > 0.0 and _coyote > 0.0 and _dodge_time <= 0.0 and _busy <= 0.0:
-		velocity.y = JUMP_VELOCITY
+		velocity.y = JUMP_VELOCITY * float(ArtStyle.rule("jump"))
 		_jump_buffer = 0.0
 		_coyote = 0.0
 		animator.on_jump()

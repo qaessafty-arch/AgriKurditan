@@ -42,6 +42,7 @@ var attributes := Attributes.empty()   # points spent per attribute
 var attr_points := 0                   # unspent attribute points
 var inventory := Inventory.new()
 var quests := QuestLog.new()
+var satchel := Satchel.new()     # potions, food, crafting materials
 ## Open-region state: clock, destroyed props (by id) and story flags.
 var world := default_world()
 var titans: Array[String] = []   # unlocked Titan forms (TitanDB ids)
@@ -417,6 +418,7 @@ func new_campaign() -> void:
 	attr_points = 0
 	inventory.clear()
 	quests.clear()
+	satchel.clear()
 	world = default_world()
 	titans.clear()
 	bestiary = {}
@@ -434,7 +436,7 @@ func to_dict() -> Dictionary:
 		"ultimate": ultimate, "weapons": weapons.duplicate(), "weapon": weapon, "lore": lore.duplicate(),
 		"shards": shards.duplicate(), "kills": kills, "deaths": deaths, "play_seconds": play_seconds,
 		"attributes": attributes.duplicate(), "attr_points": attr_points, "inventory": inventory.to_dict(),
-		"quests": quests.to_dict(), "world": world.duplicate(true), "titans": titans.duplicate(), "bestiary": bestiary.duplicate()}
+		"quests": quests.to_dict(), "satchel": satchel.to_dict(), "world": world.duplicate(true), "titans": titans.duplicate(), "bestiary": bestiary.duplicate()}
 
 
 static func _is_int(v: Variant) -> bool:
@@ -524,6 +526,7 @@ static func parse_save(data: Variant) -> Dictionary:
 		out.attr_points = Attributes.points_for_level(out.level)
 		out.inventory = Inventory.new().to_dict()
 		out.quests = {}
+		out.satchel = {}
 		out.world = default_world()
 		out.titans = []
 		out.bestiary = {}
@@ -554,6 +557,10 @@ static func parse_save(data: Variant) -> Dictionary:
 	if not QuestLog.new().from_dict(qd):
 		return {}
 	out.quests = qd
+	var sd: Variant = d.get("satchel", {})
+	if not Satchel.new().from_dict(sd):
+		return {}
+	out.satchel = sd
 	var wd: Variant = parse_world(d.get("world", default_world()))
 	if wd == null:
 		return {}
@@ -667,6 +674,7 @@ func load_from_disk() -> bool:
 	attr_points = v.attr_points
 	inventory.from_dict(v.inventory)
 	quests.from_dict(v.quests)
+	satchel.from_dict(v.satchel)
 	world = v.world
 	titans.assign(v.titans)
 	bestiary = v.bestiary

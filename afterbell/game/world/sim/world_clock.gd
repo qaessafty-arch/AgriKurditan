@@ -53,6 +53,9 @@ static func sun(hour: float) -> Dictionary:
 
 ## Deterministic weather for one six-hour slot of one day.
 static func weather_at(day: int, hour: float, seed_value := 7) -> String:
+	# The first day is always clear: the player's first look at a region.
+	if day <= 1:
+		return "clear"
 	var slot := day * 4 + int(hour / 6.0)
 	var h := hash(slot * 7919 + seed_value)
 	return WEATHERS[absi(h) % WEATHERS.size()]

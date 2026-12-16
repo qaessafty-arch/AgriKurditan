@@ -29,10 +29,13 @@ const SCHEMA := {
 	"graphics/quality": ["medium", ["low", "medium", "high"]],
 	"graphics/resolution_scale": [0.8, 0.5, 1.0],
 	"graphics/fps_cap": [60, [30, 60]],
+	"graphics/chapter_styles": [false],
 	"ui/reduced_motion": [false],
 	"ui/high_contrast": [false],
 	"gameplay/camera_shake": [1.0, 0.0, 1.0],
 	"gameplay/aim_assist": [1.0, 0.0, 1.0],
+	"gameplay/difficulty": ["normal", ["easy", "normal", "hard"]],
+	"net/profile": [{}],          # co-op name and look (net/net.gd)
 }
 
 const HAPTIC_MS := {"light": 12, "medium": 25, "heavy": 45}
@@ -131,21 +134,15 @@ func _layout_key() -> String:
 
 
 func get_layout_offset(control_id: String) -> Vector2:
-	var layout: Dictionary = get_value(_layout_key())
-	var v: Variant = layout.get(control_id, [0.0, 0.0])
-	if v is Array and (v as Array).size() == 2:
-		return Vector2(float(v[0]), float(v[1]))
-	return Vector2.ZERO
+	return HudLayout.offset(control_id)
 
 
 func set_layout_offset(control_id: String, offset: Vector2) -> void:
-	var layout: Dictionary = (get_value(_layout_key()) as Dictionary).duplicate()
-	layout[control_id] = [offset.x, offset.y]
-	set_value(_layout_key(), layout)
+	HudLayout.set_offset(control_id, offset)
 
 
 func reset_layout() -> void:
-	set_value(_layout_key(), {})
+	HudLayout.reset()
 
 
 ## "phone" or "tablet", from the physical screen diagonal.

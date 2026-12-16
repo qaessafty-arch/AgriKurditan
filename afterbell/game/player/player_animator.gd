@@ -117,6 +117,26 @@ func set_idle(anim: StringName) -> void:
 		a.animation = anim
 
 
+## Locomotion clips per movement mode (idle, walk, jog, sprint points).
+## There is no climbing clip in the library: climbing holds the jump pose.
+const MODE_CLIPS := {
+	"ground": [&"Idle", &"Walk", &"Jog_Fwd", &"Sprint"],
+	"swim": [&"Swim_Idle", &"Swim_Fwd", &"Swim_Fwd", &"Swim_Fwd"],
+	"climb": [&"Jump", &"Jump", &"Jump", &"Jump"],
+}
+var mode := "ground"
+
+
+func set_mode(m: String) -> void:
+	if tree == null or m == mode or not MODE_CLIPS.has(m):
+		return
+	mode = m
+	var loco := (tree.tree_root as AnimationNodeBlendTree).get_node(&"loco") as AnimationNodeBlendSpace1D
+	var clips: Array = MODE_CLIPS[m]
+	for i in mini(clips.size(), loco.get_blend_point_count()):
+		(loco.get_blend_point_node(i) as AnimationNodeAnimation).animation = clips[i]
+
+
 ## Ground speed (m/s) each clip covers at normal playback, measured from
 ## the planted ball of the foot (tests/unit/test_zz_player_finish.gd):
 ## Walk 1.0, Jog_Fwd 6.1, Sprint 9.2. The blend points sit at the game's
@@ -159,7 +179,12 @@ func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> v
 		tree.set("parameters/air/transition_request", "air" if want_air else "ground")
 
 
+## Every one-shot this animator plays (co-op sends the player's to friends).
+signal action_played(anim: StringName, speed: float)
+
+
 func play_action(anim: StringName, speed := 1.0) -> void:
+	action_played.emit(anim, speed)
 	_action_anim.animation = anim
 	current_action = anim
 	tree.set("parameters/action_speed/scale", speed)

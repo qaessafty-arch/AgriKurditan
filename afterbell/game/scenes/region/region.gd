@@ -42,7 +42,7 @@ var rest: Interactable
 var vault_wall: TitanWall
 var vault_cache: Interactable
 var colossus: ColossusBoss
-var portals: Array[Interactable] = []
+var portals: Array[Portal] = []
 var minibosses := {}             # id -> Boss (alive)
 # Offline world events (WorldEvents decides; these hold what is on the map)
 var event_band: Array[Enemy] = []
@@ -66,6 +66,11 @@ var _phase := ""
 var _hour_int := -1
 var _life_tick := 0.0
 var nav: NavigationRegion3D
+var wayfinder: RegionTravel        # discovery, shrines, fast travel
+var features: RegionFeatures       # gather spots, clues, digs, cisterns, climbs, caches
+var vault: AshVault                # the region's dungeon, if it has one (M2.5)
+var net: NetWorld                  # co-op layer while a session is active (M3)
+var ocean: RegionOcean             # the swimmable sea and the underwater view (P1)
 var _talking := false
 var _loot_rng := RandomNumberGenerator.new()
 var _timefx_until := 0
@@ -73,6 +78,7 @@ var _base := {}                  # daytime sky/env values from the style
 
 
 func _ready() -> void:
+	ArtStyle.clear()
 	_loot_rng.randomize()
 	if region_override != "":
 		region_id = region_override
@@ -90,7 +96,7 @@ func _ready() -> void:
 	add_child(env)
 	_sky = _env.sky.sky_material as ShaderMaterial
 	var s := DimensionStyles.get_style(dim)
-	_base = {"zenith": Color(s.zenith), "horizon": Color(s.horizon), "ambient": float(s.ambient_energy),
+	_base = {"zenith": Color(s.zenith), "horizon": Color(s.horizon), "ambient": float(s.ambient_energy), "ambient_color": Color(s.ambient),
 		"cloud": float(s.cloud_cover), "fog": Color(s.fog), "sun_energy": float(s.sun_energy), "exposure": float(s.exposure)}
 	_sun = DirectionalLight3D.new()
 	_sun.name = "Sun"
@@ -106,6 +112,17 @@ func _ready() -> void:
 	_place_rest()
 	_place_vault()
 	_place_portals()
+	wayfinder = RegionTravel.new()
+	wayfinder.name = "Wayfinder"
+	add_child(wayfinder)
+	wayfinder.setup(self)
+	features = RegionFeatures.new()
+	features.name = "Features"
+	add_child(features)
+	features.setup(self)
+	if data.has("vault"):
+		vault = AshVault.new().setup(self)
+		add_child(vault)
 
 	player = Player.new()
 	player.name = "Player"
@@ -125,6 +142,10 @@ func _ready() -> void:
 	player.respawned.connect(func() -> void:
 		rig.snap()
 		hud.toast("The sea throws you back"))
+	ocean = RegionOcean.new()
+	ocean.name = "Ocean"
+	add_child(ocean)
+	ocean.setup(self)
 
 	rig = CameraRig.new()
 	rig.name = "CameraRig"
@@ -141,6 +162,7 @@ func _ready() -> void:
 	hud.combat_overlay.camera = rig.camera
 	hud.bind_titan(player.titan)
 	hud.shard_label.visible = true
+	hud.show_minimap(region_id)
 	overlay = TransitionOverlay.new()
 	add_child(overlay)
 	_wire_combat()
@@ -158,6 +180,9 @@ func _ready() -> void:
 	_refresh_objective()
 	_refresh_markers()
 	hud.toast(data.name, 3.0)
+	if Net.active():
+		net = NetWorld.new().setup(self)
+		add_child(net)
 
 
 # --------------------------------------------------------------------------
@@ -213,8 +238,10 @@ func _apply_time(force := false) -> void:
 	if cloudy:
 		_env.fog_light_color = _env.fog_light_color.lerp(Color(0.55, 0.58, 0.62) * lerpf(0.2, 1.0, k), 0.45)
 	# Milestone F: moonlight. At night the sky is too dark to light the
-	# ground on its own, so part of the ambient is a cool moon colour.
-	_env.ambient_light_color = Color(0.4, 0.48, 0.7)
+	# ground on its own, so the ambient turns to a cool moon colour; by day
+	# it is the style's own ambient (a fixed moon blue all day turned every
+	# shaded wall blue).
+	_env.ambient_light_color = (_base.ambient_color as Color).lerp(Color(0.4, 0.48, 0.7), 1.0 - smoothstep(0.15, 0.7, k))
 	_env.ambient_light_sky_contribution = lerpf(0.35, 1.0, smoothstep(0.2, 0.6, k))
 	# Height fog: mist in the low ground at dawn and in rain.
 	_env.fog_height = Weather.FOG_HEIGHT + builder.SETTLE_HEIGHT
@@ -272,6 +299,8 @@ func _apply_time(force := false) -> void:
 			else:
 				n.set_hour(h)
 		_update_camps()
+	if vault and vault.inside:
+		vault.light_interior(_env, _sun, _rain)
 	hud.shard_label.text = "Day %d  ·  %s  ·  %s" % [day(), WorldClock.label(h), _weather.capitalize()]
 
 
@@ -382,10 +411,17 @@ func _talk(n: NPC) -> void:
 	n.face(player.global_position)
 	var ql := Campaign.quests
 	var done_any := false
-	# 1. hand-ins and talk steps aimed at this villager
-	for ev: Dictionary in ql.notify("talk", n.id, _ctx()):
-		await _on_quest_event(ev)
-		done_any = true
+	# 1. a decision this villager waits for, then hand-ins and talk steps
+	for qid in ql.active_ids():
+		var cs := ql.current_step(qid)
+		if cs.type == "choose" and cs.target == n.id:
+			await _say(QuestDB.lines(qid, "choose"))
+			done_any = true
+			break
+	if not done_any:
+		for ev: Dictionary in ql.notify("talk", n.id, _ctx()):
+			await _on_quest_event(ev)
+			done_any = true
 	if not done_any:
 		# 2. a quest to offer
 		for qid in QuestDB.given_by(n.id):
@@ -407,8 +443,20 @@ func _talk(n: NPC) -> void:
 				reminded = true
 				break
 		if not reminded:
-			var idle: Array = data.npcs[n.id].idle
-			await _say([[n.display_name, idle[1] if is_night() else idle[0]]])
+			var nd: Dictionary = data.npcs[n.id]
+			var talked_key := "talked:%s:%s" % [region_id, n.id]
+			if nd.has("talk") and not bool(Campaign.world.flags.get(talked_key, false)):
+				# a first proper conversation, with a choice
+				Campaign.world.flags[talked_key] = true
+				await _say(nd.talk)
+			else:
+				var idle: Array = nd.idle
+				# what they say can change with what you have done
+				var alt: Dictionary = nd.get("idle_if", {})
+				for flag: String in alt:
+					if bool(Campaign.world.flags.get(flag, false)):
+						idle = alt[flag]
+				await _say([[n.display_name, idle[1] if is_night() else idle[0]]])
 	n.busy = false
 	_talking = false
 	Campaign.save_to_disk()
@@ -469,13 +517,18 @@ func _on_quest_event(ev: Dictionary) -> void:
 			_reward(qid)
 			hud.toast("Quest complete: %s" % q.title, 3.0)
 			Sfx.play_ui(&"level_up", -4.0)
+		"started":
+			Sfx.play_ui(&"unlock", -6.0)
+			hud.toast("New quest: %s" % q.title, 2.5)
+		"failed":
+			hud.toast("Quest failed: %s" % q.title, 3.0)
 	_refresh_objective()
 	_refresh_markers()
 	Campaign.save_to_disk()
 
 
 func _reward(qid: String) -> void:
-	var r: Dictionary = QuestDB.quest(qid).rewards
+	var r: Dictionary = QuestDB.rewards(qid, Campaign.quests.outcome(qid))
 	Campaign.add_xp(int(r.xp))
 	Campaign.inventory.essence += int(r.essence)
 	if str(r.item) != "":
@@ -518,27 +571,37 @@ func _refresh_markers() -> void:
 		var mark := ""
 		for qid in ql.active_ids():
 			var s := ql.current_step(qid)
-			if s.type == "talk" and s.target == n.id:
+			if s.type in ["talk", "choose"] and s.target == n.id:
 				mark = "?"
 		if mark == "":
 			for qid in QuestDB.given_by(n.id):
 				if ql.can_start(qid):
 					mark = "!"
 		n.set_marker(mark)
+	if features:
+		features.refresh()
 	if gate:
 		gate.enabled = ql.is_done(str(data.gate.requires))
 		gate.prompt = str(data.gate.prompt)
 
 
-## Plays dialogue lines with the player held still. Awaitable.
+## Plays dialogue lines with the player held still. Awaitable. Choices
+## made in the lines apply their effects; quest events they cause are
+## shown once the conversation ends.
 func _say(lines: Array) -> void:
 	if lines.is_empty():
 		return
 	player.input_enabled = false
 	hud.release_all()
+	var events: Array = []
+	var on_chose := func(opt: Dictionary) -> void: events.append_array(DialogueEffects.apply(opt))
+	hud.dialogue.chose.connect(on_chose)
 	hud.dialogue.play(lines)
 	await hud.dialogue.finished
+	hud.dialogue.chose.disconnect(on_chose)
 	player.input_enabled = true
+	for ev: Dictionary in events:
+		await _on_quest_event(ev)
 
 
 # --------------------------------------------------------------------------
@@ -608,32 +671,53 @@ func _place_gate() -> void:
 		Campaign.save_to_disk()
 		overlay.play(accent, 1.0)
 		await overlay.midpoint
-		get_tree().change_scene_to_file(Chapter.SCENE_PATH))
+		SceneLoader.go(Chapter.SCENE_PATH))
 
 
-## Waystones to other regions. Each opens once its destination is.
+## Waystones to other regions: the starter portal's ring, tinted with the
+## destination's accent. Dormant until touched (the touch is remembered),
+## cold while the destination is still closed, and walked through to travel.
 func _place_portals() -> void:
 	for pd: Dictionary in data.get("portals", []):
 		var to := str(pd.to)
-		var it := Interactable.create(str(pd.prompt), 2.2)
-		add_child(it)
-		it.global_position = builder.waystones[str(pd.area)] + Vector3(0, 0, 1.2)
-		it.enabled = RegionData.is_unlocked(to)
-		it.interacted.connect(travel.bind(to).unbind(1))
-		portals.append(it)
+		var flag := "portal:" + str(pd.area)
+		var unlocked := RegionData.is_unlocked(to)
+		var accent := DimensionStyles.accent(StringName(RegionData.region(to).dim))
+		var ring := Portal.new()
+		ring.name = "Waystone_" + str(pd.area)
+		add_child(ring)
+		ring.global_position = builder.waystones[str(pd.area)]
+		if unlocked and to == arrive_from:
+			Campaign.world.flags[flag] = true   # came through it: it stays awake
+		var woke: bool = unlocked and bool(Campaign.world.flags.get(flag, false))
+		ring.setup_gate(accent, woke, "Touch the ring" if unlocked else "Touch the cold ring")
+		if ring.awaken_point:
+			ring.awaken_point.interacted.connect(func(_p: Player) -> void:
+				if not RegionData.is_unlocked(to):
+					hud.toast("The ring is cold. %s is not open yet." % RegionData.region(to).get("name", "That land"), 2.5)
+					return
+				Campaign.world.flags[flag] = true
+				ring.awaken())
+		ring.traversed.connect(func(_r: Portal) -> void: travel(to))
+		portals.append(ring)
 
 
 ## Leaves for another region through a waystone.
 func travel(to: String) -> void:
 	if not RegionData.is_unlocked(to) or player.titan.is_giant():
 		return
+	if Net.is_client():
+		hud.toast("The host leads the way between lands")
+		return
+	if Net.is_host():
+		Net.go_region(to)
 	player.input_enabled = false
 	arrive_from = region_id
 	region_override = to
 	Campaign.save_to_disk()
 	overlay.play(DimensionStyles.accent(StringName(RegionData.region(to).dim)), 1.0)
 	await overlay.midpoint
-	get_tree().change_scene_to_file(SCENE_PATH)
+	SceneLoader.go(SCENE_PATH)
 
 
 ## A bench by the fountain: rest until nightfall or until morning.
@@ -875,7 +959,7 @@ func _update_camps() -> void:
 		if player:
 			dist = player.global_position.distance_to(builder.area_center(def.area))
 		if not alive.is_empty() and dist > CAMP_DESPAWN_RADIUS:
-			var busy := alive.any(func(e: Enemy) -> bool: return e.state != Enemy.State.IDLE)
+			var busy := alive.any(func(e: Enemy) -> bool: return not e.is_calm())
 			if not busy:
 				for e: Enemy in alive:
 					e.queue_free()
@@ -886,7 +970,7 @@ func _update_camps() -> void:
 			_spawn_camp(i)
 		elif not wanted and not alive.is_empty() and def.get("night_only", false):
 			# night visitors leave at dawn unless they are fighting
-			var engaged := alive.any(func(e: Enemy) -> bool: return e.state != Enemy.State.IDLE)
+			var engaged := alive.any(func(e: Enemy) -> bool: return not e.is_calm())
 			if not engaged:
 				for e: Enemy in alive:
 					e.queue_free()
@@ -908,6 +992,14 @@ func _spawn_camp(i: int) -> void:
 		e.set_meta(&"area", def.area)
 		e.died.connect(_on_enemy_died)
 		c.enemies.append(e)
+		# every other member walks a beat around the camp; the rest stand guard
+		if k % 2 == 0 and float(Enemy.ARCHETYPES.get(kinds[k], {}).get("speed", 0.0)) > 0.0:
+			for j in 4:
+				var pa := a + TAU * (j + 1) / 5.0
+				var q := center + Vector3(cos(pa) * r, 0, sin(pa) * r)
+				q.y = builder.height_at(q.x, q.z)
+				e.patrol.append(q)
+			e.patrol.append(p)
 
 
 ## One hollow on the ground at p. Toll Night makes it tougher and richer.
@@ -986,7 +1078,7 @@ func update_events() -> void:
 			_end_event(event_band_ev, true)
 			event_band_ev = {}
 		elif iev.is_empty() or int(iev.day) != int(event_band_ev.day):
-			var engaged := alive.any(func(e: Enemy) -> bool: return e.state != Enemy.State.IDLE)
+			var engaged := alive.any(func(e: Enemy) -> bool: return not e.is_calm())
 			if not engaged:
 				for e: Enemy in alive:
 					e.queue_free()
@@ -1219,7 +1311,7 @@ func _toggle_pause() -> void:
 	pause_menu.quit_requested.connect(func() -> void:
 		get_tree().paused = false
 		Campaign.save_to_disk()
-		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH))
+		SceneLoader.go(TitleScreen.SCENE_PATH))
 	pause_menu.edit_layout_requested.connect(func() -> void:
 		_resume()
 		hud.set_editing(true))
@@ -1243,6 +1335,11 @@ func _open_loadout() -> void:
 	loadout.map_player = Vector2(player.global_position.x, player.global_position.z)
 	loadout.map_facing = Vector2(player.facing.x, player.facing.z)
 	loadout.map_event = event_area()
+	loadout.map_travel_block = wayfinder.blocked_reason()
+	loadout.travel_requested.connect(func(id: String) -> void:
+		loadout.closed.emit()
+		_resume()
+		wayfinder.fast_travel(id))
 	loadout.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var m := 16.0 if Screen.is_portrait() else 50.0
 	loadout.offset_left = m
@@ -1285,11 +1382,14 @@ func _process(delta: float) -> void:
 		_timefx_until = 0
 		Engine.time_scale = 1.0
 	Campaign.play_seconds += delta
-	if clock_running and not _talking:
+	if clock_running and not (_talking and not Net.active()):
 		var t := WorldClock.advance(hour(), day(), delta)
 		Campaign.world.hour = t.hour
 		Campaign.world.day = t.day
 		_apply_time()
+	if player and hud.minimap.visible:
+		hud.minimap.target_area = LoadoutPanel.tracked_area()
+		hud.minimap.update_player(Vector2(player.global_position.x, player.global_position.z), Vector2(player.facing.x, player.facing.z))
 	if _rain and player:
 		_rain.global_position = player.global_position + Vector3.UP * 8.0
 	var w0 := Weather.wetness
@@ -1302,8 +1402,9 @@ func _process(delta: float) -> void:
 	_event_tick -= delta
 	if _event_tick <= 0.0 and player and not _talking:
 		_event_tick = 0.5
-		update_events()
-		_update_camps()
+		if not Net.is_client():
+			update_events()
+			_update_camps()
 
 
 func _physics_process(_delta: float) -> void:
@@ -1313,13 +1414,17 @@ func _physics_process(_delta: float) -> void:
 	if a != _area:
 		_area = a
 		if a != "":
+			wayfinder.on_area(a)
 			_notify("reach", a, _ctx())
-	_check_colossus()
-	_check_minibosses()
+	if not Net.is_client():   # a co-op client draws the host's enemies instead
+		_check_colossus()
+		_check_minibosses()
 	# No Titans among the houses.
 	var st: Dictionary = data.settlement
 	var pv := Vector2(player.global_position.x, player.global_position.z)
 	player.titan.restricted = "Not in the village" if pv.distance_to(st.center) < float(st.radius) + 4.0 else ""
+	if vault and vault.inside:
+		player.titan.restricted = "Not in the vault"
 
 
 # --------------------------------------------------------------------------
@@ -1337,6 +1442,14 @@ func shot_setup(args: Dictionary) -> void:
 	if args.has("at"):
 		var p: PackedStringArray = (args["at"] as String).split(",")
 		player.global_position = builder.ground(Vector2(float(p[0]), float(p[1]))) + Vector3.UP * 0.2
+	if args.has("swim"):
+		# afloat at the sea surface (P1)
+		player.global_position.y = RegionBuilder.SEA_LEVEL - PlayerTraversal.FLOAT_DEPTH
+	if args.has("dive"):
+		# under the sea, `dive` metres down (P1)
+		player.global_position.y = RegionBuilder.SEA_LEVEL - float(args.dive)
+		player.traversal.diving = true
+		player.set_physics_process(false)   # hold the diver still for the shot
 	if args.has("yaw"):
 		rig.yaw = deg_to_rad(float(args["yaw"]))
 	if args.has("pitch"):
@@ -1345,6 +1458,8 @@ func shot_setup(args: Dictionary) -> void:
 		# which way the player faces, in the same degrees as --yaw
 		var fa := deg_to_rad(float(args["face"]))
 		player.facing = Vector3(-sin(fa), 0, -cos(fa))
+	if args.has("vault") and vault:
+		vault.shot(str(args.vault))
 	if args.has("downed"):
 		# the death fall, held (the scene's revive is not run)
 		player.dead = true

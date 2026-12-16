@@ -28,7 +28,11 @@ const REGIONS := {
 			"sea_gate": {"center": Vector2(52, -6), "radius": 5.0},
 			"colossus_shore": {"center": Vector2(38, 30), "radius": 12.0},
 			"waystone_aegean": {"center": Vector2(-30, -28), "radius": 4.0},
+			"hermes_shrine": {"center": Vector2(26, -28), "radius": 4.0},
+			"hill_shrine": {"center": Vector2(-36, 34), "radius": 4.0},
 		},
+		# M2.3: shrines to attune; fast travel goes between attuned ones.
+		"shrines": ["hermes_shrine", "hill_shrine"],
 		"camps": [
 			{"area": "olive_grove", "kinds": ["grunt", "grunt", "grunt", "grunt"], "respawn_hours": 6.0},
 			{"area": "ruins", "kinds": ["grunt", "brute"], "respawn_hours": 8.0},
@@ -71,6 +75,7 @@ const REGIONS := {
 		},
 	},
 	"echo": ECHO,
+	"ash": RegionAsh.DATA,
 }
 
 
@@ -91,7 +96,10 @@ const ECHO := {
 		"tide_steps": {"center": Vector2(34, 24), "radius": 8.0},
 		"reef": {"center": Vector2(-24, -32), "radius": 8.0},
 		"waystone_echo": {"center": Vector2(26, 2), "radius": 4.0},
+		"choir_shrine": {"center": Vector2(-6, 38), "radius": 4.0},
+		"reef_shrine": {"center": Vector2(-44, -10), "radius": 4.0},
 	},
+	"shrines": ["choir_shrine", "reef_shrine"],
 	"camps": [
 		{"area": "shard_field", "kinds": ["stalker", "stalker", "stalker", "grunt"], "respawn_hours": 6.0},
 		{"area": "reef", "kinds": ["swarm", "swarm", "swarm", "swarm", "swarm"], "respawn_hours": 4.0},

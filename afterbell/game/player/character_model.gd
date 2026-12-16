@@ -44,6 +44,8 @@ const OUTFIT_TEXTURES := {
 	"shadow": "res://assets/characters/outfit_ranger/T_Ranger_2_BaseColor.png",
 	"scholar": "res://assets/characters/outfit_ranger/T_Ranger_3_BaseColor.png",
 	"forest": "res://assets/characters/outfit_ranger/T_Ranger_BaseColor.png",
+	# the player's own colourway (forest texture, cloth recoloured crimson)
+	"hero": "res://assets/characters/outfit_ranger/T_Ranger_Hero_BaseColor.png",
 }
 
 @export var outfit := "ranger"

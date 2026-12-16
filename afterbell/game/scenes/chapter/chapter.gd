@@ -82,6 +82,9 @@ func _ready() -> void:
 	DimensionStyles.configure_sun(_sun, dim)
 	_sun_energy = _sun.light_energy
 
+	ArtStyle.apply_chapter(chapter)
+	add_child(ArtStyle.make_overlay(chapter))
+
 	builder = DimensionBuilder.new(dim, chapter)
 	builder.build(self)
 	for i in builder.arenas.size():
@@ -100,6 +103,7 @@ func _ready() -> void:
 	player.respawned.connect(func() -> void:
 		rig.snap()
 		hud.toast("The ground gave way"))
+	ArtStyle.tint_player(player, chapter)
 
 	rig = CameraRig.new()
 	rig.name = "CameraRig"
@@ -110,6 +114,7 @@ func _ready() -> void:
 
 	hud = HUD.new()
 	add_child(hud)
+	hud.style_alpha = float(ArtStyle.rule("hud_alpha"))
 	hud.look_drag.connect(rig.add_look_drag)
 	hud.pause_pressed.connect(_toggle_pause)
 	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
@@ -436,6 +441,7 @@ func _spawn(kind: String, pos: Vector3) -> Enemy:
 
 
 func _on_enemy_died(e: Enemy) -> void:
+	ArtStyle.kill_word(self, e.global_position)
 	alive.erase(e)
 	run.kills += 1
 	Campaign.kills += 1
@@ -514,7 +520,7 @@ func _begin_boss() -> void:
 	boss.global_position = at + Vector3.UP * 0.1
 	boss.home = at
 	boss.facing = -dir
-	boss.process_mode = Node.PROCESS_MODE_DISABLED
+	boss.hold(true)
 	boss.died.connect(_on_boss_died)
 	boss.died.connect(_on_enemy_died)
 	boss.summon_requested.connect(_on_summon)
@@ -525,9 +531,16 @@ func _begin_boss() -> void:
 	Sfx.play_at(&"boss_roar", at + Vector3.UP * 2.0)
 	rig.lock_target = boss
 	_set_music(&"music_boss")
+	var cine := CinematicCamera.new()
+	add_child(cine)
+	hud.set_cinematic(true)
+	cine.play(CinematicCamera.boss_shots(player.global_position, boss, boss.scale_factor()), rig.camera)
 	await _say(data.boss_intro)
+	cine.stop()
+	cine.queue_free()
+	hud.set_cinematic(false)
 	rig.lock_target = player.combat.lock_target
-	boss.process_mode = Node.PROCESS_MODE_INHERIT
+	boss.hold(false)
 	boss.aggro()
 	_objective("Defeat %s" % boss.boss_name)
 	Events.boss_changed.emit(boss.boss_name, boss.title, 1.0, true)
@@ -572,43 +585,25 @@ func _on_boss_died(_e: Enemy) -> void:
 	_open_exit()
 
 
+## The way out is the starter portal's ring, standing on the dais: it wakes
+## when the Warden falls and the player walks through it. The last chapter's
+## gate is a bell instead, rung by hand.
 func _open_exit() -> void:
-	exit_gate = Node3D.new()
-	add_child(exit_gate)
-	exit_gate.global_position = builder.exit_pos
-	var ring := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 1.5
-	tm.outer_radius = 1.75
-	tm.rings = 48
-	ring.mesh = tm
-	ring.material_override = VFX.additive(accent, 3.0)
-	(ring.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-	(ring.material_override as StandardMaterial3D).vertex_color_use_as_albedo = false
-	ring.rotation.x = PI * 0.5
-	ring.position.y = 2.0
-	exit_gate.add_child(ring)
-	var disc := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 1.5
-	cm.bottom_radius = 1.5
-	cm.height = 0.02
-	disc.mesh = cm
-	var dm := StandardMaterial3D.new()
-	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	dm.albedo_color = Color(accent, 0.35)
-	disc.material_override = dm
-	disc.rotation.x = PI * 0.5
-	disc.position.y = 2.0
-	exit_gate.add_child(disc)
-	var parts := VFX.portal_particles(accent)
-	parts.position.y = 2.0
-	exit_gate.add_child(parts)
-	var it := Interactable.create("Step through" if chapter < ChapterData.COUNT else "Ring the bell", 2.2, 3.0)
-	exit_gate.add_child(it)
-	it.interacted.connect(func(_p: Player) -> void: _finish())
+	var ring := Portal.new()
+	ring.name = "ExitGate"
+	exit_gate = ring
+	add_child(ring)
+	ring.global_position = builder.exit_pos + Vector3(0, 0.32, 0)
+	ring.setup_gate(accent, false)
+	if ring.awaken_point:
+		ring.awaken_point.enabled = false
+	ring.awaken()
+	ring.traversed.connect(func(_r: Portal) -> void: _finish())
+	if chapter >= ChapterData.COUNT:
+		var it := Interactable.create("Ring the bell", 2.2, 3.0)
+		ring.add_child(it)
+		it.position = Vector3(0, 0, 1.8)
+		it.interacted.connect(func(_p: Player) -> void: _finish())
 	VFX.flash(self, builder.exit_pos + Vector3.UP * 2.0, accent, 10.0, 0.8)
 	Sfx.play_at(&"gate", builder.exit_pos + Vector3.UP * 2.0)
 	_objective("Step through the gate")
@@ -629,7 +624,7 @@ func _finish() -> void:
 	add_child(panel)
 	panel.menu_requested.connect(func() -> void:
 		get_tree().paused = false
-		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH))
+		SceneLoader.go(TitleScreen.SCENE_PATH))
 	panel.next_requested.connect(func() -> void:
 		panel.queue_free()
 		_next_chapter())
@@ -640,7 +635,7 @@ func _next_chapter() -> void:
 		var end := EndingScreen.new()
 		add_child(end)
 		await end.finished
-		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH)
+		SceneLoader.go(TitleScreen.SCENE_PATH)
 		return
 	chapter_override = 0
 	get_tree().reload_current_scene()
@@ -788,7 +783,7 @@ func _toggle_pause() -> void:
 	pause_menu.quit_requested.connect(func() -> void:
 		get_tree().paused = false
 		Campaign.save_to_disk()
-		get_tree().change_scene_to_file(TitleScreen.SCENE_PATH))
+		SceneLoader.go(TitleScreen.SCENE_PATH))
 	pause_menu.edit_layout_requested.connect(func() -> void:
 		_resume()
 		hud.set_editing(true))
@@ -840,6 +835,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 	Enemy.time_scale = 1.0
+	ArtStyle.clear()
 
 
 func _process(delta: float) -> void:
@@ -892,8 +888,14 @@ func shot_setup(args: Dictionary) -> void:
 		player.global_position = (builder.arenas[i].center as Vector3) - (builder.arenas[i].entry_dir as Vector3) * 4.0 + Vector3.UP * 0.1
 		_begin_arena(i)
 		hud.dialogue.visible = false
-		if boss:
-			boss.process_mode = Node.PROCESS_MODE_INHERIT
+		if boss and args.has("cine"):
+			# the boss intro track, still in progress
+			var c := CinematicCamera.new()
+			add_child(c)
+			hud.set_cinematic(true)
+			c.play(CinematicCamera.boss_shots(player.global_position, boss, boss.scale_factor()), rig.camera)
+		elif boss:
+			boss.hold(false)
 	if args.has("view"):
 		# stand at an arena's entrance looking in, without starting the fight
 		var a: Dictionary = builder.arenas[int(args.view)]

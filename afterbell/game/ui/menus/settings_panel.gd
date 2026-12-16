@@ -16,6 +16,7 @@ const ROWS := [
 	["graphics/quality", "Quality", "choice", ["low", "medium", "high"]],
 	["graphics/resolution_scale", "Render scale", "slider"],
 	["graphics/fps_cap", "Frame rate", "choice", [30, 60]],
+	["graphics/chapter_styles", "Bold chapter styles", "toggle"],
 	["Camera"],
 	["controls/camera_sensitivity", "Camera sensitivity", "slider"],
 	["controls/invert_y", "Invert vertical look", "toggle"],
@@ -34,6 +35,7 @@ const ROWS := [
 	["gameplay/camera_shake", "Camera shake", "slider"],
 	["ui/high_contrast", "High-contrast panels", "toggle"],
 	["gameplay/aim_assist", "Aim assist strength", "slider"],
+	["gameplay/difficulty", "Difficulty", "choice", ["easy", "normal", "hard"]],
 	["Interface"],
 	["ui/text_scale", "Text size", "slider"],
 ]
@@ -128,7 +130,7 @@ func _ready() -> void:
 	footer.add_theme_constant_override("separation", 12)
 	outer.add_child(footer)
 	if allow_layout_edit:
-		var edit := UIButton.new("Move buttons")
+		var edit := UIButton.new("Edit HUD")
 		edit.custom_minimum_size = Vector2(220, 64)
 		edit.pressed.connect(func(): edit_layout_requested.emit())
 		footer.add_child(edit)

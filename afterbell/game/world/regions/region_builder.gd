@@ -106,10 +106,30 @@ func build(parent: Node3D) -> Node3D:
 	kit.set_scale(&"plaster", 2.2)
 	kit.set_scale(&"stone", 2.4)
 	kit.set_scale(&"floor", 2.6)
+	var timber := str(data.get("house_style", "")) == "timber"
+	# All timber houses share one kit and become one mesh with one surface
+	# per material: the village costs ~10 draws per pass instead of ~10 per
+	# house (the village is compact, so per-house culling would save little).
+	var houses_kit := ModuleKit.new() if timber else null
 	for h: Array in data.houses:
-		_house(kit, h[0], float(h[1]))
+		if timber:
+			_timber_house(h, houses_kit)
+		else:
+			_house(kit, h[0], float(h[1]))
+	if timber:
+		var mi := MeshInstance3D.new()
+		mi.name = "Houses"
+		mi.mesh = houses_kit.commit()
+		root.add_child(mi)
+		VillageDressing.build(self)
+	for f: Array in _footings:
+		var fb: Vector3 = f[0]
+		var fs: Vector3 = f[1]
+		kit.block(&"stone", fb - Vector3(0, 1.2, 0), Vector3(fs.x + 0.4, 1.25, fs.z + 0.4))
 	_benches(kit)
 	match str(data.get("kit", "greece")):
+		"ash":
+			AshKit.build(self, kit)
 		"echo":
 			_lighthouse(kit, data.lighthouse)
 			_echo_stones(kit)
@@ -166,12 +186,12 @@ func _make_materials() -> void:
 	mats[&"crystal"] = DimensionBuilder._glow(_pal("glow", Color(0.55, 0.7, 1.0)), 0.9)
 	mats[&"shard"] = DimensionBuilder.crystal_material(_pal("glow", Color(0.55, 0.7, 1.0)), 1.6, 0.78)
 	mats[&"portal"] = DimensionBuilder._glow(_pal("glow", Color(0.55, 0.7, 1.0)), 3.0)
-	mats[&"door"] = DimensionBuilder._plain(Color(0.16, 0.32, 0.5), 0.6)
+	mats[&"door"] = DimensionBuilder._plain(_pal("door", Color(0.16, 0.32, 0.5)), 0.6)
 	mats[&"wood"] = _tex("wood", Color(0.62, 0.46, 0.3))
 	mats[&"trunk"] = DimensionBuilder._plain(Color(0.32, 0.25, 0.18), 0.9)
 	mats[&"olive"] = DimensionBuilder._plain(Color(0.38, 0.45, 0.28), 0.9)
 	mats[&"metal"] = DimensionBuilder._plain(Color(0.15, 0.15, 0.16), 0.35, 0.85)
-	mats[&"ember"] = DimensionBuilder._glow(Color(1.0, 0.45, 0.15), 3.0)
+	mats[&"ember"] = DimensionBuilder._glow(Color(1.0, 0.36, 0.1), 1.4)
 	mats[&"water"] = DimensionBuilder._plain(Color(0.2, 0.5, 0.65), 0.1, 0.2)
 	mats[&"gate"] = DimensionBuilder._glow(Color(0.83, 0.64, 0.29), 2.4)
 
@@ -258,11 +278,15 @@ func _sea() -> void:
 	mi.name = "Sea"
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(900, 900)
+	# ~4.5 m between vertices: enough for the long swell (13 to 31 m waves)
+	pm.subdivide_width = 199
+	pm.subdivide_depth = 199
 	mi.mesh = pm
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/sea.gdshader")
 	var deep := _pal("sea", Color(0.1, 0.36, 0.55))
 	m.set_shader_parameter("deep", deep.darkened(0.25))
+	m.set_shader_parameter("shelf", deep.lerp(Color(0.12, 0.5, 0.55), 0.45))
 	m.set_shader_parameter("shallow", deep.lerp(Color(0.25, 0.75, 0.7), 0.55))
 	m.set_shader_parameter("height_map", height_texture())
 	m.set_shader_parameter("map_size", float(data.size))
@@ -285,8 +309,13 @@ func _sea() -> void:
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position.y = SEA_LEVEL
+	# the swell lifts the surface a little past its own box
+	mi.extra_cull_margin = 2.0
 	root.add_child(mi)
 	sea_material = m
+	# A seabed under the whole sea: the terrain ends at the map's edge, and
+	# a diver out past it must not sink forever.
+	_box_collider(Vector3(0, -8.05, 0), Vector3(900, 2.0, 900))
 
 
 ## The island heights on the same grid as the terrain, as a float texture
@@ -409,6 +438,47 @@ func _house(kit: MeshKit, at: Vector2, yaw: float) -> void:
 	var outside := door_c + dn * 1.1
 	outside.y = height_at(outside.x, outside.z)
 	doors.append([at, outside])
+
+
+## Half-timbered house from the Medieval Village MegaKit (VillageHouse),
+## turned so its door faces the settlement centre. Entry: [XZ, yaw (unused),
+## cells across, cells deep, floors] (cells are 2 m; defaults 2 x 3 x 2).
+func _timber_house(h: Array, mk: ModuleKit) -> void:
+	var at: Vector2 = h[0]
+	var w: int = h[2] if h.size() > 2 else 2
+	var d: int = h[3] if h.size() > 3 else 3
+	var floors: int = h[4] if h.size() > 4 else 2
+	var c: Vector2 = data.settlement.center
+	var to := (c - at)
+	# snap the door direction to the nearest axis
+	var yaw := snappedf(atan2(to.x, to.y), PI * 0.5)
+	var base := ground(at)
+	# the footprint's lowest corner decides the floor so no wall floats
+	var half := Vector2(w, d)
+	var low := base.y
+	for cx: float in [-1.0, 1.0]:
+		for cz: float in [-1.0, 1.0]:
+			var p := Vector3(cx * half.x, 0, cz * half.y).rotated(Vector3.UP, yaw)
+			low = minf(low, height_at(base.x + p.x, base.z + p.z))
+	base.y = low
+	var xf := Transform3D(Basis(Vector3.UP, yaw), base)
+	var info := VillageHouse.build(mk, xf, w, d, floors, _rng, _rng.randf() < 0.7)
+	var sz: Vector3 = info.size
+	if absf(sin(yaw)) > 0.5:
+		sz = Vector3(sz.z, sz.y, sz.x)
+	_box_collider(base + Vector3(0, sz.y * 0.5, 0), sz)
+	# stone footing down into the slope
+	_footing(base, sz)
+	var outside: Vector3 = xf * (info.door as Vector3)
+	outside.y = height_at(outside.x, outside.z)
+	doors.append([at, outside])
+
+
+var _footings: Array = []
+
+
+func _footing(base: Vector3, sz: Vector3) -> void:
+	_footings.append([base, sz])
 
 
 ## A plain stone bench at each spot a villager's schedule says they sit,
@@ -657,7 +727,8 @@ var foliage_xforms := {}
 func _vegetation() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(data.seed) * 31 + 101
-	var echo := str(data.get("kit", "greece")) == "echo"
+	var echo := str(data.get("kit", "greece")) in ["echo", "ash"]   # dead trees, no olives
+	var ash := str(data.get("kit", "greece")) == "ash"
 	var q: float = Settings.quality_value(0.5, 1.0, 1.5)
 	var ir: float = data.island_radius
 	var blocked: Array = []
@@ -708,10 +779,25 @@ func _vegetation() -> void:
 	var taken: Array = []
 	# Trees (with trunk colliders).
 	var tree_kinds := ["DeadTree_2"] if echo else ["CommonTree_1", "CommonTree_2", "CommonTree_4"]
+	# Ash: the fire took the north and west; round the village the trees
+	# still live, in autumn colour. burned() says where the fire went.
+	var burned := func(p: Vector2) -> bool:
+		for id: String in data.get("burned_areas", []):
+			if p.distance_to(data.areas[id].center) < area_radius(id) + 14.0:
+				return true
+		return false
+	var autumn := [Color(1.0, 0.6, 0.34), Color(1.0, 0.8, 0.44), Color(0.92, 0.46, 0.3), Color(0.86, 0.92, 0.56), Color(1.0, 0.7, 0.4)]
 	for p: Vector2 in sample.call(int(70 * q), 2.0, 7.0, taken):
 		var k: String = tree_kinds[rng.randi() % tree_kinds.size()]
 		var s := rng.randf_range(0.75, 1.15)
-		add.call(k, xf.call(p, s), Color(1, 1, 1).lerp(Color(0.86, 0.95, 0.8), rng.randf()))
+		var c := Color(1, 1, 1).lerp(Color(0.86, 0.95, 0.8), rng.randf())
+		if ash and not burned.call(p):
+			k = ["CommonTree_1", "CommonTree_3", "CommonTree_5", "TwistedTree_1", "CommonTree_2"][rng.randi() % 5]
+			c = autumn[rng.randi() % autumn.size()]
+			s = rng.randf_range(0.8, 1.25)
+		elif ash:
+			c = Color(0.42, 0.36, 0.32)
+		add.call(k, xf.call(p, s), c)
 		_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 1.5, p.y), 0.35 * s, 3.0)
 	# The olive grove: small grey-green trees in loose rows.
 	if data.areas.has("olive_grove"):
@@ -734,6 +820,14 @@ func _vegetation() -> void:
 			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 1.0, p.y), 0.22, 2.0)
 	# Bushes, ferns, rocks.
 	for p: Vector2 in sample.call(int(55 * q), 0.5, 2.5, taken):
+		if ash and burned.call(p):   # nothing grows where the fire went: broken stone
+			var s := rng.randf_range(0.35, 0.7)
+			add.call("Rock_Medium_3", xf.call(p, s, 0.3 * s), Color(0.5, 0.44, 0.4))
+			continue
+		if ash:
+			add.call("Bush_Common_Flowers" if rng.randf() < 0.4 else "Bush_Common", xf.call(p, rng.randf_range(0.8, 1.3)),
+					Color(1, 1, 1).lerp(Color(1.0, 0.78, 0.5), rng.randf() * 0.6))
+			continue
 		add.call("Fern_1" if echo or rng.randf() < 0.35 else "Bush_Common", xf.call(p, rng.randf_range(0.8, 1.3)))
 	for p: Vector2 in sample.call(int(28 * q), 0.0, 4.0, taken):
 		var k: String = ["Rock_Medium_1", "Rock_Medium_2"][rng.randi() % 2]
@@ -741,7 +835,7 @@ func _vegetation() -> void:
 		add.call(k, xf.call(p, s, 0.35 * s))
 		if s > 0.8:
 			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 0.6, p.y), 1.1 * s, 1.2)
-	if not echo:
+	if not echo or ash:
 		for p: Vector2 in sample.call(int(22 * q), 0.0, 1.5, taken):
 			add.call("Flower_3_Group", xf.call(p, rng.randf_range(0.6, 0.9)))
 	# Grass tufts everywhere there is open land (also between houses), on
@@ -759,11 +853,11 @@ func _vegetation() -> void:
 	var veg := Node3D.new()
 	veg.name = "Vegetation"
 	root.add_child(veg)
-	var tint_green := Color(0.95, 1.0, 0.92) if not echo else Color(0.72, 0.74, 1.0)
+	var tint_green := Color(0.95, 1.0, 0.92) if not echo else (Color(1.0, 0.96, 0.9) if ash else Color(0.72, 0.74, 1.0))
 	for kind: String in groups:
 		var tint := tint_green
 		if kind.begins_with("Rock"):
-			tint = Color(1, 1, 1) if not echo else Color(0.8, 0.8, 0.95)
+			tint = Color(1, 1, 1) if not echo else (Color(0.86, 0.8, 0.74) if ash else Color(0.8, 0.8, 0.95))
 		var grass := kind.begins_with("Grass")
 		var tree := kind.contains("Tree")
 		var xs: Array[Transform3D] = groups[kind]
@@ -850,21 +944,16 @@ func _crystals(kit: MeshKit) -> void:
 		_cyl_collider(p + Vector3(0, h * 0.4, 0), 0.35, h * 0.8)
 
 
-## A waystone: two standing stones and a glowing ring between them, the
-## way to another region. The scene adds the Interactable.
+## A waystone: the way to another region. The scene stands the same stone
+## ring as the starter portal here (world/portal.gd); the builder only
+## records where, and sets a footing under the steps.
 var waystones := {}   # portal area -> Vector3 (the ring's base)
 
 
 func _waystone(kit: MeshKit, pd: Dictionary) -> void:
 	var c := area_center(str(pd.area))
 	waystones[str(pd.area)] = c
-	for s: float in [-1.0, 1.0]:
-		var p := c + Vector3(s * 1.8, 0, 0)
-		kit.block(&"stone", p - Vector3(0, 0.3, 0), Vector3(0.8, 4.0, 0.8))
-		_box_collider(p + Vector3(0, 1.7, 0), Vector3(0.8, 3.7, 0.8))
-	kit.block(&"stone", c + Vector3(0, 3.7, 0), Vector3(4.6, 0.6, 1.0))
-	kit.block(&"portal", c + Vector3(0, 0.1, 0), Vector3(2.8, 3.5, 0.12))
-	kit.cylinder(&"floor", c - Vector3(0, 0.25, 0), 3.2, 3.2, 0.3, 20)
+	kit.block(&"stone", c - Vector3(0, 0.6, 0), Vector3(7.2, 0.62, 4.0))
 
 
 ## Lamps in the settlement: lit at night by the region scene.
@@ -892,6 +981,27 @@ func _lamps() -> void:
 	var lamp_c := _pal("lamp", Color(1.0, 0.72, 0.4))
 	_lamp_mat = DimensionBuilder._glow(lamp_c, 0.0)
 	var st: Dictionary = data.settlement
+	var posts: Array = data.get("dressing", {}).get("lamps", [])
+	if str(data.get("house_style", "")) == "timber" and not posts.is_empty():
+		# lantern posts drawn by VillageDressing; here the glass and the light
+		var glass := BoxMesh.new()
+		glass.size = Vector3(0.26, 0.36, 0.26)
+		for at: Vector2 in posts:
+			var xf := Transform3D(Basis(Vector3.UP, VillageDressing._face_center(self, at)), ground(at))
+			var gp: Vector3 = xf * VillageDressing.lantern_glass_offset()
+			var g := MeshInstance3D.new()
+			g.mesh = glass
+			g.material_override = _lamp_mat
+			root.add_child(g)
+			g.position = gp
+			var ol := OmniLight3D.new()
+			ol.light_color = lamp_c
+			ol.omni_range = 9.0
+			ol.light_energy = 0.0
+			root.add_child(ol)
+			ol.position = gp - Vector3(0, 0.1, 0)
+			lamps.append(ol)
+		return
 	for i in 6:
 		var a := TAU * i / 6.0 + 0.3
 		var p := ground(st.center + Vector2(cos(a), sin(a)) * 9.0)

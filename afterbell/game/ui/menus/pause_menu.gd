@@ -44,8 +44,10 @@ func _ready() -> void:
 	_add_button("Resume", func(): resume_requested.emit(), UIButton.Variant.PRIMARY, "resume")
 	if show_loadout:
 		_add_button("Loadout · Quests · Map", func(): loadout_requested.emit(), UIButton.Variant.SECONDARY, "loadout")
+	_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
 	_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
+	_add_button("Cheats", _open_cheats, UIButton.Variant.SECONDARY, "spark")
 	_add_button("Main menu", func(): quit_requested.emit(), UIButton.Variant.SECONDARY, "quit")
 
 	_settings = SettingsPanel.new()
@@ -86,6 +88,38 @@ func _open_bestiary() -> void:
 		(_main.get_child(1) as Button).grab_focus.call_deferred())
 
 
+var satchel: SatchelPanel
+
+
+func _open_satchel() -> void:
+	satchel = SatchelPanel.new()
+	satchel.player = get_tree().get_first_node_in_group(&"player") as Player
+	_main.get_parent().get_parent().get_parent().add_child(satchel)
+	satchel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
+	_main.get_parent().get_parent().visible = false
+	satchel.closed.connect(func() -> void:
+		satchel.queue_free()
+		satchel = null
+		_main.get_parent().get_parent().visible = true
+		(_main.get_child(1) as Button).grab_focus.call_deferred())
+
+
+var cheats: CheatsPanel
+
+
+func _open_cheats() -> void:
+	cheats = CheatsPanel.new()
+	cheats.player = get_tree().get_first_node_in_group(&"player") as Player
+	_main.get_parent().get_parent().get_parent().add_child(cheats)
+	cheats.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
+	_main.get_parent().get_parent().visible = false
+	cheats.closed.connect(func() -> void:
+		cheats.queue_free()
+		cheats = null
+		_main.get_parent().get_parent().visible = true
+		(_main.get_child(1) as Button).grab_focus.call_deferred())
+
+
 func _open_settings() -> void:
 	_settings.visible = true
 	_main.get_parent().get_parent().visible = false
@@ -100,6 +134,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.PAUSE):
 		if bestiary:
 			bestiary.closed.emit()
+		elif cheats:
+			cheats.closed.emit()
+		elif satchel:
+			satchel.closed.emit()
 		elif _settings.visible:
 			_close_settings()
 		else:

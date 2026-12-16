@@ -5,7 +5,7 @@ config_version=5
 
 config/name="AFTERBELL"
 config/description="Original 3D school-life fantasy action-adventure."
-config/version="0.4.0"
+config/version="0.9.0"
 run/main_scene="res://scenes/title/title.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
@@ -19,6 +19,8 @@ Settings="*res://autoload/settings.gd"
 Screen="*res://autoload/screen.gd"
 GameState="*res://autoload/game_state.gd"
 Campaign="*res://autoload/campaign.gd"
+SceneLoader="*res://autoload/scene_loader.gd"
+Net="*res://net/net.gd"
 
 [display]
 
@@ -62,6 +64,10 @@ environment/defaults/default_clear_color=Color(0.06, 0.06, 0.09, 1)
 [shader_globals]
 
 wetness={
+"type": "float",
+"value": 0.0
+}
+sea_time={
 "type": "float",
 "value": 0.0
 }

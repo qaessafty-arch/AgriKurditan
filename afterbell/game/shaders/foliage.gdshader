@@ -15,13 +15,14 @@ uniform float flutter = 0.04;        // fast leaf shiver
 uniform float wind = 1.0;            // 0 calm .. 1 breeze .. 2 storm
 uniform vec2 wind_dir = vec2(0.8, 0.6);
 uniform float roughness_v = 0.92;
+uniform bool instance_tint = true;   // false on bark: per-tree colour is for leaves
 global uniform float wetness;
 
 // Per-instance tint (MultiMesh custom data), so variants share one draw.
 varying vec3 v_tint;
 
 void vertex() {
-	v_tint = INSTANCE_CUSTOM.a > 0.0 ? INSTANCE_CUSTOM.rgb : vec3(1.0);
+	v_tint = (instance_tint && INSTANCE_CUSTOM.a > 0.0) ? INSTANCE_CUSTOM.rgb : vec3(1.0);
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float h = clamp(VERTEX.y / max(height, 0.01), 0.0, 1.4);
 	float w = h * h * sway * wind;

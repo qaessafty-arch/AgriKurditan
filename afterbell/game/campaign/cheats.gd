@@ -1,0 +1,155 @@
+class_name Cheats
+extends RefCounted
+## Test codes for trying every power without playing the campaign to it.
+## Entered in Pause > Cheats (typed, or tapped from the list). Toggles last
+## until the game closes; the unlocks are saved like normal progress.
+##
+## Toggles, read by the systems they bend:
+##   god          PlayerStats.damage, TitanController.absorb
+##   boundless    PlayerStats (energy, stamina), the Toll gauge
+##   no_cooldown  Ability.try_activate, TitanController
+##   one_hit      Enemy.take_hit, Hollow.take_hit
+##   titan_forever TitanController (the form never times out)
+
+## code -> [label, what it does]
+const CODES := {
+	"GODMODE": ["God mode", "Toggle: you take no damage; a Titan loses no Stability."],
+	"BOUNDLESS": ["Boundless", "Toggle: energy, stamina and the Toll gauge stay full."],
+	"NOCOOLDOWN": ["No cooldowns", "Toggle: powers, Blink, the Titan and its moves are ready at once."],
+	"ONEHIT": ["One-hit kills", "Toggle: every hit you land kills, bosses too."],
+	"TITANFOREVER": ["Endless Titan", "Toggle: the Titan form never runs out of time."],
+	"ALLPOWERS": ["All powers", "Unlock every power, blade and Titan form, and fill the Toll gauge."],
+	"TOLLFULL": ["Fill Toll", "Fill the ultimate gauge now."],
+	"ALLCHAPTERS": ["All chapters", "Unlock every chapter in chapter select."],
+	"LEVELUP": ["+5 levels", "Gain five levels, with their skill and attribute points."],
+	"HEAL": ["Heal", "Restore health, energy and stamina."],
+	"TESTER": ["Tester pack", "God mode, Boundless, No cooldowns and All powers at once."],
+	"RESET": ["All off", "Turn every toggle off (unlocks stay)."],
+}
+const TOGGLES := {"GODMODE": "god", "BOUNDLESS": "boundless", "NOCOOLDOWN": "no_cooldown",
+	"ONEHIT": "one_hit", "TITANFOREVER": "titan_forever"}
+
+static var god := false
+static var boundless := false
+static var no_cooldown := false
+static var one_hit := false
+static var titan_forever := false
+
+
+static func is_on(code: String) -> bool:
+	var key: String = TOGGLES.get(code, "")
+	return key != "" and bool(Cheats.get_toggle(key))
+
+
+static func get_toggle(key: String) -> bool:
+	match key:
+		"god": return god
+		"boundless": return boundless
+		"no_cooldown": return no_cooldown
+		"one_hit": return one_hit
+		"titan_forever": return titan_forever
+	return false
+
+
+static func set_toggle(key: String, on: bool) -> void:
+	match key:
+		"god": god = on
+		"boundless": boundless = on
+		"no_cooldown": no_cooldown = on
+		"one_hit": one_hit = on
+		"titan_forever": titan_forever = on
+
+
+static func any_on() -> bool:
+	return god or boundless or no_cooldown or one_hit or titan_forever
+
+
+## Runs a code (case and spaces ignored). `player` may be null (main menu).
+## Returns the message to show, or "" for an unknown code.
+static func enter(raw: String, player: Player = null) -> String:
+	var code := raw.strip_edges().to_upper().replace(" ", "")
+	if not CODES.has(code):
+		return ""
+	if TOGGLES.has(code):
+		var key: String = TOGGLES[code]
+		set_toggle(key, not get_toggle(key))
+		if key == "boundless" and boundless and player:
+			_fill(player)
+		return "%s %s" % [CODES[code][0], "ON" if get_toggle(key) else "off"]
+	match code:
+		"ALLPOWERS":
+			unlock_everything()
+			if player:
+				_fill(player)
+			return "Every power, blade and Titan form unlocked"
+		"TOLLFULL":
+			if player:
+				player.toll = Player.TOLL_MAX
+				player.toll_changed.emit(player.toll)
+			return "Toll gauge full"
+		"ALLCHAPTERS":
+			Campaign.unlocked_chapter = ChapterData.COUNT
+			Campaign.save_to_disk()
+			return "All %d chapters unlocked" % ChapterData.COUNT
+		"LEVELUP":
+			var target := Campaign.level + 5
+			Campaign.add_xp(Campaign.xp_to_reach(target) - Campaign.xp)
+			return "Level %d" % Campaign.level
+		"HEAL":
+			if player:
+				player.stats.heal_full()
+			return "Healed"
+		"TESTER":
+			god = true
+			boundless = true
+			no_cooldown = true
+			unlock_everything()
+			if player:
+				_fill(player)
+			return "Tester pack ON: god mode, boundless, no cooldowns, all powers"
+		"RESET":
+			for key: String in TOGGLES.values():
+				set_toggle(key, false)
+			return "All toggles off"
+	return ""
+
+
+static func unlock_everything() -> void:
+	for id: String in Arsenal.POWERS:
+		Campaign.unlock_power(id)
+	for id: String in Arsenal.WEAPONS:
+		if not Campaign.weapons.has(id):
+			Campaign.weapons.append(id)
+	if Campaign.weapon == "":
+		Campaign.weapon = "veil_blade"
+	for id: String in TitanDB.FORMS:
+		if bool(TitanDB.form(id).get("implemented", false)) and not Campaign.titans.has(id):
+			Campaign.titans.append(id)
+	Campaign.loadout_changed.emit()
+	Campaign.save_to_disk()
+
+
+## Equips a power for testing, unlocking it first. slot: "a", "b" or "ult".
+static func try_power(id: String, slot: String) -> bool:
+	Campaign.unlock_power(id)
+	if Arsenal.is_ultimate(id):
+		slot = "ult"
+	return Campaign.equip_power(slot, id)
+
+
+static func _fill(player: Player) -> void:
+	player.stats.heal_full()
+	player.toll = Player.TOLL_MAX
+	player.toll_changed.emit(player.toll)
+	if player.titan:
+		player.titan.cooldown_left = 0.0
+
+
+## True for hits the player (or something of theirs) lands.
+static func from_player(hit: Hit) -> bool:
+	var s: Node = hit.source
+	while s:
+		if s is Player or s.is_in_group(&"player") or s.get("player") is Player:
+			return true
+		s = s.get_parent()
+	return false

@@ -1,0 +1,542 @@
+extends Node
+## Net (autoload): peer-to-peer co-op over ENet (M3).
+##
+## One player hosts their world; up to three friends join with a code. No
+## server, account or monthly cost: the host's device is the server. On the
+## same Wi-Fi it works as is; over the internet the host's router has to
+## forward PORT (UDP) to the host, or both players use a VPN such as a
+## tailnet. There is no relay or matchmaking service.
+##
+## Authority: the host runs the only real enemies and decides every hit,
+## kill and reward. Clients send what they did ("I struck enemy 12 with a
+## heavy blow") and the host checks the range, the rate and a damage ceiling
+## before applying it; XP for kills comes back from the host. Clients never
+## grant themselves rewards from the network.
+##
+## Every RPC lives on this node (/root/Net, the same path on every peer).
+## The region side (positions, puppets, snapshots) is net/net_world.gd.
+
+signal status_changed(text: String)
+signal session_started(as_host: bool)
+signal session_ended(reason: String)
+signal peers_changed
+
+const PORT := 24711
+const MAX_PLAYERS := 4
+const PROTOCOL := 2                 # bump when any message changes
+const COOP_SAVE := "user://afterbell_coop.json"
+const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
+const HIT_RANGE := 14.0             # how far a client may be from what it hits
+const HITS_PER_SECOND := 10
+const NAME_MAX := 16
+
+enum Mode { OFFLINE, HOST, CLIENT }
+
+var mode := Mode.OFFLINE
+var status := ""
+## peer id -> {name, level, outfit, pos, yaw, health, region, hits: Array[int]}
+var peers := {}
+var profile := {"name": "Wanderer", "outfit": 0}
+var world: Node                     # the live NetWorld, if a region is loaded
+var region_id := ""                 # the host's region
+var last_error := ""
+var _address := ""
+var _port := PORT
+var _closing := false
+var _reconnecting := false
+var _story_path := Campaign.SAVE_PATH   # the save to return to after co-op
+
+
+func _ready() -> void:
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	var saved: Dictionary = Settings.get_value("net/profile")
+	profile.name = clean_name(str(saved.get("name", "Wanderer")))
+	profile.outfit = clampi(int(saved.get("outfit", 0)), 0, 3)
+
+
+func active() -> bool:
+	return mode != Mode.OFFLINE
+
+
+func is_host() -> bool:
+	return mode == Mode.HOST
+
+
+func is_client() -> bool:
+	return mode == Mode.CLIENT
+
+
+func my_id() -> int:
+	return multiplayer.get_unique_id() if active() else 1
+
+
+func party_size() -> int:
+	return peers.size() + (1 if active() else 0)
+
+
+func _set_status(t: String) -> void:
+	status = t
+	status_changed.emit(t)
+
+
+# --------------------------------------------------------------------------
+# sessions
+
+## Opens this player's world to friends. The co-op world has its own save.
+func host(port := PORT) -> Error:
+	if active():
+		leave("")
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_server(port, MAX_PLAYERS - 1)
+	if err != OK:
+		last_error = "Could not open port %d (%s)" % [port, error_string(err)]
+		_set_status(last_error)
+		return err
+	multiplayer.multiplayer_peer = peer
+	mode = Mode.HOST
+	_port = port
+	peers.clear()
+	_use_coop_save()
+	_set_status("Hosting  ·  code %s" % join_code())
+	session_started.emit(true)
+	return OK
+
+
+## Joins a friend's world by code (or "address" / "address:port").
+func join(code: String) -> Error:
+	if active():
+		leave("")
+	var target := decode_code(code)
+	if target.is_empty():
+		last_error = "That code is not valid"
+		_set_status(last_error)
+		return ERR_INVALID_PARAMETER
+	_address = target.address
+	_port = int(target.port)
+	_use_coop_save()
+	return _connect()
+
+
+func _connect() -> Error:
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_client(_address, _port)
+	if err != OK:
+		last_error = "Could not reach %s (%s)" % [_address, error_string(err)]
+		_set_status(last_error)
+		return err
+	multiplayer.multiplayer_peer = peer
+	mode = Mode.CLIENT
+	_set_status("Connecting to %s…" % _address)
+	return OK
+
+
+## Ends the session (both sides). Saves the co-op character and puts the
+## single-player save back.
+func leave(reason := "You left the session") -> void:
+	if not active():
+		return
+	_closing = true
+	Campaign.save_to_disk()
+	if multiplayer.multiplayer_peer:
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	mode = Mode.OFFLINE
+	peers.clear()
+	world = null
+	region_id = ""
+	_closing = false
+	_reconnecting = false
+	Campaign.save_path = _story_path
+	if not Campaign.load_from_disk():
+		Campaign.new_campaign()
+	_set_status(reason)
+	peers_changed.emit()
+	session_ended.emit(reason)
+
+
+func _use_coop_save() -> void:
+	Campaign.save_to_disk()
+	if Campaign.save_path != COOP_SAVE:
+		_story_path = Campaign.save_path
+	Campaign.save_path = COOP_SAVE
+	if not Campaign.load_from_disk():
+		Campaign.new_campaign()
+
+
+## Host only: removes a player from the session.
+func kick(id: int) -> void:
+	if is_host() and peers.has(id):
+		_rejected.rpc_id(id, "The host removed you from the session")
+		get_tree().create_timer(0.3).timeout.connect(func() -> void:
+			if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+				(multiplayer.multiplayer_peer as ENetMultiplayerPeer).disconnect_peer(id))
+
+
+func _on_peer_connected(_id: int) -> void:
+	pass   # a peer counts once its _hello is accepted
+
+
+func _on_peer_disconnected(id: int) -> void:
+	if not peers.has(id):
+		return
+	var n := str(peers[id].name)
+	peers.erase(id)
+	if world:
+		world.call(&"remove_remote", id)
+		world.call(&"toast", "%s left" % n)
+	if is_host():
+		_roster.rpc(public_roster())
+	peers_changed.emit()
+
+
+func _on_connected() -> void:
+	_reconnecting = false
+	_set_status("Connected. Waiting for the host…")
+	_hello.rpc_id(1, profile_public(), PROTOCOL)
+
+
+func _on_connection_failed() -> void:
+	if _reconnecting:
+		return
+	last_error = "Could not reach the host"
+	leave(last_error)
+
+
+func _on_server_disconnected() -> void:
+	if _closing or not is_client():
+		return
+	_reconnect()
+
+
+## Client: the host vanished. Tries again a few times before giving up.
+func _reconnect() -> void:
+	_reconnecting = true
+	if world:
+		world.call(&"toast", "Lost the host. Reconnecting…")
+	for d: float in RECONNECT_DELAYS:
+		_set_status("Reconnecting…")
+		await get_tree().create_timer(d).timeout
+		if not is_client():
+			return
+		if _connect() != OK:
+			continue
+		var t := 0.0
+		while t < 5.0 and is_client() and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTING:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+		if is_client() and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+			return
+	_reconnecting = false
+	leave("The host's world closed")
+
+
+# --------------------------------------------------------------------------
+# profile and roster
+
+static func clean_name(s: String) -> String:
+	var out := ""
+	for ch in s.strip_edges():
+		var c := ch.unicode_at(0)
+		if (c >= 48 and c <= 57) or (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or ch == " " or ch == "-" or ch == "_":
+			out += ch
+	out = out.strip_edges().left(NAME_MAX)
+	return out if out != "" else "Wanderer"
+
+
+func set_player_name(n: String) -> void:
+	profile.name = clean_name(n)
+	Settings.set_value("net/profile", profile.duplicate())
+
+
+func profile_public() -> Dictionary:
+	return {"name": profile.name, "level": Campaign.level, "outfit": int(profile.outfit)}
+
+
+static func _sanitize(p: Variant) -> Dictionary:
+	var d: Dictionary = p if p is Dictionary else {}
+	return {"name": clean_name(str(d.get("name", ""))), "level": clampi(int(d.get("level", 1)), 1, 99),
+		"outfit": clampi(int(d.get("outfit", 0)), 0, 3), "pos": Vector3.ZERO, "yaw": 0.0, "health": 1.0,
+		"region": "", "hits": []}
+
+
+func public_roster() -> Dictionary:
+	var r := {1: profile_public()} if is_host() else {}
+	for id: int in peers:
+		r[id] = {"name": peers[id].name, "level": peers[id].level, "outfit": peers[id].outfit}
+	return r
+
+
+# --------------------------------------------------------------------------
+# join codes: an IPv4 address and port as ten letters (Crockford base32)
+
+const CODE_ALPHABET := "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+
+
+static func encode_code(ip: String, port: int) -> String:
+	var parts := ip.split(".")
+	if parts.size() != 4:
+		return ""
+	var v := 0
+	for p in parts:
+		v = (v << 8) | (int(p) & 255)
+	v = (v << 16) | (port & 0xFFFF)
+	var s := ""
+	for i in 10:
+		s = CODE_ALPHABET[v & 31] + s
+		v >>= 5
+	return s.left(5) + "-" + s.right(5)
+
+
+## {address, port} or {} if the text is neither a code nor an address.
+static func decode_code(code: String) -> Dictionary:
+	var c := code.strip_edges()
+	if c.count(".") == 3:
+		var hp := c.split(":")
+		var port := int(hp[1]) if hp.size() > 1 else PORT
+		if IP.resolve_hostname(hp[0], IP.TYPE_IPV4) == "" or port <= 0 or port > 65535:
+			return {}
+		return {"address": hp[0], "port": port}
+	c = c.to_upper().replace("-", "").replace(" ", "").replace("O", "0").replace("I", "1").replace("L", "1")
+	if c.length() != 10:
+		return {}
+	var v := 0
+	for ch in c:
+		var k := CODE_ALPHABET.find(ch)
+		if k < 0:
+			return {}
+		v = (v << 5) | k
+	var port := v & 0xFFFF
+	v >>= 16
+	var ip := "%d.%d.%d.%d" % [(v >> 24) & 255, (v >> 16) & 255, (v >> 8) & 255, v & 255]
+	if port == 0 or ip.begins_with("0."):
+		return {}
+	return {"address": ip, "port": port}
+
+
+## This device's address on the local network (Wi-Fi), best guess.
+static func local_address() -> String:
+	var best := ""
+	for a: String in IP.get_local_addresses():
+		if a.count(".") != 3 or a.begins_with("127.") or a.begins_with("169.254."):
+			continue
+		if a.begins_with("192.168.") or a.begins_with("10."):
+			return a
+		if a.begins_with("172.") or best == "":
+			best = a
+	return best if best != "" else "127.0.0.1"
+
+
+func join_code() -> String:
+	return encode_code(local_address(), _port)
+
+
+# --------------------------------------------------------------------------
+# handshake
+
+@rpc("any_peer", "reliable")
+func _hello(p: Variant, proto: int) -> void:
+	if not is_host():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if proto != PROTOCOL:
+		_rejected.rpc_id(id, "Version mismatch: update the game")
+		return
+	if peers.size() >= MAX_PLAYERS - 1:
+		_rejected.rpc_id(id, "The world is full")
+		return
+	peers[id] = _sanitize(p)
+	var w: Dictionary = Campaign.world
+	_welcome.rpc_id(id, region_id, float(w.hour), int(w.day), public_roster())
+	_roster.rpc(public_roster())
+	if world:
+		world.call(&"toast", "%s joined" % peers[id].name)
+	peers_changed.emit()
+
+
+@rpc("authority", "reliable")
+func _welcome(region: String, hour: float, day: int, roster: Dictionary) -> void:
+	region_id = region
+	_apply_roster(roster)
+	Campaign.world.hour = hour
+	Campaign.world.day = day
+	_set_status("In %s's world" % str(roster.get(1, {}).get("name", "the host")))
+	if world and str(world.get(&"region_id")) == region:
+		return   # a reconnect into the region we are already in
+	session_started.emit(false)
+	Region.region_override = region
+	SceneLoader.go(Region.SCENE_PATH)
+
+
+@rpc("authority", "reliable")
+func _rejected(reason: String) -> void:
+	last_error = reason
+	leave(reason)
+
+
+@rpc("authority", "reliable")
+func _roster(roster: Dictionary) -> void:
+	_apply_roster(roster)
+
+
+func _apply_roster(roster: Dictionary) -> void:
+	var me := multiplayer.get_unique_id()
+	for id: int in peers.keys():
+		if not roster.has(id):
+			peers.erase(id)
+			if world:
+				world.call(&"remove_remote", id)
+	for id: int in roster:
+		if id == me:
+			continue
+		var keep: Dictionary = peers.get(id, _sanitize({}))
+		var r: Dictionary = roster[id]
+		keep.name = clean_name(str(r.get("name", "")))
+		keep.level = clampi(int(r.get("level", 1)), 1, 99)
+		keep.outfit = clampi(int(r.get("outfit", 0)), 0, 3)
+		peers[id] = keep
+	peers_changed.emit()
+
+
+# --------------------------------------------------------------------------
+# the host's region and clock
+
+func go_region(id: String) -> void:
+	region_id = id
+	if is_host():
+		_go_region.rpc(id)
+
+
+@rpc("authority", "reliable")
+func _go_region(id: String) -> void:
+	region_id = id
+	Region.region_override = id
+	SceneLoader.go(Region.SCENE_PATH)
+
+
+@rpc("authority", "reliable")
+func _clock(hour: float, day: int, weather: String, objective: String) -> void:
+	if world:
+		world.call(&"on_clock", hour, day, weather, objective.left(160))
+
+
+# --------------------------------------------------------------------------
+# players
+
+func send_state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, health: float, region: String) -> void:
+	_state.rpc(pos, yaw, speed, grounded, vy, health, region)
+
+
+@rpc("any_peer", "unreliable_ordered")
+func _state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, health: float, region: String) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not peers.has(id) and id != 1:
+		return
+	if not peers.has(id):
+		peers[id] = _sanitize({"name": "Host"})
+	var p: Dictionary = peers[id]
+	p.pos = pos
+	p.yaw = yaw
+	p.health = clampf(health, 0.0, 1.0)
+	p.region = region
+	if world:
+		world.call(&"on_state", id, pos, yaw, speed, grounded, vy, p.health, region)
+
+
+func send_action(anim: StringName, speed: float) -> void:
+	_action.rpc(anim, speed)
+
+
+@rpc("any_peer", "reliable")
+func _action(anim: StringName, speed: float) -> void:
+	if world:
+		world.call(&"on_action", multiplayer.get_remote_sender_id(), anim, clampf(speed, 0.1, 4.0))
+
+
+# --------------------------------------------------------------------------
+# enemies (host authoritative)
+
+func send_enemies(snap: Array) -> void:
+	_enemies.rpc(snap)
+
+
+@rpc("authority", "unreliable_ordered")
+func _enemies(snap: Array) -> void:
+	if world:
+		world.call(&"on_enemies", snap)
+
+
+func send_enemy_action(id: int, anim: StringName, speed: float) -> void:
+	_enemy_action.rpc(id, anim, speed)
+
+
+@rpc("authority", "reliable")
+func _enemy_action(id: int, anim: StringName, speed: float) -> void:
+	if world:
+		world.call(&"on_enemy_action", id, anim, speed)
+
+
+func send_bolt(from: Vector3, vel: Vector3, color: Color) -> void:
+	_bolt.rpc(from, vel, color)
+
+
+@rpc("authority", "unreliable")
+func _bolt(from: Vector3, vel: Vector3, color: Color) -> void:
+	if world:
+		world.call(&"on_bolt", from, vel, color)
+
+
+## Client: asks the host to apply one of this player's blows.
+func request_hit(enemy_id: int, amount: float, kind: int, point: Vector3) -> void:
+	_request_hit.rpc_id(1, enemy_id, amount, kind, point)
+
+
+## The damage ceiling for one blow from a player of this level: generous
+## enough for crits, charged heavies and gear, far below a cheat's 1e9.
+static func hit_cap(level: int, kind: int) -> float:
+	return (40.0 + 14.0 * clampi(level, 1, 99)) * (2.2 if kind == Hit.Kind.HEAVY else 1.4)
+
+
+@rpc("any_peer", "reliable")
+func _request_hit(enemy_id: int, amount: float, kind: int, point: Vector3) -> void:
+	if not is_host() or world == null:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if not peers.has(id):
+		return
+	var p: Dictionary = peers[id]
+	# rate limit: at most HITS_PER_SECOND blows in any second
+	var now := Time.get_ticks_msec()
+	var hits: Array = p.hits
+	while not hits.is_empty() and now - int(hits[0]) > 1000:
+		hits.pop_front()
+	if hits.size() >= HITS_PER_SECOND:
+		return
+	hits.append(now)
+	world.call(&"apply_remote_hit", id, enemy_id, clampf(amount, 0.0, hit_cap(int(p.level), kind)),
+		clampi(kind, 0, Hit.Kind.size() - 1), point, HIT_RANGE)
+
+
+## Host: an enemy struck a remote player; the owner applies it (so its own
+## dodge frames and guard still count).
+func send_damage(id: int, amount: float, kind: int, knock: Vector3, point: Vector3) -> void:
+	_damage.rpc_id(id, amount, kind, knock, point)
+
+
+@rpc("authority", "reliable")
+func _damage(amount: float, kind: int, knock: Vector3, point: Vector3) -> void:
+	if world:
+		world.call(&"on_damage", amount, kind, knock, point)
+
+
+func send_kill_reward(id: int, archetype: String, xp: int, area: String) -> void:
+	_kill_reward.rpc_id(id, archetype, xp, area)
+
+
+@rpc("authority", "reliable")
+func _kill_reward(archetype: String, xp: int, area: String) -> void:
+	if world:
+		world.call(&"on_kill_reward", archetype, clampi(xp, 0, 5000), area)

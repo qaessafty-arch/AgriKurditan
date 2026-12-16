@@ -9,6 +9,7 @@ var player_pos := Vector2.ZERO      # world XZ
 var player_facing := Vector2(0, -1)
 var target_area := ""               # area id of the tracked objective
 var event_area := ""                # area id of a running world event
+var fog := false                    # hide areas not yet discovered (Discovery)
 
 var _font: Font
 
@@ -60,6 +61,13 @@ func _draw() -> void:
 				draw_texture_rect(t, Rect2(mp - Vector2(s, s) / 2.0, Vector2(s, s)), false, UITheme.CYAN)
 			_label(mp + Vector2(0, fs * 1.4), "To " + str(RegionData.region(portal_areas[id]).get("name", "")), fs, UITheme.CYAN)
 			continue
+		if Discovery.shrines(region_id).has(id):
+			_shrine(mp, id, fs)
+			continue
+		if fog and not Discovery.is_seen(region_id, id) and id != target_area:
+			draw_arc(mp, maxf(float(a.radius) * k, 6.0), 0, TAU, 24, Color(UITheme.CREAM, 0.2), 1.0, true)
+			_label(mp, "?", fs, Color(UITheme.CREAM, 0.35))
+			continue
 		var col := UITheme.MUSTARD if id == target_area else Color(UITheme.CREAM, 0.7)
 		if id == event_area:
 			col = UITheme.CYAN
@@ -75,6 +83,19 @@ func _draw() -> void:
 	draw_polyline(pts + PackedVector2Array([pts[0]]), Color.WHITE, 2.0, true)
 	# North marker.
 	_label(Vector2(c.x, c.y - side / 2.0 + fs), "N", fs, UITheme.MUTED)
+
+
+func _shrine(mp: Vector2, id: String, fs: int) -> void:
+	var on := Discovery.is_attuned(region_id, id)
+	if fog and not on and not Discovery.is_seen(region_id, id):
+		_label(mp, "?", fs, Color(UITheme.CREAM, 0.35))
+		return
+	var col := UITheme.MUSTARD if on else Color(UITheme.CREAM, 0.45)
+	var s := float(fs) * 1.4
+	draw_rect(Rect2(mp - Vector2(s, s) * 0.18, Vector2(s, s) * 0.36), col)
+	draw_arc(mp, s * 0.5, 0, TAU, 24, col, 2.0, true)
+	if on:   # unattuned shrines are a dim mark only: their names crowd the map
+		_label(mp + Vector2(0, fs * 1.3), id.capitalize(), fs, col)
 
 
 func _label(at: Vector2, text: String, fs: int, col: Color) -> void:

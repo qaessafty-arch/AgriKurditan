@@ -4,12 +4,14 @@ extends PanelContainer
 ## it runs while the tree is paused.
 
 signal closed
+signal travel_requested(point_id: String)   # a fast-travel button on the Map tab
 
 ## Set by an open region before the panel is added: enables the Map tab.
 var map_region := ""
 var map_player := Vector2.ZERO
 var map_facing := Vector2(0, -1)
 var map_event := ""
+var map_travel_block := ""   # why fast travel is off right now ("" = it is on)
 
 var _tabs: TabContainer
 var _points: Label
@@ -356,10 +358,30 @@ func _map_tab() -> Control:
 	m.player_facing = map_facing
 	m.target_area = tracked_area()
 	m.event_area = map_event
+	m.fog = true
 	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(m)
+	v.add_child(_travel_row())
 	return v
+
+
+## Fast travel: the village and every attuned shrine.
+func _travel_row() -> Control:
+	var row := HFlowContainer.new()
+	row.name = "Travel"
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 8)
+	var head := "Travel to" if map_travel_block == "" else "Travel: " + map_travel_block
+	row.add_child(UITheme.label(head, UITheme.FONT_SMALL, UITheme.MUTED))
+	for t: Dictionary in Discovery.travel_points(map_region):
+		var b := UIButton.new(str(t.name), UIButton.Variant.SECONDARY)
+		b.name = "Travel_" + str(t.id)
+		b.disabled = map_travel_block != ""
+		var id := str(t.id)
+		b.pressed.connect(func() -> void: travel_requested.emit(id))
+		row.add_child(b)
+	return row
 
 
 func _unhandled_input(event: InputEvent) -> void:

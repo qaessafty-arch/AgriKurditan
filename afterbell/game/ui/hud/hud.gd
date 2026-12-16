@@ -20,7 +20,7 @@ const ROTATION_INPUT_BLOCK_MS := 350
 ## action: TALK, OPEN, READ).
 const ICONS := {"sprint": "sprint", "dodge": "dodge", "blink": "blink", "jump": "jump",
 	"attack": "strike", "power": "pulse", "guard": "guard", "lock": "lock", "power2": "spark",
-	"ult": "toll", "titan": "titan", "pause": "pause"}
+	"ult": "toll", "titan": "titan", "pause": "pause", "item": "potion"}
 
 var joystick: TouchJoystick
 var look: TouchLookArea
@@ -37,6 +37,7 @@ var btn_guard: TouchButton
 var btn_power2: TouchButton
 var btn_ult: TouchButton
 var btn_titan: TouchButton
+var btn_item: TouchButton
 var titan_bar: TitanBar
 var titan: TitanController           # bound by the scene (bind_titan)
 var _giant_shown := false
@@ -46,6 +47,7 @@ var dialogue: DialogueBox
 var combat_overlay: CombatOverlay
 var vitals: VitalsBar
 var objective_label: Label
+var minimap: Minimap               # open regions only (region sets region_id)
 var shard_label: Label
 var prompt_label: Label
 var toast_label: Label
@@ -58,6 +60,41 @@ var _plate_text := {}            # plated Label -> text it was last fitted to
 var _plate_max := {}             # plated Label -> its maximum width
 var editing := false
 var sprint_on := false
+## Art-style HUD opacity (Minimalism thins the HUD). 1 = normal.
+var style_alpha := 1.0:
+	set(v):
+		style_alpha = v
+		if _root:
+			_root.modulate.a = v
+
+
+## Cinematic mode hides everything but the dialogue box (boss intros).
+var _hidden_for_cine: Array[CanvasItem] = []
+
+
+func set_cinematic(on: bool) -> void:
+	if on and _hidden_for_cine.is_empty():
+		release_all()
+		for c in _root.get_children():
+			if c is CanvasItem and c != dialogue and (c as CanvasItem).visible:
+				(c as CanvasItem).visible = false
+				_hidden_for_cine.append(c)
+	elif not on:
+		for c in _hidden_for_cine:
+			if is_instance_valid(c):
+				c.visible = true
+		_hidden_for_cine.clear()
+
+
+## Shows the corner minimap for an open region.
+func show_minimap(region_id: String) -> void:
+	minimap.region_id = region_id
+	minimap.visible = region_id != ""
+	_layout()
+
+
+func is_cinematic() -> bool:
+	return not _hidden_for_cine.is_empty()
 
 
 func _ready() -> void:
@@ -87,8 +124,10 @@ func _ready() -> void:
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.modulate.a = 0.0
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for l: Label in [objective_label, shard_label, toast_label]:
+	for l: Label in [shard_label, toast_label]:
 		l.add_theme_stylebox_override("normal", backing_plate())
+	objective_label.add_theme_stylebox_override("normal", quest_card())
+	shard_label.add_theme_font_size_override("font_size", 16)
 
 	joystick = TouchJoystick.new()
 	joystick.layout_id = "joystick"
@@ -101,6 +140,7 @@ func _ready() -> void:
 	btn_jump = _button("jump", InputActions.JUMP, "tap", "JUMP", Color("6a5aa8"))
 	btn_interact = _button("interact", InputActions.INTERACT, "tap", "", Color("b07a2a"))
 	btn_attack = _button("attack", InputActions.ATTACK, "tap", "STRIKE", Color("b0463a"))
+	btn_attack.primary = true
 	btn_power = _button("power", InputActions.POWER, "tap", "PULSE", Color("7a4fd0"))
 	btn_guard = _button("guard", InputActions.GUARD, "tap", "GUARD", Color("4a6a8a"))
 	btn_lock = _button("lock", InputActions.LOCK, "tap", "LOCK", Color("3a3a50"))
@@ -109,10 +149,11 @@ func _ready() -> void:
 	# Titan: hold to rise (the press/release reach TitanController through
 	# the input action, which times the hold).
 	btn_titan = _button("titan", InputActions.TITAN, "tap", "TITAN", Color("a07a3a"))
+	btn_item = _button("item", InputActions.ITEM, "tap", "", Color("b0473a"))
 	btn_pause = _button("pause", &"", "tap", "", Color("2a2a3a"))
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
@@ -120,6 +161,9 @@ func _ready() -> void:
 
 	boss_bar = BossBar.new()
 	_root.add_child(boss_bar)
+	minimap = Minimap.new()
+	minimap.visible = false
+	_root.add_child(minimap)
 	xp_bar = XPBar.new()
 	_root.add_child(xp_bar)
 	dialogue = DialogueBox.new()
@@ -134,7 +178,11 @@ func _ready() -> void:
 		btn_ult.active = f >= 1.0
 		btn_ult.queue_redraw())
 	Campaign.xp_changed.connect(xp_bar.set_xp)
+	Campaign.xp_changed.connect(vitals.set_xp)
+	xp_bar.visible = false       # level and XP now live on the vitals medallion
 	Events.interaction_prompt_changed.connect(_on_prompt)
+	Events.satchel_changed.connect(_refresh_item)
+	Events.toast_requested.connect(toast)
 	Events.objective_changed.connect(func(t: String) -> void: objective_label.text = t)
 	Events.shards_changed.connect(_on_shards)
 	Events.player_vitals_changed.connect(_on_vitals)
@@ -174,6 +222,17 @@ static func backing_plate() -> StyleBoxFlat:
 	sb.content_margin_top = 4
 	sb.content_margin_bottom = 5
 	sb.anti_aliasing = true
+	return sb
+
+
+## The current-objective card: the dark plate with a gold quest edge.
+static func quest_card() -> StyleBoxFlat:
+	var sb := backing_plate()
+	sb.bg_color = Color(0.03, 0.035, 0.05, 0.58)
+	sb.border_color = Color("d8a84a")
+	sb.border_width_left = 4
+	sb.content_margin_left = 14
+	sb.set_corner_radius_all(6)
 	return sb
 
 
@@ -238,26 +297,31 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 			"ult": [a + Vector2(-150, -370) * s, 40.0 * s],
 			"titan": [a + Vector2(-255, -335) * s, 42.0 * s],
 			"sprint": [j + Vector2(-20, -185) * s, 42.0 * s],
+			"item": [j + Vector2(100, -215) * s, 36.0 * s],
 			"pause": [Vector2(sr.end.x - 52, sr.position.y + 56), 36.0],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
 		}
 	else:
+		# Two rings around STRIKE: the inner ring holds movement and the
+		# main power (always shown), the outer ring holds the contextual
+		# buttons (talk, guard and lock in combat, second power, toll).
 		var j := Vector2(sr.position.x + 190 * s, sr.end.y - 170 * s)
 		var a := Vector2(sr.end.x - 125 * s, sr.end.y - 120 * s)
 		L = {
 			"joystick": [j, 90.0 * s],
 			"attack": [a, 72.0 * s],
-			"jump": [a + Vector2(-175, 30) * s, 52.0 * s],
-			"dodge": [a + Vector2(-158, -98) * s, 48.0 * s],
-			"blink": [a + Vector2(-62, -170) * s, 50.0 * s],
-			"power": [a + Vector2(52, -190) * s, 42.0 * s],
-			"interact": [a + Vector2(-210, -215) * s, 48.0 * s],
-			"lock": [a + Vector2(-290, -80) * s, 36.0 * s],
-			"guard": [a + Vector2(-300, 40) * s, 44.0 * s],
-			"power2": [a + Vector2(52, -290) * s, 40.0 * s],
-			"ult": [a + Vector2(-60, -280) * s, 40.0 * s],
-			"titan": [a + Vector2(-195, -322) * s, 42.0 * s],
+			"jump": [a + _ring(160, 200) * s, 50.0 * s],
+			"dodge": [a + _ring(160, 158) * s, 48.0 * s],
+			"blink": [a + _ring(160, 116) * s, 48.0 * s],
+			"power": [a + _ring(160, 74) * s, 44.0 * s],
+			"guard": [a + _ring(270, 182) * s, 44.0 * s],
+			"lock": [a + _ring(270, 155) * s, 38.0 * s],
+			"interact": [a + _ring(270, 128) * s, 48.0 * s],
+			"power2": [a + _ring(270, 100) * s, 42.0 * s],
+			"ult": [a + _ring(270, 73) * s, 40.0 * s],
+			"titan": [a + _ring(370, 150) * s, 42.0 * s],
 			"sprint": [j + Vector2(130, -140) * s, 42.0 * s],
+			"item": [j + Vector2(10, -215) * s, 36.0 * s],
 			"pause": [Vector2(sr.end.x - 50, sr.position.y + 50), 34.0],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.3, sr.size.x * 0.42, sr.size.y * 0.7),
 		}
@@ -275,6 +339,31 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 	return L
 
 
+## Offset on a ring around the home button: degrees, 0 = right, 90 = up.
+static func _ring(r: float, deg: float) -> Vector2:
+	return Vector2(cos(deg_to_rad(deg)), -sin(deg_to_rad(deg))) * r
+
+
+## GUARD and LOCK only matter in a fight: they show while a living enemy is
+## near, a boss is up, or the player is locked on, so exploring stays clean.
+const COMBAT_RANGE := 22.0
+var in_combat := false
+var _combat_check := 0.0
+
+
+func combat_near() -> bool:
+	if boss_bar and boss_bar.visible:
+		return true
+	var p := get_tree().get_first_node_in_group(&"player") as Node3D
+	if p == null:
+		return false
+	for e in get_tree().get_nodes_in_group(&"enemy"):
+		if e is Node3D and e.has_method("is_alive") and e.is_alive() \
+				and (e as Node3D).global_position.distance_squared_to(p.global_position) < COMBAT_RANGE * COMBAT_RANGE:
+			return true
+	return false
+
+
 func _layout() -> void:
 	var portrait := Screen.is_portrait()
 	var sr := Screen.safe_rect()
@@ -283,13 +372,20 @@ func _layout() -> void:
 		var e: Array = L[c.layout_id]
 		c.place(e[0], e[1])
 	joystick.zone = L["zone"]
-	var touch := Settings.touch_controls_visible()
+	var touch := Settings.touch_controls_visible() or editing
 	for c in _touch_controls:
 		c.visible = touch or c == btn_pause
 	btn_interact.visible = touch and _prompt != "" or editing
+	btn_guard.visible = touch and (in_combat or editing)
+	btn_lock.visible = touch and (in_combat or editing)
 	btn_power2.visible = touch and (Campaign.slot_b != "" or editing or _giant_shown)
 	btn_ult.visible = touch and (Campaign.ultimate != "" or editing)
 	btn_titan.visible = touch and (not Campaign.titans.is_empty() or editing)
+	if not editing:
+		for c in _touch_controls:
+			if HudLayout.is_hidden(c.layout_id):
+				c.visible = false
+	_refresh_item()
 	boss_bar.position = Vector2(sr.get_center().x - 300, sr.position.y + (110 if portrait else 18))
 	boss_bar.size = Vector2(600, 54)
 	look.visible = touch
@@ -299,8 +395,11 @@ func _layout() -> void:
 		vitals.position = sr.position + Vector2(m, m + 8)
 		vitals.size = Vector2(minf(330, sr.size.x - 140), 62)
 		objective_label.position = sr.position + Vector2(m, m + 80)
-		objective_label.size = Vector2(sr.size.x - 120, 60)
+		objective_label.size = Vector2(sr.size.x - (140 if minimap.visible else 120), 60)
 		shard_label.position = sr.position + Vector2(m, m + 150)
+		var mp := 90.0 * HudLayout.map_scale()
+		minimap.position = Vector2(sr.end.x - 12 - mp, sr.position.y + 98)
+		minimap.size = Vector2(mp, mp)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 520)
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.34)
 	else:
@@ -309,9 +408,20 @@ func _layout() -> void:
 		objective_label.position = sr.position + Vector2(m, m + 72)
 		objective_label.size = Vector2(minf(620, sr.size.x * 0.5), 60)
 		shard_label.position = sr.position + Vector2(m, m + 140)
+		var ml := 140.0 * HudLayout.map_scale()
+		minimap.position = Vector2(sr.end.x - 110 - ml, sr.position.y + 16)
+		minimap.size = Vector2(ml, ml)
+		if minimap.visible:
+			# the day, clock and weather sit small under the map
+			shard_label.position = minimap.position + Vector2(-40, ml + 8)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 90)
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.22)
-	xp_bar.position = vitals.position + Vector2(0, 58)
+	# text panel scale (HUD editor): the cards keep their corner, grow down
+	var ps := HudLayout.panel_scale()
+	for p: Control in [vitals, objective_label, xp_bar, titan_bar]:
+		p.scale = Vector2(ps, ps)
+	objective_label.position.y = vitals.position.y + (objective_label.position.y - vitals.position.y) * ps
+	xp_bar.position = vitals.position + Vector2(0, 58.0 * ps)
 	xp_bar.size = Vector2(vitals.size.x, 10)
 	# below the clock line (and below the portrait boss bar)
 	titan_bar.position = Vector2(vitals.position.x, sr.position.y + (262.0 if portrait else 200.0))
@@ -322,7 +432,7 @@ func _layout() -> void:
 	else:
 		# centred, but never under the vitals or the pause button
 		var left := maxf(sr.get_center().x - 300, vitals.position.x + vitals.size.x + 24)
-		var right := minf(sr.get_center().x + 300, sr.end.x - 96)
+		var right := minf(sr.get_center().x + 300, sr.end.x - (262 if minimap.visible else 96))
 		boss_bar.position = Vector2(left, sr.position.y + 18)
 		boss_bar.size = Vector2(maxf(240, right - left), 54)
 	dialogue.place(sr, portrait)
@@ -331,11 +441,14 @@ func _layout() -> void:
 	toast_label.position.x = sr.position.x + 40
 	prompt_label.visible = not touch and _prompt != ""
 	_plate_max[objective_label] = objective_label.size.x
-	_plate_max[shard_label] = minf(560.0, sr.size.x - 40.0)
+	_plate_max[shard_label] = 220.0 if (minimap.visible and not portrait) else minf(560.0, sr.size.x - 40.0)
 	_plate_max[toast_label] = toast_label.size.x
 	_plate_text.clear()
-	if edit_overlay:
-		edit_overlay.position = Vector2(sr.get_center().x - 200, sr.position.y + 24)
+	if editor_bar:
+		editor_bar.reset_size()
+		var bw := editor_bar.get_combined_minimum_size().x
+		editor_bar.position = Vector2(sr.get_center().x - bw / 2.0, sr.position.y + (150.0 if portrait else 12.0))
+		editor_bar.refresh()
 
 
 func _on_orientation(_portrait: bool) -> void:
@@ -413,7 +526,7 @@ func _on_ability_failed(id: StringName, reason: String) -> void:
 			Sfx.play_ui(&"fail", -8.0)
 			return
 		var why := {"energy": "Not enough energy", "no_target": "No enemy in reach", "charging": "The Toll is still charging",
-			"blocked": "Something is in the way", "no_blade": "Needs a blade", "empty": "No power in that slot", "air": "Needs solid ground"}
+			"blocked": "Something is in the way", "no_blade": "Needs a blade", "empty": "No power in that slot", "air": "Needs solid ground", "busy": "Not while swimming or climbing"}
 		if why.has(reason):
 			toast(why[reason])
 			Sfx.play_ui(&"fail", -8.0)
@@ -435,6 +548,16 @@ func _on_shards(n: int, total: int) -> void:
 func _on_dimension(dim: StringName) -> void:
 	shard_label.visible = dim == &"veil" or not GameState.shards.is_empty()
 	_on_shards(GameState.shards.size(), GameState.SHARDS_TOTAL)
+
+
+## The quick-use potion button shows how many potions are left.
+func _refresh_item() -> void:
+	if btn_item == null:
+		return
+	var n := Campaign.satchel.count("salve") + Campaign.satchel.count("draught")
+	btn_item.visible = Settings.touch_controls_visible() and (n > 0 or editing)
+	btn_item.text = str(n) if n > 0 else ""
+	btn_item.queue_redraw()
 
 
 func toast(text: String, seconds := 1.6) -> void:
@@ -509,6 +632,13 @@ func _show_titan_controls(giant: bool) -> void:
 
 func _process(delta: float) -> void:
 	_update_titan()
+	_combat_check -= delta
+	if _combat_check <= 0.0:
+		_combat_check = 0.4
+		var c := combat_near()
+		if c != in_combat:
+			in_combat = c
+			_layout()
 	for l: Label in _plate_max:
 		if _plate_text.get(l, null) != l.text:
 			fit_plate(l, _plate_max[l], Screen.safe_rect().get_center().x if l == toast_label else NAN)
@@ -516,6 +646,32 @@ func _process(delta: float) -> void:
 		_toast_t -= delta
 		if _toast_t < 0.4:
 			toast_label.modulate.a = maxf(0.0, _toast_t / 0.4)
+
+
+## Swimming (P1 ocean): at the surface DODGE becomes DIVE; under the water
+## JUMP becomes RISE. `breath` is the air left, 0 to 1.
+var swim_mode := ""
+var breath_meter: BreathMeter
+
+
+func set_swim(mode: String, breath: float) -> void:
+	if breath_meter == null:
+		breath_meter = BreathMeter.new()
+		_root.add_child(breath_meter)
+	var sr := Screen.safe_rect()
+	breath_meter.position = Vector2(sr.get_center().x - BreathMeter.BUBBLES * 11, sr.position.y + sr.size.y * 0.16)
+	breath_meter.size = breath_meter.custom_minimum_size
+	breath_meter.set_frac(breath)
+	if mode == swim_mode:
+		return
+	swim_mode = mode
+	btn_dodge.text = "DIVE" if mode == "surface" else "DODGE"
+	btn_jump.text = "RISE" if mode == "dive" else "JUMP"
+	btn_dodge.modulate.a = 0.3 if mode == "dive" else 1.0
+	for b: TouchButton in [btn_attack, btn_blink, btn_power]:
+		b.modulate.a = 0.3 if mode != "" else 1.0
+	btn_dodge.queue_redraw()
+	btn_jump.queue_redraw()
 
 
 func set_sprint(on: bool) -> void:
@@ -530,30 +686,72 @@ func set_sprint(on: bool) -> void:
 # --------------------------------------------------------------------------
 # layout editing
 
+## Layout editor (P4): the toolbar, the snap guide lines, and selection.
+signal editing_finished
+
+var editor_bar: HudEditorBar
+var _guides: Control
+var _guide := Vector2(NAN, NAN)
+
+
 func _build_edit_overlay() -> void:
-	edit_overlay = HBoxContainer.new()
-	edit_overlay.add_theme_constant_override("separation", 12)
-	edit_overlay.visible = false
-	var reset := Button.new()
-	reset.text = "Reset"
-	reset.custom_minimum_size = Vector2(180, 64)
-	reset.pressed.connect(func() -> void:
-		Settings.reset_layout()
-		_layout())
-	var done := Button.new()
-	done.text = "Done"
-	done.custom_minimum_size = Vector2(180, 64)
-	done.pressed.connect(func() -> void: set_editing(false))
-	edit_overlay.add_child(reset)
-	edit_overlay.add_child(done)
-	_root.add_child(edit_overlay)
+	_guides = Control.new()
+	_guides.name = "Guides"
+	_guides.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guides.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_guides.visible = false
+	_guides.draw.connect(_draw_guides)
+	_root.add_child(_guides)
+	editor_bar = HudEditorBar.new(self)
+	editor_bar.visible = false
+	editor_bar.done.connect(func() -> void:
+		set_editing(false)
+		editing_finished.emit())
+	_root.add_child(editor_bar)
+	edit_overlay = editor_bar
+	for c in _touch_controls:
+		c.snap_targets = _snap_targets
+		c.selected.connect(_select_control)
+		c.guides_changed.connect(func(gx: float, gy: float) -> void:
+			_guide = Vector2(gx, gy)
+			_guides.queue_redraw())
+
+
+func _snap_targets(except: TouchControl) -> Array:
+	var out := []
+	for c in _touch_controls:
+		if c != except and c.visible:
+			out.append(c.center())
+	var sr := Screen.safe_rect()
+	out.append(sr.get_center())   # the screen's centre lines too
+	return out
+
+
+func _select_control(c: TouchControl) -> void:
+	for o in _touch_controls:
+		o.is_selected = o == c
+		o.queue_redraw()
+	editor_bar.select(c.layout_id)
+
+
+func _draw_guides() -> void:
+	var vp := _guides.size
+	var col := Color(UITheme.CYAN, 0.8)
+	if not is_nan(_guide.x):
+		_guides.draw_dashed_line(Vector2(_guide.x, 0), Vector2(_guide.x, vp.y), col, 2.0, 10.0)
+	if not is_nan(_guide.y):
+		_guides.draw_dashed_line(Vector2(0, _guide.y), Vector2(vp.x, _guide.y), col, 2.0, 10.0)
 
 
 func set_editing(v: bool) -> void:
 	editing = v
-	edit_overlay.visible = v
+	editor_bar.visible = v
+	_guides.visible = v
+	_guide = Vector2(NAN, NAN)
 	for c in _touch_controls:
+		c.is_selected = false
 		if c != btn_pause:
 			c.set_editing(v)
+	editor_bar.select("")
 	btn_pause.visible = not v
 	_layout()

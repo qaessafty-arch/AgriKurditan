@@ -90,6 +90,8 @@ func combat_candidate() -> Dictionary:
 func take_hit(hit: Hit) -> bool:
 	if state == State.DEAD:
 		return false
+	if Cheats.one_hit and Cheats.from_player(hit):
+		hit.amount = maxf(hit.amount, health)
 	var r := CombatResolver.apply_damage(health, hit.amount, false)
 	health = r.health
 	_flash = 1.0

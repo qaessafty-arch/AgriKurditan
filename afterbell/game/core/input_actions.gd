@@ -24,6 +24,7 @@ const POWER2 := &"power2"
 const ULT := &"ultimate"
 const GUARD := &"guard"
 const TITAN := &"titan"
+const ITEM := &"use_item"
 
 
 static func register() -> void:
@@ -47,6 +48,7 @@ static func register() -> void:
 	_add(GUARD, [KEY_K, KEY_V], [JOY_BUTTON_DPAD_DOWN], [], [MOUSE_BUTTON_RIGHT])
 	_add(LOCK, [KEY_TAB], [JOY_BUTTON_RIGHT_STICK], [], [MOUSE_BUTTON_MIDDLE])
 	_add(TITAN, [KEY_Y, KEY_X], [JOY_BUTTON_DPAD_UP])   # hold 0.4 s
+	_add(ITEM, [KEY_H], [JOY_BUTTON_DPAD_LEFT])
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 
