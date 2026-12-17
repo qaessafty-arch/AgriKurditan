@@ -1148,12 +1148,15 @@ func summon_companion(sp: String) -> Creature:
 	var at := player.global_position + side * 3.5 - player.facing * 1.5
 	at.y = builder.height_at(at.x, at.z)
 	if at.y < RegionBuilder.SEA_LEVEL:
-		at.y = player.global_position.y + 6.0
+		if c.medium == "air":
+			at.y = player.global_position.y + 6.0
+		else:
+			at = player.global_position   # a land mount stands where you do
 	c.home = at
 	add_child(c)
 	c.global_position = at
 	c.bond(player)
-	c.ground_phase = "ground" if at.y <= builder.height_at(at.x, at.z) + 0.2 else "fly"
+	c.ground_phase = "ground" if c.medium != "air" or at.y <= builder.height_at(at.x, at.z) + 0.2 else "fly"
 	companions.append(c)
 	c.tree_exited.connect(func() -> void: companions.erase(c))
 	return c

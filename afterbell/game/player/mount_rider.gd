@@ -27,12 +27,14 @@ var _t := 0.0
 var _speed := 0.0          # forward speed, m/s
 var _splash_t := 0.0
 var _strike_cd := 0.0
+var _bite_t := 0.0          # the bite clip plays out before the gait takes over
 var _saved_layer := 0
 var _saved_mask := 0
 ## Counters for tests.
 var takeoffs := 0
 var landings := 0
 var max_height := 0.0
+var leaps := 0
 
 
 func _init(player: Player) -> void:
@@ -126,9 +128,10 @@ func force_off() -> void:
 func jump() -> void:
 	if not riding():
 		return
+	if phase == "ground" and mount.medium != "air":
+		_leap()
+		return
 	if phase == "ground":
-		if mount.medium != "air":
-			return
 		if stamina < float(ride().takeoff_cost):
 			Events.toast_requested.emit("%s is too tired to fly" % mount.display_name())
 			return
@@ -139,6 +142,25 @@ func jump() -> void:
 		Reactions.blast(mount.global_position, 3.2, 0.0, 0.8)
 		Sfx.play_at(&"whoosh_1", mount.global_position, -4.0, 0.8)
 		_emit()
+
+
+## A land mount's leap: up and forward on its own stamina, the jump clip,
+## then back on its feet wherever it comes down.
+func _leap() -> void:
+	var r := ride()
+	if not r.has("leap_v"):
+		return
+	if stamina < float(r.leap_cost):
+		Events.toast_requested.emit("%s is too tired to leap" % mount.display_name())
+		return
+	stamina -= float(r.leap_cost)
+	phase = "leap"
+	_t = 0.0
+	leaps += 1
+	mount.velocity = mount.facing * maxf(_speed, 4.0) + Vector3.UP * float(r.leap_v)
+	mount._play_if("leap", 1.0)
+	Sfx.play_at(&"whoosh_0", mount.global_position, -6.0, 0.7)
+	_emit()
 
 
 ## ATTACK in the saddle: a rear and kick on the ground, a wing buffet in the
@@ -166,6 +188,9 @@ func strike() -> int:
 		var kb := c.facing * (7.0 if phase == "ground" else 10.0) + Vector3.UP * 3.0
 		if n.call(&"take_hit", Hit.make(amount, Hit.Kind.HEAVY, p, kb)):
 			hit_n += 1
+	if c.has_clip("attack") and phase == "ground":
+		c._play("attack", 1.3, 0.1)   # the mount's own blow (a bite)
+		_bite_t = 0.55
 	Reactions.blast(origin, reach, 0.0, 0.9)
 	Sfx.play_at(&"whoosh_0", origin, -2.0, 0.7)
 	if hit_n > 0:
@@ -203,6 +228,20 @@ func step(delta: float, wish: Vector3) -> bool:
 				_emit()
 		"air":
 			_air_step(delta, wish, r, g)
+		"leap":
+			_t += delta
+			var hv := Vector3(c.velocity.x, 0.0, c.velocity.z)
+			if wish.length() > 0.05:
+				c._turn_to(wish, delta, float(r.turn) * 0.5)
+				hv = c.facing * hv.length()
+			c.velocity = Vector3(hv.x, c.velocity.y - 22.0 * delta, hv.z)
+			c.move_and_slide()
+			if _t > 0.2 and c.velocity.y <= 0.0 and (c.is_on_floor() or c.global_position.y - g < 0.08):
+				phase = "ground"
+				_speed = hv.length()
+				c._touchdown()
+				c.velocity = hv
+				_emit()
 		"landing":
 			_t += delta
 			_speed = move_toward(_speed, 0.0, 14.0 * delta)
@@ -258,10 +297,12 @@ func _ground_step(delta: float, wish: Vector3, r: Dictionary, g: float) -> void:
 	c.move_and_slide()
 	# what it actually covered (walls stop it)
 	_speed = minf(_speed, Vector2(c.velocity.x, c.velocity.z).length() + 0.5)
-	c.walk_anim(_speed)
+	_bite_t = maxf(0.0, _bite_t - delta)
+	if _bite_t <= 0.0:
+		c.walk_anim(_speed)
 	if _speed > 0.4:
 		c._paws_with(delta, _speed, float(r.get("hoof", 1.0)))
-	if c.global_position.y < RegionBuilder.SEA_LEVEL - 1.5:
+	if c.medium == "air" and c.global_position.y < RegionBuilder.SEA_LEVEL - 1.5:
 		# slipped into deep water: it beats up out of it
 		jump()
 

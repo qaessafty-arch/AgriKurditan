@@ -348,9 +348,10 @@ func _ride_input(event: InputEvent) -> void:
 ## Tells the HUD how the ride goes (phase, the mount's stamina 0..1).
 func emit_mount_state() -> void:
 	if mount_rider.riding():
-		Events.mount_changed.emit(mount_rider.phase, mount_rider.stamina / float(mount_rider.ride().stamina))
+		Events.mount_changed.emit(mount_rider.phase, mount_rider.stamina / float(mount_rider.ride().stamina),
+			mount_rider.mount.medium == "air")
 	else:
-		Events.mount_changed.emit("", 0.0)
+		Events.mount_changed.emit("", 0.0, false)
 		stats._emit()   # the bar shows our own stamina again
 
 

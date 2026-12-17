@@ -40,7 +40,7 @@ const DEFS := {
 	"oakhills": {"name": "The Oak Hills", "dim": "greece", "flora": "wood", "seed": 523, "relief": 15.0,
 		"trees": 120, "night_floor": 0.2,
 		"palette": {"grass": "6a8440", "dry": "a89a58", "sand": "c8b48a", "rock": "7a7068", "sea": "1e4a5a"},
-		"wolf": "ash_wolf", "myth": [["minotaur", "ruin", 1]],
+		"wolf": "ash_wolf", "myth": [["minotaur", "ruin", 1], ["dire_wolf", "glade", 1]],
 		"camps": [["grunt", "grunt", "grunt"], ["brute", "caster"]], "gather": ["grain", "pepper", "coal"]},
 	"sunheath": {"name": "The Sunward Heath", "dim": "greece", "flora": "heath", "seed": 557, "relief": 9.0,
 		"trees": 45, "night_floor": 0.2,

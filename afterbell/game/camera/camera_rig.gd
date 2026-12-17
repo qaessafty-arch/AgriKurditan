@@ -162,7 +162,7 @@ func _process(delta: float) -> void:
 		size = (target as Player).titan.camera_scale()
 	# in the saddle: further out to frame the mount; further still in flight
 	if target is Player and (target as Player).mount_rider.riding():
-		size = maxf(size, 1.9 if (target as Player).mount_rider.flying() else 1.55)
+		size = maxf(size, 1.9 if (target as Player).mount_rider.phase in ["takeoff", "air", "landing"] else 1.55)
 	_combat_check -= delta
 	if _combat_check <= 0.0:
 		_combat_check = 0.35

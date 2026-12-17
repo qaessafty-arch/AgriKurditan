@@ -198,6 +198,54 @@ rear, takeoff and landing clips and a saddle mesh.
   measurement that was already flaky before this session (BUGS.md, checked
   against the earlier commit). `net_smoke`: host and client, 0 fails.
 
+### Land mount: the Dire Wolf (second exemplar)
+
+The directive's land mount, built on the same `MountRider` as the Pegasus.
+
+- **Where**: one wild Dire Wolf ("Grey Runner of the Oak Hills") roams a
+  glade in the Cross Oak Hills. It leaves you alone (no aggro) unless you
+  strike it. It uses the vetted CC0 Quaternius wolf, which has real
+  Walk, Gallop, Gallop_Jump, Attack, Eating and Idle_2_HeadLow clips, at
+  a bigger scale and a paler coat than the ash wolves.
+- **Taming**: now and then it lies down to rest (eating, head low). Only
+  then can you reach it: "Offer river fish 0/3". An empty hand gives no
+  trust, three river fish bond it (the bond is a saved world flag, like
+  the Pegasus). Running at it while it rests makes it bolt.
+- **Riding** (`creature.gd`, `mount_rider.gd`):
+  - walk, trot and gallop. The gallop clip is matched to the ground
+    covered, so the feet do not skate. The gallop uses the mount's stamina.
+  - **LEAP** (the JUMP button on a land mount): a running jump on the
+    Gallop_Jump clip, with real gravity. It costs stamina. You cannot
+    dismount mid-leap.
+  - **Bite** (ATTACK): the wolf's own attack clip, a real hit through the
+    target's `take_hit`.
+  - it never takes off: the flight phases are for flyers only, and deep
+    water stops it.
+- **Following**: once bonded it follows you from land to land on foot. It
+  gallops to catch up. It leaps up a ledge it can clear (up to about
+  3 m) and runs along a wall it cannot clear. If it gains no ground on you
+  for 5 s, or you are more than 70 m away (fast travel, the sea), it comes
+  round to you on open ground with a puff of dust.
+- **Co-op**: the same messages as the Pegasus, with the new "leap" phase
+  and clips accepted by the checks.
+
+**Not done.** It has no saddle or rein mesh. The rider sits on the
+seated "Driving" clip, with no lean into the gallop. Turns use no
+turn-in-place clip.
+
+`test_zz_mount_land` (5), in the real Cross Oak Hills and Kingdom of Ash:
+- one wild Dire Wolf lives in the Oak Hills and does not attack first;
+- it rests, an empty hand wins no trust, and three fish bond it;
+- ridden, it walks with the walk clip. It gallops faster than a trot,
+  with the gallop clip near its natural speed, and that costs stamina.
+  It leaps over 0.9 m with no dismount mid-air and lands on its feet,
+  never takes off, and lets you dismount onto the floor. The button
+  reads LEAP, then JUMP again;
+- its bite hurts and plays the attack clip;
+- bonded, it runs to you over 20 m in the Kingdom of Ash without flying.
+  It comes round to you when left 90 m or more behind;
+- it leaps up onto a 1.6 m shelf by its own legs (no catch-up).
+
 ### Mandatory checks (directive Part 19)
 
 | Check | Status |
@@ -205,7 +253,7 @@ rear, takeoff and landing clips and a saddle mesh.
 | Enter the Kingdom of Ash | TESTED (`test_zz_ash_region`, `test_zz_continent`) |
 | Complete a quest | TESTED (`test_world_sim`, `test_zz_dialogue_choices`) |
 | Fight with real hit detection | TESTED (`test_combat`, `test_combat_depth`, `test_combat_resolver`) |
-| Mount and control a land creature | PARTIAL: ground riding is tested on the Pegasus; no land-only mount yet |
+| Mount and control a land creature | TESTED (`test_zz_mount_land`: the Dire Wolf) |
 | Take off and land with a flyer | TESTED (`test_zz_mount`) |
 | Swim | TESTED (`test_zz_ocean`, `test_zz_physics_world`) |
 | Snow footprints in a snowy region | TESTED (`test_zz_snow_prints`, `test_zz_frost`) |
@@ -228,9 +276,9 @@ Nothing is VERIFIED by real play yet: that needs the owner on a phone.
    Stage 3), worn paths and denser forest (Stage 4), more NPC routines.
 3. **Character and combat**: directional hit reactions, blade-bound trails,
    ragdolls where rigs allow (Stage 5–6); turn-in-place clips.
-4. **Living ecosystem**: the other two exemplars:
-   - a **land mount**: a vetted rigged horse, stag or great wolf with
-     gallop clips; `MountRider` already handles ground riding;
+4. **Living ecosystem**: the exemplars:
+   - the land mount is done (the Dire Wolf, above); still missing: a
+     saddle mesh and a rider lean;
    - an **aquatic creature** that swims with you or carries you (the
      ocean and swim code exist).
    Then herd behaviour, predator and prey, and taming of other species.

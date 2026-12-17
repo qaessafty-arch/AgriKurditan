@@ -681,18 +681,25 @@ func set_swim(mode: String, breath: float) -> void:
 ## and RISE in the air, DODGE becomes DIVE in the air; the stamina bar shows
 ## the mount's. Powers and Blink rest; STRIKE kicks or buffets.
 var ride_mode := ""
+var ride_flies := true
 var mount_stamina := 1.0
 
 
-func set_riding(phase: String, stamina: float) -> void:
+func set_riding(phase: String, stamina: float, flies := true) -> void:
 	mount_stamina = stamina
 	if ride_mode != "" or phase != "":
 		vitals.set_values(vitals.health, stamina if phase != "" else vitals.stamina, vitals.energy)
-	if phase == ride_mode:
+	if phase == ride_mode and flies == ride_flies:
 		return
 	ride_mode = phase
+	ride_flies = flies
 	var air := phase in ["takeoff", "air", "landing"]
-	btn_jump.text = ("RISE" if air else "FLY") if phase != "" else "JUMP"
+	if phase == "":
+		btn_jump.text = "JUMP"
+	elif flies:
+		btn_jump.text = "RISE" if air else "FLY"
+	else:
+		btn_jump.text = "LEAP"   # a land mount
 	btn_dodge.text = "DIVE" if air else "DODGE"
 	btn_dodge.modulate.a = 0.3 if phase == "ground" else 1.0
 	for b: TouchButton in [btn_blink, btn_power, btn_power2, btn_guard]:

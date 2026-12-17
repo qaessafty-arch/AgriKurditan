@@ -187,6 +187,31 @@ const SPECIES := {
 			"regen": 12.0, "tame_item": "grain", "tame_need": 3, "graze_every": [22.0, 40.0], "graze_for": [20.0, 32.0],
 			"hoof": 1.3},
 	},
+	# A land mount: the wolf's body and clips at nearly twice the size.
+	# Neutral unless struck; it lies down to rest now and then, and only
+	# then takes fish from a calm hand. Ridden it walks, gallops on its own
+	# stamina and leaps (its Gallop_Jump clip); ATTACK is a bite.
+	"dire_wolf": {
+		"name": "Dire Wolf", "title": "Grey Runner of the Oak Hills", "medium": "land",
+		"model": "res://assets/creatures/Wolf_UAA.glb", "scale": 0.62,
+		"health": 160.0, "walk": 3.0, "run": 11.0, "turn": 4.0,
+		"damage": 18.0, "reach": 2.4, "aggro": 0.0, "leash": 40.0, "xp": 40,
+		"radius": 0.62, "height": 1.7, "bend": 1.8, "paw": 1.3,
+		"attack_cd": 1.6, "hit_at": 0.42, "lunge": 8.0,
+		"anims": {"idle": "Idle", "idle_b": "Idle_2_HeadLow", "move": "Walk", "walk": "Walk", "run": "Gallop",
+			"leap": "Gallop_Jump", "attack": "Attack", "death": "Death", "hit_l": "Idle_HitReact_Left",
+			"hit_r": "Idle_HitReact_Right", "eat": "Eating"},
+		"loops": ["idle", "idle_b", "move", "walk", "run", "eat"],
+		"colors": {}, "tint": Color(0.82, 0.8, 0.78),
+		"cry": &"hollow_windup",
+		"ride": {"saddle": Vector3(0.0, 1.36, 0.45), "seat_drop": 0.62,
+			"walk_clip_speed": 3.6, "gallop_clip_speed": 14.0,
+			"walk": 3.0, "trot": 7.0, "gallop": 13.0, "turn": 3.0, "accel": 7.0,
+			"leap_v": 7.5, "leap_cost": 12.0,
+			"stamina": 100.0, "gallop_cost": 14.0, "regen": 14.0,
+			"tame_item": "river_fish", "tame_need": 3, "graze_every": [25.0, 45.0], "graze_for": [18.0, 30.0],
+			"hoof": 1.2},
+	},
 	# A wyvern that prowls the burned kingdom on foot, wings folded; it
 	# rears with wings spread (its "Landing" clip) when it spots prey.
 	"ember_drake": {
@@ -287,6 +312,12 @@ var _graze_spot := Vector3.ZERO
 var _bond_it: Interactable
 var graze_landings := 0     # tests
 var _stuck_t := 0.0
+var catch_ups := 0          # tests
+var hops := 0               # tests: ledges a land companion leapt up
+var _sidestep := Vector3.ZERO
+var _sidestep_t := 0.0
+var _best_d := 0.0
+var _progress_t := 0.0
 signal bond_changed(c: Creature)
 ## Snow is heavy going; ice gives almost no grip.
 const SNOW_SLOW := 0.82
@@ -317,7 +348,7 @@ static func mount_flag(sp: String) -> String:
 func _make_bond_interactable() -> void:
 	if not rideable() or _bond_it:
 		return
-	_bond_it = Interactable.create("Offer grain", float(def.radius) + 1.6, 2.4)
+	_bond_it = Interactable.create("Offer %s" % ItemDB_name(str(def.ride.tame_item)), float(def.radius) + 1.6, 2.4)
 	_bond_it.name = "Bond"
 	_bond_it.interact_priority = 2
 	_bond_it.enabled = false
@@ -335,7 +366,7 @@ func _refresh_bond_prompt() -> void:
 	else:
 		var need := int(def.ride.tame_need)
 		var got := int(round(trust / 100.0 * need))
-		_bond_it.prompt = "Offer grain %d/%d" % [got, need]
+		_bond_it.prompt = "Offer %s %d/%d" % [ItemDB_name(str(def.ride.tame_item)), got, need]
 		_bond_it.enabled = on_ground and not puppet and not Net.is_client()
 
 
@@ -386,7 +417,11 @@ func spook() -> void:
 	if bonded or not rideable():
 		return
 	if ground_phase == "ground" or ground_phase == "down":
-		ground_phase = "up"
+		ground_phase = "up" if medium == "air" else ""
+		if medium != "air":
+			var away := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized()
+			_wander_to = global_position + away * 14.0
+			_wander_t = 4.0
 		trust = maxf(0.0, trust - 100.0 / float(def.ride.tame_need))
 		Campaign.world.flags[mount_flag(species) + "_trust"] = trust
 		_graze_t = randf_range(def.ride.graze_every[0], def.ride.graze_every[1])
@@ -827,6 +862,10 @@ func _land(delta: float) -> void:
 	var key := "idle"
 	match state:
 		State.WANDER:
+			if rideable():
+				_graze_t -= delta
+				if _graze_t <= 0.0:
+					_begin_rest()
 			_wander_t -= delta
 			if _wander_t <= 0.0:
 				_wander_t = randf_range(3.0, 7.0)
@@ -1117,6 +1156,9 @@ func _open_ground_near(c: Vector3, r0: float, r1: float) -> Vector3:
 ## it), then takes to the air again. A player running at it spooks it.
 func _graze(delta: float) -> void:
 	_t += delta
+	if medium != "air":
+		_rest(delta)
+		return
 	match ground_phase:
 		"down":
 			if _descend_to(_graze_spot, delta):
@@ -1142,6 +1184,31 @@ func _graze(delta: float) -> void:
 				_graze_t = randf_range(def.ride.graze_every[0], def.ride.graze_every[1])
 
 
+## A land mount lies down where it is for a while (eating, head low): the
+## only time a hand can reach it.
+func _begin_rest() -> void:
+	ground_phase = "ground"
+	graze_landings += 1
+	_graze_t = randf_range(def.ride.graze_for[0], def.ride.graze_for[1])
+	_t = 0.0
+
+
+func _rest(delta: float) -> void:
+	_graze_t -= delta
+	_stand(delta, Vector3.ZERO)
+	_play_if("eat" if fmod(_t, 14.0) < 8.0 and has_clip("eat") else "idle_b", 1.0)
+	for pl: Node in get_tree().get_nodes_in_group(&"player"):
+		var pp := pl as Player
+		if pp and pp.global_position.distance_to(global_position) < 7.0 and pp.is_sprinting() \
+				and Vector2(pp.velocity.x, pp.velocity.z).length() > 5.0:
+			spook()
+			return
+	if _graze_t <= 0.0:
+		ground_phase = ""
+		state = State.WANDER
+		_graze_t = randf_range(def.ride.graze_every[0], def.ride.graze_every[1])
+
+
 ## Bonded: walks after its rider on the ground, flies to catch up when far
 ## (or over water), lands beside them.
 func _companion(delta: float) -> void:
@@ -1158,7 +1225,7 @@ func _companion(delta: float) -> void:
 	to.y = 0.0
 	var dist := to.length()
 	if ground_phase == "":
-		ground_phase = "ground" if global_position.y - _ground(global_position.x, global_position.z) < 0.5 else "fly"
+		ground_phase = "ground" if medium != "air" or global_position.y - _ground(global_position.x, global_position.z) < 0.5 else "fly"
 	match ground_phase:
 		"ground":
 			var spot := t.global_position - to.normalized() * 3.5
@@ -1168,11 +1235,47 @@ func _companion(delta: float) -> void:
 				want = to.normalized() * sp
 			var ahead := global_position + to.normalized() * 1.5
 			var wet := _ground(ahead.x, ahead.z) < RegionBuilder.SEA_LEVEL - 0.5
-			if dist > 30.0 or (dist > 6.0 and wet) or absf(t.global_position.y - global_position.y) > 6.0:
+			if medium != "air":
+				# on foot: gallop to catch up, stop at deep water, and if left
+				# far behind come round to you (a land mount cannot fly)
+				if dist > 14.0:
+					want = to.normalized() * float(def.ride.gallop) * 0.85
+				if wet:
+					want = Vector3.ZERO
+				if dist > 70.0:
+					_catch_up(t)
+					return
+				if _sidestep_t > 0.0:
+					_sidestep_t -= delta
+					want = _sidestep * want.length()
+				# no metre gained on you in 5 s (a wall it cannot get round):
+				# it comes round to you
+				if dist < 6.0 or dist > _best_d + 3.0 or dist < _best_d - 1.0:
+					_best_d = dist
+					_progress_t = 0.0
+				else:
+					_progress_t += delta
+					if _progress_t > 5.0:
+						_progress_t = 0.0
+						_catch_up(t)
+						return
+				if _blocked(delta, want):
+					return
+			elif dist > 30.0 or (dist > 6.0 and wet) or absf(t.global_position.y - global_position.y) > 6.0:
 				ground_phase = "up"
 				_t = 0.0
 			_stand(delta, want)
 			_graze_spot = spot
+		"hop":
+			_t += delta
+			velocity.y -= 22.0 * delta
+			move_and_slide()
+			if _t > 0.15 and velocity.y <= 0.0 and (is_on_floor() \
+					or global_position.y - _ground(global_position.x, global_position.z) < 0.08):
+				ground_phase = "ground"
+				_touchdown()
+			elif _t > 2.5:
+				ground_phase = "ground"
 		"up":
 			if _ascend(delta, 7.0):
 				ground_phase = "fly"
@@ -1195,6 +1298,76 @@ func _companion(delta: float) -> void:
 			if _descend_to(_graze_spot, delta):
 				ground_phase = "ground"
 				_touchdown()
+
+
+## A land companion running into a ledge or a wall: it leaps up a ledge it
+## can clear and runs along one it cannot. True when it leapt (the step is
+## done).
+func _blocked(delta: float, want: Vector3) -> bool:
+	var moving := Vector2(velocity.x, velocity.z).length()
+	if want.length() < 2.0 or moving > want.length() * 0.35:
+		_stuck_t = maxf(0.0, _stuck_t - delta * 2.0)
+		return false
+	_stuck_t += delta
+	if _stuck_t < 0.35:
+		return false
+	var dir := Vector3(want.x, 0.0, want.z).normalized()
+	var g0 := _ground(global_position.x, global_position.z)
+	var top := g0
+	for d: float in [1.0, 1.6, 2.2]:
+		var q := global_position + dir * d
+		top = maxf(top, _surface(q))
+	var rise := top - g0
+	if rise > 0.3 and rise < 3.2 and _sidestep_t <= 0.0:
+		# a ledge: leap up onto it
+		ground_phase = "hop"
+		_t = 0.0
+		_stuck_t = 0.0
+		hops += 1
+		velocity = dir * 5.0 + Vector3.UP * sqrt(2.0 * 22.0 * (rise + 0.7))
+		_turn_to(dir, 1.0, 50.0)
+		_play_if("leap" if has_clip("leap") else "run", 1.0)
+		Sfx.play_at(&"whoosh_0", global_position, -6.0, 0.8)
+		return true
+	if _sidestep_t <= 0.0:
+		# too tall: run along it for a moment, towards the side nearer to you
+		var side := dir.cross(Vector3.UP)
+		if randf() < 0.5:
+			side = -side
+		_sidestep = (side * 0.8 + dir * 0.2).normalized()
+		_sidestep_t = 1.4
+	return false
+
+
+## The top of whatever stands at `p` (terrain, rock, a wall), by a ray.
+func _surface(p: Vector3) -> float:
+	var g := _ground(p.x, p.z)
+	if not is_inside_tree():
+		return g
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, global_position.y + 6.0, p.z), Vector3(p.x, g - 0.5, p.z), 1)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return maxf(g, (hit.position as Vector3).y) if not hit.is_empty() else g
+
+
+## A land mount left far behind (over the sea, through a fast-travel)
+## comes round to you: placed on open ground near you, with a puff of dust.
+func _catch_up(t: Node3D) -> void:
+	var at := _open_ground_near(t.global_position, 4.0, 7.0)
+	if at.y < RegionBuilder.SEA_LEVEL + 0.2:
+		# no dry ground about: at your heels, if you stand on dry land
+		var tp := t.global_position
+		at = Vector3(tp.x, maxf(tp.y, _ground(tp.x, tp.z)), tp.z) - Vector3(facing.x, 0.0, facing.z).normalized() * 1.5
+		at.y = maxf(_ground(at.x, at.z), tp.y - 0.5)
+		if _ground(tp.x, tp.z) < RegionBuilder.SEA_LEVEL + 0.2:
+			return
+	_best_d = 0.0
+	_progress_t = 0.0
+	global_position = at
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+	VFX.dust(get_parent(), at, 1.4, Color(0.7, 0.66, 0.58))
+	catch_ups += 1
 
 
 ## Flies down to `spot`; true once standing on it.
@@ -1254,9 +1427,17 @@ func _stand(delta: float, want: Vector3) -> void:
 
 ## The walk cycle at the speed we cover ground (a still pose when stopped).
 func walk_anim(speed: float) -> void:
+	var r: Dictionary = def.ride
+	if medium != "air" and speed < 0.3 and has_clip("idle"):
+		_play_if("idle", 1.0)
+		return
+	if r.has("gallop_clip_speed") and speed > (float(r.walk) + float(r.trot)) * 0.5:
+		# a gallop cycle, matched to the ground it covers
+		_play_if("run", clampf(speed / float(r.gallop_clip_speed), 0.45, 1.8))
+		return
 	_play_if("walk", 1.0)
 	if anim and anim_key == "walk":
-		anim.speed_scale = clampf(speed / float(def.ride.walk_clip_speed), 0.0, 4.5)
+		anim.speed_scale = clampf(speed / float(r.walk_clip_speed), 0.0, 4.5)
 
 
 func _play_if(key: String, speed: float) -> void:
