@@ -349,16 +349,19 @@ func _ride_input(event: InputEvent) -> void:
 func emit_mount_state() -> void:
 	if mount_rider.riding():
 		Events.mount_changed.emit(mount_rider.phase, mount_rider.stamina / float(mount_rider.ride().stamina),
-			mount_rider.mount.medium == "air")
+			mount_rider.mount.medium)
 	else:
-		Events.mount_changed.emit("", 0.0, false)
+		Events.mount_changed.emit("", 0.0, "")
 		stats._emit()   # the bar shows our own stamina again
 
 
-## Swimming or climbing: only the quick item works (jump is handled above).
+## Swimming or climbing: the quick item works (jump is handled above), and
+## at the surface INTERACT reaches what floats beside you (a sea mount).
 func _traversal_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.ITEM):
 		use_quick_item()
+	elif event.is_action_pressed(InputActions.INTERACT) and traversal.swimming and not traversal.diving:
+		interaction.interact()
 
 
 ## While giant: attack punches, power stomps, power 2 throws a boulder;

@@ -15,10 +15,13 @@ pegasus.glb      "Pegasus" by Batuhan13
                  https://sketchfab.com/3d-models/pegasus-62f6e4c9dcc4489b98729661e51cfadc
 ember_drake.glb  "Prowler Dragon Variant Rig" by DM-913 (SuperKapoo913)
                  https://sketchfab.com/3d-models/prowler-dragon-variant-rig-7ee71aaf323d426bbbdf28d73d55bbd9
+tide_orca.glb    "Orca (Killer-Whale)" by planeta-elefante
+                 https://sketchfab.com/3d-models/orca-killer-whale-b6a855d2fd0c4e669f89b51c9615c1b9
 
 Changes made: textures limited to 512 px and VRAM-compressed on import;
 blended materials made alpha-tested; models scaled, turned and re-tinted
-(Rime Hound); a glowing aura pass and particles added in the game; attack,
+(Rime Hound); the orca's rig re-centred on its own origin (it was
+exported 7 m off it, 10 cm long) and scaled to 5.5 m; a glowing aura pass and particles added in the game; attack,
 charge, roar and death motion added in code. The meshes, rigs and clips are
 the artists' own.
 

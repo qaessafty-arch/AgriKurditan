@@ -246,6 +246,70 @@ turn-in-place clip.
   It comes round to you when left 90 m or more behind;
 - it leaps up onto a 1.6 m shelf by its own legs (no catch-up).
 
+### Sea mount: the Tide Orca (third exemplar)
+
+The directive's aquatic creature, on the same `MountRider`, the ocean
+(`RegionOcean.sea`) and the swim code.
+
+- **Asset**: "Orca (Killer-Whale)" by planeta-elefante (Sketchfab,
+  CC-BY 4.0, credited in `CREDITS.txt`, `ASSETS.md` and the Credits
+  screen). It has 5.2k triangles, 43 bones and one 1024×512 texture,
+  imported at 512 px and VRAM-compressed. Its own clips are Swim,
+  SwimOnSurface, Idle, BiteAttack, AlternativeAttack and Death. The rig
+  was exported 7 m off its origin and 10 cm long, so the game moves it
+  home (a new `model_shift` entry) and scales it to about 5.5 m. Checked
+  in screenshots: at rest, ridden, and diving to the sea bed.
+- **Where**: one wild Tide Orca ("Ketos of the Aegean Deep") lives in the
+  deep water off Greece's sea gate. It leaves you alone unless struck.
+- **Taming**: now and then it lies still at the surface, its back out of
+  the water. Only then can a swimmer reach it: "Offer smoked fish 0/2"
+  (smoked fish is cooked from a river fish and coal). An empty hand gives
+  no trust. Two bond it, saved as a world flag.
+- **Riding**: you climb on from the water.
+  - It swims along the surface, cruises, and sprints on its stamina, with
+    SwimOnSurface or the full Swim stroke by speed, and a wake.
+  - **BREACH** (JUMP at the surface): a leap clear of the water under real
+    gravity, back in with a splash. It costs stamina; no dismount mid-air.
+  - **DIVE** (the DODGE button): it takes you under. JUMP reads RISE.
+    Your own breath meter runs while your head is under. When your breath
+    is low it takes you up for air, even while you hold DIVE.
+  - **Bite** (ATTACK): BiteAttack, a real hit on what is in front of it.
+  - It never runs aground. It looks ahead as far as it needs to stop in,
+    and will not enter water shallower than about 2.4 m.
+  - DISMOUNT at the surface puts you in the water beside it, swimming.
+- **Following**: once bonded it swims after you while you swim and waits
+  off the shore while you are on land. Left more than 90 m behind at sea,
+  it comes round to you with a splash. In a land with no sea it stays
+  away.
+- **Fixed for every mount**: a creature tamed where it lived stayed a
+  child of its land, so riding it on into the next land freed it from
+  under you. The Region now adopts a creature the moment it is bonded,
+  and it travels with you like any companion (`_adopt_companion`).
+- **Co-op**: the phases "sea", "deep" and "breach" pass the mount checks.
+  NOT TESTED in two processes for the orca.
+
+**Not done.** There is no saddle mesh. The rider sits on the seated clip,
+with no lean or swim pose under water. There are no underwater fog or
+light shafts beyond the existing ocean look. Only one sea mount exists,
+with no pod.
+
+`test_zz_mount_sea` (5), in the real Greece:
+- one wild Tide Orca lives in Greece's deep water, near the surface, and
+  does not attack first;
+- it comes to rest at the surface. You swim to it; an empty hand wins no
+  trust; two smoked fish bond it, and the Region (not the land) keeps it;
+- ridden, it swims along the surface with your head above water. Its
+  sprint beats a cruise on the full stroke and costs stamina. It breaches
+  more than 1 m clear and comes back to "sea" (no dismount mid-air). It
+  dives more than 2 m with you under; your breath runs, and it takes you
+  up for air before you drown. You get off into the water, swimming, and
+  the buttons read BREACH, DIVE and RISE, then JUMP again;
+- sprinting at the nearest shore, it stops in deep water. The bed under
+  it never shallower than 2 m, and it never rises onto the beach;
+- its bite hurts a reef piranha and plays the attack clip;
+- bonded, it swims 25 m to you, leaving a wake, and comes round to you
+  when you are 90 m or more away at sea.
+
 ### Mandatory checks (directive Part 19)
 
 | Check | Status |
@@ -255,6 +319,7 @@ turn-in-place clip.
 | Fight with real hit detection | TESTED (`test_combat`, `test_combat_depth`, `test_combat_resolver`) |
 | Mount and control a land creature | TESTED (`test_zz_mount_land`: the Dire Wolf) |
 | Take off and land with a flyer | TESTED (`test_zz_mount`) |
+| Ride a sea creature, dive and surface | TESTED (`test_zz_mount_sea`: the Tide Orca) |
 | Swim | TESTED (`test_zz_ocean`, `test_zz_physics_world`) |
 | Snow footprints in a snowy region | TESTED (`test_zz_snow_prints`, `test_zz_frost`) |
 | Remote characters bend local grass | TESTED (`test_zz_prop_hands`) |
@@ -277,10 +342,11 @@ Nothing is VERIFIED by real play yet: that needs the owner on a phone.
 3. **Character and combat**: directional hit reactions, blade-bound trails,
    ragdolls where rigs allow (Stage 5–6); turn-in-place clips.
 4. **Living ecosystem**: the exemplars:
-   - the land mount is done (the Dire Wolf, above); still missing: a
-     saddle mesh and a rider lean;
-   - an **aquatic creature** that swims with you or carries you (the
-     ocean and swim code exist).
+   - the flyer (the Pegasus), the land mount (the Dire Wolf) and the sea
+     mount (the Tide Orca) are done. The land mount still lacks a saddle
+     mesh and a rider lean;
+   - the aquatic creature is done (the Tide Orca, above); still missing:
+     a saddle mesh, an underwater rider pose, more sea species.
    Then herd behaviour, predator and prey, and taming of other species.
    Taming by a co-op client (its request checked by the host) is not done.
    A client can ride a mount it bonded alone.

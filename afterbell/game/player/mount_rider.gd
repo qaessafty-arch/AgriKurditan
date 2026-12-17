@@ -18,7 +18,9 @@ signal changed(phase: String)
 
 var p: Player
 var mount: Creature
-## "" not riding; "ground", "takeoff", "air", "landing".
+## "" not riding; "ground", "takeoff", "air", "landing", "leap" (a land
+## mount's jump); at sea "sea" (along the surface), "deep" (under, on the
+## rider's breath), "breach" (leapt clear of the water).
 var phase := ""
 var stamina := 100.0
 var climb_held := false
@@ -35,6 +37,12 @@ var takeoffs := 0
 var landings := 0
 var max_height := 0.0
 var leaps := 0
+var breaches := 0
+var dives := 0
+var max_depth := 0.0
+var _forced_up := false
+## Seconds of air the rider has, under the water (the swimmer's own meter).
+const BREATH_LOW := 5.0
 
 
 func _init(player: Player) -> void:
@@ -46,7 +54,11 @@ func riding() -> bool:
 
 
 func flying() -> bool:
-	return riding() and phase != "ground"
+	return riding() and phase in ["takeoff", "air", "landing", "leap"]
+
+
+func at_sea() -> bool:
+	return riding() and mount.medium == "water"
 
 
 ## Sprint held with the stick pushed: gallop on the ground, boost in the
@@ -61,15 +73,25 @@ func ride() -> Dictionary:
 
 
 func mount_on(c: Creature) -> bool:
-	var footing := p.is_on_floor() or p.global_position.y - c._ground(p.global_position.x, p.global_position.z) < 0.6
-	if riding() or c == null or not c.bonded or c.rider != null or not footing \
-			or p.hold_mode != "" or p.titan.is_giant() or p.traversal.busy():
+	if c == null:
 		return false
+	var sea := c.medium == "water"
+	var footing := p.is_on_floor() or p.global_position.y - c._ground(p.global_position.x, p.global_position.z) < 0.6
+	if sea:
+		footing = p.traversal.swimming and not p.traversal.diving   # from the water, at the surface
+	var busy := p.traversal.busy() and not sea
+	if riding() or not c.bonded or c.rider != null or not footing \
+			or p.hold_mode != "" or p.titan.is_giant() or busy:
+		return false
+	if sea:
+		p.traversal.swimming = false   # the mount carries us now
+		p.traversal.diving = false
 	mount = c
 	c.rider = p
 	c.velocity = Vector3.ZERO
 	stamina = float(c.def.ride.stamina)
-	phase = "ground"
+	phase = "sea" if sea else "ground"
+	_forced_up = false
 	_speed = 0.0
 	_saved_layer = p.collision_layer
 	_saved_mask = p.collision_mask
@@ -86,8 +108,10 @@ func mount_on(c: Creature) -> bool:
 func dismount() -> bool:
 	if not riding():
 		return false
+	if phase == "sea":
+		return _off_into_sea()
 	if phase != "ground":
-		Events.toast_requested.emit("Land first")
+		Events.toast_requested.emit("Surface first" if at_sea() else "Land first")
 		return false
 	var c := mount
 	var side := c.facing.cross(Vector3.UP).normalized()
@@ -98,6 +122,22 @@ func dismount() -> bool:
 	p.reset_physics_interpolation()
 	p.facing = c.facing
 	c.ground_phase = "ground"
+	return true
+
+
+## Off a sea mount: into the water beside it, swimming.
+func _off_into_sea() -> bool:
+	var c := mount
+	var side := c.facing.cross(Vector3.UP).normalized()
+	var at := c.global_position + side * (float(c.def.radius) + 1.0)
+	at.y = c.sea_top() - PlayerTraversal.FLOAT_DEPTH
+	_leave()
+	c.home = c.global_position   # it waits here while you are off
+	c.ground_phase = "ground"
+	p.global_position = at
+	p.reset_physics_interpolation()
+	p.velocity = Vector3.ZERO
+	p.facing = c.facing
 	return true
 
 
@@ -128,6 +168,10 @@ func force_off() -> void:
 func jump() -> void:
 	if not riding():
 		return
+	if at_sea():
+		if phase == "sea":
+			_breach()
+		return   # under the water JUMP held rises (climb_held)
 	if phase == "ground" and mount.medium != "air":
 		_leap()
 		return
@@ -142,6 +186,25 @@ func jump() -> void:
 		Reactions.blast(mount.global_position, 3.2, 0.0, 0.8)
 		Sfx.play_at(&"whoosh_1", mount.global_position, -4.0, 0.8)
 		_emit()
+
+
+## A sea mount breaches: up out of the water in an arc, back in with a
+## splash. It costs its stamina.
+func _breach() -> void:
+	var r := ride()
+	if stamina < float(r.breach_cost):
+		Events.toast_requested.emit("%s is too tired to breach" % mount.display_name())
+		return
+	stamina -= float(r.breach_cost)
+	phase = "breach"
+	_t = 0.0
+	breaches += 1
+	var c := mount
+	c.velocity = c.facing * maxf(_speed, 6.0) + Vector3.UP * float(r.breach_v)
+	c._play_if("run", 1.6)
+	WaterFx.splash(c.get_parent(), Vector3(c.global_position.x, c.sea_top(), c.global_position.z), 1.6)
+	Sfx.play_at(&"splash", c.global_position, -2.0, 0.8)
+	_emit()
 
 
 ## A land mount's leap: up and forward on its own stamina, the jump clip,
@@ -172,6 +235,8 @@ func strike() -> int:
 	var c := mount
 	var origin := c.global_position + c.facing * (float(c.def.radius) + 0.9)
 	var reach := 2.6 if phase == "ground" else 3.4
+	if at_sea():
+		reach = float(c.def.reach) + 0.4
 	var hit_n := 0
 	for n: Node in p.get_tree().get_nodes_in_group(PlayerCombat.COMBATANT_GROUP):
 		if n == p or n == c or not (n is Node3D) or not n.has_method(&"take_hit"):
@@ -184,11 +249,14 @@ func strike() -> int:
 		if tp.distance_to(origin) > reach + 0.6 or (tp - c.global_position).normalized().dot(c.facing) < 0.2:
 			continue
 		# the mount's own blow, a little stronger as the rider grows (damage bonus)
-		var amount := (22.0 if phase == "ground" else 16.0) * (1.0 + Campaign.stat("blade_damage") * 0.5)
+		var base := 22.0 if phase == "ground" else 16.0
+		if at_sea():
+			base = float(c.def.damage)   # its own bite
+		var amount := base * (1.0 + Campaign.stat("blade_damage") * 0.5)
 		var kb := c.facing * (7.0 if phase == "ground" else 10.0) + Vector3.UP * 3.0
 		if n.call(&"take_hit", Hit.make(amount, Hit.Kind.HEAVY, p, kb)):
 			hit_n += 1
-	if c.has_clip("attack") and phase == "ground":
+	if c.has_clip("attack") and phase in ["ground", "sea", "deep"]:
 		c._play("attack", 1.3, 0.1)   # the mount's own blow (a bite)
 		_bite_t = 0.55
 	Reactions.blast(origin, reach, 0.0, 0.9)
@@ -213,6 +281,27 @@ func step(delta: float, wish: Vector3) -> bool:
 	var pos := c.global_position
 	var g := c._ground(pos.x, pos.z)
 	match phase:
+		"sea", "deep":
+			_sea_step(delta, wish, r)
+		"breach":
+			_t += delta
+			var hv := Vector3(c.velocity.x, 0.0, c.velocity.z)
+			if wish.length() > 0.05:
+				c._turn_to(wish, delta, float(r.turn) * 0.4)
+				hv = c.facing * hv.length()
+			c.velocity = Vector3(hv.x, c.velocity.y - 22.0 * delta, hv.z)
+			c._pitch = lerpf(c._pitch, clampf(-c.velocity.y * 0.08, -0.8, 0.8), 6.0 * delta)
+			c.move_and_slide()
+			max_height = maxf(max_height, c.global_position.y - c.sea_top())
+			var fy := c.sea_top() - float(r.float)
+			if _t > 0.2 and c.velocity.y < 0.0 and c.global_position.y <= fy:
+				phase = "sea"
+				_speed = hv.length()
+				c.velocity = Vector3(hv.x, 0.0, hv.z)
+				WaterFx.splash(c.get_parent(), Vector3(c.global_position.x, c.sea_top(), c.global_position.z), 2.2)
+				Sfx.play_at(&"splash", c.global_position, 0.0, 0.7)
+				c.splashes_made += 1
+				_emit()
 		"ground":
 			_ground_step(delta, wish, r, g)
 		"takeoff":
@@ -257,8 +346,11 @@ func step(delta: float, wish: Vector3) -> bool:
 				c._touchdown()
 				_emit()
 	c._pose(delta)
-	max_height = maxf(max_height, c.global_position.y - c._ground(c.global_position.x, c.global_position.z))
+	if not at_sea():
+		max_height = maxf(max_height, c.global_position.y - c._ground(c.global_position.x, c.global_position.z))
 	_seat()
+	if at_sea():
+		_breathe(delta)
 	p.emit_mount_state()
 	return true
 
@@ -305,6 +397,96 @@ func _ground_step(delta: float, wish: Vector3, r: Dictionary, g: float) -> void:
 	if c.medium == "air" and c.global_position.y < RegionBuilder.SEA_LEVEL - 1.5:
 		# slipped into deep water: it beats up out of it
 		jump()
+
+
+## At sea: the stick steers (at its own turning rate, no strafing), SPRINT
+## races on its stamina. Along the surface its back stays out; DODGE held
+## takes it under, JUMP held brings it up, and with neither it drifts up.
+## It will not swim into the shallows nor dive into the bed, and it takes
+## you up for air before your breath runs out.
+func _sea_step(delta: float, wish: Vector3, r: Dictionary) -> void:
+	var c := mount
+	var top := c.sea_top()
+	var fy := top - float(r.float)
+	var mag := wish.length()
+	var want := 0.0
+	var racing := false
+	if mag > 0.05:
+		want = float(r.swim) if mag < 0.6 else float(r.cruise)
+		if spurring() and stamina > 1.0:
+			want = float(r.sprint)
+			racing = true
+	var dir := Vector3(wish.x, 0.0, wish.z).normalized() if mag > 0.05 else c.facing
+	var ang := absf(c.facing.signed_angle_to(dir, Vector3.UP))
+	c._turn_to(dir, delta, float(r.turn) * lerpf(1.4, 0.7, clampf(_speed / float(r.sprint), 0.0, 1.0)))
+	want *= clampf(cos(ang), 0.2, 1.0) if mag > 0.05 else 0.0
+	# look as far ahead as it needs to stop in, so it never runs aground
+	var stop := _speed * _speed / (2.0 * float(r.accel) * 1.6)
+	var ahead := c.global_position + c.facing * (float(c.def.radius) + 2.0 + stop)
+	if not c.sea_deep_at(ahead.x, ahead.z):
+		want = 0.0   # the shallows: get off and wade
+	_speed = move_toward(_speed, want, float(r.accel) * delta * (1.0 if want > _speed else 1.6))
+	if racing and _speed > float(r.cruise):
+		stamina = maxf(0.0, stamina - float(r.sprint_cost) * delta)
+	else:
+		stamina = minf(float(r.stamina), stamina + float(r.regen) * delta)
+	var bed := c._ground(c.global_position.x, c.global_position.z) + float(c.def.radius) + 0.6
+	var vy := 0.0
+	if phase == "sea":
+		vy = clampf((fy - c.global_position.y) * 3.0, -4.0, 4.0)
+		if dive_held and fy - bed > 1.2:
+			phase = "deep"   # under it goes
+			_forced_up = false
+			dives += 1
+			WaterFx.splash(c.get_parent(), Vector3(c.global_position.x, top, c.global_position.z), 1.2)
+			_emit()
+	if phase == "deep":
+		var low := p.traversal.breath < BREATH_LOW
+		if low and not _forced_up:
+			_forced_up = true
+			Events.toast_requested.emit("%s takes you up for air" % c.display_name())
+		if _forced_up or climb_held:
+			vy = float(r.dive_v) * 1.2
+		elif dive_held:
+			vy = -float(r.dive_v)
+		else:
+			vy = 0.8   # drifts up
+		if c.global_position.y < bed and vy < 0.0:
+			vy = maxf(vy, (bed - c.global_position.y) * 3.0)
+		if c.global_position.y >= fy - 0.05 and vy > 0.0:
+			phase = "sea"   # back at the surface, a breath
+			_forced_up = false
+			WaterFx.splash(c.get_parent(), Vector3(c.global_position.x, top, c.global_position.z), 1.4)
+			_emit()
+		max_depth = maxf(max_depth, fy - c.global_position.y)
+	var hv := c.facing * _speed
+	c.velocity = Vector3(hv.x, vy, hv.z)
+	c._pitch = lerpf(c._pitch, clampf(-vy * 0.09, -0.5, 0.5) if phase == "deep" else 0.0, 4.0 * delta)
+	c._roll = lerpf(c._roll, 0.0, 5.0 * delta)
+	c.move_and_slide()
+	_speed = minf(_speed, Vector2(c.velocity.x, c.velocity.z).length() + 0.5)
+	_bite_t = maxf(0.0, _bite_t - delta)
+	if _bite_t <= 0.0:
+		c.sea_anim(_speed, phase == "deep")
+	if phase == "sea":
+		c.sea_wake(delta, hv, top)
+
+
+## The rider's breath at sea: it runs while the head is under the water and
+## comes back at the surface (the swimmer's own meter and drowning).
+func _breathe(delta: float) -> void:
+	var tr := p.traversal
+	var under := p.global_position.y + PlayerTraversal.HEAD < mount.sea_top() - 0.05
+	if under:
+		tr.breath = maxf(0.0, tr.breath - delta)
+		if tr.breath <= 0.0:
+			p.stats.damage(PlayerTraversal.DROWN_DPS * delta, true)
+	else:
+		tr.breath = minf(PlayerTraversal.BREATH_MAX, tr.breath + PlayerTraversal.BREATH_REFILL * delta)
+
+
+func rider_under() -> bool:
+	return at_sea() and p.global_position.y + PlayerTraversal.HEAD < mount.sea_top() - 0.05
 
 
 func _air_step(delta: float, wish: Vector3, r: Dictionary, g: float) -> void:

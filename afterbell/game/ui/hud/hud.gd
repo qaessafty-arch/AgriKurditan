@@ -658,13 +658,7 @@ var breath_meter: BreathMeter
 
 
 func set_swim(mode: String, breath: float) -> void:
-	if breath_meter == null:
-		breath_meter = BreathMeter.new()
-		_root.add_child(breath_meter)
-	var sr := Screen.safe_rect()
-	breath_meter.position = Vector2(sr.get_center().x - BreathMeter.BUBBLES * 11, sr.position.y + sr.size.y * 0.16)
-	breath_meter.size = breath_meter.custom_minimum_size
-	breath_meter.set_frac(breath)
+	set_breath(breath)
 	if mode == swim_mode:
 		return
 	swim_mode = mode
@@ -678,36 +672,53 @@ func set_swim(mode: String, breath: float) -> void:
 
 
 ## In the saddle (Events.mount_changed): JUMP becomes FLY on the ground
-## and RISE in the air, DODGE becomes DIVE in the air; the stamina bar shows
-## the mount's. Powers and Blink rest; STRIKE kicks or buffets.
+## and RISE in the air, DODGE becomes DIVE in the air; on a land mount JUMP
+## is LEAP; at sea JUMP is BREACH at the surface and RISE under it, DODGE
+## is DIVE. The stamina bar shows the mount's. Powers and Blink rest;
+## STRIKE kicks, bites or buffets.
 var ride_mode := ""
-var ride_flies := true
+var ride_medium := ""
 var mount_stamina := 1.0
 
 
-func set_riding(phase: String, stamina: float, flies := true) -> void:
+func set_riding(phase: String, stamina: float, medium := "air") -> void:
 	mount_stamina = stamina
 	if ride_mode != "" or phase != "":
 		vitals.set_values(vitals.health, stamina if phase != "" else vitals.stamina, vitals.energy)
-	if phase == ride_mode and flies == ride_flies:
+	if phase == ride_mode and medium == ride_medium:
 		return
 	ride_mode = phase
-	ride_flies = flies
+	ride_medium = medium
+	swim_mode = "?"   # the swim labels are set again once off in the water
 	var air := phase in ["takeoff", "air", "landing"]
+	var sea := medium == "water"
 	if phase == "":
 		btn_jump.text = "JUMP"
-	elif flies:
+	elif sea:
+		btn_jump.text = "RISE" if phase == "deep" else "BREACH"
+	elif medium == "air":
 		btn_jump.text = "RISE" if air else "FLY"
 	else:
 		btn_jump.text = "LEAP"   # a land mount
-	btn_dodge.text = "DIVE" if air else "DODGE"
-	btn_dodge.modulate.a = 0.3 if phase == "ground" else 1.0
+	btn_dodge.text = "DIVE" if air or (sea and phase != "") else "DODGE"
+	btn_dodge.modulate.a = 0.3 if phase == "ground" or (sea and phase == "breach") else 1.0
 	for b: TouchButton in [btn_blink, btn_power, btn_power2, btn_guard]:
 		if b:
 			b.modulate.a = 0.3 if phase != "" else 1.0
 	for b: TouchButton in [btn_dodge, btn_jump, btn_blink, btn_power, btn_power2, btn_guard]:
 		if b:
 			b.queue_redraw()
+
+
+## The breath meter alone (riding a sea mount under the water).
+func set_breath(frac: float) -> void:
+	if breath_meter == null:
+		breath_meter = BreathMeter.new()
+		_root.add_child(breath_meter)
+	var sr := Screen.safe_rect()
+	breath_meter.position = Vector2(sr.get_center().x - BreathMeter.BUBBLES * 11, sr.position.y + sr.size.y * 0.16)
+	breath_meter.size = breath_meter.custom_minimum_size
+	breath_meter.set_frac(frac)
 
 
 func set_sprint(on: bool) -> void:

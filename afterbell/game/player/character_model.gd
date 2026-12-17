@@ -235,7 +235,7 @@ func _build_hero() -> void:
 
 ## Every drawn mesh of the character (the merged body, or the hero's parts).
 func meshes() -> Array[MeshInstance3D]:
-	_mesh_list = _mesh_list.filter(func(m: MeshInstance3D) -> bool: return is_instance_valid(m))
+	_mesh_list.assign(_mesh_list.filter(func(m: MeshInstance3D) -> bool: return is_instance_valid(m)))   # filter() gives an untyped Array
 	if _mesh_list.is_empty() and _body_root:
 		for m: MeshInstance3D in _body_root.find_children("*", "MeshInstance3D", true, false):
 			if not String(m.name).begins_with("StoneBody"):

@@ -118,6 +118,21 @@ func _set_muffled(on: bool) -> void:
 func _update_swimmer(delta: float) -> void:
 	var p: Player = region.player
 	var tr := p.traversal
+	if p.mount_rider.riding():
+		# in the saddle the mount's buttons stand; only the breath shows
+		# (a sea mount under the water)
+		_was_swimming = false
+		var hu2 := p.mount_rider.rider_under()
+		if hu2 != _was_head_under:
+			splash(p.global_position + Vector3.UP * 1.5, 0.6)
+		_was_head_under = hu2
+		if hu2:
+			_bubble_t -= delta
+			if _bubble_t <= 0.0:
+				_bubble_t = randf_range(0.6, 1.4)
+				_bubbles(p.global_position + Vector3.UP * HEAD_OFFSET)
+		region.hud.set_breath(tr.breath / PlayerTraversal.BREATH_MAX)
+		return
 	var sw := tr.swimming
 	var hu := tr.head_under()
 	var size := p.bulk()

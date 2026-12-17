@@ -465,7 +465,7 @@ func send_mount(species: String, ride_phase: String, pos: Vector3, yaw: float, p
 	_mount.rpc(species, ride_phase, pos, yaw, pitch, roll, key)
 
 
-const MOUNT_PHASES := ["", "ground", "takeoff", "air", "landing", "leap"]
+const MOUNT_PHASES := ["", "ground", "takeoff", "air", "landing", "leap", "sea", "deep", "breach"]
 const MOUNT_KEYS := ["", "idle", "idle_b", "move", "run", "glide", "walk", "leap", "attack", "eat"]
 const MOUNT_REACH := 80.0   # from the sender's own reported position
 

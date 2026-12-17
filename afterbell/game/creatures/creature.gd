@@ -212,6 +212,30 @@ const SPECIES := {
 			"tame_item": "river_fish", "tame_need": 3, "graze_every": [25.0, 45.0], "graze_for": [18.0, 30.0],
 			"hoof": 1.2},
 	},
+	# The sea mount: an orca of the Aegean deep. Wild, it rests at the
+	# surface now and then (the only time a swimmer can feed it); ridden it
+	# carries you along the surface, breaches clear of the water and dives
+	# with you on your own breath. Its own clips: Swim, SwimOnSurface,
+	# Idle, BiteAttack, AlternativeAttack, Death.
+	"tide_orca": {
+		"name": "Tide Orca", "title": "Ketos of the Aegean Deep", "medium": "water", "myth": true,
+		"model": "res://assets/creatures/myth/tide_orca.glb", "scale": 55.0,
+		"model_shift": Vector3(-7.2577, 1.3725, 2.528), "pbr": true,
+		"health": 260.0, "walk": 2.6, "run": 9.0, "turn": 2.2,
+		"damage": 26.0, "reach": 3.0, "aggro": 0.0, "leash": 50.0, "xp": 60,
+		"radius": 0.85, "height": 1.6, "bend": 0.0, "paw": 0.0,
+		"attack_cd": 1.8, "hit_at": 0.45, "lunge": 7.0,
+		"anims": {"idle": "Idle", "move": "SwimOnSurface", "walk": "SwimOnSurface", "run": "Swim",
+			"dive": "Swim", "attack": "BiteAttack", "attack_b": "AlternativeAttack", "death": "Death"},
+		"loops": ["idle", "move", "walk", "run", "dive"],
+		"colors": {},
+		"cry": &"splash",
+		"ride": {"saddle": Vector3(0.0, 0.8, 1.25), "seat_drop": 0.6, "float": 0.2,
+			"swim": 3.0, "cruise": 7.5, "sprint": 12.5, "turn": 1.9, "accel": 5.0,
+			"breach_v": 9.0, "breach_cost": 20.0, "dive_v": 5.0, "clip_speed": 6.0,
+			"stamina": 120.0, "sprint_cost": 12.0, "regen": 12.0,
+			"tame_item": "smoked_fish", "tame_need": 2, "graze_every": [18.0, 32.0], "graze_for": [28.0, 42.0]},
+	},
 	# A wyvern that prowls the burned kingdom on foot, wings folded; it
 	# rears with wings spread (its "Landing" clip) when it spots prey.
 	"ember_drake": {
@@ -452,7 +476,7 @@ func _ready() -> void:
 	else:
 		cs.rotation.x = PI * 0.5   # lying along the body
 		cap.height = maxf(float(def.radius) * 2.0 + 0.3, cap.radius * 2.0)
-		if def.has("ride"):
+		if def.has("ride") and medium == "air":
 			cs.position.y = cap.radius + 0.05   # a mount stands: its origin is at the hooves
 	add_child(cs)
 	_build_model()
@@ -479,6 +503,9 @@ func _build_model() -> void:
 	model = ps.instantiate() as Node3D
 	model.name = "Model"
 	model.scale = Vector3.ONE * float(def.scale)
+	if def.has("model_shift") and model.get_child_count() > 0:
+		# a rig exported far from its own origin: bring the body home
+		(model.get_child(0) as Node3D).position += def.model_shift
 	add_child(model)
 	var colors: Dictionary = def.colors
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -1156,6 +1183,9 @@ func _open_ground_near(c: Vector3, r0: float, r1: float) -> Vector3:
 ## it), then takes to the air again. A player running at it spooks it.
 func _graze(delta: float) -> void:
 	_t += delta
+	if medium == "water":
+		_sea_rest(delta)
+		return
 	if medium != "air":
 		_rest(delta)
 		return
@@ -1218,6 +1248,9 @@ func _companion(delta: float) -> void:
 			t = pl as Node3D
 			break
 		follow_target = t
+	if medium == "water":
+		_sea_companion(delta, t)
+		return
 	if t == null:
 		_stand(delta, Vector3.ZERO)
 		return
@@ -1298,6 +1331,121 @@ func _companion(delta: float) -> void:
 			if _descend_to(_graze_spot, delta):
 				ground_phase = "ground"
 				_touchdown()
+
+
+# ------------------------------------------------------------- the sea mount
+
+## The sea's surface over us (waves and all).
+func sea_top() -> float:
+	if water and is_instance_valid(water):
+		return water.surface + water.wave_at(global_position)
+	return RegionBuilder.SEA_LEVEL
+
+
+## Deep enough here for a sea mount's body (the bed well under it).
+func sea_deep_at(x: float, z: float, need := 2.4) -> bool:
+	return _ground(x, z) < RegionBuilder.SEA_LEVEL - need
+
+
+## A wild sea mount lies at the surface for a while, its back out of the
+## water: the only time a swimmer can reach it with food.
+func _sea_rest(delta: float) -> void:
+	_graze_t -= delta
+	_bob(delta, Vector3.ZERO)
+	if _graze_t <= 0.0:
+		ground_phase = ""
+		state = State.WANDER
+		_graze_t = randf_range(def.ride.graze_every[0], def.ride.graze_every[1])
+
+
+## At the surface, its back out: moves along `want` (flat), never into the
+## shallows, turning at its own rate.
+func _bob(delta: float, want: Vector3) -> void:
+	var top := sea_top()
+	var fy := top - float(def.ride.float)
+	want.y = 0.0
+	if want.length() > 0.1:
+		var v := Vector2(velocity.x, velocity.z).length()
+		var ahead := global_position + want.normalized() * (float(def.radius) + 2.0 + v * v / 8.0)
+		if not sea_deep_at(ahead.x, ahead.z):
+			want = Vector3.ZERO   # shallows ahead: it will not beach itself
+	var hv := Vector3(velocity.x, 0.0, velocity.z).move_toward(want, 4.0 * delta)
+	velocity = Vector3(hv.x, clampf((fy - global_position.y) * 3.0, -4.0, 4.0), hv.z)
+	if want.length() > 0.1:
+		_turn_to(want, delta, float(def.ride.turn))
+	_pitch = lerpf(_pitch, 0.0, 3.0 * delta)
+	_roll = lerpf(_roll, 0.0, 3.0 * delta)
+	move_and_slide()
+	sea_anim(hv.length(), false)
+	sea_wake(delta, hv, top)
+
+
+## The swim cycle for how fast it goes: lying still, swimming along the
+## surface, or the full stroke at speed and under the water.
+func sea_anim(speed: float, under: bool) -> void:
+	var r: Dictionary = def.ride
+	if speed < 0.4 and not under:
+		_play_if("idle", 1.0)
+	elif under or speed > float(r.cruise) * 0.8:
+		_play_if("run", clampf(speed / float(r.clip_speed), 0.6, 2.0))
+	else:
+		_play_if("move", clampf(speed / (float(r.clip_speed) * 0.6), 0.6, 1.8))
+
+
+## A wake while it moves along the surface.
+func sea_wake(delta: float, hv: Vector3, top: float) -> void:
+	if top - global_position.y > 1.4 or hv.length() < 1.5:
+		return
+	_wake_t -= delta
+	if _wake_t <= 0.0:
+		_wake_t = 0.2
+		WaterFx.wake(get_parent(), Vector3(global_position.x, top, global_position.z), hv, 1.2)
+		wakes_made += 1
+
+
+## Bonded, at sea: it swims beside you while you are in the water, waits
+## off the shore while you are on land, and comes round to you (on
+## open water near you) when left far behind.
+func _sea_companion(delta: float, t: Node3D) -> void:
+	ground_phase = "ground"
+	if t == null:
+		_bob(delta, Vector3.ZERO)
+		return
+	var pl := t as Player
+	var in_sea := pl != null and pl.traversal.swimming
+	var to := t.global_position - global_position
+	to.y = 0.0
+	var dist := to.length()
+	var want := Vector3.ZERO
+	if in_sea:
+		if dist > 90.0 and _sea_catch_up(t):
+			return
+		if dist > 5.0:
+			var r: Dictionary = def.ride
+			var sp := float(r.swim) if dist < 12.0 else (float(r.cruise) if dist < 30.0 else float(r.sprint))
+			want = to.normalized() * sp
+	elif global_position.distance_to(home) > 4.0:
+		var back := home - global_position
+		back.y = 0.0
+		want = back.normalized() * float(def.ride.swim)   # waits where you left the water
+	_bob(delta, want)
+
+
+## Left far behind at sea: placed on open water near you, with a splash.
+func _sea_catch_up(t: Node3D) -> bool:
+	var c := t.global_position
+	for i in 16:
+		var a := TAU * float(i) / 16.0
+		var q := c + Vector3(cos(a), 0.0, sin(a)) * 6.0
+		if sea_deep_at(q.x, q.z):
+			global_position = Vector3(q.x, sea_top() - float(def.ride.float), q.z)
+			velocity = Vector3.ZERO
+			reset_physics_interpolation()
+			home = global_position
+			WaterFx.splash(get_parent(), Vector3(q.x, sea_top(), q.z), 1.6)
+			catch_ups += 1
+			return true
+	return false
 
 
 ## A land companion running into a ledge or a wall: it leaps up a ledge it
@@ -1500,6 +1648,11 @@ func _swim(delta: float) -> void:
 		return
 	match state:
 		State.WANDER:
+			if rideable():
+				_graze_t -= delta
+				if _graze_t <= 0.0:
+					_begin_rest()
+					return
 			_wander_t -= delta
 			if _wander_t <= 0.0 or global_position.distance_to(_wander_to) < 0.8:
 				_wander_t = randf_range(3.0, 6.0)

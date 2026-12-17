@@ -25,7 +25,7 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if player.mount_rider.riding():
 		# in the saddle the button dismounts (on the ground)
-		var want := "Dismount" if player.mount_rider.phase == "ground" else ""
+		var want := "Dismount" if player.mount_rider.phase in ["ground", "sea"] else ""
 		if current != null or _ride_prompt != want:
 			current = null
 			_ride_prompt = want

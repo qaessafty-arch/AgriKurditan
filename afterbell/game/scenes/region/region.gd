@@ -1116,6 +1116,20 @@ func _place_wildlife() -> void:
 			var f := _add_creature("reef_piranha", Vector3(p.x, lerpf(h, RegionBuilder.SEA_LEVEL, 0.5), p.y))
 			f.water = ocean.sea
 			n += 1
+	# sea beasts: in deep water off the shore nearest their haunt
+	if ocean and ocean.sea:
+		for entry: Array in wl.get("sea", []):
+			var sp := str(entry[0])
+			if Campaign.world.flags.get(Creature.mount_flag(sp), false):
+				continue   # yours now: it travels with you
+			var area: Dictionary = data.areas.get(str(entry[1]), {})
+			var ac: Vector2 = area.get("center", Vector2.ZERO)
+			for k in int(entry[2]):
+				var at := sea_spot(ac + Vector2.from_angle(k * 2.4) * 6.0, 7.0)
+				if at == Vector3.INF:
+					continue
+				var o := _add_creature(sp, at)
+				o.water = ocean.sea
 
 
 ## Bonded mounts (Campaign flags) come with the player into every land.
@@ -1136,6 +1150,8 @@ func _place_companions() -> void:
 			if is_instance_valid(c) and c.species == sp:
 				have = true
 				c.ground_at = builder.height_at
+				if c.medium == "water" and ocean:
+					c.water = ocean.sea
 		if have:
 			continue
 		summon_companion(sp)
@@ -1147,7 +1163,18 @@ func summon_companion(sp: String) -> Creature:
 	var side := player.facing.cross(Vector3.UP).normalized()
 	var at := player.global_position + side * 3.5 - player.facing * 1.5
 	at.y = builder.height_at(at.x, at.z)
-	if at.y < RegionBuilder.SEA_LEVEL:
+	if c.medium == "water":
+		# a sea mount waits in the deep water nearest you
+		if ocean == null or ocean.sea == null:
+			return null
+		at = sea_near(player.global_position, 4.0)
+		if at == Vector3.INF:
+			at = sea_spot(Vector2(player.global_position.x, player.global_position.z), 4.0)
+		if at == Vector3.INF:
+			return null
+		at.y = RegionBuilder.SEA_LEVEL - float(c.def.ride.float)
+		c.water = ocean.sea
+	elif at.y < RegionBuilder.SEA_LEVEL:
 		if c.medium == "air":
 			at.y = player.global_position.y + 6.0
 		else:
@@ -1162,6 +1189,36 @@ func summon_companion(sp: String) -> Creature:
 	return c
 
 
+## Deep water (the bed `depth` m down) out from the island's centre through
+## `from`: the first such spot going seaward, within the swimmable sea.
+## Vector3.INF if there is none.
+func sea_spot(from: Vector2, depth: float) -> Vector3:
+	var dir := from.normalized() if from.length() > 1.0 else Vector2.RIGHT
+	var limit := float(data.size) * 0.5 + 14.0
+	for da: float in [0.0, 0.2, -0.2, 0.45, -0.45, 0.8, -0.8]:
+		var d := dir.rotated(da)
+		var r := maxf(from.length(), 8.0)
+		while r < limit:
+			var q := d * r
+			if builder.height_at(q.x, q.y) < RegionBuilder.SEA_LEVEL - depth:
+				return Vector3(q.x, RegionBuilder.SEA_LEVEL - 1.0, q.y)
+			r += 2.0
+	return Vector3.INF
+
+
+## Deep water (bed `depth` m down) within 80 m of `p`, nearest first.
+func sea_near(p: Vector3, depth: float) -> Vector3:
+	var r := 4.0
+	while r <= 80.0:
+		for i in 16:
+			var a := TAU * float(i) / 16.0
+			var q := Vector2(p.x, p.z) + Vector2(cos(a), sin(a)) * r
+			if builder.height_at(q.x, q.y) < RegionBuilder.SEA_LEVEL - depth:
+				return Vector3(q.x, RegionBuilder.SEA_LEVEL - 1.0, q.y)
+		r += 4.0
+	return Vector3.INF
+
+
 func _add_creature(sp: String, at: Vector3) -> Creature:
 	var c := Creature.make(sp)
 	c.ground_at = builder.height_at
@@ -1169,8 +1226,22 @@ func _add_creature(sp: String, at: Vector3) -> Creature:
 	land.add_child(c)
 	c.global_position = at + Vector3.UP * (0.1 if c.medium == "land" else 0.0)
 	c.died.connect(_on_creature_died)
+	c.bond_changed.connect(_adopt_companion)
 	creatures.append(c)
 	return c
+
+
+## A creature tamed where it lived becomes yours: the Region takes it from
+## the land (which is freed when you ride on into the next land), and it
+## travels with you from then on like any companion.
+func _adopt_companion(c: Creature) -> void:
+	if not c.bonded or companions.has(c) or not is_instance_valid(c):
+		return
+	creatures.erase(c)
+	if c.get_parent() != self:
+		c.reparent(self)   # keeps where it is
+	companions.append(c)
+	c.tree_exited.connect(func() -> void: companions.erase(c))
 
 
 func _on_creature_died(c: Creature) -> void:
