@@ -71,3 +71,16 @@ locale with keyboard prompts.
 ## Bug tracker
 
 See `BUGS.md`. Issues found during Stage 1 are listed there with their fixes.
+
+## Testing the mounts in the game (cheat codes)
+
+Open **Pause > Cheats** and type a code, or tap it in the list (`game/campaign/cheats.gd`). You need to be in a land (Greece for the Pegasus and the Tide Orca; the Oak Hills for the Dire Wolf; any land will do for a summoned Dire Wolf).
+
+| Code | What it does |
+|---|---|
+| `PEGASUS` | Tames the Pegasus (flyer). A wild one in this land is bonded where it stands; otherwise one is called to you. |
+| `DIREWOLF` | Tames the Dire Wolf (land mount) the same way. |
+| `TIDEORCA` | Tames the Tide Orca (sea mount). It needs open deep water near you; if there is none, it says so. |
+| `MOUNTS` | All three. |
+
+Tamed mounts are saved like normal progress. They come with you to later lands, as a real bond does. Mounts do not turn on with `TESTER`; use the codes above. `RESET` turns the toggles off but keeps the mounts.

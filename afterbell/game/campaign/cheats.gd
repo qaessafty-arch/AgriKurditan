@@ -10,6 +10,9 @@ extends RefCounted
 ##   no_cooldown  Ability.try_activate, TitanController
 ##   one_hit      Enemy.take_hit, Hollow.take_hit
 ##   titan_forever TitanController (the form never times out)
+##
+## Mount codes (PEGASUS, DIREWOLF, TIDEORCA, MOUNTS) tame the mount as a real
+## bond does, and call it to you; they need the player in a land.
 
 ## code -> [label, what it does]
 const CODES := {
@@ -24,6 +27,10 @@ const CODES := {
 	"LEVELUP": ["+5 levels", "Gain five levels, with their skill and attribute points."],
 	"HEAL": ["Heal", "Restore health, energy and stamina."],
 	"TESTER": ["Tester pack", "God mode, Boundless, No cooldowns and All powers at once."],
+	"PEGASUS": ["Pegasus", "Tame the Pegasus (the flyer) and call it to you now."],
+	"DIREWOLF": ["Dire Wolf", "Tame the Dire Wolf (the land mount) and call it to you now."],
+	"TIDEORCA": ["Tide Orca", "Tame the Tide Orca (the sea mount) and call it to you now."],
+	"MOUNTS": ["All mounts", "Tame all three mounts and call them to you now."],
 	"RESET": ["All off", "Turn every toggle off (unlocks stay)."],
 }
 const TOGGLES := {"GODMODE": "god", "BOUNDLESS": "boundless", "NOCOOLDOWN": "no_cooldown",
@@ -107,11 +114,63 @@ static func enter(raw: String, player: Player = null) -> String:
 			if player:
 				_fill(player)
 			return "Tester pack ON: god mode, boundless, no cooldowns, all powers"
+		"PEGASUS", "DIREWOLF", "TIDEORCA":
+			return tame_mount(MOUNT_CODES[code], player)
+		"MOUNTS":
+			var names: Array[String] = []
+			for sp: String in MOUNT_CODES.values():
+				names.append(tame_mount(sp, player))
+			return " · ".join(names)
 		"RESET":
 			for key: String in TOGGLES.values():
 				set_toggle(key, false)
 			return "All toggles off"
 	return ""
+
+
+## Code -> the creature species it tames.
+const MOUNT_CODES := {"PEGASUS": "pegasus", "DIREWOLF": "dire_wolf", "TIDEORCA": "tide_orca"}
+
+
+## Tames a mount for testing, the way a real bond does: the saved bond
+## flag, full trust, and the creature itself. A wild one of that kind in
+## this land is bonded where it stands (so it goes with you on from here);
+## otherwise a companion is called to you. Returns the message to show.
+static func tame_mount(species: String, player: Player) -> String:
+	var name := String(Creature.SPECIES.get(species, {}).get("name", species))
+	if not Creature.SPECIES.has(species) or not Creature.SPECIES[species].has("ride"):
+		return ""
+	if Campaign.world == null:
+		return "%s: no world yet" % name
+	var flags: Dictionary = Campaign.world.flags
+	flags[Creature.mount_flag(species)] = true
+	flags[Creature.mount_flag(species) + "_trust"] = 100.0
+	Campaign.save_to_disk()
+	var rg := _region_of(player)
+	if rg == null:
+		return "%s tamed. It will be with you in the next land" % name
+	for c: Creature in rg.companions:
+		if is_instance_valid(c) and c.species == species:
+			return "%s is already with you" % name
+	for c: Creature in rg.creatures:
+		if is_instance_valid(c) and c.species == species and not c.bonded:
+			c.bond(player)
+			return "%s tamed. It is with you" % name
+	if rg.summon_companion(species) == null:
+		return "%s tamed. There is no open water near you for it" % name
+	return "%s tamed. It is with you" % name
+
+
+## The Region the player stands in (the node that calls companions).
+static func _region_of(player: Player) -> Node:
+	if player == null:
+		return null
+	var n: Node = player.get_parent()
+	while n:
+		if n.has_method("summon_companion"):
+			return n
+		n = n.get_parent()
+	return null
 
 
 static func unlock_everything() -> void:

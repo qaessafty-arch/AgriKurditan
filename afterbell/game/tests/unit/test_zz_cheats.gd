@@ -88,3 +88,47 @@ func test_one_hit_kills_through_guard() -> void:
 	e.take_hit(Hit.make(1.0, Hit.Kind.LIGHT, player))
 	assert_near(e.health, 0.0, 0.001, "one hit kills")
 
+
+
+## The mount codes tame a mount as a real bond does, in a real land: the
+## wild Pegasus there is bonded where it stands; the Tide Orca (none
+## bonded yet) is called to you at sea; a second entry adds no second one.
+func test_mount_codes_tame_and_call_them() -> void:
+	Region.region_override = "greece"
+	var rg: Region = (load(Region.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rg)
+	await frames(3)
+	await physics_frames(4)
+	var p := rg.player
+	var wild: Creature = null
+	for c: Creature in rg.creatures:
+		if is_instance_valid(c) and c.species == "pegasus":
+			wild = c
+	assert_true(wild != null, "a wild pegasus lives in Greece")
+	var msg := Cheats.enter("PEGASUS", p)
+	assert_true(msg.ends_with("It is with you"), "pegasus: " + msg)
+	assert_true(wild.bonded, "the wild one is bonded where it stands")
+	assert_true(rg.companions.has(wild), "and the region keeps it")
+	assert_true(Campaign.world.flags.get(Creature.mount_flag("pegasus"), false), "the bond is saved")
+	assert_near(float(Campaign.world.flags.get(Creature.mount_flag("pegasus") + "_trust", 0.0)), 100.0, 0.01, "full trust")
+	Cheats.enter("PEGASUS", p)
+	var pegasi := 0
+	for c: Creature in rg.companions:
+		if is_instance_valid(c) and c.species == "pegasus":
+			pegasi += 1
+	assert_eq(pegasi, 1, "a second entry does not add a second pegasus")
+	Cheats.enter("MOUNTS", p)
+	var orcas := 0
+	for c: Creature in rg.companions:
+		if is_instance_valid(c) and c.species == "tide_orca":
+			orcas += 1
+			assert_true(c.bonded and c.water == rg.ocean.sea, "a bonded orca in the sea")
+	assert_eq(orcas, 1, "all mounts called: one tide orca")
+	assert_true(Campaign.world.flags.get(Creature.mount_flag("dire_wolf"), false), "the dire wolf is tamed")
+	# out of the land: the code only tames, and says so
+	assert_eq(Cheats.tame_mount("dire_wolf", null), "Dire Wolf tamed. It will be with you in the next land", "no player, no summon")
+	assert_eq(Cheats.enter("NOTAMOUNT", p), "", "unknown codes stay unknown")
+	Region.region_override = ""
+	rg.queue_free()
+	await frames(2)
+	Campaign.new_campaign()
