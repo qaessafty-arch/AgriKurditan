@@ -1,9 +1,8 @@
 # Cinematic Realism Audit — AFTERBELL 0.9.0
 
 Status: audit only. No gameplay or rendering code was changed in this pass.
-Scope: the Godot 4.7 project in `afterbell/game/`. The request named
-"NULL-METHOLOGY", which is not in this repository; this audit covers the
-project that is here. Re-run against any other repo if that is the intended target.
+Scope: the Godot 4.7 project in `afterbell/game/`. The request named "NULL-METHOLOGY". The project was renamed to AFTERBELL; this
+audit covers that project, which is the one in this repository.
 
 Evidence labels used below:
 - **Verified** — checked in this pass (project files, grep, test run).

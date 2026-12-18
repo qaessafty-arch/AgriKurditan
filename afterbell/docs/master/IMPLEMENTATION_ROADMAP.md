@@ -62,8 +62,7 @@ yet; this is the order to work in.
 
 ## Blockers and decisions needed
 
-1. **Target project**: NULL-METHOLOGY is not in this repo. This roadmap assumes
-   AFTERBELL. Confirm.
+1. **Target project**: resolved. NULL-METHOLOGY is the renamed AFTERBELL; this roadmap targets it.
 2. **Multiplayer architecture** (Phase 7): peer-to-peer vs dedicated server.
 3. **Device access**: no phone or GPU in this container. Phases 2, 3 and 8 need
    a device or a desktop machine to be measured.
