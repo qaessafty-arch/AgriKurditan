@@ -13,7 +13,7 @@ TESTED when automated tests pass.
 | 4 | Gameplay: equipment generalisation, firearms if approved, factions, missions | 3 | not started |
 | 5 | World simulation: heavy rain, storm, wind; regional wildlife | 3 (done first: the weather needs no region) | TESTED for storms and wind (below); regional wildlife BLOCKED on assets |
 | 6 | Vehicles and progression | 4 | not started |
-| 7 | Multiplayer hardening: host-validated movement, shared missions, relay (needs a server) | 4 | not started |
+| 7 | Multiplayer hardening: host-validated movement, shared missions, relay (needs a server) | 4 | TESTED for host-checked movement (below); shared missions wait on Phase 4's missions; relay BLOCKED (needs a server) |
 | 8 | More regions on the same architecture | 3 to 7 | not started |
 | 9 | Polish, device profiling, release preparation | all | not started |
 
@@ -89,6 +89,35 @@ none.
 6. **Blocked**: regional wildlife (goats, foxes, birds) needs CC0 animal
    models that are not in the project (`ASSET_REQUIREMENTS.md`).
 
+## Phase 7: host-checked movement
+
+The host no longer believes every position a client reports
+(`net/move_guard.gd`, `MoveGuard`):
+
+1. **Speed limit**: a report may move a player at most 14 m/s on foot or
+   40 m/s riding (with 25% allowance for packet timing and 0.5 m of noise
+   per report), plus a 9 m budget for a Blink that refills in 1.5 s.
+   A report beyond that is cut back to the limit and counted.
+2. **Resync**: a player kept out of reach for 3 s (a long lag spike) is
+   taken where they are, once, and that is counted too.
+3. **Announced warps**: fast travel, respawn and any teleport longer than
+   a Blink are announced by the client (`Player.warped`, sent as a counter
+   in the state packet). The host takes the next report where it lands.
+   A peer holds 3 such warps and earns one back every 6 s; more are
+   refused, counted and cut like any other jump.
+4. **Bad numbers**: positions that are not finite or lie outside the world
+   are dropped on every peer.
+5. The host's hit and pickup checks use the believed position, so a forged
+   reach no longer lands a blow.
+
+Limits, stated plainly: the client still moves itself; this stops a
+speed hack or a forged position from counting at once, not a patient
+cheat inside the speed limits. Real anti-cheat needs a server
+(`MULTIPLAYER.md`, "Later").
+
+Not done: **shared missions** need Phase 4's mission system first;
+the **relay** needs hosted infrastructure and a budget.
+
 ## Decisions taken without the owner
 
 The owner said "do everything by yourself" after the audit. These calls
@@ -102,6 +131,7 @@ were made on that basis. Each is reversible, and none deletes anything.
 | Pull requests | One PR per phase into `main`, merged once its tests pass | the owner asked for merging ("don't forget merging"); deploying is still theirs |
 | Assets | CC0, or original Sculta models | licences stay clean (`ASSET_REQUIREMENTS.md`) |
 | Cultural content | Every reference needs a recorded source and a fluent reviewer; unreviewed work is marked as a placeholder | the directive forbids presenting invented history as fact |
+| Warp budget | 3 announced warps, one earned back every 6 s | one per 6 s refused a respawn right after fast travel in the co-op smoke test |
 | Test gate | Fixed frame time (`--fixed-fps 60`) by default, with `REALTIME=1` available | wall-clock runs varied with machine load and hid a real bug |
 
 ## Open items carried in

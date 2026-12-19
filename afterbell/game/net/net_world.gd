@@ -54,6 +54,8 @@ func _ready() -> void:
 	var player: Player = region.get(&"player")
 	if player and player.animator:
 		player.animator.action_played.connect(_on_own_action)
+	if player:
+		player.warped.connect(func(_to: Vector3) -> void: Net.warps += 1)
 	Net.session_ended.connect(_on_session_ended)
 	var hud: HUD = region.get(&"hud")
 	if hud:

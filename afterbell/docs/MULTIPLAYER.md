@@ -106,6 +106,15 @@ Last run: 19/19 checks passed. Unit tests: `tests/unit/test_zz_net.gd`.
 Not tested here: two phones on real Wi-Fi, internet play through a router
 or VPN, more than two players at once. These need devices.
 
+## Host-checked movement
+
+The host caps each client's reported movement (`net/move_guard.gd`):
+14 m/s on foot, 40 m/s riding, plus a refilling Blink budget; further is
+cut and counted. Fast travel and respawn are announced (3 held, one
+earned back every 6 s). Positions that are not finite or lie outside the
+world are dropped. This is not full anti-cheat: the client still moves
+itself.
+
 ## Later (needs a server and a budget)
 
 Matchmaking, friend lists, play over mobile data without a VPN, and
