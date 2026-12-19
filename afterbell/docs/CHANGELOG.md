@@ -5,6 +5,11 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **The car rebuilt, the driver seated inside**: the slab is
+  replaced by a modelled car (a side profile with wheel arches, a glass
+  cabin with pillars and roof, seats, dashboard, steering wheel, lights,
+  bumpers and hub caps). The driver sits low in the front seat with the
+  head under the roof, and the hero's wings tuck in while seated.
 - 2026-12-19: **Sidearm and car placed in the Kingdom of Ash**: a car
   parks on flat ground near the village, facing a clear 20 m lane, and a
   wooden crate beside it gives the sidearm once ("Take the sidearm").

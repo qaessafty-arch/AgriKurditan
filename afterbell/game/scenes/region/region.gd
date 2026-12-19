@@ -2286,6 +2286,17 @@ func _shot_gear(mode: String) -> void:
 			var at := car.global_transform * Vector3(-5.5, 0, 5.5)
 			player.teleport_to(builder.ground(Vector2(at.x, at.z)) + Vector3.UP * 0.1)
 			look.call(player.global_position, car.global_position + (gear.crate.global_position - car.global_position) * 0.4 if gear.crate else car.global_position)
+		"seated":
+			# The driver in the parked car, seen from ahead and to the left.
+			var at := car.global_transform * Vector3(-2.0, 0, -0.2)
+			player.teleport_to(builder.ground(Vector2(at.x, at.z)) + Vector3.UP * 0.1)
+			await get_tree().physics_frame
+			player.enter_vehicle(car)
+			var d := car.global_basis.z.rotated(Vector3.UP, deg_to_rad(-40.0))
+			for i in 30:
+				await get_tree().physics_frame
+				rig.yaw = atan2(-d.x, -d.z)
+				rig.pitch = -10.0
 		"drive":
 			var at := car.global_transform * Vector3(-2.0, 0, -0.2)
 			player.teleport_to(builder.ground(Vector2(at.x, at.z)) + Vector3.UP * 0.1)

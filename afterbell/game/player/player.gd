@@ -248,6 +248,7 @@ func enter_vehicle(car: Car) -> bool:
 	_body_shape.disabled = true
 	velocity = Vector3.ZERO
 	animator.set_mode("ride")
+	_fold_wings(true)
 	_drive_step()
 	car.entered.emit(self)
 	return true
@@ -263,6 +264,7 @@ func exit_vehicle(force := false) -> bool:
 		car.driver = null   # the whole land is going: nothing to stand on
 		vehicle = null
 		_body_shape.disabled = false
+		_fold_wings(false)
 		return true
 	var at := car.exit_point()
 	if at == Vector3.INF:
@@ -278,8 +280,24 @@ func exit_vehicle(force := false) -> bool:
 	velocity = car.linear_velocity * Vector3(1, 0, 1) * 0.3
 	last_safe_position = at
 	animator.set_mode("crouch" if crouching else "ground")
+	_fold_wings(false)
 	car.exited.emit(self)
 	return true
+
+
+## Wings tucked in while seated in a car (WingFold), spread again after.
+func _fold_wings(on: bool) -> void:
+	if model == null or model.skeleton == null:
+		return
+	var fold := model.skeleton.get_node_or_null("WingFold") as WingFold
+	if fold == null:
+		if not on:
+			return
+		fold = WingFold.new()
+		fold.name = "WingFold"
+		model.skeleton.add_child(fold)
+		fold.setup()
+	fold.active = on
 
 
 ## In the seat: the stick drives (forward/back throttle, left/right steer),
