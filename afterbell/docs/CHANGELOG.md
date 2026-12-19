@@ -5,6 +5,12 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Phase 7, host-checked movement**: in co-op the host caps
+  how far a client may move per report (on foot, riding, one Blink),
+  cuts anything further and counts it, takes a lagging player back after
+  3 s, and drops positions that are not numbers or lie outside the world.
+  Fast travel and respawn are announced so they still work (3 held, one
+  earned back every 6 s). Shared missions and a relay are not done.
 - 2026-12-19: **Phase 5, storms and wind**: storms (a third of rainy
   spells) with heavier, harder-slanted rain, a dark sky, lightning and
   thunder timed by distance, a wind howl, and a wind that slows you when

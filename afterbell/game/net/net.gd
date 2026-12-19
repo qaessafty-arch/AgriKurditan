@@ -38,6 +38,8 @@ var mode := Mode.OFFLINE
 var status := ""
 ## peer id -> {name, level, outfit, pos, yaw, health, region, hits: Array[int]}
 var peers := {}
+## Phase 7: the host checks every friend's reported moves (MoveGuard).
+var move_guard := MoveGuard.new()
 var profile := {"name": "Wanderer", "outfit": 0}
 var world: Node                     # the live NetWorld, if a region is loaded
 var region_id := ""                 # the host's region
@@ -102,6 +104,7 @@ func host(port := PORT) -> Error:
 	mode = Mode.HOST
 	_port = port
 	peers.clear()
+	move_guard = MoveGuard.new()
 	elements_wanted.clear()
 	_use_coop_save()
 	_set_status("Hosting  ·  code %s" % join_code())
@@ -149,6 +152,7 @@ func leave(reason := "You left the session") -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	mode = Mode.OFFLINE
 	peers.clear()
+	move_guard = MoveGuard.new()
 	elements_wanted.clear()
 	world = null
 	region_id = ""
@@ -189,6 +193,7 @@ func _on_peer_disconnected(id: int) -> void:
 		return
 	var n := str(peers[id].name)
 	peers.erase(id)
+	move_guard.forget(id)
 	if world:
 		world.call(&"remove_remote", id)
 		world.call(&"toast", "%s left" % n)
@@ -438,18 +443,33 @@ func _clock(hour: float, day: int, weather: String, objective: String) -> void:
 # --------------------------------------------------------------------------
 # players
 
+## Long jumps (fast travel, respawn) made by our own player: sent with
+## every state, so the host's MoveGuard knows a jump was announced even if
+## packets are lost (MoveGuard.warp).
+var warps := 0
+
+
 func send_state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, health: float, region: String) -> void:
-	_state.rpc(pos, yaw, speed, grounded, vy, health, region)
+	_state.rpc(pos, yaw, speed, grounded, vy, health, region, warps)
 
 
 @rpc("any_peer", "unreliable_ordered")
-func _state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, health: float, region: String) -> void:
+func _state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, health: float, region: String, warp_count := 0) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not peers.has(id) and id != 1:
 		return
 	if not peers.has(id):
 		peers[id] = _sanitize({"name": "Host"})
 	var p: Dictionary = peers[id]
+	if not MoveGuard.sane(pos):
+		return
+	if is_host():
+		if warp_count != int(p.get("warps", 0)):
+			p.warps = warp_count
+			move_guard.warp(id, Time.get_ticks_msec() / 1000.0)
+		pos = move_guard.accept(id, pos, Time.get_ticks_msec() / 1000.0, str(p.get("ride_phase", "")) != "", region)
+		if pos == Vector3.INF:
+			return
 	p.pos = pos
 	p.yaw = yaw
 	p.health = clampf(health, 0.0, 1.0)
@@ -484,6 +504,8 @@ func _mount(species: String, ride_phase: String, pos: Vector3, yaw: float, pitch
 	var known: Variant = peers.get(id, {}).get("pos")
 	if species != "" and known is Vector3 and (known as Vector3).distance_to(pos) > MOUNT_REACH:
 		return   # nowhere near its rider: not believed
+	if peers.has(id):
+		peers[id].ride_phase = ride_phase if species != "" else ""
 	if world:
 		world.call(&"on_mount", id, species, ride_phase, pos, wrapf(yaw, -PI, PI),
 			clampf(pitch, -1.2, 1.2), clampf(roll, -1.0, 1.0), key)

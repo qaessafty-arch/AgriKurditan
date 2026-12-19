@@ -158,6 +158,26 @@ A storm was rendered over Greece (`tools/screenshot.sh ... --weather=storm`):
 grey sky, slanted rain, "Storm" on the clock label. The sky reads lighter
 than intended at midday; how it looks on a phone is not VERIFIED.
 
+## Phase 7: host-checked movement
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time | 467 tests, 0 failed |
+| Co-op smoke (two processes) | host and client: 0 failed, twice; host guard counts `warp: 4`, no cuts |
+
+New tests: `test_zz_move_guard` (8): walking and riding pass untouched;
+a Blink passes and a teleport is cut; a long absence resyncs once; a new
+region and bad numbers; a forged reach no longer lands a blow; repeated
+small jumps cannot outrun the limit; announced warps are budgeted; the
+player announces long jumps only, not Blinks.
+
+Change to the smoke test: its eight scripted teleports
+(`pl.global_position = X`) became `pl.teleport_to(X)`, so they are
+announced as fast travel is. Unannounced, the host now cuts them, which
+is the point of this phase. An earlier run with one warp per 6 s refused
+one of them and failed the box-throw checks on both sides; the budget of
+3 fixed that.
+
 ## What is not tested
 
 - Nothing has been played by a person in this phase. Feel, camera and

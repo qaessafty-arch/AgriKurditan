@@ -41,6 +41,7 @@ class Driver extends Node:
 			_fails += 1
 
 	func _finish() -> void:
+		print("NET_GUARD [%s] %s" % [role, Net.move_guard.counts])
 		print("NET_DONE [%s] fails=%d" % [role, _fails])
 		get_tree().quit(1 if _fails > 0 else 0)
 
@@ -271,7 +272,7 @@ class Driver extends Node:
 				var step := spot + (me - spot).normalized() * 10.0
 				var w: Vector3 = r.builder.root.global_transform * Vector3(step.x, 0.0, step.y) if r.builder.root else Vector3(step.x, 0.0, step.y)
 				w.y = r.builder.height_at(w.x, w.z) + 0.5
-				r.player.global_position = w
+				r.player.teleport_to(w)   # announced, as fast travel is (MoveGuard)
 				r.player.reset_physics_interpolation()
 				await get_tree().create_timer(1.0).timeout   # the host learns where we are
 				me = el.to_land(r.player.global_position)
@@ -353,7 +354,7 @@ class Driver extends Node:
 		if crate:
 			var c0 := crate.global_position
 			var dir := Vector3(1, 0, 0)
-			pl.global_position = c0 - dir * 1.4 + Vector3.UP * 0.3
+			pl.teleport_to(c0 - dir * 1.4 + Vector3.UP * 0.3)   # announced, as fast travel is (MoveGuard)
 			pl.facing = dir
 			await get_tree().create_timer(0.4).timeout
 			# steer at the crate every frame (the stick is camera-relative and
@@ -370,7 +371,7 @@ class Driver extends Node:
 		# carry and throw a box
 		var box := _nearest(ps, "box", pl.global_position)
 		if box:
-			pl.global_position = box.global_position + Vector3(0, 0.3, -1.0)
+			pl.teleport_to(box.global_position + Vector3(0, 0.3, -1.0))   # announced, as fast travel is (MoveGuard)
 			pl.facing = Vector3(0, 0, 1)
 			await get_tree().create_timer(0.5).timeout
 			ps.use(box)
@@ -390,7 +391,7 @@ class Driver extends Node:
 		if cache:
 			var got := [0]
 			Campaign.item_found.connect(func(_i: Dictionary) -> void: got[0] += 1)
-			pl.global_position = cache.global_position + cache.global_basis.z * 1.3 + Vector3.UP * 0.3
+			pl.teleport_to(cache.global_position + cache.global_basis.z * 1.3 + Vector3.UP * 0.3)   # announced, as fast travel is (MoveGuard)
 			await get_tree().create_timer(0.5).timeout
 			ps.use(cache)
 			var looted := await _wait(func() -> bool: return got[0] >= 1 and cache.is_open, 10.0)
@@ -421,7 +422,7 @@ class Driver extends Node:
 		var crate2 := _nearest(ps, "crate", pl.global_position)
 		if crate2:
 			var c2 := crate2.global_position
-			pl.global_position = c2 + Vector3(-1.4, 0.3, 0)
+			pl.teleport_to(c2 + Vector3(-1.4, 0.3, 0))   # announced, as fast travel is (MoveGuard)
 			pl.facing = Vector3(1, 0, 0)
 			await get_tree().create_timer(0.5).timeout
 			var pushed := await _wait(func() -> bool:
@@ -437,7 +438,7 @@ class Driver extends Node:
 		box = _nearest(ps, "box", pl.global_position)
 		# leave holding a box: the host must let it go
 		if box and is_instance_valid(box):
-			pl.global_position = box.global_position + Vector3(0, 0.3, -1.0)
+			pl.teleport_to(box.global_position + Vector3(0, 0.3, -1.0))   # announced, as fast travel is (MoveGuard)
 			await get_tree().create_timer(0.6).timeout
 			ps.use(box)
 			_check(await _wait(func() -> bool: return box.holder == Net.my_id(), 5.0), "holding a box as we leave")
@@ -449,7 +450,7 @@ class Driver extends Node:
 		var c := r.summon_companion("pegasus")
 		var pl := r.player
 		_check(await _wait(func() -> bool: return c.ground_phase == "ground", 10.0), "our pegasus stands by us")
-		pl.global_position = c.global_position + c.facing.cross(Vector3.UP) * 2.0 + Vector3.UP * 0.3
+		pl.teleport_to(c.global_position + c.facing.cross(Vector3.UP) * 2.0 + Vector3.UP * 0.3)   # announced, as fast travel is (MoveGuard)
 		await _wait(func() -> bool: return pl.is_on_floor(), 3.0)
 		var mr := pl.mount_rider
 		_check(mr.mount_on(c), "we climb on")
@@ -617,7 +618,7 @@ class Driver extends Node:
 		var xp0 := Campaign.xp
 		var tries := 0
 		while is_instance_valid(wolf) and wolf.is_alive() and tries < 60:
-			r.player.global_position = wolf.global_position + Vector3(1.5, 0.4, 0)
+			r.player.teleport_to(wolf.global_position + Vector3(1.5, 0.4, 0))   # announced, as fast travel is (MoveGuard)
 			await get_tree().create_timer(0.15).timeout
 			wolf.take_hit(Hit.make(30.0, Hit.Kind.LIGHT, r.player))
 			tries += 1

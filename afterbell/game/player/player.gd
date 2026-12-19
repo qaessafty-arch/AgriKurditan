@@ -17,6 +17,9 @@ signal jumped
 signal crouch_changed(on: bool)
 ## Hopped over a low obstacle (false) or up onto it (true).
 signal vaulted(onto: bool)
+## Moved further than a Blink in one go (fast travel, respawn, a vault
+## door): co-op tells the host so its MoveGuard takes the jump.
+signal warped(to: Vector3)
 ## A foot came down on the ground: where, and the ground it struck
 ## (&"" hard, &"sand", &"ash", &"mud", &"snow"; see Reactions).
 signal stepped(pos: Vector3, surface: StringName)
@@ -695,6 +698,7 @@ func revive() -> void:
 
 func respawn() -> void:
 	global_position = last_safe_position + Vector3.UP * 0.1
+	warped.emit(global_position)
 	velocity = Vector3.ZERO
 	_dodge_time = 0.0
 	stats.damage(10.0)
@@ -703,7 +707,10 @@ func respawn() -> void:
 
 ## Teleports (used by Blink and portals). The caller validates the target.
 func teleport_to(pos: Vector3) -> void:
+	var far := global_position.distance_to(pos) > MoveGuard.SLACK
 	global_position = pos
+	if far:
+		warped.emit(pos)
 	velocity = Vector3(velocity.x, 0, velocity.z) * 0.4
 	_was_on_floor = false
 	_air_peak_speed = 0.0
