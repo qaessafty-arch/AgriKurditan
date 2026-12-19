@@ -128,7 +128,11 @@ factions, missions, where the sidearm is found) waits on the region.
 1. **Car** (`vehicles/car.gd`): Godot's `VehicleBody3D` with four wheels;
    mass, engine, brakes, steering, top speed, reverse and suspension
    (travel, stiffness, damping, rest length, grip) are data in
-   `Car.KINDS`. Built from boxes and cylinders in flat colours.
+   `Car.KINDS`. Modelled in code in flat colours: a side profile with
+   wheel arches swept into the body, a glass cabin with pillars and roof,
+   seats, dashboard, steering wheel, lights, bumpers and hub caps. The
+   driver sits low in the front seat, head under the roof, seen through
+   the glass; the hero's wings tuck in while seated (`player/wing_fold.gd`).
    The player uses the door with the contextual button, drives with the
    move stick (forward/back is throttle and reverse, left/right steers),
    holds jump for the handbrake, and gets out with the same button beside

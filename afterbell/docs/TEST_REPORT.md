@@ -158,6 +158,23 @@ A storm was rendered over Greece (`tools/screenshot.sh ... --weather=storm`):
 grey sky, slanted rain, "Storm" on the clock label. The sky reads lighter
 than intended at midday; how it looks on a phone is not VERIFIED.
 
+## The car rebuilt, the driver inside
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time | 491 tests, 0 failed |
+| Co-op smoke (two processes) | host and client: 0 failed |
+
+New test in `test_zz_vehicle_mastery`: seated, the driver's hips are below
+the top of the doors and the head clears the roof and is under it; the
+wings are tucked in while seated and spread again outside. The suspension
+and handling are unchanged; the collision body now follows the car's
+shape (lower body plus cabin, 0.4 m above the ground).
+
+Screenshots (`--gear=car|seated|drive`): the parked car, the driver seen
+through the windscreen, and the car driven from behind. Not VERIFIED in
+real play.
+
 ## Gear in Ash: the sidearm and car in a land
 
 | Run | Result |

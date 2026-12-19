@@ -127,3 +127,20 @@ func test_mastery_survives_a_save() -> void:
 	Campaign.world.flags[Mastery.key("pulse")] = 30
 	var v := Campaign.parse_save(JSON.parse_string(JSON.stringify(Campaign.to_dict())))
 	assert_eq(Mastery.rank(v.world.flags, "pulse"), 2)
+
+
+func test_the_driver_sits_inside_under_the_roof() -> void:
+	assert_true(p.enter_vehicle(car), "gets in")
+	await physics_frames(20)
+	var sk := p.model.skeleton
+	var local := func(bone: String) -> Vector3:
+		return car.global_transform.affine_inverse() * (sk.global_transform * sk.get_bone_global_pose(sk.find_bone(bone)).origin)
+	var head: Vector3 = local.call("Head")
+	var hips: Vector3 = local.call("Hips")
+	assert_true(head.y + 0.2 < Car.ROOF, "the head clears the roof (%.2f < %.2f)" % [head.y + 0.2, Car.ROOF])
+	assert_true(hips.y < Car.BELT, "the hips are below the doors' top (%.2f)" % hips.y)
+	assert_true(head.z > Car.ROOF_FRONT and head.z < Car.ROOF_BACK, "under the roof, not in front of or behind it (%.2f)" % head.z)
+	var fold := sk.get_node_or_null("WingFold") as WingFold
+	assert_true(fold != null and fold.active and fold.has_wings(), "the wings are tucked in")
+	p.exit_vehicle()
+	assert_false(fold.active, "and spread again outside")

@@ -2,8 +2,11 @@ class_name Car
 extends VehicleBody3D
 ## A wheeled vehicle (Phase 6): Godot's VehicleBody3D with four wheels,
 ## engine, brakes and suspension set from data (KINDS), and a door the
-## player uses with the contextual button. Built from boxes and cylinders
-## (no imported model), in flat colours.
+## player uses with the contextual button. Modelled in code (no imported
+## model): a side profile with wheel arches swept into the body, a glass
+## cabin with pillars and roof, seats, a steering wheel, lights and
+## bumpers, in flat colours. The driver sits low inside, seen through the
+## glass.
 ##
 ## The player drives with the move stick: forward/back is throttle and
 ## reverse, left/right steers; jump is the handbrake. Single-player for
@@ -17,11 +20,21 @@ const KINDS := {
 	"runabout": {"name": "Runabout", "mass": 900.0, "engine": 2600.0, "brake": 25.0, "steer": 0.5,
 		"max_speed": 22.0, "reverse": 0.45, "travel": 0.25, "stiffness": 40.0, "damping": 2.2,
 		"rest": 0.45, "wheel_radius": 0.36, "track": 1.5, "base": 2.4, "friction": 4.0,
-		"body": Vector3(1.8, 0.7, 3.8), "color": "6f6a5c"},
+		"body": Vector3(1.8, 0.7, 3.8), "color": "5d7482"},
 }
 const STEER_RATE := 2.5       # radians a second the wheels turn
 const DOOR_RANGE := 1.4
-const CLEARANCE := 0.45       # body underside above the car's origin
+# Heights and lengths in the car's own frame. Its origin rides 0.42 m above
+# the ground on the springs; -Z is forward.
+const FLOOR := -0.02          # collision underside (0.4 m above the ground)
+const SILL := -0.14           # the drawn body's lowest edge
+const BELT := 0.56            # top of the doors, and the bonnet's rear edge
+const ROOF := 1.06            # roof top, about 1.5 m above the ground
+const ROOF_FRONT := -0.2
+const ROOF_BACK := 1.15
+const SEAT := Vector3(-0.38, -0.49, 0.0)   # the driver's origin: hips low, head under the roof
+const STEERING := Vector3(-0.38, 0.52, -0.2)
+const HIPS_BACK := 0.35   # the seated model's hips sit this far behind its origin
 
 var kind := "runabout"
 var driver: Player
@@ -52,20 +65,10 @@ func _build() -> void:
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0, -0.15, 0)
 	var size: Vector3 = k.body
-	var cs := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = size
-	cs.shape = box
-	cs.position = Vector3(0, size.y * 0.5 + CLEARANCE, 0)
-	add_child(cs)
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color(str(k.color))
-	paint.roughness = 0.75
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.12, 0.12, 0.12)
-	dark.roughness = 0.9
-	_box(Vector3(size.x, size.y, size.z), Vector3(0, size.y * 0.5 + CLEARANCE, 0), paint)
-	_box(Vector3(size.x * 0.9, 0.5, size.z * 0.45), Vector3(0, size.y + CLEARANCE + 0.25, -0.2), paint)   # cabin
+	# Solid where the body is: the lower body, and the cabin under the roof.
+	_collider(Vector3(size.x, BELT - FLOOR, size.z), Vector3(0, (BELT + FLOOR) * 0.5, 0))
+	_collider(Vector3(size.x - 0.2, ROOF - BELT, ROOF_BACK - ROOF_FRONT + 0.4), Vector3(0, (ROOF + BELT) * 0.5, (ROOF_FRONT + ROOF_BACK) * 0.5))
+	_build_look(k)
 	var half_track := float(k.track) * 0.5
 	var half_base := float(k.base) * 0.5
 	for spot: Array in [[Vector3(half_track, 0.3, -half_base), true], [Vector3(-half_track, 0.3, -half_base), true],
@@ -86,11 +89,21 @@ func _build() -> void:
 		var cyl := CylinderMesh.new()
 		cyl.top_radius = float(k.wheel_radius)
 		cyl.bottom_radius = float(k.wheel_radius)
-		cyl.height = 0.25
+		cyl.height = 0.24
 		tyre.mesh = cyl
 		tyre.rotation_degrees = Vector3(0, 0, 90)
-		tyre.material_override = dark
+		tyre.material_override = _mat(Color(0.1, 0.1, 0.1), 0.95)
 		w.add_child(tyre)
+		var hub := MeshInstance3D.new()
+		var hc := CylinderMesh.new()
+		hc.top_radius = float(k.wheel_radius) * 0.55
+		hc.bottom_radius = hc.top_radius
+		hc.height = 0.04
+		hub.mesh = hc
+		hub.rotation_degrees = Vector3(0, 0, 90)
+		hub.position = Vector3(signf(spot[0].x) * 0.12, 0, 0)
+		hub.material_override = _mat(Color(0.62, 0.62, 0.6), 0.5)
+		w.add_child(hub)
 		add_child(w)
 		wheels.append(w)
 	door = Interactable.create("Drive", DOOR_RANGE, 1.8)
@@ -99,7 +112,93 @@ func _build() -> void:
 	door.interacted.connect(func(p: Player) -> void: p.enter_vehicle(self))
 
 
-func _box(size: Vector3, pos: Vector3, mat: Material) -> void:
+func _collider(size: Vector3, pos: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	cs.shape = box
+	cs.position = pos
+	add_child(cs)
+
+
+## The body's side profile in (z, y), with an arch over each axle.
+func _profile(size: Vector3, half_base: float) -> PackedVector2Array:
+	var hz := size.z * 0.5
+	var r := 0.47
+	var pts := PackedVector2Array()
+	pts.append(Vector2(-hz + 0.02, SILL + 0.06))
+	for zc: float in [-half_base, half_base]:
+		pts.append(Vector2(zc - r, SILL))
+		for i in range(1, 12):
+			var a := PI - PI * i / 12.0
+			pts.append(Vector2(zc + r * cos(a), SILL + r * sin(a)))
+		pts.append(Vector2(zc + r, SILL))
+	pts.append(Vector2(hz - 0.02, SILL + 0.06))
+	pts.append(Vector2(hz + 0.02, 0.3))
+	pts.append(Vector2(hz - 0.02, 0.47))
+	pts.append(Vector2(hz - 0.12, BELT))
+	pts.append(Vector2(-0.8, BELT - 0.02))   # the cowl, below the windscreen
+	pts.append(Vector2(-hz + 0.15, 0.42))    # the bonnet slopes to the nose
+	pts.append(Vector2(-hz - 0.02, 0.3))
+	return pts
+
+
+func _build_look(k: Dictionary) -> void:
+	var size: Vector3 = k.body
+	var half_base := float(k.base) * 0.5
+	var paint := _mat(Color(str(k.color)), 0.6)
+	var trim := _mat(Color(0.16, 0.16, 0.17), 0.85)
+	var cloth := _mat(Color(0.24, 0.22, 0.2), 0.95)
+	var glass := _mat(Color(0.16, 0.2, 0.24, 0.38), 0.15)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var hz := size.z * 0.5
+	# body
+	_extrude(_profile(size, half_base), size.x, 0.0, paint)
+	for zc: float in [-half_base, half_base]:   # the inside of each arch
+		_part(Vector3(size.x - 0.55, 0.45, 0.94), Vector3(0, SILL + 0.24, zc), trim)
+	# cabin: glass, roof and pillars
+	var g := PackedVector2Array([Vector2(-0.82, BELT - 0.02), Vector2(ROOF_FRONT, ROOF - 0.04),
+		Vector2(ROOF_BACK, ROOF - 0.04), Vector2(hz - 0.2, BELT)])
+	_extrude(g, size.x - 0.2, 0.0, glass)
+	_extrude(PackedVector2Array([Vector2(ROOF_FRONT - 0.04, ROOF - 0.06), Vector2(ROOF_BACK + 0.04, ROOF - 0.06),
+		Vector2(ROOF_BACK, ROOF), Vector2(ROOF_FRONT, ROOF)]), size.x - 0.14, 0.0, paint)
+	var px := (size.x - 0.2) * 0.5
+	for side: float in [-1.0, 1.0]:
+		_strut(Vector2(-0.82, BELT - 0.02), Vector2(ROOF_FRONT, ROOF - 0.04), side * px, paint)   # A pillar
+		_strut(Vector2(ROOF_BACK, ROOF - 0.04), Vector2(hz - 0.2, BELT), side * px, paint)        # C pillar
+		_strut(Vector2(0.72, BELT), Vector2(0.72, ROOF - 0.04), side * px, paint)                    # B pillar
+		_part(Vector3(0.12, 0.1, 0.07), Vector3(side * (size.x * 0.5 + 0.06), BELT + 0.07, -0.62), trim)   # mirror
+		_part(Vector3(0.34, 0.14, 0.04), Vector3(side * 0.58, 0.33, -hz - 0.01), _mat(Color(0.93, 0.91, 0.82), 0.3))   # headlight
+		_part(Vector3(0.3, 0.12, 0.04), Vector3(side * 0.62, 0.4, hz + 0.01), _mat(Color(0.5, 0.1, 0.08), 0.4))       # tail light
+	_part(Vector3(0.62, 0.13, 0.03), Vector3(0, 0.28, -hz - 0.02), trim)   # grille
+	for z: float in [-hz - 0.03, hz + 0.03]:
+		_part(Vector3(size.x + 0.04, 0.13, 0.12), Vector3(0, SILL + 0.14, z), trim)   # bumpers
+	# inside: seats, dashboard and the wheel
+	for x: float in [SEAT.x, -SEAT.x]:
+		_part(Vector3(0.5, 0.14, 0.5), Vector3(x, 0.03, SEAT.z + HIPS_BACK), cloth)
+		var back := _part(Vector3(0.5, 0.66, 0.12), Vector3(x, 0.4, SEAT.z + HIPS_BACK + 0.3), cloth)
+		back.rotation.x = -0.18
+	_part(Vector3(size.x - 0.24, 0.14, 0.3), Vector3(0, BELT - 0.03, -0.66), trim)
+	var wheel := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.14
+	torus.outer_radius = 0.18
+	wheel.mesh = torus
+	wheel.material_override = trim
+	wheel.position = STEERING
+	wheel.rotation.x = deg_to_rad(65.0)
+	add_child(wheel)
+
+
+func _mat(c: Color, rough: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	return m
+
+
+func _part(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	var b := BoxMesh.new()
 	b.size = size
@@ -107,6 +206,56 @@ func _box(size: Vector3, pos: Vector3, mat: Material) -> void:
 	m.position = pos
 	m.material_override = mat
 	add_child(m)
+	return m
+
+
+## A thin bar from a to b in the (z, y) plane, at x.
+func _strut(a: Vector2, b: Vector2, x: float, mat: Material) -> void:
+	var d := b - a
+	var m := _part(Vector3(0.07, d.length() + 0.04, 0.08), Vector3(x, (a.y + b.y) * 0.5, (a.x + b.x) * 0.5), mat)
+	m.rotation.x = atan2(d.x, d.y)   # the bar's own Y turned onto (z, y) = d
+
+
+## A flat-shaded solid: the (z, y) outline swept across width w, centred on x0.
+func _extrude(outline: PackedVector2Array, w: float, x0: float, mat: Material) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var l := x0 - w * 0.5
+	var r := x0 + w * 0.5
+	var v := func(x: float, p: Vector2) -> Vector3: return Vector3(x, p.y, p.x)
+	var idx := Geometry2D.triangulate_polygon(outline)
+	for i in range(0, idx.size(), 3):
+		var a: Vector2 = outline[idx[i]]
+		var b: Vector2 = outline[idx[i + 1]]
+		var c: Vector2 = outline[idx[i + 2]]
+		_tri(st, v.call(r, a), v.call(r, b), v.call(r, c), Vector3.RIGHT)
+		_tri(st, v.call(l, a), v.call(l, b), v.call(l, c), Vector3.LEFT)
+	var cw := Geometry2D.is_polygon_clockwise(outline)
+	for i in outline.size():
+		var a: Vector2 = outline[i]
+		var b: Vector2 = outline[(i + 1) % outline.size()]
+		var e := b - a
+		var n2 := Vector2(e.y, -e.x).normalized()   # outward for a counter-clockwise outline
+		if cw:
+			n2 = -n2
+		var n := Vector3(0, n2.y, n2.x)
+		_tri(st, v.call(l, a), v.call(r, a), v.call(r, b), n)
+		_tri(st, v.call(l, a), v.call(r, b), v.call(l, b), n)
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = mat
+	add_child(m)
+
+
+## One triangle facing n (Godot draws clockwise triangles as front faces).
+func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, n: Vector3) -> void:
+	if (b - a).cross(c - a).dot(n) > 0.0:
+		var t := b
+		b = c
+		c = t
+	for p: Vector3 in [a, b, c]:
+		st.set_normal(n)
+		st.add_vertex(p)
 
 
 ## Forward speed in m/s (negative when reversing).
@@ -152,8 +301,7 @@ func _physics_process(delta: float) -> void:
 
 ## Where the driver sits, in world space.
 func seat_transform() -> Transform3D:
-	var size: Vector3 = def().body
-	return global_transform * Transform3D(Basis.IDENTITY, Vector3(-size.x * 0.2, size.y * 0.5 + CLEARANCE - 0.25, -0.1))
+	return global_transform * Transform3D(Basis.IDENTITY, SEAT)
 
 
 ## A clear spot beside the door to step out to, or INF if blocked.
