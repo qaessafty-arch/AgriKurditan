@@ -17,8 +17,9 @@ const REGIONS := {
 			"sea": [["tide_orca", "sea_gate", 1]]},
 		"settlement": {"center": Vector2(0, 0), "radius": 20.0},
 		"houses": [
-			[Vector2(-12, -8), 0.0], [Vector2(-13, 5), 0.0], [Vector2(12, -9), 0.0],
-			[Vector2(13, 6), 0.0], [Vector2(-4, -15), 1.57], [Vector2(6, 15), 1.57],
+			# [XZ, 0 = long side along X / 1.57 = along Z, GreekHouse type]
+			[Vector2(-12, -8), 0.0, "long"], [Vector2(-13, 5), 0.0, "cottage"], [Vector2(12, -9), 0.0, "tower"],
+			[Vector2(13, 6), 0.0, "cottage"], [Vector2(-4, -15), 1.57, "tower"], [Vector2(6, 15), 1.57, "cottage"],
 		],
 		"temple": Vector2(0, -12),
 		"forge": Vector2(10, 0),

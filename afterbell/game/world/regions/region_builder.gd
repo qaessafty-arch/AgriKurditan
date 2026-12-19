@@ -219,7 +219,9 @@ func _step_houses(from: int) -> void:
 		if _timber:
 			_timber_house(h, _houses_kit)
 		else:
-			_house(_kit, h[0], float(h[1]))
+			var type: String = h[2] if h.size() > 2 and h[2] is String else \
+				GreekHouse.type_for((data.houses as Array).find(h), int(data.seed))
+			_house(_kit, h[0], float(h[1]), type)
 
 
 func _step_village() -> void:
@@ -695,35 +697,70 @@ func _cyl_collider(center: Vector3, radius: float, height: float) -> void:
 	body.add_child(cs)
 
 
-## Whitewashed house with a tiled gable roof. yaw is 0 or PI/2.
-func _house(kit: MeshKit, at: Vector2, yaw: float) -> void:
+var house_types: Array = []   # the GreekHouse type of each house, in order
+
+
+## Aegean stone house modelled in Sculta (GreekHouse): the type the land's
+## data names (or the three in turn), its long side along X (yaw 0) or Z
+## (yaw PI/2) as the layout says, its door on the long side facing the
+## settlement centre.
+## Merged into the region's kit, so it adds no draw calls.
+func _house(kit: MeshKit, at: Vector2, yaw_hint: float, type: String) -> void:
+	house_types.append(type)
+	var t: Dictionary = GreekHouse.TYPES[type]
+	var fp: Vector2 = t.size
+	var sideways := absf(yaw_hint) > 0.1
+	var to: Vector2 = (data.settlement.center as Vector2) - at
+	var yaw := (PI * 0.5 if to.x >= 0.0 else -PI * 0.5) if sideways else (0.0 if to.y >= 0.0 else PI)
+	var height := float(t.eaves) + float(t.ridge)
+	var sz := Vector3(fp.y, height, fp.x) if sideways else Vector3(fp.x, height, fp.y)
 	var base := ground(at)
-	var rotated := absf(yaw) > 0.1
-	var sz := Vector3(5.0, 3.2, 6.5) if rotated else Vector3(6.5, 3.2, 5.0)
-	kit.block(&"plaster", base - Vector3(0, 0.6, 0), sz + Vector3(0, 0.6, 0), ["bottom"])
-	var o := base + Vector3(-sz.x * 0.5, sz.y, -sz.z * 0.5)
-	if rotated:
-		# MeshKit's gable runs along X; houses turned 90 degrees get a
-		# hipped (pyramid) roof instead.
-		kit.pyramid(&"roof", base + Vector3(0, sz.y, 0), maxf(sz.x, sz.z) * 0.55, 1.5)
-	else:
-		kit.gable_roof(&"roof", o, sz.x, sz.z, 1.5, 0.4, &"plaster")
-	# door on the face toward the settlement centre
-	var to := -Vector2(at).normalized()
-	var door_c := base + Vector3(to.x * (sz.x * 0.5 + 0.02), 0, to.y * (sz.z * 0.5 + 0.02))
-	if absf(to.x) * sz.z > absf(to.y) * sz.x:
-		door_c.z = base.z
-		kit.block(&"door", door_c, Vector3(0.08, 2.0, 1.1))
-	else:
-		door_c.x = base.x
-		kit.block(&"door", door_c, Vector3(1.1, 2.0, 0.08))
+	# the footprint's lowest corner sets the floor so no wall floats; the
+	# footing fills the slope below
+	for cx: float in [-0.5, 0.5]:
+		for cz: float in [-0.5, 0.5]:
+			base.y = minf(base.y, height_at(base.x + cx * sz.x, base.z + cz * sz.z))
+	var xf := Transform3D(Basis(Vector3.UP, yaw), base)
+	# an off-centre door goes on the side nearer the square: mirror the
+	# house when the model's door side points away from it
+	if float(t.door_x) != 0.0:
+		var door_side := xf.basis * Vector3(signf(float(t.door_x)), 0, 0)
+		if door_side.dot(Vector3(to.x, 0, to.y)) < 0.0:
+			xf.basis = xf.basis * Basis.from_scale(Vector3(-1, 1, 1))
+	GreekHouse.add(kit, type, xf)
 	_box_collider(base + Vector3(0, sz.y * 0.5, 0), sz)
-	_house_details(kit, base, sz, to, door_c)
-	var dn := (door_c - base) * Vector3(1, 0, 1)
-	dn = Vector3(signf(dn.x), 0, 0) if absf(dn.x) > absf(dn.z) else Vector3(0, 0, signf(dn.z))
+	for post: Vector2 in t.get("posts", []):
+		var pp := xf * Vector3(post.x, 0, post.y)
+		_box_collider(pp + Vector3(0, 1.3, 0), Vector3(0.2, 2.6, 0.2))
+	_footing(base, Vector3(sz.x, 0, sz.z))
+	var dn := xf.basis * Vector3(0, 0, 1)
+	var door_c := xf * Vector3(float(t.door_x), 0, fp.y * 0.5)
+	_house_props(kit, xf, fp, door_c, dn)
 	var outside := door_c + dn * 1.1
 	outside.y = height_at(outside.x, outside.z)
 	doors.append([at, outside])
+
+
+## Signs of life round a house, in materials the village already uses (no
+## draw calls of their own): amphorae by the door and a woodpile against
+## the gable wall.
+func _house_props(kit: MeshKit, xf: Transform3D, fp: Vector2, door_c: Vector3, dn: Vector3) -> void:
+	var side := Vector3(dn.z, 0, -dn.x)
+	for sgn: float in [-1.0, 1.0]:
+		var a := door_c + dn * 0.7 + side * sgn * 1.15
+		a.y = height_at(a.x, a.z)
+		kit.cylinder(&"roof", a, 0.16, 0.3, 0.45, 10, false)
+		kit.cylinder(&"roof", a + Vector3(0, 0.45, 0), 0.3, 0.12, 0.35, 10, false)
+		kit.cylinder(&"roof", a + Vector3(0, 0.8, 0), 0.1, 0.13, 0.12, 8)
+	# woodpile: split logs stacked against the gable end away from the door
+	var keep := kit.xform
+	kit.xform = xf
+	var gx := fp.x * 0.5 + 0.45
+	for row in 3:
+		for i in 4 - row:
+			var z := -fp.y * 0.25 + (float(i) - (3 - row) * 0.5) * 0.3
+			kit.block(&"wood", Vector3(gx, 0.14 + row * 0.24, z), Vector3(0.75, 0.22, 0.26))
+	kit.xform = keep
 
 
 ## Half-timbered house from the Medieval Village MegaKit (VillageHouse),
@@ -788,44 +825,6 @@ func _benches(kit: MeshKit) -> void:
 				kit.block(&"stone", c + side * sg, leg)
 			_box_collider(c + Vector3(0, 0.22, 0), sz)
 			benches.append([seat, face])
-
-
-## Stone plinth, a cornice, shuttered windows with sills and lintels on
-## the walls without the door, a step and a pair of amphorae at the door.
-## All in materials the houses already use, so it adds no draw calls.
-func _house_details(kit: MeshKit, base: Vector3, sz: Vector3, to: Vector2, door_c: Vector3) -> void:
-	kit.block(&"stone", base + Vector3(0, -0.35, 0), Vector3(sz.x + 0.18, 0.75, sz.z + 0.18), ["bottom"])
-	kit.block(&"stone", base + Vector3(0, sz.y - 0.12, 0), Vector3(sz.x + 0.12, 0.16, sz.z + 0.12))
-	var door_on_x := absf(door_c.x - base.x) > absf(door_c.z - base.z)
-	# One entry per wall: outward normal, wall half-width along it, wall length.
-	var walls := [
-		[Vector3(1, 0, 0), sz.x * 0.5, sz.z], [Vector3(-1, 0, 0), sz.x * 0.5, sz.z],
-		[Vector3(0, 0, 1), sz.z * 0.5, sz.x], [Vector3(0, 0, -1), sz.z * 0.5, sz.x],
-	]
-	var door_n := Vector3(signf(door_c.x - base.x), 0, 0) if door_on_x else Vector3(0, 0, signf(door_c.z - base.z))
-	for w: Array in walls:
-		var n: Vector3 = w[0]
-		var along := Vector3(n.z, 0, n.x).abs()
-		var count := 2 if float(w[2]) > 5.5 else 1
-		for i in count:
-			var off := 0.0 if count == 1 else (-1.0 if i == 0 else 1.0) * float(w[2]) * 0.25
-			if n == door_n and absf(off) < 1.2:
-				continue   # the door is in the middle of this wall
-			var c := base + n * (float(w[1]) + 0.04) + along * off + Vector3(0, 1.75, 0)
-			var flat := Vector3(along.x * 0.95 + n.x * 0.08, 1.05, along.z * 0.95 + n.z * 0.08)
-			kit.block(&"door", c, flat)
-			kit.block(&"stone", c + Vector3(0, -0.6, 0) + n * 0.06, Vector3(along.x * 1.2 + n.x * 0.2, 0.1, along.z * 1.2 + n.z * 0.2))
-			kit.block(&"stone", c + Vector3(0, 0.6, 0) + n * 0.04, Vector3(along.x * 1.15 + n.x * 0.14, 0.14, along.z * 1.15 + n.z * 0.14))
-	# Door step and amphorae beside it.
-	var dn := door_n
-	var side := Vector3(dn.z, 0, dn.x)
-	kit.block(&"stone", door_c + dn * 0.35 + Vector3(0, -0.05, 0), Vector3(side.abs().x * 1.6 + dn.abs().x * 0.7, 0.2, side.abs().z * 1.6 + dn.abs().z * 0.7))
-	for sgn: float in [-1.0, 1.0]:
-		var a := door_c + dn * 0.6 + side * sgn * 1.25
-		a.y = height_at(a.x, a.z)
-		kit.cylinder(&"roof", a, 0.16, 0.3, 0.45, 10, false)
-		kit.cylinder(&"roof", a + Vector3(0, 0.45, 0), 0.3, 0.12, 0.35, 10, false)
-		kit.cylinder(&"roof", a + Vector3(0, 0.8, 0), 0.1, 0.13, 0.12, 8)
 
 
 ## Cobbled paths from the village to every named area: a bent strip that

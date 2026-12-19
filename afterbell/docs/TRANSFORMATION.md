@@ -28,8 +28,8 @@ SDFGI, volumetric fog. Atmosphere uses height fog, sky light and glow.
 ## 2. Staged plan (small, tested stages)
 
 1. **Look: ground and air** (this stage): terrain broken up with large patches of lush and dry grass, bare earth and stony ground, slopes darkened and drier; a light daytime haze in the low ground; an Ultra preset (four shadow splits, longer shadows, 4x MSAA).
-2. **HUD redesign**: icon-only action cluster with one primary button, portrait and level badge, consistent icon family, no text labels, safe spacing on every aspect ratio.
-3. **Villages**: textured stone and timber houses instead of whitewashed boxes; inhabited details.
+2. **HUD redesign**: icon-only action cluster with one primary button, portrait and level badge, consistent icon family, no text labels, safe spacing on every aspect ratio (TESTED).
+3. **Villages**: textured stone and timber houses instead of whitewashed boxes; inhabited details (TESTED).
 4. **Forests and paths**: denser undergrowth, worn earth along roads, fallen logs, more tree kinds.
 5. **Combat feel**: per-swing trails tied to the blade, directional hit reactions, heavier enemy knockback.
 6. **Physics deaths**: physical-bone ragdolls for the hero and humanoid enemies where the rig allows.
@@ -139,6 +139,81 @@ text labels (it is a settings screen, not the round buttons).
 
 Missing assets: a painted hero portrait would read better than a render
 at 56 px; none is in the project.
+
+### Stage 3: villages
+
+Status: TESTED (automated); not yet VERIFIED on a phone.
+
+Scope: Greece and the Echo Realm, whose houses were whitewashed boxes.
+The timber lands (Ash, Frost) already use the Medieval Village kit and are
+unchanged.
+
+Implemented:
+- **Three Aegean stone house models**, made for this project in Sculta
+  (an open-source modelling engine; see Assets below). The scripts come
+  from `tools/models/greek_houses.py`, and `--build` re-exports the
+  `.glb` files. The three types:
+  - a cottage (6.5 × 5 m, chimney);
+  - a two-storey house (5.6 × 5 m) with a timber balcony over the door;
+  - a long house (7.6 × 4.6 m) with a timber pergola in front.
+
+  Each has rough stone walls with recessed door and window openings, corner
+  quoins, a plinth, stone sills and a door step, timber lintels and beam
+  ends, shutters, a door leaf, a gable roof of tile ridges with a ridge cap,
+  and a stone course between floors on the two-storey house. Every model
+  passes Sculta's strict watertight check. 1.6k to 2.5k triangles each.
+- **`GreekHouse`** (`world/regions/greek_house.gd`) loads each model once,
+  fixes its triangle winding against the normals, and merges it into the
+  region's MeshKit under a transform. The model's material names are roles
+  (stone, wood, roof, door, dark). They map onto each land's own materials,
+  so Greece gets textured limestone and terracotta, and the Echo Realm gets
+  its grey stone and indigo roofs, from the same models. The village stays
+  one surface per material: no draw calls are added.
+- **Placement** (`RegionBuilder._house`): the long side follows the layout
+  as before. The door goes on the long face nearer the square. The long
+  house is mirrored when its off-centre door would otherwise face away. The
+  floor is set by the lowest footprint corner, with a stone footing into
+  the slope. The collider covers the house up to the ridge, and the pergola
+  posts get their own small colliders. Greece names a type per house in
+  `region_data.gd`. Other lands take the three types in turn.
+- **Lived-in details** in existing materials: amphorae flank each door, and
+  a woodpile is stacked against a gable wall.
+
+Found while testing (fixed here): the first assignment put the long house
+at (-13, 5). It is 0.55 m longer than the box it replaced, and it pushed
+Kleon's evening walk to his bench into a detour
+(`test_zz_region:test_npcs_follow_their_schedules`). Greece now names the
+type of each house, and the long house stands at (-12, -8), where nothing
+crosses its pergola.
+
+Tests: `test_zz_greek_houses` (7):
+- every type loads with all five material roles, within a triangle budget;
+- each model stands on the ground at its stated size, with the door leaf on
+  the +Z face;
+- the end walls face outward;
+- the Greek village is one surface per material, with textured stone and
+  timber;
+- every door in Greece and the Echo Realm faces the square;
+- each village uses all three types;
+- every long house has two solid pergola posts.
+
+Full suite: 411 tests, 0 failed.
+
+Screenshots (Xvfb, OpenGL fallback renderer, 1560×720):
+`docs/master/shots/s3_village_greece.png` and `s3_village_echo.png`.
+
+Limits: not seen on a phone yet. The houses have no interiors (the doors
+are where villagers go in and out, as before). The stone uses the land's
+world-planar limestone texture, so courses do not line up with the quoins.
+Only three types exist, so a larger village would repeat them.
+
+Assets: the models are original to this project. Sculta 0.4.7 (npm
+`sculta-3d`, GPL-3.0-or-later) was used as a build tool on the
+development machine. It is not part of the game or the repository. It is
+recorded in `ASSETS.md` and the in-game credits.
+
+Missing assets: none for this stage. A hand-painted or scanned stone
+trim set would let courses follow the walls.
 
 ---
 
@@ -413,8 +488,9 @@ Nothing is VERIFIED by real play yet: that needs the owner on a phone.
 
 1. **Audit and identity**: this audit is done. A one-page style guide for
    the 12 territories is still to write.
-2. **Kingdom of Ash benchmark**: richer village dressing (textured houses,
-   Stage 3), worn paths and denser forest (Stage 4), more NPC routines.
+2. **Kingdom of Ash benchmark**: textured stone houses in Greece and the
+   Echo Realm are done (Stage 3, TESTED); worn paths and denser forest
+   (Stage 4) and more NPC routines remain.
 3. **Character and combat**: directional hit reactions, blade-bound trails,
    ragdolls where rigs allow (Stage 5–6); turn-in-place clips.
 4. **Living ecosystem**: the exemplars:
