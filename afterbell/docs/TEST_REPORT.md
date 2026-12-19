@@ -270,6 +270,28 @@ is the point of this phase. An earlier run with one warp per 6 s refused
 one of them and failed the box-throw checks on both sides; the budget of
 3 fixed that.
 
+## The Rojan map, Stage 5b: dense grass (2026-12-19)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 543 tests, 0 failed (280 s) |
+| Story co-op smoke (`tools/net_smoke.sh`) | host and client: 0 failed |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`) | 26 checks; host and client: 0 failed |
+
+New tests, `test_zz_rojan_grass` (4):
+- Grass grows round the player on an open meadow (over 1,500 clumps;
+  about 9,400 measured), inside its reach and its triangle budget.
+- Grown round every place, no clump stands on a road, a place's
+  levelled ground, within 8 m of the river or inside a building's or
+  camp's clear ring.
+- Cells left behind are dropped, new ground gets cells, and the same
+  ground grows the same number of clumps on return.
+- A clump is 14 blades of five triangles, knee-low.
+
+Not tested by the suite: how the grass looks (checked by screenshots
+only) and its cost on a real phone (measured in a software renderer: +15
+draw calls, about +310,000 triangles drawn in the meadow view).
+
 ## The Rojan map, Stage 4: co-op, PvP and PvE (2026-12-19)
 
 Status: **TESTED** with two game processes on one machine. Not played,

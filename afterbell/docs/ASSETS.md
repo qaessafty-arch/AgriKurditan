@@ -126,7 +126,7 @@ a phone.
 | Military vehicles (pickup, Humvee-type) | None | The drivable car is modelled in code. No realistic CC0 military vehicle on GitHub |
 | Kurdish stone houses, base buildings, the stronghold | Done (Stage 5a): houses built in code from Poly Haven stone, plaster, mud and block scans; the fort is Poly Haven's modular fort | No CC0 Kurdish house model exists; interiors are empty and doors do not open |
 | House interiors, opening doors | None | Stage 5b or later |
-| Dense near grass (a meadow seen blade by blade) | Partial: scanned grass clumps at about 1 per 10 m² near the player | Each scanned clump is ~1,000 triangles; a dense meadow needs a cheap grass-card or shader-grass system (Stage 5). The ground texture carries the meadow meanwhile |
+| Dense near grass (a meadow seen blade by blade) | Done (Stage 5b): `RojanGrass`, blades built in code (no external asset), within 30 m of the player; the scanned clumps stay as accents | No photo texture on the blades: no realistic, licence-clear CC0 grass-card atlas found |
 | River water | Done (Stage 5b): a shallow stream drawn over the valley floor, ripples from a noise texture | No channel is carved, so it reads as a stream, not a deep river |
 | A Rojan minimap | Done (Stage 5b): `RojanMinimap`, the land baked from the terrain | - |
 | Rifle and scope | Done: the Poly Haven rifle, baked to 10k triangles (`tools/bake_rojan_lods.gd -- --only=weapons`); the scope's eyepiece is drawn in code | - |

@@ -278,6 +278,13 @@ Status: **TESTED**. Details and decisions: `ROJAN.md`.
 - Water along the river (a shallow stream, no carved channel).
 - A Rojan corner map in the HUD's minimap slot.
 
+## Rojan map, Stage 5b: dense grass
+
+Status: **TESTED**. Details: `ROJAN.md`.
+
+- Grass blades within 30 m of the player (22 m on a phone), meadows
+  only.
+
 ## Decisions taken without the owner
 
 The owner said "do everything by yourself" after the audit. These calls
