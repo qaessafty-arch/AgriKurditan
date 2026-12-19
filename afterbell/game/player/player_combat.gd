@@ -237,7 +237,7 @@ func _begin(a: Dictionary, kind: String, idx: int) -> void:
 	_t = 0.0
 	_hit_done = false
 	var spd := _attack_speed()
-	var cands := candidates_for(get_tree(), &"player")
+	var cands := candidates_for(get_tree(), player.team if player else &"player")
 	var facing := player.facing
 	if lock_target and is_instance_valid(lock_target):
 		var to := lock_target.global_position - player.global_position
@@ -277,7 +277,7 @@ func _resolve_hit() -> void:
 	var fx_parent: Node = get_tree().current_scene if get_tree().current_scene else player.get_parent()
 	if wid != "" and (trail == null or not trail.active):
 		_draw_slash(a, fx_parent)   # no blade to follow: the drawn arc
-	var cands := candidates_for(get_tree(), &"player")
+	var cands := candidates_for(get_tree(), player.team if player else &"player")
 	var hits := CombatResolver.radius_targets(origin, a.reach, cands) if a.get("plunge", false) \
 		else CombatResolver.cone_targets(origin, _aim, a.reach, a.arc, cands)
 	if a.get("plunge", false):
@@ -363,7 +363,7 @@ func _draw_slash(a: Dictionary, parent: Node) -> void:
 func _chain_lightning(struck: Array[Node3D], parent: Node, a: Dictionary) -> void:
 	var from := struck[0]
 	var jumps := 0
-	for c: Dictionary in candidates_for(get_tree(), &"player"):
+	for c: Dictionary in candidates_for(get_tree(), player.team if player else &"player"):
 		var n := c.id as Node3D
 		if n in struck or n.global_position.distance_to(from.global_position) > 6.0:
 			continue
@@ -526,7 +526,7 @@ func toggle_lock(view_dir: Vector3) -> void:
 	if lock_target:
 		set_lock(null)
 		return
-	var cands := candidates_for(get_tree(), &"player")
+	var cands := candidates_for(get_tree(), player.team if player else &"player")
 	var i := CombatResolver.pick_lock_target(player.global_position, view_dir, LOCK_RANGE, cands)
 	if i >= 0:
 		set_lock(cands[i].id)

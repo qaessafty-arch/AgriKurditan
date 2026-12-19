@@ -27,6 +27,9 @@ const LAYERS := {
 ## layers read for colour only
 const COLOUR_ONLY := ["high", "snow"]
 const SPAWN := "peshmerga_base"
+## Where each side starts and wakes (Stage 4: in co-op a player can take
+## the Varn Militia's side).
+const HOMES := {"peshmerga": "peshmerga_base", "militia": "militia_stronghold"}
 const CAMERA_FAR := 6000.0
 
 var terrain: RojanTerrain
@@ -48,6 +51,10 @@ var river: RojanRiver
 var minimap: RojanMinimap
 var scope_view: RojanScope
 var _down := false
+## The side this player fights for: Peshmerga alone; in co-op, the one
+## chosen in the co-op menu (Net.profile.side).
+var my_side := "peshmerga"
+var net: RojanNet
 
 
 func _ready() -> void:
@@ -56,7 +63,8 @@ func _ready() -> void:
 	terrain = RojanTerrain.new()
 	_make_sky()
 
-	var start := terrain.place_point(SPAWN)
+	my_side = Net.side_of(Net.my_id()) if Net.active() else "peshmerga"
+	var start := terrain.place_point(home())
 	chunks = RojanChunks.new().setup(terrain, terrain_material(terrain))
 	add_child(chunks)
 	chunks.build_all_now(start)
@@ -94,6 +102,8 @@ func _ready() -> void:
 	player = Player.new()
 	player.name = "Player"
 	player.add_to_group("player")
+	player.team = RojanSoldier.TEAMS[my_side]
+	player.add_to_group(RojanSoldier.FIGHTERS)
 	add_child(player)
 	var at := start + Vector3(0, 0.3, 18.0)
 	at.y = terrain.height(at.x, at.z) + 0.3
@@ -150,12 +160,20 @@ func _ready() -> void:
 	_park_car(start)
 	chunks.focus = player
 	scatter.focus = player
-	hud.toast("Rojan: %s" % RojanTerrain.PLACES[SPAWN].name, 3.0)
+	hud.toast("Rojan: %s" % RojanTerrain.PLACES[home()].name, 3.0)
 	_man_towers.call_deferred()
+	if Net.active():
+		net = RojanNet.new()
+		net.setup(self)
+		add_child(net)
 
 
 ## The stronghold's snipers climb the fort's towers once its walls are in
 ## the physics world.
+func home() -> String:
+	return HOMES.get(my_side, SPAWN)
+
+
 func _man_towers() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -282,9 +300,15 @@ func _park_car(start: Vector3) -> void:
 
 
 func _update_objective() -> void:
-	var left := forces.alive("militia")
-	var war := "Rojan is quiet. The Varn Militia are gone." if left == 0 else \
-			"Varn Militia ground lies to the north-east: %d fighters left. Lock-on (Tab) works the rifle's scope." % left
+	var war := ""
+	if my_side == "militia":
+		var pl := forces.alive("peshmerga")
+		war = "The Peshmerga are gone from Rojan." if pl == 0 else \
+				"You hold the Varn Stronghold. Peshmerga ground lies to the south-west: %d fighters left. Lock-on (Tab) works the rifle's scope." % pl
+	else:
+		var left := forces.alive("militia")
+		war = "Rojan is quiet. The Varn Militia are gone." if left == 0 else \
+				"Varn Militia ground lies to the north-east: %d fighters left. Lock-on (Tab) works the rifle's scope." % left
 	var hunt := wildlife.summary() if wildlife else ""
 	hud.objective_label.text = war + ("\n" + hunt if hunt != "" else "")
 
@@ -297,9 +321,9 @@ func _on_player_downed() -> void:
 	player.input_enabled = false
 	player.firearm.set_scoped(false)
 	hud.release_all()
-	hud.toast("You are carried back to the Forward Base", 2.5)
+	hud.toast("You are carried back to the %s" % RojanTerrain.PLACES[home()].name.trim_prefix("Peshmerga "), 2.5)
 	await get_tree().create_timer(2.2, true, false, true).timeout
-	var at := terrain.place_point(SPAWN) + Vector3(0, 0, 18.0)
+	var at := terrain.place_point(home()) + Vector3(0, 0, 18.0)
 	at.y = terrain.height(at.x, at.z) + 0.3
 	chunks.build_all_now(at)
 	scatter.build_all_now(at)

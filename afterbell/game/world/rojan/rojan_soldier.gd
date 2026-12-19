@@ -17,6 +17,8 @@ extends CharacterBody3D
 
 signal died(soldier: RojanSoldier)
 signal spotted(soldier: RojanSoldier, target: Node3D)
+## A round left the muzzle (the co-op host sends it on to the clients).
+signal fired(soldier: RojanSoldier, from: Vector3, to: Vector3)
 
 enum State { IDLE, PATROL, ALERT, FIGHT, DEAD }
 
@@ -52,6 +54,12 @@ const THINK := 0.25
 
 ## The terrain soldiers stand on and see over; set by the scene.
 static var terrain: RojanTerrain
+## Co-op (Stage 4): on a client, every soldier is a puppet of the host's.
+## A hit on a puppet goes through this hook to the host (RojanNet); with
+## no hook it is refused.
+static var net_hit_hook: Callable
+## The group of players (this machine's and the others') on the map.
+const FIGHTERS := &"rojan_fighter"
 
 var side := "militia"
 var role := "rifleman"
@@ -91,6 +99,10 @@ var _alert_t := 0.0
 var _patrol_i := 0
 var _hv := Vector3.ZERO
 var _glint: MeshInstance3D
+var puppet := false           ## co-op client: moved by the host's snapshots
+var _net_to := Vector3.INF
+var _net_yaw := 0.0
+var _net_aim := false
 
 
 ## Configure before adding to the tree.
@@ -179,6 +191,8 @@ func aim_point() -> Vector3:
 func take_hit(hit: Hit) -> bool:
 	if state == State.DEAD:
 		return false
+	if puppet:
+		return net_hit_hook.is_valid() and bool(net_hit_hook.call(self, hit))
 	health = maxf(0.0, health - hit.amount)
 	Events.damage_number.emit(hit.point, hit.amount, hit.crit, Color(1.0, 0.85, 0.4) if hit.crit else Color.WHITE)
 	if hit.source and is_instance_valid(hit.source) and _hostile(hit.source):
@@ -218,8 +232,8 @@ func _learn(who: Node3D, at: Vector3, sure: bool) -> void:
 
 
 func _hostile(n: Node3D) -> bool:
-	if n is RojanSoldier:
-		return (n as RojanSoldier).team != team
+	if n is RojanSoldier or n.is_in_group(FIGHTERS):
+		return n.get(&"team") != team
 	return team == &"enemy" and n.is_in_group(&"player")
 
 
@@ -228,10 +242,17 @@ func _hostile(n: Node3D) -> bool:
 ## Everyone this soldier would fight that is alive and awake.
 func _foes() -> Array[Node3D]:
 	var out: Array[Node3D] = []
-	if team == &"enemy":
+	# the players on the other side: this machine's and, on the co-op
+	# host, the others' (RemotePlayer). Outside Rojan's scene nobody is in
+	# the group, so the lone player counts as Peshmerga.
+	var fighters := get_tree().get_nodes_in_group(FIGHTERS)
+	if fighters.is_empty() and team == &"enemy":
 		var p := get_tree().get_first_node_in_group(&"player") as Node3D
 		if p and p.call(&"is_alive"):
 			out.append(p)
+	for f: Node in fighters:
+		if f.get(&"team") != team and f.call(&"is_alive") and (f as Node3D).is_inside_tree():
+			out.append(f as Node3D)
 	for s: Node in get_tree().get_nodes_in_group(&"rojan_soldier"):
 		var o := s as RojanSoldier
 		if o.team != team and o.is_alive() and o.can_process():
@@ -291,6 +312,9 @@ func _point_of(who: Node3D) -> Vector3:
 
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
+		return
+	if puppet:
+		_puppet_step(delta)
 		return
 	_think -= delta
 	if _think <= 0.0:
@@ -432,7 +456,6 @@ func _fire(at: Vector3) -> void:
 	var picked := Firearm.pick(muzzle, dir, max_d, _foes(), 0.42, 1.0 if role == "rifleman" else 1.1)
 	if not picked.is_empty() and not clear_terrain(muzzle, picked.point):
 		picked = {}
-	var fx := get_parent()
 	if not picked.is_empty():
 		end = picked.point
 		var tgt := picked.node as Node3D
@@ -442,16 +465,75 @@ func _fire(at: Vector3) -> void:
 		tgt.call(&"take_hit", hit)
 	elif not wall.is_empty():
 		end = wall.position
-	VFX.streak(fx, muzzle + dir * 0.4, end, Color(1.0, 0.9, 0.7), 0.05)
-	Sfx.play_at(&"gun_shot", muzzle, -2.0 if role == "sniper" else -5.0, rng.randf_range(0.7, 0.8) if role == "sniper" else rng.randf_range(0.9, 1.0))
-	if animator:
-		animator.play_upper(&"Pistol_Shoot", 1.6)
+	_shot_fx(muzzle, end)
+	fired.emit(self, muzzle, end)
 	var heard := 300.0 if role == "sniper" else 200.0
 	for s: Node in get_tree().get_nodes_in_group(&"rojan_ears"):
 		if s != self:
 			s.call(&"heard_shot", self, muzzle, heard)
 	if ammo <= 0:
 		_reload = float(_rl.reload)
+
+
+## The tracer, the report and the recoil of one round (also drawn by a
+## co-op client's puppet when the host's soldier fires).
+func _shot_fx(muzzle: Vector3, end: Vector3) -> void:
+	VFX.streak(get_parent(), muzzle + (end - muzzle).normalized() * 0.4, end, Color(1.0, 0.9, 0.7), 0.05)
+	Sfx.play_at(&"gun_shot", muzzle, -2.0 if role == "sniper" else -5.0, rng.randf_range(0.7, 0.8) if role == "sniper" else rng.randf_range(0.9, 1.0))
+	if animator:
+		animator.play_upper(&"Pistol_Shoot", 1.6)
+
+
+# --- co-op puppet -----------------------------------------------------
+
+## Client: the host's latest word on this soldier.
+func net_apply(pos: Vector3, yaw: float, p_health: float, flags: int) -> void:
+	if state == State.DEAD:
+		return
+	if not pos.is_finite():
+		return
+	if _net_to == Vector3.INF or pos.distance_to(global_position) > 30.0:
+		global_position = pos
+	_net_to = pos
+	_net_yaw = yaw
+	health = clampf(p_health, 0.0, 1.0) * max_health
+	_net_aim = (flags & 4) != 0
+	var low := (flags & 1) != 0
+	if low != crouching:
+		_set_crouch(low)
+	if (flags & 2) != 0:
+		var h := Hit.make(0.0, Hit.Kind.LIGHT, null, Vector3(sin(yaw), 0.0, cos(yaw)) * -2.0)
+		_die(h)
+
+
+## Client: the host's soldier fired; draw it.
+func net_fire(from: Vector3, to: Vector3) -> void:
+	if state != State.DEAD:
+		_shot_fx(from, to)
+
+
+func _puppet_step(delta: float) -> void:
+	if _net_to == Vector3.INF:
+		return
+	var before := global_position
+	global_position = global_position.lerp(_net_to, clampf(delta * 10.0, 0.0, 1.0))
+	facing = Vector3(sin(_net_yaw), 0.0, cos(_net_yaw))
+	var v := (global_position - before) / maxf(delta, 0.001)
+	velocity = Vector3(v.x, 0.0, v.z)
+	if model:
+		model.rotation.y = lerp_angle(model.rotation.y, _net_yaw, clampf(delta * 10.0, 0.0, 1.0))
+	if animator:
+		animator.update_locomotion(velocity.length(), true, 0.0)
+	_update_glint()
+
+
+## The host's state for the clients: x, y, z, yaw, health share, flags
+## (1 crouching, 2 dead, 4 a sniper aiming: its scope glints).
+func net_state() -> PackedFloat32Array:
+	var aiming := _glint != null and state == State.FIGHT and unseen <= 0.0 and _seen_for >= float(_lv.react)
+	var f := (1 if crouching else 0) | (2 if state == State.DEAD else 0) | (4 if aiming else 0)
+	return PackedFloat32Array([global_position.x, global_position.y, global_position.z,
+		atan2(facing.x, facing.z), health_fraction(), float(f)])
 
 
 func _calm() -> void:
@@ -527,7 +609,7 @@ func _make_glint() -> void:
 func _update_glint() -> void:
 	if _glint == null:
 		return
-	var aiming := state == State.FIGHT and unseen <= 0.0 and _seen_for >= float(_lv.react)
+	var aiming := _net_aim if puppet else (state == State.FIGHT and unseen <= 0.0 and _seen_for >= float(_lv.react))
 	_glint.visible = aiming and fmod(Time.get_ticks_msec() / 1000.0, 1.4) < 0.9
 	_glint.position = Vector3.UP * 1.08 + facing * 0.45
 

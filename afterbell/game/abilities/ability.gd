@@ -84,7 +84,7 @@ static func power_mult() -> float:
 
 ## Living enemies as combat candidates (see PlayerCombat.candidates_for).
 func enemies() -> Array:
-	return PlayerCombat.candidates_for(get_tree(), &"player")
+	return PlayerCombat.candidates_for(get_tree(), player.team if player else &"player")
 
 
 func fx_parent() -> Node:

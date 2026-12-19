@@ -114,7 +114,7 @@ func shoot() -> Dictionary:
 		player.facing = flat.normalized()
 	var reach := float(gun.def().range)
 	var wall := _wall_distance(muzzle, dir, reach)
-	var cands := PlayerCombat.candidates_for(get_tree(), &"player").filter(
+	var cands := PlayerCombat.candidates_for(get_tree(), player.team if player else &"player").filter(
 		func(c: Dictionary) -> bool: return not c.get("prop", false))
 	var nodes: Array = cands.map(func(c: Dictionary) -> Node3D: return c.id as Node3D)
 	var picked := Firearm.pick(muzzle, dir, minf(reach, wall), nodes)
@@ -160,7 +160,7 @@ func aim_direction(muzzle: Vector3) -> Vector3:
 	else:
 		var assist: float = Settings.get_value("gameplay/aim_assist")
 		if assist > 0.01:
-			var cands := PlayerCombat.candidates_for(get_tree(), &"player").filter(
+			var cands := PlayerCombat.candidates_for(get_tree(), player.team if player else &"player").filter(
 				func(c: Dictionary) -> bool: return not c.get("prop", false))
 			var hits := CombatResolver.cone_targets(player.global_position, player.facing, AIM_RANGE, AIM_ARC * assist, cands)
 			if not hits.is_empty():

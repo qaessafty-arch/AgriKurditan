@@ -15,6 +15,8 @@ var _status: Label
 var _host_info: Label
 var _looks: Array[UIButton] = []
 var _start: UIButton
+var _start_rojan: UIButton
+var _sides: Array[UIButton] = []
 
 
 func _ready() -> void:
@@ -63,6 +65,23 @@ func _ready() -> void:
 		_looks.append(b)
 	_pick_look(int(Net.profile.outfit))
 
+	# Rojan (docs/ROJAN.md, Stage 4): the side taken on the Rojan map
+	box.add_child(UITheme.label("YOUR SIDE ON THE ROJAN MAP", UITheme.FONT_SMALL, UITheme.CYAN))
+	var sides := HBoxContainer.new()
+	sides.add_theme_constant_override("separation", 8)
+	box.add_child(sides)
+	for side: String in Net.SIDES:
+		var b := UIButton.new("Peshmerga" if side == "peshmerga" else "Varn Militia")
+		b.custom_minimum_size = Vector2(180, 56)
+		b.pressed.connect(_pick_side.bind(side))
+		sides.add_child(b)
+		_sides.append(b)
+	_pick_side(Net.clean_side(Net.profile.side))
+	var side_note := UITheme.label("Peshmerga and Varn players fight each other there, and each side's soldiers fight the other side. No friendly fire.",
+		UITheme.FONT_SMALL, UITheme.MUTED)
+	side_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(side_note)
+
 	box.add_child(UITheme.label("HOST WORLD", UITheme.FONT_SMALL, UITheme.CYAN))
 	var host_row := HBoxContainer.new()
 	host_row.add_theme_constant_override("separation", 10)
@@ -74,8 +93,14 @@ func _ready() -> void:
 	_start = UIButton.new("Enter World")
 	_start.custom_minimum_size = Vector2(220, 64)
 	_start.visible = false
+	_start_rojan.visible = false
 	_start.pressed.connect(_enter_hosted)
 	host_row.add_child(_start)
+	_start_rojan = UIButton.new("Enter Rojan")
+	_start_rojan.custom_minimum_size = Vector2(220, 64)
+	_start_rojan.visible = false
+	_start_rojan.pressed.connect(_enter_rojan)
+	host_row.add_child(_start_rojan)
 	_host_info = UITheme.label("", UITheme.FONT_BODY, UITheme.CREAM)
 	_host_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_host_info.visible = false
@@ -120,6 +145,12 @@ func _pick_look(i: int) -> void:
 		_looks[j].modulate = Color.WHITE if j == i else Color(1, 1, 1, 0.5)
 
 
+func _pick_side(side: String) -> void:
+	Net.set_side(side)
+	for j in _sides.size():
+		_sides[j].modulate = Color.WHITE if Net.SIDES[j] == Net.profile.side else Color(1, 1, 1, 0.5)
+
+
 func _on_status(t: String) -> void:
 	if is_instance_valid(_status):
 		_status.text = t
@@ -133,6 +164,7 @@ func _on_host() -> void:
 		Net.join_code(), Net.local_address(), Net.PORT]
 	_host_info.visible = true
 	_start.visible = true
+	_start_rojan.visible = true
 	_start.grab_focus()
 
 
@@ -141,6 +173,12 @@ func _enter_hosted() -> void:
 	Net.region_id = rid
 	Region.region_override = rid
 	SceneLoader.go(Region.SCENE_PATH)
+
+
+## Host: the session goes to the Rojan map; friends follow (RojanNet).
+func _enter_rojan() -> void:
+	Net.region_id = Net.ROJAN
+	SceneLoader.go(Rojan.SCENE_PATH)
 
 
 func _on_join() -> void:
