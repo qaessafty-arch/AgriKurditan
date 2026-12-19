@@ -21,8 +21,17 @@ func _ready() -> void:
 	player = get_parent() as Player
 
 
+## Energy this use costs, after mastery (Phase 6).
+func cost() -> float:
+	return energy_cost * _mastery()
+
+
+func _mastery() -> float:
+	return Mastery.factor(Campaign.world.flags, String(ability_id))
+
+
 func can_use() -> bool:
-	return unlocked and cooldown_left <= 0.0 and player != null and player.stats.can_spend_energy(energy_cost) and player.input_enabled
+	return unlocked and cooldown_left <= 0.0 and player != null and player.stats.can_spend_energy(cost()) and player.input_enabled
 
 
 func try_activate() -> bool:
@@ -32,12 +41,17 @@ func try_activate() -> bool:
 		return _fail("busy")
 	if cooldown_left > 0.0:
 		return _fail("cooldown")
-	if not player.stats.can_spend_energy(energy_cost):
+	var c := cost()
+	if not player.stats.can_spend_energy(c):
 		return _fail("energy")
 	if not _activate():
 		return false
-	player.stats.spend_energy(energy_cost)
-	cooldown_left = 0.0 if Cheats.no_cooldown else cooldown * (1.0 - clampf(Campaign.stat("cooldown"), 0.0, 0.5)) * float(ArtStyle.rule("cooldown"))
+	player.stats.spend_energy(c)
+	cooldown_left = 0.0 if Cheats.no_cooldown else cooldown * _mastery() * (1.0 - clampf(Campaign.stat("cooldown"), 0.0, 0.5)) * float(ArtStyle.rule("cooldown"))
+	var up := Mastery.record(Campaign.world.flags, String(ability_id))
+	if up > 0:
+		var nm := display_name if display_name != "" else str(Arsenal.power(String(ability_id)).get("name", ability_id))
+		Events.toast_requested.emit("%s mastery %s" % [nm, Mastery.NUMERALS[up]])
 	activated.emit()
 	_report()
 	return true
