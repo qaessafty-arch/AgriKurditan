@@ -1,0 +1,12 @@
+Rock 07
+by Jenelle van Heerden
+https://polyhaven.com/a/rock_07
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-models-nature-5 (its LICENSE checked: CC0 1.0).
+Used for: scatter: rocks
+Resolution: 1k
+Files:
+  rock_07.bin  sha256 e4a532a6d6cf4a08c288f501b790f32cba0528136a29959ce774c3cd39369e7e  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_07/rock_07.bin
+  rock_07_1k.gltf  sha256 efcc2dcaa133ff8ad5c865dc2135772e8f5dbc83fa38db2ee2cf25382436b6e6  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_07/rock_07_1k.gltf
+  textures/rock_07_arm_1k.jpg  sha256 1ed76e9a8542c76bdc6b7b018720ae1f52cd75d9f5ae719f613de3f5032cf4da  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_arm_1k.jpg
+  textures/rock_07_diff_1k.jpg  sha256 8ff1965aa1664cc4abcc0131c44ee2b97ab14d6e131d7a51429ff261eeb101c8  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_diff_1k.jpg
+  textures/rock_07_nor_gl_1k.jpg  sha256 57cb2210951aeb376164fce5f7c65f03e5599def04873b56cad0f173c275d78d  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_nor_gl_1k.jpg

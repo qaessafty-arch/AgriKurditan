@@ -1,0 +1,1 @@
+modular_chainlink_fence_game.res: 11856 triangles (from 89232 in the scan), 26 surfaces, size (8.115002, 2.522913, 2.149153) m

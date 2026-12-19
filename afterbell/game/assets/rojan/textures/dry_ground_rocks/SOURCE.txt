@@ -1,0 +1,10 @@
+Dry Ground Rocks
+by Rob Tuytel
+https://polyhaven.com/a/dry_ground_rocks
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-2 (its LICENSE checked: CC0 1.0).
+Used for: terrain: stony dry ground on slopes
+Resolution: 1k
+Files:
+  dry_ground_rocks_arm_1k.jpg  sha256 84f9311dad3a6d0778c738298121c049be7e62e3ec7f15aa14c8cad7ff56e3f3  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_arm_1k.jpg
+  dry_ground_rocks_diff_1k.jpg  sha256 491ac5be54859171730c620ad768a615f600b81ce00d83bbeab8a7aed7b199d8  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_diff_1k.jpg
+  dry_ground_rocks_nor_gl_1k.jpg  sha256 0bba49a710d0d1f7497ac7c72db2f0ed622ed07397539ce2d5ba756bf5fb3051  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_nor_gl_1k.jpg

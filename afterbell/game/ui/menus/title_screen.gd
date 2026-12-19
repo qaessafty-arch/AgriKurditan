@@ -55,6 +55,7 @@ static func menu_items(has_save: bool, has_chapters := false) -> Array[String]:
 	items.append("new")
 	if has_chapters:
 		items.append("chapters")
+	items.append("rojan")      # the Rojan map, its own mode (docs/ROJAN.md)
 	items.append("coop")
 	items.append("settings")
 	items.append("credits")
@@ -291,6 +292,8 @@ func _build_menu() -> void:
 				_add(UIButton.new("New Game", kind), _on_new)
 			"chapters":
 				_add(UIButton.new("Chapters"), _open_chapters)
+			"rojan":
+				_add(UIButton.new("Rojan"), func() -> void: SceneLoader.go(Rojan.SCENE_PATH, "Rojan"))
 			"coop":
 				_add(UIButton.new("Online Co-op"), func() -> void: _show(_coop))
 			"settings":

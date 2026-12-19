@@ -32,6 +32,62 @@ references only. No pixels or models from them are in the game.
 
 ---
 
+## Rojan map assets (2026-12-19, `game/assets/rojan`)
+
+All from **Poly Haven** (photo-scanned, CC0 1.0), fetched from the
+`zuujis-cc0` mirrors on GitHub by `tools/assets/fetch_rojan.py`. For each
+mirror the repository's own `LICENSE` was read and is the CC0 1.0 text,
+and its `.mirror.json` names Poly Haven and its licence page. Every file
+matches the SHA-256 in the mirror's `MANIFEST.tsv`, and each asset's
+folder has a `SOURCE.txt` with its page, authors and the original
+download address of each file. The list of assets is
+`tools/assets/rojan_assets.json`. Heavy scans are baked to game meshes
+with LODs by `game/tools/bake_rojan_lods.gd` (counts in each `BAKE.txt`).
+
+| Asset | Authors | Mirror | Used for |
+|---|---|---|---|
+| Rocky Terrain 02 (texture) | Amal Kumar | polyhaven-textures-ground-and-terrain-4 | ground: green meadow with pebbles |
+| Sparse Grass (texture) | Amal Kumar | polyhaven-textures-ground-and-terrain-5 | ground: brown sparse grass in patches |
+| Withered Grass (texture) | Charlotte Baglioni | polyhaven-textures-ground-and-terrain-5 | ground: high pastures |
+| Dry Ground Rocks (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-2 | ground: stony slopes |
+| Cliff Side (texture) | Dario Barresi, James Ray Cock, Jenelle van Heerden | polyhaven-textures-stone | ground: cliffs |
+| Snow 02 (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-5 | ground: snow on the peaks |
+| Stony Dirt Path (texture) | eye-candy.xyz | polyhaven-textures-ground-and-terrain-5 | roads and levelled places |
+| Boulder 01 | Rico Cilliers | polyhaven-models-nature | scatter: boulders |
+| Namaqualand Boulder 02 | Greg Zaal, Rico Cilliers | polyhaven-models-nature-3 | scatter: boulders |
+| Namaqualand Boulder 04 | Jenelle van Heerden | polyhaven-models-nature-3 | scatter: boulders |
+| Rock 07, Rock 09 | Jenelle van Heerden | polyhaven-models-nature-5 | scatter: stones |
+| Rock Face 01 | Dario Barresi | polyhaven-models-nature-5 | scatter: outcrops on steep ground |
+| Shrub 01 | Rico Cilliers | polyhaven-models-nature-5 | scatter: low herbs (waits for its alpha map) |
+| Shrub 02, Shrub 04 | Rico Cilliers | polyhaven-models-nature-5 | scatter: bushes (wait for their alpha maps) |
+| Grass Medium 01 | Rico Cilliers, Rob Tuytel | polyhaven-models-nature-2 | scatter: grass clumps (waits for its alpha map) |
+| Tree Stump 01 | Rob Tuytel | polyhaven-models-nature-5 | scatter: stumps |
+| Dead Tree Trunk | Rob Tuytel | polyhaven-models-nature | scatter: fallen trunks |
+| Modular Chainlink Fence | Amal Kumar, James Ray Cock | polyhaven-models-architecture | the base fence (wire alpha derived from its brightness, `tools/assets/derive_alpha.py`) |
+| Covered Car | MP | polyhaven-models-vehicles-and-transport | set dressing at the base |
+| Bolt Action Rifle 7.62 | Mateusz Sadek | polyhaven-models-weapons | fetched for the sniper rifle (Stage 2); not yet used |
+| Service Pistol | Mateusz Sadek | polyhaven-models-weapons | fetched for the sidearm (Stage 2); not yet used |
+
+Rejected: `fir_tree_01` (465 MB of geometry at 1k) and
+`pine_sapling_medium` (256 MB). Both are film-quality scans, far beyond
+a phone.
+
+### Rojan asset gaps (not done, not pretended)
+
+| Needed | State | Why it is missing |
+|---|---|---|
+| Alpha maps for grass and shrub leaves | **Blocked**: the mirrors ship JPEG only. `fetch_rojan.py --alpha` fetches the PNGs from Poly Haven itself, which this build machine cannot reach yet | Until then the scatter leaves those plants out rather than draw leaf squares |
+| Game-ready realistic trees (oak, pine, poplar, walnut) | None | Poly Haven's trees are film scans (see Rejected). No game-ready realistic CC0 tree set was found on GitHub |
+| Soldiers: Peshmerga and militia, with uniforms and gear | None | No realistic CC0 human or soldier models on GitHub. The player is still the stylised hero |
+| Realistic wildlife (goat, boar, wolf, birds) | None realistic | Only the stylised Quaternius wolf and eagle exist (story mode) |
+| Military vehicles (pickup, Humvee-type) | None | The drivable car is modelled in code. No realistic CC0 military vehicle on GitHub |
+| Kurdish stone houses, base buildings, the stronghold | None | Can be modelled from Poly Haven stone and plaster textures (Stage 5) |
+| River water | None | The river bed is carved; water is Stage 5 |
+| A Rojan minimap | None | The HUD minimap reads story regions only |
+| Rifle, scope, sounds | Rifle model fetched, not wired | Stage 2 |
+
+---
+
 ## 2D prototype (historical, see `prototype-2d/`)
 
 ## Direction

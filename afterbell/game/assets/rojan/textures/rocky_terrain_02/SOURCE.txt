@@ -1,0 +1,10 @@
+Rocky Terrain 02
+by Amal Kumar
+https://polyhaven.com/a/rocky_terrain_02
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-4 (its LICENSE checked: CC0 1.0).
+Used for: terrain: green meadow with pebbles, the valleys
+Resolution: 1k
+Files:
+  rocky_terrain_02_arm_1k.jpg  sha256 1894a2b068c006b27087703b8b8ffb9ac67af469481897d395f54735d699a8a1  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_terrain_02/rocky_terrain_02_arm_1k.jpg
+  rocky_terrain_02_diff_1k.jpg  sha256 d570c10b1d5302f4fde9e0e94f4cbab0d5e112fc3fe2b3b91c38a98bd3ddaf4b  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_terrain_02/rocky_terrain_02_diff_1k.jpg
+  rocky_terrain_02_nor_gl_1k.jpg  sha256 f4f9d9671c660f4e509e96d5da3091887dfd557e1353e313fa2d1dc789499ffd  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_terrain_02/rocky_terrain_02_nor_gl_1k.jpg

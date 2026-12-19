@@ -1,0 +1,1 @@
+rock_09_game.res: 6208 triangles (from 12416 in the scan), 1 surfaces, size (0.07401, 0.032869, 0.144625) m

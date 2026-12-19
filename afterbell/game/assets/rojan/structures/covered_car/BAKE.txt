@@ -1,0 +1,1 @@
+covered_car_game.res: 6296 triangles (from 12592 in the scan), 5 surfaces, size (1.788963, 1.411113, 4.380254) m

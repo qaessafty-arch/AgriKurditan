@@ -1,0 +1,15 @@
+Bolt Action Rifle 7.62
+by Mateusz Sadek
+https://polyhaven.com/a/bolt_action_rifle_7_62
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-models-weapons (its LICENSE checked: CC0 1.0).
+Used for: sniper rifle (Rojan Stage 2)
+Resolution: 1k
+Files:
+  bolt_action_rifle_7_62.bin  sha256 c9a32b6471ef08b6d901f9c1865a31c22d37b254a3f772a3c3348d0fa8203ed0  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/bolt_action_rifle_7_62/bolt_action_rifle_7_62.bin
+  bolt_action_rifle_7_62_1k.gltf  sha256 60a5c7a745625dd38275756ca359170ffadcd427827ff5a161af3149bdabb9ec  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/bolt_action_rifle_7_62/bolt_action_rifle_7_62_1k.gltf
+  textures/bolt_action_rifle_7_62_accesories_arm_1k.jpg  sha256 d45228bcdd1fb969f2a5fe07dacb4864c68baf27cd0bfc821ea9ae0b9f0bafed  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bolt_action_rifle_7_62/bolt_action_rifle_7_62_accesories_arm_1k.jpg
+  textures/bolt_action_rifle_7_62_accesories_diff_1k.jpg  sha256 624908d9514c958f0f17cd967ca93a3060b613eda97d6d94bc25aa40edcaa8f9  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bolt_action_rifle_7_62/bolt_action_rifle_7_62_accesories_diff_1k.jpg
+  textures/bolt_action_rifle_7_62_accesories_nor_gl_1k.jpg  sha256 a437112195ecebbb809d208a444e38581c769ab4849d9a714f65c1d8bde414b4  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bolt_action_rifle_7_62/bolt_action_rifle_7_62_accesories_nor_gl_1k.jpg
+  textures/bolt_action_rifle_7_62_arm_1k.jpg  sha256 8206367baa98eda75c09bca5c43341e382eb4365c1a08cf7abbdfaa3801c46f5  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bolt_action_rifle_7_62/bolt_action_rifle_7_62_arm_1k.jpg
+  textures/bolt_action_rifle_7_62_diff_1k.jpg  sha256 81a7a97770e7f8d5e19bb45b35d2ba97404d6bd44ab1d29487c3c3b431883c4a  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bolt_action_rifle_7_62/bolt_action_rifle_7_62_diff_1k.jpg
+  textures/bolt_action_rifle_7_62_nor_gl_1k.jpg  sha256 cc0477d86301ea63fdd877416f80d70a9b8fe0598a8772c9cbd754b212d9c2ea  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bolt_action_rifle_7_62/bolt_action_rifle_7_62_nor_gl_1k.jpg

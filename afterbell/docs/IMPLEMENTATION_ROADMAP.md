@@ -197,6 +197,24 @@ cheat inside the speed limits. Real anti-cheat needs a server
 Not done: **shared missions** need Phase 4's mission system first;
 the **relay** needs hosted infrastructure and a budget.
 
+## Rojan map, Stage 1: the land
+
+Status: **TESTED**. Plan, comparison with the directive and later
+stages: `ROJAN.md`.
+
+- One 4 × 4 km map of highlands, river valley and a ring of mountains,
+  streamed in 256 m chunks with collision round the player or the car.
+- Photo-scanned ground, rocks, a stump and a fallen trunk. Grass and
+  bushes wait for their alpha maps.
+- Peshmerga, Varn Militia, contested and hunting ground, with a message
+  on crossing. Nine named places joined by roads.
+- The Peshmerga Forward Base with a cut-out fence, covered vehicles and
+  the drivable car.
+- Entered from the title screen (**Rojan**).
+
+Not in this stage: soldiers, snipers and the scope (Stage 2), animals and
+hunting (Stage 3), PvP and PvE (Stage 4), buildings and water (Stage 5).
+
 ## Decisions taken without the owner
 
 The owner said "do everything by yourself" after the audit. These calls
@@ -216,6 +234,10 @@ were made on that basis. Each is reversible, and none deletes anything.
 | Gear placement | The sidearm and car go in the Kingdom of Ash now | the owner asked for them in an existing land; Ash is the first land; Phase 3's region may add its own |
 | Warp budget | 3 announced warps, one earned back every 6 s | one per 6 s refused a respawn right after fast travel in the co-op smoke test |
 | Test gate | Fixed frame time (`--fixed-fps 60`) by default, with `REALTIME=1` available | wall-clock runs varied with machine load and hid a real bug |
+| Rojan map | One 4 × 4 km map as its own mode (title: Rojan); the story mode untouched | the owner asked for one huge map and chose the size and the separate mode (`ROJAN.md`) |
+| Rojan's enemy | The Varn Militia, fictional | the owner chose a fictional militia; Peshmerga were asked for by name and are kept as defenders only |
+| Rojan's assets | Poly Haven photo scans via GitHub CC0 mirrors, each LICENSE checked, files hash-checked | the owner asked for realistic CC0 assets from GitHub (`ASSETS.md`, with the gap list) |
+| Leaves without alpha | Left out of the scatter until their alpha maps arrive | the owner asked never to trade quality for quantity; leaf squares would be worse than none |
 
 ## Open items carried in
 

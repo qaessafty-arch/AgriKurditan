@@ -1,0 +1,12 @@
+Tree Stump 01
+by Rob Tuytel
+https://polyhaven.com/a/tree_stump_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-models-nature-5 (its LICENSE checked: CC0 1.0).
+Used for: scatter: stumps
+Resolution: 1k
+Files:
+  textures/tree_stump_01_arm_1k.jpg  sha256 d845cd6ab45288c546267d059ebe1f8a737e174330fe9375e5f99e753f2f95d8  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_01/tree_stump_01_arm_1k.jpg
+  textures/tree_stump_01_diff_1k.jpg  sha256 781ebe420ac4d84f2e44b9e9937a596e3d5d90711d978a1392f8bf3771b5bf31  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_01/tree_stump_01_diff_1k.jpg
+  textures/tree_stump_01_nor_gl_1k.jpg  sha256 425117514b0386bb6df41cb64a61a624d2596472e05777483d4021b3285e3ceb  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_01/tree_stump_01_nor_gl_1k.jpg
+  tree_stump_01.bin  sha256 b4d9ca70b3c908c4a638fbd6a23ed96c84055bbbf14cf44b89e31ad59fa21e0a  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tree_stump_01/tree_stump_01.bin
+  tree_stump_01_1k.gltf  sha256 9c66ba87d693f35eb404acaa96e0eeff831c295b61a0a903795584cbcc3527c9  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_stump_01/tree_stump_01_1k.gltf

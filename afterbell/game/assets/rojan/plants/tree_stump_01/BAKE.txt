@@ -1,0 +1,1 @@
+tree_stump_01_game.res: 10260 triangles (from 41046 in the scan), 1 surfaces, size (1.42555, 0.572668, 1.590314) m

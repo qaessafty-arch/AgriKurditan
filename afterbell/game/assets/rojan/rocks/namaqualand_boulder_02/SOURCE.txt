@@ -1,0 +1,12 @@
+Namaqualand Boulder 02
+by Greg Zaal, Rico Cilliers
+https://polyhaven.com/a/namaqualand_boulder_02
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-models-nature-3 (its LICENSE checked: CC0 1.0).
+Used for: scatter: boulders
+Resolution: 1k
+Files:
+  namaqualand_boulder_02.bin  sha256 0f6daa7ec9b1a92207c0b09b737ff1eec904aebc1c1eada778afa6e5eacd55c0  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_02/namaqualand_boulder_02.bin
+  namaqualand_boulder_02_1k.gltf  sha256 3c41b5946cd5b208673ec481a3969047665688b2fab1de99b57a7b4eedde099b  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf
+  textures/namaqualand_boulder_02_arm_1k.jpg  sha256 e67643f5de3e2bfdd07fae1137eff0b9d86745a8c60ccac7e64b62e85ae9cee0  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_arm_1k.jpg
+  textures/namaqualand_boulder_02_diff_1k.jpg  sha256 e567620fa04906e023e3d3b49860dd32db39b368d72ecfc10ad005945fd4034d  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_diff_1k.jpg
+  textures/namaqualand_boulder_02_nor_gl_1k.jpg  sha256 2407a9915ea0cf42b164d42f548618145da892b948327fff67bef6123790a5d7  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_nor_gl_1k.jpg

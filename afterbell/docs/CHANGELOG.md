@@ -5,6 +5,17 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **The Rojan map, Stage 1**: a new mode on the title screen
+  (**Rojan**). One 4 × 4 km map of highlands and a river valley inside a
+  ring of mountains, streamed in chunks. The ground, rocks and deadwood
+  are Poly Haven photo scans (CC0, from GitHub mirrors, each licence and
+  file checked). It has Peshmerga ground in the south-west, the fictional
+  Varn Militia in the north-east, contested ground at the river and
+  hunting grounds in the south-east, with a message on crossing. The
+  Peshmerga Forward Base has a fence, covered vehicles and the drivable
+  car. Grass and bushes are left out until their alpha maps can be
+  fetched. Soldiers, snipers, animals, hunting and PvP are later stages
+  (`ROJAN.md`). The mythology game is unchanged.
 - 2026-12-19: **The car rebuilt, the driver seated inside**: the slab is
   replaced by a modelled car (a side profile with wheel arches, a glass
   cabin with pillars and roof, seats, dashboard, steering wheel, lights,
