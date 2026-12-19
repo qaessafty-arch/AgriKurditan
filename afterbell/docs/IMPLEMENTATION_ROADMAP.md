@@ -6,8 +6,8 @@ TESTED when automated tests pass.
 
 | Phase | Work | Depends on | Status |
 |---|---|---|---|
-| 0 | Audit (`PROJECT_AUDIT.md` and the other docs listed there) | none | DONE, awaiting approval |
-| 1 | Stabilisation (below) | approval | not started |
+| 0 | Audit (`PROJECT_AUDIT.md` and the other docs listed there) | none | DONE (owner: "do everything by yourself") |
+| 1 | Stabilisation (below) | approval | TESTED (see `TEST_REPORT.md`) |
 | 2 | Character and movement: male body, customisation slots, crouch, crawl, vault, ragdolls (the paused Stage 6) | 1; body assets | not started |
 | 3 | First detailed region (proposed: Old Settlements) | 1, 2; the identity decision; Kurdish architecture assets | not started |
 | 4 | Gameplay: equipment generalisation, firearms if approved, factions, missions | 3 | not started |
@@ -17,9 +17,11 @@ TESTED when automated tests pass.
 | 8 | More regions on the same architecture | 3 to 7 | not started |
 | 9 | Polish, device profiling, release preparation | all | not started |
 
-## Phase 1: stabilisation (proposed scope)
+## Phase 1: stabilisation
 
-No gameplay change. Goal: a repeatable test gate and the platform base.
+No new gameplay. Goal: a repeatable test gate and the platform base.
+Making the tests repeatable turned up six real bugs, which are fixed
+(`CHANGELOG.md`). Results are in `TEST_REPORT.md`.
 
 1. Make `test_zz_player_finish:test_planted_foot_holds_the_ground` and
    `test_zz_mount` independent of the random sequence and machine load.
@@ -33,6 +35,21 @@ No gameplay change. Goal: a repeatable test gate and the platform base.
 
 Exit check: full suite green three times in a row; smoke test green
 three times in a row; Windows and Android exports build headless.
+
+## Decisions taken without the owner
+
+The owner said "do everything by yourself" after the audit. These calls
+were made on that basis. Each is reversible, and none deletes anything.
+
+| Decision | Choice | Why |
+|---|---|---|
+| Identity | Build Rojan alongside the mythology game; nothing is renamed or removed | the directive forbids deleting working features without approval |
+| Platforms | Android and Windows Desktop export presets | the directive names both |
+| Firearms | In scope, from Phase 4 | the directive asks for them; they come after the first region |
+| Pull requests | Stacked drafts, none merged | merging and deploying stay with the owner |
+| Assets | CC0, or original Sculta models | licences stay clean (`ASSET_REQUIREMENTS.md`) |
+| Cultural content | Every reference needs a recorded source and a fluent reviewer; unreviewed work is marked as a placeholder | the directive forbids presenting invented history as fact |
+| Test gate | Fixed frame time (`--fixed-fps 60`) by default, with `REALTIME=1` available | wall-clock runs varied with machine load and hid a real bug |
 
 ## Open items carried in
 

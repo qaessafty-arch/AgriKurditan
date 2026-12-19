@@ -961,7 +961,7 @@ func _land(delta: float) -> void:
 	velocity.x = hv.x
 	velocity.z = hv.z
 	velocity.y = velocity.y - GRAVITY * delta if not is_on_floor() else -1.0
-	move_and_slide()
+	_slide()
 	if key != anim_key or (state == State.ATTACK and anim_key != "attack"):
 		var sp := 1.0
 		if key == "move":
@@ -1111,7 +1111,7 @@ func _air(delta: float) -> void:
 	var lat := velocity.normalized().dot(facing.cross(Vector3.UP))
 	_roll = lerpf(_roll, clampf(-lat * 1.2, -0.7, 0.7), 3.0 * delta)
 	_pitch = lerpf(_pitch, clampf(-velocity.y / maxf(4.0, velocity.length()), -0.8, 0.6), 3.0 * delta)
-	move_and_slide()
+	_slide()
 	if key != anim_key:
 		_play(key, 1.0, 0.4)
 	if anim and anim_key == "move":
@@ -1302,7 +1302,7 @@ func _companion(delta: float) -> void:
 		"hop":
 			_t += delta
 			velocity.y -= 22.0 * delta
-			move_and_slide()
+			_slide()
 			if _t > 0.15 and velocity.y <= 0.0 and (is_on_floor() \
 					or global_position.y - _ground(global_position.x, global_position.z) < 0.08):
 				ground_phase = "ground"
@@ -1319,7 +1319,7 @@ func _companion(delta: float) -> void:
 			velocity = velocity.move_toward(v.normalized() * sp2, 10.0 * delta)
 			_turn_to(velocity, delta, float(def.ride.air_turn) * 2.0)
 			_pitch = lerpf(_pitch, clampf(-velocity.y / maxf(4.0, velocity.length()), -0.6, 0.5), 3.0 * delta)
-			move_and_slide()
+			_slide()
 			_play_if("move", 1.2)
 			var below := t.global_position
 			var dry := _ground(below.x, below.z) > RegionBuilder.SEA_LEVEL + 0.2
@@ -1375,7 +1375,7 @@ func _bob(delta: float, want: Vector3) -> void:
 		_turn_to(want, delta, float(def.ride.turn))
 	_pitch = lerpf(_pitch, 0.0, 3.0 * delta)
 	_roll = lerpf(_roll, 0.0, 3.0 * delta)
-	move_and_slide()
+	_slide()
 	sea_anim(hv.length(), false)
 	sea_wake(delta, hv, top)
 
@@ -1532,7 +1532,7 @@ func _descend_to(spot: Vector3, delta: float) -> bool:
 	_turn_to(flat if flat.length() > 0.3 else facing, delta)
 	_pitch = lerpf(_pitch, 0.15, 3.0 * delta)
 	_roll = lerpf(_roll, 0.0, 3.0 * delta)
-	move_and_slide()
+	_slide()
 	_play_if("move", 1.3)
 	var touched := get_slide_collision_count() > 0 and global_position.y - spot.y < 0.6
 	# caught on something above the spot (a branch, a roof): try elsewhere
@@ -1550,7 +1550,7 @@ func _ascend(delta: float, alt: float) -> bool:
 	var g := _ground(global_position.x, global_position.z)
 	velocity = velocity.move_toward(facing * 3.0 + Vector3.UP * 5.0, 10.0 * delta)
 	_pitch = lerpf(_pitch, -0.35, 4.0 * delta)
-	move_and_slide()
+	_slide()
 	_play_if("move", 1.6)
 	if anim and _t < 0.1:
 		Reactions.blast(Vector3(global_position.x, g, global_position.z), 3.0, 0.0, 0.7)
@@ -1566,7 +1566,7 @@ func _stand(delta: float, want: Vector3) -> void:
 		_turn_to(want, delta, float(def.ride.turn))
 	_pitch = lerpf(_pitch, 0.0, 4.0 * delta)
 	_roll = lerpf(_roll, 0.0, 4.0 * delta)
-	move_and_slide()
+	_slide()
 	var sp := hv.length()
 	walk_anim(sp)
 	if def.ride.has("hoof") and sp > 0.4:
@@ -1637,7 +1637,7 @@ func _swim(delta: float) -> void:
 	if _leap:
 		# out of the water: a ballistic arc back in
 		velocity.y -= GRAVITY * delta
-		move_and_slide()
+		_slide()
 		_pitch = lerpf(_pitch, clampf(-velocity.y * 0.12, -1.2, 1.2), 6.0 * delta)
 		if global_position.y < top and velocity.y < 0.0:
 			_leap = false
@@ -1714,7 +1714,7 @@ func _swim(delta: float) -> void:
 			velocity[ax] = 0.0
 	_turn_to(velocity, delta)
 	_pitch = lerpf(_pitch, clampf(-velocity.y / maxf(2.0, velocity.length()), -0.6, 0.6), 4.0 * delta)
-	move_and_slide()
+	_slide()
 	if key != anim_key:
 		_play(key, 1.0, 0.15)
 	if anim and anim_key == "move":
@@ -1748,7 +1748,7 @@ func _dead_step(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
 			velocity.y = velocity.y - GRAVITY * delta if not is_on_floor() else -1.0
-			move_and_slide()
+			_slide()
 			if not has_clip("death"):
 				# no death clip: it staggers and topples onto its side
 				_roll = lerpf(_roll, PI * 0.5 * float(_side), clampf(delta * 3.2, 0.0, 1.0))
@@ -1765,7 +1765,7 @@ func _dead_step(delta: float) -> void:
 				anim.speed_scale = maxf(0.0, anim.speed_scale - delta * 2.0)
 			var g := _ground(global_position.x, global_position.z)
 			if global_position.y > g + 0.2:
-				move_and_slide()
+				_slide()
 			else:
 				velocity = Vector3.ZERO
 		"water":
@@ -1823,3 +1823,25 @@ func _puppet_step(delta: float) -> void:
 			and global_position.y - _ground(global_position.x, global_position.z) < 0.3:
 		_paws_with(delta, Vector2(v.x, v.z).length(), float(def.ride.hoof))   # a mount on its feet
 	_pose(delta)
+
+
+## move_and_slide, then lean on any loose prop the body ran into
+## (PhysicsProp), harder for a bigger body: a galloping horse shoves a crate
+## aside instead of stopping dead against it, as a character body would.
+func _slide() -> void:
+	move_and_slide()
+	var r := float(def.get("radius", 0.4)) if def else 0.4
+	var strength := clampf(r * r * 12.0, 1.0, 10.0)
+	var delta := get_physics_process_delta_time()
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var prop := c.get_collider() as PhysicsProp
+		if prop == null:
+			continue
+		var n := -c.get_normal()
+		n.y = 0.0
+		if n.length_squared() < 0.0001:
+			continue
+		if Vector3(velocity.x, 0.0, velocity.z).dot(n.normalized()) > -0.5:
+			prop.push_from(n, delta, strength)
+

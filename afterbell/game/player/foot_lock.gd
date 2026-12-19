@@ -16,6 +16,11 @@ const LEGS := [["thigh_l", "calf_l", "foot_l", "ball_l"], ["thigh_r", "calf_r", 
 ## counts as on the ground. (Clips plant the ball a few cm above its rest
 ## height, and differently per clip, so the floor is learnt as they play.)
 const PLANT_HEIGHT := 0.045
+## A pinned ball lets go only once it rises this high. The gap to
+## PLANT_HEIGHT keeps the pin through the roll onto the toe; without it a
+## sprinting foot, which spends its short contact just above PLANT_HEIGHT,
+## skated through toe-off (0.9 m/s at a steady 60 fps).
+const RELEASE_HEIGHT := 0.08
 ## How fast the learnt floor creeps up when no foot comes that low (m/s).
 const FLOOR_RISE := 0.08
 ## A pin further than this from the animated foot lets go (sharp turns,
@@ -66,7 +71,8 @@ func _process_modification_with_delta(delta: float) -> void:
 		var b: Array[int] = leg.b
 		var ball := sk.get_bone_global_pose(b[3]).origin
 		var world := xf * ball
-		var down := planting and ball.y < _low + PLANT_HEIGHT
+		var limit := RELEASE_HEIGHT if leg.pin != Vector3.INF else PLANT_HEIGHT
+		var down := planting and ball.y < _low + limit
 		var want := Vector3.ZERO
 		if down:
 			if leg.pin == Vector3.INF:

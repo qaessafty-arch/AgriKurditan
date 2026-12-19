@@ -72,6 +72,10 @@ func test_teammate_markers_only_for_friends_out_of_view() -> void:
 	assert_true(right != null and (right as Vector2).x > 1100.0, "far right: arrow on the right edge (%s)" % [right])
 	var behind: Variant = TeammateMarkers.edge_point(cam, Vector3(0, 0, 10), view)
 	assert_true(behind != null and view.has_point(behind), "behind: still an arrow, on screen (%s)" % [behind])
+	# a window smaller than twice the edge margin (the headless smoke run's)
+	var tiny := Rect2(0, 0, 64, 64)
+	var t: Variant = TeammateMarkers.edge_point(cam, Vector3(60, 0, -5), tiny)
+	assert_true(t != null and tiny.grow(0.01).has_point(t), "a tiny view still gets an arrow inside it (%s)" % [t])
 	vp.queue_free()
 
 
@@ -82,3 +86,16 @@ func test_party_goal_line() -> void:
 	assert_eq(p._goal.text, "Host: Find the crown", "the host's objective is shown")
 	assert_false(p._goal.visible, "only to clients (offline here)")
 	p.queue_free()
+
+
+## A puppet enemy freed by the region (a land unloading) stays in the
+## table until the next snapshot; looking it up gives null, not an error.
+func test_freed_puppet_enemy_reads_as_none() -> void:
+	var nw := NetWorld.new()
+	var e := Enemy.new()
+	nw._enemies[7] = e
+	assert_eq(nw._enemy(7), e, "a live one is found")
+	e.free()
+	assert_true(nw._enemy(7) == null, "a freed one reads as none")
+	assert_true(nw._enemy(99) == null, "and so does an unknown id")
+	nw.free()

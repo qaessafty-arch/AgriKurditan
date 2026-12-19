@@ -15,7 +15,7 @@ physics world, not mocked.
 
 ## 3D slice report (2026-12-14, Godot 4.7 stable, Linux headless)
 
-**Transformation Stage 5, combat feel (2026-12-19): 430 tests; this stage's 11 pass.** New: `test_zz_combat_feel` 11 (trail follows the blade and fades; flat trail material; lean direction, peak and settling; enemy, hero and Hollow lean; lighter friction lets a knock carry; poised brute holds; heavy blow lifts; knock capped and scaled). Known: `test_zz_player_finish:test_planted_foot_holds_the_ground` depends on the shared random sequence and fails with some draws on the Stage 4 code too. See `TRANSFORMATION.md`, Stage 5.
+**Transformation Stage 5, combat feel (2026-12-19): 430 tests; this stage's 11 pass.** New: `test_zz_combat_feel` 11 (trail follows the blade and fades; flat trail material; lean direction, peak and settling; enemy, hero and Hollow lean; lighter friction lets a knock carry; poised brute holds; heavy blow lifts; knock capped and scaled). Known at the time: `test_zz_player_finish:test_planted_foot_holds_the_ground` failed in some runs. Stage 5 put this down to the shared random sequence; that was wrong. It was a real foot slide that machine load sometimes hid, fixed in Phase 1 (see `TEST_REPORT.md`).
 
 **Transformation Stage 4, forests and paths (2026-12-19): 419 tests, 0 failed, ~411 s.** New: `test_zz_forests_paths` 8 (Greece has woods of close-set trees; at least five tree kinds and tall grass; undergrowth under the woods; fallen trunks lie on the ground with colliders along them, and stumps; the Sculta log carries wrapped bark with no seam smear; footpaths wear the ground and six metres off it the grass is back; no grass tufts on the trodden line; the Echo Realm gets no green woods). See `TRANSFORMATION.md`, Stage 4.
 

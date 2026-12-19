@@ -21,6 +21,8 @@ func _process(_delta: float) -> void:
 ## Where to draw a marker for a world point, or null when it is in view.
 ## Pure apart from the camera, so tests can drive it.
 static func edge_point(cam: Camera3D, p: Vector3, view: Rect2, edge := EDGE) -> Variant:
+	# a view smaller than twice the edge (a tiny window) keeps a margin that fits
+	edge = minf(edge, minf(view.size.x, view.size.y) * 0.5)
 	var behind := cam.is_position_behind(p)
 	var s := cam.unproject_position(p)
 	if not behind and view.grow(-edge).has_point(s):

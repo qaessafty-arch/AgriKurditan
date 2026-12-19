@@ -24,7 +24,7 @@ class Driver extends Node:
 	var _fails := 0
 
 	func _ready() -> void:
-		get_tree().create_timer(260.0).timeout.connect(func() -> void:
+		get_tree().create_timer(600.0).timeout.connect(func() -> void:
 			_check(false, "timed out")
 			_finish())
 		Campaign.save_path = "user://net_smoke_%s.json" % role
@@ -44,13 +44,20 @@ class Driver extends Node:
 		print("NET_DONE [%s] fails=%d" % [role, _fails])
 		get_tree().quit(1 if _fails > 0 else 0)
 
+	## Waits for `cond`, for up to `seconds` of game time (physics ticks).
+	## Two headless games share this machine's CPU, so the simulation can run
+	## slower than the wall clock; a wall-clock limit then failed checks
+	## that only needed more frames. A wall-clock backstop of four times the
+	## limit still ends a run that is truly stuck.
 	func _wait(cond: Callable, seconds: float) -> bool:
-		var until := Time.get_ticks_msec() + int(seconds * 1000.0)
-		while Time.get_ticks_msec() < until:
+		var ticks := int(seconds * Engine.physics_ticks_per_second)
+		var start := Engine.get_physics_frames()
+		var wall_until := Time.get_ticks_msec() + int(seconds * 4000.0)
+		while Engine.get_physics_frames() - start < ticks and Time.get_ticks_msec() < wall_until:
 			if cond.call():
 				return true
 			await get_tree().process_frame
-		return false
+		return cond.call()
 
 	func _region() -> Region:
 		return get_tree().current_scene as Region
@@ -256,6 +263,19 @@ class Driver extends Node:
 			return a[0] != Vector2.INF and _burns_near(el, a[0], 4.0), 20.0), "the host's fire burns here too")
 		var me := el.to_land(r.player.global_position)
 		var b := _dry(el, me, 4.0, 24.0, a[0])
+		if b == Vector2.INF:
+			# we stand by the host's fire, where nothing near is ours to light:
+			# walk off towards dry grass further away first
+			var spot := _dry(el, me, 24.0, 90.0, a[0])
+			if spot != Vector2.INF:
+				var step := spot + (me - spot).normalized() * 10.0
+				var w: Vector3 = r.builder.root.global_transform * Vector3(step.x, 0.0, step.y) if r.builder.root else Vector3(step.x, 0.0, step.y)
+				w.y = r.builder.height_at(w.x, w.z) + 0.5
+				r.player.global_position = w
+				r.player.reset_physics_interpolation()
+				await get_tree().create_timer(1.0).timeout   # the host learns where we are
+				me = el.to_land(r.player.global_position)
+				b = _dry(el, me, 4.0, 24.0, a[0])
 		var far := _dry(el, me, 50.0, 110.0, a[0])
 		_check(b != Vector2.INF and far != Vector2.INF, "found grass near and far (%s, %s from %s)" % [b, far, me])
 		if b == Vector2.INF or far == Vector2.INF:
@@ -340,8 +360,7 @@ class Driver extends Node:
 			# the camera swings round behind a moving player)
 			var ok := await _wait(func() -> bool:
 				var to := crate.global_position - pl.global_position
-				var v := Vector3(to.x, 0, to.z).normalized().rotated(Vector3.UP, -pl.camera_yaw)
-				pl.move_override = Vector2(v.x, v.z)
+				pl.move_override = _stick(pl, to)
 				return crate.global_position.distance_to(c0) > 0.6, 8.0)
 			pl.move_override = Vector2.INF
 			print("NET_INFO [client] push: crate at %s y %.2f, player %s, %s" % [c0, crate.global_position.y, pl.global_position, ps.stats()])
@@ -359,7 +378,9 @@ class Driver extends Node:
 			await get_tree().create_timer(0.4).timeout
 			var b0 := box.global_position
 			ps.release_local(true)
-			_check(await _wait(func() -> bool: return box.holder == 0 and box.global_position.distance_to(b0) > 3.0, 6.0),
+			# 2 m tells a throw from a drop (under 1 m); scenery near the box
+			# can stop a throw short of 3 m
+			_check(await _wait(func() -> bool: return box.holder == 0 and box.global_position.distance_to(b0) > 2.0, 6.0),
 				"our throw flies on the host and comes back to us (%.1f m)" % box.global_position.distance_to(b0))
 			_check(pl.hold_mode == "", "hands free after the throw")
 		else:
@@ -372,7 +393,8 @@ class Driver extends Node:
 			pl.global_position = cache.global_position + cache.global_basis.z * 1.3 + Vector3.UP * 0.3
 			await get_tree().create_timer(0.5).timeout
 			ps.use(cache)
-			_check(await _wait(func() -> bool: return got[0] >= 1 and cache.is_open, 5.0), "opening the cache gives us loot (%d)" % got[0])
+			var looted := await _wait(func() -> bool: return got[0] >= 1 and cache.is_open, 10.0)
+			_check(looted, "opening the cache gives us loot (%d)" % got[0])
 			ps.use(cache)
 			Net.request_prop(cache.net_id, &"use", Vector3.ZERO, 0.0)   # a second ask, straight to the host
 			await get_tree().create_timer(1.0).timeout
@@ -431,20 +453,42 @@ class Driver extends Node:
 		await _wait(func() -> bool: return pl.is_on_floor(), 3.0)
 		var mr := pl.mount_rider
 		_check(mr.mount_on(c), "we climb on")
+		var home := c.global_position   # dry ground: we come back here to land
 		mr.jump()
 		mr.climb_held = true
 		_check(await _wait(func() -> bool: return mr.phase == "air" and mr.max_height > 8.0, 15.0), "and fly (%.1f m up)" % mr.max_height)
 		_write_json("user://net_smoke_mount.json", {"flying": true})
 		await get_tree().create_timer(3.0).timeout   # the host looks up
 		mr.climb_held = false
-		pl.move_override = Vector2(-c.facing.x, -c.facing.z)   # brake into a glide
+		# fly back over the take-off spot first: a dive wherever the climb
+		# ended can come down over the sea, where a flyer will not land
+		await _wait(func() -> bool:
+			var to := home - c.global_position
+			if Vector2(to.x, to.z).length() < 12.0 or mr.phase == "ground":
+				return true
+			to.y = 0.0
+			# a stick pulled straight back only slows a flyer: bank round first
+			if to.normalized().dot(c.facing) < -0.3:
+				to = c.facing.cross(Vector3.UP)
+			pl.move_override = _stick(pl, to)
+			return false
+		, 40.0)
+		pl.move_override = _stick(pl, -c.facing)   # brake into a glide
 		mr.dive_held = true
 		_check(await _wait(func() -> bool: return mr.phase == "ground", 30.0), "we land again")
 		mr.dive_held = false
 		pl.move_override = Vector2.INF
 		await get_tree().create_timer(0.5).timeout
-		_check(mr.dismount(), "and get off")
+		var was := "phase %s, riding %s, %.1f m over the ground at %s" % [mr.phase, mr.riding(),
+				c.global_position.y - c._ground(c.global_position.x, c.global_position.z), c.global_position]
+		_check(mr.dismount(), "and get off (%s)" % was)
 		await get_tree().create_timer(1.0).timeout
+
+	## The stick that moves the player along a world direction: the stick
+	## is read relative to the camera.
+	func _stick(pl: Player, world_dir: Vector3) -> Vector2:
+		var d := Vector3(world_dir.x, 0.0, world_dir.z).normalized().rotated(Vector3.UP, -pl.camera_yaw)
+		return Vector2(d.x, d.z)
 
 	func _nearest(ps: PropSync, kind: String, at: Vector3) -> PhysicsProp:
 		var best: PhysicsProp = null

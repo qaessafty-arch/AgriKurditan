@@ -174,3 +174,17 @@ func test_camera_pulls_back_in_combat() -> void:
 	assert_true(rig._fov > float(rig._frame["fov"]) + 4.0, "view widened")
 	rig.queue_free()
 	t.queue_free()
+
+
+## Phase 1: a 120 fps cap for PC and fast phones; a language setting that
+## only accepts languages the game ships, and falls back to English.
+func test_frame_cap_and_language_settings() -> void:
+	assert_eq(Settings.validate("graphics/fps_cap", 120), 120, "120 fps is a choice")
+	assert_eq(Settings.validate("graphics/fps_cap", 45), null, "an unknown cap is refused")
+	assert_eq(Settings.get_value("ui/language"), "auto", "follows the device by default")
+	assert_eq(Settings.validate("ui/language", "en"), "en")
+	assert_eq(Settings.validate("ui/language", "xx"), null, "a language the game does not ship is refused")
+	assert_eq(ProjectSettings.get_setting("internationalization/locale/fallback"), "en")
+	Settings.set_value("ui/language", "en", false)
+	Settings.apply()
+	assert_eq(TranslationServer.get_locale(), "en")
