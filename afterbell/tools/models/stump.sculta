@@ -1,0 +1,11 @@
+# A tree stump (Stage 4) with five root flares, its top broken on a slant.
+_bole = cone(0.34, 0.27, 0.9, segs=12) | move(0, 0, 0.4)
+_root = cone(0.22, 0.05, 0.75, segs=6) | rot(0, 124, 0) | move(0.3, 0, 0.12)
+_r1 = _root
+_r2 = _root | rot(0, 0, 70)
+_r3 = _root | rot(0, 0, 150)
+_r4 = _root | rot(0, 0, 215)
+_r5 = _root | rot(0, 0, 290)
+_top = box(1.4, 1.4, 0.8) | rot(20, 6, 0) | move(0, 0, 1.12)
+stump = [_bole, _r1, _r2, _r3, _r4, _r5] | cut([_top]) | smooth(50)
+  | mat("bark", color=(0.36, 0.28, 0.2), roughness=0.95)

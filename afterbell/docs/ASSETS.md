@@ -19,6 +19,7 @@ text is stored next to the files.
 | Village buildings and props (incl. the loose crate, `Prop_Crate`) | Quaternius, *Medieval Village* kit | CC0 1.0 | `assets/village` (+ `LICENSE_Quaternius_MedievalVillage.txt`) |
 | Brick, limestone, slate, cobble, grass, rock, wood, plaster PBR sets | ambientCG (Bricks085, Bricks113A, RoofingTiles013A, PavingStones138, Grass004, Rock030, WoodFloor051, Plaster001), downscaled to 1024 px | CC0 1.0 | `assets/materials/*/SOURCE.txt` |
 | Aegean stone houses (cottage, two-storey with balcony, long house with pergola), Greece and the Echo Realm | Modelled for this project as scripts in Sculta 0.4.7 (open-source modelling engine, npm `sculta-3d`, GPL-3.0-or-later; used as a build tool only, not shipped). Scripts written by `tools/models/greek_houses.py`, rebuilt with `--build`. 1.6k to 2.5k triangles each, material names are roles mapped onto each land's own materials | Original | `assets/village/greek` (placed by `world/regions/greek_house.gd`) |
+| Deadwood: fallen trunk, stump | Modelled for this project in Sculta 0.4.7 (same tool as the houses; `tools/models/fallen_log.sculta`, `stump.sculta`). Untextured models; the kit's bark texture is wrapped round them in `Foliage.bark_wrapped` | Original (bark texture CC0, Quaternius) | `assets/nature/FallenLog_1.glb`, `Stump_1.glb` |
 | Sound effects and ambience | Synthesised by `tools/audiogen/build.py` | Original | `assets/audio` |
 | Architecture, portal, shards, sky, VFX, shaders | Written for this project | Original | code |
 

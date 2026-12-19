@@ -30,7 +30,7 @@ SDFGI, volumetric fog. Atmosphere uses height fog, sky light and glow.
 1. **Look: ground and air** (this stage): terrain broken up with large patches of lush and dry grass, bare earth and stony ground, slopes darkened and drier; a light daytime haze in the low ground; an Ultra preset (four shadow splits, longer shadows, 4x MSAA).
 2. **HUD redesign**: icon-only action cluster with one primary button, portrait and level badge, consistent icon family, no text labels, safe spacing on every aspect ratio (TESTED).
 3. **Villages**: textured stone and timber houses instead of whitewashed boxes; inhabited details (TESTED).
-4. **Forests and paths**: denser undergrowth, worn earth along roads, fallen logs, more tree kinds.
+4. **Forests and paths**: denser undergrowth, worn earth along roads, fallen logs, more tree kinds (TESTED).
 5. **Combat feel**: per-swing trails tied to the blade, directional hit reactions, heavier enemy knockback.
 6. **Physics deaths**: physical-bone ragdolls for the hero and humanoid enemies where the rig allows.
 
@@ -60,7 +60,7 @@ flat olive ground before; patches of dry grass and earth after.
 
 Limits: Ultra is meant for strong phones and nothing has been measured on a
 device yet, so no frame times are claimed. Godot's mobile renderer has no
-volumetric fog, SSAO or GI. Paths are not yet worn into the ground (Stage 4).
+volumetric fog, SSAO or GI. Paths were not yet worn into the ground (done in Stage 4).
 
 Missing assets: none for this stage.
 
@@ -214,6 +214,79 @@ recorded in `ASSETS.md` and the in-game credits.
 
 Missing assets: none for this stage. A hand-painted or scanned stone
 trim set would let courses follow the walls.
+
+### Stage 4: forests and paths
+
+Status: TESTED (automated); not yet VERIFIED on a phone.
+
+Scope: the green lands (Greece and any land that is not snow, ash or the
+Echo Realm). Frostmarch, Ash and the Echo Realm keep their own flora.
+
+Implemented:
+- **Woods** (`RegionBuilder._woods`): up to six clumps per land (Greece
+  has four: the others found no clear ground), 7 to 11 m across, each with:
+  - 9 to 13 trees of six kinds standing 3.4 m apart or more, thicker in the
+    middle. Before, Greece grew three kinds at an even 7 m spacing;
+  - ferns and bushes (a few in flower) under the crowns, kept off the
+    trunks;
+  - a ring of tall grass at the edge;
+  - one or two fallen trunks and a stump.
+- **More tree kinds**: CommonTree 3 and 5 and a twisted tree join the woods.
+  The twisted tree's own leaves are a saturated red, which read as a fire
+  on a summer island, so the woods use a green-leaved variant
+  (`TwistedTree_1_Green`, the common tree's leaves). Ash keeps the red.
+- **Deadwood modelled in Sculta**: a fallen trunk with branch stubs and a
+  broken end, and a stump with five root flares and a slanted break.
+  - Both pass Sculta's strict watertight check.
+  - `Foliage.bark_wrapped` gives them the nature kit's bark and normal map,
+    wrapped round their long axis. The seam is unwrapped per triangle, and
+    the ends are mapped flat.
+  - A trunk lies along the slope, with both ends on the ground, under a box
+    collider turned to match it. A stump gets a small cylinder collider.
+- **Worn earth along every path** (`_wear_paths`, `terrain.gdshader`):
+  - The paths are stamped into the terrain's vertex alpha: fully trodden
+    within 1.2 m of a path's line, grass again by 3.4 m.
+  - The shader turns this into packed earth with a little grit, the grass
+    worn away.
+  - The footpaths to the named areas are now trodden earth instead of
+    cobble strips. The roads to the passes keep their cobbles, with a worn
+    verge.
+  - Grass tufts keep 1.8 m off a path's line.
+
+Cost (Greece, high quality, Xvfb software renderer, so counts only, no
+timings):
+- at the spawn view, draw calls went from 353 to 362 and primitives from
+  442k to 484k;
+- inside the eastern wood, draw calls went from 252 to 269 and primitives
+  from 305k to 330k.
+
+The deadwood draws no shadows (like the other small foliage) and is hidden
+past 70 m.
+
+Tests: `test_zz_forests_paths` (8):
+- Greece has at least four woods, each with six trees or more;
+- at least five tree kinds, and tall grass;
+- the undergrowth grows under the woods;
+- every fallen trunk has both ends on the ground and a collider along it,
+  and there are stumps;
+- the log's bark is mapped with no side triangle across the seam;
+- on the paths the ground reads as trodden (over 0.6), and six metres off
+  them it does not (under 0.3);
+- no grass tufts grow on the trodden line;
+- the Echo Realm grows no green woods.
+
+Full suite: 419 tests, 0 failed.
+
+Screenshots (Xvfb, OpenGL fallback renderer, 1560×720):
+`docs/master/shots/s4_wood_greece.png` (the eastern wood, with the earth
+path at its edge) and `s4_footpath_greece.png` (the footpath to the ruins).
+
+Limits: not seen on a phone yet. The wear follows the 2 m terrain grid, so
+its edge is soft rather than crisp. The deadwood has one model each, varied
+only by scale and turn. Snowy and burnt lands got no woods in this stage.
+
+Missing assets: none for this stage. A cut-wood end texture would make the
+broken ends read better than bark does.
 
 ---
 
@@ -489,8 +562,8 @@ Nothing is VERIFIED by real play yet: that needs the owner on a phone.
 1. **Audit and identity**: this audit is done. A one-page style guide for
    the 12 territories is still to write.
 2. **Kingdom of Ash benchmark**: textured stone houses in Greece and the
-   Echo Realm are done (Stage 3, TESTED); worn paths and denser forest
-   (Stage 4) and more NPC routines remain.
+   Echo Realm (Stage 3), and worn paths and woods with deadwood on the
+   green lands (Stage 4), are done and TESTED; more NPC routines remain.
 3. **Character and combat**: directional hit reactions, blade-bound trails,
    ragdolls where rigs allow (Stage 5–6); turn-in-place clips.
 4. **Living ecosystem**: the exemplars:

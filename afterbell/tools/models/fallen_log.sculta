@@ -1,0 +1,12 @@
+# A fallen trunk (Stage 4), lying along X on the ground, broken at one end.
+# Bark is mapped in the game (Foliage gives it cylindrical UVs round X).
+_trunk = cone(0.3, 0.2, 4.2, segs=12) | rot(0, 90, 0) | move(0, 0, 0.24)
+_stub_a = cone(0.09, 0.035, 0.7, segs=7) | rot(-35, 0, 0) | move(0.6, 0.12, 0.36)
+_stub_b = cone(0.07, 0.03, 0.55, segs=7) | rot(40, 25, 0) | move(-0.9, -0.1, 0.38)
+_stub_c = cone(0.06, 0.025, 0.45, segs=6) | rot(-20, -30, 0) | move(1.4, 0.05, 0.4)
+_break = [
+  box(0.5, 0.8, 0.8) | rot(0, 35, 20) | move(2.25, 0.1, 0.45),
+  box(0.4, 0.8, 0.8) | rot(0, -30, -15) | move(2.2, -0.15, 0.1)
+]
+log = [_trunk, _stub_a, _stub_b, _stub_c] | cut(_break) | smooth(50)
+  | mat("bark", color=(0.36, 0.28, 0.2), roughness=0.95)

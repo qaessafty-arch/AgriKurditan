@@ -15,6 +15,8 @@ physics world, not mocked.
 
 ## 3D slice report (2026-12-14, Godot 4.7 stable, Linux headless)
 
+**Transformation Stage 4, forests and paths (2026-12-19): 419 tests, 0 failed, ~411 s.** New: `test_zz_forests_paths` 8 (Greece has woods of close-set trees; at least five tree kinds and tall grass; undergrowth under the woods; fallen trunks lie on the ground with colliders along them, and stumps; the Sculta log carries wrapped bark with no seam smear; footpaths wear the ground and six metres off it the grass is back; no grass tufts on the trodden line; the Echo Realm gets no green woods). See `TRANSFORMATION.md`, Stage 4.
+
 **Transformation Stage 3, villages (2026-12-19): 411 tests, 0 failed, ~413 s.** New: `test_zz_greek_houses` 7 (the three Sculta house models load with their material roles within a triangle budget; stand on the ground at their size with the door on +Z; end walls face out; the Greek village stays one surface per material with textured stone; doors in Greece and the Echo Realm face the square; each village uses all three types; pergola posts are solid). See `TRANSFORMATION.md`, Stage 3.
 
 **Transformation Stage 2, HUD (2026-12-19): 404 tests, 403 passing, ~406 s.** The one failure was the known flaky `test_zz_player_finish:test_planted_foot_holds_the_ground` (1.14 m/s against 0.8); it passed when rerun alone. New: `test_zz_hud_stage2` 8 (safe spacing on nine screens from 4:3 to 21:9 and 3:4 to 9:21, button sizes 0.75 to 1.4, both hands; default size never shrunk; four sizes, one primary; icon-only buttons from one line-icon family; contextual icons; one icon per power; potion count chip; portrait and level badge on the player card). See `TRANSFORMATION.md`, Stage 2.

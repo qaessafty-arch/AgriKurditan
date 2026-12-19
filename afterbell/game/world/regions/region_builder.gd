@@ -265,6 +265,7 @@ func _step_structures() -> void:
 	for pd: Dictionary in data.get("portals", []):
 		_waystone(_kit, pd)
 	_paths(_kit)
+	_wear_paths()
 	_lava_pools(_kit)
 	var mi := MeshInstance3D.new()
 	mi.name = "Structures"
@@ -410,6 +411,7 @@ func _terrain() -> void:
 	m.set_shader_parameter("puddle_noise", pn)
 	mi.material_override = m
 	terrain_material = m
+	terrain_node = mi
 	root.add_child(mi)
 	# Collision: one-metre heightmap from the same function.
 	var w := int(size) + 1
@@ -856,8 +858,9 @@ func _paths(kit: MeshKit) -> void:
 			pts.append(p)
 		if pts.size() < 3:
 			continue
+		# footpaths to the named areas are trodden earth (_wear_paths), not
+		# paved; the roads below keep their cobbles
 		paths.append(pts)
-		_path_strip(kit, pts, 1.1)
 	# A wild tile's roads run from its waycamp to each pass.
 	if data.get("roads_to_passes", false):
 		for ps: Dictionary in passes:
@@ -884,6 +887,72 @@ func _paths(kit: MeshKit) -> void:
 		paths.append(pts)
 		_path_strip(kit, pts, 1.8)
 		_pass_marker(kit, ps)
+
+
+var terrain_node: MeshInstance3D
+const WEAR_INNER := 1.2   # metres from a path's line: fully trodden
+const WEAR_OUTER := 3.4   # where the grass takes over again
+
+
+## Worn earth along every path and road: the terrain's vertex alpha drops
+## near a path's line (1 - wear), and the terrain shader turns that into
+## packed earth with the grass trodden away. Stamped from the path points,
+## so it costs a few thousand vertex updates, not a search per vertex.
+func _wear_paths() -> void:
+	if paths.is_empty() or terrain_node == null:
+		return
+	var size: float = data.size
+	var half := size * 0.5
+	var n := int(size / MESH_STEP)
+	var wear := PackedFloat32Array()
+	wear.resize((n + 1) * (n + 1))
+	var reach := ceili(WEAR_OUTER / MESH_STEP)
+	for pts: PackedVector2Array in paths:
+		for i in pts.size():
+			# fill between points so long road segments wear evenly
+			var a := pts[i]
+			var b := pts[mini(i + 1, pts.size() - 1)]
+			var steps := maxi(1, ceili(a.distance_to(b) / 0.8))
+			for k in steps:
+				var p := a.lerp(b, float(k) / steps)
+				var cx := roundi((p.x + half) / MESH_STEP)
+				var cz := roundi((p.y + half) / MESH_STEP)
+				for zi in range(maxi(cz - reach, 0), mini(cz + reach, n) + 1):
+					for xi in range(maxi(cx - reach, 0), mini(cx + reach, n) + 1):
+						var d := p.distance_to(Vector2(-half + xi * MESH_STEP, -half + zi * MESH_STEP))
+						var w := 1.0 - smoothstep(WEAR_INNER, WEAR_OUTER, d)
+						var gi := zi * (n + 1) + xi
+						if w > wear[gi]:
+							wear[gi] = w
+	var arr := terrain_node.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var col: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	for i in v.size():
+		var xi := clampi(roundi((v[i].x + half) / MESH_STEP), 0, n)
+		var zi := clampi(roundi((v[i].z + half) / MESH_STEP), 0, n)
+		col[i].a = 1.0 - wear[zi * (n + 1) + xi]
+	arr[Mesh.ARRAY_COLOR] = col
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	terrain_node.mesh = m
+
+
+## How trodden the ground is at XZ, 0..1, as _wear_paths left it on the
+## terrain (nearest vertex).
+func wear_at(p: Vector2) -> float:
+	if terrain_node == null:
+		return 0.0
+	var size: float = data.size
+	var n := int(size / MESH_STEP)
+	var xi := clampi(roundi((p.x + size * 0.5) / MESH_STEP), 0, n)
+	var zi := clampi(roundi((p.y + size * 0.5) / MESH_STEP), 0, n)
+	var arr := terrain_node.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var col: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	for i in v.size():
+		if roundi((v[i].x + size * 0.5) / MESH_STEP) == xi and roundi((v[i].z + size * 0.5) / MESH_STEP) == zi:
+			return 1.0 - col[i].a
+	return 0.0
 
 
 func _path_strip(kit: MeshKit, pts: PackedVector2Array, half: float) -> void:
@@ -1275,6 +1344,11 @@ func _vegetation() -> void:
 			var s := rng.randf_range(0.42, 0.55)
 			add.call("CommonTree_2", xf.call(p, s), Color(0.8, 0.88, 0.74))
 			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 1.0, p.y), 0.22, 2.0)
+	# Woods: on green lands a few clumps where trees of several kinds stand
+	# close, with ferns and bushes beneath, tall grass at the edges and
+	# deadwood (Sculta models) on the floor.
+	if not echo and not frost:
+		_woods(rng, free, taken, add, q)
 	# Bushes, ferns, rocks.
 	for p: Vector2 in sample.call(int(55 * q), 0.5, 2.5, taken):
 		if ash and burned.call(p):   # nothing grows where the fire went: broken stone
@@ -1312,7 +1386,7 @@ func _vegetation() -> void:
 			break
 		var a := rng.randf() * TAU
 		var p := Vector2(cos(a), sin(a)) * sqrt(rng.randf()) * (ir - 6.0)
-		if height_at(p.x, p.y) < SEA_LEVEL + 1.0 or p.distance_to(plaza) < 9.0 or path_distance(p) < 1.3 or pond_at(p) >= 0:
+		if height_at(p.x, p.y) < SEA_LEVEL + 1.0 or p.distance_to(plaza) < 9.0 or path_distance(p) < WEAR_INNER + 0.6 or pond_at(p) >= 0:
 			continue
 		if frost:
 			add.call(grass_kind, xf.call(p, rng.randf_range(0.5, 0.8), 0.02), Color(0.86, 0.8, 0.6).lerp(Color(0.7, 0.66, 0.5), rng.randf()))
@@ -1328,6 +1402,106 @@ func _vegetation() -> void:
 	foliage_node = veg
 	_veg = {"node": veg, "groups": groups, "tints": tints, "green": tint_green, "echo": echo, "ash": ash,
 		"snow": frost and snow_detail(), "kinds": groups.keys()}
+
+
+## Woodland clumps, recorded in `woods` as [centre, radius] for tests and
+## for anything that wants to know where the woods are.
+var woods: Array = []
+const WOOD_TREES := ["CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5", "TwistedTree_1_Green"]
+
+
+func _woods(rng: RandomNumberGenerator, free: Callable, taken: Array, add: Callable, q: float) -> void:
+	var ir: float = data.island_radius
+	var count := int(data.get("woods", 6))
+	for ci in count:
+		var c := Vector2.ZERO
+		var found := false
+		for attempt in 40:
+			var a := rng.randf() * TAU
+			c = Vector2(cos(a), sin(a)) * sqrt(rng.randf()) * (ir - 14.0)
+			var apart := true
+			for w: Array in woods:
+				apart = apart and c.distance_to(w[0]) > float(w[1]) + 14.0
+			if apart and free.call(c, 7.0):
+				found = true
+				break
+		if not found:
+			continue
+		var r := rng.randf_range(7.0, 11.0)
+		woods.append([c, r])
+		var trunks: Array[Vector2] = []
+		var near := func(p: Vector2, list: Array, d: float) -> bool:
+			for t: Vector2 in list:
+				if t.distance_to(p) < d:
+					return true
+			return false
+		# trees, thicker in the middle
+		var want := int(rng.randf_range(9.0, 13.0) * q)
+		for i in want * 3:
+			if trunks.size() >= want:
+				break
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * r * pow(rng.randf(), 0.7)
+			if not free.call(p, 1.0) or near.call(p, taken, 3.4):
+				continue
+			trunks.append(p)
+			taken.append(p)
+			var s := rng.randf_range(0.8, 1.3)
+			var k: String = WOOD_TREES[rng.randi() % WOOD_TREES.size()]
+			var tint := Color(1, 1, 1).lerp(Color(0.8, 0.92, 0.74), rng.randf())
+			add.call(k, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s),
+				Vector3(p.x, height_at(p.x, p.y) - 0.08, p.y)), tint)
+			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 1.5, p.y), 0.35 * s, 3.0)
+		# undergrowth under the crowns: ferns, bushes, a few flowering ones
+		var under: Array = []
+		for i in int(26 * q):
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * r * 1.1 * sqrt(rng.randf())
+			if not free.call(p, 0.3) or near.call(p, trunks, 1.1) or near.call(p, under, 1.0):
+				continue
+			under.append(p)
+			var k := "Fern_1" if rng.randf() < 0.55 else ("Bush_Common" if rng.randf() < 0.75 else "Bush_Common_Flowers")
+			add.call(k, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.25)),
+				Vector3(p.x, height_at(p.x, p.y) - 0.05, p.y)))
+		# tall grass in a ring at the wood's edge
+		for i in int(40 * q):
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * r * rng.randf_range(0.85, 1.35)
+			if not free.call(p, 0.0) or near.call(p, trunks, 0.8):
+				continue
+			add.call("Grass_Common_Tall", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.45, 0.75)),
+				Vector3(p.x, height_at(p.x, p.y) - 0.02, p.y)), Color(1, 1, 1).lerp(Color(0.9, 0.92, 0.66), rng.randf()))
+		# deadwood: a fallen trunk or two, lying along the slope, and a stump
+		for i in 1 + int(rng.randf() < 0.6):
+			for attempt in 8:
+				var p := c + Vector2.from_angle(rng.randf() * TAU) * r * sqrt(rng.randf())
+				var yaw := rng.randf() * TAU
+				var s := rng.randf_range(0.8, 1.1)
+				var dir := Vector2(cos(yaw), -sin(yaw))   # the model's +X after the yaw
+				var e1 := p - dir * 2.0 * s
+				var e2 := p + dir * 2.0 * s
+				if not free.call(e1, 0.3) or not free.call(e2, 0.3) or near.call(p, trunks, 2.4) \
+						or near.call(e1, trunks, 0.9) or near.call(e2, trunks, 0.9):
+					continue
+				var h1 := height_at(e1.x, e1.y)
+				var h2 := height_at(e2.x, e2.y)
+				var pitch := atan2(h2 - h1, 4.0 * s)
+				var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, pitch)
+				var y := (h1 + h2) * 0.5 - 0.1 * s
+				add.call("FallenLog_1", Transform3D(basis.scaled(Vector3.ONE * s), Vector3(p.x, y, p.y)))
+				_box_collider(Vector3(p.x, y + 0.24 * s, p.y), Vector3(4.0 * s, 0.5 * s, 0.55 * s), yaw)
+				deadwood.append(p)
+				break
+		for attempt in 8:
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * r * sqrt(rng.randf())
+			if not free.call(p, 0.3) or near.call(p, trunks, 1.4) or near.call(p, deadwood, 2.5):
+				continue
+			var s := rng.randf_range(0.8, 1.2)
+			add.call("Stump_1", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s),
+				Vector3(p.x, height_at(p.x, p.y) - 0.06, p.y)))
+			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 0.4 * s, p.y), 0.32 * s, 0.8 * s)
+			deadwood.append(p)
+			break
+
+
+var deadwood: Array = []   # where fallen trunks and stumps lie (XZ)
 
 
 ## Scatters the next kind of plant laid out by _vegetation (one per step).
@@ -1358,7 +1532,7 @@ func _veg_scatter_next() -> void:
 
 
 var _veg := {}
-const VEG_KINDS_MAX := 16
+const VEG_KINDS_MAX := 20
 ## The terrain's material (Elements feeds it the scorch / melt / ice map).
 var terrain_material: ShaderMaterial
 

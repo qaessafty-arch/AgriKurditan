@@ -79,8 +79,13 @@ void fragment() {
 	vec3 pebbles = mix(soil, r * 1.1, smoothstep(0.45, 0.7, grain));
 	g = mix(g, soil, earth * 0.85);
 	g = mix(g, pebbles, stony);
+	// Worn ground along paths and roads (vertex alpha, set by RegionBuilder
+	// from the paths): packed earth with a little grit, the grass trodden away.
+	float worn = (1.0 - clamp(COLOR.a, 0.0, 1.0)) * (1.0 - sw);
+	vec3 trodden = mix(soil * vec3(1.1, 1.05, 0.98), pebbles, 0.25 * smoothstep(0.4, 0.8, grain));
+	g = mix(g, trodden, smoothstep(0.0, 1.0, worn) * 0.92);
 	vec3 alb = mix(mix(g, r, rw), s, sw);
-	vec3 n = mix(texture(grass_nrm, UV).rgb, texture(rock_nrm, UV * 0.6).rgb, max(rw, max(earth * 0.7, stony)));
+	vec3 n = mix(texture(grass_nrm, UV).rgb, texture(rock_nrm, UV * 0.6).rgb, max(rw, max(max(earth * 0.7, stony), worn * 0.8)));
 	n = mix(n, vec3(0.5, 0.5, 1.0), sw * 0.7);
 	float rough = mix(0.95, 0.55, wet * sw);
 	float spec = mix(0.3, 0.5, wet * sw);
