@@ -244,6 +244,21 @@ Status: **TESTED**. Details and decisions: `ROJAN.md`.
 Not in this stage: realistic animal models, goats and boar, a lodge
 building, hunting in co-op.
 
+## Rojan map, Stage 4: co-op, PvP and PvE
+
+Status: **TESTED** (two game processes on one machine). Details and
+decisions: `ROJAN.md`.
+
+- Sides chosen in the co-op menu; the host takes the session onto the
+  map.
+- Soldiers on the host, puppets on clients; soldiers fight the other
+  side's players.
+- PvP between sides, no friendly fire; every client round checked per
+  gun by the host.
+
+Not in this stage: tests on real devices, a kill feed, shared cars and
+animals.
+
 ## Rojan map, Stage 5a: buildings and camps
 
 Status: **TESTED**. Details and decisions: `ROJAN.md`.

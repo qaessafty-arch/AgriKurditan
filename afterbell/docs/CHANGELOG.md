@@ -5,6 +5,13 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Rojan, Stage 4: co-op, PvP and PvE**. Pick Peshmerga or
+  Varn Militia in the co-op menu; the host's **Enter Rojan** takes the
+  session onto the map. Each side's soldiers fight the other side's
+  players, players of different sides can shoot each other, and there is
+  no friendly fire. Soldiers run on the host; clients see them move,
+  crouch, glint and fire. The host checks every round against that gun's
+  own rate, range and damage. Co-op protocol 5.
 - 2026-12-19: **Rojan, Stage 5b: river and minimap**. Water runs the
   length of the river as a shallow stream with slow ripples, and the HUD
   has a Rojan corner map: the shaded land, the river, the roads and each

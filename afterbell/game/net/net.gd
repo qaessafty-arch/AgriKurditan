@@ -23,7 +23,7 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 4                 # bump when any message changes
+const PROTOCOL := 5                 # bump when any message changes
 const COOP_SAVE := "user://afterbell_coop.json"
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
 const HIT_RANGE := 14.0             # how far a client may be from what it hits
@@ -31,6 +31,10 @@ const HITS_PER_SECOND := 10
 const IGNITE_RANGE := 30.0         # how far from itself a client may light a fire (lightning reaches)
 const IGNITES_PER_SECOND := 8
 const NAME_MAX := 16
+## Rojan (docs/ROJAN.md, Stage 4): the session's land id for the Rojan map,
+## and the sides a player can take there.
+const ROJAN := "rojan"
+const SIDES := ["peshmerga", "militia"]
 
 enum Mode { OFFLINE, HOST, CLIENT }
 
@@ -40,7 +44,7 @@ var status := ""
 var peers := {}
 ## Phase 7: the host checks every friend's reported moves (MoveGuard).
 var move_guard := MoveGuard.new()
-var profile := {"name": "Wanderer", "outfit": 0}
+var profile := {"name": "Wanderer", "outfit": 0, "side": "peshmerga"}
 var world: Node                     # the live NetWorld, if a region is loaded
 var region_id := ""                 # the host's region
 var last_error := ""
@@ -60,6 +64,7 @@ func _ready() -> void:
 	var saved: Dictionary = Settings.get_value("net/profile")
 	profile.name = clean_name(str(saved.get("name", "Wanderer")))
 	profile.outfit = clampi(int(saved.get("outfit", 0)), 0, 3)
+	profile.side = clean_side(saved.get("side", "peshmerga"))
 
 
 func active() -> bool:
@@ -262,20 +267,39 @@ func set_player_name(n: String) -> void:
 
 
 func profile_public() -> Dictionary:
-	return {"name": profile.name, "level": Campaign.level, "outfit": int(profile.outfit)}
+	return {"name": profile.name, "level": Campaign.level, "outfit": int(profile.outfit), "side": clean_side(profile.side)}
+
+
+## A side as sent over the wire: one of SIDES, Peshmerga if anything else.
+static func clean_side(v: Variant) -> String:
+	var t := str(v)
+	return t if t in SIDES else "peshmerga"
+
+
+## The side this player takes on the Rojan map; saved with the profile.
+func set_side(v: String) -> void:
+	profile.side = clean_side(v)
+	Settings.set_value("net/profile", profile.duplicate())
+
+
+## The side of a player in the session (our own for our id).
+func side_of(id: int) -> String:
+	if id == my_id() or (id == 1 and is_host()):
+		return clean_side(profile.side)
+	return clean_side(peers.get(id, {}).get("side", "peshmerga"))
 
 
 static func _sanitize(p: Variant) -> Dictionary:
 	var d: Dictionary = p if p is Dictionary else {}
 	return {"name": clean_name(str(d.get("name", ""))), "level": clampi(int(d.get("level", 1)), 1, 99),
-		"outfit": clampi(int(d.get("outfit", 0)), 0, 3), "pos": Vector3.ZERO, "yaw": 0.0, "health": 1.0,
+		"outfit": clampi(int(d.get("outfit", 0)), 0, 3), "side": clean_side(d.get("side", "")), "pos": Vector3.ZERO, "yaw": 0.0, "health": 1.0,
 		"region": "", "hits": [], "ignites": []}
 
 
 func public_roster() -> Dictionary:
 	var r := {1: profile_public()} if is_host() else {}
 	for id: int in peers:
-		r[id] = {"name": peers[id].name, "level": peers[id].level, "outfit": peers[id].outfit}
+		r[id] = {"name": peers[id].name, "level": peers[id].level, "outfit": peers[id].outfit, "side": peers[id].get("side", "peshmerga")}
 	return r
 
 
@@ -378,8 +402,7 @@ func _welcome(region: String, hour: float, day: int, roster: Dictionary) -> void
 			PropSync.current.resync()   # the host's props may have moved meanwhile
 		return   # a reconnect into the region we are already in
 	session_started.emit(false)
-	Region.region_override = region
-	SceneLoader.go(Region.SCENE_PATH)
+	_load_land(region)
 
 
 @rpc("authority", "reliable")
@@ -408,6 +431,7 @@ func _apply_roster(roster: Dictionary) -> void:
 		keep.name = clean_name(str(r.get("name", "")))
 		keep.level = clampi(int(r.get("level", 1)), 1, 99)
 		keep.outfit = clampi(int(r.get("outfit", 0)), 0, 3)
+		keep.side = clean_side(r.get("side", ""))
 		peers[id] = keep
 	peers_changed.emit()
 
@@ -430,6 +454,14 @@ func _go_region(id: String, at: Vector3) -> void:
 	if at.is_finite():
 		Region.arrive_at = at + Vector3(1.5, 0, 1.5)
 	region_id = id
+	_load_land(id)
+
+
+## Opens the scene for a land: the Rojan map, or a region of the story.
+func _load_land(id: String) -> void:
+	if id == ROJAN:
+		SceneLoader.go(Rojan.SCENE_PATH)
+		return
 	Region.region_override = id
 	SceneLoader.go(Region.SCENE_PATH)
 
@@ -814,3 +846,82 @@ func send_elements(to: int, land: String, pk: Array) -> void:
 func _elements(land: String, rows: PackedByteArray, raw: int, fires: PackedByteArray) -> void:
 	if is_client() and Elements.current and is_instance_valid(Elements.current):
 		Elements.current.net_apply(land, rows, raw, fires)
+
+
+# --------------------------------------------------------------------------
+# Rojan (docs/ROJAN.md, Stage 4): the host's soldiers, and shots checked
+# gun by gun
+
+## Host: every soldier's state, in the order RojanForces built them.
+func send_soldiers(snap: PackedFloat32Array) -> void:
+	_soldiers.rpc(snap)
+
+
+@rpc("authority", "unreliable_ordered")
+func _soldiers(snap: PackedFloat32Array) -> void:
+	if world and world.has_method(&"on_soldiers"):
+		world.call(&"on_soldiers", snap)
+
+
+## Host: a soldier fired a round (drawn by the clients).
+func send_soldier_shot(index: int, from: Vector3, to: Vector3) -> void:
+	_soldier_shot.rpc(index, from, to)
+
+
+@rpc("authority", "unreliable")
+func _soldier_shot(index: int, from: Vector3, to: Vector3) -> void:
+	if world and world.has_method(&"on_soldier_shot"):
+		world.call(&"on_soldier_shot", index, from, to)
+
+
+## Client: one of this player's rounds hit `target`: a soldier's index
+## (0 and up) or another player (minus their peer id).
+func request_gun_shot(target: int, gun: String, amount: float, point: Vector3) -> void:
+	_request_gun_shot.rpc_id(1, target, gun, amount, point)
+
+
+## How much one round of `gun` may do at most: its full damage, times its
+## head-shot factor, with half again for buffs and rounding.
+static func gun_cap(gun: String) -> float:
+	if not Firearm.KINDS.has(gun):
+		return 0.0
+	var k: Dictionary = Firearm.KINDS[gun]
+	return float(k.damage) * float(k.get("head", 1.0)) * 1.5
+
+
+## Rounds of `gun` a second the host accepts from one player: its own
+## rate, with one to spare for timing.
+static func gun_rate(gun: String) -> int:
+	if not Firearm.KINDS.has(gun):
+		return 0
+	return ceili(1.0 / float(Firearm.KINDS[gun].interval)) + 1
+
+
+## Whether a round of `gun` from `from` could have reached `point`: inside
+## the gun's own range, with a few metres for movement between packets.
+static func gun_reaches(gun: String, from: Vector3, point: Vector3) -> bool:
+	if not Firearm.KINDS.has(gun) or not from.is_finite() or not point.is_finite():
+		return false
+	return from.distance_to(point) <= float(Firearm.KINDS[gun].range) + 6.0
+
+
+@rpc("any_peer", "reliable")
+func _request_gun_shot(target: int, gun: String, amount: float, point: Vector3) -> void:
+	if not is_host() or world == null or not world.has_method(&"apply_gun_shot"):
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if not peers.has(id) or not Firearm.KINDS.has(gun):
+		return
+	var p: Dictionary = peers[id]
+	var now := Time.get_ticks_msec()
+	if not p.has("gun_shots"):
+		p.gun_shots = []
+	var shots: Array = p.gun_shots
+	while not shots.is_empty() and now - int(shots[0]) > 1000:
+		shots.pop_front()
+	if shots.size() >= gun_rate(gun):
+		return
+	if not gun_reaches(gun, p.get("pos", Vector3.INF), point):
+		return
+	shots.append(now)
+	world.call(&"apply_gun_shot", id, target, gun, clampf(amount, 0.0, gun_cap(gun)), point)

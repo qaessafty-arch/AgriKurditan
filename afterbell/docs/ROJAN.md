@@ -28,8 +28,8 @@ Answers given in the session:
 | A realistic look | Photo-scanned ground, rocks, grass and bushes (Poly Haven, CC0) | The player model is still the old stylised hero: a gap (below) |
 | Firearms, vehicles, factions | A scoped bolt-action rifle for the player; militia riflemen and snipers; Peshmerga allies; the car at the base | Stage 2 (below). Soldiers wear a retinted placeholder body: no realistic CC0 soldier exists on GitHub |
 | Wildlife | Deer herds, hares, wolf packs and eagles; hunting, blood trails, the Hunting Lodge | Stage 3 (below). The deer and hare are low-poly CC0 placeholders; no realistic CC0 animals exist on GitHub |
-| Co-op | the existing co-op works in the story mode | PvP and PvE on this map: Stage 4 |
-| "Real places and communities are not used in conflict storylines" | The owner asked for **Peshmerga** territory by name | The owner's own choice. To stay within the spirit of the rule: the enemy is fictional, no real place or real event is depicted, and the Peshmerga are shown as defenders, not in atrocities. The owner should confirm this before anything story-led is written |
+| Co-op | the existing co-op works in the story mode | Stage 4: co-op on this map, Peshmerga and Varn sides, PvP and PvE (two processes tested, not on devices) |
+| "Real places and communities are not used in conflict storylines" | The owner asked for **Peshmerga** territory by name | The owner's own choice. To stay within the spirit of the rule: the enemy is fictional, no real place or real event is depicted, and the Peshmerga are shown as defenders, not in atrocities. Since Stage 4 a co-op player may take the fictional Varn side against Peshmerga players and bots: a two-sides match with no story and no harm to civilians. The owner should confirm this, and the Varn side in PvP, before anything story-led is written |
 
 ## The map (Stage 1, built)
 
@@ -201,7 +201,61 @@ Not in this stage, honestly:
 - No goats or boar (no CC0 model found).
 - No skinning, meat or rewards beyond the count.
 - Animals do not avoid steep cliffs once running, and do not swim.
-- Hunting is not in co-op (Stage 4).
+- In co-op, each player hunts their own animals (Stage 4: not shared).
+
+## Co-op, PvP and PvE (Stage 4, built)
+
+Code: `world/rojan/rojan_net.gd` (`RojanNet`, which extends the story's
+`NetWorld`), additions to `net/net.gd`, `world/rojan/rojan_soldier.gd`
+(puppets) and `ui/menus/coop_panel.gd`. Tests: `test_zz_rojan_coop` (5)
+and the two-process `tools/rojan_net_smoke.sh`.
+
+How to play it:
+- Title screen, then **Online Co-op**. Pick your side for the Rojan map:
+  **Peshmerga** or **Varn Militia**.
+- The host presses **Host World**, then **Enter Rojan**. Friends join
+  with the code as before, and the host's welcome brings them onto the
+  map. Friends already in the session follow the host there.
+- Peshmerga start and wake at the Forward Base; Varn players at the
+  Varn Stronghold.
+
+Who fights whom:
+- **PvE**: each side's soldiers fight the players of the other side.
+  Peshmerga players fight the Varn bots beside the Peshmerga bots; Varn
+  players fight the Peshmerga bots beside the Varn bots.
+- **PvP**: players on different sides can shoot each other. A friend on
+  your side cannot be hit (no friendly fire). Names show blue for your
+  side and red for the other.
+
+What runs where:
+- Soldiers run on the host only. Each client builds the same soldiers
+  (placement is seeded) and turns them into puppets that follow the
+  host's snapshots, ten a second: position, facing, health, crouching,
+  dead, and a sniper's scope glint. A soldier's shot on the host is drawn
+  on every client.
+- A client's round is checked by the host for that gun (`Net`):
+  - the gun must exist;
+  - its rate: one more than that gun's rounds a second (rifle 2,
+    sidearm 5);
+  - its reach: the gun's own range plus 6 m, from where the host last
+    saw the shooter (rifle 456 m, sidearm 51 m), both to the point
+    claimed and to where the target really is;
+  - its damage: at most the gun's damage times its head-shot factor,
+    plus half (rifle 232, sidearm 36).
+  - Then the host checks sides (`RojanNet.apply_gun_shot`) and applies it:
+    on its own soldier, on itself, or by sending the damage to the player
+    hit, whose own dodge and guard still count.
+- Each player's animals, car and hunting tally are their own and are
+  not sent over the network (as gathering and loot are per player in
+  story co-op).
+
+Not in this stage, honestly:
+- Not tested on two real devices or over the internet. The proof is two
+  game processes on one machine.
+- No kill feed or score board for PvP.
+- Cars and animals are not shared.
+- A modified client can still lie about where it stands (bounded by the
+  move guard); there is no dedicated server.
 
 ## Buildings and camps (Stage 5a, built)
 
@@ -276,9 +330,7 @@ The minimap:
 2. ~~Soldiers, snipers, the scoped rifle, bot levels~~ (Stage 2, above).
 3. ~~Animals and hunting~~ (Stage 3, above). Goats and boar wait for
    models.
-4. **PvP and PvE on this map in co-op.**
-   - Sides chosen at join.
-   - Host-checked hits (the Phase 7 move guard already exists).
+4. ~~PvP and PvE on this map in co-op~~ (Stage 4, above).
 5. **Buildings and polish.**
    - ~~Kurdish stone houses for the Old Village~~ (Stage 5a).
    - ~~Base buildings, the stronghold and the lodge~~ (Stage 5a).
@@ -341,3 +393,16 @@ The minimap:
 | River water | A shaded ribbon over the valley floor, no channel carved | carving a channel moves the ground under places, roads and tested spots; the ribbon changes nothing else |
 | Minimap | `RojanMinimap` extends the story's `Minimap` and takes its slot in the HUD | one corner map, one layout; no second HUD system |
 | Tower snipers in the soldiers test | The test now allows a soldier's `ground_offset` | the stronghold's snipers stand 10 m up on the towers on purpose |
+
+## Decisions taken in Stage 4
+
+| Decision | Choice | Why |
+|---|---|---|
+| Sync code | `RojanNet` extends the story's `NetWorld` | the players, party panel, markers and damage already work there; no second network manager |
+| Soldier ids | The index in `RojanForces.soldiers` | placement is seeded, so host and clients build the same list in the same order; no ids need sending |
+| Snapshot | Six floats per soldier, all soldiers, 10 Hz (about 1.4 KB a packet) | simple and enough on a LAN; trimming to soldiers near each client can come later |
+| Sides | Chosen in the co-op menu, saved with the profile, sent at join | "sides chosen at join" (the plan); no extra screen on the map |
+| Player team | `Player.team` is now read by the player's own attacks and shots | a Varn player must not hit Varn soldiers; in the story mode the team is always `player`, so nothing there changes |
+| Shot checks | Per gun: rate, range and damage cap from `Firearm.KINDS` | the Stage 2 note: co-op had one cap for every gun (2 × the strongest); now a sidearm cannot claim a rifle's reach |
+| Animals and cars | Per player, not sent | the same rule as gathering in story co-op; sending them would double the traffic for little play |
+| Protocol | `Net.PROTOCOL` 4 to 5 | new messages; an older game is told to update |

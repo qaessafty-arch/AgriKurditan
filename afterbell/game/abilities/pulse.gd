@@ -29,7 +29,7 @@ func _activate() -> bool:
 		return _fail("air")
 	var center := player.global_position
 	var count := 0
-	for h: Dictionary in CombatResolver.radius_targets(center, RADIUS, PlayerCombat.candidates_for(get_tree(), &"player")):
+	for h: Dictionary in CombatResolver.radius_targets(center, RADIUS, PlayerCombat.candidates_for(get_tree(), player.team)):
 		var target := h.id as Node3D
 		var to := target.global_position - center
 		to.y = 0.0

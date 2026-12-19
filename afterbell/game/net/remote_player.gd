@@ -11,6 +11,9 @@ const LOOKS := [["hero", Color(0.55, 0.16, 0.08)], ["shadow", Color(0.12, 0.1, 0
 const FOLLOW := 12.0
 
 var peer_id := 0
+## Rojan (Stage 4): a client forwards its shots at other players through
+## this to the host. It is not set outside the Rojan map.
+static var net_hit_hook: Callable
 var team: StringName = &"player"
 var display_name := "Wanderer"
 var health := 1.0
@@ -204,7 +207,11 @@ func combat_candidate() -> Dictionary:
 
 
 func take_hit(hit: Hit) -> bool:
-	if not Net.is_host() or health <= 0.0:
+	if health <= 0.0:
 		return false
+	if not Net.is_host():
+		# Rojan PvP (Stage 4): a client's shot at a player of the other
+		# side goes to the host, which checks it (RojanNet)
+		return net_hit_hook.is_valid() and bool(net_hit_hook.call(self, hit))
 	Net.send_damage(peer_id, hit.amount, hit.kind, hit.knockback, hit.point)
 	return true

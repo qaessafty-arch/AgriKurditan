@@ -14,6 +14,7 @@ nothing was played by a person.
 | One file or test | `tools/run_tests.sh --filter=test_zz_mount` | |
 | Another seed | `tools/run_tests.sh --seed=2` (or `TEST_SEED=2`) | |
 | Two-process co-op over ENet | `tools/net_smoke.sh [outdir]` | about 5 min |
+| Two-process co-op on the Rojan map | `tools/rojan_net_smoke.sh [outdir]` | about 3 min |
 
 The runner now passes `--fixed-fps 60` to Godot, so every frame advances
 the game by exactly 1/60 s, however busy the machine is. Each test starts
@@ -268,6 +269,46 @@ announced as fast travel is. Unannounced, the host now cuts them, which
 is the point of this phase. An earlier run with one warp per 6 s refused
 one of them and failed the box-throw checks on both sides; the budget of
 3 fixed that.
+
+## The Rojan map, Stage 4: co-op, PvP and PvE (2026-12-19)
+
+Status: **TESTED** with two game processes on one machine. Not played,
+and not run on two devices or over the internet.
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time | 539 tests, 0 failed |
+| Story co-op smoke (`tools/net_smoke.sh`) | host and client: 0 failed |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`, new) | 26 checks; host and client: 0 failed |
+
+New tests: `test_zz_rojan_coop` (5).
+- Each gun's limits: the rifle's damage cap (232), rate (2 a second) and
+  reach (456 m); the sidearm's (36, 5, 51 m); an unknown gun does nothing.
+- Sides are cleaned to Peshmerga or militia, at join too.
+- A militia soldier fights a Peshmerga player and spares a Varn one; a
+  Peshmerga soldier the other way round.
+- A puppet soldier moves to the host's position, takes its health and
+  crouch, refuses a hit with no host link, forwards it with one (health
+  unchanged until the host says), and falls when the host's does.
+- The host lands a Varn round on a Peshmerga soldier; refuses one on a
+  Varn soldier or a Varn player (no friendly fire) or on the shooter;
+  takes a sidearm round from 30 m and refuses one from 200 m; refuses a
+  downed shooter.
+
+The Rojan co-op smoke (a Peshmerga host, a Varn client):
+- The host opens Rojan; the client's join brings it onto the map at the
+  Varn Stronghold, as Varn.
+- Each sees the other on the other side; every client soldier is a
+  puppet; snapshots arrive; the stronghold's snipers stand on the
+  towers on the client too.
+- A soldier's round fired on the host is drawn on the client.
+- The client's rounds land on the host's soldier and on the host (PvP).
+- A round claimed at a point 1.2 km from the client is refused.
+
+Found and fixed while building: two timing mistakes in the new smoke
+test itself (the host read its health between the client's two rounds,
+and the first "far" point was in fact inside the rifle's reach of where
+the client stood). The game was right both times.
 
 ## The Rojan map, Stage 5: buildings, river and minimap (2026-12-19)
 

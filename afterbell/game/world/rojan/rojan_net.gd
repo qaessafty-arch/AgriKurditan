@@ -1,0 +1,209 @@
+class_name RojanNet
+extends NetWorld
+## Co-op on the Rojan map (docs/ROJAN.md, Stage 4). The story's NetWorld
+## already carries the players (state, puppets, the party panel, damage
+## from the host); this adds Rojan's own share:
+##
+## - Soldiers run on the host only. Each client builds the same soldiers
+##   (placement is seeded) and turns them into puppets moved by the host's
+##   snapshots, 10 a second; their shots are drawn from the host's word.
+## - Sides: each player takes Peshmerga or the Varn Militia (chosen in the
+##   co-op menu). Soldiers fight the players of the other side, and
+##   players of different sides can shoot each other. Same side: no
+##   friendly fire.
+## - Every round a client lands is checked by the host for that gun:
+##   its range from the shooter, its rate of fire and its damage ceiling
+##   (Net._request_gun_shot), then applied on the host, which owns the
+##   soldiers and passes a player's damage to that player.
+## - Animals are each player's own, as gathering is in story co-op: they
+##   are not sent over the network.
+
+const SOLDIER_HZ := 10.0
+
+var rojan: Node
+var _soldier_t := 0.0
+var shots_drawn := 0          ## client: soldiers' rounds drawn from the host's word (tests)
+
+
+func setup(p_rojan: Node) -> NetWorld:
+	rojan = p_rojan
+	region = p_rojan
+	region_id = Net.ROJAN
+	name = "NetWorld"
+	return self
+
+
+func _ready() -> void:
+	super._ready()
+	var forces: RojanForces = rojan.get(&"forces")
+	if Net.is_host():
+		Net.region_id = Net.ROJAN
+		for i in forces.soldiers.size():
+			var s := forces.soldiers[i]
+			s.fired.connect(func(_s: RojanSoldier, from: Vector3, to: Vector3) -> void:
+				if Net.active() and not Net.peers.is_empty():
+					Net.send_soldier_shot(i, from, to))
+		# the friends follow the host onto the map
+		Net.go_region(Net.ROJAN)
+	else:
+		for s in forces.soldiers:
+			s.puppet = true
+		RojanSoldier.net_hit_hook = _forward_soldier_hit
+		RemotePlayer.net_hit_hook = _forward_player_hit
+
+
+func _exit_tree() -> void:
+	super._exit_tree()
+	RojanSoldier.net_hit_hook = Callable()
+	RemotePlayer.net_hit_hook = Callable()
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if not Net.active() or not Net.is_host():
+		return
+	_soldier_t -= delta
+	if _soldier_t <= 0.0:
+		_soldier_t = 1.0 / SOLDIER_HZ
+		if not Net.peers.is_empty():
+			Net.send_soldiers(soldier_snapshot())
+
+
+## Host: six numbers per soldier, in the order they were built (a soldier
+## already gone counts as dead where it fell).
+func soldier_snapshot() -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var forces: RojanForces = rojan.get(&"forces")
+	for s in forces.soldiers:
+		if is_instance_valid(s):
+			out.append_array(s.net_state())
+		else:
+			out.append_array(PackedFloat32Array([NAN, NAN, NAN, 0.0, 0.0, 2.0]))
+	return out
+
+
+## Client: the host's soldiers, in the same order as ours.
+func on_soldiers(snap: PackedFloat32Array) -> void:
+	if Net.is_host():
+		return
+	var forces: RojanForces = rojan.get(&"forces")
+	var n := mini(forces.soldiers.size(), snap.size() / 6)
+	for i in n:
+		var s := forces.soldiers[i]
+		if not is_instance_valid(s):
+			continue
+		var k := i * 6
+		var pos := Vector3(snap[k], snap[k + 1], snap[k + 2])
+		var flags := int(snap[k + 5])
+		if not pos.is_finite():
+			if (flags & 2) != 0 and s.is_alive():
+				s.net_apply(s.global_position, s.rotation.y, 0.0, flags)
+			continue
+		s.net_apply(pos, snap[k + 3], snap[k + 4], flags)
+
+
+func on_soldier_shot(index: int, from: Vector3, to: Vector3) -> void:
+	if Net.is_host():
+		return
+	var forces: RojanForces = rojan.get(&"forces")
+	if index >= 0 and index < forces.soldiers.size() and is_instance_valid(forces.soldiers[index]) \
+			and from.is_finite() and to.is_finite() and from.distance_to(to) < 600.0:
+		forces.soldiers[index].net_fire(from, to)
+		shots_drawn += 1
+
+
+# --- players and their sides --------------------------------------------
+
+func on_state(id: int, pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, health: float, p_region: String) -> void:
+	var fresh := not remotes.has(id)
+	super.on_state(id, pos, yaw, speed, grounded, vy, health, p_region)
+	var r: RemotePlayer = remotes.get(id)
+	if r == null:
+		return
+	var side := Net.side_of(id)
+	var team: StringName = RojanSoldier.TEAMS[side]
+	if fresh or r.team != team:
+		r.team = team
+		r.add_to_group(RojanSoldier.FIGHTERS)
+		r.add_to_group(PlayerCombat.COMBATANT_GROUP)   # a client's rifle can pick them too
+		if r.label:
+			r.label.modulate = Color(0.75, 0.92, 1.0) if team == my_team() else Color(1.0, 0.62, 0.52)
+
+
+## This machine's player's team on the map.
+func my_team() -> StringName:
+	return RojanSoldier.TEAMS[Net.side_of(Net.my_id())]
+
+
+## The clock and weather are the host's own on this map; nothing to apply.
+func on_clock(_hour: float, _day: int, _weather: String, objective := "") -> void:
+	if panel and not Net.is_host():
+		panel.set_party_goal(objective)
+
+
+# --- shots ----------------------------------------------------------------
+
+func _gun() -> String:
+	var player: Player = rojan.get(&"player")
+	if player and player.firearm and player.firearm.gun:
+		return player.firearm.gun.id
+	return "rifle"
+
+
+## Client: one of our rounds hit a soldier's puppet. Shown at once, applied
+## by the host.
+func _forward_soldier_hit(s: RojanSoldier, hit: Hit) -> bool:
+	var forces: RojanForces = rojan.get(&"forces")
+	var i := forces.soldiers.find(s)
+	if i < 0:
+		return false
+	Events.damage_number.emit(hit.point, hit.amount, hit.crit, Color(1.0, 0.85, 0.4) if hit.crit else Color.WHITE)
+	Net.request_gun_shot(i, _gun(), hit.amount, hit.point)
+	return true
+
+
+## Client: one of our rounds hit a player of the other side.
+func _forward_player_hit(r: RemotePlayer, hit: Hit) -> bool:
+	if r.team == my_team():
+		return false
+	Events.damage_number.emit(hit.point, hit.amount, hit.crit, Color(1.0, 0.85, 0.4) if hit.crit else Color.WHITE)
+	Net.request_gun_shot(-r.peer_id, _gun(), hit.amount, hit.point)
+	return true
+
+
+## Host: a client's round, already checked against its gun (Net). Here:
+## the shooter's side against the target's, and the shooter's distance to
+## where the target really is.
+func apply_gun_shot(peer: int, target: int, gun: String, amount: float, point: Vector3) -> bool:
+	var shooter: RemotePlayer = remotes.get(peer)
+	if shooter == null or not shooter.is_alive():
+		return false
+	var team: StringName = RojanSoldier.TEAMS[Net.side_of(peer)]
+	var dir := (point - shooter.global_position)
+	dir.y = 0.0
+	var hit := Hit.make(amount, Hit.Kind.LIGHT, shooter, dir.normalized() * float(Firearm.KINDS[gun].knockback), float(Firearm.KINDS[gun].stagger))
+	hit.point = point
+	hit.ranged = true
+	if target >= 0:
+		var forces: RojanForces = rojan.get(&"forces")
+		if target >= forces.soldiers.size() or not is_instance_valid(forces.soldiers[target]):
+			return false
+		var s := forces.soldiers[target]
+		if s.team == team or not s.is_alive() or not Net.gun_reaches(gun, shooter.global_position, s.global_position):
+			return false
+		return s.take_hit(hit)
+	var victim := -target
+	if victim == peer:
+		return false
+	if Net.side_of(victim) == Net.side_of(peer):
+		return false   # no friendly fire
+	if victim == 1:
+		var player: Player = rojan.get(&"player")
+		if player == null or not Net.gun_reaches(gun, shooter.global_position, player.global_position):
+			return false
+		return player.take_hit(hit)
+	var r: RemotePlayer = remotes.get(victim)
+	if r == null or not r.is_alive() or not Net.gun_reaches(gun, shooter.global_position, r.global_position):
+		return false
+	Net.send_damage(victim, amount, Hit.Kind.LIGHT, hit.knockback, point)
+	return true

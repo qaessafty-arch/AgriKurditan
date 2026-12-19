@@ -55,6 +55,26 @@ session ends. Returning to the title screen always ends the session.
 Not in co-op: the Ash crown vault (a solo trial; the door says so) and
 chapter scenes. NPC dialogue, gathering and loot are per player.
 
+## The Rojan map (Stage 4, `docs/ROJAN.md`)
+
+The host can take the session to the Rojan map (**Enter Rojan**). Each
+player picks a side in the co-op menu (Peshmerga or Varn Militia).
+
+| Thing | Who decides | How it travels |
+|---|---|---|
+| Soldiers | **host only** | 10 Hz snapshot: six floats per soldier in build order (position, yaw, health share, flags) |
+| A soldier's shot | host | unreliable: index, muzzle, end; clients draw it |
+| A client's round | **host** applies it | `request_gun_shot(target, gun, amount, point)`: target is a soldier index or minus a peer id; checked per gun for rate, reach (gun range + 6 m) and damage (gun damage × head factor × 1.5), then sides (no friendly fire) |
+| PvP damage | host routes it | to itself, or `send_damage` to the player hit |
+| Side | each player | in the profile; sent at join and in the roster |
+| Animals, the car, the hunt | each player for themself | not sent |
+
+Proof: `tools/rojan_net_smoke.sh` (a Peshmerga host and a Varn client
+over ENet on localhost): joining onto the map, puppets, snipers on the
+towers, a soldier's shot drawn on the client, the client's round on the
+host's soldier and on the host, and a round claimed from beyond the
+rifle's reach refused.
+
 ## Security notes
 
 * The host never trusts client damage numbers: they are clamped, rate
@@ -63,7 +83,7 @@ chapter scenes. NPC dialogue, gathering and loot are per player.
   only bounded.
 * Names are sanitised on receipt as well as on send. Rosters are rebuilt by
   the host.
-* Protocol version (`Net.PROTOCOL`) is checked on join; a mismatch is
+* Protocol version (`Net.PROTOCOL`, now 5) is checked on join; a mismatch is
   rejected with a message. The host can kick players (`Net.kick`).
 * No accounts, passwords or tokens exist, so none are stored.
 
