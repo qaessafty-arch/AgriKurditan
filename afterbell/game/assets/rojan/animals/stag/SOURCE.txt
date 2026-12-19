@@ -1,0 +1,9 @@
+Old Deer Male
+by Čestmír Dammer (www.kelgar.org), posted on OpenGameArt by Snabisch
+https://opengameart.org/content/old-deer-male
+Licence: CC0 1.0 (public domain dedication). Taken from the CC0 collection https://github.com/oosawak/cc0-monsters (its catalog.json lists this model as CC0, from the page above; the GLB is that repo's Blender conversion, and the textures come from its copy of the original FBX archive).
+
+Used for: Rojan wildlife: the stag leading each deer herd (Stage 3)
+Low-poly game model, not a realistic scan: a placeholder until a realistic CC0 animal is found (see ASSETS.md, gaps).
+Files:
+  stag.glb  sha256 a7cec06ee653b5c567930210893df6a4f252a5155433d66a4ce46aab281aa495

@@ -123,20 +123,25 @@ static func spread_dir(dir: Vector3, spread_deg: float, rng: RandomNumberGenerat
 
 
 ## The first target the ray from `from` along `dir` passes within `radius`
-## of, before `max_d`. targets: Array of Node3D; their aim point is
-## global_position + aim_height. Returns {node, distance, point} or {}.
+## of, before `max_d`. targets: Array of Node3D; their aim point is their
+## aim_point() if they have one, else global_position + aim_height, and a
+## target's own hit_radius replaces `radius`. Returns {node, distance,
+## point} or {}.
 static func pick(from: Vector3, dir: Vector3, max_d: float, targets: Array, radius := 0.6, aim_height := 1.1) -> Dictionary:
 	var best := {}
 	var best_d := max_d
 	for n: Variant in targets:
 		if not is_instance_valid(n):
 			continue
-		var c := (n as Node3D).global_position + Vector3.UP * aim_height
+		# a target may name its own centre and size (a hare is small)
+		var c: Vector3 = n.call(&"aim_point") if n.has_method(&"aim_point") \
+				else (n as Node3D).global_position + Vector3.UP * aim_height
+		var r: Variant = n.get(&"hit_radius")
 		var along := (c - from).dot(dir)
 		if along < 0.0 or along > best_d:
 			continue
 		var closest := from + dir * along
-		if closest.distance_to(c) <= radius:
+		if closest.distance_to(c) <= (float(r) if r != null else radius):
 			best_d = along
 			best = {"node": n, "distance": along, "point": closest}
 	return best

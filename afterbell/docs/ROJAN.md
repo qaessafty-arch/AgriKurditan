@@ -27,7 +27,7 @@ Answers given in the session:
 | Six regions, one fully detailed first | One map holding highlands, a village site, a river valley, a frontier pass and a stronghold site | The owner asked for one huge map rather than separate regions |
 | A realistic look | Photo-scanned ground, rocks, grass and bushes (Poly Haven, CC0) | The player model is still the old stylised hero: a gap (below) |
 | Firearms, vehicles, factions | A scoped bolt-action rifle for the player; militia riflemen and snipers; Peshmerga allies; the car at the base | Stage 2 (below). Soldiers wear a retinted placeholder body: no realistic CC0 soldier exists on GitHub |
-| Wildlife | none yet | Stage 3 |
+| Wildlife | Deer herds, hares, wolf packs and eagles; hunting, blood trails, the Hunting Lodge | Stage 3 (below). The deer and hare are low-poly CC0 placeholders; no realistic CC0 animals exist on GitHub |
 | Co-op | the existing co-op works in the story mode | PvP and PvE on this map: Stage 4 |
 | "Real places and communities are not used in conflict storylines" | The owner asked for **Peshmerga** territory by name | The owner's own choice. To stay within the spirit of the rule: the enemy is fictional, no real place or real event is depicted, and the Peshmerga are shown as defenders, not in atrocities. The owner should confirm this before anything story-led is written |
 
@@ -142,13 +142,73 @@ Not in this stage:
 - No grenades and no vehicles for the militia.
 - Soldier and rifle sounds reuse the story mode's gunshot.
 
+## Animals and hunting (Stage 3, built)
+
+Code: `world/rojan/rojan_animal.gd` (one animal), `world/rojan/rojan_wildlife.gd`
+(placing them, the tally, the lodge). Tests: `test_zz_rojan_animals` (9).
+
+What lives where:
+- **Deer**: seven herds, each a stag and three does. Three graze within
+  650 m of the Hunting Lodge, the rest anywhere open.
+- **Hares**: twenty, eight of them near the lodge.
+- **Wolves**: two packs of three.
+- **Eagles**: three, circling 55 to 80 m up. Scenery only: they have no
+  senses and are not game.
+- Nothing grazes within 230 m of a soldiers' place, on the river, or on
+  ground steeper than about 27°. Placement is seeded.
+
+How game behaves:
+- Deer and hares graze, eat and look round. A hunter in view makes one
+  look up; if the hunter stays in view (or is close) it bolts, and its
+  whole herd runs with it.
+- Sight: a deer sees 95 m, a stag 110 m, a hare 45 m. A crouching hunter
+  is seen from half as far, a still one from 80 %. Ridges block sight
+  (the same terrain line the soldiers use).
+- Hearing: a gunshot sends every animal within 80 % of its reach running
+  away from it (the rifle carries 260 m). Soldiers and animals listen
+  through one group, `rojan_ears`.
+- Wounds: a hit that does not kill leaves the animal bleeding. It runs,
+  drops a dark mark on the ground every 2 m, and falls when it has bled
+  out (a light rifle graze: under half a minute). Head shots count.
+- A dead animal shows **Take**. Taking it adds it to what the hunter
+  carries; **Hand in game** at the lodge's table counts it as delivered.
+  The HUD's objective line shows both.
+- The tally is for the session only. Rojan is a separate mode, and the
+  story save is not touched.
+
+Wolves:
+- A pack prowls. A wolf that sees a hunter within 60 m, hears a shot
+  that close, or is shot, chases and bites (12 damage, scaled by the
+  difficulty) every 1.3 s.
+- A wolf cut below 30 % health breaks off and runs.
+- Wolves do not hunt soldiers or deer.
+
+The rifle against small game:
+- `Firearm.pick` now asks a target for its own `aim_point()` and
+  `hit_radius`. A hare is a 0.22 m mark 0.3 m off the ground, so a near
+  miss is a miss.
+- Soldiers use the same call, so the player's rounds now aim at a
+  soldier's chest (1.2 m, 0.75 m crouched) instead of a fixed 1.1 m.
+
+The Hunting Lodge:
+- A picnic table with a lantern, barrels, two crates and an axe (Poly
+  Haven, CC0) on the lodge's levelled ground. The table, barrels and
+  crates are solid.
+- There is no lodge building yet (Stage 5, `ASSETS.md`).
+
+Not in this stage, honestly:
+- Animals are low-poly game models, not scans (asset gap).
+- No goats or boar (no CC0 model found).
+- No skinning, meat or rewards beyond the count.
+- Animals do not avoid steep cliffs once running, and do not swim.
+- Hunting is not in co-op (Stage 4).
+
 ## Stages still to build
 
 1. ~~The land, streaming, scatter, base, title entry~~ (Stage 1).
 2. ~~Soldiers, snipers, the scoped rifle, bot levels~~ (Stage 2, above).
-3. **Animals and hunting.**
-   - Wild goats, boar, wolves and birds in the hunting grounds.
-   - Tracking, hunting and carrying back.
+3. ~~Animals and hunting~~ (Stage 3, above). Goats and boar wait for
+   models.
 4. **PvP and PvE on this map in co-op.**
    - Sides chosen at join.
    - Host-checked hits (the Phase 7 move guard already exists).
@@ -188,3 +248,16 @@ Not in this stage:
 | `Firearm.MAX_RANGE` | 45 m to 450 m | it is documented as the longest reach of any firearm. The co-op host's range check and damage cap (2 × the strongest gun: 48 to 124) loosen with it. Co-op does not run Rojan until Stage 4, which will check each gun on its own terms |
 | Soldier body | The story mode's ranger body, retinted olive (Peshmerga) or dark earth (militia), with the real rifle | no realistic CC0 soldier model exists on GitHub (`ASSETS.md`); the body is one function (`RojanKit.dress`), so a real model drops in without touching the AI |
 | Sandbags | Squashed spheres in staggered courses with one box collider | no CC0 sandbag scan was found; one function (`RojanKit.sandbag_wall`) |
+
+## Decisions taken in Stage 3
+
+| Decision | Choice | Why |
+|---|---|---|
+| Animal code | A new `RojanAnimal`, not the story's `Creature` | `Creature` falls under gravity onto physics ground, which exists only round the player on this map, and carries the story's bonds, mounts and auras. `RojanAnimal` stands on the analytic terrain like the soldiers |
+| Managers | `RojanWildlife` is a node in the Rojan scene, not an autoload | the standing rule against duplicate managers |
+| Animal models | Čestmír Dammer's deer and rabbit (OpenGameArt, CC0), via the CC0 collection `oosawak/cc0-monsters` on GitHub; the story's Quaternius wolf and eagle | no realistic CC0 animals were found on GitHub; these are the most natural-looking CC0 animals with walk, run, eat and death clips. Marked as placeholders |
+| Sheep | Rejected | the model has stray geometry |
+| Colours | The deer texture darkened, the stag's flat colours set to brown, the wolf warmed | under the map's strong sun the raw colours read pink and blue-grey |
+| Hunting tally | Held by `RojanWildlife` for the session | the story save is not touched; saving the hunt waits for a Rojan save of its own |
+| Hearing | One group, `rojan_ears`, replaces sending shots to `rojan_soldier` | soldiers and animals hear the same shots; no second broadcast |
+| Per-target aim | `Firearm.pick` reads `aim_point()` and `hit_radius` when a target has them | a hare cannot be a 0.6 m sphere at 1.1 m; story enemies have neither, so the story mode is unchanged |

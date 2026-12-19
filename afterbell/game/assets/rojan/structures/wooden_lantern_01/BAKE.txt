@@ -1,0 +1,1 @@
+wooden_lantern_01_game.res: 8321 triangles (from 8321 in the scan), 5 surfaces, size (0.221048, 0.530137, 0.234724) m

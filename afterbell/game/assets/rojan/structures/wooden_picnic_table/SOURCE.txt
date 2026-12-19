@@ -1,0 +1,15 @@
+Wooden Picnic Table
+by Ulan Cabanilla
+https://polyhaven.com/a/wooden_picnic_table
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-models-furniture (its LICENSE checked: CC0 1.0).
+Used for: hunting lodge: the table game is handed in at (Stage 3)
+Resolution: 1k
+Files:
+  textures/wooden_picnic_table_bottom_arm_1k.jpg  sha256 555226136c1d754d4aa5da42385a9152a146c5175382c77cced611a6880efd35  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_bottom_arm_1k.jpg
+  textures/wooden_picnic_table_bottom_diff_1k.jpg  sha256 887b9a57213f87196fb090419e14d00095af8fa56c93ca6cd7d0d70ef4e5fd27  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_bottom_diff_1k.jpg
+  textures/wooden_picnic_table_bottom_nor_gl_1k.jpg  sha256 c5d6eb388eceb6d98e92ff31d3f3346d411b1bbcb15c05dc9da71e4a7e398539  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_bottom_nor_gl_1k.jpg
+  textures/wooden_picnic_table_top_arm_1k.jpg  sha256 50d2b7a0b15c56bf82bc0c918e6eaa5f590a6fd61d32311c8da85c414ace297d  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_top_arm_1k.jpg
+  textures/wooden_picnic_table_top_diff_1k.jpg  sha256 4aefdef35bf343410dbebd8577dfc968f1d6420ccddc601b19912e84b2accc0a  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_top_diff_1k.jpg
+  textures/wooden_picnic_table_top_nor_gl_1k.jpg  sha256 1e65787457f9edfdd04f1ee3f777ac2d2a9d43bfbbd3cb40c1e086f939bba419  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_top_nor_gl_1k.jpg
+  wooden_picnic_table.bin  sha256 1efd51c292843194fbd709452d56d06c9ddc770f43a013db57ca79bfc2731b01  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_picnic_table/wooden_picnic_table.bin
+  wooden_picnic_table_1k.gltf  sha256 6b0dd9916fd87dba2e5baad06e20c0badf68bc68a5761a13854fa9a215c6bd50  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_picnic_table/wooden_picnic_table_1k.gltf

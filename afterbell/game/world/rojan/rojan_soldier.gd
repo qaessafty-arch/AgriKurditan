@@ -117,6 +117,7 @@ func _ready() -> void:
 	if _lv.is_empty():
 		setup(side, role, level, global_position, facing, 1)
 	add_to_group(&"rojan_soldier")
+	add_to_group(&"rojan_ears")   # everything that hears a gunshot
 	add_to_group(PlayerCombat.COMBATANT_GROUP)
 	collision_layer = 4
 	collision_mask = 0
@@ -445,9 +446,9 @@ func _fire(at: Vector3) -> void:
 	if animator:
 		animator.play_upper(&"Pistol_Shoot", 1.6)
 	var heard := 300.0 if role == "sniper" else 200.0
-	for s: Node in get_tree().get_nodes_in_group(&"rojan_soldier"):
+	for s: Node in get_tree().get_nodes_in_group(&"rojan_ears"):
 		if s != self:
-			(s as RojanSoldier).heard_shot(self, muzzle, heard)
+			s.call(&"heard_shot", self, muzzle, heard)
 	if ammo <= 0:
 		_reload = float(_rl.reload)
 

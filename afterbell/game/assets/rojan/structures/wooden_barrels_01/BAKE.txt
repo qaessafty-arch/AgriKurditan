@@ -1,0 +1,1 @@
+wooden_barrels_01_game.res: 8424 triangles (from 33142 in the scan), 19 surfaces, size (4.440432, 0.956706, 3.344536) m

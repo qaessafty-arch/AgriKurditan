@@ -1,0 +1,12 @@
+Wooden Axe
+by Ulan Cabanilla
+https://polyhaven.com/a/wooden_axe
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-models-tools-and-equipment (its LICENSE checked: CC0 1.0).
+Used for: hunting lodge: axe in the chopping block (Stage 3)
+Resolution: 1k
+Files:
+  textures/wooden_axe_arm_1k.jpg  sha256 32b74d486ac8246965f5ae1c168f589328baca306a6206a4fcb0f0f44a312a8e  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_axe/wooden_axe_arm_1k.jpg
+  textures/wooden_axe_diff_1k.jpg  sha256 941e5af6c2152ecc3e031d6044385d3949d758cf51e9dd65c61bead9b78f1d95  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_axe/wooden_axe_diff_1k.jpg
+  textures/wooden_axe_nor_gl_1k.jpg  sha256 003712db67956ee8a96557a7f5f997037fbe5fb9f5c1fe286c7197af04eeff7c  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_axe/wooden_axe_nor_gl_1k.jpg
+  wooden_axe.bin  sha256 f94ea2e160f43b6a50e7d0ca270faf55a3fa5cd6b6e424f6e56b8623da26f658  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_axe/wooden_axe.bin
+  wooden_axe_1k.gltf  sha256 c1f0015f482a7ac0dd0378e28df5948d4281f951c89485015d392c8b7b1218ee  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_axe/wooden_axe_1k.gltf

@@ -1,0 +1,1 @@
+wooden_picnic_table_game.res: 10210 triangles (from 10210 in the scan), 2 surfaces, size (2.240976, 0.745987, 3.02233) m

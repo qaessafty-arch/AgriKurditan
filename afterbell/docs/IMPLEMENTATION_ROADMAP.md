@@ -230,6 +230,20 @@ Status: **TESTED**. Details and decisions: `ROJAN.md`.
 Not in this stage: bullet drop, soldiers choosing new cover, a soldier
 model, rifle sounds.
 
+## Rojan map, Stage 3: animals and hunting
+
+Status: **TESTED**. Details and decisions: `ROJAN.md`.
+
+- Deer herds, hares, wolf packs and eagles, placed away from the
+  soldiers, asleep beyond 480 m.
+- Sight that crouching halves, gunshots heard, herds that bolt together.
+- Wounds that bleed a trail; taking game and handing it in at the
+  Hunting Lodge.
+- The rifle aims at each target's own centre and size.
+
+Not in this stage: realistic animal models, goats and boar, a lodge
+building, hunting in co-op.
+
 ## Decisions taken without the owner
 
 The owner said "do everything by yourself" after the audit. These calls
@@ -254,6 +268,7 @@ were made on that basis. Each is reversible, and none deletes anything.
 | Rojan's assets | Poly Haven photo scans via GitHub CC0 mirrors, each LICENSE checked, files hash-checked | the owner asked for realistic CC0 assets from GitHub (`ASSETS.md`, with the gap list) |
 | Rojan soldiers | A new `RojanSoldier` beside the story's `Enemy`, run by a node in the Rojan scene | `Enemy` is the Hollow (melee, glowing skin); no autoload is added (`ROJAN.md`, Stage 2 decisions) |
 | `Firearm.MAX_RANGE` | 450 m, for the rifle | it is the longest reach of any gun; the co-op checks that use it loosen until Stage 4 checks each gun on its own |
+| Rojan animals | A new `RojanAnimal` and a `RojanWildlife` node in the Rojan scene; low-poly CC0 deer and hare as placeholders | `Creature` needs physics ground, which exists only round the player; no realistic CC0 animals exist on GitHub (`ROJAN.md`, Stage 3 decisions) |
 | Leaves without alpha | Alpha maps fetched from Poly Haven itself (the owner allowed its hosts); any leaf mesh without one is left out of the scatter | the GitHub mirrors hold JPEGs only; the owner asked never to trade quality for quantity, and leaf squares would be worse than none |
 
 ## Open items carried in
