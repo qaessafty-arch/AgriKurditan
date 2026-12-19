@@ -1,0 +1,37 @@
+# Changelog
+
+Summarised from the git history of `afterbell/`. Newest first. Draft PRs
+are not merged yet.
+
+## Unreleased
+
+- 2026-12-19: **Phase 0 audit** for the NULL-METHOLOGY directive:
+  `PROJECT_AUDIT.md`, `MASTER_GAME_DESIGN.md` (proposed),
+  `TECHNICAL_ARCHITECTURE.md`, `IMPLEMENTATION_ROADMAP.md` and this file.
+  No gameplay change.
+- 2026-12-19: Stage 5, combat feel (draft PR #11): blade trail, directional
+  hit lean, heavier knockback.
+- 2026-12-19: Stage 4, woods, deadwood and worn footpaths (draft PR #10).
+- 2026-12-19: Stage 3, Aegean stone houses modelled in Sculta (draft PR #9).
+- 2026-12-19: Stage 2, HUD: icon-only buttons, one primary, portrait and
+  level badge (draft PR #8).
+
+## 0.14.0 and earlier (2026-12-14 to 2026-12-17)
+
+- Tide Orca sea mount; Dire Wolf land mount; cheat codes for mounts.
+- 0.13.0: directive report and mandatory checks.
+- Pegasus mount; co-op mounts.
+- Stage 1 look: varied ground, daytime haze, Ultra preset.
+- 0.12.0: detailed set pieces; the detailed hero with foot planting;
+  renamed to null-mythology.
+- 0.11.x: fire and the elements (spread, rain, melt, freeze, lava), in co-op.
+- 0.10.0: one streamed continent of ten lands joined by passes.
+- Mythic creatures; Frostmarch; quality presets for weak phones.
+- Living world: grass bending, physics props, footprints, wakes; ocean,
+  swimming, diving.
+- 0.9.0: co-op for 2 to 4 players over ENet (M3); crown vault dungeon.
+- 0.8.0: Kingdom of Ash region, mobile HUD.
+- 0.7.0: M1 (enemy senses, dialogue choices, threaded loader); M2.x
+  satchel, swimming and climbing, discovery and fast travel.
+- 0.5.0 to 0.6.0: chapter dimensions, test cheats, quality milestones.
+- Earlier: the 2D prototype (`prototype-2d/`) and the 3D vertical slice.
