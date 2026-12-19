@@ -1,0 +1,29 @@
+Environment set pieces. Each is licensed CC-BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Credit is given here, in
+docs/ASSETS.md and in the game's Credits screen. Downloaded from Sketchfab
+with the artist's "Download" licence on 2026-12-16; licence, author and
+source are also recorded inside each file (asset.extras).
+
+temple/       "Roman Greco Temple Aged" by mdsz13 (shaz13)
+              https://sketchfab.com/3d-models/roman-greco-temple-aged-f3e9bae12d83436bba2f7b24f03ecf0f
+doric/        "Doric Order Columns - Asset Pack" by Samuel Francis Johnson (Oneironauticus)
+              https://sketchfab.com/3d-models/doric-order-columns-asset-pack-e27b5b5c101c480dbf1a9781ae289155
+ruin_temple/  "Old Ruined Temple" by Muhammet Gündel (muhammet.gndl)
+              https://sketchfab.com/3d-models/old-ruined-temple-bb2b2cc8db1f4fb49917b0eb8cb83977
+towers/       "Pack of old towers in ruins" by JB3D (taz83)
+              https://sketchfab.com/3d-models/pack-of-old-towers-in-ruins-f213359c6cbb4c29bf8880764faa0fb8
+cliff_a/      "Cliff" by DJMaesen (bumstrum)
+              https://sketchfab.com/3d-models/cliff-082da1166a814c6e9c9e6c1b38159e4e
+cliff_b/      "Rockcliff" by DJMaesen (bumstrum)
+              https://sketchfab.com/3d-models/rockcliff-3e3b2d1cfda0493da4e1ec150f046c41
+stone_arch/   "Stone Entrance" by DJMaesen (bumstrum)
+              https://sketchfab.com/3d-models/stone-entrance-ea4a511423bd4a1dab2fe32665edd67e
+cliff_c/      "Free_cliff_rock" by Kwinto
+              https://sketchfab.com/3d-models/free-cliff-rock-75fb6b34dc0d46259dedc8c7cd94e7b7
+lighthouse/   "lighthouse" by Lora (Lora_o)
+              https://sketchfab.com/3d-models/lighthouse-dab98033118949728804bfc5f4076b8f
+
+Changes made: textures limited to 512 px (the temple 1024 px) and
+VRAM-compressed on import; mesh LODs generated on import; models scaled,
+turned and set into the lands (world/regions/env_props.gd); the towers pack
+is used one tower at a time. The models themselves are unchanged.

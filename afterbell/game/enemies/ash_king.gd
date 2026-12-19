@@ -96,6 +96,7 @@ func _to_phase(n: int) -> void:
 	Sfx.play_at(&"boss_roar", global_position + Vector3.UP * 2.0, 2.0, 0.8 if n == 3 else 1.0)
 	Events.camera_shake_requested.emit(0.6)
 	VFX.shockwave(get_parent(), global_position, color, 7.0, 0.7)
+	Reactions.blast(global_position, 8.0, 3.5, 1.2)
 	VFX.flash(get_parent(), global_position + Vector3.UP * 3.0, color, 10.0, 0.6)
 	if n == 2:
 		set_shield(true)

@@ -1,6 +1,10 @@
 extends Node
 ## Headless test runner. Exit code 0 = all passed.
-##   godot --headless res://tests/run_tests.tscn [-- --filter=name]
+##   godot --headless res://tests/run_tests.tscn [-- --filter=name] [--seed=N]
+##
+## Every test starts from the same random seed (--seed, else TEST_SEED,
+## else 1), so a run repeats exactly when the clock is fixed too
+## (tools/run_tests.sh). Pass other seeds to look for luck in a test.
 
 const DIR := "res://tests/unit/"
 
@@ -14,9 +18,13 @@ func _ready() -> void:
 	Campaign.autosave_enabled = false
 	Campaign.new_campaign()
 	var filter := ""
+	var base_seed := int(OS.get_environment("TEST_SEED")) if OS.get_environment("TEST_SEED").is_valid_int() else 1
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--filter="):
 			filter = a.trim_prefix("--filter=")
+		elif a.begins_with("--seed=") and a.trim_prefix("--seed=").is_valid_int():
+			base_seed = int(a.trim_prefix("--seed="))
+	print("seed %d" % base_seed)
 	var files: PackedStringArray = []
 	for f in DirAccess.get_files_at(DIR):
 		if f.begins_with("test_") and f.ends_with(".gd"):
@@ -42,6 +50,7 @@ func _ready() -> void:
 			tc.name = f.get_basename()
 			add_child(tc)
 			tc.current_test = "%s:%s" % [f.get_basename(), mname]
+			seed(base_seed)
 			await tc.before_each()
 			await tc.call(mname)
 			await tc.after_each()

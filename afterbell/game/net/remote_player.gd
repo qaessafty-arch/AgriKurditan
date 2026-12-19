@@ -24,6 +24,13 @@ var _speed := 0.0
 var _grounded := true
 var _vy := 0.0
 var _placed := false
+var _step_accum := 0.0
+var _step_i := 0
+var _last := Vector3.INF
+var steps := 0                # footfalls worked out here (tests)
+## Their bonded mount, drawn here as a puppet from what their device sends.
+var mount: Creature
+var ride_phase := ""
 
 
 func setup(id: int, p_name: String, look: int) -> RemotePlayer:
@@ -32,6 +39,7 @@ func setup(id: int, p_name: String, look: int) -> RemotePlayer:
 	name = "Remote_%d" % id
 	model = CharacterModel.new()
 	model.name = "Model"
+	model.outfit = "huntress"   # every player is the hero
 	var l: Array = LOOKS[clampi(look, 0, LOOKS.size() - 1)]
 	model.outfit_variant = l[0]
 	model.hair_color = l[1]
@@ -40,6 +48,9 @@ func setup(id: int, p_name: String, look: int) -> RemotePlayer:
 
 func _ready() -> void:
 	add_to_group(&"net_player")
+	# Grass bends around friends too: each device bends its own blades from
+	# this replicated position; no blade state crosses the network.
+	add_to_group(Reactions.GROUP)
 	if Net.is_host():
 		add_to_group(PlayerCombat.COMBATANT_GROUP)
 	add_child(model)
@@ -75,6 +86,50 @@ func set_state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float
 		_placed = true
 
 
+## Their mount's word (species "" = none). A puppet that cannot be struck,
+## fed or ridden here; their device moves it.
+func set_mount(species: String, p_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float, key: String) -> void:
+	if species == "" or (mount and is_instance_valid(mount) and mount.species != species):
+		_drop_mount()
+	if species == "":
+		_set_ride_phase("")
+		return
+	if mount == null or not is_instance_valid(mount):
+		var parent := get_parent()
+		if parent == null:
+			return
+		mount = Creature.make(species)
+		mount.puppet = true
+		mount.name = "MountOf%d" % peer_id
+		parent.add_child(mount)
+		mount.bonded = true   # take_hit refuses, as for our own
+		mount.team = &"ally"
+		mount.remove_from_group(PlayerCombat.COMBATANT_GROUP)
+		mount.global_position = pos
+	mount.net_update(pos, yaw, pitch, roll, key, 1.0, false)
+	_set_ride_phase(p_phase)
+
+
+func _set_ride_phase(p_phase: String) -> void:
+	if p_phase == ride_phase:
+		return
+	ride_phase = p_phase
+	if animator:
+		animator.set_mode("ride" if p_phase != "" else "ground")
+	if p_phase == "" and model:
+		model.rotation = Vector3.ZERO
+
+
+func _drop_mount() -> void:
+	if mount and is_instance_valid(mount):
+		mount.queue_free()
+	mount = null
+
+
+func _exit_tree() -> void:
+	_drop_mount()
+
+
 func play(anim: StringName, speed: float) -> void:
 	if animator:
 		animator.play_action(anim, speed)
@@ -94,8 +149,48 @@ func _process(delta: float) -> void:
 	var k := 1.0 - exp(-FOLLOW * delta)
 	global_position = global_position.lerp(_to, k)
 	rotation.y = lerp_angle(rotation.y, _yaw, k)
+	if ride_phase != "":
+		# in their saddle: seated on the puppet, tilted with it
+		if mount and is_instance_valid(mount) and model:
+			model.rotation = Vector3(mount._pitch, 0.0, mount._roll)
+		if animator:
+			animator.update_locomotion(0.0, true, 0.0)
+		_last = global_position
+		return
 	if animator:
 		animator.update_locomotion(_speed, _grounded, _vy)
+	_footfalls()
+
+
+## Prints and footstep sounds for a friend, worked out on this device from
+## the replicated movement, as for the grass: no print crosses the network.
+func _footfalls() -> void:
+	var here := global_position
+	if _last == Vector3.INF:
+		_last = here
+		return
+	var moved := Vector2(here.x - _last.x, here.z - _last.z)
+	_last = here
+	if not _grounded or health <= 0.0 or moved.length() > 3.0:
+		return   # in the air, down, or a teleport
+	var v := maxf(_speed, 0.0)
+	if v <= 0.6:
+		return
+	_step_accum += moved.length()
+	var stride := lerpf(0.75, 1.55, clampf(v / Player.SPRINT_SPEED, 0.0, 1.0))
+	if _step_accum < stride:
+		return
+	_step_accum = 0.0
+	_step_i += 1
+	steps += 1
+	var side := 1 if _step_i % 2 == 0 else -1
+	var surf := Reactions.step(here, Vector3(moved.x, 0.0, moved.y), side)
+	Sfx.play_at(&"step_%d" % (_step_i % 4), here, -16.0 if surf == &"" else -19.0, randf_range(0.92, 1.08))
+
+
+## How far round it the grass bends (m): a person.
+func bend_radius() -> float:
+	return 1.0
 
 
 # --- what enemies on the host see -----------------------------------------

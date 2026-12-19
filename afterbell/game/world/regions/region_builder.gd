@@ -29,6 +29,13 @@ var _dry := {}
 var doors: Array = []
 ## Benches placed for villagers' "sit" activities: [Vector3 seat, Vector3 facing].
 var benches: Array = []
+## This realm's id and its land passes to the neighbouring realms
+## (Continent.passes_of), empty for a realm off the continent.
+var region_id := ""
+## Detailed set pieces standing on the land: [Vector2 centre, radius]
+## (EnvProps); trees and bushes keep off them.
+var prop_spots: Array = []
+var passes: Array = []
 
 
 func _init(p_data: Dictionary) -> void:
@@ -40,6 +47,8 @@ func _init(p_data: Dictionary) -> void:
 	detail.seed = int(data.seed) + 7
 	detail.frequency = 0.09
 	_rng.seed = int(data.seed)
+	region_id = Continent.id_of(data)
+	passes = Continent.passes_of(region_id, float(data.island_radius))
 	var st: Dictionary = data.settlement
 	_flat.append([st.center, float(st.radius), SETTLE_HEIGHT])
 	for id: String in data.areas:
@@ -55,12 +64,69 @@ func _raw(x: float, z: float) -> float:
 	var r := Vector2(x, z).length()
 	var ir: float = data.island_radius
 	var edge := smoothstep(ir - 16.0, ir + 6.0, r)
-	return lerpf(h, -7.0, edge)
+	h = lerpf(h, -7.0, edge)
+	# The passes: a neck of land at PASS_HEIGHT out to the border, its
+	# shoulders falling to the seabed. At the border it depends only on the
+	# distance from the road, so the land on the other side meets it.
+	for ps: Dictionary in passes:
+		var q := Vector2(x, z)
+		var e: Vector2 = ps.edge + ps.dir * 12.0
+		var d := q.distance_to(Geometry2D.get_closest_point_to_segment(q, ps.from, e))
+		var m := 1.0 - smoothstep(Continent.PASS_HALF, Continent.PASS_HALF + 10.0, d)
+		if m <= 0.0:
+			continue
+		var t := smoothstep(ir - Continent.PASS_INLAND, ir - 8.0, r)
+		h = lerpf(h, Continent.PASS_HEIGHT, m * t)
+	return h
 
 
 ## Ground height at X/Z: the island, with plateaus for the settlement and
-## each named area.
+## each named area. Once the one-metre height grid is filled (build step)
+## this reads it, bilinearly, at a fraction of the cost: the terrain mesh,
+## its collision and the sea's depth map are all made from that grid.
 func height_at(x: float, z: float) -> float:
+	if grid_rows < grid_w:
+		return height_exact(x, z)
+	var half := float(data.size) * 0.5
+	var gx := x + half
+	var gz := z + half
+	if gx < 0.0 or gz < 0.0 or gx > grid_w - 1 or gz > grid_w - 1:
+		return height_exact(x, z)
+	var x0 := mini(int(gx), grid_w - 2)
+	var z0 := mini(int(gz), grid_w - 2)
+	var fx := gx - x0
+	var fz := gz - z0
+	var i := z0 * grid_w + x0
+	var a := lerpf(grid[i], grid[i + 1], fx)
+	var b := lerpf(grid[i + grid_w], grid[i + grid_w + 1], fx)
+	return lerpf(a, b, fz)
+
+
+## The height grid: one sample per metre over the land's square.
+var grid := PackedFloat32Array()
+var grid_w := 0
+var grid_rows := 0      # rows filled so far (the grid is in use once full)
+
+
+func _grid_begin() -> void:
+	grid_w = int(data.size) + 1
+	grid.resize(grid_w * grid_w)
+	grid_rows = 0
+
+
+## Fills up to `count` rows of the grid; true when it is full.
+func _grid_fill(count: int) -> bool:
+	var half := float(data.size) * 0.5
+	var end := mini(grid_rows + count, grid_w)
+	for zi in range(grid_rows, end):
+		for xi in grid_w:
+			grid[zi * grid_w + xi] = height_exact(-half + xi, -half + zi)
+	grid_rows = end
+	return grid_rows >= grid_w
+
+
+## Ground height from the height function itself (no grid).
+func height_exact(x: float, z: float) -> float:
 	var h := _raw(x, z)
 	for f: Array in _flat:
 		var d := Vector2(x, z).distance_to(f[0])
@@ -90,6 +156,40 @@ func area_at(p: Vector3) -> String:
 
 
 func build(parent: Node3D) -> Node3D:
+	for st: Callable in build_steps(parent):
+		st.call()
+	return root
+
+
+## The land's build as small steps, in order, each a few milliseconds, so a
+## streamer can run them over several frames while you walk (RegionStreamer).
+## build() runs them all at once. `far` adds the continent's other lands
+## (the active land does it; a streamed neighbour has no need).
+func build_steps(parent: Node3D, far := true) -> Array[Callable]:
+	var steps: Array[Callable] = [_step_begin.bind(parent)]
+	for i in ceili((float(data.size) + 1.0) / GRID_ROWS_PER_STEP):
+		steps.append(_grid_fill.bind(GRID_ROWS_PER_STEP))
+	steps.append(_terrain)
+	steps.append(_sea)
+	steps.append(_horizon)
+	if far:
+		steps.append(_far_lands)
+	steps.append(_step_kits)
+	var hs: Array = data.houses
+	for i in range(0, hs.size(), HOUSES_PER_STEP):
+		steps.append(_step_houses.bind(i))
+	steps.append(_step_village)
+	steps.append(_step_landmarks)
+	steps.append(_step_structures)
+	steps.append(_step_props)
+	steps.append(_vegetation)
+	for i in VEG_KINDS_MAX:
+		steps.append(_veg_scatter_next)
+	steps.append(_step_finish)
+	return steps
+
+
+func _step_begin(parent: Node3D) -> void:
 	root = Node3D.new()
 	root.name = "Region"
 	parent.add_child(root)
@@ -99,63 +199,114 @@ func build(parent: Node3D) -> Node3D:
 	body.collision_mask = 0
 	root.add_child(body)
 	_make_materials()
-	_terrain()
-	_sea()
-	_horizon()
-	var kit := MeshKit.new()
-	kit.set_scale(&"plaster", 2.2)
-	kit.set_scale(&"stone", 2.4)
-	kit.set_scale(&"floor", 2.6)
-	var timber := str(data.get("house_style", "")) == "timber"
+	_grid_begin()
+
+
+func _step_kits() -> void:
+	_kit = MeshKit.new()
+	_kit.set_scale(&"plaster", 2.2)
+	_kit.set_scale(&"stone", 2.4)
+	_kit.set_scale(&"floor", 2.6)
+	_timber = str(data.get("house_style", "")) == "timber"
 	# All timber houses share one kit and become one mesh with one surface
 	# per material: the village costs ~10 draws per pass instead of ~10 per
 	# house (the village is compact, so per-house culling would save little).
-	var houses_kit := ModuleKit.new() if timber else null
-	for h: Array in data.houses:
-		if timber:
-			_timber_house(h, houses_kit)
+	_houses_kit = ModuleKit.new() if _timber else null
+
+
+func _step_houses(from: int) -> void:
+	for h: Array in (data.houses as Array).slice(from, from + HOUSES_PER_STEP):
+		if _timber:
+			_timber_house(h, _houses_kit)
 		else:
-			_house(kit, h[0], float(h[1]))
-	if timber:
+			var type: String = h[2] if h.size() > 2 and h[2] is String else \
+				GreekHouse.type_for((data.houses as Array).find(h), int(data.seed))
+			_house(_kit, h[0], float(h[1]), type)
+
+
+func _step_village() -> void:
+	if _timber:
 		var mi := MeshInstance3D.new()
 		mi.name = "Houses"
-		mi.mesh = houses_kit.commit()
+		mi.mesh = _houses_kit.commit()
 		root.add_child(mi)
 		VillageDressing.build(self)
 	for f: Array in _footings:
 		var fb: Vector3 = f[0]
 		var fs: Vector3 = f[1]
-		kit.block(&"stone", fb - Vector3(0, 1.2, 0), Vector3(fs.x + 0.4, 1.25, fs.z + 0.4))
-	_benches(kit)
+		_kit.block(&"stone", fb - Vector3(0, 1.2, 0), Vector3(fs.x + 0.4, 1.25, fs.z + 0.4))
+	_benches(_kit)
+
+
+func _step_landmarks() -> void:
 	match str(data.get("kit", "greece")):
 		"ash":
-			AshKit.build(self, kit)
+			AshKit.build(self, _kit)
+		"frost":
+			FrostKit.build(self, _kit)
 		"echo":
-			_lighthouse(kit, data.lighthouse)
-			_echo_stones(kit)
-			_ruins(kit, "drowned_choir", 8, 6.5)
-			_tide_steps(kit)
-			_crystals(kit)
+			_lighthouse(_kit, data.lighthouse)
+			_echo_stones(_kit)
+			_ruins(_kit, "drowned_choir", 8, 6.5)
+			_tide_steps(_kit)
+			_crystals(_kit)
+		"wild":
+			WildKit.build(self, _kit)
 		_:
-			_temple(kit, data.temple)
-			_forge(kit, data.forge)
-			_agora(kit, data.agora)
-			_ruins(kit, "ruins", 7, 9.0)
-			_watchtower(kit)
-			_sea_gate(kit)
+			_temple(_kit, data.temple)
+			_forge(_kit, data.forge)
+			_agora(_kit, data.agora)
+			_ruins(_kit, "ruins", 7, 9.0)
+			_watchtower(_kit)
+			_sea_gate(_kit)
+
+
+func _step_structures() -> void:
 	for pd: Dictionary in data.get("portals", []):
-		_waystone(kit, pd)
-	_paths(kit)
+		_waystone(_kit, pd)
+	_paths(_kit)
+	_wear_paths()
+	_lava_pools(_kit)
 	var mi := MeshInstance3D.new()
 	mi.name = "Structures"
-	mi.mesh = kit.commit(mats)
+	mi.mesh = _kit.commit(mats)
 	root.add_child(mi)
+	_kit = null
+	_houses_kit = null
 	_lamps()
-	_vegetation()
+
+
+## Cliffs and arches on the outskirts, once the roads are known.
+func _step_props() -> void:
+	match str(data.get("kit", "greece")):
+		"wild":
+			EnvProps.outskirts(self, 5, ["cliff_b", "cliff_c", "stone_arch", "cliff_a"])
+		"frost":
+			EnvProps.outskirts(self, 4, ["cliff_a", "cliff_c", "cliff_b"])
+		"ash":
+			EnvProps.outskirts(self, 3, ["cliff_a", "stone_arch", "cliff_c"])
+		"echo":
+			EnvProps.outskirts(self, 2, ["stone_arch", "cliff_c"])
+		_:
+			EnvProps.outskirts(self, 3, ["cliff_c", "cliff_b", "stone_arch"])
+
+
+func _step_finish() -> void:
+	while not _veg.is_empty() and not (_veg.kinds as Array).is_empty():
+		_veg_scatter_next()   # more kinds than steps: finish them here
+	_veg = {}
+	if snowy() and snow_detail():
+		_snow_cover()
 	spawn = ground(data.spawn) + Vector3.UP * 0.2
 	var sf: Vector2 = data.spawn_facing
 	spawn_facing = Vector3(sf.x, 0, sf.y).normalized()
-	return root
+
+
+const GRID_ROWS_PER_STEP := 12
+const HOUSES_PER_STEP := 2
+var _kit: MeshKit
+var _houses_kit: ModuleKit
+var _timber := false
 
 
 # --------------------------------------------------------------------------
@@ -210,8 +361,14 @@ func _terrain() -> void:
 		for xi in n + 1:
 			var x := -half + xi * MESH_STEP
 			var z := -half + zi * MESH_STEP
-			var h := height_at(x, z)
-			var nrm := Vector3(height_at(x - 0.5, z) - height_at(x + 0.5, z), 1.0, height_at(x, z - 0.5) - height_at(x, z + 0.5)).normalized()
+			# from the grid: vertex (xi, zi) is grid sample (2xi, 2zi); the
+			# normal from the neighbouring samples one metre either side
+			var gx := xi * 2
+			var gz := zi * 2
+			var h := grid[gz * grid_w + gx]
+			var hx := (grid[gz * grid_w + mini(gx + 1, grid_w - 1)] - grid[gz * grid_w + maxi(gx - 1, 0)]) / float(mini(gx + 1, grid_w - 1) - maxi(gx - 1, 0))
+			var hz := (grid[mini(gz + 1, grid_w - 1) * grid_w + gx] - grid[maxi(gz - 1, 0) * grid_w + gx]) / float(mini(gz + 1, grid_w - 1) - maxi(gz - 1, 0))
+			var nrm := Vector3(-hx, 1.0, -hz).normalized()
 			var c := grass.lerp(dry, clampf(0.5 + detail.get_noise_2d(x * 0.4, z * 0.4), 0.0, 1.0))
 			# Rock on slopes and sand at the shore are blended in the shader
 			# (shaders/terrain.gdshader) from these two weights.
@@ -253,18 +410,16 @@ func _terrain() -> void:
 	(pn.noise as FastNoiseLite).frequency = 0.035
 	m.set_shader_parameter("puddle_noise", pn)
 	mi.material_override = m
+	terrain_material = m
+	terrain_node = mi
 	root.add_child(mi)
 	# Collision: one-metre heightmap from the same function.
 	var w := int(size) + 1
 	var hm := HeightMapShape3D.new()
 	hm.map_width = w
 	hm.map_depth = w
-	var heights := PackedFloat32Array()
-	heights.resize(w * w)
-	for zi in w:
-		for xi in w:
-			heights[zi * w + xi] = height_at(-half + xi, -half + zi)
-	hm.map_data = heights
+	hm.map_data = grid   # the same one-metre grid
+	assert(w == grid_w)
 	var cs := CollisionShape3D.new()
 	cs.shape = hm
 	body.add_child(cs)
@@ -313,21 +468,31 @@ func _sea() -> void:
 	mi.extra_cull_margin = 2.0
 	root.add_child(mi)
 	sea_material = m
+	sea_node = mi
 	# A seabed under the whole sea: the terrain ends at the map's edge, and
 	# a diver out past it must not sink forever.
 	_box_collider(Vector3(0, -8.05, 0), Vector3(900, 2.0, 900))
 
 
 ## The island heights on the same grid as the terrain, as a float texture
-## (one texel per metre) for the sea shader.
+## (one texel per metre) for the sea shader. Half float (RH), not RF: Vulkan
+## only guarantees linear filtering of 16-bit floats, and phone GPUs (Mali,
+## Adreno) read an RF texture as 0 when filtered, so the sea took itself for
+## 0 m deep and drew shore foam over its whole surface (a white sea on
+## Android). Half float keeps a centimetre of precision at these heights.
 func height_texture() -> ImageTexture:
 	var size: float = data.size
 	var w := int(size) + 1
 	var half := size * 0.5
-	var img := Image.create_empty(w, w, false, Image.FORMAT_RF)
-	for zi in w:
-		for xi in w:
-			img.set_pixel(xi, zi, Color(height_at(-half + xi * size / (w - 1), -half + zi * size / (w - 1)), 0, 0))
+	var img := Image.create_empty(w, w, false, Image.FORMAT_RH)
+	if grid_rows >= grid_w and grid_w == w:
+		for zi in w:
+			for xi in w:
+				img.set_pixel(xi, zi, Color(grid[zi * w + xi], 0, 0))
+	else:
+		for zi in w:
+			for xi in w:
+				img.set_pixel(xi, zi, Color(height_at(-half + xi * size / (w - 1), -half + zi * size / (w - 1)), 0, 0))
 	return ImageTexture.create_from_image(img)
 
 
@@ -339,11 +504,15 @@ func _horizon() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/horizon.gdshader")
 	mat.set_shader_parameter("rock", _pal("rock", Color(0.7, 0.68, 0.64)).darkened(0.6))
+	if snowy():
+		mat.set_shader_parameter("snow_line", 6.0)   # the far islands are white to the shore
 	horizon_material = mat
 	var count := 9
 	for i in count:
 		var ang := TAU * (float(i) + rng.randf_range(0.1, 0.8)) / float(count)
 		var dist := rng.randf_range(260.0, 380.0)
+		if _over_land(Vector2(cos(ang), sin(ang)) * dist):
+			continue
 		var mi := MeshInstance3D.new()
 		mi.name = "HorizonIsland%d" % i
 		mi.mesh = _ridge_mesh(rng, rng.randf_range(70.0, 150.0), rng.randf_range(22.0, 58.0))
@@ -352,6 +521,127 @@ func _horizon() -> void:
 		mi.position = Vector3(cos(ang) * dist, SEA_LEVEL - 1.0, sin(ang) * dist)
 		mi.rotation.y = -ang + PI * 0.5
 		root.add_child(mi)
+		horizon_nodes.append(mi)
+
+
+## True where a point (this realm's coordinates) is over another land of
+## the continent, where a made-up horizon island must not stand.
+func _over_land(p: Vector2) -> bool:
+	if region_id == "":
+		return false
+	var w := p + Continent.offset(region_id)
+	for id: String in Continent.OFFSET:
+		if id != region_id and w.distance_to(Continent.offset(id)) < Continent.HALF + 70.0:
+			return true
+	return false
+
+
+## The continent's other lands, drawn where they lie: each a coarse
+## terrain from its own height function and palette, no collision (you
+## never stand on one: crossing a border loads that land). Their passes
+## meet ours at the border at the same height.
+const FAR_STEP := 5.0
+var far_lands: Array[MeshInstance3D] = []
+var far_material: ShaderMaterial
+
+
+func _far_lands() -> void:
+	if region_id == "" or not far_lands.is_empty():
+		return
+	far_material = ShaderMaterial.new()
+	far_material.shader = preload("res://shaders/far_land.gdshader")
+	for id: String in Continent.OFFSET:
+		# beyond two tiles a land is lost in the haze; not drawn at all
+		if id == region_id or Continent.tiles_apart(id, region_id) > 2:
+			continue
+		if not _far_mesh_cache.has(id):
+			_far_mesh_cache[id] = RegionBuilder.new(RegionData.region(id)).far_mesh()
+		var mi := MeshInstance3D.new()
+		mi.name = "FarLand_" + id
+		mi.mesh = _far_mesh_cache[id]
+		mi.material_override = far_material
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var at := Continent.offset(id) - Continent.offset(region_id)
+		mi.position = Vector3(at.x, 0, at.y)
+		root.add_child(mi)
+		far_lands.append(mi)
+
+
+## Each land's far mesh, made once per run (they never change).
+static var _far_mesh_cache := {}
+var sea_node: MeshInstance3D
+var horizon_nodes: Array[MeshInstance3D] = []
+
+
+## The land you stand in shows its sea, horizon and the far lands round
+## it; a streamed neighbour shows only its ground (the active land's sea
+## and sky are the ones in view).
+func activate(on: bool) -> void:
+	if on:
+		_far_lands()
+	if sea_node:
+		sea_node.visible = on
+	for h: MeshInstance3D in horizon_nodes:
+		h.visible = on
+	for f: MeshInstance3D in far_lands:
+		f.visible = on
+
+
+## Hides or shows one far land (a neighbour streamed in full replaces it).
+func set_far_visible(id: String, on: bool) -> void:
+	for f: MeshInstance3D in far_lands:
+		if f.name == "FarLand_" + id:
+			f.visible = on
+
+
+## This land as a coarse, vertex-coloured terrain mesh (for far views).
+func far_mesh() -> ArrayMesh:
+	var n := int(Continent.TILE / FAR_STEP) + 1
+	var half := Continent.HALF
+	var grass := _pal("grass", Color(0.45, 0.5, 0.28))
+	var sand := _pal("sand", Color(0.76, 0.7, 0.55))
+	var rock := _pal("rock", Color(0.5, 0.48, 0.45))
+	var hs := PackedFloat32Array()
+	hs.resize(n * n)
+	for zi in n:
+		for xi in n:
+			hs[zi * n + xi] = height_at(-half + xi * FAR_STEP, -half + zi * FAR_STEP)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for zi in n:
+		for xi in n:
+			var h := hs[zi * n + xi]
+			var x := -half + xi * FAR_STEP
+			var z := -half + zi * FAR_STEP
+			var c := grass.lerp(_pal("dry", grass), clampf(0.5 + detail.get_noise_2d(x * 0.4, z * 0.4), 0.0, 1.0))
+			# woods: darker patches where this land grows its trees
+			var wood := smoothstep(0.05, 0.35, noise.get_noise_2d(x * 2.1 + 40.0, z * 2.1))
+			if snowy():
+				c = Color(0.8, 0.83, 0.88).lerp(Color(0.2, 0.27, 0.25), wood * 0.85)
+			else:
+				c = c.lerp(c.darkened(0.45), wood * 0.8)
+			if h < SEA_LEVEL + 1.2:
+				c = sand.lerp(sand.darkened(0.5), clampf(-h / 4.0, 0.0, 1.0))
+			elif h > float(data.relief) * 0.95:
+				c = c.lerp(rock, 0.55)
+			var hx := hs[zi * n + mini(xi + 1, n - 1)] - hs[zi * n + maxi(xi - 1, 0)]
+			var hz := hs[mini(zi + 1, n - 1) * n + xi] - hs[maxi(zi - 1, 0) * n + xi]
+			st.set_normal(Vector3(-hx, 2.0 * FAR_STEP, -hz).normalized())
+			st.set_color(c.srgb_to_linear())   # the shader takes COLOR as linear
+			st.add_vertex(Vector3(-half + xi * FAR_STEP, h, -half + zi * FAR_STEP))
+	for zi in n - 1:
+		for xi in n - 1:
+			var i := zi * n + xi
+			# skip quads wholly under the sea: they are never seen
+			if maxf(maxf(hs[i], hs[i + 1]), maxf(hs[i + n], hs[i + n + 1])) < SEA_LEVEL - 1.5:
+				continue
+			st.add_index(i)
+			st.add_index(i + 1)
+			st.add_index(i + n)
+			st.add_index(i + 1)
+			st.add_index(i + n + 1)
+			st.add_index(i + n)
+	return st.commit()
 
 
 ## A long, low island ridge: a grid along its length with a noisy crest.
@@ -409,35 +699,70 @@ func _cyl_collider(center: Vector3, radius: float, height: float) -> void:
 	body.add_child(cs)
 
 
-## Whitewashed house with a tiled gable roof. yaw is 0 or PI/2.
-func _house(kit: MeshKit, at: Vector2, yaw: float) -> void:
+var house_types: Array = []   # the GreekHouse type of each house, in order
+
+
+## Aegean stone house modelled in Sculta (GreekHouse): the type the land's
+## data names (or the three in turn), its long side along X (yaw 0) or Z
+## (yaw PI/2) as the layout says, its door on the long side facing the
+## settlement centre.
+## Merged into the region's kit, so it adds no draw calls.
+func _house(kit: MeshKit, at: Vector2, yaw_hint: float, type: String) -> void:
+	house_types.append(type)
+	var t: Dictionary = GreekHouse.TYPES[type]
+	var fp: Vector2 = t.size
+	var sideways := absf(yaw_hint) > 0.1
+	var to: Vector2 = (data.settlement.center as Vector2) - at
+	var yaw := (PI * 0.5 if to.x >= 0.0 else -PI * 0.5) if sideways else (0.0 if to.y >= 0.0 else PI)
+	var height := float(t.eaves) + float(t.ridge)
+	var sz := Vector3(fp.y, height, fp.x) if sideways else Vector3(fp.x, height, fp.y)
 	var base := ground(at)
-	var rotated := absf(yaw) > 0.1
-	var sz := Vector3(5.0, 3.2, 6.5) if rotated else Vector3(6.5, 3.2, 5.0)
-	kit.block(&"plaster", base - Vector3(0, 0.6, 0), sz + Vector3(0, 0.6, 0), ["bottom"])
-	var o := base + Vector3(-sz.x * 0.5, sz.y, -sz.z * 0.5)
-	if rotated:
-		# MeshKit's gable runs along X; houses turned 90 degrees get a
-		# hipped (pyramid) roof instead.
-		kit.pyramid(&"roof", base + Vector3(0, sz.y, 0), maxf(sz.x, sz.z) * 0.55, 1.5)
-	else:
-		kit.gable_roof(&"roof", o, sz.x, sz.z, 1.5, 0.4, &"plaster")
-	# door on the face toward the settlement centre
-	var to := -Vector2(at).normalized()
-	var door_c := base + Vector3(to.x * (sz.x * 0.5 + 0.02), 0, to.y * (sz.z * 0.5 + 0.02))
-	if absf(to.x) * sz.z > absf(to.y) * sz.x:
-		door_c.z = base.z
-		kit.block(&"door", door_c, Vector3(0.08, 2.0, 1.1))
-	else:
-		door_c.x = base.x
-		kit.block(&"door", door_c, Vector3(1.1, 2.0, 0.08))
+	# the footprint's lowest corner sets the floor so no wall floats; the
+	# footing fills the slope below
+	for cx: float in [-0.5, 0.5]:
+		for cz: float in [-0.5, 0.5]:
+			base.y = minf(base.y, height_at(base.x + cx * sz.x, base.z + cz * sz.z))
+	var xf := Transform3D(Basis(Vector3.UP, yaw), base)
+	# an off-centre door goes on the side nearer the square: mirror the
+	# house when the model's door side points away from it
+	if float(t.door_x) != 0.0:
+		var door_side := xf.basis * Vector3(signf(float(t.door_x)), 0, 0)
+		if door_side.dot(Vector3(to.x, 0, to.y)) < 0.0:
+			xf.basis = xf.basis * Basis.from_scale(Vector3(-1, 1, 1))
+	GreekHouse.add(kit, type, xf)
 	_box_collider(base + Vector3(0, sz.y * 0.5, 0), sz)
-	_house_details(kit, base, sz, to, door_c)
-	var dn := (door_c - base) * Vector3(1, 0, 1)
-	dn = Vector3(signf(dn.x), 0, 0) if absf(dn.x) > absf(dn.z) else Vector3(0, 0, signf(dn.z))
+	for post: Vector2 in t.get("posts", []):
+		var pp := xf * Vector3(post.x, 0, post.y)
+		_box_collider(pp + Vector3(0, 1.3, 0), Vector3(0.2, 2.6, 0.2))
+	_footing(base, Vector3(sz.x, 0, sz.z))
+	var dn := xf.basis * Vector3(0, 0, 1)
+	var door_c := xf * Vector3(float(t.door_x), 0, fp.y * 0.5)
+	_house_props(kit, xf, fp, door_c, dn)
 	var outside := door_c + dn * 1.1
 	outside.y = height_at(outside.x, outside.z)
 	doors.append([at, outside])
+
+
+## Signs of life round a house, in materials the village already uses (no
+## draw calls of their own): amphorae by the door and a woodpile against
+## the gable wall.
+func _house_props(kit: MeshKit, xf: Transform3D, fp: Vector2, door_c: Vector3, dn: Vector3) -> void:
+	var side := Vector3(dn.z, 0, -dn.x)
+	for sgn: float in [-1.0, 1.0]:
+		var a := door_c + dn * 0.7 + side * sgn * 1.15
+		a.y = height_at(a.x, a.z)
+		kit.cylinder(&"roof", a, 0.16, 0.3, 0.45, 10, false)
+		kit.cylinder(&"roof", a + Vector3(0, 0.45, 0), 0.3, 0.12, 0.35, 10, false)
+		kit.cylinder(&"roof", a + Vector3(0, 0.8, 0), 0.1, 0.13, 0.12, 8)
+	# woodpile: split logs stacked against the gable end away from the door
+	var keep := kit.xform
+	kit.xform = xf
+	var gx := fp.x * 0.5 + 0.45
+	for row in 3:
+		for i in 4 - row:
+			var z := -fp.y * 0.25 + (float(i) - (3 - row) * 0.5) * 0.3
+			kit.block(&"wood", Vector3(gx, 0.14 + row * 0.24, z), Vector3(0.75, 0.22, 0.26))
+	kit.xform = keep
 
 
 ## Half-timbered house from the Medieval Village MegaKit (VillageHouse),
@@ -504,44 +829,6 @@ func _benches(kit: MeshKit) -> void:
 			benches.append([seat, face])
 
 
-## Stone plinth, a cornice, shuttered windows with sills and lintels on
-## the walls without the door, a step and a pair of amphorae at the door.
-## All in materials the houses already use, so it adds no draw calls.
-func _house_details(kit: MeshKit, base: Vector3, sz: Vector3, to: Vector2, door_c: Vector3) -> void:
-	kit.block(&"stone", base + Vector3(0, -0.35, 0), Vector3(sz.x + 0.18, 0.75, sz.z + 0.18), ["bottom"])
-	kit.block(&"stone", base + Vector3(0, sz.y - 0.12, 0), Vector3(sz.x + 0.12, 0.16, sz.z + 0.12))
-	var door_on_x := absf(door_c.x - base.x) > absf(door_c.z - base.z)
-	# One entry per wall: outward normal, wall half-width along it, wall length.
-	var walls := [
-		[Vector3(1, 0, 0), sz.x * 0.5, sz.z], [Vector3(-1, 0, 0), sz.x * 0.5, sz.z],
-		[Vector3(0, 0, 1), sz.z * 0.5, sz.x], [Vector3(0, 0, -1), sz.z * 0.5, sz.x],
-	]
-	var door_n := Vector3(signf(door_c.x - base.x), 0, 0) if door_on_x else Vector3(0, 0, signf(door_c.z - base.z))
-	for w: Array in walls:
-		var n: Vector3 = w[0]
-		var along := Vector3(n.z, 0, n.x).abs()
-		var count := 2 if float(w[2]) > 5.5 else 1
-		for i in count:
-			var off := 0.0 if count == 1 else (-1.0 if i == 0 else 1.0) * float(w[2]) * 0.25
-			if n == door_n and absf(off) < 1.2:
-				continue   # the door is in the middle of this wall
-			var c := base + n * (float(w[1]) + 0.04) + along * off + Vector3(0, 1.75, 0)
-			var flat := Vector3(along.x * 0.95 + n.x * 0.08, 1.05, along.z * 0.95 + n.z * 0.08)
-			kit.block(&"door", c, flat)
-			kit.block(&"stone", c + Vector3(0, -0.6, 0) + n * 0.06, Vector3(along.x * 1.2 + n.x * 0.2, 0.1, along.z * 1.2 + n.z * 0.2))
-			kit.block(&"stone", c + Vector3(0, 0.6, 0) + n * 0.04, Vector3(along.x * 1.15 + n.x * 0.14, 0.14, along.z * 1.15 + n.z * 0.14))
-	# Door step and amphorae beside it.
-	var dn := door_n
-	var side := Vector3(dn.z, 0, dn.x)
-	kit.block(&"stone", door_c + dn * 0.35 + Vector3(0, -0.05, 0), Vector3(side.abs().x * 1.6 + dn.abs().x * 0.7, 0.2, side.abs().z * 1.6 + dn.abs().z * 0.7))
-	for sgn: float in [-1.0, 1.0]:
-		var a := door_c + dn * 0.6 + side * sgn * 1.25
-		a.y = height_at(a.x, a.z)
-		kit.cylinder(&"roof", a, 0.16, 0.3, 0.45, 10, false)
-		kit.cylinder(&"roof", a + Vector3(0, 0.45, 0), 0.3, 0.12, 0.35, 10, false)
-		kit.cylinder(&"roof", a + Vector3(0, 0.8, 0), 0.1, 0.13, 0.12, 8)
-
-
 ## Cobbled paths from the village to every named area: a bent strip that
 ## follows the ground, in the village's paving material (no extra draw).
 ## Stops at the shore. Vegetation keeps off them (see path_distance).
@@ -571,8 +858,101 @@ func _paths(kit: MeshKit) -> void:
 			pts.append(p)
 		if pts.size() < 3:
 			continue
+		# footpaths to the named areas are trodden earth (_wear_paths), not
+		# paved; the roads below keep their cobbles
 		paths.append(pts)
-		_path_strip(kit, pts, 1.1)
+	# A wild tile's roads run from its waycamp to each pass.
+	if data.get("roads_to_passes", false):
+		for ps: Dictionary in passes:
+			var a: Vector2 = c0 + (ps.from as Vector2).normalized() * (float(st.radius) + 0.5)
+			var b: Vector2 = ps.from
+			var dir := (b - a).normalized()
+			var mid := (a + b) * 0.5 + Vector2(-dir.y, dir.x) * rng.randf_range(-0.15, 0.15) * a.distance_to(b)
+			var pts := PackedVector2Array()
+			var n := int(a.distance_to(b) / 1.5) + 1
+			for i in n + 1:
+				var t := float(i) / n
+				pts.append(a.lerp(mid, t).lerp(mid.lerp(b, t), t))
+			paths.append(pts)
+			_path_strip(kit, pts, 1.6)
+	# The pass roads, wider, from inland out to the border; the land on the
+	# other side carries the same road on.
+	for ps: Dictionary in passes:
+		var a: Vector2 = ps.from
+		var b: Vector2 = ps.edge - ps.dir * 0.3
+		var pts := PackedVector2Array()
+		var n := int(a.distance_to(b) / 1.5) + 1
+		for i in n + 1:
+			pts.append(a.lerp(b, float(i) / n))
+		paths.append(pts)
+		_path_strip(kit, pts, 1.8)
+		_pass_marker(kit, ps)
+
+
+var terrain_node: MeshInstance3D
+const WEAR_INNER := 1.2   # metres from a path's line: fully trodden
+const WEAR_OUTER := 3.4   # where the grass takes over again
+
+
+## Worn earth along every path and road: the terrain's vertex alpha drops
+## near a path's line (1 - wear), and the terrain shader turns that into
+## packed earth with the grass trodden away. Stamped from the path points,
+## so it costs a few thousand vertex updates, not a search per vertex.
+func _wear_paths() -> void:
+	if paths.is_empty() or terrain_node == null:
+		return
+	var size: float = data.size
+	var half := size * 0.5
+	var n := int(size / MESH_STEP)
+	var wear := PackedFloat32Array()
+	wear.resize((n + 1) * (n + 1))
+	var reach := ceili(WEAR_OUTER / MESH_STEP)
+	for pts: PackedVector2Array in paths:
+		for i in pts.size():
+			# fill between points so long road segments wear evenly
+			var a := pts[i]
+			var b := pts[mini(i + 1, pts.size() - 1)]
+			var steps := maxi(1, ceili(a.distance_to(b) / 0.8))
+			for k in steps:
+				var p := a.lerp(b, float(k) / steps)
+				var cx := roundi((p.x + half) / MESH_STEP)
+				var cz := roundi((p.y + half) / MESH_STEP)
+				for zi in range(maxi(cz - reach, 0), mini(cz + reach, n) + 1):
+					for xi in range(maxi(cx - reach, 0), mini(cx + reach, n) + 1):
+						var d := p.distance_to(Vector2(-half + xi * MESH_STEP, -half + zi * MESH_STEP))
+						var w := 1.0 - smoothstep(WEAR_INNER, WEAR_OUTER, d)
+						var gi := zi * (n + 1) + xi
+						if w > wear[gi]:
+							wear[gi] = w
+	var arr := terrain_node.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var col: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	for i in v.size():
+		var xi := clampi(roundi((v[i].x + half) / MESH_STEP), 0, n)
+		var zi := clampi(roundi((v[i].z + half) / MESH_STEP), 0, n)
+		col[i].a = 1.0 - wear[zi * (n + 1) + xi]
+	arr[Mesh.ARRAY_COLOR] = col
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	terrain_node.mesh = m
+
+
+## How trodden the ground is at XZ, 0..1, as _wear_paths left it on the
+## terrain (nearest vertex).
+func wear_at(p: Vector2) -> float:
+	if terrain_node == null:
+		return 0.0
+	var size: float = data.size
+	var n := int(size / MESH_STEP)
+	var xi := clampi(roundi((p.x + size * 0.5) / MESH_STEP), 0, n)
+	var zi := clampi(roundi((p.y + size * 0.5) / MESH_STEP), 0, n)
+	var arr := terrain_node.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var col: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	for i in v.size():
+		if roundi((v[i].x + size * 0.5) / MESH_STEP) == xi and roundi((v[i].z + size * 0.5) / MESH_STEP) == zi:
+			return 1.0 - col[i].a
+	return 0.0
 
 
 func _path_strip(kit: MeshKit, pts: PackedVector2Array, half: float) -> void:
@@ -597,6 +977,116 @@ func _path_strip(kit: MeshKit, pts: PackedVector2Array, half: float) -> void:
 		prev_r = r
 
 
+## Two stone posts where a pass road meets the border, a lintel across.
+func _pass_marker(kit: MeshKit, ps: Dictionary) -> void:
+	var dir: Vector2 = ps.dir
+	var side := Vector2(-dir.y, dir.x)
+	var at: Vector2 = ps.edge - dir * 6.0
+	for k in [-1.0, 1.0]:
+		var q: Vector2 = at + side * 3.2 * k
+		var g := ground(q)
+		kit.block(&"stone", g + Vector3(0, -0.4, 0), Vector3(0.8, 4.6, 0.8))
+		_box_collider(g + Vector3(0, 1.9, 0), Vector3(0.8, 4.6, 0.8))
+	var mid := ground(at)
+	var len_v := Vector3(side.x, 0, side.y) * 7.2 + Vector3(dir.x, 0, dir.y) * 0.9
+	kit.block(&"stone", mid + Vector3(0, 4.0, 0), Vector3(absf(len_v.x) + 0.0, 0.6, absf(len_v.z)))
+
+
+## Where the fire went (the Kingdom of Ash's burned areas and their edges).
+func is_burned(p: Vector2) -> bool:
+	for id: String in data.get("burned_areas", []):
+		if p.distance_to(data.areas[id].center) < area_radius(id) + 14.0:
+			return true
+	return false
+
+
+## How much the terrain is sand at (x, z), 0..1: the same weight the
+## terrain shader blends with (see _terrain).
+func sand_weight(x: float, z: float) -> float:
+	return 1.0 - smoothstep(0.5 + 0.4 * detail.get_noise_2d(x * 0.9, z * 0.9), 1.6, height_at(x, z))
+
+
+## What a foot on the ground at `pos` steps in, for footprints
+## (Reactions.ground_at): &"" on stone, paths, buildings and rock slopes;
+## &"sand" on beaches; &"ash" where the fire went; &"mud" on earth in the
+## rain (`wet` 0..1). In a snowy region (the Frostmarch) all open ground
+## above the tide line is &"snow", and frozen ponds are &"ice".
+func ground_kind(pos: Vector3, wet: float) -> StringName:
+	var g := height_at(pos.x, pos.z)
+	if absf(pos.y - g) > 0.3 or pos.y < SEA_LEVEL - 0.1:
+		return &""          # on a floor, a bridge or a step; or under water
+	var p := Vector2(pos.x, pos.z)
+	if pond_at(p) >= 0:
+		return &"ice"
+	if path_distance(p) < 1.2:
+		return &""          # paved path (trodden snow holds no prints)
+	var slope := Vector3(height_at(pos.x - 0.5, pos.z) - height_at(pos.x + 0.5, pos.z), 1.0,
+		height_at(pos.x, pos.z - 0.5) - height_at(pos.x, pos.z + 0.5)).normalized().y
+	if slope < 0.72:
+		return &""          # bare rock
+	if snowy():
+		# the terrain shader's snow line (terrain.gdshader) starts ~0.6 m
+		# above the sea; below it is wet shingle
+		return &"snow" if g > SEA_LEVEL + 0.6 else &""
+	if sand_weight(pos.x, pos.z) > 0.5:
+		return &"sand"
+	if is_burned(p):
+		return &"ash"
+	if wet > 0.4:
+		return &"mud"
+	return &""
+
+
+## Snow on buildings and rocks (a second, transparent pass) is skipped on
+## low quality; the ground and the trees still carry snow in their own pass.
+static func snow_detail() -> bool:
+	return Settings.get_value("graphics/quality") != "low"
+
+
+## The region lies under snow (data "snow" > 0).
+func snowy() -> bool:
+	return float(data.get("snow", 0.0)) > 0.0
+
+
+## Index of the frozen pond whose ice covers p (data "ponds"), or -1.
+func pond_at(p: Vector2) -> int:
+	var ponds: Array = data.get("ponds", [])
+	for i in ponds.size():
+		if p.distance_to(ponds[i][0]) < float(ponds[i][1]):
+			return i
+	return -1
+
+
+## Snow on everything built: a second pass (shaders/snow_cover.gdshader)
+## over the region's own materials whitens what faces the sky (roofs, wall
+## tops, ledges, the well's roof). Glowing and icy materials are left bare.
+## The village kit's materials are shared with other regions, so meshes
+## using them get their own copies.
+var snow_pass: ShaderMaterial
+
+
+func _snow_cover() -> void:
+	snow_pass = ShaderMaterial.new()
+	snow_pass.shader = preload("res://shaders/snow_cover.gdshader")
+	var own := {}
+	for k: StringName in mats:
+		var m := mats[k] as BaseMaterial3D
+		if m == null or k in [&"crystal", &"shard", &"portal", &"ember", &"gate", &"water"]:
+			continue
+		m.next_pass = snow_pass
+		own[m] = true
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if mi.name == &"Terrain" or mi.name == &"Sea" or str(mi.name).begins_with("Horizon") or mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i) as BaseMaterial3D
+			if m == null or own.has(m) or m.emission_enabled or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			var d := m.duplicate() as BaseMaterial3D
+			d.next_pass = snow_pass
+			mi.set_surface_override_material(i, d)
+
+
 ## Distance from p to the nearest path centre line (INF with no paths).
 func path_distance(p: Vector2) -> float:
 	var best := INF
@@ -607,30 +1097,34 @@ func path_distance(p: Vector2) -> float:
 	return best
 
 
+## The temple: the detailed Greco-Roman model (EnvProps), its long axis
+## north-south and its steps to the village. Colliders: the stepped
+## platform, the two colonnades, the back wall; the altar is ours.
 func _temple(kit: MeshKit, at: Vector2) -> void:
 	var base := ground(at)
-	var w := 9.0
-	var d := 12.0
-	kit.block(&"marble", base - Vector3(0, 0.6, 0), Vector3(w + 1.2, 1.0, d + 1.2), ["bottom"])
-	kit.block(&"marble", base + Vector3(0, 0.4, 0), Vector3(w, 0.3, d), ["bottom"])
-	_box_collider(base + Vector3(0, 0.05, 0), Vector3(w + 1.2, 1.3, d + 1.2))
-	var top := base.y + 0.7
-	var ch := 4.6
-	for i in 4:
-		for side: int in [-1, 1]:
-			var p := Vector3(base.x + side * (w * 0.5 - 0.6), top, base.z - d * 0.5 + 0.8 + i * (d - 1.6) / 3.0)
-			kit.cylinder(&"marble", p, 0.38, 0.32, ch, 12, false)
-			_cyl_collider(p + Vector3(0, ch * 0.5, 0), 0.38, ch)
-	for i in 2:
-		var p := Vector3(base.x + (i - 0.5) * 2.6, top, base.z + d * 0.5 - 0.8)
-		kit.cylinder(&"marble", p, 0.38, 0.32, ch, 12, false)
-		_cyl_collider(p + Vector3(0, ch * 0.5, 0), 0.38, ch)
-	kit.block(&"marble", Vector3(base.x, top + ch, base.z), Vector3(w, 0.7, d))
-	kit.gable_roof(&"roof", Vector3(base.x - w * 0.5, top + ch + 0.7, base.z - d * 0.5), w, d, 1.6, 0.3, &"marble")
-	# altar and the cella wall at the back
-	kit.block(&"stone", Vector3(base.x, top, base.z - d * 0.5 + 1.2), Vector3(w - 2.4, 3.6, 0.6))
-	kit.block(&"marble", Vector3(base.x, top, base.z - 1.0), Vector3(1.6, 1.0, 1.0))
-	_box_collider(Vector3(base.x, top + 1.8, base.z - d * 0.5 + 1.2), Vector3(w - 2.4, 3.6, 0.6))
+	var h := 11.3   # makes it 9 m wide and 14 m deep
+	var t := EnvProps.place(self, "temple", base, h, 0.0, 0.25, [
+		[Vector3(0, 0.055, -0.115), Vector3(1.0, 0.11, 0.77)],   # behind the steps' ramp
+		[Vector3(-0.42, 0.5, -0.1), Vector3(0.1, 0.8, 0.7)],
+		[Vector3(0.42, 0.5, -0.1), Vector3(0.1, 0.8, 0.7)],
+		[Vector3(0, 0.5, -0.43), Vector3(0.84, 0.8, 0.06)],
+	])
+	var size: Vector3 = t.get_meta("size")
+	prop_spots.append([at, maxf(size.x, size.z) * 0.5])
+	var floor_y := base.y - 0.25 + size.y * 0.11
+	# the front steps as a walkable ramp up to the floor
+	var rise := floor_y - base.y
+	var run := 3.2
+	var front := base.z + size.z * 0.5
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(size.x * 0.8, 0.2, sqrt(run * run + rise * rise))
+	cs.shape = bs
+	cs.position = Vector3(base.x, base.y + rise * 0.5 - 0.1, front - run * 0.5)
+	cs.rotation.x = atan2(rise, run)
+	body.add_child(cs)
+	kit.block(&"marble", Vector3(base.x, floor_y, base.z - 1.0), Vector3(1.6, 1.0, 1.0))
+	_box_collider(Vector3(base.x, floor_y + 0.5, base.z - 1.0), Vector3(1.6, 1.0, 1.0))
 
 
 func _forge(kit: MeshKit, at: Vector2) -> void:
@@ -662,15 +1156,32 @@ func _agora(kit: MeshKit, at: Vector2) -> void:
 	kit.cylinder(&"floor", b - Vector3(0, 0.25, 0), 7.0, 7.0, 0.3, 28)
 
 
+## A ruin at `area`: the detailed pieces (EnvProps) where the land has
+## them, else a ring of broken columns; fallen blocks either way.
 func _ruins(kit: MeshKit, area: String, columns: int, ring: float) -> void:
 	var c := area_center(area)
-	for i in columns:
-		var a := TAU * i / float(columns)
-		var p := c + Vector3(cos(a), 0, sin(a)) * ring
-		p.y = height_at(p.x, p.z)
-		var h := _rng.randf_range(0.8, 4.2)
-		kit.cylinder(&"marble", p - Vector3(0, 0.3, 0), 0.42, 0.38, h + 0.3, 10)
-		_cyl_collider(p + Vector3(0, h * 0.5, 0), 0.42, h)
+	var kind := str(data.get("kit", "greece"))
+	if kind == "wild":
+		var towers := ["tower_a", "tower_b", "tower_c"]
+		var at := c + Vector3(-ring * 0.55, 0, -ring * 0.45)
+		at.y = height_at(at.x, at.z)
+		EnvProps.place(self, towers[int(data.seed) % 3], at, 8.5, _rng.randf() * TAU, 0.5,
+				[[Vector3(0, 0.5, 0), Vector3(0.8, 1.0, 0.8)]])
+	elif kind == "greece":
+		var cols := c + Vector3(0, 0, -ring * 0.6)
+		cols.y = height_at(cols.x, cols.z)
+		EnvProps.place(self, "doric", cols, 6.5, 0.15, 0.3, [[Vector3(0, 0.5, 0), Vector3(0.95, 1.0, 0.5)]])
+		var sh := c + Vector3(ring * 0.65, 0, ring * 0.35)
+		sh.y = height_at(sh.x, sh.z)
+		EnvProps.place(self, "ruin_shrine", sh, 5.0, -0.6, 0.3, [[Vector3(0, 0.5, 0), Vector3(0.5, 1.0, 0.5)]])
+	else:
+		for i in columns:
+			var a := TAU * i / float(columns)
+			var p := c + Vector3(cos(a), 0, sin(a)) * ring
+			p.y = height_at(p.x, p.z)
+			var h := _rng.randf_range(0.8, 4.2)
+			kit.cylinder(&"marble", p - Vector3(0, 0.3, 0), 0.42, 0.38, h + 0.3, 10)
+			_cyl_collider(p + Vector3(0, h * 0.5, 0), 0.42, h)
 	for i in 4:
 		var p := c + Vector3(_rng.randf_range(-6, 6), 0, _rng.randf_range(-6, 6))
 		p.y = height_at(p.x, p.z) - 0.2
@@ -727,18 +1238,27 @@ var foliage_xforms := {}
 func _vegetation() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(data.seed) * 31 + 101
-	var echo := str(data.get("kit", "greece")) in ["echo", "ash"]   # dead trees, no olives
-	var ash := str(data.get("kit", "greece")) == "ash"
-	var q: float = Settings.quality_value(0.5, 1.0, 1.5)
+	# what grows follows the kit, or a wild tile's own flora (WildLands)
+	var flora := str(data.get("flora", data.get("kit", "greece")))
+	var echo := flora in ["echo", "ash", "fen"]   # dead trees, no olives
+	var ash := flora == "ash"
+	# Frostmarch: snow-laden pines, a few dead trees, rocks and bare scrub;
+	# no flowers, and only wisps of dry grass poking through.
+	var frost := flora in ["frost", "pine"]
+	var q: float = Settings.quality_value(0.5, 1.0, 1.5, 1.9)
 	var ir: float = data.island_radius
 	var blocked: Array = []
 	var st: Dictionary = data.settlement
 	blocked.append([st.center, float(st.radius) + 4.0])
+	for lv: Array in data.get("lava", []):
+		blocked.append([lv[0], float(lv[1]) + 2.5])
 	for id: String in data.areas:
 		if id != "olive_grove":
 			blocked.append([data.areas[id].center, area_radius(id) + 2.5])
+	for ps: Array in prop_spots:
+		blocked.append([ps[0], float(ps[1]) + 1.5])
 	var free := func(p: Vector2, margin: float) -> bool:
-		if p.length() > ir - 7.0 or height_at(p.x, p.y) < SEA_LEVEL + 1.1:
+		if p.length() > ir - 7.0 or height_at(p.x, p.y) < SEA_LEVEL + 1.1 or pond_at(p) >= 0:
 			return false
 		if path_distance(p) < 1.8 + margin:
 			return false
@@ -779,18 +1299,24 @@ func _vegetation() -> void:
 	var taken: Array = []
 	# Trees (with trunk colliders).
 	var tree_kinds := ["DeadTree_2"] if echo else ["CommonTree_1", "CommonTree_2", "CommonTree_4"]
+	if frost:
+		tree_kinds = ["Pine_1", "Pine_3", "Pine_5", "Pine_1", "Pine_3", "DeadTree_2"]
 	# Ash: the fire took the north and west; round the village the trees
 	# still live, in autumn colour. burned() says where the fire went.
-	var burned := func(p: Vector2) -> bool:
-		for id: String in data.get("burned_areas", []):
-			if p.distance_to(data.areas[id].center) < area_radius(id) + 14.0:
-				return true
-		return false
+	var burned := func(p: Vector2) -> bool: return is_burned(p)
 	var autumn := [Color(1.0, 0.6, 0.34), Color(1.0, 0.8, 0.44), Color(0.92, 0.46, 0.3), Color(0.86, 0.92, 0.56), Color(1.0, 0.7, 0.4)]
-	for p: Vector2 in sample.call(int(70 * q), 2.0, 7.0, taken):
+	var tree_count := int(data.get("trees", 95 if frost else 70))
+	var spacing := 6.0 if frost else 7.0
+	if flora == "wood":   # wild forest: close-set, mixed broadleaf
+		tree_kinds = ["CommonTree_1", "CommonTree_2", "CommonTree_4", "CommonTree_1", "CommonTree_2", "TwistedTree_1", "CommonTree_4", "CommonTree_3"]
+		spacing = 4.6
+	for p: Vector2 in sample.call(int(tree_count * q), 2.0, spacing, taken):
 		var k: String = tree_kinds[rng.randi() % tree_kinds.size()]
 		var s := rng.randf_range(0.75, 1.15)
 		var c := Color(1, 1, 1).lerp(Color(0.86, 0.95, 0.8), rng.randf())
+		if frost:
+			s = rng.randf_range(0.8, 1.35)
+			c = Color(0.78, 0.86, 0.84).lerp(Color(0.95, 1.0, 0.95), rng.randf())   # dark, cold needles
 		if ash and not burned.call(p):
 			k = ["CommonTree_1", "CommonTree_3", "CommonTree_5", "TwistedTree_1", "CommonTree_2"][rng.randi() % 5]
 			c = autumn[rng.randi() % autumn.size()]
@@ -818,11 +1344,23 @@ func _vegetation() -> void:
 			var s := rng.randf_range(0.42, 0.55)
 			add.call("CommonTree_2", xf.call(p, s), Color(0.8, 0.88, 0.74))
 			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 1.0, p.y), 0.22, 2.0)
+	# Woods: on green lands a few clumps where trees of several kinds stand
+	# close, with ferns and bushes beneath, tall grass at the edges and
+	# deadwood (Sculta models) on the floor.
+	if not echo and not frost:
+		_woods(rng, free, taken, add, q)
 	# Bushes, ferns, rocks.
 	for p: Vector2 in sample.call(int(55 * q), 0.5, 2.5, taken):
 		if ash and burned.call(p):   # nothing grows where the fire went: broken stone
 			var s := rng.randf_range(0.35, 0.7)
 			add.call("Rock_Medium_3", xf.call(p, s, 0.3 * s), Color(0.5, 0.44, 0.4))
+			continue
+		if frost:
+			if rng.randf() < 0.55:
+				var rs := rng.randf_range(0.3, 0.6)
+				add.call("Rock_Medium_2", xf.call(p, rs, 0.3 * rs), Color(0.8, 0.84, 0.9))
+			else:
+				add.call("Bush_Common", xf.call(p, rng.randf_range(0.6, 1.0)), Color(0.7, 0.72, 0.62))
 			continue
 		if ash:
 			add.call("Bush_Common_Flowers" if rng.randf() < 0.4 else "Bush_Common", xf.call(p, rng.randf_range(0.8, 1.3)),
@@ -835,38 +1373,225 @@ func _vegetation() -> void:
 		add.call(k, xf.call(p, s, 0.35 * s))
 		if s > 0.8:
 			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 0.6, p.y), 1.1 * s, 1.2)
-	if not echo or ash:
+	if (not echo or ash) and not frost:
 		for p: Vector2 in sample.call(int(22 * q), 0.0, 1.5, taken):
 			add.call("Flower_3_Group", xf.call(p, rng.randf_range(0.6, 0.9)))
 	# Grass tufts everywhere there is open land (also between houses), on
 	# a looser free test: only the plaza, the beaches and the sea are bare.
-	var gn := int(1400 * q)
+	var gn := int((380 if frost else 1400) * q)
+	var grass_kind := "Grass_Wispy_Short" if frost else "Grass_Common_Short"
 	var plaza: Vector2 = data.get("agora", data.get("lighthouse", st.center))
 	for i in gn * 2:
-		if (groups.get("Grass_Common_Short", []) as Array).size() >= gn:
+		if (groups.get(grass_kind, []) as Array).size() >= gn:
 			break
 		var a := rng.randf() * TAU
 		var p := Vector2(cos(a), sin(a)) * sqrt(rng.randf()) * (ir - 6.0)
-		if height_at(p.x, p.y) < SEA_LEVEL + 1.0 or p.distance_to(plaza) < 9.0 or path_distance(p) < 1.3:
+		if height_at(p.x, p.y) < SEA_LEVEL + 1.0 or p.distance_to(plaza) < 9.0 or path_distance(p) < WEAR_INNER + 0.6 or pond_at(p) >= 0:
 			continue
-		add.call("Grass_Common_Short", xf.call(p, rng.randf_range(0.35, 0.6), 0.02), Color(1, 1, 1).lerp(Color(0.85, 0.9, 0.62), rng.randf()))
+		if frost:
+			add.call(grass_kind, xf.call(p, rng.randf_range(0.5, 0.8), 0.02), Color(0.86, 0.8, 0.6).lerp(Color(0.7, 0.66, 0.5), rng.randf()))
+			continue
+		add.call(grass_kind, xf.call(p, rng.randf_range(0.35, 0.6), 0.02), Color(1, 1, 1).lerp(Color(0.85, 0.9, 0.62), rng.randf()))
 	var veg := Node3D.new()
 	veg.name = "Vegetation"
 	root.add_child(veg)
 	var tint_green := Color(0.95, 1.0, 0.92) if not echo else (Color(1.0, 0.96, 0.9) if ash else Color(0.72, 0.74, 1.0))
-	for kind: String in groups:
-		var tint := tint_green
-		if kind.begins_with("Rock"):
-			tint = Color(1, 1, 1) if not echo else (Color(0.86, 0.8, 0.74) if ash else Color(0.8, 0.8, 0.95))
-		var grass := kind.begins_with("Grass")
-		var tree := kind.contains("Tree")
-		var xs: Array[Transform3D] = groups[kind]
-		var cs: Array[Color] = tints[kind]
-		# Few, large cells: on mobile the draw count matters more than the
-		# vertices the culling would save. Grass fades out at 40 m.
-		Foliage.scatter(veg, kind, xs, tint, 40.0 if grass else 400.0, 40.0 if grass else (0.0 if tree else 70.0), tree, cs)
-		foliage_counts[kind] = xs.size()
-		foliage_xforms[kind] = xs
+	if frost:
+		tint_green = Color(0.92, 0.97, 1.0)
+	# the planting is laid out; the kinds are scattered one per step
+	foliage_node = veg
+	_veg = {"node": veg, "groups": groups, "tints": tints, "green": tint_green, "echo": echo, "ash": ash,
+		"snow": frost and snow_detail(), "kinds": groups.keys()}
+
+
+## Woodland clumps, recorded in `woods` as [centre, radius] for tests and
+## for anything that wants to know where the woods are.
+var woods: Array = []
+const WOOD_TREES := ["CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5", "TwistedTree_1_Green"]
+
+
+func _woods(rng: RandomNumberGenerator, free: Callable, taken: Array, add: Callable, q: float) -> void:
+	var ir: float = data.island_radius
+	var count := int(data.get("woods", 6))
+	for ci in count:
+		var c := Vector2.ZERO
+		var found := false
+		for attempt in 40:
+			var a := rng.randf() * TAU
+			c = Vector2(cos(a), sin(a)) * sqrt(rng.randf()) * (ir - 14.0)
+			var apart := true
+			for w: Array in woods:
+				apart = apart and c.distance_to(w[0]) > float(w[1]) + 14.0
+			if apart and free.call(c, 7.0):
+				found = true
+				break
+		if not found:
+			continue
+		var r := rng.randf_range(7.0, 11.0)
+		woods.append([c, r])
+		var trunks: Array[Vector2] = []
+		var near := func(p: Vector2, list: Array, d: float) -> bool:
+			for t: Vector2 in list:
+				if t.distance_to(p) < d:
+					return true
+			return false
+		# trees, thicker in the middle
+		var want := int(rng.randf_range(9.0, 13.0) * q)
+		for i in want * 3:
+			if trunks.size() >= want:
+				break
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * r * pow(rng.randf(), 0.7)
+			if not free.call(p, 1.0) or near.call(p, taken, 3.4):
+				continue
+			trunks.append(p)
+			taken.append(p)
+			var s := rng.randf_range(0.8, 1.3)
+			var k: String = WOOD_TREES[rng.randi() % WOOD_TREES.size()]
+			var tint := Color(1, 1, 1).lerp(Color(0.8, 0.92, 0.74), rng.randf())
+			add.call(k, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s),
+				Vector3(p.x, height_at(p.x, p.y) - 0.08, p.y)), tint)
+			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 1.5, p.y), 0.35 * s, 3.0)
+		# undergrowth under the crowns: ferns, bushes, a few flowering ones
+		var under: Array = []
+		for i in int(26 * q):
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * r * 1.1 * sqrt(rng.randf())
+			if not free.call(p, 0.3) or near.call(p, trunks, 1.1) or near.call(p, under, 1.0):
+				continue
+			under.append(p)
+			var k := "Fern_1" if rng.randf() < 0.55 else ("Bush_Common" if rng.randf() < 0.75 else "Bush_Common_Flowers")
+			add.call(k, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.25)),
+				Vector3(p.x, height_at(p.x, p.y) - 0.05, p.y)))
+		# tall grass in a ring at the wood's edge
+		for i in int(40 * q):
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * r * rng.randf_range(0.85, 1.35)
+			if not free.call(p, 0.0) or near.call(p, trunks, 0.8):
+				continue
+			add.call("Grass_Common_Tall", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.45, 0.75)),
+				Vector3(p.x, height_at(p.x, p.y) - 0.02, p.y)), Color(1, 1, 1).lerp(Color(0.9, 0.92, 0.66), rng.randf()))
+		# deadwood: a fallen trunk or two, lying along the slope, and a stump
+		for i in 1 + int(rng.randf() < 0.6):
+			for attempt in 8:
+				var p := c + Vector2.from_angle(rng.randf() * TAU) * r * sqrt(rng.randf())
+				var yaw := rng.randf() * TAU
+				var s := rng.randf_range(0.8, 1.1)
+				var dir := Vector2(cos(yaw), -sin(yaw))   # the model's +X after the yaw
+				var e1 := p - dir * 2.0 * s
+				var e2 := p + dir * 2.0 * s
+				if not free.call(e1, 0.3) or not free.call(e2, 0.3) or near.call(p, trunks, 2.4) \
+						or near.call(e1, trunks, 0.9) or near.call(e2, trunks, 0.9):
+					continue
+				var h1 := height_at(e1.x, e1.y)
+				var h2 := height_at(e2.x, e2.y)
+				var pitch := atan2(h2 - h1, 4.0 * s)
+				var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, pitch)
+				var y := (h1 + h2) * 0.5 - 0.1 * s
+				add.call("FallenLog_1", Transform3D(basis.scaled(Vector3.ONE * s), Vector3(p.x, y, p.y)))
+				_box_collider(Vector3(p.x, y + 0.24 * s, p.y), Vector3(4.0 * s, 0.5 * s, 0.55 * s), yaw)
+				deadwood.append(p)
+				break
+		for attempt in 8:
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * r * sqrt(rng.randf())
+			if not free.call(p, 0.3) or near.call(p, trunks, 1.4) or near.call(p, deadwood, 2.5):
+				continue
+			var s := rng.randf_range(0.8, 1.2)
+			add.call("Stump_1", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s),
+				Vector3(p.x, height_at(p.x, p.y) - 0.06, p.y)))
+			_cyl_collider(Vector3(p.x, height_at(p.x, p.y) + 0.4 * s, p.y), 0.32 * s, 0.8 * s)
+			deadwood.append(p)
+			break
+
+
+var deadwood: Array = []   # where fallen trunks and stumps lie (XZ)
+
+
+## Scatters the next kind of plant laid out by _vegetation (one per step).
+func _veg_scatter_next() -> void:
+	if _veg.is_empty() or (_veg.kinds as Array).is_empty():
+		return
+	var kind: String = (_veg.kinds as Array).pop_front()
+	var echo: bool = _veg.echo
+	var ash: bool = _veg.ash
+	if _veg.snow:
+		# rocks and pebbles do not sway, so they keep the kit's material:
+		# the snow lands on them through the same pass as the buildings
+		Foliage.snow_pass = ShaderMaterial.new()
+		(Foliage.snow_pass as ShaderMaterial).shader = preload("res://shaders/snow_cover.gdshader")
+	var tint: Color = _veg.green
+	if kind.begins_with("Rock"):
+		tint = Color(1, 1, 1) if not echo else (Color(0.86, 0.8, 0.74) if ash else Color(0.8, 0.8, 0.95))
+	var grass := kind.begins_with("Grass")
+	var tree := kind.contains("Tree")
+	var xs: Array[Transform3D] = _veg.groups[kind]
+	var cs: Array[Color] = _veg.tints[kind]
+	# Few, large cells: on mobile the draw count matters more than the
+	# vertices the culling would save. Grass fades out at 40 m.
+	Foliage.scatter(_veg.node, kind, xs, tint, 40.0 if grass else 400.0, 40.0 if grass else (0.0 if tree else 70.0), tree, cs)
+	foliage_counts[kind] = xs.size()
+	foliage_xforms[kind] = xs
+	Foliage.snow_pass = null
+
+
+var _veg := {}
+const VEG_KINDS_MAX := 20
+## The terrain's material (Elements feeds it the scorch / melt / ice map).
+var terrain_material: ShaderMaterial
+
+
+## Lava pools (data "lava": [[centre, radius]]): molten rock a little
+## below the ground in a rim of black stones. Its look follows Elements
+## (shaders/lava.gdshader reads where water has crusted it).
+var lava_material: ShaderMaterial
+var lava_glows: Array[OmniLight3D] = []   # one per pool, dimmed by Elements as it crusts
+
+
+func _lava_pools(kit: MeshKit) -> void:
+	var pools: Array = data.get("lava", [])
+	if pools.is_empty():
+		return
+	lava_material = ShaderMaterial.new()
+	lava_material.shader = preload("res://shaders/lava.gdshader")
+	for k in pools.size():
+		var c: Vector2 = pools[k][0]
+		var r := float(pools[k][1])
+		var g := ground(c)
+		var disc := CylinderMesh.new()
+		disc.top_radius = r
+		disc.bottom_radius = r
+		disc.height = 0.1
+		disc.radial_segments = 28
+		var mi := MeshInstance3D.new()
+		mi.name = "LavaPool_%d" % k
+		mi.mesh = disc
+		mi.material_override = lava_material
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+		# a touch above the lowest ground under it, so no slope pokes through
+		var low := g.y
+		for i in 12:
+			var a := TAU * i / 12.0
+			low = minf(low, height_at(c.x + cos(a) * r, c.y + sin(a) * r))
+		mi.position = Vector3(c.x, maxf(low, g.y - 0.25) + 0.06, c.y)
+		for i in 14:
+			var a := TAU * i / 14.0
+			var p := Vector3(c.x + cos(a) * (r + 0.35), 0, c.y + sin(a) * (r + 0.35))
+			p.y = height_at(p.x, p.z) - 0.15
+			kit.cylinder(&"metal", p, 0.42, 0.28, 0.42, 7)
+		var glow := OmniLight3D.new()
+		glow.name = "LavaGlow_%d" % k
+		lava_glows.append(glow)
+		glow.light_color = Color(1.0, 0.42, 0.12)
+		glow.light_energy = 1.4
+		glow.omni_range = r * 3.5
+		root.add_child(glow)
+		glow.position = mi.position + Vector3.UP * 1.2
+
+
+## The node holding the foliage's MultiMeshInstances, once planted.
+func veg_node() -> Node3D:
+	return foliage_node
+
+
+var foliage_node: Node3D
 
 
 # --------------------------------------------------------------------------
@@ -876,22 +1601,16 @@ func _vegetation() -> void:
 ## Its light is the "Beacon" the region scene drives.
 func _lighthouse(kit: MeshKit, at: Vector2) -> void:
 	var b := ground(at)
-	kit.cylinder(&"stone", b - Vector3(0, 0.8, 0), 3.0, 2.2, 14.8, 16)
-	kit.cylinder(&"marble", b + Vector3(0, 14.0, 0), 2.9, 2.9, 0.5, 16)
-	for i in 8:
-		var a := TAU * i / 8.0
-		kit.cylinder(&"marble", b + Vector3(cos(a) * 2.0, 14.5, sin(a) * 2.0), 0.12, 0.12, 2.4, 6, false)
-	kit.cylinder(&"crystal", b + Vector3(0, 14.6, 0), 0.9, 0.6, 1.6, 10)
-	kit.pyramid(&"roof", b + Vector3(0, 16.9, 0), 2.6, 2.2)
-	kit.block(&"door", b + Vector3(0, 0, 2.62), Vector3(1.2, 2.2, 0.1))
-	_cyl_collider(b + Vector3(0, 7.0, 0), 2.7, 14.0)
+	var h := 18.0
+	EnvProps.place(self, "lighthouse", b, h, PI, 0.4, [[Vector3(0, 0.5, 0), Vector3(0.42, 1.0, 0.42)]])
+	prop_spots.append([at, 6.0])
 	var beacon := OmniLight3D.new()
 	beacon.name = "Beacon"
 	beacon.light_color = _pal("glow", Color(0.55, 0.7, 1.0))
 	beacon.light_energy = 0.0
 	beacon.omni_range = 30.0
 	root.add_child(beacon)
-	beacon.position = b + Vector3(0, 15.4, 0)
+	beacon.position = b + Vector3(0, h * 0.86, 0)
 
 
 ## Standing stones around the settlement, each with a faint glowing band.
@@ -982,6 +1701,17 @@ func _lamps() -> void:
 	_lamp_mat = DimensionBuilder._glow(lamp_c, 0.0)
 	var st: Dictionary = data.settlement
 	var posts: Array = data.get("dressing", {}).get("lamps", [])
+	if str(data.get("kit", "")) == "wild":
+		# no lamp posts in the wilds: the waycamp's fire is the light
+		var fire := OmniLight3D.new()
+		fire.name = "CampfireLight"
+		fire.light_color = Color(1.0, 0.62, 0.3)
+		fire.omni_range = 11.0
+		fire.light_energy = 0.0
+		root.add_child(fire)
+		fire.position = ground(data.agora) + Vector3(0, 0.9, 0)
+		lamps.append(fire)
+		return
 	if str(data.get("house_style", "")) == "timber" and not posts.is_empty():
 		# lantern posts drawn by VillageDressing; here the glass and the light
 		var glass := BoxMesh.new()

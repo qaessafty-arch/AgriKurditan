@@ -13,6 +13,9 @@ extends CharacterBody3D
 signal landed(fall_speed: float)
 signal respawned
 signal jumped
+## A foot came down on the ground: where, and the ground it struck
+## (&"" hard, &"sand", &"ash", &"mud", &"snow"; see Reactions).
+signal stepped(pos: Vector3, surface: StringName)
 signal toll_changed(value: float)
 
 const WALK_SPEED := 2.0
@@ -60,6 +63,9 @@ var blink: Blink
 var pulse: Pulse
 var combat: PlayerCombat
 var sword: Sword
+## Directional lean when a blow lands (PlayerCombat.take_hit).
+var flinch := HitFlinch.new()
+var _leaning := false
 var ward: EmberWard                   # set while an Ember Ward is up
 ## Equipped powers (Campaign slots). Null when the slot is empty.
 var power_a: Ability
@@ -70,10 +76,23 @@ var _powers := {}                     # id -> Ability (pulse included)
 var team: StringName = &"player"
 var interaction: InteractionDetector
 var traversal := PlayerTraversal.new(self)   # swimming and climbing
+var mount_rider := MountRider.new(self)       # in the saddle of a bonded mount
 var titan: TitanController
 var camera_yaw := 0.0                 # set by the camera rig every frame
 var input_enabled := true
 var sprint_toggled := false           # touch HUD sprint toggle
+## Hands full (PropSync): "carry" a box, "drag" a crate, or "" free.
+var hold_mode := ""
+const CARRY_SPEED := 0.78
+## Deep snow off the paths slows every gait; ice keeps your speed but
+## takes away your grip, so starting, stopping and turning slide.
+const SNOW_SPEED := 0.8
+const ICE_GRIP := 0.14
+## What the ground underfoot is (Reactions surfaces: &"snow", &"ice"...),
+## read a few times a second while on the floor.
+var footing := &""
+var _footing_t := 0.0
+const DRAG_SPEED := 0.7
 var move_override := Vector2.INF      # tests: forced stick vector
 var facing := Vector3.FORWARD
 var last_safe_position := Vector3.ZERO
@@ -91,6 +110,9 @@ var _busy := 0.0                      # seconds of locked movement (casting etc.
 var dead := false
 var _bullet := 0.0                    # Matrix style: enemy slow-down after a dodge
 var _step_i := 0
+var _step_accum := 0.0
+## Footsteps taken (tests).
+var steps := 0
 
 
 func _ready() -> void:
@@ -98,6 +120,7 @@ func _ready() -> void:
 	collision_mask = 1 | 4   # world, enemies
 	add_to_group(PlayerCombat.COMBATANT_GROUP)
 	add_to_group(&"player")
+	add_to_group(Reactions.GROUP)   # grass parts around the player
 	floor_snap_length = 0.35
 	floor_max_angle = deg_to_rad(48.0)
 	safe_margin = 0.02
@@ -113,6 +136,7 @@ func _ready() -> void:
 	model.name = "Model"
 	# a crimson tunic reads against stone, grass and dusk, and marks the
 	# hero apart from the villagers (who wear the forest and scholar looks)
+	model.outfit = "huntress"     # the detailed hero (CharacterModel._build_hero)
 	model.outfit_variant = "hero"
 	add_child(model)
 	stats = PlayerStats.new()
@@ -253,6 +277,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_released(InputActions.TITAN):
 		titan.release()
 		return
+	if mount_rider.riding():
+		_ride_input(event)
+		return
 	if titan.is_giant():
 		_titan_input(event)
 		return
@@ -267,8 +294,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(InputActions.BLINK):
 		blink.try_activate()
 	elif event.is_action_pressed(InputActions.INTERACT):
-		if is_on_floor() and _busy <= 0.0:
+		if hold_mode != "" and PropSync.current:
+			PropSync.current.release_local(false)   # set it down / let go
+		elif is_on_floor() and _busy <= 0.0:
 			interaction.interact()
+	elif event.is_action_pressed(InputActions.ATTACK) and hold_mode != "" and PropSync.current:
+		PropSync.current.release_local(hold_mode == "carry")   # throw a box, let go of a crate
 	elif event.is_action_pressed(InputActions.ATTACK):
 		combat.request_attack()
 	elif event.is_action_released(InputActions.ATTACK):
@@ -297,10 +328,43 @@ func _unhandled_input(event: InputEvent) -> void:
 				combat.release_attack()
 
 
-## Swimming or climbing: only the quick item works (jump is handled above).
+## In the saddle: JUMP takes off (held: climbs), DODGE held dives, ATTACK
+## kicks or buffets, INTERACT dismounts, the quick item still works.
+func _ride_input(event: InputEvent) -> void:
+	if event.is_action_pressed(InputActions.JUMP):
+		mount_rider.climb_held = true
+		mount_rider.jump()
+	elif event.is_action_released(InputActions.JUMP):
+		mount_rider.climb_held = false
+	elif event.is_action_pressed(InputActions.DODGE):
+		mount_rider.dive_held = true
+	elif event.is_action_released(InputActions.DODGE):
+		mount_rider.dive_held = false
+	elif event.is_action_pressed(InputActions.ATTACK):
+		mount_rider.strike()
+	elif event.is_action_pressed(InputActions.INTERACT):
+		mount_rider.dismount()
+	elif event.is_action_pressed(InputActions.ITEM):
+		use_quick_item()
+
+
+## Tells the HUD how the ride goes (phase, the mount's stamina 0..1).
+func emit_mount_state() -> void:
+	if mount_rider.riding():
+		Events.mount_changed.emit(mount_rider.phase, mount_rider.stamina / float(mount_rider.ride().stamina),
+			mount_rider.mount.medium)
+	else:
+		Events.mount_changed.emit("", 0.0, "")
+		stats._emit()   # the bar shows our own stamina again
+
+
+## Swimming or climbing: the quick item works (jump is handled above), and
+## at the surface INTERACT reaches what floats beside you (a sea mount).
 func _traversal_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.ITEM):
 		use_quick_item()
+	elif event.is_action_pressed(InputActions.INTERACT) and traversal.swimming and not traversal.diving:
+		interaction.interact()
 
 
 ## While giant: attack punches, power stomps, power 2 throws a boulder;
@@ -374,6 +438,8 @@ func _physics_process(delta: float) -> void:
 	if _bullet > 0.0:
 		_bullet -= delta
 		Enemy.time_scale = 0.3 if _bullet > 0.0 else 1.0
+	if dead and mount_rider.mount != null:
+		mount_rider.force_off()
 	if dead:
 		velocity.x = move_toward(velocity.x, 0.0, DECEL * delta)
 		velocity.z = move_toward(velocity.z, 0.0, DECEL * delta)
@@ -387,6 +453,9 @@ func _physics_process(delta: float) -> void:
 	_coyote = COYOTE_TIME if on_floor else maxf(0.0, _coyote - delta)
 
 	var wish := wish_direction()
+	if mount_rider.step(delta, wish):
+		animator.update_locomotion(0.0, true, 0.0)
+		return
 	if traversal.step(delta, wish, on_floor):
 		_dodge_time = 0.0
 		_air_peak_speed = 0.0
@@ -403,6 +472,17 @@ func _physics_process(delta: float) -> void:
 		speed *= combat.move_factor() * float(ArtStyle.rule("speed")) * stats.buff_value("speed")
 		if titan.is_giant():
 			speed = float(titan.form.speed) * (0.4 if not titan.is_titan() else 1.0)
+		if hold_mode == "carry":
+			speed = minf(speed, JOG_SPEED) * CARRY_SPEED
+		elif hold_mode == "drag":
+			speed = minf(speed, WALK_SPEED) * DRAG_SPEED
+		if footing == &"snow" and not titan.is_giant():
+			speed *= SNOW_SPEED
+	if on_floor:
+		_footing_t -= delta
+		if _footing_t <= 0.0:
+			_footing_t = 0.12
+			footing = Reactions.ground_at(global_position)
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	if _dodge_time > 0.0:
 		_dodge_time -= delta
@@ -413,9 +493,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		var target := wish.normalized() * speed
 		var rate := (ACCEL if target.length() > hv.length() else DECEL) * (1.0 if on_floor else AIR_CONTROL)
+		if on_floor and footing == &"ice":
+			rate *= ICE_GRIP
 		hv = hv.move_toward(target, rate * delta)
-		if wish.length() > 0.05:
-			facing = facing.slerp(wish.normalized(), clampf(TURN_SPEED * delta, 0.0, 1.0)).normalized()
+		if wish.length() > 0.05 and hold_mode != "drag":   # dragging: face the load
+			# Turn about the up axis (slerp errors on nearly opposite or
+			# slightly non-unit vectors and spams the log).
+			var ang := Vector3(facing.x, 0.0, facing.z).signed_angle_to(Vector3(wish.x, 0.0, wish.z), Vector3.UP)
+			facing = Vector3(facing.x, 0.0, facing.z).rotated(Vector3.UP, ang * clampf(TURN_SPEED * delta, 0.0, 1.0)).normalized()
 	velocity.x = hv.x
 	velocity.z = hv.z
 
@@ -432,6 +517,8 @@ func _physics_process(delta: float) -> void:
 		jumped.emit()
 
 	move_and_slide()
+	_push_props(delta)
+	_footsteps(delta)
 
 	if is_on_floor() and not _was_on_floor:
 		landed.emit(-_air_peak_speed)
@@ -440,11 +527,19 @@ func _physics_process(delta: float) -> void:
 		_air_peak_speed = 0.0
 	_was_on_floor = is_on_floor()
 	model.rotation.y = atan2(facing.x, facing.z)
+	# the lean of a blow (HitFlinch); left alone otherwise, so nothing else
+	# that tilts the model is overwritten
+	var lean := flinch.update(delta)
+	if lean != Vector2.ZERO or _leaning:
+		model.rotation.x = lean.x
+		model.rotation.z = lean.y
+		_leaning = lean != Vector2.ZERO
 	_track_safe_ground(delta)
 	if global_position.y < KILL_Y:
 		respawn()
 	# A giant's stride: feed the animator the speed a human-sized body would
 	# need to cover the same ground, so the feet don't skate.
+	animator.plant_feet = true
 	animator.update_locomotion(Vector3(velocity.x, 0, velocity.z).length() / titan.scale_factor(), is_on_floor(), velocity.y)
 
 
@@ -516,3 +611,55 @@ func teleport_to(pos: Vector3) -> void:
 	velocity = Vector3(velocity.x, 0, velocity.z) * 0.4
 	_was_on_floor = false
 	_air_peak_speed = 0.0
+
+
+# --------------------------------------------------------------------------
+# weight in the world: steps, prints, pushing props
+
+## How big the player is for the world: 1, or the Titan's size.
+func bulk() -> float:
+	return titan.scale_factor() if titan != null and titan.is_giant() else 1.0
+
+
+## Radius of grass parted around the player (Reactions).
+func bend_radius() -> float:
+	return 1.0 * bulk()
+
+
+## Walking into a loose prop leans on it (PhysicsProp). A Titan shoves hard.
+func _push_props(delta: float) -> void:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var prop := c.get_collider() as PhysicsProp
+		if prop == null:
+			continue
+		var n := -c.get_normal()
+		n.y = 0.0
+		var into := Vector3(velocity.x, 0.0, velocity.z).dot(n.normalized()) if n.length_squared() > 0.0001 else 0.0
+		var wish := wish_direction()
+		if into > 0.05 or wish.dot(n) > 0.3:
+			prop.push_from(n, delta, 8.0 * bulk() if bulk() > 1.0 else 1.0)
+
+
+## Footsteps by distance walked: a sound, and a print on soft ground. A
+## Titan's steps are its own (TitanController.footfall).
+func _footsteps(delta: float) -> void:
+	if not is_on_floor() or is_dodging() or dead or bulk() > 1.0:
+		return
+	var v := Vector2(velocity.x, velocity.z).length()
+	if v <= 0.6:
+		return
+	_step_accum += v * delta
+	var stride := lerpf(0.75, 1.55, clampf(v / SPRINT_SPEED, 0.0, 1.0))
+	if _step_accum < stride:
+		return
+	_step_accum = 0.0
+	_step_i += 1
+	steps += 1
+	var side := 1 if _step_i % 2 == 0 else -1
+	var surf := Reactions.step(global_position, Vector3(velocity.x, 0.0, velocity.z), side, get_floor_normal())
+	Sfx.play_at(&"step_%d" % (_step_i % 4), global_position, -12.0 if surf == &"" else -15.0,
+		randf_range(0.92, 1.08) * (0.85 if surf != &"" else 1.0))
+	if surf == &"snow" and v > JOG_SPEED * 1.1 and _step_i % 2 == 0:
+		VFX.dust(get_parent(), global_position, 0.5, Color(0.92, 0.95, 1.0))   # powder off a running stride
+	stepped.emit(global_position, surf)

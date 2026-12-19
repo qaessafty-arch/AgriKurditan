@@ -1,6 +1,6 @@
 class_name ThemeRegistry
 extends RefCounted
-## Central registry of the AFTERBELL visual identity.
+## Central registry of the null-mythology visual identity.
 ##
 ## The global identity is shared by every screen. Each dimension supplies
 ## only its accents, palette, materials, lighting and VFX, so a new world
@@ -124,7 +124,7 @@ const DIMENSIONS := {
 
 ## Global identity: one set for every screen.
 const GLOBAL := {
-	"name": "AFTERBELL",
+	"name": "null-mythology",
 	"identity": "Premium editorial dark fantasy",
 	"reference": "Editorial game key art: obsidian, ivory, restrained blue",
 	"primary": "26222c", "secondary": "f0e4c8", "accent": "e0b35a", "background": "121019",

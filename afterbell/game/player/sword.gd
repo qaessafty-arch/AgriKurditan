@@ -9,8 +9,19 @@ extends BoneAttachment3D
 
 const BLADE_ROT := Vector3(90.0, 0.0, 0.0)   # degrees: blade +Y onto the bone +Z (thumb side, forward in the grip)
 const BLADE_OFFSET := Vector3(0.0, 0.08, 0.02)
+## The hero's humanoid hand bones sit a quarter turn about their own Y
+## from the library's (measured in the same pose: right +90 deg, left
+## -90 deg), so the same grip goes through that turn.
+const HERO_RIGHT_HAND := Basis(Vector3.UP, PI / 2.0)
+const HERO_LEFT_HAND := Basis(Vector3.UP, -PI / 2.0)
 
 var weapon_id := ""
+var model: CharacterModel
+## The grip for the rig: the library's hand, or the hero's (humanoid axes).
+var blade_rot := BLADE_ROT
+var blade_offset := BLADE_OFFSET
+var hand_frame := Basis.IDENTITY
+var offhand_frame := Basis.IDENTITY
 var _pivot: Node3D
 var _edge_mat: StandardMaterial3D
 var _glow := 1.0
@@ -20,15 +31,18 @@ var _offhand: BoneAttachment3D
 static func attach(model: CharacterModel) -> Sword:
 	var s := Sword.new()
 	s.name = "Sword"
-	s.bone_name = "hand_r"
+	s.bone_name = model.bone("hand_r")
+	s.model = model
+	if model.hero:
+		s.hand_frame = HERO_RIGHT_HAND
+		s.offhand_frame = HERO_LEFT_HAND
 	model.skeleton.add_child(s)
 	return s
 
 
 func _ready() -> void:
 	_pivot = Node3D.new()
-	_pivot.position = BLADE_OFFSET
-	_pivot.rotation_degrees = BLADE_ROT
+	_pivot.transform = _grip(hand_frame)
 	add_child(_pivot)
 	visible = false
 
@@ -126,13 +140,18 @@ func _build_family(fam: String, color: Color, dark: Material, steel: Material, g
 		"twin":
 			_short_blade(_pivot, steel, gold, dark)
 			_offhand = BoneAttachment3D.new()
-			_offhand.bone_name = "hand_l"
+			_offhand.bone_name = model.bone("hand_l") if model else "hand_l"
 			get_parent().add_child(_offhand)
 			var p2 := Node3D.new()
-			p2.position = BLADE_OFFSET
-			p2.rotation_degrees = BLADE_ROT
+			p2.transform = _grip(offhand_frame)
 			_offhand.add_child(p2)
 			_short_blade(p2, steel, gold, dark)
+
+
+## The blade's place on a hand bone whose axes are `frame` from the library's.
+func _grip(frame: Basis) -> Transform3D:
+	var r := Basis.from_euler(blade_rot * PI / 180.0)
+	return Transform3D(frame * r, frame * blade_offset)
 
 
 func _short_blade(parent: Node3D, steel: Material, gold: Material, dark: Material) -> void:
@@ -178,7 +197,12 @@ func pulse_glow(energy := 6.0) -> void:
 	_edge_mat.emission_energy_multiplier = energy
 
 
+## The blade is alight (Warbrand): its swings set dry ground on fire.
+var burning := false
+
+
 func set_burning(on: bool) -> void:
+	burning = on
 	if _edge_mat:
 		_edge_mat.emission = Color(1.0, 0.45, 0.15) if on else Color(Arsenal.weapon(weapon_id).get("color", "ffffff"))
 
@@ -192,3 +216,8 @@ func _process(delta: float) -> void:
 ## World-space tip of the blade (for trails and sparks).
 func tip_position() -> Vector3:
 	return _pivot.global_transform * Vector3(0, 1.1, 0)
+
+
+## World-space point on the blade just above the guard (the trail's inner edge).
+func base_position() -> Vector3:
+	return _pivot.global_transform * Vector3(0, 0.3, 0)

@@ -14,6 +14,11 @@ const DRY_OUT := 70.0
 const FOG_HEIGHT := 3.0
 
 static var wetness := 0.0
+## How much the world lies under snow, 0..1: a global shader parameter like
+## wetness (terrain, foliage and the snow_cover overlay read it). Set by
+## the region on load from its data ("snow"), so leaving a snowy region
+## clears it.
+static var snow := 0.0
 
 
 ## Advances wetness toward the weather and publishes it to shaders.
@@ -34,13 +39,19 @@ static func publish() -> void:
 	RenderingServer.global_shader_parameter_set(&"wetness", wetness)
 
 
+## Sets the snow cover at once and publishes it.
+static func set_snow(s: float) -> void:
+	snow = clampf(s, 0.0, 1.0)
+	RenderingServer.global_shader_parameter_set(&"snow_cover", snow)
+
+
 ## Height fog density for an hour and weather: a dawn mist in the valleys,
 ## heavier in rain, almost none at midday.
 static func height_fog(hour: float, weather: String) -> float:
 	var dawn := 1.0 - smoothstep(0.0, 2.6, absf(hour - 6.5))
 	var dusk := 0.4 * (1.0 - smoothstep(0.0, 2.0, absf(hour - 19.5)))
 	var night := 0.25 if hour < 5.0 or hour > 21.0 else 0.0
-	var d := 0.004 + 0.05 * maxf(dawn, maxf(dusk, night))
+	var d := 0.008 + 0.05 * maxf(dawn, maxf(dusk, night))   # a faint haze in the low ground all day
 	match weather:
 		"rain":
 			d += 0.03

@@ -30,7 +30,7 @@ func _ready() -> void:
 	v.custom_minimum_size = Vector2(w, 0)
 	v.position = Vector2((root.get_viewport_rect().size.x - w) * 0.5, root.get_viewport_rect().size.y)
 	root.add_child(v)
-	var t := UITheme.label("AFTERBELL", 64, UITheme.MUSTARD)
+	var t := UITheme.label("null-mythology", 64, UITheme.MUSTARD)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	for line in EPILOGUE:

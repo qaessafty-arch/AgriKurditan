@@ -1,0 +1,31 @@
+Mythic creature models. Each is licensed CC-BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Credit is given here, in
+docs/ASSETS.md and in the game's Credits screen. Downloaded from Sketchfab
+with the artist's "Download" licence on 2026-12-16; licence, author and
+source are also recorded inside each file (asset.extras).
+
+magma_hound.glb  "Infernal Magma Hound - Free Lava Creature Asset" by Yury Misiyuk (Tim0)
+                 https://sketchfab.com/3d-models/infernal-magma-hound-free-lava-creature-asset-bd8290074df34eb99f174edb176fcc46
+shade_hound.glb  "Hell Hound" by Mateus Schwaab (Mehrus)
+                 https://sketchfab.com/3d-models/hell-hound-23cc6fa23e6b41f49f3467986ca1e61e
+                 (also used, re-tinted, for the Rime Hound)
+minotaur.glb     "Minotaur Berserker - Free Game-Ready Character" by Yury Misiyuk (Tim0)
+                 https://sketchfab.com/3d-models/minotaur-berserker-free-game-ready-character-42da47ae59574ed5a6b86b49734294cc
+pegasus.glb      "Pegasus" by Batuhan13
+                 https://sketchfab.com/3d-models/pegasus-62f6e4c9dcc4489b98729661e51cfadc
+ember_drake.glb  "Prowler Dragon Variant Rig" by DM-913 (SuperKapoo913)
+                 https://sketchfab.com/3d-models/prowler-dragon-variant-rig-7ee71aaf323d426bbbdf28d73d55bbd9
+tide_orca.glb    "Orca (Killer-Whale)" by planeta-elefante
+                 https://sketchfab.com/3d-models/orca-killer-whale-b6a855d2fd0c4e669f89b51c9615c1b9
+
+Changes made: textures limited to 512 px and VRAM-compressed on import;
+blended materials made alpha-tested; models scaled, turned and re-tinted
+(Rime Hound); the orca's rig re-centred on its own origin (it was
+exported 7 m off it, 10 cm long) and scaled to 5.5 m; a glowing aura pass and particles added in the game; attack,
+charge, roar and death motion added in code. The meshes, rigs and clips are
+the artists' own.
+
+Rejected while choosing (not in the game): models ripped from commercial
+games, models under NonCommercial licences, models whose mesh came from a
+third party, and models that broke on import ("Four-Legged-Frost-Predator",
+729 bones) or had no usable clips ("Cragle", "Kraken (Animation)").

@@ -1,6 +1,6 @@
 class_name ChapterData
 extends RefCounted
-## The twelve chapters of AFTERBELL, as data. Every chapter scene, menu and
+## The twelve chapters of null-mythology, as data. Every chapter scene, menu and
 ## test reads this table; adding or rebalancing a chapter needs no new code.
 ##
 ## Chapter 1 is the hand-built courtyard slice (scenes/main). Chapters 2-12

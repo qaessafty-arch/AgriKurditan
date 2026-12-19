@@ -65,6 +65,7 @@ func test_sea_depth_map_and_horizon() -> void:
 	var img := tex.get_image()
 	var w := img.get_width()
 	assert_eq(w, int(RegionData.region("greece").size) + 1, "one texel per metre")
+	assert_eq(img.get_format(), Image.FORMAT_RH, "half float: filterable on every phone GPU")
 	var mid := img.get_pixel(w / 2, w / 2).r
 	var corner := img.get_pixel(0, 0).r
 	assert_near(mid, b.height_at(0.0, 0.0), 0.01, "texel matches the height function")

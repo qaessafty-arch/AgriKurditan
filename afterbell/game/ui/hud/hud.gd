@@ -16,11 +16,26 @@ signal pause_pressed
 signal sprint_toggled(on: bool)
 
 const ROTATION_INPUT_BLOCK_MS := 350
-## Layout id -> Icons name. Interact keeps a text label (it names the
-## action: TALK, OPEN, READ).
+## Layout id -> Icons name. The buttons carry no text (Stage 2): the icon
+## names the action, and changes with it (WORD_ICONS, PROMPT_ICONS).
 const ICONS := {"sprint": "sprint", "dodge": "dodge", "blink": "blink", "jump": "jump",
 	"attack": "strike", "power": "pulse", "guard": "guard", "lock": "lock", "power2": "spark",
-	"ult": "toll", "titan": "titan", "pause": "pause", "item": "potion"}
+	"ult": "toll", "titan": "titan", "pause": "pause", "item": "potion", "interact": "interact"}
+## A button's action word (its accessible name) -> the icon that shows it.
+const WORD_ICONS := {"JUMP": "jump", "FLY": "fly", "RISE": "rise", "DIVE": "dive", "LEAP": "leap",
+	"BREACH": "breach", "DODGE": "dodge", "STRIKE": "strike", "PUNCH": "punch", "STOMP": "stomp",
+	"BOULDER": "boulder", "TITAN": "titan", "HOLD": "titan", "REVERT": "revert"}
+## The first word of an interaction prompt -> its icon (the hand otherwise).
+const PROMPT_ICONS := {"talk": "talk", "speak": "talk", "listen": "talk", "ask": "talk",
+	"open": "open", "enter": "open", "read": "read", "examine": "read", "study": "read",
+	"ride": "ride", "mount": "ride", "offer": "offer", "feed": "offer", "give": "offer",
+	"travel": "waystone", "return": "waystone", "leave": "waystone"}
+## Four button sizes (radius in canvas units, short side 720): the primary
+## action, the main thumb buttons, the secondary ones, the small utilities.
+const R_PRIMARY := 72.0
+const R_MAIN := 50.0
+const R_SECONDARY := 44.0
+const R_UTILITY := 38.0
 
 var joystick: TouchJoystick
 var look: TouchLookArea
@@ -133,24 +148,24 @@ func _ready() -> void:
 	joystick.layout_id = "joystick"
 	# Sprint on touch is a toggle (holding a button while steering and
 	# looking is awkward on a phone); keyboard/gamepad sprint is held.
-	btn_sprint = _button("sprint", &"", "tap", "SPRINT", Color("c98a2e"))
+	btn_sprint = _button("sprint", &"", "tap", "SPRINT")
 	btn_sprint.pressed.connect(func() -> void: set_sprint(not sprint_on))
-	btn_dodge = _button("dodge", InputActions.DODGE, "tap", "DODGE", Color("3f7f6a"))
-	btn_blink = _button("blink", InputActions.BLINK, "tap", "BLINK", Color("3f6fd0"))
-	btn_jump = _button("jump", InputActions.JUMP, "tap", "JUMP", Color("6a5aa8"))
-	btn_interact = _button("interact", InputActions.INTERACT, "tap", "", Color("b07a2a"))
-	btn_attack = _button("attack", InputActions.ATTACK, "tap", "STRIKE", Color("b0463a"))
+	btn_dodge = _button("dodge", InputActions.DODGE, "tap", "DODGE")
+	btn_blink = _button("blink", InputActions.BLINK, "tap", "BLINK")
+	btn_jump = _button("jump", InputActions.JUMP, "tap", "JUMP")
+	btn_interact = _button("interact", InputActions.INTERACT, "tap", "")
+	btn_attack = _button("attack", InputActions.ATTACK, "tap", "STRIKE")
 	btn_attack.primary = true
-	btn_power = _button("power", InputActions.POWER, "tap", "PULSE", Color("7a4fd0"))
-	btn_guard = _button("guard", InputActions.GUARD, "tap", "GUARD", Color("4a6a8a"))
-	btn_lock = _button("lock", InputActions.LOCK, "tap", "LOCK", Color("3a3a50"))
-	btn_power2 = _button("power2", InputActions.POWER2, "tap", "", Color("4f7fd0"))
-	btn_ult = _button("ult", InputActions.ULT, "tap", "TOLL", Color("c89a3a"))
+	btn_power = _button("power", InputActions.POWER, "tap", "PULSE")
+	btn_guard = _button("guard", InputActions.GUARD, "tap", "GUARD")
+	btn_lock = _button("lock", InputActions.LOCK, "tap", "LOCK")
+	btn_power2 = _button("power2", InputActions.POWER2, "tap", "")
+	btn_ult = _button("ult", InputActions.ULT, "tap", "TOLL")
 	# Titan: hold to rise (the press/release reach TitanController through
 	# the input action, which times the hold).
-	btn_titan = _button("titan", InputActions.TITAN, "tap", "TITAN", Color("a07a3a"))
-	btn_item = _button("item", InputActions.ITEM, "tap", "", Color("b0473a"))
-	btn_pause = _button("pause", &"", "tap", "", Color("2a2a3a"))
+	btn_titan = _button("titan", InputActions.TITAN, "tap", "TITAN")
+	btn_item = _button("item", InputActions.ITEM, "tap", "QUICK ITEM")
+	btn_pause = _button("pause", &"", "tap", "PAUSE")
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
 	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_pause]
@@ -186,6 +201,7 @@ func _ready() -> void:
 	Events.objective_changed.connect(func(t: String) -> void: objective_label.text = t)
 	Events.shards_changed.connect(_on_shards)
 	Events.player_vitals_changed.connect(_on_vitals)
+	Events.mount_changed.connect(set_riding)
 	Events.ability_state_changed.connect(_on_ability)
 	Events.ability_failed.connect(_on_ability_failed)
 	Events.dimension_changed.connect(_on_dimension)
@@ -199,12 +215,13 @@ func _ready() -> void:
 	_layout()
 
 
-## Power buttons follow the campaign loadout; empty slots hide.
+## Power buttons follow the campaign loadout; empty slots hide. Each power
+## shows its own icon; all share the one button look.
 func _on_slots() -> void:
 	btn_power.text = Arsenal.power(Campaign.slot_a).get("label", "PULSE") if Campaign.slot_a != "" else "PULSE"
-	btn_power.accent = Arsenal.power_color(Campaign.slot_a) if Campaign.slot_a != "" else Color("7a4fd0")
+	btn_power.icon_name = power_icon(Campaign.slot_a if Campaign.slot_a != "" else "pulse")
 	btn_power2.text = Arsenal.power(Campaign.slot_b).get("label", "")
-	btn_power2.accent = Arsenal.power_color(Campaign.slot_b)
+	btn_power2.icon_name = power_icon(Campaign.slot_b)
 	for b in [btn_power, btn_power2, btn_ult]:
 		b.queue_redraw()
 	if is_inside_tree():
@@ -259,25 +276,91 @@ func _make_label(size: int, color: Color) -> Label:
 	return l
 
 
-func _button(id: String, action: StringName, mode: String, text: String, accent: Color) -> TouchButton:
+func _button(id: String, action: StringName, mode: String, text: String) -> TouchButton:
 	var b := TouchButton.new()
 	b.layout_id = id
 	b.action = action
 	b.mode = mode
 	b.text = text
-	b.accent = accent
 	b.icon_name = ICONS.get(id, "")
 	return b
+
+
+## The Icons name for a power id (the spark for an unknown or empty one).
+static func power_icon(power_id: String) -> String:
+	if power_id == "pulse":
+		return "pulse"
+	if power_id == "afterbell_toll":
+		return "toll"
+	return power_id if Icons.has(power_id) else "spark"
+
+
+## The icon for an interaction prompt, from its first word.
+static func prompt_icon(prompt: String) -> String:
+	var first := prompt.strip_edges().get_slice(" ", 0).to_lower()
+	return PROMPT_ICONS.get(first, "interact")
+
+
+## Sets a button's action word and the icon that shows it, together.
+func set_word(b: TouchButton, word: String) -> void:
+	b.text = word
+	b.icon_name = WORD_ICONS.get(word, b.icon_name)
+	b.queue_redraw()
 
 
 # --------------------------------------------------------------------------
 # layout
 
+## Clear space kept between two buttons, and between a button and the edge
+## of the safe area or a card (canvas units).
+const MIN_GAP := 10.0
+const EDGE_GAP := 8.0
+
+
 ## Returns control centres and radii for the current orientation; public so
-## tests can check the layouts without rendering.
+## tests can check the layouts without rendering. When the chosen button
+## size cannot fit this screen with safe spacing (a large size on a short
+## or narrow screen), the cluster is drawn smaller, in 0.05 steps, until it
+## fits; "fit_scale" holds the size used.
 func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed: bool) -> Dictionary:
-	var L := {}
 	var s := button_scale
+	var L := _layout_at(portrait, sr, s, left_handed)
+	while s > 0.6 and not layout_fits(L, portrait, sr):
+		s -= 0.05
+		L = _layout_at(portrait, sr, s, left_handed)
+	L["fit_scale"] = s
+	return L
+
+
+## True when every button is inside the safe area with EDGE_GAP to spare,
+## clear of the cards by EDGE_GAP, and MIN_GAP from every other button.
+func layout_fits(L: Dictionary, portrait: bool, sr: Rect2) -> bool:
+	var inner := sr.grow(-EDGE_GAP)
+	var cards := panel_rects(portrait, sr, 1.0, true).values()
+	var ids: Array = []
+	for k: String in L:
+		if L[k] is Array and k != "pause":
+			ids.append(k)
+	for id: String in ids:
+		var c: Vector2 = L[id][0]
+		var r: float = L[id][1]
+		var box := Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0)
+		if not inner.encloses(box):
+			return false
+		for card: Rect2 in cards:
+			if card.grow(EDGE_GAP).intersects(box):
+				return false
+	for i in ids.size():
+		for k in range(i + 1, ids.size()):
+			var a: Array = L[ids[i]]
+			var b: Array = L[ids[k]]
+			if (a[0] as Vector2).distance_to(b[0]) - float(a[1]) - float(b[1]) < MIN_GAP:
+				return false
+	return true
+
+
+func _layout_at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dictionary:
+	var L := {}
 	# Right thumb: ATTACK is the big home button; the rest sit on an arc
 	# around it, ordered by how often they are pressed.
 	if portrait:
@@ -285,20 +368,20 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 		var a := Vector2(sr.end.x - 105 * s, sr.end.y - 190 * s)
 		L = {
 			"joystick": [j, 96.0 * s],
-			"attack": [a, 74.0 * s],
-			"jump": [a + Vector2(-160, 50) * s, 54.0 * s],
-			"dodge": [a + Vector2(-158, -90) * s, 50.0 * s],
-			"blink": [a + Vector2(-60, -172) * s, 52.0 * s],
-			"power": [a + Vector2(40, -265) * s, 44.0 * s],
-			"interact": [a + Vector2(-205, -225) * s, 52.0 * s],
-			"lock": [a + Vector2(40, -360) * s, 38.0 * s],
-			"guard": [a + Vector2(-270, 110) * s, 44.0 * s],
-			"power2": [a + Vector2(-60, -300) * s, 42.0 * s],
-			"ult": [a + Vector2(-150, -370) * s, 40.0 * s],
-			"titan": [a + Vector2(-255, -335) * s, 42.0 * s],
-			"sprint": [j + Vector2(-20, -185) * s, 42.0 * s],
-			"item": [j + Vector2(100, -215) * s, 36.0 * s],
-			"pause": [Vector2(sr.end.x - 52, sr.position.y + 56), 36.0],
+			"attack": [a, R_PRIMARY * s],
+			"jump": [a + Vector2(-160, 50) * s, R_MAIN * s],
+			"dodge": [a + Vector2(-158, -90) * s, R_MAIN * s],
+			"blink": [a + Vector2(-60, -172) * s, R_MAIN * s],
+			"power": [a + Vector2(40, -265) * s, R_SECONDARY * s],
+			"interact": [a + Vector2(-205, -225) * s, R_MAIN * s],
+			"lock": [a + Vector2(40, -372) * s, R_UTILITY * s],
+			"guard": [a + Vector2(-270, 110) * s, R_SECONDARY * s],
+			"power2": [a + Vector2(-60, -300) * s, R_SECONDARY * s],
+			"ult": [a + Vector2(-150, -370) * s, R_SECONDARY * s],
+			"titan": [a + Vector2(-255, -335) * s, R_SECONDARY * s],
+			"sprint": [j + Vector2(-20, -185) * s, R_SECONDARY * s],
+			"item": [j + Vector2(100, -215) * s, R_UTILITY * s],
+			"pause": [Vector2(sr.end.x - 16 - R_UTILITY, sr.position.y + 16 + R_UTILITY), R_UTILITY],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
 		}
 	else:
@@ -309,20 +392,20 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 		var a := Vector2(sr.end.x - 125 * s, sr.end.y - 120 * s)
 		L = {
 			"joystick": [j, 90.0 * s],
-			"attack": [a, 72.0 * s],
-			"jump": [a + _ring(160, 200) * s, 50.0 * s],
-			"dodge": [a + _ring(160, 158) * s, 48.0 * s],
-			"blink": [a + _ring(160, 116) * s, 48.0 * s],
-			"power": [a + _ring(160, 74) * s, 44.0 * s],
-			"guard": [a + _ring(270, 182) * s, 44.0 * s],
-			"lock": [a + _ring(270, 155) * s, 38.0 * s],
-			"interact": [a + _ring(270, 128) * s, 48.0 * s],
-			"power2": [a + _ring(270, 100) * s, 42.0 * s],
-			"ult": [a + _ring(270, 73) * s, 40.0 * s],
-			"titan": [a + _ring(370, 150) * s, 42.0 * s],
-			"sprint": [j + Vector2(130, -140) * s, 42.0 * s],
-			"item": [j + Vector2(10, -215) * s, 36.0 * s],
-			"pause": [Vector2(sr.end.x - 50, sr.position.y + 50), 34.0],
+			"attack": [a, R_PRIMARY * s],
+			"jump": [a + _ring(160, 200) * s, R_MAIN * s],
+			"dodge": [a + _ring(160, 158) * s, R_MAIN * s],
+			"blink": [a + _ring(160, 116) * s, R_MAIN * s],
+			"power": [a + _ring(160, 74) * s, R_SECONDARY * s],
+			"guard": [a + _ring(270, 186) * s, R_SECONDARY * s],
+			"lock": [a + _ring(270, 160) * s, R_UTILITY * s],
+			"interact": [a + _ring(270, 134) * s, R_MAIN * s],
+			"power2": [a + _ring(270, 108) * s, R_SECONDARY * s],
+			"ult": [a + _ring(270, 82) * s, R_SECONDARY * s],
+			"titan": [a + _ring(370, 150) * s, R_SECONDARY * s],
+			"sprint": [j + Vector2(130, -140) * s, R_SECONDARY * s],
+			"item": [j + Vector2(10, -215) * s, R_UTILITY * s],
+			"pause": [Vector2(sr.end.x - 14 - R_UTILITY, sr.position.y + 14 + R_UTILITY), R_UTILITY],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.3, sr.size.x * 0.42, sr.size.y * 0.7),
 		}
 	if left_handed:
@@ -337,6 +420,26 @@ func compute_layout(portrait: bool, sr: Rect2, button_scale: float, left_handed:
 				var c: Vector2 = L[k][0]
 				L[k] = [Vector2(mx - c.x, c.y), L[k][1]]
 	return L
+
+
+## Where the cards sit (before the editor's panel scale): the player card,
+## the quest card and the minimap. Public so tests can check that no button
+## lands on them at any aspect ratio.
+func panel_rects(portrait: bool, sr: Rect2, map_scale: float, map_shown: bool) -> Dictionary:
+	var m := 18.0
+	if portrait:
+		var mp := 90.0 * map_scale
+		return {
+			"vitals": Rect2(sr.position + Vector2(m, m + 8), Vector2(minf(330, sr.size.x - 140), 62)),
+			"objective": Rect2(sr.position + Vector2(m, m + 80), Vector2(sr.size.x - (140 if map_shown else 120), 60)),
+			"minimap": Rect2(Vector2(sr.end.x - 12 - mp, sr.position.y + 98), Vector2(mp, mp)),
+		}
+	var ml := 140.0 * map_scale
+	return {
+		"vitals": Rect2(sr.position + Vector2(m, m), Vector2(340, 62)),
+		"objective": Rect2(sr.position + Vector2(m, m + 72), Vector2(minf(620, sr.size.x * 0.5), 60)),
+		"minimap": Rect2(Vector2(sr.end.x - 110 - ml, sr.position.y + 16), Vector2(ml, ml)),
+	}
 
 
 ## Offset on a ring around the home button: degrees, 0 = right, 90 = up.
@@ -391,26 +494,18 @@ func _layout() -> void:
 	look.visible = touch
 	# text panels
 	var m := 18.0
+	var P := panel_rects(portrait, sr, HudLayout.map_scale(), minimap.visible)
+	for pair in [[vitals, "vitals"], [objective_label, "objective"], [minimap, "minimap"]]:
+		var rect: Rect2 = P[pair[1]]
+		(pair[0] as Control).position = rect.position
+		(pair[0] as Control).size = rect.size
 	if portrait:
-		vitals.position = sr.position + Vector2(m, m + 8)
-		vitals.size = Vector2(minf(330, sr.size.x - 140), 62)
-		objective_label.position = sr.position + Vector2(m, m + 80)
-		objective_label.size = Vector2(sr.size.x - (140 if minimap.visible else 120), 60)
 		shard_label.position = sr.position + Vector2(m, m + 150)
-		var mp := 90.0 * HudLayout.map_scale()
-		minimap.position = Vector2(sr.end.x - 12 - mp, sr.position.y + 98)
-		minimap.size = Vector2(mp, mp)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 520)
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.34)
 	else:
-		vitals.position = sr.position + Vector2(m, m)
-		vitals.size = Vector2(340, 62)
-		objective_label.position = sr.position + Vector2(m, m + 72)
-		objective_label.size = Vector2(minf(620, sr.size.x * 0.5), 60)
 		shard_label.position = sr.position + Vector2(m, m + 140)
-		var ml := 140.0 * HudLayout.map_scale()
-		minimap.position = Vector2(sr.end.x - 110 - ml, sr.position.y + 16)
-		minimap.size = Vector2(ml, ml)
+		var ml := minimap.size.x
 		if minimap.visible:
 			# the day, clock and weather sit small under the map
 			shard_label.position = minimap.position + Vector2(-40, ml + 8)
@@ -482,13 +577,17 @@ func _on_settings() -> void:
 
 func _on_prompt(text: String) -> void:
 	_prompt = text
-	btn_interact.set_content(text.to_upper() if text.length() <= 10 else "USE", null)
+	btn_interact.text = text.to_upper() if text.length() <= 10 else "USE"
+	btn_interact.icon_name = prompt_icon(text)
+	btn_interact.queue_redraw()
 	var key := "E" if Input.get_connected_joypads().is_empty() else "X"
 	prompt_label.text = "[%s] %s" % [key, text] if text != "" else ""
 	_layout()
 
 
 func _on_vitals(h: float, s: float, e: float) -> void:
+	if ride_mode != "":
+		s = mount_stamina   # in the saddle the bar is the mount's stamina
 	var was := vitals.health
 	vitals.set_values(h, s, e)
 	if h < was - 0.001:
@@ -556,7 +655,7 @@ func _refresh_item() -> void:
 		return
 	var n := Campaign.satchel.count("salve") + Campaign.satchel.count("draught")
 	btn_item.visible = Settings.touch_controls_visible() and (n > 0 or editing)
-	btn_item.text = str(n) if n > 0 else ""
+	btn_item.badge = str(n) if n > 0 else ""
 	btn_item.queue_redraw()
 
 
@@ -595,8 +694,11 @@ func _update_titan() -> void:
 	var cd := titan.cooldown_left / full_cd if full_cd > 0.0 else 0.0
 	var txt := "REVERT" if titan.is_titan() else ("HOLD" if titan.hold_fraction() > 0.0 else "TITAN")
 	var dim := err != "" and not giant
-	if btn_titan.text != txt or not is_equal_approx(btn_titan.cooldown, cd) or btn_titan.dimmed != dim or btn_titan.active != giant:
-		btn_titan.text = txt
+	var hold := titan.hold_fraction() if not giant else 0.0
+	if btn_titan.text != txt or not is_equal_approx(btn_titan.cooldown, cd) or btn_titan.dimmed != dim \
+			or btn_titan.active != giant or not is_equal_approx(btn_titan.progress, hold):
+		set_word(btn_titan, txt)
+		btn_titan.progress = hold
 		btn_titan.cooldown = cd
 		btn_titan.dimmed = dim
 		btn_titan.active = giant
@@ -610,23 +712,12 @@ func _show_titan_controls(giant: bool) -> void:
 	for b: TouchButton in [btn_jump, btn_dodge, btn_blink, btn_guard, btn_ult]:
 		b.modulate.a = 0.3 if giant else 1.0
 	if giant:
-		btn_attack.text = "PUNCH"
-		btn_power.text = "STOMP"
-		btn_power2.text = "BOULDER"
-		btn_attack.icon_name = "punch"
-		btn_power.icon_name = "stomp"
-		btn_power2.icon_name = "boulder"
+		set_word(btn_attack, "PUNCH")
+		set_word(btn_power, "STOMP")
+		set_word(btn_power2, "BOULDER")
 		btn_power2.visible = Settings.touch_controls_visible()
-		for b: TouchButton in [btn_attack, btn_power, btn_power2]:
-			b.accent = Color("a07a3a")
-			b.queue_redraw()
 	else:
-		btn_attack.text = "STRIKE"
-		btn_attack.icon_name = "strike"
-		btn_power.icon_name = "pulse"
-		btn_power2.icon_name = "spark"
-		btn_attack.accent = Color("b0463a")
-		btn_attack.queue_redraw()
+		set_word(btn_attack, "STRIKE")
 		_on_slots()
 
 
@@ -655,23 +746,67 @@ var breath_meter: BreathMeter
 
 
 func set_swim(mode: String, breath: float) -> void:
+	set_breath(breath)
+	if mode == swim_mode:
+		return
+	swim_mode = mode
+	set_word(btn_dodge, "DIVE" if mode == "surface" else "DODGE")
+	set_word(btn_jump, "RISE" if mode == "dive" else "JUMP")
+	btn_dodge.modulate.a = 0.3 if mode == "dive" else 1.0
+	for b: TouchButton in [btn_attack, btn_blink, btn_power]:
+		b.modulate.a = 0.3 if mode != "" else 1.0
+	btn_dodge.queue_redraw()
+	btn_jump.queue_redraw()
+
+
+## In the saddle (Events.mount_changed): JUMP becomes FLY on the ground
+## and RISE in the air, DODGE becomes DIVE in the air; on a land mount JUMP
+## is LEAP; at sea JUMP is BREACH at the surface and RISE under it, DODGE
+## is DIVE. The stamina bar shows the mount's. Powers and Blink rest;
+## STRIKE kicks, bites or buffets.
+var ride_mode := ""
+var ride_medium := ""
+var mount_stamina := 1.0
+
+
+func set_riding(phase: String, stamina: float, medium := "air") -> void:
+	mount_stamina = stamina
+	if ride_mode != "" or phase != "":
+		vitals.set_values(vitals.health, stamina if phase != "" else vitals.stamina, vitals.energy)
+	if phase == ride_mode and medium == ride_medium:
+		return
+	ride_mode = phase
+	ride_medium = medium
+	swim_mode = "?"   # the swim labels are set again once off in the water
+	var air := phase in ["takeoff", "air", "landing"]
+	var sea := medium == "water"
+	if phase == "":
+		set_word(btn_jump, "JUMP")
+	elif sea:
+		set_word(btn_jump, "RISE" if phase == "deep" else "BREACH")
+	elif medium == "air":
+		set_word(btn_jump, "RISE" if air else "FLY")
+	else:
+		set_word(btn_jump, "LEAP")   # a land mount
+	set_word(btn_dodge, "DIVE" if air or (sea and phase != "") else "DODGE")
+	btn_dodge.modulate.a = 0.3 if phase == "ground" or (sea and phase == "breach") else 1.0
+	for b: TouchButton in [btn_blink, btn_power, btn_power2, btn_guard]:
+		if b:
+			b.modulate.a = 0.3 if phase != "" else 1.0
+	for b: TouchButton in [btn_dodge, btn_jump, btn_blink, btn_power, btn_power2, btn_guard]:
+		if b:
+			b.queue_redraw()
+
+
+## The breath meter alone (riding a sea mount under the water).
+func set_breath(frac: float) -> void:
 	if breath_meter == null:
 		breath_meter = BreathMeter.new()
 		_root.add_child(breath_meter)
 	var sr := Screen.safe_rect()
 	breath_meter.position = Vector2(sr.get_center().x - BreathMeter.BUBBLES * 11, sr.position.y + sr.size.y * 0.16)
 	breath_meter.size = breath_meter.custom_minimum_size
-	breath_meter.set_frac(breath)
-	if mode == swim_mode:
-		return
-	swim_mode = mode
-	btn_dodge.text = "DIVE" if mode == "surface" else "DODGE"
-	btn_jump.text = "RISE" if mode == "dive" else "JUMP"
-	btn_dodge.modulate.a = 0.3 if mode == "dive" else 1.0
-	for b: TouchButton in [btn_attack, btn_blink, btn_power]:
-		b.modulate.a = 0.3 if mode != "" else 1.0
-	btn_dodge.queue_redraw()
-	btn_jump.queue_redraw()
+	breath_meter.set_frac(frac)
 
 
 func set_sprint(on: bool) -> void:

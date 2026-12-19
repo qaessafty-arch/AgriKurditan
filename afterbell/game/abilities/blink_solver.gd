@@ -11,6 +11,9 @@ extends RefCounted
 ##  * the player capsule must fit at the destination;
 ##  * there must be line of sight from start to destination (chest height);
 ##  * the destination must be inside the playable bounds;
+##  * the destination must not be under water deeper than MAX_WADE (the
+##    seabed and cistern floors are solid ground, and on a phone blinking
+##    off the beach put the player standing on the seabed, under the sea);
 ##  * otherwise try shorter distances (farthest valid wins) down to MIN_DIST.
 
 const MAX_RISE := 0.6
@@ -20,12 +23,16 @@ const STEP := 0.4
 const CAPSULE_RADIUS := 0.3
 const CAPSULE_HEIGHT := 1.72
 const CAST_HEIGHT := 0.45
+const MAX_WADE := 0.9          # deeper water than this at the landing point refuses it
 
 var space: PhysicsDirectSpaceState3D
 var mask := 1
 var ground_mask := 1   # what counts as ground: the world, never an enemy's head
 var bounds := AABB(Vector3(-46, -20, -48), Vector3(92, 80, 100))
 var exclude: Array[RID] = []
+## WaterVolumes to keep out of (they are not monitorable, so a physics query
+## cannot find them; Blink passes the "water_volume" group).
+var waters: Array = []
 
 
 func _init(p_space: PhysicsDirectSpaceState3D, p_mask := 1) -> void:
@@ -84,6 +91,8 @@ func _check_point(from: Vector3, p: Vector3) -> Dictionary:
 	if (hit.normal as Vector3).y < 0.7:
 		return {"ok": false, "reason": "steep"}
 	var ground: Vector3 = hit.position
+	if _water_depth(ground) > MAX_WADE:
+		return {"ok": false, "reason": "water"}
 	# capsule must fit standing on the ground
 	var shape := CapsuleShape3D.new()
 	shape.radius = CAPSULE_RADIUS
@@ -100,3 +109,16 @@ func _check_point(from: Vector3, p: Vector3) -> Dictionary:
 	if not space.intersect_ray(los).is_empty():
 		return {"ok": false, "reason": "no_sight"}
 	return {"ok": true, "position": ground, "reason": ""}
+
+
+## How deep the water stands over a point (0 when it is in no water).
+func _water_depth(at: Vector3) -> float:
+	var best := 0.0
+	for w in waters:
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			continue
+		var half: Vector3 = (w.get_meta("size", Vector3.ONE) as Vector3) * 0.5
+		var local: Vector3 = (w as Node3D).global_transform.affine_inverse() * at
+		if absf(local.x) <= half.x and absf(local.z) <= half.z and local.y <= half.y and local.y >= -half.y - 0.5:
+			best = maxf(best, float(w.surface) - at.y)
+	return best

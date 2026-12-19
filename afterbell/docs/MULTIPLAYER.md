@@ -43,6 +43,12 @@ session ends. Returning to the title screen always ends the session.
 | An enemy's blow on a remote player | host detects, owner applies | `send_damage` to that player, so their own dodge and guard still count |
 | Kill XP | host | every player who hit it or stood within 45 m gets `_kill_reward`; quests count it as their own kill |
 | Time of day, weather | host | every 2 s |
+| Fire, scorch, melted snow, ice, lava crust (`Elements`) | **host only** | every 0.5 s, reliable: the rows of the 2 m ground grid that changed (zstd) plus every burning cell and its strength; the whole grid to a client when it arrives (`request_elements`) |
+| A client lighting the ground (burning blade, Storm Call's lightning) | **host** applies it | `request_ignite` → at most 8/s, power clamped to 0–3, only within 30 m of the sender's last known position |
+| Burning players | each player for themself | each machine burns its own player in the fire it draws; the host's flames burn the host's enemies and beasts |
+| Props (crates, boxes, caches) | **host only** | roster on request, 10 Hz snapshots, reliable events; every packet names its land and is dropped by a machine in another land; a client asks for the roster each second until it has one |
+| Your bonded mount (pegasus) | each player for their own | beside the player state: species, position, pose, clip, saddle phase; checked (rideable species, known phase and clip, within 80 m of the rider); drawn by others as a puppet that cannot be hit, fed or ridden |
+| Footprints, bent grass from friends | each machine for itself | worked out from the replicated movement; nothing extra sent |
 | Region | host | host travel takes everyone (`go_region`); clients cannot use waystones ("The host leads the way") |
 | Quests, inventory, level | each player's own co-op save | not shared |
 

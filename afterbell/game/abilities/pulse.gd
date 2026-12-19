@@ -39,6 +39,7 @@ func _activate() -> bool:
 		if target.call(&"take_hit", hit):
 			count += 1
 			player.combat.landed_hit.emit(target, hit)
+	Reactions.blast(center, RADIUS + 1.0, 6.0)
 	player.combat.cancel_attack()
 	player.lock_movement(0.35)
 	player.animator.play_action(&"Spell_Simple_Shoot", 1.4)

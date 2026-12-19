@@ -138,6 +138,8 @@ var _think := 0.0
 var _dot_tick := 0.0
 var _slam_at := Vector3.ZERO
 var _construct: Node3D
+## Directional lean on a blow (see HitFlinch), applied over the model.
+var flinch := HitFlinch.new()
 var _hv := Vector3.ZERO          # horizontal velocity before time_scale
 
 
@@ -173,6 +175,7 @@ func _ready() -> void:
 		setup(archetype, 1.0, color)
 	add_to_group(PlayerCombat.COMBATANT_GROUP)
 	add_to_group(&"enemy")
+	add_to_group(Reactions.GROUP)   # grass parts around them
 	collision_layer = 4
 	collision_mask = 1 | 2 | 4
 	floor_snap_length = 0.35
@@ -436,6 +439,9 @@ func _on_damaged(hit: Hit) -> void:
 		if was_calm:
 			_call_allies(hit.source.global_position)
 	var poised: bool = _def.get("poise", false) and hit.kind == Hit.Kind.LIGHT and float(status.get("stun", 0.0)) <= 0.0
+	# every blow shows where it came from; a poised body barely sways
+	flinch.kick(HitFlinch.push_of(hit, self), atan2(facing.x, facing.z),
+		HitFlinch.peak_for(hit.kind, float(_def.scale)) * (0.45 if poised else 1.0))
 	Sfx.play_at(&"hollow_hurt", global_position + Vector3.UP, -4.0, randf_range(0.9, 1.15) / sqrt(float(_def.scale)))
 	var will_guard := hit.kind == Hit.Kind.LIGHT and state != State.GUARD and _guard_cd <= 0.0 \
 		and float(status.get("stun", 0.0)) <= 0.0 and randf() < _guard_chance()
@@ -445,7 +451,9 @@ func _on_damaged(hit: Hit) -> void:
 		return
 	_guard_next = will_guard
 	_release_token()
-	_knock = hit.knockback / float(_def.scale)
+	_knock = HitFlinch.knock_for(hit, float(_def.scale))
+	if hit.kind == Hit.Kind.HEAVY and is_on_floor() and float(_def.speed) > 0.0:
+		velocity.y = HitFlinch.HEAVY_HOP / sqrt(float(_def.scale))
 	_enter(State.STAGGER)
 	_t = -maxf(hit.stagger, float(status.get("stun", 0.0)))
 	if animator:
@@ -763,7 +771,8 @@ func _physics_process(real_delta: float) -> void:
 	if _knock.length() > 0.01:
 		hv = _knock
 		_knock = Vector3.ZERO
-	hv = hv.move_toward(want, ACCEL * delta)
+	# a knocked body slides further than a walking one stops
+	hv = hv.move_toward(want, (HitFlinch.KNOCK_FRICTION if state == State.STAGGER else ACCEL) * delta)
 	hv = _avoid_ledges(hv)
 	_hv = hv
 	velocity.x = hv.x * time_scale
@@ -775,11 +784,12 @@ func _physics_process(real_delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 	move_and_slide()
 	var yaw := atan2(facing.x, facing.z)
+	var lean := flinch.update(delta)
 	if model:
-		model.rotation.y = yaw
+		model.rotation = Vector3(lean.x, yaw, lean.y)
 		animator.update_locomotion(Vector3(velocity.x, 0, velocity.z).length(), is_on_floor(), velocity.y)
 	elif _construct:
-		_construct.rotation.y = yaw
+		_construct.rotation = Vector3(lean.x, yaw, lean.y)
 	if _def.get("cloak", false) and tgt and state != State.DEAD:
 		var vis := 0.0 if dist < 5.0 or state in [State.WINDUP, State.STRIKE, State.STAGGER] else 0.55
 		var cur: float = mat.get_shader_parameter("dissolve")
@@ -866,6 +876,7 @@ func _bolt(tgt: Node3D, atk: Dictionary, spread: float) -> void:
 func _slam(at: Vector3, atk: Dictionary) -> void:
 	var r: float = atk.radius
 	VFX.shockwave(get_parent(), at, color, r, 0.4)
+	Reactions.blast(at, r + 1.0, 4.0)
 	VFX.burst(get_parent(), at + Vector3.UP * 0.3, color, 30, 5.0, 0.5)
 	Sfx.play_at(&"slam", at, 0.0, 1.0)
 	Events.camera_shake_requested.emit(0.35)

@@ -55,6 +55,8 @@ static func pick_lock_target(origin: Vector3, view_dir: Vector3, max_dist: float
 	var best_score := INF
 	for i in candidates.size():
 		var c: Dictionary = candidates[i]
+		if c.get("prop", false):
+			continue   # loose crates and barrels are never a lock target
 		var to: Vector3 = c.pos - origin
 		to.y = 0.0
 		var d := to.length()
@@ -73,7 +75,8 @@ static func pick_lock_target(origin: Vector3, view_dir: Vector3, max_dist: float
 ## Soft aim: the direction to snap an attack towards, or facing if nothing
 ## sensible is near. Keeps touch combat forgiving without full lock-on.
 static func soft_aim(origin: Vector3, facing: Vector3, max_dist: float, arc_deg: float, candidates: Array) -> Vector3:
-	var hits := cone_targets(origin, facing, max_dist, arc_deg, candidates)
+	var hits := cone_targets(origin, facing, max_dist, arc_deg,
+		candidates.filter(func(c: Dictionary) -> bool: return not c.get("prop", false)))
 	if hits.is_empty():
 		return facing
 	var to: Vector3 = (hits[0].pos as Vector3) - origin

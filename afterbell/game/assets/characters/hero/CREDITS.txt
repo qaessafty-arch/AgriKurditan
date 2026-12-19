@@ -1,0 +1,18 @@
+The player's hero model. Licensed CC-BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Credit is given here, in
+docs/ASSETS.md and in the game's Credits screen. Downloaded from Sketchfab
+with the artist's "Download" licence on 2026-12-16.
+
+huntress.glb   "The Winged Huntress" by Marcus Rain Skoog (mistrain)
+               https://sketchfab.com/3d-models/the-winged-huntress-11268b10989246c981d872849cc8bb8e
+               Original concept by Colombe Fretel (artstation.com/breuv),
+               credited by the modeller on the model's page.
+
+Changes made: the model's own rifle and knife are not drawn; its skeleton is
+mapped to Godot's humanoid profile (huntress_bonemap.tres) so the game's
+animations play on it; textures extracted to huntress_*.png and
+VRAM-compressed on import; the game's own sword is held in its hand.
+
+UAL1_Humanoid.glb is Quaternius's Universal Animation Library (CC0 1.0, see
+assets/characters/anim) re-imported with ual_bonemap.tres, so its 43 clips
+drive any humanoid skeleton. No change to the clips themselves.

@@ -36,6 +36,7 @@ func _activate() -> bool:
 		dir = player.facing
 	var solver := BlinkSolver.new(player.get_world_3d().direct_space_state, player.collision_mask)
 	solver.exclude = [player.get_rid()]
+	solver.waters = player.get_tree().get_nodes_in_group(&"water_volume")
 	var res := solver.solve(player.global_position, dir, RANGE + range_bonus)
 	if not res.ok:
 		Events.haptic_requested.emit("light")

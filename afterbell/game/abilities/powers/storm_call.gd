@@ -27,6 +27,7 @@ func _activate() -> bool:
 		get_tree().create_timer(delay, false).timeout.connect(func() -> void:
 			if is_instance_valid(target) and target.call(&"is_alive"):
 				VFX.lightning(fx_parent(), target.global_position, col)
+				Elements.ignite_at(target.global_position, 3.0)   # dry grass catches
 				Sfx.play_at(&"lightning", target.global_position + Vector3.UP, 0.0, randf_range(0.9, 1.1))
 				strike(target, DAMAGE, Vector3.ZERO, 0.6, {"stun": 0.6}))
 		delay += 0.09

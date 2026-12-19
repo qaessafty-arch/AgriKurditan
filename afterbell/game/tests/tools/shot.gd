@@ -17,6 +17,8 @@ func _ready() -> void:
 		push_error("shot timed out"); get_tree().quit(2))
 	if args.has("region"):
 		Region.region_override = str(args.region)
+	if args.has("quality"):   # low / medium / high, not saved
+		Settings.set_value("graphics/quality", str(args.quality), false)
 	var path: String = args.get("scene", "res://scenes/main/main.tscn")
 	var scene: Node
 	if path.ends_with(".gd"):
@@ -34,6 +36,8 @@ func _ready() -> void:
 		# Vulkan device, so the counts (draw calls, primitives, memory) are
 		# meaningful; timings are not and are not printed.
 		var enemies := get_tree().get_nodes_in_group(PlayerCombat.COMBATANT_GROUP).filter(func(n: Node) -> bool: return n is Enemy).size()
+		var creatures := get_tree().get_nodes_in_group(Creature.GROUP).size()
+		print("PERF quality=%s creatures=%d" % [Settings.get_value("graphics/quality"), creatures])
 		print("PERF draw_calls=%d primitives=%d objects=%d nodes=%d static_mb=%.1f video_mb=%.1f enemies=%d" % [
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),

@@ -57,25 +57,36 @@ func _slip(p: Player, dir: Vector2, sprint: bool, n: int) -> float:
 	p.stats.stamina = PlayerStats.MAX_STAMINA
 	await physics_frames(30)   # get up to speed
 	var sk := p.model.skeleton
-	var bones := [sk.find_bone("ball_l"), sk.find_bone("ball_r")]
+	var bones := [sk.find_bone(p.model.bone("ball_l")), sk.find_bone(p.model.bone("ball_r"))]
 	var last := [Vector3.INF, Vector3.INF]
+	var last_tick := Engine.get_physics_frames()
 	var pairs: Array[Vector2] = []   # (height above ground, ground speed)
 	var dt := 1.0 / Engine.physics_ticks_per_second
 	var space := p.get_world_3d().direct_space_state
 	var want := Vector2(p.velocity.x, p.velocity.z).length()
+	# the pose as drawn: after the skeleton's modifiers (FootLock), which
+	# Godot only exposes while the skeleton announces its update
+	var shown := [Vector3.ZERO, Vector3.ZERO]
+	var grab := func() -> void:
+		for i in 2:
+			shown[i] = sk.global_transform * sk.get_bone_global_pose(bones[i]).origin
+	sk.skeleton_updated.connect(grab)
 	for f in n:
 		await get_tree().physics_frame
+		await get_tree().process_frame
 		p.stats.stamina = PlayerStats.MAX_STAMINA
-		var moving := Vector2(p.velocity.x, p.velocity.z).length() > want * 0.85
+		var ticks := Engine.get_physics_frames() - last_tick
+		last_tick = Engine.get_physics_frames()
+		var moving := Vector2(p.velocity.x, p.velocity.z).length() > want * 0.85 and ticks > 0
 		for i in 2:
-			var q: Vector3 = sk.global_transform * sk.get_bone_global_pose(bones[i]).origin
+			var q: Vector3 = shown[i]
 			var l: Vector3 = last[i]
 			last[i] = q
 			if l == Vector3.INF or not moving:
 				continue
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP * 0.6, q + Vector3.DOWN * 0.6, 1))
 			if not hit.is_empty():
-				pairs.append(Vector2(q.y - (hit.position as Vector3).y, Vector2(q.x - l.x, q.z - l.z).length() / dt))
+				pairs.append(Vector2(q.y - (hit.position as Vector3).y, Vector2(q.x - l.x, q.z - l.z).length() / (dt * ticks)))
 	# planted: the lowest fifth of the ball's heights (a sprint is in the
 	# air or on the toe most of the stride; uneven ground makes a fixed
 	# height band unreliable)
@@ -83,6 +94,7 @@ func _slip(p: Player, dir: Vector2, sprint: bool, n: int) -> float:
 	var samples: Array[float] = []
 	for i in pairs.size() / 5:
 		samples.append(pairs[i].y)
+	sk.skeleton_updated.disconnect(grab)
 	print("    run at %.2f m/s, %d planted samples" % [want, samples.size()])
 	p.move_override = Vector2.INF
 	p.sprint_toggled = false
@@ -130,6 +142,9 @@ func test_downed_falls_and_stays_down_then_revives() -> void:
 	p.move_override = Vector2(0, -1)
 	assert_true(p.take_hit(Hit.make(50.0, Hit.Kind.LIGHT, p)), "the final blow lands")
 	await physics_frames(2)
+	# the AnimationTree changes state on process (idle) frames; under load two
+	# physics frames can pass without one, so let the tree catch up
+	await frames(2)
 	assert_true(p.dead, "the player is down")
 	assert_true(p.animator.is_dead(), "the death clip plays")
 	await physics_frames(30)

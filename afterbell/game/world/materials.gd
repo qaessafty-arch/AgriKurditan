@@ -37,7 +37,7 @@ static func configure_kit(kit: MeshKit) -> void:
 static func get_all(variant: StringName) -> Dictionary:
 	if _cache.has(variant):
 		return _cache[variant]
-	var hi: bool = Settings.get_value("graphics/quality") == "high"
+	var hi: bool = Settings.quality_at_least("high")
 	var out := {}
 	for k: StringName in SPEC:
 		out[k] = _textured(k, variant, hi)

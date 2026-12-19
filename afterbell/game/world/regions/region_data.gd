@@ -13,10 +13,13 @@ const REGIONS := {
 		"name": "The Aegean Isles", "dim": "greece", "chapter": 3, "seed": 31,
 		"size": 160.0, "island_radius": 66.0, "relief": 9.0,
 		"spawn": Vector2(0, 14), "spawn_facing": Vector2(0, -1),
+		"wildlife": {"myth": [["minotaur", "ruins", 1], ["pegasus", "olive_grove", 1]],
+			"sea": [["tide_orca", "sea_gate", 1]]},
 		"settlement": {"center": Vector2(0, 0), "radius": 20.0},
 		"houses": [
-			[Vector2(-12, -8), 0.0], [Vector2(-13, 5), 0.0], [Vector2(12, -9), 0.0],
-			[Vector2(13, 6), 0.0], [Vector2(-4, -15), 1.57], [Vector2(6, 15), 1.57],
+			# [XZ, 0 = long side along X / 1.57 = along Z, GreekHouse type]
+			[Vector2(-12, -8), 0.0, "long"], [Vector2(-13, 5), 0.0, "cottage"], [Vector2(12, -9), 0.0, "tower"],
+			[Vector2(13, 6), 0.0, "cottage"], [Vector2(-4, -15), 1.57, "tower"], [Vector2(6, 15), 1.57, "cottage"],
 		],
 		"temple": Vector2(0, -12),
 		"forge": Vector2(10, 0),
@@ -76,16 +79,18 @@ const REGIONS := {
 	},
 	"echo": ECHO,
 	"ash": RegionAsh.DATA,
+	"frost": RegionFrost.DATA,
 }
 
 
 const ECHO := {
 	"name": "The Echo Realm", "dim": "echo", "chapter": 2, "seed": 77,
-	"kit": "echo", "night_floor": 0.35, "size": 150.0, "island_radius": 58.0, "relief": 7.0,
+	"kit": "echo", "night_floor": 0.35, "size": 160.0, "island_radius": 58.0, "relief": 7.0,
 	"palette": {"grass": "8a93c0", "dry": "a098c0", "sand": "c4c4dc", "rock": "9a98ae",
 		"sea": "1a2148", "plaster": "b8bccc", "stone": "8a8ea0", "floor": "7c8094",
 		"marble": "c4c8d8", "roof": "3a3f5a", "glow": "7fa8ff", "lamp": "8fd0ff"},
 	"spawn": Vector2(0, 13), "spawn_facing": Vector2(0, -1),
+	"wildlife": {"myth": [["shade_hound", "shard_field", 2]]},
 	"settlement": {"center": Vector2(0, 0), "radius": 16.0},
 	"houses": [[Vector2(-11, -4), 0.0], [Vector2(11, -4), 0.0], [Vector2(-7, 9), 1.57], [Vector2(7, 9), 1.57]],
 	"lighthouse": Vector2(0, -7),
@@ -136,8 +141,11 @@ const ECHO := {
 }
 
 
+## A land's data: a realm's from REGIONS, a wild tile's from WildLands.
 static func region(id: String) -> Dictionary:
-	return REGIONS.get(id, {})
+	if REGIONS.has(id):
+		return REGIONS[id]
+	return WildLands.data(id)
 
 
 static func is_unlocked(id: String) -> bool:

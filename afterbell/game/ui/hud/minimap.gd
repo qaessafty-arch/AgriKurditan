@@ -47,6 +47,15 @@ func _draw() -> void:
 	var island := to_map(Vector2.ZERO)
 	var ir := float(d.get("island_radius", 60.0)) * k
 	_disc_clipped(island, ir, c, r, LAND)
+	# the continent: the other lands where they lie, and the passes to them
+	if Continent.has(region_id):
+		for id: String in Continent.OFFSET:
+			if id != region_id:
+				var o := Continent.offset(id) - Continent.offset(region_id)
+				_disc_clipped(to_map(o), float(RegionData.region(id).island_radius) * k, c, r, LAND)
+		for ps: Dictionary in Continent.passes_of(region_id, float(d.get("island_radius", 60.0))):
+			var far: Vector2 = ps.edge + ps.dir * (Continent.HALF - 30.0)
+			_strip_clipped(to_map(ps.from), to_map(far), Continent.PASS_HALF * 2.0 * k, c, r, LAND)
 	var st: Dictionary = d.get("settlement", {})
 	if not st.is_empty():
 		_disc_clipped(to_map(st.center), float(st.radius) * k, c, r, Color(UITheme.CREAM, 0.22))
@@ -82,6 +91,17 @@ func _draw() -> void:
 	var fs := 13
 	draw_string_outline(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.8))
 	draw_string(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.CREAM)
+
+
+## A thick straight strip (a pass), intersected with the minimap's circle.
+func _strip_clipped(a: Vector2, b: Vector2, w: float, c: Vector2, r: float, col: Color) -> void:
+	var n := (b - a).normalized().orthogonal() * maxf(w, 3.0) * 0.5
+	var strip := PackedVector2Array([a + n, b + n, b - n, a - n])
+	var rim := PackedVector2Array()
+	for i in 48:
+		rim.append(c + Vector2(cos(TAU * i / 48.0), sin(TAU * i / 48.0)) * r)
+	for poly: PackedVector2Array in Geometry2D.intersect_polygons(strip, rim):
+		draw_colored_polygon(poly, col)
 
 
 ## A filled disc, intersected with the minimap's own circle (polygon).

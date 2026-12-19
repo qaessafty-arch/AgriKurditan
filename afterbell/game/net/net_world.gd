@@ -12,6 +12,7 @@ extends Node
 const SEND_HZ := 15.0
 const SNAP_HZ := 10.0
 const CLOCK_EVERY := 2.0
+const ELEMENTS_EVERY := 0.5
 const REWARD_RANGE := 45.0
 
 var region: Node
@@ -25,7 +26,13 @@ var _next_enemy := 1
 var _send_t := 0.0
 var _snap_t := 0.0
 var _clock_t := 0.0
+var _elements_t := 0.0
 var _boss_id := 0
+## Creatures (Creature): host: net id -> the real one; client: its puppet.
+static var creature_hit_hook: Callable
+var _creatures := {}
+var _creature_hitters := {}   # host: net id -> {peer: true}
+var _next_creature := 1
 
 
 func setup(p_region: Node) -> NetWorld:
@@ -42,6 +49,8 @@ func _ready() -> void:
 		Projectile.on_enemy_fire = _on_enemy_fire
 	else:
 		Enemy.net_hit_hook = _forward_hit
+		creature_hit_hook = _forward_creature_hit
+		# the host's props replace ours: PropSync asks until they come
 	var player: Player = region.get(&"player")
 	if player and player.animator:
 		player.animator.action_played.connect(_on_own_action)
@@ -62,6 +71,7 @@ func _exit_tree() -> void:
 	if Net.world == self:
 		Net.world = null
 	Enemy.net_hit_hook = Callable()
+	creature_hit_hook = Callable()
 	Projectile.on_enemy_fire = Callable()
 
 
@@ -82,19 +92,51 @@ func _physics_process(delta: float) -> void:
 		_send_t = 1.0 / SEND_HZ
 		var hv := Vector3(player.velocity.x, 0, player.velocity.z)
 		Net.send_state(player.global_position, atan2(player.facing.x, player.facing.z), hv.length(),
-			player.is_on_floor(), player.velocity.y, player.stats.health / player.stats.max_health, region_id)
+			player.is_on_floor() or player.mount_rider.riding(), player.velocity.y, player.stats.health / player.stats.max_health, region_id)
+		_send_mount(player)
 	if not Net.is_host():
 		return
 	_snap_t -= delta
 	if _snap_t <= 0.0:
 		_snap_t = 1.0 / SNAP_HZ
 		Net.send_enemies(snapshot())
+		Net.send_creatures(creature_snapshot())
+	_elements_t -= delta
+	if _elements_t <= 0.0:
+		_elements_t = ELEMENTS_EVERY
+		_send_elements()
 	_clock_t -= delta
 	if _clock_t <= 0.0:
 		_clock_t = CLOCK_EVERY
 		var hud: HUD = region.get(&"hud")
 		Net._clock.rpc(float(Campaign.world.hour), int(Campaign.world.day), str(region.get(&"weather_override")),
 			hud.objective_label.text if hud else "")
+
+
+## Host: the fire grid to whoever arrived, then what changed to everyone.
+func _send_elements() -> void:
+	var el := Elements.current
+	if el == null or not is_instance_valid(el) or not el.ready_done or Net.peers.is_empty():
+		return
+	for id: int in Net.elements_wanted.keys():
+		if Net.peers.has(id):
+			Net.send_elements(id, region_id, el.net_full())
+	Net.elements_wanted.clear()
+	var pk := el.net_delta()
+	if not pk.is_empty():
+		Net.send_elements(0, region_id, pk)
+
+
+## Host: a client's blade, lightning or fire beast lights the ground; only
+## within reach of where that player is.
+func apply_remote_ignite(peer: int, p: Vector2, power: float, max_range: float) -> void:
+	var r: RemotePlayer = remotes.get(peer)
+	var el := Elements.current
+	if r == null or el == null or not is_instance_valid(el) or not el.ready_done:
+		return
+	if el.to_land(r.global_position).distance_to(p) > max_range:
+		return
+	el.ignite(p, power)
 
 
 # --------------------------------------------------------------------------
@@ -136,7 +178,7 @@ func _id_of(e: Enemy) -> int:
 
 
 func apply_remote_hit(peer: int, enemy_id: int, amount: float, kind: int, point: Vector3, max_range: float) -> void:
-	var e: Enemy = _enemies.get(enemy_id)
+	var e := _enemy(enemy_id)
 	var r: RemotePlayer = remotes.get(peer)
 	if e == null or not is_instance_valid(e) or not e.is_alive() or r == null:
 		return
@@ -181,8 +223,8 @@ func on_enemies(snap: Array) -> void:
 			continue
 		var id := int(s[0])
 		seen[id] = true
-		var e: Enemy = _enemies.get(id)
-		if e == null or not is_instance_valid(e):
+		var e := _enemy(id)
+		if e == null:
 			if bool(s[5]):
 				continue   # it died before we ever saw it
 			e = Boss.new() if str(s[8]) != "" else Enemy.new()
@@ -206,10 +248,17 @@ func on_enemies(snap: Array) -> void:
 	_boss_id = boss_shown
 	for id: int in _enemies.keys():
 		if not seen.has(id):
-			var e: Enemy = _enemies[id]
-			if is_instance_valid(e):
+			var e := _enemy(id)
+			if e:
 				e.queue_free()
 			_enemies.erase(id)
+
+
+## The enemy under this id, or null when there is none or it was freed (a
+## freed one in a typed variable raises an error).
+func _enemy(id: int) -> Enemy:
+	var v: Variant = _enemies.get(id)
+	return v as Enemy if is_instance_valid(v) else null
 
 
 func _forward_hit(e: Enemy, hit: Hit) -> void:
@@ -220,8 +269,8 @@ func _forward_hit(e: Enemy, hit: Hit) -> void:
 
 
 func on_enemy_action(id: int, anim: StringName, speed: float) -> void:
-	var e: Enemy = _enemies.get(id)
-	if e and is_instance_valid(e) and e.puppet and e.animator:
+	var e := _enemy(id)
+	if e and e.puppet and e.animator:
 		e.animator.play_action(anim, speed)
 
 
@@ -230,6 +279,83 @@ func on_bolt(from: Vector3, vel: Vector3, color: Color) -> void:
 		return
 	var p := Projectile.fire(region, from, vel, &"enemy", 0.0, color)
 	p.cosmetic = true
+
+
+# --------------------------------------------------------------------------
+# creatures: the host runs them, clients draw puppets
+
+func creature_snapshot() -> Array:
+	var out := []
+	for n in get_tree().get_nodes_in_group(Creature.GROUP):
+		var c := n as Creature
+		if c == null or c.puppet or not region.is_ancestor_of(c):
+			continue
+		if c.bonded and c.get_parent() == region:
+			continue   # our own mount: it goes out as ours (send_mount), not as wildlife
+		if c.net_id == 0:
+			c.net_id = _next_creature
+			_next_creature += 1
+			_creatures[c.net_id] = c
+			c.died.connect(_on_creature_died_host)
+		out.append(c.net_state())
+	return out
+
+
+func on_creatures(snap: Array) -> void:
+	if Net.is_host():
+		return
+	var seen := {}
+	for e: Array in snap:
+		if e.size() < 9 or not Creature.SPECIES.has(str(e[1])):
+			continue
+		var id := int(e[0])
+		seen[id] = true
+		var c: Creature = _creatures.get(id)
+		if c == null or not is_instance_valid(c):
+			if bool(e[8]):
+				continue   # do not raise the dead
+			c = Creature.make(str(e[1]))
+			c.puppet = true
+			c.net_id = id
+			region.add_child(c)
+			c.global_position = e[2]
+			_creatures[id] = c
+		c.net_update(e[2], float(e[3]), float(e[4]), float(e[5]), str(e[6]), float(e[7]), bool(e[8]))
+	for id: int in _creatures.keys():
+		if not seen.has(id):
+			var c: Creature = _creatures[id]
+			if is_instance_valid(c):
+				c.queue_free()
+			_creatures.erase(id)
+
+
+func _forward_creature_hit(c: Creature, hit: Hit) -> void:
+	if c.net_id != 0:
+		Net.request_creature_hit(c.net_id, hit.amount, hit.kind, hit.point)
+
+
+func apply_creature_hit(peer: int, id: int, amount: float, kind: int, point: Vector3, max_range: float) -> void:
+	var c: Creature = _creatures.get(id)
+	var r: RemotePlayer = remotes.get(peer)
+	if c == null or not is_instance_valid(c) or not c.is_alive() or r == null:
+		return
+	if r.global_position.distance_to(c.global_position) > max_range:
+		return
+	var hit := Hit.make(amount, kind as Hit.Kind, r, (c.global_position - r.global_position).normalized() * 3.0)
+	hit.point = point
+	var hs: Dictionary = _creature_hitters.get(id, {})
+	hs[peer] = true
+	_creature_hitters[id] = hs
+	c.take_hit(hit)
+
+
+func _on_creature_died_host(c: Creature) -> void:
+	var hs: Dictionary = _creature_hitters.get(c.net_id, {})
+	for peer: int in hs:
+		var r: RemotePlayer = remotes.get(peer)
+		if r and r.global_position.distance_to(c.global_position) < REWARD_RANGE:
+			Net.send_kill_reward(peer, c.species, c.xp, "")
+	_creature_hitters.erase(c.net_id)
 
 
 # --------------------------------------------------------------------------
@@ -248,6 +374,43 @@ func on_state(id: int, pos: Vector3, yaw: float, speed: float, grounded: bool, v
 	r.set_state(pos, yaw, speed, grounded, vy, health, p_region)
 
 
+var _mount_quiet_t := 0.0
+
+
+## Our companion mount (bonded, ours alone) to the others, every send while
+## we have one, and now and then an empty one so theirs disappears.
+func _send_mount(player: Player) -> void:
+	var c := own_mount()
+	if c == null:
+		_mount_quiet_t -= 1.0 / SEND_HZ
+		if _mount_quiet_t <= 0.0:
+			_mount_quiet_t = 1.0
+			Net.send_mount("", "", Vector3.ZERO, 0.0, 0.0, 0.0, "")
+		return
+	_mount_quiet_t = 0.0
+	var ride_phase := player.mount_rider.phase if player.mount_rider.mount == c else ""
+	Net.send_mount(c.species, ride_phase, c.global_position, c._yaw, c._pitch, c._roll, c.anim_key)
+
+
+func own_mount() -> Creature:
+	var list: Variant = region.get(&"companions")
+	if list is Array:
+		# the one we sit on, when we have more than one companion out
+		var p: Player = region.get(&"player")
+		if p and p.mount_rider and list.has(p.mount_rider.mount):
+			return p.mount_rider.mount
+		for c: Variant in list:
+			if c is Creature and is_instance_valid(c):
+				return c
+	return null
+
+
+func on_mount(id: int, species: String, ride_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float, key: String) -> void:
+	var r: RemotePlayer = remotes.get(id)
+	if r:
+		r.set_mount(species, ride_phase, pos, yaw, pitch, roll, key)
+
+
 func on_action(id: int, anim: StringName, speed: float) -> void:
 	var r: RemotePlayer = remotes.get(id)
 	if r:
@@ -260,6 +423,8 @@ func _on_own_action(anim: StringName, speed: float) -> void:
 
 
 func remove_remote(id: int) -> void:
+	if PropSync.current and PropSync.current.authority():
+		PropSync.current.release_peer(id)   # what they held drops where it is
 	var r: RemotePlayer = remotes.get(id)
 	if r:
 		r.queue_free()

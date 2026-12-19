@@ -4,7 +4,13 @@ extends TouchControl
 ##
 ## mode "hold": the action is held while the finger is down (RUN).
 ## mode "tap": the action is pressed once on touch (INTERACT, SNEAK).
-## The label and icon can change at runtime (contextual action button).
+## The icon can change at runtime (contextual action button).
+##
+## Stage 2 look: every button is the same flat dark disc with a thin cream
+## rim and a cream line icon; only the primary button is filled, with
+## UITheme.PRIMARY. `text` is the action's name (FLY, DIVE, TALK...): it is
+## kept for tests and accessibility, and drawn only when the player turns on
+## Settings > Accessibility > Action names on buttons. No highlights, glows or gradients.
 
 signal pressed
 signal released
@@ -15,13 +21,16 @@ signal released
 @export var icon: Texture2D
 ## Name of an Icons entry; drawn when `icon` is not set.
 var icon_name := ""
-@export var accent := Color("2f7f7a")
+## A short count shown in a chip on the rim (potions left); not a label.
+var badge := ""
+## 0..1 progress of a held press (the Titan's hold), a gold sweep.
+var progress := 0.0
 var active := false          # visual "on" state (e.g. sprint toggled)
 var enabled := true
 var cooldown := 0.0          # 0..1 remaining, drawn as a ring sweep
 var dimmed := false          # usable but not affordable (e.g. low energy)
-## The primary button (STRIKE) is filled with its accent; the rest are
-## dark glass discs with an accent rim, so the eye finds the main action.
+## The primary button (STRIKE) is the only filled one, so the eye finds the
+## main action.
 var primary := false
 var _finger := -1
 var _font: Font
@@ -109,47 +118,79 @@ func _notification(what: int) -> void:
 			_up()
 
 
+## The body colour for the current state (public for tests).
+func body_color() -> Color:
+	var held := _finger != -1
+	var fill := Color(UITheme.PRIMARY, 0.88) if primary else Color(UITheme.BUTTON, 0.55)
+	if held:
+		fill = Color(fill.lightened(0.18), minf(1.0, fill.a + 0.2))
+	if not enabled:
+		fill.a *= 0.5
+	elif dimmed and not held:
+		fill.a *= 0.6
+	return fill
+
+
+## The rim colour and width: thin cream; gold and thicker when toggled on.
+func rim() -> Array:
+	var on_a := 0.75 if enabled and not dimmed else 0.3
+	if active:
+		return [Color(UITheme.MUSTARD, on_a + 0.15), 3.0]
+	if primary:
+		return [Color(UITheme.CREAM, on_a * 0.35), 2.0]
+	return [Color(UITheme.CREAM, on_a * 0.6), 2.0]
+
+
 func _draw() -> void:
 	var c := size / 2.0
 	var held := _finger != -1
 	# pressed buttons sink a little; the hit area does not change
-	var r := radius * (0.93 if held else 1.0)
-	var rim := accent.lightened(0.25)
-	var bg := Color(0.05, 0.05, 0.07, 0.5)
-	if primary:
-		bg = Color(accent.darkened(0.3), 0.78)
-	if active:
-		bg = Color(accent.darkened(0.1), 0.8)
-	if held:
-		bg = Color(accent.lightened(0.1), 0.92)
-	if not enabled:
-		bg = Color(0.05, 0.05, 0.07, 0.25)
-	if dimmed and not held:
-		bg = Color(bg, bg.a * 0.6)
-	# soft drop shadow, glass body, a faint top highlight
-	draw_circle(c + Vector2(0, 3), r + 1.5, Color(0, 0, 0, 0.22))
-	draw_circle(c, r, bg)
-	draw_circle(c - Vector2(0, r * 0.18), r * 0.78, Color(1, 1, 1, 0.05 if not held else 0.1))
+	var r := radius * (0.94 if held else 1.0)
+	# a flat offset shadow keeps the disc readable over snow and sand
+	draw_circle(c + Vector2(0, 2), r, Color(0, 0, 0, 0.16))
+	draw_circle(c, r, body_color())
 	if cooldown > 0.0:
 		draw_circle(c, r, Color(0, 0, 0, 0.35))
-		draw_arc(c, r - 4.0, -PI * 0.5, -PI * 0.5 + TAU * cooldown, 48, Color(UITheme.CYAN, 0.9), 5.0, true)
-	var ring_a := 0.85 if enabled and not dimmed else 0.3
-	draw_arc(c, r - 1.0, 0, TAU, 64, Color(rim, ring_a), 3.0 if (primary or active) else 2.0, true)
-	draw_arc(c, r + 1.0, 0, TAU, 64, Color(0, 0, 0, 0.35), 1.5, true)
+		draw_arc(c, r - 3.5, -PI * 0.5, -PI * 0.5 + TAU * cooldown, 48, Color(UITheme.CREAM, 0.85), 4.0, true)
+	if progress > 0.0:
+		draw_arc(c, r - 3.5, -PI * 0.5, -PI * 0.5 + TAU * clampf(progress, 0.0, 1.0), 48, UITheme.MUSTARD, 4.0, true)
+	var rm := rim()
+	draw_arc(c, r - 1.0, 0, TAU, 64, rm[0], rm[1], true)
 	var alpha := (1.0 if enabled else 0.4) * (0.55 if (cooldown > 0.0 or dimmed) else 1.0)
 	var tex := icon
 	if tex == null and icon_name != "":
 		tex = Icons.tex(icon_name, int(radius * 1.2))
-	# With an icon, the label is optional (Settings > Controls > Button labels).
-	var show_text := text != "" and (tex == null or bool(Settings.get_value("ui/button_labels")))
+	# Icon only; the action's name is drawn only when the player asks for it.
+	var show_text := text != "" and (tex == null or bool(Settings.get_value("ui/action_names")))
+	var ink := Color(UITheme.CREAM, alpha)
 	if tex:
-		var isz := r * (0.86 if not show_text else 0.6)
+		var isz := r * (0.9 if not show_text else 0.62)
+		if primary and not show_text:
+			isz = r * 0.8
 		var icon_y := c.y - isz / 2.0 - (r * 0.2 if show_text else 0.0)
-		draw_texture_rect(tex, Rect2(c.x - isz / 2.0, icon_y, isz, isz), false, Color(1, 1, 1, alpha))
+		draw_texture_rect(tex, Rect2(c.x - isz / 2.0, icon_y, isz, isz), false, ink)
 	if show_text:
 		var fs := label_font_size()
 		var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 		var ty := c.y + (r * 0.64 if tex else fs * 0.35)
 		draw_string_outline(_font, Vector2(c.x - tw / 2.0, ty), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.6 * alpha))
-		draw_string(_font, Vector2(c.x - tw / 2.0, ty), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UITheme.CREAM, alpha))
+		draw_string(_font, Vector2(c.x - tw / 2.0, ty), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+	if badge != "" and _font:
+		_draw_badge(c, r)
 	_draw_edit_frame()
+
+
+## A small count chip on the upper right of the rim.
+func _draw_badge(c: Vector2, r: float) -> void:
+	var fs := int(clampf(r * 0.42, 13, 18))
+	var tw := _font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var h := fs + 6.0
+	var w := maxf(h, tw + 10.0)
+	var at := c + Vector2(cos(-PI * 0.25), sin(-PI * 0.25)) * r
+	var box := Rect2(at - Vector2(w, h) * 0.5, Vector2(w, h))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(UITheme.CREAM, 0.95)
+	sb.set_corner_radius_all(int(h * 0.5))
+	sb.anti_aliasing = true
+	draw_style_box(sb, box)
+	draw_string(_font, Vector2(box.get_center().x - tw * 0.5, box.get_center().y + fs * 0.36), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.INK)

@@ -10,10 +10,16 @@ const CHAPTER_SCENE := "res://scenes/chapter/chapter.tscn"
 
 ## [section heading, body]
 const CREDITS := [
-	["Game", "AFTERBELL is an original game. No characters, dialogue, maps or missions come from any other work."],
+	["Created by", "Q.brz / null-tech"],
+	["Game","null-mythology is an original game. No characters, dialogue, maps or missions come from any other work."],
 	["Story", "Twelve chapters from Wexmoor Academy through ten mythological worlds to the First Gate: Wren Halloway, Professor Odile Marsh, Teo, and the Curator who froze the old stories in 1807."],
+	["Hero (CC BY 4.0)", "\"The Winged Huntress\" by Marcus Rain Skoog (mistrain), from an original concept by Colombe Fretel. From Sketchfab, licensed under Creative Commons Attribution 4.0; re-rigged to the humanoid skeleton, rifle and knife removed, the game's sword in hand."],
 	["Characters and animation", "Quaternius: Universal Base Characters, Universal Animation Library, Modular Character Outfits. CC0 1.0."],
 	["Environment", "Quaternius: Stylized Nature MegaKit. ambientCG: brick, stone, wood, plaster and ground materials. CC0 1.0."],
+	["Wildlife", "Quaternius: Ultimate Animated Animals, Animal Pack Vol.2 (wolf, eagle, piranha). CC0 1.0."],
+	["Mythic creatures (CC BY 4.0)", "\"Infernal Magma Hound\" and \"Minotaur Berserker\" by Yury Misiyuk (Tim0). \"Hell Hound\" by Mateus Schwaab (Mehrus), also the Rime Hound. \"Pegasus\" by Batuhan13. \"Prowler Dragon Variant Rig\" by DM-913 (SuperKapoo913). \"Orca (Killer-Whale)\" by planeta-elefante. From Sketchfab, licensed under Creative Commons Attribution 4.0; re-scaled, re-tinted, with auras and motion added."],
+	["Set pieces (CC BY 4.0)", "\"Roman Greco Temple Aged\" by mdsz13. \"Doric Order Columns\" by Samuel Francis Johnson (Oneironauticus). \"Old Ruined Temple\" by Muhammet Gündel. \"Pack of old towers in ruins\" by JB3D. \"Cliff\", \"Rockcliff\" and \"Stone Entrance\" by DJMaesen. \"Free_cliff_rock\" by Kwinto. \"lighthouse\" by Lora. From Sketchfab, licensed under Creative Commons Attribution 4.0; scaled and set into the lands."],
+	["Houses and deadwood", "The Aegean stone houses, fallen trunks and stumps are modelled for this project with Sculta, an open-source modelling engine (GPL-3.0-or-later)."],
 	["Sound", "All sound effects are synthesised for this project."],
 	["Engine", "Godot Engine, MIT licence."],
 ]
@@ -31,6 +37,7 @@ var _cam: Camera3D
 var _time := 0.0
 var _root: Control
 var _column: VBoxContainer
+var _wordmark: Label
 var _menu: VBoxContainer
 var _settings: SettingsPanel
 var _credits: PanelContainer
@@ -79,9 +86,10 @@ func _ready() -> void:
 	var overline := UITheme.label("CHAPTER ONE", UITheme.FONT_SMALL, ThemeRegistry.accent(&"academy"))
 	overline.add_theme_font_override("font", _tracked_font(4))
 	column.add_child(overline)
-	var wordmark := UITheme.label("AFTERBELL", UITheme.FONT_TITLE * 2, UITheme.CREAM)
-	wordmark.add_theme_font_override("font", _tracked_font(10))
+	var wordmark := UITheme.label("null-mythology", UITheme.FONT_TITLE * 2, UITheme.CREAM)
+	wordmark.add_theme_font_override("font", _tracked_font(6))
 	column.add_child(wordmark)
+	_wordmark = wordmark
 	var rule := ColorRect.new()
 	rule.color = Color(UITheme.CREAM, 0.35)
 	rule.custom_minimum_size = Vector2(64, 2)
@@ -159,6 +167,9 @@ func _ready() -> void:
 ## portrait, where every pixel of width counts.
 func _fit_panels() -> void:
 	var m := 20.0 if Screen.is_portrait() else 60.0
+	if _wordmark:
+		# the name is long: a little smaller on a narrow phone, so it fits
+		_wordmark.add_theme_font_size_override("font_size", int(UITheme.FONT_TITLE * (1.7 if Screen.is_portrait() else 2.0)))
 	for p: Control in [_settings, _credits]:
 		p.offset_left = m
 		p.offset_right = -m

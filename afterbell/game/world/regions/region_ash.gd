@@ -23,6 +23,9 @@ const DATA := {
 	"kit": "ash", "night_floor": 0.3, "size": 160.0, "island_radius": 62.0, "relief": 8.0,
 	# where the fire went (dead trees, broken stone); the rest is autumn
 	"burned_areas": ["ember_fields", "charred_wood", "broken_keep", "crown_vault"],
+	# a fissure the old fire left open: molten rock (Elements: it lights
+	# what is near; water crusts it over in a hiss of steam)
+	"lava": [[Vector2(-25, -11), 3.2]],
 	"palette": {"grass": "7a8240", "dry": "a8864c", "sand": "8a7a62", "rock": "5a524a",
 		"sea": "1a3a42", "plaster": "6e6058", "door": "3a2418", "climb": "6a4a32", "stone": "6a625a", "floor": "5a524a",
 		"marble": "9a8e80", "roof": "2e2622", "glow": "ff8a3a", "lamp": "ffb060"},
@@ -53,6 +56,7 @@ const DATA := {
 		"barrow_hill": {"center": Vector2(44, 16), "radius": 8.0},
 		"crown_vault": {"center": Vector2(-38, -34), "radius": 6.0},
 		"waystone_ash": {"center": Vector2(22, 42), "radius": 4.0},
+		"waystone_frost": {"center": Vector2(-6, 40), "radius": 4.0},
 		"cinder_shrine": {"center": Vector2(10, -25), "radius": 4.0},
 		"field_shrine": {"center": Vector2(-34, 18), "radius": 4.0},
 	},
@@ -74,9 +78,12 @@ const DATA := {
 	],
 	"urns": [Vector2(-5, -41), Vector2(5, -40), Vector2(-7, -48), Vector2(7, -49), Vector2(0, -52), Vector2(-2, -37)],
 	"urn_item": "royal_seal",
+	# mythic beasts (Creature.SPECIES), [species, area, count]
+	"wildlife": {"myth": [["magma_hound", "ember_fields", 2], ["ember_drake", "charred_wood", 1]]},
 	"urn_quest": "q_ash_crown",
 	"idle_objective": "Walk the burned kingdom",
-	"portals": [{"area": "waystone_ash", "to": "greece", "prompt": "Step through to the Aegean"}],
+	"portals": [{"area": "waystone_ash", "to": "greece", "prompt": "Step through to the Aegean"},
+		{"area": "waystone_frost", "to": "frost", "prompt": "Step through to the Frostmarch"}],
 	"gather": [
 		["ash_pepper_0", "pepper", Vector2(-36, -6), 1, 10.0], ["ash_pepper_1", "pepper", Vector2(-47, 6), 1, 10.0],
 		["ash_grain_0", "grain", Vector2(-38, 8), 2, 8.0], ["ash_grain_1", "grain", Vector2(-50, -4), 2, 8.0],

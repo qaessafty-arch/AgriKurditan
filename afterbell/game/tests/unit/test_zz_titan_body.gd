@@ -54,21 +54,21 @@ func test_body_is_kit_rocks_on_the_bones() -> void:
 	# A rock on the right hand follows the hand: the bound vertex, posed,
 	# sits near the hand bone.
 	var sk := t.player.model.skeleton
-	var hb := sk.find_bone("hand_r")
+	var hb := sk.find_bone(t.player.model.bone("hand_r"))
 	var hand := sk.global_transform * sk.get_bone_global_pose(hb)
 	var nearest := 1e9
 	var verts: PackedVector3Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var bones: PackedInt32Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_BONES]
 	var hand_bind := -1
 	for i in body.skin.get_bind_count():
-		if body.skin.get_bind_name(i) == &"hand_r":
+		if body.skin.get_bind_name(i) == StringName(t.player.model.bone("hand_r")):
 			hand_bind = i
 	for v in verts.size():
 		if bones[v * 4] == hand_bind:
 			var posed := sk.global_transform * sk.get_bone_global_pose(hb) * body.skin.get_bind_pose(hand_bind) * verts[v]
 			nearest = minf(nearest, posed.distance_to(hand.origin))
 	assert_true(nearest < 0.6 * t.scale_factor(), "the fist rock rides the hand (%.2f m)" % nearest)
-	var merged := sk.get_node("Merged") as MeshInstance3D
+	var merged: MeshInstance3D = t.player.model.meshes()[0]
 	var skin := merged.material_overlay as StandardMaterial3D
 	assert_true(skin != null and skin.normal_enabled and skin.normal_texture != null, "a normal-mapped rock skin over the body")
 	t.request_revert("manual")
