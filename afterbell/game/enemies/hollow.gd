@@ -41,6 +41,8 @@ var facing := Vector3.BACK
 var _t := 0.0
 var _hit_done := false
 var _knock := Vector3.ZERO
+## Directional lean on a blow (see HitFlinch), applied over the model.
+var flinch := HitFlinch.new()
 var _orbit_dir := 1.0
 var _flash := 0.0
 var _think := 0.0
@@ -102,7 +104,10 @@ func take_hit(hit: Hit) -> bool:
 	if health <= 0.0:
 		_die(hit)
 		return true
-	_knock = hit.knockback
+	flinch.kick(HitFlinch.push_of(hit, self), atan2(facing.x, facing.z), HitFlinch.peak_for(hit.kind))
+	_knock = HitFlinch.knock_for(hit)
+	if hit.kind == Hit.Kind.HEAVY and is_on_floor():
+		velocity.y = HitFlinch.HEAVY_HOP
 	_enter(State.STAGGER)
 	_t = -hit.stagger   # STAGGER counts up to 0
 	animator.play_action(&"Hit_Chest" if hit.kind == Hit.Kind.LIGHT else &"Hit_Head", 1.4 if hit.kind == Hit.Kind.LIGHT else 1.0)
@@ -235,14 +240,15 @@ func _physics_process(delta: float) -> void:
 	if _knock.length() > 0.01:
 		hv = _knock
 		_knock = Vector3.ZERO
-	hv = hv.move_toward(want, ACCEL * delta)
+	hv = hv.move_toward(want, (HitFlinch.KNOCK_FRICTION if state == State.STAGGER else ACCEL) * delta)
 	hv = _avoid_ledges(hv)
 	velocity.x = hv.x
 	velocity.z = hv.z
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	move_and_slide()
-	model.rotation.y = atan2(facing.x, facing.z)
+	var lean := flinch.update(delta)
+	model.rotation = Vector3(lean.x, atan2(facing.x, facing.z), lean.y)
 	animator.update_locomotion(Vector3(velocity.x, 0, velocity.z).length(), is_on_floor(), velocity.y)
 	if global_position.y < -14.0:
 		reset_to_home()

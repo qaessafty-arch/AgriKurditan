@@ -63,6 +63,9 @@ var blink: Blink
 var pulse: Pulse
 var combat: PlayerCombat
 var sword: Sword
+## Directional lean when a blow lands (PlayerCombat.take_hit).
+var flinch := HitFlinch.new()
+var _leaning := false
 var ward: EmberWard                   # set while an Ember Ward is up
 ## Equipped powers (Campaign slots). Null when the slot is empty.
 var power_a: Ability
@@ -524,6 +527,13 @@ func _physics_process(delta: float) -> void:
 		_air_peak_speed = 0.0
 	_was_on_floor = is_on_floor()
 	model.rotation.y = atan2(facing.x, facing.z)
+	# the lean of a blow (HitFlinch); left alone otherwise, so nothing else
+	# that tilts the model is overwritten
+	var lean := flinch.update(delta)
+	if lean != Vector2.ZERO or _leaning:
+		model.rotation.x = lean.x
+		model.rotation.z = lean.y
+		_leaning = lean != Vector2.ZERO
 	_track_safe_ground(delta)
 	if global_position.y < KILL_Y:
 		respawn()
