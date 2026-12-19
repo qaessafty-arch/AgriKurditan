@@ -22,6 +22,9 @@ const SQUADS := {
 		["militia", "sniper", "elite", 2, false]],
 	"high_pass": [["militia", "rifleman", "elite", 4, false], ["militia", "sniper", "elite", 1, false]],
 }
+## Places whose riflemen stand inside walls: the share of the radius they
+## keep within (the Varn Stronghold's fort, RojanSettlements.FORT_HALF).
+const INSIDE := {"militia_stronghold": 0.34}
 const ACTIVE := 480.0
 const CHECK_EVERY := 0.5
 ## Militia posts face where trouble comes from: the Peshmerga base.
@@ -62,6 +65,8 @@ func _place_squads(id: String) -> void:
 			# posts spread over the half of the ring that faces the front
 			var ang := toward.angle() + rng.randf_range(-1.4, 1.4)
 			var dist := r * (0.9 if role == "sniper" else rng.randf_range(0.35, 0.75))
+			if INSIDE.has(id) and role != "sniper":
+				dist = r * rng.randf_range(0.08, float(INSIDE[id]))
 			var p2 := c + Vector2.from_angle(ang) * dist
 			var at := Vector3(p2.x, terrain.height(p2.x, p2.y), p2.y)
 			var look := Vector3(toward.x, 0.0, toward.y).rotated(Vector3.UP, rng.randf_range(-0.5, 0.5))

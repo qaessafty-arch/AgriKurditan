@@ -1,0 +1,10 @@
+Clay Plaster
+by Amal Kumar
+https://polyhaven.com/a/clay_plaster
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: village houses: clay-plastered walls (Stage 5)
+Resolution: 1k
+Files:
+  clay_plaster_arm_1k.jpg  md5 55fabcbfc3c70876b9101345b8e1f0ac  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_arm_1k.jpg
+  clay_plaster_diff_1k.jpg  md5 aab6ac83dcf134a370279825de143c26  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_diff_1k.jpg
+  clay_plaster_nor_gl_1k.jpg  md5 82e9cc526a00b3b8fddf7e43c40bdb38  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_nor_gl_1k.jpg

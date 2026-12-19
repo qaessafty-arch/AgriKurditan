@@ -1,0 +1,1 @@
+ammo_box_game.res: 4382 triangles (from 4382 in the scan), 5 surfaces, size (0.086563, 0.177477, 0.257878) m

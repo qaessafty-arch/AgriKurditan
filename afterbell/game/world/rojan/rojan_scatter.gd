@@ -35,6 +35,9 @@ const SOLID_RADIUS := 90.0
 const LEAFY := ["grass", "herb", "shrub"]
 
 var terrain: RojanTerrain
+## Footprints kept free of scatter: [Vector2 centre, radius] (the
+## buildings and props of RojanSettlements).
+var keep_clear: Array = []
 var focus: Node3D
 ## how much small growth (grass, herbs) to place: phones get less
 var density := 1.0
@@ -62,6 +65,13 @@ func setup(p_terrain: RojanTerrain) -> RojanScatter:
 					list.append(m)
 		meshes[kind] = list
 	return self
+
+
+func _kept_clear(p: Vector2) -> bool:
+	for c: Array in keep_clear:
+		if p.distance_to(c[0]) < float(c[1]):
+			return true
+	return false
 
 
 func _max_radius() -> float:
@@ -164,6 +174,8 @@ func _build(c: Vector2i) -> void:
 			var pz := z0 + rng.randf() * CELL
 			var p2 := Vector2(px, pz)
 			if not terrain.inside(p2, 40.0) or terrain.road_distance(p2) < 9.0 or terrain.place_at(p2) != "":
+				continue
+			if _kept_clear(p2):
 				continue
 			var nrm := terrain.normal(px, pz, 3.0)
 			var slope := 1.0 - nrm.y

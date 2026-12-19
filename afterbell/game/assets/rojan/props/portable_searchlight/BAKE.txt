@@ -1,0 +1,1 @@
+portable_searchlight_game.res: 4698 triangles (from 18802 in the scan), 2 surfaces, size (0.165276, 0.185347, 0.253384) m

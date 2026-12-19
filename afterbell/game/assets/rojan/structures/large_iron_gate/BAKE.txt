@@ -1,0 +1,1 @@
+large_iron_gate_game.res: 9534 triangles (from 38140 in the scan), 4 surfaces, size (2.950092, 2.928654, 0.097336) m

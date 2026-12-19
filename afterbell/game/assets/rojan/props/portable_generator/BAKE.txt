@@ -1,0 +1,1 @@
+portable_generator_game.res: 6374 triangles (from 26419 in the scan), 5 surfaces, size (0.818341, 0.576923, 0.564) m

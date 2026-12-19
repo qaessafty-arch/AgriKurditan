@@ -1,0 +1,18 @@
+Modular Fort 01
+by Rico Cilliers
+https://polyhaven.com/a/modular_fort_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: the Varn Stronghold's walls and towers (Stage 5)
+Resolution: 1k
+Files:
+  modular_fort_01.bin  md5 49bfa2a55e65c997840799099ad6ffa5  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_fort_01/modular_fort_01.bin
+  modular_fort_01_1k.gltf  md5 340e7883860599c6b17ab73a893ff9b3  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_fort_01/modular_fort_01_1k.gltf
+  textures/modular_fort_01_plaster_arm_1k.jpg  md5 a367aa0d7b6307df5b961f4d339c593c  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fort_01/modular_fort_01_plaster_arm_1k.jpg
+  textures/modular_fort_01_plaster_diff_1k.jpg  md5 c2b8f298926cb63a8d926cffcab863c8  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fort_01/modular_fort_01_plaster_diff_1k.jpg
+  textures/modular_fort_01_plaster_nor_gl_1k.jpg  md5 b76724f4bb1ec196728c1a4d704f322c  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fort_01/modular_fort_01_plaster_nor_gl_1k.jpg
+  textures/modular_fort_01_trim_arm_1k.jpg  md5 2ad72ca33693932204ffe68ee7232120  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fort_01/modular_fort_01_trim_arm_1k.jpg
+  textures/modular_fort_01_trim_diff_1k.jpg  md5 1e5e6e32e599ebaa6471c4c1ce3023fd  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fort_01/modular_fort_01_trim_diff_1k.jpg
+  textures/modular_fort_01_trim_nor_gl_1k.jpg  md5 4e87ba7c3ac854d64a6d0de56362f76a  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fort_01/modular_fort_01_trim_nor_gl_1k.jpg
+  textures/modular_fort_01_wall_arm_1k.jpg  md5 9e667ae75549188caa03da56aa276fdb  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fort_01/modular_fort_01_wall_arm_1k.jpg
+  textures/modular_fort_01_wall_diff_1k.jpg  md5 c3958a33d456a5f2b776dde465024072  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fort_01/modular_fort_01_wall_diff_1k.jpg
+  textures/modular_fort_01_wall_nor_gl_1k.jpg  md5 2164dad0582c2ec60e757e6565b1f257  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_fort_01/modular_fort_01_wall_nor_gl_1k.jpg

@@ -35,6 +35,31 @@
       "repo": "polyhaven-textures-stone",
       "asset": "cliff_side",
       "use": "terrain: cliffs"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "stacked_stone_wall",
+      "use": "village houses: dry-stacked stone walls (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "clay_plaster",
+      "use": "village houses: clay-plastered walls (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "brown_mud_dry",
+      "use": "village houses: flat earth roofs (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "weathered_planks",
+      "use": "doors, shutters and roof beams (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "concrete_block_wall",
+      "use": "base and checkpoint buildings (Stage 5)"
     }
   ],
   "models": [
@@ -163,6 +188,156 @@
       "asset": "wooden_axe",
       "kind": "structures",
       "use": "hunting lodge: axe in the chopping block (Stage 3)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "modular_fort_01",
+      "kind": "structures",
+      "use": "the Varn Stronghold's walls and towers (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "large_iron_gate",
+      "kind": "structures",
+      "use": "the Forward Base's gate (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "concrete_road_barrier_02",
+      "kind": "structures",
+      "use": "checkpoint and outpost barriers (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "modular_electricity_poles",
+      "kind": "structures",
+      "use": "power line along the main road (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "stone_fire_pit",
+      "kind": "structures",
+      "use": "camp fires at the outposts and shepherd camps (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "Barrel_01",
+      "kind": "props",
+      "use": "fuel drums (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "Barrel_02",
+      "kind": "props",
+      "use": "fuel drums (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "ammo_box",
+      "kind": "props",
+      "use": "ammunition boxes (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "old_military_crate",
+      "kind": "props",
+      "use": "military crates (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "wooden_military_crate",
+      "kind": "props",
+      "use": "military crates (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "metal_jerrycan_green",
+      "kind": "props",
+      "use": "jerrycans (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "plastic_jerrycan",
+      "kind": "props",
+      "use": "water cans (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "portable_generator",
+      "kind": "props",
+      "use": "generators at the base and outposts (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "propane_tank",
+      "kind": "props",
+      "use": "gas bottles in the village (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "old_tyre",
+      "kind": "props",
+      "use": "old tyres (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "wooden_ladder",
+      "kind": "props",
+      "use": "ladders up to the flat roofs (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "painted_wooden_bench",
+      "kind": "props",
+      "use": "benches by the house doors (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "ceramic_pot",
+      "kind": "props",
+      "use": "storage jars in the village (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "planter_pot_clay",
+      "kind": "props",
+      "use": "clay pots in the village (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "brass_pot_01",
+      "kind": "props",
+      "use": "cooking pots at the camps (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "wooden_bucket_01",
+      "kind": "props",
+      "use": "buckets at the village well (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "plastic_monobloc_chair_01",
+      "kind": "props",
+      "use": "chairs at the base and checkpoint (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "portable_searchlight",
+      "kind": "props",
+      "use": "searchlights at the outposts (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "wooden_crate_01",
+      "kind": "props",
+      "use": "crates (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "tree_stump_02",
+      "kind": "props",
+      "use": "stumps near the village (firewood) (Stage 5)"
     }
   ],
   "rejected": [

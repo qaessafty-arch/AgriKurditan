@@ -59,6 +59,7 @@ var level := "regular"
 var team: StringName = &"enemy"
 var place := ""
 var post := Vector3.ZERO      ## where it stands guard (world)
+var ground_offset := 0.0      ## standing this far above the terrain (a fort tower)
 var post_dir := Vector3.FORWARD
 var patrol: Array[Vector3] = []
 var max_health := 100.0
@@ -487,7 +488,7 @@ func _move(want: Vector3, delta: float) -> void:
 	_hv = _hv.move_toward(want, delta * 10.0)
 	var p := global_position + _hv * delta
 	if terrain:
-		p.y = terrain.height(p.x, p.z)
+		p.y = terrain.height(p.x, p.z) + ground_offset
 	global_position = p
 	velocity = _hv
 	if _hv.length() > 0.2 and state != State.FIGHT:

@@ -1,0 +1,1 @@
+wooden_bucket_01_game.res: 5116 triangles (from 5116 in the scan), 2 surfaces, size (0.366971, 0.549862, 0.342221) m

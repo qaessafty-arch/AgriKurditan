@@ -1,0 +1,10 @@
+Concrete Block Wall
+by Charlotte Baglioni
+https://polyhaven.com/a/concrete_block_wall
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: base and checkpoint buildings (Stage 5)
+Resolution: 1k
+Files:
+  concrete_block_wall_arm_1k.jpg  md5 1befc09e7a0ffbce95243f247b49bd16  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall/concrete_block_wall_arm_1k.jpg
+  concrete_block_wall_diff_1k.jpg  md5 887af6e633fd0fb241eb5924623e510c  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall/concrete_block_wall_diff_1k.jpg
+  concrete_block_wall_nor_gl_1k.jpg  md5 82c95256c62d1ec5a87bfec5a788fa9a  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall/concrete_block_wall_nor_gl_1k.jpg

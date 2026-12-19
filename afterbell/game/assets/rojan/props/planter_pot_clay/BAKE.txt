@@ -1,0 +1,1 @@
+planter_pot_clay_game.res: 3080 triangles (from 3080 in the scan), 1 surfaces, size (0.265997, 0.22187, 0.263463) m

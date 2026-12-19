@@ -1,0 +1,1 @@
+wooden_military_crate_game.res: 5744 triangles (from 22986 in the scan), 3 surfaces, size (1.242066, 0.464815, 0.519779) m

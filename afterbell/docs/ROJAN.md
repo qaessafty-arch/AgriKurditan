@@ -203,6 +203,73 @@ Not in this stage, honestly:
 - Animals do not avoid steep cliffs once running, and do not swim.
 - Hunting is not in co-op (Stage 4).
 
+## Buildings and camps (Stage 5a, built)
+
+Code: `world/rojan/rojan_house.gd` (one house, built in code from scanned
+textures), `world/rojan/rojan_settlements.gd` (what stands where). Tests:
+`test_zz_rojan_settlements` (6).
+
+What stands where:
+- **The Old Village**: stone and mud-plaster houses with flat earth roofs,
+  a parapet and timber beam ends, round a well and a fire pit. Doors,
+  shutters, and benches, pots, buckets, ladders and gas bottles by the
+  houses; some houses are ruins.
+- **Peshmerga Forward Base**: block buildings, a generator, jerrycans,
+  ammunition and military crates, a searchlight, road barriers and an
+  iron gate in the existing fence.
+- **Valley Checkpoint, Militia Outpost, the High Pass**: block huts with
+  barriers, barrels, crates and tyres.
+- **Sniper Ridge**: small stone huts round a fire pit.
+- **Varn Stronghold**: a stone fort (Poly Haven `modular_fort_01`): four
+  round towers, thick walls and a gate. The stronghold's snipers stand
+  on the towers; its riflemen hold the yard.
+- **The Hunting Lodge**: a stone house beside the table.
+- **In the open**: twelve ruined hamlets and ten shepherd camps (a small
+  stone shelter, a fire pit, a pot, a jerrycan and a stump), so the land between places is not
+  empty.
+- **A power line**: poles every 48 m, 8 m off the road from the base to
+  the checkpoint.
+
+How it is built:
+- A house is one mesh: walls 0.5 m thick on a plinth that fills the slope,
+  a door on the front, shutters and a flat roof. Each surface uses a
+  scanned material (stacked stone, clay plaster, dry mud, weathered
+  planks or concrete block) laid out by world position, so no texture
+  stretches.
+- Houses are solid: four wall boxes and a roof box.
+- Nothing is built on a road, within 3.5 m of a soldier's post, or on
+  top of another building. Rocks and bushes keep out of every footprint.
+- Placement is seeded, so the map is the same every time.
+
+Not in this stage, honestly:
+- House interiors are empty and cannot be entered (the door is shut).
+- No trees, dense grass or soldier model yet (gaps in `ASSETS.md`).
+
+## River and minimap (Stage 5b, built)
+
+Code: `world/rojan/rojan_river.gd`, `ui/hud/rojan_minimap.gd`. Tests: two
+more in `test_zz_rojan_settlements` (8 in all).
+
+The river:
+- Water follows the river's whole course inside the map (about 4.7 km),
+  16 m wide, laid as a ribbon a few centimetres over the valley floor in
+  pieces of 256 m so far pieces are not drawn.
+- The surface is dark green-grey water with slow ripples moving
+  downstream and soft banks. No glow and no bright colour.
+- It has no collision: the river is waded through, as before.
+- Honest limit: the valley has no carved channel, so this is a shallow
+  stream lying on the ground, not a deep river. Carving one would change
+  the ground under places, roads and tests, so it waits.
+
+The minimap:
+- Rojan's own corner map takes the story minimap's slot in the HUD (the
+  same layout, no new manager). The story mode's minimap is unchanged.
+- It shows 320 m round the player: the land shaded from the terrain
+  (grass, rock, snow), the river, the roads, and every place as a disc
+  coloured by who holds it (green Peshmerga, red militia, sand
+  contested, grey wild). A place off the map shows as a mark on the rim.
+- It does not show soldiers or animals.
+
 ## Stages still to build
 
 1. ~~The land, streaming, scatter, base, title entry~~ (Stage 1).
@@ -213,12 +280,12 @@ Not in this stage, honestly:
    - Sides chosen at join.
    - Host-checked hits (the Phase 7 move guard already exists).
 5. **Buildings and polish.**
-   - Kurdish stone houses for the Old Village.
-   - Base buildings, the stronghold and the lodge.
-   - Water in the river.
+   - ~~Kurdish stone houses for the Old Village~~ (Stage 5a).
+   - ~~Base buildings, the stronghold and the lodge~~ (Stage 5a).
+   - ~~Water in the river~~ (Stage 5b, a shallow stream).
    - Dense grass near the player (grass cards or shader grass; the
      scanned clumps are too heavy to carpet a meadow).
-   - A Rojan minimap.
+   - ~~A Rojan minimap~~ (Stage 5b).
    - A soldier player model.
 6. **Publishing.** Only with the owner's explicit approval (standing
    rule).
@@ -261,3 +328,16 @@ Not in this stage, honestly:
 | Hunting tally | Held by `RojanWildlife` for the session | the story save is not touched; saving the hunt waits for a Rojan save of its own |
 | Hearing | One group, `rojan_ears`, replaces sending shots to `rojan_soldier` | soldiers and animals hear the same shots; no second broadcast |
 | Per-target aim | `Firearm.pick` reads `aim_point()` and `hit_radius` when a target has them | a hare cannot be a 0.6 m sphere at 1.1 m; story enemies have neither, so the story mode is unchanged |
+
+## Decisions taken in Stage 5a
+
+| Decision | Choice | Why |
+|---|---|---|
+| Asset source | Poly Haven's own API (`api.polyhaven.com`, files from `dl.polyhaven.org`), each file MD5-checked against the API | the GitHub mirrors used so far do not hold these assets; Poly Haven publishes everything as CC0 |
+| Houses | Built in code (`RojanHouse`) from scanned PBR textures | no CC0 Kurdish or Middle-Eastern village house model was found; flat roofs on stone or plaster walls are the common rural form and need no model |
+| Fort | Poly Haven's modular fort, one piece baked per part | the only realistic CC0 fortification found; baking the kit whole made one mesh of every part laid side by side |
+| Tower snipers | Raised by `ground_offset` over the analytic terrain, set from a ray onto the tower | soldiers stand on `RojanTerrain.height()` (Stage 2 decision); the towers exist only as collision near the player |
+| Stronghold riflemen | Kept inside 34 % of the place's radius | outside it they stood beyond the walls |
+| River water | A shaded ribbon over the valley floor, no channel carved | carving a channel moves the ground under places, roads and tested spots; the ribbon changes nothing else |
+| Minimap | `RojanMinimap` extends the story's `Minimap` and takes its slot in the HUD | one corner map, one layout; no second HUD system |
+| Tower snipers in the soldiers test | The test now allows a soldier's `ground_offset` | the stronghold's snipers stand 10 m up on the towers on purpose |

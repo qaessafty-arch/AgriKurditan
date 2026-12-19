@@ -1,0 +1,12 @@
+Wooden Ladder
+by Miroslav Turura
+https://polyhaven.com/a/wooden_ladder
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: ladders up to the flat roofs (Stage 5)
+Resolution: 1k
+Files:
+  textures/wooden_ladder_arm_1k.jpg  md5 dd4edfea207edfc0c46bad8951171468  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_ladder/wooden_ladder_arm_1k.jpg
+  textures/wooden_ladder_diff_1k.jpg  md5 b028aa74e7fe0880625a57bf05f9d604  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_ladder/wooden_ladder_diff_1k.jpg
+  textures/wooden_ladder_nor_gl_1k.jpg  md5 42c32b4f30e33c4c1e815cbb50bfc5d1  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_ladder/wooden_ladder_nor_gl_1k.jpg
+  wooden_ladder.bin  md5 058aa183bf6ea324a181d003dabe84c9  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_ladder/wooden_ladder.bin
+  wooden_ladder_1k.gltf  md5 d50e132958f033f0600b286aafb72a8e  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_ladder/wooden_ladder_1k.gltf

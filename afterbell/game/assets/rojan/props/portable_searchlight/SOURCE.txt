@@ -1,0 +1,12 @@
+Portable Searchlight
+by Elijah Cragg
+https://polyhaven.com/a/portable_searchlight
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: searchlights at the outposts (Stage 5)
+Resolution: 1k
+Files:
+  portable_searchlight.bin  md5 331bcc872a04890550fcb70b01bcf8cc  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/portable_searchlight/portable_searchlight.bin
+  portable_searchlight_1k.gltf  md5 1eab1d5d50f19a129d2ee583eb0a7627  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_searchlight/portable_searchlight_1k.gltf
+  textures/portable_searchlight_arm_1k.jpg  md5 2a6b4186d425bcd9ce42af3c1052265c  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_searchlight/portable_searchlight_arm_1k.jpg
+  textures/portable_searchlight_diff_1k.jpg  md5 486f2aecf402d5e97723260560962450  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_searchlight/portable_searchlight_diff_1k.jpg
+  textures/portable_searchlight_nor_gl_1k.jpg  md5 f04afb624632fbed1fb06ba343ec104b  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_searchlight/portable_searchlight_nor_gl_1k.jpg

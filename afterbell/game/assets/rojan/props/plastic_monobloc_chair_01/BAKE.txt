@@ -1,0 +1,1 @@
+plastic_monobloc_chair_01_game.res: 3356 triangles (from 3356 in the scan), 1 surfaces, size (0.641861, 0.879841, 0.627592) m

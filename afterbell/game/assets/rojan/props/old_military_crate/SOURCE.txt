@@ -1,0 +1,12 @@
+Old Military Crate
+by Jack Mava
+https://polyhaven.com/a/old_military_crate
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: military crates (Stage 5)
+Resolution: 1k
+Files:
+  old_military_crate.bin  md5 4aa204ebcc401c38206677a808aebea6  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_military_crate/old_military_crate.bin
+  old_military_crate_1k.gltf  md5 4c83b9887a0db6ecd5af18293012c3f0  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_military_crate/old_military_crate_1k.gltf
+  textures/old_military_crate_arm_1k.jpg  md5 5e877bd1644fe490e9450794aadc3dd7  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_arm_1k.jpg
+  textures/old_military_crate_diff_1k.jpg  md5 a679925cb14dbb3ffc39a5d152d23114  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_diff_1k.jpg
+  textures/old_military_crate_nor_gl_1k.jpg  md5 4403c6773bcc7c0182fac32e750c7231  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_nor_gl_1k.jpg

@@ -1,0 +1,1 @@
+stone_fire_pit_game.res: 3887 triangles (from 3887 in the scan), 1 surfaces, size (1.448496, 0.388326, 1.433234) m

@@ -1,0 +1,12 @@
+Metal Jerrycan Green
+by Ulan Cabanilla
+https://polyhaven.com/a/metal_jerrycan_green
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: jerrycans (Stage 5)
+Resolution: 1k
+Files:
+  metal_jerrycan_green.bin  md5 d413746af56ec6ed4b2b532eda0c4800  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_jerrycan_green/metal_jerrycan_green.bin
+  metal_jerrycan_green_1k.gltf  md5 8816bb58283db5d391b6b57d00171df1  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan_green/metal_jerrycan_green_1k.gltf
+  textures/metal_jerrycan_green_arm_1k.jpg  md5 dc7cbd1b48df78d62afd7c2a1c33e048  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_arm_1k.jpg
+  textures/metal_jerrycan_green_diff_1k.jpg  md5 c0e675b4fac7dbe66d301ca34626a4c9  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_diff_1k.jpg
+  textures/metal_jerrycan_green_nor_gl_1k.jpg  md5 2771ff769c5265dd1e9e97ce052c1a72  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_nor_gl_1k.jpg

@@ -5,6 +5,18 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Rojan, Stage 5b: river and minimap**. Water runs the
+  length of the river as a shallow stream with slow ripples, and the HUD
+  has a Rojan corner map: the shaded land, the river, the roads and each
+  place coloured by who holds it.
+- 2026-12-19: **Rojan, Stage 5a: buildings and camps**. The Old Village
+  has stone and mud-plaster houses with flat earth roofs round a well;
+  the base, checkpoint and outposts have block buildings, barriers,
+  generators, crates and jerrycans; the Varn Stronghold is a stone fort
+  with four towers, and its snipers stand on them; the lodge has a
+  house. Twelve ruined hamlets, ten shepherd camps and a power line fill
+  the land between. All from Poly Haven scans (CC0, fetched from Poly
+  Haven's API and hash-checked).
 - 2026-12-19: **Rojan, Stage 3: animals and hunting**. Seven deer herds
   (a stag and three does), twenty hares, two wolf packs and circling
   eagles live away from the soldiers. Deer and hares look up at a hunter

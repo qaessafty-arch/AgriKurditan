@@ -1,0 +1,12 @@
+Wooden Bucket 01
+by James Ray Cock
+https://polyhaven.com/a/wooden_bucket_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: buckets at the village well (Stage 5)
+Resolution: 1k
+Files:
+  textures/wooden_bucket_01_arm_1k.jpg  md5 9f42842024b3117b557348ec265cfeee  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bucket_01/wooden_bucket_01_arm_1k.jpg
+  textures/wooden_bucket_01_diff_1k.jpg  md5 d6296adf55e03bb1acc5de3e5fc8b10f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bucket_01/wooden_bucket_01_diff_1k.jpg
+  textures/wooden_bucket_01_nor_gl_1k.jpg  md5 68ad3de3f685798a8d46c070da840e5a  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bucket_01/wooden_bucket_01_nor_gl_1k.jpg
+  wooden_bucket_01.bin  md5 a93114e5fadd149de908464de7b42550  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_bucket_01/wooden_bucket_01.bin
+  wooden_bucket_01_1k.gltf  md5 d3a6ff00895b69406b203dc417113d9a  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bucket_01/wooden_bucket_01_1k.gltf

@@ -1,0 +1,13 @@
+Portable Generator
+by James Ray Cock
+https://polyhaven.com/a/portable_generator
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: generators at the base and outposts (Stage 5)
+Resolution: 1k
+Files:
+  portable_generator.bin  md5 81b2f4c4c6d0b0d7388ae9aa1123563a  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/portable_generator/portable_generator.bin
+  portable_generator_1k.gltf  md5 13c2380487daae6726443b9f38dd7e53  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_generator/portable_generator_1k.gltf
+  textures/portable_generator_arm_1k.jpg  md5 7dbb8b9f0aa4e9d3ce6ad37e0326299f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_arm_1k.jpg
+  textures/portable_generator_diff_1k.jpg  md5 3d572e1716148ca5d641d8a199fe9192  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_diff_1k.jpg
+  textures/portable_generator_nor_gl_1k.jpg  md5 89a51a982488c21eddec2c6e02249591  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_nor_gl_1k.jpg
+  textures/portable_generator_spec_1k.jpg  md5 b3044dbc984897ed902bd47a450f742f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_spec_1k.jpg
