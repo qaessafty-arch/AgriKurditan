@@ -1,8 +1,9 @@
 class_name VitalsBar
 extends Control
-## The player card: a level medallion ringed by XP progress, then health,
-## stamina and energy as rounded bars with a trailing "recent loss" segment,
-## so damage and spending read at a glance on a phone.
+## The player card: the hero's portrait ringed by XP progress, with a level
+## badge on its edge (Stage 2), then health, stamina and energy as rounded
+## bars with a trailing "recent loss" segment, so damage and spending read at
+## a glance on a phone. Flat colours only.
 ## Values are fractions 0..1 (as sent by Events.player_vitals_changed).
 
 const MAX := 1.0
@@ -14,11 +15,33 @@ var _trail := [MAX, MAX, MAX]
 var level := 1
 var xp_fraction := 0.0
 var _font: Font
-const MEDAL_R := 26.0
+const MEDAL_R := 28.0
+## The rendered face (null until built; `portrait.rendered` once it shows).
+var portrait: HeroPortrait
 
 
 func _ready() -> void:
 	_font = get_theme_default_font()
+	portrait = HeroPortrait.new()
+	add_child(portrait)
+	portrait.finished.connect(func(_ok: bool) -> void: queue_redraw())
+
+
+## The portrait's centre, in the card's own coordinates.
+func portrait_center() -> Vector2:
+	return Vector2(MEDAL_R + 3.0, size.y * 0.5)
+
+
+## The level badge's box, in the card's own coordinates: a chip on the lower
+## right of the portrait. Public for the layout tests.
+func badge_rect() -> Rect2:
+	var t := str(level)
+	var fs := 15
+	var tw := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if _font else 9.0 * t.length()
+	var h := 20.0
+	var w := maxf(h, tw + 10.0)
+	var at := portrait_center() + Vector2(MEDAL_R * 0.62, MEDAL_R * 0.62)
+	return Rect2(at - Vector2(w, h) * 0.5, Vector2(w, h))
 
 
 func set_xp(_xp: int, p_level: int, into: int, span: int) -> void:
@@ -57,20 +80,33 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# level medallion with the XP ring
-	var mc := Vector2(MEDAL_R + 3.0, size.y * 0.5)
-	draw_circle(mc + Vector2(0, 2), MEDAL_R + 2.0, Color(0, 0, 0, 0.3))
-	draw_circle(mc, MEDAL_R, Color(0.06, 0.055, 0.08, 0.82))
-	draw_arc(mc, MEDAL_R - 2.5, 0, TAU, 48, Color(1, 1, 1, 0.12), 4.0, true)
+	# the portrait, ringed by XP progress
+	var mc := portrait_center()
+	draw_circle(mc + Vector2(0, 2), MEDAL_R + 1.0, Color(0, 0, 0, 0.18))
+	draw_circle(mc, MEDAL_R, Color(UITheme.BUTTON, 0.85))
+	var face_r := MEDAL_R - 5.0
+	if portrait and portrait.rendered:
+		_draw_disc_texture(portrait.get_texture(), mc, face_r)
+	else:
+		var sil := Icons.tex("character", int(face_r * 1.6))
+		if sil:
+			var sz := face_r * 1.45
+			draw_texture_rect(sil, Rect2(mc - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false, Color(UITheme.CREAM, 0.7))
+	draw_arc(mc, MEDAL_R - 2.0, 0, TAU, 48, Color(1, 1, 1, 0.14), 3.0, true)
 	if xp_fraction > 0.0:
-		draw_arc(mc, MEDAL_R - 2.5, -PI * 0.5, -PI * 0.5 + TAU * xp_fraction, 48, UITheme.MUSTARD, 4.0, true)
+		draw_arc(mc, MEDAL_R - 2.0, -PI * 0.5, -PI * 0.5 + TAU * xp_fraction, 48, UITheme.MUSTARD, 3.0, true)
 	if _font:
+		var b := badge_rect()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = UITheme.MUSTARD
+		sb.set_corner_radius_all(int(b.size.y * 0.5))
+		sb.border_color = Color(UITheme.BUTTON, 0.9)
+		sb.set_border_width_all(2)
+		sb.anti_aliasing = true
+		draw_style_box(sb, b)
 		var t := str(level)
-		var fs := 22 if level < 100 else 17
-		var tw := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(_font, mc + Vector2(-tw * 0.5, 8), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.CREAM)
-		var lw := _font.get_string_size("LV", HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		draw_string(_font, mc + Vector2(-lw * 0.5, -11), "LV", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UITheme.MUSTARD)
+		var tw := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		draw_string(_font, Vector2(b.get_center().x - tw * 0.5, b.get_center().y + 5.5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UITheme.INK)
 	# bars on a soft plate to the right of the medallion
 	var x0 := MEDAL_R * 2.0 + 12.0
 	var w := size.x - x0 - 6.0
@@ -101,3 +137,15 @@ func _bar(r: Rect2, c: Color) -> void:
 	sb.set_corner_radius_all(int(r.size.y * 0.5))
 	sb.anti_aliasing = true
 	draw_style_box(sb, r)
+
+
+## Draws a texture clipped to a circle (the portrait's frame).
+func _draw_disc_texture(tex: Texture2D, c: Vector2, r: float) -> void:
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for i in 40:
+		var a := TAU * i / 40.0
+		var d := Vector2(cos(a), sin(a))
+		pts.append(c + d * r)
+		uvs.append(Vector2(0.5, 0.5) + d * 0.5)
+	draw_colored_polygon(pts, Color.WHITE, uvs, tex)
