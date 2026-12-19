@@ -215,6 +215,21 @@ stages: `ROJAN.md`.
 Not in this stage: soldiers, snipers and the scope (Stage 2), animals and
 hunting (Stage 3), PvP and PvE (Stage 4), buildings and water (Stage 5).
 
+## Rojan map, Stage 2: soldiers
+
+Status: **TESTED**. Details and decisions: `ROJAN.md`.
+
+- Varn Militia riflemen and snipers in seven squads. Peshmerga allies at
+  three places. Four bot levels.
+- The player's scoped bolt-action rifle, with head shots.
+- Sight over the terrain, gunshots heard, allies called, sleep beyond
+  480 m.
+- Places cleared, a fighter count in the objective, waking at the base
+  when downed.
+
+Not in this stage: bullet drop, soldiers choosing new cover, a soldier
+model, rifle sounds.
+
 ## Decisions taken without the owner
 
 The owner said "do everything by yourself" after the audit. These calls
@@ -237,6 +252,8 @@ were made on that basis. Each is reversible, and none deletes anything.
 | Rojan map | One 4 × 4 km map as its own mode (title: Rojan); the story mode untouched | the owner asked for one huge map and chose the size and the separate mode (`ROJAN.md`) |
 | Rojan's enemy | The Varn Militia, fictional | the owner chose a fictional militia; Peshmerga were asked for by name and are kept as defenders only |
 | Rojan's assets | Poly Haven photo scans via GitHub CC0 mirrors, each LICENSE checked, files hash-checked | the owner asked for realistic CC0 assets from GitHub (`ASSETS.md`, with the gap list) |
+| Rojan soldiers | A new `RojanSoldier` beside the story's `Enemy`, run by a node in the Rojan scene | `Enemy` is the Hollow (melee, glowing skin); no autoload is added (`ROJAN.md`, Stage 2 decisions) |
+| `Firearm.MAX_RANGE` | 450 m, for the rifle | it is the longest reach of any gun; the co-op checks that use it loosen until Stage 4 checks each gun on its own |
 | Leaves without alpha | Alpha maps fetched from Poly Haven itself (the owner allowed its hosts); any leaf mesh without one is left out of the scatter | the GitHub mirrors hold JPEGs only; the owner asked never to trade quality for quantity, and leaf squares would be worse than none |
 
 ## Open items carried in

@@ -82,14 +82,16 @@ a phone.
 | Needed | State | Why it is missing |
 |---|---|---|
 | Game-ready realistic trees (oak, pine, poplar, walnut) | None | Poly Haven's trees are film scans (see Rejected). No game-ready realistic CC0 tree set was found on GitHub |
-| Soldiers: Peshmerga and militia, with uniforms and gear | None | No realistic CC0 human or soldier models on GitHub. The player is still the stylised hero |
+| Soldiers: Peshmerga and militia, with uniforms and gear | Placeholder: the story mode's ranger body, retinted by side, carrying the real rifle (`RojanKit.dress`) | No realistic CC0 human or soldier models on GitHub. The player is still the stylised hero |
 | Realistic wildlife (goat, boar, wolf, birds) | None realistic | Only the stylised Quaternius wolf and eagle exist (story mode) |
 | Military vehicles (pickup, Humvee-type) | None | The drivable car is modelled in code. No realistic CC0 military vehicle on GitHub |
 | Kurdish stone houses, base buildings, the stronghold | None | Can be modelled from Poly Haven stone and plaster textures (Stage 5) |
 | Dense near grass (a meadow seen blade by blade) | Partial: scanned grass clumps at about 1 per 10 m² near the player | Each scanned clump is ~1,000 triangles; a dense meadow needs a cheap grass-card or shader-grass system (Stage 5). The ground texture carries the meadow meanwhile |
 | River water | None | The river bed is carved; water is Stage 5 |
 | A Rojan minimap | None | The HUD minimap reads story regions only |
-| Rifle, scope, sounds | Rifle model fetched, not wired | Stage 2 |
+| Rifle and scope | Done: the Poly Haven rifle, baked to 10k triangles (`tools/bake_rojan_lods.gd -- --only=weapons`); the scope's eyepiece is drawn in code | - |
+| Rifle and soldier sounds | Placeholder: the story mode's gunshot, pitched lower for snipers | No CC0 rifle recordings fetched yet |
+| Sandbags | Placeholder: squashed spheres, flat colour (`RojanKit.sandbag_wall`) | No CC0 sandbag scan found |
 
 ---
 

@@ -54,6 +54,11 @@ var btn_power2: TouchButton
 var btn_ult: TouchButton
 var btn_titan: TouchButton
 var btn_shoot: TouchButton
+## A mode that hands the player a gun of its own, outside the campaign's
+## gear (Rojan), shows the shoot button; `scope_ready` shows the lock button,
+## which then works the rifle's scope.
+var armed := false
+var scope_ready := false
 var btn_item: TouchButton
 var titan_bar: TitanBar
 var titan: TitanController           # bound by the scene (bind_titan)
@@ -490,14 +495,16 @@ func _layout() -> void:
 		c.visible = touch or c == btn_pause
 	btn_interact.visible = touch and _prompt != "" or editing
 	btn_guard.visible = touch and (in_combat or editing)
-	btn_lock.visible = touch and (in_combat or editing)
+	btn_lock.visible = touch and (in_combat or editing or scope_ready)
 	btn_power2.visible = touch and (Campaign.slot_b != "" or editing or _giant_shown)
 	btn_ult.visible = touch and (Campaign.ultimate != "" or editing)
 	btn_titan.visible = touch and (not Campaign.titans.is_empty() or editing)
-	btn_shoot.visible = touch and (Equipment.owns(Campaign.world.flags, "sidearm") or editing)
+	btn_shoot.visible = touch and (armed or Equipment.owns(Campaign.world.flags, "sidearm") or editing)
 	if not editing:
 		for c in _touch_controls:
-			if HudLayout.is_hidden(c.layout_id):
+			# a mode's own gun keeps its buttons even where the player hid them
+			var kept := (c == btn_shoot and armed) or (c == btn_lock and scope_ready)
+			if HudLayout.is_hidden(c.layout_id) and not kept:
 				c.visible = false
 	_refresh_item()
 	boss_bar.position = Vector2(sr.get_center().x - 300, sr.position.y + (110 if portrait else 18))
@@ -668,6 +675,13 @@ func _refresh_item() -> void:
 	btn_item.visible = Settings.touch_controls_visible() and (n > 0 or editing)
 	btn_item.badge = str(n) if n > 0 else ""
 	btn_item.queue_redraw()
+
+
+## A mode that hands the player its own gun (Rojan): show its buttons.
+func set_armed(gun: bool, scope: bool) -> void:
+	armed = gun
+	scope_ready = scope
+	_layout()
 
 
 func toast(text: String, seconds := 1.6) -> void:

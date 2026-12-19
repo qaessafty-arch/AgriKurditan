@@ -26,7 +26,7 @@ Answers given in the session:
 | Rojan, a fictional Kurdish-inspired region | Rojan, one 4 × 4 km map | Place names are plain English until a fluent reviewer gives Kurdish ones (section 4 of the directive) |
 | Six regions, one fully detailed first | One map holding highlands, a village site, a river valley, a frontier pass and a stronghold site | The owner asked for one huge map rather than separate regions |
 | A realistic look | Photo-scanned ground, rocks, grass and bushes (Poly Haven, CC0) | The player model is still the old stylised hero: a gap (below) |
-| Firearms, vehicles, factions | The Phase 4 sidearm and Phase 6 car exist; the car is parked at the base | Rifles, snipers and a scope: Stage 2 |
+| Firearms, vehicles, factions | A scoped bolt-action rifle for the player; militia riflemen and snipers; Peshmerga allies; the car at the base | Stage 2 (below). Soldiers wear a retinted placeholder body: no realistic CC0 soldier exists on GitHub |
 | Wildlife | none yet | Stage 3 |
 | Co-op | the existing co-op works in the story mode | PvP and PvE on this map: Stage 4 |
 | "Real places and communities are not used in conflict storylines" | The owner asked for **Peshmerga** territory by name | The owner's own choice. To stay within the spirit of the rule: the enemy is fictional, no real place or real event is depicted, and the Peshmerga are shown as defenders, not in atrocities. The owner should confirm this before anything story-led is written |
@@ -76,17 +76,76 @@ Answers given in the session:
 - **Entry**: the title screen's **Rojan** button. The mythology game is
   unchanged.
 
+## Soldiers (Stage 2, built)
+
+Status: **TESTED** (12 tests, `test_zz_rojan_soldiers`). Nobody has
+played it yet.
+
+| Place | Squad | Level |
+|---|---|---|
+| Peshmerga Forward Base | 4 riflemen at posts, 2 on patrol | Regular |
+| Valley Checkpoint | 3 riflemen | Regular |
+| Old Village | 3 riflemen | Recruit |
+| Militia Outpost | 4 riflemen at posts, 2 on patrol | Regular |
+| Sniper Ridge | 2 snipers, 1 rifleman | Veteran |
+| Militia Stronghold | 6 riflemen at posts, 3 on patrol, 2 snipers | Veteran (snipers Elite) |
+| High Pass | 4 riflemen, 1 sniper | Elite |
+
+- **Bot levels** (`RojanSoldier.LEVELS`): Recruit, Regular, Veteran and
+  Elite. Each step has more health, a quicker reaction, a shorter aim and
+  less spread, and sees further (110 m to 230 m; snipers 1.9 times
+  that). The game's own difficulty setting scales militia health and
+  damage on top.
+- **Sight.** A view cone, a physics line of sight (sandbags and walls
+  block it), and a line over the terrain itself, because the ground's
+  collision only exists round the player. A crouching player is seen from
+  60% of the range. Gunshots are heard: the player's rifle carries 260 m,
+  a soldier's 200 m, a sniper's 300 m. A soldier who spots someone calls
+  allies within 70 m.
+- **Riflemen** fire three-round bursts (8 damage a round). Spread grows
+  with the target's speed and with each round of a burst. They walk to
+  where they last saw you, but never more than 70 m from their post.
+  Wounded below half health, they crouch.
+- **Snipers** stay put and crouch. They take a long aim (1.3 s to 2.9 s by
+  level), and their scope glints while they aim. Their aim settles 0.3 s
+  before the shot on where you were then, so a target that keeps moving
+  is missed. 48 damage a shot.
+- **Cover.** Most posts have a sandbag wall in front (placeholder bags,
+  `RojanKit.sandbag_wall`).
+- **Sides.** Peshmerga fight the militia on their own; the player's shots
+  pass through allies.
+- **Sleep.** Soldiers more than 480 m from the player do not think and
+  are hidden.
+- **Places cleared.** When a place's last militia fighter falls, a toast
+  says so, and the objective counts the fighters left.
+- **Down.** A downed player is carried back to the Forward Base with full
+  health.
+
+**The rifle** (`Firearm.KINDS.rifle`):
+- A bolt-action rifle: 5 rounds, 1.25 s between shots, 3.2 s reload.
+- Damage: 62 up to 140 m, falling to 75% at 450 m. A head shot does 2.5
+  times that.
+- Scope: 4×. Spread is 0.04° scoped and 2.2° from the hip.
+- The model is Poly Haven's `bolt_action_rifle_7_62`, baked to 10k
+  triangles and carried across the chest.
+- The lock-on control works the scope while the rifle is in hand: Tab,
+  the middle mouse button, the right stick press, or the touch LOCK
+  button. Looking through it narrows the view, slows the look speed by
+  the zoom, brings the camera to the shoulder, and draws a black
+  eyepiece with a crosshair and range ticks.
+- The rifle belongs to Rojan. It is handed over by the mode, not through
+  the campaign's gear flags, so the story save is untouched.
+
+Not in this stage:
+- Bullet travel time and drop: shots are instant rays.
+- Soldiers do not pick new cover; they hold their post or walk.
+- No grenades and no vehicles for the militia.
+- Soldier and rifle sounds reuse the story mode's gunshot.
+
 ## Stages still to build
 
-1. ~~The land, streaming, scatter, base, title entry~~ (this stage).
-2. **Soldiers.**
-   - Varn Militia squads at the outpost, the stronghold and the pass,
-     with rifles, cover and patrols.
-   - Snipers on Sniper Ridge.
-   - The player's rifle with a scope (the Poly Haven bolt-action rifle is
-     already fetched).
-   - Peshmerga allies at the base and checkpoint.
-   - Difficulty levels for the bots.
+1. ~~The land, streaming, scatter, base, title entry~~ (Stage 1).
+2. ~~Soldiers, snipers, the scoped rifle, bot levels~~ (Stage 2, above).
 3. **Animals and hunting.**
    - Wild goats, boar, wolves and birds in the hunting grounds.
    - Tracking, hunting and carrying back.
@@ -116,3 +175,16 @@ Answers given in the session:
 | Heavy scans | Baked to 4k to 14k triangles with Godot's simplifier, plus automatic LODs (`tools/bake_rojan_lods.gd`) | 12k to 156k triangles each in the scan |
 | Leaves and wire | Cut out by Poly Haven's own PNG and Alpha maps (`fetch_rojan.py --alpha`, MD5-checked); a leaf mesh without one is left out, not drawn as squares | The mirrors hold JPEG colour maps only, which have no alpha |
 | Collision | One height map over 3 × 3 chunks | A shape per chunk stopped a walker dead on the seam (test `test_walking_over_a_chunk_edge_keeps_the_feet_on_the_ground`) |
+
+## Decisions taken in Stage 2
+
+| Decision | Choice | Why |
+|---|---|---|
+| Soldier code | A new `RojanSoldier`, not another `Enemy` archetype | `Enemy` is the story mode's Hollow: melee timing, a glowing rim shader and arena tokens. Soldiers share its parts (`Firearm`, `Hit`, `CharacterModel`, `PlayerAnimator`, `Ragdoll`, the combatant group) without changing it |
+| Managers | `RojanForces` is a node in the Rojan scene, not an autoload | the standing rule against duplicate managers |
+| Footing | Soldiers stand on `RojanTerrain.height()`, not physics ground | the ground's collision exists only round the player; snipers 400 m away would fall through |
+| Scope control | The lock-on control, while the rifle is held | lock-on means nothing at 300 m, and the touch HUD already has the button; no new binding to learn |
+| The rifle's owner | The mode hands it over (`PlayerFirearm.granted`) | the story save stays exactly as it was |
+| `Firearm.MAX_RANGE` | 45 m to 450 m | it is documented as the longest reach of any firearm. The co-op host's range check and damage cap (2 × the strongest gun: 48 to 124) loosen with it. Co-op does not run Rojan until Stage 4, which will check each gun on its own terms |
+| Soldier body | The story mode's ranger body, retinted olive (Peshmerga) or dark earth (militia), with the real rifle | no realistic CC0 soldier model exists on GitHub (`ASSETS.md`); the body is one function (`RojanKit.dress`), so a real model drops in without touching the AI |
+| Sandbags | Squashed spheres in staggered courses with one box collider | no CC0 sandbag scan was found; one function (`RojanKit.sandbag_wall`) |

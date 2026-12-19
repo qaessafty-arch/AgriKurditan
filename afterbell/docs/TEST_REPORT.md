@@ -269,6 +269,51 @@ is the point of this phase. An earlier run with one warp per 6 s refused
 one of them and failed the box-throw checks on both sides; the budget of
 3 fixed that.
 
+## The Rojan map, Stage 2: soldiers (2026-12-19)
+
+Status: **TESTED**. Nobody has played it yet.
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time | 517 tests, 0 failed |
+| Co-op smoke, run 1 | client 0 failed; host 4 failed (a thrown box, the cache, the client's pegasus flight: timing checks in the story mode, not touched by this stage) |
+| Co-op smoke, runs 2 and 3 | host and client: 0 failed (see below) |
+
+New tests: `test_zz_rojan_soldiers` (12).
+- Every squad is manned, each soldier stands on the ground of its own
+  side, and sandbag posts are built.
+- Each bot level is tougher, steadier, quicker and sees further than the
+  one below; the high pass holds Elite fighters.
+- Sight stops at a ridge.
+- An Elite militia rifleman 35 m away fights, fires at and hurts a player
+  in the open.
+- A sniper 180 m away glints while it aims, fires, and hits a player who
+  keeps still.
+- The rifle is Rojan's own, the save is untouched, the scope narrows the
+  view (under 25° from 60°), a scoped body shot at 200 m lands for 40 to
+  62 damage, a head shot does over 100 and drops the target, and the view
+  widens again.
+- The player's shot passes a Peshmerga ally by.
+- Soldiers beyond 480 m sleep; nearer ones are awake.
+- A downed player wakes at the base, in control.
+- Killing the last fighter at Sniper Ridge reports it cleared once, and
+  the objective's count drops.
+- The touch HUD shows the shoot and scope buttons.
+- The rifle is a gear record like any other, and `MAX_RANGE` covers it.
+
+Found and fixed while building:
+- A soldier's model faced south until its first step, so sleeping
+  soldiers looked the wrong way (seen in a screenshot). The model now
+  turns when it is placed.
+- The HUD laid out its buttons before Rojan armed the player, so the
+  shoot and scope buttons stayed hidden (`test_the_touch_hud_shows_the_rifle_buttons`).
+  `HUD.set_armed()` lays them out again.
+
+Seen in screenshots only, by me, not played: a soldier at its sandbag
+post; the player carrying the rifle; the scope's eyepiece on a crouched
+militia fighter; the outpost's squad from the slope below (they fired
+and hurt the player within a second).
+
 ## The Rojan map, Stage 1 (2026-12-19)
 
 Status: **TESTED**. Nobody has played it yet.

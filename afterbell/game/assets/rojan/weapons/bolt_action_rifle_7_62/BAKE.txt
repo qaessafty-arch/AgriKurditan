@@ -1,0 +1,1 @@
+bolt_action_rifle_7_62_game.res: 9989 triangles (from 19985 in the scan), 8 surfaces, size (1.230975, 0.204513, 0.066587) m
