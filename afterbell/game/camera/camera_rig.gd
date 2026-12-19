@@ -34,6 +34,12 @@ var _fov_kick := 0.0
 var _mouse_look := false
 var lock_target: Node3D               # set by the player's lock-on
 var _trauma := 0.0                    # camera shake, 0..1
+## Rifle scope (Rojan): 1 = no scope; above 1 divides the field of view,
+## slows look input by the same factor and pulls the camera to the
+## shoulder. Set by PlayerFirearm while scoped.
+var scope := 1.0
+var _scope_blend := 1.0
+const SCOPE_DISTANCE := 0.55
 ## Combat framing: with enemies close the camera eases back and widens so
 ## the player sees who is around them; exploring keeps the closer shot.
 const COMBAT_RANGE := 14.0
@@ -102,6 +108,7 @@ func _apply_framing(instant: bool) -> void:
 func add_look_drag(delta: Vector2) -> void:
 	var sens: float = Settings.get_value("controls/camera_sensitivity")
 	var inv := -1.0 if Settings.get_value("controls/invert_y") else 1.0
+	sens /= _scope_blend
 	yaw -= deg_to_rad(delta.x * LOOK_SPEED_TOUCH * sens)
 	pitch = clampf(pitch - delta.y * LOOK_SPEED_TOUCH * sens * inv, PITCH_MIN, PITCH_MAX)
 	_idle_look = 0.0
@@ -133,7 +140,7 @@ func _process(delta: float) -> void:
 		return
 	var stick := Input.get_vector(InputActions.LOOK_LEFT, InputActions.LOOK_RIGHT, InputActions.LOOK_UP, InputActions.LOOK_DOWN)
 	if stick.length() > 0.05:
-		var sens: float = Settings.get_value("controls/camera_sensitivity")
+		var sens: float = Settings.get_value("controls/camera_sensitivity") / _scope_blend
 		var inv := -1.0 if Settings.get_value("controls/invert_y") else 1.0
 		yaw -= deg_to_rad(stick.x * LOOK_SPEED_STICK * sens * delta)
 		pitch = clampf(pitch - stick.y * LOOK_SPEED_STICK * 0.6 * sens * inv * delta, PITCH_MIN, PITCH_MAX)
@@ -169,7 +176,9 @@ func _process(delta: float) -> void:
 		_combat_want = 1.0 if enemies_near() else 0.0
 	combat = move_toward(combat, _combat_want, delta * (1.5 if _combat_want > combat else 0.6))
 	var cs := smoothstep(0.0, 1.0, combat)
-	_distance = lerpf(_distance, float(_frame["distance"]) * size * lerpf(1.0, COMBAT_DISTANCE, cs), k)
+	_scope_blend = move_toward(_scope_blend, scope, delta * maxf(scope, 2.0) * 4.0)
+	var scoped := clampf((_scope_blend - 1.0) / 0.5, 0.0, 1.0)
+	_distance = lerpf(_distance, lerpf(float(_frame["distance"]) * size * lerpf(1.0, COMBAT_DISTANCE, cs), SCOPE_DISTANCE, scoped), maxf(k, scoped))
 	_height = lerpf(_height, float(_frame["height"]) * (1.0 + (size - 1.0) * 1.6), k)
 	_fov = lerpf(_fov, float(_frame["fov"]) + COMBAT_FOV * cs, k)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 30.0)
@@ -204,7 +213,7 @@ func _update_transform() -> void:
 	rotation = Vector3(deg_to_rad(pitch + float(_frame.get("pitch_bias", 0.0))), yaw, 0)
 	arm.spring_length = _distance
 	if camera:
-		camera.fov = _fov + _fov_kick
+		camera.fov = (_fov + _fov_kick) / _scope_blend
 		# slight over-the-shoulder offset in landscape
 		camera.position.x = 0.35 if not Screen.is_portrait() else 0.0
 		var shake := _trauma * _trauma

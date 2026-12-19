@@ -13,12 +13,21 @@ extends SceneTree
 ## between them into <asset>_game_<n>.res, one plant each, so a scatter
 ## does not plant them in lines.
 
-const KINDS := ["rocks", "plants", "structures"]
-const TARGET := {"rocks": 4000, "plants": 6000, "structures": 6000}
+## Weapons are held in the hand and seen close, so they keep more detail.
+## Pass `-- --only=weapons` (any kind) to bake one kind and leave the
+## others' files untouched.
+const KINDS := ["rocks", "plants", "structures", "weapons"]
+const TARGET := {"rocks": 4000, "plants": 6000, "structures": 6000, "weapons": 9000}
 
 
 func _init() -> void:
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.substr(7)
 	for kind: String in KINDS:
+		if only != "" and kind != only:
+			continue
 		var base := "res://assets/rojan/" + kind
 		for asset in DirAccess.get_directories_at(base):
 			for f in DirAccess.get_files_at(base + "/" + asset):

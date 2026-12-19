@@ -435,7 +435,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(InputActions.ITEM):
 		use_quick_item()
 	elif event.is_action_pressed(InputActions.LOCK):
-		combat.toggle_lock(view_direction())
+		if firearm.has_scope():
+			firearm.toggle_scope()   # a scoped rifle: lock-on aims through the scope
+		else:
+			combat.toggle_lock(view_direction())
 	elif event is InputEventMouseButton:
 		# A real mouse click attacks; clicks emulated from touch never do.
 		var mb := event as InputEventMouseButton

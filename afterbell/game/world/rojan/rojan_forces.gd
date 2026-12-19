@@ -1,0 +1,126 @@
+class_name RojanForces
+extends Node3D
+## Puts Rojan's soldiers in place (docs/ROJAN.md, Stage 2): the Varn
+## Militia's squads at their outpost, stronghold, ridge and pass, and the
+## Peshmerga at their base, checkpoint and village. Each squad's level
+## rises the deeper it sits in militia ground. Soldiers further than
+## ACTIVE metres from the focus sleep (no thinking, hidden), so the map's
+## fifty-odd soldiers cost only the ones near the player.
+##
+## Placement is seeded by the place, so the same map has the same posts.
+
+signal place_cleared(place: String)
+
+## place -> squads: [side, role, level, count, patrol (bool)]
+const SQUADS := {
+	"peshmerga_base": [["peshmerga", "rifleman", "regular", 4, false], ["peshmerga", "rifleman", "regular", 2, true]],
+	"valley_checkpoint": [["peshmerga", "rifleman", "regular", 3, false]],
+	"old_village": [["peshmerga", "rifleman", "recruit", 3, false]],
+	"militia_outpost": [["militia", "rifleman", "regular", 4, false], ["militia", "rifleman", "regular", 2, true]],
+	"sniper_ridge": [["militia", "sniper", "veteran", 2, false], ["militia", "rifleman", "veteran", 1, false]],
+	"militia_stronghold": [["militia", "rifleman", "veteran", 6, false], ["militia", "rifleman", "veteran", 3, true],
+		["militia", "sniper", "elite", 2, false]],
+	"high_pass": [["militia", "rifleman", "elite", 4, false], ["militia", "sniper", "elite", 1, false]],
+}
+const ACTIVE := 480.0
+const CHECK_EVERY := 0.5
+## Militia posts face where trouble comes from: the Peshmerga base.
+const FRONT := Vector2(-1300.0, 900.0)
+
+var terrain: RojanTerrain
+var focus: Node3D
+var soldiers: Array[RojanSoldier] = []
+var _check := 0.0
+var _cleared := {}
+
+
+func build(t: RojanTerrain) -> void:
+	terrain = t
+	RojanSoldier.terrain = t
+	for id: String in SQUADS:
+		_place_squads(id)
+
+
+func _place_squads(id: String) -> void:
+	var place: Dictionary = RojanTerrain.PLACES[id]
+	var c: Vector2 = place.at
+	var r: float = place.radius
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id)
+	var n := 0
+	for sq: Array in SQUADS[id]:
+		var side: String = sq[0]
+		var role: String = sq[1]
+		var level: String = sq[2]
+		var count: int = sq[3]
+		var walks: bool = sq[4]
+		var toward := (FRONT - c).normalized() if side == "militia" else (Vector2(720, -280) - c).normalized()
+		if toward.length() < 0.5:
+			toward = Vector2(0, 1)
+		for k in count:
+			n += 1
+			# posts spread over the half of the ring that faces the front
+			var ang := toward.angle() + rng.randf_range(-1.4, 1.4)
+			var dist := r * (0.9 if role == "sniper" else rng.randf_range(0.35, 0.75))
+			var p2 := c + Vector2.from_angle(ang) * dist
+			var at := Vector3(p2.x, terrain.height(p2.x, p2.y), p2.y)
+			var look := Vector3(toward.x, 0.0, toward.y).rotated(Vector3.UP, rng.randf_range(-0.5, 0.5))
+			var s := RojanSoldier.new()
+			s.setup(side, role, level, at, look, hash(id) + n)
+			s.place = id
+			if walks:
+				s.patrol = _route(c, r * 0.8, rng)
+			elif role == "sniper" or rng.randf() < 0.6:
+				_sandbags(at, look, rng.randi())
+			add_child(s)
+			s.died.connect(_on_died)
+			soldiers.append(s)
+
+
+## A loop of four points round the place.
+func _route(c: Vector2, r: float, rng: RandomNumberGenerator) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var start := rng.randf() * TAU
+	for i in 4:
+		var p := c + Vector2.from_angle(start + i * TAU / 4.0) * r * rng.randf_range(0.7, 1.0)
+		out.append(Vector3(p.x, terrain.height(p.x, p.y), p.y))
+	return out
+
+
+func _sandbags(at: Vector3, look: Vector3, seed_value: int) -> void:
+	var w := RojanKit.sandbag_wall(2.6, seed_value)
+	var front := at + look.normalized() * 1.1
+	front.y = terrain.height(front.x, front.z) - 0.05
+	w.position = front
+	w.rotation.y = atan2(look.x, look.z)
+	add_child(w)
+
+
+func alive(side: String, place := "") -> int:
+	var n := 0
+	for s in soldiers:
+		if is_instance_valid(s) and s.is_alive() and s.side == side and (place == "" or s.place == place):
+			n += 1
+	return n
+
+
+func _on_died(s: RojanSoldier) -> void:
+	if s.side == "militia" and not _cleared.has(s.place) and alive("militia", s.place) == 0:
+		_cleared[s.place] = true
+		place_cleared.emit(s.place)
+
+
+func _process(delta: float) -> void:
+	_check -= delta
+	if _check > 0.0 or focus == null:
+		return
+	_check = CHECK_EVERY
+	var f := focus.global_position
+	for s in soldiers:
+		if not is_instance_valid(s):
+			continue
+		var near := Vector2(s.global_position.x - f.x, s.global_position.z - f.z).length() < ACTIVE
+		var mode := Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
+		if s.process_mode != mode:
+			s.process_mode = mode
+			s.visible = near

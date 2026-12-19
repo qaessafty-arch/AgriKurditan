@@ -5,6 +5,15 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Rojan, Stage 2: soldiers**. Varn Militia squads hold the
+  outpost, the ridge, the stronghold and the high pass. Snipers on the
+  ridge and in the stronghold aim slowly and their scope glints.
+  Peshmerga hold the base, the checkpoint and the village and fight the
+  militia on their own. Four bot levels (Recruit to Elite) rise the
+  deeper you go. The player carries a bolt-action rifle (Poly Haven, CC0)
+  with a 4× scope on the lock-on control, and head shots. Places report
+  when cleared, and a downed player wakes at the base. The soldiers'
+  bodies and the sandbags are placeholders (`ASSETS.md`).
 - 2026-12-19: **The Rojan map, Stage 1**: a new mode on the title screen
   (**Rojan**). One 4 × 4 km map of highlands and a river valley inside a
   ring of mountains, streamed in chunks. The ground, rocks and deadwood

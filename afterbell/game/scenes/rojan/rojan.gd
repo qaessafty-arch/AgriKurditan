@@ -8,7 +8,12 @@ extends Node3D
 ## Stage 1 (docs/ROJAN.md): the land itself, streamed in chunks, with
 ## photo-scanned rocks and plants, roads between the places, the Peshmerga
 ## Forward Base with a car, and a message when you cross into another
-## side's ground. Soldiers, snipers, animals and PvP come in later stages.
+## side's ground.
+##
+## Stage 2: soldiers (RojanForces): Varn Militia squads, snipers on the
+## ridge and in the stronghold, Peshmerga at their own posts, at four bot
+## levels; the player carries a scoped bolt-action rifle. Animals, hunting
+## and PvP come in later stages.
 ##
 ## The old mythology game is untouched and stays its own mode.
 
@@ -36,6 +41,9 @@ var side := ""
 var pause_menu: PauseMenu
 var _sun: DirectionalLight3D
 var _shot_camera: Camera3D       # screenshots: the streamers follow it
+var forces: RojanForces
+var scope_view: RojanScope
+var _down := false
 
 
 func _ready() -> void:
@@ -56,6 +64,11 @@ func _ready() -> void:
 	base_props.name = "BaseProps"
 	add_child(base_props)
 	_dress_base()
+
+	forces = RojanForces.new()
+	forces.name = "Forces"
+	add_child(forces)
+	forces.build(terrain)
 
 	player = Player.new()
 	player.name = "Player"
@@ -81,8 +94,22 @@ func _ready() -> void:
 	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
 	hud.combat_overlay.camera = rig.camera
 	hud.bind_titan(player.titan)
-	hud.objective_label.text = "Explore Rojan. Varn Militia ground lies to the north-east."
+	_update_objective()
 	player.respawned.connect(func() -> void: rig.snap())
+	# the rifle is Rojan's own: it is handed over here, not through the
+	# campaign's gear flags, so the story save is untouched
+	player.firearm.equip("rifle")
+	player.firearm.granted = true
+	hud.set_armed(true, true)
+	scope_view = RojanScope.new()
+	scope_view.firearm = player.firearm
+	add_child(scope_view)
+	player.combat.downed.connect(_on_player_downed)
+	forces.place_cleared.connect(func(id: String) -> void:
+		hud.toast("%s cleared" % RojanTerrain.PLACES[id].name, 3.0)
+		_update_objective())
+	for s0 in forces.soldiers:
+		s0.died.connect(func(_s: RojanSoldier) -> void: _update_objective())
 	Events.pause_requested.connect(_toggle_pause)
 
 	_park_car(start)
@@ -103,6 +130,7 @@ func _process(_delta: float) -> void:
 	var mover: Node3D = player.vehicle if player.vehicle else player
 	chunks.focus = _shot_camera if _shot_camera else mover
 	scatter.focus = chunks.focus
+	forces.focus = chunks.focus
 	var p := Vector2(mover.global_position.x, mover.global_position.z)
 	var s := terrain.side_at(p)
 	if s != side:
@@ -206,6 +234,38 @@ func _park_car(start: Vector3) -> void:
 	car.global_transform = Transform3D(Basis.IDENTITY, p)
 
 
+func _update_objective() -> void:
+	var left := forces.alive("militia")
+	if left == 0:
+		hud.objective_label.text = "Rojan is quiet. The Varn Militia are gone."
+	else:
+		hud.objective_label.text = "Varn Militia ground lies to the north-east: %d fighters left. Lock-on (Tab) works the rifle's scope." % left
+
+
+## Down: a moment on the ground, then back on your feet at the base.
+func _on_player_downed() -> void:
+	if _down:
+		return
+	_down = true
+	player.input_enabled = false
+	player.firearm.set_scoped(false)
+	hud.release_all()
+	hud.toast("You are carried back to the Forward Base", 2.5)
+	await get_tree().create_timer(2.2, true, false, true).timeout
+	var at := terrain.place_point(SPAWN) + Vector3(0, 0, 18.0)
+	at.y = terrain.height(at.x, at.z) + 0.3
+	chunks.build_all_now(at)
+	scatter.build_all_now(at)
+	player.global_position = at
+	player.velocity = Vector3.ZERO
+	player.last_safe_position = at
+	player.stats.heal_full()
+	player.revive()
+	rig.snap()
+	player.input_enabled = true
+	_down = false
+
+
 func _toggle_pause() -> void:
 	if pause_menu:
 		pause_menu.queue_free()
@@ -223,6 +283,7 @@ func _toggle_pause() -> void:
 
 # --------------------------------------------------------------------------
 # screenshot hooks: --at=x,z  --yaw=deg  --pitch=deg  --place=id  --drive
+#   --soldier=N  --side_view  --scope
 
 func shot_setup(args: Dictionary) -> void:
 	var p := Vector2(player.global_position.x, player.global_position.z)
@@ -263,6 +324,28 @@ func shot_setup(args: Dictionary) -> void:
 		var c2 := Vector2(cam.global_position.x, cam.global_position.z)
 		chunks.build_all_now(terrain.ground(c2))
 		scatter.build_all_now(terrain.ground(c2))
+	if args.has("soldier") or args.has("side_view"):
+		# a close look: --soldier=N (one of forces.soldiers) or --side_view
+		# (the player from the right, for the rifle in hand)
+		var who: Node3D = player
+		var fwd := player.facing
+		if args.has("soldier"):
+			var sd := forces.soldiers[int(args["soldier"])]
+			sd.set_physics_process(false)
+			who = sd
+			fwd = sd.facing
+		var right := fwd.cross(Vector3.UP).normalized()
+		var eye := who.global_position + (fwd * 3.2 if args.has("soldier") else right * 2.4 + fwd * 0.6) + Vector3.UP * 1.4
+		var cam2 := Camera3D.new()
+		add_child(cam2)
+		cam2.global_position = eye
+		cam2.look_at(who.global_position + Vector3.UP * 1.1)
+		cam2.current = true
+		_shot_camera = cam2
+		chunks.build_all_now(terrain.ground(Vector2(eye.x, eye.z)))
+		scatter.build_all_now(terrain.ground(Vector2(eye.x, eye.z)))
+	if args.has("scope"):
+		player.firearm.set_scoped(true)
 	if args.has("drive"):
 		player.teleport_to(car.global_transform * Vector3(-2.0, 0, -0.2))
 		await get_tree().physics_frame

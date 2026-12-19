@@ -12,9 +12,16 @@ const KINDS := {
 	"sidearm": {"name": "Sidearm", "damage": 24.0, "interval": 0.3, "magazine": 8, "reload": 1.6,
 		"range": 45.0, "falloff": 18.0, "min_damage": 0.45, "spread": 0.8, "kick": 2.5,
 		"max_kick": 9.0, "recover": 5.0, "stagger": 0.25, "knockback": 1.5},
+	# Rojan (docs/ROJAN.md, Stage 2): a bolt-action rifle with a 4x scope.
+	# Scoped, the spread is `scoped_spread`; a head shot does `head` times
+	# the damage. Model: Poly Haven's bolt_action_rifle_7_62 (CC0).
+	"rifle": {"name": "Rifle", "damage": 62.0, "interval": 1.25, "magazine": 5, "reload": 3.2,
+		"range": 450.0, "falloff": 140.0, "min_damage": 0.75, "spread": 2.2, "kick": 4.0,
+		"max_kick": 8.0, "recover": 6.0, "stagger": 0.5, "knockback": 3.0,
+		"scope": 4.0, "scoped_spread": 0.04, "head": 2.5, "heard": 260.0},
 }
 ## The longest reach of any firearm (the co-op host's range check).
-const MAX_RANGE := 45.0
+const MAX_RANGE := 450.0
 ## The shortest interval of any firearm (the co-op host's rate check).
 const MIN_INTERVAL := 0.3
 
@@ -32,6 +39,11 @@ func _init(p_id := "sidearm") -> void:
 
 func def() -> Dictionary:
 	return KINDS[id]
+
+
+## The scope's zoom (1 = none).
+func scope_zoom() -> float:
+	return float(def().get("scope", 1.0))
 
 
 func magazine() -> int:
@@ -54,12 +66,13 @@ func step(delta: float) -> void:
 
 ## Fires if it can: spends a round and returns the spread for this shot in
 ## degrees, or -1.0 when it cannot fire. An empty magazine starts a reload.
-func trigger() -> float:
+func trigger(scoped := false) -> float:
 	if not can_fire():
 		if ammo <= 0 and reloading <= 0.0:
 			start_reload()
 		return -1.0
-	var spread := float(def().spread) + kick
+	var base := float(def().get("scoped_spread", def().spread)) if scoped else float(def().spread)
+	var spread := base + (kick * 0.25 if scoped else kick)
 	ammo -= 1
 	cooldown = float(def().interval)
 	kick = minf(float(def().max_kick), kick + float(def().kick))
@@ -86,6 +99,13 @@ func damage_at(d: float) -> float:
 		return full
 	var t := (d - float(k.falloff)) / (float(k.range) - float(k.falloff))
 	return lerpf(full, full * float(k.min_damage), t)
+
+
+## How far the point `at` lies from the ray from `from` along `dir` (the
+## distance from the ray's start if `at` is behind it).
+static func ray_distance(from: Vector3, dir: Vector3, at: Vector3) -> float:
+	var along := maxf(0.0, (at - from).dot(dir.normalized()))
+	return (from + dir.normalized() * along).distance_to(at)
 
 
 ## `dir` turned by a random angle up to `spread_deg` inside a cone.
