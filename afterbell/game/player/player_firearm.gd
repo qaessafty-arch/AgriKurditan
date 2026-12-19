@@ -143,7 +143,7 @@ func shoot() -> Dictionary:
 	Events.haptic_requested.emit("light")
 	player.animator.play_upper(&"Pistol_Shoot", 1.6)
 	_alert_enemies(player.global_position)
-	for s: Node in get_tree().get_nodes_in_group(&"rojan_soldier"):
+	for s: Node in get_tree().get_nodes_in_group(&"rojan_ears"):
 		s.call(&"heard_shot", player, muzzle, float(gun.def().get("heard", GUNSHOT_HEARD)))
 	fired.emit(out.get("target"), float(out.get("damage", 0.0)))
 	return out

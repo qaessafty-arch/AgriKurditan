@@ -1,0 +1,1 @@
+wooden_axe_game.res: 3348 triangles (from 3348 in the scan), 1 surfaces, size (0.047165, 0.630335, 0.214346) m

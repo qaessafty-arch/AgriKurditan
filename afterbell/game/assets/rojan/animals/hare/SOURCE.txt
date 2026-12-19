@@ -1,0 +1,11 @@
+Rabbit
+by Čestmír Dammer (www.kelgar.org), posted on OpenGameArt by Snabisch
+https://opengameart.org/content/rabbit-0
+Licence: CC0 1.0 (public domain dedication). Taken from the CC0 collection https://github.com/oosawak/cc0-monsters (its catalog.json lists this model as CC0, from the page above; the GLB is that repo's Blender conversion, and the textures come from its copy of the original FBX archive).
+
+Used for: Rojan wildlife: hares on the open ground (Stage 3)
+Low-poly game model, not a realistic scan: a placeholder until a realistic CC0 animal is found (see ASSETS.md, gaps).
+Files:
+  hare.glb  sha256 5b3223699927507bf8fe13f3602098a9d21fdf4e2d6a406d34dedade111187c2
+  hare-fur.png  sha256 81bbbddae95938a74bd873491588475a469895f1045e78a0da83ca85b3985c25
+  hare-skin.png  sha256 96f367bce29f79d1e0ae037440d85c3fd87b7bd003e711964581fe65a04229b0

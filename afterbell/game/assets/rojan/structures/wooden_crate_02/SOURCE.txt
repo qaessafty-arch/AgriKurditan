@@ -1,0 +1,12 @@
+Wooden Crate 02
+by James Ray Cock, Jurita Burger
+https://polyhaven.com/a/wooden_crate_02
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-models-containers-and-storage (its LICENSE checked: CC0 1.0).
+Used for: hunting lodge: crates (Stage 3)
+Resolution: 1k
+Files:
+  textures/wooden_crate_02_arm_1k.jpg  sha256 a76af97005a66fe8c7cdcabf20174f06813e6a6d5cd9502157c93a57f3c89d5a  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_02/wooden_crate_02_arm_1k.jpg
+  textures/wooden_crate_02_diff_1k.jpg  sha256 a6e57123110d2899af9493c22b1918174f1c96c707e7126ac67738d98ee10c07  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_02/wooden_crate_02_diff_1k.jpg
+  textures/wooden_crate_02_nor_gl_1k.jpg  sha256 59342f730c9f336950f796ef5e4c3b8c794ce5adbd54d98a2ecb679a7e4ae5e8  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_02/wooden_crate_02_nor_gl_1k.jpg
+  wooden_crate_02.bin  sha256 e68e272641f704e5241e4108894f0b97363d511944db8b991a48787d0160ea5e  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_crate_02/wooden_crate_02.bin
+  wooden_crate_02_1k.gltf  sha256 e90985d317664668988cb95ce707784c94ab0ccc6d13c980ca789fa69a5cf7b6  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_crate_02/wooden_crate_02_1k.gltf

@@ -214,6 +214,7 @@ func test_every_asset_has_a_source_and_a_cc0_licence() -> void:
 			assert_true(FileAccess.file_exists(src), "%s has SOURCE.txt" % asset)
 			var text := FileAccess.get_file_as_string(src)
 			assert_true(text.contains("CC0 1.0"), "%s is CC0" % asset)
-			assert_true(text.contains("polyhaven.com/a/" + asset), "%s names its page" % asset)
+			var page := "opengameart.org/content/" if kind == "animals" else "polyhaven.com/a/" + asset
+			assert_true(text.contains(page), "%s names its page" % asset)
 			n += 1
 	assert_true(n >= 20, "the assets are all accounted for (%d)" % n)

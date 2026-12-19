@@ -1,0 +1,272 @@
+class_name RojanWildlife
+extends Node3D
+## Rojan's animals and its hunting (docs/ROJAN.md, Stage 3): deer herds
+## (a stag and three does), hares on the open ground, two wolf packs and
+## eagles circling overhead, kept away from the soldiers' places; and the
+## Hunting Lodge, where a hunter hands in what they have taken.
+##
+## The tally lives here for the session only: Rojan is a separate mode and
+## the story save is not touched. Animals further than ACTIVE metres from
+## the focus sleep (no thinking, hidden), like the soldiers.
+##
+## Placement is seeded, so the same map has the same herds.
+
+signal tally_changed
+
+const HERDS := 7               ## a stag and three does each
+const HARES := 20
+const PACKS := 2               ## of three wolves
+const EAGLES := 3
+const ACTIVE := 480.0
+const CHECK_EVERY := 0.5
+const AWAY := 230.0            ## from every soldiers' place
+const NEAR_LODGE := 650.0      ## the first herds and hares graze within this of the lodge
+const LODGE := "hunting_lodge"
+## The lodge's props: model, offset from the centre (x, z), turn in degrees.
+const LODGE_PROPS := [
+	["wooden_picnic_table", Vector2(0, 0), 15.0],
+	["wooden_lantern_01", Vector2(0.4, -0.3), 0.0, 0.75],
+	["wooden_barrels_01", Vector2(-7.5, 3.0), 70.0],
+	["wooden_crate_02", Vector2(4.5, 3.5), -20.0],
+	["wooden_crate_02", Vector2(5.2, 4.9), 40.0],
+	["wooden_axe", Vector2(-3.0, -4.0), 0.0],
+]
+const PLURAL := {"stag": "stags", "doe": "does", "hare": "hares", "wolf": "wolves"}
+const EAGLE_COLORS := {"Wings": Color(0.27, 0.16, 0.1), "Head": Color(0.94, 0.93, 0.9),
+	"Beak": Color(0.96, 0.72, 0.18), "Claws": Color(0.93, 0.7, 0.2)}
+
+var terrain: RojanTerrain
+var focus: Node3D
+var animals: Array[RojanAnimal] = []
+var eagles: Array[Node3D] = []
+var carried := {}               ## species -> count on the hunter now
+var delivered := {}             ## species -> count handed in at the lodge
+var lodge: Interactable
+var lodge_props: Node3D
+var _check := 0.0
+var _eagle_t := 0.0
+
+
+func build(t: RojanTerrain) -> void:
+	terrain = t
+	RojanAnimal.terrain = t
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("rojan_wildlife")
+	var lodge_at: Vector2 = RojanTerrain.PLACES[LODGE].at
+	for i in HERDS:
+		var c := _open_spot(rng, lodge_at if i < 3 else Vector2.INF)
+		var id := "herd_%d" % i
+		_add("stag", c, rng, id)
+		for k in 3:
+			_add("doe", c + Vector2(rng.randf_range(-9, 9), rng.randf_range(-9, 9)), rng, id)
+	for i in HARES:
+		_add("hare", _open_spot(rng, lodge_at if i < 8 else Vector2.INF), rng, "")
+	for i in PACKS:
+		var c := _open_spot(rng, Vector2.INF)
+		for k in 3:
+			_add("wolf", c + Vector2(rng.randf_range(-5, 5), rng.randf_range(-5, 5)), rng, "pack_%d" % i)
+	for i in EAGLES:
+		_add_eagle(_open_spot(rng, Vector2.INF), rng)
+	_build_lodge()
+
+
+## A grazing spot: away from the soldiers' places and the river, on
+## ground gentle enough to stand on; near `near` when given.
+func _open_spot(rng: RandomNumberGenerator, near: Vector2) -> Vector2:
+	var best := Vector2.ZERO
+	for attempt in 200:
+		var p: Vector2
+		if near != Vector2.INF:
+			p = near + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(60.0, NEAR_LODGE)
+		else:
+			p = Vector2(rng.randf_range(-1700, 1700), rng.randf_range(-1700, 1700))
+		best = p
+		if _ok(p):
+			return p
+	return best
+
+
+func _ok(p: Vector2) -> bool:
+	if p.length() > RojanAnimal.MAP_EDGE - 100.0:
+		return false
+	for id: String in RojanTerrain.PLACES:
+		var away := 40.0 if id == LODGE else AWAY
+		if p.distance_to(RojanTerrain.PLACES[id].at) < float(RojanTerrain.PLACES[id].radius) + away:
+			return false
+	if terrain.river_distance(p) < 25.0:
+		return false
+	var dx := terrain.height(p.x + 4.0, p.y) - terrain.height(p.x - 4.0, p.y)
+	var dz := terrain.height(p.x, p.y + 4.0) - terrain.height(p.x, p.y - 4.0)
+	return Vector2(dx, dz).length() < 4.0   # under about 27 degrees
+
+
+func _add(sp: String, p: Vector2, rng: RandomNumberGenerator, herd: String) -> RojanAnimal:
+	var a := RojanAnimal.new()
+	a.setup(sp, Vector3(p.x, terrain.height(p.x, p.y), p.y), rng.randi(), herd)
+	add_child(a)
+	a.taken.connect(_on_taken)
+	animals.append(a)
+	return a
+
+
+## An eagle circling high over open ground, for life overhead; it is not
+## game (out of reach of a rifle at that height in practice) and has no
+## senses.
+func _add_eagle(p: Vector2, rng: RandomNumberGenerator) -> void:
+	var e := Node3D.new()
+	e.name = "Eagle_%d" % eagles.size()
+	var m := (load("res://assets/creatures/Eagle.fbx") as PackedScene).instantiate() as Node3D
+	m.scale = Vector3.ONE * 0.22
+	e.add_child(m)
+	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		mi.visibility_range_end = 600.0
+		for i in mi.mesh.get_surface_count():
+			var src := mi.get_active_material(i)
+			var mat := (src.duplicate() if src is StandardMaterial3D else StandardMaterial3D.new()) as StandardMaterial3D
+			var mn := src.resource_name if src else ""
+			if EAGLE_COLORS.has(mn):
+				mat.albedo_color = EAGLE_COLORS[mn]
+			mat.roughness = 0.85
+			mi.set_surface_override_material(i, mat)
+	var aps := m.find_children("*", "AnimationPlayer", true, false)
+	if not aps.is_empty():
+		var ap := aps[0] as AnimationPlayer
+		for n: String in ap.get_animation_list():
+			if n.ends_with("Flying"):
+				ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+				ap.play(n)
+				ap.speed_scale = 0.6
+	e.set_meta(&"centre", Vector3(p.x, terrain.height(p.x, p.y) + rng.randf_range(55.0, 80.0), p.y))
+	e.set_meta(&"radius", rng.randf_range(40.0, 70.0))
+	e.set_meta(&"phase", rng.randf() * TAU)
+	add_child(e)
+	eagles.append(e)
+	_place_eagle(e, 0.0)
+
+
+func _place_eagle(e: Node3D, t: float) -> void:
+	var c: Vector3 = e.get_meta(&"centre")
+	var r: float = e.get_meta(&"radius")
+	var a: float = float(e.get_meta(&"phase")) + t * 9.0 / r   # about 9 m/s round the ring
+	e.position = c + Vector3(cos(a) * r, sin(t * 0.3) * 3.0, sin(a) * r)
+	var along := Vector3(-sin(a), 0.0, cos(a))
+	e.rotation = Vector3(0.0, atan2(along.x, along.z), -0.25)   # banked into the turn
+
+
+# --- the hunting lodge --------------------------------------------------
+
+func _build_lodge() -> void:
+	var c: Vector3 = terrain.place_point(LODGE)
+	lodge_props = Node3D.new()
+	lodge_props.name = "Lodge"
+	add_child(lodge_props)
+	var table_top := 0.0
+	for pr: Array in LODGE_PROPS:
+		var asset: String = pr[0]
+		var off: Vector2 = pr[1]
+		var mesh: Mesh = load("res://assets/rojan/structures/%s/%s_game.res" % [asset, asset])
+		var mi := MeshInstance3D.new()
+		mi.name = asset
+		mi.mesh = mesh
+		var p := c + Vector3(off.x, 0.0, off.y)
+		p.y = terrain.height(p.x, p.z)
+		if pr.size() > 3:
+			p.y += table_top   # set on the table
+		mi.position = p
+		mi.rotation.y = deg_to_rad(float(pr[2]))
+		mi.visibility_range_end = 450.0
+		lodge_props.add_child(mi)
+		if asset == "wooden_picnic_table":
+			table_top = mesh.get_aabb().end.y
+			_solid(mi, mesh)
+		elif asset in ["wooden_barrels_01", "wooden_crate_02"]:
+			_solid(mi, mesh)
+	lodge = Interactable.create("Hand in game", 3.2, 2.0)
+	lodge.name = "HandIn"
+	lodge.position = c
+	lodge.interacted.connect(func(_p: Node) -> void: hand_in())
+	add_child(lodge)
+
+
+## A box collider the size of a prop, so the player cannot walk through it.
+func _solid(mi: MeshInstance3D, mesh: Mesh) -> void:
+	var box := mesh.get_aabb()
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = box.size
+	cs.shape = shape
+	cs.position = box.get_center()
+	body.add_child(cs)
+	mi.add_child(body)
+
+
+func carried_count() -> int:
+	var n := 0
+	for k: String in carried:
+		n += int(carried[k])
+	return n
+
+
+func delivered_count() -> int:
+	var n := 0
+	for k: String in delivered:
+		n += int(delivered[k])
+	return n
+
+
+## Hands everything carried in at the lodge; returns how many.
+func hand_in() -> int:
+	var n := carried_count()
+	for k: String in carried:
+		delivered[k] = int(delivered.get(k, 0)) + int(carried[k])
+	carried.clear()
+	tally_changed.emit()
+	return n
+
+
+func _on_taken(a: RojanAnimal, _by: Node3D) -> void:
+	carried[a.species] = int(carried.get(a.species, 0)) + 1
+	animals.erase(a)
+	tally_changed.emit()
+
+
+func alive(sp := "") -> int:
+	var n := 0
+	for a in animals:
+		if is_instance_valid(a) and a.is_alive() and (sp == "" or a.species == sp):
+			n += 1
+	return n
+
+
+## A line for the HUD: what the hunter carries and has handed in.
+func summary() -> String:
+	var parts: Array[String] = []
+	for sp: String in ["stag", "doe", "hare", "wolf"]:
+		var c := int(carried.get(sp, 0))
+		if c > 0:
+			parts.append("%d %s" % [c, PLURAL[sp] if c > 1 else str(RojanAnimal.SPECIES[sp].name).to_lower()])
+	var carry := ("carrying " + ", ".join(parts)) if not parts.is_empty() else "carrying nothing"
+	return "Hunt: %s; %d handed in at the lodge." % [carry, delivered_count()]
+
+
+func _process(delta: float) -> void:
+	_eagle_t += delta
+	for e in eagles:
+		if e.visible:
+			_place_eagle(e, _eagle_t)
+	_check -= delta
+	if _check > 0.0 or focus == null:
+		return
+	_check = CHECK_EVERY
+	var f := focus.global_position
+	for a in animals:
+		if not is_instance_valid(a):
+			continue
+		var near := Vector2(a.global_position.x - f.x, a.global_position.z - f.z).length() < ACTIVE
+		var mode := Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
+		if a.process_mode != mode:
+			a.process_mode = mode
+			a.visible = near
+	for e in eagles:
+		e.visible = Vector2(e.position.x - f.x, e.position.z - f.z).length() < 900.0

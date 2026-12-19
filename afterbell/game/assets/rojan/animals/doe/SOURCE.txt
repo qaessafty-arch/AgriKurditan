@@ -1,0 +1,11 @@
+Deer Female
+by Čestmír Dammer (www.kelgar.org), posted on OpenGameArt by Snabisch
+https://opengameart.org/content/deer-female
+Licence: CC0 1.0 (public domain dedication). Taken from the CC0 collection https://github.com/oosawak/cc0-monsters (its catalog.json lists this model as CC0, from the page above; the GLB is that repo's Blender conversion, and the textures come from its copy of the original FBX archive).
+
+Used for: Rojan wildlife: does in the deer herds (Stage 3)
+Low-poly game model, not a realistic scan: a placeholder until a realistic CC0 animal is found (see ASSETS.md, gaps).
+Files:
+  doe.glb  sha256 319ca6fe467fc9f9f32bb52a855369c3237331c40a82904f7bc0f06cb46ec5ab
+  doe-body.png  sha256 097921cbd1cdfe5877c8677918b4b8feea72ecef557869e2c6243f97fae7037e
+  doe-head.png  sha256 1a52cbc6a2d97854b96c7bc16170063516cdf578d1b3a0c4c04245869ed5a965

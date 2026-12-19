@@ -1,0 +1,18 @@
+Wooden Barrels 01
+by James Ray Cock
+https://polyhaven.com/a/wooden_barrels_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-models-containers-and-storage (its LICENSE checked: CC0 1.0).
+Used for: hunting lodge: barrels (Stage 3)
+Resolution: 1k
+Files:
+  textures/wooden_barrels_01_barrel01_arm_1k.jpg  sha256 35e34115f7657cadce27422730e936418a30e23397fb5c126591dff711acbf4b  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel01_arm_1k.jpg
+  textures/wooden_barrels_01_barrel01_diff_1k.jpg  sha256 639e616e8d69acaadbf69725bb3d13f07a28fdff6c6b15e1d7f0574336564c72  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel01_diff_1k.jpg
+  textures/wooden_barrels_01_barrel01_nor_gl_1k.jpg  sha256 3dfa658b4a38a711887c9e4a492a319b20e2a821e4e08435368f98fe0c78a1b8  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel01_nor_gl_1k.jpg
+  textures/wooden_barrels_01_barrel02_arm_1k.jpg  sha256 970de5e9f682d4ac2a2098c88dafc1e5a6c27cf1dbe31eb7ed3f8bc2a92eb58f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel02_arm_1k.jpg
+  textures/wooden_barrels_01_barrel02_diff_1k.jpg  sha256 c75f506a0c31093d4d3d425d4c979f49fce2dc99a8e6caefb50809fcf329845e  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel02_diff_1k.jpg
+  textures/wooden_barrels_01_barrel02_nor_gl_1k.jpg  sha256 57c3d5682f299c97270228e3ec08f6c982fb2c2696ec30a74d0edbfe067235dd  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel02_nor_gl_1k.jpg
+  textures/wooden_barrels_01_pieces_arm_1k.jpg  sha256 785b59a19add1951bcd54d7607c18fcafa5a09068349ac437640d495b45a62fd  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_pieces_arm_1k.jpg
+  textures/wooden_barrels_01_pieces_diff_1k.jpg  sha256 399134703c974ad4c8bc71107d513e8c89f5ca09f9b6175dc02e2e607b75c43d  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_pieces_diff_1k.jpg
+  textures/wooden_barrels_01_pieces_nor_gl_1k.jpg  sha256 3be77f6310507c9c37414809ba31c39c89621e8bde916893bd676d54a5ceade2  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_pieces_nor_gl_1k.jpg
+  wooden_barrels_01.bin  sha256 7de8294b07ecb6bd57ea3542760fa45bbefc296a47dd044723eb599ffc56084f  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_barrels_01/wooden_barrels_01.bin
+  wooden_barrels_01_1k.gltf  sha256 ff785e2150198c4cdb3cc74e532b02ce9574d6a7fc3606f5801fcbf68e3136af  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_barrels_01/wooden_barrels_01_1k.gltf

@@ -269,6 +269,46 @@ is the point of this phase. An earlier run with one warp per 6 s refused
 one of them and failed the box-throw checks on both sides; the budget of
 3 fixed that.
 
+## The Rojan map, Stage 3: animals and hunting (2026-12-19)
+
+Status: **TESTED**. Nobody has played it yet.
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time | 526 tests, 0 failed |
+| Co-op smoke (two processes) | host and client: 0 failed |
+
+New tests: `test_zz_rojan_animals` (9).
+- Every herd, hare, pack and eagle is placed. Each animal stands on the
+  ground, more than 150 m from every soldiers' place, with game near the
+  lodge.
+- A doe sees a hunter standing 70 m off but not crouching there, and
+  sees a crouching one at 35 m.
+- A rifle shot sends a whole herd 130 m away running, away from the shot.
+- Through the scope, a round 0.45 m beside a hare misses; on it, the
+  hare drops and can be taken.
+- A doe grazed for 20 damage bleeds, runs, leaves at least five blood
+  marks and drops within half a minute.
+- A stag is taken (the HUD says "carrying 1 stag") and handed in at the
+  lodge (the HUD counts it); the story save is untouched; the lodge has
+  its five props.
+- A wolf 25 m off chases and bites the player.
+- Animals beyond 480 m sleep; nearer ones are awake.
+- One shot is heard by a soldier and a hare alike.
+
+Changed: `test_every_asset_has_a_source_and_a_cc0_licence` accepts an
+OpenGameArt page for the animals (Poly Haven's for the rest).
+
+Found and fixed while building:
+- The doe read pink and the stag cream under the map's sun, and the wolf
+  blue-grey (seen in screenshots). Their colours are now set per species.
+- The first herd test placed the herd 216 m away, beyond where the shot
+  is heard (208 m); the herd was moved to 130 m. The test was wrong, not
+  the game.
+
+Seen in screenshots only, by me, not played: a stag with does, a doe, a
+hare, a wolf pack, and the lodge's table, barrels and crates.
+
 ## The Rojan map, Stage 2: soldiers (2026-12-19)
 
 Status: **TESTED**. Nobody has played it yet.

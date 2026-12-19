@@ -1,0 +1,1 @@
+wooden_crate_02_game.res: 5176 triangles (from 5176 in the scan), 2 surfaces, size (0.529101, 0.463955, 1.166326) m

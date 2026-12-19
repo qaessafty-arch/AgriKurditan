@@ -42,6 +42,7 @@ var pause_menu: PauseMenu
 var _sun: DirectionalLight3D
 var _shot_camera: Camera3D       # screenshots: the streamers follow it
 var forces: RojanForces
+var wildlife: RojanWildlife
 var scope_view: RojanScope
 var _down := false
 
@@ -69,6 +70,11 @@ func _ready() -> void:
 	forces.name = "Forces"
 	add_child(forces)
 	forces.build(terrain)
+
+	wildlife = RojanWildlife.new()
+	wildlife.name = "Wildlife"
+	add_child(wildlife)
+	wildlife.build(terrain)
 
 	player = Player.new()
 	player.name = "Player"
@@ -110,6 +116,12 @@ func _ready() -> void:
 		_update_objective())
 	for s0 in forces.soldiers:
 		s0.died.connect(func(_s: RojanSoldier) -> void: _update_objective())
+	wildlife.tally_changed.connect(_update_objective)
+	wildlife.lodge.interacted.connect(func(_p: Node) -> void:
+		hud.toast("Handed in. %d head of game at the lodge." % wildlife.delivered_count(), 3.0))
+	for a in wildlife.animals:
+		a.taken.connect(func(an: RojanAnimal, _by: Node3D) -> void:
+			hud.toast("Took the %s. Hand it in at the Hunting Lodge." % an.display_name().to_lower(), 2.6))
 	Events.pause_requested.connect(_toggle_pause)
 
 	_park_car(start)
@@ -131,6 +143,7 @@ func _process(_delta: float) -> void:
 	chunks.focus = _shot_camera if _shot_camera else mover
 	scatter.focus = chunks.focus
 	forces.focus = chunks.focus
+	wildlife.focus = chunks.focus
 	var p := Vector2(mover.global_position.x, mover.global_position.z)
 	var s := terrain.side_at(p)
 	if s != side:
@@ -236,10 +249,10 @@ func _park_car(start: Vector3) -> void:
 
 func _update_objective() -> void:
 	var left := forces.alive("militia")
-	if left == 0:
-		hud.objective_label.text = "Rojan is quiet. The Varn Militia are gone."
-	else:
-		hud.objective_label.text = "Varn Militia ground lies to the north-east: %d fighters left. Lock-on (Tab) works the rifle's scope." % left
+	var war := "Rojan is quiet. The Varn Militia are gone." if left == 0 else \
+			"Varn Militia ground lies to the north-east: %d fighters left. Lock-on (Tab) works the rifle's scope." % left
+	var hunt := wildlife.summary() if wildlife else ""
+	hud.objective_label.text = war + ("\n" + hunt if hunt != "" else "")
 
 
 ## Down: a moment on the ground, then back on your feet at the base.
@@ -283,7 +296,7 @@ func _toggle_pause() -> void:
 
 # --------------------------------------------------------------------------
 # screenshot hooks: --at=x,z  --yaw=deg  --pitch=deg  --place=id  --drive
-#   --soldier=N  --side_view  --scope
+#   --soldier=N  --side_view  --scope  --animal=species[,n]
 
 func shot_setup(args: Dictionary) -> void:
 	var p := Vector2(player.global_position.x, player.global_position.z)
@@ -344,6 +357,26 @@ func shot_setup(args: Dictionary) -> void:
 		_shot_camera = cam2
 		chunks.build_all_now(terrain.ground(Vector2(eye.x, eye.z)))
 		scatter.build_all_now(terrain.ground(Vector2(eye.x, eye.z)))
+	if args.has("animal"):
+		# a close look at an animal: --animal=species[,n] (e.g. stag,2)
+		var spec: PackedStringArray = (args["animal"] as String).split(",")
+		var pick := wildlife.animals.filter(func(a: RojanAnimal) -> bool: return a.species == spec[0])
+		var an := pick[int(spec[1]) if spec.size() > 1 else 0] as RojanAnimal
+		an.set_physics_process(false)
+		var side := an.facing.cross(Vector3.UP).normalized()
+		var span := 1.6 if an.species == "hare" else 5.5
+		var eye2 := an.global_position + side * span + an.facing * span * 0.45
+		eye2.y = terrain.height(eye2.x, eye2.z) + (0.5 if an.species == "hare" else 1.5)
+		var cam3 := Camera3D.new()
+		add_child(cam3)
+		cam3.global_position = eye2
+		cam3.look_at(an.aim_point())
+		cam3.current = true
+		_shot_camera = cam3
+		hud.visible = false
+		chunks.build_all_now(terrain.ground(Vector2(eye2.x, eye2.z)))
+		scatter.build_all_now(terrain.ground(Vector2(eye2.x, eye2.z)))
+		wildlife.focus = cam3
 	if args.has("scope"):
 		player.firearm.set_scoped(true)
 	if args.has("drive"):

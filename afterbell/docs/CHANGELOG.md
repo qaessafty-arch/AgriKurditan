@@ -5,6 +5,15 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Rojan, Stage 3: animals and hunting**. Seven deer herds
+  (a stag and three does), twenty hares, two wolf packs and circling
+  eagles live away from the soldiers. Deer and hares look up at a hunter
+  in view, bolt as a herd, and run from gunshots; crouching halves how
+  far they see you. A wounded animal bleeds a trail and drops. Take what
+  you shoot and hand it in at the Hunting Lodge (a table, barrels, crates
+  and a lantern from Poly Haven); the HUD keeps the count. Wolves chase
+  and bite a hunter who comes close. The deer and hare are low-poly CC0
+  models, kept as placeholders (`ASSETS.md`).
 - 2026-12-19: **Rojan, Stage 2: soldiers**. Varn Militia squads hold the
   outpost, the ridge, the stronghold and the high pass. Snipers on the
   ridge and in the stronghold aim slowly and their scope glints.

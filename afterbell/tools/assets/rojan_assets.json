@@ -133,6 +133,36 @@
       "asset": "covered_car",
       "kind": "structures",
       "use": "parked car under a cover, set dressing"
+    },
+    {
+      "repo": "polyhaven-models-furniture",
+      "asset": "wooden_picnic_table",
+      "kind": "structures",
+      "use": "hunting lodge: the table game is handed in at (Stage 3)"
+    },
+    {
+      "repo": "polyhaven-models-containers-and-storage",
+      "asset": "wooden_barrels_01",
+      "kind": "structures",
+      "use": "hunting lodge: barrels (Stage 3)"
+    },
+    {
+      "repo": "polyhaven-models-containers-and-storage",
+      "asset": "wooden_crate_02",
+      "kind": "structures",
+      "use": "hunting lodge: crates (Stage 3)"
+    },
+    {
+      "repo": "polyhaven-models-lighting",
+      "asset": "wooden_lantern_01",
+      "kind": "structures",
+      "use": "hunting lodge: lantern on the table (Stage 3)"
+    },
+    {
+      "repo": "polyhaven-models-tools-and-equipment",
+      "asset": "wooden_axe",
+      "kind": "structures",
+      "use": "hunting lodge: axe in the chopping block (Stage 3)"
     }
   ],
   "rejected": [

@@ -70,8 +70,31 @@ Haven's file list, both addresses in `SOURCE.txt`).
 | Dead Tree Trunk | Rob Tuytel | polyhaven-models-nature | scatter: fallen trunks |
 | Modular Chainlink Fence | Amal Kumar, James Ray Cock | polyhaven-models-architecture | the base fence |
 | Covered Car | MP | polyhaven-models-vehicles-and-transport | set dressing at the base |
-| Bolt Action Rifle 7.62 | Mateusz Sadek | polyhaven-models-weapons | fetched for the sniper rifle (Stage 2); not yet used |
+| Bolt Action Rifle 7.62 | Mateusz Sadek | polyhaven-models-weapons | the player's rifle (Stage 2) |
+| Wooden Picnic Table | Ulan Cabanilla | polyhaven-models-furniture | the Hunting Lodge's table (Stage 3) |
+| Wooden Barrels 01 | James Ray Cock | polyhaven-models-containers-and-storage | the Hunting Lodge (Stage 3) |
+| Wooden Crate 02 | James Ray Cock, Jurita Burger | polyhaven-models-containers-and-storage | the Hunting Lodge (Stage 3) |
+| Wooden Lantern 01 | James Ray Cock | polyhaven-models-lighting | the Hunting Lodge's table (Stage 3) |
+| Wooden Axe | Ulan Cabanilla | polyhaven-models-tools-and-equipment | the Hunting Lodge (Stage 3) |
 | Service Pistol | Mateusz Sadek | polyhaven-models-weapons | fetched for the sidearm (Stage 2); not yet used |
+
+Animals (`game/assets/rojan/animals`, Stage 3), the only assets here
+not from Poly Haven:
+
+| Asset | Author | Source | Used for |
+|---|---|---|---|
+| Deer Female | Čestmír Dammer (kelgar.org) | opengameart.org/content/deer-female, via github.com/oosawak/cc0-monsters | does |
+| Old Deer Male | Čestmír Dammer | opengameart.org/content/old-deer-male, via the same repo | stags |
+| Rabbit | Čestmír Dammer | opengameart.org/content/rabbit-0, via the same repo | hares |
+
+Licence: CC0. The repository's `catalog.json` lists each as CC0 with its
+OpenGameArt page; the doe's and rabbit's own archives carry a
+`License.txt` saying CC0 (copied beside each model). The stag's archive
+has none, so its CC0 rests on the catalogue alone. OpenGameArt itself
+cannot be reached from the build machine, so the pages were not opened.
+Each folder's `SOURCE.txt` has the SHA-256 of every file. These are
+low-poly game models, kept as placeholders. The sheep from the same
+repository was rejected (stray geometry).
 
 Rejected: `fir_tree_01` (465 MB of geometry at 1k) and
 `pine_sapling_medium` (256 MB). Both are film-quality scans, far beyond
@@ -83,7 +106,8 @@ a phone.
 |---|---|---|
 | Game-ready realistic trees (oak, pine, poplar, walnut) | None | Poly Haven's trees are film scans (see Rejected). No game-ready realistic CC0 tree set was found on GitHub |
 | Soldiers: Peshmerga and militia, with uniforms and gear | Placeholder: the story mode's ranger body, retinted by side, carrying the real rifle (`RojanKit.dress`) | No realistic CC0 human or soldier models on GitHub. The player is still the stylised hero |
-| Realistic wildlife (goat, boar, wolf, birds) | None realistic | Only the stylised Quaternius wolf and eagle exist (story mode) |
+| Realistic wildlife (deer, hare, goat, boar, wolf, birds) | Placeholders: low-poly CC0 deer and hare (Čestmír Dammer), the story's Quaternius wolf and eagle; no goats or boar | No realistic (scanned or high-detail) CC0 animals found on GitHub |
+| The Hunting Lodge building | None: a table, barrels, crates, lantern and axe stand in the open | Stage 5, with the other buildings |
 | Military vehicles (pickup, Humvee-type) | None | The drivable car is modelled in code. No realistic CC0 military vehicle on GitHub |
 | Kurdish stone houses, base buildings, the stronghold | None | Can be modelled from Poly Haven stone and plaster textures (Stage 5) |
 | Dense near grass (a meadow seen blade by blade) | Partial: scanned grass clumps at about 1 per 10 m² near the player | Each scanned clump is ~1,000 triangles; a dense meadow needs a cheap grass-card or shader-grass system (Stage 5). The ground texture carries the meadow meanwhile |

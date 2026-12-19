@@ -15,21 +15,26 @@ extends SceneTree
 
 ## Weapons are held in the hand and seen close, so they keep more detail.
 ## Pass `-- --only=weapons` (any kind) to bake one kind and leave the
-## others' files untouched.
+## others' files untouched, and `--asset=a,b` to bake only those assets.
 const KINDS := ["rocks", "plants", "structures", "weapons"]
 const TARGET := {"rocks": 4000, "plants": 6000, "structures": 6000, "weapons": 9000}
 
 
 func _init() -> void:
 	var only := ""
+	var assets := PackedStringArray()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.substr(7)
+		elif a.begins_with("--asset="):
+			assets = a.substr(8).split(",", false)
 	for kind: String in KINDS:
 		if only != "" and kind != only:
 			continue
 		var base := "res://assets/rojan/" + kind
 		for asset in DirAccess.get_directories_at(base):
+			if not assets.is_empty() and not asset in assets:
+				continue
 			for f in DirAccess.get_files_at(base + "/" + asset):
 				if f.ends_with(".gltf"):
 					_bake(kind, base + "/" + asset, f)
