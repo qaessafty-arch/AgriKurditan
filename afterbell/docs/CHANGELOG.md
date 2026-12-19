@@ -5,6 +5,10 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Rojan, Stage 5b: dense grass**. Meadows round the player
+  are full of grass blades that lean in the wind and dry to straw on
+  slopes; none grows on roads, in places, by the river or inside
+  buildings.
 - 2026-12-19: **Rojan, Stage 4: co-op, PvP and PvE**. Pick Peshmerga or
   Varn Militia in the co-op menu; the host's **Enter Rojan** takes the
   session onto the map. Each side's soldiers fight the other side's

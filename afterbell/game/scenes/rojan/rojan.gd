@@ -35,6 +35,7 @@ const CAMERA_FAR := 6000.0
 var terrain: RojanTerrain
 var chunks: RojanChunks
 var scatter: RojanScatter
+var grass: RojanGrass
 var player: Player
 var rig: CameraRig
 var hud: HUD
@@ -88,6 +89,11 @@ func _ready() -> void:
 	scatter.keep_clear = settlements.clear
 	add_child(scatter)
 	scatter.build_all_now(start)
+
+	grass = RojanGrass.new().setup(terrain)
+	grass.keep_clear = settlements.clear
+	add_child(grass)
+	grass.build_all_now(start)
 
 	base_props = Node3D.new()
 	base_props.name = "BaseProps"
@@ -160,6 +166,7 @@ func _ready() -> void:
 	_park_car(start)
 	chunks.focus = player
 	scatter.focus = player
+	grass.focus = player
 	hud.toast("Rojan: %s" % RojanTerrain.PLACES[home()].name, 3.0)
 	_man_towers.call_deferred()
 	if Net.active():
@@ -192,6 +199,7 @@ func _process(_delta: float) -> void:
 	var mover: Node3D = player.vehicle if player.vehicle else player
 	chunks.focus = _shot_camera if _shot_camera else mover
 	scatter.focus = chunks.focus
+	grass.focus = chunks.focus
 	forces.focus = chunks.focus
 	wildlife.focus = chunks.focus
 	var p := Vector2(mover.global_position.x, mover.global_position.z)
@@ -327,6 +335,7 @@ func _on_player_downed() -> void:
 	at.y = terrain.height(at.x, at.z) + 0.3
 	chunks.build_all_now(at)
 	scatter.build_all_now(at)
+	grass.build_all_now(at)
 	player.global_position = at
 	player.velocity = Vector3.ZERO
 	player.last_safe_position = at
@@ -367,6 +376,7 @@ func shot_setup(args: Dictionary) -> void:
 	var g := terrain.ground(p)
 	chunks.build_all_now(g)
 	scatter.build_all_now(g)
+	grass.build_all_now(g)
 	player.teleport_to(g + Vector3.UP * (float(args.get("lift", "0.2"))))
 	if args.has("yaw"):
 		rig.yaw = deg_to_rad(float(args["yaw"]))
@@ -395,6 +405,7 @@ func shot_setup(args: Dictionary) -> void:
 		var c2 := Vector2(cam.global_position.x, cam.global_position.z)
 		chunks.build_all_now(terrain.ground(c2))
 		scatter.build_all_now(terrain.ground(c2))
+		grass.build_all_now(terrain.ground(c2))
 	if args.has("soldier") or args.has("side_view"):
 		# a close look: --soldier=N (one of forces.soldiers) or --side_view
 		# (the player from the right, for the rifle in hand)
@@ -415,6 +426,7 @@ func shot_setup(args: Dictionary) -> void:
 		_shot_camera = cam2
 		chunks.build_all_now(terrain.ground(Vector2(eye.x, eye.z)))
 		scatter.build_all_now(terrain.ground(Vector2(eye.x, eye.z)))
+		grass.build_all_now(terrain.ground(Vector2(eye.x, eye.z)))
 	if args.has("animal"):
 		# a close look at an animal: --animal=species[,n] (e.g. stag,2)
 		var spec: PackedStringArray = (args["animal"] as String).split(",")
@@ -434,6 +446,7 @@ func shot_setup(args: Dictionary) -> void:
 		hud.visible = false
 		chunks.build_all_now(terrain.ground(Vector2(eye2.x, eye2.z)))
 		scatter.build_all_now(terrain.ground(Vector2(eye2.x, eye2.z)))
+		grass.build_all_now(terrain.ground(Vector2(eye2.x, eye2.z)))
 		wildlife.focus = cam3
 	if args.has("scope"):
 		player.firearm.set_scoped(true)

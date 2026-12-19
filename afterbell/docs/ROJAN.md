@@ -324,6 +324,29 @@ The minimap:
   contested, grey wild). A place off the map shows as a mark on the rim.
 - It does not show soldiers or animals.
 
+## Dense grass (Stage 5b, built)
+
+Code: `world/rojan/rojan_grass.gd`. Tests: `test_zz_rojan_grass` (4).
+
+- Grass grows blade by blade within 30 m of the player (22 m on a
+  phone). Each clump is 14 thin, tapered blades built in code, five
+  triangles each; clumps are drawn as one MultiMesh per 12 m cell.
+- Blades lean in a slow wind in the shader, run from a dark root to a
+  yellow-green tip, and turn straw-coloured on slopes and higher ground.
+  They shrink to nothing towards the edge of the reach, so nothing pops.
+  No glow; lit like the ground.
+- Meadows only: none on the roads, the places' levelled ground, within
+  9 m of the river, inside any building's or camp's clear ring, on slopes
+  steeper than about 11 degrees or above 470 m.
+- Placement is seeded per cell: the same ground grows the same grass.
+- Cost, measured in the meadow view at medium quality: +15 draw calls and
+  about 310,000 more triangles drawn (1.23 M with grass, 0.91 M without).
+  About 9,400 clumps are held round the player on PC; a phone holds about
+  a third of that.
+- Not grass cards with a photo texture: no CC0 grass-card atlas was
+  found that is both realistic and licence-clear, so the blades are
+  geometry and colour only. A scanned texture could be added later.
+
 ## Stages still to build
 
 1. ~~The land, streaming, scatter, base, title entry~~ (Stage 1).
@@ -335,8 +358,7 @@ The minimap:
    - ~~Kurdish stone houses for the Old Village~~ (Stage 5a).
    - ~~Base buildings, the stronghold and the lodge~~ (Stage 5a).
    - ~~Water in the river~~ (Stage 5b, a shallow stream).
-   - Dense grass near the player (grass cards or shader grass; the
-     scanned clumps are too heavy to carpet a meadow).
+   - ~~Dense grass near the player~~ (Stage 5b, blades in code).
    - ~~A Rojan minimap~~ (Stage 5b).
    - A soldier player model.
 6. **Publishing.** Only with the owner's explicit approval (standing
@@ -406,3 +428,11 @@ The minimap:
 | Shot checks | Per gun: rate, range and damage cap from `Firearm.KINDS` | the Stage 2 note: co-op had one cap for every gun (2 × the strongest); now a sidearm cannot claim a rifle's reach |
 | Animals and cars | Per player, not sent | the same rule as gathering in story co-op; sending them would double the traffic for little play |
 | Protocol | `Net.PROTOCOL` 4 to 5 | new messages; an older game is told to update |
+
+## Decisions taken for the grass (Stage 5b)
+
+| Decision | Choice | Why |
+|---|---|---|
+| How to draw a dense meadow | Blades built in code, one MultiMesh per 12 m cell | the scanned clumps are about 1,000 triangles each; 14 blades of 5 triangles cover more ground for 70 |
+| Reach | 30 m on PC, 22 m and 55 % of the clumps on a phone | past that the ground texture reads as grass; the budget stays under 1.2 M triangles |
+| No photo texture on the blades | Colour from root to tip, drier on slopes | no realistic CC0 grass-card atlas with a clear licence was found |

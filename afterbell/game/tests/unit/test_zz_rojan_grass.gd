@@ -1,0 +1,107 @@
+extends TestCase
+## Rojan, Stage 5b (docs/ROJAN.md): dense grass grows round the player, in
+## blades, on meadows only. It keeps off the roads, the places' levelled
+## ground, the river and the buildings, stays inside its reach and budget,
+## grows the same way on the same ground and follows the player.
+
+var rj: Rojan
+
+
+func before_each() -> void:
+	Campaign.new_campaign()
+
+
+func after_each() -> void:
+	if is_instance_valid(rj):
+		rj.queue_free()
+	rj = null
+	get_tree().paused = false
+	await frames(2)
+
+
+func _load() -> void:
+	rj = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rj)
+	await physics_frames(10)
+
+
+## Every clump the grass holds, as world positions.
+func _clumps(g: RojanGrass) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for mi: MultiMeshInstance3D in g.cells.values():
+		if is_instance_valid(mi):
+			out.append_array(Array(mi.get_meta("roots", PackedVector3Array())))
+	return out
+
+
+func test_grass_grows_round_the_player() -> void:
+	await _load()
+	var g := rj.grass
+	assert_true(g != null, "the map has grass")
+	# the home base is levelled ground: stand on an open meadow
+	var meadow := rj.terrain.ground(Vector2(-600.0, 700.0))
+	rj.player.global_position = meadow
+	g.build_all_now(meadow)
+	var n := g.clump_count()
+	assert_true(n > 1500, "a meadow is full of clumps (got %d)" % n)
+	# budget: blades x triangles stays inside what a phone draws
+	var tris := g._mesh.get_faces().size() / 3
+	assert_true(n * tris < 1_200_000, "grass stays inside its triangle budget (%d)" % (n * tris))
+	var at := rj.player.global_position
+	for p: Vector3 in _clumps(g):
+		var d := Vector2(p.x, p.z).distance_to(Vector2(at.x, at.z))
+		if d > g._radius + RojanGrass.CELL * 1.5:
+			assert_true(false, "clump %.0f m out is past the grass's reach" % d)
+			return
+
+
+func test_grass_keeps_off_roads_places_river_and_buildings() -> void:
+	await _load()
+	var g := rj.grass
+	# grow a cell field at every place, so the checks see built ground
+	var bad := 0
+	var seen := 0
+	for id: String in RojanTerrain.PLACES:
+		g.build_all_now(rj.terrain.ground(RojanTerrain.PLACES[id].at))
+		for p: Vector3 in _clumps(g):
+			var q := Vector2(p.x, p.z)
+			seen += 1
+			if rj.terrain.road_distance(q) < RojanTerrain.ROAD_HALF + 1.0:
+				bad += 1
+			elif rj.terrain.place_at(q) != "":
+				bad += 1
+			elif rj.terrain.river_distance(q) < 8.0:
+				bad += 1
+			else:
+				for k: Array in rj.settlements.clear:
+					if q.distance_to(k[0]) < float(k[1]) - 0.01:
+						bad += 1
+						break
+	assert_true(seen > 0, "some grass grew round the places")
+	assert_eq(bad, 0, "no clump on a road, a place, the river or a building")
+
+
+func test_grass_grows_the_same_way_and_follows_the_player() -> void:
+	await _load()
+	var g := rj.grass
+	var c := Vector2i(floori(rj.player.global_position.x / RojanGrass.CELL), floori(rj.player.global_position.z / RojanGrass.CELL))
+	assert_true(g.cells.has(c), "the player's own cell has grass")
+	var first: int = (g.cells[c] as MultiMeshInstance3D).multimesh.instance_count
+	# walk far away: the old cells go, new ones grow
+	var far := rj.terrain.ground(Vector2(rj.player.global_position.x + 300.0, rj.player.global_position.z))
+	g.build_all_now(far)
+	assert_false(g.cells.has(c), "cells left behind are dropped")
+	var fc := Vector2i(floori(far.x / RojanGrass.CELL), floori(far.z / RojanGrass.CELL))
+	assert_true(g.cells.has(fc), "the new ground has its cells")
+	# come back: the same cell grows the same clumps
+	g.build_all_now(rj.player.global_position)
+	await frames(1)
+	assert_eq((g.cells[c] as MultiMeshInstance3D).multimesh.instance_count, first, "the same ground grows the same grass")
+
+
+func test_clump_mesh_is_blades() -> void:
+	var m := RojanGrass.clump_mesh(RojanGrass.BLADES, 7)
+	var tris := m.get_faces().size() / 3
+	assert_eq(tris, RojanGrass.BLADES * 5, "five triangles a blade")
+	var a := m.get_aabb()
+	assert_true(a.size.y > 0.3 and a.size.y < 1.0, "blades are knee-low (%.2f m)" % a.size.y)
