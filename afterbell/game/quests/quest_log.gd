@@ -30,7 +30,16 @@ func can_start(id: String) -> bool:
 	if q.is_empty() or states.has(id):
 		return false
 	var req: String = q.get("requires", "")
-	return req == "" or is_done(req)
+	if req != "" and not is_done(req):
+		return false
+	# Phase 4: a quest may ask for standing with a faction
+	# ("min_standing": {faction: value}).
+	var ms: Dictionary = q.get("min_standing", {})
+	if not ms.is_empty():
+		var c: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null(^"Campaign")
+		var flags: Dictionary = c.get(&"world").flags if c else {}
+		return Factions.meets(flags, ms)
+	return true
 
 
 func start(id: String) -> bool:

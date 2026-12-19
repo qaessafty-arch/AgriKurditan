@@ -888,6 +888,9 @@ func _reward(qid: String) -> void:
 	var r: Dictionary = QuestDB.rewards(qid, Campaign.quests.outcome(qid))
 	Campaign.add_xp(int(r.xp))
 	Campaign.inventory.essence += int(r.essence)
+	for fid: String in Factions.apply(Campaign.world.flags, QuestDB.standing_reward(qid, Campaign.quests.outcome(qid))).keys():
+		var st := Factions.standing(Campaign.world.flags, fid)
+		hud.toast("%s: %s (%d)" % [Factions.FACTIONS[fid].name, Factions.tier(st).capitalize(), st], 2.5)
 	if str(r.item) != "":
 		var it := ItemDB.roll(_loot_rng, int(data.chapter), false, "", str(r.item))
 		var stored := Campaign.loot(it)

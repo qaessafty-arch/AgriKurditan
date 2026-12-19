@@ -5,6 +5,13 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Phase 4, equipment, sidearm, factions**: equipment as one
+  record (slot, weight, behaviour, presentation); a sidearm with a
+  magazine, reload, recoil and range falloff, its own Shoot control and
+  co-op shots checked by the host (not yet given out in play); factions
+  with standing tiers; side quests raise the villagers' standing, and a
+  quest can require standing. New synthesised sounds: shot, reload, dry
+  click.
 - 2026-12-19: **Phase 7, host-checked movement**: in co-op the host caps
   how far a client may move per report (on foot, riding, one Blink),
   cuts anything further and counts it, takes a lagging player back after

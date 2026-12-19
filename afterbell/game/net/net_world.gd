@@ -197,6 +197,24 @@ func apply_remote_hit(peer: int, enemy_id: int, amount: float, kind: int, point:
 	e.take_hit(hit)
 
 
+## Host: a client's shot (Phase 4). Range and a clear line from where the
+## host believes the shooter is; then applied like a blow.
+func apply_remote_shot(peer: int, enemy_id: int, amount: float, point: Vector3) -> bool:
+	var e := _enemy(enemy_id)
+	var r: RemotePlayer = remotes.get(peer)
+	if e == null or not is_instance_valid(e) or not e.is_alive() or r == null:
+		return false
+	var from := r.global_position + Vector3.UP * PlayerFirearm.MUZZLE_HEIGHT
+	var to := e.global_position + Vector3.UP * 1.1
+	if from.distance_to(to) > Firearm.MAX_RANGE + 2.0:
+		return false
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	if not e.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+		return false   # a wall in the way: not a shot the host believes
+	apply_remote_hit(peer, enemy_id, amount, Hit.Kind.LIGHT, point, Firearm.MAX_RANGE + 2.0)
+	return true
+
+
 func _on_enemy_died_host(e: Enemy) -> void:
 	var helped: Dictionary = _hitters.get(e.net_id, {})
 	_hitters.erase(e.net_id)
@@ -266,7 +284,10 @@ func _enemy(id: int) -> Enemy:
 func _forward_hit(e: Enemy, hit: Hit) -> void:
 	if e.net_id == 0 or not e.is_alive():
 		return
-	Net.request_hit(e.net_id, hit.amount, hit.kind, hit.point)
+	if hit.ranged:
+		Net.request_shot(e.net_id, hit.amount, hit.point)
+	else:
+		Net.request_hit(e.net_id, hit.amount, hit.kind, hit.point)
 	Events.damage_number.emit(e.global_position + Vector3.UP * 1.8, hit.amount, hit.kind == Hit.Kind.HEAVY, Color(1, 0.9, 0.6))
 
 

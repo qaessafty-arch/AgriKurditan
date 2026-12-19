@@ -158,6 +158,33 @@ A storm was rendered over Greece (`tools/screenshot.sh ... --weather=storm`):
 grey sky, slanted rain, "Storm" on the clock label. The sky reads lighter
 than intended at midday; how it looks on a phone is not VERIFIED.
 
+## Phase 4: equipment, sidearm, factions
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time | 478 tests, 0 failed |
+| Co-op smoke (two processes) | host and client: 0 failed (the existing co-op paths still work) |
+
+New tests: `test_zz_gear_factions` (11): the firearm's magazine,
+interval, recoil, reload and falloff; spread stays in its cone and a shot
+takes the first target on its line; every piece of equipment has slot,
+weight, behaviour and presentation; the real Player cannot shoot without
+the sidearm, then hits the enemy ahead, spends a round and alerts it; a
+wall stops a shot; the sidearm empties, reloads and tells the HUD; the
+Shoot button has its own icon, is hideable and shows only once owned;
+faction standing, tiers, clamping and the fixed Hollow; side quests give
+standing and main quests none; gear and standing survive a save round
+trip; the host's shot limits.
+
+Found by the tests: recoil recovered faster than the gun fires, so rapid
+fire never lost accuracy (recovery lowered from 12 to 5 degrees a second).
+The first Shoot button positions shrank the 4:3 layout; positions were
+then chosen by a probe over every tested screen (above STRIKE in
+portrait, up and left of it in landscape).
+
+Not tested: co-op shots end to end (the smoke test does not fire), and
+the Shoot button has not been rendered or pressed on a phone.
+
 ## Phase 7: host-checked movement
 
 | Run | Result |

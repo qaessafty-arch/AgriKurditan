@@ -16,6 +16,9 @@ var point := Vector3.ZERO         # where to draw the impact
 ## ignores it.
 var status := {}
 var crit := false
+## A shot from a firearm (co-op: checked by the host for range and sight
+## rather than for melee reach).
+var ranged := false
 
 
 static func make(p_amount: float, p_kind: Kind, p_source: Node3D, p_knockback := Vector3.ZERO, p_stagger := 0.3) -> Hit:

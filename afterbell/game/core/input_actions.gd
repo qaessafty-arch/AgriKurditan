@@ -26,6 +26,7 @@ const GUARD := &"guard"
 const TITAN := &"titan"
 const ITEM := &"use_item"
 const CROUCH := &"crouch"
+const SHOOT := &"shoot"
 
 
 static func register() -> void:
@@ -51,6 +52,7 @@ static func register() -> void:
 	_add(TITAN, [KEY_Y, KEY_X], [JOY_BUTTON_DPAD_UP])   # hold 0.4 s
 	_add(ITEM, [KEY_H], [JOY_BUTTON_DPAD_LEFT])
 	_add(CROUCH, [KEY_Z], [JOY_BUTTON_DPAD_RIGHT])   # toggles
+	_add(SHOOT, [KEY_L, KEY_B], [JOY_BUTTON_BACK])   # the sidearm, once owned
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 

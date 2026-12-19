@@ -10,7 +10,7 @@ TESTED when automated tests pass.
 | 1 | Stabilisation (below) | approval | TESTED (see `TEST_REPORT.md`) |
 | 2 | Character and movement: crouch, vault, ragdolls (the paused Stage 6); male body, customisation slots and crawl wait for assets | 1; body assets | TESTED for crouch, vault and ragdolls (below); the rest BLOCKED on assets |
 | 3 | First detailed region (proposed: Old Settlements) | 1, 2; the identity decision; Kurdish architecture assets | not started |
-| 4 | Gameplay: equipment generalisation, firearms if approved, factions, missions | 3 | not started |
+| 4 | Gameplay: equipment generalisation, firearms if approved, factions, missions | 3 | TESTED for equipment records, the sidearm, factions and quest standing (below); Rojan's own factions, missions and the sidearm's place in play wait on Phase 3 |
 | 5 | World simulation: heavy rain, storm, wind; regional wildlife | 3 (done first: the weather needs no region) | TESTED for storms and wind (below); regional wildlife BLOCKED on assets |
 | 6 | Vehicles and progression | 4 | not started |
 | 7 | Multiplayer hardening: host-validated movement, shared missions, relay (needs a server) | 4 | TESTED for host-checked movement (below); shared missions wait on Phase 4's missions; relay BLOCKED (needs a server) |
@@ -89,6 +89,40 @@ none.
 6. **Blocked**: regional wildlife (goats, foxes, birds) needs CC0 animal
    models that are not in the project (`ASSET_REQUIREMENTS.md`).
 
+## Phase 4: equipment, sidearm, factions
+
+Done ahead of Phase 3 as systems; the content that uses them (Rojan's
+factions, missions, where the sidearm is found) waits on the region.
+
+1. **Equipment** (`campaign/equipment.gd`): every piece of equipment is
+   one kind of record (slot, weight, behaviour: melee or firearm,
+   presentation), a view over `Arsenal.WEAPONS` (unchanged) and
+   `Firearm.KINDS`. Gear other than blades is owned through a world flag
+   (`gear_<id>`), so the save format is unchanged.
+2. **Sidearm** (`combat/firearm.gd`, `player/player_firearm.gd`): 8 rounds,
+   one every 0.3 s, a 1.6 s reload, full damage to 18 m falling to 45% at
+   45 m. Each shot widens the spread (recoil) and it settles back. It aims
+   at the locked target, else the nearest enemy in a narrow cone (scaled
+   by the aim-assist setting), else straight ahead; walls stop shots. The
+   shot is loud: enemies within 30 m learn where you are. Uses the
+   library's `Pistol_Shoot` and `Pistol_Reload` clips, a plain box-built
+   gun in the left hand, a tracer and synthesised sounds
+   (`tools/audiogen/build_firearm.py`).
+   Controls: L or B, the gamepad's Back button, and a Shoot button on
+   touch (shown once owned; hideable). **Not yet given out in play**: no
+   quest or chest grants it; Phase 3's region will.
+3. **Co-op**: a client's shot goes to the host as `request_shot`; the host
+   checks the rate (4 a second), the damage ceiling, the range from where
+   it believes the shooter is (MoveGuard) and a clear line of sight.
+4. **Factions** (`campaign/factions.gd`): standing -100 to 100 in tiers
+   (hostile, wary, neutral, friendly, trusted), kept in world flags. Two
+   factions from the game as it is: the villagers, and the Hollow (fixed
+   hostile). Rojan's factions are added as data after the cultural review.
+5. **Missions**: the existing quest system gains standing. A side quest
+   gives its people +5 unless its data says otherwise; main quests give
+   none; a quest may require standing (`"min_standing"`). No existing
+   quest is gated, so nothing changes for a current save.
+
 ## Phase 7: host-checked movement
 
 The host no longer believes every position a client reports
@@ -131,6 +165,8 @@ were made on that basis. Each is reversible, and none deletes anything.
 | Pull requests | One PR per phase into `main`, merged once its tests pass | the owner asked for merging ("don't forget merging"); deploying is still theirs |
 | Assets | CC0, or original Sculta models | licences stay clean (`ASSET_REQUIREMENTS.md`) |
 | Cultural content | Every reference needs a recorded source and a fluent reviewer; unreviewed work is marked as a placeholder | the directive forbids presenting invented history as fact |
+| Firearm before the region | The sidearm is built and tested now, given out later | the systems need no region; the setting decides where it is found |
+| Phase 4 factions | Villagers and the Hollow, from the current game | Rojan's factions need sources and a reviewer |
 | Warp budget | 3 announced warps, one earned back every 6 s | one per 6 s refused a respawn right after fast travel in the co-op smoke test |
 | Test gate | Fixed frame time (`--fixed-fps 60`) by default, with `REALTIME=1` available | wall-clock runs varied with machine load and hid a real bug |
 

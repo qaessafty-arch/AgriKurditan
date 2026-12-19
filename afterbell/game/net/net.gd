@@ -559,6 +559,40 @@ func request_hit(enemy_id: int, amount: float, kind: int, point: Vector3) -> voi
 	_request_hit.rpc_id(1, enemy_id, amount, kind, point)
 
 
+## Client: asks the host to apply one of this player's shots (Phase 4).
+func request_shot(enemy_id: int, amount: float, point: Vector3) -> void:
+	_request_shot.rpc_id(1, enemy_id, amount, point)
+
+
+## Shots a second the host accepts from one peer: the fastest firearm's
+## rate, with room for timing.
+static func shots_per_second() -> int:
+	return ceili(1.0 / Firearm.MIN_INTERVAL) + 1
+
+
+@rpc("any_peer", "reliable")
+func _request_shot(enemy_id: int, amount: float, point: Vector3) -> void:
+	if not is_host() or world == null:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if not peers.has(id):
+		return
+	var p: Dictionary = peers[id]
+	var now := Time.get_ticks_msec()
+	if not p.has("shots"):
+		p.shots = []
+	var shots: Array = p.shots
+	while not shots.is_empty() and now - int(shots[0]) > 1000:
+		shots.pop_front()
+	if shots.size() >= shots_per_second():
+		return
+	shots.append(now)
+	var cap := 0.0
+	for k: String in Firearm.KINDS:
+		cap = maxf(cap, float(Firearm.KINDS[k].damage))
+	world.call(&"apply_remote_shot", id, enemy_id, clampf(amount, 0.0, cap * 2.0), point)
+
+
 ## The damage ceiling for one blow from a player of this level: generous
 ## enough for crits, charged heavies and gear, far below a cheat's 1e9.
 static func hit_cap(level: int, kind: int) -> float:

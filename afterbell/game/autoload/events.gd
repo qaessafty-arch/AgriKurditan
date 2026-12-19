@@ -28,4 +28,6 @@ signal area_discovered(region: String, area: String)   # area first seen, or shr
 signal mount_changed(phase: String, stamina: float, medium: String)   # "" = on foot
 ## The player crouched (true) or stood up (false).
 signal crouch_changed(on: bool)
+## The sidearm: rounds left, magazine size, reload progress left (1 to 0).
+signal firearm_changed(ammo: int, magazine: int, reload_frac: float)
 signal land_entered(region: String)   # walked over a border into another land (no reload)

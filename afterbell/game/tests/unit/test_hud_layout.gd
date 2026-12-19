@@ -2,7 +2,7 @@ extends TestCase
 ## Touch layouts in both orientations: inside the safe area, no overlap,
 ## big enough to hit, mirrored for left-handed play.
 
-const IDS := ["joystick", "attack", "guard", "jump", "blink", "dodge", "power", "power2", "ult", "interact", "lock", "sprint", "crouch", "titan", "pause"]
+const IDS := ["joystick", "attack", "guard", "jump", "blink", "dodge", "power", "power2", "ult", "interact", "lock", "sprint", "crouch", "shoot", "titan", "pause"]
 var hud: HUD
 
 
