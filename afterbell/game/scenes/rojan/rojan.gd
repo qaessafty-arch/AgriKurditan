@@ -1,0 +1,273 @@
+class_name Rojan
+extends Node3D
+## The Rojan map, a mode of its own (title screen: Rojan): one 4 x 4 km
+## stretch of mountain country with Peshmerga ground in the south-west, the
+## Varn Militia (fictional) in the mountains to the north-east, contested
+## ground between and hunting grounds to the south-east.
+##
+## Stage 1 (docs/ROJAN.md): the land itself, streamed in chunks, with
+## photo-scanned rocks and plants, roads between the places, the Peshmerga
+## Forward Base with a car, and a message when you cross into another
+## side's ground. Soldiers, snipers, animals and PvP come in later stages.
+##
+## The old mythology game is untouched and stays its own mode.
+
+const SCENE_PATH := "res://scenes/rojan/rojan.tscn"
+const TEX := "res://assets/rojan/textures/%s/%s_%s_1k.jpg"
+## shader layer -> Poly Haven texture
+const LAYERS := {
+	"meadow": "rocky_terrain_02", "dry": "sparse_grass", "high": "withered_grass",
+	"bare": "dry_ground_rocks", "cliff": "cliff_side", "snow": "snow_02", "road": "stony_dirt_path",
+}
+## layers read for colour only
+const COLOUR_ONLY := ["high", "snow"]
+const SPAWN := "peshmerga_base"
+const CAMERA_FAR := 6000.0
+
+var terrain: RojanTerrain
+var chunks: RojanChunks
+var scatter: RojanScatter
+var player: Player
+var rig: CameraRig
+var hud: HUD
+var car: Car
+var base_props: Node3D
+var side := ""
+var pause_menu: PauseMenu
+var _sun: DirectionalLight3D
+var _shot_camera: Camera3D       # screenshots: the streamers follow it
+
+
+func _ready() -> void:
+	ArtStyle.clear()
+	Weather.set_snow(0.0)
+	terrain = RojanTerrain.new()
+	_make_sky()
+
+	var start := terrain.place_point(SPAWN)
+	chunks = RojanChunks.new().setup(terrain, terrain_material(terrain))
+	add_child(chunks)
+	chunks.build_all_now(start)
+	scatter = RojanScatter.new().setup(terrain)
+	add_child(scatter)
+	scatter.build_all_now(start)
+
+	base_props = Node3D.new()
+	base_props.name = "BaseProps"
+	add_child(base_props)
+	_dress_base()
+
+	player = Player.new()
+	player.name = "Player"
+	player.add_to_group("player")
+	add_child(player)
+	var at := start + Vector3(0, 0.3, 18.0)
+	at.y = terrain.height(at.x, at.z) + 0.3
+	player.global_position = at
+	player.facing = Vector3(0, 0, -1)
+	player.last_safe_position = at
+
+	rig = CameraRig.new()
+	rig.name = "CameraRig"
+	add_child(rig)
+	rig.set_target(player)
+	rig.snap()
+	rig.camera.far = CAMERA_FAR
+
+	hud = HUD.new()
+	add_child(hud)
+	hud.look_drag.connect(rig.add_look_drag)
+	hud.pause_pressed.connect(_toggle_pause)
+	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
+	hud.combat_overlay.camera = rig.camera
+	hud.bind_titan(player.titan)
+	hud.objective_label.text = "Explore Rojan. Varn Militia ground lies to the north-east."
+	player.respawned.connect(func() -> void: rig.snap())
+	Events.pause_requested.connect(_toggle_pause)
+
+	_park_car(start)
+	chunks.focus = player
+	scatter.focus = player
+	hud.toast("Rojan: %s" % RojanTerrain.PLACES[SPAWN].name, 3.0)
+
+
+func _exit_tree() -> void:
+	if Events.pause_requested.is_connected(_toggle_pause):
+		Events.pause_requested.disconnect(_toggle_pause)
+
+
+func _process(_delta: float) -> void:
+	if player == null:
+		return
+	# the streamers follow whatever the player moves in
+	var mover: Node3D = player.vehicle if player.vehicle else player
+	chunks.focus = _shot_camera if _shot_camera else mover
+	scatter.focus = chunks.focus
+	var p := Vector2(mover.global_position.x, mover.global_position.z)
+	var s := terrain.side_at(p)
+	if s != side:
+		if side != "":
+			hud.toast("Entering %s" % RojanTerrain.SIDES[s].name, 2.4)
+		side = s
+	# never off the map: the walling peaks should stop you, this is the net
+	if mover.global_position.y < -50.0 or not terrain.inside(p):
+		if mover == player:
+			player.teleport_to(player.last_safe_position)
+
+
+## The ground's material: the six Poly Haven layers and the road mask.
+static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://world/rojan/rojan_terrain.gdshader")
+	for layer: String in LAYERS:
+		var asset: String = LAYERS[layer]
+		m.set_shader_parameter(layer + "_alb", load(TEX % [asset, asset, "diff"]))
+		if not layer in COLOUR_ONLY:
+			m.set_shader_parameter(layer + "_nor", load(TEX % [asset, asset, "nor_gl"]))
+	m.set_shader_parameter("road_mask", t.road_mask())
+	m.set_shader_parameter("map_size", RojanTerrain.SIZE)
+	return m
+
+
+func _make_sky() -> void:
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.36, 0.52, 0.74)
+	sky_mat.sky_horizon_color = Color(0.72, 0.76, 0.8)
+	sky_mat.ground_horizon_color = Color(0.62, 0.6, 0.56)
+	sky_mat.ground_bottom_color = Color(0.3, 0.28, 0.25)
+	sky_mat.sun_angle_max = 20.0
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.9
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.0
+	# distance haze: the far ranges fade blue-grey, as they do in the hills
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_light_color = Color(0.68, 0.72, 0.78)
+	env.fog_depth_begin = 500.0
+	env.fog_depth_end = 5200.0
+	env.fog_depth_curve = 1.6
+	env.fog_sky_affect = 0.25
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	_sun = DirectionalLight3D.new()
+	_sun.name = "Sun"
+	_sun.rotation_degrees = Vector3(-38.0, -32.0, 0.0)
+	_sun.light_color = Color(1.0, 0.95, 0.86)
+	_sun.light_energy = 1.25
+	_sun.shadow_enabled = Settings.get_value("graphics/quality") != "low"
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun.directional_shadow_max_distance = Settings.quality_value(60.0, 100.0, 150.0, 220.0)
+	_sun.shadow_bias = 0.04
+	_sun.shadow_normal_bias = 1.2
+	add_child(_sun)
+
+
+## The Peshmerga Forward Base for now: a chain-link fence along its open
+## side and two covered vehicles. Buildings wait for real assets (the gap
+## list in docs/ASSETS.md); nothing here pretends to be one.
+func _dress_base() -> void:
+	var c: Vector3 = terrain.place_point(SPAWN)
+	var fence: Mesh = load("res://assets/rojan/structures/modular_chainlink_fence/modular_chainlink_fence_game.res")
+	var span := fence.get_aabb().size.x
+	var half := 40.0
+	var n := int(ceil(half * 2.0 / span))
+	for side_z: float in [-half, half]:
+		for i in n:
+			var mi := MeshInstance3D.new()
+			mi.mesh = fence
+			var x := c.x - half + span * (i + 0.5)
+			mi.position = Vector3(x, terrain.height(x, c.z + side_z), c.z + side_z)
+			mi.visibility_range_end = 450.0
+			base_props.add_child(mi)
+	var cover: Mesh = load("res://assets/rojan/structures/covered_car/covered_car_game.res")
+	for off: Vector3 in [Vector3(-22, 0, -14), Vector3(-17, 0, -15)]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = cover
+		var p := c + off
+		mi.position = Vector3(p.x, terrain.height(p.x, p.z), p.z)
+		mi.rotation.y = deg_to_rad(8.0)
+		mi.visibility_range_end = 450.0
+		base_props.add_child(mi)
+
+
+func _park_car(start: Vector3) -> void:
+	car = Car.make()
+	add_child(car)
+	var p := start + Vector3(10.0, 0, 6.0)
+	p.y = terrain.height(p.x, p.z) + 0.6
+	car.global_transform = Transform3D(Basis.IDENTITY, p)
+
+
+func _toggle_pause() -> void:
+	if pause_menu:
+		pause_menu.queue_free()
+		pause_menu = null
+		get_tree().paused = false
+		return
+	hud.release_all()
+	pause_menu = PauseMenu.new()
+	add_child(pause_menu)
+	pause_menu.resume_requested.connect(_toggle_pause)
+	pause_menu.quit_requested.connect(func() -> void:
+		get_tree().paused = false
+		SceneLoader.go(TitleScreen.SCENE_PATH))
+
+
+# --------------------------------------------------------------------------
+# screenshot hooks: --at=x,z  --yaw=deg  --pitch=deg  --place=id  --drive
+
+func shot_setup(args: Dictionary) -> void:
+	var p := Vector2(player.global_position.x, player.global_position.z)
+	if args.has("place"):
+		var c: Vector2 = RojanTerrain.PLACES[str(args.place)].at
+		p = c + Vector2(0, float(RojanTerrain.PLACES[str(args.place)].radius) + 12.0)
+	if args.has("at"):
+		var a: PackedStringArray = (args["at"] as String).split(",")
+		p = Vector2(float(a[0]), float(a[1]))
+	var g := terrain.ground(p)
+	chunks.build_all_now(g)
+	scatter.build_all_now(g)
+	player.teleport_to(g + Vector3.UP * (float(args.get("lift", "0.2"))))
+	if args.has("yaw"):
+		rig.yaw = deg_to_rad(float(args["yaw"]))
+		var fa := rig.yaw
+		player.facing = Vector3(-sin(fa), 0, -cos(fa))
+	if args.has("pitch"):
+		rig.pitch = float(args["pitch"])
+	if args.has("lift"):
+		player.set_physics_process(false)   # hold an aerial view still
+	rig.snap()
+	if args.has("cam"):
+		# a free camera: --cam=x,up,z (up: metres above the ground there)
+		# --look=x,z[,up] (looks at the ground there)
+		var cp: PackedStringArray = (args["cam"] as String).split(",")
+		var cam := Camera3D.new()
+		cam.far = CAMERA_FAR
+		add_child(cam)
+		var cx := float(cp[0])
+		var cz := float(cp[2])
+		cam.global_position = Vector3(cx, terrain.height(cx, cz) + float(cp[1]), cz)
+		var lp: PackedStringArray = (args.get("look", "0,0") as String).split(",")
+		cam.look_at(terrain.ground(Vector2(float(lp[0]), float(lp[1]))) + Vector3.UP * (float(lp[2]) if lp.size() > 2 else 0.0))
+		cam.current = true
+		_shot_camera = cam
+		hud.visible = false
+		var c2 := Vector2(cam.global_position.x, cam.global_position.z)
+		chunks.build_all_now(terrain.ground(c2))
+		scatter.build_all_now(terrain.ground(c2))
+	if args.has("drive"):
+		player.teleport_to(car.global_transform * Vector3(-2.0, 0, -0.2))
+		await get_tree().physics_frame
+		player.enter_vehicle(car)
+		player.move_override = Vector2(0, -1)
+		for i in 120:
+			await get_tree().physics_frame
+			rig.yaw = atan2(car.global_basis.z.x, car.global_basis.z.z)

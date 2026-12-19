@@ -1,0 +1,14 @@
+Shrub 04
+by Rico Cilliers
+https://polyhaven.com/a/shrub_04
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-models-nature-5 (its LICENSE checked: CC0 1.0).
+Used for: scatter: hillside bushes
+Resolution: 1k
+Files:
+  shrub_04.bin  sha256 cb442c39682e54cc63f912aa78ab17a03566f947a61adbbbaaa6473166744f01  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_04/shrub_04.bin
+  shrub_04_1k.gltf  sha256 782832cbc57e96686b78c6ef9df6234c25f564f78421c8ed4bd42c3631f5aeae  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_04/shrub_04_1k.gltf
+  textures/shrub_04_arm_1k.jpg  sha256 d1085df021928b29b0f38dde7e58e9a2e304c4e8d838e390b37cf57f8aa492e8  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_04/shrub_04_arm_1k.jpg
+  textures/shrub_04_diff_1k.jpg  sha256 0b0fa0a474753d13f3093858cea79d0de05da1e6a0c5d6e181cd351080980b6c  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_04/shrub_04_diff_1k.jpg
+  textures/shrub_04_nor_gl_1k.jpg  sha256 200d791e0474495bfc876ba1c289dade669c6a5b124647c55bc840a875f6b51c  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_04/shrub_04_nor_gl_1k.jpg
+  textures/shrub_04_diff_1k.png  md5 d5346901a01e78deb990c0770b644118  from https://dl.polyhaven.org/file/ph-assets/Models/png/1k/shrub_04/shrub_04_diff_1k.png (the colour map as PNG)
+    alpha channel from https://dl.polyhaven.org/file/ph-assets/Models/png/1k/shrub_04/shrub_04_alpha_1k.png  md5 c899653f9884941bdb2ada187809f4c8 (Poly Haven's Alpha map)

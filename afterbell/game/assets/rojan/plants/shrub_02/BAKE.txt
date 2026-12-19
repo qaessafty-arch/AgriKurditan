@@ -1,0 +1,1 @@
+shrub_02: 10414 triangles (from 27254 in the scan) split into 4 plants (shrub_02_game_<n>.res)

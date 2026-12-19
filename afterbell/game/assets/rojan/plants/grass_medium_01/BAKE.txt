@@ -1,0 +1,1 @@
+grass_medium_01: 10599 triangles (from 24730 in the scan) split into 11 plants (grass_medium_01_game_<n>.res)

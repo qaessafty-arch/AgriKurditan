@@ -1,0 +1,150 @@
+{
+  "_note": "Poly Haven assets (CC0) for the Rojan map, fetched from the zuujis-cc0 GitHub mirrors by fetch_rojan.py. 'res' is the texture resolution taken; 'use' says what the game does with it.",
+  "textures": [
+    {
+      "repo": "polyhaven-textures-ground-and-terrain-5",
+      "asset": "sparse_grass",
+      "use": "terrain: brown, sparse grass in patches"
+    },
+    {
+      "repo": "polyhaven-textures-ground-and-terrain-5",
+      "asset": "withered_grass",
+      "use": "terrain: withered grass on the high pastures"
+    },
+    {
+      "repo": "polyhaven-textures-ground-and-terrain-5",
+      "asset": "snow_02",
+      "use": "terrain: snow on the high peaks"
+    },
+    {
+      "repo": "polyhaven-textures-ground-and-terrain-5",
+      "asset": "stony_dirt_path",
+      "use": "terrain: dirt roads and tracks"
+    },
+    {
+      "repo": "polyhaven-textures-ground-and-terrain-4",
+      "asset": "rocky_terrain_02",
+      "use": "terrain: green meadow with pebbles, the valleys"
+    },
+    {
+      "repo": "polyhaven-textures-ground-and-terrain-2",
+      "asset": "dry_ground_rocks",
+      "use": "terrain: stony dry ground on slopes"
+    },
+    {
+      "repo": "polyhaven-textures-stone",
+      "asset": "cliff_side",
+      "use": "terrain: cliffs"
+    }
+  ],
+  "models": [
+    {
+      "repo": "polyhaven-models-nature",
+      "asset": "boulder_01",
+      "kind": "rocks",
+      "use": "scatter: large boulders"
+    },
+    {
+      "repo": "polyhaven-models-nature-3",
+      "asset": "namaqualand_boulder_02",
+      "kind": "rocks",
+      "use": "scatter: boulders"
+    },
+    {
+      "repo": "polyhaven-models-nature-3",
+      "asset": "namaqualand_boulder_04",
+      "kind": "rocks",
+      "use": "scatter: boulders"
+    },
+    {
+      "repo": "polyhaven-models-nature-5",
+      "asset": "rock_07",
+      "kind": "rocks",
+      "use": "scatter: rocks"
+    },
+    {
+      "repo": "polyhaven-models-nature-5",
+      "asset": "rock_09",
+      "kind": "rocks",
+      "use": "scatter: rocks"
+    },
+    {
+      "repo": "polyhaven-models-nature-5",
+      "asset": "rock_face_01",
+      "kind": "rocks",
+      "use": "scatter: rock outcrops on slopes"
+    },
+    {
+      "repo": "polyhaven-models-nature-5",
+      "asset": "shrub_01",
+      "kind": "plants",
+      "use": "scatter: low herbs (seedlings under 40 cm)"
+    },
+    {
+      "repo": "polyhaven-models-nature-5",
+      "asset": "shrub_02",
+      "kind": "plants",
+      "use": "scatter: hillside bushes"
+    },
+    {
+      "repo": "polyhaven-models-nature-5",
+      "asset": "shrub_04",
+      "kind": "plants",
+      "use": "scatter: hillside bushes"
+    },
+    {
+      "repo": "polyhaven-models-nature-5",
+      "asset": "tree_stump_01",
+      "kind": "plants",
+      "use": "scatter: stumps"
+    },
+    {
+      "repo": "polyhaven-models-nature",
+      "asset": "dead_tree_trunk",
+      "kind": "plants",
+      "use": "scatter: dead trees"
+    },
+    {
+      "repo": "polyhaven-models-nature-2",
+      "asset": "grass_medium_01",
+      "kind": "plants",
+      "use": "scatter: grass clumps near the player"
+    },
+    {
+      "repo": "polyhaven-models-weapons",
+      "asset": "bolt_action_rifle_7_62",
+      "kind": "weapons",
+      "use": "sniper rifle (Rojan Stage 2)"
+    },
+    {
+      "repo": "polyhaven-models-weapons",
+      "asset": "service_pistol",
+      "kind": "weapons",
+      "use": "the sidearm, replacing the box-built gun (Rojan Stage 2)"
+    },
+    {
+      "repo": "polyhaven-models-architecture",
+      "asset": "modular_chainlink_fence",
+      "kind": "structures",
+      "use": "checkpoint and base fences"
+    },
+    {
+      "repo": "polyhaven-models-vehicles-and-transport",
+      "asset": "covered_car",
+      "kind": "structures",
+      "use": "parked car under a cover, set dressing"
+    }
+  ],
+  "rejected": [
+    {
+      "repo": "polyhaven-models-nature-2",
+      "asset": "fir_tree_01",
+      "why": "film-quality scan, 465 MB of geometry at 1k; far beyond a phone's budget"
+    },
+    {
+      "repo": "polyhaven-models-nature-3",
+      "asset": "pine_sapling_medium",
+      "why": "film-quality scan, 256 MB of geometry at 1k; far beyond a phone's budget"
+    }
+  ]
+}

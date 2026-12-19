@@ -1,0 +1,12 @@
+Boulder 01
+by Rico Cilliers
+https://polyhaven.com/a/boulder_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-models-nature (its LICENSE checked: CC0 1.0).
+Used for: scatter: large boulders
+Resolution: 1k
+Files:
+  boulder_01.bin  sha256 7f5b06503d62bd95bfe9c6b8a354a5cc8ff04a4d271a8cf87a3e3125db4232d7  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/boulder_01/boulder_01.bin
+  boulder_01_1k.gltf  sha256 51487934db898b4c24072780a451e34eca5c02e3ada24a62bbc600bbc4019e92  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/boulder_01/boulder_01_1k.gltf
+  textures/boulder_01_arm_1k.jpg  sha256 c57187c5746b6be913fa53846cb44ff78743e7ca5000f131c9627b99563c2b87  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_arm_1k.jpg
+  textures/boulder_01_diff_1k.jpg  sha256 c38f0e918f6dc16b8d386ba3cdd89805c78320c119a1ceec85856f82b09a65b8  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_diff_1k.jpg
+  textures/boulder_01_nor_gl_1k.jpg  sha256 0810cf6e89d89bb6eb065b4d2e2855288f5dcbd2c15c6e40ab90d462021b50aa  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_nor_gl_1k.jpg

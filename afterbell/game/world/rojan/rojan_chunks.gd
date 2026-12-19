@@ -1,0 +1,298 @@
+class_name RojanChunks
+extends Node3D
+## Streams the Rojan map's ground in CHUNK-metre squares (16 x 16 of them)
+## around a focus (the player, or the car they drive). Every chunk is
+## always drawn, so the far mountains stay on the horizon, but at a
+## spacing chosen by its distance in chunks from the focus:
+##
+##   ring 0-1: 4 m between vertices, with collision (HeightMapShape3D)
+##   ring 2:   8 m
+##   ring 3-4: 16 m
+##   further:  32 m
+##
+## A chunk's mesh is computed on a worker thread (WorkerThreadPool) and
+## put in place on the main thread, a few a frame, so walking never
+## stalls. Skirts hang from every chunk's edges to hide the cracks where
+## two spacings meet.
+##
+## Collision is ONE height map over the 3 x 3 chunks round the focus, on
+## the same 4 m grid as the near mesh, so the feet stand on what is drawn.
+## (A shape per chunk caught a walker on the seam between two shapes:
+## the physics engine sees each shape's border as an edge to bump into.)
+## It is rebuilt from the near chunks' heights once the focus has moved
+## into another chunk and all nine are at 4 m; until then the old one,
+## which still covers the focus, stays.
+
+signal chunk_ready(key: Vector2i, step: float)
+
+const CHUNK := 256.0
+const COUNT := 16                     # chunks along a side
+const NEAR_STEP := 4.0
+const SKIRT := 12.0
+const APPLY_PER_FRAME := 3
+
+var terrain: RojanTerrain
+var material: ShaderMaterial
+var focus: Node3D
+var chunks := {}         # Vector2i -> {mesh: MeshInstance3D, step: float, heights: 4 m grid when near}
+var _pending := {}       # Vector2i -> {task: int, step: float, result: Array}
+var _focus_key := Vector2i(-99, -99)
+var ground: StaticBody3D                 # the one collision height map
+var _ground_key := Vector2i(-99, -99)    # the chunk it is centred on
+
+
+func setup(p_terrain: RojanTerrain, p_material: ShaderMaterial) -> RojanChunks:
+	terrain = p_terrain
+	material = p_material
+	name = "Chunks"
+	return self
+
+
+static func key_of(p: Vector3) -> Vector2i:
+	return Vector2i(clampi(int(floor((p.x + RojanTerrain.HALF) / CHUNK)), 0, COUNT - 1),
+		clampi(int(floor((p.z + RojanTerrain.HALF) / CHUNK)), 0, COUNT - 1))
+
+
+static func step_for(ring: int) -> float:
+	if ring <= 1:
+		return NEAR_STEP
+	if ring == 2:
+		return 8.0
+	if ring <= 4:
+		return 16.0
+	return 32.0
+
+
+## Builds every chunk around `at` now, on this thread (the first frame,
+## and tests): the ground is there before anything stands on it.
+func build_all_now(at: Vector3) -> void:
+	_focus_key = key_of(at)
+	for x in COUNT:
+		for z in COUNT:
+			var k := Vector2i(x, z)
+			var step := step_for(_ring(k))
+			_apply(k, step, _compute(k, step))
+	_rebuild_ground()
+
+
+func _ring(k: Vector2i) -> int:
+	return maxi(absi(k.x - _focus_key.x), absi(k.y - _focus_key.y))
+
+
+func _process(_delta: float) -> void:
+	if focus and is_instance_valid(focus):
+		var fk := key_of(focus.global_position)
+		if fk != _focus_key:
+			_focus_key = fk
+			_request_changes()
+	# collect finished work, a few a frame
+	var applied := 0
+	for k: Vector2i in _pending.keys():
+		var job: Dictionary = _pending[k]
+		if WorkerThreadPool.is_task_completed(job.task):
+			WorkerThreadPool.wait_for_task_completion(job.task)
+			_pending.erase(k)
+			if is_equal_approx(step_for(_ring(k)), job.step):
+				_apply(k, job.step, job.result)
+				applied += 1
+			else:
+				_request(k)   # the player moved on meanwhile
+			if applied >= APPLY_PER_FRAME:
+				break
+	if _ground_key != _focus_key:
+		_rebuild_ground()
+
+
+func _request_changes() -> void:
+	for x in COUNT:
+		for z in COUNT:
+			var k := Vector2i(x, z)
+			var want := step_for(_ring(k))
+			var have: float = chunks[k].step if chunks.has(k) else -1.0
+			if not is_equal_approx(want, have):
+				_request(k)
+
+
+func _request(k: Vector2i) -> void:
+	if _pending.has(k):
+		return
+	var step := step_for(_ring(k))
+	var job := {"step": step, "result": []}
+	job.task = WorkerThreadPool.add_task(func() -> void: job.result = _compute(k, step))
+	_pending[k] = job
+
+
+## Whether every chunk is drawn at the spacing its distance asks for.
+func settled() -> bool:
+	if not _pending.is_empty():
+		return false
+	for k: Vector2i in chunks:
+		if not is_equal_approx(chunks[k].step, step_for(_ring(k))):
+			return false
+	return chunks.size() == COUNT * COUNT
+
+
+## Mesh arrays (and, for near chunks, the height grid) for one chunk.
+## Runs on a worker: reads the terrain only.
+func _compute(k: Vector2i, step: float) -> Array:
+	var x0 := -RojanTerrain.HALF + k.x * CHUNK
+	var z0 := -RojanTerrain.HALF + k.y * CHUNK
+	var n := int(CHUNK / step) + 1
+	# heights with a one-vertex border, for normals
+	var g := PackedFloat32Array()
+	g.resize((n + 2) * (n + 2))
+	for j in n + 2:
+		for i in n + 2:
+			g[j * (n + 2) + i] = terrain.height(x0 + (i - 1) * step, z0 + (j - 1) * step)
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var tans := PackedFloat32Array()
+	var idx := PackedInt32Array()
+	verts.resize(n * n)
+	norms.resize(n * n)
+	tans.resize(n * n * 4)
+	for j in n:
+		for i in n:
+			var h := g[(j + 1) * (n + 2) + i + 1]
+			var dx := g[(j + 1) * (n + 2) + i + 2] - g[(j + 1) * (n + 2) + i]
+			var dz := g[(j + 2) * (n + 2) + i + 1] - g[j * (n + 2) + i + 1]
+			var nn := Vector3(-dx, 2.0 * step, -dz).normalized()
+			var v := j * n + i
+			verts[v] = Vector3(x0 + i * step, h, z0 + j * step)
+			norms[v] = nn
+			var t := Vector3(nn.y, -nn.x, 0.0).normalized()
+			tans[v * 4] = t.x
+			tans[v * 4 + 1] = t.y
+			tans[v * 4 + 2] = t.z
+			tans[v * 4 + 3] = 1.0
+	# quads split along the same diagonal as Godot's height map shape
+	for j in n - 1:
+		for i in n - 1:
+			var a := j * n + i
+			idx.append_array([a, a + 1, a + n, a + 1, a + n + 1, a + n])
+	# skirts: each edge vertex again, hung SKIRT metres lower
+	var edges: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+	for i in n:
+		edges[0].append(i)                    # north, west to east
+		edges[1].append((i + 1) * n - 1)      # east, north to south
+		edges[2].append(n * n - 1 - i)        # south, east to west
+		edges[3].append((n - 1 - i) * n)      # west, south to north
+	var drop := SKIRT + step
+	for e: PackedInt32Array in edges:
+		var first := verts.size()
+		for v in e:
+			verts.append(verts[v] - Vector3(0, drop, 0))
+			norms.append(norms[v])
+			tans.append_array([tans[v * 4], tans[v * 4 + 1], tans[v * 4 + 2], 1.0])
+		for i in e.size() - 1:
+			var a := e[i]
+			var b := e[i + 1]
+			var c := first + i
+			var d := first + i + 1
+			idx.append_array([a, c, b, b, c, d])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_TANGENT] = tans
+	arr[Mesh.ARRAY_INDEX] = idx
+	var heights := PackedFloat32Array()
+	if step <= NEAR_STEP:
+		heights.resize(n * n)
+		for j in n:
+			for i in n:
+				heights[j * n + i] = g[(j + 1) * (n + 2) + i + 1]
+	return [arr, heights, n]
+
+
+func _apply(k: Vector2i, step: float, res: Array) -> void:
+	var c: Dictionary = chunks.get(k, {})
+	if c.is_empty():
+		var mi := MeshInstance3D.new()
+		mi.name = "Chunk_%d_%d" % [k.x, k.y]
+		mi.material_override = material
+		add_child(mi)
+		c = {"mesh": mi, "step": 0.0, "heights": PackedFloat32Array()}
+		chunks[k] = c
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, res[0])
+	(c.mesh as MeshInstance3D).mesh = mesh
+	(c.mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if step <= 8.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	c.step = step
+	c.heights = res[1]   # empty unless near
+	chunk_ready.emit(k, step)
+
+
+## The nine chunks round the focus (fewer at the map's edge) as one
+## height map, once each has its 4 m heights.
+func _rebuild_ground() -> void:
+	var lo := Vector2i(maxi(_focus_key.x - 1, 0), maxi(_focus_key.y - 1, 0))
+	var hi := Vector2i(mini(_focus_key.x + 1, COUNT - 1), mini(_focus_key.y + 1, COUNT - 1))
+	var per := int(CHUNK / NEAR_STEP)      # cells per chunk
+	for x in range(lo.x, hi.x + 1):
+		for z in range(lo.y, hi.y + 1):
+			var c: Dictionary = chunks.get(Vector2i(x, z), {})
+			if c.is_empty() or (c.heights as PackedFloat32Array).is_empty():
+				return   # not yet: keep the old one
+	var w := (hi.x - lo.x + 1) * per + 1
+	var d := (hi.y - lo.y + 1) * per + 1
+	var data := PackedFloat32Array()
+	data.resize(w * d)
+	for x in range(lo.x, hi.x + 1):
+		for z in range(lo.y, hi.y + 1):
+			var hs: PackedFloat32Array = chunks[Vector2i(x, z)].heights
+			var ox := (x - lo.x) * per
+			var oz := (z - lo.y) * per
+			for j in per + 1:
+				for i in per + 1:
+					data[(oz + j) * w + ox + i] = hs[j * (per + 1) + i]
+	if ground == null:
+		ground = StaticBody3D.new()
+		ground.name = "Ground"
+		ground.collision_layer = 1
+		var cs := CollisionShape3D.new()
+		cs.shape = HeightMapShape3D.new()
+		ground.add_child(cs)
+		add_child(ground)
+	var shape := ground.get_child(0) as CollisionShape3D
+	var hm := HeightMapShape3D.new()
+	hm.map_width = w
+	hm.map_depth = d
+	hm.map_data = data
+	shape.shape = hm
+	shape.scale = Vector3(NEAR_STEP, 1.0, NEAR_STEP)
+	var x0 := -RojanTerrain.HALF + lo.x * CHUNK
+	var z0 := -RojanTerrain.HALF + lo.y * CHUNK
+	ground.position = Vector3(x0 + (w - 1) * NEAR_STEP * 0.5, 0.0, z0 + (d - 1) * NEAR_STEP * 0.5)
+	_ground_key = _focus_key
+
+
+## The drawn ground's height at (x, z): the near mesh's own triangles
+## where it is built, the terrain function elsewhere.
+func ground_height(x: float, z: float) -> float:
+	var k := key_of(Vector3(x, 0, z))
+	var c: Dictionary = chunks.get(k, {})
+	if c.is_empty() or (c.heights as PackedFloat32Array).is_empty():
+		return terrain.height(x, z)
+	var d: PackedFloat32Array = c.heights
+	var n := int(CHUNK / NEAR_STEP) + 1
+	var step := NEAR_STEP
+	var lx := (x - (-RojanTerrain.HALF + k.x * CHUNK)) / step
+	var lz := (z - (-RojanTerrain.HALF + k.y * CHUNK)) / step
+	var i := clampi(int(lx), 0, n - 2)
+	var j := clampi(int(lz), 0, n - 2)
+	var fx := clampf(lx - i, 0.0, 1.0)
+	var fz := clampf(lz - j, 0.0, 1.0)
+	var h00 := d[j * n + i]
+	var h10 := d[j * n + i + 1]
+	var h01 := d[(j + 1) * n + i]
+	var h11 := d[(j + 1) * n + i + 1]
+	if fx + fz <= 1.0:
+		return h00 + (h10 - h00) * fx + (h01 - h00) * fz
+	return h11 + (h01 - h11) * (1.0 - fx) + (h10 - h11) * (1.0 - fz)
+
+
+func _exit_tree() -> void:
+	for k: Vector2i in _pending:
+		WorkerThreadPool.wait_for_task_completion(_pending[k].task)
+	_pending.clear()

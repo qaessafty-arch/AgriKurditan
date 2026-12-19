@@ -1,0 +1,10 @@
+Sparse Grass
+by Amal Kumar
+https://polyhaven.com/a/sparse_grass
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-5 (its LICENSE checked: CC0 1.0).
+Used for: terrain: brown, sparse grass in patches
+Resolution: 1k
+Files:
+  sparse_grass_arm_1k.jpg  sha256 209f6793060a176272ace42cabab21fdf21fe963f79267988320614b374414a8  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_arm_1k.jpg
+  sparse_grass_diff_1k.jpg  sha256 ae94f2b34597b9108eefd88217f55eccaec6d6b382e858a478ee92df90e66617  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_diff_1k.jpg
+  sparse_grass_nor_gl_1k.jpg  sha256 1c840a24807346ddaaf94a5057aee4078fcec3a4cd84bfe45da7d3b480ef460b  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_nor_gl_1k.jpg

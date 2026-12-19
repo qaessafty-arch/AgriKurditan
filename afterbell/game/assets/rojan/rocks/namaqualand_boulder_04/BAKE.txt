@@ -1,0 +1,1 @@
+namaqualand_boulder_04_game.res: 7382 triangles (from 59066 in the scan), 1 surfaces, size (2.522153, 1.900462, 2.496422) m

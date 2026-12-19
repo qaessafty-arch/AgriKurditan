@@ -269,6 +269,51 @@ is the point of this phase. An earlier run with one warp per 6 s refused
 one of them and failed the box-throw checks on both sides; the budget of
 3 fixed that.
 
+## The Rojan map, Stage 1 (2026-12-19)
+
+Status: **TESTED**. Nobody has played it yet.
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time | 505 tests, 0 failed |
+| Co-op smoke (two processes) | host and client: 0 failed |
+
+New tests: `test_zz_rojan` (14).
+- The land is the same every time and stays within its heights.
+- The border is mountains, not a drop.
+- Every place is level, found at its centre and on its side.
+- The sides lie where the plan puts them.
+- The main road reaches each place and is level across.
+- The streamed ground is solid wherever it is drawn (rays against
+  `ground_height` and the land's own height).
+- Near chunks are fine and far ones coarse.
+- The scatter is seeded, inside its budget and off the roads and places.
+- Leaves without an alpha map are left out.
+- The title menu opens Rojan.
+- The scene starts at the Peshmerga base, on the ground, in Peshmerga
+  territory, with the car and a far camera.
+- Walking over a chunk edge keeps the feet on the ground.
+- Driving keeps the ground streaming round the car.
+- Every asset has a `SOURCE.txt`, a CC0 licence and its page.
+
+Found and fixed by these tests:
+- A walker stopped dead 25 cm before a chunk edge. Each chunk had its own
+  collision shape, and the physics engine caught the capsule on the
+  border between two shapes. Collision is now one height map over the
+  3 × 3 chunks round the player.
+- Scatter cells were placed at the world origin with their instances in
+  world space, so visibility ranges were measured from the wrong place.
+  Each cell is now centred on itself.
+
+Changed test: `test_ui_foundation` expects the new **Rojan** item in the
+title menu (5 items to 6 with a save, 4 to 5 without).
+
+Seen in screenshots only, by me, not played:
+- the land from the base;
+- the valley and the range from above;
+- driving away from the base;
+- the militia mountains.
+
 ## What is not tested
 
 - Nothing has been played by a person in this phase. Feel, camera and

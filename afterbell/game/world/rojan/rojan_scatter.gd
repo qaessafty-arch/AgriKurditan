@@ -1,0 +1,258 @@
+class_name RojanScatter
+extends Node3D
+## Rocks and plants over the Rojan map, from the baked Poly Haven scans
+## (assets/rojan/*/<asset>_game*.res). The map is cut into CELL-metre
+## cells; each cell near the focus is filled from its own seed, so the same
+## spot always holds the same rocks, and dropped again once far away.
+##
+## One MultiMeshInstance3D per cell and model keeps the draw calls few;
+## because the cells are small, the meshes' automatic LODs (chosen per
+## instance node) and each kind's visibility range work cell by cell.
+## Boulders near the focus are solid (a cylinder each).
+##
+## Budgets per cell (4096 m2), tuned for a phone: plants on gentle ground
+## below the snow, rocks wherever slopes are steep, nothing on roads or
+## the levelled places.
+
+const CELL := 64.0
+const KINDS := {
+	# kind: [folder, assets, per cell, scale range, visible to (m), radius kept (m)]
+	# the scans are true to size: grass clumps 5-26 cm, shrub_01 seedlings
+	# under 40 cm, shrub_02 and shrub_04 bushes of 1-2 m; scaled only a
+	# little, so leaves keep their real size
+	# grass is dense but only close by, where a meadow is seen blade by
+	# blade; further out the ground texture carries it
+	"grass": ["plants", ["grass_medium_01"], 700, Vector2(2.2, 3.2), 30.0, 45.0],
+	"herb": ["plants", ["shrub_01"], 60, Vector2(1.4, 2.2), 60.0, 80.0],
+	"shrub": ["plants", ["shrub_02", "shrub_04"], 12, Vector2(0.8, 1.4), 220.0, 240.0],
+	"deadwood": ["plants", ["dead_tree_trunk", "tree_stump_01"], 0, Vector2(0.9, 1.4), 170.0, 200.0],
+	"boulder": ["rocks", ["boulder_01", "namaqualand_boulder_02", "namaqualand_boulder_04"], 2, Vector2(0.8, 2.6), 380.0, 400.0],
+	"stone": ["rocks", ["rock_07", "rock_09"], 4, Vector2(4.0, 12.0), 150.0, 200.0],
+	"outcrop": ["rocks", ["rock_face_01"], 0, Vector2(1.0, 2.4), 420.0, 440.0],
+}
+const SOLID_RADIUS := 90.0
+## kinds drawn only when their leaves are cut out by a real alpha map
+const LEAFY := ["grass", "herb", "shrub"]
+
+var terrain: RojanTerrain
+var focus: Node3D
+## how much small growth (grass, herbs) to place: phones get less
+var density := 1.0
+var meshes := {}         # kind -> Array[Mesh]
+var cells := {}          # Vector2i -> Node3D
+var _last_focus := Vector3(INF, 0, INF)
+var _queue: Array[Vector2i] = []
+
+
+func setup(p_terrain: RojanTerrain) -> RojanScatter:
+	terrain = p_terrain
+	name = "Scatter"
+	density = Settings.quality_value(0.35, 0.6, 1.0, 1.4)
+	for kind: String in KINDS:
+		var list: Array[Mesh] = []
+		var folder: String = KINDS[kind][0]
+		for asset: String in KINDS[kind][1]:
+			var dir := "res://assets/rojan/%s/%s" % [folder, asset]
+			for f in DirAccess.get_files_at(dir):
+				var fn := f.trim_suffix(".remap")
+				if fn.begins_with(asset + "_game") and fn.ends_with(".res"):
+					var m: Mesh = load(dir + "/" + fn)
+					if kind in LEAFY and not _cut_out(m):
+						continue   # leaves without an alpha map would be squares
+					list.append(m)
+		meshes[kind] = list
+	return self
+
+
+func _max_radius() -> float:
+	var r := 0.0
+	for kind: String in KINDS:
+		r = maxf(r, float(KINDS[kind][5]))
+	return r
+
+
+func _process(_delta: float) -> void:
+	if focus == null or not is_instance_valid(focus):
+		return
+	var p := focus.global_position
+	if Vector2(p.x - _last_focus.x, p.z - _last_focus.z).length() > CELL * 0.5:
+		_last_focus = p
+		_refresh(p)
+	# build a couple of cells a frame, nearest first
+	for i in 2:
+		if _queue.is_empty():
+			break
+		var c: Vector2i = _queue.pop_front()
+		if not cells.has(c) and _cell_distance(c, _last_focus) <= _max_radius():
+			_build(c)
+
+
+## Fills everything around `at` at once (first frame, tests).
+func build_all_now(at: Vector3) -> void:
+	_last_focus = at
+	_refresh(at)
+	while not _queue.is_empty():
+		_build(_queue.pop_front())
+
+
+func _cell_distance(c: Vector2i, p: Vector3) -> float:
+	var centre := Vector2((c.x + 0.5) * CELL - RojanTerrain.HALF, (c.y + 0.5) * CELL - RojanTerrain.HALF)
+	return centre.distance_to(Vector2(p.x, p.z))
+
+
+func _refresh(p: Vector3) -> void:
+	var r := _max_radius()
+	# drop far cells
+	for c: Vector2i in cells.keys():
+		if _cell_distance(c, p) > r + CELL:
+			(cells[c] as Node3D).queue_free()
+			cells.erase(c)
+	# rebuild cells whose near-only parts (grass, solid rocks) changed
+	for c: Vector2i in cells.keys():
+		var near := _cell_distance(c, p) <= SOLID_RADIUS
+		if bool((cells[c] as Node3D).get_meta("near", false)) != near:
+			(cells[c] as Node3D).queue_free()
+			cells.erase(c)
+	var n := int(RojanTerrain.SIZE / CELL)
+	var lo := Vector2i(int((p.x + RojanTerrain.HALF - r) / CELL), int((p.z + RojanTerrain.HALF - r) / CELL))
+	var hi := Vector2i(int((p.x + RojanTerrain.HALF + r) / CELL), int((p.z + RojanTerrain.HALF + r) / CELL))
+	var want: Array[Vector2i] = []
+	for x in range(maxi(0, lo.x), mini(n - 1, hi.x) + 1):
+		for z in range(maxi(0, lo.y), mini(n - 1, hi.y) + 1):
+			var c := Vector2i(x, z)
+			if not cells.has(c) and _cell_distance(c, p) <= r:
+				want.append(c)
+	want.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _cell_distance(a, p) < _cell_distance(b, p))
+	_queue = want
+
+
+func _build(c: Vector2i) -> void:
+	var node := Node3D.new()
+	node.name = "Cell_%d_%d" % [c.x, c.y]
+	# the node sits at the cell's centre, its instances relative to it, so
+	# visibility ranges and mesh LODs are measured from the cell
+	var centre := Vector3((c.x + 0.5) * CELL - RojanTerrain.HALF, 0.0, (c.y + 0.5) * CELL - RojanTerrain.HALF)
+	node.position = centre
+	var near := _cell_distance(c, _last_focus) <= SOLID_RADIUS
+	node.set_meta("near", near)
+	add_child(node)
+	cells[c] = node
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector3i(c.x, c.y, terrain.seed))
+	var x0 := c.x * CELL - RojanTerrain.HALF
+	var z0 := c.y * CELL - RojanTerrain.HALF
+	var dist := _cell_distance(c, _last_focus)
+	var body: StaticBody3D = null
+	var spots := PackedVector3Array()   # where things were placed (tests)
+	for kind: String in KINDS:
+		var k: Array = KINDS[kind]
+		if dist > float(k[5]) or (meshes[kind] as Array).is_empty():
+			continue
+		var count: int = int(round(float(k[2]) * (density if kind in ["grass", "herb"] else 1.0)))
+		match kind:
+			"deadwood":
+				count = 1 if rng.randf() < 0.35 else 0
+			"outcrop":
+				count = 0
+		var per_mesh := {}   # mesh index -> Array[Transform3D]
+		var tries := count * 3 + (6 if kind == "outcrop" else 0)
+		var placed := 0
+		for t in tries:
+			if placed >= count and kind != "outcrop":
+				break
+			var px := x0 + rng.randf() * CELL
+			var pz := z0 + rng.randf() * CELL
+			var p2 := Vector2(px, pz)
+			if not terrain.inside(p2, 40.0) or terrain.road_distance(p2) < 9.0 or terrain.place_at(p2) != "":
+				continue
+			var nrm := terrain.normal(px, pz, 3.0)
+			var slope := 1.0 - nrm.y
+			var h := terrain.height(px, pz)
+			if not _fits(kind, slope, h, terrain.river_distance(p2), rng):
+				continue
+			if kind == "outcrop" and placed >= 1:
+				break
+			var mi := rng.randi() % (meshes[kind] as Array).size()
+			var s := rng.randf_range(k[3].x, k[3].y)
+			var up := Vector3.UP.lerp(nrm, 0.6 if kind in ["grass", "herb", "shrub"] else 0.35).normalized()
+			var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)
+			var mesh: Mesh = meshes[kind][mi]
+			var a := mesh.get_aabb()
+			# sit the model on the ground: its lowest point, sunk a little
+			var sink := 0.18 * s * a.size.y if kind in ["boulder", "stone", "outcrop"] else 0.02
+			var origin := Vector3(px, h, pz) - basis.scaled(Vector3.ONE * s) * Vector3(a.get_center().x, a.position.y, a.get_center().z) - up * sink
+			if not per_mesh.has(mi):
+				per_mesh[mi] = []
+			(per_mesh[mi] as Array).append(Transform3D(basis.scaled(Vector3.ONE * s), origin - centre))
+			placed += 1
+			spots.append(Vector3(px, h, pz))
+			if near and kind in ["boulder", "outcrop"] and a.size.y * s > 0.9:
+				if body == null:
+					body = StaticBody3D.new()
+					body.collision_layer = 1
+					node.add_child(body)
+				var cs := CollisionShape3D.new()
+				var cyl := CylinderShape3D.new()
+				cyl.radius = maxf(a.size.x, a.size.z) * s * 0.42
+				cyl.height = a.size.y * s
+				cs.shape = cyl
+				cs.position = Vector3(px, h + cyl.height * 0.35, pz) - centre
+				body.add_child(cs)
+		for mi: int in per_mesh:
+			var list: Array = per_mesh[mi]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = meshes[kind][mi]
+			mm.instance_count = list.size()
+			for i in list.size():
+				mm.set_instance_transform(i, list[i])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = mm
+			# a MultiMesh's range is measured from its cell's centre, which
+			# can be half a diagonal (45 m) from the nearest instance
+			mmi.visibility_range_end = float(k[4]) + CELL * 0.71
+			mmi.visibility_range_end_margin = 12.0
+			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["boulder", "outcrop", "deadwood"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.add_child(mmi)
+	node.set_meta("spots", spots)
+
+
+## Where each kind grows or lies.
+func _fits(kind: String, slope: float, h: float, river: float, rng: RandomNumberGenerator) -> bool:
+	var snow := h > 520.0
+	match kind:
+		"grass":
+			return slope < 0.22 and not snow and (river < 300.0 or rng.randf() < 0.6)
+		"herb":
+			return slope < 0.28 and not snow and h < 420.0
+		"shrub":
+			return slope < 0.34 and not snow and h < 480.0
+		"deadwood":
+			return slope < 0.25 and not snow
+		"boulder":
+			return slope > 0.06 or rng.randf() < 0.3
+		"stone":
+			return slope > 0.12 or rng.randf() < 0.25
+		"outcrop":
+			return slope > 0.32
+	return false
+
+
+## False when a see-through surface of the mesh had no alpha map to be
+## cut out by (the bake marks it; tools/bake_rojan_lods.gd).
+static func _cut_out(m: Mesh) -> bool:
+	for i in m.get_surface_count():
+		var mat := m.surface_get_material(i)
+		if mat and mat.get_meta("missing_alpha", false):
+			return false
+	return true
+
+
+## Instances drawn in total (tests and the profiler).
+func instance_count() -> int:
+	var n := 0
+	for c: Vector2i in cells:
+		for mmi in (cells[c] as Node3D).find_children("*", "MultiMeshInstance3D", false, false):
+			n += (mmi as MultiMeshInstance3D).multimesh.instance_count
+	return n

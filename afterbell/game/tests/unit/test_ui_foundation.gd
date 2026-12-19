@@ -44,7 +44,7 @@ func test_accent_falls_back_to_global_for_unknown_id() -> void:
 
 func test_title_hides_unbuilt_sections() -> void:
 	var items := TitleScreen.menu_items(false)
-	assert_eq(items, ["new", "coop", "settings", "credits"], "no save: no Continue")
+	assert_eq(items, ["new", "rojan", "coop", "settings", "credits"], "no save: no Continue")
 	for banned in ["chapters", "dimensions", "character", "weapons", "skills", "collection"]:
 		assert_false(items.has(banned), "%s must not appear before it is built" % banned)
 
@@ -57,7 +57,7 @@ func test_chapters_appear_once_unlocked() -> void:
 func test_continue_is_first_when_a_save_exists() -> void:
 	var items := TitleScreen.menu_items(true)
 	assert_eq(items[0], "continue", "Continue leads when there is a save")
-	assert_eq(items.size(), 5, "continue, new, coop, settings, credits")
+	assert_eq(items.size(), 6, "continue, new, rojan, coop, settings, credits")
 
 
 func test_reduced_motion_is_a_boolean() -> void:

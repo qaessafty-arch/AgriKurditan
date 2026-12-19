@@ -1,0 +1,1 @@
+rock_face_01_game.res: 5042 triangles (from 20174 in the scan), 1 surfaces, size (4.953511, 3.564049, 3.827303) m

@@ -1,0 +1,10 @@
+Cliff Side
+by Dario Barresi, James Ray Cock, Jenelle van Heerden
+https://polyhaven.com/a/cliff_side
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-textures-stone (its LICENSE checked: CC0 1.0).
+Used for: terrain: cliffs
+Resolution: 1k
+Files:
+  cliff_side_arm_1k.jpg  sha256 6ec77eadb99d00a0a0e68ae40b09e4cc4931941ada1114e5a4d9dd94e8a046dd  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_arm_1k.jpg
+  cliff_side_diff_1k.jpg  sha256 5c6858541108fc34e5726ecf4d8d942d6301155c489e7341619260f2909570c5  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_diff_1k.jpg
+  cliff_side_nor_gl_1k.jpg  sha256 28583860810a7d6d8ffddeaaff463408fc580338fd5a92c67b058207e75375a3  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_nor_gl_1k.jpg

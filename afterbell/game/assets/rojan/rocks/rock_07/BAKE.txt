@@ -1,0 +1,1 @@
+rock_07_game.res: 7422 triangles (from 14844 in the scan), 1 surfaces, size (0.168882, 0.14372, 0.320277) m

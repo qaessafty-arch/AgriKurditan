@@ -1,0 +1,1 @@
+boulder_01_game.res: 4132 triangles (from 66122 in the scan), 1 surfaces, size (1.272136, 1.00383, 1.830334) m
