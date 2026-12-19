@@ -12,7 +12,7 @@ TESTED when automated tests pass.
 | 3 | First detailed region (proposed: Old Settlements) | 1, 2; the identity decision; Kurdish architecture assets | not started |
 | 4 | Gameplay: equipment generalisation, firearms if approved, factions, missions | 3 | TESTED for equipment records, the sidearm, factions and quest standing (below); Rojan's own factions, missions and the sidearm's place in play wait on Phase 3 |
 | 5 | World simulation: heavy rain, storm, wind; regional wildlife | 3 (done first: the weather needs no region) | TESTED for storms and wind (below); regional wildlife BLOCKED on assets |
-| 6 | Vehicles and progression | 4 | not started |
+| 6 | Vehicles and progression | 4 | TESTED for a single-player car and power mastery (below); co-op vehicles and where cars appear wait on the host owning them and on Phase 3 |
 | 7 | Multiplayer hardening: host-validated movement, shared missions, relay (needs a server) | 4 | TESTED for host-checked movement (below); shared missions wait on Phase 4's missions; relay BLOCKED (needs a server) |
 | 8 | More regions on the same architecture | 3 to 7 | not started |
 | 9 | Polish, device profiling, release preparation | all | not started |
@@ -123,6 +123,26 @@ factions, missions, where the sidearm is found) waits on the region.
    none; a quest may require standing (`"min_standing"`). No existing
    quest is gated, so nothing changes for a current save.
 
+## Phase 6: a car, and power mastery
+
+1. **Car** (`vehicles/car.gd`): Godot's `VehicleBody3D` with four wheels;
+   mass, engine, brakes, steering, top speed, reverse and suspension
+   (travel, stiffness, damping, rest length, grip) are data in
+   `Car.KINDS`. Built from boxes and cylinders in flat colours.
+   The player uses the door with the contextual button, drives with the
+   move stick (forward/back is throttle and reverse, left/right steers),
+   holds jump for the handbrake, and gets out with the same button beside
+   a free door (refused when both sides are blocked, except when downed).
+   Seated with the library's `Driving` clip (the riding mode).
+   **Single-player only**: in co-op the door stays shut until the host owns
+   and syncs cars as it does props. **Not yet placed in any land**; Phase 3's
+   region decides where cars belong. No engine sound yet.
+2. **Power mastery** (`campaign/mastery.gd`): each power ranks up with use,
+   I to III at 25 and 75 uses; each rank past I takes 10% off its energy
+   cost and cooldown. A toast announces the rank. Kept in world flags, so
+   the save format is unchanged. This answers the audit's "powers do not
+   level up".
+
 ## Phase 7: host-checked movement
 
 The host no longer believes every position a client reports
@@ -167,6 +187,7 @@ were made on that basis. Each is reversible, and none deletes anything.
 | Cultural content | Every reference needs a recorded source and a fluent reviewer; unreviewed work is marked as a placeholder | the directive forbids presenting invented history as fact |
 | Firearm before the region | The sidearm is built and tested now, given out later | the systems need no region; the setting decides where it is found |
 | Phase 4 factions | Villagers and the Hollow, from the current game | Rojan's factions need sources and a reviewer |
+| Vehicles in co-op | Refused for now | a client's own car would move it faster than MoveGuard allows on foot, and the other players would not see the car |
 | Warp budget | 3 announced warps, one earned back every 6 s | one per 6 s refused a respawn right after fast travel in the co-op smoke test |
 | Test gate | Fixed frame time (`--fixed-fps 60`) by default, with `REALTIME=1` available | wall-clock runs varied with machine load and hid a real bug |
 

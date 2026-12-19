@@ -70,6 +70,8 @@ const POWER_SCRIPTS := {
 var model: CharacterModel
 ## The sidearm (Phase 4): inert until Equipment says it is owned.
 var firearm: PlayerFirearm
+## The car being driven (Phase 6), or null.
+var vehicle: Car
 var animator: PlayerAnimator
 var stats: PlayerStats
 var blink: Blink
@@ -233,6 +235,65 @@ func add_toll(amount: float) -> void:
 		Events.toll_changed.emit(toll / TOLL_MAX)
 
 
+## Gets into a car's driving seat (Phase 6). Not while riding, holding
+## something, in a traversal, as the giant, or down.
+func enter_vehicle(car: Car) -> bool:
+	if vehicle or car == null or not car.can_enter() or dead or stats.is_down() \
+			or mount_rider.riding() or traversal.busy() or titan.is_giant() or hold_mode != "":
+		return false
+	_drop_crouch()
+	combat.cancel_attack()
+	vehicle = car
+	car.driver = self
+	_body_shape.disabled = true
+	velocity = Vector3.ZERO
+	animator.set_mode("ride")
+	_drive_step()
+	car.entered.emit(self)
+	return true
+
+
+## Steps out beside the door. `force` (downed) leaves even when both sides
+## are blocked, landing on the roof's height.
+func exit_vehicle(force := false) -> bool:
+	if vehicle == null:
+		return false
+	var car := vehicle
+	var at := car.exit_point()
+	if at == Vector3.INF:
+		if not force:
+			Events.toast_requested.emit("No room to get out")
+			return false
+		at = car.global_position + Vector3.UP * 2.0
+	car.drive_input(0.0, 0.0, true)
+	car.driver = null
+	vehicle = null
+	_body_shape.disabled = false
+	global_position = at
+	velocity = car.linear_velocity * Vector3(1, 0, 1) * 0.3
+	last_safe_position = at
+	animator.set_mode("crouch" if crouching else "ground")
+	car.exited.emit(self)
+	return true
+
+
+## In the seat: the stick drives (forward/back throttle, left/right steer),
+## jump is the handbrake, and the player rides along in the seat.
+func _drive_step() -> void:
+	var v := move_input()
+	var hb := move_override == Vector2.INF and input_enabled and Input.is_action_pressed(InputActions.JUMP)
+	vehicle.drive_input(-v.y, -v.x, hb)
+	var seat := vehicle.seat_transform()
+	global_position = seat.origin
+	velocity = vehicle.linear_velocity
+	var fwd := -vehicle.global_basis.z
+	fwd.y = 0.0
+	if fwd.length() > 0.05:
+		facing = fwd.normalized()
+		model.rotation.y = atan2(facing.x, facing.z)
+	animator.update_locomotion(0.0, true, 0.0)
+
+
 func use_power(slot: String) -> void:
 	var a: Ability = {"a": power_a, "b": power_b, "ult": power_ult}.get(slot)
 	if a == null:
@@ -291,6 +352,10 @@ func lock_movement(seconds: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not input_enabled:
+		return
+	if vehicle:
+		if event.is_action_pressed(InputActions.INTERACT):
+			exit_vehicle()
 		return
 	if event.is_action_pressed(InputActions.TITAN):
 		_drop_crouch()   # the giant form sizes the standing capsule
@@ -528,6 +593,9 @@ func _physics_process(delta: float) -> void:
 			velocity.y -= GRAVITY * float(ArtStyle.rule("gravity")) * delta
 		move_and_slide()
 		return
+	if vehicle:
+		_drive_step()
+		return
 	_busy = maxf(0.0, _busy - delta)
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	var on_floor := is_on_floor()
@@ -677,6 +745,8 @@ func _land_weight(fall: float) -> void:
 func _on_downed() -> void:
 	if dead:
 		return
+	if vehicle:
+		exit_vehicle(true)
 	_drop_crouch()
 	dead = true
 	_dodge_time = 0.0

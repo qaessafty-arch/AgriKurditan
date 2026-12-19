@@ -158,6 +158,29 @@ A storm was rendered over Greece (`tools/screenshot.sh ... --weather=storm`):
 grey sky, slanted rain, "Storm" on the clock label. The sky reads lighter
 than intended at midday; how it looks on a phone is not VERIFIED.
 
+## Phase 6: a car and power mastery
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time | 485 tests, 0 failed |
+| Co-op smoke (two processes) | host and client: 0 failed |
+
+New tests: `test_zz_vehicle_mastery` (7): the car rests on four wheels on
+its springs and, once settled, does not creep; the real Player gets in,
+drives forward over 4 m, steers, brakes to a stop and gets out standing
+beside it; the door is offered and the button then reads "Get out"; no
+entry with hands full, one driver at a time; getting out is refused when
+boxed in, except when downed; mastery ranks at 25 and 75 uses; a
+mastered Veil Pulse costs less and the rank-up is announced; mastery
+survives a save.
+
+Test corrections: the driver is placed in the seat before the car's own
+physics step, so it trails by one frame of travel; the check allows that.
+The parked-car check first waits for the springs to settle.
+
+Not tested: the car has not been rendered, driven by a person, or tried
+on uneven ground.
+
 ## Phase 4: equipment, sidearm, factions
 
 | Run | Result |

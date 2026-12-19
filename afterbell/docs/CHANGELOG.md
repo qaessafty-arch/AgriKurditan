@@ -5,6 +5,11 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Phase 6, a car and power mastery**: a wheeled car with
+  suspension and engine as data, entered and left with the contextual
+  button and driven with the stick (single-player; not yet placed in a
+  land). Powers rank up with use (I to III), each rank cheaper and
+  quicker.
 - 2026-12-19: **Phase 4, equipment, sidearm, factions**: equipment as one
   record (slot, weight, behaviour, presentation); a sidearm with a
   magazine, reload, recoil and range falloff, its own Shoot control and
