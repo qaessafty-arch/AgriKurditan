@@ -160,7 +160,29 @@ func release_attack() -> void:
 			_end_charge_fx()
 
 
+## The swing trail, tied to the sword (made on the first bladed swing).
+var trail: BladeTrail
+
+
+func _trail_start() -> void:
+	if player.sword == null:
+		return
+	if trail == null:
+		trail = BladeTrail.new()
+		trail.name = "BladeTrail"
+		trail.base_at = player.sword.base_position
+		trail.tip_at = player.sword.tip_position
+		player.add_child(trail)
+	trail.start(Color(1.0, 0.5, 0.2) if brand_time > 0.0 else Arsenal.weapon_color(_weapon()))
+
+
+func _trail_stop() -> void:
+	if trail:
+		trail.stop()
+
+
 func cancel_attack() -> void:
+	_trail_stop()
 	combo_index = -1
 	_move_kind = ""
 	_buffered = 0.0
@@ -239,6 +261,7 @@ func _begin(a: Dictionary, kind: String, idx: int) -> void:
 		Sfx.play_at(&"whoosh_0", player.global_position + Vector3.UP, -2.0, 0.7)
 	player.animator.play_action(a.anim, a.speed * spd)
 	if _weapon() != "":
+		_trail_start()
 		Sfx.play_at(&"sword_swing_%d" % (2 if a.kind == Hit.Kind.HEAVY else mini(idx, 1)), player.global_position + Vector3.UP, -4.0, randf_range(0.95, 1.08) * spd)
 		player.sword.pulse_glow(7.0)
 	else:
@@ -252,8 +275,8 @@ func _resolve_hit() -> void:
 	var origin := player.global_position
 	var wid := _weapon()
 	var fx_parent: Node = get_tree().current_scene if get_tree().current_scene else player.get_parent()
-	if wid != "":
-		_draw_slash(a, fx_parent)
+	if wid != "" and (trail == null or not trail.active):
+		_draw_slash(a, fx_parent)   # no blade to follow: the drawn arc
 	var cands := candidates_for(get_tree(), &"player")
 	var hits := CombatResolver.radius_targets(origin, a.reach, cands) if a.get("plunge", false) \
 		else CombatResolver.cone_targets(origin, _aim, a.reach, a.arc, cands)
@@ -396,6 +419,7 @@ func _update_move(_delta: float) -> void:
 	if not _hit_done and _t >= a.hit_t / spd:
 		_resolve_hit()
 	if _t >= a.end_t / spd:
+		_trail_stop()
 		if _move_kind == "chain":
 			var n := chain_length()
 			_next_index = (combo_index + 1) % n
@@ -553,6 +577,7 @@ func take_hit(hit: Hit) -> bool:
 	player.lock_movement(hit.stagger)
 	var kb := hit.knockback
 	player.velocity = Vector3(kb.x, player.velocity.y + (2.5 if hit.kind == Hit.Kind.HEAVY else 0.0), kb.z)
+	player.flinch.kick(HitFlinch.push_of(hit, player), atan2(player.facing.x, player.facing.z), HitFlinch.peak_for(hit.kind))
 	player.animator.play_action(&"Hit_Chest" if randf() < 0.5 else &"Hit_Head", 1.3)
 	Sfx.play_at(&"player_hurt", player.global_position + Vector3.UP)
 	Events.haptic_requested.emit("heavy")

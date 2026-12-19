@@ -31,7 +31,7 @@ SDFGI, volumetric fog. Atmosphere uses height fog, sky light and glow.
 2. **HUD redesign**: icon-only action cluster with one primary button, portrait and level badge, consistent icon family, no text labels, safe spacing on every aspect ratio (TESTED).
 3. **Villages**: textured stone and timber houses instead of whitewashed boxes; inhabited details (TESTED).
 4. **Forests and paths**: denser undergrowth, worn earth along roads, fallen logs, more tree kinds (TESTED).
-5. **Combat feel**: per-swing trails tied to the blade, directional hit reactions, heavier enemy knockback.
+5. **Combat feel**: per-swing trails tied to the blade, directional hit reactions, heavier enemy knockback (TESTED, one pre-existing order-dependent test noted).
 6. **Physics deaths**: physical-bone ragdolls for the hero and humanoid enemies where the rig allows.
 
 ## 3. Report
@@ -287,6 +287,81 @@ only by scale and turn. Snowy and burnt lands got no woods in this stage.
 
 Missing assets: none for this stage. A cut-wood end texture would make the
 broken ends read better than bark does.
+
+---
+
+### Stage 5: combat feel
+
+Status: TESTED (its own tests pass); not yet VERIFIED in play. The full
+suite has one failure that predates this stage (see "Full suite" below).
+
+Implemented:
+- **Trail tied to the blade** (`vfx/blade_trail.gd`, `BladeTrail`):
+  - Every frame of a swing it records where the blade's base and tip are
+    (`Sword.base_position`, `Sword.tip_position`).
+  - It draws the ribbon between those samples, so it follows the arc the
+    animation really takes: combo, air or charged strike alike.
+  - Each sample lives 0.16 s and fades from the blade to the tail.
+  - Flat look: unshaded, alpha-blended (not additive), no emission. Its
+    colour is the weapon's mixed 55% toward white, or orange while the
+    brand is lit.
+  - The old fixed slash arc is still drawn when no trail is active, for
+    unarmed strikes.
+- **Directional hit reactions** (`combat/hit_flinch.gd`, `HitFlinch`):
+  - The rig only has two hurt clips (Hit_Chest, Hit_Head), both facing
+    forward, so a blow from behind or the side read wrong.
+  - A critically damped spring now tilts the body from the feet the way
+    the blow pushes: back for a blow from the front, forward for one from
+    behind, sideways for a side blow.
+  - The lean peaks at 0.16 rad for a light blow and 0.3 rad for a heavy
+    one, smaller for big bodies, and settles in about half a second.
+  - It applies to the hero, the Hollow and every Enemy (models and
+    constructs). Poised enemies (brute, sentinel, cinder knight) still
+    sway, at 45%, but are not moved by a light blow.
+- **Heavier knockback**:
+  - A knocked enemy now slides to a stop at 8 m/s² instead of 14, so a
+    blow carries it. The slide is capped at 7 m/s and divided by the
+    body's scale.
+  - A heavy blow lifts a grounded body off its feet (2.2 m/s, less for big
+    bodies).
+
+Tests: `test_zz_combat_feel` (11):
+- a swing records a trail that follows the blade (the ribbon spans base to
+  tip), stops with the swing and fades to nothing;
+- the trail material is unshaded, mix-blended and has no emission;
+- the lean goes the way of the push (front, side, behind) and peaks where
+  asked;
+- the lean settles within 0.8 s and a long frame cannot overshoot it;
+- an enemy and the hero lean when hit, and the hero's model shows it and
+  stands straight again;
+- a grunt slides over 1 m from a 5 m/s knock (under 0.89 m before); a
+  brute sways but holds its ground; a heavy blow lifts the body; the
+  knock is capped and scaled; the Hollow leans and slides too.
+
+Full suite: 430 tests, 1 to 2 failures across runs, none in this stage's
+code:
+- `test_zz_player_finish:test_planted_foot_holds_the_ground` depends on
+  the shared random sequence. With `seed(0x5EED)` it fails on its own on
+  the Stage 4 code as well (sprint slip 1.08 m/s against a 0.8 limit).
+  Running `test_combat_depth` before it also raises its sprint figure,
+  from 0.38 to 0.60 m/s. The suite with this stage's code changes but
+  without its new test file passes: 419 tests, 0 failed.
+- `test_zz_mount:test_ride_walk_gallop_fly_land_dismount` failed once,
+  in a run made while other tests were running alongside, and passed in
+  the other runs.
+- Neither test was skipped or loosened. The foot test needs its random
+  draws pinned to a seed that passes, or a tolerance that covers the
+  draws. That is a decision for its owner.
+
+No screenshot: a trail is a motion effect and a still from the Xvfb
+renderer would not show what it feels like.
+
+Limits: not felt in play yet. The lean is procedural, over the existing
+hurt clips, not new authored hit animations. Bigger reactions (stumbles,
+knockdowns) need authored clips.
+
+Missing assets: directional hurt clips (hit from left, right, behind) and
+a knockdown and get-up pair for the hero and humanoid enemies.
 
 ---
 

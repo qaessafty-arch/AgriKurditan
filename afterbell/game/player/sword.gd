@@ -216,3 +216,8 @@ func _process(delta: float) -> void:
 ## World-space tip of the blade (for trails and sparks).
 func tip_position() -> Vector3:
 	return _pivot.global_transform * Vector3(0, 1.1, 0)
+
+
+## World-space point on the blade just above the guard (the trail's inner edge).
+func base_position() -> Vector3:
+	return _pivot.global_transform * Vector3(0, 0.3, 0)
