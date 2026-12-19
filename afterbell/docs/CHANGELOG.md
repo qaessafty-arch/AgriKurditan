@@ -5,6 +5,24 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Phase 1, stabilisation** (draft PR, stacked on the audit).
+  No new gameplay; these bugs, found while making the tests repeatable,
+  are fixed:
+  - a planted foot slid as the heel lifted (`FootLock` release hysteresis);
+  - a ridden or walking creature stopped dead against a loose crate
+    (creatures now push props, as the player does);
+  - portal cooldown counted wall-clock time, not game time;
+  - in co-op, a client with two companions out sent the idle one, so the
+    host never saw the client's flight;
+  - a flying mount landing near the shore could drift over deep water,
+    touch down on the seabed and beat straight back up (it now flies on);
+  - teammate markers raised errors in a window smaller than their margin.
+  Also: `GameState` saves are atomic with a backup (`SafeFile`), a Windows
+  Desktop export preset, a 120 fps cap option, a language setting (stored,
+  not in the menu yet) and an English locale fallback; the test runner
+  uses a fixed frame time and per-test seeds; the co-op smoke test waits on
+  game ticks. New docs: `TEST_REPORT.md`, `ASSET_REQUIREMENTS.md`,
+  `PERFORMANCE_REPORT.md`.
 - 2026-12-19: **Phase 0 audit** for the NULL-METHOLOGY directive:
   `PROJECT_AUDIT.md`, `MASTER_GAME_DESIGN.md` (proposed),
   `TECHNICAL_ARCHITECTURE.md`, `IMPLEMENTATION_ROADMAP.md` and this file.

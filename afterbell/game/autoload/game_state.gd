@@ -113,24 +113,17 @@ static func parse_save(data: Variant) -> Dictionary:
 	return {"shards": found, "portal_awakened": d["portal_awakened"], "objective": objective}
 
 
+## Written atomically with a .bak of the previous save (SafeFile), like
+## the campaign save.
 func save_to_disk() -> bool:
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
-	if f == null:
-		push_warning("Could not write save (%s)" % error_string(FileAccess.get_open_error()))
-		return false
-	f.store_string(JSON.stringify(to_dict(), "\t"))
-	return true
+	return SafeFile.write_json(save_path, to_dict(), "save")
 
 
-## Loads and applies the save. Returns false, leaving the state unchanged,
-## when the file is missing, unreadable or invalid.
+## Loads and applies the save (or its backup, if the save is damaged).
+## Returns false, leaving the state unchanged, when neither can be used.
 func load_from_disk() -> bool:
-	if not has_save():
-		return false
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	var valid := parse_save(parsed)
+	var valid := SafeFile.read_json(save_path, parse_save, "save")
 	if valid.is_empty():
-		push_warning("Save file is invalid and was ignored")
 		return false
 	dimension = &"academy"   # the slice always resumes in the courtyard
 	shards.assign(valid.shards)
@@ -140,9 +133,8 @@ func load_from_disk() -> bool:
 
 
 func has_save() -> bool:
-	return FileAccess.file_exists(save_path)
+	return SafeFile.exists(save_path)
 
 
 func delete_save() -> void:
-	if has_save():
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	SafeFile.remove(save_path)

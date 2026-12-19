@@ -291,7 +291,7 @@ func step(delta: float, wish: Vector3) -> bool:
 				hv = c.facing * hv.length()
 			c.velocity = Vector3(hv.x, c.velocity.y - 22.0 * delta, hv.z)
 			c._pitch = lerpf(c._pitch, clampf(-c.velocity.y * 0.08, -0.8, 0.8), 6.0 * delta)
-			c.move_and_slide()
+			c._slide()
 			max_height = maxf(max_height, c.global_position.y - c.sea_top())
 			var fy := c.sea_top() - float(r.float)
 			if _t > 0.2 and c.velocity.y < 0.0 and c.global_position.y <= fy:
@@ -309,7 +309,7 @@ func step(delta: float, wish: Vector3) -> bool:
 			var fwd := c.facing * maxf(_speed, 3.0)
 			c.velocity = c.velocity.move_toward(fwd + Vector3.UP * float(r.climb) * 1.2, 14.0 * delta)
 			c._pitch = lerpf(c._pitch, -0.4, 4.0 * delta)
-			c.move_and_slide()
+			c._slide()
 			c._play_if("move", 1.8)
 			if _t > 0.7 and c.global_position.y - g > 2.5:
 				phase = "air"
@@ -324,7 +324,7 @@ func step(delta: float, wish: Vector3) -> bool:
 				c._turn_to(wish, delta, float(r.turn) * 0.5)
 				hv = c.facing * hv.length()
 			c.velocity = Vector3(hv.x, c.velocity.y - 22.0 * delta, hv.z)
-			c.move_and_slide()
+			c._slide()
 			if _t > 0.2 and c.velocity.y <= 0.0 and (c.is_on_floor() or c.global_position.y - g < 0.08):
 				phase = "ground"
 				_speed = hv.length()
@@ -332,19 +332,13 @@ func step(delta: float, wish: Vector3) -> bool:
 				c.velocity = hv
 				_emit()
 		"landing":
-			_t += delta
-			_speed = move_toward(_speed, 0.0, 14.0 * delta)
-			var hv := c.facing * _speed
-			c.velocity = Vector3(hv.x, (g - c.global_position.y) * 6.0, hv.z)
-			c._pitch = lerpf(c._pitch, 0.1, 5.0 * delta)
-			c._roll = lerpf(c._roll, 0.0, 5.0 * delta)
-			c.move_and_slide()
-			c._play_if("move", 1.2)
-			if _t > 0.45 and c.global_position.y - g < 0.15:
-				phase = "ground"
-				landings += 1
-				c._touchdown()
+			if g < RegionBuilder.SEA_LEVEL - 0.9:
+				# drifted off the shore over deep water: fly on, skimming the sea
+				phase = "air"
 				_emit()
+				_air_step(delta, wish, r, g)
+			else:
+				_landing_step(delta, g)
 	c._pose(delta)
 	if not at_sea():
 		max_height = maxf(max_height, c.global_position.y - c._ground(c.global_position.x, c.global_position.z))
@@ -386,7 +380,7 @@ func _ground_step(delta: float, wish: Vector3, r: Dictionary, g: float) -> void:
 	c.velocity = Vector3(hv.x, (g - c.global_position.y) * 12.0, hv.z)
 	c._pitch = lerpf(c._pitch, clampf((g - ga) * 0.25, -0.25, 0.25), 4.0 * delta)
 	c._roll = lerpf(c._roll, 0.0, 5.0 * delta)
-	c.move_and_slide()
+	c._slide()
 	# what it actually covered (walls stop it)
 	_speed = minf(_speed, Vector2(c.velocity.x, c.velocity.z).length() + 0.5)
 	_bite_t = maxf(0.0, _bite_t - delta)
@@ -463,7 +457,7 @@ func _sea_step(delta: float, wish: Vector3, r: Dictionary) -> void:
 	c.velocity = Vector3(hv.x, vy, hv.z)
 	c._pitch = lerpf(c._pitch, clampf(-vy * 0.09, -0.5, 0.5) if phase == "deep" else 0.0, 4.0 * delta)
 	c._roll = lerpf(c._roll, 0.0, 5.0 * delta)
-	c.move_and_slide()
+	c._slide()
 	_speed = minf(_speed, Vector2(c.velocity.x, c.velocity.z).length() + 0.5)
 	_bite_t = maxf(0.0, _bite_t - delta)
 	if _bite_t <= 0.0:
@@ -487,6 +481,23 @@ func _breathe(delta: float) -> void:
 
 func rider_under() -> bool:
 	return at_sea() and p.global_position.y + PlayerTraversal.HEAD < mount.sea_top() - 0.05
+
+
+func _landing_step(delta: float, g: float) -> void:
+	var c := mount
+	_t += delta
+	_speed = move_toward(_speed, 0.0, 14.0 * delta)
+	var hv := c.facing * _speed
+	c.velocity = Vector3(hv.x, (g - c.global_position.y) * 6.0, hv.z)
+	c._pitch = lerpf(c._pitch, 0.1, 5.0 * delta)
+	c._roll = lerpf(c._roll, 0.0, 5.0 * delta)
+	c._slide()
+	c._play_if("move", 1.2)
+	if _t > 0.45 and c.global_position.y - g < 0.15:
+		phase = "ground"
+		landings += 1
+		c._touchdown()
+		_emit()
 
 
 func _air_step(delta: float, wish: Vector3, r: Dictionary, g: float) -> void:
@@ -534,7 +545,7 @@ func _air_step(delta: float, wish: Vector3, r: Dictionary, g: float) -> void:
 	var lat := c.velocity.normalized().dot(c.facing.cross(Vector3.UP)) if c.velocity.length() > 0.5 else 0.0
 	c._roll = lerpf(c._roll, clampf(-lat * 1.4, -0.6, 0.6), 3.0 * delta)
 	c._pitch = lerpf(c._pitch, clampf(-c.velocity.y / maxf(4.0, c.velocity.length()), -0.7, 0.5), 3.0 * delta)
-	c.move_and_slide()
+	c._slide()
 	c._play_if("move", 1.6 if (climb_held or boosting) else (0.7 if vy < 0.0 else 1.1))
 	# low, coming down, over dry ground: land
 	if h < 1.4 and c.velocity.y <= 0.5 and not climb_held and g > sea + 0.1:

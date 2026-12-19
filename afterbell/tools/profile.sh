@@ -1,6 +1,6 @@
 #!/bin/bash
 # profile.sh OUTDIR — scene cost of every open region at every quality
-# preset, rendered with the Mobile renderer under Xvfb (software Vulkan).
+# preset (low to ultra), rendered with the Mobile renderer under Xvfb (software Vulkan).
 # Prints a markdown table of draw calls, primitives, visible objects, nodes
 # and memory. These counts are what the scene asks of the GPU, and carry
 # over to a phone; timings from a software renderer do not, so none are
@@ -12,7 +12,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 echo "| Region | Quality | Draw calls | Primitives | Objects | Nodes | Static MB | Video MB | Creatures |"
 echo "|---|---|---|---|---|---|---|---|---|"
 for region in ash greece echo frost; do
-	for q in low medium high; do
+	for q in low medium high ultra; do
 		line=$("$HERE/screenshot.sh" "$OUT/${region}_${q}.png" 1280x720 --scene=res://scenes/region/region.tscn \
 			--region=$region --quality=$q --frames=90 --hour=11 --weather=clear --perf 2>&1 | grep '^PERF' | tr '\n' ' ')
 		dc=$(sed -n 's/.*draw_calls=\([0-9]*\).*/\1/p' <<<"$line")

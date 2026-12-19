@@ -28,7 +28,7 @@ const SCHEMA := {
 	"controls/haptics": [true],
 	"graphics/quality": ["medium", ["low", "medium", "high", "ultra"]],
 	"graphics/resolution_scale": [0.8, 0.5, 1.0],
-	"graphics/fps_cap": [60, [30, 60]],
+	"graphics/fps_cap": [60, [30, 60, 120]],
 	"graphics/chapter_styles": [false],
 	"ui/reduced_motion": [false],
 	"ui/high_contrast": [false],
@@ -36,6 +36,9 @@ const SCHEMA := {
 	"gameplay/aim_assist": [1.0, 0.0, 1.0],
 	"gameplay/difficulty": ["normal", ["easy", "normal", "hard"]],
 	"net/profile": [{}],          # co-op name and look (net/net.gd)
+	# "auto" follows the device. Only English ships so far, so the menu does
+	# not show this yet (docs/IMPLEMENTATION_ROADMAP.md, localisation).
+	"ui/language": ["auto", ["auto", "en"]],
 }
 
 const HAPTIC_MS := {"light": 12, "medium": 25, "heavy": 45}
@@ -184,6 +187,8 @@ func apply() -> void:
 		vp.msaa_3d = Viewport.MSAA_4X if get_value("graphics/quality") == "ultra" \
 				else ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d", Viewport.MSAA_2X)
 	Engine.max_fps = get_value("graphics/fps_cap")
+	var lang: String = get_value("ui/language")
+	TranslationServer.set_locale(OS.get_locale_language() if lang == "auto" else lang)
 
 
 ## Values that depend on the quality preset; world builders read these.

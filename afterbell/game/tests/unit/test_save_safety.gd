@@ -46,3 +46,24 @@ func test_delete_removes_backup_too() -> void:
 	assert_false(FileAccess.file_exists(Campaign.save_path), "save gone")
 	assert_false(FileAccess.file_exists(Campaign.save_path + ".bak"), "backup gone")
 	assert_false(Campaign.load_from_disk(), "nothing to load")
+
+
+## The academy-slice save (GameState) is written the same safe way.
+func test_slice_save_is_atomic_and_falls_back_to_its_backup() -> void:
+	GameState.delete_save()
+	GameState.new_game()
+	GameState.collect_shard(&"shard_0")
+	assert_true(GameState.save_to_disk())
+	GameState.collect_shard(&"shard_1")
+	assert_true(GameState.save_to_disk())
+	assert_true(FileAccess.file_exists(GameState.save_path + ".bak"), "previous slice save kept")
+	assert_false(FileAccess.file_exists(GameState.save_path + ".tmp"), "no temp file left behind")
+	var f := FileAccess.open(GameState.save_path, FileAccess.WRITE)
+	f.store_string("{\"version\": 1, \"sha")
+	f.close()
+	GameState.new_game()
+	assert_true(GameState.load_from_disk(), "load falls back to the backup")
+	assert_eq(GameState.shards.size(), 1, "with the previous save's shard")
+	GameState.delete_save()
+	assert_false(GameState.has_save(), "deleting removes the backup too")
+	assert_false(FileAccess.file_exists(GameState.save_path + ".bak"))

@@ -277,3 +277,86 @@ func test_own_mount_is_not_wildlife() -> void:
 	assert_eq(nw.own_mount(), rg.companions[0], "it goes out as ours instead")
 	nw.queue_free()
 	await frames(1)
+
+
+## With a second companion out, the one we sit on is the one the others see
+## (the co-op smoke test once sent the idle one, so the host never saw the
+## client fly).
+func test_own_mount_is_the_one_we_ride() -> void:
+	Campaign.world.flags[Creature.mount_flag("pegasus")] = true
+	await _load("greece")
+	await physics_frames(6)
+	var second := rg.summon_companion("pegasus")
+	assert_eq(rg.companions.size(), 2, "two pegasi out")
+	var nw := NetWorld.new().setup(rg)
+	rg.add_child(nw)
+	await frames(1)
+	assert_eq(nw.own_mount(), rg.companions[0], "on foot, the first one goes out")
+	rg.player.mount_rider.mount = second
+	assert_eq(nw.own_mount(), second, "in the saddle, the one we ride")
+	rg.player.mount_rider.mount = null
+	nw.queue_free()
+	await frames(1)
+
+
+## A ridden mount leans its weight on a loose crate in its way and shoves
+## it aside, instead of stopping dead against it (seed 1 once parked a
+## crate on the test's track and the pegasus stood still against it).
+func test_ridden_mount_shoves_a_crate_aside() -> void:
+	await _load("greece")
+	var c := await _land_and_tame()
+	if c == null:
+		return
+	var p := rg.player
+	await physics_frames(4)
+	assert_true(p.mount_rider.mount_on(c), "you climb on")
+	await physics_frames(10)
+	var crate := PhysicsProp.make("crate")
+	rg.add_child(crate)
+	# straight ahead of the mount, so it rides on without turning first (a
+	# turn from where it happened to face carried it into the scenery)
+	var lane := Vector3(c.facing.x, 0.0, c.facing.z).normalized()
+	var at := c.global_position + lane * 3.0
+	crate.global_position = Vector3(at.x, rg.builder.height_at(at.x, at.z) + 0.05, at.z)
+	await physics_frames(20)
+	var crate_at := crate.global_position
+	var start := c.global_position
+	# steer along the lane every frame: the stick is camera-relative, and the
+	# camera swings round behind the mount as it moves
+	for k in 90:
+		var d := lane.rotated(Vector3.UP, -p.camera_yaw)
+		p.move_override = Vector2(d.x, d.z)
+		await physics_frames(1)
+	p.move_override = Vector2.INF
+	assert_true(crate.global_position.distance_to(crate_at) > 0.5, "the crate was shoved (%.2f m)" % crate.global_position.distance_to(crate_at))
+	var went := (c.global_position - start).dot(lane)
+	assert_true(went > 4.0, "and the mount kept going (%.1f m)" % went)
+
+
+## A landing that drifts off the shore over deep water lifts back into the
+## air, instead of following the bed down and touching down under the sea
+## (the co-op smoke test once landed its pegasus 4.6 m under water, and it
+## beat straight back up, so the rider could not get off).
+func test_landing_over_deep_water_lifts_off_again() -> void:
+	await _load("greece")
+	var c := await _land_and_tame()
+	if c == null:
+		return
+	var mr := rg.player.mount_rider
+	await physics_frames(4)
+	assert_true(mr.mount_on(c), "mounted")
+	var p := rg.player.global_position
+	var sea := rg.sea_spot(Vector2(p.x, p.z), 4.0)
+	assert_true(sea != Vector3.INF, "deep water in this land")
+	if sea == Vector3.INF:
+		return
+	c.global_position = Vector3(sea.x, RegionBuilder.SEA_LEVEL + 1.0, sea.z)
+	c.reset_physics_interpolation()
+	mr.phase = "landing"
+	mr._t = 0.0
+	var lowest := INF
+	for i in 90:
+		await physics_frames(1)
+		lowest = minf(lowest, c.global_position.y)
+	assert_true(mr.phase != "ground", "it did not touch down at sea (%s)" % mr.phase)
+	assert_true(lowest > RegionBuilder.SEA_LEVEL - 0.9, "nor dived to the bed (lowest %.1f m)" % lowest)

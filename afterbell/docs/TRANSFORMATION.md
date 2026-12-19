@@ -353,6 +353,18 @@ code:
   draws pinned to a seed that passes, or a tolerance that covers the
   draws. That is a decision for its owner.
 
+**Correction (Phase 1, 2026-12-19).** The random-sequence explanation
+above was wrong. The same seed gave different results from run to run
+(seed 2: 0.43, then 0.77 m/s), so the draws were not the cause. Under a
+fixed frame time (`--fixed-fps 60`) the test failed every time with a
+steady 0.90 m/s: a real foot slide, which machine load sometimes hid. The
+planted foot let go as the heel lifted to roll onto the toe. `FootLock`
+now holds the pin until the ball is 8 cm up (release hysteresis), and the
+slip is 0.00 m/s on fixed and real-time frames. The mount test failure
+was a loose 14 kg crate that the ridden pegasus could not move: character
+bodies did not push props. Creatures now push them as the player does.
+See `TEST_REPORT.md`.
+
 No screenshot: a trail is a motion effect and a still from the Xvfb
 renderer would not show what it feels like.
 

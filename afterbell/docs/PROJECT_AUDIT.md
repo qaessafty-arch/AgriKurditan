@@ -97,7 +97,7 @@ Larger scripts: `region.gd` 2,342 lines, `creature.gd` 1,825,
 | Climbing | WORKING (on marked surfaces) | `ClimbSurface`; no free climbing |
 | Crouch, crawl, vault | MISSING | not in `player.gd` or `PlayerTraversal` |
 | Player movement | WORKING | acceleration, slopes, coyote time, dodge, sprint; foot planting (`stride_fit`) |
-| Foot planting test | PARTIALLY WORKING | `test_planted_foot_holds_the_ground` depends on the shared random sequence and fails with some draws, on Stage 4 code too (`TRANSFORMATION.md`, Stage 5) |
+| Foot planting test | PARTIALLY WORKING (at audit time) | `test_planted_foot_holds_the_ground` failed in some runs, on Stage 4 code too. The audit blamed the random sequence; Phase 1 found a real foot slide hidden by machine load, and fixed it (`TEST_REPORT.md`) |
 | Animation | WORKING | AnimationTree locomotion and action layers, retargeted UAL clips; death and revive |
 | Hit reactions | WORKING (procedural) | two hurt clips plus the Stage 5 directional lean; no authored directional clips |
 | Ragdolls | MISSING | Stage 6, paused by this directive |
@@ -131,7 +131,7 @@ Larger scripts: `region.gd` 2,342 lines, `creature.gd` 1,825,
 ## C. Verified working systems (this audit)
 
 - **Unit suite**: 430 tests. The latest full run had 1 failure (the
-  foot-planting test above, which depends on the random sequence). A run
+  foot-planting test above; see the correction in section D). A run
   without the new Stage 5 test file passed 419/419.
 - **Two-process co-op** (`tools/net_smoke.sh`, real ENet on localhost):
   - Connection, region load, player puppets, host-run enemies,
@@ -148,9 +148,12 @@ Larger scripts: `region.gd` 2,342 lines, `creature.gd` 1,825,
 
 ## D. Broken and incomplete systems
 
-1. **Order- and random-dependent tests**: `test_planted_foot_holds_the_ground`
-   and `test_zz_mount` fail with some random sequences or under load. A
-   test suite that is not repeatable cannot gate changes.
+1. **Tests that pass or fail from run to run**: `test_planted_foot_holds_the_ground`
+   and `test_zz_mount` failed in some runs. A test suite that is not
+   repeatable cannot gate changes. *Correction (Phase 1):* this audit
+   blamed the random sequence. The real causes were a foot slide that
+   machine load sometimes hid, and a crate the ridden mount could not
+   push. Both are fixed; see `TEST_REPORT.md`.
 2. **`net_smoke.sh` is timing-sensitive**: two runs here gave 3 and 12
    failures. `docs/MULTIPLAYER.md` reports 19/19 from an earlier run.
 3. **Academy-slice save** is written in place (risk of a corrupt file if
@@ -285,7 +288,7 @@ Phase 1 (proposed, after approval) is stabilisation only: see
 
 | File | Change | Why |
 |---|---|---|
-| `game/tests/unit/test_zz_player_finish.gd` | make the foot test independent of the random sequence (owner to choose: seed that passes, or wider tolerance) | repeatable suite |
+| `game/tests/unit/test_zz_player_finish.gd` | make the foot test repeatable (done in Phase 1: the cause was a real slide, fixed in `FootLock`; the test was not loosened) | repeatable suite |
 | `game/tests/unit/test_zz_mount.gd` | same treatment for its timing dependence | repeatable suite |
 | `tools/net_smoke.sh` and its client/host scripts | wait on conditions instead of fixed frames | repeatable co-op proof |
 | `game/autoload/game_state.gd` | write via `.tmp` + backup like `Campaign` | safe writes |

@@ -178,7 +178,7 @@ func _id_of(e: Enemy) -> int:
 
 
 func apply_remote_hit(peer: int, enemy_id: int, amount: float, kind: int, point: Vector3, max_range: float) -> void:
-	var e: Enemy = _enemies.get(enemy_id)
+	var e := _enemy(enemy_id)
 	var r: RemotePlayer = remotes.get(peer)
 	if e == null or not is_instance_valid(e) or not e.is_alive() or r == null:
 		return
@@ -223,8 +223,8 @@ func on_enemies(snap: Array) -> void:
 			continue
 		var id := int(s[0])
 		seen[id] = true
-		var e: Enemy = _enemies.get(id)
-		if e == null or not is_instance_valid(e):
+		var e := _enemy(id)
+		if e == null:
 			if bool(s[5]):
 				continue   # it died before we ever saw it
 			e = Boss.new() if str(s[8]) != "" else Enemy.new()
@@ -248,10 +248,17 @@ func on_enemies(snap: Array) -> void:
 	_boss_id = boss_shown
 	for id: int in _enemies.keys():
 		if not seen.has(id):
-			var e: Enemy = _enemies[id]
-			if is_instance_valid(e):
+			var e := _enemy(id)
+			if e:
 				e.queue_free()
 			_enemies.erase(id)
+
+
+## The enemy under this id, or null when there is none or it was freed (a
+## freed one in a typed variable raises an error).
+func _enemy(id: int) -> Enemy:
+	var v: Variant = _enemies.get(id)
+	return v as Enemy if is_instance_valid(v) else null
 
 
 func _forward_hit(e: Enemy, hit: Hit) -> void:
@@ -262,8 +269,8 @@ func _forward_hit(e: Enemy, hit: Hit) -> void:
 
 
 func on_enemy_action(id: int, anim: StringName, speed: float) -> void:
-	var e: Enemy = _enemies.get(id)
-	if e and is_instance_valid(e) and e.puppet and e.animator:
+	var e := _enemy(id)
+	if e and e.puppet and e.animator:
 		e.animator.play_action(anim, speed)
 
 
@@ -388,6 +395,10 @@ func _send_mount(player: Player) -> void:
 func own_mount() -> Creature:
 	var list: Variant = region.get(&"companions")
 	if list is Array:
+		# the one we sit on, when we have more than one companion out
+		var p: Player = region.get(&"player")
+		if p and p.mount_rider and list.has(p.mount_rider.mount):
+			return p.mount_rider.mount
 		for c: Variant in list:
 			if c is Creature and is_instance_valid(c):
 				return c

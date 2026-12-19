@@ -28,7 +28,7 @@ var trigger: Area3D
 var awaken_point: Interactable
 var hum: AudioStreamPlayer3D
 var _open_t := 0.0
-var _ignore_until := 0.0
+var _ignore_left := 0.0   # game seconds; counts down only while the portal runs
 var _player_side := {}
 
 
@@ -210,7 +210,12 @@ func is_open() -> bool:
 
 ## Blocks re-triggering right after arriving through it.
 func ignore_for(seconds: float) -> void:
-	_ignore_until = Time.get_ticks_msec() / 1000.0 + seconds
+	_ignore_left = seconds
+
+
+func _physics_process(delta: float) -> void:
+	if _ignore_left > 0.0:
+		_ignore_left -= delta
 
 
 func _process(delta: float) -> void:
@@ -250,7 +255,7 @@ func _on_body_exited(body: Node3D) -> void:
 	var p := body as Player
 	if (not standalone and GameState.dimension != dimension) or not p.input_enabled:
 		return
-	if Time.get_ticks_msec() / 1000.0 < _ignore_until:
+	if _ignore_left > 0.0:
 		return
 	var before: float = _player_side.get(p.get_instance_id(), 0.0)
 	var after := signf(to_local(p.global_position).z)
