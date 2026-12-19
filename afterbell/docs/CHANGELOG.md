@@ -5,6 +5,11 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Phase 5, storms and wind**: storms (a third of rainy
+  spells) with heavier, harder-slanted rain, a dark sky, lightning and
+  thunder timed by distance, a wind howl, and a wind that slows you when
+  walking into it. Villagers shelter from storms. New synthesised sounds:
+  thunder and wind.
 - 2026-12-19: **Phase 2, character and movement**:
   - crouch: Z, d-pad right or a new HUD button; a lower capsule, a slow
     walk with the crouch clips, no standing up under a low ceiling;

@@ -55,6 +55,8 @@ static func height_fog(hour: float, weather: String) -> float:
 	match weather:
 		"rain":
 			d += 0.03
+		"storm":
+			d += 0.045
 		"cloudy":
 			d += 0.01
 	return d

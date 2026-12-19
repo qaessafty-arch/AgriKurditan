@@ -11,7 +11,7 @@ TESTED when automated tests pass.
 | 2 | Character and movement: crouch, vault, ragdolls (the paused Stage 6); male body, customisation slots and crawl wait for assets | 1; body assets | TESTED for crouch, vault and ragdolls (below); the rest BLOCKED on assets |
 | 3 | First detailed region (proposed: Old Settlements) | 1, 2; the identity decision; Kurdish architecture assets | not started |
 | 4 | Gameplay: equipment generalisation, firearms if approved, factions, missions | 3 | not started |
-| 5 | World simulation: heavy rain, storm, wind; regional wildlife | 3 | not started |
+| 5 | World simulation: heavy rain, storm, wind; regional wildlife | 3 (done first: the weather needs no region) | TESTED for storms and wind (below); regional wildlife BLOCKED on assets |
 | 6 | Vehicles and progression | 4 | not started |
 | 7 | Multiplayer hardening: host-validated movement, shared missions, relay (needs a server) | 4 | not started |
 | 8 | More regions on the same architecture | 3 to 7 | not started |
@@ -67,6 +67,27 @@ Built with the clips and rigs the game already has. Results are in
 Not done in this phase: co-op friends see a crouching player walk upright
 (the crouch state is not sent yet), and puppet enemies on a client play the
 death clip, not a ragdoll.
+
+## Phase 5: storms and wind
+
+Done ahead of Phase 3, which waits on cultural sources; weather needs
+none.
+
+1. **Storms**: a third of the rainy six-hour slots are storms
+   (`WorldClock.weather_at`, still deterministic per slot; the first day
+   stays clear). A storm has 1.6 times the rain, slanted twice as hard,
+   a dark slate sky, dimmer and softer sunlight and thicker valley fog.
+2. **Lightning and thunder** (`world/storm.gd`): a strike every 5 to 14 s,
+   0.3 to 3 km away. The sky flashes twice; the thunder follows at the
+   speed of sound, quieter from further away.
+3. **Wind**: storm wind (3.0, against 2.2 in rain) bends the trees and
+   slants the rain harder. Walking straight into it costs up to 15% speed,
+   walking with it gives 5% back. A wind howl loops through the storm.
+4. **Sounds**: `thunder.wav` and `amb_wind.wav`, synthesised by the new
+   `tools/audiogen/build_storm.py` (seeded, sample-free).
+5. Villagers shelter from storms as they do from rain.
+6. **Blocked**: regional wildlife (goats, foxes, birds) needs CC0 animal
+   models that are not in the project (`ASSET_REQUIREMENTS.md`).
 
 ## Decisions taken without the owner
 

@@ -554,6 +554,8 @@ func _physics_process(delta: float) -> void:
 			speed = minf(speed, WALK_SPEED) * DRAG_SPEED
 		if footing == &"snow" and not titan.is_giant():
 			speed *= SNOW_SPEED
+		if not titan.is_giant():
+			speed *= Storm.wind_factor(wish, Foliage.wind(), Foliage.wind_dir())   # leaning into a storm
 		if crouching:
 			speed = minf(speed, CROUCH_SPEED)
 	if on_floor:

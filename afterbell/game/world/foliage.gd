@@ -37,6 +37,7 @@ const BARK_WRAPPED := {"FallenLog": Vector3.RIGHT, "Stump": Vector3.UP}
 static var _meshes := {}            # "name|tint" -> Mesh with wind materials
 static var _materials: Array[ShaderMaterial] = []
 static var _wind := 1.0
+static var _wind_dir := Vector2(0.8, 0.6).normalized()
 ## While set (a snowy region building its vegetation), static kinds such as
 ## rocks get this as a second pass, so snow lies on their tops.
 static var snow_pass: Material
@@ -170,6 +171,7 @@ static func bark_wrapped(src: Mesh, axis: Vector3) -> ArrayMesh:
 ## and to those made later.
 static func set_wind(strength: float, dir := Vector2(0.8, 0.6)) -> void:
 	_wind = strength
+	_wind_dir = dir.normalized()
 	for sm in _materials:
 		sm.set_shader_parameter("wind", strength)
 		sm.set_shader_parameter("wind_dir", dir.normalized())
@@ -177,6 +179,11 @@ static func set_wind(strength: float, dir := Vector2(0.8, 0.6)) -> void:
 
 static func wind() -> float:
 	return _wind
+
+
+## Where the wind blows toward (x, z), unit length.
+static func wind_dir() -> Vector2:
+	return _wind_dir
 
 
 ## Adds MultiMeshInstances for one kind to `parent`, split into cells of

@@ -132,6 +132,32 @@ Seen, not measured: a render of both rigs after a ragdoll fall
 spread, nothing sunk into the floor. How it looks in play, on a phone,
 is not VERIFIED.
 
+## Phase 5: storms and wind
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time, 4 runs | 459 tests: 0 failed in 3 runs; 1 failed in 1 run (below) |
+
+New tests: `test_zz_storm` (4): storms come from rainy slots and are
+rarer than plain rain; a flash, then thunder after a delay that matches
+the strike's distance; the wind slows a walker heading into it (the real
+Player); a storm over Greece soaks the ground, pours, blows, and the
+sky flashes; plain rain afterwards has no lightning and the same rain
+density as before. `test_world_sim` now checks weathers against
+`WorldClock.KINDS` (which includes "storm") and asks that clear, cloudy
+and rain all occur, rather than that exactly three kinds do.
+
+Intermittent failure: in 1 run of 4,
+`test_zz_region:test_npcs_follow_their_schedules` saw Kleon not move for
+a second. It passed in the other 3 full runs and alone, with and without
+this phase's changes. The likely cause is the navigation mesh being baked
+on a thread, so a path is sometimes not ready yet. It is not fixed and is
+recorded here as open.
+
+A storm was rendered over Greece (`tools/screenshot.sh ... --weather=storm`):
+grey sky, slanted rain, "Storm" on the clock label. The sky reads lighter
+than intended at midday; how it looks on a phone is not VERIFIED.
+
 ## What is not tested
 
 - Nothing has been played by a person in this phase. Feel, camera and
