@@ -5,6 +5,10 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Sidearm and car placed in the Kingdom of Ash**: a car
+  parks on flat ground near the village, facing a clear 20 m lane, and a
+  wooden crate beside it gives the sidearm once ("Take the sidearm").
+  The car is not saved; it is parked again each time the land loads.
 - 2026-12-19: **Phase 6, a car and power mastery**: a wheeled car with
   suspension and engine as data, entered and left with the contextual
   button and driven with the stick (single-player; not yet placed in a

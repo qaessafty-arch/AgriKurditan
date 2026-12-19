@@ -16,11 +16,12 @@ signal exited(driver: Player)
 const KINDS := {
 	"runabout": {"name": "Runabout", "mass": 900.0, "engine": 2600.0, "brake": 25.0, "steer": 0.5,
 		"max_speed": 22.0, "reverse": 0.45, "travel": 0.25, "stiffness": 40.0, "damping": 2.2,
-		"rest": 0.35, "wheel_radius": 0.36, "track": 1.5, "base": 2.4, "friction": 4.0,
+		"rest": 0.45, "wheel_radius": 0.36, "track": 1.5, "base": 2.4, "friction": 4.0,
 		"body": Vector3(1.8, 0.7, 3.8), "color": "6f6a5c"},
 }
 const STEER_RATE := 2.5       # radians a second the wheels turn
 const DOOR_RANGE := 1.4
+const CLEARANCE := 0.45       # body underside above the car's origin
 
 var kind := "runabout"
 var driver: Player
@@ -55,7 +56,7 @@ func _build() -> void:
 	var box := BoxShape3D.new()
 	box.size = size
 	cs.shape = box
-	cs.position = Vector3(0, size.y * 0.5 + 0.25, 0)
+	cs.position = Vector3(0, size.y * 0.5 + CLEARANCE, 0)
 	add_child(cs)
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color(str(k.color))
@@ -63,8 +64,8 @@ func _build() -> void:
 	var dark := StandardMaterial3D.new()
 	dark.albedo_color = Color(0.12, 0.12, 0.12)
 	dark.roughness = 0.9
-	_box(Vector3(size.x, size.y, size.z), Vector3(0, size.y * 0.5 + 0.25, 0), paint)
-	_box(Vector3(size.x * 0.9, 0.5, size.z * 0.45), Vector3(0, size.y + 0.5, -0.2), paint)   # cabin
+	_box(Vector3(size.x, size.y, size.z), Vector3(0, size.y * 0.5 + CLEARANCE, 0), paint)
+	_box(Vector3(size.x * 0.9, 0.5, size.z * 0.45), Vector3(0, size.y + CLEARANCE + 0.25, -0.2), paint)   # cabin
 	var half_track := float(k.track) * 0.5
 	var half_base := float(k.base) * 0.5
 	for spot: Array in [[Vector3(half_track, 0.3, -half_base), true], [Vector3(-half_track, 0.3, -half_base), true],
@@ -121,6 +122,8 @@ func drive_input(p_throttle: float, p_steer: float, p_handbrake: bool) -> void:
 	throttle = clampf(p_throttle, -1.0, 1.0)
 	steer_input = clampf(p_steer, -1.0, 1.0)
 	handbrake = p_handbrake
+	if throttle != 0.0 or steer_input != 0.0:
+		sleeping = false   # a parked car falls asleep; the engine wakes it
 
 
 func _physics_process(delta: float) -> void:
@@ -150,7 +153,7 @@ func _physics_process(delta: float) -> void:
 ## Where the driver sits, in world space.
 func seat_transform() -> Transform3D:
 	var size: Vector3 = def().body
-	return global_transform * Transform3D(Basis.IDENTITY, Vector3(-size.x * 0.2, size.y * 0.5, -0.1))
+	return global_transform * Transform3D(Basis.IDENTITY, Vector3(-size.x * 0.2, size.y * 0.5 + CLEARANCE - 0.25, -0.1))
 
 
 ## A clear spot beside the door to step out to, or INF if blocked.

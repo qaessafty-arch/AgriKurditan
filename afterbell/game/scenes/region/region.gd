@@ -80,6 +80,7 @@ var _life_tick := 0.0
 var nav: NavigationRegion3D
 var wayfinder: RegionTravel        # discovery, shrines, fast travel
 var features: RegionFeatures       # gather spots, clues, digs, cisterns, climbs, caches
+var gear: RegionGear               # a parked car and the sidearm, where the land's data has them
 var vault: AshVault                # the region's dungeon, if it has one (M2.5)
 var net: NetWorld                  # co-op layer while a session is active (M3)
 var ocean: RegionOcean             # the swimmable sea and the underwater view (P1)
@@ -225,6 +226,9 @@ func _land_logic_rest() -> Array[Callable]:
 			prop_sync = PropSync.new().setup(self)
 			land.add_child(prop_sync)
 			_place_props.call_deferred()
+			gear = RegionGear.new().setup(self)
+			land.add_child(gear)
+			gear.place.call_deferred()
 			_place_wildlife.call_deferred()
 			_place_companions.call_deferred(),
 		func() -> void:
@@ -311,6 +315,7 @@ func _teardown_land(keep_ground: bool) -> Node3D:
 	vault = null
 	wayfinder = null
 	features = null
+	gear = null
 	ocean = null
 	borders = null
 	elements = null
@@ -2163,6 +2168,8 @@ func shot_setup(args: Dictionary) -> void:
 		# which way the player faces, in the same degrees as --yaw
 		var fa := deg_to_rad(float(args["face"]))
 		player.facing = Vector3(-sin(fa), 0, -cos(fa))
+	if args.has("gear"):
+		await _shot_gear(str(args.gear))
 	if args.has("fire") and elements:
 		# a grass fire lit ahead of the player, `fire` seconds old
 		var ahead := player.global_position - Vector3(sin(rig.yaw), 0, cos(rig.yaw)) * 9.0
@@ -2256,6 +2263,61 @@ func shot_setup(args: Dictionary) -> void:
 ##  prints  footprints left walking along the beach
 ## The grass patch is added for the shot (the same Foliage meshes and
 ## shader the island uses), so the effect is seen up close.
+## Screenshots of the land's gear (RegionGear): "car" stands back to look
+## at the parked car and its crate; "drive" is under way at the wheel;
+## "shoot" holds the sidearm, just fired at a foe ahead.
+func _shot_gear(mode: String) -> void:
+	for i in 400:
+		if gear and gear.car:
+			break
+		await get_tree().physics_frame
+	if gear == null or gear.car == null:
+		return
+	var car := gear.car
+	for i in 40:
+		await get_tree().physics_frame
+	var look := func(from: Vector3, at: Vector3) -> void:
+		var d := at - from
+		var fa := atan2(-d.x, -d.z)
+		player.facing = Vector3(-sin(fa), 0, -cos(fa))
+		rig.yaw = fa
+	match mode:
+		"car":
+			var at := car.global_transform * Vector3(-5.5, 0, 5.5)
+			player.teleport_to(builder.ground(Vector2(at.x, at.z)) + Vector3.UP * 0.1)
+			look.call(player.global_position, car.global_position + (gear.crate.global_position - car.global_position) * 0.4 if gear.crate else car.global_position)
+		"drive":
+			var at := car.global_transform * Vector3(-2.0, 0, -0.2)
+			player.teleport_to(builder.ground(Vector2(at.x, at.z)) + Vector3.UP * 0.1)
+			await get_tree().physics_frame
+			player.enter_vehicle(car)
+			player.move_override = Vector2(-0.25, -1)
+			for i in 75:
+				await get_tree().physics_frame
+				rig.yaw = atan2(car.global_basis.z.x, car.global_basis.z.z)
+			player.move_override = Vector2(0, -0.6)
+		"shoot":
+			Equipment.grant(Campaign.world.flags, "sidearm")
+			Settings.set_value("ui/touch_controls", "on", false)
+			hud._layout()
+			# Stand in the car's clear lane, which the placer checked is
+			# open for 20 m, and face down it at a held grunt.
+			var at := car.global_transform * Vector3(0, 0, -4.0)
+			player.teleport_to(builder.ground(Vector2(at.x, at.z)) + Vector3.UP * 0.1)
+			var fwd := -car.global_basis.z
+			fwd.y = 0
+			var foe := player.global_position + fwd.normalized() * 10.0
+			var e := _spawn_enemy("grunt", builder.ground(Vector2(foe.x, foe.z)))
+			e.status["root"] = 99.0
+			look.call(player.global_position, e.global_position)
+			for i in 10:
+				await get_tree().physics_frame
+			player.firearm.shoot()
+			for i in 6:
+				await get_tree().physics_frame
+			player.firearm.shoot()
+
+
 func _shot_physics(mode: String) -> void:
 	match mode:
 		"grass", "blast":

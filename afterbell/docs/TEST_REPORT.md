@@ -158,6 +158,30 @@ A storm was rendered over Greece (`tools/screenshot.sh ... --weather=storm`):
 grey sky, slanted rain, "Storm" on the clock label. The sky reads lighter
 than intended at midday; how it looks on a phone is not VERIFIED.
 
+## Gear in Ash: the sidearm and car in a land
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time | 490 tests, 0 failed |
+| Co-op smoke (two processes) | host and client: 0 failed |
+
+New tests: `test_zz_gear_in_land` (5): Ash has a parked car and the
+crate; taking the sidearm grants it once and the parked car can be
+entered and driven; the crate is not placed again once owned; a driver
+is put out when the land is torn down; Greece places no gear.
+
+Fixes found on the way: the car would not move in Ash. It slept while
+parked (input now wakes it), its body scraped uneven ground (raised
+0.45 m, flatter spots required), and it faced a rise 8 m ahead (it now
+parks facing a checked 20 m lane). Leaving the car during teardown read
+a transform outside the tree (guarded).
+
+Screenshots (`tools/screenshot.sh ... --region=ash --gear=car|drive|shoot`):
+the parked car and crate by the village, the car being driven, and the
+sidearm fired at a held grunt with the Shoot button shown. The driver
+sits high in the box-built car, with head and shoulders above the roof.
+Not VERIFIED: nobody has driven it or used the crate in real play.
+
 ## Phase 6: a car and power mastery
 
 | Run | Result |
