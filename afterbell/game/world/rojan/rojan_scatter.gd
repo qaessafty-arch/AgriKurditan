@@ -20,9 +20,11 @@ const KINDS := {
 	# the scans are true to size: grass clumps 5-26 cm, shrub_01 seedlings
 	# under 40 cm, shrub_02 and shrub_04 bushes of 1-2 m; scaled only a
 	# little, so leaves keep their real size
-	"grass": ["plants", ["grass_medium_01"], 70, Vector2(1.3, 2.0), 42.0, 60.0],
-	"herb": ["plants", ["shrub_01"], 40, Vector2(1.4, 2.2), 60.0, 80.0],
-	"shrub": ["plants", ["shrub_02", "shrub_04"], 7, Vector2(0.7, 1.3), 220.0, 240.0],
+	# grass is dense but only close by, where a meadow is seen blade by
+	# blade; further out the ground texture carries it
+	"grass": ["plants", ["grass_medium_01"], 700, Vector2(2.2, 3.2), 30.0, 45.0],
+	"herb": ["plants", ["shrub_01"], 60, Vector2(1.4, 2.2), 60.0, 80.0],
+	"shrub": ["plants", ["shrub_02", "shrub_04"], 12, Vector2(0.8, 1.4), 220.0, 240.0],
 	"deadwood": ["plants", ["dead_tree_trunk", "tree_stump_01"], 0, Vector2(0.9, 1.4), 170.0, 200.0],
 	"boulder": ["rocks", ["boulder_01", "namaqualand_boulder_02", "namaqualand_boulder_04"], 2, Vector2(0.8, 2.6), 380.0, 400.0],
 	"stone": ["rocks", ["rock_07", "rock_09"], 4, Vector2(4.0, 12.0), 150.0, 200.0],
@@ -206,7 +208,9 @@ func _build(c: Vector2i) -> void:
 				mm.set_instance_transform(i, list[i])
 			var mmi := MultiMeshInstance3D.new()
 			mmi.multimesh = mm
-			mmi.visibility_range_end = k[4]
+			# a MultiMesh's range is measured from its cell's centre, which
+			# can be half a diagonal (45 m) from the nearest instance
+			mmi.visibility_range_end = float(k[4]) + CELL * 0.71
 			mmi.visibility_range_end_margin = 12.0
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["boulder", "outcrop", "deadwood"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -10,3 +10,5 @@ Files:
   textures/shrub_01_arm_1k.jpg  sha256 8faecdc28d8f03ba0ac139be16e617e8bfd0778780ec1d7850812230378b89be  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_arm_1k.jpg
   textures/shrub_01_diff_1k.jpg  sha256 fe60e639d694e1807c0a3ae97dd1d5a7e7b3f84e5fc32d0610b868ce48f36331  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_diff_1k.jpg
   textures/shrub_01_nor_gl_1k.jpg  sha256 076870a39a4e21a364cf94566e6dd1852a29045fdf1f23393637235b19d1c2e8  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_nor_gl_1k.jpg
+  textures/shrub_01_diff_1k.png  md5 0e1122e6e332a7b012caaab317f290ba  from https://dl.polyhaven.org/file/ph-assets/Models/png/1k/shrub_01/shrub_01_diff_1k.png (the colour map as PNG)
+    alpha channel from https://dl.polyhaven.org/file/ph-assets/Models/png/1k/shrub_01/shrub_01_alpha_1k.png  md5 5ed0301c1bf12c291f183563a2b8c370 (Poly Haven's Alpha map)

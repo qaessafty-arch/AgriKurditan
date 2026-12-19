@@ -25,7 +25,7 @@ Answers given in the session:
 |---|---|---|
 | Rojan, a fictional Kurdish-inspired region | Rojan, one 4 × 4 km map | Place names are plain English until a fluent reviewer gives Kurdish ones (section 4 of the directive) |
 | Six regions, one fully detailed first | One map holding highlands, a village site, a river valley, a frontier pass and a stronghold site | The owner asked for one huge map rather than separate regions |
-| A realistic look | Photo-scanned ground, rocks and plants (Poly Haven, CC0) | The player model is still the old stylised hero: a gap (below) |
+| A realistic look | Photo-scanned ground, rocks, grass and bushes (Poly Haven, CC0) | The player model is still the old stylised hero: a gap (below) |
 | Firearms, vehicles, factions | The Phase 4 sidearm and Phase 6 car exist; the car is parked at the base | Rifles, snipers and a scope: Stage 2 |
 | Wildlife | none yet | Stage 3 |
 | Co-op | the existing co-op works in the story mode | PvP and PvE on this map: Stage 4 |
@@ -67,11 +67,11 @@ Answers given in the session:
 - **Scatter** (`rojan_scatter.gd`):
   - photo-scanned boulders, stones, rock faces, a stump and a fallen
     trunk;
-  - grass, herbs and bushes appear only once their alpha maps are
-    present (see gaps);
+  - grass clumps, low herbs and bushes, their leaves cut out by Poly
+    Haven's alpha maps;
   - 64 m cells, seeded, so the same spot always holds the same things;
   - grass density follows the quality setting.
-- **Base**: a cut-out chain-link fence (scan), two covered vehicles
+- **Base**: a chain-link fence (scan), two covered vehicles
   (scan), and the drivable car.
 - **Entry**: the title screen's **Rojan** button. The mythology game is
   unchanged.
@@ -97,6 +97,8 @@ Answers given in the session:
    - Kurdish stone houses for the Old Village.
    - Base buildings, the stronghold and the lodge.
    - Water in the river.
+   - Dense grass near the player (grass cards or shader grass; the
+     scanned clumps are too heavy to carpet a meadow).
    - A Rojan minimap.
    - A soldier player model.
 6. **Publishing.** Only with the owner's explicit approval (standing
@@ -112,6 +114,5 @@ Answers given in the session:
 | Assets | Poly Haven through the zuujis-cc0 GitHub mirrors | They are realistic photo scans; each mirror's LICENSE is the CC0 1.0 text and every file is checked against the mirror's SHA-256 |
 | Rejected scans | `fir_tree_01` (465 MB), `pine_sapling_medium` (256 MB) | Film-quality scans, far beyond a phone; no game-ready realistic tree is on GitHub (gap) |
 | Heavy scans | Baked to 4k to 14k triangles with Godot's simplifier, plus automatic LODs (`tools/bake_rojan_lods.gd`) | 12k to 156k triangles each in the scan |
-| Leaves without alpha | Left out, not drawn as squares | The mirrors hold JPEG colour maps only; the real alpha maps come from Poly Haven itself (`fetch_rojan.py --alpha`) |
-| Fence alpha | Derived from the wire photo's brightness (`tools/assets/derive_alpha.py`) | The wire is bright on black, so the cut-out is exact |
+| Leaves and wire | Cut out by Poly Haven's own PNG and Alpha maps (`fetch_rojan.py --alpha`, MD5-checked); a leaf mesh without one is left out, not drawn as squares | The mirrors hold JPEG colour maps only, which have no alpha |
 | Collision | One height map over 3 × 3 chunks | A shape per chunk stopped a walker dead on the seam (test `test_walking_over_a_chunk_edge_keeps_the_feet_on_the_ground`) |

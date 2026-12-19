@@ -13,8 +13,8 @@ are not merged yet.
   Varn Militia in the north-east, contested ground at the river and
   hunting grounds in the south-east, with a message on crossing. The
   Peshmerga Forward Base has a fence, covered vehicles and the drivable
-  car. Grass and bushes are left out until their alpha maps can be
-  fetched. Soldiers, snipers, animals, hunting and PvP are later stages
+  car. Grass and bush leaves are cut out by Poly Haven's own alpha maps.
+  Soldiers, snipers, animals, hunting and PvP are later stages
   (`ROJAN.md`). The mythology game is unchanged.
 - 2026-12-19: **The car rebuilt, the driver seated inside**: the slab is
   replaced by a modelled car (a side profile with wheel arches, a glass

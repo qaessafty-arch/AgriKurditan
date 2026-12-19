@@ -95,9 +95,9 @@ func _bake(kind: String, dir: String, file: String) -> void:
 
 ## A see-through surface (leaves, wire) is cut out by its colour map's
 ## alpha. The glTF packages hold JPEG colour maps, which have none: where a
-## PNG with alpha sits beside the JPEG (fetched from Poly Haven, or derived
-## by tools/assets/derive_alpha.py) it is used instead. Without one the
-## surface is drawn solid, not blended, so it costs nothing it cannot show.
+## PNG with alpha sits beside the JPEG (fetched from Poly Haven by
+## tools/assets/fetch_rojan.py --alpha) it is used instead. Without one the
+## surface is drawn solid and marked, and the scatter leaves it out.
 func _cut_out(m: Material) -> Material:
 	var bm := m as BaseMaterial3D
 	if bm == null or bm.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED or bm.albedo_texture == null:

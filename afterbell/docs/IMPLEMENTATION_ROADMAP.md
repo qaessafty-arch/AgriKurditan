@@ -204,8 +204,8 @@ stages: `ROJAN.md`.
 
 - One 4 × 4 km map of highlands, river valley and a ring of mountains,
   streamed in 256 m chunks with collision round the player or the car.
-- Photo-scanned ground, rocks, a stump and a fallen trunk. Grass and
-  bushes wait for their alpha maps.
+- Photo-scanned ground, rocks, grass, herbs, bushes, a stump and a fallen
+  trunk; the leaves cut out by Poly Haven's own alpha maps.
 - Peshmerga, Varn Militia, contested and hunting ground, with a message
   on crossing. Nine named places joined by roads.
 - The Peshmerga Forward Base with a cut-out fence, covered vehicles and
@@ -237,7 +237,7 @@ were made on that basis. Each is reversible, and none deletes anything.
 | Rojan map | One 4 × 4 km map as its own mode (title: Rojan); the story mode untouched | the owner asked for one huge map and chose the size and the separate mode (`ROJAN.md`) |
 | Rojan's enemy | The Varn Militia, fictional | the owner chose a fictional militia; Peshmerga were asked for by name and are kept as defenders only |
 | Rojan's assets | Poly Haven photo scans via GitHub CC0 mirrors, each LICENSE checked, files hash-checked | the owner asked for realistic CC0 assets from GitHub (`ASSETS.md`, with the gap list) |
-| Leaves without alpha | Left out of the scatter until their alpha maps arrive | the owner asked never to trade quality for quantity; leaf squares would be worse than none |
+| Leaves without alpha | Alpha maps fetched from Poly Haven itself (the owner allowed its hosts); any leaf mesh without one is left out of the scatter | the GitHub mirrors hold JPEGs only; the owner asked never to trade quality for quantity, and leaf squares would be worse than none |
 
 ## Open items carried in
 

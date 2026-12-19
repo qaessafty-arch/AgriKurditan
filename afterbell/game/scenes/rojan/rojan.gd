@@ -35,6 +35,7 @@ var base_props: Node3D
 var side := ""
 var pause_menu: PauseMenu
 var _sun: DirectionalLight3D
+var _shot_camera: Camera3D       # screenshots: the streamers follow it
 
 
 func _ready() -> void:
@@ -100,8 +101,8 @@ func _process(_delta: float) -> void:
 		return
 	# the streamers follow whatever the player moves in
 	var mover: Node3D = player.vehicle if player.vehicle else player
-	chunks.focus = mover
-	scatter.focus = mover
+	chunks.focus = _shot_camera if _shot_camera else mover
+	scatter.focus = chunks.focus
 	var p := Vector2(mover.global_position.x, mover.global_position.z)
 	var s := terrain.side_at(p)
 	if s != side:
@@ -257,6 +258,7 @@ func shot_setup(args: Dictionary) -> void:
 		var lp: PackedStringArray = (args.get("look", "0,0") as String).split(",")
 		cam.look_at(terrain.ground(Vector2(float(lp[0]), float(lp[1]))) + Vector3.UP * (float(lp[2]) if lp.size() > 2 else 0.0))
 		cam.current = true
+		_shot_camera = cam
 		hud.visible = false
 		var c2 := Vector2(cam.global_position.x, cam.global_position.z)
 		chunks.build_all_now(terrain.ground(c2))

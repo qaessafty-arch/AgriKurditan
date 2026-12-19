@@ -12,12 +12,16 @@ leaves come out as squares. For every model whose glTF cuts surfaces out
 (alphaMode MASK or BLEND), the colour map is also fetched as PNG (with its
 alpha) from Poly Haven itself (api.polyhaven.com lists it with its MD5,
 dl.polyhaven.org serves it), checked, and saved beside the JPEG as
-<same name>.png, where the bake tool finds it.
+<same name>.png, where the bake tool finds it. Where that PNG has no alpha
+of its own, Poly Haven keeps the cut-out as a separate Alpha map
+(<name>_alpha_<res>.png): it is fetched and checked too, and put into the
+PNG's alpha channel.
 
 Usage: fetch_rojan.py [--res 1k] [--only name,name] [--alpha]
 Writes into game/assets/rojan/{textures,rocks,plants,weapons,structures}/<asset>/.
 """
-import argparse, hashlib, json, os, re, subprocess, sys
+import argparse, hashlib, io, json, os, re, subprocess, sys
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "game", "assets", "rojan")
@@ -98,6 +102,23 @@ def fetch(entry: dict, kind: str, res: str) -> None:
     print(f"ok  {kind}/{asset}  ({title}, by {by}, {len(files)} files)")
 
 
+def _listed(files: dict, stem: str, res: str):
+    """The PNG entry of Poly Haven's file list whose name is stem.png."""
+    for by_res in files.values():
+        if isinstance(by_res, dict) and isinstance(by_res.get(res), dict):
+            png = by_res[res].get("png")
+            if isinstance(png, dict) and png.get("url", "").endswith("/" + stem + ".png"):
+                return png
+    return None
+
+
+def _checked(entry: dict) -> bytes:
+    data = get(entry["url"])
+    if hashlib.md5(data).hexdigest() != entry.get("md5"):
+        raise RuntimeError(f"{entry['url']}: MD5 does not match Poly Haven's file list")
+    return data
+
+
 def fetch_alpha(entry: dict, kind: str, res: str) -> int:
     asset = entry["asset"]
     dest = os.path.join(OUT, kind, asset)
@@ -110,23 +131,28 @@ def fetch_alpha(entry: dict, kind: str, res: str) -> int:
         if not jpg.endswith(f"_diff_{res}.jpg"):
             continue
         stem = jpg[: -len(".jpg")]
-        found = None
-        for _map, by_res in files.items():
-            if not isinstance(by_res, dict) or res not in by_res or not isinstance(by_res[res], dict):
-                continue
-            png = by_res[res].get("png")
-            if isinstance(png, dict) and png.get("url", "").endswith("/" + stem + ".png"):
-                found = png
+        found = _listed(files, stem, res)
         if found is None:
             print(f"  no PNG of {jpg} listed for {asset}")
             continue
-        data = get(found["url"])
-        if hashlib.md5(data).hexdigest() != found.get("md5"):
-            raise RuntimeError(f"{found['url']}: MD5 does not match Poly Haven's file list")
+        data = _checked(found)
         target = os.path.join(dest, "textures", stem + ".png")
         open(target, "wb").write(data)
+        note = f"  textures/{stem}.png  md5 {found['md5']}  from {found['url']} (the colour map as PNG)\n"
+        im = Image.open(target)
+        if im.mode not in ("RGBA", "LA"):
+            alpha = _listed(files, stem.replace("_diff_", "_alpha_"), res)
+            if alpha is None:
+                print(f"  {stem}.png has no alpha and no Alpha map is listed")
+                os.remove(target)
+                continue
+            mask = Image.open(io.BytesIO(_checked(alpha))).convert("L")
+            im = im.convert("RGB")
+            im.putalpha(mask.resize(im.size))
+            im.save(target)
+            note += f"    alpha channel from {alpha['url']}  md5 {alpha['md5']} (Poly Haven's Alpha map)\n"
         with open(os.path.join(dest, "SOURCE.txt"), "a") as f:
-            f.write(f"  textures/{stem}.png  md5 {found['md5']}  from {found['url']} (the colour map with its alpha)\n")
+            f.write(note)
         print(f"ok  {kind}/{asset}  {stem}.png")
         got += 1
     return got

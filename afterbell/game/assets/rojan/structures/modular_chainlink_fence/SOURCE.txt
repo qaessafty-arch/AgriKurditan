@@ -13,4 +13,4 @@ Files:
   textures/modular_chainlink_fence_wire_arm_1k.jpg  sha256 88af8364890b0645cd730eca11b30e6cd1c7578ad3aa1f012bb84915b9be5a03  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_chainlink_fence/modular_chainlink_fence_wire_arm_1k.jpg
   textures/modular_chainlink_fence_wire_diff_1k.jpg  sha256 79253847a00b67a616148d753df8f4e44ba4615f848b82310426618b5a8dd79b  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_chainlink_fence/modular_chainlink_fence_wire_diff_1k.jpg
   textures/modular_chainlink_fence_wire_nor_gl_1k.jpg  sha256 5cbf280f80e948de2422f0bb2fe2223a3b6f8e6fc75f54b00cd8d3e070938230  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_chainlink_fence/modular_chainlink_fence_wire_nor_gl_1k.jpg
-  textures/modular_chainlink_fence_wire_diff_1k.png  alpha derived from the brightness of modular_chainlink_fence_wire_diff_1k.jpg by tools/assets/derive_alpha.py
+  textures/modular_chainlink_fence_wire_diff_1k.png  md5 c61cb853b712031ddbb60ea6196684c0  from https://dl.polyhaven.org/file/ph-assets/Models/png/1k/modular_chainlink_fence/modular_chainlink_fence_wire_diff_1k.png (the colour map as PNG)
