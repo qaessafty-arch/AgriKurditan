@@ -259,6 +259,11 @@ func exit_vehicle(force := false) -> bool:
 	if vehicle == null:
 		return false
 	var car := vehicle
+	if not is_inside_tree() or not car.is_inside_tree():
+		car.driver = null   # the whole land is going: nothing to stand on
+		vehicle = null
+		_body_shape.disabled = false
+		return true
 	var at := car.exit_point()
 	if at == Vector3.INF:
 		if not force:

@@ -20,7 +20,11 @@ extends RefCounted
 
 const DATA := {
 	"name": "The Kingdom of Ash", "dim": "ash", "chapter": 1, "seed": 113,
-	"kit": "ash", "night_floor": 0.3, "size": 160.0, "island_radius": 62.0, "relief": 8.0,
+	"kit": "ash",
+	# a parked car and the sidearm, beside the road out of the village
+	# (RegionGear; placed here, the first land, at the owner's request)
+	"gear": {"car": true, "sidearm": true},
+	"night_floor": 0.3, "size": 160.0, "island_radius": 62.0, "relief": 8.0,
 	# where the fire went (dead trees, broken stone); the rest is autumn
 	"burned_areas": ["ember_fields", "charred_wood", "broken_keep", "crown_vault"],
 	# a fissure the old fire left open: molten rock (Elements: it lights

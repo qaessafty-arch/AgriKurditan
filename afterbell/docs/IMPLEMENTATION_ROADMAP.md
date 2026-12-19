@@ -10,9 +10,9 @@ TESTED when automated tests pass.
 | 1 | Stabilisation (below) | approval | TESTED (see `TEST_REPORT.md`) |
 | 2 | Character and movement: crouch, vault, ragdolls (the paused Stage 6); male body, customisation slots and crawl wait for assets | 1; body assets | TESTED for crouch, vault and ragdolls (below); the rest BLOCKED on assets |
 | 3 | First detailed region (proposed: Old Settlements) | 1, 2; the identity decision; Kurdish architecture assets | not started |
-| 4 | Gameplay: equipment generalisation, firearms if approved, factions, missions | 3 | TESTED for equipment records, the sidearm, factions and quest standing (below); Rojan's own factions, missions and the sidearm's place in play wait on Phase 3 |
+| 4 | Gameplay: equipment generalisation, firearms if approved, factions, missions | 3 | TESTED for equipment records, the sidearm, factions and quest standing (below); Rojan's own factions and missions wait on Phase 3; the sidearm is found in Ash |
 | 5 | World simulation: heavy rain, storm, wind; regional wildlife | 3 (done first: the weather needs no region) | TESTED for storms and wind (below); regional wildlife BLOCKED on assets |
-| 6 | Vehicles and progression | 4 | TESTED for a single-player car and power mastery (below); co-op vehicles and where cars appear wait on the host owning them and on Phase 3 |
+| 6 | Vehicles and progression | 4 | TESTED for a single-player car and power mastery (below); a car is parked in Ash; co-op vehicles wait on the host owning them |
 | 7 | Multiplayer hardening: host-validated movement, shared missions, relay (needs a server) | 4 | TESTED for host-checked movement (below); shared missions wait on Phase 4's missions; relay BLOCKED (needs a server) |
 | 8 | More regions on the same architecture | 3 to 7 | not started |
 | 9 | Polish, device profiling, release preparation | all | not started |
@@ -109,8 +109,8 @@ factions, missions, where the sidearm is found) waits on the region.
    gun in the left hand, a tracer and synthesised sounds
    (`tools/audiogen/build_firearm.py`).
    Controls: L or B, the gamepad's Back button, and a Shoot button on
-   touch (shown once owned; hideable). **Not yet given out in play**: no
-   quest or chest grants it; Phase 3's region will.
+   touch (shown once owned; hideable). **Found in the Kingdom of Ash**: a
+   crate by the parked car gives it once (see "Gear in Ash" below).
 3. **Co-op**: a client's shot goes to the host as `request_shot`; the host
    checks the rate (4 a second), the damage ceiling, the range from where
    it believes the shooter is (MoveGuard) and a clear line of sight.
@@ -135,13 +135,34 @@ factions, missions, where the sidearm is found) waits on the region.
    a free door (refused when both sides are blocked, except when downed).
    Seated with the library's `Driving` clip (the riding mode).
    **Single-player only**: in co-op the door stays shut until the host owns
-   and syncs cars as it does props. **Not yet placed in any land**; Phase 3's
-   region decides where cars belong. No engine sound yet.
+   and syncs cars as it does props. **Parked in the Kingdom of Ash** (see
+   "Gear in Ash" below). No engine sound yet.
 2. **Power mastery** (`campaign/mastery.gd`): each power ranks up with use,
    I to III at 25 and 75 uses; each rank past I takes 10% off its energy
    cost and cooldown. A toast announces the rank. Kept in world flags, so
    the save format is unchanged. This answers the audit's "powers do not
    level up".
+
+## Gear in Ash: the sidearm and car in a land
+
+At the owner's request the sidearm and car are placed in an existing land,
+the Kingdom of Ash, ahead of Phase 3 (`scenes/region/region_gear.gd`,
+`RegionGear`; switched on by `"gear"` in the land's data).
+
+1. **Where**: a seeded search of 240 points in a ring 6 to 34 m around the
+   village picks a spot that is level under the whole car, not sea or
+   sand, clear of buildings and props, and has a heading whose next 20 m
+   stay level and open. Spots close to a path are preferred. The same
+   land always picks the same spot.
+2. **Car**: parked there facing the lane. Not saved: it is parked again
+   whenever the land loads, and a driver is put out when the land goes.
+3. **Sidearm**: a wooden crate beside the car, "Take the sidearm". It
+   grants the sidearm, shows the controls, saves, and is gone; once owned
+   it is not placed again.
+4. Car fixes found while placing it: the body sits 0.45 m above its
+   wheels' mounts (it scraped the ground), a parked car is woken by
+   input (it slept and ignored the throttle), and getting out during the
+   land's teardown no longer reads a transform outside the tree.
 
 ## Phase 7: host-checked movement
 
@@ -188,6 +209,7 @@ were made on that basis. Each is reversible, and none deletes anything.
 | Firearm before the region | The sidearm is built and tested now, given out later | the systems need no region; the setting decides where it is found |
 | Phase 4 factions | Villagers and the Hollow, from the current game | Rojan's factions need sources and a reviewer |
 | Vehicles in co-op | Refused for now | a client's own car would move it faster than MoveGuard allows on foot, and the other players would not see the car |
+| Gear placement | The sidearm and car go in the Kingdom of Ash now | the owner asked for them in an existing land; Ash is the first land; Phase 3's region may add its own |
 | Warp budget | 3 announced warps, one earned back every 6 s | one per 6 s refused a respawn right after fast travel in the co-op smoke test |
 | Test gate | Fixed frame time (`--fixed-fps 60`) by default, with `REALTIME=1` available | wall-clock runs varied with machine load and hid a real bug |
 
