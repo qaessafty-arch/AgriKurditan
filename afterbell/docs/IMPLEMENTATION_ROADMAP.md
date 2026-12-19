@@ -8,7 +8,7 @@ TESTED when automated tests pass.
 |---|---|---|---|
 | 0 | Audit (`PROJECT_AUDIT.md` and the other docs listed there) | none | DONE (owner: "do everything by yourself") |
 | 1 | Stabilisation (below) | approval | TESTED (see `TEST_REPORT.md`) |
-| 2 | Character and movement: male body, customisation slots, crouch, crawl, vault, ragdolls (the paused Stage 6) | 1; body assets | not started |
+| 2 | Character and movement: crouch, vault, ragdolls (the paused Stage 6); male body, customisation slots and crawl wait for assets | 1; body assets | TESTED for crouch, vault and ragdolls (below); the rest BLOCKED on assets |
 | 3 | First detailed region (proposed: Old Settlements) | 1, 2; the identity decision; Kurdish architecture assets | not started |
 | 4 | Gameplay: equipment generalisation, firearms if approved, factions, missions | 3 | not started |
 | 5 | World simulation: heavy rain, storm, wind; regional wildlife | 3 | not started |
@@ -36,6 +36,38 @@ Making the tests repeatable turned up six real bugs, which are fixed
 Exit check: full suite green three times in a row; smoke test green
 three times in a row; Windows and Android exports build headless.
 
+## Phase 2: character and movement
+
+Built with the clips and rigs the game already has. Results are in
+`TEST_REPORT.md`.
+
+1. **Crouch** (Z, gamepad d-pad right, or the new HUD button): a 1.1 m
+   capsule instead of 1.72 m, 1.6 m/s, the library's `Crouch_Idle` and
+   `Crouch_Fwd` clips. Standing up checks for headroom first. Sprint and
+   jump stand you up. Riding, swimming, climbing, the giant form, carrying
+   and being down all end or refuse it.
+2. **Stealth from crouching**: enemies see a crouching player at 55% of
+   their sight range and hear one only within 2.5 m (5 m standing), and
+   their line of sight aims at a lower chest, so a chest-high wall hides
+   you.
+3. **Vault**: JUMP while running at an obstacle 0.45 to 1.25 m high hops
+   over it, or up onto it when it is deeper than 1.4 m. The arc is
+   scripted (0.42 s) and the path is checked first: a solid top, room
+   above it and somewhere to land. Taller walls stay with climbing, lower
+   steps with the ordinary jump. It lives in `PlayerTraversal`, beside
+   climbing and swimming, not in a new controller.
+4. **Ragdolls** (`player/ragdoll.gd`): eleven physical bones built from
+   the rig when the body falls, for the hero, every humanoid `Enemy` and
+   the Hollow. Both rigs work (library and hero). Medium quality and up;
+   at most four at once; the rest play the death clip, as everything does
+   on low. The hero gets up where the body came to rest.
+5. **Blocked**: the male body, customisation slots and crawl need assets
+   that are not in the project (`ASSET_REQUIREMENTS.md`).
+
+Not done in this phase: co-op friends see a crouching player walk upright
+(the crouch state is not sent yet), and puppet enemies on a client play the
+death clip, not a ragdoll.
+
 ## Decisions taken without the owner
 
 The owner said "do everything by yourself" after the audit. These calls
@@ -46,14 +78,13 @@ were made on that basis. Each is reversible, and none deletes anything.
 | Identity | Build Rojan alongside the mythology game; nothing is renamed or removed | the directive forbids deleting working features without approval |
 | Platforms | Android and Windows Desktop export presets | the directive names both |
 | Firearms | In scope, from Phase 4 | the directive asks for them; they come after the first region |
-| Pull requests | Stacked drafts, none merged | merging and deploying stay with the owner |
+| Pull requests | One PR per phase into `main`, merged once its tests pass | the owner asked for merging ("don't forget merging"); deploying is still theirs |
 | Assets | CC0, or original Sculta models | licences stay clean (`ASSET_REQUIREMENTS.md`) |
 | Cultural content | Every reference needs a recorded source and a fluent reviewer; unreviewed work is marked as a placeholder | the directive forbids presenting invented history as fact |
 | Test gate | Fixed frame time (`--fixed-fps 60`) by default, with `REALTIME=1` available | wall-clock runs varied with machine load and hid a real bug |
 
 ## Open items carried in
 
-- Draft PRs #8 (HUD), #9 (villages), #10 (woods and paths) and #11
-  (combat feel) are stacked and unmerged.
-- Stage 6 (ragdolls) of the previous plan is paused and folded into
-  Phase 2.
+- The stacked PRs (#8, #11, #12, #13) reached `main` through PR #14;
+  #9 and #10 were closed as already contained in it.
+- Stage 6 (ragdolls) of the previous plan is done in Phase 2.

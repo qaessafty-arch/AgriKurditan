@@ -25,6 +25,7 @@ const ULT := &"ultimate"
 const GUARD := &"guard"
 const TITAN := &"titan"
 const ITEM := &"use_item"
+const CROUCH := &"crouch"
 
 
 static func register() -> void:
@@ -49,6 +50,7 @@ static func register() -> void:
 	_add(LOCK, [KEY_TAB], [JOY_BUTTON_RIGHT_STICK], [], [MOUSE_BUTTON_MIDDLE])
 	_add(TITAN, [KEY_Y, KEY_X], [JOY_BUTTON_DPAD_UP])   # hold 0.4 s
 	_add(ITEM, [KEY_H], [JOY_BUTTON_DPAD_LEFT])
+	_add(CROUCH, [KEY_Z], [JOY_BUTTON_DPAD_RIGHT])   # toggles
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 

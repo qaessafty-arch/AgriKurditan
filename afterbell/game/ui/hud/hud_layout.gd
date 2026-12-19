@@ -23,8 +23,8 @@ const SNAP := 14.0
 
 ## Controls the player may hide. Moving, striking, jumping, dodging,
 ## talking and pausing always stay.
-const OPTIONAL := ["sprint", "blink", "power", "power2", "guard", "lock", "ult", "titan", "item"]
-const NAMES := {"joystick": "Move stick", "sprint": "Sprint", "dodge": "Dodge", "blink": "Blink",
+const OPTIONAL := ["sprint", "crouch", "blink", "power", "power2", "guard", "lock", "ult", "titan", "item"]
+const NAMES := {"joystick": "Move stick", "sprint": "Sprint", "crouch": "Crouch", "dodge": "Dodge", "blink": "Blink",
 	"jump": "Jump", "interact": "Interact", "attack": "Strike", "guard": "Guard", "power": "Power 1",
 	"lock": "Lock on", "power2": "Power 2", "ult": "Toll (ultimate)", "titan": "Titan", "item": "Quick item",
 	"pause": "Pause"}
@@ -33,7 +33,7 @@ const NAMES := {"joystick": "Move stick", "sprint": "Sprint", "dodge": "Dodge", 
 const PRESETS := {
 	"default": {},
 	"minimal": {"_map": 0.8, "_panels": 0.9,
-		"sprint": {"h": true}, "lock": {"h": true}, "item": {"h": true}, "power2": {"h": true},
+		"sprint": {"h": true}, "crouch": {"h": true}, "lock": {"h": true}, "item": {"h": true}, "power2": {"h": true},
 		"joystick": {"a": 0.55}, "attack": {"a": 0.7}, "jump": {"a": 0.6, "s": 0.9},
 		"dodge": {"a": 0.6, "s": 0.9}, "blink": {"a": 0.6, "s": 0.9}, "power": {"a": 0.6, "s": 0.9}},
 	"combat": {"_map": 0.8,
