@@ -1,0 +1,12 @@
+Barrel 02
+by Jorge Camacho
+https://polyhaven.com/a/Barrel_02
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: fuel drums (Stage 5)
+Resolution: 1k
+Files:
+  Barrel_02.bin  md5 7340fa43610b7a983a1b352574427b64  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/Barrel_02/Barrel_02.bin
+  Barrel_02_1k.gltf  md5 f95584ab7cc325d8be4884ca2935e019  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_02/Barrel_02_1k.gltf
+  textures/Barrel_02_arm_1k.jpg  md5 2c4ab82215e0bc4d0b173c79bc18f15a  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_arm_1k.jpg
+  textures/Barrel_02_diff_1k.jpg  md5 7d879597fa5cae9ef9095b259ccaf9fb  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_diff_1k.jpg
+  textures/Barrel_02_nor_gl_1k.jpg  md5 fa1022a8d9206af8c1997db0a9597170  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_nor_gl_1k.jpg

@@ -1,0 +1,12 @@
+Wooden Military Crate
+by Prabhjinder Singh
+https://polyhaven.com/a/wooden_military_crate
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: military crates (Stage 5)
+Resolution: 1k
+Files:
+  textures/wooden_military_crate_arm_1k.jpg  md5 b8f165142d290078ffb08b608cec9d48  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_military_crate/wooden_military_crate_arm_1k.jpg
+  textures/wooden_military_crate_diff_1k.jpg  md5 042ee9d280238702cde679ea00bb37ec  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_military_crate/wooden_military_crate_diff_1k.jpg
+  textures/wooden_military_crate_nor_gl_1k.jpg  md5 768fcbb54910fbad95abfb6bd90901d3  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_military_crate/wooden_military_crate_nor_gl_1k.jpg
+  wooden_military_crate.bin  md5 fb5dbf4aed842eb45f2e18e62683d34a  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_military_crate/wooden_military_crate.bin
+  wooden_military_crate_1k.gltf  md5 a6dc6b8e8519a115e8481d9a1c9525cf  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_military_crate/wooden_military_crate_1k.gltf

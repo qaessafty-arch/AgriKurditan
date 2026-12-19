@@ -1,0 +1,1 @@
+wooden_ladder_game.res: 4246 triangles (from 8492 in the scan), 2 surfaces, size (0.959172, 1.334923, 0.5) m

@@ -1,0 +1,12 @@
+Plastic Jerrycan
+by Ulan Cabanilla
+https://polyhaven.com/a/plastic_jerrycan
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: water cans (Stage 5)
+Resolution: 1k
+Files:
+  plastic_jerrycan.bin  md5 5e8a26d5a657f056809789e98c350ceb  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/plastic_jerrycan/plastic_jerrycan.bin
+  plastic_jerrycan_1k.gltf  md5 d48f221e3c3ec49578ed71ff7484c67f  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_jerrycan/plastic_jerrycan_1k.gltf
+  textures/plastic_jerrycan_arm_1k.jpg  md5 a79d99de70e4e3a9f6040a8edd05cc18  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_jerrycan/plastic_jerrycan_arm_1k.jpg
+  textures/plastic_jerrycan_diff_1k.jpg  md5 edd12389d0631b3b39eb20d251a3dd6a  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_jerrycan/plastic_jerrycan_diff_1k.jpg
+  textures/plastic_jerrycan_nor_gl_1k.jpg  md5 8567a4c41457abc21101ccfcd995c079  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_jerrycan/plastic_jerrycan_nor_gl_1k.jpg

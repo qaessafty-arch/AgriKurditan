@@ -1,0 +1,1 @@
+plastic_jerrycan_game.res: 3674 triangles (from 7348 in the scan), 1 surfaces, size (0.268023, 0.318427, 0.340893) m

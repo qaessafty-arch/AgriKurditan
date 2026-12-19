@@ -1,0 +1,508 @@
+class_name RojanSettlements
+extends Node3D
+## Rojan's built places and lived-in ground (docs/ROJAN.md, Stage 5):
+##
+##  - The Old Village: stone and clay-plastered houses with flat earth
+##    roofs, terraced round a square with a well, ladders up to the roofs,
+##    benches by the doors, storage jars, gas bottles and woodpiles.
+##  - The Peshmerga Forward Base: block barracks, an open iron gate,
+##    generators, fuel, ammunition and searchlights.
+##  - The checkpoint, the militia outpost, Sniper Ridge and the High Pass:
+##    guard huts, concrete barriers, fuel drums, tyres, crates, fire pits.
+##  - The Varn Stronghold: a walled stone fort with round towers (Poly
+##    Haven's modular fort) round the militia's barracks.
+##  - The Hunting Lodge: a stone lodge house behind its table.
+##  - The wild ground: ruined hamlets and shepherd camps.
+##  - A power line on wooden poles along the road from the base.
+##
+## Houses are built in code (RojanHouse); everything else is a Poly Haven
+## scan, baked by tools/bake_rojan_lods.gd. Nothing is placed on a road, a
+## soldier's post or another building; the scatter keeps clear of what is
+## built here (RojanScatter.keep_clear). Placement is seeded.
+
+const STRUCT := "res://assets/rojan/structures/%s/%s_game.res"
+const PROP := "res://assets/rojan/props/%s/%s_game.res"
+const FORT := "res://assets/rojan/structures/modular_fort_01/modular_fort_01_piece_%s.res"
+const POLE := "res://assets/rojan/structures/modular_electricity_poles/modular_electricity_poles_piece_preset_02.res"
+const HAMLETS := 12
+const CAMPS := 10
+const POLE_EVERY := 48.0
+## The power line runs along the first road from the base to the checkpoint.
+const POWER_FROM := "peshmerga_base"
+const POWER_TO := "valley_checkpoint"
+## Fort layout: towers at the corners of a square this many metres from
+## the centre, curtain walls between them.
+const FORT_HALF := 34.0
+
+var terrain: RojanTerrain
+var forces: RojanForces
+var buildings: Array[Node3D] = []    ## every house, hut and ruin
+var props: Array[Node3D] = []
+var fort: Node3D
+var towers: Array[Vector3] = []      ## the fort's tower tops (snipers stand there)
+var clear: Array = []                ## [Vector2 centre, radius] kept free of scatter
+var _meshes := {}
+var _rng := RandomNumberGenerator.new()
+
+
+func build(t: RojanTerrain, f: RojanForces) -> void:
+	terrain = t
+	forces = f
+	_rng.seed = hash("rojan_settlements")
+	_village()
+	_base()
+	_checkpoint("valley_checkpoint")
+	_outpost("militia_outpost", 2)
+	_outpost("high_pass", 1)
+	_ridge()
+	_stronghold()
+	_lodge()
+	_wild()
+	_power_line()
+
+
+# --- helpers ------------------------------------------------------------
+
+func _mesh(path: String) -> Mesh:
+	if not _meshes.has(path):
+		_meshes[path] = load(path)
+	return _meshes[path]
+
+
+## A scanned prop on the ground at p (x, z), turned by yaw.
+func prop(asset: String, p: Vector2, yaw := 0.0, solid := false, lift := 0.0, kind := "props") -> MeshInstance3D:
+	var path := (PROP if kind == "props" else STRUCT) % [asset, asset]
+	var mesh := _mesh(path)
+	var mi := MeshInstance3D.new()
+	mi.name = asset
+	mi.mesh = mesh
+	var a := mesh.get_aabb()
+	mi.position = Vector3(p.x, terrain.height(p.x, p.y) - a.position.y + lift - 0.02, p.y)
+	mi.rotation.y = yaw
+	mi.visibility_range_end = 220.0 if a.size.length() < 2.5 else 600.0
+	if solid:
+		_box_body(mi, a)
+	add_child(mi)
+	props.append(mi)
+	return mi
+
+
+func _box_body(mi: Node3D, a: AABB) -> void:
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = a.size
+	cs.shape = shape
+	cs.position = a.get_center()
+	body.add_child(cs)
+	mi.add_child(body)
+
+
+## A building (RojanHouse) at p facing `face` (the door looks that way).
+func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float) -> Node3D:
+	var hs := RojanHouse.build(kind, w, d, h, _rng.randi())
+	# the sill sits at the highest ground under the footprint, so the
+	# plinth fills the slope below instead of the floor sinking into it
+	var top := -INF
+	for c: Vector2 in [Vector2(-w, -d), Vector2(w, -d), Vector2(-w, d), Vector2(w, d), Vector2.ZERO]:
+		var q := p + (c * 0.5).rotated(-face)
+		top = maxf(top, terrain.height(q.x, q.y))
+	hs.position = Vector3(p.x, top, p.y)
+	hs.rotation.y = face
+	hs.name = "%s_%d" % [kind.capitalize(), buildings.size()]
+	hs.set_meta("kind", kind)
+	add_child(hs)
+	buildings.append(hs)
+	clear.append([p, maxf(w, d) * 0.75 + 1.5])
+	return hs
+
+
+## True when a footprint of radius r at p is off the roads, clear of the
+## soldiers' posts and of what is already built.
+func is_free(p: Vector2, r: float) -> bool:
+	if terrain.road_distance(p) < r + 4.0 or not terrain.inside(p, 60.0):
+		return false
+	for c: Array in clear:
+		if p.distance_to(c[0]) < r + float(c[1]):
+			return false
+	if forces:
+		for s in forces.soldiers:
+			if Vector2(s.post.x, s.post.z).distance_to(p) < r + 3.5:
+				return false
+	return true
+
+
+func _slope(p: Vector2) -> float:
+	return 1.0 - terrain.normal(p.x, p.y, 3.0).y
+
+
+## Facing toward `to` (a door looking at it).
+static func _face(from: Vector2, to: Vector2) -> float:
+	var d := to - from
+	return atan2(d.x, d.y)
+
+
+# --- the Old Village ----------------------------------------------------
+
+func _village() -> void:
+	var id := "old_village"
+	var c: Vector2 = RojanTerrain.PLACES[id].at
+	var r: float = RojanTerrain.PLACES[id].radius
+	# the square: a well and a fire pit, kept open
+	_well(c + Vector2(4, -3))
+	prop("stone_fire_pit", c + Vector2(-6, 5), 0.0, false, 0.0, "structures")
+	clear.append([c, 11.0])
+	var n := 0
+	for attempt in 400:
+		if n >= 18:
+			break
+		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(16.0, r + 45.0)
+		var w := _rng.randf_range(5.0, 8.5)
+		var d := _rng.randf_range(4.5, 7.0)
+		if not is_free(p, maxf(w, d) * 0.6) or _slope(p) > 0.25:
+			continue
+		var face := _face(p, c) + _rng.randf_range(-0.4, 0.4)
+		var kind := "stone" if _rng.randf() < 0.6 else "plaster"
+		var hs := house(kind, p, face, w, d, _rng.randf_range(2.8, 3.4))
+		_house_life(hs, w, d)
+		n += 1
+	# a few fallen houses at the edge of the village
+	for attempt in 60:
+		if n >= 22:
+			break
+		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(r + 20.0, r + 70.0)
+		if is_free(p, 4.0) and _slope(p) < 0.3:
+			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 7.0), _rng.randf_range(4.0, 6.0), 3.0)
+			n += 1
+
+
+## A village house's things: a ladder up to the roof, a bench by the
+## door, jars, a gas bottle, a woodpile.
+func _house_life(hs: Node3D, w: float, d: float) -> void:
+	var at := Vector2(hs.position.x, hs.position.z)
+	var face := hs.rotation.y
+	var fwd := Vector2(sin(face), cos(face))
+	var side := Vector2(fwd.y, -fwd.x)
+	var front := at + fwd * (d * 0.5 + 0.7)
+	if _rng.randf() < 0.75:
+		var lp := at + side * (w * 0.5 - 0.6) + fwd * (d * 0.5 + 0.35)
+		var l := prop("wooden_ladder", lp, face + PI * 0.5)
+		l.rotation.x = -0.22   # leaning on the wall
+	if _rng.randf() < 0.6:
+		prop("painted_wooden_bench", front - side * (w * 0.25), face)
+	for i in _rng.randi_range(0, 3):
+		var jar := ["ceramic_pot", "planter_pot_clay", "wooden_bucket_01"][_rng.randi() % 3] as String
+		prop(jar, front + side * _rng.randf_range(0.8, w * 0.45) + fwd * _rng.randf_range(-0.2, 0.6), _rng.randf() * TAU)
+	if _rng.randf() < 0.35:
+		prop("propane_tank", at - side * (w * 0.5 + 0.4), _rng.randf() * TAU)
+	if _rng.randf() < 0.3:
+		prop("tree_stump_02", at - fwd * (d * 0.5 + 2.0), _rng.randf() * TAU)
+
+
+## A village well: a round stone kerb with a bucket on it.
+func _well(p: Vector2) -> void:
+	var y := terrain.height(p.x, p.y)
+	var mi := MeshInstance3D.new()
+	mi.name = "Well"
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.9
+	cyl.bottom_radius = 0.95
+	cyl.height = 1.6
+	mi.mesh = cyl
+	mi.material_override = RojanHouse.material("stone")
+	mi.position = Vector3(p.x, y + 0.2, p.y)
+	var hole := MeshInstance3D.new()
+	var hc := CylinderMesh.new()
+	hc.top_radius = 0.6
+	hc.bottom_radius = 0.6
+	hc.height = 0.05
+	hole.mesh = hc
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.04, 0.04, 0.035)
+	hole.material_override = dark
+	hole.position.y = 0.79
+	mi.add_child(hole)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.95
+	shape.height = 1.6
+	cs.shape = shape
+	body.add_child(cs)
+	mi.add_child(body)
+	add_child(mi)
+	props.append(mi)
+	prop("wooden_bucket_01", p + Vector2(0.75, 0.1), 0.4, false, 1.0)
+	clear.append([p, 2.0])
+
+
+# --- military places ----------------------------------------------------
+
+func _base() -> void:
+	var c: Vector2 = RojanTerrain.PLACES.peshmerga_base.at
+	# block barracks along the back (west) side, doors facing the yard
+	for i in 3:
+		var p := c + Vector2(-30.0, -24.0 + i * 16.0)
+		if is_free(p, 6.0):
+			house("block", p, PI * 0.5, 12.0, 6.0, 3.0)
+	# the gate, swung open on the east side where the road comes in
+	for s: float in [-1.0, 1.0]:
+		var g := prop("large_iron_gate", c + Vector2(40.0, s * 5.2), PI * 0.5 + s * 1.2, false, 0.0, "structures")
+		g.name = "Gate"
+	_supply(c + Vector2(-14.0, 22.0), 1.0, true)
+	_supply(c + Vector2(10.0, -26.0), -1.0, true)
+	prop("portable_generator", c + Vector2(-22.0, 18.0), 0.3, true)
+	for i in 4:
+		prop("plastic_monobloc_chair_01", c + Vector2(-20.0 + i * 1.1, 4.0 + _rng.randf_range(-0.3, 0.3)), _rng.randf_range(-0.6, 0.6))
+	prop("portable_searchlight", c + Vector2(36.0, 36.0), PI * 0.25, false, 1.0)
+	prop("wooden_crate_01", c + Vector2(36.0, 36.4), 0.0)
+
+
+## A heap of supplies: crates, ammunition, fuel drums and cans.
+func _supply(p: Vector2, turn: float, military: bool) -> void:
+	var yaw := turn * 0.4
+	var fwd := Vector2(sin(yaw), cos(yaw))
+	var side := Vector2(fwd.y, -fwd.x)
+	if military:
+		prop("wooden_military_crate", p, yaw, true)
+		prop("wooden_military_crate", p, yaw + 0.05, false, 0.47)
+		prop("old_military_crate", p + side * 1.6, yaw + 0.3, true)
+		for i in 3:
+			prop("ammo_box", p + side * (-1.2) + fwd * (i * 0.3 - 0.3), yaw + PI * 0.5)
+	for i in 3:
+		prop(["Barrel_01", "Barrel_02"][i % 2] as String, p - fwd * 2.2 + side * (i * 0.65 - 0.65), _rng.randf() * TAU, true)
+	for i in 2:
+		prop("metal_jerrycan_green", p + fwd * 1.5 + side * (i * 0.45), yaw + _rng.randf_range(-0.2, 0.2))
+	prop("plastic_jerrycan", p + fwd * 1.6 - side * 0.8, _rng.randf() * TAU)
+	clear.append([p, 4.0])
+
+
+func _checkpoint(id: String) -> void:
+	var c: Vector2 = RojanTerrain.PLACES[id].at
+	# barriers staggered across the road, a guard hut beside it
+	var dir := Vector2(-180, 300) - c
+	dir = dir.normalized()
+	var across := Vector2(dir.y, -dir.x)
+	for i in 4:
+		var p := c + dir * (i * 4.0 - 6.0) + across * (2.2 if i % 2 == 0 else -2.2)
+		prop("concrete_road_barrier_02", p, atan2(across.x, across.y) + PI * 0.5, true, 0.0, "structures")
+	for k in 12:
+		var hp := c + across * _rng.randf_range(9.0, 14.0) * (1.0 if k % 2 == 0 else -1.0) + dir * _rng.randf_range(-6, 6)
+		if is_free(hp, 3.5):
+			house("block", hp, _face(hp, c), 4.0, 3.5, 2.6)
+			break
+	prop("Barrel_02", c + across * 5.0 + dir * 7.0, 0.0, true)
+	prop("Barrel_01", c + across * 5.6 + dir * 7.4, 0.0, true)
+	prop("plastic_monobloc_chair_01", c - across * 6.0, 1.0)
+	prop("portable_searchlight", c + across * 5.0 + dir * 7.0, 0.0, false, 0.88)
+	clear.append([c, 9.0])
+
+
+## A militia camp: stone huts, barriers, a fire pit, tyres and supplies.
+func _outpost(id: String, huts: int) -> void:
+	var c: Vector2 = RojanTerrain.PLACES[id].at
+	var r: float = RojanTerrain.PLACES[id].radius
+	var n := 0
+	for attempt in 120:
+		if n >= huts:
+			break
+		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(6.0, r * 0.8)
+		if is_free(p, 3.5) and _slope(p) < 0.3:
+			house("stone", p, _face(p, c), _rng.randf_range(4.0, 5.5), _rng.randf_range(3.5, 4.5), 2.6)
+			n += 1
+	prop("stone_fire_pit", c, 0.0, false, 0.0, "structures")
+	prop("brass_pot_01", c + Vector2(0.2, 0.1), 0.0, false, 0.2)
+	clear.append([c, 3.0])
+	for i in 4:
+		var p := c + Vector2.from_angle(i * TAU / 4.0 + 0.4) * 2.6
+		prop("old_tyre", p, _rng.randf() * TAU, false, 0.0).rotation.x = PI * 0.5 if i % 2 == 0 else 0.0
+	for attempt in 40:
+		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(8.0, r * 0.7)
+		if is_free(p, 3.0):
+			_supply(p, _rng.randf_range(-1, 1), true)
+			break
+	var toward := (Vector2(-1300.0, 900.0) - c).normalized()
+	for i in 3:
+		var p := c + toward * (r * 0.95) + Vector2(toward.y, -toward.x) * (i * 4.5 - 4.5)
+		if is_free(p, 1.0):
+			prop("concrete_road_barrier_02", p, atan2(toward.x, toward.y) + PI * 0.5, true, 0.0, "structures")
+	prop("portable_generator", c + Vector2(4.0, -4.0), 1.2, true)
+
+
+func _ridge() -> void:
+	var c: Vector2 = RojanTerrain.PLACES.sniper_ridge.at
+	prop("old_military_crate", c + Vector2(2.0, -3.0), 0.4, true)
+	prop("ammo_box", c + Vector2(2.6, -1.8), 0.1)
+	prop("ammo_box", c + Vector2(2.9, -1.9), 0.2)
+	prop("metal_jerrycan_green", c + Vector2(-2.0, -2.5), 0.0)
+
+
+# --- the Varn Stronghold ------------------------------------------------
+
+func _stronghold() -> void:
+	var c: Vector2 = RojanTerrain.PLACES.militia_stronghold.at
+	var y := terrain.height(c.x, c.y)
+	fort = Node3D.new()
+	fort.name = "Fort"
+	fort.position = Vector3(c.x, y, c.y)
+	add_child(fort)
+	var tower := _mesh(FORT % "tower_round")
+	var wall := _mesh(FORT % "wall_thick_straight_01")
+	var gate := _mesh(FORT % "wall_thin_gate_01")
+	var seg := wall.get_aabb().size.z
+	var corners := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	for k in 4:
+		var cp: Vector2 = corners[k] * FORT_HALF
+		_fort_piece(tower, Vector3(cp.x, 0, cp.y), 0.0)
+		towers.append(fort.position + Vector3(cp.x, tower.get_aabb().end.y, cp.y))
+		# the curtain wall to the next tower
+		var np: Vector2 = corners[(k + 1) % 4] * FORT_HALF
+		var along := (np - cp)
+		var length := along.length() - tower.get_aabb().size.x * 0.8
+		var count := int(ceil(length / seg))
+		var yaw := atan2(along.x, along.y)
+		for i in count:
+			var t := (i + 0.5) / count
+			var p := cp.lerp(np, 0.5) + along.normalized() * (t - 0.5) * count * seg
+			# the gate in the wall that faces the Peshmerga (south-west)
+			var is_gate := k == 3 and i == count / 2
+			_fort_piece(gate if is_gate else wall, Vector3(p.x, 0, p.y), yaw)
+	clear.append([c, FORT_HALF + 12.0])
+	# inside: barracks, supplies, a generator and lights
+	for i in 2:
+		var p := c + Vector2(-12.0 + i * 24.0, 12.0)
+		house("block", p, PI, 10.0, 6.0, 3.0)
+	_supply(c + Vector2(10.0, -10.0), 0.5, true)
+	_supply(c + Vector2(-12.0, -14.0), -0.5, true)
+	prop("portable_generator", c + Vector2(0.0, 20.0), 0.0, true)
+	prop("stone_fire_pit", c + Vector2(-2.0, -2.0), 0.0, false, 0.0, "structures")
+
+
+## Puts the stronghold's snipers on the fort's towers: each stands on the
+## tower's top, found by a ray (call once the fort's bodies are in the
+## physics world).
+func man_towers() -> int:
+	if forces == null or fort == null:
+		return 0
+	var space := get_world_3d().direct_space_state
+	var k := 0
+	for s in forces.soldiers:
+		if s.place != "militia_stronghold" or s.role != "sniper" or k >= towers.size():
+			continue
+		var top: Vector3 = towers[k]
+		var c := Vector2(fort.position.x, fort.position.z)
+		var out := (Vector2(top.x, top.z) - c).normalized()
+		var at := top + Vector3(out.x, 0, out.y) * 3.0
+		var q := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 3.0, at + Vector3.DOWN * 20.0, 1)
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			continue
+		var y: float = hit.position.y
+		s.ground_offset = y - terrain.height(at.x, at.z)
+		s.post = Vector3(at.x, terrain.height(at.x, at.z), at.z)
+		s.global_position = Vector3(at.x, y, at.z)
+		k += 1
+	return k
+
+
+func _fort_piece(mesh: Mesh, at: Vector3, yaw: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = at - Vector3(0, 1.0, 0)   # footed a metre into the ground
+	mi.rotation.y = yaw
+	mi.visibility_range_end = 1800.0
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	cs.shape = mesh.create_trimesh_shape()
+	body.add_child(cs)
+	mi.add_child(body)
+	fort.add_child(mi)
+
+
+# --- the lodge and the wild ground --------------------------------------
+
+func _lodge() -> void:
+	var c: Vector2 = RojanTerrain.PLACES.hunting_lodge.at
+	var p := c + Vector2(0.0, -10.0)
+	house("stone", p, 0.0, 9.0, 6.0, 3.2)
+	prop("wooden_ladder", p + Vector2(3.9, 3.4), PI * 0.5).rotation.x = -0.22
+	prop("tree_stump_02", c + Vector2(-6.0, -5.0), 0.3)
+	clear.append([c, 9.0])
+
+
+## Ruined hamlets and shepherd camps across the open ground.
+func _wild() -> void:
+	var made := 0
+	for attempt in 600:
+		if made >= HAMLETS:
+			break
+		var p := Vector2(_rng.randf_range(-1750, 1750), _rng.randf_range(-1750, 1750))
+		if not _wild_ok(p, 20.0):
+			continue
+		var n := _rng.randi_range(2, 4)
+		for i in n:
+			var q := p + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.0, 16.0)
+			if is_free(q, 4.0) and _slope(q) < 0.3:
+				house("ruin", q, _rng.randf() * TAU, _rng.randf_range(4.0, 7.5), _rng.randf_range(4.0, 6.0), 3.0)
+		made += 1
+	made = 0
+	for attempt in 600:
+		if made >= CAMPS:
+			break
+		var p := Vector2(_rng.randf_range(-1750, 1750), _rng.randf_range(-1750, 1750))
+		if not _wild_ok(p, 8.0):
+			continue
+		house("stone", p, _rng.randf() * TAU, 3.6, 3.2, 2.3)
+		var fire := p + Vector2.from_angle(_rng.randf() * TAU) * 5.0
+		prop("stone_fire_pit", fire, 0.0, false, 0.0, "structures")
+		prop("brass_pot_01", fire + Vector2(0.1, 0.0), 0.0, false, 0.2)
+		prop("plastic_jerrycan", fire + Vector2(1.4, 0.6), _rng.randf() * TAU)
+		prop("tree_stump_02", fire + Vector2(-1.8, 0.8), _rng.randf() * TAU)
+		clear.append([fire, 2.5])
+		made += 1
+
+
+func _wild_ok(p: Vector2, r: float) -> bool:
+	if p.length() > 1700.0 or _slope(p) > 0.22 or terrain.river_distance(p) < 30.0:
+		return false
+	for id: String in RojanTerrain.PLACES:
+		if p.distance_to(RojanTerrain.PLACES[id].at) < float(RojanTerrain.PLACES[id].radius) + 150.0:
+			return false
+	return is_free(p, r)
+
+
+## Wooden poles along the road from the base to the checkpoint, 8 m to
+## one side of it.
+func _power_line() -> void:
+	var mesh := _mesh(POLE)
+	var a: Vector2 = RojanTerrain.PLACES[POWER_FROM].at
+	var road: Array = RojanTerrain.ROADS[0]
+	var pts: Array[Vector2] = [a]
+	for i in range(1, road.size()):
+		var q: Variant = road[i]
+		var v: Vector2 = RojanTerrain.PLACES[q].at if q is String else q
+		pts.append(v)
+		if q is String and q == POWER_TO:
+			break
+	var left := 0.0
+	for i in pts.size() - 1:
+		var s0 := pts[i]
+		var s1 := pts[i + 1]
+		var dir := (s1 - s0).normalized()
+		var side := Vector2(dir.y, -dir.x) * 8.0
+		var length := s0.distance_to(s1)
+		var t := left
+		while t < length:
+			var p := s0 + dir * t + side
+			if terrain.place_at(p) == "" and terrain.road_distance(p) > 5.0:
+				var mi := MeshInstance3D.new()
+				mi.name = "Pole"
+				mi.mesh = mesh
+				mi.position = Vector3(p.x, terrain.height(p.x, p.y) - 0.6, p.y)
+				mi.rotation.y = atan2(dir.x, dir.y) + PI * 0.5
+				mi.visibility_range_end = 700.0
+				add_child(mi)
+				props.append(mi)
+				clear.append([p, 1.5])
+			t += POLE_EVERY
+		left = t - length

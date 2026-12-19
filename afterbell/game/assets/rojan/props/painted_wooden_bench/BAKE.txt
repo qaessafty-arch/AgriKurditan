@@ -1,0 +1,1 @@
+painted_wooden_bench_game.res: 630 triangles (from 630 in the scan), 1 surfaces, size (1.164944, 0.889291, 0.496543) m

@@ -1,0 +1,1 @@
+old_military_crate_game.res: 5202 triangles (from 20952 in the scan), 10 surfaces, size (0.944015, 0.585372, 0.866754) m

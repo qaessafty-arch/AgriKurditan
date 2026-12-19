@@ -1,0 +1,12 @@
+Propane Tank
+by Slinc
+https://polyhaven.com/a/propane_tank
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: gas bottles in the village (Stage 5)
+Resolution: 1k
+Files:
+  propane_tank.bin  md5 bb8e4a72c3f655bfa3dec7456a343451  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/propane_tank/propane_tank.bin
+  propane_tank_1k.gltf  md5 4579fb704d4d97e1aca048c126f6d921  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/propane_tank/propane_tank_1k.gltf
+  textures/propane_tank_arm_1k.jpg  md5 23773169952447a34c90944eb17563a0  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_tank/propane_tank_arm_1k.jpg
+  textures/propane_tank_diff_1k.jpg  md5 935d42c466adae18710e1f0fc79b306b  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_tank/propane_tank_diff_1k.jpg
+  textures/propane_tank_nor_gl_1k.jpg  md5 d6f11926f096f3373f091bb35f83ddd3  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_tank/propane_tank_nor_gl_1k.jpg

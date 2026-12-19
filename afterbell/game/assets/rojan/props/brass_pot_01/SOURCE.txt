@@ -1,0 +1,12 @@
+Brass Pot 01
+by Rico Cilliers
+https://polyhaven.com/a/brass_pot_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: cooking pots at the camps (Stage 5)
+Resolution: 1k
+Files:
+  brass_pot_01.bin  md5 3b3a13f078933ec94b4cbf55c95f12a0  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/brass_pot_01/brass_pot_01.bin
+  brass_pot_01_1k.gltf  md5 f7494994ac15f801c5a9e4d2d4bb22dc  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/brass_pot_01/brass_pot_01_1k.gltf
+  textures/brass_pot_01_arm_1k.jpg  md5 6416768f2c7012fb1ad15513d6f345c3  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_pot_01/brass_pot_01_arm_1k.jpg
+  textures/brass_pot_01_diff_1k.jpg  md5 dd37598e39de2c9415329868e6d5c8dd  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_pot_01/brass_pot_01_diff_1k.jpg
+  textures/brass_pot_01_nor_gl_1k.jpg  md5 77c56abc2eec2e40aa45eaad12ff76c5  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_pot_01/brass_pot_01_nor_gl_1k.jpg

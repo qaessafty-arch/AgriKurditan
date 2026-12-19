@@ -75,6 +75,8 @@ def wanted(path: str, asset: str, res: str, texture: bool) -> bool:
 
 def fetch(entry: dict, kind: str, res: str) -> None:
     repo, asset = entry["repo"], entry["asset"]
+    if repo == "polyhaven":
+        return fetch_direct(entry, kind, res)
     info = repo_info(repo)
     files = [p for p in info["manifest"] if wanted(p, asset, res, kind == "textures")]
     if not files:
@@ -100,6 +102,44 @@ def fetch(entry: dict, kind: str, res: str) -> None:
                 f"https://github.com/zuujis-cc0/{repo} (its LICENSE checked: CC0 1.0).\n")
         f.write(f"Used for: {entry['use']}\nResolution: {res}\nFiles:\n" + "\n".join(lines) + "\n")
     print(f"ok  {kind}/{asset}  ({title}, by {by}, {len(files)} files)")
+
+
+DIRECT_TEX = {"Diffuse": "diff", "nor_gl": "nor_gl", "arm": "arm"}
+
+
+def fetch_direct(entry: dict, kind: str, res: str) -> None:
+    """An asset fetched from Poly Haven itself (entry "repo": "polyhaven"):
+    for assets no GitHub mirror holds. Every file is checked against the
+    MD5 in Poly Haven's own file list (api.polyhaven.com/files)."""
+    asset = entry["asset"]
+    files = json.loads(get(f"https://api.polyhaven.com/files/{asset}"))
+    info = json.loads(get(f"https://api.polyhaven.com/info/{asset}"))
+    dest = os.path.join(OUT, kind, asset)
+    want = []   # (relative path, {url, md5})
+    if kind == "textures":
+        for key, short in DIRECT_TEX.items():
+            f = files[key][res]["jpg"]
+            want.append((f"{asset}_{short}_{res}.jpg", f))
+    else:
+        g = files["gltf"][res]["gltf"]
+        want.append((os.path.basename(g["url"]), g))
+        for rel, f in g["include"].items():
+            want.append((rel, f))
+    lines = []
+    for rel, f in sorted(want, key=lambda w: w[0]):
+        target = os.path.join(dest, rel)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        if not (os.path.exists(target) and hashlib.md5(open(target, "rb").read()).hexdigest() == f["md5"]):
+            open(target, "wb").write(_checked(f))
+        lines.append(f"  {rel}  md5 {f['md5']}  from {f['url']}")
+    by = ", ".join(info.get("authors", {}).keys()) or "unknown"
+    title = info.get("name", asset)
+    with open(os.path.join(dest, "SOURCE.txt"), "w") as fo:
+        fo.write(f"{title}\nby {by}\nhttps://polyhaven.com/a/{asset}\n")
+        fo.write("Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself "
+                 "(dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.\n")
+        fo.write(f"Used for: {entry['use']}\nResolution: {res}\nFiles:\n" + "\n".join(lines) + "\n")
+    print(f"ok  {kind}/{asset}  ({title}, by {by}, {len(want)} files, direct)")
 
 
 def _listed(files: dict, stem: str, res: str):

@@ -269,6 +269,48 @@ is the point of this phase. An earlier run with one warp per 6 s refused
 one of them and failed the box-throw checks on both sides; the budget of
 3 fixed that.
 
+## The Rojan map, Stage 5: buildings, river and minimap (2026-12-19)
+
+Status: **TESTED**. Nobody has played it yet.
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time | 534 tests, 0 failed |
+| Co-op smoke (two processes) | host and client: 0 failed |
+
+New tests: `test_zz_rojan_settlements` (8).
+- At least 40 buildings and 120 props are placed; the village, base,
+  checkpoint and outpost each have buildings; the stronghold has a fort.
+- No building stands within 3 m of a road or 2.5 m of a soldier's post.
+- A ray from above a whole house hits its roof, not the floor: houses
+  are solid.
+- The fort has four towers, and each stronghold sniper stands on one
+  (more than 5 m over the ground).
+- The scatter shares the buildings' clear list, and a house's spot is
+  kept clear of rocks and bushes.
+- At least five power-line poles stand along the base road.
+- The river is laid in at least ten pieces over more than 3 km; its
+  surface lies just over the ground on the river and nowhere 60 m off
+  it; it has no collision.
+- The HUD's corner map is Rojan's, shown, with its land baked; it
+  follows the player, centred, east to the right.
+
+Changed: `test_the_squads_stand_on_their_own_ground` allows a soldier's
+`ground_offset`, because the stronghold's snipers now stand on the fort's
+towers on purpose.
+
+Found and fixed while building:
+- The fort and the power poles are kits: baked whole, every piece became
+  one mesh laid side by side. Each piece is now baked on its own.
+- The first river was bright cyan and its far edges dipped under the
+  coarser far ground (screenshot). It is now darker and lies 0.3 m over
+  the ground.
+- A helper named `free()` clashed with `Object.free`; renamed `is_free`.
+
+Seen in screenshots only, by me, not played: the village, the fort, the
+base, the outpost, the river at the crossing and upstream, and the
+corner map.
+
 ## The Rojan map, Stage 3: animals and hunting (2026-12-19)
 
 Status: **TESTED**. Nobody has played it yet.

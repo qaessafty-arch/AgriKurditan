@@ -1,0 +1,1 @@
+concrete_road_barrier_02_game.res: 11910 triangles (from 23822 in the scan), 1 surfaces, size (1.565409, 1.111953, 0.442142) m

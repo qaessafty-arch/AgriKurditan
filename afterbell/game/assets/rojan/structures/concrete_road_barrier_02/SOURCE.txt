@@ -1,0 +1,12 @@
+Concrete Road Barrier 02
+by Amal Kumar
+https://polyhaven.com/a/concrete_road_barrier_02
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: checkpoint and outpost barriers (Stage 5)
+Resolution: 1k
+Files:
+  concrete_road_barrier_02.bin  md5 205f6effdf30936bd1db4ea7d56e179c  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/concrete_road_barrier_02/concrete_road_barrier_02.bin
+  concrete_road_barrier_02_1k.gltf  md5 4e6ba4903224a56a2dc3ce4126529c1e  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/concrete_road_barrier_02/concrete_road_barrier_02_1k.gltf
+  textures/concrete_road_barrier_02_arm_1k.jpg  md5 1da1c5b70aacf06c2aef3f7fe72d3bda  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier_02/concrete_road_barrier_02_arm_1k.jpg
+  textures/concrete_road_barrier_02_diff_1k.jpg  md5 f2f6eea94258691bc344441b9e6a15fc  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier_02/concrete_road_barrier_02_diff_1k.jpg
+  textures/concrete_road_barrier_02_nor_gl_1k.jpg  md5 473dc2f984640804503c500ccf677ae4  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier_02/concrete_road_barrier_02_nor_gl_1k.jpg

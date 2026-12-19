@@ -1,0 +1,12 @@
+Stone Fire Pit
+by Sebastian Platen
+https://polyhaven.com/a/stone_fire_pit
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: camp fires at the outposts and shepherd camps (Stage 5)
+Resolution: 1k
+Files:
+  stone_fire_pit.bin  md5 1652ba5fb374b6c15cddb64445a0bb5b  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/stone_fire_pit/stone_fire_pit.bin
+  stone_fire_pit_1k.gltf  md5 f3a23e45ee66802ccc7a5462a9371ae3  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/stone_fire_pit/stone_fire_pit_1k.gltf
+  textures/stone_fire_pit_arm_1k.jpg  md5 506392ebeef9bb696f907a972fc185c6  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stone_fire_pit/stone_fire_pit_arm_1k.jpg
+  textures/stone_fire_pit_diff_1k.jpg  md5 a7ec1828062280c20e265d2c99497d1d  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stone_fire_pit/stone_fire_pit_diff_1k.jpg
+  textures/stone_fire_pit_nor_gl_1k.jpg  md5 75923471613207e5c9f309a1df752753  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stone_fire_pit/stone_fire_pit_nor_gl_1k.jpg

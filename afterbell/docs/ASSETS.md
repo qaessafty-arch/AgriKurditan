@@ -96,6 +96,21 @@ Each folder's `SOURCE.txt` has the SHA-256 of every file. These are
 low-poly game models, kept as placeholders. The sheep from the same
 repository was rejected (stray geometry).
 
+Stage 5a (`game/assets/rojan/{textures,structures,props}`), fetched
+straight from Poly Haven's API (`tools/assets/fetch_rojan.py`, repo
+`polyhaven`), each file MD5-checked against `api.polyhaven.com/files`,
+licence CC0 (Poly Haven publishes every asset under CC0 1.0). Each
+folder's `SOURCE.txt` has the URL and hash of every file:
+
+| Kind | Assets | Used for |
+|---|---|---|
+| Textures (1k, PBR) | stacked_stone_wall, clay_plaster, brown_mud_dry, weathered_planks, concrete_block_wall | house walls, roofs, doors and shutters (`RojanHouse`) |
+| Structures | modular_fort_01 (baked per piece), large_iron_gate, concrete_road_barrier_02, modular_electricity_poles (baked per preset), stone_fire_pit | the stronghold, the base gate, barriers, the power line, camps |
+| Props | Barrel_01, Barrel_02, ammo_box, old_military_crate, wooden_military_crate, metal_jerrycan_green, plastic_jerrycan, portable_generator, propane_tank, old_tyre, wooden_ladder, painted_wooden_bench, ceramic_pot, planter_pot_clay, brass_pot_01, wooden_bucket_01, plastic_monobloc_chair_01, portable_searchlight, wooden_crate_01, tree_stump_02 | village life, base and checkpoint dressing, camps |
+
+Triangle counts after baking: props 600 to 6,400; the barrier 11,910;
+the iron gate 9,534; each pole 7k to 9k; fort pieces up to about 4,800.
+
 Rejected: `fir_tree_01` (465 MB of geometry at 1k) and
 `pine_sapling_medium` (256 MB). Both are film-quality scans, far beyond
 a phone.
@@ -107,12 +122,13 @@ a phone.
 | Game-ready realistic trees (oak, pine, poplar, walnut) | None | Poly Haven's trees are film scans (see Rejected). No game-ready realistic CC0 tree set was found on GitHub |
 | Soldiers: Peshmerga and militia, with uniforms and gear | Placeholder: the story mode's ranger body, retinted by side, carrying the real rifle (`RojanKit.dress`) | No realistic CC0 human or soldier models on GitHub. The player is still the stylised hero |
 | Realistic wildlife (deer, hare, goat, boar, wolf, birds) | Placeholders: low-poly CC0 deer and hare (Čestmír Dammer), the story's Quaternius wolf and eagle; no goats or boar | No realistic (scanned or high-detail) CC0 animals found on GitHub |
-| The Hunting Lodge building | None: a table, barrels, crates, lantern and axe stand in the open | Stage 5, with the other buildings |
+| The Hunting Lodge building | Done (Stage 5a): a stone house built in code beside the table | - |
 | Military vehicles (pickup, Humvee-type) | None | The drivable car is modelled in code. No realistic CC0 military vehicle on GitHub |
-| Kurdish stone houses, base buildings, the stronghold | None | Can be modelled from Poly Haven stone and plaster textures (Stage 5) |
+| Kurdish stone houses, base buildings, the stronghold | Done (Stage 5a): houses built in code from Poly Haven stone, plaster, mud and block scans; the fort is Poly Haven's modular fort | No CC0 Kurdish house model exists; interiors are empty and doors do not open |
+| House interiors, opening doors | None | Stage 5b or later |
 | Dense near grass (a meadow seen blade by blade) | Partial: scanned grass clumps at about 1 per 10 m² near the player | Each scanned clump is ~1,000 triangles; a dense meadow needs a cheap grass-card or shader-grass system (Stage 5). The ground texture carries the meadow meanwhile |
-| River water | None | The river bed is carved; water is Stage 5 |
-| A Rojan minimap | None | The HUD minimap reads story regions only |
+| River water | Done (Stage 5b): a shallow stream drawn over the valley floor, ripples from a noise texture | No channel is carved, so it reads as a stream, not a deep river |
+| A Rojan minimap | Done (Stage 5b): `RojanMinimap`, the land baked from the terrain | - |
 | Rifle and scope | Done: the Poly Haven rifle, baked to 10k triangles (`tools/bake_rojan_lods.gd -- --only=weapons`); the scope's eyepiece is drawn in code | - |
 | Rifle and soldier sounds | Placeholder: the story mode's gunshot, pitched lower for snipers | No CC0 rifle recordings fetched yet |
 | Sandbags | Placeholder: squashed spheres, flat colour (`RojanKit.sandbag_wall`) | No CC0 sandbag scan found |

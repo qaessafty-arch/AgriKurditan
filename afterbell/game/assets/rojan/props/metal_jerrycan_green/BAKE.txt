@@ -1,0 +1,1 @@
+metal_jerrycan_green_game.res: 4814 triangles (from 9636 in the scan), 5 surfaces, size (0.360444, 0.499896, 0.170867) m

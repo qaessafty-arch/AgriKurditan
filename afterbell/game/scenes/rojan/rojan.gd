@@ -43,6 +43,9 @@ var _sun: DirectionalLight3D
 var _shot_camera: Camera3D       # screenshots: the streamers follow it
 var forces: RojanForces
 var wildlife: RojanWildlife
+var settlements: RojanSettlements
+var river: RojanRiver
+var minimap: RojanMinimap
 var scope_view: RojanScope
 var _down := false
 
@@ -57,7 +60,24 @@ func _ready() -> void:
 	chunks = RojanChunks.new().setup(terrain, terrain_material(terrain))
 	add_child(chunks)
 	chunks.build_all_now(start)
+
+	forces = RojanForces.new()
+	forces.name = "Forces"
+	add_child(forces)
+	forces.build(terrain)
+
+	settlements = RojanSettlements.new()
+	settlements.name = "Settlements"
+	add_child(settlements)
+	settlements.build(terrain, forces)
+
+	river = RojanRiver.new()
+	river.name = "River"
+	add_child(river)
+	river.build(terrain)
+
 	scatter = RojanScatter.new().setup(terrain)
+	scatter.keep_clear = settlements.clear
 	add_child(scatter)
 	scatter.build_all_now(start)
 
@@ -65,11 +85,6 @@ func _ready() -> void:
 	base_props.name = "BaseProps"
 	add_child(base_props)
 	_dress_base()
-
-	forces = RojanForces.new()
-	forces.name = "Forces"
-	add_child(forces)
-	forces.build(terrain)
 
 	wildlife = RojanWildlife.new()
 	wildlife.name = "Wildlife"
@@ -100,6 +115,14 @@ func _ready() -> void:
 	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
 	hud.combat_overlay.camera = rig.camera
 	hud.bind_titan(player.titan)
+	# the corner map: Rojan's own in the story minimap's slot
+	var story_map := hud.minimap
+	minimap = RojanMinimap.new().setup(terrain)
+	minimap.name = "RojanMinimap"
+	story_map.get_parent().add_child(minimap)
+	story_map.queue_free()
+	hud.minimap = minimap
+	hud.show_minimap("rojan")
 	_update_objective()
 	player.respawned.connect(func() -> void: rig.snap())
 	# the rifle is Rojan's own: it is handed over here, not through the
@@ -128,6 +151,15 @@ func _ready() -> void:
 	chunks.focus = player
 	scatter.focus = player
 	hud.toast("Rojan: %s" % RojanTerrain.PLACES[SPAWN].name, 3.0)
+	_man_towers.call_deferred()
+
+
+## The stronghold's snipers climb the fort's towers once its walls are in
+## the physics world.
+func _man_towers() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	settlements.man_towers()
 
 
 func _exit_tree() -> void:
@@ -145,6 +177,8 @@ func _process(_delta: float) -> void:
 	forces.focus = chunks.focus
 	wildlife.focus = chunks.focus
 	var p := Vector2(mover.global_position.x, mover.global_position.z)
+	var fwd := -mover.global_transform.basis.z
+	minimap.update_player(p, Vector2(fwd.x, fwd.z))
 	var s := terrain.side_at(p)
 	if s != side:
 		if side != "":

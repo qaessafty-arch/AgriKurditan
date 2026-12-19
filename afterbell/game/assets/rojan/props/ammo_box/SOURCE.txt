@@ -1,0 +1,12 @@
+Ammo Box
+by DanKit
+https://polyhaven.com/a/ammo_box
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: ammunition boxes (Stage 5)
+Resolution: 1k
+Files:
+  ammo_box.bin  md5 f2a5108dc8a9ddd8b60283d6a9d30c9a  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/ammo_box/ammo_box.bin
+  ammo_box_1k.gltf  md5 1557af2177562941e00ebc4a82646d72  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ammo_box/ammo_box_1k.gltf
+  textures/ammo_box_arm_1k.jpg  md5 48fc41a94043246e9bc9a01a7d25528e  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ammo_box/ammo_box_arm_1k.jpg
+  textures/ammo_box_diff_1k.jpg  md5 03828f30d8fec4ea795eee903ec77dc3  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ammo_box/ammo_box_diff_1k.jpg
+  textures/ammo_box_nor_gl_1k.jpg  md5 47a800052937c685face988cf1e9e858  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ammo_box/ammo_box_nor_gl_1k.jpg

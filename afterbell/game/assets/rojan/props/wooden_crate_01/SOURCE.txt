@@ -1,0 +1,12 @@
+Wooden Crate 01
+by James Ray Cock
+https://polyhaven.com/a/wooden_crate_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: crates (Stage 5)
+Resolution: 1k
+Files:
+  textures/wooden_crate_01_arm_1k.jpg  md5 67c4aeb1154af98f95516b21ef62291c  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_arm_1k.jpg
+  textures/wooden_crate_01_diff_1k.jpg  md5 266e0462d06e77c5745f66e89820544f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_diff_1k.jpg
+  textures/wooden_crate_01_nor_gl_1k.jpg  md5 e31626a1fcf6f7062c2ffd9fc982b942  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_nor_gl_1k.jpg
+  wooden_crate_01.bin  md5 8318f76b0c24b5538ce23051dbcb79a0  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_crate_01/wooden_crate_01.bin
+  wooden_crate_01_1k.gltf  md5 33df4d2ae00186d4b64e878466c9e22e  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_crate_01/wooden_crate_01_1k.gltf

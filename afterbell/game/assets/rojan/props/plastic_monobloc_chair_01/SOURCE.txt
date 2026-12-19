@@ -1,0 +1,12 @@
+Plastic Monobloc Chair 01
+by Kuutti Siitonen
+https://polyhaven.com/a/plastic_monobloc_chair_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: chairs at the base and checkpoint (Stage 5)
+Resolution: 1k
+Files:
+  plastic_monobloc_chair_01.bin  md5 cff97136a9c4bb57c62937cbb7d33a79  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/plastic_monobloc_chair_01/plastic_monobloc_chair_01.bin
+  plastic_monobloc_chair_01_1k.gltf  md5 b0ac94e52b406e1815af47d9d84eadb4  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_monobloc_chair_01/plastic_monobloc_chair_01_1k.gltf
+  textures/plastic_monobloc_chair_01_arm_1k.jpg  md5 ce9271797fd8893a6c84f639f952d0b9  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_monobloc_chair_01/plastic_monobloc_chair_01_arm_1k.jpg
+  textures/plastic_monobloc_chair_01_diff_1k.jpg  md5 c36dfe0f38d6ca1632ba426c598e6764  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_monobloc_chair_01/plastic_monobloc_chair_01_diff_1k.jpg
+  textures/plastic_monobloc_chair_01_nor_gl_1k.jpg  md5 387f81f09c0754416298398277fb2a6d  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_monobloc_chair_01/plastic_monobloc_chair_01_nor_gl_1k.jpg

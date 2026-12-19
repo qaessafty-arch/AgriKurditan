@@ -16,8 +16,8 @@ extends SceneTree
 ## Weapons are held in the hand and seen close, so they keep more detail.
 ## Pass `-- --only=weapons` (any kind) to bake one kind and leave the
 ## others' files untouched, and `--asset=a,b` to bake only those assets.
-const KINDS := ["rocks", "plants", "structures", "weapons"]
-const TARGET := {"rocks": 4000, "plants": 6000, "structures": 6000, "weapons": 9000}
+const KINDS := ["rocks", "plants", "structures", "weapons", "props"]
+const TARGET := {"rocks": 4000, "plants": 6000, "structures": 6000, "weapons": 9000, "props": 3000}
 
 
 func _init() -> void:
@@ -41,24 +41,104 @@ func _init() -> void:
 	quit()
 
 
+## Kits: a model that is a set of separate pieces laid out side by side
+## is baked a piece at a time, each centred on its own spot (x, z), as
+## <asset>_piece_<name>.res. "each": every top-level node is a piece;
+## "preset": nodes named preset_NN_* make one piece each (an assembled
+## pole), centred on their preset_NN_pole.
+const KITS := {"modular_fort_01": "each", "modular_electricity_poles": "preset"}
+
+
 func _bake(kind: String, dir: String, file: String) -> void:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	if doc.append_from_file(dir + "/" + file, state) != OK:
 		push_error("cannot read " + file)
 		return
+	var asset := dir.get_file()
+	for old in DirAccess.get_files_at(dir):
+		if (old.begins_with(asset + "_game") or old.begins_with(asset + "_piece_")) and old.ends_with(".res"):
+			DirAccess.remove_absolute(dir + "/" + old)
+	var nodes := state.get_nodes()
+	if KITS.has(asset):
+		_bake_kit(kind, dir, asset, state, str(KITS[asset]))
+		return
+	var all: Array[int] = []
+	for i in nodes.size():
+		all.append(i)
+	var built := _build(state, all, Transform3D.IDENTITY, float(TARGET[kind]))
+	var mesh: ArrayMesh = built[0]
+	var src_tris: int = built[1]
+	var out_tris: int = built[2]
+	var pieces: Array[ArrayMesh] = []
+	if kind == "plants":
+		pieces = _split(mesh)
+	if pieces.size() > 1:
+		for k in pieces.size():
+			ResourceSaver.save(pieces[k], "%s/%s_game_%d.res" % [dir, asset, k])
+		var note2 := FileAccess.open(dir + "/BAKE.txt", FileAccess.WRITE)
+		note2.store_string("%s: %d triangles (from %d in the scan) split into %d plants (%s_game_<n>.res)\n" % [asset, out_tris, src_tris, pieces.size(), asset])
+		print("BAKED %s/%s %d -> %d tris, %d plants" % [kind, asset, src_tris, out_tris, pieces.size()])
+		return
+	ResourceSaver.save(mesh, dir + "/" + asset + "_game.res")
+	var note := FileAccess.open(dir + "/BAKE.txt", FileAccess.WRITE)
+	note.store_string("%s_game.res: %d triangles (from %d in the scan), %d surfaces, size %s m\n" % [asset, out_tris, src_tris, mesh.get_surface_count(), mesh.get_aabb().size])
+	print("BAKED %s/%s %d -> %d tris, size %s" % [kind, asset, src_tris, out_tris, mesh.get_aabb().size])
+
+
+func _bake_kit(kind: String, dir: String, asset: String, state: GLTFState, mode: String) -> void:
+	var nodes := state.get_nodes()
+	var roots: PackedInt32Array = state.root_nodes
+	var groups := {}   # piece name -> [node indices]
+	var centre := {}   # piece name -> Vector3
+	for i in roots:
+		var n: GLTFNode = nodes[i]
+		var nm := String(n.resource_name)
+		var piece := nm.trim_prefix(asset + "_")
+		if mode == "preset":
+			if not nm.begins_with("preset_"):
+				continue
+			piece = nm.substr(0, 9)   # preset_NN
+		if not groups.has(piece):
+			groups[piece] = []
+		groups[piece].append(i)
+		if mode == "each" or nm.ends_with("_pole"):
+			var o := _global(nodes, i).origin
+			centre[piece] = Vector3(o.x, 0.0, o.z)
+	var note := FileAccess.open(dir + "/BAKE.txt", FileAccess.WRITE)
+	for piece: String in groups:
+		var idx: Array[int] = []
+		idx.assign(groups[piece])
+		var shift := Transform3D(Basis.IDENTITY, -centre.get(piece, Vector3.ZERO))
+		var built := _build(state, idx, shift, float(TARGET[kind]))
+		var mesh: ArrayMesh = built[0]
+		ResourceSaver.save(mesh, "%s/%s_piece_%s.res" % [dir, asset, piece])
+		note.store_string("%s_piece_%s.res: %d triangles (from %d), size %s m\n" % [asset, piece, built[2], built[1], mesh.get_aabb().size])
+		print("BAKED %s/%s piece %s %d -> %d tris, size %s" % [kind, asset, piece, built[1], built[2], mesh.get_aabb().size])
+
+
+## One mesh from the given nodes (and their children), moved by `shift`,
+## simplified towards `target` triangles. Returns [mesh, source tris, tris].
+func _build(state: GLTFState, which: Array[int], shift: Transform3D, target: float) -> Array:
 	var nodes := state.get_nodes()
 	var meshes := state.get_meshes()
-	# Gather every surface, already moved by its node's global transform.
+	var take := {}
+	var stack: Array[int] = which.duplicate()
+	while not stack.is_empty():
+		var i: int = stack.pop_back()
+		take[i] = true
+		for c in (nodes[i] as GLTFNode).children:
+			stack.append(c)
 	var parts: Array = []   # [arrays, lod index arrays, material]
 	var src_tris := 0
-	for i in nodes.size():
+	for i: int in take:
 		var n: GLTFNode = nodes[i]
 		if n.mesh < 0:
 			continue
-		var xf := _global(nodes, i)
+		var xf := shift * _global(nodes, i)
 		var im: ImporterMesh = (meshes[n.mesh] as GLTFMesh).mesh
-		im.generate_lods(25.0, 60.0, [])
+		if im.get_surface_count() > 0 and im.get_surface_lod_count(0) == 0:
+			im.generate_lods(25.0, 60.0, [])
 		for s in im.get_surface_count():
 			var arr := im.get_surface_arrays(s)
 			src_tris += (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
@@ -66,8 +146,8 @@ func _bake(kind: String, dir: String, file: String) -> void:
 			for l in im.get_surface_lod_count(s):
 				lods.append(im.get_surface_lod_indices(s, l))
 			parts.append([_moved(arr, xf), lods, im.get_surface_material(s)])
-	# Pick, per surface, the level whose share of the total lands near TARGET.
-	var want := float(TARGET[kind]) / maxf(src_tris, 1)
+	# Pick, per surface, the level whose share of the total lands near target.
+	var want := target / maxf(src_tris, 1)
 	var mesh := ArrayMesh.new()
 	var out_tris := 0
 	for p: Array in parts:
@@ -87,24 +167,7 @@ func _bake(kind: String, dir: String, file: String) -> void:
 			dist *= 2.0
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], extra)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, _cut_out(p[2]))
-	var asset := dir.get_file()
-	for old in DirAccess.get_files_at(dir):
-		if old.begins_with(asset + "_game") and old.ends_with(".res"):
-			DirAccess.remove_absolute(dir + "/" + old)
-	var pieces: Array[ArrayMesh] = []
-	if kind == "plants":
-		pieces = _split(mesh)
-	if pieces.size() > 1:
-		for k in pieces.size():
-			ResourceSaver.save(pieces[k], "%s/%s_game_%d.res" % [dir, asset, k])
-		var note2 := FileAccess.open(dir + "/BAKE.txt", FileAccess.WRITE)
-		note2.store_string("%s: %d triangles (from %d in the scan) split into %d plants (%s_game_<n>.res)\n" % [asset, out_tris, src_tris, pieces.size(), asset])
-		print("BAKED %s/%s %d -> %d tris, %d plants" % [kind, asset, src_tris, out_tris, pieces.size()])
-		return
-	ResourceSaver.save(mesh, dir + "/" + asset + "_game.res")
-	var note := FileAccess.open(dir + "/BAKE.txt", FileAccess.WRITE)
-	note.store_string("%s_game.res: %d triangles (from %d in the scan), %d surfaces, size %s m\n" % [asset, out_tris, src_tris, mesh.get_surface_count(), mesh.get_aabb().size])
-	print("BAKED %s/%s %d -> %d tris, size %s" % [kind, asset, src_tris, out_tris, mesh.get_aabb().size])
+	return [mesh, src_tris, out_tris]
 
 
 ## A see-through surface (leaves, wire) is cut out by its colour map's

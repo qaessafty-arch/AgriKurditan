@@ -1,0 +1,10 @@
+Brown Mud Dry
+by Rob Tuytel
+https://polyhaven.com/a/brown_mud_dry
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: village houses: flat earth roofs (Stage 5)
+Resolution: 1k
+Files:
+  brown_mud_dry_arm_1k.jpg  md5 937b4aa85665324b811deb7a2b787ffd  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_dry/brown_mud_dry_arm_1k.jpg
+  brown_mud_dry_diff_1k.jpg  md5 0c0ad82fec60f091690c69c23657cb74  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_dry/brown_mud_dry_diff_1k.jpg
+  brown_mud_dry_nor_gl_1k.jpg  md5 a842517bea5187ccbceb69fd26629d1e  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_dry/brown_mud_dry_nor_gl_1k.jpg

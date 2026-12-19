@@ -1,0 +1,10 @@
+Weathered Planks
+by Dario Barresi, Dimitrios Savva
+https://polyhaven.com/a/weathered_planks
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: doors, shutters and roof beams (Stage 5)
+Resolution: 1k
+Files:
+  weathered_planks_arm_1k.jpg  md5 54f44833fd158b22c3419d416debc113  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_arm_1k.jpg
+  weathered_planks_diff_1k.jpg  md5 5d7c9e7088bfa54490ba03ba15b660d8  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_diff_1k.jpg
+  weathered_planks_nor_gl_1k.jpg  md5 119541f6b143f21f0a6e9774e9208905  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_nor_gl_1k.jpg

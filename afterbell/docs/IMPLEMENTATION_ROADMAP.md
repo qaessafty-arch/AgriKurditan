@@ -244,6 +244,25 @@ Status: **TESTED**. Details and decisions: `ROJAN.md`.
 Not in this stage: realistic animal models, goats and boar, a lodge
 building, hunting in co-op.
 
+## Rojan map, Stage 5a: buildings and camps
+
+Status: **TESTED**. Details and decisions: `ROJAN.md`.
+
+- Village houses built in code from scanned textures, solid, off the
+  roads and the soldiers' posts.
+- Base, checkpoint and outpost buildings and props; the stronghold's
+  stone fort with snipers on its towers; a house at the lodge.
+- Ruined hamlets, shepherd camps and a power line between places.
+
+Not in this stage: house interiors, trees, dense grass, a soldier model.
+
+## Rojan map, Stage 5b: river and minimap
+
+Status: **TESTED**. Details and decisions: `ROJAN.md`.
+
+- Water along the river (a shallow stream, no carved channel).
+- A Rojan corner map in the HUD's minimap slot.
+
 ## Decisions taken without the owner
 
 The owner said "do everything by yourself" after the audit. These calls

@@ -59,7 +59,7 @@ func test_the_squads_stand_on_their_own_ground() -> void:
 			assert_eq(side, "peshmerga", "%s stands in Peshmerga ground" % s.name)
 		else:
 			assert_true(side in ["militia", "contested"], "%s stands in militia or contested ground (%s)" % [s.name, side])
-		assert_near(s.global_position.y, rj.terrain.height(s.global_position.x, s.global_position.z), 0.05, "on the ground")
+		assert_near(s.global_position.y, rj.terrain.height(s.global_position.x, s.global_position.z) + s.ground_offset, 0.05, "on the ground (or on a fort tower)")
 	assert_true(rj.forces.get_children().any(func(n: Node) -> bool: return n is StaticBody3D), "sandbag posts are built")
 
 

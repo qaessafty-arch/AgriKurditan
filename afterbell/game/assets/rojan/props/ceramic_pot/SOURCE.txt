@@ -1,0 +1,12 @@
+Ceramic Pot
+by Aron Łyczek
+https://polyhaven.com/a/ceramic_pot
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: storage jars in the village (Stage 5)
+Resolution: 1k
+Files:
+  ceramic_pot.bin  md5 dab3afea04454ad1fbb1108afe764489  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/ceramic_pot/ceramic_pot.bin
+  ceramic_pot_1k.gltf  md5 8777fd3f023e6f83371786b195ac665b  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ceramic_pot/ceramic_pot_1k.gltf
+  textures/ceramic_pot_arm_1k.jpg  md5 e45cd9ad939172ae7b94fd455bc44c08  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ceramic_pot/ceramic_pot_arm_1k.jpg
+  textures/ceramic_pot_diff_1k.jpg  md5 85746a999ed333628143b3ad2c0b7f42  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ceramic_pot/ceramic_pot_diff_1k.jpg
+  textures/ceramic_pot_nor_gl_1k.jpg  md5 a40c80e5e4f9fa107d2c2dc8983d2867  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ceramic_pot/ceramic_pot_nor_gl_1k.jpg

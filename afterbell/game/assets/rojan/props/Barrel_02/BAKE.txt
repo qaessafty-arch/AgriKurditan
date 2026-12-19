@@ -1,0 +1,1 @@
+Barrel_02_game.res: 2688 triangles (from 2688 in the scan), 1 surfaces, size (0.488176, 0.88, 0.484616) m
