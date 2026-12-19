@@ -13,6 +13,10 @@ extends CharacterBody3D
 signal landed(fall_speed: float)
 signal respawned
 signal jumped
+## Crouched (true) or stood up (false).
+signal crouch_changed(on: bool)
+## Hopped over a low obstacle (false) or up onto it (true).
+signal vaulted(onto: bool)
 ## A foot came down on the ground: where, and the ground it struck
 ## (&"" hard, &"sand", &"ash", &"mud", &"snow"; see Reactions).
 signal stepped(pos: Vector3, surface: StringName)
@@ -21,6 +25,10 @@ signal toll_changed(value: float)
 const WALK_SPEED := 2.0
 const JOG_SPEED := 4.6
 const SPRINT_SPEED := 7.2
+## Crouched: slow, low and quiet (EnemySenses halves sight and hearing).
+const CROUCH_SPEED := 1.6
+const STAND_HEIGHT := 1.72
+const CROUCH_HEIGHT := 1.1
 const ACCEL := 26.0
 const DECEL := 34.0
 const AIR_CONTROL := 0.35
@@ -108,6 +116,10 @@ var _busy := 0.0                      # seconds of locked movement (casting etc.
 ## Down: the death clip plays and the body stays where it fell until the
 ## scene calls revive().
 var dead := false
+## Low walk: a shorter capsule, the crouch clips, harder to see and hear.
+var crouching := false
+## The physics death while down (Ragdoll.fall); null standing or on low.
+var ragdoll: Ragdoll
 var _bullet := 0.0                    # Matrix style: enemy slow-down after a dodge
 var _step_i := 0
 var _step_accum := 0.0
@@ -272,6 +284,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not input_enabled:
 		return
 	if event.is_action_pressed(InputActions.TITAN):
+		_drop_crouch()   # the giant form sizes the standing capsule
 		titan.press()
 		return
 	if event.is_action_released(InputActions.TITAN):
@@ -284,7 +297,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_titan_input(event)
 		return
 	if event.is_action_pressed(InputActions.JUMP):
+		if crouching:
+			set_crouch(false)   # jump stands you up first
+			return
 		request_jump()
+		return
+	if event.is_action_pressed(InputActions.CROUCH):
+		toggle_crouch()
 		return
 	if traversal.busy():
 		_traversal_input(event)
@@ -406,6 +425,57 @@ func take_hit(hit: Hit) -> bool:
 	return combat.take_hit(hit)
 
 
+## Crouches or stands. Refused while riding, swimming or climbing, giant,
+## down or carrying; standing up is refused under a ceiling too low for the
+## standing body. Returns whether the body is now in the asked state.
+func set_crouch(on: bool) -> bool:
+	if on == crouching:
+		return true
+	if on and (dead or mount_rider.riding() or traversal.busy() or titan.is_giant() or hold_mode != ""):
+		return false
+	if not on and not has_headroom():
+		return false
+	_apply_crouch(on)
+	return true
+
+
+func toggle_crouch() -> bool:
+	return set_crouch(not crouching)
+
+
+## Room to stand: nothing solid in the world fills a standing capsule here.
+func has_headroom() -> bool:
+	if not is_inside_tree():
+		return true
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.28
+	shape.height = STAND_HEIGHT - 0.1
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = 1
+	q.exclude = [get_rid()]
+	q.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * (STAND_HEIGHT * 0.5 + 0.05))
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## Stands up without the headroom check (riding, giant form, swimming).
+func _drop_crouch() -> void:
+	if crouching:
+		_apply_crouch(false)
+
+
+func _apply_crouch(on: bool) -> void:
+	crouching = on
+	var h := CROUCH_HEIGHT if on else STAND_HEIGHT
+	if _body_shape and not titan.is_giant():
+		(_body_shape.shape as CapsuleShape3D).height = h
+		_body_shape.position.y = h * 0.5
+	if animator and animator.mode in ["ground", "crouch"]:
+		animator.set_mode("crouch" if on else "ground")
+	crouch_changed.emit(on)
+	Events.crouch_changed.emit(on)
+
+
 func request_jump() -> void:
 	_jump_buffer = JUMP_BUFFER
 
@@ -452,6 +522,8 @@ func _physics_process(delta: float) -> void:
 	var on_floor := is_on_floor()
 	_coyote = COYOTE_TIME if on_floor else maxf(0.0, _coyote - delta)
 
+	if crouching and (mount_rider.riding() or traversal.busy()):
+		_drop_crouch()
 	var wish := wish_direction()
 	if mount_rider.step(delta, wish):
 		animator.update_locomotion(0.0, true, 0.0)
@@ -462,6 +534,10 @@ func _physics_process(delta: float) -> void:
 		_was_on_floor = false
 		model.rotation.y = atan2(facing.x, facing.z)
 		return
+	if crouching and (titan.is_giant() or hold_mode != ""):
+		_drop_crouch()
+	if crouching and sprint_held():
+		set_crouch(false)   # sprinting stands you up, when there is room
 	var speed := 0.0
 	if wish.length() > 0.01:
 		var mag := wish.length()
@@ -478,6 +554,8 @@ func _physics_process(delta: float) -> void:
 			speed = minf(speed, WALK_SPEED) * DRAG_SPEED
 		if footing == &"snow" and not titan.is_giant():
 			speed *= SNOW_SPEED
+		if crouching:
+			speed = minf(speed, CROUCH_SPEED)
 	if on_floor:
 		_footing_t -= delta
 		if _footing_t <= 0.0:
@@ -509,6 +587,11 @@ func _physics_process(delta: float) -> void:
 		_air_peak_speed = minf(_air_peak_speed, velocity.y)
 	if titan.is_giant():
 		_jump_buffer = 0.0
+	# running at a low obstacle: JUMP vaults it instead of hopping in place
+	if _jump_buffer > 0.0 and on_floor and _dodge_time <= 0.0 and _busy <= 0.0 \
+			and wish.length() > 0.5 and traversal.try_vault(wish):
+		_jump_buffer = 0.0
+		_coyote = 0.0
 	if _jump_buffer > 0.0 and _coyote > 0.0 and _dodge_time <= 0.0 and _busy <= 0.0:
 		velocity.y = JUMP_VELOCITY * float(ArtStyle.rule("jump"))
 		_jump_buffer = 0.0
@@ -581,16 +664,27 @@ func _land_weight(fall: float) -> void:
 func _on_downed() -> void:
 	if dead:
 		return
+	_drop_crouch()
 	dead = true
 	_dodge_time = 0.0
 	_busy = 0.0
-	animator.play_death()
+	animator.play_death()   # the life state; the ragdoll overrides the limbs
+	ragdoll = Ragdoll.fall(model, Vector3(velocity.x, 0.5, velocity.z) * 0.6)
 	Events.camera_shake_requested.emit(0.3)
 	Events.haptic_requested.emit("medium")
 
 
 ## Back on their feet after being downed (the scene has moved them).
 func revive() -> void:
+	if ragdoll:
+		# get up where the body came to rest, not where it first fell
+		var h := ragdoll.hips()
+		var q := PhysicsRayQueryParameters3D.create(h + Vector3.UP, h + Vector3.DOWN * 2.0, 1)
+		var g := get_world_3d().direct_space_state.intersect_ray(q)
+		if not g.is_empty() and Vector2(h.x - global_position.x, h.z - global_position.z).length() < 5.0:
+			global_position = (g.position as Vector3) + Vector3.UP * 0.05
+		ragdoll.stop()
+		ragdoll = null
 	dead = false
 	_busy = 0.6
 	velocity = Vector3.ZERO

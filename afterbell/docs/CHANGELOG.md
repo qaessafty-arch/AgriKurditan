@@ -5,6 +5,18 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-19: **Phase 2, character and movement**:
+  - crouch: Z, d-pad right or a new HUD button; a lower capsule, a slow
+    walk with the crouch clips, no standing up under a low ceiling;
+  - enemies see a crouching player from closer and hear one only close
+    by, and a chest-high wall hides one;
+  - vault: jump while running at a low obstacle to hop over it, or onto
+    it when it is deep;
+  - ragdolls for the hero and humanoid enemies on medium quality and up
+    (the paused Stage 6);
+  - fixed on the way: every frame on foot, the traversal code put the
+    animation back into "ground" mode, which would have cancelled any
+    other on-foot mode (crouch is the first).
 - 2026-12-19: **Phase 1, stabilisation** (draft PR, stacked on the audit).
   No new gameplay; these bugs, found while making the tests repeatable,
   are fixed:

@@ -35,6 +35,8 @@ var state := State.IDLE
 var home := Vector3.ZERO
 var target: Node3D
 var model: CharacterModel
+## The physics death, while the body falls (Ragdoll.fall); null otherwise.
+var ragdoll: Ragdoll
 var animator: PlayerAnimator
 var mat: ShaderMaterial
 var facing := Vector3.BACK
@@ -310,7 +312,9 @@ func _die(hit: Hit) -> void:
 	collision_layer = 0
 	_knock = Vector3.ZERO
 	velocity = Vector3(hit.knockback.x, 0, hit.knockback.z) * 0.5
-	animator.play_action(&"Death01", 1.0)
+	ragdoll = Ragdoll.fall(model, Vector3(hit.knockback.x, 1.0, hit.knockback.z))
+	if ragdoll == null:
+		animator.play_action(&"Death01", 1.0)
 	Sfx.play_at(&"hollow_die", global_position + Vector3.UP)
 	Events.haptic_requested.emit("medium")
 	died.emit(self)

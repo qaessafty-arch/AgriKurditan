@@ -29,11 +29,11 @@ PLACEHOLDER (in game, waiting for review or replacement).
 | Asset | Who | Notes | Status |
 |---|---|---|---|
 | Male body on the same skeleton as the current female base | CC0 (Quaternius *Universal Base Characters* includes one) | the female body uses this kit; the male one must share its rig so the 43 animations carry over | MISSING |
-| Crouch idle and crouch walk | CC0 animation library or animator | the current library has no crouch | MISSING |
+| Crouch idle and crouch walk | CC0 animation library or animator | correction: the library has `Crouch_Idle` and `Crouch_Fwd`, used by Phase 2 crouch; their stride is not measured, so the feet are not planted | PRESENT |
 | Crawl (prone idle, prone move) | animator | | MISSING |
-| Vault over a waist-high wall | animator | needs a root-motion or matched clip | MISSING |
+| Vault over a waist-high wall | animator | Phase 2 vaults on a scripted arc with `Jump_Start` and `Jump_Land`; a matched clip would look better | MISSING (stand-in in use) |
 | Directional hurt clips (hit from left, right, behind) | animator | noted in Stage 5 | MISSING |
-| Knockdown and get-up pair | animator | noted in Stage 5; ragdolls (paused Stage 6) cover the fall, but not the get-up | MISSING |
+| Knockdown and get-up pair | animator | noted in Stage 5; Phase 2 ragdolls cover the fall, but not the get-up (the hero still gets up through the revive clip) | MISSING |
 | Clothing for customisation: everyday modern clothes for both bodies | artist, or CC0 modular outfits | traditional clothing is separate (Phase 3, review needed) | MISSING |
 | Hero portrait, painted | artist | the HUD uses a 56 px render (Stage 2) | MISSING |
 

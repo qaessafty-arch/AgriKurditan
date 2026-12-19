@@ -18,7 +18,7 @@ signal sprint_toggled(on: bool)
 const ROTATION_INPUT_BLOCK_MS := 350
 ## Layout id -> Icons name. The buttons carry no text (Stage 2): the icon
 ## names the action, and changes with it (WORD_ICONS, PROMPT_ICONS).
-const ICONS := {"sprint": "sprint", "dodge": "dodge", "blink": "blink", "jump": "jump",
+const ICONS := {"sprint": "sprint", "crouch": "crouch", "dodge": "dodge", "blink": "blink", "jump": "jump",
 	"attack": "strike", "power": "pulse", "guard": "guard", "lock": "lock", "power2": "spark",
 	"ult": "toll", "titan": "titan", "pause": "pause", "item": "potion", "interact": "interact"}
 ## A button's action word (its accessible name) -> the icon that shows it.
@@ -44,6 +44,7 @@ var btn_dodge: TouchButton
 var btn_blink: TouchButton
 var btn_interact: TouchButton
 var btn_sprint: TouchButton
+var btn_crouch: TouchButton
 var btn_pause: TouchButton
 var btn_attack: TouchButton
 var btn_power: TouchButton
@@ -150,6 +151,7 @@ func _ready() -> void:
 	# looking is awkward on a phone); keyboard/gamepad sprint is held.
 	btn_sprint = _button("sprint", &"", "tap", "SPRINT")
 	btn_sprint.pressed.connect(func() -> void: set_sprint(not sprint_on))
+	btn_crouch = _button("crouch", InputActions.CROUCH, "tap", "CROUCH")
 	btn_dodge = _button("dodge", InputActions.DODGE, "tap", "DODGE")
 	btn_blink = _button("blink", InputActions.BLINK, "tap", "BLINK")
 	btn_jump = _button("jump", InputActions.JUMP, "tap", "JUMP")
@@ -168,7 +170,7 @@ func _ready() -> void:
 	btn_pause = _button("pause", &"", "tap", "PAUSE")
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
@@ -202,6 +204,7 @@ func _ready() -> void:
 	Events.shards_changed.connect(_on_shards)
 	Events.player_vitals_changed.connect(_on_vitals)
 	Events.mount_changed.connect(set_riding)
+	Events.crouch_changed.connect(set_crouching)
 	Events.ability_state_changed.connect(_on_ability)
 	Events.ability_failed.connect(_on_ability_failed)
 	Events.dimension_changed.connect(_on_dimension)
@@ -380,6 +383,7 @@ func _layout_at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 			"ult": [a + Vector2(-150, -370) * s, R_SECONDARY * s],
 			"titan": [a + Vector2(-255, -335) * s, R_SECONDARY * s],
 			"sprint": [j + Vector2(-20, -185) * s, R_SECONDARY * s],
+			"crouch": [j + Vector2(-80, -280) * s, R_UTILITY * s],
 			"item": [j + Vector2(100, -215) * s, R_UTILITY * s],
 			"pause": [Vector2(sr.end.x - 16 - R_UTILITY, sr.position.y + 16 + R_UTILITY), R_UTILITY],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
@@ -404,6 +408,7 @@ func _layout_at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 			"ult": [a + _ring(270, 82) * s, R_SECONDARY * s],
 			"titan": [a + _ring(370, 150) * s, R_SECONDARY * s],
 			"sprint": [j + Vector2(130, -140) * s, R_SECONDARY * s],
+			"crouch": [j + Vector2(230, -40) * s, R_UTILITY * s],
 			"item": [j + Vector2(10, -215) * s, R_UTILITY * s],
 			"pause": [Vector2(sr.end.x - 14 - R_UTILITY, sr.position.y + 14 + R_UTILITY), R_UTILITY],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.3, sr.size.x * 0.42, sr.size.y * 0.7),
@@ -790,10 +795,10 @@ func set_riding(phase: String, stamina: float, medium := "air") -> void:
 		set_word(btn_jump, "LEAP")   # a land mount
 	set_word(btn_dodge, "DIVE" if air or (sea and phase != "") else "DODGE")
 	btn_dodge.modulate.a = 0.3 if phase == "ground" or (sea and phase == "breach") else 1.0
-	for b: TouchButton in [btn_blink, btn_power, btn_power2, btn_guard]:
+	for b: TouchButton in [btn_blink, btn_power, btn_power2, btn_guard, btn_crouch]:
 		if b:
 			b.modulate.a = 0.3 if phase != "" else 1.0
-	for b: TouchButton in [btn_dodge, btn_jump, btn_blink, btn_power, btn_power2, btn_guard]:
+	for b: TouchButton in [btn_dodge, btn_jump, btn_blink, btn_power, btn_power2, btn_guard, btn_crouch]:
 		if b:
 			b.queue_redraw()
 
@@ -890,3 +895,11 @@ func set_editing(v: bool) -> void:
 	editor_bar.select("")
 	btn_pause.visible = not v
 	_layout()
+
+
+## Lights the crouch button while the player keeps low (Events.crouch_changed).
+func set_crouching(on: bool) -> void:
+	if btn_crouch == null:
+		return
+	btn_crouch.active = on
+	btn_crouch.queue_redraw()

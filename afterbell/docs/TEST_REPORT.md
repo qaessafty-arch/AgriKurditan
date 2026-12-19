@@ -84,6 +84,54 @@ checked.
   a fixed frame time the slide showed every time. The documents now say
   so.
 
+## Phase 2: character and movement
+
+| Run | Result |
+|---|---|
+| Suite, fixed frame time, seeds 1, 2 and 3 | 455 tests, 0 failed, each time; no script errors |
+| Suite, wall clock | 455 tests, 0 failed (436 s) |
+| Co-op smoke | host 0 and client 0 failures; no script errors |
+
+New tests (19):
+
+- `test_zz_crouch` (9): the capsule and the clips change and stay changed
+  while moving; the crouch walk is capped at 1.6 m/s; no standing up
+  under a 1.3 m slab (nor by sprinting); sprint and jump stand you up; the
+  crouch action toggles; being down refuses and ends a crouch; enemies
+  see a crouching player from closer and hear one only close by; a
+  chest-high wall hides a crouching player but not a standing one; the
+  HUD's crouch button lights while crouched.
+- `test_zz_vault_hop` (5): over a 1 m fence, clearing its top; up onto a
+  deep crate; no vault over a 2.5 m wall, a 0.3 m kerb or into a beam;
+  a standing jump is still a jump.
+- `test_zz_ragdoll` (5): both rigs fall, are pushed along the blow and
+  rest on the floor, not through it; none on low quality; at most four at
+  once; a grunt dies as a ragdoll; the hero gets up where the hips lay.
+- `test_hud_layout` now includes the crouch button in its overlap and
+  safe-area checks.
+
+Bugs found while testing and fixed:
+
+- The traversal code set the animation back to "ground" every frame on
+  foot, which cancelled the crouch clips as soon as the player moved.
+- A target with no crouch state (any non-player) raised a script error in
+  the enemies' senses.
+- The first vault arc only rose half as high as meant (a quadratic arc's
+  middle is half-way to its control point), so the feet passed through
+  the top of a fence.
+- A ragdoll whose script object was released early never left the count
+  of falling bodies, so after four deaths none fell.
+
+A mistake made and undone during this phase: writing the new vault tests
+overwrote the existing `test_zz_vault.gd` (the crown vault's 9 tests,
+nothing to do with vaulting). It was restored from git before any commit,
+and the new tests live in `test_zz_vault_hop.gd`. All 9 still run and pass.
+
+Seen, not measured: a render of both rigs after a ragdoll fall
+(`tests/tools/ragdoll_preview.gd`) shows them lying flat with limbs
+spread, nothing sunk into the floor. How it looks in play, on a phone,
+is not VERIFIED.
+
 ## What is not tested
 
 - Nothing has been played by a person in this phase. Feel, camera and

@@ -138,6 +138,8 @@ const MODE_CLIPS := {
 	"climb": [&"Jump", &"Jump", &"Jump", &"Jump"],
 	# in the saddle: seated, both hands forward on the reins
 	"ride": [&"Driving", &"Driving", &"Driving", &"Driving"],
+	# low walk (Player.CROUCH_SPEED 1.6 sits near the second point)
+	"crouch": [&"Crouch_Idle", &"Crouch_Fwd", &"Crouch_Fwd", &"Crouch_Fwd"],
 }
 var mode := "ground"
 
@@ -189,7 +191,12 @@ func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> v
 		return
 	tree.set("parameters/loco/blend_position", speed)
 	var clips: Array = HERO_CLIP_SPEED if model and model.hero else CLIP_SPEED
-	tree.set("parameters/loco_speed/scale", stride_rate(speed, clips) if stride_fit else 1.0)
+	var rate := stride_rate(speed, clips) if stride_fit else 1.0
+	if mode == "crouch":
+		# Crouch_Fwd's stride is not measured: play it at its own pace at
+		# the crouch speed, slower when the stick is only half pushed.
+		rate = clampf(speed / 1.6, 0.6, 1.3) if speed > 0.15 else 1.0
+	tree.set("parameters/loco_speed/scale", rate)
 	if foot_lock:
 		foot_lock.planting = plant_feet and stride_fit and grounded and speed > 0.3 \
 				and mode == "ground" and not is_action_playing() and not is_dead()

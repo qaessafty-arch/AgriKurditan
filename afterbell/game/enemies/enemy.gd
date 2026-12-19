@@ -86,6 +86,8 @@ var state := State.IDLE
 var home := Vector3.ZERO
 var facing := Vector3.BACK
 var model: CharacterModel
+## The physics death, while the body falls (Ragdoll.fall); null otherwise.
+var ragdoll: Ragdoll
 var animator: PlayerAnimator
 var mat: ShaderMaterial
 ## Humanoid hollows: `mat` holds the look's parameters (flash, charge,
@@ -962,7 +964,8 @@ func _die(hit: Hit) -> void:
 	_knock = Vector3.ZERO
 	velocity = Vector3(hit.knockback.x, 0, hit.knockback.z) * 0.5
 	mat.set_shader_parameter("dissolve", 0.0)
-	if animator:
+	ragdoll = Ragdoll.fall(model, Vector3(hit.knockback.x, 1.0, hit.knockback.z)) if model else null
+	if animator and ragdoll == null:
 		animator.tree.set("parameters/action_speed/scale", 1.0)
 		animator.play_action(&"Death01", 1.0)
 	VFX.burst(get_parent(), global_position + Vector3.UP, color, 24, 3.0, 0.7)

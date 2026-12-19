@@ -26,4 +26,6 @@ signal satchel_changed
 signal toast_requested(text: String)
 signal area_discovered(region: String, area: String)   # area first seen, or shrine attuned
 signal mount_changed(phase: String, stamina: float, medium: String)   # "" = on foot
+## The player crouched (true) or stood up (false).
+signal crouch_changed(on: bool)
 signal land_entered(region: String)   # walked over a border into another land (no reload)

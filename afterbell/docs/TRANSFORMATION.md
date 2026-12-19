@@ -32,7 +32,7 @@ SDFGI, volumetric fog. Atmosphere uses height fog, sky light and glow.
 3. **Villages**: textured stone and timber houses instead of whitewashed boxes; inhabited details (TESTED).
 4. **Forests and paths**: denser undergrowth, worn earth along roads, fallen logs, more tree kinds (TESTED).
 5. **Combat feel**: per-swing trails tied to the blade, directional hit reactions, heavier enemy knockback (TESTED, one pre-existing order-dependent test noted).
-6. **Physics deaths**: physical-bone ragdolls for the hero and humanoid enemies where the rig allows.
+6. **Physics deaths**: physical-bone ragdolls for the hero and humanoid enemies where the rig allows (TESTED, built in Phase 2: see `IMPLEMENTATION_ROADMAP.md`).
 
 ## 3. Report
 
@@ -652,7 +652,8 @@ Nothing is VERIFIED by real play yet: that needs the owner on a phone.
    Echo Realm (Stage 3), and worn paths and woods with deadwood on the
    green lands (Stage 4), are done and TESTED; more NPC routines remain.
 3. **Character and combat**: directional hit reactions, blade-bound trails,
-   ragdolls where rigs allow (Stage 5–6); turn-in-place clips.
+   ragdolls where rigs allow (Stage 5–6, both TESTED); crouch and vault
+   (Phase 2, TESTED); turn-in-place clips.
 4. **Living ecosystem**: the exemplars:
    - the flyer (the Pegasus), the land mount (the Dire Wolf) and the sea
      mount (the Tide Orca) are done. The land mount still lacks a saddle

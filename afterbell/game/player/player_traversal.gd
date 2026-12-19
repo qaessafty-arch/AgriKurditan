@@ -12,6 +12,11 @@ extends RefCounted
 ## edge hops out. Climbing: push into a climbable face to grab it; the
 ## stick climbs up, down and sideways, stamina drains, an empty bar lets
 ## go; at the top edge the body mantles over; jump kicks off the wall.
+##
+## Vaulting: JUMP while running at a low obstacle (a fence, a wall, a
+## crate, 0.45 to 1.25 m high) hops over it, or up onto it when it is
+## deep, along a short scripted arc. The path is checked first: a solid
+## top within reach, room for the body above it and where it lands.
 
 const CHEST := 1.05            # water this deep (above the feet) means swimming
 const FLOAT_DEPTH := 1.25      # feet this far under the surface while afloat
@@ -33,6 +38,13 @@ const BREATH_MAX := 30.0        # seconds of air
 const BREATH_REFILL := 10.0     # seconds of air regained per second at the surface
 const DROWN_DPS := 9.0
 const HEAD := 1.55              # head height above the feet
+const VAULT_MIN := 0.45         # lower than this is a step: walk or jump it
+const VAULT_MAX := 1.25         # higher than this is a wall: climb it
+const VAULT_REACH := 1.1        # the obstacle's face within this, ahead
+const VAULT_DEPTH := 1.4        # thicker than this: land on top (mantle)
+const VAULT_TIME := 0.42        # seconds for the hop over
+const VAULT_LIFT := 0.3         # the arc clears the top by this
+const WORLD := 1
 
 var p: Player
 var waters: Array[WaterVolume] = []
@@ -48,6 +60,12 @@ var _kick := 0.0
 ## back (0 = no limit). RegionOcean sets it.
 var sea_limit := 0.0
 var _current_warned := false
+## Mid-vault: the body follows the arc (_v_from, _v_top, _v_to).
+var vaulting := false
+var _v_t := 0.0
+var _v_from := Vector3.ZERO
+var _v_top := Vector3.ZERO
+var _v_to := Vector3.ZERO
 
 
 ## The head is under the water (the breath meter runs).
@@ -89,7 +107,7 @@ func leave_climb(c: ClimbSurface) -> void:
 
 ## Swimming or climbing: combat, dodging and powers are off.
 func busy() -> bool:
-	return swimming or climbing != null
+	return swimming or climbing != null or vaulting
 
 
 func water() -> WaterVolume:
@@ -116,6 +134,9 @@ func step(delta: float, wish: Vector3, on_floor: bool) -> bool:
 	_breathe(delta)
 	if climbing and not climbs.has(climbing):
 		_let_go(0.0)
+	if vaulting:
+		_vault_step(delta)
+		return true
 	if climbing == null and not swimming:
 		climbing = _grab_candidate(wish)
 	if climbing:
@@ -124,8 +145,122 @@ func step(delta: float, wish: Vector3, on_floor: bool) -> bool:
 	if swimming:
 		_swim(delta, wish, w)
 		return true
-	p.animator.set_mode("ground")
+	p.animator.set_mode("crouch" if p.crouching else "ground")
 	return false
+
+
+## The arc over an obstacle ahead along `dir`, or {} if there is none to
+## vault: {"top": height above the feet, "land": landing feet position,
+## "onto": true when it lands on top}.
+func vault_path(dir: Vector3) -> Dictionary:
+	if not p.is_inside_tree():
+		return {}
+	var d := Vector3(dir.x, 0.0, dir.z)
+	if d.length() < 0.1:
+		return {}
+	d = d.normalized()
+	var space := p.get_world_3d().direct_space_state
+	var feet := p.global_position
+	# a face ahead at knee height, none at head height
+	var knee := _ray(space, feet + Vector3.UP * 0.35, feet + Vector3.UP * 0.35 + d * VAULT_REACH)
+	if knee.is_empty() or (knee.normal as Vector3).y > 0.5:
+		return {}
+	if not _ray(space, feet + Vector3.UP * (VAULT_MAX + 0.25), feet + Vector3.UP * (VAULT_MAX + 0.25) + d * (VAULT_REACH + 0.4)).is_empty():
+		return {}
+	var face: Vector3 = knee.position
+	var reach := Vector3(face.x - feet.x, 0.0, face.z - feet.z).length()
+	# the top: feel down just past the face
+	var top_h := _top_at(space, feet, feet + d * (reach + 0.15))
+	if top_h < VAULT_MIN or top_h > VAULT_MAX:
+		return {}
+	# how deep it is: step along until the top drops away
+	var depth := 0.15
+	var onto := true
+	while depth < VAULT_DEPTH:
+		depth += 0.2
+		if _top_at(space, feet, feet + d * (reach + depth)) < top_h - 0.3:
+			onto = false
+			break
+	var land: Vector3
+	if onto:
+		land = feet + d * (reach + 0.45) + Vector3.UP * top_h
+	else:
+		land = feet + d * (reach + depth + 0.45)
+		var g := _ray(space, land + Vector3.UP * (top_h + 0.3), land + Vector3.DOWN * 2.5)
+		if g.is_empty():
+			return {}   # a drop with no floor in reach: don't leap blind
+		land = g.position
+	# room for the body over the top and where it lands
+	var over := feet + d * (reach + 0.2) + Vector3.UP * (top_h + 0.05)
+	if not _room(space, over, 0.25, 1.0) or not _room(space, land + Vector3.UP * 0.05, 0.28, Player.STAND_HEIGHT - 0.1):
+		return {}
+	return {"top": top_h, "land": land, "onto": onto}
+
+
+## Starts a vault along `dir` if there is a clear one (Player.request_jump
+## while running). True if the body is now vaulting.
+func try_vault(dir: Vector3) -> bool:
+	if vaulting or busy() or p.titan.is_giant() or p.hold_mode != "" or p.dead:
+		return false
+	var path := vault_path(dir)
+	if path.is_empty():
+		return false
+	vaulting = true
+	_v_t = 0.0
+	_v_from = p.global_position
+	_v_to = path.land
+	var mid := (_v_from + _v_to) * 0.5
+	# the control point of a quadratic arc sits twice as high as the arc's
+	# middle, so the feet at mid-flight clear the top by VAULT_LIFT
+	var peak := _v_from.y + float(path.top) + VAULT_LIFT
+	_v_top = Vector3(mid.x, 2.0 * peak - mid.y, mid.z)
+	p.facing = Vector3(dir.x, 0.0, dir.z).normalized()
+	p.velocity = Vector3.ZERO
+	p.animator.play_action(&"Jump_Start", 1.6)
+	p.vaulted.emit(bool(path.onto))
+	return true
+
+
+func _vault_step(delta: float) -> void:
+	_v_t = minf(1.0, _v_t + delta / VAULT_TIME)
+	var t := _v_t
+	# a quadratic arc through the raised middle point
+	var a := _v_from.lerp(_v_top, t)
+	var b := _v_top.lerp(_v_to, t)
+	var prev := p.global_position
+	p.global_position = a.lerp(b, t)
+	p.velocity = (p.global_position - prev) / maxf(delta, 0.0001)
+	p.animator.update_locomotion(0.0, false, p.velocity.y)
+	if _v_t >= 1.0:
+		vaulting = false
+		var fwd := Vector3(p.facing.x, 0.0, p.facing.z) * Player.JOG_SPEED * 0.6
+		p.velocity = fwd   # land in stride
+		p.animator.play_action(&"Jump_Land", 1.4)
+
+
+func _ray(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(from, to, WORLD)
+	q.exclude = [p.get_rid()]
+	return space.intersect_ray(q)
+
+
+## Height of the solid surface at `at` above `feet` (-1 when none).
+func _top_at(space: PhysicsDirectSpaceState3D, feet: Vector3, at: Vector3) -> float:
+	var hit := _ray(space, Vector3(at.x, feet.y + VAULT_MAX + 0.2, at.z), Vector3(at.x, feet.y - 0.6, at.z))
+	return (hit.position as Vector3).y - feet.y if not hit.is_empty() else -1.0
+
+
+## Nothing solid in a capsule standing on `base`.
+func _room(space: PhysicsDirectSpaceState3D, base: Vector3, radius: float, height: float) -> bool:
+	var shape := CapsuleShape3D.new()
+	shape.radius = radius
+	shape.height = maxf(height, radius * 2.0)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = WORLD
+	q.exclude = [p.get_rid()]
+	q.transform = Transform3D(Basis.IDENTITY, base + Vector3.UP * (shape.height * 0.5))
+	return space.intersect_shape(q, 1).is_empty()
 
 
 func _grab_candidate(wish: Vector3) -> ClimbSurface:
