@@ -68,6 +68,8 @@ const POWER_SCRIPTS := {
 @export var camera_path: NodePath
 
 var model: CharacterModel
+## The sidearm (Phase 4): inert until Equipment says it is owned.
+var firearm: PlayerFirearm
 var animator: PlayerAnimator
 var stats: PlayerStats
 var blink: Blink
@@ -170,6 +172,10 @@ func _ready() -> void:
 	combat = PlayerCombat.new()
 	combat.name = "Combat"
 	add_child(combat)
+	firearm = PlayerFirearm.new()
+	firearm.name = "Firearm"
+	add_child(firearm)
+	firearm.setup(self)
 	interaction = InteractionDetector.new()
 	interaction.name = "Interaction"
 	add_child(interaction)
@@ -324,6 +330,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		PropSync.current.release_local(hold_mode == "carry")   # throw a box, let go of a crate
 	elif event.is_action_pressed(InputActions.ATTACK):
 		combat.request_attack()
+	elif event.is_action_pressed(InputActions.SHOOT):
+		firearm.shoot()
 	elif event.is_action_released(InputActions.ATTACK):
 		combat.release_attack()
 	elif event.is_action_pressed(InputActions.GUARD):

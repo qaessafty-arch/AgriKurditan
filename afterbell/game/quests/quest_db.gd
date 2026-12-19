@@ -159,6 +159,19 @@ static func rewards(id: String, p_outcome := "") -> Dictionary:
 	return r
 
 
+## Standing a finished quest gives (Phase 4): its rewards' "standing"
+## ({faction: delta}, outcome overrides applied), else a side quest gives
+## its people Factions.QUEST_DEFAULT; a main quest gives none.
+static func standing_reward(id: String, p_outcome := "") -> Dictionary:
+	var r := rewards(id, p_outcome)
+	if r.has("standing"):
+		return (r.standing as Dictionary).duplicate()
+	var q := quest(id)
+	if q.is_empty() or q.get("main", false):
+		return {}
+	return {"villagers": Factions.QUEST_DEFAULT}
+
+
 static func lines(id: String, kind: String) -> Array:
 	return LINES.get(id, LINES_ECHO.get(id, QuestsAsh.LINES.get(id, {}))).get(kind, [])
 

@@ -20,7 +20,7 @@ const ROTATION_INPUT_BLOCK_MS := 350
 ## names the action, and changes with it (WORD_ICONS, PROMPT_ICONS).
 const ICONS := {"sprint": "sprint", "crouch": "crouch", "dodge": "dodge", "blink": "blink", "jump": "jump",
 	"attack": "strike", "power": "pulse", "guard": "guard", "lock": "lock", "power2": "spark",
-	"ult": "toll", "titan": "titan", "pause": "pause", "item": "potion", "interact": "interact"}
+	"ult": "toll", "titan": "titan", "pause": "pause", "item": "potion", "interact": "interact", "shoot": "shoot"}
 ## A button's action word (its accessible name) -> the icon that shows it.
 const WORD_ICONS := {"JUMP": "jump", "FLY": "fly", "RISE": "rise", "DIVE": "dive", "LEAP": "leap",
 	"BREACH": "breach", "DODGE": "dodge", "STRIKE": "strike", "PUNCH": "punch", "STOMP": "stomp",
@@ -53,6 +53,7 @@ var btn_guard: TouchButton
 var btn_power2: TouchButton
 var btn_ult: TouchButton
 var btn_titan: TouchButton
+var btn_shoot: TouchButton
 var btn_item: TouchButton
 var titan_bar: TitanBar
 var titan: TitanController           # bound by the scene (bind_titan)
@@ -167,10 +168,11 @@ func _ready() -> void:
 	# the input action, which times the hold).
 	btn_titan = _button("titan", InputActions.TITAN, "tap", "TITAN")
 	btn_item = _button("item", InputActions.ITEM, "tap", "QUICK ITEM")
+	btn_shoot = _button("shoot", InputActions.SHOOT, "tap", "SHOOT")
 	btn_pause = _button("pause", &"", "tap", "PAUSE")
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_shoot, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
@@ -205,6 +207,7 @@ func _ready() -> void:
 	Events.player_vitals_changed.connect(_on_vitals)
 	Events.mount_changed.connect(set_riding)
 	Events.crouch_changed.connect(set_crouching)
+	Events.firearm_changed.connect(set_firearm)
 	Events.ability_state_changed.connect(_on_ability)
 	Events.ability_failed.connect(_on_ability_failed)
 	Events.dimension_changed.connect(_on_dimension)
@@ -384,6 +387,7 @@ func _layout_at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 			"titan": [a + Vector2(-255, -335) * s, R_SECONDARY * s],
 			"sprint": [j + Vector2(-20, -185) * s, R_SECONDARY * s],
 			"crouch": [j + Vector2(-80, -280) * s, R_UTILITY * s],
+			"shoot": [a + Vector2(40, -135) * s, R_SECONDARY * s],
 			"item": [j + Vector2(100, -215) * s, R_UTILITY * s],
 			"pause": [Vector2(sr.end.x - 16 - R_UTILITY, sr.position.y + 16 + R_UTILITY), R_UTILITY],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
@@ -409,6 +413,7 @@ func _layout_at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 			"titan": [a + _ring(370, 150) * s, R_SECONDARY * s],
 			"sprint": [j + Vector2(130, -140) * s, R_SECONDARY * s],
 			"crouch": [j + Vector2(230, -40) * s, R_UTILITY * s],
+			"shoot": [a + Vector2(-180, -305) * s, R_SECONDARY * s],
 			"item": [j + Vector2(10, -215) * s, R_UTILITY * s],
 			"pause": [Vector2(sr.end.x - 14 - R_UTILITY, sr.position.y + 14 + R_UTILITY), R_UTILITY],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.3, sr.size.x * 0.42, sr.size.y * 0.7),
@@ -489,6 +494,7 @@ func _layout() -> void:
 	btn_power2.visible = touch and (Campaign.slot_b != "" or editing or _giant_shown)
 	btn_ult.visible = touch and (Campaign.ultimate != "" or editing)
 	btn_titan.visible = touch and (not Campaign.titans.is_empty() or editing)
+	btn_shoot.visible = touch and (Equipment.owns(Campaign.world.flags, "sidearm") or editing)
 	if not editing:
 		for c in _touch_controls:
 			if HudLayout.is_hidden(c.layout_id):
@@ -898,6 +904,16 @@ func set_editing(v: bool) -> void:
 
 
 ## Lights the crouch button while the player keeps low (Events.crouch_changed).
+## The sidearm's state: reloading shows as the button's cooldown sweep,
+## an empty magazine dims it.
+func set_firearm(ammo: int, _magazine: int, reload_frac: float) -> void:
+	if btn_shoot == null:
+		return
+	btn_shoot.cooldown = reload_frac
+	btn_shoot.dimmed = ammo <= 0 and reload_frac <= 0.0
+	btn_shoot.queue_redraw()
+
+
 func set_crouching(on: bool) -> void:
 	if btn_crouch == null:
 		return
