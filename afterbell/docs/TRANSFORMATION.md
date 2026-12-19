@@ -64,6 +64,82 @@ volumetric fog, SSAO or GI. Paths are not yet worn into the ground (Stage 4).
 
 Missing assets: none for this stage.
 
+### Stage 2: HUD redesign
+
+Status: TESTED (automated); not yet VERIFIED on a phone.
+
+Implemented:
+- **One button look** (`touch_button.gd`): every round button is the same
+  flat dark disc (`UITheme.BUTTON`) with a thin cream rim and a cream line
+  icon. Only STRIKE, the one primary button, is filled
+  (`UITheme.PRIMARY`, a muted terracotta). Toggled states (sprint on, a
+  full Toll) turn the rim gold. The old per-button colours, the glass
+  highlight and the cyan cooldown sweep are gone; cooldown is a cream
+  sweep, the Titan's hold a gold one. No glows or gradients.
+- **No text on the round buttons**: the icon names the action. Each
+  button's `text` stays as its action's name (FLY, DIVE, TALK...), for
+  tests and accessibility, and is drawn only when the player turns on
+  *Settings › Accessibility › Action names on buttons* (off by default).
+  It replaces the old "Button labels" setting (on by default), so the new
+  look reaches existing saves too. The potion count is a small cream chip
+  on the button's rim, not a label.
+- **One icon family** (`icons.gd`): 21 new 24-unit line icons in the
+  existing style (2 px round strokes, no fill). Contextual states change the
+  icon through one helper (`HUD.set_word`): fly, rise, dive, leap, breach,
+  revert. The interact button picks talk, open, read, ride, offer or travel
+  from the prompt's first word, else the hand. Each of the ten powers has
+  its own icon; before, every second-slot power showed the same spark.
+- **Four sizes**: primary 72, main 50 (jump, dodge, blink, interact),
+  secondary 44, utility 38 (lock, potion, pause), in place of eleven
+  different radii.
+- **Portrait and level badge** (`vitals_bar.gd`, new `hero_portrait.gd`):
+  the player card shows the hero's face, rendered once at 128 px from the
+  game's own hero model in a small offscreen world (key light, no shadows),
+  ringed by XP progress, with the level in a gold badge on its lower edge.
+  No painted portrait exists in the assets; with no renderer (headless
+  tests) the card draws a silhouette instead.
+- **Safe spacing on every aspect ratio** (`hud.gd`): the cards' places are
+  now one function (`panel_rects`), and the layout checks itself
+  (`layout_fits`): every button at least 8 units inside the safe area,
+  8 clear of the player card, quest card and minimap, and 10 from every
+  other button. If the chosen button size cannot fit a screen that way,
+  the cluster is drawn smaller in 0.05 steps until it fits. The default
+  size is never shrunk. The landscape outer ring moved in from the right
+  edge (the Toll button sat 2 units from it), and the portrait lock button
+  moved up.
+
+Found while testing (fixed here): at the largest button size (1.4) the
+right-hand cluster ran into the minimap and the quest card, and the potion
+button overlapped the interact button in portrait from size 1.25. That
+older layout passed its tests because those checked neither the cards, nor
+the potion button, nor sizes above 1.25.
+
+Tests: `test_zz_hud_stage2` (8): spacing on nine screens (4:3, 16:10,
+16:9, 19.5:9 with a notch and home bar, 21:9, and the same five shapes in
+portrait) at button sizes 0.75, 1.0 and 1.4, right- and left-handed; the
+default size is never shrunk, and x1.25 is kept in landscape (portrait at
+x1.25 is fitted, never below x1.1, because portrait is always 720 wide);
+pause clear of the largest minimap; four sizes and exactly one primary,
+one body colour for the rest; every button has a family icon and the
+names are off by default; every icon is a 24-unit line icon with no
+gradient or filter; mount, swim and prompt states change the icon; each
+power has its own icon; the potion count is a chip; the portrait and
+badge sit on the card. Full suite: 404 tests, 403 passing. The one
+failure is the known flaky foot-slip measurement (BUGS.md), which passed
+when rerun alone.
+
+Screenshots (Greece, Xvfb, OpenGL fallback renderer):
+`docs/master/shots/s2_hud_landscape.png` (1560×720) and
+`s2_hud_portrait.png` (720×1560).
+
+Limits: not seen on a phone yet, so touch feel and legibility at arm's
+length are not VERIFIED. The portrait shows the base hero model, not the
+co-op appearance chosen in the profile. The HUD layout editor keeps its own
+text labels (it is a settings screen, not the round buttons).
+
+Missing assets: a painted hero portrait would read better than a render
+at 56 px; none is in the project.
+
 ---
 
 ## 4. Open-world RPG master directive (2026-12-16)
@@ -359,7 +435,8 @@ Nothing is VERIFIED by real play yet: that needs the owner on a phone.
 8. **Remaining territories**: from 10 lands to the directive's 12 named
    territories (Kingdom of Ash … Last Eternity), and a mapping of existing
    lands to those names.
-9. **UI and audio**: HUD redesign with icon buttons and presets (Stage 2);
+9. **UI and audio**: HUD redesign with icon buttons is done (Stage 2,
+   TESTED; not yet seen on a phone);
    recorded sounds in place of the synthesised ones (no "land" thud exists:
    the mount uses a low-pitched step).
 10. **Optimization**: frame times on real phones for each preset, profiled

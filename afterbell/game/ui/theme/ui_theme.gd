@@ -15,6 +15,10 @@ const RED := Color("c4463c")
 const HEALTH := Color("d45a4a")
 const STAMINA := Color("e2b54a")
 const MUTED := Color(0.94, 0.89, 0.78, 0.6)
+## HUD round buttons (Stage 2): one flat dark body for every button and a
+## single filled colour for the one primary action. No per-button colours.
+const BUTTON := Color("15161a")
+const PRIMARY := Color("a5523b")
 
 const FONT_BODY := 22
 const FONT_SMALL := 18
