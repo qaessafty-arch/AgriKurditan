@@ -51,7 +51,7 @@ PLACEHOLDER (in game, waiting for review or replacement).
 | Traditional clothing for villagers | artist, with review | | MISSING |
 | Discovery items: manuscripts, inscriptions, photographs | artist; text written by a reviewer | the text needs sources (`MASTER_GAME_DESIGN.md`, section 4) | MISSING |
 | Regional wildlife (not mythic): for example a goat, a fox, birds | CC0 (Quaternius animal packs) | the current creatures are mythic | MISSING |
-| Ambience: village day and night, market, wind on hills | in-house (`tools/audiogen`) or recorded CC0 | | MISSING |
+| Ambience: village day and night, market, wind on hills | in-house (`tools/audiogen`) or recorded CC0 | Phase 5 added a synthesised storm wind and thunder (`build_storm.py`); recorded sound would be better | PARTLY PRESENT |
 | Music for the region | composer, or licensed with proof | original or licensed only | MISSING |
 | UI font with Arabic-script coverage for Sorani and Arabic, and Latin for Kurmanji | OFL licence | the game uses Godot's default font today; Arabic script also needs right-to-left layout checks | MISSING |
 

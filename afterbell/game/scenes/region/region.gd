@@ -70,6 +70,10 @@ var _weather := ""
 ## Forces the weather (screenshots and tests); "" follows the clock.
 var weather_override := ""
 var _rain_audio: AudioStreamPlayer
+## Phase 5: lightning, thunder and the storm wind's howl (weather "storm").
+var storm: Storm
+var _lightning: DirectionalLight3D
+var _wind_audio: AudioStreamPlayer
 var _phase := ""
 var _hour_int := -1
 var _life_tick := 0.0
@@ -457,22 +461,22 @@ func _apply_time(force := false) -> void:
 	var night: bool = sun.night
 	var was := _weather
 	_weather = weather_override if weather_override != "" else WorldClock.weather_at(day(), h, int(data.seed))
-	if builder.snowy() and _weather == "rain":
+	if builder.snowy() and _weather in ["rain", "storm"]:
 		_weather = "snow"   # it does not rain on the Frostmarch
 	var cloudy := _weather != "clear"
 	if force or was == "":
 		# Arriving in rain finds the ground already wet.
-		Weather.set_wetness(1.0 if _weather == "rain" else 0.0)
+		Weather.set_wetness(1.0 if _weather in ["rain", "storm"] else 0.0)
 		builder.set_wetness(Weather.wetness)
 	_sun.rotation_degrees = Vector3(-float(sun.elevation), 150.0 if not night else 320.0, 0)
 	_sun.light_color = sun.color
-	_sun.light_energy = float(sun.energy) * {"rain": 0.3, "snow": 0.4, "cloudy": 0.55}.get(_weather, 1.0) * float(_base.sun_energy) / 1.5
+	_sun.light_energy = float(sun.energy) * {"rain": 0.3, "storm": 0.18, "snow": 0.4, "cloudy": 0.55}.get(_weather, 1.0) * float(_base.sun_energy) / 1.5
 	var k := clampf(float(sun.ambient), 0.0, 1.0)
 	# Overcast light is soft: rain and cloud fade the sun's shadows.
-	_sun.shadow_opacity = {"rain": 0.35, "snow": 0.45, "cloudy": 0.7}.get(_weather, 1.0)
+	_sun.shadow_opacity = {"rain": 0.35, "storm": 0.2, "snow": 0.45, "cloudy": 0.7}.get(_weather, 1.0)
 	# night_floor: how much ambient light the region keeps at night (the
 	# Echo Realm glows faintly; Greece is dark)
-	_env.ambient_light_energy = float(_base.ambient) * lerpf(float(data.get("night_floor", 0.12)), 1.0, k) * (1.3 if _weather == "rain" else 1.0)
+	_env.ambient_light_energy = float(_base.ambient) * lerpf(float(data.get("night_floor", 0.12)), 1.0, k) * (1.3 if _weather in ["rain", "storm"] else 1.0)
 	_env.tonemap_exposure = float(_base.exposure) * lerpf(0.6, 1.0, k)
 	_env.background_energy_multiplier = lerpf(0.25, 1.0, k)
 	_env.fog_light_color = (_base.fog as Color).lerp(Color(0.06, 0.08, 0.14), 1.0 - k)
@@ -492,7 +496,7 @@ func _apply_time(force := false) -> void:
 	if builder.far_material:
 		builder.far_material.set_shader_parameter("haze", _env.fog_light_color)
 	if _rain_audio:
-		var want := _weather == "rain"
+		var want := _weather in ["rain", "storm"]
 		if want and not _rain_audio.playing:
 			_rain_audio.play()
 		elif not want and _rain_audio.playing:
@@ -503,7 +507,10 @@ func _apply_time(force := false) -> void:
 		var dusk := Color(0.95, 0.55, 0.35)
 		var hor := (_base.horizon as Color).lerp(dusk, 0.6 * (1.0 - smoothstep(0.0, 0.5, k))) if not night else night_hor
 		var zen := (_base.zenith as Color).lerp(night_zen, 1.0 - k)
-		if _weather == "rain":
+		if _weather == "storm":   # low, dark slate cloud
+			zen = zen.lerp(Color(0.24, 0.26, 0.3) * lerpf(0.15, 1.0, k), 0.85)
+			hor = hor.lerp(Color(0.4, 0.42, 0.45) * lerpf(0.15, 1.0, k), 0.75)
+		elif _weather == "rain":
 			zen = zen.lerp(Color(0.42, 0.45, 0.5) * lerpf(0.15, 1.0, k), 0.75)
 			hor = hor.lerp(Color(0.62, 0.64, 0.67) * lerpf(0.15, 1.0, k), 0.6)
 		elif _weather == "snow":   # a white-out: pale, flat sky
@@ -513,10 +520,14 @@ func _apply_time(force := false) -> void:
 		_sky.set_shader_parameter("horizon", hor)
 		_sky.set_shader_parameter("stars", 0.9 if night else 0.0)
 		_sky.set_shader_parameter("moon_size", 0.0008 if night else 0.0)
-		_sky.set_shader_parameter("cloud_cover", 1.0 if _weather in ["rain", "snow"] else clampf(float(_base.cloud) + (0.45 if cloudy else 0.0), 0.0, 1.0))
+		_sky.set_shader_parameter("cloud_cover", 1.0 if _weather in ["rain", "storm", "snow"] else clampf(float(_base.cloud) + (0.45 if cloudy else 0.0), 0.0, 1.0))
 	if _rain:
-		_rain.emitting = _weather == "rain"
-	var wind: float = {"rain": 2.2, "snow": 2.0, "clear": 0.8}.get(_weather, 1.3)
+		_rain.emitting = _weather in ["rain", "storm"]
+		_rain.amount_ratio = 1.0 if _weather == "storm" else 0.625
+		var rpm := _rain.process_material as ParticleProcessMaterial
+		rpm.gravity = Vector3(7.0, -34, 5.2) if _weather == "storm" else Vector3(3.5, -30, 2.6)
+	var wind: float = {"rain": 2.2, "storm": Storm.WIND, "snow": 2.0, "clear": 0.8}.get(_weather, 1.3)
+	_set_storm(_weather == "storm")
 	if builder.snowy():
 		wind += 0.3   # the high, open island is always windy
 	Foliage.set_wind(wind, WIND_DIR)
@@ -605,10 +616,42 @@ func _make_snow() -> void:
 	snowfall = p
 
 
+## Starts or ends the storm's lightning and wind howl.
+func _set_storm(on: bool) -> void:
+	if on == (storm != null):
+		return
+	if not on:
+		storm = null
+		if _lightning:
+			_lightning.light_energy = 0.0
+		if _wind_audio:
+			_wind_audio.stop()
+		return
+	storm = Storm.new(int(data.seed) + day())
+	if _lightning == null:
+		_lightning = DirectionalLight3D.new()
+		_lightning.name = "Lightning"
+		_lightning.light_color = Color(0.82, 0.86, 1.0)
+		_lightning.rotation_degrees = Vector3(-70, 40, 0)
+		_lightning.shadow_enabled = false
+		_lightning.light_energy = 0.0
+		add_child(_lightning)
+	if _wind_audio == null:
+		_wind_audio = AudioStreamPlayer.new()
+		_wind_audio.name = "WindAudio"
+		_wind_audio.bus = &"SFX"
+		_wind_audio.stream = Sfx.stream(&"amb_wind")
+		_wind_audio.volume_db = -10.0
+		add_child(_wind_audio)
+	if is_inside_tree():
+		_wind_audio.play()
+
+
 func _make_rain() -> void:
 	var p := GPUParticles3D.new()
 	p.name = "Rain"
-	p.amount = int(Settings.quality_value(300, 600, 1000))
+	# 1.6x room so a storm can pour; ordinary rain uses 1/1.6 of it (as before)
+	p.amount = int(Settings.quality_value(480, 960, 1600))
 	p.lifetime = 1.0
 	p.visibility_aabb = AABB(Vector3(-20, -14, -20), Vector3(40, 30, 40))
 	var pm := ParticleProcessMaterial.new()
@@ -785,7 +828,7 @@ func _update_villagers() -> void:
 	for e in get_tree().get_nodes_in_group(&"enemy"):
 		if e is Enemy and (e as Enemy).is_alive():
 			enemies.append((e as Node3D).global_position)
-	var raining := _weather == "rain"
+	var raining := _weather in ["rain", "storm"]   # villagers shelter from storms too
 	var night := is_night()
 	var all: Array = npcs.values()
 	for n: NPC in all:
@@ -2048,7 +2091,11 @@ func _process(delta: float) -> void:
 	if snowfall and rig and rig.camera:
 		snowfall.global_position = rig.camera.global_position + Vector3.UP * 4.0
 	var w0 := Weather.wetness
-	if absf(Weather.step(_weather == "rain", delta) - w0) > 0.0 or Engine.get_process_frames() % 30 == 0:
+	if storm:
+		for vol: float in storm.step(delta):
+			Sfx.play_ui(&"thunder", vol - 4.0)
+		_lightning.light_energy = storm.flash * 2.4
+	if absf(Weather.step(_weather in ["rain", "storm"], delta) - w0) > 0.0 or Engine.get_process_frames() % 30 == 0:
 		builder.set_wetness(Weather.wetness)
 	_life_tick -= delta
 	if _life_tick <= 0.0 and player:

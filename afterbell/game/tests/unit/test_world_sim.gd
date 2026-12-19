@@ -39,9 +39,10 @@ func test_weather_is_deterministic_per_slot() -> void:
 	for d in range(1, 20):
 		for h in [1.0, 7.0, 13.0, 19.0]:
 			var w := WorldClock.weather_at(d, h)
-			assert_true(w in WorldClock.WEATHERS)
+			assert_true(w in WorldClock.KINDS)
 			seen[w] = true
-	assert_eq(seen.size(), 3, "clear, cloudy and rain all occur")
+	for k in ["clear", "cloudy", "rain"]:
+		assert_true(seen.has(k), "%s occurs" % k)   # (storms, a third of the rain, are tested in test_zz_storm)
 
 
 func test_schedule_picks_the_latest_entry_and_wraps() -> void:

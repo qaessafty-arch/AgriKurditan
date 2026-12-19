@@ -8,6 +8,8 @@ const DAY_MINUTES := 16.0        # real minutes for one in-game day
 const NIGHT_START := 19.5
 const NIGHT_END := 5.5
 const WEATHERS := ["clear", "clear", "cloudy", "rain"]
+## Every weather weather_at can give: a third of the rainy slots are storms.
+const KINDS := ["clear", "cloudy", "rain", "storm"]
 
 
 ## Advances the clock. Returns {hour, day}.
@@ -58,4 +60,7 @@ static func weather_at(day: int, hour: float, seed_value := 7) -> String:
 		return "clear"
 	var slot := day * 4 + int(hour / 6.0)
 	var h := hash(slot * 7919 + seed_value)
-	return WEATHERS[absi(h) % WEATHERS.size()]
+	var w: String = WEATHERS[absi(h) % WEATHERS.size()]
+	if w == "rain" and (absi(h) / WEATHERS.size()) % 3 == 0:
+		return "storm"
+	return w
