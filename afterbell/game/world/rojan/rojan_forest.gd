@@ -352,6 +352,37 @@ static func far_mesh() -> ArrayMesh:
 	return _far_card
 
 
+## A far cell's trees (kind -> Array per variant of Transform3D) as one
+## batch, one draw call: far_mesh() for every kind, sized and lifted by
+## its instance transform (far_fit) and tinted by its instance colour.
+## Null when the cell has none. Seen out to `reach` metres.
+static func far_batch(per: Dictionary, reach: float) -> MultiMeshInstance3D:
+	var xfs: Array[Transform3D] = []
+	var cols: Array[Color] = []
+	for kind: String in per:
+		var fit := far_fit(kind)
+		for l: Array in per[kind]:
+			for xf: Transform3D in l:
+				xfs.append(xf * fit)
+				cols.append(TINT.get(kind, Color(1, 1, 1, 0)))
+	if xfs.is_empty():
+		return null
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = far_mesh()
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+		mm.set_instance_color(i, cols[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "far_0"
+	mi.multimesh = mm
+	mi.visibility_range_end = reach
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
 ## far_mesh()'s fit for one kind: its crown's half-width and half-height,
 ## lifted to where the crown starts.
 static func far_fit(kind: String) -> Transform3D:

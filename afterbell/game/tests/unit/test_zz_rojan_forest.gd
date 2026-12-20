@@ -226,3 +226,38 @@ func test_the_ground_reads_the_stand_and_the_meadow() -> void:
 		if (px.call(st[0]) as Color).r > 0.5:
 			marked += 1
 	assert_eq(marked, RojanForest.stands.size(), "every stand on the ground")
+
+
+func test_forest_cells_stream_in_without_stalling_a_frame() -> void:
+	# a forest cell's trees took 0.25-0.4 s to plant here, all on the main
+	# thread, and its trunks 0.1 s more; they are planted on a worker thread
+	# now, and the trunks share a few shapes on one body
+	var t := RojanTerrain.new()
+	var tr := RojanTrees.new().setup(t)
+	add_child(tr)
+	var focus := Node3D.new()
+	add_child(focus)
+	var stand: Vector2 = RojanForest.stands[5][0]
+	focus.global_position = t.ground(stand)
+	tr.focus = focus
+	var worst := 0
+	var built := 0
+	var forest := 0
+	# frames run as fast as they can here: wait on the clock, not a count
+	var t_end := Time.get_ticks_msec() + 30000
+	while Time.get_ticks_msec() < t_end:
+		var t0 := Time.get_ticks_usec()
+		await frames(1)
+		worst = maxi(worst, Time.get_ticks_usec() - t0)
+		built = tr.cells.size()
+		forest = 0
+		for c: Vector2i in tr.cells:
+			if RojanForest.touches(tr._origin(c), RojanTrees.CELL):
+				forest += 1
+		if forest >= 4:
+			break
+	assert_true(forest >= 4, "forest cells streamed in (%d of %d cells)" % [forest, built])
+	assert_true(tr.trees_near(stand, 100.0).size() > 100, "the stand's trees are there")
+	assert_true(worst < 150000, "no frame held for the planting: worst %.0f ms" % (worst / 1000.0))
+	focus.queue_free()
+	tr.queue_free()
