@@ -66,6 +66,10 @@ var terrain: RojanTerrain
 var focus: Node3D
 var keep_clear: Array = []      ## [Vector2 centre, radius]: buildings
 var density := 1.0
+## Shapes per kind and fill radius, by quality preset (fewer meshes and a
+## shorter reach are fewer draw calls on phones; S5 measurement).
+var variants := VARIANTS
+var reach := RADIUS
 var meshes := {}                ## kind -> Array[Mesh]
 var cells := {}                 ## Vector2i -> Node3D
 var _last := Vector3(INF, 0, INF)
@@ -80,12 +84,14 @@ func setup(t: RojanTerrain) -> RojanTrees:
 	terrain = t
 	name = "Trees"
 	density = Settings.quality_value(0.45, 0.7, 1.0, 1.25)
+	variants = int(Settings.quality_value(1, 2, VARIANTS, VARIANTS))
+	reach = Settings.quality_value(440.0, 540.0, RADIUS, RADIUS)
 	_noise.seed = t.seed + 11
 	_noise.frequency = 1.0 / 420.0
 	_noise.fractal_octaves = 3
 	for kind: String in ["oak", "poplar"]:
 		var list: Array[Mesh] = []
-		for v in VARIANTS:
+		for v in variants:
 			list.append(tree_mesh(kind, v))
 		meshes[kind] = list
 	return self
@@ -257,16 +263,16 @@ func _process(_delta: float) -> void:
 		_refresh(p)
 	if not _queue.is_empty():
 		var c: Vector2i = _queue.pop_front()
-		if not cells.has(c) and _cell_distance(c, _last) <= RADIUS:
+		if not cells.has(c) and _cell_distance(c, _last) <= reach:
 			_build(c)
 
 
 ## Fills the cells near `at` at once (first frame, tests); the rest are
 ## queued and built one a frame, so loading the map does not wait on them.
-func build_all_now(at: Vector3, reach := 300.0) -> void:
+func build_all_now(at: Vector3, now_reach := 300.0) -> void:
 	_last = at
 	_refresh(at)
-	while not _queue.is_empty() and _cell_distance(_queue[0], at) <= reach:
+	while not _queue.is_empty() and _cell_distance(_queue[0], at) <= now_reach:
 		_build(_queue.pop_front())
 
 
@@ -278,7 +284,7 @@ func _cell_distance(c: Vector2i, p: Vector3) -> float:
 
 func _refresh(p: Vector3) -> void:
 	for c: Vector2i in cells.keys():
-		var far := _cell_distance(c, p) > RADIUS + CELL * 0.5
+		var far := _cell_distance(c, p) > reach + CELL * 0.5
 		var near := _cell_distance(c, p) <= SOLID
 		if far or bool((cells[c] as Node3D).get_meta("near", false)) != near:
 			(cells[c] as Node3D).queue_free()
@@ -288,7 +294,7 @@ func _refresh(p: Vector3) -> void:
 	for x in n:
 		for z in n:
 			var c := Vector2i(x, z)
-			if not cells.has(c) and _cell_distance(c, p) <= RADIUS:
+			if not cells.has(c) and _cell_distance(c, p) <= reach:
 				want.append(c)
 	want.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _cell_distance(a, p) < _cell_distance(b, p))
 	_queue = want
@@ -311,12 +317,12 @@ func _build(c: Vector2i) -> void:
 	for kind: String in ["oak", "poplar"]:
 		var count := int(round(float(OAKS if kind == "oak" else POPLARS) * density))
 		var per: Array = []
-		for v in VARIANTS:
+		for v in variants:
 			per.append([])
 		for t in count * 3:
 			var p := origin + Vector2(rng.randf(), rng.randf()) * CELL
 			var roll := rng.randf()
-			var v := rng.randi() % VARIANTS
+			var v := rng.randi() % variants
 			var s := rng.randf_range(0.8, 1.25)
 			var yaw := rng.randf() * TAU
 			if not terrain.inside(p, 60.0) or terrain.road_distance(p) < 8.0 or terrain.place_at(p) != "":
@@ -343,7 +349,7 @@ func _build(c: Vector2i) -> void:
 				body.add_child(cs)
 			if spots.size() >= 400:
 				break
-		for v in VARIANTS:
+		for v in variants:
 			var list: Array = per[v]
 			if list.is_empty():
 				continue
@@ -356,7 +362,7 @@ func _build(c: Vector2i) -> void:
 			var mi := MultiMeshInstance3D.new()
 			mi.name = "%s_%d" % [kind, v]
 			mi.multimesh = mm
-			mi.visibility_range_end = RADIUS + 80.0
+			mi.visibility_range_end = reach + 80.0
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near or _cell_distance(c, _last) < 260.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(mi)
 	node.set_meta("spots", spots)
