@@ -3,27 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qacmqo0vt7lh"
-path="res://.godot/imported/rock_07_arm_1k.jpg-0f319ce6f96047da13d7db0f163f618f.ctex"
+path.s3tc="res://.godot/imported/rock_07_arm_1k.jpg-0f319ce6f96047da13d7db0f163f618f.s3tc.ctex"
+path.etc2="res://.godot/imported/rock_07_arm_1k.jpg-0f319ce6f96047da13d7db0f163f618f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/rojan/rocks/rock_07/textures/rock_07_arm_1k.jpg"
-dest_files=["res://.godot/imported/rock_07_arm_1k.jpg-0f319ce6f96047da13d7db0f163f618f.ctex"]
+dest_files=["res://.godot/imported/rock_07_arm_1k.jpg-0f319ce6f96047da13d7db0f163f618f.s3tc.ctex", "res://.godot/imported/rock_07_arm_1k.jpg-0f319ce6f96047da13d7db0f163f618f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

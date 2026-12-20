@@ -46,6 +46,12 @@ func _ready() -> void:
 			Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 			enemies])
+		if "load_ms" in scene:
+			var steps: Dictionary = scene.get("load_ms")
+			var total := 0.0
+			for k: String in steps:
+				total += float(steps[k])
+			print("PERF load_ms total=%.0f %s" % [total, JSON.stringify(steps)])
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(args.get("out", "/tmp/shot.png"))
 	print("saved ", args.get("out"), " ", img.get_size())

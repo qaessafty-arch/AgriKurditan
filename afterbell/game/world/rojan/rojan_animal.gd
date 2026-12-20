@@ -485,8 +485,18 @@ func take(by: Node3D) -> void:
 
 # --- model --------------------------------------------------------------
 
+## Every species' model, for loading in the background (S7, RojanPreload).
+static func model_paths() -> Array:
+	var out := []
+	for sp: String in SPECIES:
+		var m := str(SPECIES[sp].model)
+		if not out.has(m):
+			out.append(m)
+	return out
+
+
 func _build_model() -> void:
-	var ps := load(str(def.model)) as PackedScene
+	var ps := RojanPreload.fetch(str(def.model)) as PackedScene
 	if ps == null:
 		push_error("RojanAnimal: no model for %s" % species)
 		return

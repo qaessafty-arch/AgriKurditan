@@ -35,6 +35,8 @@ const PLURAL := {"stag": "stags", "doe": "does", "hare": "hares", "wolf": "wolve
 const EAGLE_COLORS := {"Wings": Color(0.27, 0.16, 0.1), "Head": Color(0.94, 0.93, 0.9),
 	"Beak": Color(0.96, 0.72, 0.18), "Claws": Color(0.93, 0.7, 0.2)}
 
+## The eagle model (also loaded in the background, S7).
+const EAGLE := "res://assets/creatures/Eagle.fbx"
 var terrain: RojanTerrain
 var focus: Node3D
 var animals: Array[RojanAnimal] = []
@@ -115,7 +117,7 @@ func _add(sp: String, p: Vector2, rng: RandomNumberGenerator, herd: String) -> R
 func _add_eagle(p: Vector2, rng: RandomNumberGenerator) -> void:
 	var e := Node3D.new()
 	e.name = "Eagle_%d" % eagles.size()
-	var m := (load("res://assets/creatures/Eagle.fbx") as PackedScene).instantiate() as Node3D
+	var m := (RojanPreload.fetch(EAGLE) as PackedScene).instantiate() as Node3D
 	m.scale = Vector3.ONE * 0.22
 	e.add_child(m)
 	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):

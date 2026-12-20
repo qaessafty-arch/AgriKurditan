@@ -102,7 +102,12 @@ class Driver extends Node:
 		_check(not s.puppet, "the host runs its soldiers")
 		# make a soldier fire once, for the client to draw
 		await _wait(func() -> bool: return rp.global_position.distance_to(stand(rj)) < 30.0, 60.0)
-		s._fire(rp.global_position + Vector3.UP * 30.0)
+		# Tracers go unreliable (Net._soldier_shot), and the client is still
+		# building chunks after its long jump when it arrives, so one round
+		# can be lost there (docs/BUGS.md B12): fire a short, spaced series.
+		for k in 3:
+			s._fire(rp.global_position + Vector3.UP * 30.0)
+			await get_tree().create_timer(1.5).timeout
 		var h0 := s.health
 		_check(await _wait(func() -> bool: return s.health < h0, 90.0), "the client's round lands on the host's soldier (%.0f -> %.0f)" % [h0, s.health])
 		var mh := rj.player.stats.max_health

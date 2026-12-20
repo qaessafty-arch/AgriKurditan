@@ -81,9 +81,17 @@ var _down := false
 ## chosen in the co-op menu (Net.profile.side).
 var my_side := "peshmerga"
 var net: RojanNet
+## How long each step of building the map took, in ms (S7, B9): read by
+## tests and `tools/screenshot.sh --perf`; nothing acts on it.
+var load_ms := {}
+var _lap_at := 0
 
 
 func _ready() -> void:
+	_lap_at = Time.get_ticks_usec()
+	# read meshes and models on worker threads while the terrain builds (S7)
+	RojanPreload.start(RojanSettlements.PRELOAD + RojanScatter.all_paths()
+		+ RojanAnimal.model_paths() + [RojanWildlife.EAGLE])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
 	terrain = RojanTerrain.new()
@@ -95,35 +103,42 @@ func _ready() -> void:
 	chunks = RojanChunks.new().setup(terrain, _terrain_mat)
 	add_child(chunks)
 	chunks.build_all_now(start)
+	_lap("terrain")
 
 	forces = RojanForces.new()
 	forces.name = "Forces"
 	add_child(forces)
 	forces.build(terrain)
+	_lap("forces")
 
 	settlements = RojanSettlements.new()
 	settlements.name = "Settlements"
 	add_child(settlements)
 	settlements.build(terrain, forces)
+	_lap("settlements")
 
 	river = RojanRiver.new()
 	river.name = "River"
 	add_child(river)
 	river.build(terrain)
+	_lap("river")
 
 	scatter = RojanScatter.new().setup(terrain)
 	scatter.keep_clear = settlements.clear
 	add_child(scatter)
 	scatter.build_all_now(start)
+	_lap("scatter")
 
 	grass = RojanGrass.new().setup(terrain)
 	grass.keep_clear = settlements.clear
 	add_child(grass)
 	grass.build_all_now(start)
+	_lap("grass")
 	trees = RojanTrees.new().setup(terrain)
 	trees.keep_clear = settlements.clear
 	add_child(trees)
 	trees.build_all_now(start)
+	_lap("trees")
 	ambience = RojanAmbience.new().setup(terrain, trees)
 	ambience.name = "Ambience"
 	add_child(ambience)
@@ -133,11 +148,13 @@ func _ready() -> void:
 	base_props.name = "BaseProps"
 	add_child(base_props)
 	_dress_base()
+	_lap("base")
 
 	wildlife = RojanWildlife.new()
 	wildlife.name = "Wildlife"
 	add_child(wildlife)
 	wildlife.build(terrain)
+	_lap("wildlife")
 
 	player = Player.new()
 	player.name = "Player"
@@ -208,6 +225,14 @@ func _ready() -> void:
 		net = RojanNet.new()
 		net.setup(self)
 		add_child(net)
+	_lap("player_hud_net")
+
+
+## Records the time since the last lap under `step` (load_ms).
+func _lap(step: String) -> void:
+	var now := Time.get_ticks_usec()
+	load_ms[step] = float(now - _lap_at) / 1000.0
+	_lap_at = now
 
 
 ## The stronghold's snipers climb the fort's towers once its walls are in
@@ -435,14 +460,25 @@ func _dress_base() -> void:
 	var span := fence.get_aabb().size.x
 	var half := 40.0
 	var n := int(ceil(half * 2.0 / span))
+	# one MultiMesh for every fence panel: a draw call per surface, not
+	# per panel per surface (S7: 530 surfaces at the base before)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = fence
+	mm.instance_count = n * 2
+	var k := 0
 	for side_z: float in [-half, half]:
 		for i in n:
-			var mi := MeshInstance3D.new()
-			mi.mesh = fence
 			var x := c.x - half + span * (i + 0.5)
-			mi.position = Vector3(x, terrain.height(x, c.z + side_z), c.z + side_z)
-			mi.visibility_range_end = 450.0
-			base_props.add_child(mi)
+			mm.set_instance_transform(k, Transform3D(Basis.IDENTITY,
+				Vector3(x, terrain.height(x, c.z + side_z), c.z + side_z) - c))
+			k += 1
+	var fences := MultiMeshInstance3D.new()
+	fences.name = "Fence"
+	fences.multimesh = mm
+	fences.position = c
+	fences.visibility_range_end = 450.0
+	base_props.add_child(fences)
 	var cover: Mesh = load("res://assets/rojan/structures/covered_car/covered_car_game.res")
 	for off: Vector3 in [Vector3(-22, 0, -14), Vector3(-17, 0, -15)]:
 		var mi := MeshInstance3D.new()

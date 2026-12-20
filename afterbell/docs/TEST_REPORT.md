@@ -321,6 +321,22 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## S7: quality and performance (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 591 tests, 0 failed (344.7 s; seed default) |
+| New tests (`test_zz_rojan_load`) | 2 tests, 0 failed: a mesh fetched through `RojanPreload` is the same resource as a plain load; the preload lists cover every mesh the map uses, and `load_ms` records each building step. Headless runs do not preload (see below), so the first test checks the fallback path here |
+| Changed test (`test_zz_rojan_settlements.test_power_line_from_base`) | Counts the poles in the new per-cell MultiMeshes; passes |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`) | 3 runs after the fix, host and client: 0 failed. Before the fix the client's "a soldier's round fired on the host is drawn here" failed in about half the runs (B12) |
+| Story co-op smoke (`tools/net_smoke.sh`) | host and client: 0 failed |
+| Load and cost (`tools/screenshot.sh --perf`, medium, start view) | load 3.98 s (8.07 s before), 982 draw calls (1,398 before), 1.21M primitives, 274.8 MB video memory (about 921 MB before) |
+
+Found on the way: the headless renderer's mesh storage is not safe for
+threaded resource loading (errors in `RojanHouse.box`), so
+`RojanPreload.start` does nothing under the headless display server.
+Rendered runs (screenshots, the game) preload. Not run: any phone, any PC.
+
 ## S6: life and detail (2026-12-20)
 
 | Run | Result |

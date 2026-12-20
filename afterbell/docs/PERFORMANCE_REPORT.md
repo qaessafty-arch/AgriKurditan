@@ -73,16 +73,77 @@ What this shows:
 ## Build size
 
 Both export presets build a `.pck` headless (no export templates are
-installed here, so no APK or EXE):
+installed here, so no APK or EXE). Measured on 2026-12-20 (S7):
 
-| Preset | Pack size | Textures |
+| Preset | Before S7 | After S7 | Textures |
+|---|---|---|---|
+| Android | 402.3 MB | 299.8 MB | ETC2 |
+| Windows Desktop | not measured | 299.8 MB | S3TC/BPTC |
+
+The phase-1 figure (109.7 MB, 338 textures) predates the Rojan map and its
+assets. The S7 drop comes from importing the 212 Rojan textures as
+VRAM-compressed with mipmaps instead of lossless (one 1k texture: 2.58 MB
+lossless, 0.70 MB compressed; DECISIONS F10). A finished APK or EXE also
+carries the engine itself; its size was not measured here, and the owner
+has not set an APK size target yet.
+
+## Rojan S7: load time, draw calls and video memory (2026-12-20)
+
+All numbers are from this container (software renderer, llvmpipe, through
+`tools/screenshot.sh --perf`), not from a phone or a PC. They compare
+code before and after S7 on the same machine and views.
+
+### Map load on the main thread
+
+`Rojan.load_ms` records each building step; `screenshot.sh --perf` prints
+it as `PERF load_ms`.
+
+| Step | Before | After |
 |---|---|---|
-| Android | 109.7 MB | 338 ETC2 |
-| Windows Desktop | 109.7 MB | 338 S3TC/BPTC |
+| Terrain | 1.55 s | 1.41 s |
+| Forces | 0.73 s | 0.44 s |
+| Settlements | 2.95 s | 0.92 s |
+| Scatter | 1.11 s | 0.26 s |
+| Trees | not recorded | 0.23 s |
+| Wildlife | 0.83 s | 0.15 s |
+| Player, HUD and net | 0.47 s | 0.48 s |
+| **Total** | **8.07 s** | **3.98 s** (4.1 to 4.5 s in earlier runs) |
 
-The two packs are the same size because both texture formats use the same
-number of bytes per block. A finished APK or EXE also carries the engine
-itself; its size was not measured here.
+The "after" column is one run (medium, start view, 2026-12-20); the
+totals of runs on this container varied by about half a second.
+
+What changed: the meshes the settlements, scatter and animals need are
+requested on worker threads at the start of `_ready` (`RojanPreload`) and
+collected when each step needs them, and the textures load faster once
+compressed. In headless runs (tests and smokes) the preload is off,
+because the headless renderer's mesh storage is not safe to use from
+worker threads; those runs load the same way as before.
+
+### Draw calls per view and preset
+
+| View | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| Village (before and after) | 329 | 567 | 690 | 822 |
+| Citadel (before and after) | 342 | 473 | 536 | 651 |
+| Start, at the Peshmerga base, before | 892 | 1398 | 1498 | 1584 |
+| Start, at the Peshmerga base, after | 684 | 982 | 1056 | not measured |
+
+The start view was the worst: the base fence alone was 530 draw calls and
+the power-line poles about 280. Both are now one MultiMesh each (the fence
+per base, the poles per 256 m cell). **Medium is still over the 300 draw
+call planning budget in every view**; the next candidates are the soldiers
+(72), the car (26) and the scatter cells.
+
+### Video memory
+
+| | Before | After |
+|---|---|---|
+| Video memory in use (village, medium) | about 921 MB | 273 to 283 MB |
+
+Static memory stayed at about 188 to 204 MB.
+
+Triangles: the start view on medium still draws about 1.21 million
+primitives (the latest run), over the 500k planning budget.
 
 ## Test timing (a CPU figure, not a frame time)
 
