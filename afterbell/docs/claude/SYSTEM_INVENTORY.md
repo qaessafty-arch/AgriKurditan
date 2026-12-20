@@ -1,0 +1,113 @@
+# System inventory
+
+As of `main` `928d9e3`, 2026-12-20. Paths are relative to `afterbell/game/`
+unless they start with `docs/` (= `afterbell/docs/`).
+
+## Status words
+
+| Status | Meaning here |
+|---|---|
+| WORKING | Automated tests cover it and the project's latest recorded run of them passed (`docs/TEST_REPORT.md`, 2026-12-19, or the stage notes in `docs/ROJAN*.md`). **Not re-run in this audit** (no Godot). Never played by a person unless stated. |
+| PARTIALLY WORKING | Tested parts exist, but a documented gap or open bug limits it |
+| BROKEN | A documented failure with no fix |
+| MISSING | Required by the approved direction, no implementation |
+| UNKNOWN | Not enough evidence either way |
+
+The project's own words still apply on top: **TESTED** = automated tests
+pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
+
+## Core and platform
+
+| System | Status | Evidence |
+|---|---|---|
+| Boot, title screen, scene loading | WORKING | `autoload/scene_loader.gd`, `scenes/title/`; `tests/unit/test_zz_loader_cinematic.gd` |
+| Settings, quality presets low/medium/high/ultra | WORKING | `autoload/settings.gd` (`quality_at_least`); `test_zz_quality.gd`, `test_zz_look.gd`; D37 |
+| Save: campaign (atomic write, backup, migration) | WORKING | `autoload/campaign.gd` `save_to_disk`; `test_save_game.gd`, `test_save_safety.gd` |
+| Save: co-op profile and separate co-op save | WORKING | `net/net.gd` `COOP_SAVE`; `test_zz_net.gd` |
+| Touch controls, HUD, HUD editor | PARTIALLY WORKING | `ui/hud/hud.gd`; `test_hud_layout.gd`, `test_zz_hud_stage2.gd`, `test_zz_hud_editor.gd`. Safe area unverified on a notched device (B8) |
+| Android export | UNKNOWN | `export_presets.cfg` preset 0 (arm64, empty keystore fields). A debug APK was made once (D23); no build in this audit; no release key |
+| Windows export | UNKNOWN | `export_presets.cfg` preset 1; no record of a Windows build being run |
+| iOS export | MISSING (not in the approved direction) | No preset; README still mentions iOS (conflict C2) |
+| CI | MISSING | No `.github/workflows` |
+| Localisation (Sorani, Kurmanji, Badini, Arabic, English) | MISSING | `docs/MASTER_GAME_DESIGN.md` §2; English only, `locale/fallback="en"` |
+
+## Player
+
+| System | Status | Evidence |
+|---|---|---|
+| Third-person movement, camera, sprint | WORKING | `player/player.gd` (872 lines), `camera/`; `test_player.gd` |
+| Traversal: crouch, vault, climb, swim, dive | WORKING | `test_zz_traversal.gd`, `test_zz_crouch.gd`, `test_zz_vault_hop.gd`, `test_zz_ocean.gd` |
+| Character model, retargeted animation, foot IK | WORKING | `player/character_model.gd`; `test_zz_player_finish.gd` (foot slide fixed in Phase 1, `TEST_REPORT.md`) |
+| Ragdolls | WORKING | `test_zz_ragdoll.gd` |
+| Player classes | MISSING | Not in code; `docs/MASTER_GAME_DESIGN.md` §2 |
+| Male and female customisation | MISSING | `docs/MASTER_GAME_DESIGN.md` §2; only a co-op "look" choice exists (`MULTIPLAYER.md`) |
+| Clothing and armour | PARTIALLY WORKING | Equipment records exist (`test_zz_gear_factions.gd`, commit `4caca46`); no clothing or armour models for Rojan |
+| Soldier player model on Rojan | MISSING | `docs/ROJAN_SLICE.md` §1 limitation 6 |
+
+## Combat
+
+| System | Status | Evidence |
+|---|---|---|
+| Melee (blades, lance, staff), lock-on, combat resolver | WORKING | `player/player_combat.gd`, `combat/combat_resolver.gd`; `test_combat*.gd`, `test_zz_combat_feel.gd` |
+| Firearms: sidearm, scoped rifle (magazine, reload, falloff, spread) | WORKING | `combat/firearm.gd`; `test_arsenal_combat.gd`, `test_zz_rojan_soldiers.gd` |
+| Powers, abilities, Titans (story) | WORKING | `abilities/`, `titans/`; `test_zz_titan*.gd`, `test_titan_rules.gd` |
+
+## AI and simulation
+
+| System | Status | Evidence |
+|---|---|---|
+| Story enemies: senses, patrol, search, guard, attack tokens | WORKING | `enemies/enemy.gd` (975 lines), `combat/combat_director.gd`; `test_zz_enemy_ai.gd`, `test_enemy_guard.gd` |
+| Rojan soldiers and snipers (Peshmerga allies, Varn Militia) | WORKING | `world/rojan/rojan_soldier.gd`, `rojan_forces.gd`; `test_zz_rojan_soldiers.gd`. Placeholder retinted bodies (`ROJAN.md`) |
+| Story NPCs with daily routines | WORKING | `test_zz_village_life.gd`, `test_world_sim.gd` |
+| Rojan civilians | MISSING | Hamlets exist without people (`test_zz_rojan_hamlets.gd` covers buildings) |
+| Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Low-poly placeholders |
+| Mythic creatures and mounts (story) | WORKING | `creatures/creature.gd`; `test_zz_mount*.gd`. One known intermittent test (`docs/BUGS.md`, 2026-12-17) |
+
+## World
+
+| System | Status | Evidence |
+|---|---|---|
+| Story continent, regions, streaming, borders | WORKING | `world/regions/`, `scenes/region/region.gd`; `test_zz_continent.gd`, `test_zz_region.gd` |
+| Rojan terrain, chunk streaming with LOD rings | PARTIALLY WORKING | `world/rojan/rojan_terrain.gd`, `rojan_chunks.gd`; `test_zz_rojan.gd`. Load holds the main thread 7–9 s (B9) |
+| Rojan ground look, scatter, dense grass | WORKING | `rojan_scatter.gd`, `rojan_grass.gd`, `rojan_terrain.gdshader`; `test_zz_rojan_grass.gd` |
+| Rojan river and lake | WORKING | `world/rojan/rojan_river.gd`; `ROJAN_SLICE.md` §2 |
+| Rojan houses, hamlets, interiors, outside stairs | PARTIALLY WORKING | `rojan_house.gd`, `rojan_kit.gd`, `rojan_settlements.gd`; `test_zz_rojan_interiors.gd`, `_windows`, `_stairs`, `_hamlets`. Interiors dark (B10); houses are box shapes |
+| Rojan citadel | MISSING | `ROJAN_SLICE.md` §3 S4, not started |
+| Trees on Rojan | MISSING | `ROJAN_SLICE.md` §1 limitation 3 |
+| Time of day and weather | PARTIALLY WORKING | Story mode only: `world/sim/world_clock.gd`, `world/weather.gd`, `world/storm.gd`; `test_zz_storm.gd`, `test_zz_weather_world.gd`. Not on Rojan (S1 not started) |
+| Seasons | MISSING | `ROJAN_SLICE.md` S2 |
+| Fire and elements | WORKING | `world/elements/elements.gd`; `test_zz_elements.gd` |
+| Vehicles: one wheeled car | WORKING | `vehicles/` (1 script); `test_zz_vehicle_mastery.gd`, `test_zz_gear_in_land.gd` |
+| City, industrial district, other Rojan regions | MISSING | `MASTER_GAME_DESIGN.md` §2 |
+
+## Progression and content
+
+| System | Status | Evidence |
+|---|---|---|
+| Story quests, branching dialogue, discovery | WORKING | `quests/`, `campaign/`; `test_zz_dialogue_choices.gd`, `test_zz_discovery.gd`, `test_zz_chapter.gd` |
+| RPG stats, levels, skill tree | WORKING | `rpg/`; `test_rpg.gd`, `test_player_stats.gd` |
+| Factions and standing | WORKING (story) | `test_zz_gear_factions.gd` |
+| Rojan missions, story, progression | MISSING | `ROJAN.md`: PvP/PvE "with no story" |
+| Historical discovery (manuscripts, oral histories) | MISSING | `MASTER_GAME_DESIGN.md` §2 |
+| Mythology content (10 lands, 12 chapters, Titans, CC-BY assets) | WORKING | `docs/CHAPTERS.md`, `docs/STORY.md`. Future undecided (owner) |
+
+## Multiplayer
+
+| System | Status | Evidence |
+|---|---|---|
+| Co-op 2–4 players, peer-to-peer ENet, one player hosts | WORKING | `net/net.gd`, `net/net_world.gd`; `test_zz_net.gd`; two-process `tools/net_smoke.sh` (3 clean runs, `TEST_REPORT.md`) |
+| Rojan co-op, sides, PvP, PvE | WORKING | `world/rojan/rojan_net.gd`; `test_zz_rojan_coop.gd`; `tools/rojan_net_smoke.sh`. Not tested on devices |
+| Host-checked movement | PARTIALLY WORKING | `net/move_guard.gd`; `test_zz_move_guard.gd`. A patient cheat within limits passes (its own comment, line 25) |
+| Host-checked combat | PARTIALLY WORKING | Melee hits: rate 10/s, damage cap, reach 14 m. Gun shots: rate, range, damage cap (`net/net.gd` `_request_gun_shot`). No line-of-sight or ammo check; victim applies its own damage; health self-reported (`_state`) |
+| Reconnection | UNKNOWN | `_reconnecting` and disconnect handlers in `net/net.gd` lines 54–63; no test found that covers a reconnect |
+| Internet play without port forwarding (relay) | MISSING | `docs/MULTIPLAYER.md` "Networks" |
+| Dedicated server, accounts, matchmaking | MISSING | Owner chose no hosting costs (`MULTIPLAYER.md`) |
+
+## Tooling
+
+| Tool | Status | Evidence |
+|---|---|---|
+| Test runner, headless, fixed frame time, seed | WORKING | `afterbell/tools/run_tests.sh`, `game/tests/run_tests.gd` |
+| Screenshot harness | PARTIALLY WORKING | `afterbell/tools/screenshot.sh`; hangs on quit in region scenes, wrap in `timeout` (`docs/BUGS.md` 2026-12-16) |
+| Profiling | UNKNOWN | `afterbell/tools/profile.sh`; `docs/PERFORMANCE_REPORT.md` has no device numbers ("Still needed from real hardware") |
+| Asset generation (audio, models) | UNKNOWN | `afterbell/tools/audiogen`, `tools/models`; not run here |

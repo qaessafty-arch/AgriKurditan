@@ -1,0 +1,38 @@
+# Claude framework decisions
+
+Decisions made while building the Claude Code framework (2026-12-20), and
+questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
+(D1–D39); these are numbered F1… so they never clash with that log.
+
+## Made
+
+| # | Decision | Why |
+|---|---|---|
+| F1 | Framework docs live in `afterbell/docs/claude/`, not a root `docs/claude/` | The brief asks for both `docs/claude/…` and "all game-specific Claude configuration inside `afterbell/`"; `afterbell/docs/` is the game's docs folder |
+| F2 | The seven workflows exist twice: as commands in `afterbell/.claude/commands/` (load when Claude Code starts in `afterbell/`) and the same procedures inside skills in `afterbell/.claude/skills/` (discovered when Claude works on files under `afterbell/`, including sessions started at the repo root) | Commands alone would not load on Claude Code mobile/web, which start at the repo root (`AUDIT_REPORT.md` §5). Each command is a short pointer to its skill, so the procedure is written once |
+| F3 | No root-level `.claude/` or root `CLAUDE.md` was created | The brief keeps all config inside `afterbell/`. See question Q1 |
+| F4 | Status words: WORKING / PARTIALLY WORKING / BROKEN / MISSING / UNKNOWN for inventories, plus the project's own TESTED / VERIFIED | The brief's statuses, kept compatible with the existing rule in `docs/ROJAN_SLICE.md` |
+| F5 | Agents get read-only tools except the engineers that edit code; the Security Auditor, QA Engineer and Game Director never edit game code | Reviewers that can edit tend to "fix" instead of report |
+| F6 | `afterbell/.claude/settings.json` denies force-push, branch deletion and edits to the unrelated apps | Enforces the GitHub safety rules where Claude Code reads that file (sessions started in `afterbell/`); `CLAUDE.md` states the same rules for root-started sessions |
+| F7 | No new dependencies, addons or plugins were added | None was needed; the project uses its own test runner (D12) |
+
+## Questions for the owner
+
+| # | Question | Default until answered |
+|---|---|---|
+| Q1 | Allow a small root `.claude/` (or a root `CLAUDE.md` of a few lines) that points to `afterbell/`? Without it, `/audit` and the specialist agents do not auto-load on Claude Code mobile | Work as `afterbell/CLAUDE.md` describes: skills load on demand; agents run by hand |
+| Q2 | Is `docs/MASTER_GAME_DESIGN.md` now approved (it still says PROPOSED)? | Treat the 2026-12-20 brief as approved direction; do not edit that file |
+| Q3 | Future of the mythology mode: keep as its own mode, convert, or retire? | Keep; change nothing in it |
+| Q4 | One product name (AFTERBELL / null-mythology / NULL-METHOLOGY)? | Use NULL-METHOLOGY in new framework docs; leave the code's name alone |
+| Q5 | iOS: dropped for good? | Android + Windows only |
+| Q6 | Forward+ renderer on Windows? (`docs/ROJAN_SLICE.md` §4) | Stay on Mobile everywhere |
+| Q7 | Fix the multiplayer trust gaps (TD1–TD3) before more Rojan content? | Recommend yes; see `AUDIT_REPORT.md` §8 |
+| Q8 | May a CI workflow be added at the repo root (`.github/workflows`)? | No CI |
+
+## Note on command names
+
+The commands use the names the brief asked for. Some Claude Code versions have
+a built-in command with the same name (for example `/plan`); if one runs instead
+of the project command, ask for the skill by name ("use the godot-development
+skill, plan section"). Not checked here, since no live Claude Code session was
+started in `afterbell/`.
