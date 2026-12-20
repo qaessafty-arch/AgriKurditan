@@ -1,0 +1,97 @@
+# NULL-METHOLOGY: instructions for Claude Code
+
+You are working on NULL-METHOLOGY's game in `afterbell/` of the repository
+`qaessafty-arch/AgriKurditan`. The owner works through Claude Code mobile
+and GitHub, one PR per stage.
+
+## Start here
+
+1. Read `afterbell/docs/claude/PROJECT_CONTEXT.md` (what the game is, which docs are current).
+2. Check `afterbell/docs/claude/SYSTEM_INVENTORY.md` before claiming anything exists or works.
+3. Run `git status` and `git branch --show-current` before any change.
+
+## Project
+
+- Approved direction (owner, 2026-12-20): cinematic, realistic Kurdish-inspired
+  open-world action RPG, **Android and Windows PC**, single-player and multiplayer.
+- Built today: two modes in one Godot project. **Rojan** (4 x 4 km Kurdish-inspired
+  map, Peshmerga and the fictional Varn Militia, firearms, wildlife, co-op PvP/PvE)
+  is closest to the direction. **Story** (mythology) mode is kept; its future is
+  the owner's call. Shared code (player, combat, net, save, UI) serves both.
+- Never report a planned feature as existing.
+
+## Layout and engine
+
+- Godot project: `afterbell/game/` (Godot **4.7**, GDScript, Mobile renderer, Jolt).
+- Tests: `afterbell/game/tests/unit/test_*.gd`, custom runner (no addons).
+- Tools: `afterbell/tools/` (`run_tests.sh`, `net_smoke.sh`, `rojan_net_smoke.sh`,
+  `screenshot.sh`, `profile.sh`).
+- Docs: `afterbell/docs/` (game), `afterbell/docs/claude/` (this framework).
+
+## Boundaries
+
+- Work only inside `afterbell/`. Never modify `backend.py`, `index.html`,
+  `requirements.txt`, `architecture-3d/` or `afterbell/prototype-2d/` unless the
+  owner says so in this session.
+- Never: force-push, delete a branch, change the default branch, merge into `main`,
+  deploy or publish a build, delete assets, migrate engines.
+- Use a feature branch (`claude/<topic>`), small logical commits, a draft PR.
+  The owner merges.
+- Never overwrite uncommitted work you did not make. If the tree is dirty, stop and say so.
+
+## Engineering rules (details in `afterbell/.claude/rules/`)
+
+Read the matching rule file before the work it covers:
+
+| Before you… | Read |
+|---|---|
+| add a class, autoload, dependency or addon | `afterbell/.claude/rules/architecture.md` |
+| write or edit GDScript | `afterbell/.claude/rules/gdscript.md` |
+| change anything per-frame, rendering, assets or streaming | `afterbell/.claude/rules/performance.md` |
+| touch `net/`, saves, input from peers or files | `afterbell/.claude/rules/security.md` |
+| add or import any asset | `afterbell/.claude/rules/assets.md` |
+| claim something works | `afterbell/.claude/rules/testing.md` |
+| commit, push or open a PR | `afterbell/.claude/rules/git.md` |
+
+Short form: inspect before changing; reuse existing systems; no rewrites without
+approval; typed GDScript; logic apart from presentation; signals and clear owners;
+no new autoloads or dependencies without a reason in `afterbell/docs/claude/DECISIONS.md`;
+measure before optimising; host decides important multiplayer state; every asset
+has a licence on record; no fake functionality.
+
+## Verification words
+
+- **TESTED**: automated tests pass (say which, and how many). **VERIFIED**: a person
+  played it. **NOT RUN**: say why (for example, Godot is not installed here).
+- Keep these apart in every report: static inspection, automated tests, headless
+  engine tests, visual check, Android device, Windows PC. Never claim a device test
+  you did not run. Never invent a test result.
+
+## Approval needed from the owner
+
+Gameplay features, design changes, deleting or retiring content, engine or renderer
+changes, new dependencies, anything touching the unrelated apps, publishing, and any
+major ambiguous product or architecture choice: record it in
+`afterbell/docs/claude/DECISIONS.md` and ask instead of guessing.
+
+## Specialists, skills and commands
+
+- Skills (`afterbell/.claude/skills/`) hold the workflows: `project-audit`, `godot-development`
+  (plan, implement, debug), `world-building`, `combat-systems`, `npc-enemy-ai`,
+  `multiplayer-engineering`, `android-optimization`, `visual-quality`,
+  `testing-regression`, `release-preparation`. Load the one that fits the task.
+- Commands (`afterbell/.claude/commands/`): `/audit`, `/plan`, `/implement`, `/debug`,
+  `/optimize`, `/test`, `/release`. Each runs the matching skill.
+- Agents (`afterbell/.claude/agents/`): game-director, godot-architect, gameplay-engineer,
+  world-designer, combat-engineer, ai-engineer, multiplayer-engineer,
+  technical-artist, android-engineer, qa-engineer, security-auditor.
+
+Commands, agents, rules and `afterbell/.claude/settings.json` load automatically only when
+Claude Code starts in `afterbell/`. Claude Code mobile and web start at the repo
+root, where they do not load (skills and this file still do, once you work in
+`afterbell/`). In a root-started session:
+- instead of `/audit` etc., load the matching skill by name;
+- to use a specialist, read `afterbell/.claude/agents/<name>.md` and start a general-purpose
+  subagent with that file's body as its instructions and the task appended;
+- read rule files by hand as the table above says;
+- the safety rules above still apply, even though `settings.json` is not loaded.
