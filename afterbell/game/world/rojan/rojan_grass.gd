@@ -161,9 +161,11 @@ func _cell_wanted(_origin: Vector2) -> bool:
 	return true
 
 
-## Whether a clump may grow at p; `roll` is 0..1.
-func _spot_ok(_p: Vector2, _roll: float) -> bool:
-	return true
+## Whether a clump may grow at p; `roll` is 0..1. Under the closed stand
+## (RojanForest.weight) little grass grows: the canopy shades it out, so
+## only one clump in five is kept in the deep wood, none thinned in the open.
+func _spot_ok(p: Vector2, roll: float) -> bool:
+	return roll >= RojanForest.weight(p) * 0.8
 
 
 func _refresh(at: Vector3, budget: int) -> void:

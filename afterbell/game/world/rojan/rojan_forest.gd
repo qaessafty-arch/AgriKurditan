@@ -323,7 +323,7 @@ static func tree_mesh(kind: String, v: int) -> ArrayMesh:
 	mesh.surface_set_material(0, RojanTrees.bark_material())
 	crown.generate_normals()
 	crown.commit(mesh)
-	mesh.surface_set_material(1, RojanTrees.leaf_material())
+	mesh.surface_set_material(1, RojanLeaves.leaf_material())
 	return mesh
 
 
@@ -400,7 +400,7 @@ static func far_fit(kind: String) -> Transform3D:
 static func far_material() -> ShaderMaterial:
 	if _far == null:
 		_far = ShaderMaterial.new()
-		_far.shader = RojanTrees.leaf_material().shader
+		_far.shader = RojanLeaves.leaf_material().shader
 		_far.set_shader_parameter("leaf_tex", ImageTexture.create_from_image(crown_image()))
 		_far.set_shader_parameter("sway", 0.0)
 	return _far

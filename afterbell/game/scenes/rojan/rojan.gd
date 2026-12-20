@@ -381,7 +381,7 @@ func _apply_season(h: float) -> void:
 		_terrain_mat.set_shader_parameter("bloom", land_now.bloom)
 	if grass:
 		grass.set_season(land_now.dryness, land_now.grass_height, land_now.bloom, land_now.dormant)
-	RojanTrees.set_season(land_now.leaves, land_now.turn)
+	RojanLeaves.set_season(land_now.leaves, land_now.turn)
 	if ambience:
 		ambience.season = str(land_now.name)
 		ambience.snow_line = float(land_now.snow_line)
