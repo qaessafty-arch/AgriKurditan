@@ -1,0 +1,8 @@
+Kloofendal 38d Partly Cloudy (Pure Sky)
+by Greg Zaal (original), Jarod Guest (sky edits)
+https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven's API (api.polyhaven.com); MD5 checked against the API: 38ee83ed18b97311af058e41056999ea.
+Used for: the Rojan map's sky, its ambient light and reflections. The sun in the photo is at 38 degrees elevation, u = 0.600 of the panorama; the map's sunlight is aimed from there.
+Resolution: 2k
+Files:
+  kloofendal_38d_partly_cloudy_puresky_2k.hdr  sha256 a24bde75b46707fb51770626fad7dbd6986eb80754e4b05bc76739d4f3122cd7  from https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_38d_partly_cloudy_puresky_2k.hdr

@@ -1,0 +1,137 @@
+# Rojan vertical slice: audit and plan
+
+The owner's direction (2026-12-20): one fully polished Kurdish mountain
+region comes first: a village, a fortress, the wilderness round them,
+explorable interiors, wildlife, working weather and a full turn of the
+seasons. Once that slice is stable, the regional system is extended to
+the rest of the world. Two directives came with it ("Cinematic Kurdish
+environment transformation" and "Master world environment engineering
+directive"); both start with an audit, which is below. Statuses follow
+the standing rule: **TESTED** means the automated tests pass, **VERIFIED**
+only after real play.
+
+## 1. Audit (2026-12-20)
+
+### What runs today
+
+| System | Where | State |
+|---|---|---|
+| Story mode: regions (Ash, Greece, Echo, Frost), continent, borders, streaming of the next land | `scenes/region/*`, `world/regions/*` | Working, tested |
+| Time of day (sun, moon, phases) | `world/sim/world_clock.gd` (pure functions), applied in `scenes/region/region.gd` | Working in the story mode only |
+| Weather: clear, cloudy, rain, storm with lightning and thunder; wetness and snow as global shader values | `world/sim/world_clock.gd`, `world/weather.gd`, `world/storm.gd`, `region.gd` | Working in the story mode only |
+| Foliage: MultiMesh cells with a wind shader | `world/foliage.gd`, `shaders/foliage.gdshader` | Story mode; Quaternius stylised kit |
+| Co-op (host-checked movement, PvP and PvE on Rojan) | `net/*`, `world/rojan/rojan_net.gd` | Working, two-process smoke tests |
+| Rojan map, 4 × 4 km: terrain streamed in 256 m chunks with LOD rings, Poly Haven ground textures, scatter (rocks, bushes, grass clumps), dense near grass | `world/rojan/*` | Working, tested |
+| Rojan soldiers, snipers, the scoped rifle; deer, hares, wolves, eagles; hunting | `world/rojan/*` | Working, tested |
+| Rojan buildings: houses built in code from scanned textures, the modular fort, camps, power line | `world/rojan/rojan_house.gd`, `rojan_settlements.gd` | Working, tested; houses are plain boxes |
+| Quality presets low, medium, high, ultra | `autoload/settings.gd` (`quality_value`) | Working |
+| Export presets for Android and Windows | `export_presets.cfg` | Present; no build published |
+
+Autoloads: `Events`, `Settings`, `Screen`, `GameState`, `Campaign`,
+`SceneLoader`, `Net`, `Reactions`. The project has no world, region,
+season or weather manager autoloads. Time and weather are pure classes
+that the region scene drives. The slice keeps that pattern and adds no
+duplicate managers.
+
+### Rendering
+
+- The renderer is **Mobile** on every platform (`renderer/rendering_method="mobile"`).
+  The Mobile renderer has no SSAO, SSR, SDFGI or volumetric fog. The
+  directives' ambient occlusion and volumetrics need Forward+ on PC.
+  Switching the PC build to Forward+ would change the story mode's look
+  too, so it is a decision for the owner (section 4).
+- Shadows: one directional light, 2 splits on Rojan, 2048 px atlas.
+- MSAA 4× on ultra only, 3D scale 0.8.
+
+### Assets and licences
+
+All third-party assets in use are CC0, each with a `SOURCE.txt` or a
+manifest row in `docs/ASSETS.md`:
+- Poly Haven: ground textures, rocks, plants, structures, props, the rifle
+  and (new) the sky.
+- Quaternius: the stylised nature kit in the story mode.
+- ambientCG: PBR material sets.
+
+The audio comes from the project's own generators. Nothing in use needs
+attribution, but `ASSETS.md` credits every author anyway. `assets/rojan`
+is 232 MB, which is a risk for the Android package size (section 3).
+
+### Limitations of the Rojan map (what the slice must fix)
+
+1. **Mostly empty land.** 16 km² with nine places; between them, meadow,
+   scattered rocks and grass. The owner's point stands: polish beats size.
+2. **Houses are textured boxes**, with no doors, windows, roofs with
+   beams, steps or interiors.
+3. **No trees.** Poly Haven's realistic trees are film scans of 150,000+
+   triangles each; no game-ready, realistic, CC0 oak has been found yet.
+4. **No time of day, weather or seasons on Rojan**, though the story mode
+   has the first two.
+5. **The river was wrong.** Its line climbed hills and mountains (a median
+   grade of 18 %) with no valley, so the water ran uphill. Fixed in the
+   polish pass (section 2).
+6. **No soldier player model**, no footprints, dust or ambient sound
+   beds on Rojan.
+7. Places were painted as solid brown discs of dirt (fixed in the polish pass).
+
+### Performance risks
+
+- `RojanTerrain.height()` is called for every chunk vertex, scatter
+  item, grass clump and soldier; with the carved river it costs about
+  9.5 µs a call. Chunks are built on threads, so this is not yet a stall.
+- Dense grass: about 310,000 triangles drawn in a meadow view (PC).
+- `scenes/region/region.gd` is 2,465 lines: weather and time live inside
+  it, so reusing them on Rojan means lifting them out, not copying them.
+- Package size (see above); textures are 1k jpg, VRAM-compressed on import.
+
+## 2. Done in the polish pass (branch `claude/kind-hamilton-vx3g1w-rojan-polish`)
+
+- A photographed sky (Poly Haven "Kloofendal 38d Partly Cloudy", CC0,
+  2k HDR). The sky gives the ambient light and reflections; the sunlight
+  shines from the photo's sun (38° up).
+- Haze that takes the sky's colour (aerial perspective), light enough
+  to keep the ridges' rock and snow readable.
+- Terrain: distant ground uses each texture's mean colour instead of
+  shimmering grain; the red sandstone cliff photo is greyed toward
+  limestone; snow lies only above about 820 m and only on gentler slopes;
+  broad scrub-and-scree blotches on far slopes.
+- The river is carved: its bed only falls, from the mountains at each end
+  to the valley's low basin, where the two streams meet in a lake. Banks
+  widen with the cut (a gully in the meadows, a gorge through a ridge),
+  the line swings in slow meanders, the bed is wet gravel, the ford at
+  the River Crossing is level with the water, and steep falls are shown as
+  wet rock (a cascade) rather than tilted water. 4.3 km of level water
+  plus the lake.
+- Water that reflects the sky at low angles and shows its dark bed from
+  above.
+- The places' trodden ground breaks into patches of grass toward the edge.
+
+## 3. The slice: where and what
+
+**Where.** The Old Village valley on the existing Rojan map, about
+1.5 × 1.5 km: the village, the lake and the two streams, the hunting
+lodge, the valley checkpoint, and a historic hill citadel above the
+village (new). The rest of the 4 × 4 km map keeps working as it is
+(soldiers, PvP and PvE, the stronghold), so nothing is deleted. Building
+inside the existing map keeps co-op, hunting and the soldiers working in
+the slice from the first day.
+
+**Stages**, each its own PR, tested and merged before the next:
+
+| Stage | Content | Depends on |
+|---|---|---|
+| S1 Time and weather on Rojan | Lift the time-of-day and weather stepping out of `region.gd` into a shared `WorldSky` (one class, both modes). Rojan gets day and night, clear, cloudy, rain and storm, with the photo sky blended to a night sky. Clock and weather are host-owned and synced in co-op | - |
+| S2 Seasons | A `Season` pure class like `WorldClock` (calendar saved in the campaign, length configurable): grass colour and height, snow line and cover, flowers in spring, dry gold in summer, rain or snow by season and altitude. Read by shaders through the existing global values (`wetness`, `snow`), so the terrain is never rebuilt | S1 |
+| S3 Architecture kit | Village houses rebuilt as a kit: rubble-stone and mud-plaster walls, flat earth roofs on poplar beams with parapets, small deep-set windows, wooden doors, outside stairs to the roof, stone terraces and paths. Two or three house plans with **interiors** (a hearth, niches, carpets, bedding stacks) | - |
+| S4 The citadel | A walled hill citadel above the village: curtain walls, round towers, a gate with a ramp, houses inside. Built from the same kit. It is a generic mountain citadel; no specific historic site is claimed, and it needs a reviewer (cultural rule) | S3 |
+| S5 Vegetation | Oak woodland on the valley sides (the Zagros oak belt), thorn and shrub layers, wildflowers by season, lusher growth by the water. Trees: Poly Haven scans baked down with the project's LOD tool if one is small enough, else trees built in code; this is the main asset risk | S2 |
+| S6 Life and detail | Footprints in mud and snow, dust kicked up in summer, birdsong and stream sounds near the water, insects on summer days, wildlife ranges in the slice | S1, S2 |
+| S7 Quality and performance | Android and PC presets measured in the slice (draw calls, triangles, memory); a smaller texture set for Android; package size; a shorter map load (7–9 s on the main thread here, B9) | all |
+
+## 4. Decisions to confirm with the owner
+
+| Decision | My default | Why |
+|---|---|---|
+| Slice location | The Old Village valley inside the existing Rojan map | Keeps every working system; nothing is deleted |
+| PC renderer | Stay on Mobile for now; propose Forward+ on PC as its own PR with before-and-after screenshots of both modes | Forward+ gives SSAO and volumetric fog but changes the story mode's look |
+| Citadel design | Generic mountain citadel, not a named real site | The cultural rule: no invented history presented as fact |
+| Publishing | Not done; needs a destination (store, itch.io, a GitHub release) and the owner's go-ahead | Standing rule |

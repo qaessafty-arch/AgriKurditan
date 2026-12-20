@@ -285,6 +285,13 @@ Status: **TESTED**. Details: `ROJAN.md`.
 - Grass blades within 30 m of the player (22 m on a phone), meadows
   only.
 
+## Rojan polish pass
+
+Status: **TESTED**. Details: `ROJAN_SLICE.md` (section 2).
+
+Next: the vertical slice (owner's direction, 2026-12-20): one polished
+Kurdish mountain region, stages S1 to S7 in `ROJAN_SLICE.md`.
+
 ## Decisions taken without the owner
 
 The owner said "do everything by yourself" after the audit. These calls

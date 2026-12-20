@@ -72,7 +72,7 @@ func _draw() -> void:
 		uvs.append((w + Vector2.ONE * RojanTerrain.HALF) / RojanTerrain.SIZE)
 	draw_colored_polygon(pts, Color(1, 1, 1, 0.92), uvs, land)
 	# the river and the roads, in short pieces kept inside the rim
-	_chain(RojanTerrain.RIVER, Color(0.22, 0.36, 0.42, 0.95), 3.0, c, r)
+	_chain(RojanTerrain.river_line(), Color(0.22, 0.36, 0.42, 0.95), 3.0, c, r)
 	for road: Array in RojanTerrain.ROADS:
 		var pts2: Array = []
 		for q: Variant in road:

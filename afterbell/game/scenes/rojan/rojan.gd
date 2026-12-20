@@ -31,6 +31,12 @@ const SPAWN := "peshmerga_base"
 ## the Varn Militia's side).
 const HOMES := {"peshmerga": "peshmerga_base", "militia": "militia_stronghold"}
 const CAMERA_FAR := 6000.0
+## The sky: a Poly Haven photo (CC0, assets/rojan/sky/SOURCE.txt). Its sun
+## stands at SKY_SUN_ELEVATION degrees, SKY_SUN_U of the way across it.
+const SKY_HDR := "res://assets/rojan/sky/kloofendal_38d_partly_cloudy_puresky_2k.hdr"
+const SKY_SUN_ELEVATION := 38.0
+const SKY_SUN_U := 0.6
+const SKY_ENERGY := 1.0
 
 var terrain: RojanTerrain
 var chunks: RojanChunks
@@ -231,36 +237,33 @@ static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 
 
 func _make_sky() -> void:
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.36, 0.52, 0.74)
-	sky_mat.sky_horizon_color = Color(0.72, 0.76, 0.8)
-	sky_mat.ground_horizon_color = Color(0.62, 0.6, 0.56)
-	sky_mat.ground_bottom_color = Color(0.3, 0.28, 0.25)
-	sky_mat.sun_angle_max = 20.0
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
-	env.sky = sky
+	env.sky = make_sky()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.9
+	env.ambient_light_energy = 0.85
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.0
-	# distance haze: the far ranges fade blue-grey, as they do in the hills
+	env.tonemap_white = 6.0
+	# haze: far ridges take the sky's own colour (aerial perspective), so the
+	# ranges fade blue-grey as they do in the hills
 	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color(0.68, 0.72, 0.78)
-	env.fog_depth_begin = 500.0
-	env.fog_depth_end = 5200.0
-	env.fog_depth_curve = 1.6
-	env.fog_sky_affect = 0.25
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_density = 0.000018
+	env.fog_aerial_perspective = 0.5
+	env.fog_sky_affect = 0.0
+	env.fog_sun_scatter = 0.08
+	env.fog_light_color = Color(0.7, 0.75, 0.82)
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 0.92
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	_sun = DirectionalLight3D.new()
 	_sun.name = "Sun"
-	_sun.rotation_degrees = Vector3(-38.0, -32.0, 0.0)
+	# shine from where the sun is in the sky photo
+	_sun.basis = Basis.looking_at(-sun_direction(), Vector3.UP)
 	_sun.light_color = Color(1.0, 0.95, 0.86)
 	_sun.light_energy = 1.25
 	_sun.shadow_enabled = Settings.get_value("graphics/quality") != "low"
@@ -269,6 +272,33 @@ func _make_sky() -> void:
 	_sun.shadow_bias = 0.04
 	_sun.shadow_normal_bias = 1.2
 	add_child(_sun)
+
+
+
+## The photographed sky, or the drawn one if the photo is missing.
+static func make_sky() -> Sky:
+	var sky := Sky.new()
+	var pano: Texture2D = load(SKY_HDR) if ResourceLoader.exists(SKY_HDR) else null
+	if pano:
+		var m := PanoramaSkyMaterial.new()
+		m.panorama = pano
+		m.energy_multiplier = SKY_ENERGY
+		sky.sky_material = m
+	else:
+		var m := ProceduralSkyMaterial.new()
+		m.sky_top_color = Color(0.36, 0.52, 0.74)
+		m.sky_horizon_color = Color(0.72, 0.76, 0.8)
+		sky.sky_material = m
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
+	return sky
+
+
+## Unit vector toward the sun in the sky photo. Godot reads a panorama at
+## u = (atan2(x, z) + PI) / TAU, v = acos(y) / PI.
+static func sun_direction() -> Vector3:
+	var a := SKY_SUN_U * TAU - PI
+	var e := deg_to_rad(SKY_SUN_ELEVATION)
+	return Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e)).normalized()
 
 
 ## The Peshmerga Forward Base for now: a chain-link fence along its open

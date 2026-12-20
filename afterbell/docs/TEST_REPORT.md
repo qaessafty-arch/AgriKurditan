@@ -270,6 +270,39 @@ is the point of this phase. An earlier run with one warp per 6 s refused
 one of them and failed the box-throw checks on both sides; the budget of
 3 fixed that.
 
+## The Rojan map, polish pass (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 543 tests, 0 failed (364 s) |
+| Story co-op smoke (`tools/net_smoke.sh`) | host and client: 0 failed |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`), 3 runs in a row | 26 checks; host and client: 0 failed each time |
+
+A co-op bug found on the way (B9). The Rojan smoke failed "the client's
+round lands on the host (PvP)" in about half the runs. Traces showed the
+host dropping the client during the client's 7–9 s map load (ENet's
+default timeout is about 5 s); the client reconnected under a new id, so
+the test's handle on the host's character was freed. The same smoke on
+`main` failed 2 runs of 4, so the bug was older than this pass. Peers
+now have a 20 s timeout; after the fix, 3 runs of 3 passed.
+
+Changes to tests, and why:
+- `test_zz_rojan_settlements`, the river test: the water's depth over
+  its bed is now checked between 0.3 and 1.5 m (was 0.05 to 0.6 m). The
+  river now runs in a carved bed, wading deep, not a film on the land.
+- `test_zz_rojan_animals`: the default open-ground spot moved from
+  (120, 260) to (50, 350). The old spot is now the bottom of the carved
+  channel, where an animal cannot see 100 m; the new one has clear sight
+  to 112 m (found by a grid probe).
+
+Speed: the terrain's river lookup walked all 270 segments of the
+meandering river for every point within 220 m of it. Segments are now
+indexed by 64 m cell; over 17,501 random points near the river the
+answer is identical to the full walk (largest difference 0.0).
+
+Not tested by the suite: how the sky, haze, mountains, river and water
+look (checked by screenshots only).
+
 ## The Rojan map, Stage 5b: dense grass (2026-12-19)
 
 | Run | Result |
