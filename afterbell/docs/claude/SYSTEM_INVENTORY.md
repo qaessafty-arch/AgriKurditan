@@ -71,7 +71,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Rojan terrain, chunk streaming with LOD rings | PARTIALLY WORKING | `world/rojan/rojan_terrain.gd`, `rojan_chunks.gd`; `test_zz_rojan.gd`. Load holds the main thread 7–9 s (B9) |
 | Rojan ground look, scatter, dense grass | WORKING | `rojan_scatter.gd`, `rojan_grass.gd`, `rojan_terrain.gdshader`; `test_zz_rojan_grass.gd` |
 | Rojan river and lake | WORKING | `world/rojan/rojan_river.gd`; `ROJAN_SLICE.md` §2 |
-| Rojan houses, hamlets, interiors, outside stairs | PARTIALLY WORKING | `rojan_house.gd`, `rojan_kit.gd`, `rojan_settlements.gd`; `test_zz_rojan_interiors.gd`, `_windows`, `_stairs`, `_hamlets`. Interiors dark (B10); houses are box shapes |
+| Rojan houses, hamlets, interiors, outside stairs, paths | PARTIALLY WORKING | `rojan_house.gd`, `rojan_kit.gd`, `rojan_settlements.gd`, `rojan_paths.gd`; `test_zz_rojan_interiors.gd`, `_windows`, `_stairs`, `_hamlets`, `_paths`. Stone paths to the squares, landings at raised doors, a woven rug and a lamp in each room; the lamp does not light people (B10); houses are box shapes |
 | Rojan citadel | MISSING | `ROJAN_SLICE.md` §3 S4, not started |
 | Trees on Rojan | MISSING | `ROJAN_SLICE.md` §1 limitation 3 |
 | Time of day and weather | PARTIALLY WORKING | Both modes through `world/world_sky.gd` (S1) with `world/sim/world_clock.gd`, `world/weather.gd`, `world/storm.gd`. Rojan: host-owned clock, day and night, cloud, rain, storm; sun direction fixed to the sky photo; no rain sound on Rojan. Tests: `test_zz_world_sky.gd`, `test_zz_storm.gd`, `test_zz_weather_world.gd`. Not played on a device |
