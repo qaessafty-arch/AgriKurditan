@@ -47,22 +47,39 @@ var _last_focus := Vector3(INF, 0, INF)
 var _queue: Array[Vector2i] = []
 
 
+## The mesh files of one kind, in a fixed order (also handed to
+## RojanPreload so they load in the background, S7).
+static func kind_paths(kind: String) -> Array:
+	var out := []
+	var folder: String = KINDS[kind][0]
+	for asset: String in KINDS[kind][1]:
+		var dir := "res://assets/rojan/%s/%s" % [folder, asset]
+		for f in DirAccess.get_files_at(dir):
+			var fn := f.trim_suffix(".remap")
+			if fn.begins_with(asset + "_game") and fn.ends_with(".res"):
+				out.append(dir + "/" + fn)
+	return out
+
+
+## Every scatter mesh file.
+static func all_paths() -> Array:
+	var out := []
+	for kind: String in KINDS:
+		out.append_array(kind_paths(kind))
+	return out
+
+
 func setup(p_terrain: RojanTerrain) -> RojanScatter:
 	terrain = p_terrain
 	name = "Scatter"
 	density = Settings.quality_value(0.35, 0.6, 1.0, 1.4)
 	for kind: String in KINDS:
 		var list: Array[Mesh] = []
-		var folder: String = KINDS[kind][0]
-		for asset: String in KINDS[kind][1]:
-			var dir := "res://assets/rojan/%s/%s" % [folder, asset]
-			for f in DirAccess.get_files_at(dir):
-				var fn := f.trim_suffix(".remap")
-				if fn.begins_with(asset + "_game") and fn.ends_with(".res"):
-					var m: Mesh = load(dir + "/" + fn)
-					if kind in LEAFY and not _cut_out(m):
-						continue   # leaves without an alpha map would be squares
-					list.append(m)
+		for path: String in kind_paths(kind):
+			var m: Mesh = RojanPreload.fetch(path)
+			if kind in LEAFY and not _cut_out(m):
+				continue   # leaves without an alpha map would be squares
+			list.append(m)
 		meshes[kind] = list
 	return self
 

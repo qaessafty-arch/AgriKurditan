@@ -103,9 +103,9 @@ func test_scatter_keeps_clear_of_buildings() -> void:
 func test_power_line_from_base() -> void:
 	await _load()
 	var poles := 0
-	for p in rj.settlements.props:
-		if p is MeshInstance3D and (p as MeshInstance3D).mesh.resource_path.contains("electricity_poles"):
-			poles += 1
+	for mmi in rj.settlements.poles:
+		if mmi.multimesh.mesh.resource_path.contains("electricity_poles"):
+			poles += mmi.multimesh.instance_count
 	assert_true(poles >= 5, "poles along the road from the base (got %d)" % poles)
 
 

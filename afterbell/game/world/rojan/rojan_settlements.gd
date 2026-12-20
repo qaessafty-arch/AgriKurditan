@@ -22,6 +22,38 @@ extends Node3D
 
 const STRUCT := "res://assets/rojan/structures/%s/%s_game.res"
 const PROP := "res://assets/rojan/props/%s/%s_game.res"
+## Every mesh the settlements load, started on worker threads before the
+## terrain is built (S7, `RojanPreload`). `test_zz_rojan_load` checks that
+## the list still covers what `build` loads.
+const PRELOAD := [
+	"res://assets/rojan/props/wooden_bucket_01/wooden_bucket_01_game.res",
+	"res://assets/rojan/structures/stone_fire_pit/stone_fire_pit_game.res",
+	"res://assets/rojan/props/painted_wooden_bench/painted_wooden_bench_game.res",
+	"res://assets/rojan/props/wooden_ladder/wooden_ladder_game.res",
+	"res://assets/rojan/props/planter_pot_clay/planter_pot_clay_game.res",
+	"res://assets/rojan/props/ceramic_pot/ceramic_pot_game.res",
+	"res://assets/rojan/props/propane_tank/propane_tank_game.res",
+	"res://assets/rojan/props/tree_stump_02/tree_stump_02_game.res",
+	"res://assets/rojan/structures/large_iron_gate/large_iron_gate_game.res",
+	"res://assets/rojan/props/wooden_military_crate/wooden_military_crate_game.res",
+	"res://assets/rojan/props/old_military_crate/old_military_crate_game.res",
+	"res://assets/rojan/props/ammo_box/ammo_box_game.res",
+	"res://assets/rojan/props/Barrel_01/Barrel_01_game.res",
+	"res://assets/rojan/props/Barrel_02/Barrel_02_game.res",
+	"res://assets/rojan/props/metal_jerrycan_green/metal_jerrycan_green_game.res",
+	"res://assets/rojan/props/plastic_jerrycan/plastic_jerrycan_game.res",
+	"res://assets/rojan/props/portable_generator/portable_generator_game.res",
+	"res://assets/rojan/props/plastic_monobloc_chair_01/plastic_monobloc_chair_01_game.res",
+	"res://assets/rojan/props/portable_searchlight/portable_searchlight_game.res",
+	"res://assets/rojan/props/wooden_crate_01/wooden_crate_01_game.res",
+	"res://assets/rojan/structures/concrete_road_barrier_02/concrete_road_barrier_02_game.res",
+	"res://assets/rojan/props/brass_pot_01/brass_pot_01_game.res",
+	"res://assets/rojan/props/old_tyre/old_tyre_game.res",
+	"res://assets/rojan/structures/modular_fort_01/modular_fort_01_piece_tower_round.res",
+	"res://assets/rojan/structures/modular_fort_01/modular_fort_01_piece_wall_thick_straight_01.res",
+	"res://assets/rojan/structures/modular_fort_01/modular_fort_01_piece_wall_thin_gate_01.res",
+	"res://assets/rojan/structures/modular_electricity_poles/modular_electricity_poles_piece_preset_02.res",
+]
 const FORT := "res://assets/rojan/structures/modular_fort_01/modular_fort_01_piece_%s.res"
 const POLE := "res://assets/rojan/structures/modular_electricity_poles/modular_electricity_poles_piece_preset_02.res"
 const HAMLETS := 12
@@ -37,6 +69,8 @@ const POWER_TO := "valley_checkpoint"
 ## the centre, curtain walls between them.
 const FORT_HALF := 34.0
 
+## The power line's poles, one MultiMesh per 256 m stretch (S7).
+var poles: Array[MultiMeshInstance3D] = []
 var terrain: RojanTerrain
 var forces: RojanForces
 var buildings: Array[Node3D] = []    ## every house, hut and ruin
@@ -73,7 +107,7 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 
 func _mesh(path: String) -> Mesh:
 	if not _meshes.has(path):
-		_meshes[path] = load(path)
+		_meshes[path] = RojanPreload.fetch(path)
 	return _meshes[path]
 
 
@@ -681,6 +715,7 @@ func _power_line() -> void:
 		if q is String and q == POWER_TO:
 			break
 	var left := 0.0
+	var groups := {}                 # 256 m cell -> pole transforms
 	for i in pts.size() - 1:
 		var s0 := pts[i]
 		var s1 := pts[i + 1]
@@ -691,14 +726,30 @@ func _power_line() -> void:
 		while t < length:
 			var p := s0 + dir * t + side
 			if terrain.place_at(p) == "" and terrain.road_distance(p) > 5.0:
-				var mi := MeshInstance3D.new()
-				mi.name = "Pole"
-				mi.mesh = mesh
-				mi.position = Vector3(p.x, terrain.height(p.x, p.y) - 0.6, p.y)
-				mi.rotation.y = atan2(dir.x, dir.y) + PI * 0.5
-				mi.visibility_range_end = 700.0
-				add_child(mi)
-				props.append(mi)
+				var cell := Vector2i(floori(p.x / 256.0), floori(p.y / 256.0))
+				if not groups.has(cell):
+					groups[cell] = []
+				(groups[cell] as Array).append(Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y) + PI * 0.5),
+					Vector3(p.x, terrain.height(p.x, p.y) - 0.6, p.y)))
 				clear.append([p, 1.5])
 			t += POLE_EVERY
 		left = t - length
+	# the poles of each 256 m stretch share one MultiMesh: a draw call per
+	# surface per stretch, not per pole (S7; a pole has 13 surfaces)
+	for cell: Vector2i in groups:
+		var xs: Array = groups[cell]
+		var origin: Vector3 = (xs[0] as Transform3D).origin
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = xs.size()
+		for i in xs.size():
+			var x: Transform3D = xs[i]
+			mm.set_instance_transform(i, Transform3D(x.basis, x.origin - origin))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Poles"
+		mmi.multimesh = mm
+		mmi.position = origin
+		mmi.visibility_range_end = 700.0 + 256.0
+		add_child(mmi)
+		poles.append(mmi)
