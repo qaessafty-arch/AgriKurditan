@@ -321,6 +321,21 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## S6: life and detail (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 589 tests, 0 failed (493 s) |
+| New tests (`test_zz_rojan_life`) | 3 tests, 0 failed: the ground rule (snow above the snow line and in winter storms, mud on the banks and in rain, dust on dry summer ground, hard otherwise; dust leaves no print), the sound mix (birds among trees, none at night, the dawn chorus, rain hushes them; insects on summer afternoons only; the stream by the water; wind on the heights), and in the map: the scene answers the footprints, four looping sounds, snow underfoot in a winter storm, mud on the bank, walking in rain leaves prints, the stream loud on its bank |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`) | host and client: 0 failed |
+| Story co-op smoke (`tools/net_smoke.sh`) | host and client: 0 failed |
+
+Cost: no new meshes. Above the Old Village at noon on medium, 567 draw
+calls, 1,116k primitives and 200.6 MB static memory (S5 after: 567,
+1,116k and 199.9 MB). The dust puffs are one-shot particles on every
+other step on dust. The sound was not listened to here (no audio
+device); the loops were checked for length and level only.
+
 ## S5: trees (2026-12-20)
 
 | Run | Result |
