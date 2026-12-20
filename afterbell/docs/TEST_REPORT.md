@@ -321,6 +321,22 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## S1: shared time and weather (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 569 tests, 0 failed (408 s) |
+| New tests (`test_zz_world_sky`) | 12 tests, 0 failed: weather rules, sun and shadows under weather, sky colours, sky cover, rain, clock wrap |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`) | host and client: 0 failed |
+| Story co-op smoke (`tools/net_smoke.sh`) | host and client: 0 failed |
+
+Screenshots of Rojan at noon, at night and in rain were looked at: night
+is dark, rain shows streaks and a greyed sky, and the ground is darker
+in rain (mean brightness of the lower screen 58.6 clear, 36.5 rain).
+Not checked: the clock in a real two-machine co-op game (the smoke checks
+the connection and play, not that both machines show the same hour), and
+how night plays on a phone.
+
 ## Rojan roof stairs (2026-12-20)
 
 | Run | Result |
