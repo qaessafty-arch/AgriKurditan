@@ -42,6 +42,16 @@ const PLACES := {
 	"militia_stronghold": {"at": Vector2(1260, -1060), "radius": 85.0, "side": "militia", "name": "Varn Stronghold"},
 	"high_pass": {"at": Vector2(-60, -1480), "radius": 30.0, "side": "militia", "name": "The High Pass"},
 	"hunting_lodge": {"at": Vector2(980, 1040), "radius": 26.0, "side": "wild", "name": "Hunting Lodge"},
+	# hamlets: civilian villages, no soldiers. Sites found by a probe for
+	# flat dry ground off the roads and the river (see TEST_REPORT).
+	"west_terrace": {"at": Vector2(-1350, 350), "radius": 48.0, "side": "peshmerga", "name": "West Terrace Hamlet"},
+	"spring_hamlet": {"at": Vector2(-1100, 0), "radius": 48.0, "side": "peshmerga", "name": "Spring Hamlet"},
+	"mill_hamlet": {"at": Vector2(-800, 100), "radius": 46.0, "side": "contested", "name": "Mill Hamlet"},
+	"pasture_hamlet": {"at": Vector2(-850, 850), "radius": 46.0, "side": "wild", "name": "Pasture Hamlet"},
+	"riverside_hamlet": {"at": Vector2(-400, 500), "radius": 46.0, "side": "contested", "name": "Riverside Hamlet"},
+	"south_hamlet": {"at": Vector2(450, 1000), "radius": 46.0, "side": "wild", "name": "South Hamlet"},
+	"lodge_hamlet": {"at": Vector2(1000, 700), "radius": 44.0, "side": "wild", "name": "Lodge Hamlet"},
+	"north_hamlet": {"at": Vector2(-650, -1100), "radius": 46.0, "side": "contested", "name": "North Hamlet"},
 }
 
 ## Roads as chains of place ids (and bends), each 7 m wide.
@@ -51,6 +61,10 @@ const ROADS := [
 	["old_village", Vector2(-860, -160), "valley_checkpoint"],
 	["river_crossing", Vector2(480, 640), "hunting_lodge"],
 	["militia_outpost", Vector2(420, -520), "sniper_ridge", Vector2(160, -1120), "high_pass"],
+	# these end just outside the existing place's buildings, not on its centre
+	["west_terrace", Vector2(-554, 321)],
+	["mill_hamlet", Vector2(-547, 299)],
+	["lodge_hamlet", Vector2(982, 1006)],
 ]
 const ROAD_HALF := 3.5
 

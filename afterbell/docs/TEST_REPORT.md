@@ -270,6 +270,31 @@ is the point of this phase. An earlier run with one warp per 6 s refused
 one of them and failed the box-throw checks on both sides; the budget of
 3 fixed that.
 
+## The Rojan map, hamlets (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 547 tests, 0 failed (446 s) |
+| Story co-op smoke | host and client: 0 failed |
+| Rojan co-op smoke | 26 checks; host and client: 0 failed |
+
+New tests, `test_zz_rojan_hamlets` (4): every hamlet has at least 8
+houses in its ground; no house stands on a road or in the river; hamlets
+are at least 300 m apart; no soldier stands in a hamlet.
+
+One fix on the way: the first version of the three new roads started on
+the centres of existing places, so a checkpoint house sat under a road
+(`test_houses_stay_off_roads_and_posts` caught it). The roads now end at
+the edge of each place.
+
+Sites were chosen by a probe for flat ground (relief under 9 m on a
+45 m ring, slope under 0.16) off the roads and the river and clear of
+the places. The probe found 35 sites; eight were kept.
+
+Not tested: how the hamlets look (checked by a screenshot only). The
+houses are plain blocks, and the roads end at the places' edges
+rather than running in.
+
 ## The Rojan map, polish pass (2026-12-20)
 
 | Run | Result |
