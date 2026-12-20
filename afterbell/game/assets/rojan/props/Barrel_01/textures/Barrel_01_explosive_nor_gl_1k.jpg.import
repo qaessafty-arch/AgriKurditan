@@ -3,27 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://g0vw8b5hnfm1"
-path="res://.godot/imported/Barrel_01_explosive_nor_gl_1k.jpg-f7ccfae899880a5e87abc867b700b3fc.ctex"
+path.s3tc="res://.godot/imported/Barrel_01_explosive_nor_gl_1k.jpg-f7ccfae899880a5e87abc867b700b3fc.s3tc.ctex"
+path.etc2="res://.godot/imported/Barrel_01_explosive_nor_gl_1k.jpg-f7ccfae899880a5e87abc867b700b3fc.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/rojan/props/Barrel_01/textures/Barrel_01_explosive_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/Barrel_01_explosive_nor_gl_1k.jpg-f7ccfae899880a5e87abc867b700b3fc.ctex"]
+dest_files=["res://.godot/imported/Barrel_01_explosive_nor_gl_1k.jpg-f7ccfae899880a5e87abc867b700b3fc.s3tc.ctex", "res://.godot/imported/Barrel_01_explosive_nor_gl_1k.jpg-f7ccfae899880a5e87abc867b700b3fc.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -3,27 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8ci1s5im57ud"
-path="res://.godot/imported/withered_grass_nor_gl_1k.jpg-ecdaea7b15308abc2c23b8bd176cbdcd.ctex"
+path.s3tc="res://.godot/imported/withered_grass_nor_gl_1k.jpg-ecdaea7b15308abc2c23b8bd176cbdcd.s3tc.ctex"
+path.etc2="res://.godot/imported/withered_grass_nor_gl_1k.jpg-ecdaea7b15308abc2c23b8bd176cbdcd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/rojan/textures/withered_grass/withered_grass_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/withered_grass_nor_gl_1k.jpg-ecdaea7b15308abc2c23b8bd176cbdcd.ctex"]
+dest_files=["res://.godot/imported/withered_grass_nor_gl_1k.jpg-ecdaea7b15308abc2c23b8bd176cbdcd.s3tc.ctex", "res://.godot/imported/withered_grass_nor_gl_1k.jpg-ecdaea7b15308abc2c23b8bd176cbdcd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
