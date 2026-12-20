@@ -1,12 +1,14 @@
 class_name RojanForest
 extends RefCounted
-## The forest slice (docs/claude/ENVIRONMENT_AUDIT.md §5): one closed stand
-## of Zagros woodland on the valley side north-west of the Peshmerga base,
-## and a flowering meadow on the valley floor beside it. Pure rules, no
-## scene: where the stand and the meadow are (with a ragged edge, not a
-## circle), which species grows where in the stand, and the shapes of the
-## new species. RojanTrees plants them, RojanMeadow grows the meadow, and
-## the ground shader reads mask() for the leaf litter and the meadow's
+## Rojan's closed forest (docs/claude/ENVIRONMENT_AUDIT.md §5-6): stands of
+## Zagros woodland on the valley sides, and flowering meadows on flat
+## ground beside some of them. The first stand and meadow are the forest
+## slice's, north-west of the Peshmerga base; plan() adds the rest across
+## the map from the terrain's seed (the same on every machine). Pure rules,
+## no scene: where the stands and meadows are (with a ragged edge, not a
+## circle), which species grows where in a stand, and the shapes of the
+## new species. RojanTrees plants them, RojanMeadow grows the meadows, and
+## the ground shader reads mask() for the leaf litter and the meadows'
 ## colour.
 ##
 ## Species, all native to the Zagros oak woodland:
@@ -18,9 +20,18 @@ extends RefCounted
 ##  bush     a low understorey of leafy clumps
 ## These are generic shapes, not botanical models of a named tree.
 
-## [centre, radius] of each closed stand and each meadow (metres, map x/z).
+## [centre, radius] of the forest slice's stand and meadow (metres, map
+## x/z): always the first of stands and meadows.
 const STANDS := [[Vector2(-1600.0, 380.0), 260.0]]
 const MEADOWS := [[Vector2(-1180.0, 380.0), 170.0]]
+## plan(): one try for a stand per GRID-metre square of the map; a stand's
+## radius; the most meadows
+const GRID := 360.0
+const STAND_R := Vector2(140.0, 230.0)
+const MEADOW_R := Vector2(100.0, 140.0)
+const MAX_MEADOWS := 7
+## weight() looks only at the stands that reach its BUCKET-metre square
+const BUCKET := 256.0
 ## metres over which the stand thins out into open ground
 const EDGE := 70.0
 const KINDS := ["walnut", "pear", "maple", "sapling", "bush"]
@@ -37,19 +48,129 @@ const TINT := {
 
 
 static var _far: ShaderMaterial
+static var _far_card: ArrayMesh
+## every stand and meadow, [centre, radius]: the slice's until plan() runs
+static var stands: Array = STANDS.duplicate(true)
+static var meadows: Array = MEADOWS.duplicate(true)
+static var _planned := -1
+static var _buckets := {}        ## Vector2i -> Array of indices in stands
 
 
-## The stand's ragged radius in direction `a` (radians): a few slow waves,
-## so the edge has bays and tongues.
+## Places stands across the map for terrain t, once per terrain seed: one
+## try per GRID square at a seeded spot and size, kept where it is a valley
+## side in the oak belt (not the floor, not a cliff, not above the oak
+## line), clear of the river, the roads' middle and every place, and not
+## mostly on top of a stand already kept. Near a stand, a meadow goes on
+## flat open ground beside it where there is any, up to MAX_MEADOWS.
+static func plan(t: RojanTerrain) -> void:
+	if _planned == t.seed:
+		return
+	_planned = t.seed
+	stands = STANDS.duplicate(true)
+	meadows = MEADOWS.duplicate(true)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([t.seed, "forest-plan"])
+	var n := int(RojanTerrain.SIZE / GRID)
+	for gx in n:
+		for gz in n:
+			var c := (Vector2(gx, gz) + Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.2, 0.8))) * GRID - Vector2.ONE * RojanTerrain.HALF
+			var r := rng.randf_range(STAND_R.x, STAND_R.y)
+			var side := rng.randf()
+			if stand_fits(t, c, r):
+				stands.append([c, r])
+				if side < 0.5 and meadows.size() < MAX_MEADOWS:
+					_meadow_beside(t, c, r, rng.randf())
+	_index()
+
+
+## Whether a stand of radius r may stand at c (plan()).
+static func stand_fits(t: RojanTerrain, c: Vector2, r: float) -> bool:
+	if not t.inside(c, r * 0.7 + 60.0) or t.road_distance(c) < 45.0 or t.river_distance(c) < r * 0.5 + 30.0:
+		return false
+	for id: String in RojanTerrain.PLACES:
+		var pl: Dictionary = RojanTerrain.PLACES[id]
+		if c.distance_to(pl.at) < float(pl.radius) + r * 0.75 + 40.0:
+			return false
+	for m: Array in meadows:
+		if c.distance_to(m[0]) < float(m[1]) + r * 0.7:
+			return false
+	for s: Array in stands:
+		if c.distance_to(s[0]) < (float(s[1]) + r) * 0.6:
+			return false
+	# (closer than that, stands join into one wood)
+	# most of it on ground a tree may stand on, and not the valley floor
+	var fit := 0
+	var steep := 0.0
+	for i in 9:
+		var q := c + (Vector2.from_angle(TAU * i / 8.0) * r * 0.6 if i < 8 else Vector2.ZERO)
+		var h := t.height(q.x, q.y)
+		var slope := 1.0 - t.normal(q.x, q.y, 3.0).y
+		steep += slope / 9.0
+		if h > 110.0 and ground_fits(slope, h, t.river_distance(q)):
+			fit += 1
+	return fit >= 6 and steep > 0.03
+
+
+## A meadow beside the stand at c (radius r), on the flattest open ground
+## round it, if any fits; `turn` turns where the search starts.
+static func _meadow_beside(t: RojanTerrain, c: Vector2, r: float, turn: float) -> void:
+	var mr := lerpf(MEADOW_R.x, MEADOW_R.y, turn)
+	for i in 8:
+		var m := c + Vector2.from_angle(TAU * (turn + i / 8.0)) * (r + mr * 0.6)
+		if not t.inside(m, mr + 40.0) or t.road_distance(m) < 25.0 or t.river_distance(m) < mr * 0.5 + 20.0:
+			continue
+		if 1.0 - t.normal(m.x, m.y, 6.0).y > 0.12 or t.height(m.x, m.y) > RojanTrees.OAK_TOP:
+			continue
+		var clear := true
+		for id: String in RojanTerrain.PLACES:
+			var pl: Dictionary = RojanTerrain.PLACES[id]
+			clear = clear and m.distance_to(pl.at) > float(pl.radius) + mr + 60.0
+		for s: Array in stands:
+			clear = clear and m.distance_to(s[0]) > float(s[1]) * 0.8 + mr * 0.5
+		for o: Array in meadows:
+			clear = clear and m.distance_to(o[0]) > float(o[1]) + mr
+		if clear:
+			meadows.append([m, mr])
+			return
+
+
+## Which stands reach each BUCKET square (a ragged edge reaches at most
+## 1.3 times the radius out).
+static func _index() -> void:
+	_buckets.clear()
+	for i in stands.size():
+		var c: Vector2 = stands[i][0]
+		var reach := float(stands[i][1]) * 1.3
+		var a := _bucket(c - Vector2.ONE * reach)
+		var b := _bucket(c + Vector2.ONE * reach)
+		for x in range(a.x, b.x + 1):
+			for y in range(a.y, b.y + 1):
+				var k := Vector2i(x, y)
+				if not _buckets.has(k):
+					_buckets[k] = []
+				(_buckets[k] as Array).append(i)
+
+
+static func _bucket(p: Vector2) -> Vector2i:
+	return Vector2i(floori(p.x / BUCKET), floori(p.y / BUCKET))
+
+
+## The stand's ragged radius in direction `a` (radians): a few slow waves
+## with phases of the stand's own (k), so the edge has bays and tongues
+## and the stand is drawn out one way; the same waves on every stand made
+## the stands into stars seen from the air.
 static func _ragged(r: float, a: float, k: int) -> float:
-	return r * (1.0 + 0.16 * sin(3.0 * a + 1.3 + k) + 0.09 * sin(7.0 * a + 2.1 * k) + 0.05 * sin(13.0 * a + 0.4))
+	var f := float(k) * 2.399
+	return r * (1.0 + 0.15 * sin(2.0 * a + f) + 0.1 * sin(3.0 * a + 1.3 + f * 1.7) + 0.06 * sin(5.0 * a + f * 2.3) + 0.035 * sin(11.0 * a + 0.4 + f))
 
 
 ## 1 deep in a stand, falling to 0 across its edge; 0 outside every stand.
 static func weight(p: Vector2) -> float:
+	if _buckets.is_empty():
+		_index()
 	var best := 0.0
-	for i in STANDS.size():
-		var s: Array = STANDS[i]
+	for i: int in _buckets.get(_bucket(p), []):
+		var s: Array = stands[i]
 		var d := p - (s[0] as Vector2)
 		var r := _ragged(float(s[1]), d.angle(), i)
 		best = maxf(best, 1.0 - smoothstep(r - EDGE, r, d.length()))
@@ -59,8 +180,8 @@ static func weight(p: Vector2) -> float:
 ## 1 in the middle of a meadow, 0 outside.
 static func meadow(p: Vector2) -> float:
 	var best := 0.0
-	for i in MEADOWS.size():
-		var m: Array = MEADOWS[i]
+	for i in meadows.size():
+		var m: Array = meadows[i]
 		var d := p - (m[0] as Vector2)
 		var r := _ragged(float(m[1]), d.angle(), i + 5)
 		best = maxf(best, 1.0 - smoothstep(r * 0.7, r, d.length()))
@@ -69,7 +190,7 @@ static func meadow(p: Vector2) -> float:
 
 ## Whether a square (origin, size) may hold any of a stand.
 static func touches(origin: Vector2, size: float) -> bool:
-	for s: Array in STANDS:
+	for s: Array in stands:
 		var c: Vector2 = s[0]
 		var q := Vector2(clampf(c.x, origin.x, origin.x + size), clampf(c.y, origin.y, origin.y + size))
 		if q.distance_to(c) < float(s[1]) * 1.3:
@@ -79,7 +200,7 @@ static func touches(origin: Vector2, size: float) -> bool:
 
 ## Whether a square may hold any meadow.
 static func touches_meadow(origin: Vector2, size: float) -> bool:
-	for m: Array in MEADOWS:
+	for m: Array in meadows:
 		var c: Vector2 = m[0]
 		var q := Vector2(clampf(c.x, origin.x, origin.x + size), clampf(c.y, origin.y, origin.y + size))
 		if q.distance_to(c) < float(m[1]) * 1.3:
@@ -113,21 +234,28 @@ static func ground_fits(slope: float, height: float, river: float) -> bool:
 	return slope < RojanTrees.OAK_SLOPE + 0.08 and height < RojanTrees.OAK_TOP and river > 12.0
 
 
-## The map's forest mask for the ground shader: R the stand's weight, G
-## the meadow's. `metres` per pixel.
-static func mask(metres := 8.0) -> ImageTexture:
+## The map's forest mask for the ground shader: R the stands' weight, G
+## the meadows'. `metres` per pixel.
+## 16 m a pixel: the ground blends between pixels, and the whole map's
+## stands at 8 m took 0.8 s of the load.
+static func mask(metres := 16.0) -> ImageTexture:
 	var n := int(RojanTerrain.SIZE / metres)
 	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
 	var lo := Vector2.ONE * RojanTerrain.HALF
+	var done := PackedByteArray()
+	done.resize(n * n)
 	# only the squares round each stand and meadow (a ragged edge reaches
-	# at most 1.3 times the radius out)
-	for s: Array in STANDS + MEADOWS:
+	# at most 1.3 times the radius out), each pixel once
+	for s: Array in stands + meadows:
 		var c: Vector2 = s[0]
 		var r := float(s[1]) * 1.3 + metres
 		var a := ((c - Vector2.ONE * r + lo) / metres).floor()
 		var b := ((c + Vector2.ONE * r + lo) / metres).ceil()
 		for py in range(maxi(0, int(a.y)), mini(n, int(b.y))):
 			for px in range(maxi(0, int(a.x)), mini(n, int(b.x))):
+				if done[py * n + px] == 1:
+					continue
+				done[py * n + px] = 1
 				var w := Vector2(px + 0.5, py + 0.5) * metres - lo
 				img.set_pixel(px, py, Color(weight(w), meadow(w), 0.0))
 	return ImageTexture.create_from_image(img)
@@ -199,32 +327,71 @@ static func tree_mesh(kind: String, v: int) -> ArrayMesh:
 	return mesh
 
 
-## A far stand-in for a tree (RojanTrees' far cells): its crown as three
-## crossed cards of a solid crown texture, no trunk. `kind` sets the
-## crown's height and size, and its tint.
-static func far_mesh(kind: String) -> ArrayMesh:
+## A far stand-in for a tree (RojanTrees' far cells): a crown as three
+## crossed cards of a solid crown texture, no trunk, one unit wide and two
+## high. Every kind shares it: far_fit() sizes and lifts it per kind and the
+## instance colour (TINT, times the white vertex colour) tints it, so a far
+## cell is one batch.
+static func far_mesh() -> ArrayMesh:
+	if _far_card != null:
+		return _far_card
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 3:
+		var a := PI * i / 3.0
+		var side := Vector3(cos(a), 0.0, sin(a))
+		var q := [-side, side, side + Vector3(0, 2, 0), -side + Vector3(0, 2, 0)]
+		var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+		for k: int in [0, 1, 2, 0, 2, 3]:
+			st.set_color(Color(1, 1, 1, 1))
+			st.set_uv(uv[k])
+			st.add_vertex(q[k])
+	st.generate_normals()
+	_far_card = st.commit()
+	_far_card.surface_set_material(0, far_material())
+	return _far_card
+
+
+## A far cell's trees (kind -> Array per variant of Transform3D) as one
+## batch, one draw call: far_mesh() for every kind, sized and lifted by
+## its instance transform (far_fit) and tinted by its instance colour.
+## Null when the cell has none. Seen out to `reach` metres.
+static func far_batch(per: Dictionary, reach: float) -> MultiMeshInstance3D:
+	var xfs: Array[Transform3D] = []
+	var cols: Array[Color] = []
+	for kind: String in per:
+		var fit := far_fit(kind)
+		for l: Array in per[kind]:
+			for xf: Transform3D in l:
+				xfs.append(xf * fit)
+				cols.append(TINT.get(kind, Color(1, 1, 1, 0)))
+	if xfs.is_empty():
+		return null
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = far_mesh()
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+		mm.set_instance_color(i, cols[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "far_0"
+	mi.multimesh = mm
+	mi.visibility_range_end = reach
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## far_mesh()'s fit for one kind: its crown's half-width and half-height,
+## lifted to where the crown starts.
+static func far_fit(kind: String) -> Transform3D:
 	var size := {"oak": Vector2(4.6, 3.4), "walnut": Vector2(5.4, 4.0), "maple": Vector2(4.0, 3.6),
 			"pear": Vector2(2.0, 3.4), "sapling": Vector2(1.2, 1.6), "bush": Vector2(1.2, 1.0),
 			"poplar": Vector2(1.8, 7.0)}
 	var low := {"oak": 2.2, "walnut": 4.4, "maple": 2.6, "pear": 1.6, "sapling": 1.6, "bush": 0.0, "poplar": 3.0}
 	var s: Vector2 = size.get(kind, Vector2(4.0, 3.4))
-	var y0: float = low.get(kind, 2.0)
-	var col: Color = TINT.get(kind, Color(1, 1, 1, 0))
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 3:
-		var a := PI * i / 3.0
-		var side := Vector3(cos(a), 0.0, sin(a)) * s.x
-		var q := [Vector3(0, y0, 0) - side, Vector3(0, y0, 0) + side, Vector3(0, y0 + s.y * 2.0, 0) + side, Vector3(0, y0 + s.y * 2.0, 0) - side]
-		var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
-		for k: int in [0, 1, 2, 0, 2, 3]:
-			st.set_color(col)
-			st.set_uv(uv[k])
-			st.add_vertex(q[k])
-	st.generate_normals()
-	var mesh := st.commit()
-	mesh.surface_set_material(0, far_material())
-	return mesh
+	return Transform3D(Basis.from_scale(Vector3(s.x, s.y, s.x)), Vector3(0, low.get(kind, 2.0), 0))
 
 
 ## The far crowns' material: the leaves' shader on a solid crown texture

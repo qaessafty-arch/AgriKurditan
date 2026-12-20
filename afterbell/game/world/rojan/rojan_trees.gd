@@ -13,7 +13,9 @@ extends Node3D
 ## Each kind comes in VARIANTS meshes (bark and leaves, about 300-450
 ## triangles). The map is cut into CELL-metre cells, filled from their own
 ## seed near the focus and dropped when far: one MultiMeshInstance3D per
-## cell and variant. Trunks near the focus are solid (a cylinder each).
+## cell and variant (one per far forest cell). A cell is planted on a
+## worker thread and put in the scene on the main thread. Trunks near the
+## focus are solid (a shared cylinder each).
 ##
 ## The leaves are one ShaderMaterial shared by every tree: the season sets
 ## how many leaves there are (none in winter, the oaks are deciduous) and
@@ -92,25 +94,27 @@ var forest_full := 300.0
 var forest_variants := 1
 var far_reach := 0.0
 var meshes := {}                ## kind -> Array[Mesh]
-var far_meshes := {}            ## kind -> Mesh (far forest cells)
 var cells := {}                 ## Vector2i -> Node3D
 var _last := Vector3(INF, 0, INF)
 var _queue: Array[Vector2i] = []
+var _job := {}                  ## the cell being planted on a worker thread
 var _noise := FastNoiseLite.new()
 
 static var leaves: ShaderMaterial
+static var _trunks := {}        ## shared trunk colliders by radius step
 static var bark: StandardMaterial3D
 
 
 func setup(t: RojanTerrain) -> RojanTrees:
 	terrain = t
 	name = "Trees"
+	RojanForest.plan(t)
 	density = Settings.quality_value(0.45, 0.7, 1.0, 1.25)
 	variants = int(Settings.quality_value(1, 2, VARIANTS, VARIANTS))
 	reach = Settings.quality_value(440.0, 540.0, RADIUS, RADIUS)
 	forest_full = Settings.quality_value(150.0, 220.0, 320.0, 420.0)
 	forest_variants = int(Settings.quality_value(1, 1, 2, VARIANTS))
-	far_reach = Settings.quality_value(440.0, 1100.0, 1500.0, 1900.0)
+	far_reach = far_reach_for_preset()
 	_noise.seed = t.seed + 11
 	_noise.frequency = 1.0 / 420.0
 	_noise.fractal_octaves = 3
@@ -119,8 +123,13 @@ func setup(t: RojanTerrain) -> RojanTrees:
 		for v in variants:
 			list.append(tree_mesh(kind, v))
 		meshes[kind] = list
-		far_meshes[kind] = RojanForest.far_mesh(kind)
 	return self
+
+
+## How far forest cells draw far crowns on the current preset (m). The
+## ground takes the canopy's colour past it (Rojan.terrain_material).
+static func far_reach_for_preset() -> float:
+	return Settings.quality_value(440.0, 1100.0, 1500.0, 1900.0)
 
 
 ## The leaves' shared material. The season changes it (set_season).
@@ -290,15 +299,43 @@ func _process(_delta: float) -> void:
 	if Vector2(p.x - _last.x, p.z - _last.z).length() > 40.0:
 		_last = p
 		_refresh(p)
-	if not _queue.is_empty():
+	# a cell's trees are planted on a worker thread (a forest cell took
+	# 0.25-0.4 s here, a stall on the main thread) and put in the scene
+	# here once done; one job at a time
+	if _job.is_empty() and not _queue.is_empty():
 		var c: Vector2i = _queue.pop_front()
-		if not cells.has(c) and _mode(c, _last) != "":
-			_build(c)
+		var mode := _mode(c, _last)
+		if not cells.has(c) and mode != "":
+			var job := {"cell": c, "mode": mode, "result": {}}
+			job.task = WorkerThreadPool.add_task(func() -> void: job.result = _compute(c, mode))
+			_job = job
+	elif not _job.is_empty() and WorkerThreadPool.is_task_completed(_job.task):
+		WorkerThreadPool.wait_for_task_completion(_job.task)
+		var c: Vector2i = _job.cell
+		if not cells.has(c) and _mode(c, _last) == _job.mode:
+			_apply(c, _job.mode, _job.result)
+		elif not cells.has(c) and _mode(c, _last) != "":
+			_queue.push_front(c)   # the focus moved on meanwhile
+		_job = {}
+
+
+func _exit_tree() -> void:
+	_finish_job()
+
+
+## Waits for the worker's job, if any, and drops it.
+func _finish_job() -> void:
+	if not _job.is_empty():
+		WorkerThreadPool.wait_for_task_completion(_job.task)
+		if not cells.has(_job.cell):
+			_queue.push_front(_job.cell)
+		_job = {}
 
 
 ## Fills the cells near `at` at once (first frame, tests); the rest are
 ## queued and built one a frame, so loading the map does not wait on them.
 func build_all_now(at: Vector3, now_reach := 300.0) -> void:
+	_finish_job()
 	_last = at
 	_refresh(at)
 	while not _queue.is_empty() and _cell_distance(_queue[0], at) <= now_reach:
@@ -349,18 +386,18 @@ func _refresh(p: Vector3) -> void:
 	_queue = want
 
 
+## Builds cell c now, on this thread.
 func _build(c: Vector2i) -> void:
 	var mode := _mode(c, _last)
-	var node := Node3D.new()
-	node.name = "Trees_%d_%d" % [c.x, c.y]
+	_apply(c, mode, _compute(c, mode))
+
+
+## Where cell c's trees stand when drawn as `mode`: {per: kind -> Array
+## (per variant) of Transform3D, spots: every trunk's base}. Reads the
+## terrain and the forest's rules only, so it runs on a worker thread.
+func _compute(c: Vector2i, mode: String) -> Dictionary:
 	var origin := _origin(c)
 	var centre := Vector3(origin.x + CELL * 0.5, 0.0, origin.y + CELL * 0.5)
-	node.position = centre
-	var near := mode == "near"
-	node.set_meta("near", near)
-	node.set_meta("mode", mode)
-	add_child(node)
-	cells[c] = node
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector3i(c.x, c.y, terrain.seed + 5))
 	var per := {}               ## kind -> Array (per variant) of Transform3D
@@ -386,15 +423,32 @@ func _build(c: Vector2i) -> void:
 			found += 1
 	if RojanForest.touches(origin, CELL):
 		RojanStand.fill(self, rng, origin, centre, mode, per, spots)
+	return {"per": per, "spots": spots}
+
+
+## Puts cell c's trees (from _compute) in the scene: a MultiMesh a kind
+## and variant (one for a far cell), solid trunks near by.
+func _apply(c: Vector2i, mode: String, data: Dictionary) -> void:
+	var per: Dictionary = data.per
+	var spots: PackedVector3Array = data.spots
+	var node := Node3D.new()
+	node.name = "Trees_%d_%d" % [c.x, c.y]
+	var origin := _origin(c)
+	node.position = Vector3(origin.x + CELL * 0.5, 0.0, origin.y + CELL * 0.5)
+	var near := mode == "near"
+	node.set_meta("near", near)
+	node.set_meta("mode", mode)
+	add_child(node)
+	cells[c] = node
 	var body: StaticBody3D = null
+	if mode == "far":
+		var batch := RojanForest.far_batch(per, far_reach + 80.0)
+		if batch != null:
+			node.add_child(batch)
+		node.set_meta("spots", spots)
+		return
 	for kind: String in per:
 		var lists: Array = per[kind]
-		if mode == "far":
-			# one far crown for every variant: one batch a kind
-			var all: Array = []
-			for l: Array in lists:
-				all.append_array(l)
-			lists = [all]
 		for v in lists.size():
 			var list: Array = lists[v]
 			if list.is_empty():
@@ -402,37 +456,45 @@ func _build(c: Vector2i) -> void:
 			if near and kind != "bush":
 				if body == null:
 					body = StaticBody3D.new()
-					node.add_child(body)
+				# a shape owner a trunk on the one body and shared cylinders,
+				# no node a trunk: a node and a shape each took 0.1 s for a
+				# forest cell
 				for xf: Transform3D in list:
-					var cs := CollisionShape3D.new()
-					var shape := CylinderShape3D.new()
-					shape.radius = 0.3 * xf.basis.get_scale().x
-					shape.height = 3.0
-					cs.shape = shape
-					cs.position = xf.origin + Vector3(0, 1.5, 0)
-					body.add_child(cs)
+					var own := body.create_shape_owner(body)
+					body.shape_owner_add_shape(own, trunk_shape(xf.basis.get_scale().x))
+					body.shape_owner_set_transform(own, Transform3D(Basis.IDENTITY, xf.origin + Vector3(0, 1.5, 0)))
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = far_meshes[kind] if mode == "far" else meshes[kind][v]
+			mm.mesh = meshes[kind][v]
 			mm.instance_count = list.size()
 			for i in list.size():
 				mm.set_instance_transform(i, list[i])
 			var mi := MultiMeshInstance3D.new()
 			mi.name = "%s_%d" % [kind, v]
 			mi.multimesh = mm
-			if mode == "far":
-				mi.visibility_range_end = far_reach + 80.0
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			else:
-				mi.visibility_range_end = reach + 80.0
-				# the stand's trees cast shadows only near by (a closed stand
-				# doubles its cost in the shadow pass); bushes never do
-				var shade := near or (_cell_distance(c, _last) < 260.0 and kind in ["oak", "poplar"] and not RojanForest.touches(origin, CELL))
-				if kind == "bush":
-					shade = false
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = reach + 80.0
+			# the stand's trees cast shadows only near by (a closed stand
+			# doubles its cost in the shadow pass); bushes never do
+			var shade := near or (_cell_distance(c, _last) < 260.0 and kind in ["oak", "poplar"] and not RojanForest.touches(origin, CELL))
+			if kind == "bush":
+				shade = false
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(mi)
+	if body != null:
+		node.add_child(body)   # after its shapes: one build of the body, not one a trunk
 	node.set_meta("spots", spots)
+
+
+## A trunk's collider for a tree at `scale`: one shared cylinder per
+## 5 cm of radius.
+static func trunk_shape(scale: float) -> CylinderShape3D:
+	var k := int(round(scale * 6.0))
+	if not _trunks.has(k):
+		var shape := CylinderShape3D.new()
+		shape.radius = 0.3 * k / 6.0
+		shape.height = 3.0
+		_trunks[k] = shape
+	return _trunks[k]
 
 
 ## Whether a tree may stand at p at all: on the map, off the roads, the

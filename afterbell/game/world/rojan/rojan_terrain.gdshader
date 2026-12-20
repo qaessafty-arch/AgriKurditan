@@ -30,6 +30,10 @@ uniform sampler2D forest_mask : filter_linear;
 uniform sampler2D litter_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 // spring flowers in the meadow, 0..1 (the season's bloom)
 uniform float bloom = 0.0;
+// past this distance (m) the stands' trees are out of reach (RojanTrees'
+// far crowns end): the ground under a stand takes the canopy's colour, so a
+// distant wood reads as a wood, not as bare brown ground
+uniform float canopy_from = 1000.0;
 uniform float map_size = 4096.0;
 uniform float tile = 0.25;          // texture repeats per metre, near
 uniform float snow_line = 820.0;
@@ -107,6 +111,10 @@ void fragment() {
 	float w_lit = smoothstep(0.25, 0.75, fm.r + (n2 - 0.5) * 0.35);
 	alb = mix(alb, layer(litter_alb, uv * 1.3, far, vfar) * mix(0.85, 0.7, dormant), w_lit);
 	alb *= mix(1.0, 0.8, smoothstep(0.5, 1.0, fm.r));
+	vec3 canopy = vec3(0.1, 0.15, 0.06) * (0.8 + n2 * 0.4);
+	canopy = mix(canopy, canopy * vec3(1.35, 1.1, 0.7), dryness * 0.5);
+	float w_can = smoothstep(canopy_from - 150.0, canopy_from, dist) * smoothstep(0.35, 0.8, fm.r + (n2 - 0.5) * 0.3) * (1.0 - dormant);
+	alb = mix(alb, canopy, w_can);
 	// the meadow: lusher grass; in spring, seen from afar, a faint purple
 	// cast where its tall grass flowers (the flowers themselves are the
 	// grass tips, RojanMeadow; dots on the ground read as squares up close)
