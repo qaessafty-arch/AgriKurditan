@@ -321,6 +321,18 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## Forest spread (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 600 tests, 0 failed (386.3 s), on the final code. An earlier run (599 tests, before B13 was fixed) also passed but took 614 s, which is how B13 was found |
+| Forest tests (`test_zz_rojan_forest`) | 9 tests, 0 failed. New: forest cells stream in with no frame held over 150 ms (284 ms without the fix, B13); stands spread over all four quarters of the map (at least 20), off the roads' middle and every place, every place itself in the open; the plan is the same when made again; between 12% and 45% of the map is closed forest. Changed: a far cell is one batch tinted per crown; the ground mask marks every stand |
+| Rojan co-op smoke | host and client: 0 failed (twice: before and after B13's fix) |
+| Story co-op smoke | host and client: 0 failed (twice) |
+| Visual check | screenshots in this container only |
+
+Not run: any phone, any PC.
+
 ## Forest slice (2026-12-20)
 
 | Run | Result |

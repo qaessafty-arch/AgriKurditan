@@ -191,6 +191,57 @@ texture).
 budgets in every view, as it was before the slice.** The stand adds about
 36–53 draw calls and up to 0.45M primitives on medium.
 
+## Forest spread: stands across the whole map (2026-12-20)
+
+Container only (llvmpipe), not a phone or a PC. Medium and high only (the
+presets players use most), same views and settings as the slice, plus
+one new view:
+
+- crossing: 8 m above the river crossing (120, 200), looking north-east
+  up the valley side with new stands
+
+"Before" for edge, inside, base and air is the slice's "after" run above
+(the code merged as PR #43, unchanged on `main`); "before" for crossing
+was measured on `main` (cd59cb7) in this run.
+
+| View | Preset | Draw calls before | after | Primitives before | after |
+|---|---|---|---|---|---|
+| edge | medium | 483 | 475 | 1.58M | 1.59M |
+| edge | high | 628 | 623 | 1.94M | 1.94M |
+| inside | medium | 352 | 351 | 1.62M | 1.62M |
+| inside | high | 474 | 471 | 1.85M | 1.89M |
+| base | medium | 467 | 453 | 1.11M | 1.13M |
+| base | high | 577 | 571 | 1.43M | 1.45M |
+| air | medium | 302 | 287 | 0.73M | 0.73M |
+| air | high | 414 | 426 | 1.00M | 1.02M |
+| crossing | medium | 476 | 480 | 1.14M | 1.16M |
+| crossing | high | 571 | 585 | 1.38M | 1.54M |
+
+The forest now covers about 28% of the map, yet draw calls hardly move:
+a far forest cell is now one batch (one crown card set for every kind,
+sized and tinted per instance) instead of one batch per kind. Primitives
+grow most on high, where more far crowns are in reach (crossing +0.16M).
+
+Map load (medium, start view, `--perf` in the screenshot tool, one run
+each): the terrain step grows from 1.87 s to 2.08 s (the forest mask over
+38 stands; it was 0.8 s at 8 m a pixel, so it is now 16 m a pixel), the
+tree step from 0.57 s to 0.78 s. The totals of these runs (5.45 s before,
+5.09 s after) move more with other steps' noise than with the forest.
+
+Streaming (B13): a forest cell took 0.25-0.4 s to plant and 0.1 s for its
+trunk colliders, on the main thread. It is planted on a worker thread now
+and put in the scene in 1-3 ms (near cell 3 ms, full 1 ms, far 3 ms, timed
+in a test here). Draw calls and primitives do not change with this.
+
+Past the far crowns' reach (1.1 km on medium) the woods are drawn by the
+ground alone: the terrain shader gives the ground under a stand the
+canopy's colour there. It costs no draw calls or primitives (a few more
+shader instructions on the ground; the measurements above were taken
+before it was added).
+
+**Medium stays over the 300 draw call and 500k primitive planning budgets,
+as it was before.**
+
 ## Test timing (a CPU figure, not a frame time)
 
 The full suite takes about 110 s on a fixed frame time and about 420 s on

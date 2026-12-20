@@ -124,5 +124,16 @@ Not done or short of the brief:
 - Short grass still grows under the canopy.
 - Medium stays over its draw call and primitive budgets (as before).
 - No new sound for the forest; no light shafts (Mobile renderer).
-- One stand and one meadow; the rest of the map is unchanged.
+- One stand and one meadow; the rest of the map is unchanged. (Since
+  done: see "Spread" below.)
+
+Spread (owner: "spread the forest across the rest of the map"; branch
+`claude/kind-hamilton-vx3g1w-forest-spread`): `RojanForest.plan()` puts
+38 stands and 7 meadows over the map from its seed, about 28% of it,
+on valley sides in the oak belt, clear of the river, roads and places.
+Far forest cells became one batch each, so the views measured cost
+about the same as with one stand; past the far crowns' reach the ground
+under a stand takes the canopy's colour. **TESTED, not VERIFIED.** The points
+above about the look, the flowers, the grass under the canopy, the budget
+and sound still stand.
 

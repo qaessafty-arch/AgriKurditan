@@ -5,6 +5,15 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **Forest across the map**. The slice's closed Zagros
+  woodland now grows on valley sides all over Rojan: 38 stands (the
+  slice's first) and 7 flowering meadows, about 28% of the map, placed
+  from the map's seed clear of the river, the roads' middle and every
+  place. Stands close together join into larger woods; past the trees'
+  reach the ground under a wood takes the canopy's colour, so woods far
+  off still read as woods. Far woods draw
+  as one batch a cell, so the cost in view hardly changes
+  (`docs/PERFORMANCE_REPORT.md`, "Forest spread").
 - 2026-12-20: **Forest slice**. A closed stand of Zagros woodland on the
   valley side north-west of the Peshmerga base: oak, maple higher up
   (red in autumn), walnut low down, wild pear and young trees at its
