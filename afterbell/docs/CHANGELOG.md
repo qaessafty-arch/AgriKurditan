@@ -5,6 +5,15 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **S7: quality and performance**. The Rojan map loads in
+  about 4 s instead of 8.1 s in this container: the meshes it needs load
+  on worker threads while the terrain is built. Rojan's textures are
+  compressed for the graphics card with mipmaps, which cuts video memory
+  from about 921 MB to about 280 MB, the Android pack from 402 MB to
+  300 MB, and the shimmer on distant ground. The base fence and the
+  power-line poles draw as one batch each, so the view at the start costs
+  982 draw calls on medium instead of 1,398. Medium is still over its
+  300-draw budget. Not measured on a phone or PC.
 - 2026-12-20: **S6: life and detail**. On Rojan the player leaves prints
   in snow (above the snow line, and in winter storms) and in mud (on the
   river banks and in the rain), and kicks up dust on dry summer ground.

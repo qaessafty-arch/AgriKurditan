@@ -138,6 +138,20 @@ the slice from the first day.
 
 ## 5. Progress
 
+- **S7, quality and performance: TESTED, not VERIFIED.** Measured in this
+  container only (software renderer), not on a phone or PC; numbers in
+  `docs/PERFORMANCE_REPORT.md`. The map load fell from 8.1 s to about
+  4 s: `RojanPreload` requests the settlements', scatter's and animals'
+  meshes on worker threads at the start, and each step collects them when
+  it needs them (B9). Rojan's 212 textures import VRAM-compressed with
+  mipmaps (F10): video memory about 921 MB to about 280 MB, the Android
+  pack 402 MB to 300 MB. The base fence and the power-line poles draw as
+  one MultiMesh each: the start view costs 982 draw calls on medium,
+  from 1,398. The village and citadel views did not change (567 and 473
+  on medium). Not done: **medium is still over the 300 draw call budget
+  in every view**; no frame times, no phone or PC measurement, no APK
+  size target (the owner's to set), the lamp cost on a phone (B10).
+
 - **S6, life and detail: TESTED, not VERIFIED.** `RojanGround` says what
   the ground underfoot is: snow above the snow line and in winter storms,
   mud on the river banks and in the rain, dust on dry summer ground, hard
