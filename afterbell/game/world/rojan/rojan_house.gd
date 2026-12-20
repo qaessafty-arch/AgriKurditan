@@ -89,6 +89,7 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	var door_x := rng.randf_range(-hw + 1.2, hw - 1.2 - door_w) if w > 3.6 else -door_w * 0.5
 	var ch := h if not ruin else h * 0.55    # collision height
 	var solids: Array = []                   # [centre, size] per collision box
+	var stair := Vector3.INF                 # the stair's top tread, if the house has one
 	# back and sides
 	_wall_run(b, wall_key, Vector3(-hw, 0, -hd), Vector3(hw, 0, -hd), bottom, h, ruin, rng)
 	_wall_run(b, wall_key, Vector3(-hw + WALL * 0.5, 0, -hd + WALL), Vector3(-hw + WALL * 0.5, 0, hd - WALL), bottom, h, ruin, rng, true)
@@ -133,6 +134,12 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 			px = rng.randf_range(-hw + 1.2, hw - 1.2)
 			_partition(b, wall_key, px, w, d, bottom, h, solids)
 		_fittings(b, rng, w, d, h, door_x, door_w, two, solids)
+		# an outside stair to the roof, on a seed of its own so the rest of the
+		# house is the same with or without it
+		var srng := RandomNumberGenerator.new()
+		srng.seed = seed_value * 31 + 7
+		if kind != "block" and srng.randf() < 0.5:
+			stair = _stair(b, hw, hd, h, solids)
 	if ruin:
 		# fallen stones round a ruin
 		for i in rng.randi_range(5, 10):
@@ -158,6 +165,8 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 		root.set_meta("partition", Vector3(px, 0.0, 0.0))
 	if yard:
 		root.set_meta("gate", gate)
+	if stair != Vector3.INF:
+		root.set_meta("stair", stair)
 	# collision: the outline of the walls, the doorways open
 	var body := StaticBody3D.new()
 	body.name = "Body"
@@ -237,6 +246,32 @@ static func _door(b: _Builder, door_x: float, door_w: float, door_h: float, hd: 
 	var leaf := door_w * 0.85
 	b.box("wood", Vector3(door_x + 0.05, (door_h - 0.1) * 0.5, hd - WALL - leaf * 0.5),
 		Vector3(0.06, door_h - 0.1, leaf))
+
+
+const STAIR_RISE := 0.22    ## a tread's rise: low enough for a player to climb
+const STAIR_RUN := 0.3
+const STAIR_W := 0.9
+
+
+## An outside stair up the left side of the house to the roof. Each tread is a
+## stone block as high as its step, so the flight is solid and climbable. It
+## climbs towards the back, from the front, and stands on the outside of the
+## wall, so it only goes on a house deep enough for it. Returns the top
+## tread's position (height at the roof), or Vector3.INF if there is no stair.
+static func _stair(b: _Builder, hw: float, hd: float, h: float, solids: Array) -> Vector3:
+	var top_h := h + 0.35                       # the roof's surface
+	var n := int(ceil(top_h / STAIR_RISE))
+	var length := n * STAIR_RUN
+	if length > 2.0 * hd - 1.0:
+		return Vector3.INF
+	var x := -hw - STAIR_W * 0.5
+	var z_top := -hd + 0.6
+	for i in n:
+		var y := (i + 1) * STAIR_RISE
+		var z := z_top + (n - 1 - i) * STAIR_RUN
+		b.box("stone", Vector3(x, y * 0.5, z), Vector3(STAIR_W, y, STAIR_RUN))
+		solids.append([Vector3(x, y * 0.5, z), Vector3(STAIR_W, y, STAIR_RUN)])
+	return Vector3(x, n * STAIR_RISE, z_top)
 
 
 ## The partition between two rooms (two_room): a wall across the house at

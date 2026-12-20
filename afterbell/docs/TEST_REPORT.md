@@ -321,6 +321,19 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## Rojan roof stairs (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 557 tests, 0 failed (457 s) |
+| New tests (`test_zz_rojan_stairs`) | 3 tests, 0 failed |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`) | host and client: 0 failed |
+| Story co-op smoke (`tools/net_smoke.sh`) | one run: 1 failed on each side ("our throw flies on the host and comes back to us", 1.6 m); then two reruns: 0 failed each time |
+
+The one failing story-smoke check is a throw sync check, not a house. It
+did not repeat in two reruns, so it is recorded as a flake, not fixed. The
+cause is not traced yet.
+
 ## Rojan houses, authentic look, first pass (2026-12-20)
 
 | Run | Result |
