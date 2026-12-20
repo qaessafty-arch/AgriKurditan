@@ -119,13 +119,17 @@ static func mask(metres := 8.0) -> ImageTexture:
 	var n := int(RojanTerrain.SIZE / metres)
 	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
 	var lo := Vector2.ONE * RojanTerrain.HALF
-	for py in n:
-		for px in n:
-			var origin := Vector2(px, py) * metres - lo
-			if not (touches(origin, metres) or touches_meadow(origin, metres)):
-				continue
-			var w := Vector2(px + 0.5, py + 0.5) * metres - lo
-			img.set_pixel(px, py, Color(weight(w), meadow(w), 0.0))
+	# only the squares round each stand and meadow (a ragged edge reaches
+	# at most 1.3 times the radius out)
+	for s: Array in STANDS + MEADOWS:
+		var c: Vector2 = s[0]
+		var r := float(s[1]) * 1.3 + metres
+		var a := ((c - Vector2.ONE * r + lo) / metres).floor()
+		var b := ((c + Vector2.ONE * r + lo) / metres).ceil()
+		for py in range(maxi(0, int(a.y)), mini(n, int(b.y))):
+			for px in range(maxi(0, int(a.x)), mini(n, int(b.x))):
+				var w := Vector2(px + 0.5, py + 0.5) * metres - lo
+				img.set_pixel(px, py, Color(weight(w), meadow(w), 0.0))
 	return ImageTexture.create_from_image(img)
 
 

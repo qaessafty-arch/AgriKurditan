@@ -87,6 +87,9 @@ var reach := RADIUS
 ## forest_full; past it, out to far_reach, their trees are far crowns (one
 ## card set a tree): a closed stand in full is too many triangles.
 var forest_full := 300.0
+## shapes per forest species: the mix of species gives the variety, and
+## each shape is a draw call a cell
+var forest_variants := 1
 var far_reach := 0.0
 var meshes := {}                ## kind -> Array[Mesh]
 var far_meshes := {}            ## kind -> Mesh (far forest cells)
@@ -106,6 +109,7 @@ func setup(t: RojanTerrain) -> RojanTrees:
 	variants = int(Settings.quality_value(1, 2, VARIANTS, VARIANTS))
 	reach = Settings.quality_value(440.0, 540.0, RADIUS, RADIUS)
 	forest_full = Settings.quality_value(150.0, 220.0, 320.0, 420.0)
+	forest_variants = int(Settings.quality_value(1, 1, 2, VARIANTS))
 	far_reach = Settings.quality_value(440.0, 1100.0, 1500.0, 1900.0)
 	_noise.seed = t.seed + 11
 	_noise.frequency = 1.0 / 420.0
@@ -381,7 +385,7 @@ func _build(c: Vector2i) -> void:
 			spots.append(Vector3(p.x, h - 0.15, p.y))
 			found += 1
 	if RojanForest.touches(origin, CELL):
-		_forest(rng, origin, centre, mode, per, spots)
+		RojanStand.fill(self, rng, origin, centre, mode, per, spots)
 	var body: StaticBody3D = null
 	for kind: String in per:
 		var lists: Array = per[kind]
@@ -421,7 +425,12 @@ func _build(c: Vector2i) -> void:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
 				mi.visibility_range_end = reach + 80.0
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near or _cell_distance(c, _last) < 260.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				# the stand's trees cast shadows only near by (a closed stand
+				# doubles its cost in the shadow pass); bushes never do
+				var shade := near or (_cell_distance(c, _last) < 260.0 and kind in ["oak", "poplar"] and not RojanForest.touches(origin, CELL))
+				if kind == "bush":
+					shade = false
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(mi)
 	node.set_meta("spots", spots)
 
@@ -442,84 +451,11 @@ func _plant(per: Dictionary, kind: String, v: int, xf: Transform3D) -> void:
 	(per[kind][v] as Array).append(xf)
 
 
-## The closed stand (RojanForest) in this cell: one candidate tree per
-## SQUARE-metre square of the map, at a spot and with a priority from the
-## square's own hash; a living candidate (the stand's weight and the
-## density let it, the ground fits) is kept unless a living neighbour
-## within SPACING has a higher priority. That depends on the squares only,
-## not on the cell, so trunks keep SPACING apart across cell borders too,
-## and a far crown stands where the full tree will. Bushes go beneath;
-## far cells leave out saplings and bushes.
-func _forest(rng: RandomNumberGenerator, origin: Vector2, centre: Vector3, mode: String, per: Dictionary, spots: PackedVector3Array) -> void:
-	var cand := {}
-	var n := int(CELL / SQUARE)
-	var g0 := Vector2i(floori(origin.x / SQUARE), floori(origin.y / SQUARE))
-	var found := 0
-	for gx in n:
-		for gz in n:
-			var g := g0 + Vector2i(gx, gz)
-			var me: Array = _candidate(cand, g)
-			if me.is_empty() or found >= FOREST_CAP:
-				continue
-			var beaten := false
-			for dx in range(-2, 3):
-				for dz in range(-2, 3):
-					if (dx != 0 or dz != 0) and not beaten:
-						var o: Array = _candidate(cand, g + Vector2i(dx, dz))
-						beaten = not o.is_empty() and float(o[1]) > float(me[1]) and (o[0] as Vector2).distance_to(me[0]) < SPACING
-			if beaten:
-				continue
-			found += 1
-			var p: Vector2 = me[0]
-			var h := terrain.height(p.x, p.y)
-			var kind := RojanForest.species(RojanForest.weight(p), h, terrain.river_distance(p), float(me[2]))
-			var at := Vector3(p.x, h - 0.15, p.y)
-			spots.append(at)
-			if mode == "far" and kind == "sapling":
-				continue
-			var xf := Transform3D(Basis(Vector3.UP, float(me[3])).scaled(Vector3.ONE * float(me[4])), at - centre)
-			_plant(per, kind, int(me[5]) % variants, xf)
-	if mode == "far":
-		return
-	for t in int(BUSH_TRIES * density):
-		var p := origin + Vector2(rng.randf(), rng.randf()) * CELL
-		var roll := rng.randf()
-		var v := rng.randi() % variants
-		var sc := rng.randf_range(0.8, 1.5)
-		var yaw := rng.randf() * TAU
-		if roll > RojanForest.weight(p) * 0.9 or not _open(p):
-			continue
-		var h := terrain.height(p.x, p.y)
-		if not RojanForest.ground_fits(1.0 - terrain.normal(p.x, p.y, 3.0).y, h, terrain.river_distance(p)):
-			continue
-		_plant(per, "bush", v, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), Vector3(p.x, h - 0.1, p.y) - centre))
-
-
 func _kept_clear(p: Vector2) -> bool:
 	for k: Array in keep_clear:
 		if p.distance_to(k[0]) < float(k[1]) + 3.0:
 			return true
 	return false
-
-
-## Square g's living candidate as [spot, priority, species roll, yaw,
-## scale, variant], or [] when it holds no tree. Cached in `cache`.
-func _candidate(cache: Dictionary, g: Vector2i) -> Array:
-	if cache.has(g):
-		return cache[g]
-	var out: Array = []
-	var hs := hash(Vector3i(g.x, g.y, terrain.seed + 23))
-	var r := RandomNumberGenerator.new()
-	r.seed = hs
-	var p := (Vector2(g) + Vector2(r.randf(), r.randf())) * SQUARE
-	var roll := r.randf()
-	var w := RojanForest.weight(p)
-	if roll < w * minf(1.25 * density, 1.0) and _open(p):
-		var h := terrain.height(p.x, p.y)
-		if RojanForest.ground_fits(1.0 - terrain.normal(p.x, p.y, 3.0).y, h, terrain.river_distance(p)):
-			out = [p, r.randf(), r.randf(), r.randf() * TAU, r.randf_range(0.95, 1.4), r.randi()]
-	cache[g] = out
-	return out
 
 
 ## Every tree's base within `r` of p (tests).
