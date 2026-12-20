@@ -5,6 +5,10 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **S5: trees**. Open oak woodland on Rojan's valley sides
+  (below 520 m) and poplars along the river, built in code (the tree
+  scans on Poly Haven are 150k to 17M triangles each). The leaves turn
+  gold in autumn and fall in winter, and the crowns sway in the wind.
 - 2026-12-20: **S4: the hill citadel**. A walled citadel on the hilltop
   above the Old Village: curtain walls with battlements between seven
   round towers, a gate looking down at the village, a stair up to the
