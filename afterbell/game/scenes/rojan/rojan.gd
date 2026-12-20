@@ -50,6 +50,18 @@ var base_props: Node3D
 var side := ""
 var pause_menu: PauseMenu
 var _sun: DirectionalLight3D
+var _env: Environment
+var _rain: GPUParticles3D
+## Time of day and weather (S1): the host advances the clock, everyone reads
+## it, and the weather follows from it (WorldSky). The sun's direction stays
+## the photographed one; the clock changes its strength and colour.
+const CLOCK_SEED := 7
+const SUN_BASE := 1.25
+const AMBIENT_BASE := 0.85
+var weather_override := ""       # screenshots and tests
+var _weather := ""
+var _applied_h := -1.0
+var _phase := ""
 var _shot_camera: Camera3D       # screenshots: the streamers follow it
 var forces: RojanForces
 var wildlife: RojanWildlife
@@ -198,9 +210,19 @@ func _exit_tree() -> void:
 		Events.pause_requested.disconnect(_toggle_pause)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	# the host keeps the clock; a client has it from the host's messages
+	if not Net.active() or Net.is_host():
+		var t := WorldClock.advance(float(Campaign.world.hour), int(Campaign.world.day), delta)
+		Campaign.world.hour = t.hour
+		Campaign.world.day = t.day
+	_apply_time()
 	if player == null:
 		return
+	# rain falls round whatever camera is looking (the player's, a car's, a shot's)
+	var cam := get_viewport().get_camera_3d()
+	if _rain and cam:
+		_rain.global_position = cam.global_position + Vector3.UP * 8.0
 	# the streamers follow whatever the player moves in
 	var mover: Node3D = player.vehicle if player.vehicle else player
 	chunks.focus = _shot_camera if _shot_camera else mover
@@ -236,6 +258,52 @@ static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 	return m
 
 
+## Rain: the shared streaks (WorldSky.make_rain), on only in rain or storm.
+func _make_rain() -> void:
+	_rain = WorldSky.make_rain()
+	add_child(_rain)
+
+
+## The clock's light on the map: the sun's strength and colour, the ambient
+## light, the exposure, the fog and the rain. Applied only when the hour or
+## the weather changes.
+func _apply_time() -> void:
+	if _env == null or _sun == null:
+		return
+	var h := float(Campaign.world.hour)
+	var w := WorldSky.weather_for(int(Campaign.world.day), h, CLOCK_SEED, false, weather_override)
+	if w == _weather and absf(h - _applied_h) < 0.01:
+		return
+	var was := _phase
+	_applied_h = h
+	_weather = w
+	var sun := WorldClock.sun(h)
+	var k := clampf(float(sun.ambient), 0.0, 1.0)
+	var rainy := WorldSky.is_rainy(w)
+	_sun.light_color = sun.color
+	_sun.light_energy = float(sun.energy) * WorldSky.sun_scale(w) * SUN_BASE / 1.5
+	_sun.shadow_opacity = WorldSky.shadow_opacity(w)
+	_env.ambient_light_energy = AMBIENT_BASE * lerpf(0.2, 1.0, k) * (1.3 if rainy else 1.0)
+	_env.tonemap_exposure = lerpf(0.6, 1.0, k)
+	_env.background_energy_multiplier = lerpf(0.25, 1.0, k)
+	var fog := Color(0.7, 0.75, 0.82)
+	fog = fog.lerp(Color(0.06, 0.08, 0.14), 1.0 - k)
+	if w != "clear":
+		fog = fog.lerp(Color(0.55, 0.58, 0.62) * lerpf(0.2, 1.0, k), 0.45)
+	_env.fog_light_color = fog
+	_env.fog_sky_affect = WorldSky.sky_cover(w, k)
+	_env.fog_height = Weather.FOG_HEIGHT
+	_env.fog_height_density = Weather.height_fog(h, w)
+	_rain.emitting = rainy
+	_rain.amount_ratio = WorldSky.rain_amount(w)
+	(_rain.process_material as ParticleProcessMaterial).gravity = WorldSky.rain_gravity(w)
+	var ph := WorldClock.phase(h)
+	if ph != _phase:
+		if _phase != "" and hud and was != "":
+			hud.toast({"night": "Night falls", "dawn": "Dawn", "day": "Morning", "dusk": "Dusk"}[ph], 2.0)
+		_phase = ph
+
+
 func _make_sky() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -257,9 +325,11 @@ func _make_sky() -> void:
 	env.fog_light_color = Color(0.7, 0.75, 0.82)
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 0.92
+	_env = env
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	_make_rain()
 	_sun = DirectionalLight3D.new()
 	_sun.name = "Sun"
 	# shine from where the sun is in the sky photo
@@ -396,6 +466,11 @@ func _toggle_pause() -> void:
 #   --soldier=N  --side_view  --scope  --animal=species[,n]
 
 func shot_setup(args: Dictionary) -> void:
+	if args.has("hour"):
+		Campaign.world.hour = clampf(float(args.hour), 0.0, 23.99)
+	if args.has("weather"):
+		weather_override = str(args.weather)
+	_applied_h = -1.0
 	var p := Vector2(player.global_position.x, player.global_position.z)
 	if args.has("place"):
 		var c: Vector2 = RojanTerrain.PLACES[str(args.place)].at

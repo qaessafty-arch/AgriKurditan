@@ -5,6 +5,11 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **S1: shared time and weather (WorldSky)**. Regions and Rojan
+  read the weather, sun, shadows, sky and rain from one class. Rojan gets a
+  host-owned clock with day and night, cloud, rain and storm, the same on
+  every machine in co-op. Regions look the same as before.
+
 - 2026-12-20: **Rojan: outside stairs to the roof**. Houses at least 6 m deep
   (about half of them) get a flight of solid stone treads up the outside of
   their left wall to the roof. Tested with physics rays, not yet walked.

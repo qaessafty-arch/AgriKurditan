@@ -135,10 +135,14 @@ func my_team() -> StringName:
 	return RojanSoldier.TEAMS[Net.side_of(Net.my_id())]
 
 
-## The clock and weather are the host's own on this map; nothing to apply.
-func on_clock(_hour: float, _day: int, _weather: String, objective := "") -> void:
-	if panel and not Net.is_host():
-		panel.set_party_goal(objective)
+## The host's clock: a client takes its hour and day, and the weather follows
+## from them on this machine (WorldSky). The host's own clock is its own.
+func on_clock(hour: float, day: int, _weather: String, objective := "") -> void:
+	if not Net.is_host():
+		Campaign.world.hour = hour
+		Campaign.world.day = day
+		if panel:
+			panel.set_party_goal(objective)
 
 
 # --- shots ----------------------------------------------------------------

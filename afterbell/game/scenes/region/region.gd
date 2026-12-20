@@ -465,9 +465,7 @@ func _apply_time(force := false) -> void:
 	var sun := WorldClock.sun(h)
 	var night: bool = sun.night
 	var was := _weather
-	_weather = weather_override if weather_override != "" else WorldClock.weather_at(day(), h, int(data.seed))
-	if builder.snowy() and _weather in ["rain", "storm"]:
-		_weather = "snow"   # it does not rain on the Frostmarch
+	_weather = WorldSky.weather_for(day(), h, int(data.seed), builder.snowy(), weather_override)
 	var cloudy := _weather != "clear"
 	if force or was == "":
 		# Arriving in rain finds the ground already wet.
@@ -475,10 +473,10 @@ func _apply_time(force := false) -> void:
 		builder.set_wetness(Weather.wetness)
 	_sun.rotation_degrees = Vector3(-float(sun.elevation), 150.0 if not night else 320.0, 0)
 	_sun.light_color = sun.color
-	_sun.light_energy = float(sun.energy) * {"rain": 0.3, "storm": 0.18, "snow": 0.4, "cloudy": 0.55}.get(_weather, 1.0) * float(_base.sun_energy) / 1.5
+	_sun.light_energy = float(sun.energy) * WorldSky.sun_scale(_weather) * float(_base.sun_energy) / 1.5
 	var k := clampf(float(sun.ambient), 0.0, 1.0)
 	# Overcast light is soft: rain and cloud fade the sun's shadows.
-	_sun.shadow_opacity = {"rain": 0.35, "storm": 0.2, "snow": 0.45, "cloudy": 0.7}.get(_weather, 1.0)
+	_sun.shadow_opacity = WorldSky.shadow_opacity(_weather)
 	# night_floor: how much ambient light the region keeps at night (the
 	# Echo Realm glows faintly; Greece is dark)
 	_env.ambient_light_energy = float(_base.ambient) * lerpf(float(data.get("night_floor", 0.12)), 1.0, k) * (1.3 if _weather in ["rain", "storm"] else 1.0)
@@ -507,31 +505,18 @@ func _apply_time(force := false) -> void:
 		elif not want and _rain_audio.playing:
 			_rain_audio.stop()
 	if _sky:
-		var night_zen := Color(0.02, 0.03, 0.08)
-		var night_hor := Color(0.08, 0.1, 0.18)
-		var dusk := Color(0.95, 0.55, 0.35)
-		var hor := (_base.horizon as Color).lerp(dusk, 0.6 * (1.0 - smoothstep(0.0, 0.5, k))) if not night else night_hor
-		var zen := (_base.zenith as Color).lerp(night_zen, 1.0 - k)
-		if _weather == "storm":   # low, dark slate cloud
-			zen = zen.lerp(Color(0.24, 0.26, 0.3) * lerpf(0.15, 1.0, k), 0.85)
-			hor = hor.lerp(Color(0.4, 0.42, 0.45) * lerpf(0.15, 1.0, k), 0.75)
-		elif _weather == "rain":
-			zen = zen.lerp(Color(0.42, 0.45, 0.5) * lerpf(0.15, 1.0, k), 0.75)
-			hor = hor.lerp(Color(0.62, 0.64, 0.67) * lerpf(0.15, 1.0, k), 0.6)
-		elif _weather == "snow":   # a white-out: pale, flat sky
-			zen = zen.lerp(Color(0.62, 0.66, 0.72) * lerpf(0.15, 1.0, k), 0.7)
-			hor = hor.lerp(Color(0.84, 0.86, 0.9) * lerpf(0.15, 1.0, k), 0.7)
-		_sky.set_shader_parameter("zenith", zen)
-		_sky.set_shader_parameter("horizon", hor)
+		var zh := WorldSky.sky_colours(_base.zenith, _base.horizon, k, night, _weather)
+		_sky.set_shader_parameter("zenith", zh[0])
+		_sky.set_shader_parameter("horizon", zh[1])
 		_sky.set_shader_parameter("stars", 0.9 if night else 0.0)
 		_sky.set_shader_parameter("moon_size", 0.0008 if night else 0.0)
 		_sky.set_shader_parameter("cloud_cover", 1.0 if _weather in ["rain", "storm", "snow"] else clampf(float(_base.cloud) + (0.45 if cloudy else 0.0), 0.0, 1.0))
 	if _rain:
-		_rain.emitting = _weather in ["rain", "storm"]
-		_rain.amount_ratio = 1.0 if _weather == "storm" else 0.625
+		_rain.emitting = WorldSky.is_rainy(_weather)
+		_rain.amount_ratio = WorldSky.rain_amount(_weather)
 		var rpm := _rain.process_material as ParticleProcessMaterial
-		rpm.gravity = Vector3(7.0, -34, 5.2) if _weather == "storm" else Vector3(3.5, -30, 2.6)
-	var wind: float = {"rain": 2.2, "storm": Storm.WIND, "snow": 2.0, "clear": 0.8}.get(_weather, 1.3)
+		rpm.gravity = WorldSky.rain_gravity(_weather)
+	var wind: float = WorldSky.wind_for(_weather)
 	_set_storm(_weather == "storm")
 	if builder.snowy():
 		wind += 0.3   # the high, open island is always windy
@@ -653,31 +638,7 @@ func _set_storm(on: bool) -> void:
 
 
 func _make_rain() -> void:
-	var p := GPUParticles3D.new()
-	p.name = "Rain"
-	# 1.6x room so a storm can pour; ordinary rain uses 1/1.6 of it (as before)
-	p.amount = int(Settings.quality_value(480, 960, 1600))
-	p.lifetime = 1.0
-	p.visibility_aabb = AABB(Vector3(-20, -14, -20), Vector3(40, 30, 40))
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(18, 4, 18)
-	# Slanted with the wind that bends the trees (Foliage wind direction).
-	pm.direction = Vector3(0.22, -1.0, 0.16).normalized()
-	pm.spread = 4.0
-	pm.gravity = Vector3(3.5, -30, 2.6)
-	pm.initial_velocity_min = 14.0
-	pm.initial_velocity_max = 18.0
-	p.process_material = pm
-	var q := QuadMesh.new()
-	q.size = Vector2(0.03, 0.4)
-	var m := VFX.additive(Color(0.75, 0.82, 0.95), 1.2)
-	m.albedo_texture = VFX.soft_dot()
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-	q.material = m
-	p.draw_pass_1 = q
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	p.emitting = false
+	var p := WorldSky.make_rain()
 	add_child(p)
 	_rain = p
 	_rain_audio = AudioStreamPlayer.new()

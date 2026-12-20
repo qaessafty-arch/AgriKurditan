@@ -162,5 +162,19 @@ the slice from the first day.
   outside of their left wall to the roof. Each tread is solid and rises
   0.22 m. Tested with physics rays (top tread at roof height, solid, the
   flight solid under its middle). Not walked in play yet.
-- S1 (shared time and weather) and S2 (seasons): not started.
+- **S1, shared time and weather: TESTED, not VERIFIED.** One class,
+  `WorldSky` (`game/world/world_sky.gd`), holds the weather choice, the
+  sun's strength under each weather, the shadows, the sky colours, the
+  wind, the sky cover and the rain particles, for regions and Rojan alike.
+  Regions use it with their numbers unchanged. Rojan now has a clock: the
+  host advances it, clients take the host's hour and day (sent every 2 s)
+  and work the weather out from it, so every machine has the same weather.
+  Day and night change the sun's strength and colour, the ambient light,
+  the exposure and the fog; cloud, rain and storm dim the sun, soften the
+  shadows, grey the photo sky through the fog, and rain falls round the
+  camera. Limits: the sun's direction stays the photographed one (the sky
+  is a photo); a client's clock moves in 2 s steps; night is very dark and
+  may need tuning or a moon light (owner to judge); Rojan has no rain
+  sound yet (S6) and no snow (S2).
+- S2 (seasons): not started.
 
