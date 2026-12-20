@@ -15,6 +15,8 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F5 | Agents get read-only tools except the engineers that edit code; the Security Auditor, QA Engineer and Game Director never edit game code | Reviewers that can edit tend to "fix" instead of report |
 | F6 | `afterbell/.claude/settings.json` denies force-push, branch deletion and edits to the unrelated apps | Enforces the GitHub safety rules where Claude Code reads that file (sessions started in `afterbell/`); `CLAUDE.md` states the same rules for root-started sessions |
 | F7 | No new dependencies, addons or plugins were added | None was needed; the project uses its own test runner (D12) |
+| F8 | The owner merges, or Claude merges when the owner says so in the session | The owner said "keep merging yourself" on 2026-12-20; `CLAUDE.md` says the owner merges. Claude merges its own stage PRs after the tests and status checks pass, until the owner says otherwise |
+| F9 | The hill citadel (S4) is generic: built the way the region's stone forts are built, not a model of a real site, with no history claimed. Marked "awaiting cultural review" | The slice plan's cultural rule (`ROJAN_SLICE.md` §4) |
 
 ## Questions for the owner
 

@@ -42,6 +42,7 @@ var forces: RojanForces
 var buildings: Array[Node3D] = []    ## every house, hut and ruin
 var props: Array[Node3D] = []
 var fort: Node3D
+var citadel: Node3D                  ## the hill citadel's walls (S4)
 var towers: Array[Vector3] = []      ## the fort's tower tops (snipers stand there)
 var clear: Array = []                ## [Vector2 centre, radius] kept free of scatter
 var _meshes := {}
@@ -64,6 +65,7 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	_power_line()
 	for id in HAMLET_IDS:
 		_hamlet(id)
+	_citadel()
 	_landings()
 
 
@@ -128,6 +130,68 @@ func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float, 
 	hs.set_meta("plan", plan)
 	hs.set_meta("size", Vector3(w, d, h))
 	return hs
+
+
+## The hill citadel (S4): RojanCitadel's walls, towers and gate on the
+## levelled hilltop, the gate looking down at the Old Village; houses
+## inside round a yard, a larger house at the back; a stone path from the
+## gate down to the village square. Built last, on a seed of its own.
+func _citadel() -> void:
+	var id := "hill_citadel"
+	var c: Vector2 = RojanTerrain.PLACES[id].at
+	var village: Vector2 = RojanTerrain.PLACES.old_village.at
+	_rng.seed = hash(id)
+	var toward := (village - c).normalized()
+	var ct := RojanCitadel.build(toward, hash(id))
+	ct.position = Vector3(c.x, terrain.height(c.x, c.y), c.y)
+	add_child(ct)
+	citadel = ct
+	clear.append([c, RojanCitadel.RADIUS + RojanCitadel.TOWER_R + 2.0])
+	var first := buildings.size()
+	_well(c)
+	# the larger house at the back, facing the gate across the yard
+	var back := c - toward * 16.0
+	var hs := house("stone", back, RojanSettlements._face(back, c), 9.0, 6.5, 3.6, "two_room")
+	_house_life(hs, 9.0, 6.5)
+	# houses along the inside of the walls, their doors to the yard
+	var n := 0
+	for attempt in 80:
+		if n >= 6:
+			break
+		var a := toward.angle() + _rng.randf_range(0.7, TAU - 0.7)
+		var p := c + Vector2.from_angle(a) * _rng.randf_range(17.0, 19.5)
+		var w := _rng.randf_range(4.5, 6.0)
+		var d := _rng.randf_range(4.0, 5.0)
+		var free := true
+		for i in range(first, buildings.size()):
+			var o := buildings[i]
+			if Vector2(o.position.x, o.position.z).distance_to(p) < maxf(w, d) * 0.6 + 4.0:
+				free = false
+		if not free:
+			continue
+		var kind := "stone" if _rng.randf() < 0.7 else "plaster"
+		var h := house(kind, p, RojanSettlements._face(p, c), w, d, _rng.randf_range(2.7, 3.1), "hall")
+		if _rng.randf() < 0.6:
+			_house_life(h, w, d)
+		n += 1
+	_lay_paths(id, c, 3.0, first)
+	# the road down: stones from the gate to the edge of the village square
+	var gate3: Vector3 = ct.transform * (ct.get_meta("gate") as Vector3)
+	var paths := RojanPaths.new(terrain)
+	# a ramp from the gate down over the hill's bank, then the stones
+	var edge: Vector2 = c + toward * float(RojanTerrain.PLACES[id].radius)
+	paths.path(Vector2(gate3.x, gate3.z) + toward * 1.5, edge, hash([id, "gate"]))
+	var out := paths.ramp(edge, toward, 4.2, 0.36)
+	var skip: Array = []
+	for b in buildings:
+		var bs: Vector3 = b.get_meta("size", Vector3(4, 4, 3))
+		skip.append([Vector2(b.position.x, b.position.z), maxf(bs.x, bs.y) * 0.6])
+	paths.path(out, village + (out - village).normalized() * 11.0, hash([id, "road"]), skip)
+	var road := paths.finish()
+	if road:
+		road.set_meta("ramp_foot", out)
+		road.name = "Paths_citadel_road"
+		add_child(road)
 
 
 ## A landing with steps in front of every other lived-in house whose door

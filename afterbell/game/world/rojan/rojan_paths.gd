@@ -100,6 +100,53 @@ func landing(door: Vector2, face: float, sill: float, width: float) -> Vector2:
 	return at
 
 
+## A stone ramp along `dir` from `start` (x, z), `width` wide, falling
+## `grade` metres a metre: it begins where the ground first falls more
+## steeply than that, runs on an embankment over the bank, and ends where
+## the ground comes up to meet it; low side walls where it stands more than
+## a metre up. Returns its foot (x, z), or `start` when the ground is gentle
+## enough to walk all the way. Solid: it is walked on.
+func ramp(start: Vector2, dir: Vector2, width: float, grade: float) -> Vector2:
+	const SEG := 1.5
+	const LOOK := 120.0
+	# where the ground first falls faster than the ramp would
+	var xs := -1.0
+	var x := 0.0
+	while x < LOOK:
+		var p := start + dir * x
+		var q := start + dir * (x + 1.0)
+		if terrain.height(p.x, p.y) - terrain.height(q.x, q.y) > grade:
+			xs = x
+			break
+		x += 0.5
+	if xs < 0.0:
+		return start
+	var a := start + dir * xs
+	var top := terrain.height(a.x, a.y)
+	var yaw := Basis(Vector3.UP, -dir.angle())
+	var pitch := atan(grade)
+	var tilt := yaw * Basis(Vector3(0, 0, 1), -pitch)
+	var side := Vector2(-dir.y, dir.x)
+	for i in int(LOOK / SEG):
+		var x0 := i * SEG
+		var y0 := top - grade * x0
+		var y1 := top - grade * (x0 + SEG)
+		var m := a + dir * (x0 + SEG * 0.5)
+		var ym := (y0 + y1) * 0.5
+		var end := a + dir * (x0 + SEG)
+		var g := terrain.height(m.x, m.y)
+		_box(Transform3D(tilt, Vector3(m.x, ym - 0.15, m.y)), Vector3(SEG / cos(pitch) + 0.05, 0.3, width), true)
+		if y1 - 0.3 > g - 0.5:
+			_box(Transform3D(yaw, Vector3(m.x, (y1 - 0.3 + g - 0.5) * 0.5, m.y)), Vector3(SEG, y1 - 0.3 - g + 0.5, width), true)
+		if ym - g > 1.0:
+			for sv: float in [-1.0, 1.0]:
+				var w := m + side * sv * (width * 0.5 - 0.18)
+				_box(Transform3D(tilt, Vector3(w.x, ym + 0.4, w.y)), Vector3(SEG / cos(pitch) + 0.05, 0.8, 0.36), true)
+		if i > 0 and y1 <= terrain.height(end.x, end.y) + 0.05:
+			return end
+	return a + dir * LOOK
+
+
 ## The paths and landings as one node: a mesh and a static body. Null when
 ## nothing was laid.
 func finish() -> Node3D:

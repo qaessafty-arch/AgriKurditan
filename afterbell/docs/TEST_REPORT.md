@@ -321,6 +321,21 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## S4: the hill citadel (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 582 tests, 0 failed (419 s) |
+| New tests (`test_zz_rojan_citadel`) | 3 tests, 0 failed: the plan (seven towers on the ring, the gate toward the village, seeded), the gateway open and the walls solid, the stair climbing in steps of one rise to the wall-walk (physics rays), and in the map: above the village, houses inside the walls, a stone road down, the way down never steeper than 40 degrees (ramp or ground) |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`) | host and client: 0 failed |
+| Story co-op smoke (`tools/net_smoke.sh`) | first run: 1 failed on each side (the throw sync check again: "our throw flies on the host and comes back to us", 1.5 m); rerun: 0 failed |
+
+The throw-sync failure is the same flake as in the roof-stairs run; S4
+touches no story-mode code. Its cause is still not traced.
+The first way down crossed the hill's bank at 41 degrees; the stage's
+"gate with a ramp" now carries it on a stone embankment. Screenshots were
+looked at: the citadel from the valley, and from above inside the walls.
+
 ## S3 finish: paths, landings, rugs, lamps (2026-12-20)
 
 | Run | Result |

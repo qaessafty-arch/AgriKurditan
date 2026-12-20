@@ -42,6 +42,9 @@ const PLACES := {
 	"militia_stronghold": {"at": Vector2(1260, -1060), "radius": 85.0, "side": "militia", "name": "Varn Stronghold"},
 	"high_pass": {"at": Vector2(-60, -1480), "radius": 30.0, "side": "militia", "name": "The High Pass"},
 	"hunting_lodge": {"at": Vector2(980, 1040), "radius": 26.0, "side": "wild", "name": "Hunting Lodge"},
+	# the levelled top of the hill above the Old Village (S4): a site found
+	# by a probe for a crown of ground 30-40 m above the village
+	"hill_citadel": {"at": Vector2(-1290, -300), "radius": 36.0, "side": "peshmerga", "name": "The Hill Citadel"},
 	# hamlets: civilian villages, no soldiers. Sites found by a probe for
 	# flat dry ground off the roads and the river (see TEST_REPORT).
 	"west_terrace": {"at": Vector2(-1350, 350), "radius": 48.0, "side": "peshmerga", "name": "West Terrace Hamlet"},
