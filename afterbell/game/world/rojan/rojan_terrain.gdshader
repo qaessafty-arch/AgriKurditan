@@ -25,6 +25,11 @@ uniform sampler2D snow_alb : source_color, filter_linear_mipmap_anisotropic, rep
 uniform sampler2D road_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D road_nor : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D road_mask : filter_linear;
+// the forest slice (RojanForest.mask): R the stand, G the meadow
+uniform sampler2D forest_mask : filter_linear;
+uniform sampler2D litter_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+// spring flowers in the meadow, 0..1 (the season's bloom)
+uniform float bloom = 0.0;
 uniform float map_size = 4096.0;
 uniform float tile = 0.25;          // texture repeats per metre, near
 uniform float snow_line = 820.0;
@@ -95,6 +100,19 @@ void fragment() {
 	// winter: the grass goes dull brown-grey
 	float lum = dot(alb, vec3(0.3, 0.59, 0.11));
 	alb = mix(alb, vec3(lum) * vec3(0.95, 0.85, 0.72), dormant * 0.75);
+
+	// the forest floor: leaf litter under the stand, its edge broken up,
+	// and less sky light under the canopy
+	vec2 fm = texture(forest_mask, wpos.xz / map_size + 0.5).rg;
+	float w_lit = smoothstep(0.25, 0.75, fm.r + (n2 - 0.5) * 0.35);
+	alb = mix(alb, layer(litter_alb, uv * 1.3, far, vfar) * mix(0.85, 0.7, dormant), w_lit);
+	alb *= mix(1.0, 0.8, smoothstep(0.5, 1.0, fm.r));
+	// the meadow: lusher grass; in spring, seen from afar, a faint purple
+	// cast where its tall grass flowers (the flowers themselves are the
+	// grass tips, RojanMeadow; dots on the ground read as squares up close)
+	alb = mix(alb, alb * vec3(0.92, 1.08, 0.8), fm.g * 0.5 * (1.0 - dormant) * (1.0 - dryness * 0.5));
+	float patch = smoothstep(0.5, 0.8, vnoise(wpos.xz / 14.0)) * fm.g * bloom;
+	alb = mix(alb, alb * vec3(1.0, 0.9, 1.15), patch * smoothstep(60.0, 200.0, dist) * 0.6);
 
 	vec2 buv = uv * 0.8;
 	// the photo is of sunlit sand-coloured ground: greyed and darkened a
