@@ -5,6 +5,14 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **Forest slice**. A closed stand of Zagros woodland on the
+  valley side north-west of the Peshmerga base: oak, maple higher up
+  (red in autumn), walnut low down, wild pear and young trees at its
+  ragged edge, bushes beneath, leaf litter and shade on the ground. Past
+  220 m (medium) its trees are drawn as simple crowns, so the stand is
+  seen from over a kilometre. On the valley floor beside it, a meadow of
+  tall grass that flowers purple, yellow and white in spring. One area
+  only, as a test of the look and the cost before the rest of the map.
 - 2026-12-20: **S7: quality and performance**. The Rojan map loads in
   about 4 s instead of 8.1 s in this container: the meshes it needs load
   on worker threads while the terrain is built. Rojan's textures are

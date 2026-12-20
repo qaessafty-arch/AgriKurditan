@@ -55,6 +55,7 @@ Haven's file list, both addresses in `SOURCE.txt`).
 | Rocky Terrain 02 (texture) | Amal Kumar | polyhaven-textures-ground-and-terrain-4 | ground: green meadow with pebbles |
 | Sparse Grass (texture) | Amal Kumar | polyhaven-textures-ground-and-terrain-5 | ground: brown sparse grass in patches |
 | Withered Grass (texture) | Charlotte Baglioni | polyhaven-textures-ground-and-terrain-5 | ground: high pastures |
+| Dry Decay Leaves (texture) | Amal Kumar | polyhaven-textures-ground-and-terrain-2 | ground: leaf litter on the forest floor (forest slice); colour only |
 | Dry Ground Rocks (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-2 | ground: stony slopes |
 | Cliff Side (texture) | Dario Barresi, James Ray Cock, Jenelle van Heerden | polyhaven-textures-stone | ground: cliffs |
 | Snow 02 (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-5 | ground: snow on the peaks |
