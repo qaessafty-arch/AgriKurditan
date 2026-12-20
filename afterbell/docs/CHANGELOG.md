@@ -5,6 +5,12 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **Rojan: houses look more authentic (first pass)**. Front
+  windows are set back in the wall with closed shutters, battens and stone
+  sills. Doorways have timber jambs, an open door leaf and a stone
+  threshold. The parapet is lower with a rendered coping. Geometry only;
+  the look is in the style of mountain villages, for the owner to review.
+
 - 2026-12-20: **Rojan: architecture kit (S3)**. Houses come in three
   plans: a single room, a two-room house with a doorway in its partition,
   and a house with a walled yard and gate. Each room has a floor, a hearth,

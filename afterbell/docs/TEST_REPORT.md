@@ -321,6 +321,21 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## Rojan houses, authentic look, first pass (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 554 tests, 0 failed (475 s) |
+| New tests (`test_zz_rojan_windows`) | 3 tests, 0 failed: windows set back in the wall, windows solid to rays, doorway still open |
+| Story co-op smoke (`tools/net_smoke.sh`) | host and client: 0 failed |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`) | host and client: 0 failed |
+
+The story smoke logs contain "Parse JSON failed ... Unknown error getting
+token" 13 times. The smoke still passes; the cause is not traced yet.
+
+Not verified in play: the look itself (a screenshot is not a review), and
+the walk through the new doorway with its leaf.
+
 ## The Rojan map, polish pass (2026-12-20)
 
 | Run | Result |

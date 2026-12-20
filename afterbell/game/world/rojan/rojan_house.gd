@@ -34,6 +34,8 @@ const SURFACES := {
 const WALL := 0.5           ## wall thickness
 const PLINTH := 2.0         ## walls run this far below the sill
 const BEAM_EVERY := 0.65
+const WIN_W := 0.6          ## a front window's opening
+const WIN_H := 0.7
 
 static var _mats := {}
 
@@ -94,28 +96,35 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	solids.append([Vector3(0, ch * 0.5, -hd + WALL * 0.5), Vector3(w, ch, WALL)])
 	solids.append([Vector3(-hw + WALL * 0.5, ch * 0.5, 0), Vector3(WALL, ch, d)])
 	solids.append([Vector3(hw - WALL * 0.5, ch * 0.5, 0), Vector3(WALL, ch, d)])
-	# the front, round its doorway: the doorway is open
+	# the front, cut round its doorway and its windows: the openings are open
 	var fz := hd - WALL * 0.5
 	var right := door_x + door_w
-	b.box(wall_key, Vector3((-hw + door_x) * 0.5, (bottom + h) * 0.5, fz), Vector3(door_x + hw, h - bottom, WALL))
-	b.box(wall_key, Vector3((right + hw) * 0.5, (bottom + h) * 0.5, fz), Vector3(hw - right, h - bottom, WALL))
-	b.box(wall_key, Vector3(door_x + door_w * 0.5, bottom * 0.5, fz), Vector3(door_w, -bottom, WALL))
-	if ruin:
-		solids.append([Vector3(0, ch * 0.5, fz), Vector3(w, ch, WALL)])
-	else:
-		solids.append([Vector3((-hw + door_x) * 0.5, ch * 0.5, fz), Vector3(door_x + hw, ch, WALL)])
-		solids.append([Vector3((right + hw) * 0.5, ch * 0.5, fz), Vector3(hw - right, ch, WALL)])
-		b.box(wall_key, Vector3(door_x + door_w * 0.5, (door_h + h) * 0.5, fz), Vector3(door_w, h - door_h, WALL))
-		solids.append([Vector3(door_x + door_w * 0.5, (door_h + ch) * 0.5, fz), Vector3(door_w, ch - door_h, WALL)])
-		# a lintel beam over the doorway
-		b.box("wood", Vector3(door_x + door_w * 0.5, door_h + 0.1, hd + 0.02), Vector3(door_w + 0.5, 0.2, 0.22))
-		# shuttered windows, small, high in the walls
+	var win_y := h * 0.62
+	var win_at: Array = []     # the windows' x, along the front
+	var holes: Array = [[door_x, right, 0.0, door_h]]
+	if not ruin:
 		var wins := 1 + int(w > 5.0) + int(w > 7.5)
 		for i in wins:
 			var wx := lerpf(-hw + 0.9, hw - 0.9, (i + 0.5) / float(wins))
 			if absf(wx - (door_x + door_w * 0.5)) < 1.1:
 				continue
-			b.box("wood", Vector3(wx, h * 0.62, hd + 0.01), Vector3(0.6, 0.7, 0.06))
+			win_at.append(wx)
+			holes.append([wx - WIN_W * 0.5, wx + WIN_W * 0.5, win_y - WIN_H * 0.5, win_y + WIN_H * 0.5])
+	_wall_with_holes(b, wall_key, -hw, hw, bottom, h, fz, WALL, holes)
+	if ruin:
+		solids.append([Vector3(0, ch * 0.5, fz), Vector3(w, ch, WALL)])
+	else:
+		solids.append([Vector3((-hw + door_x) * 0.5, ch * 0.5, fz), Vector3(door_x + hw, ch, WALL)])
+		solids.append([Vector3((right + hw) * 0.5, ch * 0.5, fz), Vector3(hw - right, ch, WALL)])
+		solids.append([Vector3(door_x + door_w * 0.5, (door_h + ch) * 0.5, fz), Vector3(door_w, ch - door_h, WALL)])
+		# a lintel beam over the doorway, the door's timber, a stone threshold
+		b.box("wood", Vector3(door_x + door_w * 0.5, door_h + 0.1, hd + 0.02), Vector3(door_w + 0.5, 0.2, 0.22))
+		_door(b, door_x, door_w, door_h, hd)
+		b.box("stone", Vector3(door_x + door_w * 0.5, 0.07, hd + 0.25), Vector3(door_w + 0.3, 0.14, 0.5))
+		solids.append([Vector3(door_x + door_w * 0.5, 0.07, hd + 0.25), Vector3(door_w + 0.3, 0.14, 0.5)])
+		# windows set back in the wall, shuttered, each with a stone sill
+		for wx: float in win_at:
+			_window(b, wx, win_y, hd)
 		b.box("wood", Vector3(-hw - 0.01, h * 0.62, rng.randf_range(-hd + 1.0, hd - 1.0)), Vector3(0.06, 0.7, 0.6))
 		_roof(b, kind, w, d, h, rng)
 		b.box("floor", Vector3(0, -0.03, 0), Vector3(w - WALL * 2.0, 0.06, d - WALL * 2.0))
@@ -141,6 +150,10 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	mi.visibility_range_end = 900.0
 	root.add_child(mi)
 	root.set_meta("door", Vector3(door_x + door_w * 0.5, 0.0, hd))
+	var windows: Array = []
+	for wx: float in win_at:
+		windows.append(Vector3(wx, win_y, hd - WALL * 0.5))   # the shutter's centre
+	root.set_meta("windows", windows)
 	if two:
 		root.set_meta("partition", Vector3(px, 0.0, 0.0))
 	if yard:
@@ -164,6 +177,66 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 		body.add_child(top)
 	root.add_child(body)
 	return root
+
+
+## A wall across the front at depth z, from x0 to x1 and bottom to top, with
+## rectangular holes [x0, x1, y0, y1] cut through it. Each band of height
+## between the holes' edges is built as boxes between them.
+static func _wall_with_holes(b: _Builder, key: String, x0: float, x1: float, bottom: float, top: float,
+		z: float, thick: float, holes: Array) -> void:
+	var ys: Array = [bottom, top]
+	for hole: Array in holes:
+		ys.append(clampf(hole[2], bottom, top))
+		ys.append(clampf(hole[3], bottom, top))
+	ys.sort()
+	for i in range(ys.size() - 1):
+		var ya: float = ys[i]
+		var yb: float = ys[i + 1]
+		if yb - ya <= 0.001:
+			continue
+		var ym := (ya + yb) * 0.5
+		var cuts: Array = []
+		for hole: Array in holes:
+			if ym > hole[2] and ym < hole[3]:
+				cuts.append(hole)
+		cuts.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+		var at := x0
+		for hole: Array in cuts:
+			_span(b, key, at, hole[0], ya, yb, z, thick)
+			at = maxf(at, hole[1])
+		_span(b, key, at, x1, ya, yb, z, thick)
+
+
+static func _span(b: _Builder, key: String, xa: float, xb: float, ya: float, yb: float, z: float, thick: float) -> void:
+	if xb - xa <= 0.01:
+		return
+	b.box(key, Vector3((xa + xb) * 0.5, (ya + yb) * 0.5, z), Vector3(xb - xa, yb - ya, thick))
+
+
+## A front window set back in the wall's thickness: a closed wooden shutter
+## in the middle of the wall, two battens across its face, a timber frame
+## round the opening, and a stone sill out on the face.
+static func _window(b: _Builder, wx: float, wy: float, hd: float) -> void:
+	var mid := hd - WALL * 0.5
+	b.box("wood", Vector3(wx, wy, mid), Vector3(WIN_W - 0.06, WIN_H - 0.06, 0.05))
+	for by: float in [wy - WIN_H * 0.22, wy + WIN_H * 0.22]:
+		b.box("wood", Vector3(wx, by, mid + 0.035), Vector3(WIN_W - 0.06, 0.07, 0.04))
+	for fx: float in [wx - WIN_W * 0.5 + 0.03, wx + WIN_W * 0.5 - 0.03]:
+		b.box("wood", Vector3(fx, wy, mid), Vector3(0.06, WIN_H, 0.1))
+	for fy: float in [wy - WIN_H * 0.5 + 0.03, wy + WIN_H * 0.5 - 0.03]:
+		b.box("wood", Vector3(wx, fy, mid), Vector3(WIN_W, 0.06, 0.1))
+	b.box("stone", Vector3(wx, wy - WIN_H * 0.5 - 0.04, hd + 0.08), Vector3(WIN_W + 0.2, 0.08, 0.22))
+
+
+## The door's timber: a jamb on each side of the opening, and the door leaf
+## swung open inside, hinged on the left jamb and standing against the wall.
+static func _door(b: _Builder, door_x: float, door_w: float, door_h: float, hd: float) -> void:
+	var zc := hd - WALL * 0.5
+	for jx: float in [door_x + 0.05, door_x + door_w - 0.05]:
+		b.box("wood", Vector3(jx, door_h * 0.5, zc), Vector3(0.1, door_h, WALL * 0.8))
+	var leaf := door_w * 0.85
+	b.box("wood", Vector3(door_x + 0.05, (door_h - 0.1) * 0.5, hd - WALL - leaf * 0.5),
+		Vector3(0.06, door_h - 0.1, leaf))
 
 
 ## The partition between two rooms (two_room): a wall across the house at
@@ -260,10 +333,16 @@ static func _roof(b: _Builder, kind: String, w: float, d: float, h: float, rng: 
 	var slab := 0.35
 	b.box("roof", Vector3(0, h + slab * 0.5, 0), Vector3(w + 0.2, slab, d + 0.2))
 	var par_key := "plaster" if kind != "block" else "block"
-	var ph := 0.3 if kind != "block" else 0.5
+	var ph := 0.24 if kind != "block" else 0.5
 	for spec: Array in [[Vector3(0, 0, -hd), Vector3(w + 0.2, ph, 0.25)], [Vector3(0, 0, hd), Vector3(w + 0.2, ph, 0.25)],
 			[Vector3(-hw, 0, 0), Vector3(0.25, ph, d)], [Vector3(hw, 0, 0), Vector3(0.25, ph, d)]]:
 		b.box(par_key, spec[0] + Vector3(0, h + slab + ph * 0.5, 0), spec[1])
+	# a rendered coping along the top of the parapet, a little proud of it
+	var cy := h + slab + ph + 0.04
+	b.box(par_key, Vector3(0, cy, -hd), Vector3(w + 0.3, 0.08, 0.3))
+	b.box(par_key, Vector3(0, cy, hd), Vector3(w + 0.3, 0.08, 0.3))
+	b.box(par_key, Vector3(-hw, cy, 0), Vector3(0.3, 0.08, d + 0.3))
+	b.box(par_key, Vector3(hw, cy, 0), Vector3(0.3, 0.08, d + 0.3))
 	if kind == "block":
 		return
 	var n := int((w - 0.4) / BEAM_EVERY)

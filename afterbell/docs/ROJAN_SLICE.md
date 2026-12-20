@@ -148,5 +148,15 @@ the slice from the first day.
   Not done in S3: outside stairs to the roof, stone terraces and paths
   across the village, carpets (no textile texture is in the project),
   and interior lighting.
+- **Houses, authentic look (first pass): TESTED, not VERIFIED.** The front
+  windows are cut into the wall and set back in its thickness, with a
+  closed wooden shutter, battens, a timber frame and a stone sill. The
+  doorway has timber jambs, a door leaf swung open inside, and a stone
+  threshold. The parapet is lower, with a rendered coping. Still plain
+  boxes in shape; the houses are built in the style of mountain villages,
+  not from reference models, so the look needs the owner's review. The
+  houses are still in shadow and look dark; that is lighting, not
+  geometry. Not done: outside stairs to the roof (needs room beside each
+  house, to check), brushwood roof layer, interior light.
 - S1 (shared time and weather) and S2 (seasons): not started.
 
