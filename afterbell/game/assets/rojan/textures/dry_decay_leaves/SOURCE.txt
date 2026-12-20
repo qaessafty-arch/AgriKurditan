@@ -1,0 +1,10 @@
+Dry Decay Leaves
+by Amal Kumar
+https://polyhaven.com/a/dry_decay_leaves
+Licence: CC0 1.0 (https://polyhaven.com/license). Mirror: https://github.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-2 (its LICENSE checked: CC0 1.0).
+Used for: terrain: leaf litter on the forest floor (forest slice)
+Resolution: 1k
+Files:
+  dry_decay_leaves_arm_1k.jpg  sha256 acd21b76be41b9bd0a692487a7688a4056cc56f9991b07901de26c0726c4c8c2  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_decay_leaves/dry_decay_leaves_arm_1k.jpg
+  dry_decay_leaves_diff_1k.jpg  sha256 0dfdb176dff08d921391852ac150da7ddc82920035914fd667b3cab456fdf7a0  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_decay_leaves/dry_decay_leaves_diff_1k.jpg
+  dry_decay_leaves_nor_gl_1k.jpg  sha256 836a3a8c6d885e16b42c8d270235481ebea166e024941e81931ee8a7b7485c83  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_decay_leaves/dry_decay_leaves_nor_gl_1k.jpg
