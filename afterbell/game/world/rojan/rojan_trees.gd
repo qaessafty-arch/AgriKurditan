@@ -110,7 +110,7 @@ func setup(t: RojanTerrain) -> RojanTrees:
 	reach = Settings.quality_value(440.0, 540.0, RADIUS, RADIUS)
 	forest_full = Settings.quality_value(150.0, 220.0, 320.0, 420.0)
 	forest_variants = int(Settings.quality_value(1, 1, 2, VARIANTS))
-	far_reach = Settings.quality_value(440.0, 1100.0, 1500.0, 1900.0)
+	far_reach = far_reach_for_preset()
 	_noise.seed = t.seed + 11
 	_noise.frequency = 1.0 / 420.0
 	_noise.fractal_octaves = 3
@@ -120,6 +120,12 @@ func setup(t: RojanTerrain) -> RojanTrees:
 			list.append(tree_mesh(kind, v))
 		meshes[kind] = list
 	return self
+
+
+## How far forest cells draw far crowns on the current preset (m). The
+## ground takes the canopy's colour past it (Rojan.terrain_material).
+static func far_reach_for_preset() -> float:
+	return Settings.quality_value(440.0, 1100.0, 1500.0, 1900.0)
 
 
 ## The leaves' shared material. The season changes it (set_season).

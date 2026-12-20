@@ -312,6 +312,7 @@ static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 	m.set_shader_parameter("road_mask", t.road_mask())
 	RojanForest.plan(t)
 	m.set_shader_parameter("forest_mask", RojanForest.mask())
+	m.set_shader_parameter("canopy_from", RojanTrees.far_reach_for_preset() - 60.0)
 	m.set_shader_parameter("map_size", RojanTerrain.SIZE)
 	return m
 
