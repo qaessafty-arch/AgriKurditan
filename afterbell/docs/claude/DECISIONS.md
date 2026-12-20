@@ -18,6 +18,8 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F8 | The owner merges, or Claude merges when the owner says so in the session | The owner said "keep merging yourself" on 2026-12-20; `CLAUDE.md` says the owner merges. Claude merges its own stage PRs after the tests and status checks pass, until the owner says otherwise |
 | F9 | The hill citadel (S4) is generic: built the way the region's stone forts are built, not a model of a real site, with no history claimed. Marked "awaiting cultural review" | The slice plan's cultural rule (`ROJAN_SLICE.md` §4) |
 | F10 | Rojan textures (`assets/rojan/**`) import VRAM-compressed (ETC2 on Android, S3TC/BPTC on PC) with mipmaps; normal maps flagged as normal maps; HDR skies left as they were | `.claude/rules/performance.md` asks for VRAM-compressed textures. S7 measured: video memory 921 to about 280 MB, Android pack 402 to 300 MB, and less shimmer on distant ground. Lossless imports stay possible per file for a hero asset that needs them |
+| F11 | Environment slice (owner, 2026-12-20): Zagros species (oak, maple, walnut, wild pear, poplar), not the references' redwoods and ferns; the four quality presets stay (low, medium, high, ultra) | The owner's answer to the audit's questions 1 and 3 (`docs/claude/ENVIRONMENT_AUDIT.md`) |
+| F12 | Environment slice: trees stay code-built (S5's limbs and leaf cards, new species shapes in `RojanForest`); the stand's cost is scaled by preset, not paid for by cutting other systems first | The owner did not answer the audit's questions 2 and 4 and said "go build"; these were the audit's recommendations. Either can be reversed; the measured cost is in `docs/PERFORMANCE_REPORT.md` |
 
 ## Questions for the owner
 

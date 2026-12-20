@@ -145,6 +145,52 @@ Static memory stayed at about 188 to 204 MB.
 Triangles: the start view on medium still draws about 1.21 million
 primitives (the latest run), over the 500k planning budget.
 
+## Forest slice: cost of the stand and the meadow (2026-12-20)
+
+Container only (llvmpipe), not a phone or a PC. Four fixed views at
+10:00 on spring day 4, clear weather, 120 frames each
+(`tools/screenshot.sh --cam`), on `main` (before) and the forest branch
+(after):
+
+- edge: on the meadow, looking west at the stand's edge (-1180, 380)
+- inside: in the stand, 1.8 m up (-1600, 420)
+- base: from 6 m above the ground north of the Peshmerga base (-1300, 800)
+- air: 160 m above the meadow, looking down at the stand
+
+| View | Preset | Draw calls before | after | Primitives before | after |
+|---|---|---|---|---|---|
+| edge | low | 358 | 388 | 1.15M | 1.28M |
+| edge | medium | 430 | 483 | 1.32M | 1.58M |
+| edge | high | 528 | 628 | 1.49M | 1.94M |
+| edge | ultra | 611 | 830 | 1.73M | 2.56M |
+| inside | low | 252 | 269 | 0.99M | 1.12M |
+| inside | medium | 316 | 352 | 1.17M | 1.62M |
+| inside | high | 386 | 474 | 1.40M | 1.85M |
+| inside | ultra | 421 | 563 | 1.58M | 2.05M |
+| base | low | 383 | 394 | 0.90M | 0.90M |
+| base | medium | 449 | 467 | 1.10M | 1.11M |
+| base | high | 521 | 577 | 1.29M | 1.43M |
+| base | ultra | 583 | 691 | 1.60M | 1.89M |
+| air | low | 237 | 259 | 0.48M | 0.57M |
+| air | medium | 272 | 302 | 0.56M | 0.73M |
+| air | high | 328 | 414 | 0.66M | 1.00M |
+| air | ultra | 379 | 568 | 0.85M | 1.31M |
+
+A first version cost more on medium (inside the stand 452 draw calls and
+1.77M primitives; load 4.6 s). Three causes were found and fixed: every
+species drew two or three shapes (now one on low and medium), the stand
+cast shadows to 260 m (now only within 120 m, bushes never), and the
+forest mask scanned the whole map (now only round the stand and meadow).
+
+Map load (medium, start view): 3.6 s before, 3.9 and 4.0 s after in two
+quiet runs; the tree step grows from 0.17 s to 0.35 s (the stand's edge
+near the start is planted at load). Video memory: +2 MB (the leaf litter
+texture).
+
+**Medium stays over the 300 draw call and 500k primitive planning
+budgets in every view, as it was before the slice.** The stand adds about
+36–53 draw calls and up to 0.45M primitives on medium.
+
 ## Test timing (a CPU figure, not a frame time)
 
 The full suite takes about 110 s on a fixed frame time and about 420 s on

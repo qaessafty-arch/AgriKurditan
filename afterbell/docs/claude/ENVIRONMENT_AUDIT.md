@@ -102,3 +102,27 @@ Decisions this needs from the owner before building:
 - Code-built trees (as S5) or decimated Poly Haven scans with impostors?
   Recommended: code-built trunks and limbs with photo leaf textures from
   Poly Haven, to stay under the triangle budget.
+
+## 6. Slice progress (2026-12-20)
+
+Built on `claude/kind-hamilton-vx3g1w-forest` after the owner chose Zagros
+species and the four presets (F11); trees stay code-built and the cost is
+scaled by preset (F12). **TESTED, not VERIFIED.**
+
+Done: the closed stand (oak, maple, walnut, wild pear, saplings, bushes)
+with a ragged edge, trunks at least 5 m apart; far crowns out to 1.1 km on
+medium; leaf litter and canopy shade on the ground; the tall-grass meadow
+flowering in spring; measurements on all four presets
+(`docs/PERFORMANCE_REPORT.md`, "Forest slice").
+
+Not done or short of the brief:
+- The look is stylised: code-built trees with drawn leaf cards. Up close
+  the stand reads as a wood; from the meadow its far crowns read as many
+  small round trees, not one canopy.
+- Flowers are coloured tips on the tall grass, few and small; no modelled
+  lupines.
+- Short grass still grows under the canopy.
+- Medium stays over its draw call and primitive budgets (as before).
+- No new sound for the forest; no light shafts (Mobile renderer).
+- One stand and one meadow; the rest of the map is unchanged.
+

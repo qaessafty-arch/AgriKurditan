@@ -30,6 +30,13 @@ const OAK_SLOPE := 0.42
 ## per cell at full density, before the woodland noise thins it
 const OAKS := 70
 const POPLARS := 26
+## the forest slice (RojanForest): one candidate tree per SQUARE metres,
+## the most trees a cell holds, the least room between two trunks (m), and
+## understorey bushes tried per cell
+const SQUARE := 4.0
+const FOREST_CAP := 1400
+const SPACING := 5.0
+const BUSH_TRIES := 500
 const LEAF_SHADER := """
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
@@ -39,6 +46,7 @@ uniform float turn = 0.0;          // 0 green .. 1 autumn
 uniform vec3 green = vec3(0.2, 0.3, 0.11);
 uniform vec3 gold = vec3(0.62, 0.43, 0.13);
 uniform vec3 brown = vec3(0.38, 0.22, 0.1);
+uniform vec3 red = vec3(0.62, 0.16, 0.08);
 uniform float sway = 1.0;
 varying float v_seed;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -53,10 +61,15 @@ void fragment() {
 	vec4 tex = texture(leaf_tex, UV);
 	float n = hash(floor(UV * 23.0) + v_seed);
 	// a leaf stays while its own number is under the season's amount
-	if (tex.a < 0.5 || n > leaf_amount) { discard; }
+	// far off a card's leaves thin out in the small mips: cut out less there,
+	// so a crown stays a crown and does not break into specks
+	float cut = mix(0.5, 0.12, smoothstep(30.0, 260.0, length(VERTEX)));
+	if (tex.a < cut || n > leaf_amount) { discard; }
 	float shade = 0.75 + tex.r * 0.45;
 	vec3 autumn = mix(gold, brown, hash(floor(UV * 7.0) + v_seed));
-	ALBEDO = mix(green * (0.85 + v_seed * 0.3), autumn, clamp(turn * (0.6 + n * 0.6), 0.0, 1.0)) * shade;
+	// the kind's own tint (vertex colour), and how red it turns (alpha)
+	autumn = mix(autumn, red, COLOR.a * (0.5 + n * 0.5));
+	ALBEDO = mix(green * COLOR.rgb * (0.85 + v_seed * 0.3), autumn, clamp(turn * (0.6 + n * 0.6), 0.0, 1.0)) * shade;
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.12, 0.16, 0.05) * (1.0 - turn);
 }
@@ -70,7 +83,16 @@ var density := 1.0
 ## shorter reach are fewer draw calls on phones; S5 measurement).
 var variants := VARIANTS
 var reach := RADIUS
+## Forest cells (RojanForest.touches) are drawn in full only within
+## forest_full; past it, out to far_reach, their trees are far crowns (one
+## card set a tree): a closed stand in full is too many triangles.
+var forest_full := 300.0
+## shapes per forest species: the mix of species gives the variety, and
+## each shape is a draw call a cell
+var forest_variants := 1
+var far_reach := 0.0
 var meshes := {}                ## kind -> Array[Mesh]
+var far_meshes := {}            ## kind -> Mesh (far forest cells)
 var cells := {}                 ## Vector2i -> Node3D
 var _last := Vector3(INF, 0, INF)
 var _queue: Array[Vector2i] = []
@@ -86,14 +108,18 @@ func setup(t: RojanTerrain) -> RojanTrees:
 	density = Settings.quality_value(0.45, 0.7, 1.0, 1.25)
 	variants = int(Settings.quality_value(1, 2, VARIANTS, VARIANTS))
 	reach = Settings.quality_value(440.0, 540.0, RADIUS, RADIUS)
+	forest_full = Settings.quality_value(150.0, 220.0, 320.0, 420.0)
+	forest_variants = int(Settings.quality_value(1, 1, 2, VARIANTS))
+	far_reach = Settings.quality_value(440.0, 1100.0, 1500.0, 1900.0)
 	_noise.seed = t.seed + 11
 	_noise.frequency = 1.0 / 420.0
 	_noise.fractal_octaves = 3
-	for kind: String in ["oak", "poplar"]:
+	for kind: String in ["oak", "poplar"] + RojanForest.KINDS:
 		var list: Array[Mesh] = []
 		for v in variants:
 			list.append(tree_mesh(kind, v))
 		meshes[kind] = list
+		far_meshes[kind] = RojanForest.far_mesh(kind)
 	return self
 
 
@@ -119,9 +145,9 @@ static func bark_material() -> StandardMaterial3D:
 ## How many leaves the trees carry (0 bare .. 1 full) and how far they
 ## have turned (0 green .. 1 autumn brown).
 static func set_season(leaf_amount: float, turn: float) -> void:
-	var m := leaf_material()
-	m.set_shader_parameter("leaf_amount", leaf_amount)
-	m.set_shader_parameter("turn", turn)
+	for m: ShaderMaterial in [leaf_material(), RojanForest.far_material()]:
+		m.set_shader_parameter("leaf_amount", leaf_amount)
+		m.set_shader_parameter("turn", turn)
 
 
 ## A card of leaves: small oval leaves scattered over a square, alpha cut
@@ -172,6 +198,8 @@ static func fits(kind: String, slope: float, height: float, river: float, wood: 
 
 ## One tree's mesh: two surfaces, bark then leaves. `v` picks a variant.
 static func tree_mesh(kind: String, v: int) -> ArrayMesh:
+	if kind in RojanForest.KINDS:
+		return RojanForest.tree_mesh(kind, v)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([kind, v])
 	var trunk := SurfaceTool.new()
@@ -234,7 +262,7 @@ static func _limb(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float)
 ## A clump of leaves round c, radius r: crossed cards of the leaf texture
 ## facing out at random, enough to read as a rounded mass. `tall` stretches
 ## it upward (poplars).
-static func _clump(st: SurfaceTool, c: Vector3, r: float, rng: RandomNumberGenerator, tall := 1.0) -> void:
+static func _clump(st: SurfaceTool, c: Vector3, r: float, rng: RandomNumberGenerator, tall := 1.0, col := Color(1, 1, 1, 0)) -> void:
 	var cards := 9
 	for i in cards:
 		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.6, 1), rng.randf_range(-1, 1)).normalized()
@@ -248,6 +276,7 @@ static func _clump(st: SurfaceTool, c: Vector3, r: float, rng: RandomNumberGener
 		var q := [at - ss - uu, at + ss - uu, at + ss + uu, at - ss + uu]
 		var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
 		for k: int in [0, 1, 2, 0, 2, 3]:
+			st.set_color(col)
 			st.set_uv(uv[k])
 			st.add_vertex(q[k])
 
@@ -263,7 +292,7 @@ func _process(_delta: float) -> void:
 		_refresh(p)
 	if not _queue.is_empty():
 		var c: Vector2i = _queue.pop_front()
-		if not cells.has(c) and _cell_distance(c, _last) <= reach:
+		if not cells.has(c) and _mode(c, _last) != "":
 			_build(c)
 
 
@@ -277,16 +306,36 @@ func build_all_now(at: Vector3, now_reach := 300.0) -> void:
 
 
 func _cell_distance(c: Vector2i, p: Vector3) -> float:
-	var lo := Vector2(c) * CELL - Vector2.ONE * RojanTerrain.HALF
+	var lo := _origin(c)
 	var q := Vector2(clampf(p.x, lo.x, lo.x + CELL), clampf(p.z, lo.y, lo.y + CELL))
 	return q.distance_to(Vector2(p.x, p.z))
 
 
+func _origin(c: Vector2i) -> Vector2:
+	return Vector2(c) * CELL - Vector2.ONE * RojanTerrain.HALF
+
+
+## How cell `c` is drawn from `p`: "near" (full trees, solid trunks),
+## "full", "far" (forest crowns only) or "" (empty). `built` is how it is
+## drawn now: a built cell keeps its way half a cell longer, so walking
+## along a border does not rebuild it back and forth.
+func _mode(c: Vector2i, p: Vector3, built := "") -> String:
+	var d := _cell_distance(c, p)
+	var slack := CELL * 0.5 if built != "" else 0.0
+	var forest := RojanForest.touches(_origin(c), CELL)
+	if d <= SOLID:
+		return "near"
+	if d <= (minf(reach, forest_full) if forest else reach) + (slack if built == "full" else 0.0):
+		return "full"
+	if forest and d <= far_reach + (slack if built == "far" else 0.0):
+		return "far"
+	return ""
+
+
 func _refresh(p: Vector3) -> void:
 	for c: Vector2i in cells.keys():
-		var far := _cell_distance(c, p) > reach + CELL * 0.5
-		var near := _cell_distance(c, p) <= SOLID
-		if far or bool((cells[c] as Node3D).get_meta("near", false)) != near:
+		var built := str((cells[c] as Node3D).get_meta("mode", ""))
+		if _mode(c, p, built) != built:
 			(cells[c] as Node3D).queue_free()
 			cells.erase(c)
 	var n := int(RojanTerrain.SIZE / CELL)
@@ -294,78 +343,112 @@ func _refresh(p: Vector3) -> void:
 	for x in n:
 		for z in n:
 			var c := Vector2i(x, z)
-			if not cells.has(c) and _cell_distance(c, p) <= reach:
+			if not cells.has(c) and _mode(c, p) != "":
 				want.append(c)
 	want.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _cell_distance(a, p) < _cell_distance(b, p))
 	_queue = want
 
 
 func _build(c: Vector2i) -> void:
+	var mode := _mode(c, _last)
 	var node := Node3D.new()
 	node.name = "Trees_%d_%d" % [c.x, c.y]
-	var origin := Vector2(c) * CELL - Vector2.ONE * RojanTerrain.HALF
+	var origin := _origin(c)
 	var centre := Vector3(origin.x + CELL * 0.5, 0.0, origin.y + CELL * 0.5)
 	node.position = centre
-	var near := _cell_distance(c, _last) <= SOLID
+	var near := mode == "near"
 	node.set_meta("near", near)
+	node.set_meta("mode", mode)
 	add_child(node)
 	cells[c] = node
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector3i(c.x, c.y, terrain.seed + 5))
-	var body: StaticBody3D = null
+	var per := {}               ## kind -> Array (per variant) of Transform3D
 	var spots := PackedVector3Array()
+	# the open woodland (drawn as far crowns in a far cell)
 	for kind: String in ["oak", "poplar"]:
 		var count := int(round(float(OAKS if kind == "oak" else POPLARS) * density))
-		var per: Array = []
-		for v in variants:
-			per.append([])
+		var found := 0
 		for t in count * 3:
 			var p := origin + Vector2(rng.randf(), rng.randf()) * CELL
 			var roll := rng.randf()
 			var v := rng.randi() % variants
-			var s := rng.randf_range(0.8, 1.25)
+			var sc := rng.randf_range(0.8, 1.25)
 			var yaw := rng.randf() * TAU
-			if not terrain.inside(p, 60.0) or terrain.road_distance(p) < 8.0 or terrain.place_at(p) != "":
-				continue
-			if _kept_clear(p):
+			if found >= 400 or not _open(p) or RojanForest.weight(p) > 0.3:
 				continue
 			var slope := 1.0 - terrain.normal(p.x, p.y, 3.0).y
 			var h := terrain.height(p.x, p.y)
 			if not fits(kind, slope, h, terrain.river_distance(p), _noise.get_noise_2d(p.x, p.y) * 0.5 + 0.5, roll):
 				continue
-			var at := Vector3(p.x, h - 0.15, p.y)
-			(per[v] as Array).append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), at - centre))
-			spots.append(at)
-			if near:
+			_plant(per, kind, v, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), Vector3(p.x, h - 0.15, p.y) - centre))
+			spots.append(Vector3(p.x, h - 0.15, p.y))
+			found += 1
+	if RojanForest.touches(origin, CELL):
+		RojanStand.fill(self, rng, origin, centre, mode, per, spots)
+	var body: StaticBody3D = null
+	for kind: String in per:
+		var lists: Array = per[kind]
+		if mode == "far":
+			# one far crown for every variant: one batch a kind
+			var all: Array = []
+			for l: Array in lists:
+				all.append_array(l)
+			lists = [all]
+		for v in lists.size():
+			var list: Array = lists[v]
+			if list.is_empty():
+				continue
+			if near and kind != "bush":
 				if body == null:
 					body = StaticBody3D.new()
 					node.add_child(body)
-				var cs := CollisionShape3D.new()
-				var shape := CylinderShape3D.new()
-				shape.radius = 0.3 * s
-				shape.height = 3.0
-				cs.shape = shape
-				cs.position = at - centre + Vector3(0, 1.5, 0)
-				body.add_child(cs)
-			if spots.size() >= 400:
-				break
-		for v in variants:
-			var list: Array = per[v]
-			if list.is_empty():
-				continue
+				for xf: Transform3D in list:
+					var cs := CollisionShape3D.new()
+					var shape := CylinderShape3D.new()
+					shape.radius = 0.3 * xf.basis.get_scale().x
+					shape.height = 3.0
+					cs.shape = shape
+					cs.position = xf.origin + Vector3(0, 1.5, 0)
+					body.add_child(cs)
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = meshes[kind][v]
+			mm.mesh = far_meshes[kind] if mode == "far" else meshes[kind][v]
 			mm.instance_count = list.size()
 			for i in list.size():
 				mm.set_instance_transform(i, list[i])
 			var mi := MultiMeshInstance3D.new()
 			mi.name = "%s_%d" % [kind, v]
 			mi.multimesh = mm
-			mi.visibility_range_end = reach + 80.0
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near or _cell_distance(c, _last) < 260.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if mode == "far":
+				mi.visibility_range_end = far_reach + 80.0
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			else:
+				mi.visibility_range_end = reach + 80.0
+				# the stand's trees cast shadows only near by (a closed stand
+				# doubles its cost in the shadow pass); bushes never do
+				var shade := near or (_cell_distance(c, _last) < 260.0 and kind in ["oak", "poplar"] and not RojanForest.touches(origin, CELL))
+				if kind == "bush":
+					shade = false
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(mi)
 	node.set_meta("spots", spots)
+
+
+## Whether a tree may stand at p at all: on the map, off the roads, the
+## places and the buildings.
+func _open(p: Vector2) -> bool:
+	return terrain.inside(p, 60.0) and terrain.road_distance(p) >= 8.0 and terrain.place_at(p) == "" and not _kept_clear(p)
+
+
+## Adds one instance of `kind` (variant v) to `per`.
+func _plant(per: Dictionary, kind: String, v: int, xf: Transform3D) -> void:
+	if not per.has(kind):
+		var lists: Array = []
+		for i in variants:
+			lists.append([])
+		per[kind] = lists
+	(per[kind][v] as Array).append(xf)
 
 
 func _kept_clear(p: Vector2) -> bool:

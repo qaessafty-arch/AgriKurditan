@@ -321,6 +321,21 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## Forest slice (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 598 tests, 0 failed (419.5 s) |
+| New tests (`test_zz_rojan_forest`) | 7 tests, 0 failed: the stand and meadow have soft, ragged edges; species follow height, water and the edge; the new species stay under 400 triangles and far crowns at 6; maples carry their autumn red, far crowns go bare in winter; in the map the stand is dense (over 150 trees within 100 m of its heart), no two trunks closer than 5 m, none on roads or places; from 1 km the stand is drawn as far crowns with no collision; the meadow's tall grass grows only in the meadow; the ground's mask marks the stand and the meadow |
+| Rojan tests (`--filter=test_zz_rojan`) | 88 tests, 0 failed (before the cost fixes; the full suite above is after) |
+| Rojan co-op smoke | host and client: 0 failed |
+| Story co-op smoke | host and client: 0 failed |
+| Visual check | screenshots of the four measured views in this container only |
+
+Found on the way: per-cell spacing let two trunks stand almost together
+across a cell border (the test failed with 2 close pairs); fixed by
+seeding one candidate per 4 m square of the map. Not run: any phone, any PC.
+
 ## S7: quality and performance (2026-12-20)
 
 | Run | Result |

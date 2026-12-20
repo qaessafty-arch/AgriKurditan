@@ -60,6 +60,11 @@
       "repo": "polyhaven",
       "asset": "concrete_block_wall",
       "use": "base and checkpoint buildings (Stage 5)"
+    },
+    {
+      "repo": "polyhaven-textures-ground-and-terrain-2",
+      "asset": "dry_decay_leaves",
+      "use": "terrain: leaf litter on the forest floor (forest slice)"
     }
   ],
   "models": [

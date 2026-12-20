@@ -23,9 +23,10 @@ const TEX := "res://assets/rojan/textures/%s/%s_%s_1k.jpg"
 const LAYERS := {
 	"meadow": "rocky_terrain_02", "dry": "sparse_grass", "high": "withered_grass",
 	"bare": "dry_ground_rocks", "cliff": "cliff_side", "snow": "snow_02", "road": "stony_dirt_path",
+	"litter": "dry_decay_leaves",
 }
 ## layers read for colour only
-const COLOUR_ONLY := ["high", "snow"]
+const COLOUR_ONLY := ["high", "snow", "litter"]
 const SPAWN := "peshmerga_base"
 ## Where each side starts and wakes (Stage 4: in co-op a player can take
 ## the Varn Militia's side).
@@ -309,6 +310,7 @@ static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 		if not layer in COLOUR_ONLY:
 			m.set_shader_parameter(layer + "_nor", load(TEX % [asset, asset, "nor_gl"]))
 	m.set_shader_parameter("road_mask", t.road_mask())
+	m.set_shader_parameter("forest_mask", RojanForest.mask())
 	m.set_shader_parameter("map_size", RojanTerrain.SIZE)
 	return m
 
@@ -374,6 +376,7 @@ func _apply_season(h: float) -> void:
 		_terrain_mat.set_shader_parameter("dryness", land_now.dryness)
 		_terrain_mat.set_shader_parameter("snow_line", land_now.snow_line)
 		_terrain_mat.set_shader_parameter("dormant", land_now.dormant)
+		_terrain_mat.set_shader_parameter("bloom", land_now.bloom)
 	if grass:
 		grass.set_season(land_now.dryness, land_now.grass_height, land_now.bloom, land_now.dormant)
 	RojanTrees.set_season(land_now.leaves, land_now.turn)
@@ -576,6 +579,7 @@ func shot_setup(args: Dictionary) -> void:
 	chunks.build_all_now(g)
 	scatter.build_all_now(g)
 	grass.build_all_now(g)
+	trees.build_all_now(g, 2500.0)   # every tree cell a shot can see, far crowns too
 	player.teleport_to(g + Vector3.UP * (float(args.get("lift", "0.2"))))
 	if args.has("yaw"):
 		rig.yaw = deg_to_rad(float(args["yaw"]))

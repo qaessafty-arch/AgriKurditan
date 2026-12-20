@@ -28,6 +28,9 @@ uniform float season_dry = 0.0;
 uniform float height_scale = 1.0;
 uniform float bloom = 0.0;
 uniform float dormant = 0.0;
+// how many tips flower at full bloom, and the third flower colour
+uniform float flower_rate = 0.18;
+uniform vec3 flower_c : source_color = vec3(0.8, 0.2, 0.25);
 varying float tint;
 varying float dry;
 void vertex() {
@@ -52,8 +55,9 @@ void fragment() {
 	c = mix(c, vec3(lum) * vec3(0.95, 0.85, 0.72), dormant * 0.75);
 	// spring: a few blades flower at the tip, white, yellow or red
 	float pick = fract(tint * 7.31);
-	if (pick < bloom * 0.18 && UV.y > 0.82) {
-		c = pick < bloom * 0.06 ? vec3(0.95, 0.92, 0.85) : (pick < bloom * 0.12 ? vec3(0.95, 0.78, 0.2) : vec3(0.8, 0.2, 0.25));
+	float fr = bloom * flower_rate;
+	if (pick < fr && UV.y > 0.82) {
+		c = pick < fr * 0.33 ? vec3(0.95, 0.92, 0.85) : (pick < fr * 0.66 ? vec3(0.95, 0.78, 0.2) : flower_c);
 	}
 	ALBEDO = c * (0.85 + tint * 0.3);
 	ROUGHNESS = 0.9;
@@ -69,6 +73,10 @@ var _mesh: ArrayMesh
 var _mat: ShaderMaterial
 var _radius := RADIUS
 var _density := 1.0
+var _cell := CELL
+var _clumps := CLUMPS
+## the tall-grass meadow layer (RojanMeadow), kept in step with this one
+var meadow: RojanGrass
 
 
 func setup(t: RojanTerrain) -> RojanGrass:
@@ -84,12 +92,14 @@ func setup(t: RojanTerrain) -> RojanGrass:
 	sh.code = SHADER
 	_mat.shader = sh
 	_mat.set_shader_parameter("radius", _radius)
+	meadow = RojanMeadow.new().setup_meadow(t)
+	add_child(meadow)
 	return self
 
 
 ## One clump: `blades` tapered blades, each two segments and a tip, leaning
 ## out from the middle. UV.y runs 0 at the root to 1 at the tip.
-static func clump_mesh(blades: int, seed_value: int) -> ArrayMesh:
+static func clump_mesh(blades: int, seed_value: int, h_lo := 0.2, h_hi := 0.55, w_mul := 1.0) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var st := SurfaceTool.new()
@@ -97,8 +107,8 @@ static func clump_mesh(blades: int, seed_value: int) -> ArrayMesh:
 	for b in blades:
 		var ang := rng.randf() * TAU
 		var root := Vector3(cos(ang), 0.0, sin(ang)) * rng.randf_range(0.0, 0.3)
-		var h := rng.randf_range(0.2, 0.55)
-		var w := rng.randf_range(0.009, 0.016)
+		var h := rng.randf_range(h_lo, h_hi)
+		var w := rng.randf_range(0.009, 0.016) * w_mul
 		var face := rng.randf() * TAU
 		var side := Vector3(cos(face), 0.0, sin(face))
 		var lean := Vector3(cos(ang), 0.0, sin(ang)) * rng.randf_range(0.04, 0.16)
@@ -130,6 +140,9 @@ static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ua: float,
 
 
 func _process(_delta: float) -> void:
+	if meadow:
+		meadow.focus = focus
+		meadow.keep_clear = keep_clear
 	if focus and is_instance_valid(focus):
 		_refresh(focus.global_position, BUILD_PER_FRAME)
 
@@ -137,18 +150,33 @@ func _process(_delta: float) -> void:
 ## Grows every cell round `at` now (start, teleports, screenshots, tests).
 func build_all_now(at: Vector3) -> void:
 	_refresh(at, 1 << 20)
+	if meadow:
+		meadow.keep_clear = keep_clear
+		meadow.build_all_now(at)
+
+
+## Whether a cell (its corner, its size) may hold any grass at all.
+func _cell_wanted(_origin: Vector2) -> bool:
+	return true
+
+
+## Whether a clump may grow at p; `roll` is 0..1.
+func _spot_ok(_p: Vector2, _roll: float) -> bool:
+	return true
 
 
 func _refresh(at: Vector3, budget: int) -> void:
-	var c0 := Vector2i(floori(at.x / CELL), floori(at.z / CELL))
-	var reach := int(ceil(_radius / CELL)) + 1
+	var c0 := Vector2i(floori(at.x / _cell), floori(at.z / _cell))
+	var reach := int(ceil(_radius / _cell)) + 1
 	var want := {}
 	var todo: Array = []
 	for dz in range(-reach, reach + 1):
 		for dx in range(-reach, reach + 1):
 			var c := c0 + Vector2i(dx, dz)
-			var mid := (Vector2(c) + Vector2(0.5, 0.5)) * CELL
-			if mid.distance_to(Vector2(at.x, at.z)) > _radius + CELL * 0.75:
+			var mid := (Vector2(c) + Vector2(0.5, 0.5)) * _cell
+			if mid.distance_to(Vector2(at.x, at.z)) > _radius + _cell * 0.75:
+				continue
+			if not _cell_wanted(Vector2(c) * _cell):
 				continue
 			want[c] = true
 			if not cells.has(c):
@@ -167,8 +195,8 @@ func _refresh(at: Vector3, budget: int) -> void:
 ## `away` is the cell's distance from the focus: far cells, which the
 ## shader shrinks anyway, get fewer clumps.
 func _build(c: Vector2i, away := 0.0) -> void:
-	var origin := Vector2(c) * CELL
-	var mid := origin + Vector2.ONE * CELL * 0.5
+	var origin := Vector2(c) * _cell
+	var mid := origin + Vector2.ONE * _cell * 0.5
 	var mi := MultiMeshInstance3D.new()
 	mi.name = "Grass_%d_%d" % [c.x, c.y]
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -176,7 +204,7 @@ func _build(c: Vector2i, away := 0.0) -> void:
 	add_child(mi)
 	cells[c] = mi
 	# what the whole cell is near decides which checks each clump needs
-	var half_diag := CELL * 0.75
+	var half_diag := _cell * 0.75
 	var near_road := terrain.road_distance(mid) < RojanTerrain.ROAD_HALF + 2.0 + half_diag
 	var near_river := terrain.river_distance(mid) < 10.0 + half_diag
 	var near_place := false
@@ -191,12 +219,14 @@ func _build(c: Vector2i, away := 0.0) -> void:
 	rng.seed = hash(c) ^ 0x6a55
 	var xf: Array[Transform3D] = []
 	var custom: Array[Color] = []
-	var n := int(CLUMPS * _density * lerpf(1.0, 0.45, clampf((away - CELL) / _radius, 0.0, 1.0)))
+	var n := int(_clumps * _density * lerpf(1.0, 0.45, clampf((away - _cell) / _radius, 0.0, 1.0)))
 	for i in n:
-		var p := origin + Vector2(rng.randf(), rng.randf()) * CELL
+		var p := origin + Vector2(rng.randf(), rng.randf()) * _cell
 		var yaw := rng.randf() * TAU
 		var s := rng.randf_range(0.75, 1.3)
 		var tint := rng.randf()
+		if not _spot_ok(p, tint):
+			continue
 		if near_road and terrain.road_distance(p) < RojanTerrain.ROAD_HALF + 1.5:
 			continue
 		if near_river and terrain.river_distance(p) < 9.0:
@@ -256,3 +286,5 @@ func set_season(dryness: float, height: float, bloom: float, dormant := 0.0) -> 
 	_mat.set_shader_parameter("height_scale", height)
 	_mat.set_shader_parameter("bloom", bloom)
 	_mat.set_shader_parameter("dormant", dormant)
+	if meadow:
+		meadow.set_season(dryness, height, bloom, dormant)
