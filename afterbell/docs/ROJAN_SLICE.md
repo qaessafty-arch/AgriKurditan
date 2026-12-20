@@ -176,5 +176,18 @@ the slice from the first day.
   is a photo); a client's clock moves in 2 s steps; night is very dark and
   may need tuning or a moon light (owner to judge); Rojan has no rain
   sound yet (S6) and no snow (S2).
-- S2 (seasons): not started.
+- **S2, seasons: TESTED, not VERIFIED.** A pure `Season` class
+  (`game/world/sim/season.gd`) reads the season from the campaign's day,
+  which is saved, so the calendar is saved without a new save field. Day 1
+  is spring; each season lasts `Season.DAYS` (7) in-game days, about two
+  real hours, and a map can pass its own length. Over the last quarter of a
+  season the land blends into the next. On Rojan the season sets shader
+  values only, so nothing is rebuilt: the grass on the terrain turns dry
+  gold in summer (the valleys more than the high pastures), the grass
+  goes dull brown-grey in winter and partly in autumn, the snow line moves (1000 m in summer, 300 m in winter),
+  the grass blades dry, shorten in winter and flower in spring (white,
+  yellow, red tips), and rain falls as snow in winter or near the snow
+  line. Limits: story regions do not use seasons yet; the flowers are blade
+  tips, not flower models; roofs and trees do not take snow; the season
+  lengths and colours are the owner's to judge.
 

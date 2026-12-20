@@ -52,6 +52,10 @@ var pause_menu: PauseMenu
 var _sun: DirectionalLight3D
 var _env: Environment
 var _rain: GPUParticles3D
+var _snow: GPUParticles3D
+var _terrain_mat: ShaderMaterial
+## The season's values on the land now (S2, Season.land), for tests too.
+var land_now := {}
 ## Time of day and weather (S1): the host advances the clock, everyone reads
 ## it, and the weather follows from it (WorldSky). The sun's direction stays
 ## the photographed one; the clock changes its strength and colour.
@@ -84,7 +88,8 @@ func _ready() -> void:
 
 	my_side = Net.side_of(Net.my_id()) if Net.active() else "peshmerga"
 	var start := terrain.place_point(home())
-	chunks = RojanChunks.new().setup(terrain, terrain_material(terrain))
+	_terrain_mat = terrain_material(terrain)
+	chunks = RojanChunks.new().setup(terrain, _terrain_mat)
 	add_child(chunks)
 	chunks.build_all_now(start)
 
@@ -223,6 +228,15 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if _rain and cam:
 		_rain.global_position = cam.global_position + Vector3.UP * 8.0
+		_snow.global_position = cam.global_position + Vector3.UP * 4.0
+		# rain or snow: snow in winter, and high up near the snow line (S2)
+		var wet := WorldSky.is_rainy(_weather)
+		var as_snow := wet and Season.falls_as_snow(str(land_now.get("name", "spring")),
+			cam.global_position.y, float(land_now.get("snow_line", 820.0)))
+		if _rain.emitting != (wet and not as_snow):
+			_rain.emitting = wet and not as_snow
+		if _snow.emitting != as_snow:
+			_snow.emitting = as_snow
 	# the streamers follow whatever the player moves in
 	var mover: Node3D = player.vehicle if player.vehicle else player
 	chunks.focus = _shot_camera if _shot_camera else mover
@@ -262,6 +276,8 @@ static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 func _make_rain() -> void:
 	_rain = WorldSky.make_rain()
 	add_child(_rain)
+	_snow = WorldSky.make_snowfall()
+	add_child(_snow)
 
 
 ## The clock's light on the map: the sun's strength and colour, the ambient
@@ -294,14 +310,30 @@ func _apply_time() -> void:
 	_env.fog_sky_affect = WorldSky.sky_cover(w, k)
 	_env.fog_height = Weather.FOG_HEIGHT
 	_env.fog_height_density = Weather.height_fog(h, w)
-	_rain.emitting = rainy
 	_rain.amount_ratio = WorldSky.rain_amount(w)
 	(_rain.process_material as ParticleProcessMaterial).gravity = WorldSky.rain_gravity(w)
+	_apply_season(h)
 	var ph := WorldClock.phase(h)
 	if ph != _phase:
 		if _phase != "" and hud and was != "":
 			hud.toast({"night": "Night falls", "dawn": "Dawn", "day": "Morning", "dusk": "Dusk"}[ph], 2.0)
 		_phase = ph
+
+
+## The season on the land (S2): the terrain's dry gold and snow line, the
+## grass's dryness, height and flowers. Shader values only; nothing is
+## rebuilt. A new season is announced.
+func _apply_season(h: float) -> void:
+	var was := str(land_now.get("name", ""))
+	land_now = Season.land(int(Campaign.world.day), h)
+	if _terrain_mat:
+		_terrain_mat.set_shader_parameter("dryness", land_now.dryness)
+		_terrain_mat.set_shader_parameter("snow_line", land_now.snow_line)
+		_terrain_mat.set_shader_parameter("dormant", land_now.dormant)
+	if grass:
+		grass.set_season(land_now.dryness, land_now.grass_height, land_now.bloom, land_now.dormant)
+	if was != "" and was != land_now.name and hud:
+		hud.toast(str(land_now.name).capitalize(), 2.4)
 
 
 func _make_sky() -> void:
@@ -470,6 +502,8 @@ func shot_setup(args: Dictionary) -> void:
 		Campaign.world.hour = clampf(float(args.hour), 0.0, 23.99)
 	if args.has("weather"):
 		weather_override = str(args.weather)
+	if args.has("day"):
+		Campaign.world.day = maxi(int(args.day), 1)
 	_applied_h = -1.0
 	var p := Vector2(player.global_position.x, player.global_position.z)
 	if args.has("place"):

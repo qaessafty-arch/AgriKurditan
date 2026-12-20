@@ -29,6 +29,10 @@ uniform float map_size = 4096.0;
 uniform float tile = 0.25;          // texture repeats per metre, near
 uniform float snow_line = 820.0;
 uniform float high_line = 330.0;
+// the season (S2): 0 green .. 1 dry gold grass; the snow line above moves too
+uniform float dryness = 0.0;
+// the cold season: grass gone dull brown-grey
+uniform float dormant = 0.0;
 
 varying vec3 wpos;
 varying vec3 wnor;
@@ -71,6 +75,7 @@ void fragment() {
 
 	// weights
 	float w_dry = smoothstep(0.45, 0.8, n1 * 0.75 + n2 * 0.3 + smoothstep(120.0, 360.0, wpos.y) * 0.25);
+	w_dry = clamp(w_dry + dryness * 0.5, 0.0, 1.0);
 	float w_high = smoothstep(high_line - 50.0, high_line + 60.0, wpos.y + (n1 - 0.5) * 90.0);
 	float w_bare = smoothstep(0.14, 0.3, slope + (n2 - 0.5) * 0.14);
 	float w_cliff = smoothstep(0.38, 0.56, slope + (n1 - 0.5) * 0.08);
@@ -84,6 +89,12 @@ void fragment() {
 	vec3 alb = mix(layer(meadow_alb, uv, far, vfar), layer(dry_alb, uv * 0.9, far, vfar), w_dry);
 	vec3 nrm = mix(texture(meadow_nor, uv).rgb, texture(dry_nor, uv * 0.9).rgb, w_dry);
 	alb = mix(alb, layer(high_alb, uv * 0.8, far, vfar), w_high * 0.85);
+	// summer: the grass turns gold, the valleys most (the high pastures are
+	// already withered)
+	alb = mix(alb, alb * vec3(1.22, 1.02, 0.55) + vec3(0.06, 0.04, 0.0), dryness * 0.6 * (1.0 - w_high * 0.7));
+	// winter: the grass goes dull brown-grey
+	float lum = dot(alb, vec3(0.3, 0.59, 0.11));
+	alb = mix(alb, vec3(lum) * vec3(0.95, 0.85, 0.72), dormant * 0.75);
 
 	vec2 buv = uv * 0.8;
 	// the photo is of sunlit sand-coloured ground: greyed and darkened a
