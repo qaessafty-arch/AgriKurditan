@@ -1,6 +1,6 @@
 class_name RojanMeadow
 extends RojanGrass
-## The forest slice's meadow (RojanForest.MEADOWS): tall grass, knee to
+## Rojan's meadows (RojanForest.meadows, planned beside some stands): tall grass, knee to
 ## thigh high, out past where the short grass ends, and in spring many of
 ## its tips flower purple, yellow and white (lupine-like spikes are only
 ## coloured tips here, not modelled flowers). It is the short grass's

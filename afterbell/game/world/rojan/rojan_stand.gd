@@ -1,11 +1,13 @@
 class_name RojanStand
 extends RefCounted
-## Plants RojanForest's closed stand into one of RojanTrees' cells (the
-## forest slice). Kept apart from RojanTrees, which streams the cells and
-## draws them; this decides where each tree and bush of the stand goes.
+## Plants RojanForest's closed stands into one of RojanTrees' cells. Kept
+## apart from RojanTrees, which streams the cells and draws them; this
+## decides where each tree and bush of a stand goes. It runs on a worker
+## thread (RojanTrees._compute): it reads the terrain and the forest's
+## rules and writes only into what it is given.
 
 
-## The closed stand (RojanForest) in this cell: one candidate tree per
+## The closed stands (RojanForest) in this cell: one candidate tree per
 ## SQUARE-metre square of the map, at a spot and with a priority from the
 ## square's own hash; a living candidate (the stand's weight and the
 ## density let it, the ground fits) is kept unless a living neighbour

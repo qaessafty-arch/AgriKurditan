@@ -13,7 +13,9 @@ extends Node3D
 ## Each kind comes in VARIANTS meshes (bark and leaves, about 300-450
 ## triangles). The map is cut into CELL-metre cells, filled from their own
 ## seed near the focus and dropped when far: one MultiMeshInstance3D per
-## cell and variant. Trunks near the focus are solid (a cylinder each).
+## cell and variant (one per far forest cell). A cell is planted on a
+## worker thread and put in the scene on the main thread. Trunks near the
+## focus are solid (a shared cylinder each).
 ##
 ## The leaves are one ShaderMaterial shared by every tree: the season sets
 ## how many leaves there are (none in winter, the oaks are deciduous) and
