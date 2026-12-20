@@ -5,6 +5,11 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **Rojan: architecture kit (S3)**. Houses come in three
+  plans: a single room, a two-room house with a doorway in its partition,
+  and a house with a walled yard and gate. Each room has a floor, a hearth,
+  a bed and a niche. Doorways stand open and are walkable. Interior light
+  is not done: rooms are dark.
 - 2026-12-20: **Rojan: eight hamlets**. The map had nine named places and
   one village. Eight civilian hamlets now stand across the valleys (west
   terrace, spring, mill, pasture, riverside, south, lodge, north), each

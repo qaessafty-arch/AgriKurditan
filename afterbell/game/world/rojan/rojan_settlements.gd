@@ -104,8 +104,8 @@ func _box_body(mi: Node3D, a: AABB) -> void:
 
 
 ## A building (RojanHouse) at p facing `face` (the door looks that way).
-func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float) -> Node3D:
-	var hs := RojanHouse.build(kind, w, d, h, _rng.randi())
+func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float, plan := "hall") -> Node3D:
+	var hs := RojanHouse.build(kind, w, d, h, _rng.randi(), plan)
 	# the sill sits at the highest ground under the footprint, so the
 	# plinth fills the slope below instead of the floor sinking into it
 	var top := -INF
@@ -119,7 +119,24 @@ func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float) 
 	add_child(hs)
 	buildings.append(hs)
 	clear.append([p, maxf(w, d) * 0.75 + 1.5])
+	if plan == "yard":
+		# the yard reaches out in front of the door
+		clear.append([p + Vector2(sin(face), cos(face)) * (d * 0.5 + 2.5), 5.0])
+	hs.set_meta("plan", plan)
 	return hs
+
+
+## The plan of a village house at p, chosen from its place so that moving
+## or re-building the village keeps each house's plan.
+static func plan_for(p: Vector2, d: float) -> String:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(p)
+	var x := r.randf()
+	if x < 0.35 and d >= 5.5:
+		return "two_room"
+	if x < 0.6:
+		return "yard"
+	return "hall"
 
 
 ## True when a footprint of radius r at p is off the roads, clear of the
@@ -168,7 +185,7 @@ func _village() -> void:
 			continue
 		var face := _face(p, c) + _rng.randf_range(-0.4, 0.4)
 		var kind := "stone" if _rng.randf() < 0.6 else "plaster"
-		var hs := house(kind, p, face, w, d, _rng.randf_range(2.8, 3.4))
+		var hs := house(kind, p, face, w, d, _rng.randf_range(2.8, 3.4), plan_for(p, d))
 		_house_life(hs, w, d)
 		n += 1
 	# a few fallen houses at the edge of the village
@@ -202,7 +219,7 @@ func _hamlet(id: String) -> void:
 			continue
 		var face := _face(p, c) + _rng.randf_range(-0.3, 0.3)
 		var kind := "stone" if _rng.randf() < 0.6 else "plaster"
-		var hs := house(kind, p, face, w, d, _rng.randf_range(2.8, 3.2))
+		var hs := house(kind, p, face, w, d, _rng.randf_range(2.8, 3.2), plan_for(p, d))
 		if _rng.randf() < 0.5:
 			_house_life(hs, w, d)
 		n += 1

@@ -104,7 +104,7 @@ folder's `SOURCE.txt` has the URL and hash of every file:
 
 | Kind | Assets | Used for |
 |---|---|---|
-| Textures (1k, PBR) | stacked_stone_wall, clay_plaster, brown_mud_dry, weathered_planks, concrete_block_wall | house walls, roofs, doors and shutters (`RojanHouse`) |
+| Textures (1k, PBR) | stacked_stone_wall, clay_plaster, brown_mud_dry, weathered_planks, concrete_block_wall, stony_dirt_path (CC0, Poly Haven) | house walls, roofs, doors and shutters, and the house floors and yards (`RojanHouse`) |
 | Structures | modular_fort_01 (baked per piece), large_iron_gate, concrete_road_barrier_02, modular_electricity_poles (baked per preset), stone_fire_pit | the stronghold, the base gate, barriers, the power line, camps |
 | Props | Barrel_01, Barrel_02, ammo_box, old_military_crate, wooden_military_crate, metal_jerrycan_green, plastic_jerrycan, portable_generator, propane_tank, old_tyre, wooden_ladder, painted_wooden_bench, ceramic_pot, planter_pot_clay, brass_pot_01, wooden_bucket_01, plastic_monobloc_chair_01, portable_searchlight, wooden_crate_01, tree_stump_02 | village life, base and checkpoint dressing, camps |
 

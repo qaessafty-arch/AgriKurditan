@@ -12,6 +12,9 @@ extends RefCounted
 ##  block    a concrete-block building (the bases and checkpoints);
 ##  ruin     a stone house fallen in: broken walls, no roof.
 ##
+## Plans (see build): hall, two_room, yard. The rooms have a floor, a hearth,
+## a bed and a niche; the doorways are open.
+##
 ## Each building is one MeshInstance3D (one surface per material) plus a
 ## StaticBody3D of boxes, so a village of twenty costs twenty draws. The
 ## surfaces are mapped in world space (triplanar), so stone courses run on
@@ -26,6 +29,7 @@ const SURFACES := {
 	"roof": ["brown_mud_dry", 3.0],
 	"wood": ["weathered_planks", 1.6],
 	"block": ["concrete_block_wall", 2.4],
+	"floor": ["stony_dirt_path", 2.0],
 }
 const WALL := 0.5           ## wall thickness
 const PLINTH := 2.0         ## walls run this far below the sill
@@ -59,10 +63,14 @@ static func material(key: String) -> StandardMaterial3D:
 
 
 ## A building: kind (stone, plaster, block, ruin), its footprint (w along
-## x, d along z), wall height above the sill, and a seed for the details.
-## The door is on the +z face. The node's origin is the door sill's
-## ground level at the centre.
-static func build(kind: String, w: float, d: float, h: float, seed_value: int) -> Node3D:
+## x, d along z), wall height above the sill, a seed for the details, and a
+## plan: "hall" (one room), "two_room" (a partition with a doorway, needs
+## d >= 5.5) or "yard" (a walled courtyard in front with a gate). The door
+## is on the +z face and stands open; the node's origin is the door sill's
+## ground level at the centre. Its meta holds the doorway in local space:
+## "door" (the front doorway), "partition" (between two rooms, two_room)
+## and "gate" (the yard's gate, yard).
+static func build(kind: String, w: float, d: float, h: float, seed_value: int, plan := "hall") -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var b := _Builder.new()
@@ -71,24 +79,35 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int) -
 	var hw := w * 0.5
 	var hd := d * 0.5
 	var bottom := -PLINTH
-	# four walls; a ruin's walls are broken to random heights
+	var two := plan == "two_room" and not ruin and d >= 5.5
+	var yard := plan == "yard" and not ruin
+	var px := 0.0
 	var door_w := 1.0 if kind != "block" else 1.2
 	var door_h := minf(2.0, h - 0.4)
 	var door_x := rng.randf_range(-hw + 1.2, hw - 1.2 - door_w) if w > 3.6 else -door_w * 0.5
+	var ch := h if not ruin else h * 0.55    # collision height
+	var solids: Array = []                   # [centre, size] per collision box
 	# back and sides
 	_wall_run(b, wall_key, Vector3(-hw, 0, -hd), Vector3(hw, 0, -hd), bottom, h, ruin, rng)
 	_wall_run(b, wall_key, Vector3(-hw + WALL * 0.5, 0, -hd + WALL), Vector3(-hw + WALL * 0.5, 0, hd - WALL), bottom, h, ruin, rng, true)
 	_wall_run(b, wall_key, Vector3(hw - WALL * 0.5, 0, -hd + WALL), Vector3(hw - WALL * 0.5, 0, hd - WALL), bottom, h, ruin, rng, true)
-	# the front, round its door
+	solids.append([Vector3(0, ch * 0.5, -hd + WALL * 0.5), Vector3(w, ch, WALL)])
+	solids.append([Vector3(-hw + WALL * 0.5, ch * 0.5, 0), Vector3(WALL, ch, d)])
+	solids.append([Vector3(hw - WALL * 0.5, ch * 0.5, 0), Vector3(WALL, ch, d)])
+	# the front, round its doorway: the doorway is open
 	var fz := hd - WALL * 0.5
-	b.box(wall_key, Vector3((-hw + door_x) * 0.5, (bottom + h) * 0.5, fz), Vector3(door_x + hw, h - bottom, WALL))
 	var right := door_x + door_w
+	b.box(wall_key, Vector3((-hw + door_x) * 0.5, (bottom + h) * 0.5, fz), Vector3(door_x + hw, h - bottom, WALL))
 	b.box(wall_key, Vector3((right + hw) * 0.5, (bottom + h) * 0.5, fz), Vector3(hw - right, h - bottom, WALL))
-	b.box(wall_key, Vector3(door_x + door_w * 0.5, (bottom + 0.0) * 0.5, fz), Vector3(door_w, -bottom, WALL))
-	if not ruin:
+	b.box(wall_key, Vector3(door_x + door_w * 0.5, bottom * 0.5, fz), Vector3(door_w, -bottom, WALL))
+	if ruin:
+		solids.append([Vector3(0, ch * 0.5, fz), Vector3(w, ch, WALL)])
+	else:
+		solids.append([Vector3((-hw + door_x) * 0.5, ch * 0.5, fz), Vector3(door_x + hw, ch, WALL)])
+		solids.append([Vector3((right + hw) * 0.5, ch * 0.5, fz), Vector3(hw - right, ch, WALL)])
 		b.box(wall_key, Vector3(door_x + door_w * 0.5, (door_h + h) * 0.5, fz), Vector3(door_w, h - door_h, WALL))
-		# the door: planks set back in the opening, a lintel beam over it
-		b.box("wood", Vector3(door_x + door_w * 0.5, door_h * 0.5, fz - 0.12), Vector3(door_w, door_h, 0.08))
+		solids.append([Vector3(door_x + door_w * 0.5, (door_h + ch) * 0.5, fz), Vector3(door_w, ch - door_h, WALL)])
+		# a lintel beam over the doorway
 		b.box("wood", Vector3(door_x + door_w * 0.5, door_h + 0.1, hd + 0.02), Vector3(door_w + 0.5, 0.2, 0.22))
 		# shuttered windows, small, high in the walls
 		var wins := 1 + int(w > 5.0) + int(w > 7.5)
@@ -99,12 +118,21 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int) -
 			b.box("wood", Vector3(wx, h * 0.62, hd + 0.01), Vector3(0.6, 0.7, 0.06))
 		b.box("wood", Vector3(-hw - 0.01, h * 0.62, rng.randf_range(-hd + 1.0, hd - 1.0)), Vector3(0.06, 0.7, 0.6))
 		_roof(b, kind, w, d, h, rng)
-	else:
+		b.box("floor", Vector3(0, -0.03, 0), Vector3(w - WALL * 2.0, 0.06, d - WALL * 2.0))
+		solids.append([Vector3(0, -0.03, 0), Vector3(w - WALL * 2.0, 0.06, d - WALL * 2.0)])
+		if two:
+			px = rng.randf_range(-hw + 1.2, hw - 1.2)
+			_partition(b, wall_key, px, w, d, bottom, h, solids)
+		_fittings(b, rng, w, d, h, door_x, door_w, two, solids)
+	if ruin:
 		# fallen stones round a ruin
 		for i in rng.randi_range(5, 10):
 			var p := Vector3(rng.randf_range(-hw - 1.5, hw + 1.5), 0.15, rng.randf_range(-hd - 1.5, hd + 1.5))
 			var sz := rng.randf_range(0.35, 0.75)
 			b.box("stone", p, Vector3(sz, sz * 0.6, sz * rng.randf_range(0.8, 1.3)), rng.randf() * TAU)
+	var gate := Vector3.ZERO
+	if yard:
+		gate = _yard(b, wall_key, door_x + door_w * 0.5, w, d, bottom, solids)
 	var root := Node3D.new()
 	root.name = "House"
 	var mi := MeshInstance3D.new()
@@ -112,14 +140,15 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int) -
 	mi.mesh = b.mesh()
 	mi.visibility_range_end = 900.0
 	root.add_child(mi)
-	# collision: the walls' outline as one box per side, so the door is shut
+	root.set_meta("door", Vector3(door_x + door_w * 0.5, 0.0, hd))
+	if two:
+		root.set_meta("partition", Vector3(px, 0.0, 0.0))
+	if yard:
+		root.set_meta("gate", gate)
+	# collision: the outline of the walls, the doorways open
 	var body := StaticBody3D.new()
 	body.name = "Body"
-	var ch := h if not ruin else h * 0.55
-	for spec: Array in [[Vector3(0, ch * 0.5, -hd + WALL * 0.5), Vector3(w, ch, WALL)],
-			[Vector3(0, ch * 0.5, hd - WALL * 0.5), Vector3(w, ch, WALL)],
-			[Vector3(-hw + WALL * 0.5, ch * 0.5, 0), Vector3(WALL, ch, d)],
-			[Vector3(hw - WALL * 0.5, ch * 0.5, 0), Vector3(WALL, ch, d)]]:
+	for spec: Array in solids:
 		var cs := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
 		shape.size = spec[1]
@@ -135,6 +164,71 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int) -
 		body.add_child(top)
 	root.add_child(body)
 	return root
+
+
+## The partition between two rooms (two_room): a wall across the house at
+## its middle, with a doorway at x = px.
+static func _partition(b: _Builder, key: String, px: float, w: float, d: float, bottom: float, h: float, solids: Array) -> void:
+	var hw := w * 0.5
+	var x0 := -hw + WALL
+	var x1 := hw - WALL
+	var gap_a := px - 0.5
+	var gap_b := px + 0.5
+	var door_top := 2.0
+	for seg: Array in [[x0, gap_a], [gap_b, x1]]:
+		var c: float = (seg[0] + seg[1]) * 0.5
+		var sx: float = seg[1] - seg[0]
+		b.box(key, Vector3(c, (bottom + h) * 0.5, 0), Vector3(sx, h - bottom, WALL))
+		solids.append([Vector3(c, h * 0.5, 0), Vector3(sx, h, WALL)])
+	b.box(key, Vector3(px, (door_top + h) * 0.5, 0), Vector3(1.0, h - door_top, WALL))
+	solids.append([Vector3(px, (door_top + h) * 0.5, 0), Vector3(1.0, h - door_top, WALL)])
+
+
+## What a room has: a hearth (a stone ring with soot) on the side away from
+## the door, a bed of stacked bedding against a back wall, and a niche in
+## the back wall. Two rooms each get a bed; the hearth is in the front room.
+static func _fittings(b: _Builder, rng: RandomNumberGenerator, w: float, d: float, h: float,
+		door_x: float, door_w: float, two: bool, solids: Array) -> void:
+	var hw := w * 0.5
+	var hd := d * 0.5
+	var side := -1.0 if door_x + door_w * 0.5 > 0.0 else 1.0
+	var hx := side * (hw - 1.1)
+	var hz := hd * 0.5 if two else -hd + 1.3
+	b.box("stone", Vector3(hx, 0.21, hz), Vector3(1.0, 0.42, 1.0))
+	b.box("roof", Vector3(hx, 0.43, hz), Vector3(0.75, 0.02, 0.75))
+	solids.append([Vector3(hx, 0.21, hz), Vector3(1.0, 0.42, 1.0)])
+	# bedding: a low stack against the back wall of the back room
+	var bx := -side * (hw - 1.3)
+	var bz := -hd * 0.5 if two else -hd + 1.0
+	b.box("plaster", Vector3(bx, 0.15, bz), Vector3(1.9, 0.3, 0.8))
+	solids.append([Vector3(bx, 0.15, bz), Vector3(1.9, 0.3, 0.8)])
+	b.box("plaster", Vector3(bx, 0.36, bz), Vector3(1.5, 0.12, 0.6))
+	# a niche in the back wall, set into it
+	b.box("wood", Vector3(side * (hw - 2.2), h * 0.5, -hd + WALL + 0.12), Vector3(0.7, 0.6, 0.24))
+
+
+## The yard in front of a yard house: side walls and a far wall with a gate
+## in it, centred on the door. Returns the gate's centre in local space.
+static func _yard(b: _Builder, key: String, gate_x: float, w: float, d: float, bottom: float, solids: Array) -> Vector3:
+	const YD := 4.0       ## how far the yard reaches out from the front
+	const YH := 1.5       ## its wall height above the sill
+	const GATE := 2.0     ## the gate's width
+	var hw := w * 0.5
+	var hd := d * 0.5
+	var lx := hw + 1.2
+	var far := hd + YD
+	var sides: Array = [-lx + WALL * 0.5, lx - WALL * 0.5]
+	for x: float in sides:
+		b.box(key, Vector3(x, (bottom + YH) * 0.5, hd + YD * 0.5), Vector3(WALL, YH - bottom, YD))
+		solids.append([Vector3(x, YH * 0.5, hd + YD * 0.5), Vector3(WALL, YH, YD)])
+	for seg: Array in [[-lx, gate_x - GATE * 0.5], [gate_x + GATE * 0.5, lx]]:
+		var c: float = (seg[0] + seg[1]) * 0.5
+		var sx: float = seg[1] - seg[0]
+		b.box(key, Vector3(c, (bottom + YH) * 0.5, far - WALL * 0.5), Vector3(sx, YH - bottom, WALL))
+		solids.append([Vector3(c, YH * 0.5, far - WALL * 0.5), Vector3(sx, YH, WALL)])
+	b.box("floor", Vector3(0, -0.03, hd + YD * 0.5), Vector3(2.0 * lx - WALL, 0.06, YD))
+	solids.append([Vector3(0, -0.03, hd + YD * 0.5), Vector3(2.0 * lx - WALL, 0.06, YD)])
+	return Vector3(gate_x, 0.0, far)
 
 
 static func _wall_run(b: _Builder, key: String, a: Vector3, c: Vector3, bottom: float, h: float,
