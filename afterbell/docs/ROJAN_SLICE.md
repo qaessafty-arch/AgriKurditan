@@ -135,3 +135,18 @@ the slice from the first day.
 | PC renderer | Stay on Mobile for now; propose Forward+ on PC as its own PR with before-and-after screenshots of both modes | Forward+ gives SSAO and volumetric fog but changes the story mode's look |
 | Citadel design | Generic mountain citadel, not a named real site | The cultural rule: no invented history presented as fact |
 | Publishing | Not done; needs a destination (store, itch.io, a GitHub release) and the owner's go-ahead | Standing rule |
+
+## 5. Progress
+
+- **S3, architecture kit: TESTED, not VERIFIED.** Village and hamlet
+  houses come in three plans, chosen by each house's place: a single
+  room, a two-room house with a partition and its own doorway, and a
+  house with a walled yard and gate in front. Every room has a floor, a
+  hearth with its soot, a bed of bedding, and a niche. The doorways stand
+  open and are walkable (tested with physics rays). Interior colour and
+  light are not finished: the rooms are dark, with no lamp.
+  Not done in S3: outside stairs to the roof, stone terraces and paths
+  across the village, carpets (no textile texture is in the project),
+  and interior lighting.
+- S1 (shared time and weather) and S2 (seasons): not started.
+

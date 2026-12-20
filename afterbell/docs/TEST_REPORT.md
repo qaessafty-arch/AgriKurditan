@@ -270,6 +270,32 @@ is the point of this phase. An earlier run with one warp per 6 s refused
 one of them and failed the box-throw checks on both sides; the budget of
 3 fixed that.
 
+## The Rojan map, architecture kit S3 (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 551 tests, 0 failed (406 s) |
+| Story co-op smoke | host and client: 0 failed |
+| Rojan co-op smoke | 26 checks; host and client: 0 failed |
+| `test_zz_rojan*` (60 tests) | 0 failed |
+
+New tests, `test_zz_rojan_interiors` (4), using physics rays: an open
+front doorway while the wall beside it stops a ray; a two-room partition
+with its own open doorway and a solid wall beside it; a yard with an open
+gate and a wall beside the gate; a solid floor under a room with the
+fittings present. The first run of the floor test failed, because the
+floor had no collision box: it was added.
+
+Behaviour changes, all deliberate: the front doorway stands open where a
+shut plank door used to block it; village houses now change plan (chosen
+from each house's place, so the change does not move any house); every
+room gets a floor and fittings. Ruins, the base, the checkpoint and the
+outposts keep their old walls, with open doorways.
+
+Not tested: how the interiors look (a screenshot from inside a two-room
+house shows the walls, the partition and the floor, all dark: no lights),
+and whether a player can climb a stair (none were built).
+
 ## The Rojan map, hamlets (2026-12-20)
 
 | Run | Result |
