@@ -5,6 +5,12 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **S4: the hill citadel**. A walled citadel on the hilltop
+  above the Old Village: curtain walls with battlements between seven
+  round towers, a gate looking down at the village, a stair up to the
+  wall-walk, seven houses round a yard with a well, and a stone ramp and
+  road down to the village. Generic; it claims no real site and awaits a
+  cultural review.
 - 2026-12-20: **S3 finished: paths, landings, rugs and lamps**. Stone paths
   run from each village and hamlet door (or yard gate) to the square. A
   door that stands above the ground gets a stone landing with steps down

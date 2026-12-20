@@ -138,6 +138,22 @@ the slice from the first day.
 
 ## 5. Progress
 
+- **S4, the hill citadel: TESTED, not VERIFIED; awaiting cultural review.**
+  A new place, `hill_citadel`, levels the top of a hill 310 m north-west
+  of the Old Village and about 38 m above it (the site was found by a probe
+  for a crown of ground above the village). On it `RojanCitadel` builds a
+  ring of dry-stone curtain walls (7 m high, 1.6 m thick, battlements on
+  the outer edge) between seven round towers, a gate with timber doors
+  swung open on the side that looks at the village, and a stone stair up
+  the inside of the far wall to the wall-walk. Seven houses from the kit
+  stand round a yard with a well (a larger two-room house at the back),
+  with paths to the well. Below the gate a stone ramp on an embankment,
+  with low side walls, crosses the steep bank of the hill, and a path of
+  stones runs on to the village square. It is a generic mountain citadel:
+  no real site is modelled and no history is told for it (F9). Not done:
+  people or soldiers there, a gatehouse roof, inner buildings beyond
+  houses (stores, a mosque, a cistern), and the review.
+
 - **S3, architecture kit: TESTED, not VERIFIED.** Village and hamlet
   houses come in three plans, chosen by each house's place: a single
   room, a two-room house with a partition and its own doorway, and a
