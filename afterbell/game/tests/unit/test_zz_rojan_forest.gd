@@ -31,6 +31,49 @@ func _meadow() -> Vector2:
 	return RojanForest.MEADOWS[0][0]
 
 
+## A spot well away from every stand (the forest plan for the default seed).
+func _open_ground() -> Vector2:
+	RojanForest.plan(RojanTerrain.new())
+	for x in range(-1800, 1801, 50):
+		for z in range(-1800, 1801, 50):
+			var p := Vector2(x, z)
+			if RojanForest.weight(p) == 0.0 and RojanForest.weight(p + Vector2(40, 40)) == 0.0 and not RojanForest.touches(p, 16.0):
+				return p
+	return Vector2.INF
+
+
+func test_stands_spread_over_the_whole_map_off_places_and_roads() -> void:
+	var t := RojanTerrain.new()
+	RojanForest.plan(t)
+	var st: Array = RojanForest.stands
+	assert_eq(st[0][0], RojanForest.STANDS[0][0], "the slice's stand stays the first")
+	assert_eq(RojanForest.meadows[0][0], RojanForest.MEADOWS[0][0], "and its meadow")
+	assert_true(st.size() >= 20, "stands across the map: %d" % st.size())
+	assert_true(RojanForest.meadows.size() > 1, "meadows beside some: %d" % RojanForest.meadows.size())
+	var quarters := {}
+	for s: Array in st:
+		var c: Vector2 = s[0]
+		quarters[Vector2i(signi(int(c.x)), signi(int(c.y)))] = true
+		assert_true(t.road_distance(c) >= 45.0, "a stand's heart is off the road at %s" % c)
+		for id: String in RojanTerrain.PLACES:
+			var pl: Dictionary = RojanTerrain.PLACES[id]
+			assert_true(c.distance_to(pl.at) > float(pl.radius) + float(s[1]) * 0.5, "%s is not in the wood at %s" % [id, c])
+	assert_eq(quarters.size(), 4, "in all four quarters of the map")
+	for id: String in RojanTerrain.PLACES:
+		assert_true(RojanForest.weight(RojanTerrain.PLACES[id].at) < 0.5, "%s stands in the open" % id)
+	# the same plan on every machine: planning again gives the same stands
+	var first := str(st)
+	RojanForest._planned = -1
+	RojanForest.plan(t)
+	assert_eq(str(RojanForest.stands), first, "the plan is the seed's")
+	var cover := 0
+	for x in range(-1950, 1951, 100):
+		for z in range(-1950, 1951, 100):
+			if RojanForest.weight(Vector2(x, z)) > 0.5:
+				cover += 1
+	assert_between(cover / 1600.0, 0.12, 0.45, "a closed forest on part of the map, not all")
+
+
 func test_the_stand_and_the_meadow_have_soft_ragged_edges() -> void:
 	var c := _stand()
 	var r: float = RojanForest.STANDS[0][1]
@@ -51,7 +94,7 @@ func test_the_stand_and_the_meadow_have_soft_ragged_edges() -> void:
 	assert_eq(RojanForest.meadow(_meadow() + Vector2(500, 0)), 0.0, "no meadow far off")
 	assert_eq(RojanForest.weight(_meadow()), 0.0, "the meadow is open ground, not forest")
 	assert_true(RojanForest.touches(c - Vector2(10, 10), 20.0), "a square in the stand touches it")
-	assert_false(RojanForest.touches(Vector2(1500, -1500), 256.0), "a far square does not")
+	assert_false(RojanForest.touches(_open_ground(), 16.0), "a square of open ground does not")
 
 
 func test_species_follow_the_slope_the_water_and_the_edge() -> void:
@@ -76,9 +119,11 @@ func test_new_species_are_cheap_and_far_crowns_cheaper() -> void:
 			for si in m.get_surface_count():
 				tris += (m.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
 			assert_true(tris < 400, "%s %d: %d triangles" % [kind, v, tris])
-		var far := RojanForest.far_mesh(kind)
-		var ftris := (far.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
-		assert_true(ftris <= 6, "%s far crown: %d triangles" % [kind, ftris])
+		assert_true(RojanForest.far_fit(kind).basis.get_scale().x > 0.5, "%s has a far crown's size" % kind)
+	var far := RojanForest.far_mesh()
+	var ftris := (far.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+	assert_true(ftris <= 6, "a far crown: %d triangles" % ftris)
+	assert_true(RojanForest.far_fit("walnut").origin.y > RojanForest.far_fit("bush").origin.y, "a walnut's crown sits high")
 	# the maple's leaves carry their autumn red in the vertex colour
 	var maple := RojanTrees.tree_mesh("maple", 0)
 	var cols := maple.surface_get_arrays(1)[Mesh.ARRAY_COLOR] as PackedColorArray
@@ -134,12 +179,16 @@ func test_far_forest_cells_draw_crowns_only() -> void:
 		if str(cell.get_meta("mode", "")) != "far":
 			continue
 		far_cells += 1
+		var batches := 0
 		for ch in cell.get_children():
 			assert_false(ch is StaticBody3D, "no trunks to bump into far away")
 			if ch is MultiMeshInstance3D:
+				batches += 1
 				var mm := (ch as MultiMeshInstance3D).multimesh
 				assert_eq(mm.mesh.get_surface_count(), 1, "a crown card set, not a tree")
 				assert_true(mm.instance_count > 0, "crowns in the far cell")
+				assert_true(mm.use_colors, "each crown tinted by its kind")
+		assert_true(batches <= 1, "a far cell is one batch (%d)" % batches)
 	assert_true(far_cells > 0, "the stand is seen from 1 km as far crowns (%d cells)" % far_cells)
 
 
@@ -170,4 +219,10 @@ func test_the_ground_reads_the_stand_and_the_meadow() -> void:
 		return img.get_pixel(int(q.x), int(q.y))
 	assert_true((px.call(_stand()) as Color).r > 0.9, "the stand is marked")
 	assert_true((px.call(_meadow()) as Color).g > 0.9, "the meadow is marked")
-	assert_near((px.call(Vector2(1500, -1500)) as Color).r, 0.0, 0.01, "nothing far away")
+	assert_near((px.call(_open_ground()) as Color).r, 0.0, 0.01, "nothing on open ground")
+	# every planned stand is marked, not only the slice's
+	var marked := 0
+	for st: Array in RojanForest.stands:
+		if (px.call(st[0]) as Color).r > 0.5:
+			marked += 1
+	assert_eq(marked, RojanForest.stands.size(), "every stand on the ground")

@@ -92,7 +92,6 @@ var forest_full := 300.0
 var forest_variants := 1
 var far_reach := 0.0
 var meshes := {}                ## kind -> Array[Mesh]
-var far_meshes := {}            ## kind -> Mesh (far forest cells)
 var cells := {}                 ## Vector2i -> Node3D
 var _last := Vector3(INF, 0, INF)
 var _queue: Array[Vector2i] = []
@@ -105,6 +104,7 @@ static var bark: StandardMaterial3D
 func setup(t: RojanTerrain) -> RojanTrees:
 	terrain = t
 	name = "Trees"
+	RojanForest.plan(t)
 	density = Settings.quality_value(0.45, 0.7, 1.0, 1.25)
 	variants = int(Settings.quality_value(1, 2, VARIANTS, VARIANTS))
 	reach = Settings.quality_value(440.0, 540.0, RADIUS, RADIUS)
@@ -119,7 +119,6 @@ func setup(t: RojanTerrain) -> RojanTrees:
 		for v in variants:
 			list.append(tree_mesh(kind, v))
 		meshes[kind] = list
-		far_meshes[kind] = RojanForest.far_mesh(kind)
 	return self
 
 
@@ -387,14 +386,12 @@ func _build(c: Vector2i) -> void:
 	if RojanForest.touches(origin, CELL):
 		RojanStand.fill(self, rng, origin, centre, mode, per, spots)
 	var body: StaticBody3D = null
+	if mode == "far":
+		_far_batch(node, per)
+		node.set_meta("spots", spots)
+		return
 	for kind: String in per:
 		var lists: Array = per[kind]
-		if mode == "far":
-			# one far crown for every variant: one batch a kind
-			var all: Array = []
-			for l: Array in lists:
-				all.append_array(l)
-			lists = [all]
 		for v in lists.size():
 			var list: Array = lists[v]
 			if list.is_empty():
@@ -413,26 +410,52 @@ func _build(c: Vector2i) -> void:
 					body.add_child(cs)
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = far_meshes[kind] if mode == "far" else meshes[kind][v]
+			mm.mesh = meshes[kind][v]
 			mm.instance_count = list.size()
 			for i in list.size():
 				mm.set_instance_transform(i, list[i])
 			var mi := MultiMeshInstance3D.new()
 			mi.name = "%s_%d" % [kind, v]
 			mi.multimesh = mm
-			if mode == "far":
-				mi.visibility_range_end = far_reach + 80.0
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			else:
-				mi.visibility_range_end = reach + 80.0
-				# the stand's trees cast shadows only near by (a closed stand
-				# doubles its cost in the shadow pass); bushes never do
-				var shade := near or (_cell_distance(c, _last) < 260.0 and kind in ["oak", "poplar"] and not RojanForest.touches(origin, CELL))
-				if kind == "bush":
-					shade = false
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = reach + 80.0
+			# the stand's trees cast shadows only near by (a closed stand
+			# doubles its cost in the shadow pass); bushes never do
+			var shade := near or (_cell_distance(c, _last) < 260.0 and kind in ["oak", "poplar"] and not RojanForest.touches(origin, CELL))
+			if kind == "bush":
+				shade = false
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(mi)
 	node.set_meta("spots", spots)
+
+
+## A far cell's trees as one batch (one draw call): every kind's crown is
+## the same unit card set (RojanForest.far_mesh), sized and lifted by its
+## instance transform and tinted by its instance colour.
+func _far_batch(node: Node3D, per: Dictionary) -> void:
+	var xfs: Array[Transform3D] = []
+	var cols: Array[Color] = []
+	for kind: String in per:
+		var fit := RojanForest.far_fit(kind)
+		for l: Array in per[kind]:
+			for xf: Transform3D in l:
+				xfs.append(xf * fit)
+				cols.append(RojanForest.TINT.get(kind, Color(1, 1, 1, 0)))
+	if xfs.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = RojanForest.far_mesh()
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+		mm.set_instance_color(i, cols[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "far_0"
+	mi.multimesh = mm
+	mi.visibility_range_end = far_reach + 80.0
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(mi)
 
 
 ## Whether a tree may stand at p at all: on the map, off the roads, the

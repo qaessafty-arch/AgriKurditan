@@ -81,6 +81,7 @@ var meadow: RojanGrass
 
 func setup(t: RojanTerrain) -> RojanGrass:
 	terrain = t
+	RojanForest.plan(t)
 	name = "Grass"
 	if OS.has_feature("mobile"):
 		# phones: fewer clumps over a shorter reach
