@@ -156,7 +156,11 @@ the slice from the first day.
   boxes in shape; the houses are built in the style of mountain villages,
   not from reference models, so the look needs the owner's review. The
   houses are still in shadow and look dark; that is lighting, not
-  geometry. Not done: outside stairs to the roof (needs room beside each
-  house, to check), brushwood roof layer, interior light.
+  geometry. Not done: brushwood roof layer, interior light.
+- **Outside stairs to the roof: TESTED, not VERIFIED.** Houses at least
+  6 m deep, about half of them, get a flight of stone treads up the
+  outside of their left wall to the roof. Each tread is solid and rises
+  0.22 m. Tested with physics rays (top tread at roof height, solid, the
+  flight solid under its middle). Not walked in play yet.
 - S1 (shared time and weather) and S2 (seasons): not started.
 

@@ -5,6 +5,10 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **Rojan: outside stairs to the roof**. Houses at least 6 m deep
+  (about half of them) get a flight of solid stone treads up the outside of
+  their left wall to the roof. Tested with physics rays, not yet walked.
+
 - 2026-12-20: **Rojan: houses look more authentic (first pass)**. Front
   windows are set back in the wall with closed shutters, battens and stone
   sills. Doorways have timber jambs, an open door leaf and a stone
