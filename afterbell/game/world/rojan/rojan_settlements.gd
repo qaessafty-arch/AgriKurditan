@@ -105,6 +105,8 @@ func _box_body(mi: Node3D, a: AABB) -> void:
 
 ## A building (RojanHouse) at p facing `face` (the door looks that way).
 func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float, plan := "hall") -> Node3D:
+	if plan == "yard" and not _level_yard(p, face, d):
+		plan = "hall"    # a yard on a slope would stand up on its own walls
 	var hs := RojanHouse.build(kind, w, d, h, _rng.randi(), plan)
 	# the sill sits at the highest ground under the footprint, so the
 	# plinth fills the slope below instead of the floor sinking into it
@@ -124,6 +126,20 @@ func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float, 
 		clear.append([p + Vector2(sin(face), cos(face)) * (d * 0.5 + 2.5), 5.0])
 	hs.set_meta("plan", plan)
 	return hs
+
+
+## True when the ground where a yard would be is level with the sill
+## (within 0.4 m), so the yard floor sits on the land.
+func _level_yard(p: Vector2, face: float, d: float) -> bool:
+	var fwd := Vector2(sin(face), cos(face))
+	var side := Vector2(fwd.y, -fwd.x)
+	var sill := terrain.height(p.x, p.y)
+	for a: float in [1.5, 3.0, 4.0]:
+		for sv: float in [-3.0, 0.0, 3.0]:
+			var q: Vector2 = p + fwd * (d * 0.5 + a) + side * sv
+			if absf(terrain.height(q.x, q.y) - sill) > 0.4:
+				return false
+	return true
 
 
 ## The plan of a village house at p, chosen from its place so that moving
