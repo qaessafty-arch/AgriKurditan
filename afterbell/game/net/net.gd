@@ -189,8 +189,25 @@ func kick(id: int) -> void:
 				(multiplayer.multiplayer_peer as ENetMultiplayerPeer).disconnect_peer(id))
 
 
-func _on_peer_connected(_id: int) -> void:
-	pass   # a peer counts once its _hello is accepted
+func _on_peer_connected(id: int) -> void:
+	# a peer counts once its _hello is accepted
+	_patient(id)
+
+
+## ENet drops a peer after about 5 s without an answer. Loading a large map
+## (Rojan) holds the main thread for several seconds on a slower machine,
+## which read as a lost connection and threw the player out of the session
+## (seen in tools/rojan_net_smoke.sh). A peer now has 20 s, and 45 s at most.
+const PEER_TIMEOUT_MIN_MS := 20000
+const PEER_TIMEOUT_MAX_MS := 45000
+
+func _patient(id: int) -> void:
+	var mp := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if mp == null:
+		return
+	var p := mp.get_peer(id)
+	if p:
+		p.set_timeout(0, PEER_TIMEOUT_MIN_MS, PEER_TIMEOUT_MAX_MS)
 
 
 func _on_peer_disconnected(id: int) -> void:
@@ -208,6 +225,7 @@ func _on_peer_disconnected(id: int) -> void:
 
 
 func _on_connected() -> void:
+	_patient(1)
 	_reconnecting = false
 	_set_status("Connected. Waiting for the host…")
 	_hello.rpc_id(1, profile_public(), PROTOCOL)

@@ -29,7 +29,11 @@ func _load() -> void:
 
 
 ## The player on open ground at `p` (the river crossing by default).
-func _open_ground(p := Vector2(120.0, 260.0)) -> Vector3:
+## Open meadow near the crossing with a clear view out to 112 m north. It
+## was (120, 260) until the river's bed was carved: that point is on the
+## river's line, now the bottom of its channel, where the bank hides a
+## deer 70 m off.
+func _open_ground(p := Vector2(50.0, 350.0)) -> Vector3:
 	var g := rj.terrain.ground(p)
 	rj.chunks.build_all_now(g)
 	rj.player.teleport_to(g + Vector3.UP * 0.2)

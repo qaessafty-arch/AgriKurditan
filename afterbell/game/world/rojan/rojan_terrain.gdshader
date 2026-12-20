@@ -27,7 +27,7 @@ uniform sampler2D road_nor : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D road_mask : filter_linear;
 uniform float map_size = 4096.0;
 uniform float tile = 0.25;          // texture repeats per metre, near
-uniform float snow_line = 600.0;
+uniform float snow_line = 820.0;
 uniform float high_line = 330.0;
 
 varying vec3 wpos;
@@ -41,9 +41,16 @@ float vnoise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 
-// A layer read near and far, blended by distance.
-vec3 layer(sampler2D t, vec2 uv, float far) {
-	return mix(texture(t, uv).rgb, texture(t, uv * 0.25).rgb, far);
+// The layer's mean colour, from the smallest mip.
+vec3 mean_of(sampler2D t) {
+	return textureLod(t, vec2(0.5), 12.0).rgb;
+}
+
+// A layer read near and far, blended by distance; very far it is its mean
+// colour, so a texture's grain does not shimmer on a ridge 2 km off.
+vec3 layer(sampler2D t, vec2 uv, float far, float vfar) {
+	vec3 c = mix(texture(t, uv).rgb, texture(t, uv * 0.25).rgb, far);
+	return mix(c, mean_of(t), vfar);
 }
 
 void vertex() {
@@ -55,6 +62,7 @@ void fragment() {
 	vec2 uv = wpos.xz * tile;
 	float dist = length(wpos - CAMERA_POSITION_WORLD);
 	float far = smoothstep(25.0, 160.0, dist);
+	float vfar = smoothstep(350.0, 1400.0, dist);
 	vec3 n = normalize(wnor);
 	float slope = 1.0 - clamp(n.y, 0.0, 1.0);
 	float n1 = vnoise(wpos.xz / 110.0);
@@ -66,17 +74,21 @@ void fragment() {
 	float w_high = smoothstep(high_line - 50.0, high_line + 60.0, wpos.y + (n1 - 0.5) * 90.0);
 	float w_bare = smoothstep(0.14, 0.3, slope + (n2 - 0.5) * 0.14);
 	float w_cliff = smoothstep(0.38, 0.56, slope + (n1 - 0.5) * 0.08);
-	float w_snow = smoothstep(snow_line - 40.0, snow_line + 40.0, wpos.y + (n1 - 0.5) * 140.0) * (1.0 - smoothstep(0.5, 0.72, slope));
-	float w_road = texture(road_mask, wpos.xz / map_size + 0.5).r;
+	float w_snow = smoothstep(snow_line - 40.0, snow_line + 40.0, wpos.y + (n1 - 0.5) * 140.0) * (1.0 - smoothstep(0.32, 0.5, slope));
+	vec3 mask = texture(road_mask, wpos.xz / map_size + 0.5).rgb;
+	// a place's trodden ground breaks into patches of grass toward its edge
+	float trod = smoothstep(0.42, 0.62, mask.g + (vnoise(wpos.xz / 9.0) - 0.5) * 0.55 + (vnoise(wpos.xz / 3.0) - 0.5) * 0.3) * 0.9;
+	float w_road = max(mask.r, trod);
+	float w_bed = mask.b;
 
-	vec3 alb = mix(layer(meadow_alb, uv, far), layer(dry_alb, uv * 0.9, far), w_dry);
+	vec3 alb = mix(layer(meadow_alb, uv, far, vfar), layer(dry_alb, uv * 0.9, far, vfar), w_dry);
 	vec3 nrm = mix(texture(meadow_nor, uv).rgb, texture(dry_nor, uv * 0.9).rgb, w_dry);
-	alb = mix(alb, layer(high_alb, uv * 0.8, far), w_high * 0.85);
+	alb = mix(alb, layer(high_alb, uv * 0.8, far, vfar), w_high * 0.85);
 
 	vec2 buv = uv * 0.8;
 	// the photo is of sunlit sand-coloured ground: greyed and darkened a
 	// little toward weathered limestone
-	vec3 bare = layer(bare_alb, buv, far);
+	vec3 bare = layer(bare_alb, buv, far, vfar);
 	bare = mix(vec3(dot(bare, vec3(0.3, 0.59, 0.11))), bare, 0.7) * 0.82;
 	alb = mix(alb, bare, w_bare);
 	nrm = mix(nrm, texture(bare_nor, buv).rgb, w_bare);
@@ -89,20 +101,32 @@ void fragment() {
 	vec2 cuv_x = vec2(wpos.z, wpos.y + wob) * 0.04;
 	vec2 cuv_z = vec2(wpos.x, wpos.y + wob) * 0.04;
 	vec3 calb = mix(texture(cliff_alb, cuv_z).rgb, texture(cliff_alb, cuv_x).rgb, bx);
+	// the photo is of red sandstone strata: greyed toward the region's
+	// limestone, and its mean colour far away so no bands show on a ridge
+	calb = mix(calb, mean_of(cliff_alb), vfar);
+	calb = mix(vec3(dot(calb, vec3(0.3, 0.59, 0.11))), calb, 0.45) * 0.72;
 	vec3 cnor = mix(texture(cliff_nor, cuv_z).rgb, texture(cliff_nor, cuv_x).rgb, bx);
 	calb *= mix(0.75, 1.0, vnoise(wpos.xz / 18.0 + wpos.y / 31.0));   // weathering
 	alb = mix(alb, calb, w_cliff);
 	nrm = mix(nrm, cnor, w_cliff);
 
-	alb = mix(alb, texture(road_alb, uv * 1.1).rgb, w_road);
+	alb = mix(alb, mix(texture(road_alb, uv * 1.1).rgb, mean_of(road_alb), vfar), w_road);
 	nrm = mix(nrm, texture(road_nor, uv * 1.1).rgb, w_road);
 
-	alb = mix(alb, texture(snow_alb, uv * 0.8).rgb, w_snow);
-	nrm = mix(nrm, vec3(0.5, 0.5, 1.0), max(w_snow * 0.6, far * 0.5));
-	float rough = mix(0.95, 0.72, w_snow);
+	// the river's bed: the gravel, darkened where it is wet
+	vec3 gravel = mix(texture(bare_alb, uv * 1.6).rgb, mean_of(bare_alb), vfar) * mix(0.55, 0.9, smoothstep(0.12, 0.3, slope));
+	alb = mix(alb, gravel, w_bed);
+	nrm = mix(nrm, texture(bare_nor, uv * 1.6).rgb, w_bed);
 
-	// broad variation, so the tiling does not show from afar
-	alb *= mix(0.82, 1.06, macro);
+	alb = mix(alb, mix(texture(snow_alb, uv * 0.8).rgb, mean_of(snow_alb), max(far, vfar)) * 0.92, w_snow);
+	nrm = mix(nrm, vec3(0.5, 0.5, 1.0), max(max(w_snow * 0.6, far * 0.5), vfar));
+	float rough = mix(mix(0.95, 0.72, w_snow), 0.45, w_bed);
+
+	// broad variation, so the tiling does not show from afar; far off it
+	// is stronger, standing in for the scrub, scree and shadowed gullies a
+	// texture cannot show at that distance
+	float blotch = vnoise(wpos.xz / 60.0) * 0.6 + vnoise(wpos.xz / 17.0) * 0.4;
+	alb *= mix(mix(0.82, 1.06, macro), mix(0.62, 1.08, blotch * 0.6 + macro * 0.4), vfar * (1.0 - w_snow));
 
 	ALBEDO = alb;
 	NORMAL_MAP = nrm;

@@ -5,6 +5,16 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **Rojan polish pass**. A photographed cloudy sky lights the
+  map, with the sun where the photo has it; light haze that takes the
+  sky's colour; mountains without shimmer or stripes, snow only on the
+  high peaks. The river is carved into the land: two streams fall from
+  the mountains and meet in a lake, in meanders, over wet gravel, with a
+  ford at the River Crossing. Village ground breaks into grass at its
+  edge. The vertical-slice audit and plan: `docs/ROJAN_SLICE.md`.
+  Fixed: a co-op player whose machine took more than about 5 s to load
+  the Rojan map was dropped from the session (ENet's default timeout);
+  peers now have 20 s (B9).
 - 2026-12-19: **Rojan, Stage 5b: dense grass**. Meadows round the player
   are full of grass blades that lean in the wind and dry to straw on
   slopes; none grows on roads, in places, by the river or inside

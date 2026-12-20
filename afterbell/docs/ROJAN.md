@@ -347,6 +347,20 @@ Code: `world/rojan/rojan_grass.gd`. Tests: `test_zz_rojan_grass` (4).
   found that is both realistic and licence-clear, so the blades are
   geometry and colour only. A scanned texture could be added later.
 
+## Polish pass (2026-12-20)
+
+Details, the audit and the vertical-slice plan: `ROJAN_SLICE.md`.
+- Sky: a Poly Haven photo sky (CC0), sun aimed from it, haze with aerial
+  perspective (`scenes/rojan/rojan.gd`).
+- Terrain shader: far ground in each texture's mean colour; cliffs greyed
+  toward limestone; snow above about 820 m on gentler slopes only.
+- River: `RojanTerrain` carves the bed (`_carve_bed`, `water_level`,
+  `river_line`); `RojanRiver` lays level water and the lake. The bed only
+  falls, from each end to the low basin. A place on the river (the River
+  Crossing) is levelled at the water's edge as a ford.
+- The road mask has three channels now: roads, the places' trodden ground,
+  the river's bed.
+
 ## Stages still to build
 
 1. ~~The land, streaming, scatter, base, title entry~~ (Stage 1).

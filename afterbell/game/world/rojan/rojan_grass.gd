@@ -19,8 +19,8 @@ const MAX_HEIGHT := 470.0
 const SHADER := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
-uniform vec3 base_color : source_color = vec3(0.24, 0.31, 0.09);
-uniform vec3 tip_color : source_color = vec3(0.45, 0.52, 0.21);
+uniform vec3 base_color : source_color = vec3(0.19, 0.24, 0.08);
+uniform vec3 tip_color : source_color = vec3(0.4, 0.45, 0.2);
 uniform vec3 dry_color : source_color = vec3(0.58, 0.53, 0.3);
 uniform float radius = 30.0;
 varying float tint;
