@@ -14,6 +14,7 @@ const PIECE := 256.0         ## metres of river per mesh
 ## Where the bed falls more steeply than this the stream is a cascade over
 ## rock: the bed is drawn wet, but no level water lies on it.
 const MAX_FALL := 0.18
+const SHORT_STEP := 3            # sections; shorter steps keep their water
 const SHADER := """
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_opaque, specular_schlick_ggx;
@@ -66,7 +67,8 @@ func build(t: RojanTerrain) -> RojanRiver:
 	tex.height = 256
 	mat.set_shader_parameter("ripples", tex)
 	# walk the chain, one cross-section every STEP metres
-	var sections: Array = []      # [centre, sideways, metres along]
+	var all: Array = []           # [centre, sideways, metres along]
+	var ok: Array[bool] = []
 	var along := 0.0
 	var chain: Array = RojanTerrain.river_line()
 	for i in chain.size() - 1:
@@ -78,12 +80,38 @@ func build(t: RojanTerrain) -> RojanRiver:
 		while t0 < seg:
 			var c := a + dir * t0
 			var fall := absf(terrain.water_level(c - dir * 6.0, WIDTH) - terrain.water_level(c + dir * 6.0, WIDTH)) / 12.0
-			if terrain.inside(c, 40.0) and fall <= MAX_FALL:
-				sections.append([c, Vector2(-dir.y, dir.x), along])
-			elif not sections.is_empty() and sections[-1] != null:
-				sections.append(null)     # a cascade breaks the water
+			all.append([c, Vector2(-dir.y, dir.x), along])
+			# the lake's own disc covers its water; a cascade breaks the stream
+			ok.append(terrain.inside(c, 40.0) and fall <= MAX_FALL
+					and c.distance_to(terrain.lake_at) > RojanTerrain.LAKE_RADIUS - 6.0)
 			t0 += STEP
 			along += STEP
+	# a step of a few sections reads as a dam of dry gravel: keep the water
+	# running over it (the lake and the map's edge still break it)
+	var k := 0
+	while k < ok.size():
+		if ok[k]:
+			k += 1
+			continue
+		var e := k
+		while e < ok.size() and not ok[e]:
+			e += 1
+		if k > 0 and e < ok.size() and e - k <= SHORT_STEP:
+			var fill := true
+			for m in range(k, e):
+				var c: Vector2 = all[m][0]
+				fill = fill and terrain.inside(c, 40.0) \
+						and c.distance_to(terrain.lake_at) > RojanTerrain.LAKE_RADIUS - 6.0
+			if fill:
+				for m in range(k, e):
+					ok[m] = true
+		k = e
+	var sections: Array = []
+	for m in all.size():
+		if ok[m]:
+			sections.append(all[m])
+		elif not sections.is_empty() and sections[-1] != null:
+			sections.append(null)
 	var run: Array = []
 	for sec: Variant in sections + [null]:
 		if sec != null:
