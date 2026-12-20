@@ -138,6 +138,22 @@ the slice from the first day.
 
 ## 5. Progress
 
+- **S5, vegetation: TESTED, not VERIFIED.** `RojanTrees` grows open oak
+  woodland on the valley sides, in patches from a noise map, up to 520 m
+  and on slopes a person can climb, and poplars on the river banks. Both
+  are built in code: the tree scans on Poly Haven are 150k to 17M
+  triangles each, far too many for a tree placed hundreds of times on a
+  phone. An oak is a short trunk forking into three or four limbs under a
+  broad crown of leaf cards (under 400 triangles); a poplar is a tall
+  narrow crown. The leaf texture is drawn in code. The leaves follow the
+  season (`Season` gains "leaves" and "turn"): full and green in summer,
+  gold and brown in autumn, gone in winter, and the crowns sway in the
+  wind. Trees are streamed in 256 m cells out to 620 m; trunks near the
+  player are solid. Shrubs and spring flowers were already there (the
+  scatter's shrubs and the S2 grass flowers); no new thorn layer was
+  added. Not done: the thorn layer, lusher grass by the water, and trees
+  past 620 m (the far slopes stay bare).
+
 - **S4, the hill citadel: TESTED, not VERIFIED; awaiting cultural review.**
   A new place, `hill_citadel`, levels the top of a hill 310 m north-west
   of the Old Village and about 38 m above it (the site was found by a probe

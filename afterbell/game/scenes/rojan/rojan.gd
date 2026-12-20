@@ -42,6 +42,7 @@ var terrain: RojanTerrain
 var chunks: RojanChunks
 var scatter: RojanScatter
 var grass: RojanGrass
+var trees: RojanTrees
 var player: Player
 var rig: CameraRig
 var hud: HUD
@@ -117,6 +118,10 @@ func _ready() -> void:
 	grass.keep_clear = settlements.clear
 	add_child(grass)
 	grass.build_all_now(start)
+	trees = RojanTrees.new().setup(terrain)
+	trees.keep_clear = settlements.clear
+	add_child(trees)
+	trees.build_all_now(start)
 
 	base_props = Node3D.new()
 	base_props.name = "BaseProps"
@@ -242,6 +247,7 @@ func _process(delta: float) -> void:
 	chunks.focus = _shot_camera if _shot_camera else mover
 	scatter.focus = chunks.focus
 	grass.focus = chunks.focus
+	trees.focus = chunks.focus
 	forces.focus = chunks.focus
 	wildlife.focus = chunks.focus
 	var p := Vector2(mover.global_position.x, mover.global_position.z)
@@ -332,6 +338,7 @@ func _apply_season(h: float) -> void:
 		_terrain_mat.set_shader_parameter("dormant", land_now.dormant)
 	if grass:
 		grass.set_season(land_now.dryness, land_now.grass_height, land_now.bloom, land_now.dormant)
+	RojanTrees.set_season(land_now.leaves, land_now.turn)
 	if was != "" and was != land_now.name and hud:
 		hud.toast(str(land_now.name).capitalize(), 2.4)
 
@@ -468,6 +475,7 @@ func _on_player_downed() -> void:
 	chunks.build_all_now(at)
 	scatter.build_all_now(at)
 	grass.build_all_now(at)
+	trees.build_all_now(at)
 	player.global_position = at
 	player.velocity = Vector3.ZERO
 	player.last_safe_position = at

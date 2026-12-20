@@ -21,11 +21,13 @@ const BLEND_FROM := 0.75
 ##  bloom         how many blades flower, 0..1
 ##  snow_line     metres above which the ground lies under snow
 ##  dormant       how far the grass has gone dull brown-grey for the cold
+##  leaves        how many leaves the (deciduous) trees carry, 0..1
+##  turn          how far the leaves have turned gold and brown, 0..1
 const LAND := {
-	"spring": {"dryness": 0.0, "grass_height": 1.0, "bloom": 1.0, "snow_line": 700.0, "dormant": 0.0},
-	"summer": {"dryness": 0.8, "grass_height": 0.85, "bloom": 0.0, "snow_line": 1000.0, "dormant": 0.0},
-	"autumn": {"dryness": 0.5, "grass_height": 0.7, "bloom": 0.0, "snow_line": 820.0, "dormant": 0.25},
-	"winter": {"dryness": 0.3, "grass_height": 0.45, "bloom": 0.0, "snow_line": 300.0, "dormant": 0.65},
+	"spring": {"dryness": 0.0, "grass_height": 1.0, "bloom": 1.0, "snow_line": 700.0, "dormant": 0.0, "leaves": 0.85, "turn": 0.0},
+	"summer": {"dryness": 0.8, "grass_height": 0.85, "bloom": 0.0, "snow_line": 1000.0, "dormant": 0.0, "leaves": 1.0, "turn": 0.1},
+	"autumn": {"dryness": 0.5, "grass_height": 0.7, "bloom": 0.0, "snow_line": 820.0, "dormant": 0.25, "leaves": 0.7, "turn": 0.85},
+	"winter": {"dryness": 0.3, "grass_height": 0.45, "bloom": 0.0, "snow_line": 300.0, "dormant": 0.65, "leaves": 0.0, "turn": 1.0},
 }
 
 

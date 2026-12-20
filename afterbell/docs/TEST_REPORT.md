@@ -321,6 +321,31 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## S5: trees (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 586 tests, 0 failed (456 s), before the per-preset tree settings |
+| Rojan tests after the per-preset change (`--filter=test_zz_rojan`) | 76 tests, 0 failed (365 s) |
+| New tests (`test_zz_rojan_trees`) | 4 tests, 0 failed: where oaks and poplars grow (pure rule), a tree under 400 triangles with bark and leaves and a cut-out leaf card, the leaves follow the season, and in the map the trees keep off roads, places and the river, some stand above 60 m, and a trunk near the start is solid |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`) | host and client: 0 failed |
+| Story co-op smoke (`tools/net_smoke.sh`) | host and client: 0 failed |
+
+Cost, from above the Old Village at noon (`tools/screenshot.sh --perf`,
+1280x720, counts only; this container's software renderer gives no
+useful timings). The first version added 62 draw calls on low and 106 on
+medium, so the trees now use one shape per kind and a 440 m reach on low,
+two shapes and 540 m on medium, three shapes and 620 m on high and ultra:
+
+| Preset | Draw calls before / after | Primitives before / after | Static MB before / after |
+|---|---|---|---|
+| low | 313 / 329 | 696k / 717k | 186.5 / 187.6 |
+| medium | 505 / 567 | 1,044k / 1,116k | 197.7 / 199.9 |
+
+Medium was over the 300 draw-call planning budget before S5 and is
+further over now; S7 measures the presets. Screenshots were looked at:
+summer (green), autumn (gold), winter (bare) and close up.
+
 ## S4: the hill citadel (2026-12-20)
 
 | Run | Result |
