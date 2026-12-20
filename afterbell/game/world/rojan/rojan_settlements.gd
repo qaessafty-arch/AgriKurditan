@@ -28,6 +28,9 @@ const HAMLETS := 12
 const CAMPS := 10
 const POLE_EVERY := 48.0
 ## The power line runs along the first road from the base to the checkpoint.
+const HAMLET_IDS := ["west_terrace", "spring_hamlet", "mill_hamlet", "pasture_hamlet",
+	"riverside_hamlet", "south_hamlet", "lodge_hamlet", "north_hamlet"]
+const HAMLET_HOUSES := 11
 const POWER_FROM := "peshmerga_base"
 const POWER_TO := "valley_checkpoint"
 ## Fort layout: towers at the corners of a square this many metres from
@@ -59,6 +62,8 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	_lodge()
 	_wild()
 	_power_line()
+	for id in HAMLET_IDS:
+		_hamlet(id)
 
 
 # --- helpers ------------------------------------------------------------
@@ -174,6 +179,40 @@ func _village() -> void:
 		if is_free(p, 4.0) and _slope(p) < 0.3:
 			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 7.0), _rng.randf_range(4.0, 6.0), 3.0)
 			n += 1
+
+
+## A civilian hamlet: a cluster of stone houses round a well and a fire,
+## some with a ruin at the edge. Built last, with its own seed, so the
+## places built before it keep their layout.
+func _hamlet(id: String) -> void:
+	var c: Vector2 = RojanTerrain.PLACES[id].at
+	var r: float = RojanTerrain.PLACES[id].radius
+	_rng.seed = hash(id)
+	_well(c + Vector2(-2, 2))
+	prop("stone_fire_pit", c + Vector2(4, -4), 0.0, false, 0.0, "structures")
+	clear.append([c, 6.0])
+	var n := 0
+	for attempt in 300:
+		if n >= HAMLET_HOUSES:
+			break
+		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(9.0, r * 0.85)
+		var w := _rng.randf_range(4.5, 7.0)
+		var d := _rng.randf_range(4.0, 6.0)
+		if not is_free(p, maxf(w, d) * 0.6) or _slope(p) > 0.25:
+			continue
+		var face := _face(p, c) + _rng.randf_range(-0.3, 0.3)
+		var kind := "stone" if _rng.randf() < 0.6 else "plaster"
+		var hs := house(kind, p, face, w, d, _rng.randf_range(2.8, 3.2))
+		if _rng.randf() < 0.5:
+			_house_life(hs, w, d)
+		n += 1
+	for attempt in 40:
+		if _rng.randf() < 0.5:
+			break
+		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(r + 10.0, r + 40.0)
+		if is_free(p, 4.0) and _slope(p) < 0.3:
+			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 6.5), _rng.randf_range(4.0, 5.5), 3.0)
+			break
 
 
 ## A village house's things: a ladder up to the roof, a bench by the

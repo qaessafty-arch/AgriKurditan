@@ -5,6 +5,12 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **Rojan: eight hamlets**. The map had nine named places and
+  one village. Eight civilian hamlets now stand across the valleys (west
+  terrace, spring, mill, pasture, riverside, south, lodge, north), each
+  with about eleven stone houses round a well and a fire, some with a
+  ruin at the edge, and three new roads. Hamlets have no soldiers. The
+  houses are still plain blocks: the architecture stage (S3) replaces them.
 - 2026-12-20: **Rojan polish pass**. A photographed cloudy sky lights the
   map, with the sun where the photo has it; light haze that takes the
   sky's colour; mountains without shimmer or stripes, snow only on the
