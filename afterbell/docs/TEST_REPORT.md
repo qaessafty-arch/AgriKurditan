@@ -321,6 +321,23 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## S2: seasons on Rojan (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 576 tests, 0 failed (408 s) |
+| New tests (`test_zz_seasons`) | 7 tests, 0 failed: year turns, own season length, blending, season looks, rain as snow by season and altitude, season follows the saved day, Rojan in summer (in-scene) |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`) | host and client: 0 failed |
+| Story co-op smoke (`tools/net_smoke.sh`) | host and client: 0 failed |
+
+Screenshots of the same Rojan view in spring, summer and winter (day 2,
+10 and 24, noon) and winter with rain were looked at. A first summer
+turned the high mountains sandy yellow, and winter valleys stayed
+spring-green; the gold now mostly skips the high pastures and winter
+grass goes dull brown-grey. Winter snowfall shows. Not checked: the
+season on a phone, and whether the colours read as Kurdish seasons to the
+owner.
+
 ## S1: shared time and weather (2026-12-20)
 
 | Run | Result |

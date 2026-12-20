@@ -23,6 +23,11 @@ uniform vec3 base_color : source_color = vec3(0.19, 0.24, 0.08);
 uniform vec3 tip_color : source_color = vec3(0.4, 0.45, 0.2);
 uniform vec3 dry_color : source_color = vec3(0.58, 0.53, 0.3);
 uniform float radius = 30.0;
+// the season (S2)
+uniform float season_dry = 0.0;
+uniform float height_scale = 1.0;
+uniform float bloom = 0.0;
+uniform float dormant = 0.0;
 varying float tint;
 varying float dry;
 void vertex() {
@@ -30,7 +35,7 @@ void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float d = distance(world.xz, CAMERA_POSITION_WORLD.xz);
 	float grow = 1.0 - smoothstep(radius * 0.35, radius, d);
-	VERTEX.y *= grow;
+	VERTEX.y *= grow * height_scale;
 	float t = TIME * 1.6 + world.x * 0.21 + world.z * 0.17;
 	float sway = (sin(t) * 0.6 + sin(t * 2.3 + 1.7) * 0.25) * up * up * 0.09;
 	VERTEX.x += sway;
@@ -42,7 +47,14 @@ void vertex() {
 }
 void fragment() {
 	vec3 c = mix(base_color, tip_color, smoothstep(0.0, 1.0, UV.y));
-	c = mix(c, dry_color * mix(0.7, 1.0, UV.y), dry);
+	c = mix(c, dry_color * mix(0.7, 1.0, UV.y), clamp(dry + season_dry, 0.0, 1.0));
+	float lum = dot(c, vec3(0.3, 0.59, 0.11));
+	c = mix(c, vec3(lum) * vec3(0.95, 0.85, 0.72), dormant * 0.75);
+	// spring: a few blades flower at the tip, white, yellow or red
+	float pick = fract(tint * 7.31);
+	if (pick < bloom * 0.18 && UV.y > 0.82) {
+		c = pick < bloom * 0.06 ? vec3(0.95, 0.92, 0.85) : (pick < bloom * 0.12 ? vec3(0.95, 0.78, 0.2) : vec3(0.8, 0.2, 0.25));
+	}
 	ALBEDO = c * (0.85 + tint * 0.3);
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.08, 0.09, 0.03);
@@ -233,3 +245,14 @@ func clump_count() -> int:
 		if is_instance_valid(mi) and mi.multimesh:
 			t += mi.multimesh.instance_count
 	return t
+
+
+## The season's look on the blades (S2): how dry they are, how tall they
+## stand and how many flower. Only shader values change; nothing is rebuilt.
+func set_season(dryness: float, height: float, bloom: float, dormant := 0.0) -> void:
+	if _mat == null:
+		return
+	_mat.set_shader_parameter("season_dry", dryness)
+	_mat.set_shader_parameter("height_scale", height)
+	_mat.set_shader_parameter("bloom", bloom)
+	_mat.set_shader_parameter("dormant", dormant)

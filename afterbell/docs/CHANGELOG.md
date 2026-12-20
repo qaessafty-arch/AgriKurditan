@@ -5,6 +5,13 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **S2: seasons on Rojan**. The season follows the saved
+  campaign day (7 in-game days each). Summer turns the grass gold, winter
+  dulls it to brown-grey, brings the snow line down to 300 m and shortens the grass, spring
+  flowers, and rain falls as snow in winter and up high. Shader values
+  only: the terrain is never rebuilt. The region snowfall builder moved
+  into WorldSky so both modes share it.
+
 - 2026-12-20: **S1: shared time and weather (WorldSky)**. Regions and Rojan
   read the weather, sun, shadows, sky and rain from one class. Rojan gets a
   host-owned clock with day and night, cloud, rain and storm, the same on

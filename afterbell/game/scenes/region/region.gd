@@ -565,42 +565,7 @@ const WIND_DIR := Vector2(0.8, 0.6)
 ## direction the trees lean), round the player. The count scales with the
 ## quality setting; amount_ratio thins it to flurries in fair weather.
 func _make_snow() -> void:
-	var p := GPUParticles3D.new()
-	p.name = "Snowfall"
-	p.amount = int(Settings.quality_value(400, 800, 1400))
-	p.lifetime = 3.0
-	p.preprocess = 3.0
-	p.visibility_aabb = AABB(Vector3(-16, -12, -16), Vector3(32, 22, 32))
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	# a tight box round the camera: flakes are only seen up close, so
-	# spreading them wide spends the count where no one looks
-	pm.emission_box_extents = Vector3(11, 4, 11)
-	pm.direction = Vector3(0, -1, 0)
-	pm.spread = 25.0
-	pm.initial_velocity_min = 0.8
-	pm.initial_velocity_max = 1.4
-	pm.gravity = Vector3(1.6, -1.2, 1.2)
-	# flakes wander as they fall
-	pm.turbulence_enabled = true
-	pm.turbulence_noise_strength = 0.6
-	pm.turbulence_noise_scale = 3.0
-	pm.turbulence_influence_min = 0.05
-	pm.turbulence_influence_max = 0.15
-	pm.scale_min = 0.6
-	pm.scale_max = 1.3
-	p.process_material = pm
-	var q := QuadMesh.new()
-	q.size = Vector2(0.14, 0.14)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(1, 1, 1, 0.9)
-	m.albedo_texture = VFX.soft_dot()
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	q.material = m
-	p.draw_pass_1 = q
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var p := WorldSky.make_snowfall()
 	p.emitting = true
 	land.add_child(p)
 	snowfall = p
