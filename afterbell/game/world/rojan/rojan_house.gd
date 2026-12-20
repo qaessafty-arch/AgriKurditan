@@ -37,11 +37,24 @@ const BEAM_EVERY := 0.65
 const WIN_W := 0.6          ## a front window's opening
 const WIN_H := 0.7
 
+## The woven floor rugs: two colourways, drawn in code (no textile scan is
+## in the project). Plain bands, a border and rows of lozenges, the kind of
+## flat-woven rug found across the mountain villages; no one tribe's or
+## town's pattern is copied.
+const CARPETS := {
+	"carpet": [Color(0.46, 0.12, 0.09), Color(0.16, 0.14, 0.27), Color(0.78, 0.68, 0.5), Color(0.62, 0.42, 0.15)],
+	"carpet2": [Color(0.2, 0.22, 0.32), Color(0.48, 0.14, 0.1), Color(0.76, 0.66, 0.48), Color(0.33, 0.38, 0.22)],
+}
+const LIGHT_LAYER := 1 << 9  ## render layer the house lamps light (the houses only)
+
 static var _mats := {}
 
 
 static func material(key: String) -> StandardMaterial3D:
 	if _mats.has(key):
+		return _mats[key]
+	if CARPETS.has(key):
+		_mats[key] = _carpet_material(CARPETS[key])
 		return _mats[key]
 	var s: Array = SURFACES[key]
 	var asset: String = s[0]
@@ -61,6 +74,51 @@ static func material(key: String) -> StandardMaterial3D:
 	m.uv1_scale = Vector3.ONE / float(s[1])
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_mats[key] = m
+	return m
+
+
+## A flat-woven rug's texture: field, border, pale lines and lozenges, in
+## four colours [field, border, line, accent]. 64 x 96 texels, one rug.
+static func carpet_image(cols: Array) -> Image:
+	const W := 64
+	const H := 96
+	var img := Image.create(W, H, false, Image.FORMAT_RGB8)
+	var field: Color = cols[0]
+	var border: Color = cols[1]
+	var line: Color = cols[2]
+	var accent: Color = cols[3]
+	for y in H:
+		for x in W:
+			var edge := mini(mini(x, W - 1 - x), mini(y, H - 1 - y))
+			var c := field
+			if edge < 6:
+				c = border
+				if edge == 3 and (x + y) % 4 < 2:
+					c = line
+			elif edge == 6 or edge == 7:
+				c = line
+			else:
+				# rows of lozenges down the field, each outlined
+				var cy := 8 + int((y - 8) / 16) * 16 + 8
+				var d := absi(x - W / 2) + absi(y - cy)
+				if d < 5:
+					c = accent
+				elif d < 7:
+					c = line
+				elif d < 9 and (absi(x - W / 2) % 3 == 0):
+					c = border
+			# a little unevenness in the dye
+			var v := 0.94 + 0.06 * float((x * 7 + y * 13) % 5) / 4.0
+			img.set_pixel(x, y, Color(c.r * v, c.g * v, c.b * v))
+	img.generate_mipmaps()
+	return img
+
+
+static func _carpet_material(cols: Array) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = ImageTexture.create_from_image(carpet_image(cols))
+	m.roughness = 1.0
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return m
 
 
@@ -167,6 +225,25 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 		root.set_meta("gate", gate)
 	if stair != Vector3.INF:
 		root.set_meta("stair", stair)
+	if not ruin and kind != "block":
+		# a lamp inside: a dim warm light that lights the house's own walls
+		# (render layer LIGHT_LAYER), not the land or the people, so a
+		# village of lamps does not crowd the per-object light limit. It
+		# fades out with distance and is left out on the low preset.
+		mi.layers = 1 | LIGHT_LAYER
+		if Settings.quality_at_least("medium"):
+			var lamp := OmniLight3D.new()
+			lamp.name = "Lamp"
+			lamp.light_color = Color(1.0, 0.72, 0.46)
+			lamp.light_energy = 0.9
+			lamp.omni_range = maxf(w, d) * 0.6
+			lamp.light_cull_mask = LIGHT_LAYER
+			lamp.shadow_enabled = false
+			lamp.distance_fade_enabled = true
+			lamp.distance_fade_begin = 30.0
+			lamp.distance_fade_length = 10.0
+			lamp.position = Vector3(0, h * 0.75, -hd * 0.3 if not two else hd * 0.4)
+			root.add_child(lamp)
 	# collision: the outline of the walls, the doorways open
 	var body := StaticBody3D.new()
 	body.name = "Body"
@@ -313,6 +390,13 @@ static func _fittings(b: _Builder, rng: RandomNumberGenerator, w: float, d: floa
 	b.box("plaster", Vector3(bx, 0.36, bz), Vector3(1.5, 0.12, 0.6))
 	# a niche in the back wall, set into it
 	b.box("wood", Vector3(side * (hw - 2.2), h * 0.5, -hd + WALL + 0.12), Vector3(0.7, 0.6, 0.24))
+	# a woven rug on the floor of the room the door opens into, clear of
+	# the hearth (the bedding may sit on its edge)
+	var cw := clampf(w - 3.4, 1.0, 2.4)
+	var cz := hd * 0.5 - 0.1 if two else 0.2
+	var cd := clampf(hd - 1.2, 0.8, 1.6) if two else clampf(d - 2.4, 1.0, 1.8)
+	var key := "carpet" if rng.randf() < 0.6 else "carpet2"
+	b.plane(key, Vector3(0, 0.012, cz), Vector2(cw, cd))
 
 
 ## The yard in front of a yard house: side walls and a far wall with a gate
@@ -403,6 +487,16 @@ class _Builder:
 		bm.size = size
 		var xf := Transform3D(Basis(Vector3.UP, turn), at)
 		(tools[key] as SurfaceTool).append_from(bm, 0, xf)
+
+	## A flat rectangle lying face up (a rug), mapped 0..1 across it.
+	func plane(key: String, at: Vector3, size: Vector2, turn := 0.0) -> void:
+		if not tools.has(key):
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			tools[key] = st
+		var pm := PlaneMesh.new()
+		pm.size = size
+		(tools[key] as SurfaceTool).append_from(pm, 0, Transform3D(Basis(Vector3.UP, turn), at))
 
 	func mesh() -> ArrayMesh:
 		var out := ArrayMesh.new()

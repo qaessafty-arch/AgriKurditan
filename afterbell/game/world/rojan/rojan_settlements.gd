@@ -64,6 +64,7 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	_power_line()
 	for id in HAMLET_IDS:
 		_hamlet(id)
+	_landings()
 
 
 # --- helpers ------------------------------------------------------------
@@ -125,7 +126,62 @@ func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float, 
 		# the yard reaches out in front of the door
 		clear.append([p + Vector2(sin(face), cos(face)) * (d * 0.5 + 2.5), 5.0])
 	hs.set_meta("plan", plan)
+	hs.set_meta("size", Vector3(w, d, h))
 	return hs
+
+
+## A landing with steps in front of every other lived-in house whose door
+## stands above the ground (the huts and the lodge), so every door can be
+## walked up to. One mesh and body for all of them.
+func _landings() -> void:
+	var paths := RojanPaths.new(terrain)
+	for hs in buildings:
+		var k: String = hs.get_meta("kind", "")
+		if (k != "stone" and k != "plaster") or hs.has_meta("landed") or hs.has_meta("gate"):
+			continue
+		var door3 := hs.transform * (hs.get_meta("door") as Vector3)
+		paths.landing(Vector2(door3.x, door3.z), hs.rotation.y, hs.position.y, 1.8)
+		hs.set_meta("landed", true)
+	var node := paths.finish()
+	if node:
+		node.name = "Paths_landings"
+		add_child(node)
+
+
+## Stone paths from the doors (or yard gates) of the houses built since
+## `first` to the edge of the square at c, radius `square`, with a landing
+## and steps in front of a door that stands above the ground (S3). One
+## mesh and body per settlement; seeded by the settlement's id.
+func _lay_paths(id: String, c: Vector2, square: float, first: int) -> void:
+	var paths := RojanPaths.new(terrain)
+	var homes: Array[Node3D] = []
+	for i in range(first, buildings.size()):
+		var k: String = buildings[i].get_meta("kind", "")
+		if k == "stone" or k == "plaster":
+			homes.append(buildings[i])
+	var n := 0
+	for hs in homes:
+		var size: Vector3 = hs.get_meta("size")
+		var face := hs.rotation.y
+		var local: Vector3 = hs.get_meta("gate") if hs.has_meta("gate") else hs.get_meta("door")
+		var door3 := hs.transform * local
+		var start := Vector2(door3.x, door3.z)
+		if not hs.has_meta("gate"):
+			start = paths.landing(start, face, hs.position.y, 1.8)
+		hs.set_meta("landed", true)
+		var to := c + (start - c).normalized() * square
+		# other houses are stepped round: their stones are left out
+		var skip: Array = []
+		for other in homes:
+			if other != hs:
+				var os: Vector3 = other.get_meta("size")
+				skip.append([Vector2(other.position.x, other.position.z), maxf(os.x, os.y) * 0.6])
+		paths.path(start + (to - start).normalized() * 0.4, to, hash([id, n]), skip)
+		n += 1
+	var node := paths.finish()
+	if node:
+		node.name = "Paths_%s" % id
+		add_child(node)
 
 
 ## True when the ground where a yard would be is level with the sill
@@ -186,6 +242,7 @@ func _village() -> void:
 	var id := "old_village"
 	var c: Vector2 = RojanTerrain.PLACES[id].at
 	var r: float = RojanTerrain.PLACES[id].radius
+	var first := buildings.size()
 	# the square: a well and a fire pit, kept open
 	_well(c + Vector2(4, -3))
 	prop("stone_fire_pit", c + Vector2(-6, 5), 0.0, false, 0.0, "structures")
@@ -212,6 +269,7 @@ func _village() -> void:
 		if is_free(p, 4.0) and _slope(p) < 0.3:
 			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 7.0), _rng.randf_range(4.0, 6.0), 3.0)
 			n += 1
+	_lay_paths(id, c, 11.0, first)
 
 
 ## A civilian hamlet: a cluster of stone houses round a well and a fire,
@@ -221,6 +279,7 @@ func _hamlet(id: String) -> void:
 	var c: Vector2 = RojanTerrain.PLACES[id].at
 	var r: float = RojanTerrain.PLACES[id].radius
 	_rng.seed = hash(id)
+	var first := buildings.size()
 	_well(c + Vector2(-2, 2))
 	prop("stone_fire_pit", c + Vector2(4, -4), 0.0, false, 0.0, "structures")
 	clear.append([c, 6.0])
@@ -246,6 +305,7 @@ func _hamlet(id: String) -> void:
 		if is_free(p, 4.0) and _slope(p) < 0.3:
 			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 6.5), _rng.randf_range(4.0, 5.5), 3.0)
 			break
+	_lay_paths(id, c, 6.0, first)
 
 
 ## A village house's things: a ladder up to the roof, a bench by the

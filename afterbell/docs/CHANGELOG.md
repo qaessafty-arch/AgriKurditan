@@ -5,6 +5,12 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **S3 finished: paths, landings, rugs and lamps**. Stone paths
+  run from each village and hamlet door (or yard gate) to the square. A
+  door that stands above the ground gets a stone landing with steps down
+  (B11: some shepherd huts' doors were 2.7 m up). Each room has a woven
+  rug drawn in code, and a dim warm lamp that lights the house's own
+  walls (medium preset and up).
 - 2026-12-20: **S2: seasons on Rojan**. The season follows the saved
   campaign day (7 in-game days each). Summer turns the grass gold, winter
   dulls it to brown-grey, brings the snow line down to 300 m and shortens the grass, spring

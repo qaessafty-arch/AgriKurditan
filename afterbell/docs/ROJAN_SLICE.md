@@ -145,9 +145,15 @@ the slice from the first day.
   hearth with its soot, a bed of bedding, and a niche. The doorways stand
   open and are walkable (tested with physics rays). Interior colour and
   light are not finished: the rooms are dark, with no lamp.
-  Not done in S3: outside stairs to the roof, stone terraces and paths
-  across the village, carpets (no textile texture is in the project),
-  and interior lighting.
+  Finished later in S3 (same day): stone paths from each door (or yard
+  gate) to the square in the village and every hamlet; a stone landing
+  with steps down in front of any lived-in door that stands above the
+  ground; a woven rug in each house (two colourways, drawn in code: bands,
+  a border and lozenges, no one place's pattern copied); and a dim warm
+  lamp in each lived-in house on the medium preset and up, which lights
+  the house's own walls but not people. Still not done: terrace walls on
+  the slopes between houses, a lamp or fire model (the light has no
+  visible source), and the lamp's cost on a phone.
 - **Houses, authentic look (first pass): TESTED, not VERIFIED.** The front
   windows are cut into the wall and set back in its thickness, with a
   closed wooden shutter, battens, a timber frame and a stone sill. The
