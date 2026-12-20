@@ -5,6 +5,12 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-20: **S6: life and detail**. On Rojan the player leaves prints
+  in snow (above the snow line, and in winter storms) and in mud (on the
+  river banks and in the rain), and kicks up dust on dry summer ground.
+  The land has sound: birdsong among the trees by day (loudest at dawn),
+  the stream by the river, insects on summer afternoons and wind on the
+  heights. The loops are generated in code.
 - 2026-12-20: **S5: trees**. Open oak woodland on Rojan's valley sides
   (below 520 m) and poplars along the river, built in code (the tree
   scans on Poly Haven are 150k to 17M triangles each). The leaves turn

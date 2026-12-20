@@ -43,6 +43,8 @@ var chunks: RojanChunks
 var scatter: RojanScatter
 var grass: RojanGrass
 var trees: RojanTrees
+var ambience: RojanAmbience
+var _dust_step := 0
 var player: Player
 var rig: CameraRig
 var hud: HUD
@@ -122,6 +124,10 @@ func _ready() -> void:
 	trees.keep_clear = settlements.clear
 	add_child(trees)
 	trees.build_all_now(start)
+	ambience = RojanAmbience.new().setup(terrain, trees)
+	ambience.name = "Ambience"
+	add_child(ambience)
+	Reactions.surface_source = self   # prints in mud and snow (S6)
 
 	base_props = Node3D.new()
 	base_props.name = "BaseProps"
@@ -169,6 +175,7 @@ func _ready() -> void:
 	hud.show_minimap("rojan")
 	_update_objective()
 	player.respawned.connect(func() -> void: rig.snap())
+	player.stepped.connect(_on_stepped)
 	# the rifle is Rojan's own: it is handed over here, not through the
 	# campaign's gear flags, so the story save is untouched
 	player.firearm.equip("rifle")
@@ -216,6 +223,8 @@ func _man_towers() -> void:
 
 
 func _exit_tree() -> void:
+	if Reactions.surface_source == self:
+		Reactions.surface_source = null
 	if Events.pause_requested.is_connected(_toggle_pause):
 		Events.pause_requested.disconnect(_toggle_pause)
 
@@ -248,6 +257,7 @@ func _process(delta: float) -> void:
 	scatter.focus = chunks.focus
 	grass.focus = chunks.focus
 	trees.focus = chunks.focus
+	ambience.listener = mover
 	forces.focus = chunks.focus
 	wildlife.focus = chunks.focus
 	var p := Vector2(mover.global_position.x, mover.global_position.z)
@@ -299,6 +309,9 @@ func _apply_time() -> void:
 	var was := _phase
 	_applied_h = h
 	_weather = w
+	if ambience:
+		ambience.rainy = WorldSky.is_rainy(w)
+		ambience.hour = h
 	var sun := WorldClock.sun(h)
 	var k := clampf(float(sun.ambient), 0.0, 1.0)
 	var rainy := WorldSky.is_rainy(w)
@@ -339,6 +352,9 @@ func _apply_season(h: float) -> void:
 	if grass:
 		grass.set_season(land_now.dryness, land_now.grass_height, land_now.bloom, land_now.dormant)
 	RojanTrees.set_season(land_now.leaves, land_now.turn)
+	if ambience:
+		ambience.season = str(land_now.name)
+		ambience.snow_line = float(land_now.snow_line)
 	if was != "" and was != land_now.name and hud:
 		hud.toast(str(land_now.name).capitalize(), 2.4)
 
@@ -605,3 +621,23 @@ func shot_setup(args: Dictionary) -> void:
 		for i in 120:
 			await get_tree().physics_frame
 			rig.yaw = atan2(car.global_basis.z.x, car.global_basis.z.z)
+
+
+## What the ground is at `pos`, for the shared footprints (S6): snow, mud,
+## dust or hard (`RojanGround`). Called by `Reactions.step`.
+func ground_surface(pos: Vector3) -> StringName:
+	if terrain == null:
+		return &""
+	var p := Vector2(pos.x, pos.z)
+	return RojanGround.surface(str(land_now.get("name", "spring")), terrain.height(p.x, p.y),
+		float(land_now.get("snow_line", 820.0)), float(land_now.get("dryness", 0.0)),
+		WorldSky.is_rainy(_weather), terrain.river_distance(p))
+
+
+## Dry summer ground puffs a little dust at every other step (S6).
+func _on_stepped(pos: Vector3, surface: StringName) -> void:
+	if surface != RojanGround.SURFACE_DUST:
+		return
+	_dust_step += 1
+	if _dust_step % 2 == 0:
+		VFX.dust(self, pos + Vector3.UP * 0.05, 0.45, Color(0.62, 0.54, 0.4))

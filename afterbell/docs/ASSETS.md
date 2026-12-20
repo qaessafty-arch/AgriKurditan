@@ -21,6 +21,7 @@ text is stored next to the files.
 | Aegean stone houses (cottage, two-storey with balcony, long house with pergola), Greece and the Echo Realm | Modelled for this project as scripts in Sculta 0.4.7 (open-source modelling engine, npm `sculta-3d`, GPL-3.0-or-later; used as a build tool only, not shipped). Scripts written by `tools/models/greek_houses.py`, rebuilt with `--build`. 1.6k to 2.5k triangles each, material names are roles mapped onto each land's own materials | Original | `assets/village/greek` (placed by `world/regions/greek_house.gd`) |
 | Deadwood: fallen trunk, stump | Modelled for this project in Sculta 0.4.7 (same tool as the houses; `tools/models/fallen_log.sculta`, `stump.sculta`). Untextured models; the kit's bark texture is wrapped round them in `Foliage.bark_wrapped` | Original (bark texture CC0, Quaternius) | `assets/nature/FallenLog_1.glb`, `Stump_1.glb` |
 | Sound effects and ambience | Synthesised by `tools/audiogen/build.py` | Original | `assets/audio` |
+| Rojan ambience: birdsong, stream, summer insects (S6) | Synthesised by `tools/audiogen/build_rojan.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/amb_birds.wav`, `amb_stream.wav`, `amb_insects.wav` |
 | Architecture, portal, shards, sky, VFX, shaders | Written for this project | Original | code |
 
 Credit is not legally required for CC0, but the game credits screen will list
