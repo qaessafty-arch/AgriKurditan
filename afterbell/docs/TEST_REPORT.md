@@ -321,6 +321,31 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## S3 finish: paths, landings, rugs, lamps (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 579 tests, 0 failed (429 s) |
+| New tests (`test_zz_rojan_paths`) | 3 tests, 0 failed: path layout (ends, spacing, seeded), rug and lamp in a house and none in a ruin, every raised lived-in door has a landing at its sill (physics rays, in the Rojan scene). The landing test failed before the fix (8 shepherd huts) |
+| Rojan co-op smoke (`tools/rojan_net_smoke.sh`) | host and client: 0 failed |
+| Story co-op smoke (`tools/net_smoke.sh`) | host and client: 0 failed |
+
+Cost, from above the Old Village at noon (`tools/screenshot.sh --perf`,
+1280x720, counts only; this container's software renderer gives no
+useful timings):
+
+| Preset | Draw calls before / after | Primitives before / after | Static MB before / after |
+|---|---|---|---|
+| low | 298 / 312 | 674k / 691k | 183.7 / 184.4 |
+| medium | 474 / 504 | 1,023k / 1,039k | 183.9 / 194.8 |
+| ultra | 605 / 638 | 1,599k / 1,616k | 184.1 / 195.0 |
+
+The medium view was already above the 300-draw Android target before
+this change. The lamps (medium and up) add about 16 draws and 11 MB here;
+the cause of the memory rise is not traced. Screenshots were looked at:
+paths from the doors to the square, a door with its path, a room with its
+rug and lamp. Not checked: a phone, and frame time.
+
 ## S2: seasons on Rojan (2026-12-20)
 
 | Run | Result |
