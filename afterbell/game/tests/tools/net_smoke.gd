@@ -508,22 +508,27 @@ class Driver extends Node:
 	## An announced long jump, as fast travel makes one. The host allows a
 	## few in a row and earns one back every MoveGuard.WARP_EVERY seconds; a
 	## jump past that is refused and the host keeps us where we were, so a
-	## use right after it fails for distance. Keep the same count here and
-	## wait for a jump to be earned back rather than overspend.
+	## use right after it fails for distance. Keep the host's count here and
+	## wait for a jump to be earned back rather than overspend. Every jump
+	## the host is told of counts (Net.warps: ours and a respawn's), and a
+	## hop shorter than MoveGuard.SLACK is not announced at all.
 	var _warps := MoveGuard.WARP_BURST
 	var _warp_at := 0.0
+	var _warps_seen := 0
 
-	func _teleport(pl: Player, at: Vector3) -> void:
-		var now := Time.get_ticks_msec() / 1000.0
+	func _earn(now: float) -> void:
 		_warps = minf(MoveGuard.WARP_BURST, _warps + (now - _warp_at) / MoveGuard.WARP_EVERY)
 		_warp_at = now
-		if _warps < 1.0:
+		_warps -= float(Net.warps - _warps_seen)   # jumps announced since we last looked
+		_warps_seen = Net.warps
+
+	func _teleport(pl: Player, at: Vector3) -> void:
+		_earn(Time.get_ticks_msec() / 1000.0)
+		if pl.global_position.distance_to(at) > MoveGuard.SLACK and _warps < 1.0:
 			var wait := (1.0 - _warps) * MoveGuard.WARP_EVERY + 0.3
 			print("NET_INFO [client] waiting %.1f s for the host to allow another long jump" % wait)
 			await get_tree().create_timer(wait).timeout
-			_warps = 1.0
-			_warp_at = Time.get_ticks_msec() / 1000.0
-		_warps -= 1.0
+			_earn(Time.get_ticks_msec() / 1000.0)
 		pl.teleport_to(at)
 
 	## How far a box-sized body travels from `box` towards +z at knee and

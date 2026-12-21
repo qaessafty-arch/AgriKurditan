@@ -533,7 +533,8 @@ func _on_player_downed() -> void:
 	scatter.build_all_now(at)
 	grass.build_all_now(at)
 	trees.build_all_now(at)
-	player.global_position = at
+	# a long jump: announced, so a co-op host takes it at once (MoveGuard)
+	player.teleport_to(at)
 	player.velocity = Vector3.ZERO
 	player.last_safe_position = at
 	player.stats.heal_full()

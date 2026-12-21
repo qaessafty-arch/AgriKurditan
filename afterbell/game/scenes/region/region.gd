@@ -1911,7 +1911,8 @@ func _on_player_downed() -> void:
 	await overlay.midpoint
 	director._holders.clear()
 	Enemy.time_scale = 1.0
-	player.global_position = builder.spawn
+	# a long jump: announced, so a co-op host takes it at once (MoveGuard)
+	player.teleport_to(builder.spawn)
 	player.velocity = Vector3.ZERO
 	player.last_safe_position = builder.spawn
 	player.stats.heal_full()
