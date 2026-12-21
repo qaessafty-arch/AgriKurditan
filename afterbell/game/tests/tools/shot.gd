@@ -17,8 +17,9 @@ func _ready() -> void:
 		push_error("shot timed out"); get_tree().quit(2))
 	if args.has("region"):
 		Region.region_override = str(args.region)
-	if args.has("quality"):   # low / medium / high, not saved
-		Settings.set_value("graphics/quality", str(args.quality), false)
+	# low / medium / high / ultra, not saved; medium unless asked, so a
+	# first run's device profile (DeviceProfile) never changes a screenshot
+	Settings.set_value("graphics/quality", str(args.get("quality", "medium")), false)
 	var path: String = args.get("scene", "res://scenes/main/main.tscn")
 	var scene: Node
 	if path.ends_with(".gd"):
