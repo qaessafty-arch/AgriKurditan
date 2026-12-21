@@ -132,3 +132,16 @@ func test_mount_codes_tame_and_call_them() -> void:
 	rg.queue_free()
 	await frames(2)
 	Campaign.new_campaign()
+
+
+func test_cheats_menu_only_in_debug_builds_and_never_in_co_op() -> void:
+	# TD3: the test runner is a debug build, so the panel is offered offline;
+	# a release export (OS.is_debug_build() false) never offers it
+	assert_true(OS.is_debug_build(), "tests run on a debug build")
+	assert_true(PauseMenu.cheats_allowed(), "offered offline in a debug build")
+	var was := Net.mode
+	Net.mode = Net.Mode.HOST
+	assert_false(PauseMenu.cheats_allowed(), "never offered while hosting co-op")
+	Net.mode = Net.Mode.CLIENT
+	assert_false(PauseMenu.cheats_allowed(), "never offered as a co-op client")
+	Net.mode = was

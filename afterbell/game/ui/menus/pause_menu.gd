@@ -47,7 +47,8 @@ func _ready() -> void:
 	_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
 	_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
-	_add_button("Cheats", _open_cheats, UIButton.Variant.SECONDARY, "spark")
+	if cheats_allowed():
+		_add_button("Cheats", _open_cheats, UIButton.Variant.SECONDARY, "spark")
 	_add_button("Main menu", func(): quit_requested.emit(), UIButton.Variant.SECONDARY, "quit")
 
 	_settings = SettingsPanel.new()
@@ -105,6 +106,12 @@ func _open_satchel() -> void:
 
 
 var cheats: CheatsPanel
+
+
+## The cheats panel is a development tool (TD3): offered in debug builds
+## only, and never in a co-op session, where it would let one player win.
+static func cheats_allowed() -> bool:
+	return OS.is_debug_build() and not Net.active()
 
 
 func _open_cheats() -> void:
