@@ -1,6 +1,6 @@
 extends Node
 ## Headless test runner. Exit code 0 = all passed.
-##   godot --headless res://tests/run_tests.tscn [-- --filter=name] [--seed=N]
+##   godot --headless res://tests/run_tests.tscn [-- --filter=name] [--seed=N] [--part=i/n]
 ##
 ## Every test starts from the same random seed (--seed, else TEST_SEED,
 ## else 1), so a run repeats exactly when the clock is fixed too
@@ -18,12 +18,18 @@ func _ready() -> void:
 	Campaign.autosave_enabled = false
 	Campaign.new_campaign()
 	var filter := ""
+	var part := 0
+	var parts := 1
 	var base_seed := int(OS.get_environment("TEST_SEED")) if OS.get_environment("TEST_SEED").is_valid_int() else 1
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--filter="):
 			filter = a.trim_prefix("--filter=")
 		elif a.begins_with("--seed=") and a.trim_prefix("--seed=").is_valid_int():
 			base_seed = int(a.trim_prefix("--seed="))
+		elif a.begins_with("--part="):          # --part=2/4: every fourth file
+			var bits := a.trim_prefix("--part=").split("/")
+			part = int(bits[0]) - 1
+			parts = maxi(1, int(bits[1]) if bits.size() > 1 else 1)
 	print("seed %d" % base_seed)
 	var files: PackedStringArray = []
 	for f in DirAccess.get_files_at(DIR):
@@ -34,7 +40,10 @@ func _ready() -> void:
 	var failed := 0
 	var all_failures: PackedStringArray = []
 	var started := Time.get_ticks_msec()
-	for f in files:
+	for i in files.size():
+		var f := files[i]
+		if i % parts != part:
+			continue
 		var script: GDScript = load(DIR + f)
 		if script == null:
 			all_failures.append("%s: failed to load" % f)
