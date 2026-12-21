@@ -226,6 +226,7 @@ func _ready() -> void:
 		net = RojanNet.new()
 		net.setup(self)
 		add_child(net)
+	RojanPreload.finish()
 	_lap("player_hud_net")
 
 

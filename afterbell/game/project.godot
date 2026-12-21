@@ -54,6 +54,11 @@ locale/fallback="en"
 3d/physics_engine="Jolt Physics"
 common/physics_ticks_per_second=60
 
+[threading]
+
+; a small pool can freeze for good while Rojan loads on a first run (B17)
+worker_pool/max_threads=16
+
 [rendering]
 
 renderer/rendering_method="mobile"

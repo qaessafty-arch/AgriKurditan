@@ -2,7 +2,7 @@ extends Node
 ## Loads scenes on a worker thread behind a loading screen, then swaps.
 ##
 ## go(path) shows the overlay, requests the scene with
-## ResourceLoader.load_threaded_request (sub-resources on threads too),
+## ResourceLoader.load_threaded_request (one thread: see fetch),
 ## fills the bar from load_threaded_get_status, changes scene, and fades
 ## the overlay once the new scene has built (procedural scenes build in
 ## _ready, so the overlay hides that frame as well). A failed load falls
@@ -70,7 +70,9 @@ func fetch(path: String) -> PackedScene:
 	if loading != "" and loading != path:
 		push_warning("SceneLoader: %s requested while %s loads" % [path, loading])
 	if loading == "":
-		if ResourceLoader.load_threaded_request(path, "", true) != OK:
+		# not sub-resources on threads too: many materials made at once can
+		# leave no worker free to compile their shaders, a freeze (B17)
+		if ResourceLoader.load_threaded_request(path) != OK:
 			push_error("SceneLoader: cannot request %s" % path)
 			return null
 		loading = path

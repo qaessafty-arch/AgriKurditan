@@ -4,6 +4,24 @@ extends RefCounted
 ## builds the terrain (S7, B9): the files are read and decoded in the
 ## background, and `fetch` hands each one over (waiting only if it is not
 ## ready yet). Anything not requested loads as before.
+##
+## Only a few files load at once (`lanes_for`, B17). A worker that makes a
+## material's shader holds the engine's shader lock while other workers
+## compile its variants; when every other worker is waiting for that same
+## lock, nobody is left to compile and the game freezes for good. One load
+## per file did exactly that on a 4-core machine with an empty shader cache.
+
+static var _mutex := Mutex.new()
+static var _queue: Array[String] = []
+## Finished loads, held until `fetch` takes them or `finish` lets go.
+static var _done := {}
+static var _tasks: Array[int] = []
+
+
+## How many files may load at once on a machine with `cores`: always leaves
+## at least one worker free for the engine's own compile jobs.
+static func lanes_for(cores: int) -> int:
+	return 0 if cores < 2 else clampi(cores / 2 - 1, 1, 3)
 
 
 ## Starts loading `paths` in the background (skips ones already loaded).
@@ -13,19 +31,58 @@ static func start(paths: Array) -> void:
 	# tests and servers load as before
 	if DisplayServer.get_name() == "headless":
 		return
+	begin(paths, lanes_for(OS.get_processor_count()))
+
+
+## `start` with the number of lanes given (tests).
+static func begin(paths: Array, lanes: int) -> void:
+	_mutex.lock()
 	for p: String in paths:
-		if ResourceLoader.has_cached(p) or not ResourceLoader.exists(p):
-			continue
-		if ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-			ResourceLoader.load_threaded_request(p)
+		if not ResourceLoader.has_cached(p) and ResourceLoader.exists(p):
+			_queue.append(p)
+	_mutex.unlock()
+	for i in mini(lanes, _queue.size()):
+		_tasks.append(WorkerThreadPool.add_task(_drain))
 
 
-## The resource at `path`: the background load's result when one was
-## started, otherwise a plain load.
+static func _drain() -> void:
+	while true:
+		_mutex.lock()
+		var p := "" if _queue.is_empty() else str(_queue.pop_front())
+		_mutex.unlock()
+		if p == "":
+			return
+		var r := load(p)
+		_mutex.lock()
+		_done[p] = r
+		_mutex.unlock()
+
+
+## The resource at `path`: the background load's result, waiting for it when
+## it is under way (the engine joins two loads of one file), otherwise a
+## plain load.
 static func fetch(path: String) -> Resource:
-	var st := ResourceLoader.load_threaded_get_status(path)
-	if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS or st == ResourceLoader.THREAD_LOAD_LOADED:
-		var r := ResourceLoader.load_threaded_get(path)
-		if r != null:
-			return r
-	return load(path)
+	_mutex.lock()
+	_queue.erase(path)
+	var r: Resource = _done.get(path)
+	_done.erase(path)
+	_mutex.unlock()
+	return r if r != null else load(path)
+
+
+## Stops what has not started and lets go of anything never fetched. Rojan
+## calls it once the map is built. A load under way is waited for a frame at
+## a time, never by blocking: it needs the main thread for its render work.
+static func finish() -> void:
+	_mutex.lock()
+	_queue.clear()
+	_mutex.unlock()
+	var running := _tasks.duplicate()
+	_tasks.clear()
+	for t: int in running:
+		while not WorkerThreadPool.is_task_completed(t):
+			await (Engine.get_main_loop() as SceneTree).process_frame
+		WorkerThreadPool.wait_for_task_completion(t)
+	_mutex.lock()
+	_done.clear()
+	_mutex.unlock()
