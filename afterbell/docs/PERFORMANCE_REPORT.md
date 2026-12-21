@@ -256,3 +256,45 @@ how the game runs.
 - The same on a Windows PC with a mid-range GPU, including Ultra.
 - Whether the eagle (about 28,800 vertices) needs a lighter mesh.
 - Load time from the title screen into Ash, on a phone.
+
+## Device profiles and forest composition (2026-12-21)
+
+Container only (llvmpipe), not a phone or a PC. Same views and settings
+as the forest slice (120 frames, 10:00, spring day 4, clear).
+
+The first run now picks a preset from the device (`core/device_profile.gd`,
+F14). What each profile sets:
+
+| Profile | Preset | Render scale | FPS cap |
+|---|---|---|---|
+| Android low (RAM under 4.5 GB, or an older GPU) | low | 0.7 | 30 |
+| Android mid | medium | 0.8 | 60 |
+| Android high (Adreno 730+, Immortalis, Xclipse, Mali-G710+; 7 GB RAM or more) | high | 0.9 | 60 |
+| PC low (software renderer) | low | 1.0 | 60 |
+| PC mid (integrated GPU) | medium | 1.0 | 60 |
+| PC high (discrete GPU) | high | 1.0 | 60 |
+| PC ultra (discrete GPU, 15 GB RAM or more) | ultra | 1.0 | 60 |
+
+Forest composition (groves, glades, sizes, shrub belt; the same trees):
+
+| View | Preset | Draw calls before | after | Primitives before | after |
+|---|---|---|---|---|---|
+| edge | low | 388 | 384 | 1.28M | 1.28M |
+| edge | medium | 475 | 475 | 1.59M | 1.58M |
+| edge | high | 628 | 621 | 1.94M | 1.90M |
+| edge | ultra | 830 | 835 | 2.56M | 2.50M |
+| inside | medium | 351 | 351 | 1.44M | 1.39M |
+| crossing | low | not measured | 406 | not measured | 0.90M |
+
+"Before" for edge low, high and ultra is the forest slice's table above;
+for medium it is the same session's run on the spread forest. The change
+costs nothing measurable: glades remove a few trees, the shrub belt adds
+a few bushes.
+
+**Low is still over the 300 draw call and 500k primitive planning
+budgets** (edge 384 and 1.28M, crossing 406 and 0.90M), as it was before
+this change. Low already has no sun shadows, so this is geometry. Not
+changed here: it needs a per-system breakdown (terrain, grass, scatter,
+trees) and frame times from a real low-end phone, which the owner will
+provide (F16).
+

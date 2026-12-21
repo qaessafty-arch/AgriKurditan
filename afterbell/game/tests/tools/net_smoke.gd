@@ -229,7 +229,7 @@ class Driver extends Node:
 		_write_json("user://net_smoke_fire.json", {"a": [a.x, a.y]})
 		var asked := {}
 		_check(await _wait(func() -> bool:
-			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_fire_client.json"))
+			var d: Variant = _read_json("user://net_smoke_fire_client.json")
 			if d is Dictionary and d.has("b"):
 				asked.merge(d)
 				return true
@@ -243,7 +243,7 @@ class Driver extends Node:
 		_check(el.fire[el.index(far)] == 0.0, "a request far from the client is refused")
 		_check(el.cells_burnt > 0 or await _wait(func() -> bool: return el.cells_burnt > 0, 30.0), "the host's fire burns out cells (%d)" % el.cells_burnt)
 		_check(await _wait(func() -> bool:
-			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_fire_client.json"))
+			var d: Variant = _read_json("user://net_smoke_fire_client.json")
 			return d is Dictionary and d.has("charred"), 40.0), "the client saw the ground char")
 		for i: int in el.burning.keys():
 			if not el.hearths.has(i):
@@ -258,7 +258,7 @@ class Driver extends Node:
 			return
 		var a := [Vector2.INF]
 		_check(await _wait(func() -> bool:
-			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_fire.json"))
+			var d: Variant = _read_json("user://net_smoke_fire.json")
 			if d is Dictionary:
 				a[0] = Vector2(d.a[0], d.a[1])
 			return a[0] != Vector2.INF and _burns_near(el, a[0], 4.0), 20.0), "the host's fire burns here too")
@@ -272,7 +272,7 @@ class Driver extends Node:
 				var step := spot + (me - spot).normalized() * 10.0
 				var w: Vector3 = r.builder.root.global_transform * Vector3(step.x, 0.0, step.y) if r.builder.root else Vector3(step.x, 0.0, step.y)
 				w.y = r.builder.height_at(w.x, w.z) + 0.5
-				r.player.teleport_to(w)   # announced, as fast travel is (MoveGuard)
+				await _teleport(r.player, w)   # announced, as fast travel is (MoveGuard)
 				r.player.reset_physics_interpolation()
 				await get_tree().create_timer(1.0).timeout   # the host learns where we are
 				me = el.to_land(r.player.global_position)
@@ -289,7 +289,7 @@ class Driver extends Node:
 		_check(await _wait(func() -> bool: return el.cells_burnt > 0, 40.0), "ground burnt out on the host chars here (%d)" % el.cells_burnt)
 		_write_json("user://net_smoke_fire_client.json", {"b": [b.x, b.y], "f": [far.x, far.y], "charred": true})
 		_check(await _wait(func() -> bool:
-			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_fire.json"))
+			var d: Variant = _read_json("user://net_smoke_fire.json")
 			if not (d is Dictionary and d.has("out")):
 				return false
 			for i: int in el.burning:
@@ -318,10 +318,24 @@ class Driver extends Node:
 				return true
 		return false
 
-	func _write_json(path: String, d: Dictionary) -> void:
-		var f := FileAccess.open(path, FileAccess.WRITE)
-		if f:
-			f.store_string(JSON.stringify(d))
+	## The other process's file, or null while it is not written yet (without
+	## the "Parse JSON failed" line JSON.parse_string logs for an empty file).
+	func _read_json(path: String) -> Variant:
+		if not FileAccess.file_exists(path):
+			return null
+		var j := JSON.new()
+		return j.data if j.parse(FileAccess.get_file_as_string(path)) == OK else null
+
+	## Writes the whole file at once (a temporary file, then a rename), so the
+	## other process never reads it half written ("Parse JSON failed").
+	func _write_json(path: String, d: Variant) -> void:
+		var tmp := path + ".tmp"
+		var f := FileAccess.open(tmp, FileAccess.WRITE)
+		if f == null:
+			return
+		f.store_string(JSON.stringify(d))
+		f.close()
+		DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
 
 	func _client_props(r: Region) -> void:
 		var ps := r.prop_sync
@@ -333,7 +347,7 @@ class Driver extends Node:
 		# same place on both machines: compare with what the host wrote
 		var same := [0, 0]
 		await _wait(func() -> bool:
-			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_props.json"))
+			var d: Variant = _read_json("user://net_smoke_props.json")
 			if not (d is Dictionary):
 				return false
 			same[0] = 0
@@ -354,7 +368,7 @@ class Driver extends Node:
 		if crate:
 			var c0 := crate.global_position
 			var dir := Vector3(1, 0, 0)
-			pl.teleport_to(c0 - dir * 1.4 + Vector3.UP * 0.3)   # announced, as fast travel is (MoveGuard)
+			await _teleport(pl, c0 - dir * 1.4 + Vector3.UP * 0.3)   # announced, as fast travel is (MoveGuard)
 			pl.facing = dir
 			await get_tree().create_timer(0.4).timeout
 			# steer at the crate every frame (the stick is camera-relative and
@@ -369,9 +383,13 @@ class Driver extends Node:
 		else:
 			_check(false, "found a crate to push")
 		# carry and throw a box
-		var box := _nearest(ps, "box", pl.global_position)
+		# the box with the clearest way ahead (+z): the crate pushed a moment
+		# ago, the other props and their places change from run to run, and
+		# one lying low in front stops a throw short. That would test the
+		# scenery, not the net, so pick a box with room to fly
+		var box := _throwable_box(ps, pl.global_position)
 		if box:
-			pl.teleport_to(box.global_position + Vector3(0, 0.3, -1.0))   # announced, as fast travel is (MoveGuard)
+			await _teleport(pl, box.global_position + Vector3(0, 0.3, -1.0))   # announced, as fast travel is (MoveGuard)
 			pl.facing = Vector3(0, 0, 1)
 			await get_tree().create_timer(0.5).timeout
 			ps.use(box)
@@ -391,7 +409,7 @@ class Driver extends Node:
 		if cache:
 			var got := [0]
 			Campaign.item_found.connect(func(_i: Dictionary) -> void: got[0] += 1)
-			pl.teleport_to(cache.global_position + cache.global_basis.z * 1.3 + Vector3.UP * 0.3)   # announced, as fast travel is (MoveGuard)
+			await _teleport(pl, cache.global_position + cache.global_basis.z * 1.3 + Vector3.UP * 0.3)   # announced, as fast travel is (MoveGuard)
 			await get_tree().create_timer(0.5).timeout
 			ps.use(cache)
 			var looted := await _wait(func() -> bool: return got[0] >= 1 and cache.is_open, 10.0)
@@ -422,7 +440,7 @@ class Driver extends Node:
 		var crate2 := _nearest(ps, "crate", pl.global_position)
 		if crate2:
 			var c2 := crate2.global_position
-			pl.teleport_to(c2 + Vector3(-1.4, 0.3, 0))   # announced, as fast travel is (MoveGuard)
+			await _teleport(pl, c2 + Vector3(-1.4, 0.3, 0))   # announced, as fast travel is (MoveGuard)
 			pl.facing = Vector3(1, 0, 0)
 			await get_tree().create_timer(0.5).timeout
 			var pushed := await _wait(func() -> bool:
@@ -438,7 +456,7 @@ class Driver extends Node:
 		box = _nearest(ps, "box", pl.global_position)
 		# leave holding a box: the host must let it go
 		if box and is_instance_valid(box):
-			pl.teleport_to(box.global_position + Vector3(0, 0.3, -1.0))   # announced, as fast travel is (MoveGuard)
+			await _teleport(pl, box.global_position + Vector3(0, 0.3, -1.0))   # announced, as fast travel is (MoveGuard)
 			await get_tree().create_timer(0.6).timeout
 			ps.use(box)
 			_check(await _wait(func() -> bool: return box.holder == Net.my_id(), 5.0), "holding a box as we leave")
@@ -450,7 +468,7 @@ class Driver extends Node:
 		var c := r.summon_companion("pegasus")
 		var pl := r.player
 		_check(await _wait(func() -> bool: return c.ground_phase == "ground", 10.0), "our pegasus stands by us")
-		pl.teleport_to(c.global_position + c.facing.cross(Vector3.UP) * 2.0 + Vector3.UP * 0.3)   # announced, as fast travel is (MoveGuard)
+		await _teleport(pl, c.global_position + c.facing.cross(Vector3.UP) * 2.0 + Vector3.UP * 0.3)   # announced, as fast travel is (MoveGuard)
 		await _wait(func() -> bool: return pl.is_on_floor(), 3.0)
 		var mr := pl.mount_rider
 		_check(mr.mount_on(c), "we climb on")
@@ -487,6 +505,69 @@ class Driver extends Node:
 
 	## The stick that moves the player along a world direction: the stick
 	## is read relative to the camera.
+	## An announced long jump, as fast travel makes one. The host allows a
+	## few in a row and earns one back every MoveGuard.WARP_EVERY seconds; a
+	## jump past that is refused and the host keeps us where we were, so a
+	## use right after it fails for distance. Keep the host's count here and
+	## wait for a jump to be earned back rather than overspend. Every jump
+	## the host is told of counts (Net.warps: ours and a respawn's), and a
+	## hop shorter than MoveGuard.SLACK is not announced at all.
+	var _warps := MoveGuard.WARP_BURST
+	var _warp_at := 0.0
+	var _warps_seen := 0
+
+	func _earn(now: float) -> void:
+		_warps = minf(MoveGuard.WARP_BURST, _warps + (now - _warp_at) / MoveGuard.WARP_EVERY)
+		_warp_at = now
+		_warps -= float(Net.warps - _warps_seen)   # jumps announced since we last looked
+		_warps_seen = Net.warps
+
+	func _teleport(pl: Player, at: Vector3) -> void:
+		_earn(Time.get_ticks_msec() / 1000.0)
+		if pl.global_position.distance_to(at) > MoveGuard.SLACK and _warps < 1.0:
+			var wait := (1.0 - _warps) * MoveGuard.WARP_EVERY + 0.3
+			print("NET_INFO [client] waiting %.1f s for the host to allow another long jump" % wait)
+			await get_tree().create_timer(wait).timeout
+			_earn(Time.get_ticks_msec() / 1000.0)
+		pl.teleport_to(at)
+
+	## How far a box-sized body travels from `box` towards +z at knee and
+	## chest height before it touches anything but the box (up to THROW_LOOK).
+	const THROW_LOOK := 5.0
+
+	func _room_ahead(box: PhysicsProp) -> float:
+		var space := box.get_world_3d().direct_space_state
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(0.5, 0.4, 0.5)
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = shape
+		q.exclude = [box.get_rid()]
+		var floor_y := box.global_position.y - box.half.y
+		var free := THROW_LOOK
+		for up: float in [0.6, 1.2]:
+			q.transform = Transform3D(Basis(), Vector3(box.global_position.x, floor_y + up, box.global_position.z))
+			q.motion = Vector3(0, 0, THROW_LOOK)
+			free = minf(free, float(space.cast_motion(q)[0]) * THROW_LOOK)
+		return free
+
+	## The box with the most room ahead to be thrown in (3 m is plenty for
+	## the 2 m the check asks), the nearest of those; else the roomiest.
+	func _throwable_box(ps: PropSync, at: Vector3) -> PhysicsProp:
+		var best: PhysicsProp = null
+		var best_key := -INF
+		for id: int in ps.props:
+			var p: PhysicsProp = ps.props[id]
+			if not is_instance_valid(p) or p.kind != "box" or p.holder != 0:
+				continue
+			var room := _room_ahead(p)
+			var key := (1000.0 if room >= 3.0 else room * 10.0) - p.global_position.distance_to(at)
+			if key > best_key:
+				best_key = key
+				best = p
+		if best:
+			print("NET_INFO [client] box %d to throw: %.1f m clear ahead" % [best.net_id, _room_ahead(best)])
+		return best
+
 	func _stick(pl: Player, world_dir: Vector3) -> Vector2:
 		var d := Vector3(world_dir.x, 0.0, world_dir.z).normalized().rotated(Vector3.UP, -pl.camera_yaw)
 		return Vector2(d.x, d.z)
@@ -505,15 +586,13 @@ class Driver extends Node:
 			if is_instance_valid(p):
 				var q := p.global_position
 				d[str(id)] = [q.x, q.y, q.z, p.sleeping and p.holder == 0]
-		var f := FileAccess.open(path, FileAccess.WRITE)
-		if f:
-			f.store_string(JSON.stringify(d))
+		_write_json(path, d)
 
 	## Both machines' props, compared: the ones at rest within 5 cm.
 	func _same_props(ps: PropSync, path: String) -> Array:
 		var same := [0, 0]
 		await _wait(func() -> bool:
-			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			var d: Variant = _read_json(path)
 			if not (d is Dictionary):
 				return false
 			same[0] = 0
@@ -591,7 +670,7 @@ class Driver extends Node:
 		# the puppets ease toward each snapshot: within 1.5 m counts)
 		var same := [0, 0]
 		await _wait(func() -> bool:
-			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://net_smoke_creatures.json"))
+			var d: Variant = _read_json("user://net_smoke_creatures.json")
 			if not (d is Dictionary):
 				return false
 			same[0] = 0
@@ -618,7 +697,7 @@ class Driver extends Node:
 		var xp0 := Campaign.xp
 		var tries := 0
 		while is_instance_valid(wolf) and wolf.is_alive() and tries < 60:
-			r.player.teleport_to(wolf.global_position + Vector3(1.5, 0.4, 0))   # announced, as fast travel is (MoveGuard)
+			await _teleport(r.player, wolf.global_position + Vector3(1.5, 0.4, 0))   # announced, as fast travel is (MoveGuard)
 			await get_tree().create_timer(0.15).timeout
 			wolf.take_hit(Hit.make(30.0, Hit.Kind.LIGHT, r.player))
 			tries += 1

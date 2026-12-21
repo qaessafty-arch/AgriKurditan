@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NULL-METHOLOGY: download</title>
+<meta name="description" content="Download NULL-METHOLOGY for Windows and Android: an open-world action RPG with co-op.">
+<style>
+  :root {
+    --ink: #2b2a26;
+    --muted: #6b675e;
+    --paper: #f4f1ea;
+    --card: #fbfaf6;
+    --line: #ddd7ca;
+    --accent: #4f6b3a;
+    --accent-ink: #ffffff;
+    --warn: #8a5a1c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: 0.01em; }
+  h2 { font-size: 1.2rem; margin: 36px 0 10px; }
+  p { margin: 0 0 12px; }
+  .lede { color: var(--muted); margin-bottom: 28px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .card h3 { margin: 0 0 4px; font-size: 1.1rem; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+  a.button {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--accent-ink);
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  a.button:hover, a.button:focus-visible { background: #3f5730; }
+  a.button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  ol, ul { padding-left: 22px; margin: 0 0 12px; }
+  li { margin-bottom: 6px; }
+  .note {
+    border-left: 3px solid var(--warn);
+    background: var(--card);
+    padding: 10px 14px;
+    margin: 12px 0;
+  }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; }
+  pre {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>NULL-METHOLOGY</h1>
+  <p class="lede">An open-world action RPG set in Rojan, a Kurdish-inspired land of valleys, oak woods and villages, with a mythology story mode and co-op for up to four players. Version {{VERSION}}, a test build for friends.</p>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="win">
+      <h3 id="win">Windows</h3>
+      <div class="meta">Windows 10 or 11, 64-bit · zip, {{WIN_SIZE}}</div>
+      <a class="button" href="https://github.com/qaessafty-arch/AgriKurditan/releases/download/v{{VERSION}}/{{WIN_FILE}}">Download for Windows</a>
+    </section>
+    <section class="card" aria-labelledby="android">
+      <h3 id="android">Android</h3>
+      <div class="meta">Android 7 or later, 64-bit (arm64) · APK, {{APK_SIZE}}</div>
+      <a class="button" href="https://github.com/qaessafty-arch/AgriKurditan/releases/download/v{{VERSION}}/{{APK_FILE}}">Download for Android</a>
+    </section>
+  </div>
+
+  <h2>Install on Windows</h2>
+  <ol>
+    <li>Unzip the download into a folder of its own. Keep <code>null-mythology.exe</code> and <code>null-mythology.pck</code> together.</li>
+    <li>Run <code>null-mythology.exe</code>.</li>
+    <li>The game is not code-signed, so Windows may show "Windows protected your PC". Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+  </ol>
+
+  <h2>Install on Android</h2>
+  <ol>
+    <li>Download the APK on the phone.</li>
+    <li>Open it. Android asks to allow installs from your browser or file app: allow it for this install.</li>
+    <li>Tap <strong>Install</strong>. Play Protect may warn about an unknown app; choose to install anyway.</li>
+  </ol>
+  <p class="note">This is a test build. To move to a later test build, uninstall this one first; your saves on the phone are removed with it.</p>
+
+  <h2>Graphics</h2>
+  <p>On first start the game picks settings that suit the device: entry-level phones start on Low, flagship phones such as a Galaxy S25 Ultra on High, and PCs with a graphics card on High or Ultra. You can change them any time under Settings.</p>
+
+  <h2>Playing together</h2>
+  <p>One player hosts and the others join with the host's code. On the same Wi-Fi it works straight away. Over the internet, the host forwards UDP port 24711 on their router to their device, or everyone joins the same VPN (for example a tailnet). There is no central server.</p>
+
+  <h2>Privacy</h2>
+  <p>The game has no accounts, ads or analytics and sends nothing to any server. In co-op, your player name, look and IP address go to the other players in that session only.</p>
+
+  <h2>Checksums (SHA-256)</h2>
+  <pre>{{SHA256SUMS}}</pre>
+
+  <footer>
+    <p>Made with the <a href="https://godotengine.org/license">Godot Engine</a> (MIT licence). Art and sound credits are in the game's Credits screen; set pieces by Sketchfab artists are used under CC-BY 4.0.</p>
+  </footer>
+</main>
+</body>
+</html>

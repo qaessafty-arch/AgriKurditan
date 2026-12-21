@@ -99,3 +99,19 @@ func test_freed_puppet_enemy_reads_as_none() -> void:
 	assert_true(nw._enemy(7) == null, "a freed one reads as none")
 	assert_true(nw._enemy(99) == null, "and so does an unknown id")
 	nw.free()
+
+
+## B16: the co-op panel set a button's visibility before making it, so
+## _ready stopped there: no join row, no status, and hosting failed on a
+## missing label. Every part must exist once the panel is up.
+func test_coop_panel_builds_every_part() -> void:
+	var panel := CoopPanel.new()
+	add_child(panel)
+	await frames(2)
+	assert_true(panel._start != null and panel._start_rojan != null, "enter buttons made")
+	assert_true(panel._host_info != null, "the host's code label made")
+	assert_true(panel._code != null, "the join row made")
+	assert_true(panel._status != null, "the status line made")
+	assert_true(Net.status_changed.is_connected(panel._on_status), "follows the connection status")
+	panel.queue_free()
+	await frames(1)

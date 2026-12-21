@@ -44,12 +44,20 @@ const SCHEMA := {
 const HAPTIC_MS := {"light": 12, "medium": 25, "heavy": 45}
 
 var _values: Dictionary = {}
+## The device profile picked on the first run (DeviceProfile), "" when the
+## player's saved settings were used instead.
+var detected_profile := ""
+var _quality_saved := false
 
 
 func _ready() -> void:
 	InputActions.register()
 	reset_to_defaults(false)
 	load_settings()
+	# First run (no quality chosen yet) on a real display: start from what
+	# this device can carry. Headless runs (tests, servers) keep the defaults.
+	if not _quality_saved and DisplayServer.get_name() != "headless":
+		apply_device_profile(DeviceProfile.classify(DeviceProfile.probe()))
 	_ensure_audio_buses()
 	apply()
 	Events.haptic_requested.connect(_on_haptic_requested)
@@ -120,15 +128,33 @@ func save_settings() -> void:
 
 
 func load_settings() -> void:
+	_quality_saved = false
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
 		return  # first run or unreadable file: defaults stay in place
+	_quality_saved = cfg.has_section_key("graphics", "quality")
 	for key in SCHEMA:
 		var parts: PackedStringArray = key.split("/")
 		if cfg.has_section_key(parts[0], parts[1]):
 			var valid: Variant = validate(key, cfg.get_value(parts[0], parts[1]))
 			if valid != null:
 				_values[key] = valid
+
+
+## Starts the graphics settings from a DeviceProfile key and saves them, so
+## the player sees (and can change) them in the settings menu.
+func apply_device_profile(profile: String) -> void:
+	if not DeviceProfile.PRESETS.has(profile):
+		return
+	detected_profile = profile
+	var values: Dictionary = DeviceProfile.PRESETS[profile]
+	for key: String in values:
+		var valid: Variant = validate(key, values[key])
+		if valid != null:
+			_values[key] = valid
+	_quality_saved = true
+	save_settings()
+	print("Graphics: %s -> %s preset" % [DeviceProfile.NAMES.get(profile, profile), get_value("graphics/quality")])
 
 
 ## Per-control layout offsets for the adjustable HUD.

@@ -138,3 +138,20 @@ func test_the_host_checks_sides_and_reach() -> void:
 	shooter.global_position = pesh.global_position + Vector3(30.0, 0.0, 0.0)
 	assert_true(not rn.apply_gun_shot(5, ip, "rifle", 30.0, pesh.aim_point()), "a downed player's round is refused")
 	rn.free()
+
+
+## B15: carried back to the base is a long jump. It must be announced
+## (warped), or a co-op host's MoveGuard cuts it and refuses the player's
+## shots and uses for seconds afterwards.
+func test_being_carried_back_to_base_is_an_announced_jump() -> void:
+	await _load()
+	var p := rj.player
+	var to := [Vector3.INF]
+	p.warped.connect(func(at: Vector3) -> void: to[0] = at)
+	p.global_position += Vector3(60.0, 0.0, 0.0)
+	rj._on_player_downed()
+	var end := Time.get_ticks_msec() + 8000
+	while Time.get_ticks_msec() < end and not p.input_enabled:
+		await get_tree().physics_frame
+	assert_true(p.input_enabled, "back on their feet")
+	assert_true(to[0] != Vector3.INF and to[0].distance_to(p.last_safe_position) < 0.01, "the jump to the base was announced (%s)" % to[0])

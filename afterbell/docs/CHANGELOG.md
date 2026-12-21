@@ -3,6 +3,26 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## 0.15.0 (2026-12-21, not published)
+
+- **Graphics from the device**. On the first run (no saved graphics
+  setting) the game picks its preset from the device: low, medium or high
+  on Android by GPU family and memory (a Samsung S25 Ultra class phone gets
+  high), low to ultra on PC by graphics card type and memory. A saved
+  choice is never overridden, and Settings still offers every preset
+  (`core/device_profile.gd`, F14).
+- **Forest composition**. The Rojan woods (trees unchanged) now grow in
+  groves of walnut or maple, with small glades open to the sky, larger
+  trees in the heart of a wood and the odd veteran, and a shrub belt at
+  the edge.
+- **Cheats** are hidden in release builds and never offered in co-op (TD3).
+- **Co-op fixes**: after being downed, the jump back to the shrine or the
+  base is announced, so the host no longer refuses your uses and pickups
+  for a few seconds (B15); the story co-op smoke test is reliable (B14).
+- **Distribution prep**: a download page (`distribution/index.html`) and
+  `docs/DISTRIBUTION.md` (packages, signing, hosting options). Nothing is
+  published.
+
 ## Unreleased
 
 - 2026-12-20: **Forest across the map**. The slice's closed Zagros

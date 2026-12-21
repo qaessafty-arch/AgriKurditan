@@ -175,3 +175,19 @@ func test_rest_skips_to_night_and_back() -> void:
 	rg.rest.use(rg.player)
 	assert_true(await _pump(4.0, func() -> bool: return not rg.is_night()), "resting at night waits for morning")
 	assert_eq(rg.day(), 3, "a new day")
+
+
+## B15: waking at the shrine is a long jump. It must be announced (warped),
+## or a co-op host's MoveGuard cuts it and refuses the player's uses and
+## pickups for seconds afterwards.
+func test_waking_at_the_shrine_is_an_announced_jump() -> void:
+	await _open()
+	var p := rg.player
+	p.global_position = rg.builder.spawn + Vector3(30.0, 2.0, 0.0)
+	await physics_frames(2)
+	var to := [Vector3.INF]
+	p.warped.connect(func(at: Vector3) -> void: to[0] = at)
+	rg._on_player_downed()
+	var woke := await _pump(6.0, func() -> bool: return p.input_enabled and p.global_position.distance_to(rg.builder.spawn) < 1.5)
+	assert_true(woke, "back on their feet at the shrine")
+	assert_true(to[0].distance_to(rg.builder.spawn) < 0.01, "the jump to the shrine was announced (%s)" % to[0])
