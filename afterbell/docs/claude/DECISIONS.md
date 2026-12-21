@@ -26,6 +26,8 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F16 | Owner, 2026-12-21: physical Android and Windows tests are the owner's; reports mark them NOT RUN | The owner's decision 3 |
 | F17 | Owner, 2026-12-21: prepare online distribution (Windows zip, Android APK, a download page); nothing is published, uploaded or released without the owner's final approval. Recommended host: GitHub Releases on this public repository (`docs/DISTRIBUTION.md`). The APK made here is a test build signed with a throwaway key; the release keystore stays the owner's (D23) | The owner's decision 5, within `afterbell/CLAUDE.md` (no deploying or publishing) |
 | F18 | Release builds hide the cheats panel, and co-op never shows it (TD3 closed) | A build shared with friends must not carry developer cheats; the release-preparation checklist lists it |
+| F19 | Owner, 2026-12-21 (next milestone): the repo root gets a `CLAUDE.md` that imports `afterbell/CLAUDE.md`, and `.claude/agents`, `.claude/commands`, `.claude/skills` links to `afterbell/.claude/`; the one approved exception to keeping setup inside `afterbell/`. `settings.json` and `rules/` are not linked | Root-started sessions (mobile, web) did not load the game's agents and commands. Loading checked only by inspection here (NOT RUN: no live session started at the root) |
+| F20 | Owner, 2026-12-21: the co-op trust gaps come before more world content. TD2: the host refuses a client's round with no clear line (world layer) from where it last saw the shooter, and hits beyond a magazine between reloads (`ShotGuard`, refilled by a pause as long as a reload or a gun change, as the real gun allows) | The Dec 20 audit's top risks for PvP |
 
 ## Questions for the owner
 

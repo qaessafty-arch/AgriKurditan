@@ -86,12 +86,11 @@ major ambiguous product or architecture choice: record it in
   world-designer, combat-engineer, ai-engineer, multiplayer-engineer,
   technical-artist, android-engineer, qa-engineer, security-auditor.
 
-Commands, agents, rules and `afterbell/.claude/settings.json` load automatically only when
-Claude Code starts in `afterbell/`. Claude Code mobile and web start at the repo
-root, where they do not load (skills and this file still do, once you work in
-`afterbell/`). In a root-started session:
-- instead of `/audit` etc., load the matching skill by name;
-- to use a specialist, read `afterbell/.claude/agents/<name>.md` and start a general-purpose
-  subagent with that file's body as its instructions and the task appended;
+Commands, agents and skills also load when Claude Code starts at the repo
+root: the root `.claude/agents`, `.claude/commands` and `.claude/skills` are
+links to `afterbell/.claude/` (with a root `CLAUDE.md` that imports this
+file; the owner's one approved exception, 2026-12-21). Edit them here, not
+through the links. Not linked, so in a root-started session:
 - read rule files by hand as the table above says;
-- the safety rules above still apply, even though `settings.json` is not loaded.
+- the safety rules above still apply, even though `afterbell/.claude/settings.json`
+  (its deny rules) is not loaded.
