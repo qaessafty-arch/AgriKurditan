@@ -464,6 +464,23 @@ func on_damage(amount: float, kind: int, knock: Vector3, point: Vector3) -> void
 	player.take_hit(hit)
 
 
+## Host → this client: the host's record of our health is lower than we
+## said (TD1: a heal faster than the game allows, or a hit we never took).
+## Ours follows it, and at none we are down as if struck.
+func on_health_fix(frac: float) -> void:
+	var player: Player = region.get(&"player")
+	if player == null or player.stats.is_down():
+		return
+	var want := frac * player.stats.max_health
+	if want >= player.stats.health:
+		return
+	player.stats.health = want
+	player.stats._emit()
+	if player.stats.is_down():
+		player.combat.set_lock(null)
+		player.combat.downed.emit()
+
+
 ## Host → this client: our share of a kill.
 func on_kill_reward(target: String, xp: int, area: String) -> void:
 	Campaign.kills += 1

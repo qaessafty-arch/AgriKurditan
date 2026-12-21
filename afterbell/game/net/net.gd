@@ -46,6 +46,9 @@ var peers := {}
 var move_guard := MoveGuard.new()
 ## TD2: the host's mirror of each friend's magazine (ShotGuard).
 var shot_guard := ShotGuard.new()
+## TD1: the host's record of each friend's health (HealthLedger).
+var health_ledger := HealthLedger.new()
+var _health_fix_at := {}   # peer -> when the host last corrected them
 var profile := {"name": "Wanderer", "outfit": 0, "side": "peshmerga"}
 var world: Node                     # the live NetWorld, if a region is loaded
 var region_id := ""                 # the host's region
@@ -113,6 +116,8 @@ func host(port := PORT) -> Error:
 	peers.clear()
 	move_guard = MoveGuard.new()
 	shot_guard = ShotGuard.new()
+	health_ledger = HealthLedger.new()
+	_health_fix_at.clear()
 	elements_wanted.clear()
 	_use_coop_save()
 	_set_status("Hosting  ·  code %s" % join_code())
@@ -162,6 +167,8 @@ func leave(reason := "You left the session") -> void:
 	peers.clear()
 	move_guard = MoveGuard.new()
 	shot_guard = ShotGuard.new()
+	health_ledger = HealthLedger.new()
+	_health_fix_at.clear()
 	elements_wanted.clear()
 	world = null
 	region_id = ""
@@ -221,6 +228,8 @@ func _on_peer_disconnected(id: int) -> void:
 	peers.erase(id)
 	move_guard.forget(id)
 	shot_guard.forget(id)
+	health_ledger.forget(id)
+	_health_fix_at.erase(id)
 	if world:
 		world.call(&"remove_remote", id)
 		world.call(&"toast", "%s left" % n)
@@ -525,6 +534,11 @@ func _state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, h
 		pos = move_guard.accept(id, pos, Time.get_ticks_msec() / 1000.0, str(p.get("ride_phase", "")) != "", region)
 		if pos == Vector3.INF:
 			return
+		# TD1: the host's health, not the report, is what counts
+		var told := health
+		health = health_ledger.report(id, health, Time.get_ticks_msec() / 1000.0)
+		if is_finite(told) and told > health + 0.02:
+			_correct_health(id, health)
 	p.pos = pos
 	p.yaw = yaw
 	p.health = clampf(health, 0.0, 1.0)
@@ -572,6 +586,8 @@ func send_action(anim: StringName, speed: float) -> void:
 
 @rpc("any_peer", "reliable")
 func _action(anim: StringName, speed: float) -> void:
+	if is_host() and anim == &"Roll" and peers.has(multiplayer.get_remote_sender_id()):
+		health_ledger.rolled(multiplayer.get_remote_sender_id(), Time.get_ticks_msec() / 1000.0)
 	if world:
 		world.call(&"on_action", multiplayer.get_remote_sender_id(), anim, clampf(speed, 0.1, 4.0))
 
@@ -677,7 +693,25 @@ func _request_hit(enemy_id: int, amount: float, kind: int, point: Vector3) -> vo
 ## Host: an enemy struck a remote player; the owner applies it (so its own
 ## dodge frames and guard still count).
 func send_damage(id: int, amount: float, kind: int, knock: Vector3, point: Vector3) -> void:
+	if is_host() and peers.has(id):
+		health_ledger.sent(id, amount, int(peers[id].get("level", 1)), Time.get_ticks_msec() / 1000.0)
 	_damage.rpc_id(id, amount, kind, knock, point)
+
+
+## Host → a friend whose report ran ahead of the host's record (TD1):
+## their health is this. At most twice a second per friend.
+func _correct_health(id: int, frac: float) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - float(_health_fix_at.get(id, -10.0)) < 0.5:
+		return
+	_health_fix_at[id] = now
+	_health_fix.rpc_id(id, frac)
+
+
+@rpc("authority", "reliable")
+func _health_fix(frac: float) -> void:
+	if world and world.has_method(&"on_health_fix") and is_finite(frac):
+		world.call(&"on_health_fix", clampf(frac, 0.0, 1.0))
 
 
 @rpc("authority", "reliable")
