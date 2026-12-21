@@ -3,6 +3,27 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## The look, 2026-12-21: draw calls and primitives before and after
+
+High preset, `tools/look_tour.sh`, llvmpipe. Counts move with what has
+streamed in and where the player stands, so read them as "about the same",
+not as a gain. **No device was measured.**
+
+| View | Before | After |
+|---|---|---|
+| street | 574 / 1.24M | 568 / 1.25M |
+| interior | 1,008 / 1.44M | 989 / 1.48M |
+| base | 824 / 1.60M | 927 / 1.77M |
+| vista (player in the village) | 679 / 1.00M | 671 / 1.04M |
+| night | 574 / 1.24M | 570 / 1.25M |
+| rain | 732 / 1.53M | 846 / 1.74M |
+| soldiers | 642 / 1.67M | 639 / 1.67M |
+
+After only: low street 340 / 0.76M, ultra street 634 / 1.49M. Low is still
+over the Android budget (300 draw calls, 0.5M triangles), as it was before.
+Preparing the eight looks holds the main thread for 0.37 s here, once, while
+Rojan loads.
+
 ## What was measured, and how
 
 `tools/profile.sh` loads each region at each quality preset (Ultra is now

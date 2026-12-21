@@ -45,7 +45,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Player classes | MISSING | Not in code; `docs/MASTER_GAME_DESIGN.md` §2 |
 | Male and female customisation | MISSING | `docs/MASTER_GAME_DESIGN.md` §2; only a co-op "look" choice exists (`MULTIPLAYER.md`) |
 | Clothing and armour | PARTIALLY WORKING | Equipment records exist (`test_zz_gear_factions.gd`, commit `4caca46`); no clothing or armour models for Rojan |
-| Soldier player model on Rojan | MISSING | `docs/ROJAN_SLICE.md` §1 limitation 6 |
+| Soldier player model on Rojan | PARTIALLY WORKING (TESTED 2026-12-21) | `player/field_clothes.gd`: four looks per side for the player, friends and soldiers, on the CC0 female base body (no male body in the project). `test_zz_rojan_look.gd`. Dress awaits cultural review; not played on a device |
 
 ## Combat
 
@@ -60,7 +60,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | System | Status | Evidence |
 |---|---|---|
 | Story enemies: senses, patrol, search, guard, attack tokens | WORKING | `enemies/enemy.gd` (975 lines), `combat/combat_director.gd`; `test_zz_enemy_ai.gd`, `test_enemy_guard.gd` |
-| Rojan soldiers and snipers (Peshmerga allies, Varn Militia) | WORKING | `world/rojan/rojan_soldier.gd`, `rojan_forces.gd`; `test_zz_rojan_soldiers.gd`. Placeholder retinted bodies (`ROJAN.md`) |
+| Rojan soldiers and snipers (Peshmerga allies, Varn Militia) | WORKING | `world/rojan/rojan_soldier.gd`, `rojan_forces.gd`; `test_zz_rojan_soldiers.gd`. Dressed by `field_clothes.gd` |
 | Story NPCs with daily routines | WORKING | `test_zz_village_life.gd`, `test_world_sim.gd` |
 | Rojan civilians | MISSING | Hamlets exist without people (`test_zz_rojan_hamlets.gd` covers buildings) |
 | Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Low-poly placeholders |
@@ -74,7 +74,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Rojan terrain, chunk streaming with LOD rings | PARTIALLY WORKING | `world/rojan/rojan_terrain.gd`, `rojan_chunks.gd`; `test_zz_rojan.gd`. Load holds the main thread 7–9 s (B9) |
 | Rojan ground look, scatter, dense grass | WORKING | `rojan_scatter.gd`, `rojan_grass.gd`, `rojan_terrain.gdshader`; `test_zz_rojan_grass.gd` |
 | Rojan river and lake | WORKING | `world/rojan/rojan_river.gd`; `ROJAN_SLICE.md` §2 |
-| Rojan houses, hamlets, interiors, outside stairs, paths | PARTIALLY WORKING | `rojan_house.gd`, `rojan_kit.gd`, `rojan_settlements.gd`, `rojan_paths.gd`; `test_zz_rojan_interiors.gd`, `_windows`, `_stairs`, `_hamlets`, `_paths`. Stone paths to the squares, landings at raised doors, a woven rug and a lamp in each room; the lamp does not light people (B10); houses are box shapes |
+| Rojan houses, hamlets, interiors, outside stairs, paths | PARTIALLY WORKING | `rojan_house.gd`, `rojan_kit.gd`, `rojan_settlements.gd`, `rojan_paths.gd`; `test_zz_rojan_interiors.gd`, `_windows`, `_stairs`, `_hamlets`, `_paths`. Stone paths to the squares, landings at raised doors, a woven rug and a lamp in each room; the lamp lights people too; houses are box shapes |
 | Rojan citadel | PARTIALLY WORKING | `world/rojan/rojan_citadel.gd` (S4), placed by `rojan_settlements.gd` on the `hill_citadel` place. Walls, 7 round towers, gate, stair to the wall-walk, 7 houses inside, a ramp and stone road down to the village. Tests: `test_zz_rojan_citadel.gd`. Generic design awaiting cultural review (F9); no soldiers or story there; not played on a device |
 | Rojan life and detail (S6) | PARTIALLY WORKING | `world/rojan/rojan_ground.gd` (snow, mud, dust or hard ground underfoot; the shared `Footprints` leaves prints in mud and snow, dry summer ground puffs dust), `world/rojan/rojan_ambience.gd` (four loops: birds among the trees by day, the stream near the river, insects on summer days, wind on the heights; loops made by `tools/audiogen/build_rojan.py`). Tests: `test_zz_rojan_life.gd`. Prints are the player's only (not animals or soldiers); no rain sound; not heard on a device |
 | Rojan load and batching (S7) | PARTIALLY WORKING | `world/rojan/rojan_preload.gd` (meshes requested on worker threads at the start of the map load; off in headless runs), `Rojan.load_ms` (time per load step), the base fence and power-line poles as MultiMeshes (`rojan.gd`, `rojan_settlements.gd`), VRAM-compressed Rojan textures (F10). Tests: `test_zz_rojan_load.gd`, `test_zz_rojan_settlements.gd`. Medium is still over 300 draw calls; nothing measured on a device |

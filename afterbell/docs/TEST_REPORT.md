@@ -5,6 +5,24 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The look: light, ground, clothes, menus (2026-12-21)
+
+Branch `claude/kind-hamilton-vx3g1w`, Godot 4.7 in the cloud container.
+
+1. Static inspection: tree and scatter placement code unchanged by the look.
+2. Automated tests: `tools/run_tests_parallel.sh 4`, seed 1, **636 tests, 0
+   failed** (four parts, 219 s) on the final code; the run before it had one
+   failure, a weak test older than this work (B18, fixed). New:
+   `test_zz_rojan_look.gd` (10), the title
+   panel in `test_ui_fit.gd`, three load tests for B17.
+3. Two-process smokes: `net_smoke.sh` and `rojan_net_smoke.sh`, one run
+   each, `fails=0` on both sides, before the objective card was shortened.
+4. Visual check: software Vulkan (llvmpipe) pictures from fixed cameras
+   (`tools/look_tour.sh`), high before and after; low and ultra after only.
+   Menus at 1280x720 and 720x1280.
+5. Android device: NOT RUN (owner will test).
+6. Windows PC: NOT RUN (owner will test).
+
 ## Co-op trust: TD1 health ledger, TD2 line and magazine (2026-12-21)
 
 Branch `claude/kind-hamilton-vx3g1w`, Godot 4.7 headless in the cloud

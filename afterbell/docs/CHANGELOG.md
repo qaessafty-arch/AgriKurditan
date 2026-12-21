@@ -25,6 +25,20 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-21: **The look** (Rojan and every menu; awaiting the owner's eye).
+  Light by the hour in one place (`rojan_light.gd`): brighter noon, a night
+  with readable ground, a covered sky at dusk and night. Natural ground and
+  leaf colours, beaten earth in the villages, detail on far cliffs; houses
+  tinted one by one with dirt at the wall foot, stones and dry growth along
+  the walls (medium and up). Both sides wear field clothes, four looks each
+  (`field_clothes.gd`, cut from the CC0 ranger outfit): the player in Rojan,
+  soldiers and friends. The story keeps its winged hero. Menus and HUD share
+  one warm charcoal theme; the title has one flat panel, icons and a clear
+  view of the ring.
+- 2026-12-21: **First-run freeze fixed** (B17): Rojan could hang while
+  loading right after installing. Packages built before this have the bug.
+- `tools/run_tests_parallel.sh`: the whole suite in parts, at once.
+
 - 2026-12-20: **Forest across the map**. The slice's closed Zagros
   woodland now grows on valley sides all over Rojan: 38 stands (the
   slice's first) and 7 flowering meadows, about 28% of the map, placed
