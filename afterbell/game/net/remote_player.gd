@@ -36,7 +36,8 @@ var mount: Creature
 var ride_phase := ""
 
 
-func setup(id: int, p_name: String, look: int) -> RemotePlayer:
+## `side`: in Rojan, whose field clothes they wear; "" in the story.
+func setup(id: int, p_name: String, look: int, side := "") -> RemotePlayer:
 	peer_id = id
 	display_name = p_name
 	name = "Remote_%d" % id
@@ -46,6 +47,9 @@ func setup(id: int, p_name: String, look: int) -> RemotePlayer:
 	var l: Array = LOOKS[clampi(look, 0, LOOKS.size() - 1)]
 	model.outfit_variant = l[0]
 	model.hair_color = l[1]
+	if FieldClothes.is_field(side):
+		model.outfit = side
+		model.outfit_variant = str(clampi(look, 0, FieldClothes.LOOKS - 1))
 	return self
 
 

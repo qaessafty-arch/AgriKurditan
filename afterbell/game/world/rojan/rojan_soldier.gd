@@ -143,18 +143,17 @@ func _ready() -> void:
 	add_child(cs)
 	model = CharacterModel.new()
 	model.name = "Model"
-	model.outfit = "ranger"
-	model.outfit_variant = "forest"
-	model.hood_up = true
-	model.hair = ""
+	model.outfit = side
+	# by its post, so every machine in co-op dresses it the same
+	model.outfit_variant = str(absi(hash(Vector2i(roundi(post.x), roundi(post.z)))) % FieldClothes.LOOKS)
 	add_child(model)
-	RojanKit.dress(model, side)
 	model.rotation.y = atan2(facing.x, facing.z)   # turned before its first step
 	animator = PlayerAnimator.new()
 	animator.name = "Animator"
 	add_child(animator)
 	animator.setup(model)
 	RojanKit.rifle_attachment(model)
+	RojanHouse.light_people(model)
 	if role == "sniper":
 		crouching = true
 		_make_glint()

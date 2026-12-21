@@ -119,6 +119,11 @@ func is_cinematic() -> bool:
 	return not _hidden_for_cine.is_empty()
 
 
+## Whose face the player card shows (set before the HUD enters the tree).
+var face_outfit := "huntress"
+var face_look := "hero"
+
+
 func _ready() -> void:
 	layer = 10
 	_root = Control.new()
@@ -135,6 +140,8 @@ func _ready() -> void:
 	_root.add_child(look)
 
 	vitals = VitalsBar.new()
+	vitals.outfit = face_outfit
+	vitals.look = face_look
 	_root.add_child(vitals)
 	objective_label = _make_label(20, UITheme.CREAM)
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -243,7 +250,7 @@ func _on_slots() -> void:
 ## bright sky, sea glare or snow.
 static func backing_plate() -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.035, 0.05, 0.5)
+	sb.bg_color = Color(UITheme.SHADE, 0.5)
 	sb.set_corner_radius_all(10)
 	sb.content_margin_left = 12
 	sb.content_margin_right = 12
@@ -256,8 +263,8 @@ static func backing_plate() -> StyleBoxFlat:
 ## The current-objective card: the dark plate with a gold quest edge.
 static func quest_card() -> StyleBoxFlat:
 	var sb := backing_plate()
-	sb.bg_color = Color(0.03, 0.035, 0.05, 0.58)
-	sb.border_color = Color("d8a84a")
+	sb.bg_color = Color(UITheme.SHADE, 0.58)
+	sb.border_color = UITheme.MUSTARD
 	sb.border_width_left = 4
 	sb.content_margin_left = 14
 	sb.set_corner_radius_all(6)

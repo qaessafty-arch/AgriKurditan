@@ -16,6 +16,9 @@ var level := 1
 var xp_fraction := 0.0
 var _font: Font
 const MEDAL_R := 28.0
+## Whose face it is: a CharacterModel outfit and look (set before _ready).
+var outfit := "huntress"
+var look := "hero"
 ## The rendered face (null until built; `portrait.rendered` once it shows).
 var portrait: HeroPortrait
 
@@ -23,6 +26,8 @@ var portrait: HeroPortrait
 func _ready() -> void:
 	_font = get_theme_default_font()
 	portrait = HeroPortrait.new()
+	portrait.outfit = outfit
+	portrait.look = look
 	add_child(portrait)
 	portrait.finished.connect(func(_ok: bool) -> void: queue_redraw())
 
@@ -111,7 +116,7 @@ func _draw() -> void:
 	var x0 := MEDAL_R * 2.0 + 12.0
 	var w := size.x - x0 - 6.0
 	var plate := StyleBoxFlat.new()
-	plate.bg_color = Color(0.03, 0.035, 0.05, 0.42)
+	plate.bg_color = Color(UITheme.SHADE, 0.42)
 	plate.set_corner_radius_all(8)
 	draw_style_box(plate, Rect2(x0 - 6.0, 6.0, w + 12.0, size.y - 12.0))
 	var rows := [[health, UITheme.HEALTH, 13.0], [stamina, UITheme.STAMINA, 7.0], [energy, UITheme.ENERGY, 7.0]]

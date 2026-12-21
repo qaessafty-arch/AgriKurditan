@@ -67,6 +67,10 @@ const POWER_SCRIPTS := {
 
 @export var camera_path: NodePath
 
+## What the player wears (CharacterModel): the winged hero in the story,
+## a side's field clothes in Rojan. Set before adding to the tree.
+var outfit := "huntress"
+var outfit_look := "hero"
 var model: CharacterModel
 ## The sidearm (Phase 4): inert until Equipment says it is owned.
 var firearm: PlayerFirearm
@@ -155,8 +159,8 @@ func _ready() -> void:
 	model.name = "Model"
 	# a crimson tunic reads against stone, grass and dusk, and marks the
 	# hero apart from the villagers (who wear the forest and scholar looks)
-	model.outfit = "huntress"     # the detailed hero (CharacterModel._build_hero)
-	model.outfit_variant = "hero"
+	model.outfit = outfit
+	model.outfit_variant = outfit_look
 	add_child(model)
 	stats = PlayerStats.new()
 	stats.name = "Stats"

@@ -47,7 +47,7 @@ class Decoy extends Node3D:
 		add_to_group(&"decoy")
 		add_to_group(PlayerCombat.COMBATANT_GROUP)
 		_model = CharacterModel.new()
-		_model.outfit = "huntress"   # the double is the hero's own shape
+		_model.outfit = ability.player.model.outfit   # the double is the hero's own shape
 		var m := StandardMaterial3D.new()
 		m.albedo_color = Color(0.8, 0.88, 1.0, 0.55)
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

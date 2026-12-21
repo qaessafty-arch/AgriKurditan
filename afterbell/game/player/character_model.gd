@@ -66,7 +66,8 @@ const OUTFIT_TEXTURES := {
 @export var outfit_variant := "shadow"
 @export var hood_up := false
 @export var hair := "long"
-@export var hair_color := Color(0.55, 0.16, 0.08)
+const HAIR_COLOR := Color(0.55, 0.16, 0.08)
+@export var hair_color := HAIR_COLOR
 ## When set, replaces every surface's material (enemies, silhouettes).
 @export var override_material: Material
 ## Merges the body, outfit and hair parts into one skinned mesh with one
@@ -184,14 +185,16 @@ func build() -> void:
 	_body_root.name = "Rig"
 	add_child(_body_root)
 	skeleton = _body_root.get_node("Armature/Skeleton3D")
-	if OUTFITS.has(outfit):
+	if FieldClothes.is_field(outfit):
+		_build_field()
+	elif OUTFITS.has(outfit):
 		var parts := _attach_parts(OUTFITS[outfit])
 		_apply_outfit_variant(parts)
 		_trim_body()
 	if HAIR.has(hair) and not hood_up:
 		for m in _attach_parts(HAIR[hair]):
 			_tint_hair(m)
-	if merge:
+	if merge and skeleton.get_child_count() > 1:
 		_merge_parts()
 	for m in skeleton.get_children():
 		if m is MeshInstance3D:
@@ -202,6 +205,24 @@ func build() -> void:
 	anim_player.name = "AnimationPlayer"
 	_body_root.add_child(anim_player)
 	anim_player.add_animation_library(&"", animation_library())
+
+
+## Field clothes (Rojan): outfit is the side, outfit_variant the look's
+## number. A look already merged is used as it is, without cutting it again.
+func _build_field() -> void:
+	hair = ""
+	hood_up = false
+	if merge and (_merged_cache.has(_look_key()) or _pending.has(_look_key())):
+		for c in skeleton.get_children():
+			if c is MeshInstance3D:
+				skeleton.remove_child(c)
+				c.free()
+		if _pending.has(_look_key()):
+			_settle(_look_key(), true)
+		_add_merged(_look_key())
+		return
+	FieldClothes.wear(skeleton, _attach_parts(OUTFITS.ranger), outfit, int(outfit_variant))
+	_trim_body()
 
 
 ## The detailed hero: one imported model, its own skinned meshes, the
@@ -290,10 +311,14 @@ func _merge_parts() -> void:
 		_settle(key, true)
 	if not _merged_cache.has(key):
 		_merged_cache[key] = _build_merged(parts)
-	var entry: Array = _merged_cache[key]
 	for p in parts:
 		skeleton.remove_child(p)
 		p.free()
+	_add_merged(key)
+
+
+func _add_merged(key: String) -> void:
+	var entry: Array = _merged_cache[key]
 	var mi := MeshInstance3D.new()
 	mi.name = "Merged"
 	mi.mesh = entry[0]
@@ -303,6 +328,8 @@ func _merge_parts() -> void:
 
 
 func _look_key() -> String:
+	if FieldClothes.is_field(outfit):
+		return "%s|%s" % [outfit, outfit_variant]
 	return "%s|%s|%s|%s|%s" % [outfit, outfit_variant, hood_up, hair, hair_color.to_html()]
 
 
