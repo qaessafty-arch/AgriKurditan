@@ -93,7 +93,6 @@ func _ready() -> void:
 	_start = UIButton.new("Enter World")
 	_start.custom_minimum_size = Vector2(220, 64)
 	_start.visible = false
-	_start_rojan.visible = false
 	_start.pressed.connect(_enter_hosted)
 	host_row.add_child(_start)
 	_start_rojan = UIButton.new("Enter Rojan")
