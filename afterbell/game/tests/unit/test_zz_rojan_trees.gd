@@ -16,7 +16,7 @@ func after_each() -> void:
 	if is_instance_valid(rj):
 		rj.queue_free()
 	rj = null
-	RojanTrees.set_season(1.0, 0.0)
+	RojanLeaves.set_season(1.0, 0.0)
 	get_tree().paused = false
 	await frames(2)
 
@@ -46,7 +46,7 @@ func test_a_tree_is_cheap_and_has_bark_and_leaves() -> void:
 				assert_true(aabb.size.y > 4.5 and aabb.size.y < 9.0, "an oak is a low, broad tree (%.1f m)" % aabb.size.y)
 			else:
 				assert_true(aabb.size.y > 10.0, "a poplar is tall (%.1f m)" % aabb.size.y)
-	var img := RojanTrees.leaf_image()
+	var img := RojanLeaves.leaf_image()
 	var cut := 0
 	for y in range(0, 128, 4):
 		for x in range(0, 128, 4):
@@ -60,8 +60,8 @@ func test_the_leaves_follow_the_season() -> void:
 	var summer := Season.land(1 + Season.DAYS, 12.0)
 	assert_eq(float(winter.leaves), 0.0, "bare in winter")
 	assert_true(float(summer.leaves) > 0.9 and float(summer.turn) < 0.3, "full and green in summer")
-	RojanTrees.set_season(winter.leaves, winter.turn)
-	assert_eq(float(RojanTrees.leaf_material().get_shader_parameter("leaf_amount")), 0.0, "the material is told")
+	RojanLeaves.set_season(winter.leaves, winter.turn)
+	assert_eq(float(RojanLeaves.leaf_material().get_shader_parameter("leaf_amount")), 0.0, "the material is told")
 
 
 func test_trees_in_the_map_keep_off_roads_places_and_water() -> void:

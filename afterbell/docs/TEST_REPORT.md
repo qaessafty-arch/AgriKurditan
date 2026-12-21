@@ -321,6 +321,17 @@ Not tested: how the hamlets look (checked by a screenshot only). The
 houses are plain blocks, and the roads end at the places' edges
 rather than running in.
 
+## Forest fixes (2026-12-20)
+
+| Run | Result |
+|---|---|
+| Suite (`tools/run_tests.sh`) | 601 tests, 0 failed (406.5 s) |
+| Forest tests (`test_zz_rojan_forest`) | 10 tests, 0 failed; the new grass test fails without its fix (checked) |
+| Rojan co-op smoke | host and client: 0 failed |
+| Story co-op smoke | run 1 of 3 on this code: host and client 0 failed; runs 2 and 3: host and client 1 failed each (a throw's position check). The same check failed once in two runs on `origin/main` (50b901e), so it is a timing flake that predates this change, not caused by it. Not fixed here |
+
+Not run: any phone, any PC.
+
 ## Forest spread (2026-12-20)
 
 | Run | Result |

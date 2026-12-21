@@ -18,7 +18,7 @@ func after_each() -> void:
 	if is_instance_valid(rj):
 		rj.queue_free()
 	rj = null
-	RojanTrees.set_season(1.0, 0.0)
+	RojanLeaves.set_season(1.0, 0.0)
 	get_tree().paused = false
 	await frames(2)
 
@@ -131,7 +131,7 @@ func test_new_species_are_cheap_and_far_crowns_cheaper() -> void:
 	var oak := RojanTrees.tree_mesh("oak", 0)
 	var ocols := oak.surface_get_arrays(1)[Mesh.ARRAY_COLOR] as PackedColorArray
 	assert_true(ocols.size() > 0 and is_equal_approx(ocols[0].a, 0.0), "oak keeps its gold and brown")
-	RojanTrees.set_season(0.0, 1.0)
+	RojanLeaves.set_season(0.0, 1.0)
 	assert_eq(float(RojanForest.far_material().get_shader_parameter("leaf_amount")), 0.0, "far crowns bare in winter too")
 
 
@@ -261,3 +261,17 @@ func test_forest_cells_stream_in_without_stalling_a_frame() -> void:
 	assert_true(worst < 150000, "no frame held for the planting: worst %.0f ms" % (worst / 1000.0))
 	focus.queue_free()
 	tr.queue_free()
+
+
+func test_short_grass_thins_under_the_closed_stand() -> void:
+	rj = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rj)
+	await physics_frames(10)
+	var deep := _stand()
+	var kept := 0
+	for i in 200:
+		if rj.grass._spot_ok(deep, i / 200.0):
+			kept += 1
+	assert_between(kept / 200.0, 0.1, 0.3, "about one clump in five kept in the deep stand")
+	var open := _open_ground()
+	assert_true(rj.grass._spot_ok(open, 0.99), "open ground keeps its grass")

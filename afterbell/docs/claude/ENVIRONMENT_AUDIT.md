@@ -121,7 +121,9 @@ Not done or short of the brief:
   small round trees, not one canopy.
 - Flowers are coloured tips on the tall grass, few and small; no modelled
   lupines.
-- Short grass still grows under the canopy.
+- Short grass under the canopy: fixed after the spread (one clump in five
+  kept in the deep stand, `RojanGrass._spot_ok`; test
+  `test_short_grass_thins_under_the_closed_stand`).
 - Medium stays over its draw call and primitive budgets (as before).
 - No new sound for the forest; no light shafts (Mobile renderer).
 - One stand and one meadow; the rest of the map is unchanged. (Since
