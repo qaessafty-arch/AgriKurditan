@@ -5,6 +5,29 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Co-op trust: TD1 health ledger, TD2 line and magazine (2026-12-21)
+
+Branch `claude/kind-hamilton-vx3g1w`, Godot 4.7 headless in the cloud
+container (Linux). The 0.15.0 builds below were made before these changes.
+
+1. Static inspection: every `@rpc("any_peer")` path touched (`_state`,
+   `_request_gun_shot`, `_action`) still checks sender, finiteness, rate and
+   reach before the new checks.
+2. Automated tests: `tools/run_tests.sh`, **622 tests, 0 failed** (450 s,
+   seed 1). New: `test_health_ledger.gd` (6, including NaN, infinity, huge
+   and negative reports, unknown peers, nonsense hits), `test_shot_guard.gd`
+   (3), `test_zz_rojan_coop:test_the_host_refuses_rounds_through_walls`,
+   `test_zz_region:test_a_host_correction_to_nothing_downs_the_player`.
+3. Two-process smokes: `tools/net_smoke.sh` 3 runs, all `NET_DONE fails=0`
+   on both sides. `tools/rojan_net_smoke.sh` first **failed** (the client's
+   rounds at the base soldier and the host were refused): its shooting spot
+   380 m east had a hill 21 m above the line, which the host now rightly
+   refuses. The smoke now shoots from 300 m west; 3 runs after that, all
+   `fails=0` on both sides.
+4. Visual check: NOT RUN (no visual change).
+5. Android device: NOT RUN (owner will test).
+6. Windows PC: NOT RUN (owner will test).
+
 ## 0.15.0 release preparation (2026-12-21)
 
 Branch `claude/kind-hamilton-vx3g1w`, Godot 4.7 headless in the cloud
