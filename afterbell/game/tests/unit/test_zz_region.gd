@@ -82,9 +82,14 @@ func test_npcs_follow_their_schedules() -> void:
 	var evening := NPC.schedule_spot(k.schedule, 18.2)
 	assert_true(k.is_walking(), "Kleon sets off home at six")
 	var before := Vector2(k.global_position.x, k.global_position.z).distance_to(evening)
+	var from := k.global_position
 	await physics_frames(60)
-	var after := Vector2(k.global_position.x, k.global_position.z).distance_to(evening)
-	assert_true(after < before - 0.5, "and walks there (%.1f -> %.1f m)" % [before, after])
+	assert_true(k.global_position.distance_to(from) > 1.0, "he walks (%.1f m in a second)" % k.global_position.distance_to(from))
+	# The route may start sideways, round a slope, so "closer" is asked of
+	# the walk as a whole, not of its first second (B18).
+	var closer := func() -> bool:
+		return Vector2(k.global_position.x, k.global_position.z).distance_to(evening) < before - 5.0
+	assert_true(await _pump(12.0, closer), "and gets nearer his evening spot, %.1f m away" % before)
 
 
 func test_main_quest_talk_reach_and_gate() -> void:
