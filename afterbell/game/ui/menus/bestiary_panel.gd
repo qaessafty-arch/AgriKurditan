@@ -16,7 +16,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := PanelContainer.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.08, 0.075, 0.11, 0.97), 20))
+	bg.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
 	add_child(bg)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)

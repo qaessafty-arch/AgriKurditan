@@ -90,9 +90,9 @@ func _draw() -> void:
 	if _finger != -1:
 		c = _origin - global_position
 	var base_alpha := 0.55 if _finger != -1 else 0.32
-	draw_circle(c, radius, Color(0.1, 0.09, 0.14, base_alpha))
+	draw_circle(c, radius, Color(UITheme.BUTTON, base_alpha))
 	draw_arc(c, radius, 0, TAU, 64, Color(1, 1, 1, 0.35), 3.0, true)
 	var knob := c + output * radius * 0.62
 	draw_circle(knob, radius * 0.42, Color(0.94, 0.89, 0.78, 0.85 if _finger != -1 else 0.55))
-	draw_arc(knob, radius * 0.42, 0, TAU, 48, Color(0.15, 0.13, 0.17, 0.6), 2.0, true)
+	draw_arc(knob, radius * 0.42, 0, TAU, 48, Color(UITheme.INK, 0.6), 2.0, true)
 	_draw_edit_frame()

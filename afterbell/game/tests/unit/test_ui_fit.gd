@@ -208,3 +208,24 @@ func test_settings_takes_focus_when_shown() -> void:
 	await frames(2)
 	var f := _vp.gui_get_focus_owner()
 	assert_true(f != null and sp.is_ancestor_of(f), "shown panel focuses its tab")
+
+
+## Look 4: the title's one panel holds the name, every entry it can have and
+## the version, at the largest text, on a landscape and a tall phone.
+func test_title_panel_holds_every_entry() -> void:
+	Campaign.unlocked_chapter = 3
+	Campaign.chapter = 3
+	Settings.set_value("ui/text_scale", 1.3, false)
+	for tall in [false, true]:
+		Screen.force("portrait" if tall else "landscape")
+		var t := (load(TitleScreen.SCENE_PATH) as PackedScene).instantiate() as TitleScreen
+		add_child(t)
+		await frames(2)
+		assert_eq(t._menu.get_child_count(), 7, "Continue and Chapters are offered too")
+		var need := t._side.get_combined_minimum_size()
+		assert_true(need.y <= (1280.0 if tall else 720.0), "tall enough: needs %d" % need.y)
+		assert_true(need.x <= (720.0 if tall else 660.0), "wide enough: needs %d" % need.x)
+		for b: UIButton in t._menu.get_children():
+			assert_true(b.icon != null, "%s has its icon" % b.text)
+		t.queue_free()
+		await frames(2)

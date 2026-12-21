@@ -73,7 +73,7 @@ static func format_value(key: String, v: float) -> String:
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.08, 0.075, 0.11, 0.96), 20))
+	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 14)
 	add_child(outer)

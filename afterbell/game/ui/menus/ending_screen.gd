@@ -21,7 +21,7 @@ func _ready() -> void:
 	root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	add_child(root)
 	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.02, 0.035)
+	bg.color = UITheme.SHADE
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(bg)
 	var w := minf(860, root.get_viewport_rect().size.x - 60)
