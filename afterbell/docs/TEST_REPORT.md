@@ -14,7 +14,7 @@ container (Linux). The 0.15.0 builds below were made before these changes.
    `_request_gun_shot`, `_action`) still checks sender, finiteness, rate and
    reach before the new checks.
 2. Automated tests: `tools/run_tests.sh`, **622 tests, 0 failed** (450 s,
-   seed 1). New: `test_health_ledger.gd` (6, including NaN, infinity, huge
+   default runner settings). New: `test_health_ledger.gd` (6, including NaN, infinity, huge
    and negative reports, unknown peers, nonsense hits), `test_shot_guard.gd`
    (3), `test_zz_rojan_coop:test_the_host_refuses_rounds_through_walls`,
    `test_zz_region:test_a_host_correction_to_nothing_downs_the_player`.
