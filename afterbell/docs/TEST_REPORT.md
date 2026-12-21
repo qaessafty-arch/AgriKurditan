@@ -5,6 +5,27 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## 0.15.0 release preparation (2026-12-21)
+
+Branch `claude/kind-hamilton-vx3g1w`, Godot 4.7 headless in the cloud
+container (Linux, llvmpipe). Kept apart as the rules ask:
+
+| Kind | What ran | Result |
+|---|---|---|
+| Automated tests | `tools/run_tests.sh`, seed 1, fixed frame time, on the final code | **611 tests, 0 failed** (438 s), no script errors in the log. An earlier run before B15/B16: 608, 0 failed |
+| Two-process smoke, story co-op | `tools/net_smoke.sh`, 6 runs in a row after B15 | 6 of 6 clean (host and client 0 failures), no long jump refused |
+| Two-process smoke, Rojan co-op | `tools/rojan_net_smoke.sh`, once | host and client 0 failures |
+| Export | Windows zip and Android test APK (`docs/DISTRIBUTION.md`) | built; APK signature, SDK levels and permissions checked; Windows pack boots headless on Linux with no script errors |
+| Visual check | download page at 390 px and 1280 px (Chromium) | no overflow; screenshots outside the repository |
+| Android device | none | **NOT RUN**: the owner will test (F16) |
+| Windows PC | none | **NOT RUN**: the owner will test (F16) |
+
+Bugs found and fixed in this pass, each with a test that fails without
+the fix: B15 (the respawn jump was not announced to the co-op host), B16
+(the co-op menu stopped half-built). B14 was the smoke harness only.
+The story smoke failed once on the main tree before B15 (pickup refused);
+that run is what led to B15.
+
 ## How to run
 
 | What | Command | Time here |

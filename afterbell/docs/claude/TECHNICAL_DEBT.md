@@ -9,7 +9,7 @@ before anyone fixes it. Paths relative to `afterbell/game/`.
 |---|---|---|---|---|
 | TD1 | Client reports its own health; victim applies damage on its own machine | High (PvP) | `net/net.gd` `_state` (clamps health only), `send_damage` | Host keeps each player's health for PvP and Rojan PvE; client health becomes display only |
 | TD2 | Gun shots not checked for line of sight, ammo held or gun owned | High (PvP) | `net/net.gd` `_request_gun_shot` | Host ray test from last known position; host-tracked magazine per peer |
-| TD3 | Cheats panel always reachable from the pause menu | High (release) | `ui/menus/pause_menu.gd` line 50 | Show only in debug builds (`OS.is_debug_build()`), never in co-op |
+| TD3 | **Closed 2026-12-21.** Cheats panel always reachable from the pause menu | Was High (release) | `ui/menus/pause_menu.gd` `cheats_allowed()` | Shown only in debug builds (`OS.is_debug_build()`), never in co-op (F18; `test_zz_cheats`) |
 | TD4 | No CI; tests only run by hand | Medium | No `.github/workflows` | Headless test job on push once the owner agrees (touches repo root, needs approval) |
 | TD5 | `scenes/region/region.gd` is 2,465 lines and owns time and weather | Medium | `wc -l`; `docs/ROJAN_SLICE.md` §1 | Lift time and weather into a shared class (already planned as S1) |
 | TD6 | Other very large scripts | Medium | `creatures/creature.gd` 1,847; `world/regions/region_builder.gd` 1,761; `world/dimension_builder.gd` 1,078; `enemies/enemy.gd` 975 | Split only when a task touches them, with tests first |

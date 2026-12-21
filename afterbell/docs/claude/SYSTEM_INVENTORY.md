@@ -1,6 +1,6 @@
 # System inventory
 
-As of `main` `928d9e3`, 2026-12-20. Paths are relative to `afterbell/game/`
+As of `main` `928d9e3`, 2026-12-20; rows marked 2026-12-21 updated on branch `claude/kind-hamilton-vx3g1w`. Paths are relative to `afterbell/game/`
 unless they start with `docs/` (= `afterbell/docs/`).
 
 ## Status words
@@ -22,11 +22,14 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 |---|---|---|
 | Boot, title screen, scene loading | WORKING | `autoload/scene_loader.gd`, `scenes/title/`; `tests/unit/test_zz_loader_cinematic.gd` |
 | Settings, quality presets low/medium/high/ultra | WORKING | `autoload/settings.gd` (`quality_at_least`); `test_zz_quality.gd`, `test_zz_look.gd`; D37 |
+| First-run preset from the device (Android low/mid/high, PC low/mid/high/ultra) | WORKING (TESTED 2026-12-21; not on devices) | `core/device_profile.gd`, `Settings.apply_device_profile`; `test_device_profile.gd`; F14 |
 | Save: campaign (atomic write, backup, migration) | WORKING | `autoload/campaign.gd` `save_to_disk`; `test_save_game.gd`, `test_save_safety.gd` |
 | Save: co-op profile and separate co-op save | WORKING | `net/net.gd` `COOP_SAVE`; `test_zz_net.gd` |
 | Touch controls, HUD, HUD editor | PARTIALLY WORKING | `ui/hud/hud.gd`; `test_hud_layout.gd`, `test_zz_hud_stage2.gd`, `test_zz_hud_editor.gd`. Safe area unverified on a notched device (B8) |
-| Android export | UNKNOWN | `export_presets.cfg` preset 0 (arm64, empty keystore fields). A debug APK was made once (D23); no build in this audit; no release key |
-| Windows export | UNKNOWN | `export_presets.cfg` preset 1; no record of a Windows build being run |
+| Android export | PARTIALLY WORKING | 0.15.0 test APK built 2026-12-21 (throwaway key, `apksigner` passes, min SDK 24, `docs/DISTRIBUTION.md`). Not run on a phone; no release key (D23) |
+| Windows export | PARTIALLY WORKING | 0.15.0 zip built 2026-12-21; the pack boots headless on Linux with no script errors (`docs/DISTRIBUTION.md`). Not run on a Windows PC |
+| Download page | PARTIALLY WORKING | `distribution/index.html` (template), `distribution/README-windows.txt`; nothing published (F17) |
+| Cheats hidden in release and co-op | WORKING (TESTED) | `ui/menus/pause_menu.gd` `cheats_allowed`; `test_zz_cheats.gd`; TD3 closed |
 | iOS export | MISSING (not in the approved direction) | No preset; README still mentions iOS (conflict C2) |
 | CI | MISSING | No `.github/workflows` |
 | Localisation (Sorani, Kurmanji, Badini, Arabic, English) | MISSING | `docs/MASTER_GAME_DESIGN.md` §2; English only, `locale/fallback="en"` |
@@ -98,7 +101,8 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 
 | System | Status | Evidence |
 |---|---|---|
-| Co-op 2–4 players, peer-to-peer ENet, one player hosts | WORKING | `net/net.gd`, `net/net_world.gd`; `test_zz_net.gd`; two-process `tools/net_smoke.sh` (3 clean runs, `TEST_REPORT.md`) |
+| Co-op 2–4 players, peer-to-peer ENet, one player hosts | WORKING | `net/net.gd`, `net/net_world.gd`; `test_zz_net.gd`; two-process `tools/net_smoke.sh` (6 clean runs in a row, 2026-12-21, after B14/B15) |
+| Co-op menu (host, join, enter) | WORKING (TESTED 2026-12-21) | `ui/menus/coop_panel.gd`; was broken from Rojan Stage 4 until B16; `test_zz_net.gd:test_coop_panel_builds_every_part`. Not used by a person since the fix |
 | Rojan co-op, sides, PvP, PvE | WORKING | `world/rojan/rojan_net.gd`; `test_zz_rojan_coop.gd`; `tools/rojan_net_smoke.sh`. Not tested on devices |
 | Host-checked movement | PARTIALLY WORKING | `net/move_guard.gd`; `test_zz_move_guard.gd`. A patient cheat within limits passes (its own comment, line 25) |
 | Host-checked combat | PARTIALLY WORKING | Melee hits: rate 10/s, damage cap, reach 14 m. Gun shots: rate, range, damage cap (`net/net.gd` `_request_gun_shot`). No line-of-sight or ammo check; victim applies its own damage; health self-reported (`_state`) |
