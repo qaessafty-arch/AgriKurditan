@@ -141,3 +141,19 @@ func test_edges_keep_clear_of_the_door_and_off_the_low_preset() -> void:
 			var p := mi.position + mi.multimesh.get_instance_transform(i).origin
 			assert_false(p.z > 2.5 and absf(p.x - door.x) < 1.5, "the doorway is clear")
 	Settings.set_value("graphics/quality", before, false)
+
+
+func test_the_rojan_card_shows_the_player_and_stays_short() -> void:
+	Campaign.new_campaign()
+	var rj: Rojan = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	made.append(rj)
+	add_child(rj)
+	await physics_frames(3)
+	assert_eq(rj.player.model.outfit, "peshmerga", "the player wears their side's clothes")
+	assert_eq(rj.hud.vitals.portrait.outfit, "peshmerga", "and so does the face on the card")
+	assert_true(rj.hud.objective_label.text.split("\n")[0].length() <= 60, "the war line fits one line")
+	var looks := {}
+	for s: RojanSoldier in rj.forces.soldiers:
+		assert_eq(s.model.outfit, s.side, "every soldier wears their side")
+		looks[s.model.outfit_variant] = true
+	assert_true(looks.size() >= 3, "and they are not all alike")

@@ -224,7 +224,8 @@ func _ready() -> void:
 	chunks.focus = player
 	scatter.focus = player
 	grass.focus = player
-	hud.toast("Rojan: %s" % RojanTerrain.PLACES[home()].name, 3.0)
+	# the scope's tip is said once here, not kept on the objective card
+	hud.toast("%s\nLock-on (Tab) works the rifle's scope" % RojanTerrain.PLACES[home()].name, 6.0)
 	_man_towers.call_deferred()
 	if Net.active():
 		net = RojanNet.new()
@@ -504,11 +505,11 @@ func _update_objective() -> void:
 	if my_side == "militia":
 		var pl := forces.alive("peshmerga")
 		war = "The Peshmerga are gone from Rojan." if pl == 0 else \
-				"You hold the Varn Stronghold. Peshmerga ground lies to the south-west: %d fighters left. Lock-on (Tab) works the rifle's scope." % pl
+				"Peshmerga to the south-west: %d fighters left." % pl
 	else:
 		var left := forces.alive("militia")
 		war = "Rojan is quiet. The Varn Militia are gone." if left == 0 else \
-				"Varn Militia ground lies to the north-east: %d fighters left. Lock-on (Tab) works the rifle's scope." % left
+				"Varn Militia to the north-east: %d fighters left." % left
 	var hunt := wildlife.summary() if wildlife else ""
 	hud.objective_label.text = war + ("\n" + hunt if hunt != "" else "")
 
