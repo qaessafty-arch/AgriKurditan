@@ -73,6 +73,7 @@ static func material(key: String) -> StandardMaterial3D:
 	m.uv1_world_triplanar = true
 	m.uv1_scale = Vector3.ONE / float(s[1])
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.vertex_color_use_as_albedo = true   # each house's own tint and its dirt (_Builder)
 	_mats[key] = m
 	return m
 
@@ -134,6 +135,7 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var b := _Builder.new()
+	b.tint = tint_for(seed_value)
 	var wall_key := "plaster" if kind == "plaster" else ("block" if kind == "block" else "stone")
 	var ruin := kind == "ruin"
 	var hw := w * 0.5
@@ -186,8 +188,9 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 			_window(b, wx, win_y, hd)
 		b.box("wood", Vector3(-hw - 0.01, h * 0.62, rng.randf_range(-hd + 1.0, hd - 1.0)), Vector3(0.06, 0.7, 0.6))
 		_roof(b, kind, w, d, h, rng)
-		b.box("floor", Vector3(0, -0.03, 0), Vector3(w - WALL * 2.0, 0.06, d - WALL * 2.0))
-		solids.append([Vector3(0, -0.03, 0), Vector3(w - WALL * 2.0, 0.06, d - WALL * 2.0)])
+		# beaten earth, a little proud of the land so no grass comes through
+		b.box("roof", Vector3(0, 0.02, 0), Vector3(w - WALL * 2.0, 0.08, d - WALL * 2.0))
+		solids.append([Vector3(0, 0.02, 0), Vector3(w - WALL * 2.0, 0.08, d - WALL * 2.0)])
 		if two:
 			px = rng.randf_range(-hw + 1.2, hw - 1.2)
 			_partition(b, wall_key, px, w, d, bottom, h, solids)
@@ -226,17 +229,17 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	if stair != Vector3.INF:
 		root.set_meta("stair", stair)
 	if not ruin and kind != "block":
-		# a lamp inside: a dim warm light that lights the house's own walls
-		# (render layer LIGHT_LAYER), not the land or the people, so a
+		# a lamp inside: a warm light on the house's own walls and whoever
+		# is in it (render layer LIGHT_LAYER, B10), not the land, so a
 		# village of lamps does not crowd the per-object light limit. It
 		# fades out with distance and is left out on the low preset.
 		mi.layers = 1 | LIGHT_LAYER
 		if Settings.quality_at_least("medium"):
 			var lamp := OmniLight3D.new()
 			lamp.name = "Lamp"
-			lamp.light_color = Color(1.0, 0.72, 0.46)
-			lamp.light_energy = 0.9
-			lamp.omni_range = maxf(w, d) * 0.6
+			lamp.light_color = Color(1.0, 0.82, 0.62)
+			lamp.light_energy = 1.7
+			lamp.omni_range = maxf(w, d) * 0.75
 			lamp.light_cull_mask = LIGHT_LAYER
 			lamp.shadow_enabled = false
 			lamp.distance_fade_enabled = true
@@ -396,7 +399,7 @@ static func _fittings(b: _Builder, rng: RandomNumberGenerator, w: float, d: floa
 	var cz := hd * 0.5 - 0.1 if two else 0.2
 	var cd := clampf(hd - 1.2, 0.8, 1.6) if two else clampf(d - 2.4, 1.0, 1.8)
 	var key := "carpet" if rng.randf() < 0.6 else "carpet2"
-	b.plane(key, Vector3(0, 0.012, cz), Vector2(cw, cd))
+	b.plane(key, Vector3(0, 0.072, cz), Vector2(cw, cd))
 
 
 ## The yard in front of a yard house: side walls and a far wall with a gate
@@ -468,13 +471,32 @@ static func _roof(b: _Builder, kind: String, w: float, d: float, h: float, rng: 
 	for i in n:
 		var x := -hw + 0.4 + (i + 0.5) * (w - 0.8) / n
 		var stick := rng.randf_range(0.25, 0.45)
-		for zs: float in [-1.0, 1.0]:
-			b.box("wood", Vector3(x, h - 0.08, zs * (hd + stick * 0.5 - 0.1)), Vector3(0.16, 0.16, stick + 0.2))
+		# one pole right through: its ends outside, the ceiling's beams inside
+		b.box("wood", Vector3(x, h - 0.08, 0), Vector3(0.16, 0.16, d + stick * 2.0))
 
 
-## Collects boxes per material into one mesh.
+## A house's own shade: stone and clay differ from one to the next, so a
+## village is not one wall repeated.
+static func tint_for(seed_value: int) -> Color:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed_value * 17 + 3
+	var v := r.randf_range(0.84, 1.16)
+	var warm := r.randf_range(-0.06, 0.06)
+	return Color(v * (1.0 + warm), v, v * (1.0 - warm))
+
+
+## Lets the house lamps light a person too (they light LIGHT_LAYER only).
+static func light_people(model: CharacterModel) -> void:
+	for m in model.meshes():
+		m.layers |= LIGHT_LAYER
+
+
+## Collects boxes per material into one mesh. Vertex colours carry the
+## house's tint, and on walls the splashed earth and damp at their foot.
 class _Builder:
+	const WALLS := ["stone", "plaster", "block"]
 	var tools := {}
+	var tint := Color.WHITE
 
 	func box(key: String, at: Vector3, size: Vector3, turn := 0.0) -> void:
 		if size.x <= 0.01 or size.y <= 0.01 or size.z <= 0.01:
@@ -485,8 +507,25 @@ class _Builder:
 			tools[key] = st
 		var bm := BoxMesh.new()
 		bm.size = size
+		# a tall wall is cut across, so its foot can be darker than its top
+		var tall := key in WALLS and size.y > 1.2 and at.y - size.y * 0.5 < 0.5
+		if tall:
+			bm.subdivide_height = ceili(size.y / 0.55) - 1
+		var a := bm.get_mesh_arrays()
+		var pts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var cols := PackedColorArray()
+		cols.resize(pts.size())
+		cols.fill(tint if key in WALLS else Color.WHITE)
+		if tall:
+			for i in pts.size():
+				var y := pts[i].y + at.y
+				var foot := 1.0 - smoothstep(-0.1, 1.1, y + 0.25 * sin((pts[i].x + at.x) * 3.1 + (pts[i].z + at.z) * 2.3))
+				cols[i] = tint * Color(1.0, 1.0, 1.0).lerp(Color(0.5, 0.42, 0.34), foot * 0.8)
+		a[Mesh.ARRAY_COLOR] = cols
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		var xf := Transform3D(Basis(Vector3.UP, turn), at)
-		(tools[key] as SurfaceTool).append_from(bm, 0, xf)
+		(tools[key] as SurfaceTool).append_from(am, 0, xf)
 
 	## A flat rectangle lying face up (a rug), mapped 0..1 across it.
 	func plane(key: String, at: Vector3, size: Vector2, turn := 0.0) -> void:

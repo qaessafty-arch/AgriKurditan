@@ -23,10 +23,10 @@ const TEX := "res://assets/rojan/textures/%s/%s_%s_1k.jpg"
 const LAYERS := {
 	"meadow": "rocky_terrain_02", "dry": "sparse_grass", "high": "withered_grass",
 	"bare": "dry_ground_rocks", "cliff": "cliff_side", "snow": "snow_02", "road": "stony_dirt_path",
-	"litter": "dry_decay_leaves",
+	"litter": "dry_decay_leaves", "yard": "brown_mud_dry",
 }
 ## layers read for colour only
-const COLOUR_ONLY := ["high", "snow", "litter"]
+const COLOUR_ONLY := ["high", "snow", "litter", "yard"]
 const SPAWN := "peshmerga_base"
 ## Where each side starts and wakes (Stage 4: in co-op a player can take
 ## the Varn Militia's side).
@@ -64,8 +64,6 @@ var land_now := {}
 ## it, and the weather follows from it (WorldSky). The sun's direction stays
 ## the photographed one; the clock changes its strength and colour.
 const CLOCK_SEED := 7
-const SUN_BASE := 1.25
-const AMBIENT_BASE := 0.85
 var weather_override := ""       # screenshots and tests
 var _weather := ""
 var _applied_h := -1.0
@@ -93,6 +91,7 @@ func _ready() -> void:
 	# read meshes and models on worker threads while the terrain builds (S7)
 	RojanPreload.start(RojanSettlements.PRELOAD + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + [RojanWildlife.EAGLE])
+	FieldClothes.prewarm(["peshmerga", "militia"])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
 	terrain = RojanTerrain.new()
@@ -159,10 +158,13 @@ func _ready() -> void:
 
 	player = Player.new()
 	player.name = "Player"
+	player.outfit = my_side
+	player.outfit_look = str(Net.profile.outfit)   # the look picked in Online Co-op
 	player.add_to_group("player")
 	player.team = RojanSoldier.TEAMS[my_side]
 	player.add_to_group(RojanSoldier.FIGHTERS)
 	add_child(player)
+	RojanHouse.light_people(player.model)
 	var at := start + Vector3(0, 0.3, 18.0)
 	at.y = terrain.height(at.x, at.z) + 0.3
 	player.global_position = at
@@ -177,6 +179,8 @@ func _ready() -> void:
 	rig.camera.far = CAMERA_FAR
 
 	hud = HUD.new()
+	hud.face_outfit = player.outfit
+	hud.face_look = player.outfit_look
 	add_child(hud)
 	hud.look_drag.connect(rig.add_look_drag)
 	hud.pause_pressed.connect(_toggle_pause)
@@ -342,21 +346,18 @@ func _apply_time() -> void:
 	if ambience:
 		ambience.rainy = WorldSky.is_rainy(w)
 		ambience.hour = h
-	var sun := WorldClock.sun(h)
-	var k := clampf(float(sun.ambient), 0.0, 1.0)
-	var rainy := WorldSky.is_rainy(w)
-	_sun.light_color = sun.color
-	_sun.light_energy = float(sun.energy) * WorldSky.sun_scale(w) * SUN_BASE / 1.5
+	var l := RojanLight.at(h, w)
+	_sun.light_color = l.sun_color
+	_sun.light_energy = l.sun_energy
 	_sun.shadow_opacity = WorldSky.shadow_opacity(w)
-	_env.ambient_light_energy = AMBIENT_BASE * lerpf(0.2, 1.0, k) * (1.3 if rainy else 1.0)
-	_env.tonemap_exposure = lerpf(0.6, 1.0, k)
-	_env.background_energy_multiplier = lerpf(0.25, 1.0, k)
-	var fog := Color(0.7, 0.75, 0.82)
-	fog = fog.lerp(Color(0.06, 0.08, 0.14), 1.0 - k)
-	if w != "clear":
-		fog = fog.lerp(Color(0.55, 0.58, 0.62) * lerpf(0.2, 1.0, k), 0.45)
-	_env.fog_light_color = fog
-	_env.fog_sky_affect = WorldSky.sky_cover(w, k)
+	_env.ambient_light_energy = l.ambient
+	_env.ambient_light_color = l.ambient_color
+	_env.ambient_light_sky_contribution = l.sky_share
+	_env.tonemap_exposure = l.exposure
+	_env.background_energy_multiplier = l.sky
+	_env.fog_light_color = l.haze
+	_env.fog_density = l.haze_density
+	_env.fog_sky_affect = l.sky_cover
 	_env.fog_height = Weather.FOG_HEIGHT
 	_env.fog_height_density = Weather.height_fog(h, w)
 	_rain.amount_ratio = WorldSky.rain_amount(w)
@@ -395,22 +396,18 @@ func _make_sky() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = make_sky()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.85
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.0
 	env.tonemap_white = 6.0
 	# haze: far ridges take the sky's own colour (aerial perspective), so the
 	# ranges fade blue-grey as they do in the hills
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_density = 0.000018
 	env.fog_aerial_perspective = 0.5
-	env.fog_sky_affect = 0.0
 	env.fog_sun_scatter = 0.08
-	env.fog_light_color = Color(0.7, 0.75, 0.82)
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 0.92
+	env.adjustment_saturation = 1.0
+	env.adjustment_contrast = 1.06
 	_env = env
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -420,8 +417,6 @@ func _make_sky() -> void:
 	_sun.name = "Sun"
 	# shine from where the sun is in the sky photo
 	_sun.basis = Basis.looking_at(-sun_direction(), Vector3.UP)
-	_sun.light_color = Color(1.0, 0.95, 0.86)
-	_sun.light_energy = 1.25
 	_sun.shadow_enabled = Settings.get_value("graphics/quality") != "low"
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	_sun.directional_shadow_max_distance = Settings.quality_value(60.0, 100.0, 150.0, 220.0)

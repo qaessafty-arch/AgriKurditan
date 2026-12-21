@@ -101,6 +101,7 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 		_hamlet(id)
 	_citadel()
 	_landings()
+	add_child(RojanEdges.build(terrain, buildings))
 
 
 # --- helpers ------------------------------------------------------------
