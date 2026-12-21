@@ -72,10 +72,13 @@ class Driver extends Node:
 				return i
 		return -1
 
-	## Where the client stands to shoot: 380 m east of the base, beyond
-	## the base's soldiers' sight but inside the rifle's reach.
+	## Where the client stands to shoot: on the slope 300 m west of the
+	## base, beyond its soldiers' sight but inside the rifle's reach (about
+	## 385 m with the climb), with a clear line down over the ground. The
+	## host refuses rounds through hills (TD2); the old spot 380 m east had
+	## a hill 21 m above the line.
 	static func stand(rj: Rojan) -> Vector3:
-		var c: Vector2 = RojanTerrain.PLACES.peshmerga_base.at + Vector2(380.0, 0.0)
+		var c: Vector2 = RojanTerrain.PLACES.peshmerga_base.at + Vector2(-300.0, 0.0)
 		return rj.terrain.ground(c) + Vector3.UP * 0.3
 
 	func _host() -> void:
@@ -178,8 +181,8 @@ class Driver extends Node:
 		await get_tree().create_timer(3.0).timeout
 		_mark("user://rojan_net_smoke_pvp.json")
 		await get_tree().create_timer(6.0).timeout
-		# a round claimed at a point 800 m west of the host, 1.2 km from us: refused
-		Net.request_gun_shot(-1, "rifle", 20.0, host.global_position + Vector3(-800.0, 0.0, 0.0))
+		# a round claimed at a point 800 m east of the host, 1.2 km from us: refused
+		Net.request_gun_shot(-1, "rifle", 20.0, host.global_position + Vector3(800.0, 0.0, 0.0))
 		_mark("user://rojan_net_smoke_far.json")
 		await get_tree().create_timer(6.0).timeout
 		_check(Campaign.save_path == Net.COOP_SAVE, "co-op uses its own save")
