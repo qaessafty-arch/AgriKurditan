@@ -44,6 +44,8 @@ var status := ""
 var peers := {}
 ## Phase 7: the host checks every friend's reported moves (MoveGuard).
 var move_guard := MoveGuard.new()
+## TD2: the host's mirror of each friend's magazine (ShotGuard).
+var shot_guard := ShotGuard.new()
 var profile := {"name": "Wanderer", "outfit": 0, "side": "peshmerga"}
 var world: Node                     # the live NetWorld, if a region is loaded
 var region_id := ""                 # the host's region
@@ -110,6 +112,7 @@ func host(port := PORT) -> Error:
 	_port = port
 	peers.clear()
 	move_guard = MoveGuard.new()
+	shot_guard = ShotGuard.new()
 	elements_wanted.clear()
 	_use_coop_save()
 	_set_status("Hosting  ·  code %s" % join_code())
@@ -158,6 +161,7 @@ func leave(reason := "You left the session") -> void:
 	mode = Mode.OFFLINE
 	peers.clear()
 	move_guard = MoveGuard.new()
+	shot_guard = ShotGuard.new()
 	elements_wanted.clear()
 	world = null
 	region_id = ""
@@ -216,6 +220,7 @@ func _on_peer_disconnected(id: int) -> void:
 	var n := str(peers[id].name)
 	peers.erase(id)
 	move_guard.forget(id)
+	shot_guard.forget(id)
 	if world:
 		world.call(&"remove_remote", id)
 		world.call(&"toast", "%s left" % n)
@@ -940,6 +945,9 @@ func _request_gun_shot(target: int, gun: String, amount: float, point: Vector3) 
 	if shots.size() >= gun_rate(gun):
 		return
 	if not gun_reaches(gun, p.get("pos", Vector3.INF), point):
+		return
+	# no more rounds than the magazine holds between reloads (TD2)
+	if not shot_guard.allow(id, gun, now / 1000.0):
 		return
 	shots.append(now)
 	world.call(&"apply_gun_shot", id, target, gun, clampf(amount, 0.0, gun_cap(gun)), point)

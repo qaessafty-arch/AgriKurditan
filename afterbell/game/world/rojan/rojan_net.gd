@@ -176,8 +176,8 @@ func _forward_player_hit(r: RemotePlayer, hit: Hit) -> bool:
 
 
 ## Host: a client's round, already checked against its gun (Net). Here:
-## the shooter's side against the target's, and the shooter's distance to
-## where the target really is.
+## the shooter's side against the target's, the shooter's distance to
+## where the target really is, and a clear line between them (TD2).
 func apply_gun_shot(peer: int, target: int, gun: String, amount: float, point: Vector3) -> bool:
 	var shooter: RemotePlayer = remotes.get(peer)
 	if shooter == null or not shooter.is_alive():
@@ -195,6 +195,8 @@ func apply_gun_shot(peer: int, target: int, gun: String, amount: float, point: V
 		var s := forces.soldiers[target]
 		if s.team == team or not s.is_alive() or not Net.gun_reaches(gun, shooter.global_position, s.global_position):
 			return false
+		if not line_of_fire(shooter, s.global_position, s):
+			return false
 		return s.take_hit(hit)
 	var victim := -target
 	if victim == peer:
@@ -205,9 +207,46 @@ func apply_gun_shot(peer: int, target: int, gun: String, amount: float, point: V
 		var player: Player = rojan.get(&"player")
 		if player == null or not Net.gun_reaches(gun, shooter.global_position, player.global_position):
 			return false
+		if not line_of_fire(shooter, player.global_position, player):
+			return false
 		return player.take_hit(hit)
 	var r: RemotePlayer = remotes.get(victim)
 	if r == null or not r.is_alive() or not Net.gun_reaches(gun, shooter.global_position, r.global_position):
 		return false
+	if not line_of_fire(shooter, r.global_position, r):
+		return false
 	Net.send_damage(victim, amount, Hit.Kind.LIGHT, hit.knockback, point)
 	return true
+
+
+## Heights a round may leave from (crouched to standing eye) and reach
+## (legs to head) on a body standing at a position.
+const FIRE_FROM := [1.0, 1.55]
+const FIRE_AT := [0.6, 1.1, 1.6]
+
+
+## Host: whether the world (layer 1: ground, walls, rocks) leaves a line
+## from the shooter, as the host last saw them, to the target. Any of a
+## few heights will do, so crouching behind a low wall and a shot at the
+## legs both count; the line stops just short of the target so the ground
+## at its feet does not block it. Lenient where the host has no colliders
+## built (far from the host's own player): those shots are not refused.
+func line_of_fire(shooter: Node3D, target_at: Vector3, target: Node = null) -> bool:
+	var space := shooter.get_world_3d().direct_space_state
+	var ex: Array[RID] = []
+	for n: Node in [shooter, target]:
+		if n is CollisionObject3D:
+			ex.append((n as CollisionObject3D).get_rid())
+	for h0: float in FIRE_FROM:
+		var a := shooter.global_position + Vector3.UP * h0
+		for h1: float in FIRE_AT:
+			var b := target_at + Vector3.UP * h1
+			var d := a.distance_to(b)
+			if d < 0.5:
+				return true
+			var q := PhysicsRayQueryParameters3D.create(a, a + (b - a) * ((d - 0.3) / d), 1)
+			q.exclude = ex
+			if space.intersect_ray(q).is_empty():
+				return true
+	return false
+
