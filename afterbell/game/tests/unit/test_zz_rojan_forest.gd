@@ -110,6 +110,50 @@ func test_species_follow_the_slope_the_water_and_the_edge() -> void:
 	assert_true(RojanForest.ground_fits(0.2, 200.0, 300.0), "a valley side")
 
 
+func test_the_wood_grows_in_groves_glades_and_a_shrub_belt() -> void:
+	# groves: a smooth field with real highs and lows, the same everywhere
+	var lo := 1.0
+	var hi := 0.0
+	var jump := 0.0
+	for x in range(-1000, 1000, 50):
+		for z in range(-1000, 1000, 50):
+			var p := Vector2(x, z)
+			var g := RojanForest.grove(p)
+			lo = minf(lo, g)
+			hi = maxf(hi, g)
+			jump = maxf(jump, absf(g - RojanForest.grove(p + Vector2(5, 0))))
+	assert_true(lo < 0.25 and hi > 0.75, "groves differ across the map (%.2f-%.2f)" % [lo, hi])
+	assert_true(jump < 0.15, "and change smoothly, not tree by tree (%.2f in 5 m)" % jump)
+	assert_eq(RojanForest.grove(Vector2(123, -456)), RojanForest.grove(Vector2(123, -456)), "the same on every call")
+	# species gather in them: walnut in one kind of grove, maple in the other
+	var walnut := [0, 0]
+	var maple := [0, 0]
+	for i in 100:
+		var roll := i / 100.0
+		for j in 2:
+			var g := 0.9 if j == 0 else 0.1
+			walnut[j] += 1 if RojanForest.species(1.0, 120.0, 300.0, roll, g) == "walnut" else 0
+			maple[j] += 1 if RojanForest.species(1.0, 260.0, 300.0, roll, g) == "maple" else 0
+	assert_true(walnut[0] > walnut[1] * 3, "walnut groves (%d against %d in 100)" % walnut)
+	assert_true(maple[1] > maple[0] * 3, "maple groves (%d against %d in 100)" % maple)
+	# glades: small openings, most of the floor still wooded
+	var open := 0
+	var n := 0
+	for x in range(-1000, 1000, 8):
+		for z in range(-1000, 1000, 40):
+			n += 1
+			open += 1 if RojanForest.glade_keep(Vector2(x, z)) < 0.5 else 0
+	var share := float(open) / n
+	assert_between(share, 0.02, 0.25, "glades open %.0f%% of the floor" % (share * 100.0))
+	# trees grow larger towards the heart; a few veterans stand out
+	assert_true(RojanForest.tree_scale(1.0, 1.1, 0.5) > RojanForest.tree_scale(0.3, 1.1, 0.5), "larger in the heart than at the edge")
+	assert_true(RojanForest.tree_scale(1.0, 1.1, 0.99) > RojanForest.tree_scale(1.0, 1.1, 0.5) * 1.2, "a veteran tree")
+	# bushes crowd the margin, fewer in the shade, none outside
+	assert_true(RojanForest.bush_chance(0.5) > RojanForest.bush_chance(1.0), "more bushes at the margin than in the heart")
+	assert_true(RojanForest.bush_chance(1.0) > RojanForest.bush_chance(0.1), "some under the canopy")
+	assert_eq(RojanForest.bush_chance(0.0), 0.0, "none outside the wood")
+
+
 func test_new_species_are_cheap_and_far_crowns_cheaper() -> void:
 	for kind: String in RojanForest.KINDS:
 		for v in RojanTrees.VARIANTS:

@@ -212,20 +212,75 @@ static func touches_meadow(origin: Vector2, size: float) -> bool:
 ## ground's height, `river` the distance to the river, `roll` 0..1.
 ## Young trees and pears where the stand thins out; walnut low and near
 ## water; maple up the slope; oak everywhere else.
-static func species(w: float, height: float, river: float, roll: float) -> String:
+## `grove` (0-1, see grove()) gathers walnut and maple into patches, as a
+## real wood is: at 0.5 their shares are the plain ones (25% and 30%),
+## towards 1 walnut takes up to 45% and maple falls to 5%, towards 0 the
+## other way round.
+static func species(w: float, height: float, river: float, roll: float, grove_at := 0.5) -> String:
 	if w < 0.55:
 		if roll < 0.35:
 			return "sapling"
 		if roll < 0.6:
 			return "pear"
 		return "oak"
-	if (height < 170.0 or river < 60.0) and roll < 0.25:
+	if (height < 170.0 or river < 60.0) and roll < 0.25 + (grove_at - 0.5) * 0.4:
 		return "walnut"
-	if height > 200.0 and roll < 0.3:
+	if height > 200.0 and roll < 0.3 - (grove_at - 0.5) * 0.5:
 		return "maple"
 	if roll > 0.95:
 		return "pear"
 	return "oak"
+
+
+## Groves: a smooth field over the map (about GROVE metres across a
+## patch), the same on every machine and cell, that species() reads.
+const GROVE := 90.0
+## Glades: small openings inside a stand, about GLADE metres across.
+const GLADE := 38.0
+
+
+static func grove(p: Vector2) -> float:
+	return _smooth_noise(p / GROVE, 41)
+
+
+## How much of a candidate tree is kept for the glades: 1 in most of the
+## stand, falling to 0 in the middle of a glade (about one tenth of the
+## stand's floor is open).
+static func glade_keep(p: Vector2) -> float:
+	return 1.0 - smoothstep(0.7, 0.82, _smooth_noise(p / GLADE, 57))
+
+
+## A tree's size from where it stands: smaller at the stand's edge (young
+## growth), full in the heart; one tree in thirty is a veteran, a quarter
+## larger. `base` is the tree's own random size (0.95-1.4).
+static func tree_scale(w: float, base: float, roll: float) -> float:
+	return base * lerpf(0.82, 1.0, clampf(w, 0.0, 1.0)) * (1.25 if roll > 0.967 else 1.0)
+
+
+## How likely a bush is at a spot of weight `w`: a shrub belt along the
+## stand's margin (highest where w is about 0.5), fewer in the shade of the
+## closed heart, none outside.
+static func bush_chance(w: float) -> float:
+	if w <= 0.02:
+		return 0.0
+	return clampf(0.45 * w + 1.6 * w * (1.0 - w), 0.0, 0.9)
+
+
+## Smooth value noise in 0-1 over a grid of unit cells; pure, so the worker
+## threads that plant the cells can call it.
+static func _smooth_noise(q: Vector2, salt: int) -> float:
+	var i := Vector2i(floori(q.x), floori(q.y))
+	var f := q - Vector2(i)
+	var u := f * f * (Vector2(3.0, 3.0) - 2.0 * f)
+	var a := _lattice(i, salt)
+	var b := _lattice(i + Vector2i(1, 0), salt)
+	var c := _lattice(i + Vector2i(0, 1), salt)
+	var d := _lattice(i + Vector2i(1, 1), salt)
+	return lerpf(lerpf(a, b, u.x), lerpf(c, d, u.x), u.y)
+
+
+static func _lattice(i: Vector2i, salt: int) -> float:
+	return float(hash(Vector3i(i.x, i.y, salt)) & 0xFFFF) / 65535.0
 
 
 ## Where the forest's trees and bushes may stand: not on cliffs, not above

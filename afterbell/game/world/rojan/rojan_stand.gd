@@ -13,8 +13,10 @@ extends RefCounted
 ## density let it, the ground fits) is kept unless a living neighbour
 ## within SPACING has a higher priority. That depends on the squares only,
 ## not on the cell, so trunks keep SPACING apart across cell borders too,
-## and a far crown stands where the full tree will. Bushes go beneath;
-## far cells leave out saplings and bushes.
+## and a far crown stands where the full tree will. Glades open the stand
+## here and there, species gather in groves, trees grow larger towards the
+## heart, and bushes crowd the margin (RojanForest's composition rules).
+## Far cells leave out saplings and bushes.
 static func fill(t: RojanTrees, rng: RandomNumberGenerator, origin: Vector2, centre: Vector3, mode: String, per: Dictionary, spots: PackedVector3Array) -> void:
 	var cand := {}
 	var n := int(RojanTrees.CELL / RojanTrees.SQUARE)
@@ -37,12 +39,14 @@ static func fill(t: RojanTrees, rng: RandomNumberGenerator, origin: Vector2, cen
 			found += 1
 			var p: Vector2 = me[0]
 			var h := t.terrain.height(p.x, p.y)
-			var kind := RojanForest.species(RojanForest.weight(p), h, t.terrain.river_distance(p), float(me[2]))
+			var w := RojanForest.weight(p)
+			var kind := RojanForest.species(w, h, t.terrain.river_distance(p), float(me[2]), RojanForest.grove(p))
 			var at := Vector3(p.x, h - 0.15, p.y)
 			spots.append(at)
 			if mode == "far" and kind == "sapling":
 				continue
-			var xf := Transform3D(Basis(Vector3.UP, float(me[3])).scaled(Vector3.ONE * float(me[4])), at - centre)
+			var sc := RojanForest.tree_scale(w, float(me[4]), float(me[1]))
+			var xf := Transform3D(Basis(Vector3.UP, float(me[3])).scaled(Vector3.ONE * sc), at - centre)
 			t._plant(per, kind, int(me[5]) % t.forest_variants, xf)
 	if mode == "far":
 		return
@@ -52,7 +56,7 @@ static func fill(t: RojanTrees, rng: RandomNumberGenerator, origin: Vector2, cen
 		var v := rng.randi() % t.variants
 		var sc := rng.randf_range(0.8, 1.5)
 		var yaw := rng.randf() * TAU
-		if roll > RojanForest.weight(p) * 0.9 or not t._open(p):
+		if roll > RojanForest.bush_chance(RojanForest.weight(p) * RojanForest.glade_keep(p)) or not t._open(p):
 			continue
 		var h := t.terrain.height(p.x, p.y)
 		if not RojanForest.ground_fits(1.0 - t.terrain.normal(p.x, p.y, 3.0).y, h, t.terrain.river_distance(p)):
@@ -71,7 +75,7 @@ static func candidate(t: RojanTrees, cache: Dictionary, g: Vector2i) -> Array:
 	r.seed = hs
 	var p := (Vector2(g) + Vector2(r.randf(), r.randf())) * RojanTrees.SQUARE
 	var roll := r.randf()
-	var w := RojanForest.weight(p)
+	var w := RojanForest.weight(p) * RojanForest.glade_keep(p)
 	if roll < w * minf(1.25 * t.density, 1.0) and t._open(p):
 		var h := t.terrain.height(p.x, p.y)
 		if RojanForest.ground_fits(1.0 - t.terrain.normal(p.x, p.y, 3.0).y, h, t.terrain.river_distance(p)):
