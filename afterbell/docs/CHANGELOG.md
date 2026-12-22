@@ -25,6 +25,20 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-22: **Communities of Rojan, and medium on phones** (awaiting the owner).
+  - *Four parts of Kurdistan*: the eight hamlets each keep one tradition, two
+    southern, two northern, two eastern, two western: stone or clay, its
+    colour, upper rooms, yards, roof edges, window size, orchards (olives in
+    one), rugs, clothes. Entering one shows its region and speech. The Old
+    Village is as it was. Not reviewed by anyone who knows these places.
+  - *Hosts*: someone to meet in each hamlet. Share a deer and they are a
+    friend, with a bed until morning (heals). Saved; older saves still load.
+    With the mission done, the map points at the nearest hamlet not yet met.
+  - *Phones at medium*: seven of eight measured views are within 300 draw calls
+    and 500k triangles, the eighth is 3 draws over (the village square was 465
+    and 1.2M). Medium on a computer looks the same.
+  - *Far cars and indoor rugs* are no longer drawn from across the valley
+    (every preset).
 - 2026-12-22: **Vertical slice, stages 2 to 5** (Rojan; awaiting the owner).
   - *Player*: feet hold the ground at every gait, crouching fades in and
     out, a standing hop bends the knees, the rifle stays in both hands

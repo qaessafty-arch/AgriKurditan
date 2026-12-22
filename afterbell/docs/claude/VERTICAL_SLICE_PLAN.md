@@ -80,7 +80,16 @@ Reused, not rebuilt: `QuestLog`, `DialogueBox`, `Interactable`, `SafeFile`,
 `RojanFolk`, `RojanSoldier`. No new autoload.
 
 **Later, not in the slice:** prone, shops, reputation, more weapons, caves,
-waterfalls, new regions.
+waterfalls, new regions. Where they stand (2026-12-22):
+
+| Item | Status |
+|---|---|
+| New regions | Built as eight communities on the existing map (`RojanRegions`, F28): TESTED, culture not reviewed |
+| Reputation, shops | Built as hosts, friendship and rest (`RojanHosts`, F30): TESTED. No money or shop counter |
+| Prone | Not built: the CC0 animation set has no lying, crawling or lying-to-aim clip |
+| More weapons | Not built: needs licensed models; the project has the sidearm and the rifle |
+| Caves | Not built: the land is one height per point, so a cave needs its own kit of rock pieces and an entrance cut in the ground |
+| Waterfalls | Not built: the river runs on a smooth bed; a fall needs a step in the bed and its own water and sound |
 
 ## 5. Risks
 

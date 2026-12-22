@@ -5,6 +5,27 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Communities, hosts and medium on phones (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **707 tests, 0 failed**.
+   Two clay colours changed after that run; the regions' tests were run again,
+   not the whole suite.
+   New: `test_zz_rojan_regions.gd` (7), one in `test_zz_vehicle_mastery.gd`.
+   Changed on purpose: the mission test expected an empty map marker once the
+   mission is done; it now expects the nearest hamlet not yet met. The rug test
+   looks at the rug's own mesh.
+2. Two-process smokes, each run alone: `rojan_net_smoke.sh` and
+   `net_smoke.sh`, `fails=0` on both sides.
+3. Scripted playthrough: the mission from start to finish, saved and loaded in
+   the middle of the fight, and the walks: passes. It does not visit the hosts;
+   those are covered by the automated tests only.
+4. Visual check on software Vulkan: every regional look in portrait, the
+   hamlets from eye level and above, a phone's medium beside a computer's.
+5. Culture: **nobody who knows these places has reviewed them**
+   (`CULTURE_REVIEW.md`, `CULTURE_SOURCES.md`).
+6. Android device: NOT RUN. Windows PC: NOT RUN (owner will test). Nobody has
+   played it: nothing here is VERIFIED.
+
 ## Vertical slice, stages 2 to 5 (2026-12-22)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **698 tests, 0 failed**

@@ -99,6 +99,8 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | RPG stats, levels, skill tree | WORKING | `rpg/`; `test_rpg.gd`, `test_player_stats.gd` |
 | Factions and standing | WORKING (story) | `test_zz_gear_factions.gd` |
 | Rojan missions, story, progression | PARTIALLY WORKING (TESTED 2026-12-22) | One mission, alone only: `quests/quests_rojan.gd`, `world/rojan/rojan_mission.gd`; `test_zz_rojan_mission.gd`; played by `tools/rojan_playthrough.sh`. No further story or progression |
+| Rojan communities and hosts | WORKING (TESTED 2026-12-22, not played by a person; culture not reviewed) | `world/rojan/rojan_regions.gd` (which place keeps which tradition), `player/regional_dress.gd`, `world/rojan/rojan_hosts.gd`, `quests/hosts_rojan.gd`; hosts alone only; `test_zz_rojan_regions.gd`; `docs/CULTURE_SOURCES.md` |
+| Medium on a phone | WORKING (TESTED 2026-12-22, no phone used) | `Settings.phone_value`, `RojanLite.quarter`; counts in `docs/PERFORMANCE_REPORT.md` |
 | Rojan save and load | WORKING (TESTED 2026-12-22, not played by a person) | `world/rojan/rojan_save.gd`, own file `user://rojan_save.json`, alone only; `test_zz_rojan_mission.gd` |
 | Historical discovery (manuscripts, oral histories) | MISSING | `MASTER_GAME_DESIGN.md` §2 |
 | Mythology content (10 lands, 12 chapters, Titans, CC-BY assets) | WORKING | `docs/CHAPTERS.md`, `docs/STORY.md`. Future undecided (owner) |
