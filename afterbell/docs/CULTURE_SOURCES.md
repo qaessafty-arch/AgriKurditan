@@ -67,6 +67,13 @@ Read by excerpt, like the rest. A host names a food only where one was found.
 | Mill, South | bread only | none found for Erbil's plain or Mukriyan |
 | all | tea for a guest | general accounts of Kurdish homes [20] |
 
+**On the cloths and the market's stalls** (`RojanWares.GOODS`): the same
+foods as raw goods, that is pomegranates, dried plums, aubergines, dried yogurt, olives
+and bulgur; Mill has wheat and South bread, both filled in. Filled in too: that
+they are dried or sorted on the square, the table and benches, the kettle, the
+shape of the glasses, and the market itself. Its sellers are the Old Village's
+own people, so no region's dress is worn out of its place.
+
 ## Words
 
 | Word | Used by | Source |

@@ -142,6 +142,11 @@ has a source and what was filled in). Added 2026-12-22.
 13. Women wear a coat and wide trousers here, for want of a model of a dress.
     Is that acceptable for now, or better left out until there is one?
 14. Is each food in 38 to 45 right for its region, and fit for a guest?
+15. Tea is poured by someone going round with a kettle, at a low table with
+    benches. Would guests sit on the ground instead, and who would serve them?
+16. Each hamlet's harvest dries on a cloth on the square. Is that where, and
+    is it the right thing for the place? (List in CULTURE_SOURCES.md.)
+17. Does the market look like a village market in your region?
 
 | # | Hamlet | Text | Correction or comment |
 |---|---|---|---|
@@ -166,6 +171,8 @@ has a source and what was filled in). Added 2026-12-22.
 | 43 | Lodge, at the meal | In winter the whole village cooks one pot here: meat, wheat and dried yogurt. You will come back for that. | |
 | 44 | Pasture, at the meal | Lentils, bulgur, what the garden gives, and all of it in our own oil. | |
 | 45 | Riverside, at the meal | Our own bulgur. We boil the wheat, dry it in the sun and grind it by hand. | |
+| 46 | a seller at the market | Look as long as you like. Looking is half of a market. | |
+| 47 | a seller at the market | The olives are from Pasture, the plums from Spring, the pomegranates from West Terrace. Everyone brings what their own ground gives. | |
 
 ## Place names
 

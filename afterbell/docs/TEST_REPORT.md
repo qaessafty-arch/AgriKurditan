@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Everyday life in the hamlets (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **717 tests, 0 failed**;
+   six are new (`test_zz_rojan_daily.gd`). Two grain colours were changed
+   after that run; the six were run again and pass.
+2. Two-process smokes, each run alone: `fails=0` on both sides. Scripted
+   mission playthrough: passes.
+3. Visual check: tea table, harvest, market and garden, 1120 x 630, high.
+4. Galaxy S25 Ultra and Windows PC: NOT RUN. Culture: NOT REVIEWED. Nobody
+   has played it: nothing here is VERIFIED.
+
 ## Production rules, performance test, touch controls (2026-12-22)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **711 tests, 0 failed**.

@@ -25,6 +25,13 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-22: **Everyday life in Rojan** (`RojanDaily`, `RojanRound`, `RojanWares`).
+  - In every village: tea carried from the fire to a table, guests on the
+    benches, water taken to a door, the harvest turned on its cloth, a
+    gardener. A small market by the road out of the Old Village, shut at night.
+  - After a fright villagers go back to what they were doing; before, they
+    stood idle.
+  - Far ground is drawn four squares at a time: fewer draw calls, same picture.
 - 2026-12-22: **The owner's production rules**, and the first fixes under them.
   - Rules kept in `PRODUCTION_RULES.md`; status in `RULES_STATUS.md`.
   - Hamlets are "Inspired by" a region, no longer placed in one. Hosts and the

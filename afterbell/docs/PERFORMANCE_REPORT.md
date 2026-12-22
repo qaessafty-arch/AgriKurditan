@@ -445,6 +445,20 @@ cost 58. As a player sees it, controls included, looking at the houses (average
 over a few seconds, 1600 x 720): elder's square 247, Pasture Hamlet 317,
 starting base 244. Pasture Hamlet is still over by 17.
 
+**With everyday life added** (same day; phone medium, 1600 x 720, controls
+on, looking at the square from its edge, one frame): people and their things
+cost 9 to 18 draw calls. Far ground drawn by fours gave more than that back.
+
+| Place | People added | and far ground joined |
+|---|---|---|
+| Old Village | 261 | 261 |
+| Pasture Hamlet | 330 | 299 |
+| Riverside Hamlet | not measured | 300 |
+| Spring Hamlet | not measured | 276 |
+| Mill Hamlet | not measured | 272 |
+
+Counted on software Vulkan. Frame rate on a phone: NOT RUN.
+
 Top cost found: near props at full scan detail (3-5k triangles a pot). Their
 baked detail levels carry an error of 12, 24 and 48 metres, so the engine never
 switches to them, on any preset. A phone at medium now builds from the quarter

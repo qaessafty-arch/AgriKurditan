@@ -40,6 +40,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F30 | "Finish the other stages too" was read as the slice plan's "later" list. Built: reputation and exchange, as hosts who become friends when deer is shared and then give a bed until morning; new regions, as F28. There is no money, so no shop counter. Single-player only | A small whole system rather than a shop with nothing to sell. Not built, with reasons: `VERTICAL_SLICE_PLAN.md` |
 | F31 | The owner's production rules (2026-12-22) are kept in `docs/PRODUCTION_RULES.md` and bind later work | Owner's message |
 | F32 | The performance test is exported only with the feature `testing`, set in both presets now. **Take it out of `custom_features` for a build for players** | The owner needs it in release packages; players should not have it |
+| F33 | Everyday life: work, tea and one market, approved by the owner (2026-12-22). Scenery with people in it: nothing is bought, as Rojan has no money. The goods come from every hamlet, the sellers from the Old Village | Owner's message; rule 2, clothing is not mixed without a reason |
 
 ## Questions for the owner
 
