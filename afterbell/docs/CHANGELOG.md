@@ -25,6 +25,15 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-22: **Lived-in places** (Rojan; awaiting the owner's eye). The Old
+  Village and the eight hamlets are laid out in rings of houses along lanes
+  round the square (`rojan_village.gd`), with upper rooms on some roofs,
+  shuttered back windows, washing lines, walled orchards and gardens, rows
+  of poplars and a shade tree. Villagers walk the lanes by day
+  (`rojan_folk.gd`; scenery: no team, cannot be hit, not sent in co-op). The
+  base, the checkpoint and two militia posts have tents, watchtowers, earth
+  walls and shade cloths (`rojan_camp.gd`). Stone is grey-tan, dusk is
+  lighter and less red. Fields stay without grass on the low preset.
 - 2026-12-21: **The look** (Rojan and every menu; awaiting the owner's eye).
   Light by the hour in one place (`rojan_light.gd`): brighter noon, a night
   with readable ground, a covered sky at dusk and night. Natural ground and

@@ -3,6 +3,21 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Lived-in places, 2026-12-22: draw calls / triangles, same cameras
+
+llvmpipe; counts only, timings mean nothing here.
+
+| View | High before | High after | Low before | Low after |
+|---|---|---|---|---|
+| Village square | 632 / 1.11M | 758 / 1.28M | 416 / 0.69M | 443 / 0.72M |
+| Village from the fields | 731 / 1.33M | 905 / 1.91M | 445 / 0.80M | 525 / 0.94M |
+| Village from the air | 710 / 1.36M | 883 / 1.80M | - | - |
+| Base, start of the game | 896 / 1.41M | 899 / 1.42M | 630 / 0.91M | 625 / 0.91M |
+
+Low is still over the Android budget (300 / 0.5M), and the village adds to
+it. Low square and base counts are from just before its field grass was
+taken out.
+
 ## The look, 2026-12-21: draw calls and primitives before and after
 
 High preset, `tools/look_tour.sh`, llvmpipe. Counts move with what has

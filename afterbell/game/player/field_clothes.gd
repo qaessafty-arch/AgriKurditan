@@ -36,6 +36,13 @@ const DYES := {
 		["3f403c", "4a443a", "2b2926", "363733", "363733", "6a5a45"],
 		["5a5042", "3c3a36", "2e2a26", "2f2d2a", "2f2d2a", "3a3632"],
 	],
+	# civilians: the same cut without pouches, in plain dyed cloth
+	"villager": [
+		["8a7a5e", "7f7056", "6f3a30", "d3cab4", "2b2a28", ""],
+		["56616b", "4b535b", "b3a688", "cfc6b2", "54616e", ""],
+		["7a4438", "5a4a3d", "3d3a36", "2f2d2b", "8d8574", "b9a27a"],
+		["6f7258", "8a7f68", "8b5a35", "c4b99f", "5d3a30", ""],
+	],
 }
 const BOOT := Color("4a3a2b")
 const POUCH := Color("5b5038")
@@ -72,7 +79,7 @@ static func cloth_material() -> StandardMaterial3D:
 ## adds the made pieces. `look` picks the colours, 0 .. LOOKS - 1.
 static func wear(sk: Skeleton3D, parts: Array[MeshInstance3D], side: String, look: int) -> void:
 	var dye: Array = DYES[side][posmod(look, LOOKS)]
-	var pesh := side == "peshmerga"
+	var pesh := side != "militia"
 	var body_pts := PackedVector3Array()
 	var head_pts := _head_points(sk)
 	_darken_brows(sk)
@@ -107,7 +114,8 @@ static func wear(sk: Skeleton3D, parts: Array[MeshInstance3D], side: String, loo
 		_sash(made, waist, Color(str(dye[2])))
 	else:
 		_belt(made, waist, Color(str(dye[2])))
-	_pouches(made, _outline(body_pts, 1.14, 1.2), 4)
+	if side != "villager":
+		_pouches(made, _outline(body_pts, 1.14, 1.2), 4)
 	_cropped_hair(made, head_pts)
 	if pesh:
 		_headscarf(made, Color(str(dye[3])), Color(str(dye[4])))

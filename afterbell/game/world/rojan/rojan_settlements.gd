@@ -101,6 +101,11 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 		_hamlet(id)
 	_citadel()
 	_landings()
+	# camps last: they keep clear of every building and post before them
+	RojanCamp.base(self)
+	RojanCamp.post(self, "militia_outpost", 3, RojanForces.FRONT)
+	RojanCamp.post(self, "high_pass", 2, RojanForces.FRONT)
+	RojanCamp.post(self, "valley_checkpoint", 2, RojanTerrain.PLACES.militia_outpost.at)
 	add_child(RojanEdges.build(terrain, buildings))
 
 
@@ -346,34 +351,26 @@ func _village() -> void:
 	_well(c + Vector2(4, -3))
 	prop("stone_fire_pit", c + Vector2(-6, 5), 0.0, false, 0.0, "structures")
 	clear.append([c, 11.0])
-	var n := 0
-	for attempt in 400:
-		if n >= 18:
-			break
-		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(16.0, r + 45.0)
-		var w := _rng.randf_range(5.0, 8.5)
-		var d := _rng.randf_range(4.5, 7.0)
-		if not is_free(p, maxf(w, d) * 0.6) or _slope(p) > 0.25:
-			continue
-		var face := _face(p, c) + _rng.randf_range(-0.4, 0.4)
-		var kind := "stone" if _rng.randf() < 0.6 else "plaster"
-		var hs := house(kind, p, face, w, d, _rng.randf_range(2.8, 3.4), plan_for(p, d))
-		_house_life(hs, w, d)
-		n += 1
+	var v := RojanVillage.new(self, c, 11.0)
+	v.lane_to(RojanTerrain.PLACES.hill_citadel.at)
+	v.houses(26, Vector2(5.0, 8.5), Vector2(4.5, 7.0), Vector2(2.8, 3.4), 1.0)
 	# a few fallen houses at the edge of the village
+	var n := 0
 	for attempt in 60:
-		if n >= 22:
+		if n >= 4:
 			break
-		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(r + 20.0, r + 70.0)
-		if is_free(p, 4.0) and _slope(p) < 0.3:
+		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(r + 5.0, r + 50.0)
+		if is_free(p, 4.0) and _slope(p) < 0.3 and v.off_lane(p) > 7.0:
 			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 7.0), _rng.randf_range(4.0, 6.0), 3.0)
 			n += 1
+	v.surround(6, id)
 	_lay_paths(id, c, 11.0, first)
+	_people(id, v, first, 10)
 
 
-## A civilian hamlet: a cluster of stone houses round a well and a fire,
-## some with a ruin at the edge. Built last, with its own seed, so the
-## places built before it keep their layout.
+## A civilian hamlet: a small village round a well and a fire, some with a
+## ruin at the edge. Each has its own seed, so the places built before it
+## keep their layout.
 func _hamlet(id: String) -> void:
 	var c: Vector2 = RojanTerrain.PLACES[id].at
 	var r: float = RojanTerrain.PLACES[id].radius
@@ -382,29 +379,36 @@ func _hamlet(id: String) -> void:
 	_well(c + Vector2(-2, 2))
 	prop("stone_fire_pit", c + Vector2(4, -4), 0.0, false, 0.0, "structures")
 	clear.append([c, 6.0])
-	var n := 0
-	for attempt in 300:
-		if n >= HAMLET_HOUSES:
-			break
-		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(9.0, r * 0.85)
-		var w := _rng.randf_range(4.5, 7.0)
-		var d := _rng.randf_range(4.0, 6.0)
-		if not is_free(p, maxf(w, d) * 0.6) or _slope(p) > 0.25:
-			continue
-		var face := _face(p, c) + _rng.randf_range(-0.3, 0.3)
-		var kind := "stone" if _rng.randf() < 0.6 else "plaster"
-		var hs := house(kind, p, face, w, d, _rng.randf_range(2.8, 3.2), plan_for(p, d))
-		if _rng.randf() < 0.5:
-			_house_life(hs, w, d)
-		n += 1
+	var v := RojanVillage.new(self, c, 8.0)
+	v.houses(HAMLET_HOUSES, Vector2(4.5, 7.0), Vector2(4.0, 6.0), Vector2(2.8, 3.2), 0.6)
 	for attempt in 40:
 		if _rng.randf() < 0.5:
 			break
 		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(r + 10.0, r + 40.0)
-		if is_free(p, 4.0) and _slope(p) < 0.3:
+		if is_free(p, 4.0) and _slope(p) < 0.3 and v.off_lane(p) > 7.0:
 			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 6.5), _rng.randf_range(4.0, 5.5), 3.0)
 			break
-	_lay_paths(id, c, 6.0, first)
+	v.surround(3, id)
+	_lay_paths(id, c, 8.0, first)
+	_people(id, v, first, 4)
+
+
+## The villagers (RojanFolk): some walk the lanes, some stand at a door or
+## by the well. Fewer on the low preset.
+func _people(id: String, v: RojanVillage, first: int, count: int) -> void:
+	var spots: Array = []
+	var c := v.at
+	spots.append([c + Vector2(5.7, -2.2) if count > 5 else c + Vector2(-0.4, 2.6), -2.0, &"Idle_Talking"])
+	for i in range(first, buildings.size()):
+		var hs := buildings[i]
+		if not hs.has_meta("door") or hs.has_meta("gate") or hs.get_meta("kind") == "ruin" or i % 3 != 0:
+			continue
+		var fwd := Vector2(sin(hs.rotation.y), cos(hs.rotation.y))
+		var d3 := hs.transform * (hs.get_meta("door") as Vector3)
+		spots.append([Vector2(d3.x, d3.z) + fwd * 2.6 + fwd.orthogonal() * 1.2, hs.rotation.y + 0.4, &"Idle"])
+	var folk := RojanFolk.new().setup(terrain, c, int(Settings.quality_value(ceili(count * 0.4), count, count)), v.walks(), spots)
+	folk.name = "Folk_%s" % id
+	add_child(folk)
 
 
 ## A village house's things: a ladder up to the roof, a bench by the

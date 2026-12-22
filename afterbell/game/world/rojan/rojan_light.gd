@@ -31,9 +31,9 @@ static func at(hour: float, weather: String) -> Dictionary:
 	return {
 		# the photographed sun stands high all day: at dusk a full orange on
 		# every surface reads as another planet, so it is held back
-		"sun_color": (sun.color as Color).lerp(Color(1.0, 0.86, 0.72), 0.0 if night else 0.6 * (1.0 - day)),
+		"sun_color": (sun.color as Color).lerp(Color(1.0, 0.86, 0.72), 0.0 if night else 0.8 * (1.0 - day)),
 		"sun_energy": (0.42 if night else float(sun.energy) * 1.12) * WorldSky.sun_scale(weather),
-		"ambient": lerpf(lerpf(0.7, 0.42, dark), 0.95, day) * (1.25 if rainy else 1.0),
+		"ambient": lerpf(lerpf(1.0, 0.42, dark), 0.95, day) * (1.25 if rainy else 1.0),
 		"ambient_color": DUSK_AMBIENT.lerp(NIGHT_AMBIENT, dark),
 		"sky_share": day,
 		"exposure": 1.22,

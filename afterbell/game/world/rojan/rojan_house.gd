@@ -30,6 +30,7 @@ const SURFACES := {
 	"wood": ["weathered_planks", 1.6],
 	"block": ["concrete_block_wall", 2.4],
 	"floor": ["stony_dirt_path", 2.0],
+	"flag": ["cliff_side", 5.0],
 }
 const WALL := 0.5           ## wall thickness
 const PLINTH := 2.0         ## walls run this far below the sill
@@ -74,6 +75,11 @@ static func material(key: String) -> StandardMaterial3D:
 	m.uv1_scale = Vector3.ONE / float(s[1])
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	m.vertex_color_use_as_albedo = true   # each house's own tint and its dirt (_Builder)
+	# the photographed wall is red-brown; the mountains' stone is grey-tan
+	if key == "stone":
+		m.albedo_color = Color(0.92, 1.05, 1.2)
+	elif key == "flag":
+		m.albedo_color = Color(0.62, 0.74, 0.92)
 	_mats[key] = m
 	return m
 
@@ -201,6 +207,10 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 		srng.seed = seed_value * 31 + 7
 		if kind != "block" and srng.randf() < 0.5:
 			stair = _stair(b, hw, hd, h, solids)
+		if kind != "block":
+			_back_windows(b, w, d, h, srng)
+			if w >= 5.8 and d >= 5.0 and srng.randf() < 0.45:
+				_upper_room(b, wall_key, w, d, h + 0.35, srng, solids)
 	if ruin:
 		# fallen stones round a ruin
 		for i in rng.randi_range(5, 10):
@@ -315,6 +325,43 @@ static func _window(b: _Builder, wx: float, wy: float, hd: float) -> void:
 	for fy: float in [wy - WIN_H * 0.5 + 0.03, wy + WIN_H * 0.5 - 0.03]:
 		b.box("wood", Vector3(wx, fy, mid), Vector3(WIN_W, 0.06, 0.1))
 	b.box("stone", Vector3(wx, wy - WIN_H * 0.5 - 0.04, hd + 0.08), Vector3(WIN_W + 0.2, 0.08, 0.22))
+
+
+## Small shuttered windows high on the back wall and the right side, set on
+## the wall's face: from the lane behind, a house is not a blank block.
+static func _back_windows(b: _Builder, w: float, d: float, h: float, rng: RandomNumberGenerator) -> void:
+	var y := h * 0.66
+	var n := 1 + int(w > 6.0)
+	for i in n:
+		var x := lerpf(-w * 0.5, w * 0.5, (i + 0.5) / n) + rng.randf_range(-0.3, 0.3)
+		var z := -d * 0.5
+		b.box("wood", Vector3(x, y, z - 0.02), Vector3(0.5, 0.56, 0.05))
+		b.box("wood", Vector3(x, y + 0.34, z - 0.05), Vector3(0.8, 0.12, 0.12))
+		b.box("stone", Vector3(x, y - 0.33, z - 0.06), Vector3(0.7, 0.08, 0.16))
+	var sz := rng.randf_range(-d * 0.2, d * 0.2)
+	b.box("wood", Vector3(w * 0.5 + 0.02, y, sz), Vector3(0.05, 0.56, 0.5))
+	b.box("wood", Vector3(w * 0.5 + 0.05, y + 0.34, sz), Vector3(0.12, 0.12, 0.8))
+
+
+## A room on the roof, set back on the side away from the stair, with a
+## timber porch before it: a shut door and a window (it is not entered).
+static func _upper_room(b: _Builder, key: String, w: float, d: float, base: float, rng: RandomNumberGenerator, solids: Array) -> void:
+	var rw := w * rng.randf_range(0.5, 0.62)
+	var rd := d * 0.55
+	var rh := 2.35
+	var c := Vector3(w * 0.5 - rw * 0.5 - 0.1, base + rh * 0.5, -d * 0.5 + rd * 0.5 + 0.1)
+	b.box(key, c, Vector3(rw, rh, rd))
+	solids.append([c, Vector3(rw, rh, rd)])
+	var front := c.z + rd * 0.5
+	var porch := 1.3
+	b.box("roof", Vector3(c.x, base + rh + 0.13, c.z + porch * 0.5), Vector3(rw + 0.4, 0.26, rd + porch + 0.3))
+	for i in int(rw / 0.7) + 1:
+		b.box("wood", Vector3(c.x - rw * 0.5 + 0.1 + i * 0.7, base + rh - 0.06, c.z + porch * 0.5), Vector3(0.12, 0.12, rd + porch + 0.6))
+	for px: float in [c.x - rw * 0.5 + 0.1, c.x + rw * 0.5 - 0.1]:
+		b.box("wood", Vector3(px, base + rh * 0.5, front + porch - 0.1), Vector3(0.14, rh, 0.14))
+	b.box("wood", Vector3(c.x, base + rh - 0.18, front + porch - 0.1), Vector3(rw, 0.14, 0.14))
+	b.box("wood", Vector3(c.x - rw * 0.2, base + 0.95, front + 0.03), Vector3(0.85, 1.9, 0.07))
+	b.box("wood", Vector3(c.x + rw * 0.26, base + 1.35, front + 0.03), Vector3(0.6, 0.7, 0.07))
 
 
 ## The door's timber: a jamb on each side of the opening, and the door leaf

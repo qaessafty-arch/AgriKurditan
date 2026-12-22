@@ -211,6 +211,9 @@ func _build(c: Vector2i, away := 0.0) -> void:
 	var near_road := terrain.road_distance(mid) < RojanTerrain.ROAD_HALF + 2.0 + half_diag
 	var near_river := terrain.river_distance(mid) < 10.0 + half_diag
 	var near_place := false
+	# the villages' own fields are green from the medium preset up; a weak
+	# phone keeps its triangles for the houses
+	var fields := Settings.quality_at_least("medium")
 	for id: String in RojanTerrain.PLACES:
 		if mid.distance_to(RojanTerrain.PLACES[id].at) < float(RojanTerrain.PLACES[id].radius) + half_diag:
 			near_place = true
@@ -234,7 +237,7 @@ func _build(c: Vector2i, away := 0.0) -> void:
 			continue
 		if near_river and terrain.river_distance(p) < 9.0:
 			continue
-		if near_place and terrain.place_at(p) != "":
+		if near_place and (terrain.is_trodden(p) if fields else terrain.place_at(p) != ""):
 			continue
 		var blocked := false
 		for k: Array in clear_here:

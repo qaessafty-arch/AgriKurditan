@@ -91,7 +91,7 @@ func _ready() -> void:
 	# read meshes and models on worker threads while the terrain builds (S7)
 	RojanPreload.start(RojanSettlements.PRELOAD + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + [RojanWildlife.EAGLE])
-	FieldClothes.prewarm(["peshmerga", "militia"])
+	FieldClothes.prewarm(["peshmerga", "militia", "villager"])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
 	terrain = RojanTerrain.new()

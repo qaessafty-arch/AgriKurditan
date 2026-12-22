@@ -5,6 +5,15 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Lived-in places: villages, people, camps (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **642 tests, 0 failed**
+   on the final code (longest part 138 s). New: `test_zz_rojan_village.gd` (6).
+2. Two-process smokes: `net_smoke.sh`, `rojan_net_smoke.sh`, one run each,
+   `fails=0` on both sides, before grass was left off low-preset fields.
+3. Visual check: software Vulkan, fixed cameras, before and after, high and low.
+4. Android device: NOT RUN. Windows PC: NOT RUN (owner will test).
+
 ## The look: light, ground, clothes, menus (2026-12-21)
 
 Branch `claude/kind-hamilton-vx3g1w`, Godot 4.7 in the cloud container.

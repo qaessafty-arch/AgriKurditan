@@ -383,6 +383,21 @@ func place_at(p: Vector2) -> String:
 	return ""
 
 
+## How far a place's bare, trodden ground reaches. A camp's or a fort's is
+## the whole place; a village's is its houses, with grass and gardens round.
+static func trodden(id: String) -> float:
+	var r: float = PLACES[id].radius
+	if id == "old_village":
+		return 52.0
+	return r * 0.72 if id.ends_with("_hamlet") or id == "west_terrace" else r
+
+
+## Whether p is on a place's trodden ground, where nothing grows.
+func is_trodden(p: Vector2) -> bool:
+	var id := place_at(p)
+	return id != "" and p.distance_to(PLACES[id].at) < trodden(id)
+
+
 ## Who holds the ground at p: peshmerga, militia, contested or wild.
 func side_at(p: Vector2) -> String:
 	var near := {}
@@ -427,7 +442,7 @@ func road_mask(metres := 4.0) -> ImageTexture:
 	for id: String in PLACES:
 		var pl: Dictionary = PLACES[id]
 		var c: Vector2 = (pl.at + Vector2.ONE * HALF) / metres
-		var r: float = float(pl.radius) / metres
+		var r: float = trodden(id) / metres
 		for py in range(maxi(0, int(c.y - r)), mini(n, int(c.y + r) + 1)):
 			for px in range(maxi(0, int(c.x - r)), mini(n, int(c.x + r) + 1)):
 				var d := Vector2(px + 0.5, py + 0.5).distance_to(c) / r
