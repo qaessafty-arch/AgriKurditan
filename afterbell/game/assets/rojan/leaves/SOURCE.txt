@@ -1,0 +1,2 @@
+leaf_spray.png: drawn by this project's own script, tools/assets/build_leaves.py.
+No outside source. Channels: R shading, G each leaf's number, B twig, A cut-out.

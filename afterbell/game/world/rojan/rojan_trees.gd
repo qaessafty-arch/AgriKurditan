@@ -23,6 +23,8 @@ extends Node3D
 ## Where trees grow is a pure rule (fits), tested on its own.
 
 const CELL := 256.0
+## oak bark, a photo 1 m round and 2 m tall (Poly Haven, CC0)
+const BARK := "res://assets/rojan/textures/jolcham_oak_bark_01/jolcham_oak_bark_01_%s_1k.jpg"
 const RADIUS := 620.0           ## cells within this are filled
 const SOLID := 120.0            ## cells within this get solid trunks
 const VARIANTS := 3
@@ -96,9 +98,13 @@ static func far_reach_for_preset() -> float:
 
 static func bark_material() -> StandardMaterial3D:
 	if bark == null:
-		bark = RojanHouse.material("wood").duplicate()
-		bark.albedo_color = Color(0.55, 0.5, 0.45)
-		bark.uv1_scale = Vector3.ONE / 0.9
+		bark = StandardMaterial3D.new()
+		bark.albedo_texture = load(BARK % "diff")
+		bark.normal_enabled = true
+		bark.normal_texture = load(BARK % "nor_gl")
+		bark.roughness = 0.95
+		bark.albedo_color = Color(0.8, 0.84, 0.88)   # less red than the photo
+		bark.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return bark
 
 
@@ -130,7 +136,7 @@ static func tree_mesh(kind: String, v: int) -> ArrayMesh:
 	if kind == "oak":
 		var h := rng.randf_range(1.8, 2.6)        # the trunk to the fork
 		var r := rng.randf_range(0.18, 0.26)
-		_limb(trunk, Vector3.ZERO, Vector3(rng.randf_range(-0.2, 0.2), h, rng.randf_range(-0.2, 0.2)), r, r * 0.8)
+		_trunk(trunk, Vector3(rng.randf_range(-0.2, 0.2), h, rng.randf_range(-0.2, 0.2)), r, r * 0.8)
 		var fork := Vector3(0, h, 0)
 		var spread := rng.randf_range(2.6, 3.6)
 		var limbs := rng.randi_range(3, 4)
@@ -150,53 +156,69 @@ static func tree_mesh(kind: String, v: int) -> ArrayMesh:
 			var w := lerpf(1.4, 0.7, float(i) / n)
 			_clump(crown, Vector3(rng.randf_range(-0.2, 0.2), y, rng.randf_range(-0.2, 0.2)), w, rng, 1.6)
 	var mesh := ArrayMesh.new()
-	trunk.generate_normals()
 	trunk.generate_tangents()
 	trunk.commit(mesh)
 	mesh.surface_set_material(0, bark_material())
-	crown.generate_normals()
 	crown.commit(mesh)
 	mesh.surface_set_material(1, RojanLeaves.leaf_material())
 	return mesh
 
 
-## A tapered six-sided limb from a to b.
-static func _limb(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float) -> void:
-	const SIDES := 6
+## A trunk from the ground to b: it spreads at the foot, where the roots go
+## in, then tapers.
+static func _trunk(st: SurfaceTool, b: Vector3, ra: float, rb: float) -> void:
+	var foot := b * (0.4 / b.y)
+	_limb(st, Vector3.DOWN * 0.1, foot, ra * 1.75, ra * 1.08, 8)
+	_limb(st, foot, b, ra * 1.08, rb, 8, 0.25)
+
+
+## A tapered limb from a to b. The bark runs once round it and one photo
+## every two metres along it (`v0` is where along the photo it starts).
+static func _limb(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float, sides := 6, v0 := 0.0) -> void:
+	var long := a.distance_to(b) * 0.5
 	var axis := (b - a).normalized()
 	var side := axis.cross(Vector3.FORWARD if absf(axis.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
 	var up := axis.cross(side)
-	for i in SIDES:
-		var a0 := TAU * i / SIDES
-		var a1 := TAU * (i + 1) / SIDES
+	for i in sides:
+		var a0 := TAU * i / sides
+		var a1 := TAU * (i + 1) / sides
 		var o0 := side * cos(a0) + up * sin(a0)
 		var o1 := side * cos(a1) + up * sin(a1)
 		var p00 := a + o0 * ra
 		var p01 := a + o1 * ra
 		var p10 := b + o0 * rb
 		var p11 := b + o1 * rb
-		for p: Vector3 in [p00, p10, p01, p01, p10, p11]:
-			st.set_uv(Vector2(float(i) / SIDES, p.y))
-			st.add_vertex(p)
+		var u0 := float(i) / sides
+		var u1 := float(i + 1) / sides
+		for c: Array in [[p00, u0, 0.0], [p10, u0, long], [p01, u1, 0.0], [p01, u1, 0.0], [p10, u0, long], [p11, u1, long]]:
+			st.set_normal(((c[0] as Vector3) - (a if c[2] == 0.0 else b)).normalized())
+			st.set_uv(Vector2(c[1], v0 + float(c[2])))
+			st.add_vertex(c[0])
 
 
 ## A clump of leaves round c, radius r: crossed cards of the leaf texture
 ## facing out at random, enough to read as a rounded mass. `tall` stretches
 ## it upward (poplars).
 static func _clump(st: SurfaceTool, c: Vector3, r: float, rng: RandomNumberGenerator, tall := 1.0, col := Color(1, 1, 1, 0)) -> void:
-	var cards := 9
+	# phones on low: fewer, larger cards for about the same cover
+	var lean := not Settings.quality_at_least("medium")
+	var cards := 8 if lean else 14
 	for i in cards:
 		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.6, 1), rng.randf_range(-1, 1)).normalized()
-		var at := c + Vector3(dir.x, dir.y * tall, dir.z) * r * rng.randf_range(0.35, 0.75)
+		var at := c + Vector3(dir.x, dir.y * tall, dir.z) * r * rng.randf_range(0.3, 0.85)
 		var n := (at - c).normalized() if at != c else Vector3.UP
 		var s := n.cross(Vector3.UP if absf(n.y) < 0.95 else Vector3.RIGHT).normalized()
 		var u := s.cross(n).normalized()
-		var size := r * rng.randf_range(0.9, 1.2)
+		var size := r * rng.randf_range(0.6, 0.85) * (1.25 if lean else 1.0)
 		var ss := s * size
 		var uu := u * size * tall
 		var q := [at - ss - uu, at + ss - uu, at + ss + uu, at - ss + uu]
 		var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
 		for k: int in [0, 1, 2, 0, 2, 3]:
+			# lit as a round mass, not as flat cards; darker inside and below
+			var round_n := ((q[k] as Vector3) - c + Vector3.UP * r * 0.35).normalized()
+			st.set_normal(round_n)
+			st.set_uv2(Vector2(clampf(0.75 - at.distance_to(c) / r * 0.6 - dir.y * 0.25, 0.0, 0.75), 0.0))
 			st.set_color(col)
 			st.set_uv(uv[k])
 			st.add_vertex(q[k])
@@ -412,7 +434,7 @@ static func trunk_shape(scale: float) -> CylinderShape3D:
 ## Whether a tree may stand at p at all: on the map, off the roads, the
 ## places and the buildings.
 func _open(p: Vector2) -> bool:
-	return terrain.inside(p, 60.0) and terrain.road_distance(p) >= 8.0 and terrain.place_at(p) == "" and not _kept_clear(p)
+	return terrain.inside(p, 60.0) and terrain.road_distance(p) >= 8.0 and RojanTrails.distance(p, 12.0) > 2.4 and terrain.place_at(p) == "" and not _kept_clear(p)
 
 
 ## Adds one instance of `kind` (variant v) to `per`.

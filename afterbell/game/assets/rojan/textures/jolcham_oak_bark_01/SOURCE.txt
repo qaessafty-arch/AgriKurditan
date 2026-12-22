@@ -1,0 +1,7 @@
+Jolcham Oak Bark 01 by Charlotte Baglioni, Poly Haven
+
+https://polyhaven.com/a/jolcham_oak_bark_01
+Licence: CC0 1.0 (https://polyhaven.com/license)
+Unchanged 1k JPGs:
+  jolcham_oak_bark_01_diff_1k.jpg  sha256 08c26b3ea38718dfc3902d0889ac06e2ce0ae9cddb31d8988723eee1780a71c8  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/jolcham_oak_bark_01/jolcham_oak_bark_01_diff_1k.jpg
+  jolcham_oak_bark_01_nor_gl_1k.jpg  sha256 bdc5a310b183fdb3dee4c2c8871b15f57f2fbbaf68253a73303d8320976b1826  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/jolcham_oak_bark_01/jolcham_oak_bark_01_nor_gl_1k.jpg

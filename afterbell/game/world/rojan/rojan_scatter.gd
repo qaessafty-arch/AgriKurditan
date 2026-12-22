@@ -82,6 +82,8 @@ func setup(p_terrain: RojanTerrain) -> RojanScatter:
 			var m: Mesh = RojanPreload.fetch(path)
 			if kind in LEAFY and not _cut_out(m):
 				continue   # leaves without an alpha map would be squares
+			if RojanLite.is_desert(path):
+				RojanLite.grey_rock(m)
 			list.append(m)
 		meshes[kind] = list
 	return self
@@ -195,7 +197,7 @@ func _build(c: Vector2i) -> void:
 			var px := x0 + rng.randf() * CELL
 			var pz := z0 + rng.randf() * CELL
 			var p2 := Vector2(px, pz)
-			if not terrain.inside(p2, 40.0) or terrain.road_distance(p2) < 9.0 or terrain.place_at(p2) != "":
+			if not terrain.inside(p2, 40.0) or terrain.road_distance(p2) < 9.0 or RojanTrails.distance(p2, 12.0) < 2.2 or terrain.place_at(p2) != "":
 				continue
 			if _kept_clear(p2):
 				continue

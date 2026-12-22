@@ -324,6 +324,10 @@ static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 		if not layer in COLOUR_ONLY:
 			m.set_shader_parameter(layer + "_nor", load(TEX % [asset, asset, "nor_gl"]))
 	m.set_shader_parameter("road_mask", t.road_mask())
+	var trails := RojanTrails.mask()
+	m.set_shader_parameter("trail_mask", trails[0])
+	var tr: Rect2 = trails[1]
+	m.set_shader_parameter("trail_rect", Vector4(tr.position.x, tr.position.y, tr.size.x, tr.size.y))
 	RojanForest.plan(t)
 	m.set_shader_parameter("forest_mask", RojanForest.mask())
 	m.set_shader_parameter("canopy_from", RojanTrees.far_reach_for_preset() - 60.0)
@@ -393,6 +397,7 @@ func _apply_season(h: float) -> void:
 	if grass:
 		grass.set_season(land_now.dryness, land_now.grass_height, land_now.bloom, land_now.dormant)
 	RojanLeaves.set_season(land_now.leaves, land_now.turn)
+	RojanFields.set_season(land_now.dryness, land_now.dormant)
 	if ambience:
 		ambience.season = str(land_now.name)
 		ambience.snow_line = float(land_now.snow_line)

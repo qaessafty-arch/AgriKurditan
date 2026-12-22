@@ -22,14 +22,15 @@ extends RefCounted
 
 ## [centre, radius] of the forest slice's stand and meadow (metres, map
 ## x/z): always the first of stands and meadows.
-const STANDS := [[Vector2(-1600.0, 380.0), 260.0]]
-const MEADOWS := [[Vector2(-1180.0, 380.0), 170.0]]
+## The second of each is the Old Village's own wood and meadow, west of it.
+const STANDS := [[Vector2(-1600.0, 380.0), 260.0], [Vector2(-1418.0, -580.0), 145.0]]
+const MEADOWS := [[Vector2(-1180.0, 380.0), 170.0], [Vector2(-1312.0, -440.0), 58.0]]
 ## plan(): one try for a stand per GRID-metre square of the map; a stand's
 ## radius; the most meadows
 const GRID := 360.0
 const STAND_R := Vector2(140.0, 230.0)
 const MEADOW_R := Vector2(100.0, 140.0)
-const MAX_MEADOWS := 7
+const MAX_MEADOWS := 8
 ## weight() looks only at the stands that reach its BUCKET-metre square
 const BUCKET := 256.0
 ## metres over which the stand thins out into open ground
@@ -331,7 +332,7 @@ static func tree_mesh(kind: String, v: int) -> ArrayMesh:
 			# a tall clean trunk under a broad, high, open crown
 			var h := rng.randf_range(4.0, 5.2)
 			var r := rng.randf_range(0.26, 0.34)
-			RojanTrees._limb(trunk, Vector3.ZERO, Vector3(0, h, 0), r, r * 0.75)
+			RojanTrees._trunk(trunk, Vector3(0, h, 0), r, r * 0.75)
 			var fork := Vector3(0, h, 0)
 			for i in 4:
 				var a := TAU * i / 4.0 + rng.randf_range(-0.3, 0.3)
@@ -351,7 +352,7 @@ static func tree_mesh(kind: String, v: int) -> ArrayMesh:
 			# medium height, a rounded dense crown
 			var h := rng.randf_range(2.4, 3.2)
 			var r := rng.randf_range(0.17, 0.23)
-			RojanTrees._limb(trunk, Vector3.ZERO, Vector3(0, h, 0), r, r * 0.8)
+			RojanTrees._trunk(trunk, Vector3(0, h, 0), r, r * 0.8)
 			var fork := Vector3(0, h, 0)
 			for i in 3:
 				var a := TAU * i / 3.0 + rng.randf_range(-0.4, 0.4)
@@ -372,11 +373,9 @@ static func tree_mesh(kind: String, v: int) -> ArrayMesh:
 				var a := TAU * i / 3.0 + rng.randf_range(-0.5, 0.5)
 				RojanTrees._clump(crown, Vector3(cos(a) * 0.6, 0.6, sin(a) * 0.6), rng.randf_range(0.7, 1.0), rng, 0.8, col)
 	var mesh := ArrayMesh.new()
-	trunk.generate_normals()
 	trunk.generate_tangents()
 	trunk.commit(mesh)
 	mesh.surface_set_material(0, RojanTrees.bark_material())
-	crown.generate_normals()
 	crown.commit(mesh)
 	mesh.surface_set_material(1, RojanLeaves.leaf_material())
 	return mesh
@@ -458,6 +457,7 @@ static func far_material() -> ShaderMaterial:
 		_far.shader = RojanLeaves.leaf_material().shader
 		_far.set_shader_parameter("leaf_tex", ImageTexture.create_from_image(crown_image()))
 		_far.set_shader_parameter("sway", 0.0)
+		_far.set_shader_parameter("flat_cards", 0.0)
 	return _far
 
 

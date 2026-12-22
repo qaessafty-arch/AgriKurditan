@@ -157,7 +157,13 @@ func surround(orchards: int, name: String) -> void:
 	var shade := at + Vector2.from_angle(lanes[1] + 0.7) * square * 0.62
 	if _tree_fits(shade, 1.5, false):
 		_tree("walnut", shade, 0.62)
+	var fields: RojanFields = null
+	if name == "old_village":
+		fields = RojanFields.new(self)
+		fields.lay(PI, walls, solids)   # west, towards the wood
 	_dress(walls, solids, name)
+	if fields:
+		s.add_child(fields.grow())
 	_washing(name)
 
 
@@ -165,12 +171,12 @@ func _plot_fits(c: Vector2, _a: float) -> bool:
 	for q: Array in plots:
 		if c.distance_to(q[0]) < ORCHARD.x + 3.0:
 			return false
-	return off_lane(c) > ORCHARD.x * 0.5 + 3.0 and s.terrain.road_distance(c) > ORCHARD.x * 0.5 + 6.0 and s.terrain.river_distance(c) > 24.0 \
+	return off_lane(c) > ORCHARD.x * 0.5 + 3.0 and RojanTrails.distance(c) > ORCHARD.x * 0.5 + 3.0 and s.terrain.road_distance(c) > ORCHARD.x * 0.5 + 6.0 and s.terrain.river_distance(c) > 24.0 \
 		and s._slope(c) < 0.12 and s.is_free(c, ORCHARD.y * 0.36) and _off_posts(c, ORCHARD.x * 0.5 + 4.0)
 
 
 func _tree_fits(p: Vector2, room: float, off_square := true) -> bool:
-	if s.terrain.road_distance(p) < 6.0 or s.terrain.river_distance(p) < 8.0 or not _off_posts(p, 2.5):
+	if RojanTrails.distance(p) < 2.0 or s.terrain.road_distance(p) < 6.0 or s.terrain.river_distance(p) < 8.0 or not _off_posts(p, 2.5):
 		return false
 	if off_square and off_lane(p) < LANE * 0.5 + 1.0:
 		return false

@@ -46,13 +46,6 @@ func test_a_tree_is_cheap_and_has_bark_and_leaves() -> void:
 				assert_true(aabb.size.y > 4.5 and aabb.size.y < 9.0, "an oak is a low, broad tree (%.1f m)" % aabb.size.y)
 			else:
 				assert_true(aabb.size.y > 10.0, "a poplar is tall (%.1f m)" % aabb.size.y)
-	var img := RojanLeaves.leaf_image()
-	var cut := 0
-	for y in range(0, 128, 4):
-		for x in range(0, 128, 4):
-			if img.get_pixel(x, y).a < 0.5:
-				cut += 1
-	assert_true(cut > 100 and cut < 900, "the leaf card is partly cut out (%d of 1024)" % cut)
 
 
 func test_the_leaves_follow_the_season() -> void:
