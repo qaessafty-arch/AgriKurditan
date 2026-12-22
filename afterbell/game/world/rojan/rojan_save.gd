@@ -23,6 +23,7 @@ static var on := false
 static var resume := false
 
 var rojan: Rojan
+var hold := false            ## nothing is written while set (RojanPerfTest)
 var saves := 0               ## written this visit (tests)
 var _t := EVERY
 var _story_clock := []
@@ -55,7 +56,7 @@ func _notification(what: int) -> void:
 ## Writes the map as it stands. False when it is no moment to save.
 func save() -> bool:
 	_t = EVERY
-	if rojan == null or rojan.player == null or rojan.is_down() or not rojan.player.is_alive():
+	if hold or rojan == null or rojan.player == null or rojan.is_down() or not rojan.player.is_alive():
 		return false
 	if not SafeFile.write_json(path, capture(rojan), "Rojan save"):
 		return false

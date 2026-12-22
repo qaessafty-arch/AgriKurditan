@@ -11,6 +11,7 @@ A checklist that reports readiness. It does not publish, upload, tag or sign.
 2. **Tests**: full suite and both smoke scripts on the release commit (or NOT RUN).
 3. **Open bugs**: `afterbell/docs/BUGS.md` open rows; decide ship/no-ship per row with the owner.
 4. **Debug features**: cheats and debug panels hidden in release and in co-op (TD3).
+   Take `testing` out of `custom_features` in both export presets (the performance test).
 5. **Multiplayer trust**: TD1–TD2 status; PvP should not ship with client-decided health.
 6. **Licences**: every asset folder has its licence file; CC-BY credits present in
    `CREDITS.txt` files and the in-game Credits screen (`docs/ASSETS.md`).

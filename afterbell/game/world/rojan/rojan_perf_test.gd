@@ -1,0 +1,199 @@
+class_name RojanPerfTest
+extends CanvasLayer
+## The owner's device test (docs/PRODUCTION_RULES.md, part 6): puts the
+## player in the three required places, five minutes each at the same hour
+## and weather, and writes down the frame times while they walk and look
+## about. The numbers are the device's own; nothing here judges them.
+##
+## Only in test builds and only alone (PauseMenu.perf_allowed). The clock,
+## the weather and where the player stood are put back, and nothing is saved
+## while it runs. Heat has no reading in the engine: a last minute slower
+## than the first is the sign to look for, and the report says so.
+
+signal ended
+
+const PLACES := [["old_village", "Old Village, elder's square"], ["pasture_hamlet", "Pasture Hamlet"], ["peshmerga_base", "Starting base"]]
+const STAND := {"old_village": Vector2(9.0, 11.0), "pasture_hamlet": Vector2(21.0, 19.0), "peshmerga_base": Vector2(9.0, 9.0)}
+const HOUR := 11.0
+const FOLDER := "user://performance"
+
+static var round_no := 0            ## this visit's rounds: the second is the warm one
+
+var seconds := 300.0
+var settle := 5.0                   ## not counted: the place is still filling in
+var rojan: Rojan
+var results: Array = []             ## [name, summary] a place
+var report := ""
+var path := ""
+
+var _at := -1
+var _t := 0.0
+var _last := 0
+var _ms := PackedFloat32Array()
+var _draws := 0.0
+var _memory := 0.0
+var _video := 0.0
+var _label: Label
+var _home := {}
+
+
+func setup(p_rojan: Rojan) -> RojanPerfTest:
+	rojan = p_rojan
+	name = "PerfTest"
+	layer = 20
+	return self
+
+
+func _ready() -> void:
+	round_no += 1
+	var w := Campaign.world
+	_home = {"at": rojan.player.global_position, "hour": w.hour, "day": w.day, "weather": rojan.weather_override}
+	if rojan.saver:
+		rojan.saver.hold = true
+	rojan.weather_override = "clear"
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
+	add_child(root)
+	_label = UITheme.label("", UITheme.FONT_SMALL, UITheme.CREAM)
+	_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 12)
+	_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_label)
+	_next()
+
+
+func _next() -> void:
+	_at += 1
+	_t = -settle
+	_ms.clear()
+	_draws = 0.0
+	_memory = 0.0
+	_video = 0.0
+	if _at >= PLACES.size():
+		_finish()
+		return
+	var id: String = PLACES[_at][0]
+	Campaign.world.hour = HOUR
+	_go(rojan.terrain.ground((RojanTerrain.PLACES[id].at as Vector2) + STAND[id]))
+	rojan.player.facing = Vector3(-STAND[id].x, 0, -STAND[id].y).normalized()
+	rojan.rig.yaw = atan2(STAND[id].x, STAND[id].y)   # looking at the houses
+	rojan.rig.snap()
+
+
+func _go(p: Vector3) -> void:
+	rojan.chunks.build_all_now(p)
+	rojan.scatter.build_all_now(p)
+	rojan.player.teleport_to(p + Vector3.UP * 0.1)
+	_last = 0
+
+
+## Time away (a pause, a call) is no frame of the game's.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_UNPAUSED, NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
+		_last = 0
+
+
+func _process(_delta: float) -> void:
+	if _at < 0 or _at >= PLACES.size():
+		return
+	var now := Time.get_ticks_usec()
+	if _last > 0:
+		var ms := float(now - _last) / 1000.0
+		_t += ms / 1000.0
+		if _t > 0.0:
+			_ms.append(ms)
+			_draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+			if _ms.size() % 60 == 1:
+				_memory = maxf(_memory, Performance.get_monitor(Performance.MEMORY_STATIC))
+				_video = maxf(_video, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
+				_label.text = "%s  %d:%02d left\nWalk and look around. %d fps" % [PLACES[_at][1], int(seconds - _t) / 60, int(seconds - _t) % 60, Engine.get_frames_per_second()]
+	_last = now
+	if _t >= seconds:
+		var s := PerfStats.summary(_ms)
+		s.merge({"draws": _draws / maxi(1, _ms.size()), "memory": _memory / 1048576.0, "video": _video / 1048576.0})
+		results.append([PLACES[_at][1], s])
+		_next()
+
+
+## Stops early; the places already done are still reported.
+func stop() -> void:
+	if _at < PLACES.size():
+		_at = PLACES.size()
+		_finish()
+
+
+func _finish() -> void:
+	var w := Campaign.world
+	w.hour = _home.hour
+	w.day = _home.day
+	rojan.weather_override = _home.weather
+	_go(_home.at)
+	if rojan.saver:
+		rojan.saver.hold = false
+	report = text()
+	path = "%s/%s-round-%d.txt" % [FOLDER, Time.get_datetime_string_from_system().replace(":", "-"), round_no]
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f:
+		f.store_string(report)
+		f.close()
+	_show()
+
+
+func text() -> String:
+	var size := DisplayServer.window_get_size()
+	var out := PackedStringArray(["NULL-METHOLOGY performance test, round %d%s" % [round_no, " (first since the game was opened)" if round_no == 1 else " (warm)"],
+		"%s, %s %s" % [OS.get_model_name(), OS.get_name(), OS.get_version()],
+		"%s, version %s" % [RenderingServer.get_video_adapter_name(), ProjectSettings.get_setting("application/config/version")],
+		"Quality %s, render scale %d%%, frame limit %d, %d x %d" % [Settings.get_value("graphics/quality"),
+			roundi(float(Settings.get_value("graphics/resolution_scale")) * 100.0), Settings.get_value("graphics/fps_cap"), size.x, size.y], ""])
+	for r: Array in results:
+		out.append(PerfStats.lines(r[0], r[1]))
+		if not (r[1] as Dictionary).is_empty():
+			out.append("  draw calls %d, game memory %d MB, video memory %d MB (highest seen)" % [r[1].draws, r[1].memory, r[1].video])
+		out.append("")
+	if results.size() < PLACES.size():
+		out.append("Stopped early: %d of %d places finished." % [results.size(), PLACES.size()])
+	out.append("Heat is not measured. If the last minute is slower than the first, the device may be slowing itself down.")
+	return "\n".join(out)
+
+
+func _show() -> void:
+	_label.visible = false
+	rojan.free_mouse(true)
+	var root := _label.get_parent() as Control
+	var centre := CenterContainer.new()
+	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(centre)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	centre.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	panel.add_child(col)
+	var view := get_viewport().get_visible_rect().size
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(minf(900.0, view.x - 80.0), minf(560.0, view.y - 160.0))
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+	var body := UITheme.label(report, UITheme.FONT_SMALL, UITheme.CREAM)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	col.add_child(row)
+	var copy := UIButton.new("Copy results", UIButton.Variant.PRIMARY)
+	copy.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(report)
+		copy.text = "Copied")
+	row.add_child(copy)
+	var close := UIButton.new("Close", UIButton.Variant.SECONDARY)
+	close.pressed.connect(func() -> void:
+		rojan.free_mouse(false)
+		ended.emit())
+	row.add_child(close)

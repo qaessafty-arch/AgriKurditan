@@ -1,0 +1,88 @@
+extends TestCase
+## The device test: its sums, and that it visits the three places, writes a
+## report and leaves the game as it found it.
+
+var rj: Rojan
+
+
+func after_each() -> void:
+	if is_instance_valid(rj):
+		rj.queue_free()
+	rj = null
+	await frames(3)
+
+
+func test_the_sums() -> void:
+	assert_true(PerfStats.summary(PackedFloat32Array()).is_empty(), "no frames, no numbers")
+	var ms := PackedFloat32Array()
+	ms.resize(990)
+	ms.fill(10.0)
+	for i in 10:
+		ms.append(200.0)
+	var s := PerfStats.summary(ms)
+	assert_near(s.fps, 1000.0 * 1000 / 11900.0, 0.01, "the average is over time, not over frames")
+	assert_near(s.low, 5.0, 0.01, "the slowest hundredth")
+	assert_eq([s.jank, s.stutter, s.spikes], [10, 10, 10], "the hitches")
+	assert_near(s.worst_ms, 200.0, 0.01, "the worst")
+	assert_true(s.first > s.last, "it got slower at the end")
+
+
+func test_it_visits_all_three_and_leaves_no_trace() -> void:
+	Campaign.new_campaign()
+	RojanSave.on = false
+	RojanSave.resume = false
+	rj = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rj)
+	await physics_frames(8)
+	var saver := RojanSave.new().setup(rj)
+	rj.saver = saver
+	add_child(saver)
+	Campaign.world.hour = 15.0
+	var day: int = Campaign.world.day
+	var from := rj.player.global_position
+	var t := RojanPerfTest.new().setup(rj)
+	t.seconds = 0.3
+	t.settle = 0.05
+	rj.add_child(t)
+	assert_false(saver.save(), "nothing is saved while it runs")
+	var been := {}
+	for i in 600:
+		if t.report != "":
+			break
+		been[RojanRegions.at(Vector2(rj.player.global_position.x, rj.player.global_position.z))] = true
+		await frames(1)
+	assert_true(been.has("old_village") and been.has("pasture_hamlet"), "it went to the villages")
+	assert_eq(t.results.size(), 3, "three places")
+	for r: Array in t.results:
+		assert_true(r[1].frames > 0, "%s has frames" % r[0])
+	assert_true(t.report.contains("Starting base") and t.report.contains("Heat is not measured"), "the report")
+	assert_eq(FileAccess.get_file_as_string(t.path), t.report, "written to a file")
+	assert_near(float(Campaign.world.hour), 15.0, 0.1, "the hour is put back")
+	assert_eq(Campaign.world.day, day, "and the day")
+	assert_true(rj.player.global_position.distance_to(from) < 1.0, "and the player")
+	assert_false(saver.hold, "saving goes on")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(t.path))
+	rj.saver = null
+	saver.queue_free()
+
+
+## The touch HUD cost 127 draw calls, one a circle and one a ring.
+func test_a_button_is_one_shape_whatever_is_on_it() -> void:
+	var b := DiscBatch.new()
+	assert_true(b.is_empty(), "nothing yet")
+	b.disc(Vector2(50, 50), 40.0, Color.BLACK).ring(Vector2(50, 50), 39.0, 2.0, Color.WHITE).ring(Vector2(50, 50), 36.0, 4.0, Color.RED, -PI * 0.5, PI)
+	var far := 0.0
+	for p in b._pts:
+		far = maxf(far, p.distance_to(Vector2(50, 50)))
+	assert_near(far, 40.0 + DiscBatch.SOFT, 0.01, "no wider than its disc")
+	assert_eq(b._pts.size(), b._cols.size(), "a colour a point")
+	for i in b._idx:
+		assert_true(i < b._pts.size(), "every corner exists")
+	var item := Control.new()
+	add_child(item)
+	b.flush(item)
+	assert_true(b.is_empty(), "drawn and done")
+	item.queue_free()
+	for path: String in ["touch_button", "touch_joystick", "rojan_minimap", "vitals_bar"]:
+		var code := FileAccess.get_file_as_string("res://ui/hud/%s.gd" % path)
+		assert_false(code.contains("draw_circle(") or code.contains("draw_arc("), "%s draws its circles together" % path)

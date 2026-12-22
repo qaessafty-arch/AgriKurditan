@@ -53,6 +53,7 @@ var car: Car
 var base_props: Node3D
 var side := ""
 var pause_menu: PauseMenu
+var perf_test: RojanPerfTest
 var _sun: DirectionalLight3D
 var _env: Environment
 var _rain: GPUParticles3D
@@ -666,6 +667,9 @@ func _toggle_pause() -> void:
 	if saver:
 		saver.save()
 	pause_menu = PauseMenu.new()
+	if PauseMenu.perf_allowed():
+		pause_menu.perf_text = "Stop performance test" if perf_test else "Performance test"
+	pause_menu.perf_requested.connect(_toggle_perf_test)
 	add_child(pause_menu)
 	pause_menu.resume_requested.connect(_toggle_pause)
 	pause_menu.quit_requested.connect(func() -> void:
@@ -673,6 +677,18 @@ func _toggle_pause() -> void:
 		if saver:
 			saver.save()
 		SceneLoader.go(TitleScreen.SCENE_PATH))
+
+
+func _toggle_perf_test() -> void:
+	_toggle_pause()
+	if perf_test:
+		perf_test.stop()
+		return
+	perf_test = RojanPerfTest.new().setup(self)
+	perf_test.ended.connect(func() -> void:
+		perf_test.queue_free()
+		perf_test = null)
+	add_child(perf_test)
 
 
 # --------------------------------------------------------------------------
