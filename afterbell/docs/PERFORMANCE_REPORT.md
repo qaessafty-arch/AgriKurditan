@@ -3,6 +3,34 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Vertical slice, stages 2 to 5, 2026-12-22
+
+Draw calls / triangles, same cameras as stage 1, llvmpipe (counts only, no
+timings, no device).
+
+| View | Preset | After stage 1 | After stage 5 |
+|---|---|---|---|
+| Forest edge | high | 316 / 1.54M | 316 / 1.54M |
+| In the forest | high | 490 / 1.72M | 490 / 1.72M |
+| Village from the hill | high | 583 / 1.63M | 584 / 1.63M |
+| Valley | high | 463 / 1.08M | 463 / 1.08M |
+| Village from the fields | low | 187 / 394k | 187 / 394k |
+| Village square | low | 205 / 509k | 206 / 514k |
+| Ford | low | 220 / 285k | 220 / 285k |
+| The elder's square | low | - | 219 / 394k |
+| Village from the fields | medium | - | 327 / 1.02M |
+| Village square | medium | - | 399 / 1.15M |
+| Ford | medium | - | 371 / 0.79M |
+| The elder's square | medium | - | 405 / 0.93M |
+| Forest edge | ultra | - | 433 / 2.06M |
+| Village from the hill | ultra | - | 677 / 2.15M |
+
+The four stages cost nothing in these views. High is within the Windows
+budget. **Medium is over the Android budget** (300 draws, 500k triangles) in
+all four views; low meets the draws, and its square is 14k triangles over.
+Whether medium is too slow on a phone needs a phone. The other two ultra
+views did not finish on this software renderer.
+
 ## Vertical slice, stage 1, 2026-12-22
 
 Draw calls / triangles, same cameras, llvmpipe (counts only).

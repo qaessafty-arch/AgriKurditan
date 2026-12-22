@@ -2,13 +2,15 @@ class_name RojanAmbience
 extends Node
 ## Rojan's outdoor sound (S6, docs/ROJAN_SLICE.md): birdsong among the
 ## trees by day, the stream near the river, insects on summer days and wind
-## on the heights. Four quiet loops whose volumes follow where the listener
+## on the heights, wind in the crowns of a wood and rain when it falls
+## (slice stage 5). Quiet loops whose volumes follow where the listener
 ## is, the hour, the season and the weather; `mix` is the rule, kept pure so
 ## it is tested without sound. The loops are generated in code
-## (`tools/audiogen/build_rojan.py`), so nothing here needs a licence.
+## (`tools/audiogen/build_rojan.py`, `build_impacts.py`), so nothing here needs a licence.
 
 ## Loudest level of each loop in dB, where its mix weight is 1.
-const PEAK := {"birds": -14.0, "stream": -10.0, "insects": -20.0, "wind": -16.0}
+const PEAK := {"birds": -14.0, "stream": -10.0, "insects": -20.0, "wind": -16.0,
+	"rain": -11.0, "leaves": -17.0}
 const SILENT := -60.0
 ## How often the listener's surroundings are read again (seconds); volumes
 ## glide between readings, so nothing jumps.
@@ -70,7 +72,10 @@ static func mix(p_hour: float, p_season: String, p_rainy: bool, river: float,
 	insects *= 1.0 - 0.6 * wood   # the meadows hum louder than the shade
 	var stream := 1.0 - smoothstep(10.0, 70.0, river)
 	var wind := clampf((height - 500.0) / 400.0, 0.0, 1.0) * 0.8 + (0.3 if p_rainy else 0.0)
-	return {"birds": clampf(birds, 0.0, 1.0), "stream": stream,
+	# a wood is never silent; in rain and wind it roars, bare in winter it does not
+	var leaves := wood * (1.0 if p_rainy else 0.45) * (0.25 if p_season == "winter" else 1.0)
+	var rain := 1.0 if p_rainy and not snowy else 0.0     # snow falls without a sound
+	return {"rain": rain, "leaves": leaves, "birds": clampf(birds, 0.0, 1.0), "stream": stream,
 		"insects": clampf(insects, 0.0, 1.0), "wind": clampf(wind, 0.0, 1.0)}
 
 
@@ -91,6 +96,7 @@ func _process(delta: float) -> void:
 		var p: AudioStreamPlayer = players[id]
 		var want := level(id, float(target[id]))
 		p.volume_db = lerpf(p.volume_db, want, k * 4.0) if absf(p.volume_db - want) > 0.05 else want
+		p.stream_paused = p.volume_db < SILENT + 2.0 and want == SILENT   # nothing to mix
 
 
 func _read() -> void:

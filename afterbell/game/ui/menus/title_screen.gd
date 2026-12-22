@@ -44,6 +44,7 @@ var _settings: SettingsPanel
 var _credits: PanelContainer
 var _coop: CoopPanel
 var _confirm: ConfirmDialog
+var _rojan_ask: ConfirmDialog
 var _dim: ColorRect
 var _version: Label
 
@@ -146,6 +147,20 @@ func _ready() -> void:
 	_confirm.confirmed.connect(_start_new)
 	_confirm.cancelled.connect(_hide_confirm)
 	_root.add_child(_confirm)
+
+	# Rojan has its own save: go on from it, or start that map again
+	RojanSave.on = false
+	RojanSave.resume = false
+	_rojan_ask = ConfirmDialog.new()
+	_rojan_ask.setup("Rojan", "You have a saved game on this map. Starting again erases it; the story save is not touched.",
+		"Start again", "Continue", true)
+	_rojan_ask.set_anchors_preset(Control.PRESET_CENTER)
+	_rojan_ask.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_rojan_ask.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_rojan_ask.visible = false
+	_rojan_ask.cancelled.connect(_enter_rojan.bind(true))
+	_rojan_ask.confirmed.connect(_enter_rojan.bind(false))
+	_root.add_child(_rojan_ask)
 
 	_show_menu()
 	_animate_in()
@@ -254,6 +269,9 @@ func shot_setup(args: Dictionary) -> void:
 		"hud":
 			_show(_settings)
 			_open_hud_editor()
+		"rojan":
+			_dim.visible = true
+			_rojan_ask.visible = true
 		"confirm":
 			_open_confirm()
 			_confirm.focus_default()
@@ -271,7 +289,7 @@ func _build_menu() -> void:
 			"chapters":
 				_add(UIButton.new("Chapters"), "read", _open_chapters)
 			"rojan":
-				_add(UIButton.new("Rojan"), "map", func() -> void: SceneLoader.go(Rojan.SCENE_PATH, "Rojan"))
+				_add(UIButton.new("Rojan"), "map", _on_rojan)
 			"coop":
 				_add(UIButton.new("Online Co-op"), "talk", func() -> void: _show(_coop))
 			"settings":
@@ -414,6 +432,25 @@ func _on_new() -> void:
 		_confirm.focus_default()
 	else:
 		_start_new()
+
+
+func _on_rojan() -> void:
+	if not RojanSave.exists():
+		_enter_rojan(false)
+		return
+	_dim.visible = true
+	_rojan_ask.visible = true
+	_set_menu_focusable(false)
+	_rojan_ask.focus_default()
+
+
+## Onto the Rojan map, from its save or from the start.
+func _enter_rojan(resume: bool) -> void:
+	if not resume:
+		RojanSave.remove()
+	RojanSave.on = true
+	RojanSave.resume = resume
+	SceneLoader.go(Rojan.SCENE_PATH, "Rojan")
 
 
 ## While the dialog is open the menu behind it cannot take focus, so a

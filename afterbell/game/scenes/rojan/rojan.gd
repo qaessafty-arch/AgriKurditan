@@ -80,6 +80,10 @@ var _down := false
 ## chosen in the co-op menu (Net.profile.side).
 var my_side := "peshmerga"
 var net: RojanNet
+## People, missions and the save: a lone player's only (RojanMission).
+var mission: RojanMission
+var saver: RojanSave
+var _objective_t := 0.0
 ## How long each step of building the map took, in ms (S7, B9): read by
 ## tests and `tools/screenshot.sh --perf`; nothing acts on it.
 var load_ms := {}
@@ -99,6 +103,14 @@ func _ready() -> void:
 
 	my_side = Net.side_of(Net.my_id()) if Net.active() else "peshmerga"
 	var start := terrain.place_point(home())
+	# a saved game starts where it was left
+	var saved := RojanSave.read() if RojanSave.on and RojanSave.resume and not Net.active() else {}
+	if RojanSave.on and not Net.active():
+		saver = RojanSave.new().setup(self)
+	if not saved.is_empty():
+		Campaign.world.hour = saved.hour
+		Campaign.world.day = saved.day
+		start = RojanSave.standing(saved, terrain)
 	_terrain_mat = terrain_material(terrain)
 	chunks = RojanChunks.new().setup(terrain, _terrain_mat)
 	add_child(chunks)
@@ -167,6 +179,8 @@ func _ready() -> void:
 	RojanHouse.light_people(player.model)
 	var at := start + Vector3(0, 0.3, 18.0)
 	at.y = terrain.height(at.x, at.z) + 0.3
+	if not saved.is_empty():
+		at = start
 	player.global_position = at
 	player.facing = Vector3(0, 0, -1)
 	player.last_safe_position = at
@@ -213,8 +227,7 @@ func _ready() -> void:
 	forces.place_cleared.connect(func(id: String) -> void:
 		hud.toast("%s cleared" % RojanTerrain.PLACES[id].name, 3.0)
 		_update_objective())
-	for s0 in forces.soldiers:
-		s0.died.connect(func(_s: RojanSoldier) -> void: _update_objective())
+	forces.soldier_fell.connect(func(_s: RojanSoldier) -> void: _update_objective())
 	wildlife.tally_changed.connect(_update_objective)
 	wildlife.lodge.interacted.connect(func(_p: Node) -> void:
 		hud.toast("Handed in. %d head of game at the lodge." % wildlife.delivered_count(), 3.0))
@@ -223,15 +236,26 @@ func _ready() -> void:
 			hud.toast("Took the %s. Hand it in at the Hunting Lodge." % an.display_name().to_lower(), 2.6))
 	Events.pause_requested.connect(_toggle_pause)
 
-	_park_car(start)
+	_park_car(terrain.place_point(home()))
+	if not Net.active():
+		add_child(RojanRecover.new().setup(player))
+		mission = RojanMission.new().setup(self)
+		add_child(mission)
+		mission.changed.connect(_update_objective)
+	if saver:
+		_start_saving(saved)
+	_update_objective()
 	chunks.focus = player
 	scatter.focus = player
 	grass.focus = player
 	# the scope's tip is said once here, not kept on the objective card
 	var how := "Hold FIRE to shoot, the target button is the scope" if Settings.touch_controls_visible() \
 			else "Left mouse fires, right mouse scopes, R reloads"
-	hud.toast("%s\n%s" % [RojanTerrain.PLACES[home()].name, how], 6.0)
-	_free_mouse(false)
+	if RojanSave.on and RojanSave.resume and saved.is_empty() and not Net.active():
+		hud.toast("The saved game could not be read. Starting fresh; the file is kept aside", 6.0)
+	else:
+		hud.toast("%s\n%s" % ["Welcome back" if not saved.is_empty() else str(RojanTerrain.PLACES[home()].name), how], 6.0)
+	free_mouse(false)
 	_man_towers.call_deferred()
 	if Net.active():
 		net = RojanNet.new()
@@ -303,6 +327,10 @@ func _process(delta: float) -> void:
 	var p := Vector2(mover.global_position.x, mover.global_position.z)
 	var fwd := -mover.global_transform.basis.z
 	minimap.update_player(p, Vector2(fwd.x, fwd.z))
+	_objective_t -= delta
+	if _objective_t <= 0.0:
+		_objective_t = 1.0
+		_update_objective()   # the distance left
 	var s := terrain.side_at(p)
 	if s != side:
 		if side != "":
@@ -507,6 +535,7 @@ func _dress_base() -> void:
 
 func _park_car(start: Vector3) -> void:
 	car = Car.make()
+	car.solid = chunks.is_solid
 	add_child(car)
 	var p := start + Vector3(10.0, 0, 6.0)
 	p.y = terrain.height(p.x, p.z) + 0.6
@@ -524,7 +553,38 @@ func _update_objective() -> void:
 		war = "Rojan is quiet. The Varn Militia are gone." if left == 0 else \
 				"Varn Militia to the north-east: %d fighters left." % left
 	var hunt := wildlife.summary() if wildlife else ""
-	hud.objective_label.text = war + ("\n" + hunt if hunt != "" else "")
+	var lines: Array[String] = [war]
+	if wildlife and wildlife.carried_count() + wildlife.delivered_count() > 0:
+		lines.append(hunt)
+	if mission and mission.objective() != "":
+		var to := mission.target()
+		var far := to.distance_to(Vector2(player.global_position.x, player.global_position.z))
+		lines.push_front(mission.objective() + ("" if far < 15.0 else " (%s)" % distance_text(far)))
+	minimap.marker = mission.target() if mission else Vector2.INF
+	var text := "\n".join(lines)
+	if hud.objective_label.text != text:
+		hud.objective_label.text = text
+
+
+## Metres near by, kilometres far off, in steps that do not flicker.
+static func distance_text(m: float) -> String:
+	return "%.1f\u00a0km" % (m / 1000.0) if m >= 950.0 else "%d\u00a0m" % (roundi(m / 10.0) * 10)
+
+
+func is_down() -> bool:
+	return _down
+
+
+## Takes up the save, then saves at everything worth keeping.
+func _start_saving(saved: Dictionary) -> void:
+	add_child(saver)
+	if not saved.is_empty():
+		RojanSave.apply(self, saved)
+	var keep := func() -> void: saver.save()
+	mission.changed.connect(keep)
+	forces.place_cleared.connect(func(_id: String) -> void: saver.save())
+	wildlife.lodge.interacted.connect(func(_p: Node) -> void: saver.save())
+	player.combat.downed.connect(func() -> void: saver._t = RojanSave.EVERY)
 
 
 ## Down: a moment on the ground, then back on your feet at the base.
@@ -535,9 +595,13 @@ func _on_player_downed() -> void:
 	player.input_enabled = false
 	player.firearm.set_scoped(false)
 	hud.release_all()
-	hud.toast("You are carried back to the %s" % RojanTerrain.PLACES[home()].name.trim_prefix("Peshmerga "), 2.5)
+	var retry := mission != null and mission.attack_lost()
+	if not retry:
+		hud.toast("You are carried back to the %s" % RojanTerrain.PLACES[home()].name.trim_prefix("Peshmerga "), 2.5)
 	await get_tree().create_timer(2.2, true, false, true).timeout
 	var at := terrain.place_point(home()) + Vector3(0, 0, 18.0)
+	if retry:
+		at = terrain.ground(await mission.wake_at())
 	at.y = terrain.height(at.x, at.z) + 0.3
 	chunks.build_all_now(at)
 	scatter.build_all_now(at)
@@ -552,10 +616,12 @@ func _on_player_downed() -> void:
 	rig.snap()
 	player.input_enabled = true
 	_down = false
+	if saver:
+		saver.save()
 
 
 ## On a PC the mouse is held by the window and aims; menus let it go.
-func _free_mouse(free: bool) -> void:
+func free_mouse(free: bool) -> void:
 	var hold := not free and not Settings.touch_controls_visible() and DisplayServer.get_name() != "headless"
 	rig.mouse_aim = hold
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if hold else Input.MOUSE_MODE_VISIBLE
@@ -564,18 +630,22 @@ func _free_mouse(free: bool) -> void:
 
 
 func _toggle_pause() -> void:
-	_free_mouse(pause_menu == null)
+	free_mouse(pause_menu == null)
 	if pause_menu:
 		pause_menu.queue_free()
 		pause_menu = null
 		get_tree().paused = false
 		return
 	hud.release_all()
+	if saver:
+		saver.save()
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
 	pause_menu.resume_requested.connect(_toggle_pause)
 	pause_menu.quit_requested.connect(func() -> void:
 		get_tree().paused = false
+		if saver:
+			saver.save()
 		SceneLoader.go(TitleScreen.SCENE_PATH))
 
 

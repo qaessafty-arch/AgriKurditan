@@ -97,15 +97,23 @@ var _hidden_for_cine: Array[CanvasItem] = []
 func set_cinematic(on: bool) -> void:
 	if on and _hidden_for_cine.is_empty():
 		release_all()
-		for c in _root.get_children():
-			if c is CanvasItem and c != dialogue and (c as CanvasItem).visible:
-				(c as CanvasItem).visible = false
-				_hidden_for_cine.append(c)
-	elif not on:
+		_hide_for_cine()
+	elif not on and not _hidden_for_cine.is_empty():
 		for c in _hidden_for_cine:
 			if is_instance_valid(c):
 				c.visible = true
 		_hidden_for_cine.clear()
+		_layout()
+
+
+## Also run after a layout, which shows the controls again (a fight nearby,
+## a turned phone).
+func _hide_for_cine() -> void:
+	for c in _root.get_children():
+		if c is CanvasItem and c != dialogue and (c as CanvasItem).visible:
+			(c as CanvasItem).visible = false
+			if not _hidden_for_cine.has(c):
+				_hidden_for_cine.append(c)
 
 
 ## Shows the corner minimap for an open region.
@@ -569,6 +577,8 @@ func _layout() -> void:
 		var bw := editor_bar.get_combined_minimum_size().x
 		editor_bar.position = Vector2(sr.get_center().x - bw / 2.0, sr.position.y + (150.0 if portrait else 12.0))
 		editor_bar.refresh()
+	if not _hidden_for_cine.is_empty():
+		_hide_for_cine()
 
 
 func _on_orientation(_portrait: bool) -> void:

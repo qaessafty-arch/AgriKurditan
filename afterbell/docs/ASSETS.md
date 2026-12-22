@@ -25,6 +25,7 @@ text is stored next to the files.
 | Deadwood: fallen trunk, stump | Modelled for this project in Sculta 0.4.7 (same tool as the houses; `tools/models/fallen_log.sculta`, `stump.sculta`). Untextured models; the kit's bark texture is wrapped round them in `Foliage.bark_wrapped` | Original (bark texture CC0, Quaternius) | `assets/nature/FallenLog_1.glb`, `Stump_1.glb` |
 | Sound effects and ambience | Synthesised by `tools/audiogen/build.py` | Original | `assets/audio` |
 | Rojan ambience: birdsong, stream, summer insects (S6) | Synthesised by `tools/audiogen/build_rojan.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/amb_birds.wav`, `amb_stream.wav`, `amb_insects.wav` |
+| Rojan impacts, a round passing close, wind in leaves | Synthesised by `tools/audiogen/build_impacts.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/impact_soil.wav`, `impact_stone.wav`, `impact_wood.wav`, `impact_body.wav`, `shot_crack.wav`, `amb_leaves.wav` |
 | Architecture, portal, shards, sky, VFX, shaders | Written for this project | Original | code |
 
 Credit is not legally required for CC0, but the game credits screen will list

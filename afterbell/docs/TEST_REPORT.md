@@ -5,6 +5,31 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Vertical slice, stages 2 to 5 (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **698 tests, 0 failed**
+   on the final code. New: `test_zz_rojan_mission.gd` (11),
+   `test_zz_rojan_drill.gd` (8), `test_zz_rojan_gait.gd` (5), 2 more in
+   `test_zz_rojan_life.gd`. An earlier run that day failed two: a missing
+   number on test animals (fixed) and the story's 120 ms border-crossing
+   limit (121.9 ms with four suites on one machine; passes alone and in the
+   final run, code unchanged).
+2. Two-process smokes, each run alone: `rojan_net_smoke.sh` and
+   `net_smoke.sh`, `fails=0` on both sides.
+3. Scripted playthrough (`tools/rojan_playthrough.sh`, headless, medium):
+   the whole mission with the real rifle: talk, talk, fight to 3 left, save,
+   load (3 left, still attacking), clear, report back. It is put down near
+   each place instead of walking the roads between. It found the car
+   falling out of the world and spoiling the save; fixed, with a test.
+   Walks: wood to square 473 m in 82 s, hillside and meadow reached.
+4. Foot slide on a flat floor: 0.00 m/s (median, planted foot) for walk,
+   jog, sprint, crouch walk and backing off.
+5. Visual check: software Vulkan: each gait and transition, every impact,
+   the elder's square and the talk in landscape and portrait.
+6. Sound: tested for what plays and when; **nobody has listened to it**.
+7. Android device: NOT RUN. Windows PC: NOT RUN (owner will test). Nobody
+   has played it: nothing here is VERIFIED.
+
 ## Vertical slice, stage 1: environment (2026-12-22)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **672 tests, 0 failed**

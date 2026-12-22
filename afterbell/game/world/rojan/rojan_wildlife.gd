@@ -43,6 +43,7 @@ var animals: Array[RojanAnimal] = []
 var eagles: Array[Node3D] = []
 var carried := {}               ## species -> count on the hunter now
 var delivered := {}             ## species -> count handed in at the lodge
+var taken: Array[int] = []       ## animals taken, by the order they were built (the save)
 var lodge: Interactable
 var lodge_props: Node3D
 var _check := 0.0
@@ -106,6 +107,7 @@ func _add(sp: String, p: Vector2, rng: RandomNumberGenerator, herd: String) -> R
 	var a := RojanAnimal.new()
 	a.setup(sp, Vector3(p.x, terrain.height(p.x, p.y), p.y), rng.randi(), herd)
 	add_child(a)
+	a.set_meta(&"index", animals.size())
 	a.taken.connect(_on_taken)
 	animals.append(a)
 	return a
@@ -230,6 +232,21 @@ func hand_in() -> int:
 func _on_taken(a: RojanAnimal, _by: Node3D) -> void:
 	carried[a.species] = int(carried.get(a.species, 0)) + 1
 	animals.erase(a)
+	if a.has_meta(&"index"):   # not one of the map's own: nothing to remember
+		taken.append(int(a.get_meta(&"index")))
+	tally_changed.emit()
+
+
+## Takes up a save on a freshly built map: the animals already taken are
+## gone, and the bag and the lodge hold what they held.
+func restore(p_carried: Dictionary, p_delivered: Dictionary, gone: Array) -> void:
+	carried = p_carried.duplicate()
+	delivered = p_delivered.duplicate()
+	for a: RojanAnimal in animals.duplicate():
+		if gone.has(int(a.get_meta(&"index", -1))):
+			animals.erase(a)
+			taken.append(int(a.get_meta(&"index")))
+			a.queue_free()
 	tally_changed.emit()
 
 

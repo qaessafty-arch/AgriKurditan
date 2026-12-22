@@ -390,6 +390,7 @@ func _apply(c: Vector2i, mode: String, data: Dictionary) -> void:
 			if near and kind != "bush":
 				if body == null:
 					body = StaticBody3D.new()
+					body.set_meta(&"struck", "wood")   # GunImpact
 				# a shape owner a trunk on the one body and shared cylinders,
 				# no node a trunk: a node and a shape each took 0.1 s for a
 				# forest cell
