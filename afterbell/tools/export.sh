@@ -34,9 +34,18 @@ C
 	PRE="LD_PRELOAD=$TMP/n.so"
 fi
 mkdir -p "$(dirname "$OUT")"
+# shaders are baked for the renderer the exporter runs on: Windows starts in
+# the advanced mode (F37), phones in the standard one
+METHOD=mobile
+case "$PRESET" in Windows*) METHOD=forward_plus ;; esac
 timeout "${EXPORT_TIMEOUT:-540}" xvfb-run -a -s "-screen 0 640x360x24" env $PRE \
-	godot --rendering-method mobile --rendering-driver vulkan --path "$GAME" \
+	godot --rendering-method "$METHOD" --rendering-driver vulkan --path "$GAME" \
 	--export-release "$PRESET" "$OUT" > "$OUT.log" 2>&1
-N=$(find "$GAME/.godot/exported" -path '*shader_baker*' -path '*SceneForwardMobile*' -type f | wc -l)
+N=$(find "$GAME/.godot/exported" -path '*shader_baker*' -path '*SceneForward*' -type f | wc -l)
 echo "exported $OUT, $N material shaders ready made"
 [ "$N" -ge 20 ] || { echo "too few: the materials were not baked" >&2; exit 1; }
+# a way back for a PC on which the advanced mode does not start at all
+case "$PRESET" in Windows*)
+	printf '@echo off\r\nstart "" "%%~dp0%s" --rendering-method mobile\r\n' "$(basename "$OUT")" \
+		> "$(dirname "$OUT")/Start with standard graphics.bat" ;;
+esac

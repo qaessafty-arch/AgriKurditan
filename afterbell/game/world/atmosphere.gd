@@ -1,7 +1,7 @@
 class_name Atmosphere
 extends RefCounted
 ## Lighting and environment presets for each reality. Mobile-safe: one
-## shadowed directional light, glow, distance fog; no SSAO/SSR/GI.
+## shadowed directional light, glow, distance fog. Contact shading only in Windows' advanced mode.
 
 static func environment(dimension: StringName) -> Environment:
 	var e := Environment.new()
@@ -21,6 +21,7 @@ static func environment(dimension: StringName) -> Environment:
 	e.glow_bloom = 0.04
 	e.glow_hdr_threshold = 1.1
 	e.fog_enabled = true
+	AdvancedGraphics.dress(e, Settings.get_value("graphics/quality"))
 	e.fog_mode = Environment.FOG_MODE_DEPTH
 	if dimension == &"veil":
 		sm.set_shader_parameter("zenith", Color(0.05, 0.02, 0.12))

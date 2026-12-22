@@ -16,7 +16,7 @@ const PRESETS := {
 	"android_low": {"graphics/quality": "low", "graphics/resolution_scale": 0.7, "graphics/fps_cap": 30},
 	"android_mid": {"graphics/quality": "medium", "graphics/resolution_scale": 0.8, "graphics/fps_cap": 60},
 	"android_high": {"graphics/quality": "high", "graphics/resolution_scale": 0.9, "graphics/fps_cap": 60},
-	"pc_low": {"graphics/quality": "low", "graphics/resolution_scale": 1.0, "graphics/fps_cap": 60},
+	"pc_low": {"graphics/quality": "low", "graphics/mode": "standard", "graphics/resolution_scale": 1.0, "graphics/fps_cap": 60},
 	"pc_mid": {"graphics/quality": "medium", "graphics/resolution_scale": 1.0, "graphics/fps_cap": 60},
 	"pc_high": {"graphics/quality": "high", "graphics/resolution_scale": 1.0, "graphics/fps_cap": 60},
 	"pc_ultra": {"graphics/quality": "ultra", "graphics/resolution_scale": 1.0, "graphics/fps_cap": 60},

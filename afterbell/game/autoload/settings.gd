@@ -27,6 +27,8 @@ const SCHEMA := {
 	"controls/camera_distance": [1.0, 0.7, 1.4],
 	"controls/haptics": [true],
 	"graphics/quality": ["medium", ["low", "medium", "high", "ultra"]],
+	# Windows only (AdvancedGraphics); takes effect at the next start
+	"graphics/mode": ["advanced", ["advanced", "standard"]],
 	"graphics/resolution_scale": [0.8, 0.5, 1.0],
 	"graphics/fps_cap": [60, [30, 60, 120]],
 	"graphics/chapter_styles": [false],
@@ -125,6 +127,8 @@ func save_settings() -> void:
 	var err := cfg.save(path)
 	if err != OK:
 		push_warning("Could not save settings (%s)" % error_string(err))
+	if AdvancedGraphics.can_choose():
+		AdvancedGraphics.remember(get_value("graphics/mode"))
 
 
 func load_settings() -> void:

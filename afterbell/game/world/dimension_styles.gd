@@ -215,6 +215,7 @@ static func environment(dim: StringName) -> Environment:
 	e.glow_bloom = 0.05
 	e.glow_hdr_threshold = 1.0
 	e.fog_enabled = true
+	AdvancedGraphics.dress(e, Settings.get_value("graphics/quality"))
 	e.fog_mode = Environment.FOG_MODE_DEPTH
 	e.fog_light_color = Color(s.fog)
 	e.fog_density = s.fog_density

@@ -536,6 +536,7 @@ func _make_sky() -> void:
 	get_viewport().mesh_lod_threshold = Settings.phone_value(3.0 * maxf(wide, 1.0) / 1600.0, 1.0)
 	_sun.shadow_normal_bias = 1.2
 	add_child(_sun)
+	AdvancedGraphics.dress(_env, Settings.get_value("graphics/quality"))
 
 
 ## Coming into a village or hamlet: its name, whose tradition it keeps and
