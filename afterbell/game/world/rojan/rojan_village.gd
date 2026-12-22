@@ -108,6 +108,7 @@ func houses(count: int, wide: Vector2, deep: Vector2, high: Vector2, life: float
 				s._house_life(hs, w, d)
 			edge = maxf(edge, r + d * 0.5)
 			made += 1
+			await LoadPacer.breathe()
 
 
 ## How far to turn on when a house from angle a (half-width `half`) would

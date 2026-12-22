@@ -44,6 +44,7 @@ func build(t: RojanTerrain) -> void:
 	RojanSoldier.terrain = t
 	for id: String in SQUADS:
 		_place_squads(id)
+		await LoadPacer.breathe()
 
 
 func _place_squads(id: String) -> void:

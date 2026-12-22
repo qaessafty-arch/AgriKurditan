@@ -87,27 +87,40 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	terrain = t
 	forces = f
 	_rng.seed = hash("rojan_settlements")
-	_village()
+	await _village()
+	await LoadPacer.look()
 	_base()
+	await LoadPacer.breathe()
 	_checkpoint("valley_checkpoint")
+	await LoadPacer.breathe()
 	_outpost("militia_outpost", 2)
 	_outpost("high_pass", 1)
 	_ridge()
+	await LoadPacer.breathe()
 	_stronghold()
+	await LoadPacer.look()
 	_lodge()
+	await LoadPacer.breathe()
 	_wild()
+	await LoadPacer.breathe()
 	_power_line()
+	await LoadPacer.breathe()
 	for id in HAMLET_IDS:
-		_hamlet(id)
-	_citadel()
+		await _hamlet(id)
+		await LoadPacer.breathe()
+	await _citadel()
+	await LoadPacer.breathe()
 	_landings()
+	await LoadPacer.breathe()
 	# camps last: they keep clear of every building and post before them
 	RojanCamp.base(self)
 	RojanCamp.post(self, "militia_outpost", 3, RojanForces.FRONT)
 	RojanCamp.post(self, "high_pass", 2, RojanForces.FRONT)
 	RojanCamp.post(self, "valley_checkpoint", 2, RojanTerrain.PLACES.militia_outpost.at)
 	RojanDaily.market(self)
+	await LoadPacer.breathe()
 	add_child(RojanEdges.build(terrain, buildings))
+	await LoadPacer.breathe()
 	RojanLite.patch_props(self, props)
 
 
@@ -219,6 +232,7 @@ func _citadel() -> void:
 		if _rng.randf() < 0.6:
 			_house_life(h, w, d)
 		n += 1
+		await LoadPacer.breathe()
 	_lay_paths(id, c, 3.0, first)
 	# the road down: stones from the gate to the edge of the village square
 	var gate3: Vector3 = ct.transform * (ct.get_meta("gate") as Vector3)
@@ -358,7 +372,7 @@ func _village() -> void:
 	clear.append([c, 11.0])
 	var v := RojanVillage.new(self, c, 11.0)
 	v.lane_to(RojanTerrain.PLACES.hill_citadel.at)
-	v.houses(26, Vector2(5.0, 8.5), Vector2(4.5, 7.0), Vector2(2.8, 3.4), 1.0)
+	await v.houses(26, Vector2(5.0, 8.5), Vector2(4.5, 7.0), Vector2(2.8, 3.4), 1.0)
 	# a few fallen houses at the edge of the village
 	var n := 0
 	for attempt in 60:
@@ -368,8 +382,11 @@ func _village() -> void:
 		if is_free(p, 4.0) and _slope(p) < 0.3 and v.off_lane(p) > 7.0 and RojanTrails.distance(p) > 6.0:
 			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 7.0), _rng.randf_range(4.0, 6.0), 3.0)
 			n += 1
+	await LoadPacer.breathe()
 	v.surround(6, id)
+	await LoadPacer.breathe()
 	_lay_paths(id, c, 11.0, first)
+	await LoadPacer.breathe()
 	_people(id, v, first, 12)
 
 
@@ -388,7 +405,7 @@ func _hamlet(id: String) -> void:
 	v.style = RojanRegions.style(id).duplicate()
 	if v.style.has("rug"):
 		v.style.rug_key = RojanHouse.rug(id, v.style.rug)
-	v.houses(HAMLET_HOUSES, Vector2(4.5, 7.0), Vector2(4.0, 6.0), Vector2(2.8, 3.2), 0.6)
+	await v.houses(HAMLET_HOUSES, Vector2(4.5, 7.0), Vector2(4.0, 6.0), Vector2(2.8, 3.2), 0.6)
 	for attempt in 40:
 		if _rng.randf() < 0.5:
 			break
@@ -396,8 +413,11 @@ func _hamlet(id: String) -> void:
 		if is_free(p, 4.0) and _slope(p) < 0.3 and v.off_lane(p) > 7.0 and RojanTrails.distance(p) > 6.0:
 			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 6.5), _rng.randf_range(4.0, 5.5), 3.0, "hall", v.style)
 			break
+	await LoadPacer.breathe()
 	v.surround(3, id)
+	await LoadPacer.breathe()
 	_lay_paths(id, c, 8.0, first)
+	await LoadPacer.breathe()
 	_people(id, v, first, 7)
 
 

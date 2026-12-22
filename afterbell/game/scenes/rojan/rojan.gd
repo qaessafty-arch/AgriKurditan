@@ -17,6 +17,9 @@ extends Node3D
 ##
 ## The old mythology game is untouched and stays its own mode.
 
+## How far the loading bar is once each part stands.
+const STEPS := {"terrain": 0.3, "forces": 0.35, "settlements": 0.8, "river": 0.81, "scatter": 0.86,
+	"grass": 0.87, "trees": 0.93, "base": 0.94, "wildlife": 0.97}
 const SCENE_PATH := "res://scenes/rojan/rojan.tscn"
 const TEX := "res://assets/rojan/textures/%s/%s_%s_1k.jpg"
 ## shader layer -> Poly Haven texture
@@ -94,19 +97,26 @@ var community := ""          ## the civilian place we are in, if any
 ## How long each step of building the map took, in ms (S7, B9): read by
 ## tests and `tools/screenshot.sh --perf`; nothing acts on it.
 var load_ms := {}
+var _look: Camera3D           ## only while loading
+var building := false         ## true until the whole map stands (SceneLoader waits)
+var progress := 0.0           ## how much of it does, 0..1
 var _lap_at := 0
 
 
 func _ready() -> void:
+	building = true
+	if LoadPacer.on:
+		# nothing moves on a half-built map
+		process_mode = Node.PROCESS_MODE_DISABLED
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
-	RojanPreload.start(RojanSettlements.PRELOAD + RojanScatter.all_paths()
+	RojanPreload.start(FieldClothes.files() + RojanSettlements.PRELOAD + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + [RojanWildlife.EAGLE])
-	FieldClothes.prewarm(["peshmerga", "militia", "villager"])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
 	terrain = RojanTerrain.new()
 	_make_sky()
+	await LoadPacer.breathe()
 
 	my_side = Net.side_of(Net.my_id()) if Net.active() else "peshmerga"
 	var start := terrain.place_point(home())
@@ -121,43 +131,52 @@ func _ready() -> void:
 	_terrain_mat = terrain_material(terrain)
 	chunks = RojanChunks.new().setup(terrain, _terrain_mat)
 	add_child(chunks)
-	chunks.build_all_now(start)
-	_lap("terrain")
+	if LoadPacer.on:
+		_lookout(start)
+		chunks.ask_for_all(start)
+	await chunks.build_all_now(start)
+	await _step("terrain")
 
+	if LoadPacer.on:
+		await RojanPreload.ready(FieldClothes.files())   # never stand waiting for a file
+	await FieldClothes.prewarm(["peshmerga", "militia", "villager"])
 	forces = RojanForces.new()
 	forces.name = "Forces"
 	add_child(forces)
-	forces.build(terrain)
-	_lap("forces")
+	await forces.build(terrain)
+	await _step("forces")
 
+	if LoadPacer.on:
+		await RojanPreload.ready()
+	_lap("models")
 	settlements = RojanSettlements.new()
 	settlements.name = "Settlements"
 	add_child(settlements)
-	settlements.build(terrain, forces)
-	_lap("settlements")
+	await settlements.build(terrain, forces)
+	await _step("settlements")
 
 	river = RojanRiver.new()
 	river.name = "River"
 	add_child(river)
 	river.build(terrain)
-	_lap("river")
+	await _step("river")
 
 	scatter = RojanScatter.new().setup(terrain)
 	scatter.keep_clear = settlements.clear
 	add_child(scatter)
-	scatter.build_all_now(start)
-	_lap("scatter")
+	await scatter.build_all_now(start)
+	await _step("scatter")
 
 	grass = RojanGrass.new().setup(terrain)
 	grass.keep_clear = settlements.clear
 	add_child(grass)
-	grass.build_all_now(start)
-	_lap("grass")
+	await grass.build_all_now(start)
+	await _step("grass")
 	trees = RojanTrees.new().setup(terrain)
 	trees.keep_clear = settlements.clear
 	add_child(trees)
-	trees.build_all_now(start)
-	_lap("trees")
+	await trees.build_all_now(start)
+	await _step("trees")
 	ambience = RojanAmbience.new().setup(terrain, trees)
 	ambience.name = "Ambience"
 	add_child(ambience)
@@ -167,13 +186,13 @@ func _ready() -> void:
 	base_props.name = "BaseProps"
 	add_child(base_props)
 	_dress_base()
-	_lap("base")
+	await _step("base")
 
 	wildlife = RojanWildlife.new()
 	wildlife.name = "Wildlife"
 	add_child(wildlife)
-	wildlife.build(terrain)
-	_lap("wildlife")
+	await wildlife.build(terrain)
+	await _step("wildlife")
 
 	player = Player.new()
 	player.name = "Player"
@@ -273,6 +292,35 @@ func _ready() -> void:
 		add_child(net)
 	RojanPreload.finish()
 	_lap("player_hud_net")
+	if _look:
+		LoadPacer.unwatch()
+		_look.queue_free()
+		rig.camera.make_current()
+	progress = 1.0
+	building = false
+	process_mode = Node.PROCESS_MODE_INHERIT
+
+
+## A camera behind the loading screen while the map goes up. The graphics
+## driver prepares each new material when it is first drawn; seen only at
+## the end, they all came at once and held the game for seconds (B19).
+func _lookout(at: Vector3) -> void:
+	_look = Camera3D.new()
+	_look.name = "Lookout"
+	_look.far = CAMERA_FAR
+	add_child(_look)
+	_look.position = at + Vector3(0, 6, 40)
+	_look.make_current()
+	LoadPacer.watch()
+
+
+## A part of the map is done: its time, how far the loading bar is, and a
+## frame back to the game when one is due.
+func _step(step: String) -> void:
+	_lap(step)
+	progress = STEPS.get(step, progress)
+	await LoadPacer.look()
+	_lap_at = Time.get_ticks_usec()
 
 
 ## Records the time since the last lap under `step` (load_ms).
@@ -298,6 +346,8 @@ func _exit_tree() -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_viewport().mesh_lod_threshold = 1.0
+	if building:
+		LoadPacer.unwatch()   # left while loading
 	if Reactions.surface_source == self:
 		Reactions.surface_source = null
 	if Events.pause_requested.is_connected(_toggle_pause):

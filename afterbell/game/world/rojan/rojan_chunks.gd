@@ -68,10 +68,31 @@ static func step_for(ring: int) -> float:
 	return 32.0
 
 
+## Starts working out every chunk round `at` on the worker threads.
+func ask_for_all(at: Vector3) -> void:
+	_focus_key = key_of(at)
+	_request_changes()
+
+
 ## Builds every chunk around `at` now, on this thread (the first frame,
 ## and tests): the ground is there before anything stands on it.
 func build_all_now(at: Vector3) -> void:
 	_focus_key = key_of(at)
+	if LoadPacer.on:
+		# behind the loading screen: worked out on every core
+		ask_for_all(at)
+		while not _pending.is_empty():
+			for k: Vector2i in _pending.keys():
+				var job: Dictionary = _pending[k]
+				if WorkerThreadPool.is_task_completed(job.task):
+					WorkerThreadPool.wait_for_task_completion(job.task)
+					_pending.erase(k)
+					_apply(k, job.step, job.result)
+					await LoadPacer.breathe()
+			if not _pending.is_empty():
+				await LoadPacer.rest()
+		_rebuild_ground()
+		return
 	for x in COUNT:
 		for z in COUNT:
 			var k := Vector2i(x, z)
@@ -217,7 +238,7 @@ func _apply(k: Vector2i, step: float, res: Array) -> void:
 		mi.name = "Chunk_%d_%d" % [k.x, k.y]
 		mi.material_override = material
 		add_child(mi)
-		c = {"mesh": mi, "step": 0.0, "heights": PackedFloat32Array()}
+		c = {"mesh": mi, "step": 0.0, "heights": PackedFloat32Array(), "far": []}
 		chunks[k] = c
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, res[0])
@@ -225,6 +246,7 @@ func _apply(k: Vector2i, step: float, res: Array) -> void:
 	(c.mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if step <= 8.0 and not Settings.phone_value(true, false) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	c.step = step
 	c.heights = res[1]   # empty unless near
+	c.far = res[0] if step >= JOIN_FROM else []   # for joining (_join)
 	_join(k / 2)
 	chunk_ready.emit(k, step)
 
@@ -245,12 +267,12 @@ func _join(b: Vector2i) -> void:
 		far = far and step >= JOIN_FROM and is_equal_approx(float(c.step), step)
 	var made: Dictionary = blocks.get_or_add(b, {})
 	if far and not made.has(step):
-		var st := SurfaceTool.new()
-		for mi in four:
-			st.append_from(mi.mesh, 0, Transform3D.IDENTITY)
+		var g := MeshGather.new()
+		for d: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+			g.add(chunks[b * 2 + d].far, Transform3D.IDENTITY)
 		var one := MeshInstance3D.new()
 		one.name = "Block_%d_%d_%d" % [b.x, b.y, int(step)]
-		one.mesh = st.commit()
+		one.mesh = g.plain()
 		one.material_override = material
 		one.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(one)

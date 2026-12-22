@@ -274,6 +274,7 @@ func build_all_now(at: Vector3, now_reach := 300.0) -> void:
 	_refresh(at)
 	while not _queue.is_empty() and _cell_distance(_queue[0], at) <= now_reach:
 		_build(_queue.pop_front())
+		await LoadPacer.breathe()
 
 
 func _cell_distance(c: Vector2i, p: Vector3) -> float:
