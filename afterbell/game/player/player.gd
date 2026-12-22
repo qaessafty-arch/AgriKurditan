@@ -168,7 +168,7 @@ func _ready() -> void:
 	animator = PlayerAnimator.new()
 	animator.name = "Animator"
 	add_child(animator)
-	animator.setup(model)
+	animator.setup(model, true)
 	blink = Blink.new()
 	blink.name = "Blink"
 	add_child(blink)
@@ -705,6 +705,12 @@ func _physics_process(delta: float) -> void:
 			speed *= Storm.wind_factor(wish, Foliage.wind(), Foliage.wind_dir())   # leaning into a storm
 		if crouching:
 			speed = minf(speed, CROUCH_SPEED)
+	# the rifle up and moving away from where it points: back off, facing it
+	var aim := firearm.aiming_along() if wish.length() > 0.05 else Vector3.ZERO
+	var backing := aim != Vector3.ZERO and bool(Footwork.legs(wish, aim).back)
+	if backing:
+		speed = minf(speed, Footwork.BACK_SPEED)
+	animator.backwards = backing and on_floor
 	if on_floor:
 		_footing_t -= delta
 		if _footing_t <= 0.0:
@@ -726,7 +732,7 @@ func _physics_process(delta: float) -> void:
 		if wish.length() > 0.05 and hold_mode != "drag":   # dragging: face the load
 			# Turn about the up axis (slerp errors on nearly opposite or
 			# slightly non-unit vectors and spams the log).
-			var ang := Vector3(facing.x, 0.0, facing.z).signed_angle_to(Vector3(wish.x, 0.0, wish.z), Vector3.UP)
+			var ang := Vector3(facing.x, 0.0, facing.z).signed_angle_to(Vector3(wish.x, 0.0, wish.z) * (-1.0 if backing else 1.0), Vector3.UP)
 			facing = Vector3(facing.x, 0.0, facing.z).rotated(Vector3.UP, ang * clampf(TURN_SPEED * delta, 0.0, 1.0)).normalized()
 	velocity.x = hv.x
 	velocity.z = hv.z
@@ -754,7 +760,7 @@ func _physics_process(delta: float) -> void:
 
 	if is_on_floor() and not _was_on_floor:
 		landed.emit(-_air_peak_speed)
-		animator.on_land(-_air_peak_speed)
+		animator.on_land(-_air_peak_speed, Vector2(velocity.x, velocity.z).length())
 		_land_weight(-_air_peak_speed)
 		_air_peak_speed = 0.0
 	_was_on_floor = is_on_floor()

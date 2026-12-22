@@ -665,10 +665,7 @@ func _puppet_step(delta: float) -> void:
 	facing = Vector3(sin(_net_yaw), 0.0, cos(_net_yaw))
 	var v := (global_position - before) / maxf(delta, 0.001)
 	velocity = Vector3(v.x, 0.0, v.z)
-	if model:
-		model.rotation.y = lerp_angle(model.rotation.y, _net_yaw, clampf(delta * 10.0, 0.0, 1.0))
-	if animator:
-		animator.update_locomotion(velocity.length(), true, 0.0)
+	_step_legs(velocity, delta)
 	tactics.update(delta)
 	_pose(delta)
 	_update_glint()
@@ -724,10 +721,18 @@ func _move(want: Vector3, delta: float) -> void:
 	velocity = _hv
 	if _hv.length() > 0.2 and state != State.FIGHT:
 		_turn_to(_hv, delta, 6.0)
+	_step_legs(_hv, delta)
+
+
+## The legs follow the movement while the chest aims (Footwork), so a
+## sidestep is a step and not a slide.
+func _step_legs(v: Vector3, delta: float) -> void:
+	var l := Footwork.legs(v, facing)
 	if model:
-		model.rotation.y = atan2(facing.x, facing.z)
+		model.rotation.y = lerp_angle(model.rotation.y, l.yaw, clampf(delta * 9.0, 0.0, 1.0))
 	if animator:
-		animator.update_locomotion(_hv.length(), true, 0.0)
+		animator.backwards = l.back
+		animator.update_locomotion(Vector2(v.x, v.z).length(), true, 0.0)
 
 
 func _set_crouch(on: bool) -> void:

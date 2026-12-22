@@ -114,6 +114,18 @@ func current_spread() -> float:
 	return (base + (gun.kick * 0.25 if scoped else gun.kick)) * stance()
 
 
+## Where the rifle points along the ground while it is up; ZERO when it is
+## not. The player backs away from it rather than turning round (Footwork).
+func aiming_along() -> Vector3:
+	if not gun_first or not (_shown > 0.0 or scoped):
+		return Vector3.ZERO
+	var cam := player.get_viewport().get_camera_3d()
+	if cam == null:
+		return Vector3.ZERO
+	var d := -cam.global_basis.z
+	return Vector3(d.x, 0.0, d.z).normalized()
+
+
 func stance() -> float:
 	if not gun_first or scoped:
 		return 1.0
@@ -301,7 +313,7 @@ func _hold_rifle(delta: float) -> void:
 	var hold := RojanKit.hold_of(player.model)
 	if hold == null:
 		return
-	hold.held = not player.stats.is_down() and not player.animator.is_action_playing() and player.hold_mode == "" \
+	hold.held = not player.stats.is_down() and player.animator.hands_free() and player.hold_mode == "" \
 			and not player.mount_rider.riding() and not player.traversal.busy() and player.vehicle == null
 	hold.raised = _shown > 0.0 or scoped
 	hold.reloading = clampf(1.0 - gun.reloading / float(gun.def().reload), 0.01, 1.0) if gun.reloading > 0.0 else 0.0

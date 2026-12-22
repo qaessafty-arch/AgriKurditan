@@ -2,7 +2,8 @@ class_name PlayerAnimator
 extends Node
 ## Animation state machine built on AnimationTree:
 ##
-##   locomotion (BlendSpace1D: Idle - Walk - Jog - Sprint by ground speed)
+##   locomotion (BlendSpace1D: Idle - Walk - Jog - Sprint by ground speed;
+##     two of them, so a change of mode, such as crouching, cross-fades)
 ##     -> air (Transition: grounded / falling loop)
 ##     -> upper (OneShot, filtered to spine+arms+head: casting while moving)
 ##     -> action (OneShot, full body: roll, land, interact, jump start)
@@ -25,7 +26,8 @@ var foot_lock: FootLock
 var plant_feet := false
 
 
-func setup(m: CharacterModel) -> void:
+## `plant`: give the feet a FootLock (the detailed hero always has one).
+func setup(m: CharacterModel, plant := false) -> void:
 	model = m
 	tree = AnimationTree.new()
 	tree.name = "AnimationTree"
@@ -33,18 +35,26 @@ func setup(m: CharacterModel) -> void:
 	tree.add_animation_library(&"", m.anim_library())
 	var root := AnimationNodeBlendTree.new()
 
-	var loco := AnimationNodeBlendSpace1D.new()
-	loco.min_space = 0.0
-	loco.max_space = 8.0
-	loco.sync = true
-	for p in [[&"Idle", 0.0], [&"Walk", 1.8], [&"Jog_Fwd", 4.6], [&"Sprint", 7.2]]:
-		var a := AnimationNodeAnimation.new()
-		a.animation = p[0]
-		loco.add_blend_point(a, p[1], -1, p[0])
-	root.add_node(&"loco", loco, Vector2(0, 0))
+	for id: StringName in LOCO:
+		var loco := AnimationNodeBlendSpace1D.new()
+		loco.min_space = 0.0
+		loco.max_space = 8.0
+		loco.sync = true
+		for p in [[&"Idle", 0.0], [&"Walk", 1.8], [&"Jog_Fwd", 4.6], [&"Sprint", 7.2]]:
+			var a := AnimationNodeAnimation.new()
+			a.animation = p[0]
+			loco.add_blend_point(a, p[1], -1, p[0])
+		root.add_node(id, loco, Vector2(-200, 100 * LOCO.find(id)))
+	var gait := AnimationNodeTransition.new()
+	gait.add_input("a")
+	gait.add_input("b")
+	gait.xfade_time = MODE_FADE
+	root.add_node(&"gait", gait, Vector2(0, 0))
+	root.connect_node(&"gait", 0, LOCO[0])
+	root.connect_node(&"gait", 1, LOCO[1])
 	var loco_speed := AnimationNodeTimeScale.new()
 	root.add_node(&"loco_speed", loco_speed, Vector2(200, 0))
-	root.connect_node(&"loco_speed", 0, &"loco")
+	root.connect_node(&"loco_speed", 0, &"gait")
 
 	var fall := AnimationNodeAnimation.new()
 	fall.animation = &"Jump"
@@ -107,7 +117,7 @@ func setup(m: CharacterModel) -> void:
 
 	tree.tree_root = root
 	tree.active = true
-	if m.hero:
+	if m.hero or plant:
 		foot_lock = FootLock.new()
 		foot_lock.name = "FootLock"
 		m.skeleton.add_child(foot_lock)
@@ -116,6 +126,7 @@ func setup(m: CharacterModel) -> void:
 	# request; without this, anything that starts on the ground and never
 	# leaves it (villagers) stays in its bind pose.
 	tree.set("parameters/air/transition_request", "ground")
+	tree.set("parameters/gait/transition_request", "a")
 	tree.set("parameters/life/transition_request", "alive")
 
 
@@ -124,7 +135,7 @@ func setup(m: CharacterModel) -> void:
 func set_idle(anim: StringName) -> void:
 	if tree == null:
 		return
-	var loco := (tree.tree_root as AnimationNodeBlendTree).get_node(&"loco") as AnimationNodeBlendSpace1D
+	var loco := (tree.tree_root as AnimationNodeBlendTree).get_node(LOCO[_side]) as AnimationNodeBlendSpace1D
 	var a := loco.get_blend_point_node(0) as AnimationNodeAnimation
 	if a.animation != anim:
 		a.animation = anim
@@ -141,17 +152,27 @@ const MODE_CLIPS := {
 	# low walk (Player.CROUCH_SPEED 1.6 sits near the second point)
 	"crouch": [&"Crouch_Idle", &"Crouch_Fwd", &"Crouch_Fwd", &"Crouch_Fwd"],
 }
+## The two locomotion spaces; the one not showing takes the next mode's
+## clips and is faded to, so nobody snaps into a crouch.
+const LOCO: Array[StringName] = [&"loco", &"loco_b"]
+const MODE_FADE := 0.2
 var mode := "ground"
+## The stride is played backwards (Footwork): the body moves away from
+## where it faces.
+var backwards := false
+var _side := 0
 
 
 func set_mode(m: String) -> void:
 	if tree == null or m == mode or not MODE_CLIPS.has(m):
 		return
 	mode = m
-	var loco := (tree.tree_root as AnimationNodeBlendTree).get_node(&"loco") as AnimationNodeBlendSpace1D
+	_side = 1 - _side
+	var loco := (tree.tree_root as AnimationNodeBlendTree).get_node(LOCO[_side]) as AnimationNodeBlendSpace1D
 	var clips: Array = MODE_CLIPS[m]
 	for i in mini(clips.size(), loco.get_blend_point_count()):
 		(loco.get_blend_point_node(i) as AnimationNodeAnimation).animation = clips[i]
+	tree.set("parameters/gait/transition_request", "b" if _side == 1 else "a")
 
 
 ## Ground speed (m/s) each clip covers at normal playback, measured from
@@ -166,6 +187,10 @@ const HERO_CLIP_SPEED := [[0.0, 0.0], [1.8, 1.07], [4.6, 5.74], [7.2, 8.67], [8.
 ## A walk played much faster than this reads as scurrying; below walking
 ## pace a little slide is kept instead.
 const MAX_RATE := 1.6
+## Crouch_Fwd covers 0.78 m/s at its own pace (measured the same way; it is
+## a slow, two-second creep), so the crouch walk plays about twice as fast.
+const CROUCH_CLIP_SPEED := 0.78
+const CROUCH_MAX_RATE := 2.1
 ## Off only in tests, to measure the slide without the fitted rate.
 static var stride_fit := true
 
@@ -189,18 +214,18 @@ static func stride_rate(speed: float, clips: Array = CLIP_SPEED) -> float:
 func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> void:
 	if tree == null:
 		return
-	tree.set("parameters/loco/blend_position", speed)
+	for id in LOCO:
+		tree.set("parameters/%s/blend_position" % id, speed)
 	var clips: Array = HERO_CLIP_SPEED if model and model.hero else CLIP_SPEED
 	var rate := stride_rate(speed, clips) if stride_fit else 1.0
 	if mode == "crouch":
-		# Crouch_Fwd's stride is not measured: play it at its own pace at
-		# the crouch speed, slower when the stick is only half pushed.
-		rate = clampf(speed / 1.6, 0.6, 1.3) if speed > 0.15 else 1.0
-	tree.set("parameters/loco_speed/scale", rate)
+		rate = clampf(speed / CROUCH_CLIP_SPEED, 0.6, CROUCH_MAX_RATE) if speed > 0.15 and stride_fit else 1.0
+	tree.set("parameters/loco_speed/scale", -rate if backwards and speed > 0.15 else rate)
 	if foot_lock:
 		foot_lock.planting = plant_feet and stride_fit and grounded and speed > 0.3 \
-				and mode == "ground" and not is_action_playing() and not is_dead()
+				and mode in ["ground", "crouch"] and not is_action_playing() and not is_dead()
 	plant_feet = false
+	backwards = false
 	var want_air := not grounded and vertical_speed < -1.0
 	if not grounded and vertical_speed > 0.0:
 		want_air = true
@@ -256,6 +281,16 @@ func on_jump() -> void:
 	play_action(&"Jump_Start", 2.2)
 
 
-func on_land(fall_speed: float) -> void:
+## A real drop is taken by the knees whatever the legs were doing. From a
+## hop, standing, the knees give a little; on the move the run is picked up
+## at once (the full-body clip would drag the feet over the ground).
+func on_land(fall_speed: float, ground_speed := 99.0) -> void:
 	if fall_speed > 9.0:
 		play_action(&"Jump_Land", 1.6)
+	elif fall_speed > 3.0 and ground_speed < 1.0:
+		play_action(&"Jump_Land", 2.4)
+
+
+## Jumping and landing leave the hands free to keep hold of a rifle.
+func hands_free() -> bool:
+	return not is_action_playing() or current_action in [&"Jump_Start", &"Jump_Land"]

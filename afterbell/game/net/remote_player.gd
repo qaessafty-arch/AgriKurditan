@@ -168,7 +168,8 @@ func _process(delta: float) -> void:
 	if not _placed:
 		return
 	var k := 1.0 - exp(-FOLLOW * delta)
-	global_position = global_position.lerp(_to, k)
+	var step := (_to - global_position) * k
+	global_position += step
 	rotation.y = lerp_angle(rotation.y, _yaw, k)
 	if ride_phase != "":
 		# in their saddle: seated on the puppet, tilted with it
@@ -179,10 +180,12 @@ func _process(delta: float) -> void:
 		_last = global_position
 		return
 	if animator:
+		# a friend backing away from their aim walks backwards here too
+		animator.backwards = _speed > 0.3 and bool(Footwork.legs(step / maxf(delta, 0.001), Vector3(sin(rotation.y), 0.0, cos(rotation.y))).back)
 		animator.update_locomotion(_speed, _grounded, _vy)
 	if hold:
 		_aiming = maxf(0.0, _aiming - delta)
-		hold.held = health > 0.0 and not animator.is_action_playing()
+		hold.held = health > 0.0 and animator.hands_free()
 		hold.raised = _aiming > 0.0
 		hold.aim_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y))
 	_footfalls()
