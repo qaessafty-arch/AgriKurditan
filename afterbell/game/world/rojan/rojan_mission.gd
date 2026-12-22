@@ -147,8 +147,10 @@ func say(lines: Array) -> Array[String]:
 	rojan.player.input_enabled = false
 	rojan.hud.release_all()
 	rojan.free_mouse(true)
+	rojan.hud.set_cinematic(true)   # only the words while people talk
 	rojan.hud.dialogue.play(lines)
 	await rojan.hud.dialogue.finished
+	rojan.hud.set_cinematic(false)
 	talking = false
 	rojan.free_mouse(false)
 	rojan.player.input_enabled = not rojan.is_down()

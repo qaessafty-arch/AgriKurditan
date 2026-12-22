@@ -116,8 +116,8 @@ func test_a_save_is_read_back_and_a_bad_one_refused() -> void:
 
 
 func test_the_marker_and_distance_read_well() -> void:
-	assert_eq(Rojan.distance_text(1432.0), "1.4 km")
-	assert_eq(Rojan.distance_text(238.0), "240 m")
+	assert_eq(Rojan.distance_text(1432.0), "1.4\u00a0km", "kept on one line")
+	assert_eq(Rojan.distance_text(238.0), "240\u00a0m")
 
 
 # --- played ------------------------------------------------------------------
@@ -267,3 +267,17 @@ func test_a_car_left_behind_stays_on_the_ground() -> void:
 	await physics_frames(120)
 	assert_false(rj.car.freeze, "back beside it, it can drive")
 	assert_near(rj.car.global_position.y, c.y, 1.0, "and stands on the ground")
+
+
+func test_only_the_words_show_while_people_talk() -> void:
+	await _load()
+	var hud := rj.hud
+	assert_true(hud.btn_shoot.visible and hud.vitals.visible)
+	rj.mission.say([{"who": "Village elder", "text": "Welcome."}])
+	await frames(2)
+	assert_true(hud.dialogue.is_open())
+	hud._layout()   # a fight nearby or a turned phone lays the HUD out again
+	assert_false(hud.btn_shoot.visible or hud.toast_label.visible or hud.vitals.visible, "nothing over the words")
+	await _read()
+	await frames(2)
+	assert_true(hud.btn_shoot.visible and hud.vitals.visible, "and it all comes back")

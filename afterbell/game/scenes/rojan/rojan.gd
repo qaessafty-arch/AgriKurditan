@@ -559,7 +559,7 @@ func _update_objective() -> void:
 	if mission and mission.objective() != "":
 		var to := mission.target()
 		var far := to.distance_to(Vector2(player.global_position.x, player.global_position.z))
-		lines.push_front("%s (%s)" % [mission.objective(), distance_text(far)])
+		lines.push_front(mission.objective() + ("" if far < 15.0 else " (%s)" % distance_text(far)))
 	minimap.marker = mission.target() if mission else Vector2.INF
 	var text := "\n".join(lines)
 	if hud.objective_label.text != text:
@@ -568,7 +568,7 @@ func _update_objective() -> void:
 
 ## Metres near by, kilometres far off, in steps that do not flicker.
 static func distance_text(m: float) -> String:
-	return "%.1f km" % (m / 1000.0) if m >= 950.0 else "%d m" % (roundi(m / 10.0) * 10)
+	return "%.1f\u00a0km" % (m / 1000.0) if m >= 950.0 else "%d\u00a0m" % (roundi(m / 10.0) * 10)
 
 
 func is_down() -> bool:
