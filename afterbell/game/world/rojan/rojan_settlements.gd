@@ -114,7 +114,8 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 
 func _mesh(path: String) -> Mesh:
 	if not _meshes.has(path):
-		_meshes[path] = RojanPreload.fetch(path)
+		var m: Mesh = RojanPreload.fetch(path)
+		_meshes[path] = Settings.phone_value(RojanLite.quarter(m), m) if Settings.as_phone else m
 	return _meshes[path]
 
 
@@ -128,7 +129,9 @@ func prop(asset: String, p: Vector2, yaw := 0.0, solid := false, lift := 0.0, ki
 	var a := mesh.get_aabb()
 	mi.position = Vector3(p.x, terrain.height(p.x, p.y) - a.position.y + lift - 0.02, p.y)
 	mi.rotation.y = yaw
-	mi.visibility_range_end = 220.0 if a.size.length() < 2.5 else 600.0
+	mi.visibility_range_end = float(Settings.phone_value(80.0, 220.0)) if a.size.length() < 2.5 else 600.0
+	if a.size.length() < 2.5 and Settings.phone_value(true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if solid:
 		_box_body(mi, a)
 	add_child(mi)
@@ -148,10 +151,10 @@ func _box_body(mi: Node3D, a: AABB) -> void:
 
 
 ## A building (RojanHouse) at p facing `face` (the door looks that way).
-func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float, plan := "hall") -> Node3D:
+func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float, plan := "hall", style := {}) -> Node3D:
 	if plan == "yard" and not _level_yard(p, face, d):
 		plan = "hall"    # a yard on a slope would stand up on its own walls
-	var hs := RojanHouse.build(kind, w, d, h, _rng.randi(), plan)
+	var hs := RojanHouse.build(kind, w, d, h, _rng.randi(), plan, style)
 	# the sill sits at the highest ground under the footprint, so the
 	# plinth fills the slope below instead of the floor sinking into it
 	var top := -INF
@@ -381,13 +384,16 @@ func _hamlet(id: String) -> void:
 	prop("stone_fire_pit", c + Vector2(4, -4), 0.0, false, 0.0, "structures")
 	clear.append([c, 6.0])
 	var v := RojanVillage.new(self, c, 8.0)
+	v.style = RojanRegions.style(id).duplicate()
+	if v.style.has("rug"):
+		v.style.rug_key = RojanHouse.rug(id, v.style.rug)
 	v.houses(HAMLET_HOUSES, Vector2(4.5, 7.0), Vector2(4.0, 6.0), Vector2(2.8, 3.2), 0.6)
 	for attempt in 40:
 		if _rng.randf() < 0.5:
 			break
 		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(r + 10.0, r + 40.0)
 		if is_free(p, 4.0) and _slope(p) < 0.3 and v.off_lane(p) > 7.0 and RojanTrails.distance(p) > 6.0:
-			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 6.5), _rng.randf_range(4.0, 5.5), 3.0)
+			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 6.5), _rng.randf_range(4.0, 5.5), 3.0, "hall", v.style)
 			break
 	v.surround(3, id)
 	_lay_paths(id, c, 8.0, first)
@@ -414,6 +420,7 @@ func _people(id: String, v: RojanVillage, first: int, count: int) -> void:
 		spots.append([Vector2(d3.x, d3.z) + fwd * 2.6 + fwd.orthogonal() * 1.2, hs.rotation.y + 0.4, &"Idle"])
 	var folk := RojanFolk.new().setup(terrain, c, int(Settings.quality_value(ceili(count * 0.4), count, count)), v.walks(), spots, doors)
 	folk.name = "Folk_%s" % id
+	folk.dress = RojanRegions.dress(id)
 	add_child(folk)
 
 

@@ -1,0 +1,45 @@
+class_name HostsRojan
+extends RefCounted
+## What the hosts of Rojan's eight hamlets say (RojanHosts). The two words
+## of welcome are the pair every source agreed on, one for the Kurmanji
+## places and one for the Sorani ones; Hawrami has no source yet, so its
+## host greets in English. Everything waits for a fluent reviewer
+## (docs/CULTURE_REVIEW.md). What a host says of a place is kept to what
+## docs/CULTURE_SOURCES.md records.
+
+const KURMANJI := "Bi xêr hatî"
+const SORANI := "Bexêr bêyt"
+
+## place -> welcome, then what the host says of the place
+const GREET := {
+	"west_terrace": [KURMANJI, "Our fathers cut this stone out of the hill, and the hill carries the houses. The red check on my head is Badinan's."],
+	"mill_hamlet": [SORANI, "We build in clay, round a yard. The yard is the best room in the house: shade, and nobody's eyes."],
+	"spring_hamlet": [KURMANJI, "Stone below, timber and earth above. We build up, not out. Flat ground is for the crops."],
+	"north_hamlet": [KURMANJI, "Black stone, all of it. People say it is a hard colour. In summer you will be glad of the cool behind it."],
+	"south_hamlet": [SORANI, "Thick walls, small windows. We learned that from the winters, and the summers agreed."],
+	"lodge_hamlet": ["Welcome", "No mortar in these walls, only the right stone in the right place. The fields up there are held the same way."],
+	"pasture_hamlet": [KURMANJI, "You see the grey trees? Olives. My family counts its years by them."],
+	"riverside_hamlet": [KURMANJI, "Earth from the field, straw, water and the sun. When a wall is tired we make it again."],
+}
+
+
+static func welcome(id: String) -> Array:
+	var g: Array = GREET[id]
+	return [["Host", "%s. Sit with us." % g[0]], ["Host", g[1]]]
+
+
+## Asked when the visitor carries game and has not yet shared any here.
+static func offer(what: String) -> Array:
+	return [{"speaker": "Host", "text": "You have been hunting, I see.", "choices": [
+		{"id": "share", "text": "Share the %s with the hamlet" % what, "then": [
+			["Host", "Then we eat together tonight, and you have a bed here whenever you need one."]]},
+		{"id": "keep", "text": "Keep it", "then": [["Host", "It is yours. Good hunting."]]}]}]
+
+
+static func passing() -> Array:
+	return [["Host", "The hills round here are full of game. Whoever brings some to the fire is a friend of the house."]]
+
+
+static func friend(id: String) -> Array:
+	return [{"speaker": "Host", "text": "%s. The bed is made, if you want it." % ("Welcome back" if GREET[id][0] == "Welcome" else str(GREET[id][0])),
+		"choices": [{"id": "rest", "text": "Rest until morning"}, {"id": "go", "text": "Only passing"}]}]

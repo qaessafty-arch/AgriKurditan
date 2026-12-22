@@ -157,7 +157,7 @@ func test_the_mission_from_request_to_reward_with_a_save_half_way() -> void:
 	await _talk("elder")
 	assert_true(m.done(), "done")
 	assert_near(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR, 0.001, "the vest is worn")
-	assert_eq(rj.minimap.marker, Vector2.INF, "nothing left to point at")
+	assert_eq(rj.minimap.marker, rj.hosts.target(Vector2(rj.player.global_position.x, rj.player.global_position.z)), "the map now points at the nearest hamlet not yet met")
 	assert_eq(Campaign.quests.to_dict(), story, "the story's quests are untouched")
 	await _close()
 

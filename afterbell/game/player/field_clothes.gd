@@ -67,7 +67,11 @@ static func prewarm(sides: Array) -> void:
 
 
 static func is_field(outfit: String) -> bool:
-	return DYES.has(outfit)
+	return DYES.has(outfit) or RegionalDress.DYES.has(outfit)
+
+
+static func dyes(side: String) -> Array:
+	return DYES[side] if DYES.has(side) else RegionalDress.DYES[side]
 
 
 static func cloth_material() -> StandardMaterial3D:
@@ -86,7 +90,8 @@ static func cloth_material() -> StandardMaterial3D:
 ## Dresses a base body: re-cuts the ranger `parts` (skinned to `sk`) and
 ## adds the made pieces. `look` picks the colours, 0 .. LOOKS - 1.
 static func wear(sk: Skeleton3D, parts: Array[MeshInstance3D], side: String, look: int) -> void:
-	var dye: Array = DYES[side][posmod(look, LOOKS)]
+	var dye: Array = dyes(side)[posmod(look, LOOKS)]
+	var cut := RegionalDress.cut(side)
 	var pesh := side != "militia"
 	var man := man_of(side, look)
 	var body_pts := PackedVector3Array()
@@ -104,9 +109,11 @@ static func wear(sk: Skeleton3D, parts: Array[MeshInstance3D], side: String, loo
 		var col := BOOT
 		if m.name == &"Female_Ranger_Legs":
 			col = Color(str(dye[1]))
-			_cut_trousers(v, n, 1.0 if pesh else 0.45)
+			_cut_trousers(v, n, 1.0 if pesh else 0.45, 0.13 if cut.has("fitted") else 0.0)
 		elif m.name != &"Female_Ranger_Feet_Boots":
 			col = Color(str(dye[0]))
+			if cut.has("sleeve") and man != "" and m.name != &"Female_Ranger_Body":
+				col = Color(str(cut.sleeve))
 			var ease := 0.014 if m.name == &"Female_Ranger_Body" else 0.007
 			var even := _even_normals(v, n)
 			for i in v.size():
@@ -128,12 +135,14 @@ static func wear(sk: Skeleton3D, parts: Array[MeshInstance3D], side: String, loo
 		_sash(made, waist, Color(str(dye[2])))
 	else:
 		_belt(made, waist, Color(str(dye[2])))
-	if side != "villager":
+	if not side.begins_with("villager"):
 		_pouches(made, _outline(body_pts, 1.14, 1.2), 4)
 	if man == "":
 		_cropped_hair(made, head_pts)
-	if pesh:
-		_headscarf(made, Color(str(dye[3])), Color(str(dye[4])))
+	if man == "" and str(cut.get("women", "scarf")) != "scarf":
+		RegionalDress.hat(made, 0.062 if cut.women == "hat" else 0.105, Color(str(dye[3])), Color(str(dye[4])))
+	elif pesh:
+		_headscarf(made, Color(str(dye[3])), Color(str(dye[4])), cut.has("check"))
 	else:
 		_cap(made, Color(str(dye[3])))
 	if str(dye[5]) != "":
@@ -154,7 +163,7 @@ static func _bare_hands(v: PackedVector3Array, idx: PackedInt32Array) -> PackedI
 
 
 static func man_of(side: String, look: int) -> String:
-	return HEADS[side][posmod(look, LOOKS)]
+	return (HEADS[side] if HEADS.has(side) else RegionalDress.HEADS[side])[posmod(look, LOOKS)]
 
 
 ## Normals averaged over every vertex at the same spot: moved along its own
@@ -231,20 +240,22 @@ static func _worn(v: PackedVector3Array, col: Color) -> PackedColorArray:
 
 
 ## The ranger's tight breeches let out: full from the thigh to the calf,
-## brought down over the boot and gathered at the ankle. `full` 0..1.
-static func _cut_trousers(v: PackedVector3Array, n: PackedVector3Array, full: float) -> void:
+## brought down over the boot and gathered at the ankle. `full` 0..1;
+## `close` metres of the lower leg stay narrow.
+static func _cut_trousers(v: PackedVector3Array, n: PackedVector3Array, full: float, close := 0.0) -> void:
 	for i in v.size():
 		var p := v[i]
 		if p.y < 0.56:
 			p.y = 0.56 - (0.56 - p.y) * 2.75
 		var axis := Vector2(0.111 * signf(p.x), -0.045)
 		var leg := 1.0 - smoothstep(0.78, 0.96, p.y)     # 0 at the hips, 1 down the leg
-		var bag := smoothstep(0.92, 0.6, p.y) * smoothstep(0.13, 0.26, p.y)
+		var bag := smoothstep(0.92, 0.6, p.y) * smoothstep(0.13 + close, 0.26 + close, p.y)
 		var o := Vector2(p.x, p.z) - axis
 		var ang := o.angle()
 		var fold := sin(ang * 5.0 + p.y * 9.0) * 0.007 * bag
 		var r := o.length()
-		var want := maxf(r, 0.066) + bag * lerpf(0.012, 0.036, full) + fold + 0.008
+		# a close leg still has to clear the boot inside it
+		var want := maxf(r, 0.066 + 0.013 * smoothstep(0.05, 0.12, close)) + bag * lerpf(0.012, 0.036, full) + fold + 0.008
 		o = o.normalized() * lerpf(r + 0.012, want, leg)
 		v[i] = Vector3(axis.x + o.x, p.y, axis.y + o.y)
 		n[i] = (n[i] + Vector3(-sin(ang), 0, cos(ang)) * cos(ang * 5.0 + p.y * 9.0) * 0.25 * bag).normalized()
@@ -315,9 +326,11 @@ const HEAD_C := Vector3(0.0, 1.69, -0.012)
 
 ## A scarf wound round the head: turns that cross at the brow, a soft
 ## crown, and the loose end hanging behind.
-static func _headscarf(m: _Made, a_col: Color, b_col: Color) -> void:
+static func _headscarf(m: _Made, a_col: Color, b_col: Color, check := false) -> void:
 	var weave := func(u: float, t: float, shade: float) -> Color:
 		var c := a_col if int(u * 44.0) % 3 != 0 or int(t * 11.0) % 3 != 0 else a_col.lerp(b_col, 0.75)
+		if check:
+			c = a_col if (int(u * 44.0) + int(t * 11.0)) % 2 == 0 else b_col
 		return c * shade
 	m.tube(44, 12, func(u: float, t: float) -> Array:
 		var ang := u * TAU

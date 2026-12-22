@@ -84,6 +84,22 @@ static func material(key: String) -> StandardMaterial3D:
 	return m
 
 
+## A wall material in a community's own shade. The shade is on the material:
+## a vertex colour cannot go above 1, so it could never make clay paler.
+static func tinted(key: String, shade: Color) -> StandardMaterial3D:
+	if shade == Color.WHITE:
+		return material(key)
+	var id := key + shade.to_html(false) + str(shade.b)
+	if not _mats.has(id):
+		var m: StandardMaterial3D = material(key).duplicate()
+		m.albedo_color = m.albedo_color * shade
+		_mats[id] = m
+	return _mats[id]
+
+
+const RUG_SEEN := 45.0
+
+
 ## A flat-woven rug's texture: field, border, pale lines and lozenges, in
 ## four colours [field, border, line, accent]. 64 x 96 texels, one rug.
 static func carpet_image(cols: Array) -> Image:
@@ -121,6 +137,14 @@ static func carpet_image(cols: Array) -> Image:
 	return img
 
 
+## A community's own rug, by place id: the key `material` knows it by.
+static func rug(id: String, cols: Array) -> String:
+	var key := "rug_" + id
+	if not _mats.has(key):
+		_mats[key] = _carpet_material(cols)
+	return key
+
+
 static func _carpet_material(cols: Array) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = ImageTexture.create_from_image(carpet_image(cols))
@@ -136,12 +160,14 @@ static func _carpet_material(cols: Array) -> StandardMaterial3D:
 ## is on the +z face and stands open; the node's origin is the door sill's
 ## ground level at the centre. Its meta holds the doorway in local space:
 ## "door" (the front doorway), "partition" (between two rooms, two_room)
-## and "gate" (the yard's gate, yard).
-static func build(kind: String, w: float, d: float, h: float, seed_value: int, plan := "hall") -> Node3D:
+## and "gate" (the yard's gate, yard). `style` is a community's way of
+## building (RojanRegions.PLACES); left out, the house is as it always was.
+static func build(kind: String, w: float, d: float, h: float, seed_value: int, plan := "hall", style := {}) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var b := _Builder.new()
 	b.tint = tint_for(seed_value)
+	b.tints = {"stone": style.get("wall", Color.WHITE), "plaster": style.get("clay", Color.WHITE)}
 	var wall_key := "plaster" if kind == "plaster" else ("block" if kind == "block" else "stone")
 	var ruin := kind == "ruin"
 	var hw := w * 0.5
@@ -167,6 +193,7 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	var fz := hd - WALL * 0.5
 	var right := door_x + door_w
 	var win_y := h * 0.62
+	var ws := float(style.get("window", 1.0))
 	var win_at: Array = []     # the windows' x, along the front
 	var holes: Array = [[door_x, right, 0.0, door_h]]
 	if not ruin:
@@ -176,7 +203,7 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 			if absf(wx - (door_x + door_w * 0.5)) < 1.1:
 				continue
 			win_at.append(wx)
-			holes.append([wx - WIN_W * 0.5, wx + WIN_W * 0.5, win_y - WIN_H * 0.5, win_y + WIN_H * 0.5])
+			holes.append([wx - WIN_W * ws * 0.5, wx + WIN_W * ws * 0.5, win_y - WIN_H * ws * 0.5, win_y + WIN_H * ws * 0.5])
 	_wall_with_holes(b, wall_key, -hw, hw, bottom, h, fz, WALL, holes)
 	if ruin:
 		solids.append([Vector3(0, ch * 0.5, fz), Vector3(w, ch, WALL)])
@@ -191,25 +218,26 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 		solids.append([Vector3(door_x + door_w * 0.5, 0.07, hd + 0.25), Vector3(door_w + 0.3, 0.14, 0.5)])
 		# windows set back in the wall, shuttered, each with a stone sill
 		for wx: float in win_at:
-			_window(b, wx, win_y, hd)
+			_window(b, wx, win_y, hd, ws)
 		b.box("wood", Vector3(-hw - 0.01, h * 0.62, rng.randf_range(-hd + 1.0, hd - 1.0)), Vector3(0.06, 0.7, 0.6))
-		_roof(b, kind, w, d, h, rng)
+		_roof(b, kind, w, d, h, rng, float(style.get("parapet", 0.24 if kind != "block" else 0.5)))
 		# beaten earth, a little proud of the land so no grass comes through
 		b.box("roof", Vector3(0, 0.02, 0), Vector3(w - WALL * 2.0, 0.08, d - WALL * 2.0))
 		solids.append([Vector3(0, 0.02, 0), Vector3(w - WALL * 2.0, 0.08, d - WALL * 2.0)])
 		if two:
 			px = rng.randf_range(-hw + 1.2, hw - 1.2)
 			_partition(b, wall_key, px, w, d, bottom, h, solids)
-		_fittings(b, rng, w, d, h, door_x, door_w, two, solids)
+		_fittings(b, rng, w, d, h, door_x, door_w, two, solids, str(style.get("rug_key", "")))
 		# an outside stair to the roof, on a seed of its own so the rest of the
 		# house is the same with or without it
 		var srng := RandomNumberGenerator.new()
 		srng.seed = seed_value * 31 + 7
-		if kind != "block" and srng.randf() < 0.5:
+		if kind != "block" and srng.randf() < float(style.get("stair", 0.5)):
 			stair = _stair(b, hw, hd, h, solids)
 		if kind != "block":
 			_back_windows(b, w, d, h, srng)
-			if w >= 5.8 and d >= 5.0 and srng.randf() < 0.45:
+			var room := Vector2(4.6, 4.2) if style.has("upper") else Vector2(5.8, 5.0)
+			if w >= room.x and d >= room.y and srng.randf() < float(style.get("upper", 0.45)):
 				_upper_room(b, wall_key, w, d, h + 0.35, srng, solids)
 	if ruin:
 		# fallen stones round a ruin
@@ -227,6 +255,17 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	mi.mesh = b.mesh()
 	mi.visibility_range_end = 900.0
 	root.add_child(mi)
+	var woven := b.mesh(true)
+	if woven.get_surface_count() > 0:
+		# indoors, so seen from the doorway or not at all: apart from the
+		# house, or every far house costs one more draw for its rug
+		var rugs := MeshInstance3D.new()
+		rugs.name = "Rug"
+		rugs.mesh = woven
+		rugs.visibility_range_end = RUG_SEEN
+		rugs.layers = 1 | LIGHT_LAYER   # the lamp stands on it
+		rugs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(rugs)
 	root.set_meta("door", Vector3(door_x + door_w * 0.5, 0.0, hd))
 	var windows: Array = []
 	for wx: float in win_at:
@@ -315,16 +354,18 @@ static func _span(b: _Builder, key: String, xa: float, xb: float, ya: float, yb:
 ## A front window set back in the wall's thickness: a closed wooden shutter
 ## in the middle of the wall, two battens across its face, a timber frame
 ## round the opening, and a stone sill out on the face.
-static func _window(b: _Builder, wx: float, wy: float, hd: float) -> void:
+static func _window(b: _Builder, wx: float, wy: float, hd: float, size := 1.0) -> void:
+	var ww := WIN_W * size
+	var wh := WIN_H * size
 	var mid := hd - WALL * 0.5
-	b.box("wood", Vector3(wx, wy, mid), Vector3(WIN_W - 0.06, WIN_H - 0.06, 0.05))
-	for by: float in [wy - WIN_H * 0.22, wy + WIN_H * 0.22]:
-		b.box("wood", Vector3(wx, by, mid + 0.035), Vector3(WIN_W - 0.06, 0.07, 0.04))
-	for fx: float in [wx - WIN_W * 0.5 + 0.03, wx + WIN_W * 0.5 - 0.03]:
-		b.box("wood", Vector3(fx, wy, mid), Vector3(0.06, WIN_H, 0.1))
-	for fy: float in [wy - WIN_H * 0.5 + 0.03, wy + WIN_H * 0.5 - 0.03]:
-		b.box("wood", Vector3(wx, fy, mid), Vector3(WIN_W, 0.06, 0.1))
-	b.box("stone", Vector3(wx, wy - WIN_H * 0.5 - 0.04, hd + 0.08), Vector3(WIN_W + 0.2, 0.08, 0.22))
+	b.box("wood", Vector3(wx, wy, mid), Vector3(ww - 0.06, wh - 0.06, 0.05))
+	for by: float in [wy - wh * 0.22, wy + wh * 0.22]:
+		b.box("wood", Vector3(wx, by, mid + 0.035), Vector3(ww - 0.06, 0.07, 0.04))
+	for fx: float in [wx - ww * 0.5 + 0.03, wx + ww * 0.5 - 0.03]:
+		b.box("wood", Vector3(fx, wy, mid), Vector3(0.06, wh, 0.1))
+	for fy: float in [wy - wh * 0.5 + 0.03, wy + wh * 0.5 - 0.03]:
+		b.box("wood", Vector3(wx, fy, mid), Vector3(ww, 0.06, 0.1))
+	b.box("stone", Vector3(wx, wy - wh * 0.5 - 0.04, hd + 0.08), Vector3(ww + 0.2, 0.08, 0.22))
 
 
 ## Small shuttered windows high on the back wall and the right side, set on
@@ -423,7 +464,7 @@ static func _partition(b: _Builder, key: String, px: float, w: float, d: float, 
 ## the door, a bed of stacked bedding against a back wall, and a niche in
 ## the back wall. Two rooms each get a bed; the hearth is in the front room.
 static func _fittings(b: _Builder, rng: RandomNumberGenerator, w: float, d: float, h: float,
-		door_x: float, door_w: float, two: bool, solids: Array) -> void:
+		door_x: float, door_w: float, two: bool, solids: Array, rug := "") -> void:
 	var hw := w * 0.5
 	var hd := d * 0.5
 	var side := -1.0 if door_x + door_w * 0.5 > 0.0 else 1.0
@@ -446,6 +487,8 @@ static func _fittings(b: _Builder, rng: RandomNumberGenerator, w: float, d: floa
 	var cz := hd * 0.5 - 0.1 if two else 0.2
 	var cd := clampf(hd - 1.2, 0.8, 1.6) if two else clampf(d - 2.4, 1.0, 1.8)
 	var key := "carpet" if rng.randf() < 0.6 else "carpet2"
+	if rug != "":
+		key = rug
 	b.plane(key, Vector3(0, 0.072, cz), Vector2(cw, cd))
 
 
@@ -496,22 +539,15 @@ static func _wall_run(b: _Builder, key: String, a: Vector3, c: Vector3, bottom: 
 
 ## A flat earth roof on beams: the earth slab, a low parapet, and the
 ## beam ends standing out under the roof line on the front and back.
-static func _roof(b: _Builder, kind: String, w: float, d: float, h: float, rng: RandomNumberGenerator) -> void:
+static func _roof(b: _Builder, kind: String, w: float, d: float, h: float, rng: RandomNumberGenerator, ph: float) -> void:
 	var hw := w * 0.5
 	var hd := d * 0.5
 	var slab := 0.35
-	b.box("roof", Vector3(0, h + slab * 0.5, 0), Vector3(w + 0.2, slab, d + 0.2))
-	var par_key := "plaster" if kind != "block" else "block"
-	var ph := 0.24 if kind != "block" else 0.5
-	for spec: Array in [[Vector3(0, 0, -hd), Vector3(w + 0.2, ph, 0.25)], [Vector3(0, 0, hd), Vector3(w + 0.2, ph, 0.25)],
-			[Vector3(-hw, 0, 0), Vector3(0.25, ph, d)], [Vector3(hw, 0, 0), Vector3(0.25, ph, d)]]:
-		b.box(par_key, spec[0] + Vector3(0, h + slab + ph * 0.5, 0), spec[1])
-	# a rendered coping along the top of the parapet, a little proud of it
-	var cy := h + slab + ph + 0.04
-	b.box(par_key, Vector3(0, cy, -hd), Vector3(w + 0.3, 0.08, 0.3))
-	b.box(par_key, Vector3(0, cy, hd), Vector3(w + 0.3, 0.08, 0.3))
-	b.box(par_key, Vector3(-hw, cy, 0), Vector3(0.3, 0.08, d + 0.3))
-	b.box(par_key, Vector3(hw, cy, 0), Vector3(0.3, 0.08, d + 0.3))
+	# with no parapet the earth roof stands out over the walls
+	var over := 0.2 if ph > 0.0 else 0.5
+	b.box("roof", Vector3(0, h + slab * 0.5, 0), Vector3(w + over, slab, d + over))
+	if ph > 0.0:
+		_parapet(b, kind, hw, hd, h + slab, ph)
 	if kind == "block":
 		return
 	var n := int((w - 0.4) / BEAM_EVERY)
@@ -520,6 +556,21 @@ static func _roof(b: _Builder, kind: String, w: float, d: float, h: float, rng: 
 		var stick := rng.randf_range(0.25, 0.45)
 		# one pole right through: its ends outside, the ceiling's beams inside
 		b.box("wood", Vector3(x, h - 0.08, 0), Vector3(0.16, 0.16, d + stick * 2.0))
+
+
+static func _parapet(b: _Builder, kind: String, hw: float, hd: float, base: float, ph: float) -> void:
+	var w := hw * 2.0
+	var d := hd * 2.0
+	var par_key := "plaster" if kind != "block" else "block"
+	for spec: Array in [[Vector3(0, 0, -hd), Vector3(w + 0.2, ph, 0.25)], [Vector3(0, 0, hd), Vector3(w + 0.2, ph, 0.25)],
+			[Vector3(-hw, 0, 0), Vector3(0.25, ph, d)], [Vector3(hw, 0, 0), Vector3(0.25, ph, d)]]:
+		b.box(par_key, spec[0] + Vector3(0, base + ph * 0.5, 0), spec[1])
+	# a rendered coping along the top of the parapet, a little proud of it
+	var cy := base + ph + 0.04
+	b.box(par_key, Vector3(0, cy, -hd), Vector3(w + 0.3, 0.08, 0.3))
+	b.box(par_key, Vector3(0, cy, hd), Vector3(w + 0.3, 0.08, 0.3))
+	b.box(par_key, Vector3(-hw, cy, 0), Vector3(0.3, 0.08, d + 0.3))
+	b.box(par_key, Vector3(hw, cy, 0), Vector3(0.3, 0.08, d + 0.3))
 
 
 ## A house's own shade: stone and clay differ from one to the next, so a
@@ -544,6 +595,7 @@ class _Builder:
 	const WALLS := ["stone", "plaster", "block"]
 	var tools := {}
 	var tint := Color.WHITE
+	var tints := {}      ## wall material -> a community's own stone or clay (tinted())
 
 	func box(key: String, at: Vector3, size: Vector3, turn := 0.0) -> void:
 		if size.x <= 0.01 or size.y <= 0.01 or size.z <= 0.01:
@@ -584,11 +636,14 @@ class _Builder:
 		pm.size = size
 		(tools[key] as SurfaceTool).append_from(pm, 0, Transform3D(Basis(Vector3.UP, turn), at))
 
-	func mesh() -> ArrayMesh:
+	## The house, or with `woven` only its rugs.
+	func mesh(woven := false) -> ArrayMesh:
 		var out := ArrayMesh.new()
 		for key: String in tools:
+			if (key.begins_with("rug_") or CARPETS.has(key)) != woven:
+				continue
 			var st: SurfaceTool = tools[key]
 			st.generate_tangents()
 			st.commit(out)
-			out.surface_set_material(out.get_surface_count() - 1, RojanHouse.material(key))
+			out.surface_set_material(out.get_surface_count() - 1, RojanHouse.tinted(key, tints.get(key, Color.WHITE)))
 		return out

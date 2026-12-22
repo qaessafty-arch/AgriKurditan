@@ -99,7 +99,8 @@ static func capture(rj: Rojan) -> Dictionary:
 		"fallen": rj.forces.fallen(),
 		"hunt": {"carried": rj.wildlife.carried.duplicate(), "delivered": rj.wildlife.delivered.duplicate(),
 			"taken": rj.wildlife.taken.duplicate()},
-		"mission": rj.mission.to_dict() if rj.mission else {}}
+		"mission": rj.mission.to_dict() if rj.mission else {},
+		"friends": rj.hosts.to_dict() if rj.hosts else {}}
 
 
 ## Puts a parsed save on a freshly built map. The player's place is set by
@@ -117,6 +118,8 @@ static func apply(rj: Rojan, d: Dictionary) -> void:
 	rj.car.global_transform = Transform3D(Basis(Vector3.UP, c[3]), Vector3(c[0], y, c[2]))
 	if rj.mission:
 		rj.mission.from_dict(d.mission)
+	if rj.hosts:
+		rj.hosts.from_dict(d.friends)
 
 
 ## Where a parsed save stands the player: never under the ground.
@@ -166,10 +169,14 @@ static func parse(v: Variant) -> Dictionary:
 			return {}
 	if not QuestLog.new().from_dict(mission):
 		return {}
+	# saves from before the hosts have no such field
+	var friends: Variant = RojanHosts.parse(d.get("friends", {}))
+	if friends == null:
+		return {}
 	return {"version": VERSION, "hour": minf(float(d.hour), 23.99), "day": int(d.day), "yaw": float(d.yaw),
 		"health": float(d.health), "ammo": int(d.ammo), "at": _floats(d.at), "car": _floats(d.car),
 		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone},
-		"mission": mission}
+		"mission": mission, "friends": friends}
 
 
 static func _num(v: Variant, lo: float, hi: float) -> bool:

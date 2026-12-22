@@ -82,8 +82,10 @@ var my_side := "peshmerga"
 var net: RojanNet
 ## People, missions and the save: a lone player's only (RojanMission).
 var mission: RojanMission
+var hosts: RojanHosts
 var saver: RojanSave
 var _objective_t := 0.0
+var community := ""          ## the civilian place we are in, if any
 ## How long each step of building the map took, in ms (S7, B9): read by
 ## tests and `tools/screenshot.sh --perf`; nothing acts on it.
 var load_ms := {}
@@ -242,6 +244,9 @@ func _ready() -> void:
 		mission = RojanMission.new().setup(self)
 		add_child(mission)
 		mission.changed.connect(_update_objective)
+		hosts = RojanHosts.new().setup(self)
+		add_child(hosts)
+		hosts.changed.connect(_update_objective)
 	if saver:
 		_start_saving(saved)
 	_update_objective()
@@ -287,6 +292,7 @@ func _man_towers() -> void:
 func _exit_tree() -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_viewport().mesh_lod_threshold = 1.0
 	if Reactions.surface_source == self:
 		Reactions.surface_source = null
 	if Events.pause_requested.is_connected(_toggle_pause):
@@ -331,6 +337,7 @@ func _process(delta: float) -> void:
 	if _objective_t <= 0.0:
 		_objective_t = 1.0
 		_update_objective()   # the distance left
+		_greet(RojanRegions.at(p))
 	var s := terrain.side_at(p)
 	if s != side:
 		if side != "":
@@ -460,12 +467,25 @@ func _make_sky() -> void:
 	# shine from where the sun is in the sky photo
 	_sun.basis = Basis.looking_at(-sun_direction(), Vector3.UP)
 	_sun.shadow_enabled = Settings.get_value("graphics/quality") != "low"
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	_sun.directional_shadow_max_distance = Settings.quality_value(60.0, 100.0, 150.0, 220.0)
+	_sun.directional_shadow_mode = Settings.phone_value(DirectionalLight3D.SHADOW_ORTHOGONAL, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS)
+	_sun.directional_shadow_max_distance = Settings.phone_value(40.0, Settings.quality_value(60.0, 100.0, 150.0, 220.0))
 	_sun.shadow_bias = 0.04
+	# A phone's sharp little screen would pick people's finest detail from far
+	# off. The same share of the picture on every phone, however many pixels.
+	var wide := float(maxi(get_window().size.x, get_window().size.y))
+	get_viewport().mesh_lod_threshold = Settings.phone_value(3.0 * maxf(wide, 1.0) / 1600.0, 1.0)
 	_sun.shadow_normal_bias = 1.2
 	add_child(_sun)
 
+
+## Coming into a village or hamlet: its name, whose tradition it keeps and
+## which Kurdish is spoken there.
+func _greet(id: String) -> void:
+	if id == community:
+		return
+	community = id
+	if id != "" and hud:
+		hud.toast("%s\n%s" % [RojanTerrain.PLACES[id].name, RojanRegions.line(id)], 4.0)
 
 
 ## The photographed sky, or the drawn one if the photo is missing.
@@ -556,11 +576,16 @@ func _update_objective() -> void:
 	var lines: Array[String] = [war]
 	if wildlife and wildlife.carried_count() + wildlife.delivered_count() > 0:
 		lines.append(hunt)
-	if mission and mission.objective() != "":
-		var to := mission.target()
-		var far := to.distance_to(Vector2(player.global_position.x, player.global_position.z))
-		lines.push_front(mission.objective() + ("" if far < 15.0 else " (%s)" % distance_text(far)))
-	minimap.marker = mission.target() if mission else Vector2.INF
+	var here := Vector2(player.global_position.x, player.global_position.z)
+	var goal := mission.objective() if mission else ""
+	var to := mission.target() if mission else Vector2.INF
+	if hosts and mission.done():
+		goal = hosts.objective()   # with the road open, the country is yours
+		to = hosts.target(here)
+	if goal != "":
+		var far := to.distance_to(here)
+		lines.push_front(goal + ("" if far < 15.0 else " (%s)" % distance_text(far)))
+	minimap.marker = to
 	var text := "\n".join(lines)
 	if hud.objective_label.text != text:
 		hud.objective_label.text = text
@@ -582,6 +607,7 @@ func _start_saving(saved: Dictionary) -> void:
 		RojanSave.apply(self, saved)
 	var keep := func() -> void: saver.save()
 	mission.changed.connect(keep)
+	hosts.changed.connect(keep)
 	forces.place_cleared.connect(func(_id: String) -> void: saver.save())
 	wildlife.lodge.interacted.connect(func(_p: Node) -> void: saver.save())
 	player.combat.downed.connect(func() -> void: saver._t = RojanSave.EVERY)

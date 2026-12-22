@@ -7,6 +7,7 @@ extends Node3D
 ## in co-op). They work only near the player and go in after dark.
 
 const NEAR := 140.0
+const DRESS_FROM := 320.0     ## their clothes are cut from this far off
 const SPEED := 1.25
 const HOURS := Vector2(5.5, 20.5)
 const FRIGHT := 190.0         ## metres from the village at which a shot frightens
@@ -16,11 +17,14 @@ const RUN := 4.4
 var people: Array[Node3D] = []
 var doors := PackedVector2Array()   ## where they can run inside
 var terrain: RojanTerrain
+var dress := "villager"      ## whose clothes they wear (RegionalDress)
 var _walks: Array = []
 var _spots: Array = []       ## [Vector2, facing, clip]
 var _count := 0
 var _side := ""
 var _t := 0.0
+var _cut := 0                ## looks of `dress` already on their way
+var _dressed := false
 var _alarm := 0.0            ## seconds until it is calm again
 
 
@@ -109,6 +113,8 @@ func _process(delta: float) -> void:
 		var cam := get_viewport().get_camera_3d()
 		var here := cam != null and Vector2(cam.global_position.x - position.x, cam.global_position.z - position.z).length() < NEAR
 		var hour := float(Campaign.world.hour)
+		if not _dressed and dress != "villager" and cam != null and Vector2(cam.global_position.x - position.x, cam.global_position.z - position.z).length() < DRESS_FROM:
+			_dress_next()
 		visible = here and hour > HOURS.x and hour < HOURS.y
 		if visible and people.size() < _count:
 			_t = 0.05                # one a step, so arriving never hitches
@@ -142,11 +148,20 @@ func _go_back(p: Node3D, delta: float) -> void:
 	(p.get_meta("animator") as PlayerAnimator).update_locomotion(SPEED, true, 0.0)
 
 
+## Cuts one of this place's looks a step while someone is still on the way
+## here, so that nobody waits for clothes on arrival.
+func _dress_next() -> void:
+	var need := mini(_count, FieldClothes.LOOKS)
+	CharacterModel.prewarm(dress, str(_cut), "", CharacterModel.HAIR_COLOR)
+	_cut += 1
+	_dressed = _cut >= need
+
+
 func _add(i: int) -> void:
 	var p := Node3D.new()
 	p.name = "Villager_%d" % i
 	var model := CharacterModel.new()
-	model.outfit = "villager"
+	model.outfit = dress
 	model.outfit_variant = str(i % FieldClothes.LOOKS)
 	p.add_child(model)
 	add_child(p)

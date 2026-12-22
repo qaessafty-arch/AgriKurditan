@@ -361,6 +361,24 @@ Details, the audit and the vertical-slice plan: `ROJAN_SLICE.md`.
 - The road mask has three channels now: roads, the places' trodden ground,
   the river's bed.
 
+## The communities (2026-12-22)
+
+Each of the eight hamlets keeps one tradition from one part of Kurdistan;
+none is a mixture and none is a copy of a real town. The table is
+`game/world/rojan/rojan_regions.gd`; what has a source and what was filled in
+is in `CULTURE_SOURCES.md`; what needs a reader is in `CULTURE_REVIEW.md`.
+
+| Part | Hamlets |
+|---|---|
+| Southern | West Terrace (after Badinan), Mill (after the Erbil plain); the Old Village as it was |
+| Northern | Spring (after Hakkari), North (after Amed) |
+| Eastern | South (after Mukriyan), Lodge (after Hawraman) |
+| Western | Pasture (after Afrin), Riverside (after the plain round Kobani) |
+
+A host lives in each hamlet (alone only, not in co-op): meet them, share a deer
+and you are a friend, with a bed until morning. After the mission the map
+points at the nearest hamlet not yet met.
+
 ## Stages still to build
 
 1. ~~The land, streaming, scatter, base, title entry~~ (Stage 1).
