@@ -5,6 +5,23 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Seven guns, branching trees and stones, Windows on Forward+ (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **744 tests, 0 failed**.
+   New: `test_zz_rojan_guns.gd` (7), `test_zz_rojan_scenery.gd` (5), and those
+   of the advanced mode. The first full run had 3 failures:
+   - the shotgun test: a gun outside Rojan still looked for Rojan's ground when
+     an earlier test had left it in memory. Mended in `player_firearm.gd`.
+   - the licence test wanted a Poly Haven page for every asset. For the guns
+     modelled here it now asks how they were made and whose they are.
+   - the scatter test counted the new small stones as rocks without a spot.
+     They are counted apart; their own rules are in the scenery test.
+2. Two-process smokes, each alone: `fails=0` on both sides. Playthrough: passes.
+3. Visual check: software Vulkan; the seven guns raised, at rest and reloading;
+   trees before and after from the same cameras, phone medium and high.
+4. Phone and Windows PC: NOT RUN. Culture: NOT REVIEWED. Nobody has played it:
+   nothing here is VERIFIED.
+
 ## Opening Rojan (2026-12-22, B19)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **727 tests, 0 failed**.
