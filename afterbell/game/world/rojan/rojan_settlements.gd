@@ -623,6 +623,8 @@ func man_towers() -> int:
 	var space := get_world_3d().direct_space_state
 	var k := 0
 	for s in forces.soldiers:
+		if not is_instance_valid(s):
+			continue   # already dead in the save
 		if s.place != "militia_stronghold" or s.role != "sniper" or k >= towers.size():
 			continue
 		var top: Vector3 = towers[k]

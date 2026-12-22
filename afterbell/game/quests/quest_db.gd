@@ -146,7 +146,7 @@ const LINES_ECHO := {
 
 
 static func quest(id: String) -> Dictionary:
-	return QUESTS.get(id, QuestsAsh.QUESTS.get(id, {}))
+	return QUESTS.get(id, QuestsAsh.QUESTS.get(id, QuestsRojan.QUESTS.get(id, {})))
 
 
 ## Rewards for quest `id`, with the outcome's overrides (quest "outcomes":
@@ -193,7 +193,8 @@ static func in_region(region: String) -> Array[String]:
 	return out
 
 
-## Every quest id: the Aegean and Echo quests, then the Kingdom of Ash.
+## Every story quest id: the Aegean and Echo quests, then the Kingdom of
+## Ash. Rojan's missions are not the story's (QuestsRojan).
 static func all_ids() -> Array[String]:
 	var out: Array[String] = []
 	for id: String in QUESTS:

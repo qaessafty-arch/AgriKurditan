@@ -10,6 +10,7 @@ extends Node3D
 ## Placement is seeded by the place, so the same map has the same posts.
 
 signal place_cleared(place: String)
+signal soldier_fell(soldier: RojanSoldier)
 
 ## place -> squads: [side, role, level, count, patrol (bool)]
 const SQUADS := {
@@ -35,6 +36,7 @@ var focus: Node3D
 var soldiers: Array[RojanSoldier] = []
 var _check := 0.0
 var _cleared := {}
+var _posts: Array[Dictionary] = []   ## how each of `soldiers` was made, to make it again
 
 
 func build(t: RojanTerrain) -> void:
@@ -70,16 +72,59 @@ func _place_squads(id: String) -> void:
 			var p2 := c + Vector2.from_angle(ang) * dist
 			var at := Vector3(p2.x, terrain.height(p2.x, p2.y), p2.y)
 			var look := Vector3(toward.x, 0.0, toward.y).rotated(Vector3.UP, rng.randf_range(-0.5, 0.5))
-			var s := RojanSoldier.new()
-			s.setup(side, role, level, at, look, hash(id) + n)
-			s.place = id
+			var post := {"id": "%s:%d" % [id, n], "place": id, "side": side, "role": role, "level": level,
+				"at": at, "look": look, "seed": hash(id) + n, "patrol": [] as Array[Vector3]}
 			if walks:
-				s.patrol = _route(c, r * 0.8, rng)
+				post.patrol = _route(c, r * 0.8, rng)
 			elif role == "sniper" or rng.randf() < 0.6:
 				_sandbags(at, look, rng.randi())
-			add_child(s)
-			s.died.connect(_on_died)
-			soldiers.append(s)
+			_posts.append(post)
+			soldiers.append(_man(post))
+
+
+func _man(post: Dictionary) -> RojanSoldier:
+	var s := RojanSoldier.new()
+	s.setup(post.side, post.role, post.level, post.at, post.look, post.seed)
+	s.place = post.place
+	s.patrol.assign(post.patrol)
+	add_child(s)
+	s.died.connect(_on_died)
+	return s
+
+
+## The posts whose soldier is dead, for the save ("place:number").
+func fallen() -> Array[String]:
+	var out: Array[String] = []
+	for i in soldiers.size():
+		if not is_instance_valid(soldiers[i]) or not soldiers[i].is_alive():
+			out.append(_posts[i].id)
+	return out
+
+
+## Takes up a save on a freshly built map: these posts are empty, quietly
+## (nobody died just now, so nothing is announced).
+func lay_down(ids: Array) -> void:
+	for i in soldiers.size():
+		if ids.has(_posts[i].id):
+			soldiers[i].state = RojanSoldier.State.DEAD
+			soldiers[i].queue_free()
+	for id: String in SQUADS:
+		if SQUADS[id][0][0] == "militia" and alive("militia", id) == 0:
+			_cleared[id] = true
+
+
+## A fresh squad at `place`, for an attack that failed: the dead are
+## replaced and the living are back at their posts, whole and calm. Alone
+## only: in co-op the clients' puppets would not follow.
+func restore(place: String) -> void:
+	for i in soldiers.size():
+		if _posts[i].place != place:
+			continue
+		if is_instance_valid(soldiers[i]):
+			soldiers[i].queue_free()
+		soldiers[i] = _man(_posts[i])
+	_cleared.erase(place)
+	_check = 0.0
 
 
 ## A loop of four points round the place.
@@ -110,6 +155,7 @@ func alive(side: String, place := "") -> int:
 
 
 func _on_died(s: RojanSoldier) -> void:
+	soldier_fell.emit(s)
 	if s.side == "militia" and not _cleared.has(s.place) and alive("militia", s.place) == 0:
 		_cleared[s.place] = true
 		place_cleared.emit(s.place)

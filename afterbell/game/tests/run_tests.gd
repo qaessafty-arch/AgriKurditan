@@ -16,6 +16,7 @@ func _ready() -> void:
 	GameState.delete_save()
 	Campaign.save_path = "user://test_afterbell_campaign.json"
 	Campaign.autosave_enabled = false
+	RojanSave.path = "user://test_rojan_save.json"
 	Campaign.new_campaign()
 	var filter := ""
 	var part := 0
