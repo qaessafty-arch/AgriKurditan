@@ -36,6 +36,9 @@ const SEAT := Vector3(-0.38, -0.49, 0.0)   # the driver's origin: hips low, head
 const STEERING := Vector3(-0.38, 0.52, -0.2)
 const HIPS_BACK := 0.35   # the seated model's hips sit this far behind its origin
 
+const TRIM := 1.3             ## parts shorter than this, corner to corner (m)
+const TRIM_SEEN := 220.0       ## are drawn from this near only
+
 var kind := "runabout"
 var driver: Player
 var throttle := 0.0           # -1 .. 1 (negative: reverse)
@@ -113,6 +116,7 @@ func _build() -> void:
 	door.position = Vector3(-size.x * 0.5 - 0.4, 0, -0.2)
 	add_child(door)
 	door.interacted.connect(func(p: Player) -> void: p.enter_vehicle(self))
+	_drop_trim_far_off()
 
 
 func _collider(size: Vector3, pos: Vector3) -> void:
@@ -199,6 +203,14 @@ func _mat(c: Color, rough: float) -> StandardMaterial3D:
 	m.albedo_color = c
 	m.roughness = rough
 	return m
+
+
+## Lamps, trim, wheels: a draw each, and nothing to see from across a
+## valley. The body and cab stay in sight.
+func _drop_trim_far_off() -> void:
+	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if m.mesh and m.mesh.get_aabb().size.length() < TRIM:
+			m.visibility_range_end = TRIM_SEEN
 
 
 func _part(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:

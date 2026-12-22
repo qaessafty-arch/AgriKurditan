@@ -40,6 +40,8 @@ var terrain: RojanTerrain
 var keep_clear: Array = []
 var focus: Node3D
 ## how much small growth (grass, herbs) to place: phones get less
+const ROCKS_PHONE := 200.0       ## how far a phone at medium draws rocks
+
 var density := 1.0
 ## the leanest preset: one kind of bush a cell, growth drawn less far
 var lean := false
@@ -74,8 +76,8 @@ static func all_paths() -> Array:
 func setup(p_terrain: RojanTerrain) -> RojanScatter:
 	terrain = p_terrain
 	name = "Scatter"
-	density = Settings.quality_value(0.35, 0.6, 1.0, 1.4)
-	lean = not Settings.quality_at_least("medium")
+	density = Settings.phone_value(0.42, Settings.quality_value(0.35, 0.6, 1.0, 1.4))
+	lean = Settings.phone_value(true, not Settings.quality_at_least("medium"))
 	for kind: String in KINDS:
 		var list: Array[Mesh] = []
 		for path: String in kind_paths(kind):
@@ -248,7 +250,7 @@ func _build(c: Vector2i) -> void:
 			mmi.multimesh = mm
 			# a MultiMesh's range is measured from its cell's centre, which
 			# can be half a diagonal (45 m) from the nearest instance
-			var reach := float(k[4]) * (0.6 if lean and kind in ["shrub", "herb"] else 1.0)
+			var reach := float(k[4]) * (float(Settings.phone_value(0.48, 0.6)) if lean and kind in ["shrub", "herb"] else 1.0)
 			mmi.visibility_range_end = reach + CELL * 0.71
 			mmi.visibility_range_end_margin = 12.0
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
@@ -262,7 +264,7 @@ func _build(c: Vector2i) -> void:
 	if not far.is_empty():
 		var merged := RojanLite.merge(far)
 		node.add_child(merged)
-		RojanLite.swap(swapped, merged, RojanLite.switch_distance(), float(KINDS.boulder[4]) + CELL * 0.71, CELL * 0.71)
+		RojanLite.swap(swapped, merged, RojanLite.switch_distance(), float(Settings.phone_value(ROCKS_PHONE, KINDS.boulder[4])) + CELL * 0.71, CELL * 0.71)
 	node.set_meta("spots", spots)
 
 

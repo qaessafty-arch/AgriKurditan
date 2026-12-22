@@ -39,7 +39,7 @@ func test_a_path_runs_from_end_to_end_in_even_steps() -> void:
 func test_a_house_has_a_rug_and_a_lamp_and_a_ruin_has_neither() -> void:
 	house = RojanHouse.build("stone", 6.0, 5.0, 3.0, 11, "hall")
 	add_child(house)
-	var mesh: ArrayMesh = (house.get_node("Mesh") as MeshInstance3D).mesh
+	var mesh: ArrayMesh = (house.get_node("Rug") as MeshInstance3D).mesh
 	var rug := false
 	for i in mesh.get_surface_count():
 		if mesh.surface_get_material(i) in [RojanHouse.material("carpet"), RojanHouse.material("carpet2")]:
