@@ -75,7 +75,7 @@ func talk(id: String) -> void:
 	else:
 		var lines: Array = HostsRojan.welcome(id) if with(id) == STRANGER else []
 		var game := rojan.wildlife.next_share()
-		lines += HostsRojan.offer(RojanAnimal.SPECIES[game].name.to_lower()) if game != "" else HostsRojan.passing()
+		lines += HostsRojan.offer(id, RojanAnimal.SPECIES[game].name.to_lower()) if game != "" else HostsRojan.passing()
 		var picked := await m.say(lines)
 		standing[id] = maxi(with(id), MET)
 		if picked.has("share") and rojan.wildlife.share(game):

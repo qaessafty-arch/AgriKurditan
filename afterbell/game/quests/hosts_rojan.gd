@@ -12,7 +12,7 @@ const SORANI := "Bexêr bêyt"
 
 ## place -> welcome, then what the host says of the place
 const GREET := {
-	"west_terrace": [KURMANJI, "Our fathers cut this stone out of the hill, and the hill carries the houses. The red check on my head is Badinan's."],
+	"west_terrace": [KURMANJI, "Our fathers cut this stone out of the hill, and the hill carries the houses, one above the other."],
 	"mill_hamlet": [SORANI, "We build in clay, round a yard. The yard is the best room in the house: shade, and nobody's eyes."],
 	"spring_hamlet": [KURMANJI, "Stone below, timber and earth above. We build up, not out. Flat ground is for the crops."],
 	"north_hamlet": [KURMANJI, "Black stone, all of it. People say it is a hard colour. In summer you will be glad of the cool behind it."],
@@ -23,16 +23,32 @@ const GREET := {
 }
 
 
+## place -> what is on the table when game is shared: each region's own food,
+## and plain bread and tea where no source for one was found
+## (docs/CULTURE_SOURCES.md, "Food").
+const MEAL := {
+	"west_terrace": "There is dolma on the wood fire, and syrup from our own pomegranates.",
+	"mill_hamlet": "The bread is still warm. Take it while it is.",
+	"spring_hamlet": "There is a stew of dried plums on the fire. It is what the high winters taste of.",
+	"north_hamlet": "Lamb and aubergine, in one pot, sour with sumac. Take more than you think you want.",
+	"south_hamlet": "Take the bread first. The rest will be along.",
+	"lodge_hamlet": "In winter the whole village cooks one pot here: meat, wheat and dried yogurt. You will come back for that.",
+	"pasture_hamlet": "Lentils, bulgur, what the garden gives, and all of it in our own oil.",
+	"riverside_hamlet": "Our own bulgur. We boil the wheat, dry it in the sun and grind it by hand.",
+}
+
+
 static func welcome(id: String) -> Array:
 	var g: Array = GREET[id]
-	return [["Host", "%s. Sit with us." % g[0]], ["Host", g[1]]]
+	return [["Host", "%s. Sit with us, there is tea." % g[0]], ["Host", g[1]]]
 
 
 ## Asked when the visitor carries game and has not yet shared any here.
-static func offer(what: String) -> Array:
+static func offer(id: String, what: String) -> Array:
 	return [{"speaker": "Host", "text": "You have been hunting, I see.", "choices": [
 		{"id": "share", "text": "Share the %s with the hamlet" % what, "then": [
-			["Host", "Then we eat together tonight, and you have a bed here whenever you need one."]]},
+			["Host", "Then we eat together tonight."], ["Host", MEAL[id]],
+			["Host", "You have a bed here whenever you need one."]]},
 		{"id": "keep", "text": "Keep it", "then": [["Host", "It is yours. Good hunting."]]}]}]
 
 

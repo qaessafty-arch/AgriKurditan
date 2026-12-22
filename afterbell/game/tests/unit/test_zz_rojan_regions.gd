@@ -185,3 +185,13 @@ func test_medium_on_a_phone_is_lighter_and_a_computer_keeps_its_own() -> void:
 		assert_eq(RojanLite.of(q), RojanLite.of(m), "%s keeps its far copy" % prop)
 	var bench: Mesh = load(RojanSettlements.PROP % ["painted_wooden_bench", "painted_wooden_bench"])
 	assert_eq(RojanLite.quarter(bench), bench, "a light scan is left alone")
+
+
+func test_an_invented_place_is_not_put_in_a_real_region() -> void:
+	for id: String in RojanRegions.PLACES:
+		assert_true(RojanRegions.line(id).begins_with("Inspired by "), "%s: %s" % [id, RojanRegions.line(id)])
+	assert_eq(HostsRojan.MEAL.size(), RojanSettlements.HAMLET_IDS.size(), "every hamlet has its own table")
+	var seen := {}
+	for id: String in HostsRojan.MEAL:
+		assert_false(seen.has(HostsRojan.MEAL[id]), "%s eats like no other" % id)
+		seen[HostsRojan.MEAL[id]] = true

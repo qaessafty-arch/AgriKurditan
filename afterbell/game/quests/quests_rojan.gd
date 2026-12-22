@@ -26,7 +26,7 @@ const QUESTS := {
 
 const LINES := {
 	ROAD: {
-		"offer": [["Village elder", "Welcome. Sit, if you have the time. We have had few guests since the road closed."],
+		"offer": [["Village elder", "Welcome. Sit, there is tea. We have had few guests since the road closed."],
 			["Village elder", "The militia took the outpost above the river. Flour, medicine, the teacher's bus: they turn all of it back."],
 			{"speaker": "Village elder", "text": "The commander at the checkpoint knows the ground. Will you speak with them for us?", "choices": [
 				{"id": "yes", "text": "I will go", "then": [["Village elder", "Then go safely. The checkpoint is south-east of here, down the road."]]},
