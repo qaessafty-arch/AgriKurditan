@@ -25,6 +25,18 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-22: **Sitting down to tea** (`RojanTea`, `PlayerSeat`, `TeaGlass`), single-player.
+  - "Sit down for tea" at every village's table. The host walks over and sits,
+    the kettle comes, the action button drinks, moving gets up.
+  - Shots, nightfall and being downed end it. Tea with a host counts as meeting them.
+- 2026-12-22: **The land looks more real** (no more draw calls; triangles only on computers).
+  - Mountains shade the valleys and each other, gullies are darker than
+    ridges, and far slopes keep their fine shape (`assets/rojan/relief`, baked
+    from our own terrain).
+  - Cloud shadows drift over far land on computers from medium up.
+  - Finer, denser grass on computers; far trees differ in colour and light.
+  - Fixed: far woods glinted white towards the sun. Red gravel and
+    riverbanks are now greyer; daylight has more contrast.
 - 2026-12-22: **Everyday life in Rojan** (`RojanDaily`, `RojanRound`, `RojanWares`).
   - In every village: tea carried from the fire to a table, guests on the
     benches, water taken to a door, the harvest turned on its cloth, a

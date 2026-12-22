@@ -66,6 +66,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Rojan movement (planted feet, fades, backing off) | WORKING (TESTED 2026-12-22, not played by a person) | `player/footwork.gd`, `player/foot_lock.gd`, `player/player_animator.gd`; `test_zz_rojan_gait.gd`. No strafe, turn or rifle-walk clips |
 | Rojan firefight feel (crosshair, marks, recoil, soldiers' cover and flinch) | WORKING (TESTED 2026-12-22, not played by a person) | `scenes/rojan/rojan_aim.gd`, `world/rojan/rojan_tactics.gd`, `combat/gun_fx.gd`; `test_zz_rojan_fight.gd` |
 | Rojan civilians | WORKING (TESTED 2026-12-22, not played by a person) | `world/rojan/rojan_folk.gd`: walk, stand, go in at dusk, shelter from gunfire; `rojan_person.gd`: two who can be talked to; `test_zz_rojan_life.gd`, `test_zz_rojan_mission.gd` |
+| Rojan everyday life and sitting down to tea | WORKING (TESTED 2026-12-22, not played by a person; tea is single-player) | `world/rojan/rojan_daily.gd`, `rojan_round.gd`, `rojan_wares.gd`, `rojan_tea.gd`, `tea_glass.gd`, `player/player_seat.gd`; `test_zz_rojan_daily.gd`, `test_zz_rojan_tea.gd` |
 | Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Low-poly placeholders |
 | Mythic creatures and mounts (story) | WORKING | `creatures/creature.gd`; `test_zz_mount*.gd`. One known intermittent test (`docs/BUGS.md`, 2026-12-17) |
 

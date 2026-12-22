@@ -459,6 +459,12 @@ cost 9 to 18 draw calls. Far ground drawn by fours gave more than that back.
 
 Counted on software Vulkan. Frame rate on a phone: NOT RUN.
 
+**With the baked relief** (same day): phone medium is unchanged, Old Village
+261, Pasture 299, Riverside 300. A pixel of ground now reads one more texture
+and has its own light function; what that costs a phone's GPU: NOT RUN.
+On a computer at high, grass adds triangles: valley view 1.77M to 2.16M,
+meadow 0.96M to 1.34M (budget 3M), draw calls the same.
+
 Top cost found: near props at full scan detail (3-5k triangles a pot). Their
 baked detail levels carry an error of 12, 24 and 48 metres, so the engine never
 switches to them, on any preset. A phone at medium now builds from the quarter

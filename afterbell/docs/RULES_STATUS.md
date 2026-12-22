@@ -11,7 +11,7 @@ person who knows the culture has agreed.
 | Regions stay distinguishable | Met | One tradition per place, tested. Botan, Sanandaj and Qamishlo have no place yet |
 | Clothing by region | Partly | Five sets, none shared between parts. Hakkari and Amed share one, as do Mukriyan and Hawraman, and Afrin and Kobani. Nothing changes by work or season. Women's long dresses are missing: no model |
 | Architecture | Partly | Mountain stone, plains clay, farm walls and orchards, one small open-air market. No modern or town building |
-| Hospitality | Partly | Hosts offer tea in words, and in every village someone carries the kettle from the fire to a table where people sit. The player cannot sit or drink. Who serves, and how, is not reviewed |
+| Hospitality | Partly | In every village the player can sit down to tea: the host joins, someone pours, both drink and talk (single-player). Who serves, how, and sitting on benches are not reviewed |
 | Languages | Partly | One word of welcome each in Kurmanji and Sorani, by place. No Kurdish text otherwise. Hawrami has no source, so that host uses English |
 | Names | Not started | People are called by role and places by English names, until a reviewer suggests names |
 | Music | Not started | Rojan has natural sound only, no music. Left empty rather than guessed |

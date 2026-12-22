@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Tea with the host, and a more realistic land (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **723 tests, 0 failed**.
+   New: `test_zz_rojan_tea.gd` (3), `test_zz_rojan_relief.gd` (3).
+2. Two-process smokes, each run alone: `fails=0` on both sides. Scripted
+   mission playthrough: passes.
+3. Visual check: tea at Mill and Spring Hamlets, 960 x 640; six views of the
+   land before and after, by day, at dusk and at night, 1280 x 720, high.
+4. Galaxy S25 Ultra and Windows PC: NOT RUN. Culture: NOT REVIEWED. Nobody
+   has played it: nothing here is VERIFIED.
+
 ## Everyday life in the hamlets (2026-12-22)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **717 tests, 0 failed**;

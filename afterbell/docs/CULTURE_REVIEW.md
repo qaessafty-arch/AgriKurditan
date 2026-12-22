@@ -147,6 +147,8 @@ has a source and what was filled in). Added 2026-12-22.
 16. Each hamlet's harvest dries on a cloth on the square. Is that where, and
     is it the right thing for the place? (List in CULTURE_SOURCES.md.)
 17. Does the market look like a village market in your region?
+18. The guest lays the rifle on the ground behind the bench, sits, and is
+    poured another glass on asking. Is each of these good manners?
 
 | # | Hamlet | Text | Correction or comment |
 |---|---|---|---|
@@ -173,6 +175,8 @@ has a source and what was filled in). Added 2026-12-22.
 | 45 | Riverside, at the meal | Our own bulgur. We boil the wheat, dry it in the sun and grind it by hand. | |
 | 46 | a seller at the market | Look as long as you like. Looking is half of a market. | |
 | 47 | a seller at the market | The olives are from Pasture, the plums from Spring, the pomegranates from West Terrace. Everyone brings what their own ground gives. | |
+| 48 | a host, over tea | Drink it while it is hot. The road will still be there. | |
+| 49 | a host, over tea | It is good to have somebody at the table who is not in a hurry. | |
 
 ## Place names
 

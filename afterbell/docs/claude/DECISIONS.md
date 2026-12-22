@@ -41,6 +41,8 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F31 | The owner's production rules (2026-12-22) are kept in `docs/PRODUCTION_RULES.md` and bind later work | Owner's message |
 | F32 | The performance test is exported only with the feature `testing`, set in both presets now. **Take it out of `custom_features` for a build for players** | The owner needs it in release packages; players should not have it |
 | F33 | Everyday life: work, tea and one market, approved by the owner (2026-12-22). Scenery with people in it: nothing is bought, as Rojan has no money. The goods come from every hamlet, the sellers from the Old Village | Owner's message; rule 2, clothing is not mixed without a reason |
+| F34 | The player can sit down to tea with a host; approved by the owner (2026-12-22). No reward beyond being met: hospitality is not a shop | Owner's message; PRODUCTION_RULES |
+| F35 | A more realistic look within the Mobile renderer first: mountain shadows, sky openness and fine slopes are baked into one 1024 texture (5.3 MB of video memory, 2 MB in the package), since the sun stands still in Rojan. Trees stay as they are (F15) | Owner asked for a more realistic look, 2026-12-22; same draw calls and triangles on a phone |
 
 ## Questions for the owner
 
