@@ -44,6 +44,14 @@ const DYES := {
 		["6f7258", "8a7f68", "8b5a35", "c4b99f", "5d3a30", ""],
 	],
 }
+## Whose head each look wears: a man's (RojanMen), or "" for the women, who
+## keep the base body's own.
+const HEADS := {
+	"peshmerga": ["adult", "bearded", "", "elder"],
+	"militia": ["bearded", "young", "adult", "bearded"],
+	"villager": ["elder", "", "adult", ""],
+}
+const WRIST := 0.645
 const BOOT := Color("4a3a2b")
 const POUCH := Color("5b5038")
 
@@ -80,9 +88,11 @@ static func cloth_material() -> StandardMaterial3D:
 static func wear(sk: Skeleton3D, parts: Array[MeshInstance3D], side: String, look: int) -> void:
 	var dye: Array = DYES[side][posmod(look, LOOKS)]
 	var pesh := side != "militia"
+	var man := man_of(side, look)
 	var body_pts := PackedVector3Array()
 	var head_pts := _head_points(sk)
-	_darken_brows(sk)
+	if man == "":
+		_darken_brows(sk)
 	for m in parts:
 		if not String(m.name) in RANGER_KEEP:
 			sk.remove_child(m)
@@ -101,8 +111,12 @@ static func wear(sk: Skeleton3D, parts: Array[MeshInstance3D], side: String, loo
 			var even := _even_normals(v, n)
 			for i in v.size():
 				v[i] += even[i] * ease
+			if man != "":
+				RojanMen.broaden(v, n, m.name == &"Female_Ranger_Body")
 			if m.name == &"Female_Ranger_Body":
 				body_pts = v
+			else:
+				a[Mesh.ARRAY_INDEX] = _bare_hands(v, a[Mesh.ARRAY_INDEX])
 		a[Mesh.ARRAY_VERTEX] = v
 		a[Mesh.ARRAY_COLOR] = _worn(v, col)
 		for ch in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_TEX_UV2]:
@@ -116,7 +130,8 @@ static func wear(sk: Skeleton3D, parts: Array[MeshInstance3D], side: String, loo
 		_belt(made, waist, Color(str(dye[2])))
 	if side != "villager":
 		_pouches(made, _outline(body_pts, 1.14, 1.2), 4)
-	_cropped_hair(made, head_pts)
+	if man == "":
+		_cropped_hair(made, head_pts)
 	if pesh:
 		_headscarf(made, Color(str(dye[3])), Color(str(dye[4])))
 	else:
@@ -124,6 +139,22 @@ static func wear(sk: Skeleton3D, parts: Array[MeshInstance3D], side: String, loo
 	if str(dye[5]) != "":
 		_neck_scarf(made, Color(str(dye[5])))
 	sk.add_child(made.finish())
+	if man != "":
+		RojanMen.wear_head(sk, man)
+
+
+## The ranger's gloves come off at the wrist (arms straight out along X):
+## under them are the body's own hands.
+static func _bare_hands(v: PackedVector3Array, idx: PackedInt32Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for t in range(0, idx.size(), 3):
+		if (absf(v[idx[t]].x) + absf(v[idx[t + 1]].x) + absf(v[idx[t + 2]].x)) / 3.0 < WRIST:
+			out.append_array([idx[t], idx[t + 1], idx[t + 2]])
+	return out
+
+
+static func man_of(side: String, look: int) -> String:
+	return HEADS[side][posmod(look, LOOKS)]
 
 
 ## Normals averaged over every vertex at the same spot: moved along its own
