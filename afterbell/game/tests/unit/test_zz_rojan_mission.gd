@@ -281,3 +281,12 @@ func test_only_the_words_show_while_people_talk() -> void:
 	await _read()
 	await frames(2)
 	assert_true(hud.btn_shoot.visible and hud.vitals.visible, "and it all comes back")
+
+
+func test_the_elder_is_old_and_points_the_right_way() -> void:
+	var e: Dictionary = RojanMission.PEOPLE.elder
+	assert_eq(FieldClothes.HEADS[e.outfit][int(e.look)], "elder", "an old face")
+	var way: Vector2 = RojanTerrain.PLACES.valley_checkpoint.at - RojanTerrain.PLACES.old_village.at
+	assert_true(way.x > 300.0 and way.y > 300.0, "the checkpoint lies south-east")
+	for kind: String in ["offer", "remind"]:
+		assert_true(str(QuestsRojan.lines(QuestsRojan.ROAD, kind)).contains("south-east"), "%s says so" % kind)

@@ -9,7 +9,7 @@ extends RefCounted
 ##
 ## The militia and the mission are fictional (owner's answer V1). People
 ## are called by what they do, not by name: names and customs wait for
-## someone who knows them to review the text.
+## someone who knows them to review the text (docs/CULTURE_REVIEW.md).
 
 const ROAD := "q_rojan_road"
 
@@ -29,9 +29,9 @@ const LINES := {
 		"offer": [["Village elder", "Welcome. Sit, if you have the time. We have had few guests since the road closed."],
 			["Village elder", "The militia took the outpost above the river. Flour, medicine, the teacher's bus: they turn all of it back."],
 			{"speaker": "Village elder", "text": "The commander at the checkpoint knows the ground. Will you speak with them for us?", "choices": [
-				{"id": "yes", "text": "I will go", "then": [["Village elder", "Then go safely. The checkpoint is east of here, down the road."]]},
+				{"id": "yes", "text": "I will go", "then": [["Village elder", "Then go safely. The checkpoint is south-east of here, down the road."]]},
 				{"id": "no", "text": "Not now", "then": [["Village elder", "You know where to find me."]]}]}],
-		"remind": [["Village elder", "The commander is at the checkpoint, east along the road."]],
+		"remind": [["Village elder", "The commander is at the checkpoint, south-east down the road."]],
 		"remind_clear": [["Village elder", "We heard shots from the river. Be careful up there."]],
 		"brief": [["Checkpoint commander", "The elder sent you? Good. I have three rifles and a road to hold. I cannot spare one."],
 			["Checkpoint commander", "The outpost is past the river crossing. Four on watch, two walking the edge. They lie behind sandbags, so come from the side."],
