@@ -25,6 +25,13 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-22: **The owner's production rules**, and the first fixes under them.
+  - Rules kept in `PRODUCTION_RULES.md`; status in `RULES_STATUS.md`.
+  - Hamlets are "Inspired by" a region, no longer placed in one. Hosts and the
+    elder offer tea; six hamlets name a food of their region.
+  - *Performance test* in the pause menu of test packages: the three required
+    places, five minutes each, with a report to copy (`DEVICE_TEST.md`).
+  - The touch controls cost 58 draw calls instead of 129 and look the same.
 - 2026-12-22: **Communities of Rojan, and medium on phones** (awaiting the owner).
   - *Four parts of Kurdistan*: the eight hamlets each keep one tradition, two
     southern, two northern, two eastern, two western: stone or clay, its

@@ -8,7 +8,9 @@ and GitHub, one PR per stage.
 
 1. Read `afterbell/docs/claude/PROJECT_CONTEXT.md` (what the game is, which docs are current).
 2. Check `afterbell/docs/claude/SYSTEM_INVENTORY.md` before claiming anything exists or works.
-3. Run `git status` and `git branch --show-current` before any change.
+3. Read `afterbell/docs/PRODUCTION_RULES.md` (the owner's rules for culture, world and performance) before
+   any content or performance work; `afterbell/docs/RULES_STATUS.md` says what is met.
+4. Run `git status` and `git branch --show-current` before any change.
 
 ## Project
 

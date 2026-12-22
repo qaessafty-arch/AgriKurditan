@@ -12,8 +12,19 @@ road to a village. The village elder asks for help, a checkpoint commander
 explains the ground, the player clears the outpost, and the elder thanks them
 with a vest.
 
-**Reviewer** (name or initials, only if you wish to be credited):
-**Date:**
+## Who has reviewed it
+
+One person cannot speak for all of Kurdistan, so each region has its own
+reviewer, who knows the community named. Nothing here is approved until its
+row is filled in by that person.
+
+| Region | What to look at | Reviewer (name or initials, only if they wish) | Knows which community | Date | Verdict |
+|---|---|---|---|---|---|
+| Southern | The mission (1 to 24), West Terrace, Mill, the Old Village; Sorani and Badini; hospitality | | | | not reviewed |
+| Northern | Spring, North; Kurmanji, dress, houses | | | | not reviewed |
+| Eastern | South, Lodge; Mukriyani and Hawrami, customs | | | | not reviewed |
+| Western | Pasture, Riverside; dress, traditions | | | | not reviewed |
+| Any, on the Peshmerga name and conduct | Questions 6 and 8, the commander's lines | | | | not reviewed |
 
 ## Questions
 
@@ -34,7 +45,7 @@ with a vest.
 
 | # | Who | Text | Correction or comment |
 |---|---|---|---|
-| 1 | Village elder | Welcome. Sit, if you have the time. We have had few guests since the road closed. | |
+| 1 | Village elder | Welcome. Sit, there is tea. We have had few guests since the road closed. | |
 | 2 | Village elder | The militia took the outpost above the river. Flour, medicine, the teacher's bus: they turn all of it back. | |
 | 3 | Village elder | The commander at the checkpoint knows the ground. Will you speak with them for us? | |
 | 4 | Player's choice | I will go | |
@@ -130,22 +141,31 @@ has a source and what was filled in). Added 2026-12-22.
     is that wrong for some communities? (Only deer can be shared now.)
 13. Women wear a coat and wide trousers here, for want of a model of a dress.
     Is that acceptable for now, or better left out until there is one?
+14. Is each food in 38 to 45 right for its region, and fit for a guest?
 
 | # | Hamlet | Text | Correction or comment |
 |---|---|---|---|
-| 25 | West Terrace (Badinan) | Bi xêr hatî. Sit with us. / Our fathers cut this stone out of the hill, and the hill carries the houses. The red check on my head is Badinan's. | |
-| 26 | Mill (Erbil plain) | Bexêr bêyt. Sit with us. / We build in clay, round a yard. The yard is the best room in the house: shade, and nobody's eyes. | |
-| 27 | Spring (Hakkari) | Bi xêr hatî. Sit with us. / Stone below, timber and earth above. We build up, not out. Flat ground is for the crops. | |
-| 28 | North (Amed) | Bi xêr hatî. Sit with us. / Black stone, all of it. People say it is a hard colour. In summer you will be glad of the cool behind it. | |
-| 29 | South (Mukriyan) | Bexêr bêyt. Sit with us. / Thick walls, small windows. We learned that from the winters, and the summers agreed. | |
-| 30 | Lodge (Hawraman) | Welcome. Sit with us. / No mortar in these walls, only the right stone in the right place. The fields up there are held the same way. | |
-| 31 | Pasture (Afrin) | Bi xêr hatî. Sit with us. / You see the grey trees? Olives. My family counts its years by them. | |
-| 32 | Riverside (Kobani plain) | Bi xêr hatî. Sit with us. / Earth from the field, straw, water and the sun. When a wall is tired we make it again. | |
+| 25 | West Terrace (Badinan) | Bi xêr hatî. Sit with us, there is tea. / Our fathers cut this stone out of the hill, and the hill carries the houses, one above the other. | |
+| 26 | Mill (Erbil plain) | Bexêr bêyt. Sit with us, there is tea. / We build in clay, round a yard. The yard is the best room in the house: shade, and nobody's eyes. | |
+| 27 | Spring (Hakkari) | Bi xêr hatî. Sit with us, there is tea. / Stone below, timber and earth above. We build up, not out. Flat ground is for the crops. | |
+| 28 | North (Amed) | Bi xêr hatî. Sit with us, there is tea. / Black stone, all of it. People say it is a hard colour. In summer you will be glad of the cool behind it. | |
+| 29 | South (Mukriyan) | Bexêr bêyt. Sit with us, there is tea. / Thick walls, small windows. We learned that from the winters, and the summers agreed. | |
+| 30 | Lodge (Hawraman) | Welcome. Sit with us, there is tea. / No mortar in these walls, only the right stone in the right place. The fields up there are held the same way. | |
+| 31 | Pasture (Afrin) | Bi xêr hatî. Sit with us, there is tea. / You see the grey trees? Olives. My family counts its years by them. | |
+| 32 | Riverside (Kobani plain) | Bi xêr hatî. Sit with us, there is tea. / Earth from the field, straw, water and the sun. When a wall is tired we make it again. | |
 | 33 | every host | The hills round here are full of game. Whoever brings some to the fire is a friend of the house. | |
 | 34 | every host | You have been hunting, I see. / Share the stag (doe) with the hamlet / Keep it | |
-| 35 | every host | Then we eat together tonight, and you have a bed here whenever you need one. | |
+| 35 | every host | Then we eat together tonight. / (the hamlet's food, 38 to 45) / You have a bed here whenever you need one. | |
 | 36 | every host | It is yours. Good hunting. | |
 | 37 | every host | (the welcome again) The bed is made, if you want it. / Rest until morning / Only passing | |
+| 38 | West Terrace, at the meal | There is dolma on the wood fire, and syrup from our own pomegranates. | |
+| 39 | Mill, at the meal | The bread is still warm. Take it while it is. | |
+| 40 | Spring, at the meal | There is a stew of dried plums on the fire. It is what the high winters taste of. | |
+| 41 | North, at the meal | Lamb and aubergine, in one pot, sour with sumac. Take more than you think you want. | |
+| 42 | South, at the meal | Take the bread first. The rest will be along. | |
+| 43 | Lodge, at the meal | In winter the whole village cooks one pot here: meat, wheat and dried yogurt. You will come back for that. | |
+| 44 | Pasture, at the meal | Lentils, bulgur, what the garden gives, and all of it in our own oil. | |
+| 45 | Riverside, at the meal | Our own bulgur. We boil the wheat, dry it in the sun and grind it by hand. | |
 
 ## Place names
 
@@ -175,6 +195,7 @@ as long as it does not point at one real village.
 
 ## After the review
 
-Corrections go into `game/quests/quests_rojan.gd` and
+Corrections go into `game/quests/quests_rojan.gd`,
+`game/quests/hosts_rojan.gd`, `game/world/rojan/rojan_regions.gd` and
 `game/world/rojan/rojan_terrain.gd`; the reviewer (if they agree) and the date
 are recorded at the top of this page.

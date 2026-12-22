@@ -52,6 +52,21 @@ below rests on an excerpt and should be checked against the page.
 The project has no such model, so the women wear a coat, sash and wide
 trousers. This needs a real asset.
 
+## Food
+
+Read by excerpt, like the rest. A host names a food only where one was found.
+
+| Place | Food named | Source |
+|---|---|---|
+| West Terrace | dolma on a wood fire, pomegranate syrup | Akre [14] |
+| Spring | stew of dried plums | Hakkari, registered dish Girara Huluga [15] |
+| North | lamb and aubergine sour with sumac | Diyarbakir, meftune [16] |
+| Lodge | meat, wheat and dried yogurt, cooked together by a village in winter | Hawraman, kashkak [17] |
+| Pasture | lentils, bulgur and vegetables in olive oil | Afrin, one interview [18] |
+| Riverside | bulgur boiled, dried in the sun, ground by hand | Western Kurdistan in general, not Kobani [19] |
+| Mill, South | bread only | none found for Erbil's plain or Mukriyan |
+| all | tea for a guest | general accounts of Kurdish homes [20] |
+
 ## Words
 
 | Word | Used by | Source |
@@ -75,3 +90,10 @@ trousers. This needs a real asset.
 11. https://en.wikipedia.org/wiki/Kurdish_traditional_clothing (weak; to be replaced)
 12. https://kurdshop.net/en/culture/2927 (an informal page)
 13. https://learn-a-new-language.eu/en/learn-kurdish/kurdish-phrases/ , https://learn-a-new-language.eu/en/learn-kurdish/sorani-phrases/
+14. https://www.kurdistan24.net/en/opinion/919888/the-taste-of-the-mountains-how-wood-fired-dolma-became-akres-ultimate-tourist-attraction ; https://rudaw.net/english/kurdistan/15112024
+15. https://goturkiye.com/hakkari/taste
+16. https://blog.turkishairlines.com/en/what-to-eat-and-where-to-eat-in-diyarbakir/
+17. https://www.rudaw.net/english/middleeast/iran/250120251
+18. https://agricultural-voices.sussex.ac.uk/wp-content/uploads/2025/03/Amanis-Story-3.pdf
+19. https://www.kurdistan24.net/en/story/936608
+20. https://kurdishcentral.org/cuisine/ ; https://mei.edu/publication/iraqi-kurdistan-theres-more-just-tea-brewing-teahouse/

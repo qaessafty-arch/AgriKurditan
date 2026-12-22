@@ -38,6 +38,8 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F28 | Owner, 2026-12-22: Rojan represents all four parts of Kurdistan, with regional differences kept, not blended. Built as one tradition per civilian place (`RojanRegions`), sources and gaps in `docs/CULTURE_SOURCES.md`. The Old Village is unchanged | The owner's own words; the choice of which hamlet carries which tradition is mine and easy to change in one table |
 | F29 | Real regions are named on screen when entering a hamlet ("Northern Kurdistan  -  Kurmanji"); no real town is named in the game | The owner asked for the regions by name; the older rule keeps real places out of conflict stories, and no fighting happens in the hamlets |
 | F30 | "Finish the other stages too" was read as the slice plan's "later" list. Built: reputation and exchange, as hosts who become friends when deer is shared and then give a bed until morning; new regions, as F28. There is no money, so no shop counter. Single-player only | A small whole system rather than a shop with nothing to sell. Not built, with reasons: `VERTICAL_SLICE_PLAN.md` |
+| F31 | The owner's production rules (2026-12-22) are kept in `docs/PRODUCTION_RULES.md` and bind later work | Owner's message |
+| F32 | The performance test is exported only with the feature `testing`, set in both presets now. **Take it out of `custom_features` for a build for players** | The owner needs it in release packages; players should not have it |
 
 ## Questions for the owner
 

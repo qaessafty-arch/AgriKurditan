@@ -5,6 +5,19 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Production rules, performance test, touch controls (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **711 tests, 0 failed**.
+   New: `test_zz_rojan_perf_test.gd` (3), one in `test_zz_rojan_regions.gd`.
+2. Two-process smokes, each run alone: `fails=0` on both sides.
+3. Scripted playthrough of the mission: passes.
+4. The performance test itself was run on software Vulkan (1 fps) with six
+   seconds a place: it visits, reports and puts the player back. Its numbers
+   there say nothing about a phone.
+5. Visual check: the touch controls before and after, landscape 1600 x 720.
+6. Galaxy S25 Ultra: NOT RUN. Windows PC: NOT RUN. Culture: NOT REVIEWED.
+   Nobody has played it: nothing here is VERIFIED.
+
 ## Communities, hosts and medium on phones (2026-12-22)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **707 tests, 0 failed**.

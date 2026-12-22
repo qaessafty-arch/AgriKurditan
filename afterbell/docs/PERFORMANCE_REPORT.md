@@ -438,6 +438,13 @@ more to each side and so costs more.
 Budget: 300 / 0.50M. Seven of eight are inside it; Pasture Hamlet is 3 draws
 over.
 
+**Correction, same day:** these counts leave out the touch controls and the
+map, which cost 129 draw calls more on a phone. With them, most views were over
+300. The controls now draw their circles and rings together (`DiscBatch`) and
+cost 58. As a player sees it, controls included, looking at the houses (average
+over a few seconds, 1600 x 720): elder's square 247, Pasture Hamlet 317,
+starting base 244. Pasture Hamlet is still over by 17.
+
 Top cost found: near props at full scan detail (3-5k triangles a pot). Their
 baked detail levels carry an error of 12, 24 and 48 metres, so the engine never
 switches to them, on any preset. A phone at medium now builds from the quarter
