@@ -27,15 +27,16 @@ const CREDITS := [
 ## Backdrop camera: a slow sway around the ring, never a full orbit, so the
 ## composition (menu left, ring right) always holds.
 const CAM_TARGET := Vector3(0, 2.4, 0)
-const CAM_RADIUS := 15.5
+const CAM_RADIUS := 12.0   # inside the lamps, so no post stands before the ring
 const CAM_HEIGHT := 3.2
-const CAM_BASE_ANGLE := 0.42
+const CAM_BASE_ANGLE := 0.0
 const CAM_SWAY := 0.22
 const CAM_SWAY_SPEED := 0.045
 
 var _cam: Camera3D
 var _time := 0.0
 var _root: Control
+var _side: PanelContainer
 var _column: VBoxContainer
 var _wordmark: Label
 var _menu: VBoxContainer
@@ -74,40 +75,38 @@ func _ready() -> void:
 	_root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	layer.add_child(_root)
 
-	_root.add_child(_build_scrim())
-
+	# One flat panel holds the name and the menu; the courtyard is clear of it.
+	_side = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UITheme.SURFACE
+	sb.content_margin_left = 64
+	sb.content_margin_right = 48
+	sb.content_margin_top = 16
+	sb.content_margin_bottom = 16
+	_side.add_theme_stylebox_override("panel", sb)
+	_root.add_child(_side)
 	var column := VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	column.grow_horizontal = Control.GROW_DIRECTION_END
-	column.grow_vertical = Control.GROW_DIRECTION_BOTH
-	column.offset_left = 80
-	column.add_theme_constant_override("separation", 14)
-	_root.add_child(column)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 10)
+	_side.add_child(column)
 	_column = column
-	var overline := UITheme.label("CHAPTER ONE", UITheme.FONT_SMALL, ThemeRegistry.accent(&"academy"))
-	overline.add_theme_font_override("font", _tracked_font(4))
-	column.add_child(overline)
 	var wordmark := UITheme.label("null-mythology", UITheme.FONT_TITLE * 2, UITheme.CREAM)
-	wordmark.add_theme_font_override("font", _tracked_font(6))
+	wordmark.add_theme_font_override("font", _tracked_font(2))
 	column.add_child(wordmark)
 	_wordmark = wordmark
-	var rule := ColorRect.new()
-	rule.color = Color(UITheme.CREAM, 0.35)
-	rule.custom_minimum_size = Vector2(64, 2)
-	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	column.add_child(rule)
-	column.add_child(UITheme.label("The Courtyard", UITheme.FONT_BODY, UITheme.MUTED))
-	column.add_child(_spacer(28))
+	column.add_child(_spacer(8))
 
 	_menu = VBoxContainer.new()
 	_menu.custom_minimum_size = Vector2(420, 0)
-	_menu.add_theme_constant_override("separation", 12)
+	_menu.add_theme_constant_override("separation", 10)
 	column.add_child(_menu)
 	_build_menu()
 
-	_dim = ColorRect.new()
-	_dim.color = Color(0.03, 0.02, 0.05, 0.7)
-	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_version = UITheme.label("v%s" % ProjectSettings.get_setting("application/config/version", "dev"),
+		UITheme.FONT_SMALL, UITheme.MUTED)
+	column.add_child(_version)
+
+	_dim = UITheme.dim()
 	_dim.visible = false
 	_root.add_child(_dim)
 
@@ -122,16 +121,6 @@ func _ready() -> void:
 	_settings.allow_layout_edit = true   # opens a live HUD preview (P4)
 	_settings.edit_layout_requested.connect(_open_hud_editor)
 	_root.add_child(_settings)
-
-	_version = UITheme.label("v%s  ·  12 chapters" % ProjectSettings.get_setting("application/config/version", "dev"),
-		UITheme.FONT_SMALL, Color(UITheme.CREAM, 0.4))
-	# bottom right, clear of the menu however many entries it has
-	_version.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_version.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_version.offset_right = -28
-	_version.offset_bottom = -20
-	_root.add_child(_version)
 
 	_credits = _build_credits()
 	_root.add_child(_credits)
@@ -168,9 +157,16 @@ func _ready() -> void:
 ## portrait, where every pixel of width counts.
 func _fit_panels() -> void:
 	var m := 20.0 if Screen.is_portrait() else 60.0
+	# the menu's panel: down the left side, or across the foot of a tall phone
+	if Screen.is_portrait():
+		_side.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		_side.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	else:
+		_side.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+		_side.grow_horizontal = Control.GROW_DIRECTION_END
 	if _wordmark:
 		# the name is long: a little smaller on a narrow phone, so it fits
-		_wordmark.add_theme_font_size_override("font_size", int(UITheme.FONT_TITLE * (1.7 if Screen.is_portrait() else 2.0)))
+		_wordmark.add_theme_font_size_override("font_size", int(UITheme.FONT_TITLE * 1.7))
 	for p: Control in [_settings, _credits]:
 		p.offset_left = m
 		p.offset_right = -m
@@ -204,8 +200,10 @@ func _place_camera() -> void:
 	var a := CAM_BASE_ANGLE + sin(_time * CAM_SWAY_SPEED * TAU) * CAM_SWAY
 	var pos := Vector3(sin(a) * CAM_RADIUS, CAM_HEIGHT, cos(a) * CAM_RADIUS)
 	_cam.look_at_from_position(pos, CAM_TARGET)
-	# Shift the frame so the ring sits right of centre, clear of the menu.
-	_cam.h_offset = -3.2
+	# Shift the frame so the ring sits clear of the menu's panel: right of
+	# it, or above it on a tall phone.
+	_cam.h_offset = 0.0 if Screen.is_portrait() else -3.2
+	_cam.v_offset = -2.6 if Screen.is_portrait() else 0.0
 
 
 func _process(delta: float) -> void:
@@ -213,26 +211,6 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_place_camera()
-
-
-## Dark on the left, where the text is, clear on the right.
-func _build_scrim() -> TextureRect:
-	var bg := Color(ThemeRegistry.global_theme().background)
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.38, 0.72])
-	g.colors = PackedColorArray([Color(bg, 0.94), Color(bg, 0.78), Color(bg, 0.0)])
-	var tex := GradientTexture2D.new()
-	tex.gradient = g
-	tex.fill_from = Vector2(0, 0.5)
-	tex.fill_to = Vector2(1, 0.5)
-	tex.width = 256
-	tex.height = 4
-	var r := TextureRect.new()
-	r.texture = tex
-	r.set_anchors_preset(Control.PRESET_FULL_RECT)
-	r.stretch_mode = TextureRect.STRETCH_SCALE
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return r
 
 
 func _tracked_font(spacing: int) -> FontVariation:
@@ -286,23 +264,25 @@ func _build_menu() -> void:
 	for item in menu_items(has_save, Campaign.unlocked_chapter > 1):
 		match item:
 			"continue":
-				_add(UIButton.new("Continue", UIButton.Variant.PRIMARY), _on_continue)
+				_add(UIButton.new("Continue", UIButton.Variant.PRIMARY), "resume", _on_continue)
 			"new":
 				var kind := UIButton.Variant.SECONDARY if has_save else UIButton.Variant.PRIMARY
-				_add(UIButton.new("New Game", kind), _on_new)
+				_add(UIButton.new("New Game", kind), "open", _on_new)
 			"chapters":
-				_add(UIButton.new("Chapters"), _open_chapters)
+				_add(UIButton.new("Chapters"), "read", _open_chapters)
 			"rojan":
-				_add(UIButton.new("Rojan"), func() -> void: SceneLoader.go(Rojan.SCENE_PATH, "Rojan"))
+				_add(UIButton.new("Rojan"), "map", func() -> void: SceneLoader.go(Rojan.SCENE_PATH, "Rojan"))
 			"coop":
-				_add(UIButton.new("Online Co-op"), func() -> void: _show(_coop))
+				_add(UIButton.new("Online Co-op"), "talk", func() -> void: _show(_coop))
 			"settings":
-				_add(UIButton.new("Settings"), func() -> void: _show(_settings))
+				_add(UIButton.new("Settings"), "settings", func() -> void: _show(_settings))
 			"credits":
-				_add(UIButton.new("Credits"), func() -> void: _show(_credits))
+				_add(UIButton.new("Credits"), "quests", func() -> void: _show(_credits))
 
 
-func _add(b: UIButton, cb: Callable) -> void:
+func _add(b: UIButton, icon_id: String, cb: Callable) -> void:
+	b.with_icon(icon_id)
+	b.custom_minimum_size.y = 64
 	b.pressed.connect(cb)
 	_menu.add_child(b)
 
@@ -315,7 +295,7 @@ func _spacer(h: int) -> Control:
 
 func _build_credits() -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.08, 0.075, 0.11, 0.96), 20))
+	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.offset_left = 60
 	panel.offset_right = -60
@@ -343,8 +323,7 @@ func _build_credits() -> PanelContainer:
 	list.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
 	for entry: Array in CREDITS:
-		var head := UITheme.label(str(entry[0]).to_upper(), UITheme.FONT_SMALL, ThemeRegistry.accent(&"academy"))
-		head.add_theme_font_override("font", _tracked_font(3))
+		var head := UITheme.heading(str(entry[0]))
 		list.add_child(head)
 		var body := UITheme.label(str(entry[1]), UITheme.FONT_BODY, UITheme.CREAM)
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -356,8 +335,7 @@ func _build_credits() -> PanelContainer:
 
 ## Shows one full-screen view (settings or credits) in place of the menu.
 func _show(view: Control) -> void:
-	_column.visible = false
-	_version.visible = false
+	_side.visible = false
 	_settings.visible = view == _settings
 	_credits.visible = view == _credits
 	_coop.visible = view == _coop
@@ -367,7 +345,7 @@ func _show(view: Control) -> void:
 ## already in edit mode. Done returns to Settings.
 func _open_hud_editor() -> void:
 	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.03, 0.05, 0.45)
+	dim.color = Color(UITheme.SHADE, 0.45)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(dim)
@@ -386,8 +364,7 @@ func _show_menu() -> void:
 	_settings.visible = false
 	_credits.visible = false
 	_coop.visible = false
-	_column.visible = true
-	_version.visible = true
+	_side.visible = true
 	var first := _menu.get_child(0) as Control
 	if first:
 		first.grab_focus.call_deferred()
@@ -409,8 +386,7 @@ func _open_chapters() -> void:
 	sel.offset_right = -m
 	sel.offset_top = 30
 	sel.offset_bottom = -30
-	_column.visible = false
-	_version.visible = false
+	_side.visible = false
 	_root.add_child(sel)
 	sel.closed.connect(func() -> void:
 		sel.queue_free()

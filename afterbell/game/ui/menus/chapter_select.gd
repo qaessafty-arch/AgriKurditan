@@ -9,7 +9,7 @@ signal closed
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.06, 0.055, 0.09, 0.96), 20))
+	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	add_child(v)

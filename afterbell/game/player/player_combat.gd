@@ -572,6 +572,16 @@ func take_hit(hit: Hit) -> bool:
 		if g >= 0.0:
 			return g > 0.0
 	player.stats.damage(hit.amount * (1.0 - clampf(armor, 0.0, 0.6)), true)
+	if hit.ranged and player.firearm.gun_first and not player.stats.is_down():
+		# a bullet in a firefight: it hurts and jolts, but never holds the
+		# player still or takes the rifle down
+		_mercy = 0.12
+		player.flinch.kick(HitFlinch.push_of(hit, player), atan2(player.facing.x, player.facing.z), HitFlinch.LIGHT * 0.8)
+		Sfx.play_at(&"player_hurt", player.global_position + Vector3.UP, -4.0)
+		Events.haptic_requested.emit("heavy")
+		Events.camera_shake_requested.emit(clampf(hit.amount / 60.0, 0.15, 0.6))
+		hurt.emit(hit)
+		return true
 	_mercy = HURT_IFRAMES
 	cancel_attack()
 	player.lock_movement(hit.stagger)

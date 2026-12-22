@@ -68,7 +68,7 @@ func test_grass_keeps_off_roads_places_river_and_buildings() -> void:
 			seen += 1
 			if rj.terrain.road_distance(q) < RojanTerrain.ROAD_HALF + 1.0:
 				bad += 1
-			elif rj.terrain.place_at(q) != "":
+			elif rj.terrain.is_trodden(q):
 				bad += 1
 			elif rj.terrain.river_distance(q) < 8.0:
 				bad += 1

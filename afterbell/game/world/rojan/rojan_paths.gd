@@ -158,7 +158,7 @@ func finish() -> Node3D:
 	mi.name = "Stones"
 	_st.generate_tangents()
 	mi.mesh = _st.commit()
-	mi.material_override = RojanHouse.material("stone")
+	mi.material_override = RojanHouse.material("flag")
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 400.0
 	root.add_child(mi)

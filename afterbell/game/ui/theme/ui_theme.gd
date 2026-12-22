@@ -3,9 +3,16 @@ class_name UITheme
 ## size and colours stay consistent everywhere and follow the text-size
 ## setting.
 
-const INK := Color("26222c")
-const PANEL := Color(0.07, 0.075, 0.11, 0.82)
-const PANEL_LIGHT := Color(0.18, 0.17, 0.23, 0.92)
+## Look 4: one family of warm charcoals for every surface, darkest at the
+## back: SHADE (dims the game, HUD plates), PANEL and SURFACE (panels over
+## the game, full menus), PANEL_LIGHT (controls on them).
+const INK := Color("211f1c")
+const SHADE := Color("0d0c0b")
+const PANEL := Color("181715d1")
+const SURFACE := Color("181715f7")
+const PANEL_LIGHT := Color("2e2b27f0")
+const PANEL_HOVER := Color("3b3731f5")
+const PANEL_PRESSED := Color("211f1cfa")
 const CREAM := Color("f0e4c8")
 const MUSTARD := Color("e0b35a")
 const CYAN := Color("6fd6ff")
@@ -15,9 +22,11 @@ const RED := Color("c4463c")
 const HEALTH := Color("d45a4a")
 const STAMINA := Color("e2b54a")
 const MUTED := Color(0.94, 0.89, 0.78, 0.6)
+## Small headings over a group of rows.
+const HEADING := Color("b9ab8e")
 ## HUD round buttons (Stage 2): one flat dark body for every button and a
 ## single filled colour for the one primary action. No per-button colours.
-const BUTTON := Color("15161a")
+const BUTTON := Color("181715")
 const PRIMARY := Color("a5523b")
 
 const FONT_BODY := 22
@@ -57,12 +66,12 @@ static func build(text_scale: float = 1.0) -> Theme:
 	normal.content_margin_top = 14
 	normal.content_margin_bottom = 14
 	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color(0.24, 0.22, 0.3, 0.95)
+	hover.bg_color = PANEL_HOVER
 	hover.border_color = MUSTARD
 	# Pressed and selected: a gold edge, not a colour fill, to keep one
 	# restrained accent across every screen.
 	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color(0.13, 0.12, 0.17, 0.98)
+	pressed.bg_color = PANEL_PRESSED
 	pressed.border_color = MUSTARD
 	var focus := normal.duplicate() as StyleBoxFlat
 	focus.border_color = MUSTARD
@@ -95,6 +104,13 @@ static func build(text_scale: float = 1.0) -> Theme:
 	t.set_icon("unchecked", "CheckButton", _switch(false))
 	t.set_icon("checked_disabled", "CheckButton", _switch(true, 0.4))
 	t.set_icon("unchecked_disabled", "CheckButton", _switch(false, 0.4))
+
+	var field := panel_box(PANEL_PRESSED, 12)
+	t.set_stylebox("normal", "LineEdit", field)
+	t.set_stylebox("read_only", "LineEdit", field)
+	t.set_stylebox("focus", "LineEdit", focus)
+	t.set_color("font_color", "LineEdit", CREAM)
+	t.set_color("caret_color", "LineEdit", MUSTARD)
 
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(1, 1, 1, 0.15)
@@ -143,6 +159,19 @@ static func _dot(size: int, color: Color) -> Texture2D:
 			var a := clampf(size / 2.0 - d, 0.0, 1.0)
 			img.set_pixel(x, y, Color(color, a))
 	return ImageTexture.create_from_image(img)
+
+
+## The dimming behind a menu or a question: the game stays visible, quiet.
+static func dim(alpha := 0.66) -> ColorRect:
+	var r := ColorRect.new()
+	r.color = Color(SHADE, alpha)
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return r
+
+
+## The small heading over a group of rows, the same in every menu.
+static func heading(text: String) -> Label:
+	return label(text.to_upper(), FONT_SMALL, HEADING)
 
 
 static func label(text: String, size: int = FONT_BODY, color: Color = CREAM) -> Label:

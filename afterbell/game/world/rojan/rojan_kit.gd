@@ -1,7 +1,7 @@
 class_name RojanKit
 extends RefCounted
-## Shared pieces for Rojan's people: the rifle in a hand, the soldiers'
-## clothing tint, and sandbag cover. Each is one function, so a real model
+## Shared pieces for Rojan's people: the rifle in a hand and sandbag
+## cover (their clothes are FieldClothes). Each is one function, so a real model
 ## (a soldier, a sandbag scan) replaces it without touching the AI or the
 ## player's gun (docs/ROJAN.md, Stage 2; docs/ASSETS.md, gap list).
 
@@ -14,17 +14,9 @@ const CARRY_OFFSET := Vector3(-0.05, -0.18, 0.24)
 const CARRY_DIR := Vector3(0.42, -0.3, 1.0)
 const MUZZLE_SIGN := 1.0
 
-## Clothing tints by side: the ranger outfit's own texture, multiplied
-## down to field colours (olive drab for the Peshmerga, dark earth for the
-## Varn Militia). Flat, no rim or glow.
-const CLOTH := {
-	"peshmerga": Color(0.66, 0.68, 0.52),
-	"militia": Color(0.46, 0.42, 0.38),
-}
 const SANDBAG := Color(0.36, 0.31, 0.22)
 
 static var _rifle_mesh: Mesh
-static var _cloth_cache := {}
 
 
 static func rifle_mesh() -> Mesh:
@@ -64,28 +56,13 @@ static func rifle_attachment(model: CharacterModel) -> BoneAttachment3D:
 	mi.mesh = mesh
 	mi.transform = rest.affine_inverse() * want
 	at.add_child(mi)
+	RifleHold.give(model, at)
 	return at
 
 
-## Retints every surface of `model` for `side`, one material per distinct
-## texture, shared between soldiers of the same side.
-static func dress(model: CharacterModel, side: String) -> void:
-	var tint: Color = CLOTH.get(side, Color.WHITE)
-	for m in model.skeleton.get_children():
-		if not m is MeshInstance3D:
-			continue
-		var mi := m as MeshInstance3D
-		for i in mi.mesh.get_surface_count():
-			var src := mi.get_active_material(i) as StandardMaterial3D
-			if src == null:
-				continue
-			var key := "%s|%d" % [side, src.get_instance_id()]
-			if not _cloth_cache.has(key):
-				var d := src.duplicate() as StandardMaterial3D
-				d.albedo_color = src.albedo_color * tint
-				d.roughness = maxf(src.roughness, 0.85)
-				_cloth_cache[key] = d
-			mi.set_surface_override_material(i, _cloth_cache[key])
+## The hold of a model that carries a rifle, else null.
+static func hold_of(model: CharacterModel) -> RifleHold:
+	return model.skeleton.get_node_or_null("RifleHold") as RifleHold if model and model.skeleton else null
 
 
 ## A low wall of sandbags `length` metres long along local X, three

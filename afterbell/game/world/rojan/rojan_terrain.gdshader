@@ -6,7 +6,8 @@
 //   bare    stony dry ground on the slopes
 //   cliff   layered rock on steep faces, projected from the sides
 //   snow    on the peaks
-//   road    packed dirt on the roads and levelled places
+//   road    packed dirt on the roads
+//   yard    beaten earth on the levelled places, stonier in patches
 // Far away each layer is also read at a quarter of its scale and a broad
 // tint varies it, so the repeat of a texture does not show across a valley.
 shader_type spatial;
@@ -24,6 +25,8 @@ uniform sampler2D cliff_nor : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D snow_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D road_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D road_nor : hint_normal, filter_linear_mipmap, repeat_enable;
+// beaten earth: the levelled places' trodden ground
+uniform sampler2D yard_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D road_mask : filter_linear;
 // the forest slice (RojanForest.mask): R the stand, G the meadow
 uniform sampler2D forest_mask : filter_linear;
@@ -92,7 +95,6 @@ void fragment() {
 	vec3 mask = texture(road_mask, wpos.xz / map_size + 0.5).rgb;
 	// a place's trodden ground breaks into patches of grass toward its edge
 	float trod = smoothstep(0.42, 0.62, mask.g + (vnoise(wpos.xz / 9.0) - 0.5) * 0.55 + (vnoise(wpos.xz / 3.0) - 0.5) * 0.3) * 0.9;
-	float w_road = max(mask.r, trod);
 	float w_bed = mask.b;
 
 	vec3 alb = mix(layer(meadow_alb, uv, far, vfar), layer(dry_alb, uv * 0.9, far, vfar), w_dry);
@@ -100,7 +102,10 @@ void fragment() {
 	alb = mix(alb, layer(high_alb, uv * 0.8, far, vfar), w_high * 0.85);
 	// summer: the grass turns gold, the valleys most (the high pastures are
 	// already withered)
-	alb = mix(alb, alb * vec3(1.22, 1.02, 0.55) + vec3(0.06, 0.04, 0.0), dryness * 0.6 * (1.0 - w_high * 0.7));
+	// the two grass photos are of yellow-green turf: a little greyer
+	alb = mix(vec3(dot(alb, vec3(0.3, 0.59, 0.11))), alb, 0.72) * vec3(0.95, 1.06, 0.95);
+	vec3 straw = vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86);
+	alb = mix(alb, straw, dryness * (0.45 + n2 * 0.4) * (1.0 - w_high * 0.7));
 	// winter: the grass goes dull brown-grey
 	float lum = dot(alb, vec3(0.3, 0.59, 0.11));
 	alb = mix(alb, vec3(lum) * vec3(0.95, 0.85, 0.72), dormant * 0.75);
@@ -126,6 +131,12 @@ void fragment() {
 	// the photo is of sunlit sand-coloured ground: greyed and darkened a
 	// little toward weathered limestone
 	vec3 bare = layer(bare_alb, buv, far, vfar);
+	// far off, the photo again at the size of gullies and scree fans, so a
+	// mountainside keeps its grain instead of going smooth
+	if (vfar > 0.01) {
+		vec3 big = texture(bare_alb, wpos.xz * 0.0042).rgb / max(mean_of(bare_alb), vec3(0.02));
+		bare *= mix(1.0, clamp(dot(big, vec3(0.33)), 0.45, 1.6), vfar * 0.85);
+	}
 	bare = mix(vec3(dot(bare, vec3(0.3, 0.59, 0.11))), bare, 0.7) * 0.82;
 	alb = mix(alb, bare, w_bare);
 	nrm = mix(nrm, texture(bare_nor, buv).rgb, w_bare);
@@ -139,15 +150,31 @@ void fragment() {
 	vec2 cuv_z = vec2(wpos.x, wpos.y + wob) * 0.04;
 	vec3 calb = mix(texture(cliff_alb, cuv_z).rgb, texture(cliff_alb, cuv_x).rgb, bx);
 	// the photo is of red sandstone strata: greyed toward the region's
-	// limestone, and its mean colour far away so no bands show on a ridge
-	calb = mix(calb, mean_of(cliff_alb), vfar);
+	// limestone, and read far away at the size of whole beds
+	if (vfar > 0.01) {
+		vec3 strata = mix(texture(cliff_alb, cuv_z * 0.13).rgb, texture(cliff_alb, cuv_x * 0.13).rgb, bx);
+		calb = mix(calb, mix(mean_of(cliff_alb), strata, 0.8), vfar);
+	}
 	calb = mix(vec3(dot(calb, vec3(0.3, 0.59, 0.11))), calb, 0.45) * 0.72;
 	vec3 cnor = mix(texture(cliff_nor, cuv_z).rgb, texture(cliff_nor, cuv_x).rgb, bx);
 	calb *= mix(0.75, 1.0, vnoise(wpos.xz / 18.0 + wpos.y / 31.0));   // weathering
 	alb = mix(alb, calb, w_cliff);
 	nrm = mix(nrm, cnor, w_cliff);
 
-	alb = mix(alb, mix(texture(road_alb, uv * 1.1).rgb, mean_of(road_alb), vfar), w_road);
+	// height blending: the pale stones of a photo keep to the top, so a
+	// border is broken by stones and tufts, not a soft smear
+	vec3 road = layer(road_alb, uv * 1.1, far, vfar);
+	vec3 yard = layer(yard_alb, uv * 0.75, far, vfar);
+	yard = mix(vec3(dot(yard, vec3(0.3, 0.59, 0.11))), yard, 0.8) * mix(0.82, 1.08, n2);
+	float under = dot(alb, vec3(0.33)) * 1.6;
+	float stones = smoothstep(0.5, 0.85, vnoise(wpos.xz / 6.0) * 0.7 + n2 * 0.4) * 0.75;
+	vec3 ground = mix(yard, road * 1.35, stones);
+	float w_yard = smoothstep(0.3, 0.7, trod + (dot(yard, vec3(0.33)) - under) * 0.8 * (1.0 - vfar));
+	alb = mix(alb, ground, w_yard);
+	nrm = mix(nrm, mix(vec3(0.5, 0.5, 1.0), texture(road_nor, uv * 1.1).rgb, 0.35 + stones * 0.65), w_yard);
+	// a road: stony, with pale dust trodden into it
+	float w_road = smoothstep(0.3, 0.75, mask.r + (dot(road, vec3(0.33)) - under) * 0.9 * (1.0 - vfar));
+	alb = mix(alb, mix(road * 1.5, yard, 0.45), w_road);
 	nrm = mix(nrm, texture(road_nor, uv * 1.1).rgb, w_road);
 
 	// the river's bed: the gravel, darkened where it is wet

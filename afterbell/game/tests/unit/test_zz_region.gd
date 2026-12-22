@@ -82,9 +82,14 @@ func test_npcs_follow_their_schedules() -> void:
 	var evening := NPC.schedule_spot(k.schedule, 18.2)
 	assert_true(k.is_walking(), "Kleon sets off home at six")
 	var before := Vector2(k.global_position.x, k.global_position.z).distance_to(evening)
+	var from := k.global_position
 	await physics_frames(60)
-	var after := Vector2(k.global_position.x, k.global_position.z).distance_to(evening)
-	assert_true(after < before - 0.5, "and walks there (%.1f -> %.1f m)" % [before, after])
+	assert_true(k.global_position.distance_to(from) > 1.0, "he walks (%.1f m in a second)" % k.global_position.distance_to(from))
+	# The route may start sideways, round a slope, so "closer" is asked of
+	# the walk as a whole, not of its first second (B18).
+	var closer := func() -> bool:
+		return Vector2(k.global_position.x, k.global_position.z).distance_to(evening) < before - 5.0
+	assert_true(await _pump(12.0, closer), "and gets nearer his evening spot, %.1f m away" % before)
 
 
 func test_main_quest_talk_reach_and_gate() -> void:
@@ -191,3 +196,21 @@ func test_waking_at_the_shrine_is_an_announced_jump() -> void:
 	var woke := await _pump(6.0, func() -> bool: return p.input_enabled and p.global_position.distance_to(rg.builder.spawn) < 1.5)
 	assert_true(woke, "back on their feet at the shrine")
 	assert_true(to[0].distance_to(rg.builder.spawn) < 0.01, "the jump to the shrine was announced (%s)" % to[0])
+
+
+## TD1: the host's correction to no health downs a client as a blow would.
+func test_a_host_correction_to_nothing_downs_the_player() -> void:
+	await _open()
+	var nw := NetWorld.new()
+	nw.region = rg
+	var p := rg.player
+	var downs := [0]
+	p.combat.downed.connect(func() -> void: downs[0] += 1)
+	nw.on_health_fix(0.5)
+	assert_near(p.stats.health, p.stats.max_health * 0.5, 0.01, "half, as the host says")
+	nw.on_health_fix(0.9)
+	assert_near(p.stats.health, p.stats.max_health * 0.5, 0.01, "a correction never heals")
+	nw.on_health_fix(0.0)
+	assert_true(p.stats.is_down(), "none: down")
+	assert_eq(downs[0], 1, "downed once, as a blow would")
+	nw.free()

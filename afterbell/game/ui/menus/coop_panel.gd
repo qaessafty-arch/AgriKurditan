@@ -20,7 +20,7 @@ var _sides: Array[UIButton] = []
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.08, 0.075, 0.11, 0.96), 20))
+	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
@@ -44,7 +44,7 @@ func _ready() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(note)
 
-	box.add_child(UITheme.label("YOUR NAME", UITheme.FONT_SMALL, UITheme.CYAN))
+	box.add_child(UITheme.heading("YOUR NAME"))
 	_name = LineEdit.new()
 	_name.text = str(Net.profile.name)
 	_name.max_length = Net.NAME_MAX
@@ -53,7 +53,7 @@ func _ready() -> void:
 	_name.focus_exited.connect(_save_name)
 	box.add_child(_name)
 
-	box.add_child(UITheme.label("YOUR LOOK", UITheme.FONT_SMALL, UITheme.CYAN))
+	box.add_child(UITheme.heading("YOUR LOOK"))
 	var looks := HBoxContainer.new()
 	looks.add_theme_constant_override("separation", 8)
 	box.add_child(looks)
@@ -66,7 +66,7 @@ func _ready() -> void:
 	_pick_look(int(Net.profile.outfit))
 
 	# Rojan (docs/ROJAN.md, Stage 4): the side taken on the Rojan map
-	box.add_child(UITheme.label("YOUR SIDE ON THE ROJAN MAP", UITheme.FONT_SMALL, UITheme.CYAN))
+	box.add_child(UITheme.heading("YOUR SIDE ON THE ROJAN MAP"))
 	var sides := HBoxContainer.new()
 	sides.add_theme_constant_override("separation", 8)
 	box.add_child(sides)
@@ -82,7 +82,7 @@ func _ready() -> void:
 	side_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(side_note)
 
-	box.add_child(UITheme.label("HOST WORLD", UITheme.FONT_SMALL, UITheme.CYAN))
+	box.add_child(UITheme.heading("HOST WORLD"))
 	var host_row := HBoxContainer.new()
 	host_row.add_theme_constant_override("separation", 10)
 	box.add_child(host_row)
@@ -105,7 +105,7 @@ func _ready() -> void:
 	_host_info.visible = false
 	box.add_child(_host_info)
 
-	box.add_child(UITheme.label("JOIN FRIEND", UITheme.FONT_SMALL, UITheme.CYAN))
+	box.add_child(UITheme.heading("JOIN FRIEND"))
 	var join_row := HBoxContainer.new()
 	join_row.add_theme_constant_override("separation", 10)
 	box.add_child(join_row)
@@ -141,13 +141,13 @@ func _pick_look(i: int) -> void:
 	Net.profile.outfit = i
 	Net.set_player_name(str(Net.profile.name))   # stores the profile
 	for j in _looks.size():
-		_looks[j].modulate = Color.WHITE if j == i else Color(1, 1, 1, 0.5)
+		_looks[j].set_chosen(j == i)
 
 
 func _pick_side(side: String) -> void:
 	Net.set_side(side)
 	for j in _sides.size():
-		_sides[j].modulate = Color.WHITE if Net.SIDES[j] == Net.profile.side else Color(1, 1, 1, 0.5)
+		_sides[j].set_chosen(Net.SIDES[j] == Net.profile.side)
 
 
 func _on_status(t: String) -> void:

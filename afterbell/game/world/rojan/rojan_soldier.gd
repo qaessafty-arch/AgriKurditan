@@ -99,6 +99,9 @@ var _alert_t := 0.0
 var _patrol_i := 0
 var _hv := Vector3.ZERO
 var _glint: MeshInstance3D
+var tactics := RojanTactics.new()
+var hold: RifleHold
+var _raised := false          ## the rifle is at the shoulder (clients: from the host)
 var puppet := false           ## co-op client: moved by the host's snapshots
 var _net_to := Vector3.INF
 var _net_yaw := 0.0
@@ -143,18 +146,18 @@ func _ready() -> void:
 	add_child(cs)
 	model = CharacterModel.new()
 	model.name = "Model"
-	model.outfit = "ranger"
-	model.outfit_variant = "forest"
-	model.hood_up = true
-	model.hair = ""
+	model.outfit = side
+	# by its post, so every machine in co-op dresses it the same
+	model.outfit_variant = str(absi(hash(Vector2i(roundi(post.x), roundi(post.z)))) % FieldClothes.LOOKS)
 	add_child(model)
-	RojanKit.dress(model, side)
 	model.rotation.y = atan2(facing.x, facing.z)   # turned before its first step
 	animator = PlayerAnimator.new()
 	animator.name = "Animator"
 	add_child(animator)
 	animator.setup(model)
 	RojanKit.rifle_attachment(model)
+	hold = RojanKit.hold_of(model)
+	RojanHouse.light_people(model)
 	if role == "sniper":
 		crouching = true
 		_make_glint()
@@ -199,9 +202,34 @@ func take_hit(hit: Hit) -> bool:
 		_learn(hit.source, hit.source.global_position, true)
 	if health <= 0.0:
 		_die(hit)
-	elif role == "rifleman" and not crouching and health < max_health * 0.5:
-		_set_crouch(true)   # wounded: keep low
+	else:
+		_jolt(hit)
+		if role == "rifleman" and not crouching and health < max_health * 0.5:
+			_set_crouch(true)   # wounded: keep low
 	return true
+
+
+## A hit throws the body and spoils the aim for a moment.
+func _jolt(hit: Hit) -> void:
+	tactics.flinch.kick(HitFlinch.push_of(hit, self), atan2(facing.x, facing.z), HitFlinch.HEAVY if hit.crit or hit.amount > 40.0 else HitFlinch.LIGHT)
+	_aim *= 0.4
+	_aim_at = Vector3.INF
+	_burst_left = 0
+	_cool = maxf(_cool, RojanTactics.FLINCH)
+
+
+## A round went by: close ones keep a rifleman's head down and spoil anyone's
+## aim.
+func shot_passed(shooter: Node3D, from: Vector3, to: Vector3) -> void:
+	if state == State.DEAD or puppet or not can_process() or not _hostile(shooter):
+		return
+	var p := RojanTactics.pressure(GunFx.passes(from, to, aim_point()))
+	if p <= 0.0:
+		return
+	tactics.pinned = maxf(tactics.pinned, RojanTactics.PIN_TIME * (0.4 + 0.6 * p))
+	_aim *= 1.0 - 0.5 * p
+	if role == "rifleman" and not crouching:
+		_set_crouch(true)
 
 
 ## A shot was heard at `at` from `shooter`, carrying `reach` metres.
@@ -321,6 +349,11 @@ func _physics_process(delta: float) -> void:
 		_think = THINK
 		_look_around()
 	_cool = maxf(0.0, _cool - delta)
+	tactics.update(delta)
+	_raised = state == State.FIGHT and unseen <= 0.0
+	if role == "rifleman" and crouching and tactics.pinned <= 0.0 and health >= max_health * 0.5 \
+			and not (tactics.in_cover and (_cool > 0.4 or _reload > 0.0)):
+		_set_crouch(false)
 	if _reload > 0.0:
 		_reload -= delta
 		if _reload <= 0.0:
@@ -350,6 +383,7 @@ func _physics_process(delta: float) -> void:
 		State.FIGHT:
 			want = _fight(delta)
 	_move(want, delta)
+	_pose(delta)
 	_update_glint()
 
 
@@ -369,6 +403,7 @@ func _look_around() -> void:
 			_seen_for = 0.0
 			_aim = 0.0
 			_aim_at = Vector3.INF
+			tactics.new_target()
 		target = best
 		last_seen = _point_of(best)
 		unseen = 0.0
@@ -415,6 +450,16 @@ func _fight(delta: float) -> Vector3:
 	var aim_need := float(_lv.aim) * float(_rl.aim_mult)
 	if role == "sniper" and _aim >= aim_need - 0.3 and _aim_at == Vector3.INF:
 		_aim_at = _point_of(target)   # the aim settles here; moving now makes it miss
+	if role == "rifleman" and tactics.goal != Vector3.INF and _burst_left <= 0:
+		# between bursts: to cover or a few steps aside, then on with it
+		var step := _walk_to(tactics.goal, 0.85)
+		if step != Vector3.ZERO and (_cool > 0.0 or _reload > 0.0 or _aim < aim_need):
+			return step
+		if step == Vector3.ZERO:
+			tactics.in_cover = tactics.covered(self, at)
+			if tactics.in_cover:
+				_set_crouch(_cool > 0.4 or _reload > 0.0)
+		tactics.goal = Vector3.INF
 	if _aim >= aim_need and _cool <= 0.0 and _reload <= 0.0:
 		if _burst_left <= 0:
 			_burst_left = int(_rl.burst)
@@ -427,6 +472,9 @@ func _fight(delta: float) -> Vector3:
 				_aim = 0.0
 			else:
 				_aim = aim_need * 0.6   # keeps most of its aim between bursts
+				tactics.after_burst(self, at)
+				if tactics.in_cover:
+					_set_crouch(true)
 		else:
 			_cool = float(_rl.gap)
 	return Vector3.ZERO
@@ -446,6 +494,8 @@ func _fire(at: Vector3) -> void:
 		var tv: Variant = target.get(&"velocity")
 		if tv is Vector3:
 			spread *= 1.0 + Vector2((tv as Vector3).x, (tv as Vector3).z).length() / SPEED_SPREAD
+	if role == "rifleman":
+		spread *= tactics.spread_mult()
 	var dir := Firearm.spread_dir(aim, spread, rng)
 	var reach := float(_rl.range) * 1.2
 	var end := muzzle + dir * reach
@@ -453,6 +503,7 @@ func _fire(at: Vector3) -> void:
 	q.exclude = [get_rid()]
 	var wall := get_world_3d().direct_space_state.intersect_ray(q)
 	var max_d := reach if wall.is_empty() else muzzle.distance_to(wall.position)
+	var ground := PlayerFirearm.ground_distance(muzzle, dir, max_d)
 	var picked := Firearm.pick(muzzle, dir, max_d, _foes(), 0.42, 1.0 if role == "rifleman" else 1.1)
 	if not picked.is_empty() and not clear_terrain(muzzle, picked.point):
 		picked = {}
@@ -463,14 +514,16 @@ func _fire(at: Vector3) -> void:
 		hit.point = end
 		hit.ranged = true
 		tgt.call(&"take_hit", hit)
-	elif not wall.is_empty():
-		end = wall.position
+	else:
+		end = muzzle + dir * ground
 	_shot_fx(muzzle, end)
 	fired.emit(self, muzzle, end)
 	var heard := 300.0 if role == "sniper" else 200.0
 	for s: Node in get_tree().get_nodes_in_group(&"rojan_ears"):
 		if s != self:
 			s.call(&"heard_shot", self, muzzle, heard)
+			if s is RojanSoldier:
+				(s as RojanSoldier).shot_passed(self, muzzle, end)
 	if ammo <= 0:
 		_reload = float(_rl.reload)
 
@@ -478,10 +531,38 @@ func _fire(at: Vector3) -> void:
 ## The tracer, the report and the recoil of one round (also drawn by a
 ## co-op client's puppet when the host's soldier fires).
 func _shot_fx(muzzle: Vector3, end: Vector3) -> void:
-	VFX.streak(get_parent(), muzzle + (end - muzzle).normalized() * 0.4, end, Color(1.0, 0.9, 0.7), 0.05)
+	var far := float(_rl.range) * 1.2 - 1.0
+	GunFx.shot(get_parent(), hold.muzzle() if hold else muzzle, end, muzzle.distance_to(end) < far)
+	_sound_near_miss(muzzle, end)
 	Sfx.play_at(&"gun_shot", muzzle, -2.0 if role == "sniper" else -5.0, rng.randf_range(0.7, 0.8) if role == "sniper" else rng.randf_range(0.9, 1.0))
-	if animator:
-		animator.play_upper(&"Pistol_Shoot", 1.6)
+	if hold:
+		hold.aim_dir = (end - muzzle).normalized()
+		hold.fire()
+
+
+## A round that passes this machine's player close by shakes the view a
+## little: shot at is something you feel before you are hit.
+func _sound_near_miss(from: Vector3, to: Vector3) -> void:
+	var p := get_tree().get_first_node_in_group(&"player") as Node3D
+	if p == null or not _hostile(p):
+		return
+	var miss := GunFx.passes(from, to, p.global_position + Vector3.UP * 1.3)
+	if miss < 2.0:
+		Events.camera_shake_requested.emit(0.1 * RojanTactics.pressure(miss))
+
+
+## The rifle follows what the soldier is doing.
+func _pose(delta: float) -> void:
+	if hold == null:
+		return
+	hold.raised = _raised
+	hold.reloading = clampf(1.0 - _reload / float(_rl.reload), 0.01, 1.0) if _reload > 0.0 else 0.0
+	var want := facing
+	if not puppet and _raised and target and is_instance_valid(target):
+		want = (_point_of(target) - (global_position + Vector3.UP * (1.05 if crouching else 1.4))).normalized()
+	hold.aim_dir = hold.aim_dir.slerp(want, clampf(delta * 8.0, 0.0, 1.0)) if hold.aim_dir.dot(want) > -0.95 else want
+	model.rotation.x = tactics.flinch.lean.x
+	model.rotation.z = tactics.flinch.lean.y
 
 
 # --- co-op puppet -----------------------------------------------------
@@ -496,8 +577,12 @@ func net_apply(pos: Vector3, yaw: float, p_health: float, flags: int) -> void:
 		global_position = pos
 	_net_to = pos
 	_net_yaw = yaw
+	var before := health
 	health = clampf(p_health, 0.0, 1.0) * max_health
+	if health < before - 0.5:
+		tactics.flinch.kick(Vector3(sin(yaw), 0.0, cos(yaw)) * -1.0, yaw, HitFlinch.LIGHT)
 	_net_aim = (flags & 4) != 0
+	_raised = (flags & 8) != 0
 	var low := (flags & 1) != 0
 	if low != crouching:
 		_set_crouch(low)
@@ -524,14 +609,17 @@ func _puppet_step(delta: float) -> void:
 		model.rotation.y = lerp_angle(model.rotation.y, _net_yaw, clampf(delta * 10.0, 0.0, 1.0))
 	if animator:
 		animator.update_locomotion(velocity.length(), true, 0.0)
+	tactics.update(delta)
+	_pose(delta)
 	_update_glint()
 
 
 ## The host's state for the clients: x, y, z, yaw, health share, flags
-## (1 crouching, 2 dead, 4 a sniper aiming: its scope glints).
+## (1 crouching, 2 dead, 4 a sniper aiming: its scope glints, 8 the rifle
+## at the shoulder).
 func net_state() -> PackedFloat32Array:
 	var aiming := _glint != null and state == State.FIGHT and unseen <= 0.0 and _seen_for >= float(_lv.react)
-	var f := (1 if crouching else 0) | (2 if state == State.DEAD else 0) | (4 if aiming else 0)
+	var f := (1 if crouching else 0) | (2 if state == State.DEAD else 0) | (4 if aiming else 0) | (8 if _raised else 0)
 	return PackedFloat32Array([global_position.x, global_position.y, global_position.z,
 		atan2(facing.x, facing.z), health_fraction(), float(f)])
 
@@ -617,6 +705,9 @@ func _update_glint() -> void:
 func _die(hit: Hit) -> void:
 	state = State.DEAD
 	target = null
+	if hold:
+		hold.queue_free()
+		hold = null
 	collision_layer = 0
 	remove_from_group(PlayerCombat.COMBATANT_GROUP)
 	if _glint:

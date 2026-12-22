@@ -9,6 +9,9 @@ extends Control
 var camera: Camera3D
 var lock_target: Node3D
 var _hurt := 0.0
+## Width of the red edge when hurt: a firefight, where hits come often and
+## the aim display shows where from, uses a thin one.
+var hurt_edge := 70.0
 var _seen := {}   # hollow -> seconds since last damage (for fading)
 
 
@@ -39,7 +42,7 @@ func _draw() -> void:
 	if _hurt > 0.0:
 		var r := get_rect()
 		var c := Color(0.85, 0.08, 0.06, 0.45 * _hurt)
-		var w := 70.0
+		var w := hurt_edge
 		draw_rect(Rect2(0, 0, r.size.x, w), c)
 		draw_rect(Rect2(0, r.size.y - w, r.size.x, w), c)
 		draw_rect(Rect2(0, 0, w, r.size.y), c)

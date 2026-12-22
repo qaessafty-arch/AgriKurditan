@@ -155,3 +155,50 @@ func test_being_carried_back_to_base_is_an_announced_jump() -> void:
 		await get_tree().physics_frame
 	assert_true(p.input_enabled, "back on their feet")
 	assert_true(to[0] != Vector3.INF and to[0].distance_to(p.last_safe_position) < 0.01, "the jump to the base was announced (%s)" % to[0])
+
+
+## TD2: the host refuses a round through a wall: no clear line from where
+## it last saw the shooter to the target.
+func test_the_host_refuses_rounds_through_walls() -> void:
+	await _load()
+	var rn := RojanNet.new()
+	rn.rojan = rj
+	rn.region = rj
+	var pesh: RojanSoldier = null
+	for s in rj.forces.soldiers:
+		if s.side == "peshmerga" and s.place == "peshmerga_base":
+			pesh = s
+			break
+	var shooter := RemotePlayer.new().setup(5, "Varn", 0)
+	rj.add_child(shooter)
+	var at := pesh.global_position + Vector3(12.0, 0.0, 0.0)
+	at.y = rj.terrain.height(at.x, at.z)
+	shooter.global_position = at
+	shooter.health = 1.0
+	rn.remotes[5] = shooter
+	Net.peers[5] = Net._sanitize({"name": "Varn", "side": "militia"})
+	var ip := rj.forces.soldiers.find(pesh)
+	await physics_frames(2)
+	assert_true(rn.line_of_fire(shooter, pesh.global_position, pesh), "open ground: a clear line")
+	# a wall 4 m high and 8 m wide between them
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.4, 4.0, 8.0)
+	cs.shape = box
+	wall.add_child(cs)
+	rj.add_child(wall)
+	wall.global_position = (pesh.global_position + at) * 0.5 + Vector3.UP * 1.5
+	await physics_frames(2)
+	var h0 := pesh.health
+	assert_true(not rn.line_of_fire(shooter, pesh.global_position, pesh), "the wall blocks the line")
+	assert_true(not rn.apply_gun_shot(5, ip, "rifle", 30.0, pesh.aim_point()), "a round through the wall is refused")
+	assert_eq(pesh.health, h0, "and does nothing")
+	# a low wall (0.8 m): a round over it still lands
+	box.size = Vector3(0.4, 0.8, 8.0)
+	wall.global_position = (pesh.global_position + at) * 0.5 + Vector3.UP * 0.4
+	await physics_frames(2)
+	assert_true(rn.apply_gun_shot(5, ip, "rifle", 30.0, pesh.aim_point()), "a round over a low wall lands")
+	wall.queue_free()
+	rn.free()

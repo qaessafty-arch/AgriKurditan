@@ -19,7 +19,7 @@ var _points: Label
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.06, 0.055, 0.09, 0.97), 20))
+	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	add_child(v)

@@ -29,6 +29,31 @@ func test_fetch_gives_the_same_resource_as_a_plain_load() -> void:
 	assert_true(b is Mesh, "a path never requested still loads")
 
 
+## B17: as many loads at once as there are workers froze the game while
+## Rojan loaded (4 cores, empty shader cache); a worker must stay free.
+func test_background_loads_always_leave_workers_free() -> void:
+	assert_eq(RojanPreload.lanes_for(1), 0, "one core loads as it goes")
+	for cores in range(2, 33):
+		var lanes := RojanPreload.lanes_for(cores)
+		assert_true(lanes >= 1 and lanes <= 3, "%d cores: 1 to 3 loads at once" % cores)
+		assert_true(cores - lanes >= maxi(1, cores / 2), "%d cores: half the workers stay free" % cores)
+
+
+func test_the_worker_pool_is_large_enough() -> void:
+	assert_true(int(ProjectSettings.get_setting("threading/worker_pool/max_threads")) >= 16,
+		"Rojan froze on a first run with 4 workers, and with 8 on the old loader")
+
+
+func test_background_loads_hand_over_everything_and_let_go() -> void:
+	var paths: Array = RojanSettlements.PRELOAD.slice(0, 4)
+	RojanPreload.begin(paths, 1)
+	for p: String in paths:
+		assert_true(RojanPreload.fetch(p) is Mesh, "%s arrives" % p)
+	await RojanPreload.finish()
+	assert_true(RojanPreload._done.is_empty() and RojanPreload._queue.is_empty() \
+		and RojanPreload._tasks.is_empty(), "nothing is kept once the map is built")
+
+
 func test_the_preload_lists_cover_what_the_map_loads() -> void:
 	for p: String in RojanSettlements.PRELOAD:
 		assert_true(ResourceLoader.exists(p), "%s exists" % p)

@@ -45,7 +45,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Player classes | MISSING | Not in code; `docs/MASTER_GAME_DESIGN.md` §2 |
 | Male and female customisation | MISSING | `docs/MASTER_GAME_DESIGN.md` §2; only a co-op "look" choice exists (`MULTIPLAYER.md`) |
 | Clothing and armour | PARTIALLY WORKING | Equipment records exist (`test_zz_gear_factions.gd`, commit `4caca46`); no clothing or armour models for Rojan |
-| Soldier player model on Rojan | MISSING | `docs/ROJAN_SLICE.md` §1 limitation 6 |
+| Soldier player model on Rojan | PARTIALLY WORKING (TESTED 2026-12-21) | `player/field_clothes.gd`: four looks per side for the player, friends and soldiers, on the CC0 female base body; men get MakeHuman CC0 heads and a broader cut (`player/rojan_men.gd`), rifles are held in both hands (`player/rifle_hold.gd`). `test_zz_rojan_look.gd`, `test_zz_rojan_men.gd`. Dress awaits cultural review; not played on a device |
 
 ## Combat
 
@@ -60,8 +60,9 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | System | Status | Evidence |
 |---|---|---|
 | Story enemies: senses, patrol, search, guard, attack tokens | WORKING | `enemies/enemy.gd` (975 lines), `combat/combat_director.gd`; `test_zz_enemy_ai.gd`, `test_enemy_guard.gd` |
-| Rojan soldiers and snipers (Peshmerga allies, Varn Militia) | WORKING | `world/rojan/rojan_soldier.gd`, `rojan_forces.gd`; `test_zz_rojan_soldiers.gd`. Placeholder retinted bodies (`ROJAN.md`) |
+| Rojan soldiers and snipers (Peshmerga allies, Varn Militia) | WORKING | `world/rojan/rojan_soldier.gd`, `rojan_forces.gd`; `test_zz_rojan_soldiers.gd`. Dressed by `field_clothes.gd` |
 | Story NPCs with daily routines | WORKING | `test_zz_village_life.gd`, `test_world_sim.gd` |
+| Rojan firefight feel (crosshair, marks, recoil, soldiers' cover and flinch) | WORKING (TESTED 2026-12-22, not played by a person) | `scenes/rojan/rojan_aim.gd`, `world/rojan/rojan_tactics.gd`, `combat/gun_fx.gd`; `test_zz_rojan_fight.gd` |
 | Rojan civilians | MISSING | Hamlets exist without people (`test_zz_rojan_hamlets.gd` covers buildings) |
 | Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Low-poly placeholders |
 | Mythic creatures and mounts (story) | WORKING | `creatures/creature.gd`; `test_zz_mount*.gd`. One known intermittent test (`docs/BUGS.md`, 2026-12-17) |
@@ -73,8 +74,9 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Story continent, regions, streaming, borders | WORKING | `world/regions/`, `scenes/region/region.gd`; `test_zz_continent.gd`, `test_zz_region.gd` |
 | Rojan terrain, chunk streaming with LOD rings | PARTIALLY WORKING | `world/rojan/rojan_terrain.gd`, `rojan_chunks.gd`; `test_zz_rojan.gd`. Load holds the main thread 7–9 s (B9) |
 | Rojan ground look, scatter, dense grass | WORKING | `rojan_scatter.gd`, `rojan_grass.gd`, `rojan_terrain.gdshader`; `test_zz_rojan_grass.gd` |
+| Rojan villages, villagers, camps | WORKING (TESTED 2026-12-22, look awaits the owner) | `rojan_village.gd`, `rojan_folk.gd` (scenery only), `rojan_camp.gd`; `test_zz_rojan_village.gd` |
 | Rojan river and lake | WORKING | `world/rojan/rojan_river.gd`; `ROJAN_SLICE.md` §2 |
-| Rojan houses, hamlets, interiors, outside stairs, paths | PARTIALLY WORKING | `rojan_house.gd`, `rojan_kit.gd`, `rojan_settlements.gd`, `rojan_paths.gd`; `test_zz_rojan_interiors.gd`, `_windows`, `_stairs`, `_hamlets`, `_paths`. Stone paths to the squares, landings at raised doors, a woven rug and a lamp in each room; the lamp does not light people (B10); houses are box shapes |
+| Rojan houses, hamlets, interiors, outside stairs, paths | PARTIALLY WORKING | `rojan_house.gd`, `rojan_kit.gd`, `rojan_settlements.gd`, `rojan_paths.gd`; `test_zz_rojan_interiors.gd`, `_windows`, `_stairs`, `_hamlets`, `_paths`. Stone paths to the squares, landings at raised doors, a woven rug and a lamp in each room; the lamp lights people too; houses are box shapes |
 | Rojan citadel | PARTIALLY WORKING | `world/rojan/rojan_citadel.gd` (S4), placed by `rojan_settlements.gd` on the `hill_citadel` place. Walls, 7 round towers, gate, stair to the wall-walk, 7 houses inside, a ramp and stone road down to the village. Tests: `test_zz_rojan_citadel.gd`. Generic design awaiting cultural review (F9); no soldiers or story there; not played on a device |
 | Rojan life and detail (S6) | PARTIALLY WORKING | `world/rojan/rojan_ground.gd` (snow, mud, dust or hard ground underfoot; the shared `Footprints` leaves prints in mud and snow, dry summer ground puffs dust), `world/rojan/rojan_ambience.gd` (four loops: birds among the trees by day, the stream near the river, insects on summer days, wind on the heights; loops made by `tools/audiogen/build_rojan.py`). Tests: `test_zz_rojan_life.gd`. Prints are the player's only (not animals or soldiers); no rain sound; not heard on a device |
 | Rojan load and batching (S7) | PARTIALLY WORKING | `world/rojan/rojan_preload.gd` (meshes requested on worker threads at the start of the map load; off in headless runs), `Rojan.load_ms` (time per load step), the base fence and power-line poles as MultiMeshes (`rojan.gd`, `rojan_settlements.gd`), VRAM-compressed Rojan textures (F10). Tests: `test_zz_rojan_load.gd`, `test_zz_rojan_settlements.gd`. Medium is still over 300 draw calls; nothing measured on a device |
@@ -105,7 +107,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Co-op menu (host, join, enter) | WORKING (TESTED 2026-12-21) | `ui/menus/coop_panel.gd`; was broken from Rojan Stage 4 until B16; `test_zz_net.gd:test_coop_panel_builds_every_part`. Not used by a person since the fix |
 | Rojan co-op, sides, PvP, PvE | WORKING | `world/rojan/rojan_net.gd`; `test_zz_rojan_coop.gd`; `tools/rojan_net_smoke.sh`. Not tested on devices |
 | Host-checked movement | PARTIALLY WORKING | `net/move_guard.gd`; `test_zz_move_guard.gd`. A patient cheat within limits passes (its own comment, line 25) |
-| Host-checked combat | PARTIALLY WORKING | Melee hits: rate 10/s, damage cap, reach 14 m. Gun shots: rate, range, damage cap (`net/net.gd` `_request_gun_shot`). No line-of-sight or ammo check; victim applies its own damage; health self-reported (`_state`) |
+| Host-checked combat | PARTIALLY WORKING (TESTED 2026-12-21) | Melee hits: rate 10/s, damage cap, reach 14 m. Gun shots: rate, range, damage cap, and in Rojan a clear line over world colliders and a magazine count (`RojanNet.line_of_fire`, `net/shot_guard.gd`; TD2). Health: the host keeps a bounded ledger and is the judge of being down (`net/health_ledger.gd`; TD1, F21). Still open: the victim resolves its own dodge, guard and armour; gun owned not checked; story shots have no magazine count. `test_shot_guard.gd`, `test_health_ledger.gd`, `test_zz_rojan_coop.gd`, `test_zz_region.gd`; both two-process smokes clean. Not played by people |
 | Reconnection | UNKNOWN | `_reconnecting` and disconnect handlers in `net/net.gd` lines 54–63; no test found that covers a reconnect |
 | Internet play without port forwarding (relay) | MISSING | `docs/MULTIPLAYER.md` "Networks" |
 | Dedicated server, accounts, matchmaking | MISSING | Owner chose no hosting costs (`MULTIPLAYER.md`) |

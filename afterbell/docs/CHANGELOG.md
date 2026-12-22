@@ -25,6 +25,49 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-22: **Men, firefights, low-end speed** (Rojan; awaiting the owner's
+  eye and hands).
+  - *People*: four men's heads (moustached, young, bearded, old) made from
+    MakeHuman's CC0 data, a broader cut of the clothes, bare hands instead
+    of cloth mittens. Militia are men; one Peshmerga look in four and two
+    villager looks in four stay women. Outfit look 3 plays a woman.
+  - *Rifle*: held in both hands (`rifle_hold.gd`), at the ready, raised when
+    aiming, kicked by shots; friends in co-op now carry theirs too.
+  - *Shooting*: shots go where the screen centre points, up and down
+    included, with aim assist; a crosshair that opens with the spread; marks
+    for hits, heads and kills; the side a shot came from; recoil; dust; hold
+    FIRE to keep firing. Standing still and crouching steady the aim. A
+    bullet no longer stops the player or lowers the rifle. On touch the
+    rifle has the big button, which also aims when dragged. On PC the mouse
+    aims: left fires, right scopes, R reloads (F uses the first power).
+  - *Soldiers*: jolted by hits, kept down by near misses, step aside or go
+    to cover between bursts; their first burst strays 1.8 times as much.
+  - *Speed*: far rocks and props are merged light copies (`rojan_lite.gd`);
+    the low preset has fewer kinds of bush and less grass
+    (`PERFORMANCE_REPORT.md`).
+- 2026-12-22: **Lived-in places** (Rojan; awaiting the owner's eye). The Old
+  Village and the eight hamlets are laid out in rings of houses along lanes
+  round the square (`rojan_village.gd`), with upper rooms on some roofs,
+  shuttered back windows, washing lines, walled orchards and gardens, rows
+  of poplars and a shade tree. Villagers walk the lanes by day
+  (`rojan_folk.gd`; scenery: no team, cannot be hit, not sent in co-op). The
+  base, the checkpoint and two militia posts have tents, watchtowers, earth
+  walls and shade cloths (`rojan_camp.gd`). Stone is grey-tan, dusk is
+  lighter and less red. Fields stay without grass on the low preset.
+- 2026-12-21: **The look** (Rojan and every menu; awaiting the owner's eye).
+  Light by the hour in one place (`rojan_light.gd`): brighter noon, a night
+  with readable ground, a covered sky at dusk and night. Natural ground and
+  leaf colours, beaten earth in the villages, detail on far cliffs; houses
+  tinted one by one with dirt at the wall foot, stones and dry growth along
+  the walls (medium and up). Both sides wear field clothes, four looks each
+  (`field_clothes.gd`, cut from the CC0 ranger outfit): the player in Rojan,
+  soldiers and friends. The story keeps its winged hero. Menus and HUD share
+  one warm charcoal theme; the title has one flat panel, icons and a clear
+  view of the ring.
+- 2026-12-21: **First-run freeze fixed** (B17): Rojan could hang while
+  loading right after installing. Packages built before this have the bug.
+- `tools/run_tests_parallel.sh`: the whole suite in parts, at once.
+
 - 2026-12-20: **Forest across the map**. The slice's closed Zagros
   woodland now grows on valley sides all over Rojan: 38 stands (the
   slice's first) and 7 flowering meadows, about 28% of the map, placed

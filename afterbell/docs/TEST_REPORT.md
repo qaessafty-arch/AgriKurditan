@@ -5,6 +5,72 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Men, firefights, low-end speed (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **664 tests, 0 failed**
+   on the final code. New: `test_zz_rojan_fight.gd` (16), `test_zz_rojan_men.gd` (6).
+2. Two-process smokes: `net_smoke.sh`, `rojan_net_smoke.sh`, one run each,
+   `fails=0` on both sides (before the last HUD touch-up: message height and
+   the red edge's width).
+3. Visual check: software Vulkan, Mobile renderer, staged poses and a staged
+   fight at medium, four views at low. It found distant rocks drawn white (the
+   scatter planted the light copies as rocks); fixed, with a test.
+4. How the fight feels to play: NOT RUN (nobody has played it).
+5. Android device: NOT RUN. Windows PC: NOT RUN (owner will test).
+
+Known limit: in co-op a client's near miss does not pin the host's soldiers;
+only hits and the sound of the shot reach them.
+
+## Lived-in places: villages, people, camps (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **642 tests, 0 failed**
+   on the final code (longest part 138 s). New: `test_zz_rojan_village.gd` (6).
+2. Two-process smokes: `net_smoke.sh`, `rojan_net_smoke.sh`, one run each,
+   `fails=0` on both sides, before grass was left off low-preset fields.
+3. Visual check: software Vulkan, fixed cameras, before and after, high and low.
+4. Android device: NOT RUN. Windows PC: NOT RUN (owner will test).
+
+## The look: light, ground, clothes, menus (2026-12-21)
+
+Branch `claude/kind-hamilton-vx3g1w`, Godot 4.7 in the cloud container.
+
+1. Static inspection: tree and scatter placement code unchanged by the look.
+2. Automated tests: `tools/run_tests_parallel.sh 4`, seed 1, **636 tests, 0
+   failed** (four parts, 219 s) on the final code; the run before it had one
+   failure, a weak test older than this work (B18, fixed). New:
+   `test_zz_rojan_look.gd` (10), the title
+   panel in `test_ui_fit.gd`, three load tests for B17.
+3. Two-process smokes: `net_smoke.sh` and `rojan_net_smoke.sh`, one run
+   each, `fails=0` on both sides, before the objective card was shortened.
+4. Visual check: software Vulkan (llvmpipe) pictures from fixed cameras
+   (`tools/look_tour.sh`), high before and after; low and ultra after only.
+   Menus at 1280x720 and 720x1280.
+5. Android device: NOT RUN (owner will test).
+6. Windows PC: NOT RUN (owner will test).
+
+## Co-op trust: TD1 health ledger, TD2 line and magazine (2026-12-21)
+
+Branch `claude/kind-hamilton-vx3g1w`, Godot 4.7 headless in the cloud
+container (Linux). The 0.15.0 builds below were made before these changes.
+
+1. Static inspection: every `@rpc("any_peer")` path touched (`_state`,
+   `_request_gun_shot`, `_action`) still checks sender, finiteness, rate and
+   reach before the new checks.
+2. Automated tests: `tools/run_tests.sh`, **622 tests, 0 failed** (450 s,
+   default runner settings). New: `test_health_ledger.gd` (6, including NaN, infinity, huge
+   and negative reports, unknown peers, nonsense hits), `test_shot_guard.gd`
+   (3), `test_zz_rojan_coop:test_the_host_refuses_rounds_through_walls`,
+   `test_zz_region:test_a_host_correction_to_nothing_downs_the_player`.
+3. Two-process smokes: `tools/net_smoke.sh` 3 runs, all `NET_DONE fails=0`
+   on both sides. `tools/rojan_net_smoke.sh` first **failed** (the client's
+   rounds at the base soldier and the host were refused): its shooting spot
+   380 m east had a hill 21 m above the line, which the host now rightly
+   refuses. The smoke now shoots from 300 m west; 3 runs after that, all
+   `fails=0` on both sides.
+4. Visual check: NOT RUN (no visual change).
+5. Android device: NOT RUN (owner will test).
+6. Windows PC: NOT RUN (owner will test).
+
 ## 0.15.0 release preparation (2026-12-21)
 
 Branch `claude/kind-hamilton-vx3g1w`, Godot 4.7 headless in the cloud

@@ -23,23 +23,20 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	add_child(root)
-	_dim = ColorRect.new()
-	_dim.color = Color(0.05, 0.04, 0.08, 0.62)
-	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim = UITheme.dim()
 	root.add_child(_dim)
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.08, 0.075, 0.11, 0.96), 20))
+	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
 	center.add_child(panel)
 	_main = VBoxContainer.new()
 	_main.custom_minimum_size = Vector2(420, 0)
 	_main.add_theme_constant_override("separation", 14)
 	panel.add_child(_main)
 	var title := UITheme.label("Paused", UITheme.FONT_TITLE, UITheme.MUSTARD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_main.add_child(title)
 	_add_button("Resume", func(): resume_requested.emit(), UIButton.Variant.PRIMARY, "resume")
 	if show_loadout:
@@ -68,8 +65,7 @@ func _ready() -> void:
 func _add_button(text: String, cb: Callable, kind := UIButton.Variant.SECONDARY, icon_id := "") -> void:
 	var b := UIButton.new(text, kind)
 	if icon_id != "":
-		b.icon = Icons.tex(icon_id, int(28 * float(Settings.get_value("ui/text_scale"))))
-		b.add_theme_constant_override("h_separation", 12)
+		b.with_icon(icon_id)
 	b.pressed.connect(cb)
 	_main.add_child(b)
 

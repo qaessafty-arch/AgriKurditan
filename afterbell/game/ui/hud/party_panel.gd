@@ -13,11 +13,11 @@ var _goal: Label       # clients: what the host is working on
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.05, 0.05, 0.08, 0.55), 12))
+	add_theme_stylebox_override("panel", UITheme.panel_box(Color(UITheme.SHADE, 0.55), 12))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	add_child(box)
-	_status = UITheme.label("", UITheme.FONT_SMALL - 2, UITheme.CYAN)
+	_status = UITheme.label("", UITheme.FONT_SMALL - 2, UITheme.HEADING)
 	box.add_child(_status)
 	_goal = UITheme.label("", UITheme.FONT_SMALL - 2, UITheme.MUSTARD)
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -59,10 +59,10 @@ func rebuild() -> void:
 		bar.max_value = 1.0
 		bar.value = float(p.get("health", 1.0))
 		var fill := StyleBoxFlat.new()
-		fill.bg_color = Color(0.86, 0.32, 0.3)
+		fill.bg_color = UITheme.HEALTH
 		fill.set_corner_radius_all(4)
 		var bg := StyleBoxFlat.new()
-		bg.bg_color = Color(0, 0, 0, 0.5)
+		bg.bg_color = Color(UITheme.SHADE, 0.5)
 		bg.set_corner_radius_all(4)
 		bar.add_theme_stylebox_override("fill", fill)
 		bar.add_theme_stylebox_override("background", bg)

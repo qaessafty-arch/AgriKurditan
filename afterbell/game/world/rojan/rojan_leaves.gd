@@ -13,10 +13,11 @@ render_mode cull_disabled, depth_draw_opaque;
 uniform sampler2D leaf_tex : source_color, filter_linear_mipmap;
 uniform float leaf_amount = 1.0;   // 0 bare .. 1 full
 uniform float turn = 0.0;          // 0 green .. 1 autumn
-uniform vec3 green = vec3(0.2, 0.3, 0.11);
-uniform vec3 gold = vec3(0.62, 0.43, 0.13);
-uniform vec3 brown = vec3(0.38, 0.22, 0.1);
-uniform vec3 red = vec3(0.62, 0.16, 0.08);
+// colours in linear light, not sRGB: a green picked by eye reads as mint
+uniform vec3 green = vec3(0.095, 0.135, 0.04);
+uniform vec3 gold = vec3(0.42, 0.24, 0.045);
+uniform vec3 brown = vec3(0.19, 0.095, 0.035);
+uniform vec3 red = vec3(0.34, 0.07, 0.03);
 uniform float sway = 1.0;
 varying float v_seed;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -41,7 +42,7 @@ void fragment() {
 	autumn = mix(autumn, red, COLOR.a * (0.5 + n * 0.5));
 	ALBEDO = mix(green * COLOR.rgb * (0.85 + v_seed * 0.3), autumn, clamp(turn * (0.6 + n * 0.6), 0.0, 1.0)) * shade;
 	ROUGHNESS = 0.9;
-	BACKLIGHT = vec3(0.12, 0.16, 0.05) * (1.0 - turn);
+	BACKLIGHT = vec3(0.05, 0.07, 0.015) * (1.0 - turn);
 }
 """
 

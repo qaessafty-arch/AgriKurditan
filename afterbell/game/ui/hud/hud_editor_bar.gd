@@ -26,7 +26,7 @@ func _init(p_hud: HUD) -> void:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override("panel", UITheme.panel_box(Color(0.06, 0.055, 0.09, 0.92), 14))
+	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 14))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	add_child(box)
@@ -139,4 +139,4 @@ func refresh() -> void:
 	var cur := HudLayout.preset()
 	for p: String in _presets:
 		var b: Button = _presets[p]
-		b.add_theme_color_override("font_color", UITheme.CYAN if p == cur else UITheme.CREAM)
+		b.add_theme_color_override("font_color", UITheme.MUSTARD if p == cur else UITheme.CREAM)

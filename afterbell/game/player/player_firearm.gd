@@ -32,6 +32,16 @@ var _was_reloading := false
 var _sent_ammo := -1
 var _sent_frac := -1.0
 var _model: BoneAttachment3D
+## A mode where the gun is the player's main weapon (Rojan): shots go where
+## the camera looks, the fire button may be held, the camera kicks.
+var gun_first := false
+## The fire button or mouse button is down (held: fires again when ready).
+var trigger_held := false
+## What friends' devices are told when a rifle fires, sent as an animation
+## name through Net.send_action: a picture only, never damage.
+const SHOT_WORD := &"Pistol_Shoot"
+const ASSIST_CONE := 3.5      # degrees round the centre at full aim assist
+const VIEW_KICK := 1.5        # degrees the camera jumps, half that scoped
 
 
 func setup(p: Player) -> void:
@@ -46,6 +56,9 @@ func owned() -> bool:
 ## Swaps the gun in hand for a fresh one of kind `id` (full magazine).
 func equip(id: String) -> void:
 	set_scoped(false)
+	var old_hold := RojanKit.hold_of(player.model) if player else null
+	if old_hold:
+		old_hold.queue_free()
 	gun = Firearm.new(id)
 	_sent_ammo = -1
 	if _model:
@@ -87,12 +100,35 @@ func can_shoot() -> bool:
 		and not player.combat.is_attacking() and not player.is_dodging()
 
 
+func reload() -> bool:
+	if not can_shoot() or not gun.start_reload():
+		return false
+	set_scoped(false)
+	return true
+
+
+## How far (degrees) the next shot may stray now: steadier standing still
+## and crouched, wilder on the run.
+func current_spread() -> float:
+	var base := float(gun.def().get("scoped_spread", gun.def().spread)) if scoped else float(gun.def().spread)
+	return (base + (gun.kick * 0.25 if scoped else gun.kick)) * stance()
+
+
+func stance() -> float:
+	if not gun_first or scoped:
+		return 1.0
+	var v := Vector2(player.velocity.x, player.velocity.z).length()
+	var m := lerpf(0.3, 1.0, clampf(v / 4.0, 0.0, 1.0)) + maxf(0.0, v - 5.0) * 0.2
+	return m * (0.65 if player.crouching else 1.0)
+
+
 ## Pulls the trigger. Returns {target, damage, distance} for a hit, {} for a
 ## miss or no shot (empty, reloading, not allowed).
 func shoot() -> Dictionary:
 	if not can_shoot():
 		return {}
-	var spread := gun.trigger(scoped)
+	var steady := stance()
+	var spread := gun.trigger(scoped) * steady
 	if spread < 0.0:
 		if gun.reloading <= 0.0 or gun.ammo <= 0:
 			Sfx.play_at(&"gun_dry", player.global_position + Vector3.UP, -6.0)
@@ -114,6 +150,8 @@ func shoot() -> Dictionary:
 		player.facing = flat.normalized()
 	var reach := float(gun.def().range)
 	var wall := _wall_distance(muzzle, dir, reach)
+	if gun_first:
+		wall = minf(wall, ground_distance(muzzle, dir, minf(reach, wall)))
 	var cands := PlayerCombat.candidates_for(get_tree(), player.team if player else &"player").filter(
 		func(c: Dictionary) -> bool: return not c.get("prop", false))
 	var nodes: Array = cands.map(func(c: Dictionary) -> Node3D: return c.id as Node3D)
@@ -137,14 +175,28 @@ func shoot() -> Dictionary:
 			player.combat.landed_hit.emit(target, hit)
 			VFX.impact(fx_parent, hit.point, TRACER, false)
 		out = {"target": target, "damage": dmg, "distance": picked.distance}
-	VFX.streak(fx_parent, muzzle + dir * 0.5, end, TRACER, 0.08)
+	var hold := RojanKit.hold_of(player.model)
+	if gun_first:
+		var tip := hold.muzzle() if hold and not scoped else muzzle + dir * 0.9 - Vector3.UP * 0.12
+		GunFx.shot(fx_parent, tip, end, picked.is_empty() and wall < reach)
+		var rig := _rig()
+		if rig:
+			rig.recoil(VIEW_KICK * (0.5 if scoped else 1.0))
+	else:
+		VFX.streak(fx_parent, muzzle + dir * 0.5, end, TRACER, 0.08)
 	Sfx.play_at(&"gun_shot", muzzle, -1.0, rng.randf_range(0.96, 1.04))
 	Events.camera_shake_requested.emit(0.12)
 	Events.haptic_requested.emit("light")
-	player.animator.play_upper(&"Pistol_Shoot", 1.6)
+	if hold:
+		hold.fire()
+		player.animator.action_played.emit(SHOT_WORD, 1.0)
+	else:
+		player.animator.play_upper(&"Pistol_Shoot", 1.6)
 	_alert_enemies(player.global_position)
 	for s: Node in get_tree().get_nodes_in_group(&"rojan_ears"):
 		s.call(&"heard_shot", player, muzzle, float(gun.def().get("heard", GUNSHOT_HEARD)))
+		if s is RojanSoldier:
+			(s as RojanSoldier).shot_passed(player, muzzle, end)
 	fired.emit(out.get("target"), float(out.get("damage", 0.0)))
 	return out
 
@@ -153,6 +205,11 @@ func shoot() -> Dictionary:
 ## nearest enemy in a narrow cone (scaled by aim assist), else straight
 ## along the player's facing.
 func aim_direction(muzzle: Vector3) -> Vector3:
+	if gun_first:
+		var cam := player.get_viewport().get_camera_3d()
+		if cam:
+			var to_view := view_target(cam, muzzle) - muzzle
+			return to_view.normalized() if to_view.length() > 0.5 else -cam.global_basis.z
 	var tgt: Node3D = null
 	var lock: Node3D = player.combat.lock_target
 	if lock and is_instance_valid(lock):
@@ -172,6 +229,57 @@ func aim_direction(muzzle: Vector3) -> Vector3:
 	return player.facing.normalized()
 
 
+## What the centre of the screen looks at: an enemy near it (as far as aim
+## assist allows), a wall, the ground, or the end of the gun's reach.
+func view_target(cam: Camera3D, muzzle: Vector3) -> Vector3:
+	var reach := float(gun.def().range)
+	var dir := -cam.global_basis.z
+	# start level with the player, so nothing behind them is aimed at
+	var from := cam.global_position + dir * maxf(0.0, (muzzle - cam.global_position).dot(dir))
+	var far := minf(reach, _wall_distance(from, dir, reach))
+	far = minf(far, ground_distance(from, dir, far))
+	var foes := PlayerCombat.candidates_for(get_tree(), player.team).filter(
+		func(c: Dictionary) -> bool: return not c.get("prop", false)).map(func(c: Dictionary) -> Node3D: return c.id as Node3D)
+	var straight := Firearm.pick(from, dir, far, foes, 0.45)
+	if not straight.is_empty():
+		return straight.point
+	var cone := ASSIST_CONE * clampf(float(Settings.get_value("gameplay/aim_assist")), 0.0, 1.0)
+	var best := from + dir * far
+	for f: Node3D in foes:
+		var at: Vector3 = f.call(&"aim_point") if f.has_method(&"aim_point") else f.global_position + Vector3.UP * 1.1
+		var to := at - from
+		var off := rad_to_deg(dir.angle_to(to))
+		if off < cone and to.length() < reach and _wall_distance(from, to.normalized(), to.length()) >= to.length() - 0.6 \
+				and ground_distance(from, to.normalized(), to.length()) >= to.length() - 0.6:
+			cone = off
+			best = at
+	return best
+
+
+## Metres to the ground along a shot. Rojan's ground is only solid near the
+## player, so its height is read from the terrain itself.
+static func ground_distance(from: Vector3, dir: Vector3, reach: float) -> float:
+	var t := RojanSoldier.terrain
+	if t == null:
+		return reach
+	var d := 2.0
+	while d < reach:
+		var p := from + dir * d
+		var over := p.y - t.height(p.x, p.z)
+		if over < 0.0:
+			var lo := maxf(0.0, d - maxf(3.0, d * 0.05))
+			for i in 6:
+				var m := (lo + d) * 0.5
+				var q := from + dir * m
+				if q.y < t.height(q.x, q.z):
+					d = m
+				else:
+					lo = m
+			return d
+		d += clampf(over * 0.8, 3.0, 40.0)
+	return reach
+
+
 func _wall_distance(from: Vector3, dir: Vector3, reach: float) -> float:
 	var q := PhysicsRayQueryParameters3D.create(from, from + dir * reach, 1)
 	q.exclude = [player.get_rid()]
@@ -185,11 +293,36 @@ func _alert_enemies(at: Vector3) -> void:
 			(e as Enemy).senses.alert(at)
 
 
+## The rifle at the shoulder for a while after a shot and through the scope,
+## pointing where the camera looks; the arms are the clip's own while the
+## body is busy with something else.
+func _hold_rifle(delta: float) -> void:
+	var hold := RojanKit.hold_of(player.model)
+	if hold == null:
+		return
+	hold.held = not player.stats.is_down() and not player.animator.is_action_playing() and player.hold_mode == "" \
+			and not player.mount_rider.riding() and not player.traversal.busy() and player.vehicle == null
+	hold.raised = _shown > 0.0 or scoped
+	hold.reloading = clampf(1.0 - gun.reloading / float(gun.def().reload), 0.01, 1.0) if gun.reloading > 0.0 else 0.0
+	var cam := player.get_viewport().get_camera_3d()
+	hold.aim_dir = -cam.global_basis.z if cam and gun_first else player.facing
+	if gun_first and hold.raised and cam and hold.held:
+		var flat := Vector3(hold.aim_dir.x, 0.0, hold.aim_dir.z).normalized()
+		if Vector2(player.velocity.x, player.velocity.z).length() < 0.6 and flat != Vector3.ZERO:
+			player.facing = player.facing.slerp(flat, clampf(delta * 10.0, 0.0, 1.0)).normalized()
+
+
 func _physics_process(delta: float) -> void:
 	gun.step(delta)
+	if gun_first:
+		if trigger_held and not player.input_enabled:
+			trigger_held = false
+		if (trigger_held or Input.is_action_pressed(InputActions.SHOOT)) and gun.can_fire():
+			shoot()
+		_hold_rifle(delta)
 	if gun.reloading > 0.0 and not _was_reloading:
 		Sfx.play_at(&"gun_reload", player.global_position + Vector3.UP, -6.0)
-		if _shown > 0.0:
+		if _shown > 0.0 and not gun_first:
 			player.animator.play_upper(&"Pistol_Reload", 1.0)
 	_was_reloading = gun.reloading > 0.0
 	var frac := gun.reloading / float(gun.def().reload) if gun.reloading > 0.0 else 0.0
@@ -199,6 +332,8 @@ func _physics_process(delta: float) -> void:
 		Events.firearm_changed.emit(gun.ammo, gun.magazine(), frac)
 	if _shown > 0.0:
 		_shown -= delta
+		if _shown <= 0.0 and gun_first and gun.ammo < int(gun.def().magazine):
+			gun.start_reload()   # a quiet moment: top up
 	if scoped and not can_shoot():
 		set_scoped(false)
 	if gun.id == "rifle" and owned():

@@ -119,6 +119,11 @@ func is_cinematic() -> bool:
 	return not _hidden_for_cine.is_empty()
 
 
+## Whose face the player card shows (set before the HUD enters the tree).
+var face_outfit := "huntress"
+var face_look := "hero"
+
+
 func _ready() -> void:
 	layer = 10
 	_root = Control.new()
@@ -135,6 +140,8 @@ func _ready() -> void:
 	_root.add_child(look)
 
 	vitals = VitalsBar.new()
+	vitals.outfit = face_outfit
+	vitals.look = face_look
 	_root.add_child(vitals)
 	objective_label = _make_label(20, UITheme.CREAM)
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -243,7 +250,7 @@ func _on_slots() -> void:
 ## bright sky, sea glare or snow.
 static func backing_plate() -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.035, 0.05, 0.5)
+	sb.bg_color = Color(UITheme.SHADE, 0.5)
 	sb.set_corner_radius_all(10)
 	sb.content_margin_left = 12
 	sb.content_margin_right = 12
@@ -256,8 +263,8 @@ static func backing_plate() -> StyleBoxFlat:
 ## The current-objective card: the dark plate with a gold quest edge.
 static func quest_card() -> StyleBoxFlat:
 	var sb := backing_plate()
-	sb.bg_color = Color(0.03, 0.035, 0.05, 0.58)
-	sb.border_color = Color("d8a84a")
+	sb.bg_color = Color(UITheme.SHADE, 0.58)
+	sb.border_color = UITheme.MUSTARD
 	sb.border_width_left = 4
 	sb.content_margin_left = 14
 	sb.set_corner_radius_all(6)
@@ -528,7 +535,7 @@ func _layout() -> void:
 			# the day, clock and weather sit small under the map
 			shard_label.position = minimap.position + Vector2(-40, ml + 8)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 90)
-		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.22)
+		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * (0.31 if armed else 0.22))
 	# text panel scale (HUD editor): the cards keep their corner, grow down
 	var ps := HudLayout.panel_scale()
 	for p: Control in [vitals, objective_label, xp_bar, titan_bar]:
@@ -678,8 +685,23 @@ func _refresh_item() -> void:
 
 
 ## A mode that hands the player its own gun (Rojan): show its buttons.
+## The rifle takes the big button (held: keeps firing; dragged: aims), and
+## the strike its small one.
 func set_armed(gun: bool, scope: bool) -> void:
+	if gun != armed:
+		var slot := btn_attack.layout_id
+		btn_attack.layout_id = btn_shoot.layout_id
+		btn_shoot.layout_id = slot
+		btn_shoot.primary = gun
+		btn_attack.primary = not gun
+		btn_shoot.mode = "hold" if gun else "tap"
+		if gun:
+			btn_shoot.dragged.connect(look_drag.emit)
+		else:
+			btn_shoot.dragged.disconnect(look_drag.emit)
+			btn_shoot.badge = ""
 	armed = gun
+	combat_overlay.hurt_edge = 12.0 if gun else 70.0
 	scope_ready = scope
 	_layout()
 
@@ -925,6 +947,7 @@ func set_firearm(ammo: int, _magazine: int, reload_frac: float) -> void:
 		return
 	btn_shoot.cooldown = reload_frac
 	btn_shoot.dimmed = ammo <= 0 and reload_frac <= 0.0
+	btn_shoot.badge = str(ammo) if armed else ""
 	btn_shoot.queue_redraw()
 
 

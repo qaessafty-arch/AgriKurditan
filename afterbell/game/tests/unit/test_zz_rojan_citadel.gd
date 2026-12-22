@@ -112,6 +112,9 @@ func test_the_citadel_stands_on_its_hill_above_the_village() -> void:
 	for i in n:
 		var p := a + dir * (i * 2.0 + 1.0)
 		var q := p + dir * 2.0
-		steepest = maxf(steepest, absf(float(under.call(q)) - float(under.call(p))) / 2.0)
+		var rise := absf(float(under.call(q)) - float(under.call(p))) / 2.0
+		if rise >= tan(deg_to_rad(40.0)):
+			print("  too steep %.0f m from the square, %.1f to %.1f (ground %.1f)" % [q.distance_to(v), under.call(p), under.call(q), rj.terrain.height(q.x, q.y)])
+		steepest = maxf(steepest, rise)
 	assert_true(steepest < tan(deg_to_rad(40.0)), "the way down is walkable (steepest %.0f deg)" % rad_to_deg(atan(steepest)))
 	assert_eq(rj.terrain.place_at(c), "hill_citadel", "the hilltop is its place")

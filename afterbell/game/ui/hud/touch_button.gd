@@ -14,6 +14,8 @@ extends TouchControl
 
 signal pressed
 signal released
+## The finger holding the button moved (a fire button also aims).
+signal dragged(relative: Vector2)
 
 @export var action: StringName = &""
 @export var mode: String = "tap"
@@ -51,6 +53,8 @@ func _touch_input(event: InputEvent) -> void:
 			_finger = -1
 			_up()
 			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag and (event as InputEventScreenDrag).index == _finger and _finger != -1:
+		dragged.emit((event as InputEventScreenDrag).relative)
 
 
 func _down() -> void:

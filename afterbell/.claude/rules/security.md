@@ -20,9 +20,12 @@ paths:
   5. check reach from the sender's last host-known position.
   Follow `Net._request_gun_shot`, `Net._mount`, `MoveGuard`.
 - Never trust a client's outcome for important state: health, damage dealt,
-  kills, loot, currency, XP, inventory. Known gaps today: self-reported health,
-  victim-applied damage, gun shots without line of sight or ammo checks
-  (`docs/claude/TECHNICAL_DEBT.md` TD1–TD2). Do not add more of the same.
+  kills, loot, currency, XP, inventory. Known gaps today, partly closed on
+  2026-12-21 (F20, F21): health is bounded by the host's `HealthLedger`, but
+  the victim still resolves its own dodge, guard and armour; Rojan rounds are
+  checked for line and magazine, but not for the gun being owned, and story
+  shots have no magazine check (`docs/claude/TECHNICAL_DEBT.md` TD1–TD2).
+  Do not add more of the same.
 - `@rpc("authority", …)` only for host → client messages.
 - Packets carry the land/region they belong to; drop packets for another land (D38).
 - A new any_peer RPC needs a test with a hostile input (huge numbers, NaN,

@@ -25,7 +25,7 @@ func _build(n: int) -> void:
 	_root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	add_child(_root)
 	var band := ColorRect.new()
-	band.color = Color(0.02, 0.02, 0.04, 0.82)
+	band.color = Color(UITheme.SHADE, 0.82)
 	band.set_anchors_preset(Control.PRESET_FULL_RECT)
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(band)

@@ -80,7 +80,10 @@ rifle's reach refused.
 * The host never trusts client damage numbers: they are clamped, rate
   limited and range checked. A modified client can still lie about its own
   position and health; with no dedicated server that cannot be prevented,
-  only bounded.
+  only bounded. Position is bounded by `MoveGuard`; health by the host's
+  `HealthLedger` (TD1, F21: no rise beyond regen and a heal budget, unpaid
+  hits charged their unavoidable share, the host corrects and downs);
+  Rojan rounds by a line-of-fire check and a magazine count (`ShotGuard`, TD2).
 * Names are sanitised on receipt as well as on send. Rosters are rebuilt by
   the host.
 * Protocol version (`Net.PROTOCOL`, now 5) is checked on join; a mismatch is

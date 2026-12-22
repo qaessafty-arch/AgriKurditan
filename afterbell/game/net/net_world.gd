@@ -391,7 +391,8 @@ func on_state(id: int, pos: Vector3, yaw: float, speed: float, grounded: bool, v
 	var r: RemotePlayer = remotes.get(id)
 	if r == null:
 		var p: Dictionary = Net.peers.get(id, {})
-		r = RemotePlayer.new().setup(id, str(p.get("name", "Friend")), int(p.get("outfit", 0)))
+		r = RemotePlayer.new().setup(id, str(p.get("name", "Friend")), int(p.get("outfit", 0)),
+			Net.side_of(id) if region_id == Net.ROJAN else "")
 		region.add_child(r)
 		remotes[id] = r
 	r.set_state(pos, yaw, speed, grounded, vy, health, p_region)
@@ -462,6 +463,23 @@ func on_damage(amount: float, kind: int, knock: Vector3, point: Vector3) -> void
 	var hit := Hit.make(clampf(amount, 0.0, 500.0), kind as Hit.Kind, null, knock)
 	hit.point = point
 	player.take_hit(hit)
+
+
+## Host → this client: the host's record of our health is lower than we
+## said (TD1: a heal faster than the game allows, or a hit we never took).
+## Ours follows it, and at none we are down as if struck.
+func on_health_fix(frac: float) -> void:
+	var player: Player = region.get(&"player")
+	if player == null or player.stats.is_down():
+		return
+	var want := frac * player.stats.max_health
+	if want >= player.stats.health:
+		return
+	player.stats.health = want
+	player.stats._emit()
+	if player.stats.is_down():
+		player.combat.set_lock(null)
+		player.combat.downed.emit()
 
 
 ## Host → this client: our share of a kill.
