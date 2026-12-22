@@ -236,7 +236,8 @@ func shoot() -> Dictionary:
 		var stop := wall
 		if n > 1:
 			stop = _wall_distance(muzzle, way, reach)
-			stop = minf(stop, ground_distance(muzzle, way, minf(reach, stop)))
+			if gun_first:
+				stop = minf(stop, ground_distance(muzzle, way, minf(reach, stop)))
 		var picked := Firearm.pick(muzzle, way, minf(reach, stop), nodes, 0.6 if n == 1 else 0.42)
 		ends.append([muzzle + way * minf(reach, stop) if picked.is_empty() else picked.point, not picked.is_empty() or stop < reach])
 		if picked.is_empty():

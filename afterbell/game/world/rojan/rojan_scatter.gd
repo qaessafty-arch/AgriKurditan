@@ -262,6 +262,12 @@ func _build(c: Vector2i) -> void:
 				swapped.append(mmi)
 				for x: Transform3D in list:
 					far.append([light, x])
+	if near:
+		var pebbles := RandomNumberGenerator.new()   # its own, so nothing else moves
+		pebbles.seed = hash(Vector3i(c.x, c.y, terrain.seed + 77))
+		var lain := RojanStones.lay(terrain, Vector2(x0, z0), CELL, centre, density * float(Settings.phone_value(0.4, 1.0)), _kept_clear, pebbles)
+		if not lain.is_empty():
+			node.add_child(RojanStones.batch(lain))
 	if not far.is_empty():
 		var merged := RojanLite.merge(far)
 		node.add_child(merged)

@@ -318,82 +318,6 @@ static func mask(metres := 16.0) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-## The shape of one of KINDS (two surfaces, bark then leaves), from
-## RojanTrees' limbs and leaf clumps.
-static func tree_mesh(kind: String, v: int) -> ArrayMesh:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([kind, v, "forest"])
-	var trunk := SurfaceTool.new()
-	trunk.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var crown := SurfaceTool.new()
-	crown.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var col: Color = TINT[kind]
-	match kind:
-		"walnut":
-			# a tall clean trunk under a broad, high, open crown
-			var h := rng.randf_range(4.0, 5.2)
-			var r := rng.randf_range(0.26, 0.34)
-			RojanTrees._trunk(trunk, Vector3(0, h, 0), r, r * 0.75)
-			var fork := Vector3(0, h, 0)
-			for i in 4:
-				var a := TAU * i / 4.0 + rng.randf_range(-0.3, 0.3)
-				var tip := fork + Vector3(cos(a) * 3.2, rng.randf_range(2.0, 2.8), sin(a) * 3.2)
-				RojanTrees._limb(trunk, fork, tip, r * 0.6, r * 0.2)
-				RojanTrees._clump(crown, tip + Vector3(0, 0.4, 0), rng.randf_range(2.2, 2.7), rng, 0.8, col)
-			RojanTrees._clump(crown, fork + Vector3(0, 3.4, 0), 2.6, rng, 0.8, col)
-		"pear":
-			# small, upright, an oval crown
-			var h := rng.randf_range(1.3, 1.8)
-			var r := rng.randf_range(0.11, 0.15)
-			RojanTrees._limb(trunk, Vector3.ZERO, Vector3(0, h + 1.5, 0), r, r * 0.3)
-			for i in 3:
-				var y := h + 0.8 + i * 1.1
-				RojanTrees._clump(crown, Vector3(rng.randf_range(-0.3, 0.3), y, rng.randf_range(-0.3, 0.3)), lerpf(1.3, 0.8, i / 2.0), rng, 1.2, col)
-		"maple":
-			# medium height, a rounded dense crown
-			var h := rng.randf_range(2.4, 3.2)
-			var r := rng.randf_range(0.17, 0.23)
-			RojanTrees._trunk(trunk, Vector3(0, h, 0), r, r * 0.8)
-			var fork := Vector3(0, h, 0)
-			for i in 3:
-				var a := TAU * i / 3.0 + rng.randf_range(-0.4, 0.4)
-				var tip := fork + Vector3(cos(a) * 1.6, rng.randf_range(1.8, 2.4), sin(a) * 1.6)
-				RojanTrees._limb(trunk, fork, tip, r * 0.6, r * 0.25)
-				RojanTrees._clump(crown, tip + Vector3(0, 0.4, 0), rng.randf_range(1.6, 2.0), rng, 1.0, col)
-			RojanTrees._clump(crown, fork + Vector3(0, 3.0, 0), 2.0, rng, 1.0, col)
-		"olive":
-			# a short thick trunk that forks low, a wide loose grey crown
-			var h := rng.randf_range(1.0, 1.3)
-			var r := rng.randf_range(0.24, 0.3)
-			RojanTrees._trunk(trunk, Vector3(0.1, h, 0), r, r * 0.8)
-			var fork := Vector3(0.1, h, 0)
-			for i in 3:
-				var a := TAU * i / 3.0 + rng.randf_range(-0.4, 0.4)
-				var tip := fork + Vector3(cos(a) * 1.3, rng.randf_range(1.0, 1.5), sin(a) * 1.3)
-				RojanTrees._limb(trunk, fork, tip, r * 0.55, r * 0.2)
-				RojanTrees._clump(crown, tip + Vector3(0, 0.3, 0), rng.randf_range(1.2, 1.5), rng, 0.85, col)
-			RojanTrees._clump(crown, fork + Vector3(0, 2.0, 0), 1.4, rng, 0.85, col)
-		"sapling":
-			# a young tree: a thin stem and two small clumps
-			var h := rng.randf_range(2.2, 3.4)
-			RojanTrees._limb(trunk, Vector3.ZERO, Vector3(rng.randf_range(-0.2, 0.2), h, rng.randf_range(-0.2, 0.2)), 0.06, 0.02)
-			RojanTrees._clump(crown, Vector3(0, h * 0.7, 0), 0.8, rng, 1.2, col)
-			RojanTrees._clump(crown, Vector3(0, h, 0), 0.6, rng, 1.2, col)
-		_:
-			# bush: leafy clumps on the ground, a stub for the bark surface
-			RojanTrees._limb(trunk, Vector3.ZERO, Vector3(0, 0.5, 0), 0.05, 0.03)
-			for i in 3:
-				var a := TAU * i / 3.0 + rng.randf_range(-0.5, 0.5)
-				RojanTrees._clump(crown, Vector3(cos(a) * 0.6, 0.6, sin(a) * 0.6), rng.randf_range(0.7, 1.0), rng, 0.8, col)
-	var mesh := ArrayMesh.new()
-	trunk.generate_tangents()
-	trunk.commit(mesh)
-	mesh.surface_set_material(0, RojanTrees.bark_material())
-	crown.commit(mesh)
-	mesh.surface_set_material(1, RojanLeaves.leaf_material())
-	return mesh
-
-
 ## A far stand-in for a tree (RojanTrees' far cells): a crown as three
 ## crossed cards of a solid crown texture, no trunk, one unit wide and two
 ## high. Every kind shares it: far_fit() sizes and lifts it per kind and the
@@ -477,26 +401,32 @@ static func far_material() -> ShaderMaterial:
 	return _far
 
 
-## A crown's silhouette for far trees: overlapping round puffs, filled,
-## the red channel shading them lighter on top. Drawn in code; 128 x 128.
+## A crown's silhouette for far trees: a few boughs of leaves with sky
+## between them, ragged at the edge, the red channel shading each bough
+## lighter on top. Drawn in code; 128 x 128.
 static func crown_image() -> Image:
 	const N := 128
 	var img := Image.create(N, N, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
-	for i in 70:
-		# puffs inside a round, uneven outline, small ones on its edge
-		var a := rng.randf() * TAU
-		var out := sqrt(rng.randf())
-		var c := Vector2(N * 0.5 + cos(a) * out * N * 0.38, N * 0.52 + sin(a) * out * N * 0.36)
-		var r := lerpf(17.0, 8.0, out) * rng.randf_range(0.8, 1.2)
-		for y in range(maxi(0, int(c.y - r)), mini(N, int(c.y + r) + 1)):
-			for x in range(maxi(0, int(c.x - r)), mini(N, int(c.x + r) + 1)):
-				var d := Vector2(x, y).distance_to(c) / r
-				if d <= 1.0:
-					var shade := clampf(0.1 + (1.0 - float(y) / N) * 0.65 + (c.y - y) / r * 0.2 + rng.randf_range(-0.06, 0.06), 0.0, 1.0)
-					var was := img.get_pixel(x, y)
-					img.set_pixel(x, y, Color(maxf(was.r, shade), 0, 0, 1))
+	var boughs: Array[Vector3] = []   # x, y, radius
+	for i in 9:
+		var a := i * 2.4 + rng.randf_range(-0.3, 0.3)
+		var out := sqrt((i + 0.6) / 9.0)
+		boughs.append(Vector3(N * 0.5 + cos(a) * out * N * 0.33, N * 0.5 + sin(a) * out * N * 0.3, N * rng.randf_range(0.13, 0.18)))
+	boughs.sort_custom(func(p: Vector3, q: Vector3) -> bool: return p.y > q.y)
+	for b in boughs:
+		for i in 60:
+			# small tufts, thinner towards the bough's edge
+			var a := rng.randf() * TAU
+			var out := pow(rng.randf(), 0.6)
+			var c := Vector2(b.x + cos(a) * out * b.z * 1.15, b.y + sin(a) * out * b.z * 0.85)
+			var r := lerpf(6.0, 2.6, out) * rng.randf_range(0.8, 1.3)
+			var tone := clampf(0.42 - sin(a) * out * 0.42 + (0.5 - b.y / N) * 0.35 + rng.randf_range(-0.12, 0.12), 0.0, 1.0)
+			for y in range(maxi(0, int(c.y - r)), mini(N, int(c.y + r) + 1)):
+				for x in range(maxi(0, int(c.x - r)), mini(N, int(c.x + r) + 1)):
+					if Vector2(x, y).distance_to(c) <= r:
+						img.set_pixel(x, y, Color(tone, 0, 0, 1))
 	img.generate_mipmaps()
 	return img

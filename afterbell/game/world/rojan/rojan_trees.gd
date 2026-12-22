@@ -125,43 +125,7 @@ static func fits(kind: String, slope: float, height: float, river: float, wood: 
 
 ## One tree's mesh: two surfaces, bark then leaves. `v` picks a variant.
 static func tree_mesh(kind: String, v: int) -> ArrayMesh:
-	if kind in RojanForest.KINDS or kind == "olive":
-		return RojanForest.tree_mesh(kind, v)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([kind, v])
-	var trunk := SurfaceTool.new()
-	trunk.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var crown := SurfaceTool.new()
-	crown.begin(Mesh.PRIMITIVE_TRIANGLES)
-	if kind == "oak":
-		var h := rng.randf_range(1.8, 2.6)        # the trunk to the fork
-		var r := rng.randf_range(0.18, 0.26)
-		_trunk(trunk, Vector3(rng.randf_range(-0.2, 0.2), h, rng.randf_range(-0.2, 0.2)), r, r * 0.8)
-		var fork := Vector3(0, h, 0)
-		var spread := rng.randf_range(2.6, 3.6)
-		var limbs := rng.randi_range(3, 4)
-		for i in limbs:
-			var a := TAU * i / limbs + rng.randf_range(-0.4, 0.4)
-			var tip := fork + Vector3(cos(a) * spread * 0.55, rng.randf_range(1.6, 2.4), sin(a) * spread * 0.55)
-			_limb(trunk, fork, tip, r * 0.65, r * 0.25)
-			_clump(crown, tip + Vector3(0, 0.5, 0), rng.randf_range(1.5, 2.1), rng)
-		_clump(crown, fork + Vector3(0, 2.9, 0), rng.randf_range(1.8, 2.3), rng)
-	else:
-		var h := rng.randf_range(11.0, 15.0)
-		var r := rng.randf_range(0.16, 0.22)
-		_limb(trunk, Vector3.ZERO, Vector3(0, h, 0), r, r * 0.25)
-		var n := 5
-		for i in n:
-			var y := lerpf(h * 0.3, h * 0.92, (i + 0.5) / n)
-			var w := lerpf(1.4, 0.7, float(i) / n)
-			_clump(crown, Vector3(rng.randf_range(-0.2, 0.2), y, rng.randf_range(-0.2, 0.2)), w, rng, 1.6)
-	var mesh := ArrayMesh.new()
-	trunk.generate_tangents()
-	trunk.commit(mesh)
-	mesh.surface_set_material(0, bark_material())
-	crown.commit(mesh)
-	mesh.surface_set_material(1, RojanLeaves.leaf_material())
-	return mesh
+	return RojanTreeShape.build(kind, v)
 
 
 ## A trunk from the ground to b: it spreads at the foot, where the roots go
@@ -194,34 +158,6 @@ static func _limb(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float,
 			st.set_normal(((c[0] as Vector3) - (a if c[2] == 0.0 else b)).normalized())
 			st.set_uv(Vector2(c[1], v0 + float(c[2])))
 			st.add_vertex(c[0])
-
-
-## A clump of leaves round c, radius r: crossed cards of the leaf texture
-## facing out at random, enough to read as a rounded mass. `tall` stretches
-## it upward (poplars).
-static func _clump(st: SurfaceTool, c: Vector3, r: float, rng: RandomNumberGenerator, tall := 1.0, col := Color(1, 1, 1, 0)) -> void:
-	# phones on low: fewer, larger cards for about the same cover
-	var lean: bool = Settings.phone_value(true, not Settings.quality_at_least("medium"))
-	var cards := 8 if lean else 14
-	for i in cards:
-		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.6, 1), rng.randf_range(-1, 1)).normalized()
-		var at := c + Vector3(dir.x, dir.y * tall, dir.z) * r * rng.randf_range(0.3, 0.85)
-		var n := (at - c).normalized() if at != c else Vector3.UP
-		var s := n.cross(Vector3.UP if absf(n.y) < 0.95 else Vector3.RIGHT).normalized()
-		var u := s.cross(n).normalized()
-		var size := r * rng.randf_range(0.6, 0.85) * (1.25 if lean else 1.0)
-		var ss := s * size
-		var uu := u * size * tall
-		var q := [at - ss - uu, at + ss - uu, at + ss + uu, at - ss + uu]
-		var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
-		for k: int in [0, 1, 2, 0, 2, 3]:
-			# lit as a round mass, not as flat cards; darker inside and below
-			var round_n := ((q[k] as Vector3) - c + Vector3.UP * r * 0.35).normalized()
-			st.set_normal(round_n)
-			st.set_uv2(Vector2(clampf(0.75 - at.distance_to(c) / r * 0.6 - dir.y * 0.25, 0.0, 0.75), 0.0))
-			st.set_color(col)
-			st.set_uv(uv[k])
-			st.add_vertex(q[k])
 
 
 # --- streaming ----------------------------------------------------------
@@ -382,6 +318,10 @@ func _apply(c: Vector2i, mode: String, data: Dictionary) -> void:
 			node.add_child(batch)
 		node.set_meta("spots", spots)
 		return
+	# a wood is drawn by quarters of its cell, so the trees behind the
+	# player and far across the cell do not cost what the near ones do
+	var forest := RojanForest.touches(origin, CELL)
+	var quarters: Array[Dictionary] = [{}, {}, {}, {}]
 	for kind: String in per:
 		var lists: Array = per[kind]
 		for v in lists.size():
@@ -399,26 +339,46 @@ func _apply(c: Vector2i, mode: String, data: Dictionary) -> void:
 					var own := body.create_shape_owner(body)
 					body.shape_owner_add_shape(own, trunk_shape(xf.basis.get_scale().x))
 					body.shape_owner_set_transform(own, Transform3D(Basis.IDENTITY, xf.origin + Vector3(0, 1.5, 0)))
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = meshes[kind][v]
-			mm.instance_count = list.size()
-			for i in list.size():
-				mm.set_instance_transform(i, list[i])
-			var mi := MultiMeshInstance3D.new()
-			mi.name = "%s_%d" % [kind, v]
-			mi.multimesh = mm
-			mi.visibility_range_end = reach + 80.0
 			# the stand's trees cast shadows only near by (a closed stand
 			# doubles its cost in the shadow pass); bushes never do
-			var shade := near or (_cell_distance(c, _last) < float(Settings.phone_value(0.0, 260.0)) and kind in ["oak", "poplar"] and not RojanForest.touches(origin, CELL))
-			if kind == "bush":
-				shade = false
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			node.add_child(mi)
+			var shade := near or (_cell_distance(c, _last) < float(Settings.phone_value(0.0, 260.0)) and kind in ["oak", "poplar"] and not forest)
+			for q in 4 if forest else 1:
+				var part := list
+				if forest:
+					part = list.filter(func(xf: Transform3D) -> bool: return _quarter(xf.origin) == q)
+					if part.is_empty():
+						continue
+					if not quarters[q].has(kind):
+						quarters[q][kind] = []
+					(quarters[q][kind] as Array).append(part)
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = meshes[kind][v]
+				mm.instance_count = part.size()
+				for i in part.size():
+					mm.set_instance_transform(i, part[i])
+				var mi := MultiMeshInstance3D.new()
+				mi.name = "%s_%d_%d" % [kind, v, q]
+				RojanNearTrees.source(mi, kind, v, part)
+				mi.multimesh = mm
+				mi.visibility_range_end = forest_full + 30.0 if forest else reach + 80.0
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade and kind != "bush" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				node.add_child(mi)
+	# a wood's quarters further off are far crowns, as whole cells are later
+	for q in 4 if forest else 0:
+		var crowns := RojanForest.far_batch(quarters[q], far_reach + 80.0)
+		if crowns != null:
+			crowns.name = "crowns_%d" % q
+			crowns.visibility_range_begin = forest_full + 30.0
+			node.add_child(crowns)
 	if body != null:
 		node.add_child(body)   # after its shapes: one build of the body, not one a trunk
 	node.set_meta("spots", spots)
+
+
+## Which quarter of its cell a tree stands in, from its place about the middle.
+static func _quarter(at: Vector3) -> int:
+	return (1 if at.x >= 0.0 else 0) + (2 if at.z >= 0.0 else 0)
 
 
 ## A trunk's collider for a tree at `scale`: one shared cylinder per

@@ -278,6 +278,7 @@ func _dress(walls: RojanHouse._Builder, solids: Array, name: String) -> void:
 				body.shape_owner_set_transform(own, Transform3D(Basis.IDENTITY, xf.origin + Vector3(0, 1.5, 0)))
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "Planted_%s" % kind
+		RojanNearTrees.source(mi, kind, 0, list)
 		mi.multimesh = mm
 		mi.visibility_range_end = trees_near
 		if kind == "bush":

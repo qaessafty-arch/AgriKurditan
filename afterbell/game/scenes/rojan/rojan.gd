@@ -51,6 +51,7 @@ var chunks: RojanChunks
 var scatter: RojanScatter
 var grass: RojanGrass
 var trees: RojanTrees
+var near_trees: RojanNearTrees
 var ambience: RojanAmbience
 var _dust_step := 0
 var player: Player
@@ -176,6 +177,8 @@ func _ready() -> void:
 	trees.keep_clear = settlements.clear
 	add_child(trees)
 	await trees.build_all_now(start)
+	near_trees = RojanNearTrees.new().setup()
+	add_child(near_trees)
 	await _step("trees")
 	ambience = RojanAmbience.new().setup(terrain, trees)
 	ambience.name = "Ambience"
@@ -385,6 +388,7 @@ func _process(delta: float) -> void:
 	scatter.focus = chunks.focus
 	grass.focus = chunks.focus
 	trees.focus = chunks.focus
+	near_trees.focus = chunks.focus
 	ambience.listener = mover
 	forces.focus = chunks.focus
 	wildlife.focus = chunks.focus
