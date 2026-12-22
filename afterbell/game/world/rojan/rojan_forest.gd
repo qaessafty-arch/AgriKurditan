@@ -412,8 +412,10 @@ static func far_mesh() -> ArrayMesh:
 		for k: int in [0, 1, 2, 0, 2, 3]:
 			st.set_color(Color(1, 1, 1, 1))
 			st.set_uv(uv[k])
-			st.add_vertex(q[k])
-	st.generate_normals()
+			# lit as one round crown, not as three boards
+			var v: Vector3 = q[k]
+			st.set_normal(Vector3(v.x * 0.8, 0.25 + v.y * 0.5, v.z * 0.8).normalized())
+			st.add_vertex(v)
 	_far_card = st.commit()
 	_far_card.surface_set_material(0, far_material())
 	return _far_card
@@ -470,26 +472,30 @@ static func far_material() -> ShaderMaterial:
 		_far.shader = RojanLeaves.leaf_material().shader
 		_far.set_shader_parameter("leaf_tex", ImageTexture.create_from_image(crown_image()))
 		_far.set_shader_parameter("sway", 0.0)
+		_far.set_shader_parameter("relief", load(Rojan.RELIEF))
 		_far.set_shader_parameter("flat_cards", 0.0)
 	return _far
 
 
 ## A crown's silhouette for far trees: overlapping round puffs, filled,
-## the red channel shading them lighter on top. Drawn in code; 64 x 64.
+## the red channel shading them lighter on top. Drawn in code; 128 x 128.
 static func crown_image() -> Image:
-	const N := 64
+	const N := 128
 	var img := Image.create(N, N, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
-	for i in 26:
-		var c := Vector2(rng.randf_range(11, N - 11), rng.randf_range(10, N - 13))
-		var r := rng.randf_range(8.0, 13.0)
+	for i in 70:
+		# puffs inside a round, uneven outline, small ones on its edge
+		var a := rng.randf() * TAU
+		var out := sqrt(rng.randf())
+		var c := Vector2(N * 0.5 + cos(a) * out * N * 0.38, N * 0.52 + sin(a) * out * N * 0.36)
+		var r := lerpf(17.0, 8.0, out) * rng.randf_range(0.8, 1.2)
 		for y in range(maxi(0, int(c.y - r)), mini(N, int(c.y + r) + 1)):
 			for x in range(maxi(0, int(c.x - r)), mini(N, int(c.x + r) + 1)):
 				var d := Vector2(x, y).distance_to(c) / r
 				if d <= 1.0:
-					var shade := clampf(0.35 + (1.0 - float(y) / N) * 0.45 + (1.0 - d) * 0.25, 0.0, 1.0)
+					var shade := clampf(0.1 + (1.0 - float(y) / N) * 0.65 + (c.y - y) / r * 0.2 + rng.randf_range(-0.06, 0.06), 0.0, 1.0)
 					var was := img.get_pixel(x, y)
 					img.set_pixel(x, y, Color(maxf(was.r, shade), 0, 0, 1))
 	img.generate_mipmaps()

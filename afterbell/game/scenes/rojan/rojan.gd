@@ -38,6 +38,10 @@ const SKY_HDR := "res://assets/rojan/sky/kloofendal_38d_partly_cloudy_puresky_2k
 const SKY_SUN_ELEVATION := 38.0
 const SKY_SUN_U := 0.6
 const SKY_ENERGY := 1.0
+## The land's fine slope, mountain shadows and open sky, baked for one
+## terrain (tools/assets/build_relief.py).
+const RELIEF := "res://assets/rojan/relief/relief.png"
+const RELIEF_SEED := 4096
 
 var terrain: RojanTerrain
 var chunks: RojanChunks
@@ -368,6 +372,9 @@ static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 	m.set_shader_parameter("forest_mask", RojanForest.mask())
 	m.set_shader_parameter("canopy_from", RojanTrees.far_reach_for_preset() - 60.0)
 	m.set_shader_parameter("map_size", RojanTerrain.SIZE)
+	if t.seed == RELIEF_SEED:
+		m.set_shader_parameter("relief", load(RELIEF))
+		m.set_shader_parameter("relief_on", 1.0)
 	return m
 
 
@@ -430,6 +437,8 @@ func _apply_season(h: float) -> void:
 		_terrain_mat.set_shader_parameter("snow_line", land_now.snow_line)
 		_terrain_mat.set_shader_parameter("dormant", land_now.dormant)
 		_terrain_mat.set_shader_parameter("bloom", land_now.bloom)
+		# their shadows need the sun, and gaps for it to come through
+		_terrain_mat.set_shader_parameter("clouds", Settings.phone_value(0.0, Settings.quality_value(0.0, 0.6, 0.6)) if _weather == "clear" and h > 7.0 and h < 17.0 else 0.0)
 	if grass:
 		grass.set_season(land_now.dryness, land_now.grass_height, land_now.bloom, land_now.dormant)
 	RojanLeaves.set_season(land_now.leaves, land_now.turn)

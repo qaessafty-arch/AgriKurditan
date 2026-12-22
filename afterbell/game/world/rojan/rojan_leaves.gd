@@ -11,7 +11,7 @@ static var leaves: ShaderMaterial
 
 const LEAF_SHADER := """
 shader_type spatial;
-render_mode cull_disabled, depth_draw_opaque;
+render_mode cull_disabled, depth_draw_opaque, specular_disabled;
 // R shade, G the leaf's own number, B twig, A cut-out (tools/assets/build_leaves.py)
 uniform sampler2D leaf_tex : filter_linear_mipmap;
 uniform float leaf_amount = 1.0;   // 0 bare .. 1 full
@@ -23,10 +23,15 @@ uniform vec3 brown = vec3(0.19, 0.095, 0.035);
 uniform vec3 red = vec3(0.34, 0.07, 0.03);
 uniform float sway = 1.0;
 uniform float flat_cards = 1.0;     // 0: a far crown, always drawn
+// the mountains' shadows and the open sky over the ground (the relief bake)
+uniform sampler2D relief : filter_linear, repeat_disable, hint_default_white;
 varying float v_seed;
+varying float v_lit;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() {
 	v_seed = hash(floor(NODE_POSITION_WORLD.xz + MODEL_MATRIX[3].xz));
+	vec4 rel = textureLod(relief, MODEL_MATRIX[3].xz / 4096.0 + 0.5, 0.0);
+	v_lit = mix(0.5, 1.0, rel.b) * mix(0.62, 1.0, rel.a);
 	float t = TIME * 1.3 + v_seed * 6.28;
 	float k = max(VERTEX.y - 1.5, 0.0) * 0.012 * sway;
 	VERTEX.x += sin(t + VERTEX.y * 0.4) * k;
@@ -51,11 +56,11 @@ void fragment() {
 	vec3 autumn = mix(gold, brown, hash(floor(UV * 7.0) + v_seed));
 	// the kind's own tint (vertex colour), and how red it turns (alpha)
 	autumn = mix(autumn, red, COLOR.a * (0.5 + n * 0.5));
-	ALBEDO = mix(green * COLOR.rgb * (0.85 + v_seed * 0.3), autumn, clamp(turn * (0.6 + n * 0.6), 0.0, 1.0)) * shade;
+	ALBEDO = mix(green * COLOR.rgb * (0.7 + v_seed * 0.5) * mix(vec3(1.0), vec3(1.16, 0.98, 0.82), fract(v_seed * 5.3)), autumn, clamp(turn * (0.6 + n * 0.6), 0.0, 1.0)) * shade * v_lit;
 	ALBEDO = mix(ALBEDO, vec3(0.09, 0.065, 0.045), twig);
 	ROUGHNESS = 0.95;
-	SPECULAR = 0.12;
-	BACKLIGHT = vec3(0.05, 0.07, 0.015) * (1.0 - turn);
+	SPECULAR = 0.0;      // towards the sun whole far woods glinted white
+	BACKLIGHT = vec3(0.05, 0.07, 0.015) * (1.0 - turn) * v_lit;
 }
 """
 
@@ -67,6 +72,7 @@ static func leaf_material() -> ShaderMaterial:
 		leaves = ShaderMaterial.new()
 		leaves.shader = sh
 		leaves.set_shader_parameter("leaf_tex", load(LEAVES))
+		leaves.set_shader_parameter("relief", load(Rojan.RELIEF))
 	return leaves
 
 

@@ -20,14 +20,14 @@ func setup_meadow(t: RojanTerrain) -> RojanMeadow:
 	_clumps = MEADOW_CLUMPS
 	_radius = Settings.phone_value(55.0, Settings.quality_value(45.0, 80.0, 110.0, 140.0))
 	_density = Settings.phone_value(0.6, Settings.quality_value(0.5, 0.7, 1.0, 1.2))
-	_mesh = clump_mesh(9, 11, 0.55, 1.15, 1.6)
+	_mesh = clump_mesh(int(Settings.phone_value(9, Settings.quality_value(9, 10, 15, 18))), 11, 0.45, 1.05, Settings.phone_value(1.1, Settings.quality_value(1.3, 1.1, 0.8, 0.75)))
 	_mat = ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = SHADER
 	_mat.shader = sh
 	_mat.set_shader_parameter("radius", _radius)
 	_mat.set_shader_parameter("base_color", Color(0.22, 0.27, 0.09))
-	_mat.set_shader_parameter("tip_color", Color(0.5, 0.52, 0.24))
+	_mat.set_shader_parameter("tip_color", Color(0.37, 0.41, 0.19))
 	_mat.set_shader_parameter("flower_rate", 0.45)
 	_mat.set_shader_parameter("flower_c", Color(0.45, 0.33, 0.78))
 	return self
