@@ -202,10 +202,13 @@ func _ready() -> void:
 	# campaign's gear flags, so the story save is untouched
 	player.firearm.equip("rifle")
 	player.firearm.granted = true
+	player.firearm.gun_first = true
+	rig.shoulder = 0.55
 	hud.set_armed(true, true)
 	scope_view = RojanScope.new()
 	scope_view.firearm = player.firearm
 	add_child(scope_view)
+	add_child(RojanAim.new().setup(player, rig.camera))
 	player.combat.downed.connect(_on_player_downed)
 	forces.place_cleared.connect(func(id: String) -> void:
 		hud.toast("%s cleared" % RojanTerrain.PLACES[id].name, 3.0)
@@ -225,7 +228,10 @@ func _ready() -> void:
 	scatter.focus = player
 	grass.focus = player
 	# the scope's tip is said once here, not kept on the objective card
-	hud.toast("%s\nLock-on (Tab) works the rifle's scope" % RojanTerrain.PLACES[home()].name, 6.0)
+	var how := "Hold FIRE to shoot, the target button is the scope" if Settings.touch_controls_visible() \
+			else "Left mouse fires, right mouse scopes, R reloads"
+	hud.toast("%s\n%s" % [RojanTerrain.PLACES[home()].name, how], 6.0)
+	_free_mouse(false)
 	_man_towers.call_deferred()
 	if Net.active():
 		net = RojanNet.new()
@@ -255,6 +261,8 @@ func _man_towers() -> void:
 
 
 func _exit_tree() -> void:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if Reactions.surface_source == self:
 		Reactions.surface_source = null
 	if Events.pause_requested.is_connected(_toggle_pause):
@@ -541,7 +549,17 @@ func _on_player_downed() -> void:
 	_down = false
 
 
+## On a PC the mouse is held by the window and aims; menus let it go.
+func _free_mouse(free: bool) -> void:
+	var hold := not free and not Settings.touch_controls_visible() and DisplayServer.get_name() != "headless"
+	rig.mouse_aim = hold
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if hold else Input.MOUSE_MODE_VISIBLE
+	if free:
+		player.firearm.trigger_held = false
+
+
 func _toggle_pause() -> void:
+	_free_mouse(pause_menu == null)
 	if pause_menu:
 		pause_menu.queue_free()
 		pause_menu = null

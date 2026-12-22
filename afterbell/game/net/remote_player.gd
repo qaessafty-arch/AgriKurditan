@@ -21,6 +21,8 @@ var region := ""
 var model: CharacterModel
 var animator: PlayerAnimator
 var label: Label3D
+var hold: RifleHold           ## Rojan: their rifle, in both hands
+var _aiming := 0.0
 var _to := Vector3.ZERO
 var _yaw := 0.0
 var _speed := 0.0
@@ -65,6 +67,9 @@ func _ready() -> void:
 	animator.name = "Animator"
 	add_child(animator)
 	animator.setup(model)
+	if FieldClothes.is_field(model.outfit):
+		RojanKit.rifle_attachment(model)
+		hold = RojanKit.hold_of(model)
 	label = Label3D.new()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
@@ -138,6 +143,15 @@ func _exit_tree() -> void:
 
 
 func play(anim: StringName, speed: float) -> void:
+	if hold and anim == PlayerFirearm.SHOT_WORD:
+		_aiming = 4.0
+		hold.up = 1.0
+		hold.fire()
+		var dir := Vector3(sin(rotation.y), 0.0, cos(rotation.y))
+		var from := hold.muzzle()
+		GunFx.shot(get_parent(), from, from + dir * 120.0, false)
+		Sfx.play_at(&"gun_shot", from, -2.0)
+		return
 	if animator:
 		animator.play_action(anim, speed)
 
@@ -166,6 +180,11 @@ func _process(delta: float) -> void:
 		return
 	if animator:
 		animator.update_locomotion(_speed, _grounded, _vy)
+	if hold:
+		_aiming = maxf(0.0, _aiming - delta)
+		hold.held = health > 0.0 and not animator.is_action_playing()
+		hold.raised = _aiming > 0.0
+		hold.aim_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y))
 	_footfalls()
 
 

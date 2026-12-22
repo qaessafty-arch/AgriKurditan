@@ -397,6 +397,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if titan.is_giant():
 		_titan_input(event)
 		return
+	if firearm.gun_first and _gun_input(event):
+		return
 	if event.is_action_pressed(InputActions.JUMP):
 		if crouching:
 			set_crouch(false)   # jump stands you up first
@@ -451,6 +453,42 @@ func _unhandled_input(event: InputEvent) -> void:
 				combat.request_attack()
 			else:
 				combat.release_attack()
+
+
+## Where the rifle is the main weapon (Rojan): left mouse fires, right mouse
+## scopes while held, R reloads (F uses the first power instead); on a pad
+## the right trigger fires and BACK works the ultimate it displaced. True
+## when the event was used up.
+func _gun_input(event: InputEvent) -> bool:
+	if event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			firearm.trigger_held = mb.pressed
+			if mb.pressed:
+				firearm.shoot()
+			return true
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			firearm.set_scoped(mb.pressed)
+			return true
+	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
+		match (event as InputEventKey).physical_keycode:
+			KEY_R:
+				firearm.reload()
+				return true
+			KEY_F:
+				use_power("a")
+				return true
+	elif event is InputEventJoypadMotion and (event as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_RIGHT:
+		var pulled := (event as InputEventJoypadMotion).axis_value > 0.4
+		if pulled and not firearm.trigger_held:
+			firearm.shoot()
+		firearm.trigger_held = pulled
+		return true
+	elif event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == JOY_BUTTON_BACK:
+		if event.is_pressed():
+			use_power("ult")
+		return true
+	return false
 
 
 ## In the saddle: JUMP takes off (held: climbs), DODGE held dives, ATTACK

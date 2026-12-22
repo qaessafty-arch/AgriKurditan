@@ -56,7 +56,13 @@ static func rifle_attachment(model: CharacterModel) -> BoneAttachment3D:
 	mi.mesh = mesh
 	mi.transform = rest.affine_inverse() * want
 	at.add_child(mi)
+	RifleHold.give(model, at)
 	return at
+
+
+## The hold of a model that carries a rifle, else null.
+static func hold_of(model: CharacterModel) -> RifleHold:
+	return model.skeleton.get_node_or_null("RifleHold") as RifleHold if model and model.skeleton else null
 
 
 ## A low wall of sandbags `length` metres long along local X, three

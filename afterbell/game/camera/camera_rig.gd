@@ -40,6 +40,14 @@ var _trauma := 0.0                    # camera shake, 0..1
 var scope := 1.0
 var _scope_blend := 1.0
 const SCOPE_DISTANCE := 0.55
+## The mouse steers the camera without a button (Rojan on PC).
+var mouse_aim := false
+## How far the camera stands to the right of the player (metres). A mode
+## with a crosshair uses more, so the player's back does not cover it.
+const SHOULDER := 0.35
+var shoulder := SHOULDER
+const MOUSE_AIM := 0.45               # share of the drag speed
+var _recoil := 0.0                    # degrees still to fall back
 ## Combat framing: with enemies close the camera eases back and widens so
 ## the player sees who is around them; exploring keeps the closer shot.
 const COMBAT_RANGE := 14.0
@@ -118,6 +126,15 @@ func kick_fov(amount: float) -> void:
 	_fov_kick = amount
 
 
+## A shot throws the view up; most of it comes back by itself.
+func recoil(degrees: float) -> void:
+	var d := degrees * (0.35 if Settings.reduced_motion() else 1.0)
+	pitch = clampf(pitch + d, PITCH_MIN, PITCH_MAX)
+	yaw += deg_to_rad(d * randf_range(-0.22, 0.22))
+	_recoil += d * 0.8
+	_idle_look = 0.0
+
+
 ## Adds camera shake (0..1). Shake falls off quickly and scales with
 ## trauma squared, so small hits stay subtle.
 func add_shake(amount: float) -> void:
@@ -131,6 +148,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Desktop: hold the right mouse button to orbit.
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
 		_mouse_look = (event as InputEventMouseButton).pressed
+	elif event is InputEventMouseMotion and mouse_aim and event.device != InputEvent.DEVICE_ID_EMULATION:
+		add_look_drag((event as InputEventMouseMotion).relative * MOUSE_AIM)
 	elif event is InputEventMouseMotion and _mouse_look:
 		add_look_drag((event as InputEventMouseMotion).relative)
 
@@ -146,6 +165,10 @@ func _process(delta: float) -> void:
 		pitch = clampf(pitch - stick.y * LOOK_SPEED_STICK * 0.6 * sens * inv * delta, PITCH_MIN, PITCH_MAX)
 		_idle_look = 0.0
 	_idle_look += delta
+	if _recoil > 0.0:
+		var back := minf(_recoil, delta * 7.0)
+		_recoil -= back
+		pitch = maxf(PITCH_MIN, pitch - back)
 	# Lock-on: keep the target in front, a little above the player's shoulder.
 	if lock_target and is_instance_valid(lock_target):
 		var to := lock_target.global_position - target.global_position
@@ -215,7 +238,7 @@ func _update_transform() -> void:
 	if camera:
 		camera.fov = (_fov + _fov_kick) / _scope_blend
 		# slight over-the-shoulder offset in landscape
-		camera.position.x = 0.35 if not Screen.is_portrait() else 0.0
+		camera.position.x = shoulder if not Screen.is_portrait() else (shoulder - SHOULDER) * 1.5
 		var shake := _trauma * _trauma
 		camera.h_offset = (randf() * 2.0 - 1.0) * 0.18 * shake
 		camera.v_offset = (randf() * 2.0 - 1.0) * 0.14 * shake
