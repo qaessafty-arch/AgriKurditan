@@ -23,6 +23,7 @@ static var on := false
 static var resume := false
 
 var rojan: Rojan
+var hold := false            ## nothing is written while set (RojanPerfTest)
 var saves := 0               ## written this visit (tests)
 var _t := EVERY
 var _story_clock := []
@@ -55,7 +56,7 @@ func _notification(what: int) -> void:
 ## Writes the map as it stands. False when it is no moment to save.
 func save() -> bool:
 	_t = EVERY
-	if rojan == null or rojan.player == null or rojan.is_down() or not rojan.player.is_alive():
+	if hold or rojan == null or rojan.player == null or rojan.is_down() or not rojan.player.is_alive():
 		return false
 	if not SafeFile.write_json(path, capture(rojan), "Rojan save"):
 		return false
@@ -88,6 +89,8 @@ static func capture(rj: Rojan) -> Dictionary:
 	var p := rj.player
 	var c := rj.car.global_transform
 	var at := p.global_position
+	if p.seat.on:
+		at = p.seat.out
 	if p.vehicle:
 		at = p.vehicle.exit_point()
 		if at == Vector3.INF:
@@ -95,6 +98,7 @@ static func capture(rj: Rojan) -> Dictionary:
 	return {"version": VERSION, "hour": float(Campaign.world.hour), "day": int(Campaign.world.day),
 		"at": [at.x, at.y, at.z], "yaw": wrapf(rj.rig.yaw, -PI, PI),
 		"health": p.stats.health / p.stats.max_health, "ammo": p.firearm.gun.ammo,
+		"gun": p.firearm.gun.id, "rounds": p.firearm.rounds(),
 		"car": [c.origin.x, maxf(c.origin.y, rj.terrain.height(c.origin.x, c.origin.z)), c.origin.z, c.basis.get_euler().y],
 		"fallen": rj.forces.fallen(),
 		"hunt": {"carried": rj.wildlife.carried.duplicate(), "delivered": rj.wildlife.delivered.duplicate(),
@@ -110,6 +114,8 @@ static func apply(rj: Rojan, d: Dictionary) -> void:
 	rj.wildlife.restore(d.hunt.carried, d.hunt.delivered, d.hunt.taken)
 	var p := rj.player
 	p.stats.health = maxf(1.0, float(d.health) * p.stats.max_health)
+	p.firearm.set_rounds(d.rounds)
+	p.firearm.swap_to(d.gun)
 	p.firearm.gun.ammo = mini(int(d.ammo), p.firearm.gun.magazine())
 	rj.rig.yaw = d.yaw
 	p.facing = Vector3(-sin(d.yaw), 0.0, -cos(d.yaw))
@@ -173,7 +179,17 @@ static func parse(v: Variant) -> Dictionary:
 	var friends: Variant = RojanHosts.parse(d.get("friends", {}))
 	if friends == null:
 		return {}
-	return {"version": VERSION, "hour": minf(float(d.hour), 23.99), "day": int(d.day), "yaw": float(d.yaw),
+	# saves from before there was more than the rifle have neither
+	var gun: Variant = d.get("gun", "rifle")
+	var rounds: Variant = d.get("rounds", {})
+	if typeof(gun) != TYPE_STRING or not GunModels.MODELS.has(gun) or typeof(rounds) != TYPE_DICTIONARY:
+		return {}
+	var left := {}
+	for id: Variant in rounds:
+		if typeof(id) != TYPE_STRING or not GunModels.MODELS.has(id) or not _num(rounds[id], 0, 1000):
+			return {}
+		left[id] = int(rounds[id])
+	return {"version": VERSION, "gun": gun, "rounds": left, "hour": minf(float(d.hour), 23.99), "day": int(d.day), "yaw": float(d.yaw),
 		"health": float(d.health), "ammo": int(d.ammo), "at": _floats(d.at), "car": _floats(d.car),
 		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone},
 		"mission": mission, "friends": friends}

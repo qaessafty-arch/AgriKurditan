@@ -8,29 +8,39 @@ extends RefCounted
 const LEAVES := "res://assets/rojan/leaves/leaf_spray.png"
 
 static var leaves: ShaderMaterial
+static var _near: ShaderMaterial
 
 const LEAF_SHADER := """
 shader_type spatial;
-render_mode cull_disabled, depth_draw_opaque;
+render_mode cull_disabled, depth_draw_opaque, specular_disabled;
 // R shade, G the leaf's own number, B twig, A cut-out (tools/assets/build_leaves.py)
 uniform sampler2D leaf_tex : filter_linear_mipmap;
 uniform float leaf_amount = 1.0;   // 0 bare .. 1 full
 uniform float turn = 0.0;          // 0 green .. 1 autumn
 // colours in linear light, not sRGB: a green picked by eye reads as mint
-uniform vec3 green = vec3(0.095, 0.135, 0.04);
+uniform vec3 green = vec3(0.078, 0.108, 0.034);
 uniform vec3 gold = vec3(0.42, 0.24, 0.045);
 uniform vec3 brown = vec3(0.19, 0.095, 0.035);
 uniform vec3 red = vec3(0.34, 0.07, 0.03);
 uniform float sway = 1.0;
+// trees this near are drawn in full by RojanNearTrees instead
+uniform vec2 near_at = vec2(0.0);
+uniform float near_r = 0.0;
 uniform float flat_cards = 1.0;     // 0: a far crown, always drawn
+// the mountains' shadows and the open sky over the ground (the relief bake)
+uniform sampler2D relief : filter_linear, repeat_disable, hint_default_white;
 varying float v_seed;
+varying float v_lit;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() {
 	v_seed = hash(floor(NODE_POSITION_WORLD.xz + MODEL_MATRIX[3].xz));
+	vec4 rel = textureLod(relief, MODEL_MATRIX[3].xz / 4096.0 + 0.5, 0.0);
+	v_lit = mix(0.5, 1.0, rel.b) * mix(0.62, 1.0, rel.a);
 	float t = TIME * 1.3 + v_seed * 6.28;
 	float k = max(VERTEX.y - 1.5, 0.0) * 0.012 * sway;
 	VERTEX.x += sin(t + VERTEX.y * 0.4) * k;
 	VERTEX.z += cos(t * 0.8 + VERTEX.x * 0.3) * k;
+	if (near_r > 0.0 && distance(MODEL_MATRIX[3].xz, near_at) < near_r) { VERTEX = vec3(0.0); }
 }
 void fragment() {
 	vec4 tex = texture(leaf_tex, UV);
@@ -45,17 +55,17 @@ void fragment() {
 	if (tex.a < cut || (n > leaf_amount && twig < 0.5)) { discard; }
 	// a card seen on edge is a streak, not leaves: leave it out
 	vec3 flat_n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
-	if (flat_cards > 0.5 && dist < 90.0 && abs(dot(flat_n, VIEW)) < 0.2) { discard; }
+	if (flat_cards > 0.5 && dist < 90.0 && abs(dot(flat_n, VIEW)) < 0.27) { discard; }
 	if (flat_cards > 0.5 && !FRONT_FACING) { NORMAL = -NORMAL; }   // the mass's own light, both sides
-	float shade = (tex.g > 0.08 ? 0.6 + tex.r * 0.7 : 0.45 + tex.r * tex.r * 0.6) * (1.0 - UV2.x);
+	float shade = (tex.g > 0.08 ? 0.36 + tex.r * 1.15 : 0.62 + tex.r * tex.r * 0.85) * (1.0 - UV2.x);
 	vec3 autumn = mix(gold, brown, hash(floor(UV * 7.0) + v_seed));
 	// the kind's own tint (vertex colour), and how red it turns (alpha)
 	autumn = mix(autumn, red, COLOR.a * (0.5 + n * 0.5));
-	ALBEDO = mix(green * COLOR.rgb * (0.85 + v_seed * 0.3), autumn, clamp(turn * (0.6 + n * 0.6), 0.0, 1.0)) * shade;
+	ALBEDO = mix(green * COLOR.rgb * (0.7 + v_seed * 0.5) * mix(vec3(1.0), vec3(1.16, 0.98, 0.82), fract(v_seed * 5.3)), autumn, clamp(turn * (0.6 + n * 0.6), 0.0, 1.0)) * shade * v_lit;
 	ALBEDO = mix(ALBEDO, vec3(0.09, 0.065, 0.045), twig);
 	ROUGHNESS = 0.95;
-	SPECULAR = 0.12;
-	BACKLIGHT = vec3(0.05, 0.07, 0.015) * (1.0 - turn);
+	SPECULAR = 0.0;      // towards the sun whole far woods glinted white
+	BACKLIGHT = vec3(0.05, 0.07, 0.015) * (1.0 - turn) * v_lit;
 }
 """
 
@@ -67,12 +77,21 @@ static func leaf_material() -> ShaderMaterial:
 		leaves = ShaderMaterial.new()
 		leaves.shader = sh
 		leaves.set_shader_parameter("leaf_tex", load(LEAVES))
+		leaves.set_shader_parameter("relief", load(Rojan.RELIEF))
 	return leaves
+
+
+## The light crowns' material: the same leaves, hidden close to the player
+## where RojanNearTrees draws the tree in full.
+static func near_material() -> ShaderMaterial:
+	if _near == null:
+		_near = leaf_material().duplicate()
+	return _near
 
 
 ## How many leaves the trees carry (0 bare .. 1 full) and how far they
 ## have turned (0 green .. 1 autumn brown).
 static func set_season(leaf_amount: float, turn: float) -> void:
-	for m: ShaderMaterial in [leaf_material(), RojanForest.far_material()]:
+	for m: ShaderMaterial in [leaf_material(), near_material(), RojanForest.far_material()]:
 		m.set_shader_parameter("leaf_amount", leaf_amount)
 		m.set_shader_parameter("turn", turn)

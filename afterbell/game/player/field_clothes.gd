@@ -58,12 +58,23 @@ const POUCH := Color("5b5038")
 static var _cloth: StandardMaterial3D
 
 
+## The files every fighter and villager is made from, for reading in the
+## background (RojanPreload).
+static func files() -> Array:
+	var out: Array = [CharacterModel.BODY, CharacterModel.ANIM_LIBRARY, NORMAL, RojanMen.HEADS, RojanMen.SKIN]
+	for f: String in ResourceLoader.list_directory("res://assets/characters/outfit_ranger"):
+		if f.get_extension() in ["gltf", "glb"]:
+			out.append("res://assets/characters/outfit_ranger/" + f)
+	return out
+
+
 ## Starts every look of `sides` on its way before anyone wears one: cut
 ## here, simplified for distance on a worker (CharacterModel.prewarm).
 static func prewarm(sides: Array) -> void:
 	for side: String in sides:
 		for look in LOOKS:
 			CharacterModel.prewarm(side, str(look), "", CharacterModel.HAIR_COLOR)
+			await LoadPacer.breathe()
 
 
 static func is_field(outfit: String) -> bool:

@@ -1,7 +1,8 @@
 class_name RojanFolk
 extends Node3D
-## The people of a village: they stand by their doors, talk by the well and
-## walk the lanes. When shots fall near they run indoors, or get down where
+## The people of a village: they pour and drink tea, carry water, see to the
+## harvest and the garden (RojanRound, laid out by RojanDaily), stand by their
+## doors and walk the lanes. When shots fall near they run indoors, or get down where
 ## they are, and come out once it has been quiet. No team, no body to hit,
 ## the soldiers do not see them, and each player's machine moves its own (nothing is sent
 ## in co-op). They work only near the player and go in after dark.
@@ -18,6 +19,9 @@ var people: Array[Node3D] = []
 var doors := PackedVector2Array()   ## where they can run inside
 var terrain: RojanTerrain
 var dress := "villager"      ## whose clothes they wear (RegionalDress)
+var jobs: Array[RojanRound] = []    ## work, given out before the doors and lanes
+var table := {}              ## the tea table's two free places (RojanDaily._tea)
+var goods: Node3D            ## put away when they go in (a market's wares)
 var _walks: Array = []
 var _spots: Array = []       ## [Vector2, facing, clip]
 var _count := 0
@@ -44,8 +48,8 @@ func _ready() -> void:
 
 
 ## A shot was fired (the same call the soldiers get).
-func heard_shot(_shooter: Node3D, at: Vector3, reach: float) -> void:
-	if not visible or Vector2(at.x - position.x, at.z - position.z).length() > minf(reach, FRIGHT):
+func heard_shot(_shooter: Node3D, from: Vector3, reach: float) -> void:
+	if not visible or Vector2(from.x - position.x, from.z - position.z).length() > minf(reach, FRIGHT):
 		return
 	var fresh := _alarm <= 0.0
 	_alarm = QUIET
@@ -57,8 +61,12 @@ func heard_shot(_shooter: Node3D, at: Vector3, reach: float) -> void:
 ## Picks where `p` hides: the nearest door it can run straight to, else it
 ## gets down on the spot.
 func _scare(p: Node3D) -> void:
-	p.set_meta("home", Vector2(p.position.x + position.x, p.position.z + position.z))
-	p.set_meta("home_yaw", p.rotation.y)
+	if not p.has_meta("back"):       # still on the way back: home is where it was
+		p.set_meta("home", at(p))
+		p.set_meta("home_yaw", p.rotation.y)
+		p.set_meta("home_lift", p.position.y - terrain.height(at(p).x, at(p).y))
+	(p.get_meta("animator") as PlayerAnimator).ease_idle(&"Idle")
+	place(p, at(p))              # up off the bench
 	var from := p.global_position + Vector3.UP * 0.9
 	var best := Vector2.INF
 	for d in doors:
@@ -81,12 +89,12 @@ func _hide(p: Node3D, delta: float) -> void:
 	if to == Vector2.INF or not p.visible:
 		an.update_locomotion(0.0, true, 0.0)
 		return
-	var q := Vector2(p.position.x + position.x, p.position.z + position.z)
+	var q := at(p)
 	if q.distance_to(to) < 0.6:
 		p.visible = false      # in, and the door is shut
 		return
 	var d := (to - q).normalized()
-	_place(p, q + d * minf(RUN * delta, q.distance_to(to)))
+	place(p, q + d * minf(RUN * delta, q.distance_to(to)))
 	p.rotation.y = lerp_angle(p.rotation.y, atan2(d.x, d.y), minf(1.0, delta * 9.0))
 	an.update_locomotion(RUN, true, 0.0)
 
@@ -116,6 +124,8 @@ func _process(delta: float) -> void:
 		if not _dressed and dress != "villager" and cam != null and Vector2(cam.global_position.x - position.x, cam.global_position.z - position.z).length() < DRESS_FROM:
 			_dress_next()
 		visible = here and hour > HOURS.x and hour < HOURS.y
+		if goods:
+			goods.visible = hour > HOURS.x and hour < HOURS.y
 		if visible and people.size() < _count:
 			_t = 0.05                # one a step, so arriving never hitches
 			_add(people.size())
@@ -128,8 +138,10 @@ func _process(delta: float) -> void:
 	for p in people:
 		if p.has_meta("shelter"):
 			_hide(p, delta)
+			_carry(p)
 		elif p.has_meta("back"):
 			_go_back(p, delta)
+			_carry(p)
 		else:
 			_step(p, delta)
 
@@ -137,13 +149,16 @@ func _process(delta: float) -> void:
 ## Walks back to where the shot found them.
 func _go_back(p: Node3D, delta: float) -> void:
 	var to: Vector2 = p.get_meta("home")
-	var q := Vector2(p.position.x + position.x, p.position.z + position.z)
+	var q := at(p)
 	if q.distance_to(to) < 0.2:
 		p.remove_meta("back")
 		p.rotation.y = p.get_meta("home_yaw")
+		place(p, to, p.get_meta("home_lift"))
+		if p.has_meta("round"):
+			(p.get_meta("round") as RojanRound).resume(p)
 		return
 	var d := (to - q).normalized()
-	_place(p, q + d * minf(SPEED * delta, q.distance_to(to)))
+	place(p, q + d * minf(SPEED * delta, q.distance_to(to)))
 	p.rotation.y = lerp_angle(p.rotation.y, atan2(d.x, d.y), minf(1.0, delta * 5.0))
 	(p.get_meta("animator") as PlayerAnimator).update_locomotion(SPEED, true, 0.0)
 
@@ -169,29 +184,63 @@ func _add(i: int) -> void:
 	p.add_child(an)
 	an.setup(model)
 	p.set_meta("animator", an)
-	if i % 2 == 0 and not _walks.is_empty():
+	# the first walks the lanes, then the work is given out, then the rest
+	var job := i - (0 if _walks.is_empty() else 1)
+	if job >= 0 and job < jobs.size():
+		p.set_meta("round", jobs[job])
+		jobs[job].start(self, p, model)
+	elif i % 2 == 0 and not _walks.is_empty():
 		var walk: PackedVector2Array = _walks[(i / 2) % _walks.size()]
 		p.set_meta("walk", walk)
 		p.set_meta("leg", 1 + i % (walk.size() - 1))
 		p.set_meta("dir", 1)
 		p.set_meta("rest", 0.0)
-		_place(p, walk[i % (walk.size() - 1)])
+		place(p, walk[i % (walk.size() - 1)])
 	elif not _spots.is_empty():
 		var spot: Array = _spots[(i / 2) % _spots.size()]
-		_place(p, spot[0])
-		p.rotation.y = spot[1]
-		an.set_idle(spot[2])
+		var stay := RojanRound.new("", [RojanRound.stop(spot[0], spot[1], spot[2])])
+		p.set_meta("round", stay)
+		stay.start(self, p, model)
 	people.append(p)
 
 
-func _place(p: Node3D, q: Vector2) -> void:
-	p.position = Vector3(q.x - position.x, terrain.height(q.x, q.y), q.y - position.z)
+## Puts `p` at q (x, z), `lift` above the ground there.
+func place(p: Node3D, q: Vector2, lift := 0.0) -> void:
+	p.position = Vector3(q.x - position.x, terrain.height(q.x, q.y) + lift, q.y - position.z)
+
+
+func at(p: Node3D) -> Vector2:
+	return Vector2(p.position.x + position.x, p.position.z + position.z)
+
+
+func _carry(p: Node3D) -> void:
+	if p.has_meta("round"):
+		(p.get_meta("round") as RojanRound).carry(p)
+
+
+## Shots fell here lately.
+func frightened() -> bool:
+	return _alarm > 0.0
+
+
+## Whoever has the kettle stands at the table.
+func pouring() -> bool:
+	return jobs.any(func(r: RojanRound) -> bool: return r.role == "server" and not r.walking and r.i in [1, 4])
+
+
+## A guest has sat down: whoever has the kettle comes to pour.
+func serve() -> void:
+	for r in jobs:
+		if r.role == "server":
+			r.call_to(1)
 
 
 func _step(p: Node3D, delta: float) -> void:
 	var an: PlayerAnimator = p.get_meta("animator")
 	var speed := 0.0
-	if p.has_meta("walk"):
+	if p.has_meta("round"):
+		speed = (p.get_meta("round") as RojanRound).step(self, p, delta)
+	elif p.has_meta("walk"):
 		var rest: float = p.get_meta("rest")
 		if rest > 0.0:
 			p.set_meta("rest", rest - delta)
@@ -199,7 +248,7 @@ func _step(p: Node3D, delta: float) -> void:
 			speed = SPEED
 			var walk: PackedVector2Array = p.get_meta("walk")
 			var leg: int = p.get_meta("leg")
-			var q := Vector2(p.position.x + position.x, p.position.z + position.z)
+			var q := at(p)
 			var to := walk[leg] - q
 			if to.length() < 0.3:
 				var dir: int = p.get_meta("dir")
@@ -209,6 +258,6 @@ func _step(p: Node3D, delta: float) -> void:
 					p.set_meta("rest", randf_range(4.0, 11.0))
 				p.set_meta("leg", leg + dir)
 			else:
-				_place(p, q + to.normalized() * minf(SPEED * delta, to.length()))
+				place(p, q + to.normalized() * minf(SPEED * delta, to.length()))
 				p.rotation.y = lerp_angle(p.rotation.y, atan2(to.x, to.y), minf(1.0, delta * 5.0))
 	an.update_locomotion(speed, true, 0.0)

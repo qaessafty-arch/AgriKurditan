@@ -61,6 +61,7 @@ func build(t: RojanTerrain) -> void:
 	rng.seed = hash("rojan_wildlife")
 	var lodge_at: Vector2 = RojanTerrain.PLACES[LODGE].at
 	for i in HERDS:
+		await LoadPacer.breathe()
 		var c := _open_spot(rng, lodge_at if i < 3 else Vector2.INF)
 		var id := "herd_%d" % i
 		_add("stag", c, rng, id)
@@ -74,6 +75,7 @@ func build(t: RojanTerrain) -> void:
 			_add("wolf", c + Vector2(rng.randf_range(-5, 5), rng.randf_range(-5, 5)), rng, "pack_%d" % i)
 	for i in EAGLES:
 		_add_eagle(_open_spot(rng, Vector2.INF), rng)
+	await LoadPacer.breathe()
 	_build_lodge()
 
 

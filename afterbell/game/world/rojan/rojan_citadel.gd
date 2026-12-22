@@ -179,19 +179,15 @@ class _Kit:
 	var tools := {}
 	var solids: Array = []    ## [Transform3D, Shape3D]
 
-	func _tool(key: String) -> SurfaceTool:
+	func _tool(key: String) -> MeshGather:
 		if not tools.has(key):
-			var st := SurfaceTool.new()
-			st.begin(Mesh.PRIMITIVE_TRIANGLES)
-			tools[key] = st
+			tools[key] = MeshGather.new()
 		return tools[key]
 
 	func box(key: String, xf: Transform3D, size: Vector3, solid: bool) -> void:
 		if size.x <= 0.01 or size.y <= 0.01 or size.z <= 0.01:
 			return
-		var bm := BoxMesh.new()
-		bm.size = size
-		_tool(key).append_from(bm, 0, xf)
+		_tool(key).box(xf, size)
 		if solid:
 			var s := BoxShape3D.new()
 			s.size = size
@@ -204,7 +200,7 @@ class _Kit:
 		cm.height = h
 		cm.radial_segments = 20
 		cm.rings = 1
-		_tool(key).append_from(cm, 0, Transform3D(Basis.IDENTITY, at))
+		_tool(key).add(cm.get_mesh_arrays(), Transform3D(Basis.IDENTITY, at))
 		if solid:
 			var s := CylinderShape3D.new()
 			s.radius = r
@@ -216,9 +212,7 @@ class _Kit:
 		root.name = node_name
 		var mesh := ArrayMesh.new()
 		for key: String in tools:
-			var st: SurfaceTool = tools[key]
-			st.generate_tangents()
-			st.commit(mesh)
+			(tools[key] as MeshGather).commit(mesh)
 			mesh.surface_set_material(mesh.get_surface_count() - 1, RojanHouse.material(key))
 		var mi := MeshInstance3D.new()
 		mi.name = "Mesh"

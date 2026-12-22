@@ -14,7 +14,8 @@ Skill `visual-quality`, `afterbell/.claude/rules/assets.md`, `afterbell/.claude/
 `afterbell/docs/ASSETS.md`, `afterbell/docs/master/RENDERING_ARCHITECTURE.md`.
 
 ## Responsibilities
-- Work within the Mobile renderer (no SSAO, SSR, SDFGI, volumetric fog). Forward+ on
+- Windows runs Forward+ (F37, `core/advanced_graphics.gd`); Android the Mobile renderer. Everything
+  must hold up on Mobile (no SSAO, SSR, SDFGI, volumetric fog). Forward+ on
   PC is an open owner decision (`afterbell/docs/claude/DECISIONS.md` Q6).
 - Scale cost with `Settings.quality_at_least()`; check low and ultra both work.
 - Use the global shader values (`wetness`, `snow_cover`, `sea_time`, `bend_*`)

@@ -20,7 +20,7 @@ const ROTATION_INPUT_BLOCK_MS := 350
 ## names the action, and changes with it (WORD_ICONS, PROMPT_ICONS).
 const ICONS := {"sprint": "sprint", "crouch": "crouch", "dodge": "dodge", "blink": "blink", "jump": "jump",
 	"attack": "strike", "power": "pulse", "guard": "guard", "lock": "lock", "power2": "spark",
-	"ult": "toll", "titan": "titan", "pause": "pause", "item": "potion", "interact": "interact", "shoot": "shoot"}
+	"ult": "toll", "titan": "titan", "pause": "pause", "item": "potion", "interact": "interact", "shoot": "shoot", "swap": "swap"}
 ## A button's action word (its accessible name) -> the icon that shows it.
 const WORD_ICONS := {"JUMP": "jump", "FLY": "fly", "RISE": "rise", "DIVE": "dive", "LEAP": "leap",
 	"BREACH": "breach", "DODGE": "dodge", "STRIKE": "strike", "PUNCH": "punch", "STOMP": "stomp",
@@ -54,6 +54,7 @@ var btn_power2: TouchButton
 var btn_ult: TouchButton
 var btn_titan: TouchButton
 var btn_shoot: TouchButton
+var btn_swap: TouchButton
 ## A mode that hands the player a gun of its own, outside the campaign's
 ## gear (Rojan), shows the shoot button; `scope_ready` shows the lock button,
 ## which then works the rifle's scope.
@@ -189,10 +190,11 @@ func _ready() -> void:
 	btn_titan = _button("titan", InputActions.TITAN, "tap", "TITAN")
 	btn_item = _button("item", InputActions.ITEM, "tap", "QUICK ITEM")
 	btn_shoot = _button("shoot", InputActions.SHOOT, "tap", "SHOOT")
+	btn_swap = _button("swap", InputActions.SWAP_GUN, "tap", "NEXT GUN")
 	btn_pause = _button("pause", &"", "tap", "PAUSE")
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_shoot, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_shoot, btn_swap, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
@@ -409,6 +411,7 @@ func _layout_at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 			"crouch": [j + Vector2(-80, -280) * s, R_UTILITY * s],
 			"shoot": [a + Vector2(40, -135) * s, R_SECONDARY * s],
 			"item": [j + Vector2(100, -215) * s, R_UTILITY * s],
+			"swap": [a + Vector2(-380, -350) * s, R_UTILITY * s],
 			"pause": [Vector2(sr.end.x - 16 - R_UTILITY, sr.position.y + 16 + R_UTILITY), R_UTILITY],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
 		}
@@ -435,6 +438,7 @@ func _layout_at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 			"crouch": [j + Vector2(230, -40) * s, R_UTILITY * s],
 			"shoot": [a + Vector2(-180, -305) * s, R_SECONDARY * s],
 			"item": [j + Vector2(10, -215) * s, R_UTILITY * s],
+			"swap": [j + Vector2(100, -240) * s, R_UTILITY * s],
 			"pause": [Vector2(sr.end.x - 14 - R_UTILITY, sr.position.y + 14 + R_UTILITY), R_UTILITY],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.3, sr.size.x * 0.42, sr.size.y * 0.7),
 		}
@@ -515,10 +519,11 @@ func _layout() -> void:
 	btn_ult.visible = touch and (Campaign.ultimate != "" or editing)
 	btn_titan.visible = touch and (not Campaign.titans.is_empty() or editing)
 	btn_shoot.visible = touch and (armed or Equipment.owns(Campaign.world.flags, "sidearm") or editing)
+	btn_swap.visible = touch and (armed or editing)
 	if not editing:
 		for c in _touch_controls:
 			# a mode's own gun keeps its buttons even where the player hid them
-			var kept := (c == btn_shoot and armed) or (c == btn_lock and scope_ready)
+			var kept := ((c == btn_shoot or c == btn_swap) and armed) or (c == btn_lock and scope_ready)
 			if HudLayout.is_hidden(c.layout_id) and not kept:
 				c.visible = false
 	_refresh_item()

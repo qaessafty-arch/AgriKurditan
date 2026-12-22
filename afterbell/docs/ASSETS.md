@@ -62,6 +62,7 @@ Haven's file list, both addresses in `SOURCE.txt`).
 | Dry Decay Leaves (texture) | Amal Kumar | polyhaven-textures-ground-and-terrain-2 | ground: leaf litter on the forest floor (forest slice); colour only |
 | Jolcham Oak Bark 01 (texture) | Charlotte Baglioni | none: from dl.polyhaven.org itself | tree trunks and limbs; colour and normals |
 | Leaf spray (texture) | this project, drawn by `tools/assets/build_leaves.py` | none: own work | leaves of every Rojan tree (`game/assets/rojan/leaves`) |
+| Relief (texture, 1024, 2 MB) | this project, baked from its own terrain by `tools/assets/dump_heights.gd` and `build_relief.py` | none: own work | slopes, mountain shadow and open sky on Rojan's ground and trees (`game/assets/rojan/relief`) |
 | Dry Ground Rocks (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-2 | ground: stony slopes |
 | Cliff Side (texture) | Dario Barresi, James Ray Cock, Jenelle van Heerden | polyhaven-textures-stone | ground: cliffs |
 | Snow 02 (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-5 | ground: snow on the peaks |
@@ -84,7 +85,21 @@ Haven's file list, both addresses in `SOURCE.txt`).
 | Wooden Crate 02 | James Ray Cock, Jurita Burger | polyhaven-models-containers-and-storage | the Hunting Lodge (Stage 3) |
 | Wooden Lantern 01 | James Ray Cock | polyhaven-models-lighting | the Hunting Lodge's table (Stage 3) |
 | Wooden Axe | Ulan Cabanilla | polyhaven-models-tools-and-equipment | the Hunting Lodge (Stage 3) |
-| Service Pistol | Mateusz Sadek | polyhaven-models-weapons | fetched for the sidearm (Stage 2); not yet used |
+| Service Pistol | Mateusz Sadek | polyhaven-models-weapons | the service pistol in both modes: one pistol of the set, 7.6k triangles (2026-12-22) |
+
+Made for this game (2026-12-22), no outside source:
+
+| Asset | Made with | Triangles, textures | Used for |
+|---|---|---|---|
+| `automatic_rifle_7_62` | Blender, by script (`tools/gun_models`) | 10,124; 1k | the automatic rifle |
+| `wooden_carbine_7_62` | the same | 5,764; 1k | the carbine |
+| `double_barrel_shotgun` | the same | 4,412; 1k | the shotgun |
+| `field_revolver` | the same | 4,016; 1k | the revolver |
+| `compact_pistol_9mm` | the same | 8,148; 1k | the compact pistol |
+| `leaves/leaf_spray.png` | `tools/assets/build_leaves.py` | 1024 x 1024 | every tree and bush |
+
+`rocks/rock_07/rock_07_stone.res` is Poly Haven's Rock 07 at 114 triangles
+(`game/tools/bake_stone.gd`), for the small stones.
 
 Animals (`game/assets/rojan/animals`, Stage 3), the only assets here
 not from Poly Haven:

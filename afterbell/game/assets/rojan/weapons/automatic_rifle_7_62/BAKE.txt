@@ -1,0 +1,1 @@
+automatic_rifle_7_62_game.res: 10124 triangles (from 10124 in the scan), 1 surfaces, size (0.8915, 0.269387, 0.067366) m

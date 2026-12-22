@@ -187,6 +187,6 @@ func test_gear_and_standing_survive_a_save() -> void:
 
 
 func test_coop_shot_limits() -> void:
-	assert_true(Net.shots_per_second() >= int(1.0 / Firearm.MIN_INTERVAL), "the host allows the gun's own rate")
+	assert_true(Net.shots_per_second() >= int(1.0 / float(Firearm.KINDS.sidearm.interval)), "the host allows the gun's own rate")
 	assert_true(Net.shots_per_second() < Net.HITS_PER_SECOND, "and no more than a blade")
 	assert_true(Firearm.MAX_RANGE > Net.HIT_RANGE, "shots are range-checked on their own terms")

@@ -14,6 +14,7 @@ const ROWS := [
 	["audio/sfx", "Effects", "slider"],
 	["Graphics"],
 	["graphics/quality", "Quality", "choice", ["low", "medium", "high", "ultra"]],
+	["graphics/mode", "Graphics mode (after a restart)", "choice", ["advanced", "standard"]],
 	["graphics/resolution_scale", "Render scale", "slider"],
 	["graphics/fps_cap", "Frame rate", "choice", [30, 60, 120]],
 	["graphics/chapter_styles", "Bold chapter styles", "toggle"],
@@ -178,6 +179,8 @@ func _build_rows() -> void:
 	var rows: Array = sections()[last_tab][1]
 	for row: Array in rows:
 		var key: String = row[0]
+		if key == "graphics/mode" and not AdvancedGraphics.can_choose():
+			continue   # only Windows has two modes
 		var hb := HBoxContainer.new()
 		hb.custom_minimum_size = Vector2(0, 64)
 		hb.add_theme_constant_override("separation", 16)

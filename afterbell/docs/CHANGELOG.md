@@ -25,6 +25,54 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-22: **Trees with real branches, stones on the ground** (`docs/claude/ENVIRONMENT_BRIEF.md`).
+  - Every tree and bush has limbs that fork, small leaves and sky between
+    them, where there were round balls of leaves. Same places, same species.
+  - The trees next to you are drawn in full, twigs and all (`RojanNearTrees`).
+  - Small stones lie half sunk in the ground, more on slopes and road edges.
+  - Woods are drawn by quarters, so it all costs a phone no more than before.
+- 2026-12-22: **Seven real guns in Rojan**, five new.
+  - Automatic rifle, carbine, double-barrel shotgun, revolver, compact pistol,
+    beside the scoped rifle and the service pistol. Change with N, the mouse
+    wheel, 1 to 7, or the arrows button on touch.
+  - Each has its own model, hold, sound, range and magazine; the shotgun fires
+    nine pellets; soldiers carry automatics and carbines.
+  - The story's sidearm, once a few boxes, is the same real pistol.
+- 2026-12-22: **Windows starts in the advanced graphics mode** (Forward+), with
+  soft shade where things meet. The standard mode is in Settings and in
+  "Start with standard graphics.bat".
+- 2026-12-22: **Opening Rojan** (B19).
+  - The map builds piece by piece behind a moving bar, so the phone can leave
+    the app and come back while it loads. Before, it stood still throughout.
+  - Houses go together about six times faster; the ground is worked out on
+    all cores; the HUD's portrait no longer makes every material load twice.
+  - Packages carry their shaders ready made (Godot's shader baker).
+- 2026-12-22: **Sitting down to tea** (`RojanTea`, `PlayerSeat`, `TeaGlass`), single-player.
+  - "Sit down for tea" at every village's table. The host walks over and sits,
+    the kettle comes, the action button drinks, moving gets up.
+  - Shots, nightfall and being downed end it. Tea with a host counts as meeting them.
+- 2026-12-22: **The land looks more real** (no more draw calls; triangles only on computers).
+  - Mountains shade the valleys and each other, gullies are darker than
+    ridges, and far slopes keep their fine shape (`assets/rojan/relief`, baked
+    from our own terrain).
+  - Cloud shadows drift over far land on computers from medium up.
+  - Finer, denser grass on computers; far trees differ in colour and light.
+  - Fixed: far woods glinted white towards the sun. Red gravel and
+    riverbanks are now greyer; daylight has more contrast.
+- 2026-12-22: **Everyday life in Rojan** (`RojanDaily`, `RojanRound`, `RojanWares`).
+  - In every village: tea carried from the fire to a table, guests on the
+    benches, water taken to a door, the harvest turned on its cloth, a
+    gardener. A small market by the road out of the Old Village, shut at night.
+  - After a fright villagers go back to what they were doing; before, they
+    stood idle.
+  - Far ground is drawn four squares at a time: fewer draw calls, same picture.
+- 2026-12-22: **The owner's production rules**, and the first fixes under them.
+  - Rules kept in `PRODUCTION_RULES.md`; status in `RULES_STATUS.md`.
+  - Hamlets are "Inspired by" a region, no longer placed in one. Hosts and the
+    elder offer tea; six hamlets name a food of their region.
+  - *Performance test* in the pause menu of test packages: the three required
+    places, five minutes each, with a report to copy (`DEVICE_TEST.md`).
+  - The touch controls cost 58 draw calls instead of 129 and look the same.
 - 2026-12-22: **Communities of Rojan, and medium on phones** (awaiting the owner).
   - *Four parts of Kurdistan*: the eight hamlets each keep one tradition, two
     southern, two northern, two eastern, two western: stone or clay, its

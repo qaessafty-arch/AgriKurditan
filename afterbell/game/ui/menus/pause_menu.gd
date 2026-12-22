@@ -7,9 +7,12 @@ signal resume_requested
 signal quit_requested
 signal edit_layout_requested
 signal loadout_requested
+signal perf_requested
 
 ## Shows "Loadout" (skills, powers, blades, journal) when true.
 var show_loadout := false
+## The performance test's button: "" for none.
+var perf_text := ""
 
 var _main: VBoxContainer
 var _settings: SettingsPanel
@@ -46,6 +49,8 @@ func _ready() -> void:
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
 	if cheats_allowed():
 		_add_button("Cheats", _open_cheats, UIButton.Variant.SECONDARY, "spark")
+	if perf_text != "":
+		_add_button(perf_text, func(): perf_requested.emit(), UIButton.Variant.SECONDARY, "settings")
 	_add_button("Main menu", func(): quit_requested.emit(), UIButton.Variant.SECONDARY, "quit")
 
 	_settings = SettingsPanel.new()
@@ -108,6 +113,12 @@ var cheats: CheatsPanel
 ## only, and never in a co-op session, where it would let one player win.
 static func cheats_allowed() -> bool:
 	return OS.is_debug_build() and not Net.active()
+
+
+## The performance test (RojanPerfTest) is for the owner's test packages: they
+## are exported with the feature "testing", a build for players without it.
+static func perf_allowed() -> bool:
+	return (OS.is_debug_build() or OS.has_feature("testing")) and not Net.active()
 
 
 func _open_cheats() -> void:

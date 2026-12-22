@@ -78,9 +78,10 @@ static func dress(id: String) -> String:
 
 
 ## The place's second line on the screen: which tradition, which speech.
+## "Inspired by": the hamlet is invented and is not in any real region.
 static func line(id: String) -> String:
 	var p := of(id)
-	return "" if p.is_empty() else "%s  -  %s" % [PARTS[p.part], p.speech]
+	return "" if p.is_empty() else "Inspired by %s  -  %s" % [PARTS[p.part], p.speech]
 
 
 ## The civilian place whose ground `p` is on, or "".

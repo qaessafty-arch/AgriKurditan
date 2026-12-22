@@ -20,7 +20,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 uniform vec3 base_color : source_color = vec3(0.17, 0.23, 0.08);
 uniform vec3 tip_color : source_color = vec3(0.33, 0.39, 0.17);
-uniform vec3 dry_color : source_color = vec3(0.52, 0.47, 0.29);
+uniform vec3 dry_color : source_color = vec3(0.37, 0.34, 0.2);
 uniform float radius = 30.0;
 // the ground's own colour, which the far blades take, so the grass has no rim
 uniform vec3 far_color : source_color = vec3(0.36, 0.35, 0.18);
@@ -67,7 +67,8 @@ void fragment() {
 	}
 	vec3 ground = mix(far_color, vec3(dot(far_color, vec3(0.3, 0.59, 0.11))) * vec3(0.95, 0.85, 0.72), dormant * 0.75);
 	c = mix(c, ground, smoothstep(0.15, 0.85, away) * 0.8);
-	ALBEDO = c * (0.85 + tint * 0.3);
+	// down among the blades little light gets in
+	ALBEDO = c * (0.75 + tint * 0.5) * mix(mix(0.45, 1.0, smoothstep(0.0, 0.55, UV.y)), 1.0, smoothstep(0.2, 0.8, away));
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.08, 0.09, 0.03);
 }
@@ -102,8 +103,11 @@ func setup(t: RojanTerrain) -> RojanGrass:
 		_density = 0.45
 	else:
 		# computers: thicker turf from high up
-		_density = Settings.quality_value(1.0, 1.0, 1.5, 1.9)
-	_mesh = clump_mesh(BLADES, 7, 0.2, 0.55, 0.7)
+		_density = Settings.quality_value(1.0, 1.0, 1.7, 2.3)
+	# a computer draws more and finer blades; a weak device wider ones, for
+	# the same cover
+	_mesh = clump_mesh(int(Settings.phone_value(BLADES, Settings.quality_value(BLADES, 16, 26, 30))), 7, 0.16, 0.5,
+		Settings.phone_value(0.6, Settings.quality_value(0.7, 0.5, 0.34, 0.3)))
 	_mat = ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = SHADER

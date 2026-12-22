@@ -17,14 +17,13 @@ const LANDING := 1.3        ## how far a landing reaches out from the wall
 const MIN_DROP := 0.2       ## a door this far above the ground gets a landing
 
 var terrain: RojanTerrain
-var _st := SurfaceTool.new()
+var _st := MeshGather.new()
 var _solids: Array = []     ## [Transform3D, size]
 var _count := 0
 
 
 func _init(t: RojanTerrain) -> void:
 	terrain = t
-	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 
 ## The stones of a path from a to b: [Vector2 centre, Vector2 size, float yaw]
@@ -156,7 +155,6 @@ func finish() -> Node3D:
 	root.name = "Paths"
 	var mi := MeshInstance3D.new()
 	mi.name = "Stones"
-	_st.generate_tangents()
 	mi.mesh = _st.commit()
 	mi.material_override = RojanHouse.material("flag")
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -179,9 +177,7 @@ func finish() -> Node3D:
 
 
 func _box(xf: Transform3D, size: Vector3, solid: bool) -> void:
-	var bm := BoxMesh.new()
-	bm.size = size
-	_st.append_from(bm, 0, xf)
+	_st.box(xf, size)
 	_count += 1
 	if solid:
 		_solids.append([xf, size])

@@ -16,6 +16,7 @@ static var _queue: Array[String] = []
 ## Finished loads, held until `fetch` takes them or `finish` lets go.
 static var _done := {}
 static var _tasks: Array[int] = []
+static var _reading := {}        ## under way now
 
 
 ## How many files may load at once on a machine with `cores`: always leaves
@@ -49,12 +50,14 @@ static func _drain() -> void:
 	while true:
 		_mutex.lock()
 		var p := "" if _queue.is_empty() else str(_queue.pop_front())
+		_reading[p] = true
 		_mutex.unlock()
 		if p == "":
 			return
 		var r := load(p)
 		_mutex.lock()
 		_done[p] = r
+		_reading.erase(p)
 		_mutex.unlock()
 
 
@@ -68,6 +71,24 @@ static func fetch(path: String) -> Resource:
 	_done.erase(path)
 	_mutex.unlock()
 	return r if r != null else load(path)
+
+
+## Waits, a frame at a time, until `paths` have been read (all that were
+## asked for when empty), so the main thread never stands in a `load`.
+static func ready(paths: Array = []) -> void:
+	while _busy(paths):
+		await LoadPacer.rest()
+
+
+static func _busy(paths: Array) -> bool:
+	if _tasks.all(func(t: int) -> bool: return WorkerThreadPool.is_task_completed(t)):
+		return false
+	if paths.is_empty():
+		return true
+	_mutex.lock()
+	var left := paths.any(func(p: String) -> bool: return p in _queue or _reading.has(p))
+	_mutex.unlock()
+	return left
 
 
 ## Stops what has not started and lets go of anything never fetched. Rojan

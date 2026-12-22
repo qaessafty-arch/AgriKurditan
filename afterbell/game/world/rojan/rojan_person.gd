@@ -9,6 +9,7 @@ signal talked(id: String)
 
 const NEAR := 150.0
 const TURN := 5.0
+const WALK := 1.25
 
 var id := ""
 var talk: Interactable
@@ -16,6 +17,10 @@ var model: CharacterModel
 var animator: PlayerAnimator
 var _home_yaw := 0.0
 var _look: Node3D            ## who they are talking to
+var _path: Array = []        ## still to walk to
+var _yaw := INF              ## how to face there, INF: as at home
+var _clip := &"Idle"         ## and what to do
+var _home := Vector3.INF
 var _check := 0.0
 var _down := 0.0             ## seconds left of keeping low
 
@@ -62,6 +67,48 @@ func heard_shot(_shooter: Node3D, at: Vector3, _reach: float) -> void:
 		animator.set_mode("crouch")
 
 
+## Walks through `path` (world points), then faces `yaw` and holds `clip`.
+## Not to be talked to meanwhile.
+func go(path: Array, yaw: float, clip: StringName) -> void:
+	if _home == Vector3.INF:
+		_home = global_position
+	talk.enabled = false
+	_look = null
+	animator.ease_idle(&"Idle")
+	_path = path.duplicate()
+	_yaw = yaw
+	_clip = clip
+
+
+## Back to where they stand.
+func go_home() -> void:
+	if _home != Vector3.INF:
+		go([_home], INF, &"Idle")
+
+
+func arrived() -> bool:
+	return _path.is_empty()
+
+
+## One step along the path; the speed.
+func _walk(delta: float) -> float:
+	var to: Vector3 = _path[0] - global_position
+	var flat := Vector3(to.x, 0.0, to.z)
+	if flat.length() > 0.05:
+		var by := minf(1.0, WALK * delta / flat.length())
+		global_position += to * by
+		# onto a bench: turning round already
+		var last := _path.size() == 1 and _yaw != INF
+		var want := _yaw if last else atan2(to.x, to.z)
+		model.rotation.y = lerp_angle(model.rotation.y, want, minf(1.0, delta * 7.0))
+		return WALK
+	global_position = _path.pop_front()
+	if _path.is_empty():
+		animator.ease_idle(_clip)
+		talk.enabled = _yaw == INF
+	return 0.0
+
+
 ## Faces and gestures at `who` until told null.
 func attend(who: Node3D) -> void:
 	_look = who
@@ -80,7 +127,10 @@ func _process(delta: float) -> void:
 		_down -= delta
 		if _down <= 0.0:
 			animator.set_mode("ground")
-	var want := _home_yaw
+	if not _path.is_empty():
+		animator.update_locomotion(_walk(delta), true, 0.0)
+		return
+	var want := _home_yaw if _yaw == INF else _yaw
 	if _look and is_instance_valid(_look):
 		var to := _look.global_position - global_position
 		want = atan2(to.x, to.z)

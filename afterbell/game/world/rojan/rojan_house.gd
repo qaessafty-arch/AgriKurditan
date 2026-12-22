@@ -601,17 +601,11 @@ class _Builder:
 		if size.x <= 0.01 or size.y <= 0.01 or size.z <= 0.01:
 			return
 		if not tools.has(key):
-			var st := SurfaceTool.new()
-			st.begin(Mesh.PRIMITIVE_TRIANGLES)
-			tools[key] = st
-		var bm := BoxMesh.new()
-		bm.size = size
+			tools[key] = MeshGather.new()
 		# a tall wall is cut across, so its foot can be darker than its top
 		var tall := key in WALLS and size.y > 1.2 and at.y - size.y * 0.5 < 0.5
-		if tall:
-			bm.subdivide_height = ceili(size.y / 0.55) - 1
-		var a := bm.get_mesh_arrays()
-		var pts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var cuts := ceili(size.y / 0.55) - 1 if tall else 0
+		var pts := MeshGather.box_points(size, cuts)
 		var cols := PackedColorArray()
 		cols.resize(pts.size())
 		cols.fill(tint if key in WALLS else Color.WHITE)
@@ -620,21 +614,15 @@ class _Builder:
 				var y := pts[i].y + at.y
 				var foot := 1.0 - smoothstep(-0.1, 1.1, y + 0.25 * sin((pts[i].x + at.x) * 3.1 + (pts[i].z + at.z) * 2.3))
 				cols[i] = tint * Color(1.0, 1.0, 1.0).lerp(Color(0.5, 0.42, 0.34), foot * 0.8)
-		a[Mesh.ARRAY_COLOR] = cols
-		var am := ArrayMesh.new()
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-		var xf := Transform3D(Basis(Vector3.UP, turn), at)
-		(tools[key] as SurfaceTool).append_from(am, 0, xf)
+		(tools[key] as MeshGather).box(Transform3D(Basis(Vector3.UP, turn), at), size, cuts, cols)
 
 	## A flat rectangle lying face up (a rug), mapped 0..1 across it.
 	func plane(key: String, at: Vector3, size: Vector2, turn := 0.0) -> void:
 		if not tools.has(key):
-			var st := SurfaceTool.new()
-			st.begin(Mesh.PRIMITIVE_TRIANGLES)
-			tools[key] = st
+			tools[key] = MeshGather.new()
 		var pm := PlaneMesh.new()
 		pm.size = size
-		(tools[key] as SurfaceTool).append_from(pm, 0, Transform3D(Basis(Vector3.UP, turn), at))
+		(tools[key] as MeshGather).add(pm.get_mesh_arrays(), Transform3D(Basis(Vector3.UP, turn), at))
 
 	## The house, or with `woven` only its rugs.
 	func mesh(woven := false) -> ArrayMesh:
@@ -642,8 +630,6 @@ class _Builder:
 		for key: String in tools:
 			if (key.begins_with("rug_") or CARPETS.has(key)) != woven:
 				continue
-			var st: SurfaceTool = tools[key]
-			st.generate_tangents()
-			st.commit(out)
+			(tools[key] as MeshGather).commit(out)
 			out.surface_set_material(out.get_surface_count() - 1, RojanHouse.tinted(key, tints.get(key, Color.WHITE)))
 		return out

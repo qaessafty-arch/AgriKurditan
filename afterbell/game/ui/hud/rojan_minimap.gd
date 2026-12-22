@@ -82,23 +82,24 @@ func _draw() -> void:
 		_chain(pts2, Color(0.72, 0.62, 0.46, 0.95), 2.0, c, r)
 	# the places
 	var font := get_theme_default_font()
+	var marks := DiscBatch.new()
 	for id: String in RojanTerrain.PLACES:
 		var pl: Dictionary = RojanTerrain.PLACES[id]
 		var mp := to_map(pl.at)
 		var dv := mp - c
 		var col: Color = SIDE_COLOURS.get(pl.side, Color.WHITE)
 		if dv.length() <= r - 6.0:
-			draw_circle(mp, maxf(4.0, float(pl.radius) / MAP_RANGE * r), Color(col, 0.55))
-			draw_arc(mp, maxf(4.0, float(pl.radius) / MAP_RANGE * r), 0, TAU, 24, col, 1.5, true)
+			var pr := maxf(4.0, float(pl.radius) / MAP_RANGE * r)
+			marks.disc(mp, pr, Color(col, 0.55)).ring(mp, pr, 1.5, col)
 		else:
 			# off the map: a small mark on the rim, pointing at it
 			var dir := dv.normalized()
-			draw_circle(c + dir * (r - 5.0), 3.0, col)
+			marks.disc(c + dir * (r - 5.0), 3.0, col)
+	marks.ring(c, r, 2.0, Color(UITheme.CREAM, 0.55)).flush(self)
 	_draw_marker(c, r)
 	# the player
 	var f := player_facing.normalized() if player_facing.length() > 0.01 else Vector2(0, -1)
 	draw_colored_polygon(PackedVector2Array([c + f * 8.0, c + f.rotated(2.5) * 6.0, c + f.rotated(-2.5) * 6.0]), UITheme.CREAM)
-	draw_arc(c, r, 0, TAU, 48, Color(UITheme.CREAM, 0.55), 2.0, true)
 	var fs := 13
 	draw_string_outline(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.8))
 	draw_string(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.CREAM)
@@ -116,19 +117,33 @@ func _draw_marker(c: Vector2, r: float) -> void:
 		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -k), at + Vector2(k, 0), at + Vector2(0, k), at + Vector2(-k, 0)]), d[1])
 
 
-## A polyline in world metres, cut into 20 m pieces, each drawn only
-## when both ends are inside the rim.
+## A polyline in world metres, cut into 20 m pieces; the pieces with both
+## ends inside the rim are drawn, one line for each unbroken run of them.
 func _chain(chain: Array, col: Color, width: float, c: Vector2, r: float) -> void:
+	var run := PackedVector2Array()
 	for i in chain.size() - 1:
 		var a: Vector2 = chain[i]
 		var b: Vector2 = chain[i + 1]
 		# skip a stretch that cannot touch the disc
 		var near := Geometry2D.get_closest_point_to_segment(player_pos, a, b)
 		if near.distance_to(player_pos) > MAP_RANGE:
+			run = _line(run, col, width)
 			continue
 		var n := maxi(1, int(a.distance_to(b) / 20.0))
 		for k in n:
 			var p0 := to_map(a.lerp(b, float(k) / n))
 			var p1 := to_map(a.lerp(b, float(k + 1) / n))
 			if p0.distance_to(c) < r - 1.5 and p1.distance_to(c) < r - 1.5:
-				draw_line(p0, p1, col, width, true)
+				if run.is_empty():
+					run.append(p0)
+				run.append(p1)
+			else:
+				run = _line(run, col, width)
+	_line(run, col, width)
+
+
+## Draws a run and hands back an empty one.
+func _line(run: PackedVector2Array, col: Color, width: float) -> PackedVector2Array:
+	if run.size() > 1:
+		draw_polyline(run, col, width, true)
+	return PackedVector2Array()

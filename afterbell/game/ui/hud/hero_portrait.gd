@@ -31,6 +31,10 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# drawn the way the main view is, scaled or not: a picture of the other
+	# kind makes the engine prepare every material on the map again (B19)
+	if get_tree().root.scaling_3d_scale != 1.0:
+		scaling_3d_scale = 1.5
 	if FieldClothes.is_field(outfit):
 		_add_fighter()
 	elif not _add_hero():

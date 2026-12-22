@@ -1,6 +1,6 @@
 class_name PlayerFirearm
 extends Node
-## The player's sidearm: aims (lock-on, else a narrow soft aim, else
+## The player's guns: aims (lock-on, else a narrow soft aim, else
 ## straight ahead), fires a ray, applies a Firearm's damage at that range,
 ## and draws the shot, recoil and gun. Phase 4.
 ##
@@ -9,6 +9,7 @@ extends Node
 
 signal fired(target: Node3D, damage: float)
 signal dry_fired
+signal swapped(id: String)
 
 const AIM_RANGE := 30.0       # soft aim reaches this far
 const AIM_ARC := 40.0         # degrees either side of facing, scaled by aim assist
@@ -27,6 +28,7 @@ var granted := false
 var scoped := false
 var rng := RandomNumberGenerator.new()
 var shots := 0
+var _kept := {}               # guns put away: kind -> Firearm
 var _shown := 0.0
 var _was_reloading := false
 var _sent_ammo := -1
@@ -40,6 +42,9 @@ var trigger_held := false
 ## What friends' devices are told when a rifle fires, sent as an animation
 ## name through Net.send_action: a picture only, never damage.
 const SHOT_WORD := &"Pistol_Shoot"
+## Sent when a player takes out another gun, with its kind after it.
+const SWAP_WORD := "Gun_"
+const SWAP_TIME := 0.45       # seconds before a gun just taken out can fire
 const ASSIST_CONE := 3.5      # degrees round the centre at full aim assist
 const VIEW_KICK := 1.5        # degrees the camera jumps, half that scoped
 
@@ -55,15 +60,69 @@ func owned() -> bool:
 
 ## Swaps the gun in hand for a fresh one of kind `id` (full magazine).
 func equip(id: String) -> void:
+	_kept.erase(id)
+	swap_to(id)
+
+
+## Puts the gun away and takes out `id`. Each gun keeps the rounds it had;
+## a reload that was not finished starts again when it is next empty.
+func swap_to(id: String) -> void:
+	if not Firearm.KINDS.has(id):
+		return
 	set_scoped(false)
-	var old_hold := RojanKit.hold_of(player.model) if player else null
-	if old_hold:
-		old_hold.queue_free()
-	gun = Firearm.new(id)
+	gun.reloading = 0.0
+	_kept[gun.id] = gun
+	gun = _kept[id] if _kept.has(id) else Firearm.new(id)
+	gun.cooldown = maxf(gun.cooldown, SWAP_TIME)
 	_sent_ammo = -1
-	if _model:
+	_was_reloading = false
+	var hold := RojanKit.hold_of(player.model) if player else null
+	if hold and gun_first:
+		hold.take(gun.id)
+	elif _model:
+		if hold:
+			hold.queue_free()
+			hold.name = "OldHold"
 		_model.queue_free()
 		_model = null
+	swapped.emit(gun.id)
+
+
+## The number keys take out a gun directly; the wheel goes through them.
+func _unhandled_input(event: InputEvent) -> void:
+	if not gun_first or not event.is_pressed() or event.is_echo():
+		return
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_UP:
+		swap_next(-1)
+	elif event is InputEventKey:
+		var n := (event as InputEventKey).physical_keycode - KEY_1
+		if n >= 0 and n < GunModels.ORDER.size() and GunModels.ORDER[n] != gun.id:
+			swap_next(n - GunModels.ORDER.find(gun.id))
+
+
+## The next gun the player carries (Rojan: all of them).
+func swap_next(step := 1) -> void:
+	if gun_first and can_shoot():
+		swap_to(GunModels.next(gun.id, step))
+		if player.animator:
+			player.animator.action_played.emit(StringName(SWAP_WORD + gun.id), 1.0)
+
+
+## Rounds in every gun carried, for the save: {kind: rounds}.
+func rounds() -> Dictionary:
+	var out := {}
+	for id: String in _kept:
+		out[id] = (_kept[id] as Firearm).ammo
+	out[gun.id] = gun.ammo
+	return out
+
+
+func set_rounds(d: Dictionary) -> void:
+	for id: String in d:
+		if Firearm.KINDS.has(id):
+			var g: Firearm = gun if id == gun.id else _kept.get(id, Firearm.new(id))
+			g.ammo = clampi(int(d[id]), 0, g.magazine())
+			_kept[id] = g
 
 
 func has_scope() -> bool:
@@ -167,37 +226,55 @@ func shoot() -> Dictionary:
 	var cands := PlayerCombat.candidates_for(get_tree(), player.team if player else &"player").filter(
 		func(c: Dictionary) -> bool: return not c.get("prop", false))
 	var nodes: Array = cands.map(func(c: Dictionary) -> Node3D: return c.id as Node3D)
-	var picked := Firearm.pick(muzzle, dir, minf(reach, wall), nodes)
-	var end := muzzle + dir * minf(reach, wall)
-	var out := {}
 	var fx_parent: Node = get_tree().current_scene if get_tree().current_scene else player.get_parent()
-	if not picked.is_empty():
+	var struck := {}   # target -> [damage, point, head]: one blow each, however many pellets
+	var ends: Array[Array] = []
+	var out := {}
+	var n := gun.pellets()
+	for i in n:
+		var way := dir if n == 1 else Firearm.spread_dir(dir, float(gun.def().pattern), rng)
+		var stop := wall
+		if n > 1:
+			stop = _wall_distance(muzzle, way, reach)
+			if gun_first:
+				stop = minf(stop, ground_distance(muzzle, way, minf(reach, stop)))
+		var picked := Firearm.pick(muzzle, way, minf(reach, stop), nodes, 0.6 if n == 1 else 0.42)
+		ends.append([muzzle + way * minf(reach, stop) if picked.is_empty() else picked.point, not picked.is_empty() or stop < reach])
+		if picked.is_empty():
+			continue
 		var target := picked.node as Node3D
-		end = picked.point
-		var dmg := gun.damage_at(float(picked.distance)) * float(ArtStyle.rule("damage_out")) * player.stats.buff_value("damage")
+		var dmg := gun.damage_at(float(picked.distance)) / n * float(ArtStyle.rule("damage_out")) * player.stats.buff_value("damage")
 		var head := target.has_method(&"head_point") and gun.def().has("head") \
-				and Firearm.ray_distance(muzzle, dir, target.call(&"head_point")) <= HEAD_RADIUS
+				and Firearm.ray_distance(muzzle, way, target.call(&"head_point")) <= HEAD_RADIUS
 		if head:
 			dmg *= float(gun.def().head)
-		var hit := Hit.make(dmg, Hit.Kind.LIGHT, player, flat.normalized() * float(gun.def().knockback), float(gun.def().stagger))
-		hit.point = picked.point
-		hit.crit = head
+		if struck.has(target):
+			struck[target][0] += dmg
+		else:
+			struck[target] = [dmg, picked.point, head, picked.distance]
+	for target: Node3D in struck:
+		var b: Array = struck[target]
+		var hit := Hit.make(b[0], Hit.Kind.LIGHT, player, flat.normalized() * float(gun.def().knockback), float(gun.def().stagger))
+		hit.point = b[1]
+		hit.crit = b[2]
 		hit.ranged = true
 		if target.call(&"take_hit", hit):
 			player.combat.landed_hit.emit(target, hit)
 			if not gun_first:   # there, GunFx shows it
 				VFX.impact(fx_parent, hit.point, TRACER, false)
-		out = {"target": target, "damage": dmg, "distance": picked.distance}
+		if out.is_empty() or float(b[0]) > float(out.damage):
+			out = {"target": target, "damage": b[0], "distance": b[3]}
 	var hold := RojanKit.hold_of(player.model)
 	if gun_first:
 		var tip := hold.muzzle() if hold and not scoped else muzzle + dir * 0.9 - Vector3.UP * 0.12
-		GunFx.shot(fx_parent, tip, end, not picked.is_empty() or wall < reach)
+		for e: Array in ends:
+			GunFx.shot(fx_parent, tip, e[0], e[1])
 		var rig := _rig()
 		if rig:
-			rig.recoil(VIEW_KICK * (0.5 if scoped else 1.0))
+			rig.recoil(VIEW_KICK * (0.5 if scoped else 1.0) * clampf(float(gun.def().kick) / 4.0, 0.3, 1.2))
 	else:
-		VFX.streak(fx_parent, muzzle + dir * 0.5, end, TRACER, 0.08)
-	Sfx.play_at(&"gun_shot", muzzle, -1.0, rng.randf_range(0.96, 1.04))
+		VFX.streak(fx_parent, muzzle + dir * 0.5, ends[0][0], TRACER, 0.08)
+	GunModels.report(gun.id, muzzle)
 	Events.camera_shake_requested.emit(0.12)
 	Events.haptic_requested.emit("light")
 	if hold:
@@ -209,7 +286,7 @@ func shoot() -> Dictionary:
 	for s: Node in get_tree().get_nodes_in_group(&"rojan_ears"):
 		s.call(&"heard_shot", player, muzzle, float(gun.def().get("heard", GUNSHOT_HEARD)))
 		if s is RojanSoldier:
-			(s as RojanSoldier).shot_passed(player, muzzle, end)
+			(s as RojanSoldier).shot_passed(player, muzzle, ends[0][0])
 	fired.emit(out.get("target"), float(out.get("damage", 0.0)))
 	return out
 
@@ -349,35 +426,28 @@ func _physics_process(delta: float) -> void:
 			gun.start_reload()   # a quiet moment: top up
 	if scoped and not can_shoot():
 		set_scoped(false)
-	if gun.id == "rifle" and owned():
-		_ensure_model()   # a rifle stays in hand
+	if gun_first and owned():
+		_ensure_model()   # there the gun stays in hand
 	if _model:
-		_model.visible = _shown > 0.0 or gun.reloading > 0.0 or gun.id == "rifle"
+		_model.visible = _shown > 0.0 or gun.reloading > 0.0 or gun_first
 
 
-## A plain dark sidearm in the left hand, built from boxes (no imported
-## model); shown while shooting or reloading.
+## The gun itself: in both hands where it is the main weapon (Rojan), else
+## in the left hand, shown while shooting or reloading.
 func _ensure_model() -> void:
 	if _model or player.model == null or player.model.skeleton == null:
 		return
-	if gun.id == "rifle":
-		_model = RojanKit.rifle_attachment(player.model)
+	if gun_first:
+		_model = RojanKit.rifle_attachment(player.model, gun.id)
 		return
 	_model = BoneAttachment3D.new()
 	_model.name = "GunModel"
 	_model.bone_name = player.model.bone("hand_l")
 	player.model.skeleton.add_child(_model)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.16, 0.16, 0.17)
-	mat.roughness = 0.6
-	var pivot := Node3D.new()
-	pivot.position = Vector3(0.0, 0.08, 0.03)
-	_model.add_child(pivot)
-	for part: Array in [[Vector3(0.035, 0.05, 0.2), Vector3(0, 0, 0.06)], [Vector3(0.03, 0.11, 0.045), Vector3(0, -0.06, -0.02)]]:
-		var m := MeshInstance3D.new()
-		var b := BoxMesh.new()
-		b.size = part[0]
-		m.mesh = b
-		m.position = part[1]
-		m.material_override = mat
-		pivot.add_child(m)
+	var m := MeshInstance3D.new()
+	m.name = "Gun"
+	m.mesh = GunModels.mesh(gun.id)
+	# the hand's fingers run along +Y; the barrel lies along +Z there
+	m.basis = Basis(Vector3.BACK, Vector3.UP, Vector3.LEFT)
+	m.position = Vector3(0.0, 0.09, 0.05)
+	_model.add_child(m)

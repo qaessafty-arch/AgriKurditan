@@ -3,6 +3,23 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Opening Rojan, 2026-12-22 (B19)
+
+Container, 4 cores, software Vulkan, phone settings at medium, 320 x 144,
+from choosing Rojan to the loading screen gone. A phone: NOT RUN.
+
+| | Before | After |
+|---|---|---|
+| Installed package, first launch | 29.6 s | 21.5 s |
+| Project, later launches | 23.0 s | 19.4 to 22.7 s |
+| Longest time without a frame | 21.7 to 28.2 s | 2.1 to 3.3 s |
+| Materials prepared | 106 | 69 to 72 |
+| Five houses put together | 101 ms | 17 ms |
+
+Much of what is left here is software graphics preparing materials. The
+target of 5 s for the whole load is not met here and not measured on a phone.
+Packages grow by about 7 MB (ready-made shaders).
+
 ## Vertical slice, stages 2 to 5, 2026-12-22
 
 Draw calls / triangles, same cameras as stage 1, llvmpipe (counts only, no
@@ -438,6 +455,33 @@ more to each side and so costs more.
 Budget: 300 / 0.50M. Seven of eight are inside it; Pasture Hamlet is 3 draws
 over.
 
+**Correction, same day:** these counts leave out the touch controls and the
+map, which cost 129 draw calls more on a phone. With them, most views were over
+300. The controls now draw their circles and rings together (`DiscBatch`) and
+cost 58. As a player sees it, controls included, looking at the houses (average
+over a few seconds, 1600 x 720): elder's square 247, Pasture Hamlet 317,
+starting base 244. Pasture Hamlet is still over by 17.
+
+**With everyday life added** (same day; phone medium, 1600 x 720, controls
+on, looking at the square from its edge, one frame): people and their things
+cost 9 to 18 draw calls. Far ground drawn by fours gave more than that back.
+
+| Place | People added | and far ground joined |
+|---|---|---|
+| Old Village | 261 | 261 |
+| Pasture Hamlet | 330 | 299 |
+| Riverside Hamlet | not measured | 300 |
+| Spring Hamlet | not measured | 276 |
+| Mill Hamlet | not measured | 272 |
+
+Counted on software Vulkan. Frame rate on a phone: NOT RUN.
+
+**With the baked relief** (same day): phone medium is unchanged, Old Village
+261, Pasture 299, Riverside 300. A pixel of ground now reads one more texture
+and has its own light function; what that costs a phone's GPU: NOT RUN.
+On a computer at high, grass adds triangles: valley view 1.77M to 2.16M,
+meadow 0.96M to 1.34M (budget 3M), draw calls the same.
+
 Top cost found: near props at full scan detail (3-5k triangles a pot). Their
 baked detail levels carry an error of 12, 24 and 48 metres, so the engine never
 switches to them, on any preset. A phone at medium now builds from the quarter
@@ -451,3 +495,35 @@ sooner. Seen on a phone: NOT RUN.
 
 For every preset: small parts of a car and rugs indoors are no longer drawn
 from far away.
+
+## Branching trees, near trees and stones (2026-12-22)
+
+Mobile renderer, software Vulkan in the cloud container, clear, day 40, eye
+height, same cameras. "Before" is commit 0d554e6 (round crowns).
+
+| View, phone at medium | Draws before | after | Triangles before | after |
+|---|---|---|---|---|
+| Edge of the Old Village's wood | 111 | 124 | 379k | 373k |
+| Inside the first wood | 68 | 80 | 562k | 540k |
+| Spring Hamlet and its orchard (before woods went by quarters) | 222 | 226 | 402k | 489k |
+
+The first try cost 646k at the wood's edge and 906k inside it. Woods are now
+drawn by quarters of a cell with far crowns past 145 m, and a phone's trees
+leave their inner branches to the ones near by. Inside the wood is still over
+the 500k budget, as it was. High on a computer: 1.9M to 2.3M in the woods
+(budget 3M), 293 to 413 draw calls.
+
+Frame rate on a phone and on a Windows PC, and what Forward+ costs a real
+graphics card: NOT RUN.
+
+Other settings, same cameras (wood's edge, then hamlet):
+
+| Setting | Draws before | after | Triangles before | after |
+|---|---|---|---|---|
+| Phone at low | 114, 219 | 130, 221 | 344k, 415k | 391k, 455k |
+| Windows, Forward+, high | not measured | 721, 864 | not measured | 1,938k, 2,035k |
+
+Low costs 10 to 14% more triangles than before, inside the budget. Forward+
+counts more draw calls than Mobile at high (413, 483) for the same picture; the
+budget is 1,500. Opening Rojan, two runs each in turn: before 29.8 and 25.9 s,
+after 25.8 and 24.4 s in the container, so no slower.

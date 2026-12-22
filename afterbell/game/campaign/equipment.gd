@@ -10,7 +10,7 @@ extends RefCounted
 
 ## Weight in kilograms by melee family (shown in menus; not yet a burden).
 const FAMILY_WEIGHT := {"sword": 1.4, "spear": 2.2, "axe": 2.6, "twin": 1.8, "staff": 1.6}
-const FIREARM_WEIGHT := {"sidearm": 1.0, "rifle": 4.4}
+const FIREARM_WEIGHT := {"sidearm": 1.0, "rifle": 4.4, "automatic": 4.1, "carbine": 3.9, "shotgun": 3.2, "revolver": 1.1, "compact": 0.7}
 
 
 static func get_def(id: String) -> Dictionary:
@@ -21,7 +21,7 @@ static func get_def(id: String) -> Dictionary:
 			"weight": float(FAMILY_WEIGHT.get(fam, 1.5)), "presentation": {"scene": "Sword", "socket": "hand_r", "anims": "WeaponFamily"}}
 	if Firearm.KINDS.has(id):
 		var f: Dictionary = Firearm.KINDS[id]
-		if id == "rifle":
+		if not GunModels.is_short(id):
 			return {"id": id, "name": f.name, "slot": "long", "behaviour": "firearm", "family": "firearm",
 				"weight": float(FIREARM_WEIGHT[id]), "presentation": {"scene": "RifleModel", "socket": "hand_r", "anims": "Pistol_*"}}
 		return {"id": id, "name": f.name, "slot": "sidearm", "behaviour": "firearm", "family": "firearm",

@@ -17,6 +17,9 @@ extends Node3D
 ##
 ## The old mythology game is untouched and stays its own mode.
 
+## How far the loading bar is once each part stands.
+const STEPS := {"terrain": 0.3, "forces": 0.35, "settlements": 0.8, "river": 0.81, "scatter": 0.86,
+	"grass": 0.87, "trees": 0.93, "base": 0.94, "wildlife": 0.97}
 const SCENE_PATH := "res://scenes/rojan/rojan.tscn"
 const TEX := "res://assets/rojan/textures/%s/%s_%s_1k.jpg"
 ## shader layer -> Poly Haven texture
@@ -38,12 +41,17 @@ const SKY_HDR := "res://assets/rojan/sky/kloofendal_38d_partly_cloudy_puresky_2k
 const SKY_SUN_ELEVATION := 38.0
 const SKY_SUN_U := 0.6
 const SKY_ENERGY := 1.0
+## The land's fine slope, mountain shadows and open sky, baked for one
+## terrain (tools/assets/build_relief.py).
+const RELIEF := "res://assets/rojan/relief/relief.png"
+const RELIEF_SEED := 4096
 
 var terrain: RojanTerrain
 var chunks: RojanChunks
 var scatter: RojanScatter
 var grass: RojanGrass
 var trees: RojanTrees
+var near_trees: RojanNearTrees
 var ambience: RojanAmbience
 var _dust_step := 0
 var player: Player
@@ -53,6 +61,7 @@ var car: Car
 var base_props: Node3D
 var side := ""
 var pause_menu: PauseMenu
+var perf_test: RojanPerfTest
 var _sun: DirectionalLight3D
 var _env: Environment
 var _rain: GPUParticles3D
@@ -89,19 +98,26 @@ var community := ""          ## the civilian place we are in, if any
 ## How long each step of building the map took, in ms (S7, B9): read by
 ## tests and `tools/screenshot.sh --perf`; nothing acts on it.
 var load_ms := {}
+var _look: Camera3D           ## only while loading
+var building := false         ## true until the whole map stands (SceneLoader waits)
+var progress := 0.0           ## how much of it does, 0..1
 var _lap_at := 0
 
 
 func _ready() -> void:
+	building = true
+	if LoadPacer.on:
+		# nothing moves on a half-built map
+		process_mode = Node.PROCESS_MODE_DISABLED
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
-	RojanPreload.start(RojanSettlements.PRELOAD + RojanScatter.all_paths()
+	RojanPreload.start(FieldClothes.files() + GunModels.files() + RojanSettlements.PRELOAD + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + [RojanWildlife.EAGLE])
-	FieldClothes.prewarm(["peshmerga", "militia", "villager"])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
 	terrain = RojanTerrain.new()
 	_make_sky()
+	await LoadPacer.breathe()
 
 	my_side = Net.side_of(Net.my_id()) if Net.active() else "peshmerga"
 	var start := terrain.place_point(home())
@@ -116,43 +132,54 @@ func _ready() -> void:
 	_terrain_mat = terrain_material(terrain)
 	chunks = RojanChunks.new().setup(terrain, _terrain_mat)
 	add_child(chunks)
-	chunks.build_all_now(start)
-	_lap("terrain")
+	if LoadPacer.on:
+		_lookout(start)
+		chunks.ask_for_all(start)
+	await chunks.build_all_now(start)
+	await _step("terrain")
 
+	if LoadPacer.on:
+		await RojanPreload.ready(FieldClothes.files())   # never stand waiting for a file
+	await FieldClothes.prewarm(["peshmerga", "militia", "villager"])
 	forces = RojanForces.new()
 	forces.name = "Forces"
 	add_child(forces)
-	forces.build(terrain)
-	_lap("forces")
+	await forces.build(terrain)
+	await _step("forces")
 
+	if LoadPacer.on:
+		await RojanPreload.ready()
+	_lap("models")
 	settlements = RojanSettlements.new()
 	settlements.name = "Settlements"
 	add_child(settlements)
-	settlements.build(terrain, forces)
-	_lap("settlements")
+	await settlements.build(terrain, forces)
+	await _step("settlements")
 
 	river = RojanRiver.new()
 	river.name = "River"
 	add_child(river)
 	river.build(terrain)
-	_lap("river")
+	await _step("river")
 
 	scatter = RojanScatter.new().setup(terrain)
 	scatter.keep_clear = settlements.clear
 	add_child(scatter)
-	scatter.build_all_now(start)
-	_lap("scatter")
+	await scatter.build_all_now(start)
+	await _step("scatter")
 
 	grass = RojanGrass.new().setup(terrain)
 	grass.keep_clear = settlements.clear
 	add_child(grass)
-	grass.build_all_now(start)
-	_lap("grass")
+	await grass.build_all_now(start)
+	await _step("grass")
 	trees = RojanTrees.new().setup(terrain)
 	trees.keep_clear = settlements.clear
 	add_child(trees)
-	trees.build_all_now(start)
-	_lap("trees")
+	await trees.build_all_now(start)
+	near_trees = RojanNearTrees.new().setup()
+	add_child(near_trees)
+	await _step("trees")
 	ambience = RojanAmbience.new().setup(terrain, trees)
 	ambience.name = "Ambience"
 	add_child(ambience)
@@ -162,13 +189,13 @@ func _ready() -> void:
 	base_props.name = "BaseProps"
 	add_child(base_props)
 	_dress_base()
-	_lap("base")
+	await _step("base")
 
 	wildlife = RojanWildlife.new()
 	wildlife.name = "Wildlife"
 	add_child(wildlife)
-	wildlife.build(terrain)
-	_lap("wildlife")
+	await wildlife.build(terrain)
+	await _step("wildlife")
 
 	player = Player.new()
 	player.name = "Player"
@@ -221,6 +248,9 @@ func _ready() -> void:
 	player.firearm.gun_first = true
 	rig.shoulder = 0.55
 	hud.set_armed(true, true)
+	player.firearm.swapped.connect(func(id: String) -> void:
+		hud.set_armed(true, player.firearm.has_scope())
+		hud.toast(str(Firearm.KINDS[id].name), 1.2))
 	scope_view = RojanScope.new()
 	scope_view.firearm = player.firearm
 	add_child(scope_view)
@@ -254,8 +284,8 @@ func _ready() -> void:
 	scatter.focus = player
 	grass.focus = player
 	# the scope's tip is said once here, not kept on the objective card
-	var how := "Hold FIRE to shoot, the target button is the scope" if Settings.touch_controls_visible() \
-			else "Left mouse fires, right mouse scopes, R reloads"
+	var how := "Hold FIRE to shoot, the target button is the scope, the arrows change gun" if Settings.touch_controls_visible() \
+			else "Left mouse fires, right mouse scopes, R reloads, 1 to 7 or the wheel change gun"
 	if RojanSave.on and RojanSave.resume and saved.is_empty() and not Net.active():
 		hud.toast("The saved game could not be read. Starting fresh; the file is kept aside", 6.0)
 	else:
@@ -268,6 +298,35 @@ func _ready() -> void:
 		add_child(net)
 	RojanPreload.finish()
 	_lap("player_hud_net")
+	if _look:
+		LoadPacer.unwatch()
+		_look.queue_free()
+		rig.camera.make_current()
+	progress = 1.0
+	building = false
+	process_mode = Node.PROCESS_MODE_INHERIT
+
+
+## A camera behind the loading screen while the map goes up. The graphics
+## driver prepares each new material when it is first drawn; seen only at
+## the end, they all came at once and held the game for seconds (B19).
+func _lookout(at: Vector3) -> void:
+	_look = Camera3D.new()
+	_look.name = "Lookout"
+	_look.far = CAMERA_FAR
+	add_child(_look)
+	_look.position = at + Vector3(0, 6, 40)
+	_look.make_current()
+	LoadPacer.watch()
+
+
+## A part of the map is done: its time, how far the loading bar is, and a
+## frame back to the game when one is due.
+func _step(step: String) -> void:
+	_lap(step)
+	progress = STEPS.get(step, progress)
+	await LoadPacer.look()
+	_lap_at = Time.get_ticks_usec()
 
 
 ## Records the time since the last lap under `step` (load_ms).
@@ -293,6 +352,8 @@ func _exit_tree() -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_viewport().mesh_lod_threshold = 1.0
+	if building:
+		LoadPacer.unwatch()   # left while loading
 	if Reactions.surface_source == self:
 		Reactions.surface_source = null
 	if Events.pause_requested.is_connected(_toggle_pause):
@@ -327,6 +388,7 @@ func _process(delta: float) -> void:
 	scatter.focus = chunks.focus
 	grass.focus = chunks.focus
 	trees.focus = chunks.focus
+	near_trees.focus = chunks.focus
 	ambience.listener = mover
 	forces.focus = chunks.focus
 	wildlife.focus = chunks.focus
@@ -367,6 +429,9 @@ static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 	m.set_shader_parameter("forest_mask", RojanForest.mask())
 	m.set_shader_parameter("canopy_from", RojanTrees.far_reach_for_preset() - 60.0)
 	m.set_shader_parameter("map_size", RojanTerrain.SIZE)
+	if t.seed == RELIEF_SEED:
+		m.set_shader_parameter("relief", load(RELIEF))
+		m.set_shader_parameter("relief_on", 1.0)
 	return m
 
 
@@ -429,6 +494,8 @@ func _apply_season(h: float) -> void:
 		_terrain_mat.set_shader_parameter("snow_line", land_now.snow_line)
 		_terrain_mat.set_shader_parameter("dormant", land_now.dormant)
 		_terrain_mat.set_shader_parameter("bloom", land_now.bloom)
+		# their shadows need the sun, and gaps for it to come through
+		_terrain_mat.set_shader_parameter("clouds", Settings.phone_value(0.0, Settings.quality_value(0.0, 0.6, 0.6)) if _weather == "clear" and h > 7.0 and h < 17.0 else 0.0)
 	if grass:
 		grass.set_season(land_now.dryness, land_now.grass_height, land_now.bloom, land_now.dormant)
 	RojanLeaves.set_season(land_now.leaves, land_now.turn)
@@ -476,6 +543,7 @@ func _make_sky() -> void:
 	get_viewport().mesh_lod_threshold = Settings.phone_value(3.0 * maxf(wide, 1.0) / 1600.0, 1.0)
 	_sun.shadow_normal_bias = 1.2
 	add_child(_sun)
+	AdvancedGraphics.dress(_env, Settings.get_value("graphics/quality"))
 
 
 ## Coming into a village or hamlet: its name, whose tradition it keeps and
@@ -666,6 +734,9 @@ func _toggle_pause() -> void:
 	if saver:
 		saver.save()
 	pause_menu = PauseMenu.new()
+	if PauseMenu.perf_allowed():
+		pause_menu.perf_text = "Stop performance test" if perf_test else "Performance test"
+	pause_menu.perf_requested.connect(_toggle_perf_test)
 	add_child(pause_menu)
 	pause_menu.resume_requested.connect(_toggle_pause)
 	pause_menu.quit_requested.connect(func() -> void:
@@ -673,6 +744,18 @@ func _toggle_pause() -> void:
 		if saver:
 			saver.save()
 		SceneLoader.go(TitleScreen.SCENE_PATH))
+
+
+func _toggle_perf_test() -> void:
+	_toggle_pause()
+	if perf_test:
+		perf_test.stop()
+		return
+	perf_test = RojanPerfTest.new().setup(self)
+	perf_test.ended.connect(func() -> void:
+		perf_test.queue_free()
+		perf_test = null)
+	add_child(perf_test)
 
 
 # --------------------------------------------------------------------------

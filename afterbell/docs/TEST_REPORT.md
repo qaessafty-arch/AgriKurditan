@@ -5,6 +5,70 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Seven guns, branching trees and stones, Windows on Forward+ (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **744 tests, 0 failed**.
+   New: `test_zz_rojan_guns.gd` (7), `test_zz_rojan_scenery.gd` (5), and those
+   of the advanced mode. The first full run had 3 failures:
+   - the shotgun test: a gun outside Rojan still looked for Rojan's ground when
+     an earlier test had left it in memory. Mended in `player_firearm.gd`.
+   - the licence test wanted a Poly Haven page for every asset. For the guns
+     modelled here it now asks how they were made and whose they are.
+   - the scatter test counted the new small stones as rocks without a spot.
+     They are counted apart; their own rules are in the scenery test.
+2. Two-process smokes, each alone: `fails=0` on both sides. Playthrough: passes.
+3. Visual check: software Vulkan; the seven guns raised, at rest and reloading;
+   trees before and after from the same cameras, phone medium and high.
+4. Phone and Windows PC: NOT RUN. Culture: NOT REVIEWED. Nobody has played it:
+   nothing here is VERIFIED.
+
+## Opening Rojan (2026-12-22, B19)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **727 tests, 0 failed**.
+   New: `test_zz_load_pacer.gd` (4): the map built in slices is the same map,
+   and it survives the app being left and resumed half way (the notice only:
+   a headless test has no Android).
+2. Two-process smokes, each alone: `fails=0` on both sides. Playthrough: passes.
+3. First launch of the exported Windows package, old against new, on software
+   Vulkan: `docs/PERFORMANCE_REPORT.md`.
+4. Phone: NOT RUN. The freeze after leaving the app was reported by the owner
+   and not reproduced here; the fix removes the long step that explains it.
+
+## Tea with the host, and a more realistic land (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **723 tests, 0 failed**.
+   New: `test_zz_rojan_tea.gd` (3), `test_zz_rojan_relief.gd` (3).
+2. Two-process smokes, each run alone: `fails=0` on both sides. Scripted
+   mission playthrough: passes.
+3. Visual check: tea at Mill and Spring Hamlets, 960 x 640; six views of the
+   land before and after, by day, at dusk and at night, 1280 x 720, high.
+4. Galaxy S25 Ultra and Windows PC: NOT RUN. Culture: NOT REVIEWED. Nobody
+   has played it: nothing here is VERIFIED.
+
+## Everyday life in the hamlets (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **717 tests, 0 failed**;
+   six are new (`test_zz_rojan_daily.gd`). Two grain colours were changed
+   after that run; the six were run again and pass.
+2. Two-process smokes, each run alone: `fails=0` on both sides. Scripted
+   mission playthrough: passes.
+3. Visual check: tea table, harvest, market and garden, 1120 x 630, high.
+4. Galaxy S25 Ultra and Windows PC: NOT RUN. Culture: NOT REVIEWED. Nobody
+   has played it: nothing here is VERIFIED.
+
+## Production rules, performance test, touch controls (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **711 tests, 0 failed**.
+   New: `test_zz_rojan_perf_test.gd` (3), one in `test_zz_rojan_regions.gd`.
+2. Two-process smokes, each run alone: `fails=0` on both sides.
+3. Scripted playthrough of the mission: passes.
+4. The performance test itself was run on software Vulkan (1 fps) with six
+   seconds a place: it visits, reports and puts the player back. Its numbers
+   there say nothing about a phone.
+5. Visual check: the touch controls before and after, landscape 1600 x 720.
+6. Galaxy S25 Ultra: NOT RUN. Windows PC: NOT RUN. Culture: NOT REVIEWED.
+   Nobody has played it: nothing here is VERIFIED.
+
 ## Communities, hosts and medium on phones (2026-12-22)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **707 tests, 0 failed**.

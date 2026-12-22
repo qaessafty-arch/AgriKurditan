@@ -1,8 +1,8 @@
 class_name RifleHold
 extends SkeletonModifier3D
-## Puts a rifle in both hands. After the animation has posed the body, the
+## Puts a gun in both hands. After the animation has posed the body, the
 ## chest turns towards the aim, the rifle goes to the shoulder (`raised`) or
-## across the front (at the ready), and both arms are bent to reach its grip
+## across the front (at the ready; a pistol is held out instead), and both arms are bent to reach its grip
 ## and fore-end (two-bone IK). Shots kick it, reloading works the bolt.
 ##
 ## Works in the skeleton's own space, where every Rojan body faces +Z and
@@ -21,6 +21,12 @@ var raised := false                ## at the shoulder, else at the ready
 var reloading := 0.0               ## 0..1 through a reload, 0 = not
 var held := true                   ## false hands the arms back to the clip
 var up := 0.0                      ## how far it is raised now, 0..1
+var gun := "rifle"                 ## a key of GunModels.MODELS
+var short := false                 ## a pistol: held out in both hands
+var _grip := Vector3.ZERO          ## hand places, from _centre, in metres
+var _fore := Vector3.ZERO
+var _bolt := Vector3.ZERO
+var _tip := Vector3.ZERO           ## the muzzle, on the mesh
 var _kick := 0.0
 var _rifle: MeshInstance3D
 var _carry := Transform3D.IDENTITY
@@ -31,25 +37,57 @@ var _reach := {}                   ## "l"/"r" -> [upper arm, forearm] lengths
 
 
 ## Adds the hold to `model`, whose rifle hangs in `at` (rifle_attachment).
-static func give(model: CharacterModel, at: BoneAttachment3D) -> RifleHold:
+static func give(model: CharacterModel, at: BoneAttachment3D, gun := "rifle") -> RifleHold:
 	var h := RifleHold.new()
 	h.name = "RifleHold"
 	h._rifle = at.get_node("Rifle") as MeshInstance3D
 	h._carry = h._rifle.transform
-	if h._rifle.mesh:
-		var a := h._rifle.mesh.get_aabb()
-		h._centre = a.get_center()
-		h._length = a.size.x
+	h.take(gun)
+	h.learn(model)
+	model.skeleton.add_child(h)
+	return h
+
+
+## Puts another gun in the same hands.
+func take(id: String) -> void:
+	gun = id
+	short = GunModels.is_short(id)
+	_rifle.mesh = GunModels.mesh(id)
+	if _rifle.mesh == null:
+		return
+	var a := _rifle.mesh.get_aabb()
+	var m: Dictionary = GunModels.MODELS.get(id, {})
+	_centre = a.get_center()
+	_length = a.size.x
+	_grip = Vector3(GRIP * _length, -0.045, 0.0)
+	_fore = Vector3(FORE * _length, 0.0, 0.0)
+	_bolt = Vector3(BOLT * _length, 0.02, 0.035)
+	if short:
+		# a scan: the grip is the lower back quarter, the bore near the top
+		_centre = Vector3(a.get_center().x, a.end.y - a.size.y * 0.15, a.get_center().z)
+		_grip = Vector3(-_length * 0.27, -a.size.y * 0.45, 0.0)
+	if m.has("tip"):
+		var tip: Vector3 = m.tip
+		var back: Vector3 = m.get("butt", Vector3(a.position.x, tip.y, 0.0))
+		_centre = Vector3((tip.x + back.x) * 0.5, back.y, 0.0)
+		_length = tip.x - back.x
+		_grip = m.grip - _centre
+		_fore = m.get("fore", m.grip) - _centre
+		_bolt = m.get("bolt", m.grip) - _centre
+	_tip = Vector3(a.end.x if not m.has("tip") else (m.tip as Vector3).x, _centre.y if not m.has("tip") else (m.tip as Vector3).y, _centre.z)
+	_kick = 0.0
+
+
+## Finds the bones and measures the arms of `model`.
+func learn(model: CharacterModel) -> void:
 	var sk := model.skeleton
 	for n: String in ["spine_02", "spine_03", "Head", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r"]:
-		h._b[n] = sk.find_bone(model.bone(n))
+		_b[n] = sk.find_bone(model.bone(n))
 	for s: String in ["l", "r"]:
-		var a0 := sk.get_bone_global_rest(h._b["upperarm_" + s]).origin
-		var a1 := sk.get_bone_global_rest(h._b["lowerarm_" + s]).origin
-		var a2 := sk.get_bone_global_rest(h._b["hand_" + s]).origin
-		h._reach[s] = [a0.distance_to(a1), a1.distance_to(a2)]
-	sk.add_child(h)
-	return h
+		var a0 := sk.get_bone_global_rest(_b["upperarm_" + s]).origin
+		var a1 := sk.get_bone_global_rest(_b["lowerarm_" + s]).origin
+		var a2 := sk.get_bone_global_rest(_b["hand_" + s]).origin
+		_reach[s] = [a0.distance_to(a1), a1.distance_to(a2)]
 
 
 func fire() -> void:
@@ -58,7 +96,7 @@ func fire() -> void:
 
 ## Where the muzzle is now, in the world.
 func muzzle() -> Vector3:
-	return _rifle.global_transform * (_centre + Vector3(_length * 0.5, 0.0, 0.0))
+	return _rifle.global_transform * _tip
 
 
 func _process_modification_with_delta(delta: float) -> void:
@@ -84,26 +122,40 @@ func _process_modification_with_delta(delta: float) -> void:
 	var ready := READY_DIR.normalized()
 	if reloading > 0.0:
 		ready = Vector3(0.45, 0.28, 0.85).normalized()
+	if short and reloading <= 0.0:
+		ready = Vector3(0.12, -0.72, 0.68).normalized()
 	var d := ready.slerp(aim, u).normalized()
-	d = d.rotated(d.cross(Vector3.UP).normalized(), 0.07 * _kick)
+	d = d.rotated(d.cross(Vector3.UP).normalized(), (0.16 if short else 0.07) * _kick)
 	var side := d.cross(Vector3.UP).normalized()     # the shooter's right
 	var top := side.cross(d).normalized()
 	var butt := shoulder + Vector3(0.035, 0.075, 0.03)
 	var at_aim := butt + aim * (_length * 0.5 - 0.05 * _kick)
 	var at_ready := chest.origin + Vector3(-0.01, -0.13 if reloading <= 0.0 else -0.02, 0.25)
+	if short:
+		# out in front of the eyes, both arms a little bent; low when not
+		var other := sk.get_bone_global_pose(_b["upperarm_l"]).origin
+		at_aim = shoulder.lerp(other, 0.42) + Vector3.UP * 0.12 + aim * (0.46 - 0.04 * _kick)
+		at_ready = chest.origin + (Vector3(-0.05, -0.27, 0.27) if reloading <= 0.0 else Vector3(-0.03, -0.08, 0.3))
 	var mid := at_ready.lerp(at_aim, u)
 	var rifle := Transform3D(Basis(d, top, side), mid)
-	var on := func(x: float, y: float, z: float) -> Vector3:
-		return rifle * Vector3(x * _length, y, z)
 	# the trigger hand from behind and the right, the other cupped underneath
-	var r_at: Vector3 = on.call(GRIP, -0.045, 0.035)
-	if reloading > 0.0:
-		r_at = (on.call(BOLT, 0.02, 0.07) as Vector3) - d * 0.07 * absf(sin(reloading * TAU * 1.5))
+	var r_at := rifle * (_grip + Vector3(0.0, 0.0, 0.02 if short else 0.035))
+	if reloading > 0.0 and not short:
+		r_at = rifle * (_bolt + Vector3(0.0, 0.0, 0.035)) - d * 0.07 * absf(sin(reloading * TAU * 1.5))
 	var r_fingers := (d * 0.86 - side * 0.32 - top * 0.38).normalized()
 	_arm(sk, "r", r_at - r_fingers * 0.085, r_fingers, side, Vector3(-0.55, -1.0, -0.35))
-	var l_at: Vector3 = on.call(FORE, 0.0, 0.03)
+	var l_at := rifle * (_fore + Vector3(0.0, 0.0, 0.03))
 	var l_fingers := (d * 0.72 + side * 0.5 + top * 0.42).normalized()
-	_arm(sk, "l", l_at - l_fingers * 0.085, l_fingers, top, Vector3(0.5, -1.0, 0.1))
+	var palm := top
+	if short:
+		# the other hand wraps the first from the left; reloading, it fetches
+		# a magazine from the belt
+		l_at = rifle * (_grip + Vector3(0.012, -0.012, -0.02))
+		if reloading > 0.0:
+			l_at -= top * 0.16 * sin(clampf(reloading * 1.3, 0.0, 1.0) * PI)
+		l_fingers = (d * 0.8 + side * 0.52 - top * 0.3).normalized()
+		palm = side
+	_arm(sk, "l", l_at - l_fingers * 0.085, l_fingers, palm, Vector3(0.5, -1.0, 0.1))
 	var hung := chest.affine_inverse() * Transform3D(rifle.basis, mid - rifle.basis * _centre)
 	_rifle.transform = _carry.interpolate_with(hung, influence)
 

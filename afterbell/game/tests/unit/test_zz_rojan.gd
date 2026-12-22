@@ -134,6 +134,9 @@ func test_the_scatter_is_seeded_and_inside_its_budget() -> void:
 			assert_true(t.road_distance(q) >= 9.0, "nothing on a road")
 			assert_eq(t.place_at(q), "", "nothing in a place")
 			spots += 1
+		var lain := (a.cells[c] as Node3D).get_node_or_null("Stones") as MultiMeshInstance3D
+		if lain:   # the small stones, held to their own rules (test_zz_rojan_scenery)
+			n -= lain.multimesh.instance_count
 	assert_eq(spots, n, "a spot for every instance")
 	a.queue_free()
 	b.queue_free()
@@ -213,8 +216,12 @@ func test_every_asset_has_a_source_and_a_cc0_licence() -> void:
 			var src := "%s/%s/%s/SOURCE.txt" % [root, kind, asset]
 			assert_true(FileAccess.file_exists(src), "%s has SOURCE.txt" % asset)
 			var text := FileAccess.get_file_as_string(src)
+			n += 1
+			if text.contains("Modelled for this game"):
+				# the project's own work: how it was made stands in for a page
+				assert_true(text.contains("tools/gun_models") and text.contains("the project's own"), "%s says how it was made and whose it is" % asset)
+				continue
 			assert_true(text.contains("CC0 1.0"), "%s is CC0" % asset)
 			var page := "opengameart.org/content/" if kind == "animals" else "polyhaven.com/a/" + asset
 			assert_true(text.contains(page), "%s names its page" % asset)
-			n += 1
 	assert_true(n >= 20, "the assets are all accounted for (%d)" % n)

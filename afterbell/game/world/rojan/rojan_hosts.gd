@@ -17,6 +17,7 @@ const MORNING := 7.0
 
 var rojan: Rojan
 var people := {}             ## place id -> RojanPerson
+var tea: RojanTea
 var standing := {}           ## place id -> MET or FRIEND
 
 
@@ -36,6 +37,11 @@ func _ready() -> void:
 		p.talked.connect(func(_who: String) -> void: talk(id))
 		people[id] = p
 		i += 1
+	var stall := rojan.settlements.find_child("MarketTalk", true, false) as Interactable
+	tea = RojanTea.new().setup(self)
+	add_child(tea)
+	if stall:
+		stall.interacted.connect(func(_p: Node) -> void: _market(stall))
 
 
 func with(id: String) -> int:
@@ -75,7 +81,10 @@ func talk(id: String) -> void:
 	else:
 		var lines: Array = HostsRojan.welcome(id) if with(id) == STRANGER else []
 		var game := rojan.wildlife.next_share()
-		lines += HostsRojan.offer(RojanAnimal.SPECIES[game].name.to_lower()) if game != "" else HostsRojan.passing()
+		lines += HostsRojan.offer(id, RojanAnimal.SPECIES[game].name.to_lower()) if game != "" else HostsRojan.passing()
+		var folk := rojan.settlements.get_node_or_null("Folk_" + id) as RojanFolk
+		if folk:
+			folk.serve()     # tea for the guest
 		var picked := await m.say(lines)
 		standing[id] = maxi(with(id), MET)
 		if picked.has("share") and rojan.wildlife.share(game):
@@ -84,6 +93,20 @@ func talk(id: String) -> void:
 		changed.emit()
 	if is_instance_valid(host):
 		host.attend(null)
+
+
+## No longer a stranger at `id`.
+func met(id: String) -> void:
+	standing[id] = maxi(with(id), MET)
+	changed.emit()
+
+
+## A word with a seller at the market; nobody is there after dark.
+func _market(stall: Interactable) -> void:
+	var m := rojan.mission
+	if m == null or m.talking or rojan.is_down() or not (stall.get_parent() as Node3D).visible:
+		return
+	await m.say(HostsRojan.market())
 
 
 ## Sleeps until morning: whole again, and the night is gone.

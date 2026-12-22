@@ -1,0 +1,1 @@
+service_pistol_game.res: 7556 triangles (from 7556 in the scan), 4 surfaces, size (0.221917, 0.129485, 0.031824) m

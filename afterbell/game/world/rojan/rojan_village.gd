@@ -108,6 +108,7 @@ func houses(count: int, wide: Vector2, deep: Vector2, high: Vector2, life: float
 				s._house_life(hs, w, d)
 			edge = maxf(edge, r + d * 0.5)
 			made += 1
+			await LoadPacer.breathe()
 
 
 ## How far to turn on when a house from angle a (half-width `half`) would
@@ -277,6 +278,7 @@ func _dress(walls: RojanHouse._Builder, solids: Array, name: String) -> void:
 				body.shape_owner_set_transform(own, Transform3D(Basis.IDENTITY, xf.origin + Vector3(0, 1.5, 0)))
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "Planted_%s" % kind
+		RojanNearTrees.source(mi, kind, 0, list)
 		mi.multimesh = mm
 		mi.visibility_range_end = trees_near
 		if kind == "bush":

@@ -106,6 +106,14 @@ func _process(_delta: float) -> void:
 	loaded.emit(path)
 
 
+## Waits while a scene that builds in slices (LoadPacer) is not whole yet;
+## the bar shows how far it is.
+func _built(scene: Node) -> void:
+	while is_instance_valid(scene) and scene.get(&"building") == true:
+		_bar.value = float(scene.get(&"progress"))
+		await get_tree().process_frame
+
+
 ## Loading screen, threaded load, scene change, fade out.
 func go(path: String, title := "") -> void:
 	_label.text = title if title != "" else "Loading"
@@ -115,6 +123,7 @@ func go(path: String, title := "") -> void:
 	await get_tree().process_frame
 	var ps := await fetch(path)
 	var tree := get_tree()
+	LoadPacer.begin()
 	if ps:
 		tree.change_scene_to_packed(ps)
 	else:
@@ -122,6 +131,8 @@ func go(path: String, title := "") -> void:
 	# change_scene is deferred; let the new scene build and draw twice
 	await tree.process_frame
 	await tree.process_frame
+	await _built(tree.current_scene)
+	LoadPacer.end()
 	await tree.process_frame
 	var tw := create_tween()
 	tw.tween_property(_shade, "modulate:a", 0.0, FADE)

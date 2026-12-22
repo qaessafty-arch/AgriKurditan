@@ -50,8 +50,17 @@ uniform float dryness = 0.0;
 // the cold season: grass gone dull brown-grey
 uniform float dormant = 0.0;
 
+// the ground's fine slope, the mountains' shadows and the open sky, 4 m a
+// pixel (tools/assets/build_relief.py): far off, the mesh is 16-32 m coarse
+// and the sun's own shadows end a few hundred metres out
+uniform sampler2D relief : filter_linear_mipmap, repeat_disable, hint_default_white;
+uniform float relief_on = 0.0;
+// passing clouds darken the far land, 0..1
+uniform float clouds = 0.0;
+
 varying vec3 wpos;
 varying vec3 wnor;
+varying float lit;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -84,6 +93,19 @@ void fragment() {
 	float far = smoothstep(25.0, 160.0, dist);
 	float vfar = smoothstep(350.0, 1400.0, dist);
 	vec3 n = normalize(wnor);
+	vec4 rel = mix(vec4(0.5, 0.5, 1.0, 1.0), texture(relief, wpos.xz / map_size + 0.5), relief_on);
+	vec2 fine = rel.rg * 2.0 - 1.0;
+	float use_fine = relief_on * smoothstep(90.0, 260.0, dist);
+	n = normalize(mix(n, vec3(fine.x, sqrt(max(0.02, 1.0 - dot(fine, fine))), fine.y), use_fine));
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	lit = rel.b;
+	if (clouds > 0.01) {
+		vec2 drift = wpos.xz + vec2(TIME * 7.0, TIME * 3.0);
+		float cl = vnoise(drift / 620.0) * 0.65 + vnoise(drift / 210.0 + 7.3) * 0.35;
+		lit *= 1.0 - clouds * smoothstep(0.52, 0.68, cl) * smoothstep(150.0, 500.0, dist);
+	}
+	// gullies see less sky than ridges
+	float open = rel.a;
 	float slope = 1.0 - clamp(n.y, 0.0, 1.0);
 	float n1 = vnoise(wpos.xz / 110.0);
 	float n2 = vnoise(wpos.xz / 27.0);
@@ -107,7 +129,7 @@ void fragment() {
 	// summer: the grass turns gold, the valleys most (the high pastures are
 	// already withered)
 	// the two grass photos are of yellow-green turf: a little greyer
-	alb = mix(vec3(dot(alb, vec3(0.3, 0.59, 0.11))), alb, 0.72) * vec3(0.95, 1.06, 0.95);
+	alb = mix(vec3(dot(alb, vec3(0.3, 0.59, 0.11))), alb, 0.72) * vec3(0.88, 1.06, 0.92);
 	vec3 straw = vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86);
 	alb = mix(alb, straw, dryness * (0.45 + n2 * 0.4) * (1.0 - w_high * 0.7));
 	// winter: the grass goes dull brown-grey
@@ -179,6 +201,8 @@ void fragment() {
 	// height blending: the pale stones of a photo keep to the top, so a
 	// border is broken by stones and tufts, not a soft smear
 	vec3 road = layer(road_alb, uv * 1.1, far, vfar);
+	// the photo is of red gravel: greyed toward the limestone round it
+	road = mix(vec3(dot(road, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.9), road, 0.5);
 	vec3 yard = layer(yard_alb, uv * 0.75, far, vfar);
 	yard = mix(vec3(dot(yard, vec3(0.3, 0.59, 0.11))), yard, 0.8) * mix(0.82, 1.08, n2);
 	float under = dot(alb, vec3(0.33)) * 1.6;
@@ -199,6 +223,7 @@ void fragment() {
 
 	// the river's bed: the gravel, darkened where it is wet
 	vec3 gravel = mix(texture(bare_alb, uv * 1.6).rgb, mean_of(bare_alb), vfar) * mix(0.55, 0.9, smoothstep(0.12, 0.3, slope));
+	gravel = mix(vec3(dot(gravel, vec3(0.3, 0.59, 0.11))) * vec3(1.05, 1.0, 0.92), gravel, 0.3);
 	alb = mix(alb, gravel, w_bed);
 	nrm = mix(nrm, texture(bare_nor, uv * 1.6).rgb, w_bed);
 
@@ -217,4 +242,13 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 1.0;
 	ROUGHNESS = rough;
 	SPECULAR = 0.25;
+	AO = mix(0.35, 1.0, smoothstep(0.35, 0.95, open));
+	AO_LIGHT_AFFECT = 0.25;
+}
+
+// as the engine lights it (Lambert), with the sun also cut by the baked
+// shadow of the mountains
+void light() {
+	float sun = LIGHT_IS_DIRECTIONAL ? lit : 1.0;
+	DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * sun * LIGHT_COLOR / PI;
 }

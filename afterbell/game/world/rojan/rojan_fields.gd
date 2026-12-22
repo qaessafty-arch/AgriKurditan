@@ -165,6 +165,7 @@ func _grow_hedge(node: Node3D, c: Vector2, hedge: Array[Transform3D]) -> void:
 		mm.set_instance_transform(i, hedge[i])
 	var near := MultiMeshInstance3D.new()
 	near.name = "Hedge"
+	RojanNearTrees.source(near, "bush", 0, hedge)
 	near.multimesh = mm
 	near.visibility_range_end = reach
 	var far := RojanForest.far_batch({"bush": [hedge]}, 700.0)

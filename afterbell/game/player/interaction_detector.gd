@@ -29,6 +29,13 @@ func _physics_process(_delta: float) -> void:
 			_ride_prompt = "Get out"
 			Events.interaction_prompt_changed.emit("Get out")
 		return
+	if player.seat.on:
+		# seated: whatever the seat is for
+		if current != null or _ride_prompt != player.seat.prompt:
+			current = null
+			_ride_prompt = player.seat.prompt
+			Events.interaction_prompt_changed.emit(_ride_prompt)
+		return
 	if player.mount_rider.riding():
 		# in the saddle the button dismounts (on the ground)
 		var want := "Dismount" if player.mount_rider.phase in ["ground", "sea"] else ""
