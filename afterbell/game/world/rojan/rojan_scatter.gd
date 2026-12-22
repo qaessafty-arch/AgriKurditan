@@ -41,6 +41,8 @@ var keep_clear: Array = []
 var focus: Node3D
 ## how much small growth (grass, herbs) to place: phones get less
 var density := 1.0
+## the leanest preset: one kind of bush a cell, growth drawn less far
+var lean := false
 var meshes := {}         # kind -> Array[Mesh]
 var cells := {}          # Vector2i -> Node3D
 var _last_focus := Vector3(INF, 0, INF)
@@ -56,7 +58,7 @@ static func kind_paths(kind: String) -> Array:
 		var dir := "res://assets/rojan/%s/%s" % [folder, asset]
 		for f in DirAccess.get_files_at(dir):
 			var fn := f.trim_suffix(".remap")
-			if fn.begins_with(asset + "_game") and fn.ends_with(".res"):
+			if fn.begins_with(asset + "_game") and fn.ends_with(".res") and not fn.ends_with("_lite.res"):
 				out.append(dir + "/" + fn)
 	return out
 
@@ -73,6 +75,7 @@ func setup(p_terrain: RojanTerrain) -> RojanScatter:
 	terrain = p_terrain
 	name = "Scatter"
 	density = Settings.quality_value(0.35, 0.6, 1.0, 1.4)
+	lean = not Settings.quality_at_least("medium")
 	for kind: String in KINDS:
 		var list: Array[Mesh] = []
 		for path: String in kind_paths(kind):
@@ -170,6 +173,8 @@ func _build(c: Vector2i) -> void:
 	var z0 := c.y * CELL - RojanTerrain.HALF
 	var dist := _cell_distance(c, _last_focus)
 	var body: StaticBody3D = null
+	var far := []                        # [light mesh, transform] of what is merged
+	var swapped := []                    # the nodes it stands in for
 	var spots := PackedVector3Array()   # where things were placed (tests)
 	for kind: String in KINDS:
 		var k: Array = KINDS[kind]
@@ -202,6 +207,8 @@ func _build(c: Vector2i) -> void:
 			if kind == "outcrop" and placed >= 1:
 				break
 			var mi := rng.randi() % (meshes[kind] as Array).size()
+			if lean and kind in ["shrub", "herb"]:
+				mi = posmod(c.x * 7 + c.y * 13, (meshes[kind] as Array).size())
 			var s := rng.randf_range(k[3].x, k[3].y)
 			var up := Vector3.UP.lerp(nrm, 0.6 if kind in ["grass", "herb", "shrub"] else 0.35).normalized()
 			var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)
@@ -239,11 +246,21 @@ func _build(c: Vector2i) -> void:
 			mmi.multimesh = mm
 			# a MultiMesh's range is measured from its cell's centre, which
 			# can be half a diagonal (45 m) from the nearest instance
-			mmi.visibility_range_end = float(k[4]) + CELL * 0.71
+			var reach := float(k[4]) * (0.6 if lean and kind in ["shrub", "herb"] else 1.0)
+			mmi.visibility_range_end = reach + CELL * 0.71
 			mmi.visibility_range_end_margin = 12.0
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["boulder", "outcrop", "deadwood"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(mmi)
+			var light := RojanLite.of(mm.mesh)
+			if light:
+				swapped.append(mmi)
+				for x: Transform3D in list:
+					far.append([light, x])
+	if not far.is_empty():
+		var merged := RojanLite.merge(far)
+		node.add_child(merged)
+		RojanLite.swap(swapped, merged, RojanLite.switch_distance(), float(KINDS.boulder[4]) + CELL * 0.71, CELL * 0.71)
 	node.set_meta("spots", spots)
 
 

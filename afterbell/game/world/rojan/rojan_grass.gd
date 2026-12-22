@@ -83,7 +83,11 @@ func setup(t: RojanTerrain) -> RojanGrass:
 	terrain = t
 	RojanForest.plan(t)
 	name = "Grass"
-	if OS.has_feature("mobile"):
+	if not Settings.quality_at_least("medium"):
+		# the low preset, on any device
+		_radius = 18.0
+		_density = 0.4
+	elif OS.has_feature("mobile"):
 		# phones: fewer clumps over a shorter reach
 		_radius = 22.0
 		_density = 0.55

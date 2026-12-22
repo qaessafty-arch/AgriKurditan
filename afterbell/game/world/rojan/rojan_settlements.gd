@@ -107,6 +107,7 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	RojanCamp.post(self, "high_pass", 2, RojanForces.FRONT)
 	RojanCamp.post(self, "valley_checkpoint", 2, RojanTerrain.PLACES.militia_outpost.at)
 	add_child(RojanEdges.build(terrain, buildings))
+	RojanLite.patch_props(self, props)
 
 
 # --- helpers ------------------------------------------------------------

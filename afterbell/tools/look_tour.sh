@@ -10,5 +10,5 @@ GAME="$(cd "$(dirname "$0")/../game" && pwd)"
 OUT="$1"; shift
 mkdir -p "$OUT"
 godot --headless --path "$GAME" --import >/dev/null 2>&1
-timeout 1700 xvfb-run -a -s "-screen 0 1280x720x24" godot --path "$GAME" --rendering-driver vulkan --resolution 1280x720 \
+timeout 1700 xvfb-run -a -s "-screen 0 1280x720x24" godot --path "$GAME" --rendering-method mobile --rendering-driver vulkan --resolution 1280x720 \
 	res://tests/tools/look_tour.tscn -- --out="$OUT" "$@" 2>&1 | grep -E '^TOUR|^Vulkan|^OpenGL|SCRIPT ERROR|^ERROR|at: ' || true
