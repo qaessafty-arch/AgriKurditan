@@ -17,10 +17,12 @@ extends CharacterBody3D
 
 signal died(soldier: RojanSoldier)
 signal spotted(soldier: RojanSoldier, target: Node3D)
+## Lost its enemy, looked for it and went back to its post.
+signal gave_up(soldier: RojanSoldier)
 ## A round left the muzzle (the co-op host sends it on to the clients).
 signal fired(soldier: RojanSoldier, from: Vector3, to: Vector3)
 
-enum State { IDLE, PATROL, ALERT, FIGHT, DEAD }
+enum State { IDLE, PATROL, ALERT, FIGHT, DEAD, SEARCH, RETREAT }
 
 ## Bot levels: health, how long it takes to see and react, how long it
 ## settles its aim, its spread in degrees and how far it sees (metres).
@@ -100,6 +102,8 @@ var _patrol_i := 0
 var _hv := Vector3.ZERO
 var _glint: MeshInstance3D
 var tactics := RojanTactics.new()
+var drill := RojanDrill.new()
+var squad := 0                ## how many were posted at its place (RojanForces)
 var hold: RifleHold
 var _raised := false          ## the rifle is at the shoulder (clients: from the host)
 var puppet := false           ## co-op client: moved by the host's snapshots
@@ -204,7 +208,7 @@ func take_hit(hit: Hit) -> bool:
 		_die(hit)
 	else:
 		_jolt(hit)
-		if role == "rifleman" and not crouching and health < max_health * 0.5:
+		if role == "rifleman" and not crouching and health < max_health * 0.5 and state != State.RETREAT:
 			_set_crouch(true)   # wounded: keep low
 	return true
 
@@ -228,7 +232,7 @@ func shot_passed(shooter: Node3D, from: Vector3, to: Vector3) -> void:
 		return
 	tactics.pinned = maxf(tactics.pinned, RojanTactics.PIN_TIME * (0.4 + 0.6 * p))
 	_aim *= 1.0 - 0.5 * p
-	if role == "rifleman" and not crouching:
+	if role == "rifleman" and not crouching and state != State.RETREAT:
 		_set_crouch(true)
 
 
@@ -238,7 +242,7 @@ func heard_shot(shooter: Node3D, at: Vector3, reach: float) -> void:
 		return
 	if global_position.distance_to(at) > reach or not _hostile(shooter):
 		return
-	if target == null:
+	if target == null or state == State.SEARCH:
 		_learn(shooter, at, false)
 
 
@@ -254,7 +258,7 @@ func _learn(who: Node3D, at: Vector3, sure: bool) -> void:
 	unseen = 0.0
 	if sure or state != State.FIGHT:
 		target = who
-	if state != State.FIGHT:
+	if state not in [State.FIGHT, State.RETREAT]:
 		state = State.ALERT
 		_alert_t = ALERT_TIME
 
@@ -350,7 +354,7 @@ func _physics_process(delta: float) -> void:
 		_look_around()
 	_cool = maxf(0.0, _cool - delta)
 	tactics.update(delta)
-	_raised = state == State.FIGHT and unseen <= 0.0
+	_raised = (state == State.FIGHT and unseen <= 0.0) or state == State.SEARCH
 	if role == "rifleman" and crouching and tactics.pinned <= 0.0 and health >= max_health * 0.5 \
 			and not (tactics.in_cover and (_cool > 0.4 or _reload > 0.0)):
 		_set_crouch(false)
@@ -378,10 +382,19 @@ func _physics_process(delta: float) -> void:
 				_turn_to(last_seen - global_position, delta, 4.0)
 				if role == "rifleman" and _home_ok(last_seen) and global_position.distance_to(last_seen) > 12.0:
 					want = _walk_to(last_seen, 0.55)
+				elif role == "rifleman" and _home_ok(last_seen) and _alert_t < ALERT_TIME - 1.0:
+					_search()   # there, and nobody: look about
 			if _alert_t <= 0.0:
 				_calm()
 		State.FIGHT:
 			want = _fight(delta)
+		State.SEARCH:
+			want = drill.search(self, delta)
+			if drill.spots.is_empty():
+				_calm()
+				gave_up.emit(self)
+		State.RETREAT:
+			want = _fall_back(delta)
 	_move(want, delta)
 	_pose(delta)
 	_update_glint()
@@ -407,7 +420,14 @@ func _look_around() -> void:
 		target = best
 		last_seen = _point_of(best)
 		unseen = 0.0
+		if state == State.RETREAT:
+			return   # it knows; first it gets away
 		state = State.FIGHT
+		if role == "rifleman" and not drill.fell_back and RojanDrill.should_fall_back(health_fraction(), _squad_left(), squad) \
+				and drill.start_back(self, last_seen):
+			state = State.RETREAT
+			_burst_left = 0
+			_set_crouch(false)
 		if was != State.FIGHT:
 			spotted.emit(self, best)
 			for s: Node in get_tree().get_nodes_in_group(&"rojan_soldier"):
@@ -420,6 +440,45 @@ func _look_around() -> void:
 			target = null
 			state = State.ALERT
 			_alert_t = ALERT_TIME
+			if role == "rifleman" and unseen > LOSE_AFTER:
+				_search()
+
+
+## Goes over the ground where the enemy was lost, unless that is further
+## than its leash: then it only watches, and lets them go.
+func _search() -> void:
+	drill.start_search(self, last_seen)
+	if not drill.spots.is_empty():
+		state = State.SEARCH
+		_set_crouch(false)
+
+
+## Runs to the spot picked in RojanDrill, back turned; then fights on from
+## there, low.
+func _fall_back(delta: float) -> Vector3:
+	drill.left -= delta
+	var to := drill.goal - global_position
+	to.y = 0.0
+	if to.length() < 0.8 or drill.left <= 0.0:
+		state = State.FIGHT if unseen <= 0.0 and target != null else State.ALERT
+		_alert_t = ALERT_TIME
+		_aim = 0.0
+		tactics.new_target()
+		tactics.in_cover = true
+		_set_crouch(true)
+		return Vector3.ZERO
+	return _walk_to(drill.goal, 1.25)
+
+
+## Alive at the same post, this one included.
+func _squad_left() -> int:
+	if squad <= 0:
+		return 0
+	var n := 0
+	for s: Node in get_tree().get_nodes_in_group(&"rojan_soldier"):
+		if (s as RojanSoldier).place == place and (s as RojanSoldier).is_alive():
+			n += 1
+	return n
 
 
 func _fight(delta: float) -> Vector3:
@@ -549,6 +608,7 @@ func _sound_near_miss(from: Vector3, to: Vector3) -> void:
 	var miss := GunFx.passes(from, to, p.global_position + Vector3.UP * 1.3)
 	if miss < 2.0:
 		Events.camera_shake_requested.emit(0.1 * RojanTactics.pressure(miss))
+		Sfx.play_at(&"shot_crack", p.global_position + Vector3.UP * 1.6, -4.0 - 5.0 * miss, rng.randf_range(0.9, 1.15))
 
 
 ## The rifle follows what the soldier is doing.
@@ -627,6 +687,7 @@ func net_state() -> PackedFloat32Array:
 func _calm() -> void:
 	target = null
 	last_seen = Vector3.INF
+	drill.fell_back = false
 	_aim = 0.0
 	state = State.PATROL if not patrol.is_empty() else State.IDLE
 	if role == "rifleman" and crouching and health >= max_health * 0.5:

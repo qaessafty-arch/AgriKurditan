@@ -78,6 +78,7 @@ func _place_squads(id: String) -> void:
 				post.patrol = _route(c, r * 0.8, rng)
 			elif role == "sniper" or rng.randf() < 0.6:
 				_sandbags(at, look, rng.randi())
+			post.squad = _squad_size(id)
 			_posts.append(post)
 			soldiers.append(_man(post))
 
@@ -86,10 +87,18 @@ func _man(post: Dictionary) -> RojanSoldier:
 	var s := RojanSoldier.new()
 	s.setup(post.side, post.role, post.level, post.at, post.look, post.seed)
 	s.place = post.place
+	s.squad = post.squad
 	s.patrol.assign(post.patrol)
 	add_child(s)
 	s.died.connect(_on_died)
 	return s
+
+
+static func _squad_size(id: String) -> int:
+	var n := 0
+	for sq: Array in SQUADS[id]:
+		n += int(sq[3])
+	return n
 
 
 ## The posts whose soldier is dead, for the save ("place:number").

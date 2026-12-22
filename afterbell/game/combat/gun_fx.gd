@@ -1,7 +1,7 @@
 class_name GunFx
 extends RefCounted
 ## What a rifle shot looks like: a short thin tracer that flies, a flash at
-## the muzzle for a frame or two, and a puff of dust where the round lands.
+## the muzzle for a frame or two; what it does where it lands is GunImpact's.
 ## Flat colours, no lights and no particles, so a firefight costs a phone a
 ## few small draws. Meshes and materials are shared.
 
@@ -43,7 +43,7 @@ static func shot(parent: Node, from: Vector3, to: Vector3, landed: bool) -> void
 	if _seen(parent, from):
 		flash(parent, from, (to - from).normalized())
 	if landed and _seen(parent, to):
-		puff(parent, to)
+		GunImpact.land(parent, from, to)
 
 
 static func tracer(parent: Node, from: Vector3, to: Vector3) -> void:
@@ -87,26 +87,6 @@ static func _star_mesh() -> ArrayMesh:
 	var m := st.commit()
 	m.surface_set_material(0, _flat(Color(1.0, 0.86, 0.55)))
 	return m
-
-
-static func puff(parent: Node, at: Vector3, color := Color(0.66, 0.58, 0.46)) -> void:
-	if _puff == null:
-		_puff = QuadMesh.new()
-		_puff.size = Vector2.ONE
-	var mi := _place(parent, _puff)
-	var m := _flat(Color(color, 0.7))
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	m.billboard_keep_scale = true
-	m.albedo_texture = VFX.soft_dot()
-	mi.material_override = m
-	mi.global_position = at + Vector3.UP * 0.1
-	mi.scale = Vector3.ONE * 0.25
-	var tw := mi.create_tween()
-	tw.tween_property(mi, "scale", Vector3.ONE * 1.1, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tw.parallel().tween_property(mi, "global_position", at + Vector3.UP * 0.55, 0.45)
-	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.45)
-	tw.tween_callback(mi.queue_free)
 
 
 ## How near the line of a shot passes to `p`.

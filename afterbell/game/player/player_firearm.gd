@@ -173,12 +173,13 @@ func shoot() -> Dictionary:
 		hit.ranged = true
 		if target.call(&"take_hit", hit):
 			player.combat.landed_hit.emit(target, hit)
-			VFX.impact(fx_parent, hit.point, TRACER, false)
+			if not gun_first:   # there, GunFx shows it
+				VFX.impact(fx_parent, hit.point, TRACER, false)
 		out = {"target": target, "damage": dmg, "distance": picked.distance}
 	var hold := RojanKit.hold_of(player.model)
 	if gun_first:
 		var tip := hold.muzzle() if hold and not scoped else muzzle + dir * 0.9 - Vector3.UP * 0.12
-		GunFx.shot(fx_parent, tip, end, picked.is_empty() and wall < reach)
+		GunFx.shot(fx_parent, tip, end, not picked.is_empty() or wall < reach)
 		var rig := _rig()
 		if rig:
 			rig.recoil(VIEW_KICK * (0.5 if scoped else 1.0))
