@@ -25,6 +25,12 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-22: **Opening Rojan** (B19).
+  - The map builds piece by piece behind a moving bar, so the phone can leave
+    the app and come back while it loads. Before, it stood still throughout.
+  - Houses go together about six times faster; the ground is worked out on
+    all cores; the HUD's portrait no longer makes every material load twice.
+  - Packages carry their shaders ready made (Godot's shader baker).
 - 2026-12-22: **Sitting down to tea** (`RojanTea`, `PlayerSeat`, `TeaGlass`), single-player.
   - "Sit down for tea" at every village's table. The host walks over and sits,
     the kettle comes, the action button drinks, moving gets up.

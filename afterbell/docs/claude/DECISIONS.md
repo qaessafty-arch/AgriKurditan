@@ -43,6 +43,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F33 | Everyday life: work, tea and one market, approved by the owner (2026-12-22). Scenery with people in it: nothing is bought, as Rojan has no money. The goods come from every hamlet, the sellers from the Old Village | Owner's message; rule 2, clothing is not mixed without a reason |
 | F34 | The player can sit down to tea with a host; approved by the owner (2026-12-22). No reward beyond being met: hospitality is not a shop | Owner's message; PRODUCTION_RULES |
 | F35 | A more realistic look within the Mobile renderer first: mountain shadows, sky openness and fine slopes are baked into one 1024 texture (5.3 MB of video memory, 2 MB in the package), since the sun stands still in Rojan. Trees stay as they are (F15) | Owner asked for a more realistic look, 2026-12-22; same draw calls and triangles on a phone |
+| F36 | Rojan builds in slices during a load (`LoadPacer`, static, no autoload) and in one call everywhere else, so tests and tools are unchanged. Exports use the shader baker, so they go through `tools/export.sh` | B19; Android answers leave and return on the game's own thread |
 
 ## Questions for the owner
 

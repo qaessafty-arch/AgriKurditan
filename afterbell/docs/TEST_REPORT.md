@@ -5,6 +5,18 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Opening Rojan (2026-12-22, B19)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **727 tests, 0 failed**.
+   New: `test_zz_load_pacer.gd` (4): the map built in slices is the same map,
+   and it survives the app being left and resumed half way (the notice only:
+   a headless test has no Android).
+2. Two-process smokes, each alone: `fails=0` on both sides. Playthrough: passes.
+3. First launch of the exported Windows package, old against new, on software
+   Vulkan: `docs/PERFORMANCE_REPORT.md`.
+4. Phone: NOT RUN. The freeze after leaving the app was reported by the owner
+   and not reproduced here; the fix removes the long step that explains it.
+
 ## Tea with the host, and a more realistic land (2026-12-22)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **723 tests, 0 failed**.

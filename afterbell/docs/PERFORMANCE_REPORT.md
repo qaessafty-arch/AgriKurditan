@@ -3,6 +3,23 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Opening Rojan, 2026-12-22 (B19)
+
+Container, 4 cores, software Vulkan, phone settings at medium, 320 x 144,
+from choosing Rojan to the loading screen gone. A phone: NOT RUN.
+
+| | Before | After |
+|---|---|---|
+| Installed package, first launch | 29.6 s | 21.5 s |
+| Project, later launches | 23.0 s | 19.4 to 22.7 s |
+| Longest time without a frame | 21.7 to 28.2 s | 2.1 to 3.3 s |
+| Materials prepared | 106 | 69 to 72 |
+| Five houses put together | 101 ms | 17 ms |
+
+Much of what is left here is software graphics preparing materials. The
+target of 5 s for the whole load is not met here and not measured on a phone.
+Packages grow by about 7 MB (ready-made shaders).
+
 ## Vertical slice, stages 2 to 5, 2026-12-22
 
 Draw calls / triangles, same cameras as stage 1, llvmpipe (counts only, no

@@ -116,12 +116,12 @@ JDK 17+ and the Android SDK build-tools 35 (set in Godot's editor settings,
 
 ```sh
 cd afterbell/game && mkdir -p builds/windows
-godot --headless --path . --export-release "Windows Desktop" builds/windows/null-mythology.exe
+../tools/export.sh "Windows Desktop" builds/windows/null-mythology.exe   # not plain --headless: see the script
 # Android: the release keystore is given through the environment, never the repo
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/path/outside/the/repo/release.keystore
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER=<alias>
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=<password>
-godot --headless --path . --export-release "Android" builds/null-mythology.apk
+../tools/export.sh "Android" builds/null-mythology.apk
 "$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs builds/null-mythology.apk
 ```
 
