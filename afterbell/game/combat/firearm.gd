@@ -19,11 +19,30 @@ const KINDS := {
 		"range": 450.0, "falloff": 140.0, "min_damage": 0.75, "spread": 2.2, "kick": 4.0,
 		"max_kick": 8.0, "recover": 6.0, "stagger": 0.5, "knockback": 3.0,
 		"scope": 4.0, "scoped_spread": 0.04, "head": 2.5, "heard": 260.0},
+	# Rojan's other guns (owner, 2026-12-22). Each is best at something:
+	# the automatic close in, the carbine at middle distance, the shotgun
+	# across a room, the pistols quick to raise and to reload.
+	"automatic": {"name": "Automatic rifle", "damage": 27.0, "interval": 0.11, "magazine": 30, "reload": 2.6,
+		"range": 260.0, "falloff": 70.0, "min_damage": 0.55, "spread": 1.5, "kick": 0.75,
+		"max_kick": 6.0, "recover": 7.0, "stagger": 0.2, "knockback": 1.2, "head": 2.0, "heard": 230.0},
+	"carbine": {"name": "Carbine", "damage": 40.0, "interval": 0.34, "magazine": 10, "reload": 2.4,
+		"range": 340.0, "falloff": 110.0, "min_damage": 0.65, "spread": 1.2, "kick": 1.9,
+		"max_kick": 6.0, "recover": 6.5, "stagger": 0.3, "knockback": 1.8, "head": 2.2, "heard": 240.0},
+	# `damage` is all its pellets together
+	"shotgun": {"name": "Double-barrel shotgun", "damage": 108.0, "interval": 0.45, "magazine": 2, "reload": 2.7,
+		"range": 60.0, "falloff": 14.0, "min_damage": 0.2, "spread": 0.6, "kick": 3.0,
+		"max_kick": 6.0, "recover": 5.0, "stagger": 0.7, "knockback": 4.5, "pellets": 9, "pattern": 2.6, "heard": 220.0},
+	"revolver": {"name": "Revolver", "damage": 44.0, "interval": 0.5, "magazine": 6, "reload": 2.9,
+		"range": 70.0, "falloff": 24.0, "min_damage": 0.5, "spread": 0.9, "kick": 3.6,
+		"max_kick": 9.0, "recover": 5.5, "stagger": 0.4, "knockback": 2.2, "head": 2.0, "heard": 180.0},
+	"compact": {"name": "Compact pistol", "damage": 21.0, "interval": 0.2, "magazine": 8, "reload": 1.3,
+		"range": 45.0, "falloff": 16.0, "min_damage": 0.45, "spread": 1.1, "kick": 1.8,
+		"max_kick": 8.0, "recover": 6.5, "stagger": 0.2, "knockback": 1.0, "head": 2.0, "heard": 140.0},
 }
 ## The longest reach of any firearm (the co-op host's range check).
 const MAX_RANGE := 450.0
 ## The shortest interval of any firearm (the co-op host's rate check).
-const MIN_INTERVAL := 0.3
+const MIN_INTERVAL := 0.11
 
 var id := "sidearm"
 var ammo := 0
@@ -44,6 +63,11 @@ func def() -> Dictionary:
 ## The scope's zoom (1 = none).
 func scope_zoom() -> float:
 	return float(def().get("scope", 1.0))
+
+
+## How many pellets leave at once (1 for a bullet).
+func pellets() -> int:
+	return int(def().get("pellets", 1))
 
 
 func magazine() -> int:

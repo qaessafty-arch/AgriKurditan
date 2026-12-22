@@ -431,6 +431,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		combat.request_attack()
 	elif event.is_action_pressed(InputActions.SHOOT):
 		firearm.shoot()
+	elif event.is_action_pressed(InputActions.SWAP_GUN) and firearm.gun_first:
+		firearm.swap_next()
 	elif event.is_action_released(InputActions.ATTACK):
 		combat.release_attack()
 	elif event.is_action_pressed(InputActions.GUARD):

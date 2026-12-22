@@ -49,6 +49,10 @@ func _init() -> void:
 const KITS := {"modular_fort_01": "each", "modular_electricity_poles": "preset"}
 
 
+## A scan laid out as a display set, of which the game uses only these.
+const PARTS := {"service_pistol": ["pistol_a", "slide_a", "hammer_a", "trigger_a"]}
+
+
 func _bake(kind: String, dir: String, file: String) -> void:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -65,7 +69,8 @@ func _bake(kind: String, dir: String, file: String) -> void:
 		return
 	var all: Array[int] = []
 	for i in nodes.size():
-		all.append(i)
+		if not PARTS.has(asset) or String(nodes[i].resource_name).trim_prefix(asset + "_") in PARTS[asset]:
+			all.append(i)
 	var built := _build(state, all, Transform3D.IDENTITY, float(TARGET[kind]))
 	var mesh: ArrayMesh = built[0]
 	var src_tris: int = built[1]

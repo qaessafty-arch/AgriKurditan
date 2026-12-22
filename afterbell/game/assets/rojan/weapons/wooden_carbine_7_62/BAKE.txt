@@ -1,0 +1,1 @@
+wooden_carbine_7_62_game.res: 5764 triangles (from 5764 in the scan), 1 surfaces, size (1.0094, 0.175938, 0.062371) m

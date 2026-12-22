@@ -143,6 +143,12 @@ func _exit_tree() -> void:
 
 
 func play(anim: StringName, speed: float) -> void:
+	if hold and String(anim).begins_with(PlayerFirearm.SWAP_WORD):
+		# their word is only a name: anything but a known gun is ignored
+		var id := String(anim).trim_prefix(PlayerFirearm.SWAP_WORD)
+		if GunModels.MODELS.has(id):
+			hold.take(id)
+		return
 	if hold and anim == PlayerFirearm.SHOT_WORD:
 		_aiming = 4.0
 		hold.up = 1.0
@@ -150,7 +156,7 @@ func play(anim: StringName, speed: float) -> void:
 		var dir := Vector3(sin(rotation.y), 0.0, cos(rotation.y))
 		var from := hold.muzzle()
 		GunFx.shot(get_parent(), from, from + dir * 120.0, false)
-		Sfx.play_at(&"gun_shot", from, -2.0)
+		GunModels.report(hold.gun, from, 1.0)
 		return
 	if animator:
 		animator.play_action(anim, speed)

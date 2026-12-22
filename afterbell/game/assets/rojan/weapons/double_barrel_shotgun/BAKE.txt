@@ -1,0 +1,1 @@
+double_barrel_shotgun_game.res: 4412 triangles (from 4412 in the scan), 1 surfaces, size (1.1206, 0.160648, 0.051195) m

@@ -17,6 +17,7 @@ const PATHS := {
 	"pulse": "<circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M7.5 7.5a6.4 6.4 0 0 0 0 9\"/><path d=\"M16.5 7.5a6.4 6.4 0 0 1 0 9\"/><path d=\"M4.5 4.5a10.6 10.6 0 0 0 0 15\"/><path d=\"M19.5 4.5a10.6 10.6 0 0 1 0 15\"/>",
 	"lock": "<circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/><path d=\"M12 2v4\"/><path d=\"M12 18v4\"/><path d=\"M2 12h4\"/><path d=\"M18 12h4\"/>",
 	"sprint": "<path d=\"M9 12h11\"/><path d=\"M15 6l6 6-6 6\"/><path d=\"M3 8h5\"/><path d=\"M2 12h3\"/><path d=\"M3 16h5\"/>",
+	"swap": "<path d=\"M4 8h13\"/><path d=\"M14 5l3 3-3 3\"/><path d=\"M20 16H7\"/><path d=\"M10 13l-3 3 3 3\"/>",
 	"crouch": "<circle cx=\"15\" cy=\"5\" r=\"2\"/><path d=\"M13.5 8.5c-2 1-4 2.5-5 5\"/><path d=\"M8.5 13.5l5.5 1.5-1 5\"/><path d=\"M8.5 13.5l-2.5 6.5\"/><path d=\"M12 10l3.5 2.5\"/>",
 	"shoot": "<path d=\"M3 8h15v4H10l-1.5 6H5l1.5-6H3z\"/><path d=\"M18 9.5h3\"/><path d=\"M10 12v2h2.5\"/>",
 	"titan": "<path d=\"M2 20l6-11 4 6 3-4 7 9z\"/><path d=\"M8 9l1.5 3\"/>",

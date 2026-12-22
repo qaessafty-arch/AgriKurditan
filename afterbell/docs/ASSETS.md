@@ -85,7 +85,7 @@ Haven's file list, both addresses in `SOURCE.txt`).
 | Wooden Crate 02 | James Ray Cock, Jurita Burger | polyhaven-models-containers-and-storage | the Hunting Lodge (Stage 3) |
 | Wooden Lantern 01 | James Ray Cock | polyhaven-models-lighting | the Hunting Lodge's table (Stage 3) |
 | Wooden Axe | Ulan Cabanilla | polyhaven-models-tools-and-equipment | the Hunting Lodge (Stage 3) |
-| Service Pistol | Mateusz Sadek | polyhaven-models-weapons | fetched for the sidearm (Stage 2); not yet used |
+| Service Pistol | Mateusz Sadek | polyhaven-models-weapons | the service pistol in both modes: one pistol of the set, 7.6k triangles (2026-12-22) |
 
 Animals (`game/assets/rojan/animals`, Stage 3), the only assets here
 not from Poly Haven:

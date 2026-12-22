@@ -635,10 +635,18 @@ func request_shot(enemy_id: int, amount: float, point: Vector3) -> void:
 	_request_shot.rpc_id(1, enemy_id, amount, point)
 
 
-## Shots a second the host accepts from one peer: the fastest firearm's
-## rate, with room for timing.
+## Guns that can reach the story's co-op. Rojan's are checked one by one,
+## each by its own numbers (gun_cap, gun_rate).
+const STORY_GUNS := ["sidearm", "rifle"]
+
+
+## Shots a second the host accepts from one peer in the story: its fastest
+## gun's rate, with room for timing.
 static func shots_per_second() -> int:
-	return ceili(1.0 / Firearm.MIN_INTERVAL) + 1
+	var fastest := 1.0
+	for k: String in STORY_GUNS:
+		fastest = minf(fastest, float(Firearm.KINDS[k].interval))
+	return ceili(1.0 / fastest) + 1
 
 
 @rpc("any_peer", "reliable")
@@ -659,7 +667,7 @@ func _request_shot(enemy_id: int, amount: float, point: Vector3) -> void:
 		return
 	shots.append(now)
 	var cap := 0.0
-	for k: String in Firearm.KINDS:
+	for k: String in STORY_GUNS:
 		cap = maxf(cap, float(Firearm.KINDS[k].damage))
 	world.call(&"apply_remote_shot", id, enemy_id, clampf(amount, 0.0, cap * 2.0), point)
 

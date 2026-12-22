@@ -1,0 +1,1 @@
+compact_pistol_9mm_game.res: 8148 triangles (from 8148 in the scan), 1 surfaces, size (0.194806, 0.12858, 0.0308) m

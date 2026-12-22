@@ -159,7 +159,7 @@ func _ready() -> void:
 	animator.name = "Animator"
 	add_child(animator)
 	animator.setup(model)
-	RojanKit.rifle_attachment(model)
+	RojanKit.rifle_attachment(model, gun_for(role, post))
 	hold = RojanKit.hold_of(model)
 	RojanHouse.light_people(model)
 	if role == "sniper":
@@ -169,6 +169,14 @@ func _ready() -> void:
 	_think = rng.randf() * THINK
 	if not patrol.is_empty():
 		state = State.PATROL
+
+
+## What a soldier carries: marksmen the scoped rifle, the rest mostly
+## automatics with some wooden carbines, the same on every machine.
+static func gun_for(p_role: String, at: Vector3) -> String:
+	if p_role == "sniper":
+		return "rifle"
+	return ["automatic", "automatic", "carbine"][absi(hash(Vector2i(roundi(at.x), roundi(at.z)))) / 7 % 3]
 
 
 func is_alive() -> bool:
@@ -593,7 +601,7 @@ func _shot_fx(muzzle: Vector3, end: Vector3) -> void:
 	var far := float(_rl.range) * 1.2 - 1.0
 	GunFx.shot(get_parent(), hold.muzzle() if hold else muzzle, end, muzzle.distance_to(end) < far)
 	_sound_near_miss(muzzle, end)
-	Sfx.play_at(&"gun_shot", muzzle, -2.0 if role == "sniper" else -5.0, rng.randf_range(0.7, 0.8) if role == "sniper" else rng.randf_range(0.9, 1.0))
+	GunModels.report(hold.gun if hold else "rifle", muzzle, 2.0 if role == "sniper" else 4.0)
 	if hold:
 		hold.aim_dir = (end - muzzle).normalized()
 		hold.fire()

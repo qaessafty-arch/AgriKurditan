@@ -5,7 +5,6 @@ extends RefCounted
 ## (a soldier, a sandbag scan) replaces it without touching the AI or the
 ## player's gun (docs/ROJAN.md, Stage 2; docs/ASSETS.md, gap list).
 
-const RIFLE := "res://assets/rojan/weapons/bolt_action_rifle_7_62/bolt_action_rifle_7_62_game.res"
 ## The rifle is carried at the low ready, across the chest: its middle
 ## this far from the chest bone (model space: +Z forward, +X the body's
 ## left), its muzzle along CARRY_DIR. The scan lies along X with the muzzle
@@ -16,19 +15,10 @@ const MUZZLE_SIGN := 1.0
 
 const SANDBAG := Color(0.36, 0.31, 0.22)
 
-static var _rifle_mesh: Mesh
-
-
-static func rifle_mesh() -> Mesh:
-	if _rifle_mesh == null and ResourceLoader.exists(RIFLE):
-		_rifle_mesh = load(RIFLE) as Mesh
-	return _rifle_mesh
-
-
-## A BoneAttachment3D on the upper chest of `model` holding the rifle at
-## the low ready. The pose is worked out from the chest bone's rest pose,
+## A BoneAttachment3D on the upper chest of `model` holding a gun (GunModels)
+## at the low ready. The pose is worked out from the chest bone's rest pose,
 ## so it is the same on the hero's skeleton and the soldiers'.
-static func rifle_attachment(model: CharacterModel) -> BoneAttachment3D:
+static func rifle_attachment(model: CharacterModel, gun := "rifle") -> BoneAttachment3D:
 	var sk := model.skeleton
 	var chest := model.bone("spine_03")
 	var i := sk.find_bone(chest)
@@ -48,7 +38,7 @@ static func rifle_attachment(model: CharacterModel) -> BoneAttachment3D:
 	var x := d * MUZZLE_SIGN
 	var y := (Vector3.UP - d * d.dot(Vector3.UP)).normalized()
 	var b := Basis(x, y, x.cross(y))
-	var mesh := rifle_mesh()
+	var mesh := GunModels.mesh(gun)
 	var centre := mesh.get_aabb().get_center() if mesh else Vector3.ZERO
 	var want := Transform3D(b, rest.origin + CARRY_OFFSET - b * centre)
 	var mi := MeshInstance3D.new()
@@ -56,7 +46,7 @@ static func rifle_attachment(model: CharacterModel) -> BoneAttachment3D:
 	mi.mesh = mesh
 	mi.transform = rest.affine_inverse() * want
 	at.add_child(mi)
-	RifleHold.give(model, at)
+	RifleHold.give(model, at, gun)
 	return at
 
 

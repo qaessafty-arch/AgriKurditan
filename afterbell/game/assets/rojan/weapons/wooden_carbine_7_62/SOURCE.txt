@@ -1,0 +1,6 @@
+wooden_carbine_7_62
+Modelled for this game (NULL-METHOLOGY), 2026-12-22, in code with Blender
+(tools/gun_models/); colour, wear, normal and occlusion maps baked from
+procedural materials. No outside asset, scan or trademark used. The shape
+is a generic type of gun, not a named maker's product.
+Licence: the project's own.

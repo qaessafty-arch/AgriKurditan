@@ -1,0 +1,1 @@
+field_revolver_game.res: 4016 triangles (from 4016 in the scan), 1 surfaces, size (0.259952, 0.154169, 0.041) m

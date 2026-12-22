@@ -110,7 +110,7 @@ func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_DISABLED
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
-	RojanPreload.start(FieldClothes.files() + RojanSettlements.PRELOAD + RojanScatter.all_paths()
+	RojanPreload.start(FieldClothes.files() + GunModels.files() + RojanSettlements.PRELOAD + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + [RojanWildlife.EAGLE])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
@@ -245,6 +245,9 @@ func _ready() -> void:
 	player.firearm.gun_first = true
 	rig.shoulder = 0.55
 	hud.set_armed(true, true)
+	player.firearm.swapped.connect(func(id: String) -> void:
+		hud.set_armed(true, player.firearm.has_scope())
+		hud.toast(str(Firearm.KINDS[id].name), 1.2))
 	scope_view = RojanScope.new()
 	scope_view.firearm = player.firearm
 	add_child(scope_view)
@@ -278,8 +281,8 @@ func _ready() -> void:
 	scatter.focus = player
 	grass.focus = player
 	# the scope's tip is said once here, not kept on the objective card
-	var how := "Hold FIRE to shoot, the target button is the scope" if Settings.touch_controls_visible() \
-			else "Left mouse fires, right mouse scopes, R reloads"
+	var how := "Hold FIRE to shoot, the target button is the scope, the arrows change gun" if Settings.touch_controls_visible() \
+			else "Left mouse fires, right mouse scopes, R reloads, 1 to 7 or the wheel change gun"
 	if RojanSave.on and RojanSave.resume and saved.is_empty() and not Net.active():
 		hud.toast("The saved game could not be read. Starting fresh; the file is kept aside", 6.0)
 	else:
