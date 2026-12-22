@@ -232,7 +232,8 @@ func hand_in() -> int:
 func _on_taken(a: RojanAnimal, _by: Node3D) -> void:
 	carried[a.species] = int(carried.get(a.species, 0)) + 1
 	animals.erase(a)
-	taken.append(int(a.get_meta(&"index")))
+	if a.has_meta(&"index"):   # not one of the map's own: nothing to remember
+		taken.append(int(a.get_meta(&"index")))
 	tally_changed.emit()
 
 
@@ -242,7 +243,7 @@ func restore(p_carried: Dictionary, p_delivered: Dictionary, gone: Array) -> voi
 	carried = p_carried.duplicate()
 	delivered = p_delivered.duplicate()
 	for a: RojanAnimal in animals.duplicate():
-		if gone.has(int(a.get_meta(&"index"))):
+		if gone.has(int(a.get_meta(&"index", -1))):
 			animals.erase(a)
 			taken.append(int(a.get_meta(&"index")))
 			a.queue_free()

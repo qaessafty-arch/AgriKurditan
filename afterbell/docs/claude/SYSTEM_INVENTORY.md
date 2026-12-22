@@ -62,8 +62,10 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Story enemies: senses, patrol, search, guard, attack tokens | WORKING | `enemies/enemy.gd` (975 lines), `combat/combat_director.gd`; `test_zz_enemy_ai.gd`, `test_enemy_guard.gd` |
 | Rojan soldiers and snipers (Peshmerga allies, Varn Militia) | WORKING | `world/rojan/rojan_soldier.gd`, `rojan_forces.gd`; `test_zz_rojan_soldiers.gd`. Dressed by `field_clothes.gd` |
 | Story NPCs with daily routines | WORKING | `test_zz_village_life.gd`, `test_world_sim.gd` |
+| Rojan militia drill (search, fall back, give up) and impacts by surface | WORKING (TESTED 2026-12-22, not played by a person) | `world/rojan/rojan_drill.gd`, `combat/gun_impact.gd`; `test_zz_rojan_drill.gd` |
+| Rojan movement (planted feet, fades, backing off) | WORKING (TESTED 2026-12-22, not played by a person) | `player/footwork.gd`, `player/foot_lock.gd`, `player/player_animator.gd`; `test_zz_rojan_gait.gd`. No strafe, turn or rifle-walk clips |
 | Rojan firefight feel (crosshair, marks, recoil, soldiers' cover and flinch) | WORKING (TESTED 2026-12-22, not played by a person) | `scenes/rojan/rojan_aim.gd`, `world/rojan/rojan_tactics.gd`, `combat/gun_fx.gd`; `test_zz_rojan_fight.gd` |
-| Rojan civilians | PARTIALLY WORKING | `world/rojan/rojan_folk.gd`: they walk, stand and go in at dusk; scenery only, nobody can be talked to (2026-12-22 playthrough) |
+| Rojan civilians | WORKING (TESTED 2026-12-22, not played by a person) | `world/rojan/rojan_folk.gd`: walk, stand, go in at dusk, shelter from gunfire; `rojan_person.gd`: two who can be talked to; `test_zz_rojan_life.gd`, `test_zz_rojan_mission.gd` |
 | Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Low-poly placeholders |
 | Mythic creatures and mounts (story) | WORKING | `creatures/creature.gd`; `test_zz_mount*.gd`. One known intermittent test (`docs/BUGS.md`, 2026-12-17) |
 
@@ -96,8 +98,8 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Story quests, branching dialogue, discovery | WORKING | `quests/`, `campaign/`; `test_zz_dialogue_choices.gd`, `test_zz_discovery.gd`, `test_zz_chapter.gd` |
 | RPG stats, levels, skill tree | WORKING | `rpg/`; `test_rpg.gd`, `test_player_stats.gd` |
 | Factions and standing | WORKING (story) | `test_zz_gear_factions.gd` |
-| Rojan missions, story, progression | MISSING | `ROJAN.md`: PvP/PvE "with no story" |
-| Rojan save and load | MISSING | A 2026-12-22 playthrough lost soldiers beaten and game handed in after save and load; plan in `VERTICAL_SLICE_PLAN.md` |
+| Rojan missions, story, progression | PARTIALLY WORKING (TESTED 2026-12-22) | One mission, alone only: `quests/quests_rojan.gd`, `world/rojan/rojan_mission.gd`; `test_zz_rojan_mission.gd`; played by `tools/rojan_playthrough.sh`. No further story or progression |
+| Rojan save and load | WORKING (TESTED 2026-12-22, not played by a person) | `world/rojan/rojan_save.gd`, own file `user://rojan_save.json`, alone only; `test_zz_rojan_mission.gd` |
 | Historical discovery (manuscripts, oral histories) | MISSING | `MASTER_GAME_DESIGN.md` §2 |
 | Mythology content (10 lands, 12 chapters, Titans, CC-BY assets) | WORKING | `docs/CHAPTERS.md`, `docs/STORY.md`. Future undecided (owner) |
 

@@ -107,4 +107,4 @@ waterfalls, new regions.
 | Stage | Status |
 |---|---|
 | 1 Environment | TESTED 2026-12-22 (`docs/TEST_REPORT.md`); waiting for the owner to play it |
-| 2 to 5 | Not started |
+| 2 to 5 | Built together at the owner's word (F24). TESTED 2026-12-22 (`docs/TEST_REPORT.md`); waiting for the owner to play them. No CC0 clip exists in the library for walking with a rifle, strafing or turning on the spot: reported missing |

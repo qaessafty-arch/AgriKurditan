@@ -25,6 +25,26 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-22: **Vertical slice, stages 2 to 5** (Rojan; awaiting the owner).
+  - *Player*: feet hold the ground at every gait, crouching fades in and
+    out, a standing hop bends the knees, the rifle stays in both hands
+    through a jump, and with the rifle up the player backs away from the
+    aim instead of turning round. Soldiers step sideways instead of
+    sliding.
+  - *Combat*: militia who lose you search where you were, fall back when
+    hurt or when half the squad is down, and give up and walk home. Rounds
+    throw soil, snow, stone or wood, each with its sound; near misses crack.
+    Alone, health comes slowly back after nine quiet seconds.
+  - *First mission*, "The Road to the Village" (alone only): an elder and a
+    commander to talk to, a marker and a distance, an outpost to clear, a
+    second try when it fails, and a padded vest as thanks.
+  - *Saving*: Rojan keeps its own file (place, time, health, soldiers
+    beaten, game, car, mission); the title screen asks Continue or Start
+    again. A damaged file is refused, kept aside, and the backup used.
+  - *Life*: rain and wind in the leaves are heard; villagers run indoors or
+    get down when shots fall near, and come out when it is quiet.
+  - *Fixed*: a car left behind fell out of the world; buttons came back over
+    the words during talks and boss intros.
 - 2026-12-22: **Vertical slice, stage 1: the country round the Old Village**
   (Rojan; awaiting the owner's eye).
   - *Trees*: oak bark from a photo instead of planks, trunks that spread at

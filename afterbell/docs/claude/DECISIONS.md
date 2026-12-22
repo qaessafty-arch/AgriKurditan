@@ -31,6 +31,8 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F20 | Owner, 2026-12-21: the co-op trust gaps come before more world content. TD2: the host refuses a client's round with no clear line (world layer) from where it last saw the shooter, and hits beyond a magazine between reloads (`ShotGuard`, refilled by a pause as long as a reload or a gun change, as the real gun allows) | The Dec 20 audit's top risks for PvP |
 | F22 | Owner, 2026-12-22 (V1): the first Rojan mission is "The Road to the Village": an elder asks for help because the militia hold the outpost above the road; speak with the checkpoint's commander, clear the outpost, return. Fictional militia, no real group or event | Stage 4 of `VERTICAL_SLICE_PLAN.md`; names, words and customs still need review by someone who knows them |
 | F23 | Owner, 2026-12-22 (V2): Rojan saves in its own file | The story save cannot be harmed. Stage 4 |
+| F24 | Owner, 2026-12-22: stages 2 to 5 of the slice are built together, not one by one | "Merge it and start all other stages together" |
+| F25 | Choices made while building them, open to the owner: the mission and the save are for playing alone (co-op is as before); its reward is a vest that takes 20% off damage; its people are named by role only; health returns alone after 9 s without a hurt, 7 a second (`RojanRecover`), because Rojan has nothing that heals | Easy to change: `quests_rojan.gd`, `rojan_mission.gd`, `rojan_recover.gd` |
 
 ## Questions for the owner
 
