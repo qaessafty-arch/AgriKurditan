@@ -151,15 +151,14 @@ func _draw() -> void:
 	# pressed buttons sink a little; the hit area does not change
 	var r := radius * (0.94 if held else 1.0)
 	# a flat offset shadow keeps the disc readable over snow and sand
-	draw_circle(c + Vector2(0, 2), r, Color(0, 0, 0, 0.16))
-	draw_circle(c, r, body_color())
+	var shape := DiscBatch.new()
+	shape.disc(c + Vector2(0, 2), r, Color(0, 0, 0, 0.16)).disc(c, r, body_color())
 	if cooldown > 0.0:
-		draw_circle(c, r, Color(0, 0, 0, 0.35))
-		draw_arc(c, r - 3.5, -PI * 0.5, -PI * 0.5 + TAU * cooldown, 48, Color(UITheme.CREAM, 0.85), 4.0, true)
+		shape.disc(c, r, Color(0, 0, 0, 0.35)).ring(c, r - 3.5, 4.0, Color(UITheme.CREAM, 0.85), -PI * 0.5, TAU * cooldown)
 	if progress > 0.0:
-		draw_arc(c, r - 3.5, -PI * 0.5, -PI * 0.5 + TAU * clampf(progress, 0.0, 1.0), 48, UITheme.MUSTARD, 4.0, true)
+		shape.ring(c, r - 3.5, 4.0, UITheme.MUSTARD, -PI * 0.5, TAU * clampf(progress, 0.0, 1.0))
 	var rm := rim()
-	draw_arc(c, r - 1.0, 0, TAU, 64, rm[0], rm[1], true)
+	shape.ring(c, r - 1.0, rm[1], rm[0]).flush(self)
 	var alpha := (1.0 if enabled else 0.4) * (0.55 if (cooldown > 0.0 or dimmed) else 1.0)
 	var tex := icon
 	if tex == null and icon_name != "":

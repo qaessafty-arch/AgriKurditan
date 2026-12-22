@@ -87,8 +87,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# the portrait, ringed by XP progress
 	var mc := portrait_center()
-	draw_circle(mc + Vector2(0, 2), MEDAL_R + 1.0, Color(0, 0, 0, 0.18))
-	draw_circle(mc, MEDAL_R, Color(UITheme.BUTTON, 0.85))
+	var shape := DiscBatch.new()
+	shape.disc(mc + Vector2(0, 2), MEDAL_R + 1.0, Color(0, 0, 0, 0.18)).disc(mc, MEDAL_R, Color(UITheme.BUTTON, 0.85)).flush(self)
 	var face_r := MEDAL_R - 5.0
 	if portrait and portrait.rendered:
 		_draw_disc_texture(portrait.get_texture(), mc, face_r)
@@ -97,9 +97,10 @@ func _draw() -> void:
 		if sil:
 			var sz := face_r * 1.45
 			draw_texture_rect(sil, Rect2(mc - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false, Color(UITheme.CREAM, 0.7))
-	draw_arc(mc, MEDAL_R - 2.0, 0, TAU, 48, Color(1, 1, 1, 0.14), 3.0, true)
+	shape.ring(mc, MEDAL_R - 2.0, 3.0, Color(1, 1, 1, 0.14))
 	if xp_fraction > 0.0:
-		draw_arc(mc, MEDAL_R - 2.0, -PI * 0.5, -PI * 0.5 + TAU * xp_fraction, 48, UITheme.MUSTARD, 3.0, true)
+		shape.ring(mc, MEDAL_R - 2.0, 3.0, UITheme.MUSTARD, -PI * 0.5, TAU * xp_fraction)
+	shape.flush(self)
 	if _font:
 		var b := badge_rect()
 		var sb := StyleBoxFlat.new()
