@@ -36,6 +36,7 @@ duplicate managers.
 ### Rendering
 
 - The renderer is **Mobile** on every platform (`renderer/rendering_method="mobile"`).
+  (Windows runs Forward+ since 2026-12-22, F37; this is about Android.)
   The Mobile renderer has no SSAO, SSR, SDFGI or volumetric fog. The
   directives' ambient occlusion and volumetrics need Forward+ on PC.
   Switching the PC build to Forward+ would change the story mode's look

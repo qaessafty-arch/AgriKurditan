@@ -25,6 +25,22 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-22: **Trees with real branches, stones on the ground** (`docs/claude/ENVIRONMENT_BRIEF.md`).
+  - Every tree and bush has limbs that fork, small leaves and sky between
+    them, where there were round balls of leaves. Same places, same species.
+  - The trees next to you are drawn in full, twigs and all (`RojanNearTrees`).
+  - Small stones lie half sunk in the ground, more on slopes and road edges.
+  - Woods are drawn by quarters, so it all costs a phone no more than before.
+- 2026-12-22: **Seven real guns in Rojan**, five new.
+  - Automatic rifle, carbine, double-barrel shotgun, revolver, compact pistol,
+    beside the scoped rifle and the service pistol. Change with N, the mouse
+    wheel, 1 to 7, or the arrows button on touch.
+  - Each has its own model, hold, sound, range and magazine; the shotgun fires
+    nine pellets; soldiers carry automatics and carbines.
+  - The story's sidearm, once a few boxes, is the same real pistol.
+- 2026-12-22: **Windows starts in the advanced graphics mode** (Forward+), with
+  soft shade where things meet. The standard mode is in Settings and in
+  "Start with standard graphics.bat".
 - 2026-12-22: **Opening Rojan** (B19).
   - The map builds piece by piece behind a moving bar, so the phone can leave
     the app and come back while it loads. Before, it stood still throughout.

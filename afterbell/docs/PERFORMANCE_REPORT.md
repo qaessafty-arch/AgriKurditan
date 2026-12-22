@@ -495,3 +495,23 @@ sooner. Seen on a phone: NOT RUN.
 
 For every preset: small parts of a car and rugs indoors are no longer drawn
 from far away.
+
+## Branching trees, near trees and stones (2026-12-22)
+
+Mobile renderer, software Vulkan in the cloud container, clear, day 40, eye
+height, same cameras. "Before" is commit 0d554e6 (round crowns).
+
+| View, phone at medium | Draws before | after | Triangles before | after |
+|---|---|---|---|---|
+| Edge of the Old Village's wood | 111 | 124 | 379k | 373k |
+| Inside the first wood | 68 | 80 | 562k | 540k |
+| Spring Hamlet and its orchard (before woods went by quarters) | 222 | 226 | 402k | 489k |
+
+The first try cost 646k at the wood's edge and 906k inside it. Woods are now
+drawn by quarters of a cell with far crowns past 145 m, and a phone's trees
+leave their inner branches to the ones near by. Inside the wood is still over
+the 500k budget, as it was. High on a computer: 1.9M to 2.3M in the woods
+(budget 3M), 293 to 413 draw calls.
+
+Frame rate on a phone and on a Windows PC, and what Forward+ costs a real
+graphics card: NOT RUN.

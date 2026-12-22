@@ -87,6 +87,20 @@ Haven's file list, both addresses in `SOURCE.txt`).
 | Wooden Axe | Ulan Cabanilla | polyhaven-models-tools-and-equipment | the Hunting Lodge (Stage 3) |
 | Service Pistol | Mateusz Sadek | polyhaven-models-weapons | the service pistol in both modes: one pistol of the set, 7.6k triangles (2026-12-22) |
 
+Made for this game (2026-12-22), no outside source:
+
+| Asset | Made with | Triangles, textures | Used for |
+|---|---|---|---|
+| `automatic_rifle_7_62` | Blender, by script (`tools/gun_models`) | 10,124; 1k | the automatic rifle |
+| `wooden_carbine_7_62` | the same | 5,764; 1k | the carbine |
+| `double_barrel_shotgun` | the same | 4,412; 1k | the shotgun |
+| `field_revolver` | the same | 4,016; 1k | the revolver |
+| `compact_pistol_9mm` | the same | 8,148; 1k | the compact pistol |
+| `leaves/leaf_spray.png` | `tools/assets/build_leaves.py` | 1024 x 1024 | every tree and bush |
+
+`rocks/rock_07/rock_07_stone.res` is Poly Haven's Rock 07 at 114 triangles
+(`game/tools/bake_stone.gd`), for the small stones.
+
 Animals (`game/assets/rojan/animals`, Stage 3), the only assets here
 not from Poly Haven:
 

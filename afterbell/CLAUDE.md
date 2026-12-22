@@ -24,7 +24,7 @@ and GitHub, one PR per stage.
 
 ## Layout and engine
 
-- Godot project: `afterbell/game/` (Godot **4.7**, GDScript, Mobile renderer, Jolt).
+- Godot project: `afterbell/game/` (Godot **4.7**, GDScript, Mobile renderer on Android and Forward+ on Windows, Jolt).
 - Tests: `afterbell/game/tests/unit/test_*.gd`, custom runner (no addons).
 - Tools: `afterbell/tools/` (`run_tests.sh`, `net_smoke.sh`, `rojan_net_smoke.sh`,
   `screenshot.sh`, `profile.sh`).

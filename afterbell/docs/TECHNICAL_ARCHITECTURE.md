@@ -114,5 +114,6 @@ settings as data. The host owns vehicles in co-op, as it owns props.
 - Android: preset exists (arm64-v8a). A device run is required for every
   phase that changes rendering.
 - Windows: add a Desktop preset. The Ultra preset already targets PC.
-- The Mobile renderer runs on both. Moving PC to Forward+ is possible but
+- Since 2026-12-22 Windows runs Forward+ and Android the Mobile renderer (F37). Before that:
+  the Mobile renderer runs on both. Moving PC to Forward+ is possible but
   needs its own compatibility check; not proposed now.

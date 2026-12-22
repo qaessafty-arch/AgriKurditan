@@ -5,7 +5,8 @@ description: Workflow for lighting, sky, materials, shaders, post-processing, as
 # Visual quality
 
 ## Context
-Mobile renderer on all platforms: no SSAO, SSR, SDFGI, volumetric fog (Forward+ on PC
+Android: Mobile renderer, no SSAO, SSR, SDFGI, volumetric fog. Windows: Forward+ (F37,
+`core/advanced_graphics.gd`); check both. (Before: Forward+ on PC
 is an open owner decision). Global shader values: `wetness`, `snow_cover`,
 `sea_time`, `bend_p*`, `bend_s*`. Rojan uses Poly Haven CC0 scans and a photo sky.
 The owner dislikes glows, gradients and neon; prefers natural, solid colour.

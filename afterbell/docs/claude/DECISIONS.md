@@ -44,6 +44,10 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F34 | The player can sit down to tea with a host; approved by the owner (2026-12-22). No reward beyond being met: hospitality is not a shop | Owner's message; PRODUCTION_RULES |
 | F35 | A more realistic look within the Mobile renderer first: mountain shadows, sky openness and fine slopes are baked into one 1024 texture (5.3 MB of video memory, 2 MB in the package), since the sun stands still in Rojan. Trees stay as they are (F15) | Owner asked for a more realistic look, 2026-12-22; same draw calls and triangles on a phone |
 | F36 | Rojan builds in slices during a load (`LoadPacer`, static, no autoload) and in one call everywhere else, so tests and tools are unchanged. Exports use the shader baker, so they go through `tools/export.sh` | B19; Android answers leave and return on the game's own thread |
+| F37 | Windows starts on Forward+ ("advanced"), phones stay on Mobile. A player can go back to the standard mode in Settings or with the .bat beside the game; a weak PC starts on standard. Only soft contact shade and, on ultra, bounced light are used: volumetric fog and soft sun looked worse in pictures and were left out | Owner, 2026-12-22: "yes, switch Windows to the advanced graphics mode"; closes Q6 |
+| F38 | Stay on Godot. A move means building the game again (code, tools, 700+ tests, co-op), and what looked wrong was models and materials, which any engine would show the same | Owner asked, 2026-12-22, and left the decision to Claude |
+| F39 | Rojan's player carries seven guns and swaps freely. No looting or buying of guns. The five new ones are modelled for this game in code (`tools/gun_models`), generic types with no maker's name. The host keeps a magazine per gun per player | Owner, 2026-12-22: "add more weapons and pistols ... real weapons"; full decision given |
+| F40 | Trees keep their places and species (F15) but get new shapes: branches and small leaves, a light mesh for the woods and a full one near the player | Owner, 2026-12-22: "the graphic is correct but not the environment"; full decision given |
 
 ## Questions for the owner
 
@@ -54,7 +58,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | Q3 | Future of the mythology mode: keep as its own mode, convert, or retire? | Keep; change nothing in it |
 | Q4 | One product name (AFTERBELL / null-mythology / NULL-METHOLOGY)? | Use NULL-METHOLOGY in new framework docs; leave the code's name alone |
 | Q5 | iOS: dropped for good? | Android + Windows only |
-| Q6 | Forward+ renderer on Windows? (`docs/ROJAN_SLICE.md` §4) | Stay on Mobile everywhere |
+| Q6 | ~~Forward+ renderer on Windows?~~ | Decided: yes, F37 |
 | Q7 | Fix the multiplayer trust gaps (TD1–TD3) before more Rojan content? | Recommend yes; see `AUDIT_REPORT.md` §8 |
 | Q8 | May a CI workflow be added at the repo root (`.github/workflows`)? | No CI |
 
