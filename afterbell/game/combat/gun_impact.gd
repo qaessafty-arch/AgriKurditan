@@ -8,14 +8,14 @@ extends RefCounted
 
 const FAR := 90.0
 const HEARD := 40.0
-const CHIPS := 6
+const CHIPS := 9
 const LIFE := 0.42
 const KINDS := {
-	"soil": {"puff": Color(0.5, 0.41, 0.3), "chip": Color(0.33, 0.26, 0.19), "rise": 1.0, "sound": &"impact_soil"},
+	"soil": {"puff": Color(0.76, 0.67, 0.53), "chip": Color(0.33, 0.26, 0.19), "rise": 1.0, "sound": &"impact_soil"},
 	"snow": {"puff": Color(0.9, 0.92, 0.95), "chip": Color(0.88, 0.9, 0.93), "rise": 0.9, "sound": &"impact_soil"},
-	"stone": {"puff": Color(0.68, 0.65, 0.6), "chip": Color(0.5, 0.48, 0.45), "rise": 0.55, "sound": &"impact_stone"},
-	"wood": {"puff": Color(0.55, 0.44, 0.32), "chip": Color(0.62, 0.47, 0.3), "rise": 0.45, "sound": &"impact_wood"},
-	"body": {"puff": Color(0.32, 0.12, 0.1), "chip": Color(), "rise": 0.3, "sound": &"impact_body"},
+	"stone": {"puff": Color(0.82, 0.8, 0.76), "chip": Color(0.5, 0.48, 0.45), "rise": 0.55, "sound": &"impact_stone"},
+	"wood": {"puff": Color(0.7, 0.57, 0.41), "chip": Color(0.62, 0.47, 0.3), "rise": 0.45, "sound": &"impact_wood"},
+	"body": {"puff": Color(0.3, 0.07, 0.06), "chip": Color(), "rise": 0.3, "sound": &"impact_body"},
 }
 
 static var _chips: ArrayMesh
@@ -63,17 +63,17 @@ static func _puff(parent: Node, at: Vector3, out: Vector3, k: Dictionary) -> voi
 		GunFx._puff = QuadMesh.new()
 		GunFx._puff.size = Vector2.ONE
 	var mi := GunFx._place(parent, GunFx._puff)
-	var m := GunFx._flat(Color(k.puff as Color, 0.75))
+	var m := GunFx._flat(Color(k.puff as Color, 1.0))
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	m.billboard_keep_scale = true
 	m.albedo_texture = VFX.soft_dot()
 	mi.material_override = m
 	mi.global_position = at + out * 0.08
-	mi.scale = Vector3.ONE * 0.18
+	mi.scale = Vector3.ONE * 0.3
 	var rise: float = k.rise
 	var tw := mi.create_tween()
-	tw.tween_property(mi, "scale", Vector3.ONE * (0.5 + 0.7 * rise), LIFE).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(mi, "scale", Vector3.ONE * (0.7 + 0.9 * rise), LIFE).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.parallel().tween_property(mi, "global_position", at + out * (0.25 + 0.45 * rise), LIFE).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(m, "albedo_color:a", 0.0, LIFE)
 	tw.tween_callback(mi.queue_free)
@@ -106,5 +106,5 @@ static func _chip_mesh() -> ArrayMesh:
 		var a := TAU * i / CHIPS + rng.randf_range(-0.4, 0.4)
 		var c := Vector3(cos(a) * rng.randf_range(0.1, 0.35), rng.randf_range(0.25, 0.75), sin(a) * rng.randf_range(0.1, 0.35))
 		for j in 3:
-			st.add_vertex(c + Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 0.028)
+			st.add_vertex(c + Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 0.055)
 	return st.commit()
