@@ -515,3 +515,15 @@ the 500k budget, as it was. High on a computer: 1.9M to 2.3M in the woods
 
 Frame rate on a phone and on a Windows PC, and what Forward+ costs a real
 graphics card: NOT RUN.
+
+Other settings, same cameras (wood's edge, then hamlet):
+
+| Setting | Draws before | after | Triangles before | after |
+|---|---|---|---|---|
+| Phone at low | 114, 219 | 130, 221 | 344k, 415k | 391k, 455k |
+| Windows, Forward+, high | not measured | 721, 864 | not measured | 1,938k, 2,035k |
+
+Low costs 10 to 14% more triangles than before, inside the budget. Forward+
+counts more draw calls than Mobile at high (413, 483) for the same picture; the
+budget is 1,500. Opening Rojan, two runs each in turn: before 29.8 and 25.9 s,
+after 25.8 and 24.4 s in the container, so no slower.
