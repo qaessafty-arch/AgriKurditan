@@ -230,6 +230,17 @@ func quality_value(low: Variant, medium: Variant, high: Variant, ultra: Variant 
 	return medium
 
 
+## On a phone or tablet. Tests and tools set it to see what a phone gets.
+var as_phone := OS.has_feature("mobile")
+
+
+## `phone` on a phone at medium, `otherwise` everywhere else: a phone's
+## medium draws less than a computer's (performance.md: 300 draws, 500k
+## triangles). Low is lean already, high is for phones that can take it.
+func phone_value(phone: Variant, otherwise: Variant) -> Variant:
+	return phone if as_phone and str(get_value("graphics/quality")) == "medium" else otherwise
+
+
 ## True at `level` or a richer preset (low < medium < high < ultra).
 func quality_at_least(level: String) -> bool:
 	var order := ["low", "medium", "high", "ultra"]

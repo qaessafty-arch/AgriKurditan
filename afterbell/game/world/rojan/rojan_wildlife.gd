@@ -37,6 +37,10 @@ const EAGLE_COLORS := {"Wings": Color(0.27, 0.16, 0.1), "Head": Color(0.94, 0.93
 
 ## The eagle model (also loaded in the background, S7).
 const EAGLE := "res://assets/creatures/Eagle.fbx"
+## What can be shared at a hamlet's fire, biggest first. Deer only: whether
+## hare may be offered everywhere is a question for the culture review.
+const SHARED_FIRST := ["stag", "doe"]
+
 var terrain: RojanTerrain
 var focus: Node3D
 var animals: Array[RojanAnimal] = []
@@ -227,6 +231,25 @@ func hand_in() -> int:
 	carried.clear()
 	tally_changed.emit()
 	return n
+
+
+## The game a hunter would share first: the biggest carried, or "".
+func next_share() -> String:
+	for k: String in SHARED_FIRST:
+		if int(carried.get(k, 0)) > 0:
+			return k
+	return ""
+
+
+## Gives one head away; false when there is none.
+func share(species: String) -> bool:
+	if int(carried.get(species, 0)) < 1:
+		return false
+	carried[species] = int(carried[species]) - 1
+	if carried[species] == 0:
+		carried.erase(species)
+	tally_changed.emit()
+	return true
 
 
 func _on_taken(a: RojanAnimal, _by: Node3D) -> void:

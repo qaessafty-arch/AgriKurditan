@@ -96,10 +96,10 @@ func setup(t: RojanTerrain) -> RojanGrass:
 		# the low preset, on any device
 		_radius = 18.0
 		_density = 0.4
-	elif OS.has_feature("mobile"):
+	elif Settings.as_phone:
 		# phones: fewer clumps over a shorter reach
 		_radius = 22.0
-		_density = 0.55
+		_density = 0.45
 	else:
 		# computers: thicker turf from high up
 		_density = Settings.quality_value(1.0, 1.0, 1.5, 1.9)

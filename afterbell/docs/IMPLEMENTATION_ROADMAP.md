@@ -9,13 +9,13 @@ TESTED when automated tests pass.
 | 0 | Audit (`PROJECT_AUDIT.md` and the other docs listed there) | none | DONE (owner: "do everything by yourself") |
 | 1 | Stabilisation (below) | approval | TESTED (see `TEST_REPORT.md`) |
 | 2 | Character and movement: crouch, vault, ragdolls (the paused Stage 6); male body, customisation slots and crawl wait for assets | 1; body assets | TESTED for crouch, vault and ragdolls (below); the rest BLOCKED on assets |
-| 3 | First detailed region (proposed: Old Settlements) | 1, 2; the identity decision; Kurdish architecture assets | not started |
+| 3 | First detailed region (proposed: Old Settlements) | 1, 2; the identity decision; Kurdish architecture assets | TESTED as Rojan (the Old Village, mission, land); not played by a person, culture not reviewed |
 | 4 | Gameplay: equipment generalisation, firearms if approved, factions, missions | 3 | TESTED for equipment records, the sidearm, factions and quest standing (below); Rojan's own factions and missions wait on Phase 3; the sidearm is found in Ash |
 | 5 | World simulation: heavy rain, storm, wind; regional wildlife | 3 (done first: the weather needs no region) | TESTED for storms and wind (below); regional wildlife BLOCKED on assets |
 | 6 | Vehicles and progression | 4 | TESTED for a single-player car and power mastery (below); a car is parked in Ash; co-op vehicles wait on the host owning them |
 | 7 | Multiplayer hardening: host-validated movement, shared missions, relay (needs a server) | 4 | TESTED for host-checked movement (below); shared missions wait on Phase 4's missions; relay BLOCKED (needs a server) |
-| 8 | More regions on the same architecture | 3 to 7 | not started |
-| 9 | Polish, device profiling, release preparation | all | not started |
+| 8 | More regions on the same architecture | 3 to 7 | in progress: eight hamlets, each after one part of Kurdistan, on Rojan's map, TESTED (`CULTURE_SOURCES.md`); separate maps not started |
+| 9 | Polish, device profiling, release preparation | all | in progress: polish and packages made in the cloud; device profiling, signing with the owner's key and publishing NOT RUN (owner's steps) |
 
 ## Phase 1: stabilisation
 

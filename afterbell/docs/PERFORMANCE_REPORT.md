@@ -415,3 +415,39 @@ Android medium budget; phones draw less grass than measured here.
 
 Holding a rifle costs about 11 microseconds a soldier a frame on this machine.
 Frame times on a phone: NOT RUN.
+
+## Medium on a phone (2026-12-22)
+
+Mobile renderer, software Vulkan in the cloud container, clear, 11:00, fixed
+cameras at eye level, `Settings.as_phone` set by hand. Draw calls / triangles.
+**These are counts, not frame times; no phone was used.** The first column was
+taken at 640 x 360, the last at 1600 x 720, a phone's wide shape, which shows
+more to each side and so costs more.
+
+| View | Medium before (and on a computer now) | Medium on a phone now |
+|---|---|---|
+| village square | 465 / 1.21M | 220 / 0.38M |
+| fields | 364 / 1.11M | 189 / 0.40M |
+| elder's square | 399 / 0.90M | 286 / 0.46M |
+| ford | 371 / 0.75M | 231 / 0.29M |
+| base (start) | not measured | 221 / 0.49M |
+| North Hamlet | new | 180 / 0.29M |
+| Mill Hamlet | new | 263 / 0.36M |
+| Pasture Hamlet | new | **303** / 0.42M |
+
+Budget: 300 / 0.50M. Seven of eight are inside it; Pasture Hamlet is 3 draws
+over.
+
+Top cost found: near props at full scan detail (3-5k triangles a pot). Their
+baked detail levels carry an error of 12, 24 and 48 metres, so the engine never
+switches to them, on any preset. A phone at medium now builds from the quarter
+level. Mending the scale in the baker would help every preset, but changes how
+a computer looks: not done, for the owner to decide.
+
+What a phone at medium loses: shadows of small props and of hillsides, shadows
+past 40 m, some grass, shrubs and loose stones, rocks past 245 m, small props
+past 80 m, full-detail trees in villages past 80 m, and people's finest detail
+sooner. Seen on a phone: NOT RUN.
+
+For every preset: small parts of a car and rugs indoors are no longer drawn
+from far away.

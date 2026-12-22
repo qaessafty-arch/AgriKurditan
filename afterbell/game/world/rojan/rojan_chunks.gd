@@ -217,7 +217,7 @@ func _apply(k: Vector2i, step: float, res: Array) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, res[0])
 	(c.mesh as MeshInstance3D).mesh = mesh
-	(c.mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if step <= 8.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	(c.mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if step <= 8.0 and not Settings.phone_value(true, false) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	c.step = step
 	c.heights = res[1]   # empty unless near
 	chunk_ready.emit(k, step)

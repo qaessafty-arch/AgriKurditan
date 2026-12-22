@@ -1,0 +1,77 @@
+# Culture sources: the communities of Rojan
+
+Rojan is invented. Its civilian places draw on all four parts of Kurdistan,
+and **each place keeps one tradition**: its houses, trees, rugs, clothes and
+speech come from one part, never a mixture (owner, 2026-12-22).
+
+**Status: not reviewed.** Written by an AI. Nobody who knows these places has
+checked it. Do not describe the game as culturally accurate until someone has.
+
+**How the sources were read:** on 2026-12-22 through a search service that
+returned excerpts. The pages themselves could not be opened from the build
+machine (its network does not allow those sites), so every "sourced" line
+below rests on an excerpt and should be checked against the page.
+
+## Rules
+
+1. One place, one tradition. A new place names its part of Kurdistan and what
+   it is modelled on, in `game/world/rojan/rojan_regions.gd`.
+2. No clothing set is used in two parts.
+3. No real town, unit, party, flag or event is shown. "After Akre" says what
+   a place learned from; it is not Akre.
+4. What has a source is listed under "Sourced". Everything else is "Filled
+   in", and stays there until a reviewer or a source moves it.
+5. Missing knowledge is left out, not invented: a host whose speech has no
+   sourced greeting greets in English.
+6. Kurdish words need a fluent speaker of that variety before release.
+
+## The places
+
+| Place in the game | Part | Modelled on | Sourced | Filled in |
+|---|---|---|---|---|
+| The Old Village | Southern | mountain villages round Soran | nothing new; built before this page | all of it |
+| West Terrace Hamlet | Southern | Badinan hill towns such as Akre | terraced layout on steep ground, local stone [1]; red and white check scarf [2] | colours of the suits, roof wall, upper rooms |
+| Mill Hamlet | Southern | courtyard houses of the Erbil plain | houses facing an inner yard, mud brick and timber, mostly two floors [1] | one floor instead of two, wall height, dress |
+| Spring Hamlet | Northern | tall stone houses of Hakkari (Cukurca) | two to four floors, local stone, flat roofs of timber joists under earth [3] | the upper floor is one room; its size |
+| North Hamlet | Northern | black basalt courtyards of Amed | black basalt, courtyards [4] | the vaulted open room (eyvan) and the fountain are not built |
+| South Hamlet | Eastern | thick-walled villages of Mukriyan | compact plans, small windows, heavy walls, flat roofs [5] | pale render, window size |
+| Lodge Hamlet | Eastern | dry-stone villages of Hawraman | dry-stone building, terraced villages and fields on steep ground [6] | the ground here is not steep enough to step the houses |
+| Pasture Hamlet | Western | olive country of Afrin | olives [7] | the houses: no source on Afrin's houses was found |
+| Riverside Hamlet | Western | mud-brick villages of the plain round Kobani | mud brick, flat roofs on poplar beams in northern Syria [8] | that Kobani's villages match; domed houses are left out, as the source places them round Aleppo and Raqqa |
+
+## Dress
+
+| Set | Sourced | Filled in |
+|---|---|---|
+| `villager_badinan` | red and white check [2] | everything else |
+| `villager_north` | full trousers close at the lower leg, neck scarf, waistcoat [9] | colours; the woven suit (sal u sapik) is plain here, its weave is not drawn |
+| `villager_east` | shirt, waistcoat, wide trousers close at the ankle [10]; women's low round hat wound with a scarf [10]; a felt waistcoat in Hawraman [11] | colours; the long pointed sleeve ends (sorani) are missing |
+| `villager_west` | women's kofi in the villages round Kobani [12] | the men's dress: no source found |
+
+**Known to be wrong:** women wear long dresses in every one of these places.
+The project has no such model, so the women wear a coat, sash and wide
+trousers. This needs a real asset.
+
+## Words
+
+| Word | Used by | Source |
+|---|---|---|
+| Bi xêr hatî | hosts of the Kurmanji places | two language sites, by excerpt [13] |
+| Bexêr bêyt | hosts of the Sorani places | two language sites, by excerpt [13] |
+| none | the Hawraman host greets in English | no source found |
+
+## Sources
+
+1. Study comparing Erbil and Akre houses, https://pp.bme.hu/ar/article/download/13338/8374 ; Erbil citadel houses, https://mei.edu/publications/portal-past-restoration-erbils-architectural-heritage
+2. https://www.heartofkurdistan.org/newroz/ (an informal guide)
+3. Study of twenty stone houses in Cukurca, https://gcris.yyu.edu.tr/items/a16e83a3-1c78-45c1-997e-a71d32518c0e
+4. https://kureansiklopedi.com/en/detay/diyarbakir-architecture-9b7f2 ; https://www.lonelyplanet.com/points-of-interest/diyarbakir-houses/1248909
+5. Study of 70 buildings in nine villages of Mahabad County, Journal of Rural Research 15 (4), 2024, https://jrur.ut.ac.ir/article_100231_eb60ed9e558ba6e04c1f09c70f546c23.pdf
+6. UNESCO, Cultural Landscape of Hawraman/Uramanat, https://whc.unesco.org/en/list/1647
+7. https://www.rudaw.net/english/middleeast/syria/05042025 ; https://syriadirect.org/with-olive-harvest-underway-obstacles-remain-for-afrin-residents/
+8. University of Florence, Earthen Domes and Habitats, https://flore.unifi.it/bitstream/2158/594998/1/Glossary%20of%20earthen%20architectural%20terms%20in%20Syria.pdf
+9. https://www.hevseltimes.org/post/attire-and-identity-the-cultural-significance-of-kurdish-clothing-1
+10. Encyclopaedia Iranica, Clothing xvi and xxi, https://www.iranicaonline.org/articles/clothing-xvi/ , https://www.iranicaonline.org/articles/clothing-xxi/
+11. https://en.wikipedia.org/wiki/Kurdish_traditional_clothing (weak; to be replaced)
+12. https://kurdshop.net/en/culture/2927 (an informal page)
+13. https://learn-a-new-language.eu/en/learn-kurdish/kurdish-phrases/ , https://learn-a-new-language.eu/en/learn-kurdish/sorani-phrases/

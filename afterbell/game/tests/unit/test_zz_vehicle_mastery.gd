@@ -144,3 +144,16 @@ func test_the_driver_sits_inside_under_the_roof() -> void:
 	assert_true(fold != null and fold.active and fold.has_wings(), "the wings are tucked in")
 	p.exit_vehicle()
 	assert_false(fold.active, "and spread again outside")
+
+
+## 33 draws for a parked car across the valley (found while measuring a
+## phone's medium): small parts are left out from afar, the body is not.
+func test_a_far_car_is_not_drawn_part_by_part() -> void:
+	var car := Car.make()
+	add_child(car)
+	var far := 0
+	for m: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+		if m.visibility_range_end <= 0.0:
+			far += 1
+	assert_true(far >= 1 and far <= 14, "%d parts are seen from afar" % far)
+	car.queue_free()

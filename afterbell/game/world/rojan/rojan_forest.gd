@@ -45,6 +45,7 @@ const TINT := {
 	"maple": Color(1.05, 1.05, 0.9, 1.0),
 	"sapling": Color(1.25, 1.2, 0.85, 0.1),
 	"bush": Color(0.9, 0.95, 0.85, 0.3),
+	"olive": Color(1.12, 1.2, 1.5, 0.0),     # grey-green; planted only, never wild
 }
 
 
@@ -360,6 +361,18 @@ static func tree_mesh(kind: String, v: int) -> ArrayMesh:
 				RojanTrees._limb(trunk, fork, tip, r * 0.6, r * 0.25)
 				RojanTrees._clump(crown, tip + Vector3(0, 0.4, 0), rng.randf_range(1.6, 2.0), rng, 1.0, col)
 			RojanTrees._clump(crown, fork + Vector3(0, 3.0, 0), 2.0, rng, 1.0, col)
+		"olive":
+			# a short thick trunk that forks low, a wide loose grey crown
+			var h := rng.randf_range(1.0, 1.3)
+			var r := rng.randf_range(0.24, 0.3)
+			RojanTrees._trunk(trunk, Vector3(0.1, h, 0), r, r * 0.8)
+			var fork := Vector3(0.1, h, 0)
+			for i in 3:
+				var a := TAU * i / 3.0 + rng.randf_range(-0.4, 0.4)
+				var tip := fork + Vector3(cos(a) * 1.3, rng.randf_range(1.0, 1.5), sin(a) * 1.3)
+				RojanTrees._limb(trunk, fork, tip, r * 0.55, r * 0.2)
+				RojanTrees._clump(crown, tip + Vector3(0, 0.3, 0), rng.randf_range(1.2, 1.5), rng, 0.85, col)
+			RojanTrees._clump(crown, fork + Vector3(0, 2.0, 0), 1.4, rng, 0.85, col)
 		"sapling":
 			# a young tree: a thin stem and two small clumps
 			var h := rng.randf_range(2.2, 3.4)
@@ -441,9 +454,9 @@ static func far_batch(per: Dictionary, reach: float) -> MultiMeshInstance3D:
 ## lifted to where the crown starts.
 static func far_fit(kind: String) -> Transform3D:
 	var size := {"oak": Vector2(4.6, 3.4), "walnut": Vector2(5.4, 4.0), "maple": Vector2(4.0, 3.6),
-			"pear": Vector2(2.0, 3.4), "sapling": Vector2(1.2, 1.6), "bush": Vector2(1.2, 1.0),
+			"pear": Vector2(2.0, 3.4), "sapling": Vector2(1.2, 1.6), "bush": Vector2(1.2, 1.0), "olive": Vector2(2.6, 1.8),
 			"poplar": Vector2(1.8, 7.0)}
-	var low := {"oak": 2.2, "walnut": 4.4, "maple": 2.6, "pear": 1.6, "sapling": 1.6, "bush": 0.0, "poplar": 3.0}
+	var low := {"oak": 2.2, "walnut": 4.4, "maple": 2.6, "pear": 1.6, "sapling": 1.6, "bush": 0.0, "olive": 1.1, "poplar": 3.0}
 	var s: Vector2 = size.get(kind, Vector2(4.0, 3.4))
 	return Transform3D(Basis.from_scale(Vector3(s.x, s.y, s.x)), Vector3(0, low.get(kind, 2.0), 0))
 

@@ -26,6 +26,7 @@ var lanes := PackedFloat32Array()   ## the lanes' angles
 var edge := 0.0                     ## how far out the houses reach
 var plots: Array = []               ## [centre, radius] of orchards and gardens
 var _planted := {}                  ## tree kind -> [Array of Transform3D]
+var style := {}             ## the community's way of building (RojanRegions)
 
 
 func _init(settlements: RojanSettlements, centre: Vector2, square_radius: float) -> void:
@@ -83,6 +84,9 @@ func houses(count: int, wide: Vector2, deep: Vector2, high: Vector2, life: float
 			var mid := a + half
 			var p := at + Vector2.from_angle(mid) * (r + rng.randf_range(-0.8, 0.8))
 			var plan := RojanSettlements.plan_for(p, d)
+			if style.has("yards"):
+				# a community builds with yards or without them
+				plan = "yard" if style.yards and ring > 0 else ("hall" if plan == "yard" else plan)
 			if plan == "yard":
 				if ring == 0:
 					plan = "hall"        # a yard would stand in the square
@@ -98,8 +102,8 @@ func houses(count: int, wide: Vector2, deep: Vector2, high: Vector2, life: float
 			if not _stands(p, maxf(w, d) * 0.6):
 				continue
 			var face := RojanSettlements._face(p, at) + rng.randf_range(-0.07, 0.07)
-			var kind := "stone" if rng.randf() < 0.6 else "plaster"
-			var hs := s.house(kind, p, face, w, d, rng.randf_range(high.x, high.y), plan)
+			var kind := "stone" if rng.randf() < float(style.get("stone", 0.6)) else "plaster"
+			var hs := s.house(kind, p, face, w, d, rng.randf_range(high.x, high.y), plan, style)
 			if rng.randf() < life:
 				s._house_life(hs, w, d)
 			edge = maxf(edge, r + d * 0.5)
@@ -209,11 +213,12 @@ func _plot(c: Vector2, a: float, garden: bool, walls: RojanHouse._Builder, solid
 				if rng.randf() < 0.9:
 					_tree("bush", p, rng.randf_range(0.34, 0.5))
 	else:
+		var fruit := str(style.get("fruit", "pear"))
 		for row in 3:
 			for k in 4:
 				var p := c + out * (row * 4.6 - 4.6) + side * (k * 4.5 - 6.75) + Vector2(rng.randf_range(-0.5, 0.5), rng.randf_range(-0.5, 0.5))
 				if rng.randf() < 0.92:
-					_tree("pear", p, rng.randf_range(0.5, 0.72))
+					_tree(fruit, p, rng.randf_range(0.5, 0.72) * (0.62 if fruit == "walnut" else 1.0))
 
 
 ## A dry-stone wall from a to b, in short lengths that follow the ground.
@@ -256,6 +261,7 @@ func _dress(walls: RojanHouse._Builder, solids: Array, name: String) -> void:
 			var own := body.create_shape_owner(body)
 			body.shape_owner_add_shape(own, shape)
 			body.shape_owner_set_transform(own, Transform3D(Basis(Vector3.UP, spec[2]), spec[0]))
+	var trees_near: float = Settings.phone_value(80.0, TREES_NEAR)
 	for kind: String in _planted:
 		var list: Array = _planted[kind][0]
 		var mm := MultiMesh.new()
@@ -272,14 +278,14 @@ func _dress(walls: RojanHouse._Builder, solids: Array, name: String) -> void:
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "Planted_%s" % kind
 		mi.multimesh = mm
-		mi.visibility_range_end = TREES_NEAR
+		mi.visibility_range_end = trees_near
 		if kind == "bush":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(mi)
 	var far := RojanForest.far_batch(_planted, TREES_FAR)
 	if far:
 		far.name = "Planted_far"
-		far.visibility_range_begin = TREES_NEAR
+		far.visibility_range_begin = trees_near
 		node.add_child(far)
 	node.set_meta("trees", _planted)
 	node.set_meta("plots", plots)

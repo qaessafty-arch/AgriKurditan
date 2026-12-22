@@ -8,6 +8,7 @@ extends RefCounted
 
 ## Metres from a patch's centre at which it turns light (low .. ultra).
 const SWITCH := [75.0, 115.0, 180.0, 260.0]
+const SWITCH_PHONE := 34.0             ## a phone at medium
 const PATCH := 48.0                   ## props: one merged mesh per this many metres
 
 static var _meshes := {}              # path -> Mesh or null
@@ -26,6 +27,10 @@ static func material() -> StandardMaterial3D:
 
 
 static func switch_distance() -> float:
+	return Settings.phone_value(SWITCH_PHONE, _switch_for_preset())
+
+
+static func _switch_for_preset() -> float:
 	return Settings.quality_value(SWITCH[0], SWITCH[1], SWITCH[2], SWITCH[3])
 
 
@@ -87,14 +92,53 @@ static func _greyed_lite(m: Mesh) -> Mesh:
 
 ## The light copy of a baked mesh, or null when it has none.
 static func of(mesh: Mesh) -> Mesh:
-	if mesh == null or mesh.resource_path == "":
+	if mesh == null or (mesh.resource_path == "" and not mesh.has_meta("baked")):
 		return null
-	var path := mesh.resource_path.trim_suffix(".res") + "_lite.res"
+	var path := str(mesh.get_meta("baked", mesh.resource_path)).trim_suffix(".res") + "_lite.res"
 	if not _meshes.has(path):
 		_meshes[path] = load(path) if ResourceLoader.exists(path) else null
 		if _meshes[path] and is_desert(path):
 			_meshes[path] = _greyed_lite(_meshes[path])
 	return _meshes[path]
+
+
+## The scan drawn from its own quarter-detail level, for a phone at medium.
+## The engine never picks these levels itself: the baked files write their
+## error as 12, 24, 48 metres, so they would only show kilometres away.
+## A light scan (under HEAVY triangles) is returned as it is.
+const HEAVY := 2000
+const QUARTER := 0.32
+
+static func quarter(mesh: Mesh) -> Mesh:
+	if mesh == null or mesh.resource_path == "" or not mesh is ArrayMesh:
+		return mesh
+	var data: Array[Dictionary] = []
+	var tris := 0
+	for s in mesh.get_surface_count():
+		data.append(RenderingServer.mesh_get_surface(mesh.get_rid(), s))
+		tris += int(data[s].get("index_count", 0)) / 3
+	if tris < HEAVY:
+		return mesh
+	var out := ArrayMesh.new()
+	for s in data.size():
+		var a := mesh.surface_get_arrays(s)
+		var full: int = data[s].index_count
+		var wide := int(data[s].vertex_count) > 65535
+		for lod: Dictionary in data[s].get("lods", []):
+			var raw: PackedByteArray = lod.index_data
+			var count := raw.size() / (4 if wide else 2)
+			if count > full * QUARTER:
+				continue
+			var idx := PackedInt32Array()
+			idx.resize(count)
+			for i in count:
+				idx[i] = raw.decode_u32(i * 4) if wide else raw.decode_u16(i * 2)
+			a[Mesh.ARRAY_INDEX] = idx
+			break
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.surface_set_material(s, mesh.surface_get_material(s))
+	out.set_meta("baked", mesh.resource_path)
+	return out
 
 
 ## One mesh of many: `items` are [light mesh, transform].

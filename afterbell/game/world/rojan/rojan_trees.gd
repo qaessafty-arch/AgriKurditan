@@ -76,7 +76,7 @@ func setup(t: RojanTerrain) -> RojanTrees:
 	density = Settings.quality_value(0.45, 0.7, 1.0, 1.25)
 	variants = int(Settings.quality_value(1, 2, VARIANTS, VARIANTS))
 	reach = Settings.quality_value(440.0, 540.0, RADIUS, RADIUS)
-	forest_full = Settings.quality_value(150.0, 220.0, 320.0, 420.0)
+	forest_full = Settings.phone_value(115.0, Settings.quality_value(150.0, 220.0, 320.0, 420.0))
 	forest_variants = int(Settings.quality_value(1, 1, 2, VARIANTS))
 	far_reach = far_reach_for_preset()
 	_noise.seed = t.seed + 11
@@ -125,7 +125,7 @@ static func fits(kind: String, slope: float, height: float, river: float, wood: 
 
 ## One tree's mesh: two surfaces, bark then leaves. `v` picks a variant.
 static func tree_mesh(kind: String, v: int) -> ArrayMesh:
-	if kind in RojanForest.KINDS:
+	if kind in RojanForest.KINDS or kind == "olive":
 		return RojanForest.tree_mesh(kind, v)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([kind, v])
@@ -201,7 +201,7 @@ static func _limb(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float,
 ## it upward (poplars).
 static func _clump(st: SurfaceTool, c: Vector3, r: float, rng: RandomNumberGenerator, tall := 1.0, col := Color(1, 1, 1, 0)) -> void:
 	# phones on low: fewer, larger cards for about the same cover
-	var lean := not Settings.quality_at_least("medium")
+	var lean: bool = Settings.phone_value(true, not Settings.quality_at_least("medium"))
 	var cards := 8 if lean else 14
 	for i in cards:
 		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.6, 1), rng.randf_range(-1, 1)).normalized()
@@ -410,7 +410,7 @@ func _apply(c: Vector2i, mode: String, data: Dictionary) -> void:
 			mi.visibility_range_end = reach + 80.0
 			# the stand's trees cast shadows only near by (a closed stand
 			# doubles its cost in the shadow pass); bushes never do
-			var shade := near or (_cell_distance(c, _last) < 260.0 and kind in ["oak", "poplar"] and not RojanForest.touches(origin, CELL))
+			var shade := near or (_cell_distance(c, _last) < float(Settings.phone_value(0.0, 260.0)) and kind in ["oak", "poplar"] and not RojanForest.touches(origin, CELL))
 			if kind == "bush":
 				shade = false
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -1,4 +1,4 @@
-# Culture review: Rojan's first mission
+# Culture review: Rojan's first mission and its communities
 
 **Status: waiting for a reviewer.** Written by an AI in English; nobody who
 knows Kurdish life has checked it. Every line the mission shows is below.
@@ -117,6 +117,35 @@ with a vest.
 The mission card also shows: "The militia hold the outpost above the road, and
 nothing reaches the Old Village.", "Speak with the commander at the Valley
 Checkpoint", "Clear the Militia Outpost", "Tell the elder in the Old Village".
+
+## The hosts of the eight hamlets
+
+Each hamlet draws on one part of Kurdistan (`docs/CULTURE_SOURCES.md` says what
+has a source and what was filled in). Added 2026-12-22.
+
+9. Is each hamlet's pairing of houses, dress and speech right? What is wrong?
+10. Are the two words of welcome right, for a guest one does not know?
+11. What would a host in Hawraman say?
+12. Is it fitting to bring deer to a stranger's fire? May hare be offered, or
+    is that wrong for some communities? (Only deer can be shared now.)
+13. Women wear a coat and wide trousers here, for want of a model of a dress.
+    Is that acceptable for now, or better left out until there is one?
+
+| # | Hamlet | Text | Correction or comment |
+|---|---|---|---|
+| 25 | West Terrace (Badinan) | Bi xêr hatî. Sit with us. / Our fathers cut this stone out of the hill, and the hill carries the houses. The red check on my head is Badinan's. | |
+| 26 | Mill (Erbil plain) | Bexêr bêyt. Sit with us. / We build in clay, round a yard. The yard is the best room in the house: shade, and nobody's eyes. | |
+| 27 | Spring (Hakkari) | Bi xêr hatî. Sit with us. / Stone below, timber and earth above. We build up, not out. Flat ground is for the crops. | |
+| 28 | North (Amed) | Bi xêr hatî. Sit with us. / Black stone, all of it. People say it is a hard colour. In summer you will be glad of the cool behind it. | |
+| 29 | South (Mukriyan) | Bexêr bêyt. Sit with us. / Thick walls, small windows. We learned that from the winters, and the summers agreed. | |
+| 30 | Lodge (Hawraman) | Welcome. Sit with us. / No mortar in these walls, only the right stone in the right place. The fields up there are held the same way. | |
+| 31 | Pasture (Afrin) | Bi xêr hatî. Sit with us. / You see the grey trees? Olives. My family counts its years by them. | |
+| 32 | Riverside (Kobani plain) | Bi xêr hatî. Sit with us. / Earth from the field, straw, water and the sun. When a wall is tired we make it again. | |
+| 33 | every host | The hills round here are full of game. Whoever brings some to the fire is a friend of the house. | |
+| 34 | every host | You have been hunting, I see. / Share the stag (doe) with the hamlet / Keep it | |
+| 35 | every host | Then we eat together tonight, and you have a bed here whenever you need one. | |
+| 36 | every host | It is yours. Good hunting. | |
+| 37 | every host | (the welcome again) The bed is made, if you want it. / Rest until morning / Only passing | |
 
 ## Place names
 

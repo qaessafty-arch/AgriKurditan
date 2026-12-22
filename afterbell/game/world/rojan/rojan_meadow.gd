@@ -18,8 +18,8 @@ func setup_meadow(t: RojanTerrain) -> RojanMeadow:
 	name = "Meadow"
 	_cell = MEADOW_CELL
 	_clumps = MEADOW_CLUMPS
-	_radius = Settings.quality_value(45.0, 80.0, 110.0, 140.0)
-	_density = Settings.quality_value(0.5, 0.7, 1.0, 1.2)
+	_radius = Settings.phone_value(55.0, Settings.quality_value(45.0, 80.0, 110.0, 140.0))
+	_density = Settings.phone_value(0.6, Settings.quality_value(0.5, 0.7, 1.0, 1.2))
 	_mesh = clump_mesh(9, 11, 0.55, 1.15, 1.6)
 	_mat = ShaderMaterial.new()
 	var sh := Shader.new()
