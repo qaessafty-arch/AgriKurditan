@@ -1,7 +1,7 @@
 extends TestCase
 ## Rojan, S6 (docs/ROJAN_SLICE.md): life and detail. The ground underfoot
 ## is a pure rule (snow, mud, dust or hard); the outdoor sound is a pure mix
-## of birds, stream, insects and wind; in the map the player leaves prints
+## of birds, stream, insects, wind, leaves and rain; in the map the player leaves prints
 ## in snow and mud, and the sound follows where they stand.
 
 var rj: Rojan
@@ -56,7 +56,7 @@ func test_the_player_leaves_prints_and_hears_the_land() -> void:
 	await physics_frames(20)
 	assert_eq(Reactions.surface_source, rj, "the map tells the footprints what the ground is")
 	assert_true(rj.ambience != null, "the outdoor sound is there")
-	assert_eq(rj.ambience.players.size(), 4, "birds, stream, insects, wind")
+	assert_eq(rj.ambience.players.size(), 6, "birds, stream, insects, wind, leaves, rain")
 	for p: AudioStreamPlayer in rj.ambience.players.values():
 		assert_true(p.stream != null, "%s has its loop" % p.name)
 		assert_true((p.stream as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_DISABLED, "%s loops" % p.name)
@@ -95,3 +95,50 @@ func _bank_point(r: Rojan) -> Vector2:
 	var p := mid + across * 7.0
 	assert_true(r.terrain.river_distance(p) < RojanGround.BANK, "the test point is on the bank")
 	return p
+
+
+func test_rain_and_wood_are_heard() -> void:
+	var dry := RojanAmbience.mix(12.0, "spring", false, 400.0, 20, 200.0, 700.0)
+	var wet := RojanAmbience.mix(12.0, "spring", true, 400.0, 20, 200.0, 700.0)
+	assert_eq(float(dry.rain), 0.0, "no rain on a dry day")
+	assert_eq(float(wet.rain), 1.0, "rain is heard")
+	assert_eq(float(RojanAmbience.mix(12.0, "winter", true, 400.0, 20, 200.0, 700.0).rain), 0.0, "snow falls without a sound")
+	assert_true(float(wet.leaves) > float(dry.leaves) and float(dry.leaves) > 0.2, "leaves move, more in the wet")
+	assert_eq(float(RojanAmbience.mix(12.0, "spring", true, 400.0, 0, 200.0, 700.0).leaves), 0.0, "and only in a wood")
+	for id: String in RojanAmbience.PEAK:
+		var s := Sfx.stream(StringName("amb_" + id)) as AudioStreamWAV
+		assert_true(s != null and s.loop_mode == AudioStreamWAV.LOOP_FORWARD, "%s loops" % id)
+
+
+func test_villagers_shelter_from_gunfire() -> void:
+	Campaign.world.hour = 12.0
+	rj = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rj)
+	await physics_frames(5)
+	var v: Vector2 = RojanTerrain.PLACES.old_village.at
+	rj.chunks.build_all_now(rj.terrain.ground(v))
+	rj.player.teleport_to(rj.terrain.ground(v) + Vector3.UP * 0.2)
+	rj.rig.snap()
+	var folk := rj.settlements.get_node("Folk_old_village") as RojanFolk
+	assert_true(folk.doors.size() > 5, "doors to run to")
+	for i in 240:
+		await physics_frames(1)
+		if folk.people.size() == folk._count:
+			break
+	assert_true(folk.people.size() >= 4, "people about (%d)" % folk.people.size())
+	var far := rj.terrain.ground(v + Vector2(400, 0))
+	folk.heard_shot(rj.player, far, 600.0)
+	assert_eq(folk.sheltering(), 0, "a far shot frightens nobody")
+	folk.heard_shot(rj.player, rj.player.global_position, 400.0)
+	assert_eq(folk.sheltering(), folk.people.size(), "a near one everybody")
+	var out := 99
+	for i in 16:   # seconds: some have a whole lane to run
+		await physics_frames(60)
+		out = folk.people.filter(func(p: Node3D) -> bool: return p.visible and p.get_meta("shelter") != Vector2.INF).size()
+		if out == 0:
+			break
+	assert_eq(out, 0, "whoever had a door is through it")
+	folk._alarm = 0.01
+	await frames(6)
+	assert_eq(folk.sheltering(), 0, "quiet again")
+	assert_true(folk.people.all(func(p: Node3D) -> bool: return p.visible), "and they come out")

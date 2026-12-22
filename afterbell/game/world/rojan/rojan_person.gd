@@ -17,6 +17,7 @@ var animator: PlayerAnimator
 var _home_yaw := 0.0
 var _look: Node3D            ## who they are talking to
 var _check := 0.0
+var _down := 0.0             ## seconds left of keeping low
 
 
 func setup(p_id: String, at: Vector3, yaw: float, outfit: String, look: String) -> RojanPerson:
@@ -37,6 +38,7 @@ func _ready() -> void:
 	add_child(animator)
 	animator.setup(model)
 	animator.set_idle(&"Idle")
+	add_to_group(&"rojan_ears")
 	RojanHouse.light_people(model)
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
@@ -53,6 +55,13 @@ func _ready() -> void:
 	add_child(talk)
 
 
+## Shots close by: gets low until it is quiet.
+func heard_shot(_shooter: Node3D, at: Vector3, _reach: float) -> void:
+	if visible and at.distance_to(global_position) < 90.0:
+		_down = 7.0
+		animator.set_mode("crouch")
+
+
 ## Faces and gestures at `who` until told null.
 func attend(who: Node3D) -> void:
 	_look = who
@@ -67,6 +76,10 @@ func _process(delta: float) -> void:
 		visible = cam != null and cam.global_position.distance_to(global_position) < NEAR
 	if not visible:
 		return
+	if _down > 0.0:
+		_down -= delta
+		if _down <= 0.0:
+			animator.set_mode("ground")
 	var want := _home_yaw
 	if _look and is_instance_valid(_look):
 		var to := _look.global_position - global_position

@@ -7,8 +7,8 @@ extends Node
 ##   square  from the hillside through the lanes to the square
 ##   meadow  a sprint across the meadow into the big wood
 ##   moves   how soon a jump, a run and a stop answer
-##   save    what a save and reload keep (known to lose Rojan's state until
-##           it has its own save file: stage 4 of the plan)
+##   mission the first mission: talk, fight with the rifle, save half way,
+##           load, finish and report back
 ## Exits 1 when a route is not reached. Frame times are the machine's own.
 
 const ROUTE_NEAR := 5.0        ## metres from a way point that count as there
@@ -45,8 +45,8 @@ func _ready() -> void:
 			await _walk("meadow to wood", [Vector2(-1350, 350), Vector2(-1445, 365)], true)
 		"moves":
 			await _moves()
-		"save":
-			await _save()
+		"mission":
+			await _mission()
 	get_tree().quit(1 if failed else 0)
 
 
@@ -155,15 +155,142 @@ func _moves() -> void:
 	failed = failed or f >= 30
 
 
-## Reports only: Rojan does not save yet (plan, stage 4).
-func _save() -> void:
-	rj.wildlife.carried["hare"] = 2
-	rj.wildlife.hand_in()
-	var before := rj.wildlife.delivered_count()
-	Campaign.save_to_disk()
+## The whole mission as a person would: talk, fight the outpost with the
+## rifle, save half way, load, finish, report back. Only the long roads
+## between places are skipped.
+func _mission() -> void:
+	RojanSave.path = "user://playthrough_rojan.json"
+	RojanSave.remove()
 	rj.queue_free()
 	await _wait(5)
-	Campaign.load_from_disk()
+	RojanSave.on = true
 	await _open()
-	var after := rj.wildlife.delivered_count()
-	print("PLAY save: game handed in %d before, %d after a reload%s" % [before, after, "" if after == before else " (KNOWN GAP, stage 4)"])
+	await _talk("elder")
+	await _talk("commander")
+	print("PLAY mission: %s" % rj.mission.objective())
+	var c: Vector2 = RojanTerrain.PLACES.militia_outpost.at
+	await _fight(c, 3)
+	var left := rj.forces.alive("militia", "militia_outpost")
+	rj.saver.save()
+	print("PLAY car stands %.0f m from the ground it was left on" % absf(rj.car.global_position.y - rj.terrain.height(rj.car.global_position.x, rj.car.global_position.z)))
+	rj.queue_free()
+	await _wait(5)
+	RojanSave.resume = true
+	await _open()
+	var after := rj.forces.alive("militia", "militia_outpost")
+	print("PLAY saved with %d militia left, loaded with %d, %s" % [left, after, "attacking" if rj.mission.attacking() else "NOT attacking"])
+	failed = failed or after != left or not rj.mission.attacking()
+	await _fight(c, 0)
+	await _talk("elder")
+	print("PLAY mission done=%s, tries lost %d" % [rj.mission.done(), rj.mission.tries])
+	failed = failed or not rj.mission.done()
+	RojanSave.remove()
+
+
+func _go(at: Vector2) -> void:
+	var g := rj.terrain.ground(at)
+	rj.chunks.build_all_now(g)
+	rj.scatter.build_all_now(g)
+	rj.player.teleport_to(g + Vector3.UP * 0.2)
+	rj.rig.snap()
+
+
+## Walks the last metres up to `id` and presses the action button.
+func _talk(id: String) -> void:
+	var p: RojanPerson = rj.mission.people[id]
+	var at := Vector2(p.position.x, p.position.z)
+	var front := Vector2(sin(p._home_yaw), cos(p._home_yaw))
+	_go(at + front * 9.0)
+	await _wait(40)
+	rj.rig.yaw = atan2(front.x, front.y)
+	Input.action_press(InputActions.MOVE_FORWARD)
+	for i in 300:
+		await get_tree().process_frame
+		if _here().distance_to(at) < 1.6:
+			break
+	Input.action_release(InputActions.MOVE_FORWARD)
+	await _wait(10)
+	var ok := rj.player.interaction.interact()
+	await _read()
+	print("PLAY talked to the %s: %s" % [id, ok])
+	failed = failed or not ok
+
+
+func _read() -> void:
+	var box := rj.hud.dialogue
+	for i in 400:
+		if not box.is_open():
+			break
+		box._cooldown = 0.0
+		if box.has_choices():
+			box.pick(0)
+		else:
+			box.advance()
+		await get_tree().process_frame
+
+
+## Fights the outpost with the rifle's own scope, spread, reload and the
+## player's own health, until `leave` of the squad are left: shoots from the
+## southern edge, goes below the western bank when hurt, and comes back when
+## whole, as a careful player would. Where it falls, it tries again.
+func _fight(c: Vector2, leave: int) -> void:
+	var post := c + Vector2(0, 90)
+	var cover := c + Vector2(-60, 5)
+	var p := rj.player
+	var gun := p.firearm
+	var t := 0
+	var fired := gun.shots
+	var lost := rj.mission.tries
+	var hiding := false
+	_go(post)
+	while rj.forces.alive("militia", "militia_outpost") > leave and t < 60 * 240:
+		await get_tree().physics_frame
+		t += 1
+		if rj.hud.dialogue.is_open():
+			await _read()
+			await _wait(4)
+			_go(post)
+			continue
+		if rj.is_down():
+			continue
+		if hiding:
+			if p.stats.health >= p.stats.max_health - 1.0:
+				hiding = false
+				_go(post)
+			continue
+		if p.stats.health < 45.0:
+			hiding = true
+			_go(cover)
+			continue
+		if p.velocity.length() < 0.2:
+			p.set_crouch(true)
+		if _here().distance_to(post) > 25.0:
+			_go(post)
+		var best: RojanSoldier = null
+		var near := INF
+		for s in rj.forces.soldiers:
+			if not is_instance_valid(s) or not s.is_alive() or s.place != "militia_outpost":
+				continue
+			var d := s.global_position.distance_to(p.global_position)
+			var eye := p.global_position + Vector3.UP * 1.5
+			if d < near and RojanSoldier.clear_terrain(eye, s.aim_point()) \
+					and gun._wall_distance(eye, (s.aim_point() - eye).normalized(), d) >= d - 1.0:
+				best = s
+				near = d
+		if best == null:
+			if t % 120 == 0:   # nobody in view from here: walk the edge
+				post = c + Vector2.from_angle(lerpf(0.9, 2.0, fposmod(t / 600.0, 1.0))) * 90.0
+				_go(post)
+			continue
+		gun.set_scoped(true)
+		var cam := get_viewport().get_camera_3d()
+		var to := best.aim_point() - cam.global_position
+		rj.rig.yaw = atan2(-to.x, -to.z)
+		rj.rig.pitch = rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length()))
+		if gun.gun.can_fire() and (-cam.global_basis.z).angle_to(to) < 0.006:
+			gun.shoot()
+	gun.set_scoped(false)
+	p.set_crouch(false)
+	print("PLAY fight: %d left after %.0f s, %d rounds, health %.0f, fell %d times" % [rj.forces.alive("militia", "militia_outpost"),
+		t / 60.0, gun.shots - fired, p.stats.health, rj.mission.tries - lost])
+	failed = failed or rj.forces.alive("militia", "militia_outpost") > leave

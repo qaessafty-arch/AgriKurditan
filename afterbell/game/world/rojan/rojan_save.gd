@@ -95,7 +95,7 @@ static func capture(rj: Rojan) -> Dictionary:
 	return {"version": VERSION, "hour": float(Campaign.world.hour), "day": int(Campaign.world.day),
 		"at": [at.x, at.y, at.z], "yaw": wrapf(rj.rig.yaw, -PI, PI),
 		"health": p.stats.health / p.stats.max_health, "ammo": p.firearm.gun.ammo,
-		"car": [c.origin.x, c.origin.y, c.origin.z, c.basis.get_euler().y],
+		"car": [c.origin.x, maxf(c.origin.y, rj.terrain.height(c.origin.x, c.origin.z)), c.origin.z, c.basis.get_euler().y],
 		"fallen": rj.forces.fallen(),
 		"hunt": {"carried": rj.wildlife.carried.duplicate(), "delivered": rj.wildlife.delivered.duplicate(),
 			"taken": rj.wildlife.taken.duplicate()},

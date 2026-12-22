@@ -266,6 +266,16 @@ func _rebuild_ground() -> void:
 	_ground_key = _focus_key
 
 
+## Whether the one collision ground reaches (x, z), a metre inside its edge.
+## Anything heavy outside it would fall through the map.
+func is_solid(x: float, z: float) -> bool:
+	if ground == null:
+		return false
+	var hm := (ground.get_child(0) as CollisionShape3D).shape as HeightMapShape3D
+	return absf(x - ground.position.x) < (hm.map_width - 1) * NEAR_STEP * 0.5 - 4.0 \
+			and absf(z - ground.position.z) < (hm.map_depth - 1) * NEAR_STEP * 0.5 - 4.0
+
+
 ## The drawn ground's height at (x, z): the near mesh's own triangles
 ## where it is built, the terrain function elsewhere.
 func ground_height(x: float, z: float) -> float:

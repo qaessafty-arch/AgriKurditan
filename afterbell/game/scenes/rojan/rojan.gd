@@ -238,6 +238,7 @@ func _ready() -> void:
 
 	_park_car(terrain.place_point(home()))
 	if not Net.active():
+		add_child(RojanRecover.new().setup(player))
 		mission = RojanMission.new().setup(self)
 		add_child(mission)
 		mission.changed.connect(_update_objective)
@@ -534,6 +535,7 @@ func _dress_base() -> void:
 
 func _park_car(start: Vector3) -> void:
 	car = Car.make()
+	car.solid = chunks.is_solid
 	add_child(car)
 	var p := start + Vector3(10.0, 0, 6.0)
 	p.y = terrain.height(p.x, p.z) + 0.6

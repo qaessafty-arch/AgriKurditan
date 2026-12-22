@@ -42,6 +42,9 @@ var throttle := 0.0           # -1 .. 1 (negative: reverse)
 var steer_input := 0.0        # -1 (right) .. 1 (left)
 var handbrake := false
 var door: Interactable
+## Says whether the ground at (x, z) is solid; a car over ground that is not
+## loaded waits, frozen, instead of falling. Unset: always solid.
+var solid := Callable()
 var wheels: Array[VehicleWheel3D] = []
 
 
@@ -276,6 +279,8 @@ func drive_input(p_throttle: float, p_steer: float, p_handbrake: bool) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if solid.is_valid():
+		freeze = driver == null and not solid.call(global_position.x, global_position.z)
 	var k := def()
 	steering = move_toward(steering, steer_input * float(k.steer), STEER_RATE * delta)
 	var v := forward_speed()

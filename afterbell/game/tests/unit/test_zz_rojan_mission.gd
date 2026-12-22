@@ -246,3 +246,24 @@ func test_people_stand_clear_and_on_the_ground() -> void:
 		assert_true(p.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty(), "%s has room round them" % id)
 		for hs in rj.settlements.buildings:
 			assert_true(Vector2(hs.position.x, hs.position.z).distance_to(g) > 3.0, "%s is not in a house" % id)
+
+
+## The ground is solid only round the player: a car left behind must wait
+## where it stands, not fall out of the world and spoil the next save.
+func test_a_car_left_behind_stays_on_the_ground() -> void:
+	await _load(true)
+	rj.player.teleport_to(rj.terrain.ground(RojanTerrain.PLACES.militia_outpost.at))
+	rj.rig.snap()
+	var c := rj.car.global_position
+	await physics_frames(150)
+	assert_false(rj.chunks.is_solid(c.x, c.z), "the car is off the solid ground")
+	assert_near(rj.car.global_position.y, c.y, 1.0, "the car waits where it was left")
+	assert_false(RojanSave.parse(RojanSave.capture(rj)).is_empty(), "and the save is good")
+	rj.car.freeze = true
+	rj.car.global_position.y = -500.0
+	assert_false(RojanSave.parse(RojanSave.capture(rj)).is_empty(), "even from under the ground")
+	rj.player.teleport_to(rj.terrain.ground(Vector2(c.x + 5.0, c.z)))
+	rj.car.global_position = c + Vector3.UP * 0.2
+	await physics_frames(120)
+	assert_false(rj.car.freeze, "back beside it, it can drive")
+	assert_near(rj.car.global_position.y, c.y, 1.0, "and stands on the ground")

@@ -400,14 +400,19 @@ func _people(id: String, v: RojanVillage, first: int, count: int) -> void:
 	var spots: Array = []
 	var c := v.at
 	spots.append([c + Vector2(5.7, -2.2) if count > 5 else c + Vector2(-0.4, 2.6), -2.0, &"Idle_Talking"])
+	var doors := PackedVector2Array()
 	for i in range(first, buildings.size()):
 		var hs := buildings[i]
-		if not hs.has_meta("door") or hs.has_meta("gate") or hs.get_meta("kind") == "ruin" or i % 3 != 0:
+		if not hs.has_meta("door") or hs.has_meta("gate") or hs.get_meta("kind") == "ruin":
+			continue
+		var dp := hs.transform * (hs.get_meta("door") as Vector3)
+		doors.append(Vector2(dp.x, dp.z))
+		if i % 3 != 0:
 			continue
 		var fwd := Vector2(sin(hs.rotation.y), cos(hs.rotation.y))
 		var d3 := hs.transform * (hs.get_meta("door") as Vector3)
 		spots.append([Vector2(d3.x, d3.z) + fwd * 2.6 + fwd.orthogonal() * 1.2, hs.rotation.y + 0.4, &"Idle"])
-	var folk := RojanFolk.new().setup(terrain, c, int(Settings.quality_value(ceili(count * 0.4), count, count)), v.walks(), spots)
+	var folk := RojanFolk.new().setup(terrain, c, int(Settings.quality_value(ceili(count * 0.4), count, count)), v.walks(), spots, doors)
 	folk.name = "Folk_%s" % id
 	add_child(folk)
 

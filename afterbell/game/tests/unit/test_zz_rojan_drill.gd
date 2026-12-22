@@ -209,3 +209,10 @@ func test_the_outpost_gives_a_person_time_to_act() -> void:
 	print("    standing in the open, 80 m from the outpost: %.1f s" % t)
 	assert_true(t > 4.0, "never cut down before they can react (%.1f s)" % t)
 	assert_true(t < 40.0, "and standing still is a mistake")
+
+
+func test_breath_comes_back_only_when_it_is_quiet() -> void:
+	assert_eq(RojanRecover.step(40.0, 100.0, 3.0, 1.0), 40.0, "not under fire")
+	assert_eq(RojanRecover.step(40.0, 100.0, RojanRecover.AFTER, 1.0), 40.0 + RojanRecover.RATE)
+	assert_eq(RojanRecover.step(99.0, 100.0, 60.0, 1.0), 100.0, "never past whole")
+	assert_eq(RojanRecover.step(0.0, 100.0, 60.0, 1.0), 0.0, "the fallen do not get up by it")
