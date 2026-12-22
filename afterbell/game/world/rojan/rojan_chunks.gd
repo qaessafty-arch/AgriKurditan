@@ -15,6 +15,9 @@ extends Node3D
 ## stalls. Skirts hang from every chunk's edges to hide the cracks where
 ## two spacings meet.
 ##
+## Four neighbours all at 16 m, or all at 32 m, are drawn as one mesh of the same
+## triangles: the horizon was most of the ground's draw calls.
+##
 ## Collision is ONE height map over the 3 x 3 chunks round the focus, on
 ## the same 4 m grid as the near mesh, so the feet stand on what is drawn.
 ## (A shape per chunk caught a walker on the seam between two shapes:
@@ -28,6 +31,7 @@ signal chunk_ready(key: Vector2i, step: float)
 const CHUNK := 256.0
 const COUNT := 16                     # chunks along a side
 const NEAR_STEP := 4.0
+const JOIN_FROM := 16.0               # chunks this coarse are drawn by fours
 const SKIRT := 12.0
 const APPLY_PER_FRAME := 2
 
@@ -35,6 +39,7 @@ var terrain: RojanTerrain
 var material: ShaderMaterial
 var focus: Node3D
 var chunks := {}         # Vector2i -> {mesh: MeshInstance3D, step: float, heights: 4 m grid when near}
+var blocks := {}         # Vector2i (chunk / 2) -> {MeshInstance3D by step}, four far chunks as one
 var _pending := {}       # Vector2i -> {task: int, step: float, result: Array}
 var _focus_key := Vector2i(-99, -99)
 var ground: StaticBody3D                 # the one collision height map
@@ -220,7 +225,40 @@ func _apply(k: Vector2i, step: float, res: Array) -> void:
 	(c.mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if step <= 8.0 and not Settings.phone_value(true, false) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	c.step = step
 	c.heights = res[1]   # empty unless near
+	_join(k / 2)
 	chunk_ready.emit(k, step)
+
+
+## Draws the four chunks of block `b` as one mesh while all are at the same
+## far spacing, else each on its own. A chunk's mesh at one spacing never
+## changes, so each joined mesh is made once.
+func _join(b: Vector2i) -> void:
+	var four: Array[MeshInstance3D] = []
+	var step := -1.0
+	var far := true
+	for d: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+		var c: Dictionary = chunks.get(b * 2 + d, {})
+		if c.is_empty():
+			return      # still being made; the last of the four sees to it
+		four.append(c.mesh)
+		step = float(c.step) if four.size() == 1 else step
+		far = far and step >= JOIN_FROM and is_equal_approx(float(c.step), step)
+	var made: Dictionary = blocks.get_or_add(b, {})
+	if far and not made.has(step):
+		var st := SurfaceTool.new()
+		for mi in four:
+			st.append_from(mi.mesh, 0, Transform3D.IDENTITY)
+		var one := MeshInstance3D.new()
+		one.name = "Block_%d_%d_%d" % [b.x, b.y, int(step)]
+		one.mesh = st.commit()
+		one.material_override = material
+		one.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(one)
+		made[step] = one
+	for s: float in made:
+		(made[s] as MeshInstance3D).visible = far and s == step
+	for mi in four:
+		mi.visible = not far
 
 
 ## The nine chunks round the focus (fewer at the map's edge) as one
