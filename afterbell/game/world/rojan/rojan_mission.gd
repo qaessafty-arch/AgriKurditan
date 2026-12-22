@@ -12,7 +12,7 @@ signal changed
 ## id -> where they stand (metres from the place's centre), facing (the
 ## point they look at, also from the centre), outfit and look.
 const PEOPLE := {
-	"elder": {"place": "old_village", "off": Vector2(3.5, 4.5), "to": Vector2(-3.0, 9.0), "outfit": "villager", "look": "2"},
+	"elder": {"place": "old_village", "off": Vector2(3.5, 4.5), "to": Vector2(-3.0, 9.0), "outfit": "villager", "look": "0"},
 	"commander": {"place": "valley_checkpoint", "off": Vector2(-7.0, 7.0), "to": Vector2(-14.0, 9.0), "outfit": "peshmerga", "look": "1"},
 }
 ## Where a failed attack is tried again: a bend of the road out of sight.

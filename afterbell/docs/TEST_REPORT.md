@@ -14,6 +14,8 @@ nothing was played by a person.
    number on test animals (fixed) and the story's 120 ms border-crossing
    limit (121.9 ms with four suites on one machine; passes alone and in the
    final run, code unchanged).
+   Afterwards the elder's face and two lines of text changed (one new test);
+   the mission's and the men's tests were run again, not the whole suite.
 2. Two-process smokes, each run alone: `rojan_net_smoke.sh` and
    `net_smoke.sh`, `fails=0` on both sides.
 3. Scripted playthrough (`tools/rojan_playthrough.sh`, headless, medium):
