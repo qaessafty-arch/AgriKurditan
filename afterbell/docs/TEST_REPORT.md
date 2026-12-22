@@ -5,6 +5,23 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Vertical slice, stage 1: environment (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **672 tests, 0 failed**
+   on the final code. New: `test_zz_rojan_countryside.gd` (8).
+2. Two-process smokes: `rojan_net_smoke.sh` `fails=0`. `net_smoke.sh`
+   `fails=0` run alone; once, sharing the machine with the playthrough,
+   both sides failed the box pick-up and throw (2 checks each). Not looked
+   into further: that code is unchanged.
+3. Scripted playthrough (`tools/rojan_playthrough.sh`, headless, medium):
+   wood to village square 473 m in 82 s, 0.7 s of bumping; hillside to
+   square and meadow to wood reached; jump after 1 frame, 4 m/s after 10,
+   stopped after 8. Saving on Rojan still loses its state (stage 4).
+4. Visual check: software Vulkan, Mobile renderer, the audit's four cameras
+   before and after at high, four views at low.
+5. Android device: NOT RUN. Windows PC: NOT RUN (owner will test). Nobody
+   has played it: nothing here is VERIFIED.
+
 ## Men, firefights, low-end speed (2026-12-22)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **664 tests, 0 failed**

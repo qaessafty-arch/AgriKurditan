@@ -29,7 +29,7 @@ const CHUNK := 256.0
 const COUNT := 16                     # chunks along a side
 const NEAR_STEP := 4.0
 const SKIRT := 12.0
-const APPLY_PER_FRAME := 3
+const APPLY_PER_FRAME := 2
 
 var terrain: RojanTerrain
 var material: ShaderMaterial
@@ -237,15 +237,14 @@ func _rebuild_ground() -> void:
 	var w := (hi.x - lo.x + 1) * per + 1
 	var d := (hi.y - lo.y + 1) * per + 1
 	var data := PackedFloat32Array()
-	data.resize(w * d)
-	for x in range(lo.x, hi.x + 1):
-		for z in range(lo.y, hi.y + 1):
-			var hs: PackedFloat32Array = chunks[Vector2i(x, z)].heights
-			var ox := (x - lo.x) * per
-			var oz := (z - lo.y) * per
-			for j in per + 1:
-				for i in per + 1:
-					data[(oz + j) * w + ox + i] = hs[j * (per + 1) + i]
+	# whole rows at a time: neighbours share their edge, so each row and
+	# column on a seam is taken once (value by value this held the frame 4 ms)
+	for z in range(lo.y, hi.y + 1):
+		for j in per + (1 if z == hi.y else 0):
+			for x in range(lo.x, hi.x + 1):
+				var hs: PackedFloat32Array = chunks[Vector2i(x, z)].heights
+				var from := j * (per + 1)
+				data.append_array(hs.slice(from, from + per + (1 if x == hi.x else 0)))
 	if ground == null:
 		ground = StaticBody3D.new()
 		ground.name = "Ground"

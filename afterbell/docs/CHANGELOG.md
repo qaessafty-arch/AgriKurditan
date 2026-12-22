@@ -25,6 +25,22 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-22: **Vertical slice, stage 1: the country round the Old Village**
+  (Rojan; awaiting the owner's eye).
+  - *Trees*: oak bark from a photo instead of planks, trunks that spread at
+    the root, leaves a third of their old size, crowns lit as round masses
+    and darker inside.
+  - *Ground*: brown, weathered leaf litter with moss instead of bright
+    orange; tufts in the turf past the drawn grass; grass that thins out
+    and takes the ground's colour instead of stopping at a line; limestone
+    grey instead of orange boulders.
+  - *New*: a wood and a meadow a short walk west of the village, a footpath
+    through both and home again, five fields (wheat, greens, ploughed)
+    behind hedges and dry-stone walls.
+  - *Smoother walking*: grass grows on a worker thread and the ground's
+    collision is joined by rows; the longest frame of a test sprint fell
+    from 63 to 22 ms (headless, this container).
+  - *Tool*: `tools/rojan_playthrough.sh`, a scripted player.
 - 2026-12-22: **Men, firefights, low-end speed** (Rojan; awaiting the owner's
   eye and hands).
   - *People*: four men's heads (moustached, young, bearded, old) made from

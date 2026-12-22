@@ -13,16 +13,18 @@ const CELL := 12.0
 const RADIUS := 30.0                ## metres of grass round the focus
 const CLUMPS := 380                 ## clumps a cell tries to place
 const BLADES := 14                  ## blades in a clump
-const BUILD_PER_FRAME := 3
 const MAX_SLOPE := 0.2              ## 1 - normal.y
 const MAX_HEIGHT := 470.0
 const SHADER := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
-uniform vec3 base_color : source_color = vec3(0.19, 0.24, 0.08);
-uniform vec3 tip_color : source_color = vec3(0.4, 0.45, 0.2);
-uniform vec3 dry_color : source_color = vec3(0.58, 0.53, 0.3);
+uniform vec3 base_color : source_color = vec3(0.17, 0.23, 0.08);
+uniform vec3 tip_color : source_color = vec3(0.33, 0.39, 0.17);
+uniform vec3 dry_color : source_color = vec3(0.52, 0.47, 0.29);
 uniform float radius = 30.0;
+// the ground's own colour, which the far blades take, so the grass has no rim
+uniform vec3 far_color : source_color = vec3(0.36, 0.35, 0.18);
+varying float away;
 // the season (S2)
 uniform float season_dry = 0.0;
 uniform float height_scale = 1.0;
@@ -37,8 +39,12 @@ void vertex() {
 	float up = UV.y;   // 0 at the root, 1 at the tip
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float d = distance(world.xz, CAMERA_POSITION_WORLD.xz);
-	float grow = 1.0 - smoothstep(radius * 0.35, radius, d);
-	VERTEX.y *= grow * height_scale;
+	// outward the clumps get fewer and lower, each at its own distance
+	away = d / radius;
+	float keep = 1.0 - smoothstep(0.3, 0.97, away);
+	float own = fract(INSTANCE_CUSTOM.r * 13.7);
+	float grow = smoothstep(own - 0.02, own + 0.1, keep) * mix(0.6, 1.0, keep);
+	VERTEX *= vec3(step(0.01, grow), grow * height_scale, step(0.01, grow));
 	float t = TIME * 1.6 + world.x * 0.21 + world.z * 0.17;
 	float sway = (sin(t) * 0.6 + sin(t * 2.3 + 1.7) * 0.25) * up * up * 0.09;
 	VERTEX.x += sway;
@@ -59,6 +65,8 @@ void fragment() {
 	if (pick < fr && UV.y > 0.82) {
 		c = pick < fr * 0.33 ? vec3(0.95, 0.92, 0.85) : (pick < fr * 0.66 ? vec3(0.95, 0.78, 0.2) : flower_c);
 	}
+	vec3 ground = mix(far_color, vec3(dot(far_color, vec3(0.3, 0.59, 0.11))) * vec3(0.95, 0.85, 0.72), dormant * 0.75);
+	c = mix(c, ground, smoothstep(0.15, 0.85, away) * 0.8);
 	ALBEDO = c * (0.85 + tint * 0.3);
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.08, 0.09, 0.03);
@@ -75,6 +83,7 @@ var _radius := RADIUS
 var _density := 1.0
 var _cell := CELL
 var _clumps := CLUMPS
+var _job := {}                      ## the cell growing on a worker thread
 ## the tall-grass meadow layer (RojanMeadow), kept in step with this one
 var meadow: RojanGrass
 
@@ -91,7 +100,10 @@ func setup(t: RojanTerrain) -> RojanGrass:
 		# phones: fewer clumps over a shorter reach
 		_radius = 22.0
 		_density = 0.55
-	_mesh = clump_mesh(BLADES, 7)
+	else:
+		# computers: thicker turf from high up
+		_density = Settings.quality_value(1.0, 1.0, 1.5, 1.9)
+	_mesh = clump_mesh(BLADES, 7, 0.2, 0.55, 0.7)
 	_mat = ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = SHADER
@@ -149,12 +161,13 @@ func _process(_delta: float) -> void:
 		meadow.focus = focus
 		meadow.keep_clear = keep_clear
 	if focus and is_instance_valid(focus):
-		_refresh(focus.global_position, BUILD_PER_FRAME)
+		_refresh(focus.global_position)
 
 
 ## Grows every cell round `at` now (start, teleports, screenshots, tests).
 func build_all_now(at: Vector3) -> void:
-	_refresh(at, 1 << 20)
+	_finish_job()
+	_refresh(at, true)
 	if meadow:
 		meadow.keep_clear = keep_clear
 		meadow.build_all_now(at)
@@ -172,7 +185,12 @@ func _spot_ok(p: Vector2, roll: float) -> bool:
 	return roll >= RojanForest.weight(p) * 0.8
 
 
-func _refresh(at: Vector3, budget: int) -> void:
+## Keeps the cells round `at`: far ones go, the nearest missing one grows
+## on a worker thread, one at a time (a cell reads the ground's height some
+## 2,000 times, 10 ms and more on the main thread); `now` grows all at once.
+func _refresh(at: Vector3, now := false) -> void:
+	if not _job.is_empty() and WorkerThreadPool.is_task_completed(_job.task):
+		_finish_job()
 	var c0 := Vector2i(floori(at.x / _cell), floori(at.z / _cell))
 	var reach := int(ceil(_radius / _cell)) + 1
 	var want := {}
@@ -194,25 +212,46 @@ func _refresh(at: Vector3, budget: int) -> void:
 			if is_instance_valid(mi):
 				mi.queue_free()
 			cells.erase(c)
+	if todo.is_empty() or (not now and not _job.is_empty()):
+		return
 	todo.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	for i in mini(budget, todo.size()):
-		_build(todo[i][1], sqrt(todo[i][0]))
+	if now:
+		for w: Array in todo:
+			_show(w[1], _grow(w[1], sqrt(w[0])))
+		return
+	var c: Vector2i = todo[0][1]
+	var away := sqrt(todo[0][0])
+	var job := {"cell": c, "result": {}}
+	job.task = WorkerThreadPool.add_task(func() -> void: job.result = _grow(c, away))
+	_job = job
+
+
+func _finish_job() -> void:
+	if _job.is_empty():
+		return
+	WorkerThreadPool.wait_for_task_completion(_job.task)
+	if not cells.has(_job.cell):
+		_show(_job.cell, _job.result)   # if it is far by now, the next pass drops it
+	_job = {}
+
+
+func _exit_tree() -> void:
+	if not _job.is_empty():
+		WorkerThreadPool.wait_for_task_completion(_job.task)
+		_job = {}
 
 
 ## `away` is the cell's distance from the focus: far cells, which the
 ## shader shrinks anyway, get fewer clumps.
-func _build(c: Vector2i, away := 0.0) -> void:
+## Returns {buffer: the MultiMesh's floats, roots: each clump's root}. Reads
+## the terrain and the rules only, so it may run on a worker thread.
+func _grow(c: Vector2i, away := 0.0) -> Dictionary:
 	var origin := Vector2(c) * _cell
 	var mid := origin + Vector2.ONE * _cell * 0.5
-	var mi := MultiMeshInstance3D.new()
-	mi.name = "Grass_%d_%d" % [c.x, c.y]
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.material_override = _mat
-	add_child(mi)
-	cells[c] = mi
 	# what the whole cell is near decides which checks each clump needs
 	var half_diag := _cell * 0.75
 	var near_road := terrain.road_distance(mid) < RojanTerrain.ROAD_HALF + 2.0 + half_diag
+	var near_trail := RojanTrails.distance(mid) < 1.0 + half_diag
 	var near_river := terrain.river_distance(mid) < 10.0 + half_diag
 	var near_place := false
 	# the villages' own fields are green from the medium preset up; a weak
@@ -227,8 +266,10 @@ func _build(c: Vector2i, away := 0.0) -> void:
 			clear_here.append(k)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(c) ^ 0x6a55
-	var xf: Array[Transform3D] = []
-	var custom: Array[Color] = []
+	var buf := PackedFloat32Array()
+	# the roots, kept on the CPU side for checks (a headless renderer keeps
+	# no MultiMesh buffer to read back)
+	var roots := PackedVector3Array()
 	var n := int(_clumps * _density * lerpf(1.0, 0.45, clampf((away - _cell) / _radius, 0.0, 1.0)))
 	for i in n:
 		var p := origin + Vector2(rng.randf(), rng.randf()) * _cell
@@ -238,6 +279,8 @@ func _build(c: Vector2i, away := 0.0) -> void:
 		if not _spot_ok(p, tint):
 			continue
 		if near_road and terrain.road_distance(p) < RojanTerrain.ROAD_HALF + 1.5:
+			continue
+		if near_trail and RojanTrails.distance(p) < 0.6 + tint * 0.8:
 			continue
 		if near_river and terrain.river_distance(p) < 9.0:
 			continue
@@ -257,26 +300,33 @@ func _build(c: Vector2i, away := 0.0) -> void:
 		if slope > MAX_SLOPE:
 			continue
 		var b := Basis(Vector3.UP, yaw).scaled(Vector3(s, s * rng.randf_range(0.8, 1.25), s))
-		xf.append(Transform3D(b, Vector3(p.x - origin.x, h - 0.02, p.y - origin.y)))
+		var o := Vector3(p.x - origin.x, h - 0.02, p.y - origin.y)
+		roots.append(o + Vector3(origin.x, 0.0, origin.y))
 		# drier on slopes and higher up
 		var dry := clampf(slope * 3.0 + (h - 300.0) / 300.0, 0.0, 0.8) * rng.randf_range(0.6, 1.0)
-		custom.append(Color(tint, dry, 0.0, 0.0))
+		buf.append_array([b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z, tint, dry, 0.0, 0.0])
+	return {"buffer": buf, "roots": roots}
+
+
+## Puts cell c's grass (from _grow) in the scene.
+func _show(c: Vector2i, data: Dictionary) -> void:
+	var roots: PackedVector3Array = data.roots
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = _mesh
-	mm.instance_count = xf.size()
-	for i in xf.size():
-		mm.set_instance_transform(i, xf[i])
-		mm.set_instance_custom_data(i, custom[i])
+	mm.instance_count = roots.size()
+	if not roots.is_empty():
+		mm.buffer = data.buffer
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "Grass_%d_%d" % [c.x, c.y]
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.material_override = _mat
 	mi.multimesh = mm
-	mi.position = Vector3(origin.x, 0.0, origin.y)
-	# the roots, kept on the CPU side for checks (a headless renderer keeps
-	# no MultiMesh buffer to read back)
-	var roots := PackedVector3Array()
-	for t in xf:
-		roots.append(mi.position + t.origin)
+	mi.position = Vector3(c.x * _cell, 0.0, c.y * _cell)
 	mi.set_meta("roots", roots)
+	add_child(mi)
+	cells[c] = mi
 
 
 func clump_count() -> int:

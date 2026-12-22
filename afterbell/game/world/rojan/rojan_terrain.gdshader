@@ -28,6 +28,10 @@ uniform sampler2D road_nor : hint_normal, filter_linear_mipmap, repeat_enable;
 // beaten earth: the levelled places' trodden ground
 uniform sampler2D yard_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D road_mask : filter_linear;
+// metres to the nearest footpath / 12 (RojanTrails.mask), and where it lies:
+// its corner and its size
+uniform sampler2D trail_mask : filter_linear, repeat_disable, hint_default_white;
+uniform vec4 trail_rect = vec4(0.0, 0.0, 1.0, 1.0);
 // the forest slice (RojanForest.mask): R the stand, G the meadow
 uniform sampler2D forest_mask : filter_linear;
 uniform sampler2D litter_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -114,7 +118,13 @@ void fragment() {
 	// and less sky light under the canopy
 	vec2 fm = texture(forest_mask, wpos.xz / map_size + 0.5).rg;
 	float w_lit = smoothstep(0.25, 0.75, fm.r + (n2 - 0.5) * 0.35);
-	alb = mix(alb, layer(litter_alb, uv * 1.3, far, vfar) * mix(0.85, 0.7, dormant), w_lit);
+	// the photo is of bright orange fresh leaves, 2 m across: greyed to a
+	// weathered brown, with grass and moss coming through in patches
+	vec3 litter = layer(litter_alb, uv * 2.0, far, vfar);
+	litter = mix(vec3(dot(litter, vec3(0.3, 0.59, 0.11))) * vec3(1.1, 0.97, 0.74), litter, 0.3) * 0.88;
+	float moss = smoothstep(0.36, 0.66, vnoise(wpos.xz / 5.5) * 0.65 + vnoise(wpos.xz / 1.7) * 0.35);
+	litter = mix(litter, alb * vec3(0.78, 0.95, 0.72), moss * 0.85);
+	alb = mix(alb, litter * mix(1.0, 0.85, dormant), w_lit);
 	alb *= mix(1.0, 0.8, smoothstep(0.5, 1.0, fm.r));
 	vec3 canopy = vec3(0.1, 0.15, 0.06) * (0.8 + n2 * 0.4);
 	canopy = mix(canopy, canopy * vec3(1.35, 1.1, 0.7), dryness * 0.5);
@@ -126,6 +136,11 @@ void fragment() {
 	alb = mix(alb, alb * vec3(0.92, 1.08, 0.8), fm.g * 0.5 * (1.0 - dormant) * (1.0 - dryness * 0.5));
 	float patch = smoothstep(0.5, 0.8, vnoise(wpos.xz / 14.0)) * fm.g * bloom;
 	alb = mix(alb, alb * vec3(1.0, 0.9, 1.15), patch * smoothstep(60.0, 200.0, dist) * 0.6);
+
+	// tufts: past the drawn blades the turf keeps its dark and light clumps,
+	// fading out where they would shimmer
+	float tuft = vnoise(wpos.xz * 1.9) * 0.55 + vnoise(wpos.xz * 0.6) * 0.45;
+	alb *= mix(1.0, 0.55 + tuft * 0.9, (1.0 - smoothstep(60.0, 260.0, dist)) * (1.0 - w_lit));
 
 	vec2 buv = uv * 0.8;
 	// the photo is of sunlit sand-coloured ground: greyed and darkened a
@@ -176,6 +191,11 @@ void fragment() {
 	float w_road = smoothstep(0.3, 0.75, mask.r + (dot(road, vec3(0.33)) - under) * 0.9 * (1.0 - vfar));
 	alb = mix(alb, mix(road * 1.5, yard, 0.45), w_road);
 	nrm = mix(nrm, texture(road_nor, uv * 1.1).rgb, w_road);
+
+	// a footpath: beaten earth about two metres wide, its edge worn unevenly
+	float trail_d = texture(trail_mask, (wpos.xz - trail_rect.xy) / trail_rect.zw).r * 12.0 + (vnoise(wpos.xz * 1.3) - 0.5) * 0.9;
+	float w_trail = (1.0 - smoothstep(0.7, 1.7, trail_d)) * 0.9;
+	alb = mix(alb, mix(mix(yard, road, stones * 0.6) * 1.15, vec3(0.36, 0.29, 0.2) * (0.8 + 0.4 * vnoise(wpos.xz * 5.0)), 0.55), w_trail);
 
 	// the river's bed: the gravel, darkened where it is wet
 	vec3 gravel = mix(texture(bare_alb, uv * 1.6).rgb, mean_of(bare_alb), vfar) * mix(0.55, 0.9, smoothstep(0.12, 0.3, slope));

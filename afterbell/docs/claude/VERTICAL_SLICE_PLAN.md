@@ -99,4 +99,12 @@ waterfalls, new regions.
 | V1 | The first mission | "The Road to the Village": an elder asks for help because the militia hold the outpost above the road; speak with the checkpoint's commander, clear the outpost, return. Fictional militia, no real group or event |
 | V2 | Where Rojan saves | Its own file, so the story save cannot be harmed |
 
-Stages 1 to 3 do not depend on either answer.
+**Answered 2026-12-22:** the owner took both recommendations (F22, F23 in
+`DECISIONS.md`) and approved stage 1.
+
+## 7. Status
+
+| Stage | Status |
+|---|---|
+| 1 Environment | TESTED 2026-12-22 (`docs/TEST_REPORT.md`); waiting for the owner to play it |
+| 2 to 5 | Not started |

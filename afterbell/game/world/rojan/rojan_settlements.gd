@@ -361,7 +361,7 @@ func _village() -> void:
 		if n >= 4:
 			break
 		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(r + 5.0, r + 50.0)
-		if is_free(p, 4.0) and _slope(p) < 0.3 and v.off_lane(p) > 7.0:
+		if is_free(p, 4.0) and _slope(p) < 0.3 and v.off_lane(p) > 7.0 and RojanTrails.distance(p) > 6.0:
 			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 7.0), _rng.randf_range(4.0, 6.0), 3.0)
 			n += 1
 	v.surround(6, id)
@@ -386,7 +386,7 @@ func _hamlet(id: String) -> void:
 		if _rng.randf() < 0.5:
 			break
 		var p := c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(r + 10.0, r + 40.0)
-		if is_free(p, 4.0) and _slope(p) < 0.3 and v.off_lane(p) > 7.0:
+		if is_free(p, 4.0) and _slope(p) < 0.3 and v.off_lane(p) > 7.0 and RojanTrails.distance(p) > 6.0:
 			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 6.5), _rng.randf_range(4.0, 5.5), 3.0)
 			break
 	v.surround(3, id)

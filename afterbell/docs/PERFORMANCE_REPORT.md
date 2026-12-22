@@ -3,6 +3,30 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Vertical slice, stage 1, 2026-12-22
+
+Draw calls / triangles, same cameras, llvmpipe (counts only).
+
+| View | Preset | Before | After |
+|---|---|---|---|
+| Forest edge | high | 316 / 1.20M | 316 / 1.54M |
+| In the forest | high | 485 / 1.38M | 490 / 1.72M |
+| Village from the hill | high | 584 / 1.44M | 583 / 1.63M |
+| Valley | high | 466 / 0.91M | 463 / 1.08M |
+| Village from the fields | low | 181 / 392k | 187 / 394k |
+| Village square | low | 201 / 510k | 205 / 509k |
+| Ford | low | 219 / 260k | 220 / 285k |
+
+The old low "start" camera stands inside a boulder and is not compared.
+Low meets 300 draws in these views; the square is 9k over the 500k
+triangles, as before. High costs 13-28% more triangles for the leaves and
+the thicker turf.
+
+Longest frame, 1,500 frames of sprinting, headless medium, 4 cores, run
+alone: **63 ms before, 22 ms after**. Grass cells grew on the main thread
+(now a worker), and joining the nine chunks' collision heights took 4 ms
+(now 2.5). Not a phone's number.
+
 ## Lived-in places, 2026-12-22: draw calls / triangles, same cameras
 
 llvmpipe; counts only, timings mean nothing here.

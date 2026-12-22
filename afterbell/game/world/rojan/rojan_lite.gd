@@ -29,6 +29,62 @@ static func switch_distance() -> float:
 	return Settings.quality_value(SWITCH[0], SWITCH[1], SWITCH[2], SWITCH[3])
 
 
+## The desert boulders and red stones are photographed bright orange: most of their colour
+## is taken out, toward this country's grey-tan limestone, near and far alike.
+const GREY := Vector3(1.04, 0.99, 0.9)   ## what the grey leans to
+const GREYED := 0.8                      ## how much of the colour goes
+const ROCK := """
+shader_type spatial;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rough_tex : filter_linear_mipmap, repeat_enable;
+uniform vec3 grey;
+uniform float greyed;
+void fragment() {
+	vec3 c = texture(albedo_tex, UV).rgb;
+	ALBEDO = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * grey, greyed);
+	NORMAL_MAP = texture(normal_tex, UV).rgb;
+	ROUGHNESS = texture(rough_tex, UV).g;
+	SPECULAR = 0.3;
+}
+"""
+
+
+static func is_desert(path: String) -> bool:
+	return path.contains("namaqualand") or path.contains("rock_07") or path.contains("rock_09")
+
+
+## The near scan's own photo and normals, with the orange taken out.
+static func grey_rock(m: Mesh) -> void:
+	for si in m.get_surface_count():
+		var was := m.surface_get_material(si) as BaseMaterial3D
+		if was == null:
+			continue   # done already: the meshes are shared
+		var mat := ShaderMaterial.new()
+		mat.shader = Shader.new()
+		mat.shader.code = ROCK
+		mat.set_shader_parameter("albedo_tex", was.albedo_texture)
+		mat.set_shader_parameter("normal_tex", was.normal_texture)
+		mat.set_shader_parameter("rough_tex", was.roughness_texture)
+		mat.set_shader_parameter("grey", GREY)
+		mat.set_shader_parameter("greyed", GREYED)
+		m.surface_set_material(si, mat)
+
+
+## The light copy of the same rock, its vertex colours greyed alike.
+static func _greyed_lite(m: Mesh) -> Mesh:
+	var arr := m.surface_get_arrays(0)
+	var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	for i in cols.size():
+		var c := cols[i]
+		var l := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
+		cols[i] = Color(lerpf(c.r, l * GREY.x, GREYED), lerpf(c.g, l * GREY.y, GREYED), lerpf(c.b, l * GREY.z, GREYED), c.a)
+	arr[Mesh.ARRAY_COLOR] = cols
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return out
+
+
 ## The light copy of a baked mesh, or null when it has none.
 static func of(mesh: Mesh) -> Mesh:
 	if mesh == null or mesh.resource_path == "":
@@ -36,6 +92,8 @@ static func of(mesh: Mesh) -> Mesh:
 	var path := mesh.resource_path.trim_suffix(".res") + "_lite.res"
 	if not _meshes.has(path):
 		_meshes[path] = load(path) if ResourceLoader.exists(path) else null
+		if _meshes[path] and is_desert(path):
+			_meshes[path] = _greyed_lite(_meshes[path])
 	return _meshes[path]
 
 
