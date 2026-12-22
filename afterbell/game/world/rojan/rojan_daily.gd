@@ -12,7 +12,7 @@ extends RefCounted
 const SEAT := 0.45             ## a bench's height
 const TABLE := Vector3(1.25, 0.42, 0.62)
 const CLOTH := Vector2(2.3, 1.5)
-const BENCH_OFF := 0.82        ## a bench's middle from the table's
+const BENCH_OFF := 0.75        ## a bench's middle from the table's
 const STALL := Vector2(2.6, 1.0)
 const STALL_EVERY := 3.7
 const AWNINGS := ["9a8a6a", "6e4a3a", "7a7660"]
@@ -23,6 +23,7 @@ static var _kettle: Mesh
 static var _bucket: Mesh
 
 var jobs: Array[RojanRound] = []
+var table := {}                ## the free places at the tea table (RojanTea)
 var s: RojanSettlements
 var v: RojanVillage
 var id := ""
@@ -104,7 +105,7 @@ func _tea(p: Vector2, fire: Vector2) -> void:
 	var on := Vector3(p.x, y + TABLE.y, p.y)
 	var along := Vector3(to_fire.x, 0, to_fire.y)
 	var across := Vector3(side.x, 0, side.y)
-	for g: Vector2 in [Vector2(-0.36, -0.2), Vector2(0.36, 0.2), Vector2(0.34, -0.21), Vector2(-0.33, 0.2)]:
+	for g: Vector2 in [Vector2(-0.36, -0.2), Vector2(0.36, 0.2)]:
 		_wares.glass(on + along * g.x + across * g.y)
 	_wares.bread(on + along * 0.02)
 	_wares.turned(on + along * -0.5, [[0.03, 0.0], [0.055, 0.035], [0.05, 0.035], [0.0, 0.028]], Color("d8d2c4"))    # sugar
@@ -128,6 +129,17 @@ func _tea(p: Vector2, fire: Vector2) -> void:
 	for k: float in [-1.0, 1.0]:
 		var seat := p + side * BENCH_OFF * k + to_fire * 0.3 * k
 		jobs.append(RojanRound.new("guest", [RojanRound.stop(seat, _to(seat, seat - side * k), &"Sitting_Talking" if k < 0.0 else &"Sitting_Idle", &"", 6.0, 0.0)]))
+	# the other end of each bench is free: the player's and the host's
+	table = {"mid": p, "ends": [p + to_fire * 1.95, p - to_fire * 1.95], "keep": taken}
+	for k: float in [1.0, -1.0]:
+		var seat := p + side * BENCH_OFF * k - to_fire * 0.32 * k
+		var out := seat + side * 0.75 * k
+		var glass := p + side * 0.27 * k - to_fire * 0.2 * k
+		var who := "" if k > 0.0 else "host_"
+		table[who + "seat"] = s.terrain.ground(seat)
+		table[who + "out"] = s.terrain.ground(out)
+		table[who + "yaw"] = _to(seat, seat - side * k)
+		table[who + "glass"] = Vector3(glass.x, y + TABLE.y, glass.y)
 
 
 ## A plank top on two trestles: a table or a bench.

@@ -17,6 +17,7 @@ const MORNING := 7.0
 
 var rojan: Rojan
 var people := {}             ## place id -> RojanPerson
+var tea: RojanTea
 var standing := {}           ## place id -> MET or FRIEND
 
 
@@ -37,6 +38,8 @@ func _ready() -> void:
 		people[id] = p
 		i += 1
 	var stall := rojan.settlements.find_child("MarketTalk", true, false) as Interactable
+	tea = RojanTea.new().setup(self)
+	add_child(tea)
 	if stall:
 		stall.interacted.connect(func(_p: Node) -> void: _market(stall))
 
@@ -90,6 +93,12 @@ func talk(id: String) -> void:
 		changed.emit()
 	if is_instance_valid(host):
 		host.attend(null)
+
+
+## No longer a stranger at `id`.
+func met(id: String) -> void:
+	standing[id] = maxi(with(id), MET)
+	changed.emit()
 
 
 ## A word with a seller at the market; nobody is there after dark.

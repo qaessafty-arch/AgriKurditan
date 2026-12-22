@@ -40,16 +40,21 @@ static func give(model: CharacterModel, at: BoneAttachment3D) -> RifleHold:
 		var a := h._rifle.mesh.get_aabb()
 		h._centre = a.get_center()
 		h._length = a.size.x
+	h.learn(model)
+	model.skeleton.add_child(h)
+	return h
+
+
+## Finds the bones and measures the arms of `model`.
+func learn(model: CharacterModel) -> void:
 	var sk := model.skeleton
 	for n: String in ["spine_02", "spine_03", "Head", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r"]:
-		h._b[n] = sk.find_bone(model.bone(n))
+		_b[n] = sk.find_bone(model.bone(n))
 	for s: String in ["l", "r"]:
-		var a0 := sk.get_bone_global_rest(h._b["upperarm_" + s]).origin
-		var a1 := sk.get_bone_global_rest(h._b["lowerarm_" + s]).origin
-		var a2 := sk.get_bone_global_rest(h._b["hand_" + s]).origin
-		h._reach[s] = [a0.distance_to(a1), a1.distance_to(a2)]
-	sk.add_child(h)
-	return h
+		var a0 := sk.get_bone_global_rest(_b["upperarm_" + s]).origin
+		var a1 := sk.get_bone_global_rest(_b["lowerarm_" + s]).origin
+		var a2 := sk.get_bone_global_rest(_b["hand_" + s]).origin
+		_reach[s] = [a0.distance_to(a1), a1.distance_to(a2)]
 
 
 func fire() -> void:

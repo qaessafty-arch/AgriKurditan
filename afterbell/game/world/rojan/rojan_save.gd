@@ -89,6 +89,8 @@ static func capture(rj: Rojan) -> Dictionary:
 	var p := rj.player
 	var c := rj.car.global_transform
 	var at := p.global_position
+	if p.seat.on:
+		at = p.seat.out
 	if p.vehicle:
 		at = p.vehicle.exit_point()
 		if at == Vector3.INF:

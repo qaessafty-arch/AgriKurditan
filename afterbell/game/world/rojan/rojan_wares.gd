@@ -109,9 +109,17 @@ func bowl(at: Vector3, r: float, g: Dictionary) -> void:
 
 
 ## A small glass of tea.
-func glass(at: Vector3) -> void:
+func glass(at: Vector3, tea := true) -> void:
+	saucer(at)
+	tumbler(at, tea)
+
+
+func saucer(at: Vector3) -> void:
 	turned(at, [[0.042, 0.0], [0.045, 0.006], [0.0, 0.007]], GLASS)
-	turned(at + Vector3.UP * 0.007, [[0.02, 0.0], [0.024, 0.02], [0.018, 0.04], [0.025, 0.065], [0.0, 0.065]], TEA, 7)
+
+
+func tumbler(at: Vector3, tea: bool) -> void:
+	turned(at + Vector3.UP * 0.007, [[0.02, 0.0], [0.024, 0.02], [0.018, 0.04], [0.025, 0.065], [0.0, 0.065 if tea else 0.012]], TEA if tea else GLASS, 7)
 	turned(at + Vector3.UP * 0.072, [[0.025, 0.0], [0.027, 0.012]], GLASS, 7)
 
 

@@ -95,6 +95,7 @@ var _powers := {}                     # id -> Ability (pulse included)
 var team: StringName = &"player"
 var interaction: InteractionDetector
 var traversal := PlayerTraversal.new(self)   # swimming and climbing
+var seat := PlayerSeat.new(self)              # sitting down (tea)
 var mount_rider := MountRider.new(self)       # in the saddle of a bonded mount
 var titan: TitanController
 var camera_yaw := 0.0                 # set by the camera rig every frame
@@ -384,6 +385,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed(InputActions.INTERACT):
 			exit_vehicle()
 		return
+	if seat.on:
+		if event.is_action_pressed(InputActions.INTERACT) and seat.prompt != "":
+			seat.used.emit()
+		return
 	if event.is_action_pressed(InputActions.TITAN):
 		_drop_crouch()   # the giant form sizes the standing capsule
 		titan.press()
@@ -664,6 +669,9 @@ func _physics_process(delta: float) -> void:
 	if vehicle:
 		_drive_step()
 		return
+	if seat.on:
+		seat.step(delta, wish_direction())
+		return
 	_busy = maxf(0.0, _busy - delta)
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	var on_floor := is_on_floor()
@@ -821,6 +829,7 @@ func _on_downed() -> void:
 		return
 	if vehicle:
 		exit_vehicle(true)
+	seat.leave()
 	_drop_crouch()
 	dead = true
 	_dodge_time = 0.0
@@ -859,6 +868,7 @@ func respawn() -> void:
 
 ## Teleports (used by Blink and portals). The caller validates the target.
 func teleport_to(pos: Vector3) -> void:
+	seat.leave()
 	var far := global_position.distance_to(pos) > MoveGuard.SLACK
 	global_position = pos
 	if far:

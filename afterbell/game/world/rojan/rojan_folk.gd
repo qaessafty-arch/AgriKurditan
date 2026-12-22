@@ -20,6 +20,7 @@ var doors := PackedVector2Array()   ## where they can run inside
 var terrain: RojanTerrain
 var dress := "villager"      ## whose clothes they wear (RegionalDress)
 var jobs: Array[RojanRound] = []    ## work, given out before the doors and lanes
+var table := {}              ## the tea table's two free places (RojanDaily._tea)
 var goods: Node3D            ## put away when they go in (a market's wares)
 var _walks: Array = []
 var _spots: Array = []       ## [Vector2, facing, clip]
@@ -215,6 +216,16 @@ func at(p: Node3D) -> Vector2:
 func _carry(p: Node3D) -> void:
 	if p.has_meta("round"):
 		(p.get_meta("round") as RojanRound).carry(p)
+
+
+## Shots fell here lately.
+func frightened() -> bool:
+	return _alarm > 0.0
+
+
+## Whoever has the kettle stands at the table.
+func pouring() -> bool:
+	return jobs.any(func(r: RojanRound) -> bool: return r.role == "server" and not r.walking and r.i in [1, 4])
 
 
 ## A guest has sat down: whoever has the kettle comes to pour.

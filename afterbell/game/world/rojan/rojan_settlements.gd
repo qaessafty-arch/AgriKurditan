@@ -422,7 +422,9 @@ func _people(id: String, v: RojanVillage, first: int, count: int) -> void:
 	var folk := RojanFolk.new().setup(terrain, c, int(Settings.quality_value(ceili(count * 0.4), count, count)), v.walks(), spots, doors)
 	folk.name = "Folk_%s" % id
 	folk.dress = RojanRegions.dress(id)
-	folk.jobs = RojanDaily.new(self, v, id, first, doors).jobs
+	var day := RojanDaily.new(self, v, id, first, doors)
+	folk.jobs = day.jobs
+	folk.table = day.table
 	add_child(folk)
 
 
