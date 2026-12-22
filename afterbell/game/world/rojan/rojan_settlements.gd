@@ -106,6 +106,7 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	RojanCamp.post(self, "militia_outpost", 3, RojanForces.FRONT)
 	RojanCamp.post(self, "high_pass", 2, RojanForces.FRONT)
 	RojanCamp.post(self, "valley_checkpoint", 2, RojanTerrain.PLACES.militia_outpost.at)
+	RojanDaily.market(self)
 	add_child(RojanEdges.build(terrain, buildings))
 	RojanLite.patch_props(self, props)
 
@@ -369,7 +370,7 @@ func _village() -> void:
 			n += 1
 	v.surround(6, id)
 	_lay_paths(id, c, 11.0, first)
-	_people(id, v, first, 10)
+	_people(id, v, first, 12)
 
 
 ## A civilian hamlet: a small village round a well and a fire, some with a
@@ -397,7 +398,7 @@ func _hamlet(id: String) -> void:
 			break
 	v.surround(3, id)
 	_lay_paths(id, c, 8.0, first)
-	_people(id, v, first, 4)
+	_people(id, v, first, 7)
 
 
 ## The villagers (RojanFolk): some walk the lanes, some stand at a door or
@@ -421,6 +422,7 @@ func _people(id: String, v: RojanVillage, first: int, count: int) -> void:
 	var folk := RojanFolk.new().setup(terrain, c, int(Settings.quality_value(ceili(count * 0.4), count, count)), v.walks(), spots, doors)
 	folk.name = "Folk_%s" % id
 	folk.dress = RojanRegions.dress(id)
+	folk.jobs = RojanDaily.new(self, v, id, first, doors).jobs
 	add_child(folk)
 
 

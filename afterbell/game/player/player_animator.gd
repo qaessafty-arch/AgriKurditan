@@ -175,6 +175,22 @@ func set_mode(m: String) -> void:
 	tree.set("parameters/gait/transition_request", "b" if _side == 1 else "a")
 
 
+## As set_idle, but the body moves over into `anim` instead of snapping to
+## it: a villager kneels down, sits or gets up again.
+func ease_idle(anim: StringName) -> void:
+	if tree == null:
+		return
+	var root := tree.tree_root as AnimationNodeBlendTree
+	if ((root.get_node(LOCO[_side]) as AnimationNodeBlendSpace1D).get_blend_point_node(0) as AnimationNodeAnimation).animation == anim:
+		return
+	_side = 1 - _side
+	var loco := root.get_node(LOCO[_side]) as AnimationNodeBlendSpace1D
+	var clips: Array = MODE_CLIPS[mode]
+	for i in mini(clips.size(), loco.get_blend_point_count()):
+		(loco.get_blend_point_node(i) as AnimationNodeAnimation).animation = anim if i == 0 else clips[i]
+	tree.set("parameters/gait/transition_request", "b" if _side == 1 else "a")
+
+
 ## Ground speed (m/s) each clip covers at normal playback, measured from
 ## the planted ball of the foot (tests/unit/test_zz_player_finish.gd):
 ## Walk 1.0, Jog_Fwd 6.1, Sprint 9.2. The blend points sit at the game's

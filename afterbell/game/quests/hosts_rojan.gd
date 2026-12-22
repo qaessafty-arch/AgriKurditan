@@ -52,6 +52,12 @@ static func offer(id: String, what: String) -> Array:
 		{"id": "keep", "text": "Keep it", "then": [["Host", "It is yours. Good hunting."]]}]}]
 
 
+## A seller at the market by the Old Village, where each hamlet's goods come.
+static func market() -> Array:
+	return [["Seller", "Look as long as you like. Looking is half of a market."],
+		["Seller", "The olives are from Pasture, the plums from Spring, the pomegranates from West Terrace. Everyone brings what their own ground gives."]]
+
+
 static func passing() -> Array:
 	return [["Host", "The hills round here are full of game. Whoever brings some to the fire is a friend of the house."]]
 
