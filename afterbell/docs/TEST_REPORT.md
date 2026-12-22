@@ -5,6 +5,22 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Men, firefights, low-end speed (2026-12-22)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **664 tests, 0 failed**
+   on the final code. New: `test_zz_rojan_fight.gd` (16), `test_zz_rojan_men.gd` (6).
+2. Two-process smokes: `net_smoke.sh`, `rojan_net_smoke.sh`, one run each,
+   `fails=0` on both sides (before the last HUD touch-up: message height and
+   the red edge's width).
+3. Visual check: software Vulkan, Mobile renderer, staged poses and a staged
+   fight at medium, four views at low. It found distant rocks drawn white (the
+   scatter planted the light copies as rocks); fixed, with a test.
+4. How the fight feels to play: NOT RUN (nobody has played it).
+5. Android device: NOT RUN. Windows PC: NOT RUN (owner will test).
+
+Known limit: in co-op a client's near miss does not pin the host's soldiers;
+only hits and the sound of the shot reach them.
+
 ## Lived-in places: villages, people, camps (2026-12-22)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **642 tests, 0 failed**

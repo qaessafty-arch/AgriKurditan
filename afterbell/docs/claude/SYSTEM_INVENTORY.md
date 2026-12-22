@@ -45,7 +45,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Player classes | MISSING | Not in code; `docs/MASTER_GAME_DESIGN.md` §2 |
 | Male and female customisation | MISSING | `docs/MASTER_GAME_DESIGN.md` §2; only a co-op "look" choice exists (`MULTIPLAYER.md`) |
 | Clothing and armour | PARTIALLY WORKING | Equipment records exist (`test_zz_gear_factions.gd`, commit `4caca46`); no clothing or armour models for Rojan |
-| Soldier player model on Rojan | PARTIALLY WORKING (TESTED 2026-12-21) | `player/field_clothes.gd`: four looks per side for the player, friends and soldiers, on the CC0 female base body (no male body in the project). `test_zz_rojan_look.gd`. Dress awaits cultural review; not played on a device |
+| Soldier player model on Rojan | PARTIALLY WORKING (TESTED 2026-12-21) | `player/field_clothes.gd`: four looks per side for the player, friends and soldiers, on the CC0 female base body; men get MakeHuman CC0 heads and a broader cut (`player/rojan_men.gd`), rifles are held in both hands (`player/rifle_hold.gd`). `test_zz_rojan_look.gd`, `test_zz_rojan_men.gd`. Dress awaits cultural review; not played on a device |
 
 ## Combat
 
@@ -62,6 +62,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Story enemies: senses, patrol, search, guard, attack tokens | WORKING | `enemies/enemy.gd` (975 lines), `combat/combat_director.gd`; `test_zz_enemy_ai.gd`, `test_enemy_guard.gd` |
 | Rojan soldiers and snipers (Peshmerga allies, Varn Militia) | WORKING | `world/rojan/rojan_soldier.gd`, `rojan_forces.gd`; `test_zz_rojan_soldiers.gd`. Dressed by `field_clothes.gd` |
 | Story NPCs with daily routines | WORKING | `test_zz_village_life.gd`, `test_world_sim.gd` |
+| Rojan firefight feel (crosshair, marks, recoil, soldiers' cover and flinch) | WORKING (TESTED 2026-12-22, not played by a person) | `scenes/rojan/rojan_aim.gd`, `world/rojan/rojan_tactics.gd`, `combat/gun_fx.gd`; `test_zz_rojan_fight.gd` |
 | Rojan civilians | MISSING | Hamlets exist without people (`test_zz_rojan_hamlets.gd` covers buildings) |
 | Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Low-poly placeholders |
 | Mythic creatures and mounts (story) | WORKING | `creatures/creature.gd`; `test_zz_mount*.gd`. One known intermittent test (`docs/BUGS.md`, 2026-12-17) |

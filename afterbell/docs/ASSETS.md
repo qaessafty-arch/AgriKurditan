@@ -11,6 +11,8 @@ text is stored next to the files.
 | Player hero: "The Winged Huntress" | Sketchfab, Marcus Rain Skoog (mistrain), from a concept by Colombe Fretel; link and changes in `CREDITS.txt` | **CC-BY 4.0** (credit required: in-game Credits screen and `CREDITS.txt`) | `assets/characters/hero` (+ the UAL clips re-imported for the humanoid skeleton) |
 | Ranger outfit (3 texture variants, villagers and enemies) | Quaternius, *Modular Character Outfits - Fantasy* (Standard) | CC0 1.0 | `assets/characters/outfit_ranger` |
 | Rojan field clothes (8 looks) | Cut in code (`player/field_clothes.gd`) from the ranger outfit above; sash, pouches, headscarf and cap are this project's own geometry | CC0 1.0 (source) | no new files |
+| Men's heads for Rojan (4) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier), from the npm package `ara3d-data` 1.4.0; changes in `SOURCE.txt`, made by `tools/assets/build_heads.py` | CC0 1.0 | `assets/characters/men` (+ licence file) |
+| Light copies of the Rojan scans (`*_lite.res`) | Baked from the Poly Haven scans below by `game/tools/bake_rojan_lite.gd` | CC0 1.0 (source) | beside each scan in `assets/rojan` |
 | 43 animations | Quaternius, *Universal Animation Library* (Standard) | CC0 1.0 | `assets/characters/anim` |
 | Trees, bushes, grass, flowers, rocks | Quaternius, *Stylized Nature MegaKit* (free version) | CC0 1.0 | `assets/nature` |
 | Pines (`Pine_1`, `Pine_3`, `Pine_5`, leaf texture `Leaf_Pine_C` downscaled to 512 px like the rest of the kit) | Quaternius, *Stylized Nature MegaKit* (Standard), the same kit as above; fetched from a university course repository that vendors the kit unchanged (eae-git.eng.utah.edu), checked against the kit's file names and materials | CC0 1.0 | `assets/nature` |

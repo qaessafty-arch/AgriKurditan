@@ -334,3 +334,32 @@ changed here: it needs a per-system breakdown (terrain, grass, scatter,
 trees) and frame times from a real low-end phone, which the owner will
 provide (F16).
 
+
+## Low-end speed: light copies of far rocks and props (2026-12-22)
+
+**Correction.** The picture and measuring tools ran Godot's Forward+
+renderer: `--rendering-driver vulkan` alone selects it. The game ships with
+the Mobile renderer. The tools now pass `--rendering-method mobile`. Tables
+above this one were taken on Forward+ and must not be compared with this one.
+
+Mobile renderer, software Vulkan in the cloud container, 640 x 360, clear,
+11:00, fixed cameras. Draw calls / triangles:
+
+| View | Preset | Before | After |
+|---|---|---|---|
+| fields | low | 366 / 1.27-1.32M | 180 / 0.38M |
+| village square | low | 215-300 / 0.74-0.92M | 213 / 0.53M |
+| start | low | 317-351 / 1.03-1.06M | 217 / 0.46M |
+| fields | medium | 434 / 1.53M | 327 / 0.95M |
+| village square | medium | 414 / 1.30M | 394 / 1.04M |
+| fields | high | 489 / 1.70M | 434 / 1.28M |
+| village square | high | 448 / 1.45M | 430 / 1.22M |
+
+On low, part of the gain is the light copies (fields without them: 290 /
+1.00M) and part is thinner grass (18 m at 0.4 density, on any device) and one
+kind of bush a cell. Low now meets the 300 draw budget in all three views and
+the 500k triangle budget in two of three. Medium on a PC is still over the
+Android medium budget; phones draw less grass than measured here.
+
+Holding a rifle costs about 11 microseconds a soldier a frame on this machine.
+Frame times on a phone: NOT RUN.
