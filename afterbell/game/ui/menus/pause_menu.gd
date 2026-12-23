@@ -17,6 +17,7 @@ var rojan: Rojan
 var perf_text := ""
 
 var _main: VBoxContainer
+var _list: GridContainer      ## everything under Resume: two abreast sideways
 var _settings: SettingsPanel
 var _dim: ColorRect
 
@@ -44,10 +45,16 @@ func _ready() -> void:
 	var title := UITheme.label("Paused", UITheme.FONT_TITLE)
 	_main.add_child(title)
 	_add_button("Resume", func(): resume_requested.emit(), UIButton.Variant.PRIMARY, "resume")
+	_list = GridContainer.new()
+	_list.add_theme_constant_override("h_separation", 14)
+	_list.add_theme_constant_override("v_separation", 14)
+	_main.add_child(_list)
+	root.resized.connect(_turn)
 	if show_loadout:
 		_add_button("Loadout · Quests · Map", func(): loadout_requested.emit(), UIButton.Variant.SECONDARY, "loadout")
 	if rojan:
 		_add_button("Map and missions", open_map, UIButton.Variant.SECONDARY, "map")
+		_add_button("Equipment", open_gear, UIButton.Variant.SECONDARY, "shoot")
 	_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
 	_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
@@ -56,6 +63,8 @@ func _ready() -> void:
 	if perf_text != "":
 		_add_button(perf_text, func(): perf_requested.emit(), UIButton.Variant.SECONDARY, "settings")
 	_add_button("Main menu", func(): quit_requested.emit(), UIButton.Variant.SECONDARY, "quit")
+
+	_turn()
 
 	_settings = SettingsPanel.new()
 	_settings.allow_layout_edit = true
@@ -71,18 +80,27 @@ func _ready() -> void:
 	(_main.get_child(1) as Button).grab_focus.call_deferred()
 
 
+## One column upright; two when the screen is too low for so many rows.
+func _turn() -> void:
+	_list.columns = 1 if Screen.is_portrait() or _list.get_child_count() < 6 else 2
+	for b: Control in _list.get_children():
+		b.custom_minimum_size.x = 300 if _list.columns == 2 else 0
+
+
 func _add_button(text: String, cb: Callable, kind := UIButton.Variant.SECONDARY, icon_id := "") -> void:
 	var b := UIButton.new(text, kind)
 	if icon_id != "":
 		b.with_icon(icon_id)
 	b.pressed.connect(cb)
-	_main.add_child(b)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	(_list if _list else _main).add_child(b)
 
 
 var bestiary: BestiaryPanel
 var satchel: SatchelPanel
 var cheats: CheatsPanel
 var map: RojanMapPanel
+var gear: RojanGearPanel
 var _sub: Control
 
 
@@ -100,6 +118,7 @@ func _open_page(page: Control) -> void:
 		satchel = null
 		cheats = null
 		map = null
+		gear = null
 		frame.visible = true
 		(_main.get_child(1) as Button).grab_focus.call_deferred())
 
@@ -111,6 +130,11 @@ func _player() -> Player:
 func open_map() -> void:
 	map = RojanMapPanel.new().setup(rojan)
 	_open_page(map)
+
+
+func open_gear() -> void:
+	gear = RojanGearPanel.new().setup(rojan)
+	_open_page(gear)
 
 
 func _open_bestiary() -> void:

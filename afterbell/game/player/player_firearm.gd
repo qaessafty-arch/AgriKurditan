@@ -109,8 +109,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## The next gun the player carries (Rojan: all of them).
 func swap_next(step := 1) -> void:
-	if gun_first and can_shoot():
-		swap_to(GunModels.next(gun.id, step))
+	if can_shoot():
+		take_out(GunModels.next(gun.id, step))
+
+
+## Takes out one of the guns carried, with the move for it.
+func take_out(id: String) -> void:
+	if gun_first and id != gun.id and hands_free():
+		swap_to(id)
 		if player.animator:
 			player.animator.action_played.emit(StringName(SWAP_WORD + gun.id), 1.0)
 
@@ -161,7 +167,12 @@ func _rig() -> CameraRig:
 
 
 func can_shoot() -> bool:
-	return owned() and player.input_enabled and not player.stats.is_down() and player.vehicle == null \
+	return player.input_enabled and hands_free()
+
+
+## Nothing else in hand or under way: a gun could be taken out.
+func hands_free() -> bool:
+	return owned() and not player.stats.is_down() and player.vehicle == null \
 		and not player.mount_rider.riding() and not player.traversal.busy() \
 		and not player.titan.is_giant() and player.hold_mode == "" \
 		and not player.combat.is_attacking() and not player.is_dodging()

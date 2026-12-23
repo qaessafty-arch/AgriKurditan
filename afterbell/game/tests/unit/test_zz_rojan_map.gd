@@ -114,6 +114,25 @@ func test_the_page_on_the_running_map() -> void:
 	assert_true(rj.player.input_enabled, "with the controls back")
 	rj.minimap.update_player(rj.minimap.own + Vector2(5, 0), Vector2.UP)
 	assert_true(rj.minimap.own == Vector2.INF, "reached, the mark is gone")
+	rj._toggle_pause()
+	rj.pause_menu.open_gear()
+	await frames(2)
+	var gear := rj.pause_menu.gear
+	assert_eq(gear.shown, rj.player.firearm.gun.id, "the gun in hand is shown first")
+	assert_true(gear.take.disabled, "and need not be taken")
+	rj.player.firearm.gun.ammo = 2
+	gear.show_gun("carbine")
+	assert_eq(rj.player.firearm.gun.id, "rifle", "looking takes nothing out")
+	gear.take.pressed.emit()
+	assert_eq(rj.player.firearm.gun.id, "carbine", "taking does")
+	gear.show_gun("rifle")
+	assert_true(gear._name.text.contains("2 of 5"), "each gun keeps its rounds")
+	rj.player.vehicle = rj.car
+	gear.show_gun("rifle")
+	gear.take_out("rifle")
+	assert_true(gear.take.disabled and rj.player.firearm.gun.id == "carbine", "not at the wheel")
+	rj.player.vehicle = null
+	rj._toggle_pause()
 	Net.mode = Net.Mode.HOST
 	rj._toggle_pause()
 	assert_false(get_tree().paused, "with others the world goes on")
@@ -132,3 +151,11 @@ func _key(code: Key) -> InputEventKey:
 	e.physical_keycode = code
 	e.pressed = true
 	return e
+
+
+func test_the_numbers_are_the_guns_own() -> void:
+	assert_eq(RojanGearPanel.numbers("rifle")[0], float(Firearm.KINDS.rifle.damage))
+	assert_near(RojanGearPanel.numbers("automatic")[3], 60.0 / 0.11, 0.1, "rounds a minute")
+	assert_near(RojanMission.VEST_ARMOR, 0.2, 0.001, "the vest's words say a fifth")
+	for id: String in GunModels.ORDER:
+		assert_eq(RojanGearPanel.numbers(id).size(), RojanGearPanel.ROWS.size(), id)

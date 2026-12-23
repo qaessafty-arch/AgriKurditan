@@ -249,6 +249,13 @@ func _map() -> void:
 	big.tap(big.size * Vector2(0.7, 0.4))
 	await _wait(4)
 	await _shot("map_near", rj.pause_menu)
+	rj.pause_menu.map.closed.emit()
+	await _shot("pause", rj.pause_menu)
+	rj.pause_menu.open_gear()
+	await _wait(6)
+	await _shot("gear", rj.pause_menu)
+	rj.pause_menu.gear.show_gun("shotgun")
+	await _shot("gear_shotgun", rj.pause_menu)
 	rj._toggle_pause()
 	rj.hud.toast_label.modulate.a = 0.0
 	await _ticks(20)
