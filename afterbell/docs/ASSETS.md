@@ -36,6 +36,7 @@ text is stored next to the files.
 | Barlow (body, strong), Latin | The Barlow Project Authors, from npm `@fontsource/barlow` 5.3.1 | OFL 1.1, `Barlow-OFL.txt` | `assets/ui/fonts` |
 | Vazirmatn (body, strong), Arabic script | The Vazirmatn Project Authors, from npm `@fontsource/vazirmatn` 5.3.1 | OFL 1.1, `Vazirmatn-OFL.txt` | `assets/ui/fonts` |
 | Gun shapes for the weapon card | Drawn from the game's own gun models by `tests/tools/gun_pictures.tscn` | as the models | `assets/ui/guns` |
+| First screen's valley (208 KB) | Taken in this game's own Rojan map; sky by Poly Haven (CC0) | as the map's assets, `SOURCE.txt` | `assets/ui/title_valley.jpg` |
 | Rojan impacts, a round passing close, wind in leaves | Synthesised by `tools/audiogen/build_impacts.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/impact_soil.wav`, `impact_stone.wav`, `impact_wood.wav`, `impact_body.wav`, `shot_crack.wav`, `amb_leaves.wav` |
 | Architecture, portal, shards, sky, VFX, shaders | Written for this project | Original | code |
 

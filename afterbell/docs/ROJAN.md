@@ -353,6 +353,11 @@ The minimap:
   coloured by who holds it (green Peshmerga, red militia, sand
   contested, grey wild). A place off the map shows as a mark on the rim.
 - It does not show soldiers or animals.
+- A short tap on it, M, or Pause > Map and missions opens the whole map
+  (`ui/menus/rojan_map.gd`, `rojan_map_panel.gd`; tests `test_zz_rojan_map`):
+  zoom 1 to 8, places, rides, friends on your side, one mark of your own (gone
+  once you are within 12 m, not saved), and each mission as it stands. The
+  close-up land picture (512 px) is made on a worker the first time.
 
 ## Dense grass (Stage 5b, built)
 

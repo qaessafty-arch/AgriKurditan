@@ -109,6 +109,7 @@ func _menus() -> void:
 	add_child(t)
 	await _wait(60)
 	await _shot("title", t)
+	t._card.visible = false
 	for i in SettingsPanel.sections().size():
 		t._menu.get_parent().get_parent().visible = false
 		t._settings.visible = true

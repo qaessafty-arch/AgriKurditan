@@ -5,7 +5,8 @@ extends Node
 ##   -- --out=/dir --quality=high [--only=village,interior]
 
 const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk", "night", "rain", "soldiers", "hero",
-	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle", "ploughed", "greens", "wheat"]
+	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle", "ploughed", "greens", "wheat",
+	"title_a", "title_b", "title_c"]
 
 
 func _ready() -> void:
@@ -55,11 +56,21 @@ func _view(rj: Rojan, v: String) -> void:
 			a.merge({"cam": "-1522,1.7,458", "look": "-1612,368,2.5"})
 		"fields":
 			a.merge({"cam": "-1035,2.2,-470", "look": "-1010,-420,0"})
+		# behind the first screen (assets/ui/title_valley.jpg is one of these)
+		"title_a":
+			a.merge({"cam": "-1060,14,-270", "look": "-1130,-600,16"})
+		"title_b":
+			a.merge({"cam": "-1180,16,-250", "look": "-1080,-700,22"})
+		"title_c":
+			a.merge({"cam": "-960,16,-420", "look": "-1200,-640,20"})
 		"horse", "car", "eagle", "weapon", "combat":
 			a.merge({"cam": "-1235,1.7,960", "look": "-1260,930,2"})
 		_:
 			a.merge({"cam": "-1105,1.7,-520", "look": "-1130,-575,2"})
 	await rj.shot_setup(a)
+	if v.begins_with("title"):
+		for c in rj.find_children("*", "CanvasLayer", true, false):
+			(c as CanvasLayer).visible = false
 	var cam := get_viewport().get_camera_3d()
 	match v:
 		"interior", "room":

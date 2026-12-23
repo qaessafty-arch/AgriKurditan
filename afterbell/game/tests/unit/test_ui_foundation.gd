@@ -44,7 +44,7 @@ func test_accent_falls_back_to_global_for_unknown_id() -> void:
 
 func test_title_hides_unbuilt_sections() -> void:
 	var items := TitleScreen.menu_items(false)
-	assert_eq(items, ["new", "rojan", "coop", "settings", "credits"], "no save: no Continue")
+	assert_eq(items, ["rojan", "new", "coop", "settings", "credits"], "no save: no Continue")
 	for banned in ["chapters", "dimensions", "character", "weapons", "skills", "collection"]:
 		assert_false(items.has(banned), "%s must not appear before it is built" % banned)
 
@@ -54,9 +54,10 @@ func test_chapters_appear_once_unlocked() -> void:
 	assert_false(TitleScreen.menu_items(true, false).has("chapters"), "hidden before")
 
 
-func test_continue_is_first_when_a_save_exists() -> void:
+func test_rojan_leads_and_the_story_goes_on_after() -> void:
 	var items := TitleScreen.menu_items(true)
-	assert_eq(items[0], "continue", "Continue leads when there is a save")
+	# the owner approved Rojan in front, 2026-12-23 (UI_AUDIT, phase C)
+	assert_eq(items.slice(0, 2), ["rojan", "continue"], "Rojan, then the saved story")
 	assert_eq(items.size(), 6, "continue, new, rojan, coop, settings, credits")
 
 

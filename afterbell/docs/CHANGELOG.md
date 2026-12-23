@@ -25,6 +25,15 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **New first screen.** Rojan leads, your own fighter stands before
+  the map's valley (drag to turn, "Change clothes" for the four looks) and a
+  card says where the missions stand. The story, co-op, settings and credits
+  follow as before.
+- 2026-12-23: **Rojan has a full map, a mission list and an equipment page.**
+  M, a tap on the corner map, or the pause menu. The map shows the land, river,
+  roads, every place, your rides, friends, the mission's point and one mark of
+  your own (not saved). Equipment shows the seven guns by their real numbers.
+  Pausing alone now stops the world.
 - 2026-12-23: **People of Rojan look better up close.** Real folds, seams,
   pockets and buttons on the clothes, single hairs in beards and brows, brown
   living eyes, pores, and no more gap in the collar. Clothing not reviewed.

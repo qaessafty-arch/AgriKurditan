@@ -51,7 +51,11 @@ results screens, two players connected.
 2, 3, 4, 5, 6 (Blink and Pulse away, Settings > Controls brings them back), 10,
 11, 12, 16, 17 (panels; the maps keep their land colours), 20. Pictures after:
 `phone_after`, `upright_after`, `pc_after`, `menus_after` .jpg. 18 in part:
-places moved to `hud_places.gd`. Open: 1, 7, 8, 9, 13, 14, 15, 19, 21.
+places moved to `hud_places.gd`. Phases G and F
+(map, missions, equipment) answer 1: `map_and_equipment.jpg`. Phase C answers 9:
+`first_screen.jpg`; its "Change clothes" changes the fighter really worn on
+Rojan, alone and in co-op, so 15 is left only in the co-op page's own words.
+Open: 7, 8, 13, 14, 15 (part), 19, 21.
 
 ## Proposed look
 
