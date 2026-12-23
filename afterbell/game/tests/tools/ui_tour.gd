@@ -28,7 +28,7 @@ func _ready() -> void:
 			Settings.set_value("ui/touch_controls", a.trim_prefix("--touch="), false)
 	Settings.set_value("graphics/quality", "medium", false)
 	get_viewport().scaling_3d_scale = 0.6
-	for part: String in ["menus", "loadout", "rojan"]:
+	for part: String in ["menus", "loadout", "rojan", "map"]:
 		if only == "" or only == part:
 			await call("_" + part)
 	get_tree().quit()
@@ -227,3 +227,29 @@ func _act(a: StringName) -> void:
 	e = e.duplicate()
 	e.pressed = false
 	get_viewport().push_input(e)
+
+
+## The whole map and the missions, as M or a tap on the corner map opens it.
+func _map() -> void:
+	Campaign.world.hour = 10.0
+	var rj: Rojan = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rj)
+	while rj.building or rj.hud == null:
+		await _wait(1)
+	await _ticks(20)
+	rj.mission.quests.start(QuestsRojan.ROAD)
+	rj.mission.changed.emit()
+	rj.open_map()
+	await _wait(8)
+	await _shot("map", rj.pause_menu)
+	var big: RojanMap = rj.pause_menu.map.map
+	while RojanMap._fine == null:
+		await _wait(5)
+	big.look_at_point(big.me, 3.0)
+	big.tap(big.size * Vector2(0.7, 0.4))
+	await _wait(4)
+	await _shot("map_near", rj.pause_menu)
+	rj._toggle_pause()
+	rj.hud.toast_label.modulate.a = 0.0
+	await _ticks(20)
+	await _shot("map_corner", rj.hud)

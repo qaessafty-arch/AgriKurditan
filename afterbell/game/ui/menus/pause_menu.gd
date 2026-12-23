@@ -11,6 +11,8 @@ signal perf_requested
 
 ## Shows "Loadout" (skills, powers, blades, journal) when true.
 var show_loadout := false
+## On Rojan: whose map and missions "Map and missions" shows.
+var rojan: Rojan
 ## The performance test's button: "" for none.
 var perf_text := ""
 
@@ -44,6 +46,8 @@ func _ready() -> void:
 	_add_button("Resume", func(): resume_requested.emit(), UIButton.Variant.PRIMARY, "resume")
 	if show_loadout:
 		_add_button("Loadout · Quests · Map", func(): loadout_requested.emit(), UIButton.Variant.SECONDARY, "loadout")
+	if rojan:
+		_add_button("Map and missions", open_map, UIButton.Variant.SECONDARY, "map")
 	_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
 	_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
@@ -78,6 +82,7 @@ func _add_button(text: String, cb: Callable, kind := UIButton.Variant.SECONDARY,
 var bestiary: BestiaryPanel
 var satchel: SatchelPanel
 var cheats: CheatsPanel
+var map: RojanMapPanel
 var _sub: Control
 
 
@@ -94,12 +99,18 @@ func _open_page(page: Control) -> void:
 		bestiary = null
 		satchel = null
 		cheats = null
+		map = null
 		frame.visible = true
 		(_main.get_child(1) as Button).grab_focus.call_deferred())
 
 
 func _player() -> Player:
 	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+func open_map() -> void:
+	map = RojanMapPanel.new().setup(rojan)
+	_open_page(map)
 
 
 func _open_bestiary() -> void:
@@ -149,4 +160,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close_settings()
 		else:
 			resume_requested.emit()
+		get_viewport().set_input_as_handled()
+	elif map and event.is_action_pressed(InputActions.MAP):
+		resume_requested.emit()
 		get_viewport().set_input_as_handled()

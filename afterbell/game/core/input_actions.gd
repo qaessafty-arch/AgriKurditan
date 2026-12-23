@@ -30,6 +30,7 @@ const SHOOT := &"shoot"
 const SWAP_GUN := &"swap_gun"
 const WHISTLE := &"whistle"
 const RELOAD := &"reload"
+const MAP := &"map"
 
 
 static func register() -> void:
@@ -59,6 +60,7 @@ static func register() -> void:
 	_add(SWAP_GUN, [KEY_N], [], [], [MOUSE_BUTTON_WHEEL_DOWN])   # Rojan: the next gun
 	_add(WHISTLE, [KEY_U], [])   # Rojan: calls the horse
 	_add(RELOAD, [KEY_R], [])   # with a gun of the mode's own (Rojan); elsewhere R is POWER
+	_add(MAP, [KEY_M], [])   # Rojan: the whole map (a gamepad has it in the pause menu)
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 

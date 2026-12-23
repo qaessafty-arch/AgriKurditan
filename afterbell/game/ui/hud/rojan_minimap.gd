@@ -5,6 +5,10 @@ extends Minimap
 ## draws the land shaded from the terrain, the river, the roads and the
 ## places coloured by who holds them. Soldiers and animals are not shown.
 
+## Touched: show the whole map.
+signal asked
+
+const REACHED := 12.0       ## metres from the own mark: you are there
 const MAP_RANGE := 320.0     ## metres from the centre to the rim
 const GRID := 192            ## pixels across the baked land picture
 const SIDE_COLOURS := {
@@ -18,6 +22,14 @@ var terrain: RojanTerrain
 var land: ImageTexture
 ## Where the mission points, in world metres; INF for nowhere.
 var marker := Vector2.INF
+## The player's own mark, set on the full map (RojanMap); gone once reached.
+var own := Vector2.INF:
+	set(v):
+		own = v
+		queue_redraw()
+var _tap := -1
+var _tap_at := Vector2.ZERO
+var _tap_ms := 0
 
 
 func setup(t: RojanTerrain) -> RojanMinimap:
@@ -26,24 +38,52 @@ func setup(t: RojanTerrain) -> RojanMinimap:
 	return self
 
 
+func update_player(pos: Vector2, facing: Vector2) -> void:
+	super(pos, facing)
+	if own != Vector2.INF and own.distance_to(pos) < REACHED:
+		own = Vector2.INF
+
+
+## A short tap on the corner map asks for the whole one. The press is left to
+## the look area underneath, so a thumb that turns the view still may.
+func _input(event: InputEvent) -> void:
+	if not event is InputEventScreenTouch or not is_visible_in_tree():
+		return
+	var at := (get_canvas_transform().affine_inverse() * (event as InputEventScreenTouch).position)
+	if event.pressed:
+		if get_global_rect().has_point(at):
+			_tap = event.index
+			_tap_at = at
+			_tap_ms = Time.get_ticks_msec()
+	elif event.index == _tap:
+		_tap = -1
+		if at.distance_to(_tap_at) < 14.0 and Time.get_ticks_msec() - _tap_ms < 350:
+			asked.emit()
+
+
 ## A top-down picture of the land: grass low down, rock on the steep and
-## the high, snow on the tops, shaded from the north-west.
-static func bake(t: RojanTerrain) -> Image:
+## the high, snow on the tops, shaded from the north-west. A worker making a
+## large one gives up, with null, once anything is put in `stop`.
+static func bake(t: RojanTerrain, grid := GRID, stop: Array = []) -> Image:
 	var hs := PackedFloat32Array()
-	hs.resize(GRID * GRID)
-	var cell := RojanTerrain.SIZE / float(GRID)
-	for j in GRID:
-		for i in GRID:
+	hs.resize(grid * grid)
+	var cell := RojanTerrain.SIZE / float(grid)
+	for j in grid:
+		if not stop.is_empty():
+			return null
+		for i in grid:
 			var x := -RojanTerrain.HALF + (i + 0.5) * cell
 			var z := -RojanTerrain.HALF + (j + 0.5) * cell
-			hs[j * GRID + i] = t.height(x, z)
-	var img := Image.create(GRID, GRID, false, Image.FORMAT_RGB8)
+			hs[j * grid + i] = t.height(x, z)
+	var img := Image.create(grid, grid, false, Image.FORMAT_RGB8)
 	var light := Vector3(-0.6, 1.0, -0.6).normalized()
-	for j in GRID:
-		for i in GRID:
-			var h := hs[j * GRID + i]
-			var dx := hs[j * GRID + mini(i + 1, GRID - 1)] - hs[j * GRID + maxi(i - 1, 0)]
-			var dz := hs[mini(j + 1, GRID - 1) * GRID + i] - hs[maxi(j - 1, 0) * GRID + i]
+	for j in grid:
+		if not stop.is_empty():
+			return null
+		for i in grid:
+			var h := hs[j * grid + i]
+			var dx := hs[j * grid + mini(i + 1, grid - 1)] - hs[j * grid + maxi(i - 1, 0)]
+			var dz := hs[mini(j + 1, grid - 1) * grid + i] - hs[maxi(j - 1, 0) * grid + i]
 			var n := Vector3(-dx, 2.0 * cell, -dz).normalized()
 			var col := Color(0.33, 0.42, 0.22)
 			col = col.lerp(Color(0.5, 0.47, 0.4), clampf((h - 260.0) / 220.0, 0.0, 1.0))
@@ -97,6 +137,9 @@ func _draw() -> void:
 			marks.disc(c + dir * (r - 5.0), 3.0, col)
 	marks.ring(c, r, 2.0, Color(UITheme.TEXT, 0.55)).flush(self)
 	_draw_marker(c, r)
+	if own != Vector2.INF:
+		var way := to_map(own) - c
+		RojanMap.flag(self, c + way.limit_length(r - 9.0), 6.0)
 	# the player
 	var f := player_facing.normalized() if player_facing.length() > 0.01 else Vector2(0, -1)
 	draw_colored_polygon(PackedVector2Array([c + f * 8.0, c + f.rotated(2.5) * 6.0, c + f.rotated(-2.5) * 6.0]), UITheme.TEXT)

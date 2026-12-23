@@ -62,6 +62,7 @@ var car: Car
 var base_props: Node3D
 var side := ""
 var pause_menu: PauseMenu
+var _held := false               ## the pause menu took the controls (co-op)
 var perf_test: RojanPerfTest
 var _sun: DirectionalLight3D
 var _env: Environment
@@ -243,6 +244,7 @@ func _ready() -> void:
 	story_map.queue_free()
 	hud.minimap = minimap
 	hud.show_minimap("rojan")
+	minimap.asked.connect(open_map)
 	_update_objective()
 	player.respawned.connect(func() -> void: rig.snap())
 	player.stepped.connect(_on_stepped)
@@ -759,11 +761,16 @@ func _toggle_pause() -> void:
 		pause_menu.queue_free()
 		pause_menu = null
 		get_tree().paused = false
+		hud.process_mode = Node.PROCESS_MODE_INHERIT
+		if _held and not _down:
+			player.input_enabled = true
+		_held = false
 		return
 	hud.release_all()
 	if saver:
 		saver.save()
 	pause_menu = PauseMenu.new()
+	pause_menu.rojan = self
 	if PauseMenu.perf_allowed():
 		pause_menu.perf_text = "Stop performance test" if perf_test else "Performance test"
 	pause_menu.perf_requested.connect(_toggle_perf_test)
@@ -774,6 +781,31 @@ func _toggle_pause() -> void:
 		if saver:
 			saver.save()
 		SceneLoader.go(TitleScreen.SCENE_PATH))
+	_hold_still()
+
+
+## Alone the world waits for the menu. With others it goes on for them, so
+## only this player's controls are let go.
+func _hold_still() -> void:
+	if not Net.active():
+		get_tree().paused = true
+		return
+	hud.process_mode = Node.PROCESS_MODE_DISABLED
+	_held = player.input_enabled
+	player.input_enabled = false
+
+
+## The whole map at once (M, or a tap on the corner map).
+func open_map() -> void:
+	if pause_menu == null and not building and not (mission and mission.talking):
+		_toggle_pause()
+		pause_menu.open_map()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(InputActions.MAP):
+		open_map()
+		get_viewport().set_input_as_handled()
 
 
 func _toggle_perf_test() -> void:
