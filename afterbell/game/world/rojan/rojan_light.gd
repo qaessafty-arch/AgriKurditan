@@ -33,12 +33,14 @@ static func at(hour: float, weather: String) -> Dictionary:
 		# every surface reads as another planet, so it is held back
 		"sun_color": (sun.color as Color).lerp(Color(1.0, 0.86, 0.72), 0.0 if night else 0.8 * (1.0 - day)),
 		"sun_energy": (0.42 if night else float(sun.energy) * lerpf(1.12, 1.5, day)) * WorldSky.sun_scale(weather),
-		"ambient": lerpf(lerpf(1.0, 0.42, dark), 0.78, day) * (1.25 if rainy else 1.0),
+		"ambient": lerpf(lerpf(1.0, 0.42, dark), 2.2, day) * (1.25 if rainy else 1.0),
 		"ambient_color": DUSK_AMBIENT.lerp(NIGHT_AMBIENT, dark),
-		"sky_share": day,
+		# by day a part of it stays a plain sky blue: the photo's own light left
+		# the shade under the trees nearly black
+		"sky_share": day * 0.7,
 		"exposure": 1.22,
 		"sky": lerpf(0.25, 1.0, day),
 		"haze": haze,
-		"haze_density": 0.00026 if rainy else (0.00012 if weather != "clear" else 0.00007),
+		"haze_density": 0.00026 if rainy else (0.00014 if weather != "clear" else 0.0001),
 		"sky_cover": maxf(WorldSky.sky_cover(weather, 1.0), lerpf(lerpf(0.62, 0.97, dark), 0.0, day)),
 	}

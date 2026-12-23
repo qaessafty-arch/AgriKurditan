@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Draws the leaf cards of Rojan's trees (game/assets/rojan/leaves).
+"""Superseded by build_growth.py (2026-12-23), which now writes leaf_spray.png
+from photographed leaves. Kept for the record; running it brings back the
+drawn leaves.
+
+Draws the leaf cards of Rojan's trees (game/assets/rojan/leaves).
 
 The project's own drawing, no outside source. Four sprays in a 2 x 2 atlas,
 each growing up from the middle of its bottom edge the way a twig grows from

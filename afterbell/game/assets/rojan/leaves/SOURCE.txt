@@ -1,2 +1,16 @@
-leaf_spray.png: drawn by this project's own script, tools/assets/build_leaves.py.
-No outside source. Channels: R shading, G each leaf's number, B twig, A cut-out.
+growth.png and leaf_spray.png: put together by this project's own script,
+tools/assets/build_growth.py, from the textures of these Poly Haven models.
+Licence of all: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven
+itself (dl.polyhaven.org), each file checked against the MD5 in its own list.
+  https://polyhaven.com/a/grass_medium_02
+  https://polyhaven.com/a/dandelion_01
+  https://polyhaven.com/a/celandine_01
+  https://polyhaven.com/a/nettle_plant
+  https://polyhaven.com/a/weed_plant_02
+  https://polyhaven.com/a/island_tree_02
+  https://polyhaven.com/a/fern_02
+  https://polyhaven.com/a/shrub_03
+  https://polyhaven.com/a/dry_branches_medium_01
+Changes made: blades, leaves and flowers cut out, turned, shaded, some
+recoloured (white and red flowers, dead leaves), and set together as tufts.
+leaf_spray.png channels: R shading, G each leaf's number, B twig, A cut-out.

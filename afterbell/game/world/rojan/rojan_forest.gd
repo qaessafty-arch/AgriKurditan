@@ -85,6 +85,14 @@ static func plan(t: RojanTerrain) -> void:
 	_index()
 
 
+## Whether p is in one of the slice's own stands (STANDS).
+static func in_slice(p: Vector2) -> bool:
+	for s: Array in STANDS:
+		if p.distance_to(s[0]) < float(s[1]) + EDGE:
+			return true
+	return false
+
+
 ## Whether a stand of radius r may stand at c (plan()).
 static func stand_fits(t: RojanTerrain, c: Vector2, r: float) -> bool:
 	if not t.inside(c, r * 0.7 + 60.0) or t.road_distance(c) < 45.0 or t.river_distance(c) < r * 0.5 + 30.0:

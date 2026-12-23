@@ -1,18 +1,21 @@
 class_name RojanGrass
 extends Node3D
-## Dense grass close to the player (docs/ROJAN.md, Stage 5b): blades, not
-## cards. Each clump is a handful of tapered blades built in code; clumps
-## are drawn as one MultiMesh per 12 m cell, only within RADIUS of the
-## focus, and shrink to nothing towards the edge so nothing pops. The
-## blades lean in the wind in the shader. Meadows only: off the roads, the
+## Dense grass round the player (docs/ROJAN.md, Stage 5b): tufts of
+## photographed blades, herbs and flowers (tools/assets/build_growth.py) on
+## crossed cards, drawn as one MultiMesh per CELL, only within reach of the
+## focus, and sinking away towards the edge so nothing pops. What grows
+## where follows the ground: patches of herbs, of seeding grass and, in
+## spring, of flowers (TUFTS). The blades of the fields' crops are the older
+## SHADER and clump_mesh, used by RojanFields. Meadows only: off the roads, the
 ## places' levelled ground, the river, the buildings and steep or high
 ## ground. Placement is seeded per cell, so the same ground grows the same
 ## grass every time.
 
-const CELL := 12.0
-const RADIUS := 30.0                ## metres of grass round the focus
-const CLUMPS := 380                 ## clumps a cell tries to place
-const BLADES := 14                  ## blades in a clump
+const CELL := 16.0
+const RADIUS := 45.0                ## metres of grass round the focus
+const CLUMPS := 675                 ## clumps a cell tries to place
+const BLADES := 14                  ## blades in a crop's clump
+const GROWTH := "res://assets/rojan/leaves/growth.png"
 const MAX_SLOPE := 0.2              ## 1 - normal.y
 const MAX_HEIGHT := 470.0
 const SHADER := """
@@ -55,6 +58,7 @@ void vertex() {
 	dry = INSTANCE_CUSTOM.g;
 }
 void fragment() {
+	if (!FRONT_FACING) { NORMAL = -NORMAL; }   // the engine turns a back face's light upside down
 	vec3 c = mix(base_color, tip_color, smoothstep(0.0, 1.0, UV.y));
 	c = mix(c, dry_color * mix(0.7, 1.0, UV.y), clamp(dry + season_dry, 0.0, 1.0));
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));
@@ -74,11 +78,120 @@ void fragment() {
 }
 """
 
+## The tufts' own look. growth.png is 4 x 3 tufts: 0-1 turf, 2 tall, 3
+## seeding, 4 herbs, 5-7 herbs in yellow, white and red flower, and for a
+## wood's floor 8 fern, 9 shade plants, 10 fallen leaves, 11 seedlings.
+const TUFTS := """
+shader_type spatial;
+render_mode cull_disabled, diffuse_lambert, specular_disabled;
+uniform sampler2D growth : source_color, filter_linear_mipmap, repeat_disable;
+uniform float radius = 45.0;
+uniform float season_dry = 0.0;
+uniform float height_scale = 1.0;
+uniform float bloom = 0.0;
+uniform float dormant = 0.0;
+// how much of the ground is tall grass, and how much flowers at full bloom
+uniform float tall_share = 0.12;
+uniform float flower_rate = 0.3;
+// the ground's own grass (rojan_terrain.gdshader), which far tufts take
+uniform vec3 far_green = vec3(0.105, 0.115, 0.045);
+varying flat float tile;
+varying flat float tint;
+varying flat float dry;
+varying float away;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+void vertex() {
+	vec2 at = MODEL_MATRIX[3].xz;
+	float roll = INSTANCE_CUSTOM.b;
+	tint = INSTANCE_CUSTOM.r;
+	// what grows here: drifts of herbs and of flowers, stands of tall grass
+	float herb = smoothstep(0.52, 0.8, vnoise(at / 7.0 + 31.0));
+	float tall = smoothstep(0.45, 0.75, vnoise(at / 13.0 + 57.0)) * 2.0 * tall_share;
+	float drift = smoothstep(0.42, 0.72, vnoise(at / 9.0 + 83.0));
+	tile = roll < 0.5 ? 0.0 : 1.0;
+	float r2 = fract(roll * 17.3);
+	if (r2 < tall) { tile = roll < 0.55 ? 2.0 : 3.0; }
+	else if (r2 < tall + 0.05 + herb * 0.4) { tile = 4.0; }
+	if (fract(roll * 53.7) < bloom * flower_rate * drift) {
+		// one colour leads in each drift
+		float lead = floor(vnoise(at / 23.0 + 11.0) * 2.99);
+		tile = 5.0 + (tint < 0.75 ? lead : floor(tint * 11.9 - 8.9));
+	}
+	// under the canopy: ferns in the damp hollows, shade plants, leaf litter
+	float wood = INSTANCE_CUSTOM.a;
+	if (wood > 0.0) {
+		float damp = vnoise(at / 12.0 + 19.0) * 0.7 + vnoise(at / 3.5) * 0.3;
+		tile = damp > 0.6 ? (r2 < 0.65 ? 8.0 : 9.0) : (r2 < 0.5 ? 10.0 : (r2 < 0.86 ? 9.0 : 11.0));
+	}
+	float up = UV.y;   // 0 at the root, 1 at the tip
+	VERTEX.y *= tile > 7.5 ? (tile < 8.5 ? 1.5 : (tile > 10.5 ? 1.7 : 1.1)) : 1.0;
+	VERTEX.xz *= tile > 7.5 && tile < 8.5 ? 1.35 : 1.0;
+	VERTEX.y *= tile > 1.5 && tile < 3.5 ? 1.75 : (tile > 4.5 && tile < 7.5 ? 1.25 : 1.0);
+	// the ground's dry patches (the terrain shader's own noise) are the grass's
+	float n1 = vnoise(at / 110.0);
+	float n2 = vnoise(at / 27.0);
+	dry = clamp(INSTANCE_CUSTOM.g * 0.7 + smoothstep(0.45, 0.85, n1 * 0.75 + n2 * 0.3) * 0.45, 0.0, 1.0);
+	float d = distance(at, CAMERA_POSITION_WORLD.xz);
+	away = d / radius;
+	float own = fract(tint * 13.7);
+	float keep = 1.0 - smoothstep(0.35, 0.98, away);
+	float grow = smoothstep(own - 0.02, own + 0.12, keep) * mix(0.65, 1.0, keep);
+	VERTEX *= vec3(step(0.01, grow), grow * (tile > 7.5 ? 1.0 : height_scale), step(0.01, grow));
+	// gusts cross the field; the tips lead
+	float t = TIME * 1.5 + at.x * 0.11 + at.y * 0.09;
+	float gust = 0.5 + 0.5 * sin(TIME * 0.45 + at.x * 0.045 + at.y * 0.03);
+	float sway = (sin(t) * 0.6 + sin(t * 2.7 + tint * 6.0) * 0.3) * up * up * (0.03 + gust * 0.07);
+	VERTEX.x += sway;
+	VERTEX.z += sway * 0.6;
+	// lit as the ground it stands on
+	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.88));
+	UV = vec2((UV.x + mod(tile, 4.0)) * 0.25, (1.0 - UV.y + floor(tile / 4.0)) / 3.0);
+	UV2 = vec2(0.0, up);
+}
+void fragment() {
+	if (!FRONT_FACING) { NORMAL = -NORMAL; }   // the engine turns a back face's light upside down
+	vec4 tex = texture(growth, UV);
+	// the small mips lose thin blades: cut less there
+	if (tex.a < mix(0.42, 0.2, smoothstep(6.0, 40.0, length(VERTEX)))) { discard; }
+	vec3 c = tex.rgb;
+	float lum = dot(c, vec3(0.3, 0.59, 0.11));
+	// petals keep their colour: they are the only strong ones in the picture
+	float petal = tile > 4.5 && tile < 7.5 ? smoothstep(0.06, 0.14, max(max(c.r - c.g * 1.3, c.b - 0.2), min(c.r, c.g) * 1.4 - 0.4)) * smoothstep(0.35, 0.5, UV2.y) : 0.0;
+	// the photo gives the light and the grain; how green comes from the land
+	float l = clamp(lum / (tile > 3.5 ? 0.045 : 0.1), 0.2, 2.2);
+	l = mix(1.0, l, 0.75);
+	vec3 fresh = mix(vec3(0.072, 0.094, 0.026), c / max(lum, 0.01) * 0.082, 0.35);
+	vec3 g = mix(fresh, vec3(0.165, 0.132, 0.06), clamp(dry * 0.45 * tint + season_dry * (0.7 + tint * 0.35), 0.0, 1.0));
+	g = mix(g, vec3(0.105, 0.088, 0.066), dormant * 0.8) * l * (0.56 + tint * 0.24);
+	if (tile > 7.5) {
+		// the floor's plants keep their own colours, in the canopy's shade
+		bool litter = tile > 9.5 && tile < 10.5;
+		vec3 leaf = litter ? c * 0.85 : mix(c, vec3(lum) * vec3(0.94, 1.1, 0.55), 0.7) * 0.5;
+		leaf = mix(leaf, vec3(min(lum, 0.3)) * vec3(0.78, 0.56, 0.34), (season_dry * 0.35 + dormant * 0.9) * (0.5 + tint * 0.5));
+		g = leaf * (0.75 + tint * 0.5);
+	}
+	// far tufts take the ground's own colour, so the grass has no rim
+	vec3 ground = mix(far_green, vec3(dot(far_green, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86), clamp(dry * 0.4 + season_dry * 0.65, 0.0, 1.0));
+	ground = mix(ground, vec3(dot(far_green, vec3(0.3, 0.59, 0.11))) * vec3(0.95, 0.85, 0.72), dormant * 0.75);
+	g = mix(g, ground * mix(1.0, l, 0.35), smoothstep(0.15, 0.85, away) * (tile > 7.5 ? 0.25 : 0.8));
+	ALBEDO = mix(g, c * 0.72, petal);
+	ROUGHNESS = 0.9;
+	BACKLIGHT = vec3(0.03, 0.04, 0.008) * UV2.y * (1.0 - petal) * (1.0 - dormant);
+}
+"""
+
 var terrain: RojanTerrain
 var focus: Node3D
 var keep_clear: Array = []          ## [Vector2 centre, radius]: buildings
 var cells := {}                     ## Vector2i -> MultiMeshInstance3D
 var _mesh: ArrayMesh
+static var _tufts: Shader
 var _mat: ShaderMaterial
 var _radius := RADIUS
 var _density := 1.0
@@ -95,30 +208,59 @@ func setup(t: RojanTerrain) -> RojanGrass:
 	name = "Grass"
 	if not Settings.quality_at_least("medium"):
 		# the low preset, on any device
-		_radius = 18.0
-		_density = 0.4
-	elif Settings.as_phone:
-		# phones: fewer clumps over a shorter reach
 		_radius = 22.0
-		_density = 0.45
+		_density = 0.42
+	elif Settings.as_phone:
+		# phones: fewer tufts over a shorter reach
+		_radius = 30.0
+		_density = 0.7
 	else:
-		# computers: thicker turf from high up
-		_density = Settings.quality_value(1.0, 1.0, 1.7, 2.3)
-	# a computer draws more and finer blades; a weak device wider ones, for
-	# the same cover
-	_mesh = clump_mesh(int(Settings.phone_value(BLADES, Settings.quality_value(BLADES, 16, 26, 30))), 7, 0.16, 0.5,
-		Settings.phone_value(0.6, Settings.quality_value(0.7, 0.5, 0.34, 0.3)))
-	_mat = ShaderMaterial.new()
-	var sh := Shader.new()
-	sh.code = SHADER
-	_mat.shader = sh
-	_mat.set_shader_parameter("radius", _radius)
+		_radius = Settings.quality_value(RADIUS, RADIUS, 60.0, 75.0)
+		_density = Settings.quality_value(1.0, 1.0, 1.5, 2.0)
+	_mesh = tuft_mesh(3, int(Settings.phone_value(1, 2)), Vector2(0.62, 0.36))
+	_mat = tuft_material(_radius)
 	meadow = RojanMeadow.new().setup_meadow(t)
 	add_child(meadow)
 	return self
 
 
-## One clump: `blades` tapered blades, each two segments and a tip, leaning
+## One tuft: `cards` crossed upright cards, `size` metres wide and high,
+## each leaning out a little, in `rows` rows so it can bend. UV.y runs 0 at
+## the root to 1 at the tip.
+static func tuft_mesh(cards: int, rows: int, size: Vector2) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for c in cards:
+		var ang := PI * c / cards + 0.3
+		var side := Vector3(cos(ang), 0.0, sin(ang)) * size.x * 0.5
+		var out := Vector3(-sin(ang), 0.0, cos(ang))
+		var foot := out * size.x * 0.1 * (1.0 if c % 2 == 0 else -1.0)
+		var lean := out * size.y * 0.32 * (1.0 if c % 2 == 0 else -1.0)
+		for k in rows:
+			var lo := float(k) / rows
+			var hi := float(k + 1) / rows
+			var a := foot + Vector3.UP * size.y * lo + lean * lo * lo
+			var b := foot + Vector3.UP * size.y * hi + lean * hi * hi
+			for v: Array in [[a - side, 0.0, lo], [b - side, 0.0, hi], [b + side, 1.0, hi], [a - side, 0.0, lo], [b + side, 1.0, hi], [a + side, 1.0, lo]]:
+				st.set_normal(out)
+				st.set_uv(Vector2(v[1], v[2]))
+				st.add_vertex(v[0])
+	return st.commit()
+
+
+## The tufts' material for grass reaching `reach` metres.
+static func tuft_material(reach: float) -> ShaderMaterial:
+	if _tufts == null:
+		_tufts = Shader.new()
+		_tufts.code = TUFTS
+	var m := ShaderMaterial.new()
+	m.shader = _tufts
+	m.set_shader_parameter("growth", load(GROWTH))
+	m.set_shader_parameter("radius", reach)
+	return m
+
+
+## One crop clump: `blades` tapered blades, each two segments and a tip, leaning
 ## out from the middle. UV.y runs 0 at the root to 1 at the tip.
 static func clump_mesh(blades: int, seed_value: int, h_lo := 0.2, h_hi := 0.55, w_mul := 1.0) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
@@ -187,6 +329,15 @@ func _cell_wanted(_origin: Vector2) -> bool:
 ## only one clump in five is kept in the deep wood, none thinned in the open.
 func _spot_ok(p: Vector2, roll: float) -> bool:
 	return roll >= RojanForest.weight(p) * 0.8
+
+
+## How much of a wood's floor (ferns, shade plants, litter) grows at p, where
+## the turf does not; 0 for none. Only in the slice's own stands so far
+## (docs/claude/REALISM_AUDIT.md): the rest waits for the owner's word.
+func _floor_at(p: Vector2, roll: float) -> float:
+	if roll > 0.62 or not RojanForest.in_slice(p):
+		return 0.0
+	return RojanForest.weight(p)
 
 
 ## Keeps the cells round `at`: far ones go, the nearest missing one grows
@@ -280,11 +431,15 @@ func _grow(c: Vector2i, away := 0.0) -> Dictionary:
 		var yaw := rng.randf() * TAU
 		var s := rng.randf_range(0.75, 1.3)
 		var tint := rng.randf()
+		var wood := 0.0
 		if not _spot_ok(p, tint):
-			continue
+			# where the canopy shades the turf out, the wood's own floor grows
+			wood = _floor_at(p, tint)
+			if wood <= 0.0:
+				continue
 		if near_road and terrain.road_distance(p) < RojanTerrain.ROAD_HALF + 1.5:
 			continue
-		if near_trail and RojanTrails.distance(p) < 0.6 + tint * 0.8:
+		if near_trail and RojanTrails.distance(p) < (1.9 if wood > 0.0 else 0.6) + tint * 0.8:
 			continue
 		if near_river and terrain.river_distance(p) < 9.0:
 			continue
@@ -308,7 +463,7 @@ func _grow(c: Vector2i, away := 0.0) -> Dictionary:
 		roots.append(o + Vector3(origin.x, 0.0, origin.y))
 		# drier on slopes and higher up
 		var dry := clampf(slope * 3.0 + (h - 300.0) / 300.0, 0.0, 0.8) * rng.randf_range(0.6, 1.0)
-		buf.append_array([b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z, tint, dry, 0.0, 0.0])
+		buf.append_array([b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z, tint, dry, rng.randf(), wood])
 	return {"buffer": buf, "roots": roots}
 
 

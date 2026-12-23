@@ -29,6 +29,9 @@ const KINDS := {
 	"boulder": ["rocks", ["boulder_01", "namaqualand_boulder_02", "namaqualand_boulder_04"], 2, Vector2(0.8, 2.6), 380.0, 400.0],
 	"stone": ["rocks", ["rock_07", "rock_09"], 4, Vector2(4.0, 12.0), 150.0, 200.0],
 	"outcrop": ["rocks", ["rock_face_01"], 0, Vector2(1.0, 2.4), 420.0, 440.0],
+	# fallen branches, on the floor of the slice's woods (RojanForest.in_slice);
+	# last, so that everything above keeps the places it had
+	"branch": ["plants", ["dry_branches_medium_01"], 16, Vector2(0.8, 1.5), 45.0, 60.0],
 }
 const SOLID_RADIUS := 90.0
 ## kinds drawn only when their leaves are cut out by a real alpha map
@@ -191,6 +194,9 @@ func _build(c: Vector2i) -> void:
 				count = 1 if rng.randf() < 0.35 else 0
 			"outcrop":
 				count = 0
+			"branch":
+				if not RojanForest.in_slice(Vector2(centre.x, centre.z)):
+					count = 0
 		var per_mesh := {}   # mesh index -> Array[Transform3D]
 		var tries := count * 3 + (6 if kind == "outcrop" else 0)
 		var placed := 0
@@ -207,6 +213,8 @@ func _build(c: Vector2i) -> void:
 			var nrm := terrain.normal(px, pz, 3.0)
 			var slope := 1.0 - nrm.y
 			var h := terrain.height(px, pz)
+			if kind == "branch" and (not RojanForest.in_slice(p2) or rng.randf() > RojanForest.weight(p2)):
+				continue
 			if not _fits(kind, slope, h, terrain.river_distance(p2), rng):
 				continue
 			if kind == "outcrop" and placed >= 1:
@@ -215,7 +223,7 @@ func _build(c: Vector2i) -> void:
 			if lean and kind in ["shrub", "herb"]:
 				mi = posmod(c.x * 7 + c.y * 13, (meshes[kind] as Array).size())
 			var s := rng.randf_range(k[3].x, k[3].y)
-			var up := Vector3.UP.lerp(nrm, 0.6 if kind in ["grass", "herb", "shrub"] else 0.35).normalized()
+			var up := Vector3.UP.lerp(nrm, 0.95 if kind == "branch" else 0.6 if kind in ["grass", "herb", "shrub"] else 0.35).normalized()
 			var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)
 			var mesh: Mesh = meshes[kind][mi]
 			var a := mesh.get_aabb()
@@ -287,6 +295,8 @@ func _fits(kind: String, slope: float, h: float, river: float, rng: RandomNumber
 			return slope < 0.34 and not snow and h < 480.0
 		"deadwood":
 			return slope < 0.25 and not snow
+		"branch":
+			return slope < 0.3
 		"boulder":
 			return slope > 0.06 or rng.randf() < 0.3
 		"stone":
