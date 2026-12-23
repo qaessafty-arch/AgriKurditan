@@ -655,6 +655,13 @@ func _sound_near_miss(from: Vector3, to: Vector3) -> void:
 		Sfx.play_at(&"shot_crack", p.global_position + Vector3.UP * 1.6, -4.0 - 5.0 * miss, rng.randf_range(0.9, 1.15))
 
 
+## `from` turned a share `by` of the way to `to`, both unit vectors. Not
+## slerp: between two directions a hair apart its axis is rounding noise,
+## and the engine reports it.
+static func turned(from: Vector3, to: Vector3, by: float) -> Vector3:
+	return from.lerp(to, clampf(by, 0.0, 1.0)).normalized() if from.dot(to) > -0.95 else to
+
+
 ## The rifle follows what the soldier is doing.
 func _pose(delta: float) -> void:
 	if hold == null:
@@ -664,7 +671,7 @@ func _pose(delta: float) -> void:
 	var want := facing
 	if not puppet and _raised and target and is_instance_valid(target):
 		want = (_point_of(target) - (global_position + Vector3.UP * (1.05 if crouching else 1.4))).normalized()
-	hold.aim_dir = hold.aim_dir.slerp(want, clampf(delta * 8.0, 0.0, 1.0)) if hold.aim_dir.dot(want) > -0.95 else want
+	hold.aim_dir = turned(hold.aim_dir, want, delta * 8.0)
 	var lean := tactics.flinch.lean + momentum.update(velocity, model.rotation.y, delta)
 	model.rotation.x = lean.x
 	model.rotation.z = lean.y

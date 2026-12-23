@@ -349,6 +349,42 @@ func _read() -> void:
 		await get_tree().process_frame
 
 
+## The nearest ground to `at`, round the outpost at `c`, that a person can
+## stand on and see one of its militia from: on a steep hillside the player
+## slides, and is never still enough to shoot.
+func _stand(c: Vector2, at: Vector2) -> Vector2:
+	var best := at
+	var near := INF
+	for r in range(50, 131, 8):
+		for k in 90:
+			var q := c + Vector2.from_angle(k * TAU / 90.0) * r
+			var d := q.distance_to(at)
+			if d >= near or not _level(q):
+				continue
+			var eye := rj.terrain.ground(q) + Vector3.UP * 1.2
+			for s in rj.forces.soldiers:
+				if is_instance_valid(s) and s.is_alive() and s.place == "militia_outpost" and _sees(eye, s):
+					best = q
+					near = d
+					break
+	return best
+
+
+func _level(q: Vector2) -> bool:
+	var h := rj.terrain.height(q.x, q.y)
+	for a in 8:
+		var o := q + Vector2.from_angle(a * TAU / 8.0) * 1.5
+		if absf(rj.terrain.height(o.x, o.y) - h) > 0.8:
+			return false
+	return true
+
+
+func _sees(eye: Vector3, s: RojanSoldier) -> bool:
+	var d := s.global_position.distance_to(eye)
+	return RojanSoldier.clear_terrain(eye, s.aim_point()) \
+			and rj.player.firearm._wall_distance(eye, (s.aim_point() - eye).normalized(), d) >= d - 1.0
+
+
 ## Fights the outpost with the rifle's own scope, spread, reload and the
 ## player's own health, until `leave` of the squad are left: shoots from the
 ## southern edge, goes below the western bank when hurt, and comes back when
@@ -362,6 +398,8 @@ func _fight(place: String, leave: int) -> void:
 		post = c + Vector2(-62, 62)
 		cover = c + Vector2(-130, 190)
 		ring = 80.0
+	if place == "militia_outpost":
+		post = _stand(c, post)
 	var p := rj.player
 	var gun := p.firearm
 	var t := 0
@@ -409,7 +447,10 @@ func _fight(place: String, leave: int) -> void:
 					post = _beside(place, post)
 					_go(post)
 					continue
-				post = c + Vector2.from_angle(lerpf(0.9, 2.0, fposmod(t / 600.0, 1.0)) if place == "militia_outpost" else t / 300.0) * ring
+				if place == "militia_outpost":
+					post = _stand(c, post)
+				else:
+					post = c + Vector2.from_angle(t / 300.0) * ring
 				_go(post)
 			continue
 		gun.set_scoped(true)

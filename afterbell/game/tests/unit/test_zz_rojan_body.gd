@@ -141,3 +141,13 @@ func test_leaving_the_map_lets_go_of_its_ground() -> void:
 	await frames(3)
 	assert_true(RojanSoldier.terrain == null, "soldiers' ground")
 	assert_true(RojanAnimal.terrain == null, "animals' ground")
+
+
+func test_aim_turns_smoothly_between_directions_a_hair_apart() -> void:
+	var a := Vector3(-0.727449, 0.02, 0.68).normalized()
+	for by: float in [1e-7, 1e-4, 0.3, 3.0]:
+		var b := (a + Vector3(by, by, 0.0)).normalized()
+		var d := RojanSoldier.turned(a, b, 0.13)
+		assert_near(d.length(), 1.0, 0.0001, "a direction still")
+		assert_true(d.dot(b) >= a.dot(b) - 0.000001, "no further from it")
+	assert_eq(RojanSoldier.turned(a, -a, 0.1), -a, "right behind: at once")
