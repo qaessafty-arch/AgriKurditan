@@ -7,14 +7,10 @@ nothing was played by a person.
 
 ## Horse, off-roader and giant eagle (2026-12-23)
 
-1. Automated tests: full suite in three parts, **818 tests, 1 failed**: the
-   story's `test_walking_over_a_border_streams_the_next_land_in_without_a_reload`,
-   a frame-time check (145 ms) that ran while a rendering job shared the
-   processor. Alone it passed (8 tests, 0 failed). New: 26 in
-   `test_zz_rojan_horse`, `_offroader`, `_eagle` and `_ride_net`.
-   After the suite the eagle's script was split in two (`EagleLook`) and the
-   protocol number raised; the horse, eagle and ride-net tests were run again
-   (19, 0 failed), the full suite was not.
+1. Automated tests, final code: `tools/run_tests_parallel.sh 4`, **818 tests,
+   0 failed**. New: 26 in `test_zz_rojan_horse`, `_offroader`, `_eagle` and
+   `_ride_net`. An earlier run beside a rendering job failed one frame-time
+   check in the story (`test_zz_continent`, 145 ms).
 2. Two-process smokes: Rojan `fails=0`, on the final code (the host sees the
    client on its horse, on its eagle, in the air, in its off-roader and on
    foot again); story `fails=0`, before the split.
