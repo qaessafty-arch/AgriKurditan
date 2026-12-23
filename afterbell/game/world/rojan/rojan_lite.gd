@@ -45,9 +45,14 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform sampler2D rough_tex : filter_linear_mipmap, repeat_enable;
 uniform vec3 grey;
 uniform float greyed;
+%s
+void vertex() {
+	v_moss = in_woods((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz) * faces(normalize(mat3(MODEL_MATRIX) * NORMAL));
+}
 void fragment() {
 	vec3 c = texture(albedo_tex, UV).rgb;
 	ALBEDO = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * grey, greyed);
+	ALBEDO = mossy(ALBEDO, v_moss);
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	ROUGHNESS = texture(rough_tex, UV).g;
 	SPECULAR = 0.3;
@@ -67,7 +72,7 @@ static func grey_rock(m: Mesh) -> void:
 			continue   # done already: the meshes are shared
 		var mat := ShaderMaterial.new()
 		mat.shader = Shader.new()
-		mat.shader.code = ROCK
+		mat.shader.code = ROCK % (RojanMoss.vertex_code() + RojanMoss.FRAGMENT)
 		mat.set_shader_parameter("albedo_tex", was.albedo_texture)
 		mat.set_shader_parameter("normal_tex", was.normal_texture)
 		mat.set_shader_parameter("rough_tex", was.roughness_texture)

@@ -119,7 +119,9 @@ def tuft(rng, kind, src):
             back = 0.55 + 0.45 * k / n
             x = W * (0.5 + (rng.random() - 0.5) * spread)
             a = (x / W - 0.5) * lean * 1.6 + rng.uniform(-lean, lean) * 0.6
-            put(im, rng.choice(pieces), x, W + 6, W * rng.uniform(lo, hi), a, back * rng.uniform(0.85, 1.1), wide * rng.uniform(0.8, 1.3))
+            # the foot is round, seen a little from above: no straight edge
+            foot = W + 6 - W * 0.05 * min(1.0, abs(x / W - 0.5) * 2.4) ** 2 - rng.random() * W * 0.012
+            put(im, rng.choice(pieces), x, foot, W * rng.uniform(lo, hi), a, back * rng.uniform(0.85, 1.1), wide * rng.uniform(0.8, 1.3))
     if kind in ("turf", "turf2"):
         sweep(blades, 130, 0.3, 0.68, 0.5, 0.8, 0.42)
         sweep(blades, 70, 0.5, 0.93, 0.42, 0.62, 0.36)
@@ -166,8 +168,13 @@ def tuft(rng, kind, src):
                 put(im, rng.choice(src["living"]), x + math.sin(a) * n * f, W - math.cos(a) * n * f, W * rng.uniform(0.06, 0.1), a + (1 if j % 2 else -1) * rng.uniform(0.3, 1.5), rng.uniform(0.6, 1.1), rng.uniform(0.7, 1.0))
     else:
         sweep(blades, 50, 0.25, 0.55, 0.5, 0.78, 0.38)
-        sweep(herbs, 44, 0.1, 0.27, 0.95, 0.66, 0.85)
-        sweep(blades, 26, 0.2, 0.5, 0.5, 0.75, 0.36)
+        # leaves of a rosette, each to be told from the next: a wall of them
+        # stood in the meadows as a dark box
+        for k in range(17):
+            a = (k / 16 - 0.5) * 2.7 + rng.uniform(-0.2, 0.2)
+            put(im, rng.choice(herbs), W * (0.5 + a * 0.09), W * 0.995 - abs(a) * W * 0.012, W * rng.uniform(0.13, 0.25), a * 0.95,
+                rng.uniform(0.75, 1.9), rng.uniform(0.6, 0.9))
+        sweep(blades, 46, 0.2, 0.5, 0.5, 0.75, 0.36)
         if kind != "herb":
             for i in range(15):
                 x, a = W * rng.uniform(0.2, 0.8), rng.uniform(-0.3, 0.3)

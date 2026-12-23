@@ -146,7 +146,7 @@ func test_forest_floor_grows_only_in_the_slice() -> void:
 
 func test_fallen_branches_lie_only_in_the_slice() -> void:
 	await _load()
-	assert_eq(RojanScatter.KINDS.keys()[-1], "branch", "placed last, so nothing older moves")
+	assert_eq(RojanScatter.KINDS.keys().slice(-2), ["branch", "log"], "placed last, so nothing older moves")
 	for w: Array in [[RojanForest.STANDS[1][0], true], [Vector2(-600.0, 700.0), false]]:
 		rj.scatter.build_all_now(rj.terrain.ground(w[0]))
 		var n := 0

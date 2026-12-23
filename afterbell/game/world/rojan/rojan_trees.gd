@@ -66,7 +66,7 @@ var _job := {}                  ## the cell being planted on a worker thread
 var _noise := FastNoiseLite.new()
 
 static var _trunks := {}        ## shared trunk colliders by radius step
-static var bark: StandardMaterial3D
+static var bark: ShaderMaterial
 
 
 func setup(t: RojanTerrain) -> RojanTrees:
@@ -96,15 +96,10 @@ static func far_reach_for_preset() -> float:
 	return Settings.quality_value(440.0, 1100.0, 1500.0, 1900.0)
 
 
-static func bark_material() -> StandardMaterial3D:
+static func bark_material() -> ShaderMaterial:
 	if bark == null:
-		bark = StandardMaterial3D.new()
-		bark.albedo_texture = load(BARK % "diff")
-		bark.normal_enabled = true
-		bark.normal_texture = load(BARK % "nor_gl")
-		bark.roughness = 0.95
-		bark.albedo_color = Color(0.8, 0.84, 0.88)   # less red than the photo
-		bark.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		# the tint: less red than the photo
+		bark = RojanMoss.model(load(BARK % "diff"), load(BARK % "nor_gl"), Color(0.8, 0.84, 0.88), true)
 	return bark
 
 

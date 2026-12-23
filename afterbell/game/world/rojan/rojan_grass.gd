@@ -455,10 +455,14 @@ func _grow(c: Vector2i, away := 0.0) -> Dictionary:
 		var h := terrain.height(p.x, p.y)
 		if h > MAX_HEIGHT:
 			continue
-		var slope := 1.0 - terrain.normal(p.x, p.y, 1.5).y
+		var nrm := terrain.normal(p.x, p.y, 1.5)
+		var slope := 1.0 - nrm.y
 		if slope > MAX_SLOPE:
 			continue
 		var b := Basis(Vector3.UP, yaw).scaled(Vector3(s, s * rng.randf_range(0.8, 1.25), s))
+		# upright, but its foot runs along the slope: no edge in the air
+		b.x.y = -(nrm.x * b.x.x + nrm.z * b.x.z) / nrm.y
+		b.z.y = -(nrm.x * b.z.x + nrm.z * b.z.z) / nrm.y
 		var o := Vector3(p.x - origin.x, h - 0.02, p.y - origin.y)
 		roots.append(o + Vector3(origin.x, 0.0, origin.y))
 		# drier on slopes and higher up
