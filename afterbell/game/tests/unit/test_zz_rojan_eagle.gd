@@ -96,6 +96,59 @@ func test_take_off_fly_and_land_again() -> void:
 	assert_true(p.saddle.get_off(), "and now they can")
 
 
+## The owner's phone, 2026-12-23: the bird did not fly. A held touch button
+## marks its action as down but sends no event, so FLY did nothing.
+func test_one_touch_on_the_fly_button_takes_off_and_climbs_clear() -> void:
+	await _mount()
+	var hud := HUD.new()
+	add_child(hud)
+	await frames(2)
+	hud.set_ride(e.hud_state())
+	assert_eq(hud.btn_jump.text, "FLY")
+	_touch(hud.btn_jump, true)
+	await physics_frames(5)
+	_touch(hud.btn_jump, false)
+	assert_eq(e.phase, "takeoff", "the button takes off")
+	await physics_frames(420)
+	assert_eq(e.phase, "air")
+	assert_true(e.height > 12.0, "and it climbs clear by itself (%.1f)" % e.height)
+	var high := e.height
+	p.move_override = Vector2(0, -1)
+	await physics_frames(240)
+	assert_true(e.height > high - 4.0, "the stick keeps its height (%.1f from %.1f)" % [e.height, high])
+	hud.set_ride(e.hud_state())
+	assert_eq(hud.btn_dodge.text, "LAND")
+	_touch(hud.btn_dodge, true)
+	await physics_frames(3)
+	_touch(hud.btn_dodge, false)
+	await physics_frames(2)
+	assert_eq(e.phase, "landing", "and LAND lands")
+	hud.set_ride(e.hud_state())
+	_touch(hud.btn_jump, true)
+	await physics_frames(3)
+	_touch(hud.btn_jump, false)
+	assert_eq(e.phase, "air", "CLIMB breaks the landing off")
+	hud.queue_free()
+
+
+func _touch(b: TouchButton, down: bool) -> void:
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.pressed = down
+	t.position = b.get_global_rect().get_center()
+	b._touch_input(t)
+
+
+func test_with_a_wall_close_ahead_it_leaves_straight_up() -> void:
+	await _mount()
+	_box(Vector3(12, 6, 1), e.global_position + e.forward() * 6.0 + Vector3.UP * 3.0)
+	await physics_frames(3)
+	assert_true(e.take_off(), "something ahead does not hold it down")
+	await physics_frames(260)
+	assert_true(e.phase == "air" and e.height > 6.0, "%s at %.1f" % [e.phase, e.height])
+	assert_eq(e.crashes, 0)
+
+
 func test_a_dive_gains_speed_and_does_not_hit_the_ground() -> void:
 	e.global_position.y = 90.0
 	e.height = 90.0

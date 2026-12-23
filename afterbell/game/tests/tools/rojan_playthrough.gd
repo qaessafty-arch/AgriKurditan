@@ -9,6 +9,7 @@ extends Node
 ##   moves   how soon a jump, a run and a stop answer
 ##   mission the first mission: talk, fight with the rifle, save half way,
 ##           load, finish and report back
+##   rides   horse, eagle and off-roader, by touches on the screen alone
 ## Exits 1 when a route is not reached. Frame times are the machine's own.
 
 const ROUTE_NEAR := 5.0        ## metres from a way point that count as there
@@ -53,6 +54,10 @@ func _ready() -> void:
 			await _fort()
 		"climb":
 			await _climb()
+		"rides":
+			var by_touch := preload("res://tests/tools/rojan_rides_by_touch.gd").new(rj, self)
+			await by_touch.play()
+			failed = by_touch.bad
 	get_tree().quit(1 if failed else 0)
 
 

@@ -25,6 +25,9 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **The eagle flies on a phone.** The FLY button did nothing on
+  touch (a held button sends no press); it takes off now, one press climbs to
+  20 m by itself, and with a wall close ahead it leaves straight up.
 - 2026-12-23: **Three rides in Rojan**, by the player's base.
   - A **horse**: walks to gallops, jumps, tires, refuses walls, cliffs and
     deep water, shies at gunfire, comes when whistled for (U or CALL).
