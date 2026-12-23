@@ -91,6 +91,8 @@ static func capture(rj: Rojan) -> Dictionary:
 	var at := p.global_position
 	if p.seat.on:
 		at = p.seat.out
+	if p.saddle.on:
+		at = p.saddle.mount.beside(p.saddle.side)
 	if p.vehicle:
 		at = p.vehicle.exit_point()
 		if at == Vector3.INF:
@@ -100,6 +102,7 @@ static func capture(rj: Rojan) -> Dictionary:
 		"health": p.stats.health / p.stats.max_health, "ammo": p.firearm.gun.ammo,
 		"gun": p.firearm.gun.id, "rounds": p.firearm.rounds(),
 		"car": [c.origin.x, maxf(c.origin.y, rj.terrain.height(c.origin.x, c.origin.z)), c.origin.z, c.basis.get_euler().y],
+		"rides": rj.rides.to_dict() if rj.rides else {},
 		"fallen": rj.forces.fallen(),
 		"hunt": {"carried": rj.wildlife.carried.duplicate(), "delivered": rj.wildlife.delivered.duplicate(),
 			"taken": rj.wildlife.taken.duplicate()},
@@ -122,6 +125,8 @@ static func apply(rj: Rojan, d: Dictionary) -> void:
 	var c: Array = d.car
 	var y := maxf(c[1], rj.terrain.height(c[0], c[2]) + 0.3)
 	rj.car.global_transform = Transform3D(Basis(Vector3.UP, c[3]), Vector3(c[0], y, c[2]))
+	if rj.rides:
+		rj.rides.from_dict(d.rides)
 	if rj.mission:
 		rj.mission.from_dict(d.mission)
 	if rj.hosts:
@@ -179,6 +184,10 @@ static func parse(v: Variant) -> Dictionary:
 	var friends: Variant = RojanHosts.parse(d.get("friends", {}))
 	if friends == null:
 		return {}
+	# nor saves from before the horse
+	var rides: Variant = RojanRides.parse(d.get("rides", {}))
+	if rides == null:
+		return {}
 	# saves from before there was more than the rifle have neither
 	var gun: Variant = d.get("gun", "rifle")
 	var rounds: Variant = d.get("rounds", {})
@@ -192,7 +201,7 @@ static func parse(v: Variant) -> Dictionary:
 	return {"version": VERSION, "gun": gun, "rounds": left, "hour": minf(float(d.hour), 23.99), "day": int(d.day), "yaw": float(d.yaw),
 		"health": float(d.health), "ammo": int(d.ammo), "at": _floats(d.at), "car": _floats(d.car),
 		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone},
-		"mission": mission, "friends": friends}
+		"mission": mission, "friends": friends, "rides": rides}
 
 
 static func _num(v: Variant, lo: float, hi: float) -> bool:

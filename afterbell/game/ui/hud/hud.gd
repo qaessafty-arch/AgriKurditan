@@ -24,7 +24,8 @@ const ICONS := {"sprint": "sprint", "crouch": "crouch", "dodge": "dodge", "blink
 ## A button's action word (its accessible name) -> the icon that shows it.
 const WORD_ICONS := {"JUMP": "jump", "FLY": "fly", "RISE": "rise", "DIVE": "dive", "LEAP": "leap",
 	"BREACH": "breach", "DODGE": "dodge", "STRIKE": "strike", "PUNCH": "punch", "STOMP": "stomp",
-	"BOULDER": "boulder", "TITAN": "titan", "HOLD": "titan", "REVERT": "revert"}
+	"BOULDER": "boulder", "TITAN": "titan", "HOLD": "titan", "REVERT": "revert", "GAIT": "ride", "GALLOP": "sprint", "BRAKE": "brake",
+	"LIGHTS": "lamp", "HANDBRAKE": "handbrake", "GO": "gas", "FLAP": "rise", "GLIDE": "fly", "BOOST": "sprint", "LAND": "leap"}
 ## The first word of an interaction prompt -> its icon (the hand otherwise).
 const PROMPT_ICONS := {"talk": "talk", "speak": "talk", "listen": "talk", "ask": "talk",
 	"open": "open", "enter": "open", "read": "read", "examine": "read", "study": "read",
@@ -228,6 +229,9 @@ func _ready() -> void:
 	Events.shards_changed.connect(_on_shards)
 	Events.player_vitals_changed.connect(_on_vitals)
 	Events.mount_changed.connect(set_riding)
+	Events.ride_changed.connect(set_ride)
+	ride_hud = RideHud.new()
+	_root.add_child(ride_hud)
 	Events.crouch_changed.connect(set_crouching)
 	Events.firearm_changed.connect(set_firearm)
 	Events.ability_state_changed.connect(_on_ability)
@@ -526,6 +530,12 @@ func _layout() -> void:
 			var kept := ((c == btn_shoot or c == btn_swap) and armed) or (c == btn_lock and scope_ready)
 			if HudLayout.is_hidden(c.layout_id) and not kept:
 				c.visible = false
+	if not ride_words.is_empty() and not editing:
+		for c in _touch_controls:
+			if not ride_words.has(_id_of(c)) and c not in [btn_pause, btn_interact, joystick, btn_item]:
+				c.visible = false
+	ride_hud.position = RideHud.spot(portrait, sr)
+	_place_call()
 	_refresh_item()
 	boss_bar.position = Vector2(sr.get_center().x - 300, sr.position.y + (110 if portrait else 18))
 	boss_bar.size = Vector2(600, 54)
@@ -860,6 +870,62 @@ func set_riding(phase: String, stamina: float, medium := "air") -> void:
 			b.queue_redraw()
 
 
+## On one of Rojan's rides or in its car (Events.ride_changed): the plate,
+## and the buttons that mean something there under their own words
+## (state.words: button id -> word); the rest are put away until it is over.
+var ride_hud: RideHud
+var ride_words := {}
+
+
+func set_ride(state: Dictionary) -> void:
+	var words: Dictionary = state.get("words", {})
+	if words == ride_words:
+		return
+	ride_words = words
+	for b: TouchButton in [btn_jump, btn_dodge, btn_sprint, btn_crouch, btn_shoot, btn_attack]:
+		var was := {btn_jump: "JUMP", btn_dodge: "DODGE", btn_sprint: "SPRINT", btn_crouch: "CROUCH", btn_shoot: "SHOOT", btn_attack: "STRIKE"}[b] as String
+		b.icon_name = {btn_shoot: "shoot", btn_attack: "strike"}.get(b, ICONS[b.layout_id])
+		set_word(b, words.get(_id_of(b), was))
+		b.queue_redraw()
+	# pedals and the handbrake are held; let go, they are off
+	var pedals := words.has("shoot")
+	btn_shoot.mode = "hold" if armed or pedals else "tap"
+	btn_attack.mode = "hold" if pedals else "tap"
+	btn_jump.mode = "hold" if pedals else "tap"
+	if pedals:
+		btn_shoot.badge = ""
+	_layout()
+
+
+## A button's own name: an armed player's fire and strike buttons trade places.
+func _id_of(c: TouchControl) -> String:
+	return "shoot" if c == btn_shoot else ("attack" if c == btn_attack else c.layout_id)
+
+
+## The button that whistles for a ride left some way off (touch only).
+var btn_call: TouchButton
+var _call_on := false
+
+
+func show_call(on: bool) -> void:
+	if on == _call_on:
+		return
+	_call_on = on
+	if btn_call == null:
+		btn_call = _button("call", InputActions.WHISTLE, "tap", "CALL")
+		btn_call.icon_name = "ride"
+		_root.add_child(btn_call)
+	_place_call()
+
+
+func _place_call() -> void:
+	if btn_call == null:
+		return
+	var sr := Screen.safe_rect()
+	btn_call.place(Vector2(sr.get_center().x, sr.position.y + 330.0) if Screen.is_portrait() else Vector2(sr.get_center().x, sr.end.y - 54.0), R_UTILITY)
+	btn_call.visible = _call_on and Settings.touch_controls_visible() and not editing
+
+
 ## The breath meter alone (riding a sea mount under the water).
 func set_breath(frac: float) -> void:
 	if breath_meter == null:
@@ -962,7 +1028,7 @@ func set_firearm(ammo: int, _magazine: int, reload_frac: float) -> void:
 		return
 	btn_shoot.cooldown = reload_frac
 	btn_shoot.dimmed = ammo <= 0 and reload_frac <= 0.0
-	btn_shoot.badge = str(ammo) if armed else ""
+	btn_shoot.badge = str(ammo) if armed and not ride_words.has("shoot") else ""
 	btn_shoot.queue_redraw()
 
 

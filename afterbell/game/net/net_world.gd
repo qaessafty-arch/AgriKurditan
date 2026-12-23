@@ -94,7 +94,7 @@ func _physics_process(delta: float) -> void:
 		_send_t = 1.0 / SEND_HZ
 		var hv := Vector3(player.velocity.x, 0, player.velocity.z)
 		Net.send_state(player.global_position, atan2(player.facing.x, player.facing.z), hv.length(),
-			player.is_on_floor() or player.mount_rider.riding(), player.velocity.y, player.stats.health / player.stats.max_health, region_id)
+			player.is_on_floor() or player.mount_rider.riding() or player.saddle.on, player.velocity.y, player.stats.health / player.stats.max_health, region_id)
 		_send_mount(player)
 	if not Net.is_host():
 		return

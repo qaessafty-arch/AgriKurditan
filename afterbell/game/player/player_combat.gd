@@ -571,7 +571,7 @@ func take_hit(hit: Hit) -> bool:
 		var g := _guard(hit)
 		if g >= 0.0:
 			return g > 0.0
-	player.stats.damage(hit.amount * (1.0 - clampf(armor, 0.0, 0.6)), true)
+	player.stats.damage(player.saddle.shield(hit.amount) * (1.0 - clampf(armor, 0.0, 0.6)), true)
 	if hit.ranged and player.firearm.gun_first and not player.stats.is_down():
 		# a bullet in a firefight: it hurts and jolts, but never holds the
 		# player still or takes the rifle down

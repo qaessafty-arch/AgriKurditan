@@ -1,0 +1,16 @@
+Horse, saddle, bridle, mane and tail
+Made for this game by tools/assets/build_horse.py: the project's own work.
+The head and upper neck follow the shape of:
+Horse Head
+by Tina
+https://polyhaven.com/a/horse_head
+Licence: CC0 1.0 (https://polyhaven.com/license)
+The scan itself is not in the repository. Files read:
+  13b4381aed198ef84ea4574fa1214e02a2d1c9e2f2f3edfac6f42d7a96aa4ecb  ./m.gltf
+  e56c0a19bc3aaf859612634665f17e461156423889e7954d72b949211a37b10b  ./horse_head.bin
+  0d255d081f53a25172a4d504d4aeecac6ddb1e484a791d87890e7fff16bbd56d  ./textures/horse_head_arm_2k.jpg
+  c38624a6402ad75f9d5a266d79302e74881067fafced5d87e94e91dd3cf4d6a7  ./textures/horse_head_nor_gl_2k.jpg
+  f6c002f3b861619e4943bf605ed7c03e405a6b747ad5eb3cd1a4695a3b51de0f  ./textures/horse_head_diff_2k.jpg
+Body, legs, tack, hair, skeleton, weights and textures: our own.
+The saddle, blanket and bridle are a plain working set, not a copy of any
+real or regional pattern; they wait for a reviewer (docs/CULTURE_REVIEW.md).

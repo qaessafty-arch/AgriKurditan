@@ -57,6 +57,7 @@ var _dust_step := 0
 var player: Player
 var rig: CameraRig
 var hud: HUD
+var rides: RojanRides
 var car: Car
 var base_props: Node3D
 var side := ""
@@ -113,7 +114,7 @@ func _ready() -> void:
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
 	RojanPreload.start(FieldClothes.files() + GunModels.files() + RojanSettlements.PRELOAD + RojanBystander.files() + RojanScatter.all_paths()
-		+ RojanAnimal.model_paths() + [RojanWildlife.EAGLE])
+		+ RojanAnimal.model_paths() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
 	terrain = RojanTerrain.new()
@@ -272,6 +273,9 @@ func _ready() -> void:
 	Events.pause_requested.connect(_toggle_pause)
 
 	_park_car(terrain.place_point(home()))
+	rides = RojanRides.new().setup(self)
+	add_child(rides)
+	rides.bring(terrain.place_point(home()))
 	if not Net.active():
 		recover = RojanRecover.new().setup(player)
 		add_child(recover)
@@ -639,11 +643,11 @@ func _dress_base() -> void:
 
 
 func _park_car(start: Vector3) -> void:
-	car = Car.make()
+	car = Car.make("offroader")
 	car.solid = chunks.is_solid
 	add_child(car)
 	var p := start + Vector3(10.0, 0, 6.0)
-	p.y = terrain.height(p.x, p.z) + 0.6
+	p.y = terrain.height(p.x, p.z) + 0.75
 	car.global_transform = Transform3D(Basis.IDENTITY, p)
 
 
