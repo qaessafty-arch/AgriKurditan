@@ -56,6 +56,8 @@ func _init(settlements: RojanSettlements, village: RojanVillage, place: String, 
 		_harvest(mat)
 	_water(well, doors)
 	_garden()
+	if old:
+		_bystander(host)
 	var node := _wares.node("Daily_%s" % id)
 	s.add_child(node)
 	_block(s, _solid)
@@ -188,6 +190,25 @@ func _water(well: Vector2, doors: PackedVector2Array) -> void:
 	jobs.append(RojanRound.new("water", [
 		RojanRound.stop(fill, _to(fill, well), &"Idle", &"PickUp_Table", 7.0),
 		RojanRound.stop(best, _to(best, best + (best - v.at)), &"Idle", &"Interact", 4.0)], _bucket, 0.44))
+
+
+## A man who stands watching the square (RojanBystander), out of the way of
+## those who work on it.
+func _bystander(near: Vector2) -> void:
+	var p := _room(0.7, near + (near - v.at).orthogonal())
+	if p == Vector2.INF:
+		return
+	for job in jobs:
+		for k in job.stops.size():
+			var a: Vector2 = job.stops[k].at
+			var b: Vector2 = job.stops[(k + 1) % job.stops.size()].at
+			if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < 0.6:
+				return
+	var man := RojanBystander.new()
+	man.name = "Bystander"
+	man.position = Vector3(p.x, _y(p), p.y)
+	man.rotation.y = _to(p, v.at)
+	s.add_child(man)
 
 
 ## Nothing stands between the well and `to`.

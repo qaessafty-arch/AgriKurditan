@@ -25,6 +25,9 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **A new villager.** "Kurdish Man" by AlaPasta (CC BY 4.0,
+  credited in the Credits screen) stands on the Old Village's square, looks
+  at whoever comes near and stoops at gunfire. He cannot walk or talk.
 - 2026-12-23: **Physical guns in Rojan.** Bullets take time to arrive and
   fall on the way, for the player and for soldiers and snipers. The scope has
   marks for 200, 300 and 400 m, a distance reading, a drift, and Shift to

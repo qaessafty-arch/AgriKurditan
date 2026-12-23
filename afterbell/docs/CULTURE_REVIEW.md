@@ -39,6 +39,11 @@ row is filled in by that person.
 7. Should the text also be in Kurdish? Sorani, Kurmanji or both?
 8. Is anything here offensive, or too close to something that really happened?
 
+9. A man on the Old Village's square is a model by another artist, "Kurdish
+   Man" by AlaPasta, probably made with an AI tool: a grey-green jacket and wide
+   trousers, a black sash, white shoes. Does his dress look right, and which
+   region does it suggest? Picture: `quality/characters/kurdish_man.jpg`.
+
 ## Every line
 
 **First meeting with the elder**

@@ -5,6 +5,21 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The man on the Old Village's square (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **792 tests, 0 failed**.
+   New: four in `test_zz_rojan_bystander.gd`, one in `test_zz_rojan_body.gd`.
+2. Two-process smokes: Rojan and story `fails=0`.
+3. Playthrough: exit 0, all three missions done. It first stalled in the
+   outpost fight, on the version before this one too: the scripted player stood
+   on a hillside too steep to stand on and slid. It now picks level ground with
+   a view. The engine also reported a rounding fault in the soldiers' aim;
+   fixed (`RojanSoldier.turned`).
+4. Cost: 16,000 triangles before distance levels, one draw call.
+5. Visual check: `docs/quality/characters/kurdish_man.jpg`, software Vulkan,
+   by Claude.
+6. Phone and Windows PC: NOT RUN. Clothing: NOT REVIEWED.
+
 ## Physical guns, damage counter, body motion (2026-12-23)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **787 tests, 0 failed**.

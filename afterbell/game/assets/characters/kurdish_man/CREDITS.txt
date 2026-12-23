@@ -1,0 +1,11 @@
+"Kurdish Man" by AlaPasta (https://sketchfab.com/alapasta)
+https://sketchfab.com/3d-models/kurdish-man-6a5526bdc3c24917a44e9e15ce963f63
+Licensed CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/), as stated
+in the file itself. Credit is given here, in docs/ASSETS.md and in the game's
+Credits screen. The file was supplied by the game's owner, who approved its
+use on 2026-12-23. It looks as if it was made with an AI image-to-3D tool; the
+file does not say.
+
+Changes made (tools/assets/build_kurdish_man.py): scaled to 1.74 m, cut from
+40,000 to 16,000 triangles, four bones added so that he breathes, looks round
+and stoops, an unreadable patch on the chest painted over.
