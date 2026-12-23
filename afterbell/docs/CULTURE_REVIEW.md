@@ -44,6 +44,14 @@ row is filled in by that person.
    trousers, a black sash, white shoes. Does his dress look right, and which
    region does it suggest? Picture: `quality/characters/kurdish_man.jpg`.
 
+## The rides (F47, 2026-12-23): not reviewed
+
+The horse's and the eagle's saddles, the red blanket with a pale edge and the
+bridle are a plain working set made up for the game. They are not taken from
+any region and must not be called traditional. Questions for a reviewer: is
+anything about them wrong or out of place, and what would a rider in your
+region use instead? The rideable eagle is fantasy, not folklore.
+
 ## Every line
 
 **First meeting with the elder**

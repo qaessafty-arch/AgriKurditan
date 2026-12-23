@@ -25,6 +25,16 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **Three rides in Rojan**, by the player's base.
+  - A **horse**: walks to gallops, jumps, tires, refuses walls, cliffs and
+    deep water, shies at gunfire, comes when whistled for (U or CALL).
+  - An **off-road vehicle** in the old car's place: gears, four driven wheels
+    that grip by the ground, brakes, handbrake, lamps, damage, mud, sounds,
+    an interior and a door that opens.
+  - A **giant eagle**: takes off, climbs, glides, dives, turns by banking and
+    lands on ground it can stand on; it flies to you when called.
+  - A small panel and its buttons, only while riding. All three in the save,
+    and in co-op, where each player has their own.
 - 2026-12-23: **A new villager.** "Kurdish Man" by AlaPasta (CC BY 4.0,
   credited in the Credits screen) stands on the Old Village's square, looks
   at whoever comes near and stoops at gunfire. He cannot walk or talk.

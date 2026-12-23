@@ -30,6 +30,21 @@ helps.
 One at a time, each with its tests and pictures before the next: horse,
 off-roader, eagle; then co-op, cost, and the reports.
 
+## Cost, measured 2026-12-23
+
+At the base, high preset, 1280 x 720, software renderer, shadows included:
+the whole view 433 draw calls and 1.40 M triangles. Of these the off-roader is
+26 and 87k, the horse 8 and 44k, the eagle 8 and 72k. Script time on a busy
+4-core container: eagle 0.32 ms, horse 0.26 ms, off-roader 0.18 ms a tick.
+Frame rate on a phone or PC: NOT RUN.
+
+## Known limits
+
+- No fighting from the saddle, no passengers, no fuel.
+- The off-roader does not go through fords deeper than 0.85 m: it stalls.
+- The driver's hands rest near the wheel and do not follow it round.
+- Friends do not see a horse, eagle or vehicle that nobody is riding.
+
 ## Not claimed
 
 Nothing here has been played on the Galaxy S25 Ultra or on a Windows PC.

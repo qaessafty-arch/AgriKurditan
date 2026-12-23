@@ -91,7 +91,10 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Time of day and weather | PARTIALLY WORKING | Both modes through `world/world_sky.gd` (S1) with `world/sim/world_clock.gd`, `world/weather.gd`, `world/storm.gd`. Rojan: host-owned clock, day and night, cloud, rain, storm; sun direction fixed to the sky photo; no rain sound on Rojan. Tests: `test_zz_world_sky.gd`, `test_zz_storm.gd`, `test_zz_weather_world.gd`. Not played on a device |
 | Seasons | PARTIALLY WORKING | Rojan only: `world/sim/season.gd` (S2) from the saved campaign day; terrain dry gold and snow line, grass dryness, height and spring flowers, rain falls as snow in winter and near the snow line. Story regions do not use it yet; no flowers mesh, no snow cover on buildings. Tests: `test_zz_seasons.gd`. Not played on a device |
 | Fire and elements | WORKING | `world/elements/elements.gd`; `test_zz_elements.gd` |
-| Vehicles: one wheeled car | WORKING | `vehicles/` (1 script); `test_zz_vehicle_mastery.gd`, `test_zz_gear_in_land.gd` |
+| Vehicles: the story's plain car | WORKING | `vehicles/car.gd`; `test_zz_vehicle_mastery.gd`, `test_zz_gear_in_land.gd` |
+| Rojan's off-roader (F47): gears, surfaces, damage, lamps, water; no fuel | WORKING | `vehicles/offroader.gd`, `drivetrain.gd`; `test_zz_rojan_offroader.gd` |
+| Rojan's horse and giant eagle (F47); no fighting from the saddle | WORKING | `world/rojan/rides/`, `player/player_saddle.gd`, `rider_pose.gd`; `test_zz_rojan_horse.gd`, `test_zz_rojan_eagle.gd` |
+| Rides in co-op: each player's own, seen by the others while ridden | WORKING | `net/remote_ride.gd`; `test_zz_rojan_ride_net.gd`, `tools/rojan_net_smoke.sh` |
 | City, industrial district, other Rojan regions | MISSING | `MASTER_GAME_DESIGN.md` §2 |
 
 ## Progression and content

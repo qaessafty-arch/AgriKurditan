@@ -23,7 +23,7 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 6                 # bump when any message changes
+const PROTOCOL := 7                 # bump when any message changes
 const COOP_SAVE := "user://afterbell_coop.json"
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
 const HIT_RANGE := 14.0             # how far a client may be from what it hits

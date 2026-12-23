@@ -5,6 +5,27 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Horse, off-roader and giant eagle (2026-12-23)
+
+1. Automated tests: full suite in three parts, **818 tests, 1 failed**: the
+   story's `test_walking_over_a_border_streams_the_next_land_in_without_a_reload`,
+   a frame-time check (145 ms) that ran while a rendering job shared the
+   processor. Alone it passed (8 tests, 0 failed). New: 26 in
+   `test_zz_rojan_horse`, `_offroader`, `_eagle` and `_ride_net`.
+   After the suite the eagle's script was split in two (`EagleLook`) and the
+   protocol number raised; the horse, eagle and ride-net tests were run again
+   (19, 0 failed), the full suite was not.
+2. Two-process smokes: Rojan `fails=0`, on the final code (the host sees the
+   client on its horse, on its eagle, in the air, in its off-roader and on
+   foot again); story `fails=0`, before the split.
+3. Playthrough, final code: all eight routes reached, all three missions done.
+   It walks and does not ride.
+4. Cost: `docs/claude/TRANSPORT_AUDIT.md`.
+5. Visual check: `docs/quality/rides/`, software Vulkan, by Claude, in the
+   phone renderer; in the Windows renderer only the eagle, on a flat scene.
+6. Phone and Windows PC: NOT RUN. Nobody has played it. Saddles and bridle:
+   NOT REVIEWED.
+
 ## The man on the Old Village's square (2026-12-23)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **792 tests, 0 failed**.

@@ -60,6 +60,15 @@ Answers given in the session:
   - meshes are built on worker threads;
   - collision is one height map over the 3 × 3 chunks round the player
     or the car being driven.
+- **Rides** (F47), by the player's base: a horse, a giant eagle
+  (`world/rojan/rides/`) and an off-roader (`vehicles/offroader.gd`).
+  | | Keyboard | Touch |
+  |---|---|---|
+  | Ride, get down or out | E | the hand |
+  | Whistle | U | CALL |
+  | Horse | WASD; Shift gallop; Space leap; dodge key: hold it to a slower gait | the same buttons, relabelled |
+  | Eagle | Space take off, hold to climb; crouch key held: dive; Shift: faster; dodge key: land; no stick: glide | the same |
+  | Off-roader | WASD; Space handbrake; dodge key: lamps | stick, or GO and BRAKE |
 - **Ground look** (`rojan_terrain.gdshader`):
   - seven Poly Haven photo textures, blended by height, slope and noise;
   - cliffs are projected from the side;
@@ -261,15 +270,16 @@ What runs where:
   - Then the host checks sides (`RojanNet.apply_gun_shot`) and applies it:
     on its own soldier, on itself, or by sending the damage to the player
     hit, whose own dodge and guard still count.
-- Each player's animals, car and hunting tally are their own and are
-  not sent over the network (as gathering and loot are per player in
-  story co-op).
+- Each player's animals and hunting tally are their own and are not sent
+  over the network (as gathering and loot are per player in story co-op).
+  Their horse, eagle and off-roader are their own too, and the others see
+  the one being ridden (`RemoteRide`).
 
 Not in this stage, honestly:
 - Not tested on two real devices or over the internet. The proof is two
   game processes on one machine.
 - No kill feed or score board for PvP.
-- Cars and animals are not shared.
+- Animals are not shared, and nobody can ride with, or on, another's mount.
 - A modified client can still lie about where it stands (bounded by the
   move guard); there is no dedicated server.
 

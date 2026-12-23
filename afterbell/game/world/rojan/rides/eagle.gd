@@ -36,6 +36,7 @@ const DOWN_TIME := 40.0
 const CALL_FAR := 1500.0
 
 var pose := EaglePose.new()
+var look := EagleLook.new()
 var gamma := 0.0               ## the way it goes: radians above level
 var bank := 0.0
 var up_held := false
@@ -54,10 +55,7 @@ var _vy := 0.0
 var _bout := 0.0               ## beats and glides by turns when cruising
 var _beating := true
 var _hover := 0.0
-var _idle := 0.0
-var _look_t := 0.0
 var _still := 0.0
-var _wind: AudioStreamPlayer3D
 var _rng := RandomNumberGenerator.new()
 var _warned := 0.0
 
@@ -88,60 +86,11 @@ func _ready() -> void:
 	cs.basis = Basis(Vector3.RIGHT, PI * 0.5)
 	cs.position = Vector3(0.0, 1.95, 0.1)
 	add_child(cs)
-	_build()
+	look.build(self)
 	if not puppet:
 		door = Interactable.create("Ride", 2.4)
 		add_child(door)
 		door.interacted.connect(func(p: Player) -> void: p.saddle.get_on(self))
-
-
-func _build() -> void:
-	var ps := load(files()[0]) as PackedScene
-	if ps == null:
-		push_error("RojanEagle: no model")
-		return
-	model = ps.instantiate() as Node3D
-	model.name = "Model"
-	add_child(model)
-	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
-	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		# colour and tint are the model's own; the feathers' shape and bars
-		# come from one texture
-		var m := StandardMaterial3D.new()
-		m.vertex_color_use_as_albedo = true
-		m.roughness = 0.6
-		if String(mi.name).begins_with("Plumes"):
-			m.albedo_texture = load(files()[1])
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-			m.alpha_scissor_threshold = 0.36
-			m.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
-			m.cull_mode = BaseMaterial3D.CULL_DISABLED
-			m.albedo_color = Color(1.35, 1.3, 1.25)
-			m.roughness = 0.74
-			m.metallic_specular = 0.3
-		mi.material_override = m
-		mi.visibility_range_end = 700.0
-		mi.extra_cull_margin = 4.0
-	pose.setup(skeleton, hash(name))
-	pose.beat_down.connect(_on_beat)
-	pose.step_down.connect(func(_s: int) -> void:
-		if far < 40.0:
-			Sfx.play_at(&"hoof_soft", global_position, -20.0, 0.7))
-	_wind = AudioStreamPlayer3D.new()
-	_wind.stream = Sfx.stream(&"amb_wind")
-	_wind.volume_db = -60.0
-	_wind.max_distance = 60.0
-	_wind.position = Vector3(0, 2.6, 0.6)
-	add_child(_wind)
-
-
-func _on_beat(power: float) -> void:
-	beats += 1
-	if far < 160.0:
-		Sfx.play_at(&"wing_flap", global_position + Vector3.UP * 2.0, lerpf(-14.0, -4.0, power), _rng.randf_range(0.9, 1.05))
-	if phase == "takeoff" or (phase == "landing" and height < 3.0):
-		if is_inside_tree() and far < 60.0:
-			VFX.dust(get_parent(), global_position - Vector3.UP * (height - 0.1), 1.6, Color(0.55, 0.49, 0.38))
 
 
 # --- the rider's places -------------------------------------------------
@@ -630,82 +579,9 @@ func _physics_process(delta: float) -> void:
 	if door:
 		door.enabled = rider == null and phase == "ground" and down_t <= 0.0
 	_measure_far()
-	_show(delta)
-
-
-## Turns the state into the pose.
-func _show(delta: float) -> void:
 	rotation = Vector3(pitch, yaw, roll)
-	if model == null:
-		return
-	var aloft := phase != "ground" and not (phase == "takeoff" and _phase_t < CROUCH_TIME)
-	pose.air = 1.0 if aloft else 0.0
-	pose.nose = pitch
-	pose.bank = bank
-	pose.walk = speed if phase == "ground" else 0.0
-	pose.brake = 0.0
-	pose.sit = 0.0
-	pose.rate = 1.05
-	match phase:
-		"ground":
-			pose.beat = 0.0
-			pose.fold = 1.0 if speed < 3.0 else 0.72
-			var getting := rider != null and rider.saddle.state != "on"
-			pose.sit = 1.0 if getting or down_t > 0.0 or _still > 25.0 else 0.0
-		"takeoff":
-			pose.fold = 0.0
-			pose.sit = 0.5 if _phase_t < CROUCH_TIME else 0.0
-			pose.beat = 0.0 if _phase_t < CROUCH_TIME * 0.7 else 1.0
-			pose.rate = 1.75
-			if _phase_t < CROUCH_TIME:
-				pose.cycle = 0.02          # wings up, ready
-				pose.brake = 0.5
-		"air":
-			pose.fold = clampf((speed - 20.0) / 22.0, 0.0, 0.5) if pose.beat < 0.1 else 0.0
-			if down_held:
-				pose.fold = 0.52
-				pose.beat = 0.0
-			pose.rate = 0.95 + pose.beat * 0.55
-			if puppet:
-				pose.beat = 0.55 if gamma > -0.05 and pitch < 0.05 else 0.0
-		"landing":
-			pose.fold = 0.0
-			var low := 1.0 - clampf((height - 3.0) / 6.0, 0.0, 1.0)
-			pose.brake = low
-			pose.beat = 0.75 * low
-			pose.rate = 1.5
-	_mind(delta)
-	if far < 50.0 and phase == "ground" and terrain:
-		var left := Vector3(cos(yaw), 0.0, -sin(yaw)) * 0.37
-		for i in 2:
-			var q := global_position + left * (1.0 if i == 0 else -1.0) + forward() * pose.feet[i].z
-			pose.foot_y[i] = clampf(ground_at(q.x, q.z, global_position.y) - global_position.y, -0.35, 0.35)
-	pose.step(delta)
-	pose.wind = clampf(speed / 30.0, 0.0, 1.0) if aloft else 0.0
-	var windy := aloft and far < 60.0
-	if windy != _wind.playing and _wind.stream:
-		_wind.playing = windy
-	if windy:
-		_wind.volume_db = lerpf(-34.0, -5.0, clampf(speed / 34.0, 0.0, 1.0))
-		_wind.pitch_scale = lerpf(0.8, 1.5, clampf(speed / 38.0, 0.0, 1.0))
-
-
-## Where it looks, and what it does with its bill.
-func _mind(delta: float) -> void:
-	pose.cry = move_toward(pose.cry, 0.0, delta * 0.9)
-	_look_t -= delta
-	_idle += delta
-	if _look_t > 0.0:
-		return
-	_look_t = _rng.randf_range(0.7, 2.6)
-	pose.preen = 0.0
-	if phase == "ground" and speed < 0.5:
-		pose.look = Vector2(_rng.randf_range(-1.1, 1.1), _rng.randf_range(-0.15, 0.25))
-		if rider == null and _rng.randf() < 0.10:
-			pose.preen = 1.0
-			_look_t = 3.0
-	else:
-		pose.look = Vector2(clampf(yaw_rate * 0.6, -0.5, 0.5), 0.0)
+	if model:
+		look.show(delta)
 
 
 func hud_state() -> Dictionary:
