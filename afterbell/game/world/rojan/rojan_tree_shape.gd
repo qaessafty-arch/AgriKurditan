@@ -28,6 +28,7 @@ const KINDS := {
 ## The fine mesh: this many times the sprays, each this much of the size.
 const FINE := 5.0
 const FINE_SIZE := 0.6
+const ROOTS := 6
 
 ## {limbs: [[a, b, ra, rb, sides]], forks: the same for the thinner
 ## branches off them, twigs: [[a, b]] (where leaves grow),
@@ -131,8 +132,45 @@ static func fine_arrays(kind: String, v: int) -> Array[Array]:
 			var from: Vector3 = (t[0] as Vector3).lerp(t[1], rng.randf_range(0.0, 0.85))
 			var way: Vector3 = ((t[1] as Vector3) - t[0]).normalized() + Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.6, 0.9), rng.randf_range(-1, 1)) * 0.9
 			RojanTrees._limb(wood, from, from + way.normalized() * half.x * rng.randf_range(0.16, 0.3), 0.004 * half.x + 0.003, 0.002, 3)
+	_roots(wood, sk, kind, v)
 	wood.generate_tangents()
 	return [wood.commit_to_arrays(), _leaves(sk, kind, v, int(k.sprays * FINE), float(k.size) * FINE_SIZE, 0.6).commit_to_arrays()]
+
+
+## Roots that swell out of the trunk's foot and go down into the ground, close
+## in and steep: further out they stood in the air on the downhill side.
+static func _roots(st: SurfaceTool, sk: Dictionary, kind: String, v: int) -> void:
+	var r: float = sk.r
+	if sk.stems or r < 0.08:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([kind, v, "roots"])   # its own, so no twig moves
+	var turn := rng.randf() * TAU
+	for i in ROOTS:
+		var a := turn + TAU * (i + rng.randf_range(-0.28, 0.28)) / ROOTS
+		var out := Vector3(cos(a), 0, sin(a))
+		var bent := out.rotated(Vector3.UP, rng.randf_range(-0.6, 0.6))
+		var thick := r * rng.randf_range(0.42, 0.62)
+		var from := out * r * 0.62 + Vector3.UP * r * rng.randf_range(1.9, 3.2)
+		var knee := out * r * rng.randf_range(1.35, 1.7) + Vector3.UP * r * 0.2
+		var tip := knee + bent * r * rng.randf_range(0.7, 1.3) + Vector3.DOWN * r * 2.6
+		# one tube bent at the knee, in the bark of the trunk behind it
+		var across := out.cross(Vector3.UP)
+		var ring := func(at: Vector3, r2: float, k: int) -> Array:
+			var t := TAU * k / 6.0
+			var n := across * cos(t) + (out + Vector3.UP * 0.5).normalized() * sin(t)
+			var p := at + n * r2
+			return [p, n, Vector2(fposmod(-atan2(out.z, out.x) / TAU, 1.0) + cos(t) * r2 / r * 0.16, (p.y + 0.1) * 0.5)]
+		for part: Array in [[from, thick * 0.45, knee, thick], [knee, thick, tip, thick * 0.6]]:
+			for k in 6:
+				var a0: Array = ring.call(part[0], part[1], k)
+				var a1: Array = ring.call(part[0], part[1], k + 1)
+				var b0: Array = ring.call(part[2], part[3], k)
+				var b1: Array = ring.call(part[2], part[3], k + 1)
+				for c: Array in [a0, a1, b0, a1, b1, b0]:
+					st.set_normal(c[1])
+					st.set_uv(c[2])
+					st.add_vertex(c[0])
 
 
 ## `n` leaf sprays of length `size`, shared out over the twigs by length.

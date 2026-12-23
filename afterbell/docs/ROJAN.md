@@ -136,8 +136,24 @@ played it yet.
 - The rifle belongs to Rojan. It is handed over by the mode, not through
   the campaign's gear flags, so the story save is untouched.
 
+**Rounds that fly** (`combat/bullets.gd`, 2026-12-23):
+- Each gun has a speed (`Firearm.KINDS`, 280 to 560 m/s, an average over its
+  reach). A round falls 9.8 m/s² and strikes when it gets there: 0.36 s for
+  the rifle at 200 m. Soldiers and snipers fire the same rounds and aim ahead
+  of a runner. The story's pistol still strikes at once.
+- Over the sights the hold for the fall is made for the player, and the lead
+  as far as aim assist is set. Through the scope both are the player's to make:
+  the centre is true at 100 m, the ticks under it are 200, 300 and 400 m, and
+  the distance to what is looked at is written beside them.
+- The scope drifts (0.16° standing, less crouched). Shift holds the breath for
+  5 s. On a touch screen there is no key for it, so the drift is a third.
+- Guns fall as bodies in the physics engine when their owner does; cases are
+  thrown out; the bolt is worked after each rifle shot.
+- Hits show their damage, added up beside the crosshair (Settings, "Damage
+  numbers"). A struck chest is thrown and turned by the side that was hit; a
+  soldier struck in the leg is slowed for 2.5 s.
+
 Not in this stage:
-- Bullet travel time and drop: shots are instant rays.
 - Soldiers do not pick new cover; they hold their post or walk.
 - No grenades and no vehicles for the militia.
 - Soldier and rifle sounds reuse the story mode's gunshot.
@@ -378,6 +394,15 @@ is in `CULTURE_SOURCES.md`; what needs a reader is in `CULTURE_REVIEW.md`.
 A host lives in each hamlet (alone only, not in co-op): meet them, share a deer
 and you are a friend, with a bed until morning. After the mission the map
 points at the nearest hamlet not yet met.
+
+## Missions
+
+1. *The Road to the Village*: the militia hold the outpost above the road.
+2. *The Medicine Box*: past Sniper Ridge to the North Hamlet.
+3. *The People in the Fort*: free the teacher and the driver.
+
+Alone, or shared by two Peshmerga players in co-op, where the host decides
+every step. All three are fiction; their texts await review.
 
 ## Stages still to build
 

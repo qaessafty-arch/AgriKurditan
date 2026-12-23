@@ -57,19 +57,33 @@ const PLACES := {
 	"north_hamlet": {"at": Vector2(-650, -1100), "radius": 46.0, "side": "contested", "name": "North Hamlet"},
 }
 
-## Roads as chains of place ids (and bends), each 7 m wide.
+## Roads as chains of place ids (and bends), each 7 m wide. East of the
+## river they climb between the ridges by the gentlest way round (B24): the
+## bends were found by a search over the ground's slopes.
 const ROADS := [
 	["peshmerga_base", Vector2(-900, 640), "valley_checkpoint", Vector2(-180, 300), "river_crossing",
-		Vector2(420, -60), "militia_outpost", Vector2(1000, -640), "militia_stronghold"],
+		Vector2(100, 195), Vector2(125, 105), Vector2(180, 95), Vector2(160, 20), Vector2(80, -40), Vector2(60, -85), Vector2(140, -105),
+		Vector2(185, -160), Vector2(300, -200), Vector2(375, -175), Vector2(440, -125), Vector2(520, -140), Vector2(565, -225), Vector2(600, -290), Vector2(630, -352), Vector2(672, -352),
+		"militia_outpost", Vector2(740, -340), Vector2(820, -360), Vector2(860, -400), Vector2(980, -440), Vector2(1040, -500), Vector2(1060, -550),
+		Vector2(1040, -620), Vector2(1060, -695), Vector2(1160, -745), Vector2(1250, -790), Vector2(1330, -870), Vector2(1350, -950), Vector2(1310, -985), Vector2(1205, -1000), Vector2(1200, -1058), "militia_stronghold"],
 	["old_village", Vector2(-860, -160), "valley_checkpoint"],
 	["river_crossing", Vector2(480, 640), "hunting_lodge"],
-	["militia_outpost", Vector2(420, -520), "sniper_ridge", Vector2(160, -1120), "high_pass"],
+	["militia_outpost", Vector2(760, -440), Vector2(720, -485), Vector2(680, -595), Vector2(500, -680), Vector2(440, -662), Vector2(380, -738), "sniper_ridge",
+		Vector2(340, -785), Vector2(280, -900), Vector2(315, -1000), Vector2(260, -1040), Vector2(220, -1140),
+		Vector2(100, -1200), Vector2(40, -1280), Vector2(-60, -1340), Vector2(-80, -1420), "high_pass"],
 	# these end just outside the existing place's buildings, not on its centre
 	["west_terrace", Vector2(-554, 321)],
 	["mill_hamlet", Vector2(-547, 299)],
 	["lodge_hamlet", Vector2(982, 1006)],
 ]
 const ROAD_HALF := 3.5
+## The steepest a road climbs (rise over run). Where the ground does more,
+## the road is cut into it or banked up, BANK metres of slope for each metre.
+const GRADE := 0.45
+const BANK := 1.6
+const ROAD_STEP := 4.0
+const ROAD_REACH := 60.0         ## no bank reaches further from a road
+const ROAD_CELL := 64.0
 
 ## The river runs from the north-west hills to the south-east, through
 ## the crossing.
@@ -81,6 +95,11 @@ var _ridges := FastNoiseLite.new()
 var _hills := FastNoiseLite.new()
 var _detail := FastNoiseLite.new()
 var _road_segments: Array = []   # [a: Vector2, b: Vector2]
+var _road_grid := {}             ## cell -> PackedInt32Array of segments near it
+## Per segment, every ROAD_STEP or so along it: the road's height, and how
+## far the ground was cut or raised for it.
+var _road_heights: Array[PackedFloat32Array] = []
+var _road_cuts: Array[PackedFloat32Array] = []
 var _flat_height := {}           # place id -> levelled height
 ## The river's bed, sampled every BED_STEP metres along RIVER: [metres
 ## along, bed height]. It only falls from each end towards the valley's low
@@ -172,8 +191,69 @@ func _init(p_seed := 4096) -> void:
 		var pts: Array[Vector2] = []
 		for p: Variant in chain:
 			pts.append(PLACES[p].at if p is String else p)
-		for i in pts.size() - 1:
-			_road_segments.append([pts[i], pts[i + 1]])
+		_grade_road(pts)
+	_index_roads()
+
+
+## Works out one road's line: the ground under it, eased to climb no more
+## than GRADE (as much cut as raised), and level with the places it joins.
+func _grade_road(pts: Array[Vector2]) -> void:
+	var at: PackedVector2Array = []
+	var starts: PackedInt32Array = []
+	for i in pts.size() - 1:
+		starts.append(at.size())
+		var n := maxi(1, ceili(pts[i].distance_to(pts[i + 1]) / ROAD_STEP))
+		for k in n:
+			at.append(pts[i].lerp(pts[i + 1], float(k) / n))
+	starts.append(at.size())
+	at.append(pts[-1])
+	var n_at := at.size()
+	var land := PackedFloat32Array()
+	var least := PackedFloat32Array()   # the bounds the places set
+	var most := PackedFloat32Array()
+	for p in at:
+		land.append(_natural(p.x, p.y))
+		least.append(-INF)
+		most.append(INF)
+		for id: String in PLACES:
+			if p.distance_to(PLACES[id].at) <= float(PLACES[id].radius):
+				least[-1] = _flat_height[id]
+				most[-1] = _flat_height[id]
+	var low := land.duplicate()
+	var high := land.duplicate()
+	for back: bool in [false, true]:
+		for j in range(1, n_at):
+			var i := n_at - 1 - j if back else j
+			var from := i + 1 if back else i - 1
+			var rise := GRADE * at[i].distance_to(at[from])
+			low[i] = minf(low[i], low[from] + rise)
+			high[i] = maxf(high[i], high[from] - rise)
+			least[i] = maxf(least[i], least[from] - rise)
+			most[i] = minf(most[i], most[from] + rise)
+	for s in pts.size() - 1:
+		var hs := PackedFloat32Array()
+		var cuts := PackedFloat32Array()
+		for i in range(starts[s], starts[s + 1] + 1):
+			var h := clampf((low[i] + high[i]) * 0.5, least[i], maxf(least[i], most[i]))
+			hs.append(h)
+			cuts.append(absf(h - land[i]))
+		_road_segments.append([pts[s], pts[s + 1]])
+		_road_heights.append(hs)
+		_road_cuts.append(cuts)
+
+
+func _index_roads() -> void:
+	for i in _road_segments.size():
+		var a: Vector2 = _road_segments[i][0]
+		var b: Vector2 = _road_segments[i][1]
+		var lo := ((a.min(b) - Vector2.ONE * ROAD_REACH) / ROAD_CELL).floor()
+		var hi := ((a.max(b) + Vector2.ONE * ROAD_REACH) / ROAD_CELL).floor()
+		for cx in range(int(lo.x), int(hi.x) + 1):
+			for cz in range(int(lo.y), int(hi.y) + 1):
+				var c := Vector2i(cx, cz)
+				var list: PackedInt32Array = _road_grid.get(c, PackedInt32Array())
+				list.append(i)
+				_road_grid[c] = list
 
 
 ## The river's bed: the natural ground along the river, made to fall only
@@ -309,16 +389,28 @@ func height(x: float, z: float) -> float:
 	var h := _natural(x, z)
 	var p := Vector2(x, z)
 	# roads: the cross-section is levelled to the road's centre line
-	var best := INF
-	var on_road := Vector2.ZERO
-	for s: Array in _road_segments:
-		var q := Geometry2D.get_closest_point_to_segment(p, s[0], s[1])
-		var d := p.distance_to(q)
-		if d < best:
-			best = d
-			on_road = q
-	if best < ROAD_HALF + 10.0:
-		h = lerpf(_natural(on_road.x, on_road.y), h, smoothstep(ROAD_HALF, ROAD_HALF + 10.0, best))
+	var near: PackedInt32Array = _road_grid.get(Vector2i(floori(x / ROAD_CELL), floori(z / ROAD_CELL)), PackedInt32Array())
+	if not near.is_empty():
+		var best := INF
+		var which := -1
+		var on_road := Vector2.ZERO
+		for i in near:
+			var s: Array = _road_segments[i]
+			var q := Geometry2D.get_closest_point_to_segment(p, s[0], s[1])
+			var d := p.distance_squared_to(q)
+			if d < best:
+				best = d
+				which = i
+				on_road = q
+		best = sqrt(best)
+		if best < ROAD_REACH:
+			var a: Vector2 = _road_segments[which][0]
+			var hs := _road_heights[which]
+			var f := a.distance_to(on_road) / a.distance_to(_road_segments[which][1]) * (hs.size() - 1)
+			var k := clampi(int(f), 0, hs.size() - 2)
+			var verge := minf(ROAD_REACH, ROAD_HALF + 10.0 + BANK * lerpf(_road_cuts[which][k], _road_cuts[which][k + 1], f - k))
+			if best < verge:
+				h = lerpf(lerpf(hs[k], hs[k + 1], f - k), h, smoothstep(ROAD_HALF, verge, best))
 	# the river's channel: a flat floor, banks that widen with the cut's
 	# depth (a gully in the meadows, a gorge through a ridge), and the lake
 	if not _bed.is_empty():

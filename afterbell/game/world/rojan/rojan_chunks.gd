@@ -38,6 +38,7 @@ const APPLY_PER_FRAME := 2
 var terrain: RojanTerrain
 var material: ShaderMaterial
 var focus: Node3D
+var held: CharacterBody3D          # who may never sink below the ground (the player on foot)
 var chunks := {}         # Vector2i -> {mesh: MeshInstance3D, step: float, heights: 4 m grid when near}
 var blocks := {}         # Vector2i (chunk / 2) -> {MeshInstance3D by step}, four far chunks as one
 var _pending := {}       # Vector2i -> {task: int, step: float, result: Array}
@@ -127,6 +128,20 @@ func _process(_delta: float) -> void:
 				break
 	if _ground_key != _focus_key:
 		_rebuild_ground()
+
+
+## Keeps `held` on the ground (B20). The solid ground follows the player a
+## moment behind a long jump, and whoever fell through it in that moment kept
+## falling. Rojan has no caves: a metre below its ground is never right, and
+## where the ground is not solid yet not even a centimetre is.
+func _physics_process(_delta: float) -> void:
+	if held == null or not is_instance_valid(held) or not held.is_physics_processing():
+		return
+	var at := held.global_position
+	var floor_y := ground_height(at.x, at.z)
+	if at.y < floor_y - (1.0 if is_solid(at.x, at.z) else 0.0):
+		held.global_position.y = floor_y + 0.05
+		held.velocity.y = 0.0
 
 
 func _request_changes() -> void:

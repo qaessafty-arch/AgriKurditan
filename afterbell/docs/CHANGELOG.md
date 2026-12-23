@@ -25,6 +25,56 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **A new villager.** "Kurdish Man" by AlaPasta (CC BY 4.0,
+  credited in the Credits screen) stands on the Old Village's square, looks
+  at whoever comes near and stoops at gunfire. He cannot walk or talk.
+- 2026-12-23: **Physical guns in Rojan.** Bullets take time to arrive and
+  fall on the way, for the player and for soldiers and snipers. The scope has
+  marks for 200, 300 and 400 m, a distance reading, a drift, and Shift to
+  hold the breath. Hits show their damage and add up. Guns fall from the
+  hands of the dead, cases fly out, and the bolt is worked. Bodies are thrown
+  by where they are hit, lean as they start, stop and turn, and carry the
+  rifle up when they sprint.
+- 2026-12-23: **Rojan's people rebuilt.** Real men's and women's builds, bare
+  hands, six faces, clothes draped by a cloth solver with seams, folds and a
+  woven close-up, boots, sash, chest rig and pack. Village women wear long
+  dresses. People stand with their feet under them, a rifle moves with the
+  breath and rocks the shoulders when fired, and a reload fetches a magazine
+  from the belt. About 21,000 triangles and two draw calls a person (25,000
+  and three to four before). `docs/claude/CHARACTER_AUDIT.md`.
+- 2026-12-23: The last orange boulders are grey like the rest of the rock.
+- 2026-12-23: **Two more missions on Rojan, and all three in co-op.**
+  - *The Medicine Box*: bring medicine past Sniper Ridge to the North Hamlet.
+    It can be done without a shot. Reward: a field kit (alone, wounds close
+    sooner and faster).
+  - *The People in the Fort*: look at the Varn Stronghold, clear it and free
+    the teacher and the driver, who then live in the Old Village. Reward: a
+    sling (30% less spread with every gun).
+  - In co-op two Peshmerga players share them; the host decides every step. A
+    Varn player or host has none. Players of older builds cannot join
+    (protocol 6).
+- 2026-12-23: **Roads east of the river can be walked** (B24).
+- 2026-12-23: **Rojan no longer stops at 35% while loading** (B23). On phones
+  with 8 cores the map could wait for good for files that had already been
+  read. The loading bar also moves through the longest step now.
+- 2026-12-23: **A more real wood and meadow** (`docs/claude/REALISM_AUDIT.md`).
+  - Grass is tufts of photographed blades, herbs and, in spring, drifts of
+    red, white and yellow flowers. It reaches further.
+  - Tree leaves come from a photographed tree; crowns are no longer half black.
+  - The wood by the Old Village has a floor: ferns, shade plants, seedlings,
+    fallen leaves and branches. Other woods wait for the owner's word.
+  - Slopes are grey limestone broken by turf, not striped orange.
+  - Second pass (the owner's realism guide): trees near the player have roots;
+    moss on trunks, stones and dead wood and fallen trunks in the glades, in
+    the slice's woods only.
+  - Fixed: dead trunks were not solid and hung in the air on slopes (B21);
+    herb and flower tufts had a dark box at the foot (B22).
+  - Gameplay checked system by system: `docs/claude/GAMEPLAY_AUDIT.md`.
+  - Fixed: after a long jump across Rojan a player could fall through the
+    ground (B20).
+  - Fixed: five guns' textures were not compressed for the graphics card.
+  - Bare winter trees no longer have specks floating round them.
+  - `tools/env_benchmark.sh`: the same six views, pictures and costs.
 - 2026-12-22: **Trees with real branches, stones on the ground** (`docs/claude/ENVIRONMENT_BRIEF.md`).
   - Every tree and bush has limbs that fork, small leaves and sky between
     them, where there were round balls of leaves. Same places, same species.

@@ -29,8 +29,14 @@ const KINDS := {
 	"boulder": ["rocks", ["boulder_01", "namaqualand_boulder_02", "namaqualand_boulder_04"], 2, Vector2(0.8, 2.6), 380.0, 400.0],
 	"stone": ["rocks", ["rock_07", "rock_09"], 4, Vector2(4.0, 12.0), 150.0, 200.0],
 	"outcrop": ["rocks", ["rock_face_01"], 0, Vector2(1.0, 2.4), 420.0, 440.0],
+	# fallen branches, on the floor of the slice's woods (RojanForest.in_slice);
+	# last, so that everything above keeps the places it had
+	"branch": ["plants", ["dry_branches_medium_01"], 16, Vector2(0.8, 1.5), 45.0, 60.0],
+	# and fallen trunks, in the glades those left
+	"log": ["plants", ["dead_tree_trunk"], 2, Vector2(1.2, 1.9), 120.0, 150.0],
 }
 const SOLID_RADIUS := 90.0
+const GLADE := 0.35              ## logs lie where a glade leaves fewer trees than this
 ## kinds drawn only when their leaves are cut out by a real alpha map
 const LEAFY := ["grass", "herb", "shrub"]
 
@@ -84,11 +90,32 @@ func setup(p_terrain: RojanTerrain) -> RojanScatter:
 			var m: Mesh = RojanPreload.fetch(path)
 			if kind in LEAFY and not _cut_out(m):
 				continue   # leaves without an alpha map would be squares
+			if folder_of(kind) == "plants" and not kind in LEAFY and kind != "branch":
+				_mossy(m)
 			if RojanLite.is_desert(path):
 				RojanLite.grey_rock(m)
 			list.append(m)
 		meshes[kind] = list
 	return self
+
+
+static func _crowded(spots: PackedVector3Array, p: Vector3, r: float) -> bool:
+	for s in spots:
+		if s.distance_squared_to(p) < r * r:
+			return true
+	return false
+
+
+static func folder_of(kind: String) -> String:
+	return KINDS[kind][0]
+
+
+## Dead wood in its own photos, with moss in the slice's woods.
+static func _mossy(m: Mesh) -> void:
+	for i in m.get_surface_count():
+		var was := m.surface_get_material(i) as BaseMaterial3D
+		if was:   # else done already: the meshes are shared
+			m.surface_set_material(i, RojanMoss.model(was.albedo_texture, was.normal_texture, was.albedo_color))
 
 
 func _kept_clear(p: Vector2) -> bool:
@@ -180,6 +207,7 @@ func _build(c: Vector2i) -> void:
 	var body: StaticBody3D = null
 	var far := []                        # [light mesh, transform] of what is merged
 	var swapped := []                    # the nodes it stands in for
+	var heavy := PackedVector3Array()   # rocks and dead wood here
 	var spots := PackedVector3Array()   # where things were placed (tests)
 	for kind: String in KINDS:
 		var k: Array = KINDS[kind]
@@ -191,6 +219,9 @@ func _build(c: Vector2i) -> void:
 				count = 1 if rng.randf() < 0.35 else 0
 			"outcrop":
 				count = 0
+			"branch", "log":
+				if not RojanForest.in_slice(Vector2(centre.x, centre.z)):
+					count = 0
 		var per_mesh := {}   # mesh index -> Array[Transform3D]
 		var tries := count * 3 + (6 if kind == "outcrop" else 0)
 		var placed := 0
@@ -207,7 +238,15 @@ func _build(c: Vector2i) -> void:
 			var nrm := terrain.normal(px, pz, 3.0)
 			var slope := 1.0 - nrm.y
 			var h := terrain.height(px, pz)
+			if kind == "branch" and (not RojanForest.in_slice(p2) or rng.randf() > RojanForest.weight(p2)):
+				continue
+			if kind == "log" and (not RojanForest.in_slice(p2) or RojanForest.weight(p2) < 0.5 or RojanForest.glade_keep(p2) > GLADE):
+				continue
 			if not _fits(kind, slope, h, terrain.river_distance(p2), rng):
+				continue
+			if kind == "log" and (minf(px - x0, pz - z0) < 2.0 or maxf(px - x0, pz - z0) > CELL - 2.0):
+				continue   # nor across one in the next cell
+			if kind == "log" and _crowded(heavy, Vector3(px, h, pz), 4.0):
 				continue
 			if kind == "outcrop" and placed >= 1:
 				break
@@ -215,7 +254,7 @@ func _build(c: Vector2i) -> void:
 			if lean and kind in ["shrub", "herb"]:
 				mi = posmod(c.x * 7 + c.y * 13, (meshes[kind] as Array).size())
 			var s := rng.randf_range(k[3].x, k[3].y)
-			var up := Vector3.UP.lerp(nrm, 0.6 if kind in ["grass", "herb", "shrub"] else 0.35).normalized()
+			var up := Vector3.UP.lerp(nrm, 0.95 if kind in ["branch", "log", "deadwood"] else 0.6 if kind in ["grass", "herb", "shrub"] else 0.35).normalized()
 			var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)
 			var mesh: Mesh = meshes[kind][mi]
 			var a := mesh.get_aabb()
@@ -227,6 +266,8 @@ func _build(c: Vector2i) -> void:
 			(per_mesh[mi] as Array).append(Transform3D(basis.scaled(Vector3.ONE * s), origin - centre))
 			placed += 1
 			spots.append(Vector3(px, h, pz))
+			if kind in ["deadwood", "boulder", "stone", "log"]:
+				heavy.append(Vector3(px, h, pz))
 			if near and kind in ["boulder", "outcrop"] and a.size.y * s > 0.9:
 				if body == null:
 					body = StaticBody3D.new()
@@ -239,6 +280,18 @@ func _build(c: Vector2i) -> void:
 				cs.shape = cyl
 				cs.position = Vector3(px, h + cyl.height * 0.35, pz) - centre
 				body.add_child(cs)
+			elif near and kind in ["deadwood", "log"]:
+				# dead wood stops feet and rounds too
+				if body == null:
+					body = StaticBody3D.new()
+					body.collision_layer = 1
+					node.add_child(body)
+				var wood := CollisionShape3D.new()
+				var box := BoxShape3D.new()
+				box.size = Vector3(a.size.x, a.size.y * 0.8, a.size.z * 0.8) * s
+				wood.shape = box
+				wood.transform = Transform3D(basis, origin - centre + basis * a.get_center() * s)
+				body.add_child(wood)
 		for mi: int in per_mesh:
 			var list: Array = per_mesh[mi]
 			var mm := MultiMesh.new()
@@ -255,7 +308,7 @@ func _build(c: Vector2i) -> void:
 			mmi.visibility_range_end = reach + CELL * 0.71
 			mmi.visibility_range_end_margin = 12.0
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["boulder", "outcrop", "deadwood"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["boulder", "outcrop", "deadwood", "log"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(mmi)
 			var light := RojanLite.of(mm.mesh)
 			if light:
@@ -287,6 +340,8 @@ func _fits(kind: String, slope: float, h: float, river: float, rng: RandomNumber
 			return slope < 0.34 and not snow and h < 480.0
 		"deadwood":
 			return slope < 0.25 and not snow
+		"branch", "log":
+			return slope < 0.3
 		"boulder":
 			return slope > 0.06 or rng.randf() < 0.3
 		"stone":

@@ -6,7 +6,7 @@ extends RefCounted
 ## few small draws. Meshes and materials are shared.
 
 const TRACER_LENGTH := 9.0
-const TRACER_SPEED := 420.0         ## metres a second, as drawn
+const TRACER_SPEED := 520.0         ## metres a second, as drawn
 const FAR := 160.0                  ## no flash or puff further from the camera
 
 static var _box: BoxMesh
@@ -46,15 +46,20 @@ static func shot(parent: Node, from: Vector3, to: Vector3, landed: bool) -> void
 		GunImpact.land(parent, from, to)
 
 
-static func tracer(parent: Node, from: Vector3, to: Vector3) -> void:
+## A bare streak for a round that is flown elsewhere (Bullets): 1 m along Z.
+static func streak(parent: Node) -> MeshInstance3D:
 	if _box == null:
 		_box = BoxMesh.new()
 		_box.size = Vector3(0.022, 0.022, 1.0)
 		_box.material = _flat(Color(1.0, 0.93, 0.76))
+	return _place(parent, _box)
+
+
+static func tracer(parent: Node, from: Vector3, to: Vector3) -> void:
 	var dist := from.distance_to(to)
 	var length := minf(TRACER_LENGTH, dist * 0.6)
 	var dir := (to - from) / dist
-	var mi := _place(parent, _box)
+	var mi := streak(parent)
 	var up := Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT
 	mi.global_transform = Transform3D(Basis.looking_at(dir, up) * Basis.from_scale(Vector3(1, 1, length)), from + dir * length * 0.5)
 	var tw := mi.create_tween()

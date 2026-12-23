@@ -83,12 +83,33 @@ func _clear(place: String, but := 0) -> void:
 func test_the_mission_is_rojans_not_the_storys() -> void:
 	assert_false(QuestDB.quest(ROAD).is_empty(), "found by its id")
 	assert_false(QuestDB.all_ids().has(ROAD), "and in no story list")
-	for s: Dictionary in QuestDB.quest(ROAD).steps:
-		assert_true(RojanMission.PEOPLE.has(s.target) or RojanTerrain.PLACES.has(s.target), "%s exists" % s.target)
-	for kind: String in QuestsRojan.LINES[ROAD]:
-		for l: Variant in QuestsRojan.lines(ROAD, kind):
-			var text: String = l.text if l is Dictionary else l[1]
-			assert_true(text.length() <= 170, "a line fits the box: %s" % text)
+	for id in QuestsRojan.ORDER:
+		var steps: Array = QuestDB.quest(id).steps
+		for s: Dictionary in steps:
+			assert_true(RojanMission.PEOPLE.has(s.target) or RojanTerrain.PLACES.has(s.target) or RojanMission.THINGS.has(s.target)
+				or RojanMission.SPOTS.has(s.target), "%s exists" % s.target)
+		for who: String in QuestsRojan.SAYS[id]:
+			assert_eq((QuestsRojan.SAYS[id][who] as Array).size(), steps.size(), "%s has a word at every step of %s" % [who, id])
+			for kind: String in QuestsRojan.SAYS[id][who]:
+				assert_false(QuestsRojan.lines(id, kind).is_empty(), "%s %s is written" % [id, kind])
+		assert_true(RojanMission.TRIES.has(id) and RojanMission.TITLES.has(id))
+		for kind: String in QuestsRojan.LINES[id]:
+			for l: Variant in _flat(QuestsRojan.lines(id, kind)):
+				assert_true(str(l).length() <= 170, "a line fits the box: %s" % l)
+
+
+## Every text in `lines`, those behind a choice too.
+func _flat(lines: Array) -> Array:
+	var out := []
+	for l: Variant in lines:
+		if l is Dictionary:
+			out.append(l.text)
+			for c: Dictionary in l.get("choices", []):
+				out.append(c.text)
+				out.append_array(_flat(c.get("then", [])))
+		else:
+			out.append(l[1])
+	return out
 
 
 func test_a_save_is_read_back_and_a_bad_one_refused() -> void:
@@ -155,15 +176,110 @@ func test_the_mission_from_request_to_reward_with_a_save_half_way() -> void:
 	await _clear("militia_outpost")
 	assert_eq(rj.minimap.marker, RojanMission.person_at("elder"), "back to the elder")
 	await _talk("elder")
-	assert_true(m.done(), "done")
+	assert_true(m.quests.is_done(ROAD), "done")
 	assert_near(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR, 0.001, "the vest is worn")
-	assert_eq(rj.minimap.marker, rj.hosts.target(Vector2(rj.player.global_position.x, rj.player.global_position.z)), "the map now points at the nearest hamlet not yet met")
+	assert_eq(rj.minimap.marker, m.where("nurse"), "the map now points at who asks next")
 	assert_eq(Campaign.quests.to_dict(), story, "the story's quests are untouched")
 	await _close()
 
 	await _load(true, true)
-	assert_true(rj.mission.done(), "still done after another load")
+	assert_true(rj.mission.quests.is_done(ROAD), "still done after another load")
 	assert_near(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR, 0.001, "and still worn")
+
+
+## Mission two, without a shot: past the ridge on foot, up to the hamlet.
+func test_the_medicine_reaches_the_hamlet() -> void:
+	await _load(true)
+	var m := rj.mission
+	var q := QuestsRojan.MEDICINE
+	assert_false(m.quests.can_start(q), "not before the road is open")
+	assert_false((m.things.medicine as Node3D).visible, "nor is there a box to take")
+	m.quests.fail(ROAD)
+	m.quests.states[ROAD].erase("failed")
+	m.changed.emit()
+	assert_true(m.objective().contains("nurse in the Old Village"), m.objective())
+	await _talk("nurse")
+	assert_true(m.quests.is_active(q), "taken on")
+	var box: Node3D = m.things.medicine
+	assert_true(box.visible, "the box waits")
+	var at: Vector2 = RojanMission.THINGS.medicine.at
+	assert_eq(rj.minimap.marker, at)
+	# low by the car nobody up there sees; standing, somebody would from there
+	var ridge: Vector2 = RojanTerrain.PLACES.sniper_ridge.at
+	for s in rj.forces.soldiers:
+		if s.place == "sniper_ridge":
+			var d := Vector2(s.global_position.x, s.global_position.z).distance_to(at)
+			assert_true(d > s.sight_range() * RojanSoldier.LOW_SIGHT, "%s cannot see a crouching player by the car" % s.role)
+	assert_true(at.distance_to(ridge) < 361.0, "though it is under their eyes")
+	rj.chunks.build_all_now(box.position)
+	rj.player.teleport_to(box.position + Vector3(-1.2, 0.2, 0.0))
+	rj.player.facing = Vector3(1, 0, 0)
+	rj.player.set_crouch(true)
+	rj.rig.snap()
+	await physics_frames(20)
+	assert_true(m.attack_lost(), "falling here is the attempt failing")
+	assert_eq(rj.player.interaction.current, box.get_node("Take"), "the action button takes it")
+	rj.player.interaction.interact()
+	assert_false(box.visible, "taken")
+	assert_eq(rj.forces.alive("militia", "sniper_ridge"), 3, "and nobody had to be fought")
+	assert_false(m.attack_lost(), "with the box in hand a fall loses nothing")
+	assert_eq(rj.minimap.marker, m.where("carer"))
+	assert_true(rj.saver.save())
+	var kept := RojanSave.read()
+	assert_eq(int(kept.mission[q].step), 1, "the save knows")
+	await _talk("carer")
+	await _talk("nurse")
+	assert_true(m.quests.is_done(q), "done")
+	assert_true(rj.recover.after < RojanRecover.AFTER and rj.recover.rate > RojanRecover.RATE, "the field kit works")
+
+
+## Mission three: look, clear the fort, find them, and they get home.
+func test_the_people_in_the_fort_come_home() -> void:
+	await _load()
+	var m := rj.mission
+	for id: String in [ROAD, QuestsRojan.MEDICINE]:
+		m.quests.states[id] = {"step": 3, "count": 0, "done": true}
+	m.changed.emit()
+	var q := QuestsRojan.FORT
+	await _talk("commander")
+	assert_eq(str(m.step().get("type")), "reach", "first look")
+	var spot: Vector2 = RojanMission.SPOTS.lookout.at
+	rj.chunks.build_all_now(rj.terrain.ground(spot))
+	rj.player.teleport_to(rj.terrain.ground(spot) + Vector3.UP * 0.2)
+	rj.rig.snap()
+	await get_tree().create_timer(0.8).timeout
+	assert_true(m.attacking(), "seen: now the fort")
+	assert_true(m.attack_lost(), "a fall here is the attack failing")
+	await _clear("militia_stronghold", 1)
+	assert_true(rj.hud.objective_label.text.contains("1 left"), "the card counts them")
+	m.wake_at()
+	await _read(0)
+	assert_eq(rj.forces.alive("militia", "militia_stronghold"), 11, "failed: the fort is held again")
+	await _clear("militia_stronghold")
+	assert_eq(str(m.step().target), "teacher")
+	assert_true(rj.settlements.fort.position.distance_to((m.people.teacher as RojanPerson).position) < RojanSettlements.FORT_HALF, "inside the walls")
+	await _talk("teacher")
+	assert_true(m.freed(), "free")
+	assert_true(m.where("teacher").distance_to(RojanTerrain.PLACES.militia_stronghold.at) < 40.0, "nobody vanishes before your eyes")
+	await _talk("commander")
+	assert_true(m.done(), "all three are done")
+	assert_near(rj.player.firearm.steady, RojanMission.SLING_STEADY, 0.001, "the sling is worn")
+	await get_tree().create_timer(1.6).timeout
+	assert_true(m.where("teacher").distance_to(RojanTerrain.PLACES.old_village.at) < 20.0, "the teacher is home")
+	assert_eq(rj.minimap.marker, rj.hosts.target(Vector2(rj.player.global_position.x, rj.player.global_position.z)), "the map now points at the nearest hamlet not yet met")
+	await _talk("teacher")
+
+
+func test_a_fort_cleared_early_counts() -> void:
+	await _load()
+	var m := rj.mission
+	for id: String in [ROAD, QuestsRojan.MEDICINE]:
+		m.quests.states[id] = {"step": 3, "count": 0, "done": true}
+	await _clear("militia_stronghold")
+	assert_true(m.act("start", QuestsRojan.FORT))
+	assert_true(m.act("reach", "lookout"))
+	assert_eq(str(m.step().target), "teacher", "straight on to the teacher")
+	assert_false(m.act("talk", "nurse"), "and nothing else counts")
 
 
 func test_a_failed_attack_can_be_tried_again() -> void:
@@ -184,7 +300,7 @@ func test_a_failed_attack_can_be_tried_again() -> void:
 	assert_eq(rj.forces.alive("militia", "militia_outpost"), 6, "the outpost is held again")
 	await _read(0)
 	await physics_frames(4)
-	assert_true(Vector2(rj.player.global_position.x, rj.player.global_position.z).distance_to(RojanMission.RALLY) < 5.0, "up at the bend")
+	assert_true(Vector2(rj.player.global_position.x, rj.player.global_position.z).distance_to((RojanMission.TRIES[ROAD].rally as Vector2)) < 5.0, "up at the bend")
 	assert_true(rj.player.is_alive() and rj.player.input_enabled, "alive, and free to move")
 	assert_true(m.attacking(), "the mission goes on")
 	await _clear("militia_outpost")
@@ -229,23 +345,29 @@ func test_people_stand_clear_and_on_the_ground() -> void:
 	await _load()
 	for id: String in rj.mission.people:
 		var p: RojanPerson = rj.mission.people[id]
-		var g := Vector2(p.position.x, p.position.z)
-		assert_near(p.position.y, rj.terrain.height(g.x, g.y), 0.05, "%s stands on the ground" % id)
-		rj.chunks.build_all_now(p.position)
-		await physics_frames(3)
-		var q := PhysicsShapeQueryParameters3D.new()
-		var sh := SphereShape3D.new()
-		sh.radius = 0.5
-		q.shape = sh
-		q.transform.origin = p.position + Vector3.UP * 1.0
-		q.collision_mask = 1
-		var ex: Array[RID] = []
-		for b in p.find_children("*", "StaticBody3D", true, false):
-			ex.append((b as StaticBody3D).get_rid())
-		q.exclude = ex
-		assert_true(p.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty(), "%s has room round them" % id)
-		for hs in rj.settlements.buildings:
-			assert_true(Vector2(hs.position.x, hs.position.z).distance_to(g) > 3.0, "%s is not in a house" % id)
+		await _room(p.position, p, id)
+		if RojanMission.PEOPLE[id].has("home"):
+			await _room(rj.terrain.ground(RojanMission._at(RojanMission.PEOPLE[id].home)), p, id + " at home")
+
+
+func _room(at: Vector3, p: RojanPerson, id: String) -> void:
+	var g := Vector2(at.x, at.z)
+	assert_near(at.y, rj.terrain.height(g.x, g.y), 0.05, "%s stands on the ground" % id)
+	rj.chunks.build_all_now(at)
+	await physics_frames(3)
+	var q := PhysicsShapeQueryParameters3D.new()
+	var sh := SphereShape3D.new()
+	sh.radius = 0.5
+	q.shape = sh
+	q.transform.origin = at + Vector3.UP * 1.0
+	q.collision_mask = 1
+	var ex: Array[RID] = []
+	for b in p.find_children("*", "StaticBody3D", true, false):
+		ex.append((b as StaticBody3D).get_rid())
+	q.exclude = ex
+	assert_true(p.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty(), "%s has room round them" % id)
+	for hs in rj.settlements.buildings:
+		assert_true(Vector2(hs.position.x, hs.position.z).distance_to(g) > 3.0, "%s is not in a house" % id)
 
 
 ## The ground is solid only round the player: a car left behind must wait

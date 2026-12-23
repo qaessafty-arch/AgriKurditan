@@ -89,8 +89,9 @@ var _down := false
 ## chosen in the co-op menu (Net.profile.side).
 var my_side := "peshmerga"
 var net: RojanNet
-## People, missions and the save: a lone player's only (RojanMission).
+## People and missions (RojanMission); in co-op the host keeps them.
 var mission: RojanMission
+var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
 var saver: RojanSave
 var _objective_t := 0.0
@@ -111,7 +112,7 @@ func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_DISABLED
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
-	RojanPreload.start(FieldClothes.files() + GunModels.files() + RojanSettlements.PRELOAD + RojanScatter.all_paths()
+	RojanPreload.start(FieldClothes.files() + GunModels.files() + RojanSettlements.PRELOAD + RojanBystander.files() + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + [RojanWildlife.EAGLE])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
@@ -148,11 +149,13 @@ func _ready() -> void:
 	await _step("forces")
 
 	if LoadPacer.on:
-		await RojanPreload.ready()
+		var files := maxi(1, RojanPreload.left())
+		await RojanPreload.ready([], func(left: int) -> void: _within("forces", 0.2 * (1.0 - float(left) / files)))
 	_lap("models")
 	settlements = RojanSettlements.new()
 	settlements.name = "Settlements"
 	add_child(settlements)
+	settlements.progressed.connect(func(part: float) -> void: _within("forces", 0.2 + 0.8 * part))
 	await settlements.build(terrain, forces)
 	await _step("settlements")
 
@@ -270,10 +273,12 @@ func _ready() -> void:
 
 	_park_car(terrain.place_point(home()))
 	if not Net.active():
-		add_child(RojanRecover.new().setup(player))
-		mission = RojanMission.new().setup(self)
-		add_child(mission)
-		mission.changed.connect(_update_objective)
+		recover = RojanRecover.new().setup(player)
+		add_child(recover)
+	mission = RojanMission.new().setup(self)
+	add_child(mission)
+	mission.changed.connect(_update_objective)
+	if mission.playing():
 		hosts = RojanHosts.new().setup(self)
 		add_child(hosts)
 		hosts.changed.connect(_update_objective)
@@ -329,6 +334,12 @@ func _step(step: String) -> void:
 	_lap_at = Time.get_ticks_usec()
 
 
+## Moves the loading bar `part` (0..1) of the way from the end of `after` to
+## the end of the settlements, the longest wait: it must not look stuck.
+func _within(after: String, part: float) -> void:
+	progress = maxf(progress, lerpf(STEPS[after], STEPS.settlements, clampf(part, 0.0, 1.0)))
+
+
 ## Records the time since the last lap under `step` (load_ms).
 func _lap(step: String) -> void:
 	var now := Time.get_ticks_usec()
@@ -354,6 +365,11 @@ func _exit_tree() -> void:
 	get_viewport().mesh_lod_threshold = 1.0
 	if building:
 		LoadPacer.unwatch()   # left while loading
+	# the map's ground goes with it, unless another map has taken its place
+	if RojanSoldier.terrain == terrain:
+		RojanSoldier.terrain = null
+	if RojanAnimal.terrain == terrain:
+		RojanAnimal.terrain = null
 	if Reactions.surface_source == self:
 		Reactions.surface_source = null
 	if Events.pause_requested.is_connected(_toggle_pause):
@@ -385,6 +401,7 @@ func _process(delta: float) -> void:
 	# the streamers follow whatever the player moves in
 	var mover: Node3D = player.vehicle if player.vehicle else player
 	chunks.focus = _shot_camera if _shot_camera else mover
+	chunks.held = null if player.vehicle else player
 	scatter.focus = chunks.focus
 	grass.focus = chunks.focus
 	trees.focus = chunks.focus

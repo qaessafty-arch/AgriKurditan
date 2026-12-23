@@ -45,6 +45,8 @@ const TEAMS := {"peshmerga": &"player", "militia": &"enemy"}
 const VIEW_ARC := 140.0
 const HEAR := 6.0             ## a target this close is noticed in any direction
 const CALL := 70.0            ## a soldier who spots someone calls allies this close
+const KNEE := 0.62            ## a round lower than this strikes a leg
+const LIMP := 2.5             ## seconds a struck leg slows them
 const LEASH := 70.0           ## riflemen never chase further than this from their post
 const ALERT_TIME := 14.0
 const LOSE_AFTER := 6.0
@@ -96,6 +98,8 @@ var _aim := 0.0               ## seconds of aim settled on the target
 var _aim_at := Vector3.INF    ## a sniper's locked aim point
 var _cool := 0.0              ## until the next round may leave
 var _burst_left := 0
+var _limp := 0.0
+var momentum := Momentum.new()
 var _reload := 0.0
 var _alert_t := 0.0
 var _patrol_i := 0
@@ -224,6 +228,10 @@ func take_hit(hit: Hit) -> bool:
 ## A hit throws the body and spoils the aim for a moment.
 func _jolt(hit: Hit) -> void:
 	tactics.flinch.kick(HitFlinch.push_of(hit, self), atan2(facing.x, facing.z), HitFlinch.HEAVY if hit.crit or hit.amount > 40.0 else HitFlinch.LIGHT)
+	if hold:
+		hold.struck(HitFlinch.push_of(hit, self), hit.point, hit.crit or hit.amount > 40.0)
+	if hit.ranged and hit.point.y - global_position.y < KNEE:
+		_limp = LIMP
 	_aim *= 0.4
 	_aim_at = Vector3.INF
 	_burst_left = 0
@@ -366,6 +374,7 @@ func _physics_process(delta: float) -> void:
 	if role == "rifleman" and crouching and tactics.pinned <= 0.0 and health >= max_health * 0.5 \
 			and not (tactics.in_cover and (_cool > 0.4 or _reload > 0.0)):
 		_set_crouch(false)
+	_limp = maxf(0.0, _limp - delta)
 	if _reload > 0.0:
 		_reload -= delta
 		if _reload <= 0.0:
@@ -554,6 +563,7 @@ func _fire(at: Vector3) -> void:
 	ammo -= 1
 	shots_fired += 1
 	var muzzle := global_position + Vector3.UP * (1.05 if crouching else 1.4) + facing * 0.7
+	at += _lead(muzzle.distance_to(at))
 	var aim := (at - muzzle).normalized()
 	var spread := float(_lv.spread) * float(_rl.spread_mult)
 	spread += RECOIL * (int(_rl.burst) - _burst_left)
@@ -570,20 +580,23 @@ func _fire(at: Vector3) -> void:
 	q.exclude = [get_rid()]
 	var wall := get_world_3d().direct_space_state.intersect_ray(q)
 	var max_d := reach if wall.is_empty() else muzzle.distance_to(wall.position)
-	var ground := PlayerFirearm.ground_distance(muzzle, dir, max_d)
+	var ground := GunSight.ground_distance(muzzle, dir, max_d)
+	# where it will end if nobody moves: what friends' devices draw
 	var picked := Firearm.pick(muzzle, dir, max_d, _foes(), 0.42, 1.0 if role == "rifleman" else 1.1)
-	if not picked.is_empty() and not clear_terrain(muzzle, picked.point):
-		picked = {}
-	if not picked.is_empty():
+	if not picked.is_empty() and clear_terrain(muzzle, picked.point):
 		end = picked.point
-		var tgt := picked.node as Node3D
-		var hit := Hit.make(float(_rl.damage) * damage_mult, Hit.Kind.LIGHT, self, dir * 2.0, 0.2 if role == "rifleman" else 0.6)
-		hit.point = end
-		hit.ranged = true
-		tgt.call(&"take_hit", hit)
 	else:
 		end = muzzle + dir * ground
-	_shot_fx(muzzle, end)
+	_shot_fx(muzzle, end, true)
+	var v := Bullets.Volley.new()
+	v.shooter = self
+	v.radius = 0.42
+	v.height = 1.0 if role == "rifleman" else 1.1
+	v.targets = _foes
+	v.strike = _round_strikes
+	var flying := Bullets.of(get_parent())
+	flying.fire(v, muzzle, Bullets.lifted(dir, muzzle.distance_to(at), _speed()), _speed(), reach, hold.muzzle() if hold else Vector3.INF)
+	flying.loose(v)
 	fired.emit(self, muzzle, end)
 	var heard := 300.0 if role == "sniper" else 200.0
 	for s: Node in get_tree().get_nodes_in_group(&"rojan_ears"):
@@ -595,11 +608,34 @@ func _fire(at: Vector3) -> void:
 		_reload = float(_rl.reload)
 
 
+func _speed() -> float:
+	return Bullets.speed_of(hold.gun if hold else "rifle")
+
+
+## Aims ahead of a target that runs, by where it will be if it runs on.
+func _lead(distance: float) -> Vector3:
+	var v: Variant = target.get(&"velocity") if target and is_instance_valid(target) else null
+	return Vector3((v as Vector3).x, 0.0, (v as Vector3).z).limit_length(9.0) * distance / _speed() if v is Vector3 else Vector3.ZERO
+
+
+## One of this soldier's rounds has got there.
+func _round_strikes(blows: Dictionary, way: Vector3) -> void:
+	for tgt: Node3D in blows:
+		var hit := Hit.make(float(_rl.damage) * damage_mult, Hit.Kind.LIGHT, self, way * 2.0, 0.2 if role == "rifleman" else 0.6)
+		hit.point = blows[tgt][1]
+		hit.ranged = true
+		tgt.call(&"take_hit", hit)
+
+
 ## The tracer, the report and the recoil of one round (also drawn by a
 ## co-op client's puppet when the host's soldier fires).
-func _shot_fx(muzzle: Vector3, end: Vector3) -> void:
+func _shot_fx(muzzle: Vector3, end: Vector3, flown := false) -> void:
 	var far := float(_rl.range) * 1.2 - 1.0
-	GunFx.shot(get_parent(), hold.muzzle() if hold else muzzle, end, muzzle.distance_to(end) < far)
+	if flown:              # the round itself is drawn by Bullets
+		if GunFx._seen(get_parent(), muzzle):
+			GunFx.flash(get_parent(), hold.muzzle() if hold else muzzle, (end - muzzle).normalized())
+	else:
+		GunFx.shot(get_parent(), hold.muzzle() if hold else muzzle, end, muzzle.distance_to(end) < far)
 	_sound_near_miss(muzzle, end)
 	GunModels.report(hold.gun if hold else "rifle", muzzle, 2.0 if role == "sniper" else 4.0)
 	if hold:
@@ -619,6 +655,13 @@ func _sound_near_miss(from: Vector3, to: Vector3) -> void:
 		Sfx.play_at(&"shot_crack", p.global_position + Vector3.UP * 1.6, -4.0 - 5.0 * miss, rng.randf_range(0.9, 1.15))
 
 
+## `from` turned a share `by` of the way to `to`, both unit vectors. Not
+## slerp: between two directions a hair apart its axis is rounding noise,
+## and the engine reports it.
+static func turned(from: Vector3, to: Vector3, by: float) -> Vector3:
+	return from.lerp(to, clampf(by, 0.0, 1.0)).normalized() if from.dot(to) > -0.95 else to
+
+
 ## The rifle follows what the soldier is doing.
 func _pose(delta: float) -> void:
 	if hold == null:
@@ -628,9 +671,10 @@ func _pose(delta: float) -> void:
 	var want := facing
 	if not puppet and _raised and target and is_instance_valid(target):
 		want = (_point_of(target) - (global_position + Vector3.UP * (1.05 if crouching else 1.4))).normalized()
-	hold.aim_dir = hold.aim_dir.slerp(want, clampf(delta * 8.0, 0.0, 1.0)) if hold.aim_dir.dot(want) > -0.95 else want
-	model.rotation.x = tactics.flinch.lean.x
-	model.rotation.z = tactics.flinch.lean.y
+	hold.aim_dir = turned(hold.aim_dir, want, delta * 8.0)
+	var lean := tactics.flinch.lean + momentum.update(velocity, model.rotation.y, delta)
+	model.rotation.x = lean.x
+	model.rotation.z = lean.y
 
 
 # --- co-op puppet -----------------------------------------------------
@@ -648,7 +692,10 @@ func net_apply(pos: Vector3, yaw: float, p_health: float, flags: int) -> void:
 	var before := health
 	health = clampf(p_health, 0.0, 1.0) * max_health
 	if health < before - 0.5:
-		tactics.flinch.kick(Vector3(sin(yaw), 0.0, cos(yaw)) * -1.0, yaw, HitFlinch.LIGHT)
+		var push := Vector3(sin(yaw), 0.0, cos(yaw)) * -1.0
+		tactics.flinch.kick(push, yaw, HitFlinch.LIGHT)
+		if hold:
+			hold.struck(push, aim_point() + model.global_basis.x * rng.randf_range(-0.2, 0.2), before - health > 40.0)
 	_net_aim = (flags & 4) != 0
 	_raised = (flags & 8) != 0
 	var low := (flags & 1) != 0
@@ -710,7 +757,7 @@ func _walk_to(p: Vector3, pace: float) -> Vector3:
 	to.y = 0.0
 	if to.length() < 0.5:
 		return Vector3.ZERO
-	return to.normalized() * float(_rl.speed) * pace * (0.6 if crouching else 1.0)
+	return to.normalized() * float(_rl.speed) * pace * (0.6 if crouching else 1.0) * (0.45 if _limp > 0.0 else 1.0)
 
 
 func _turn_to(dir: Vector3, delta: float, rate: float) -> void:
@@ -780,13 +827,14 @@ func _die(hit: Hit) -> void:
 	state = State.DEAD
 	target = null
 	if hold:
+		hold.let_go(true, get_parent(), velocity + hit.knockback * 0.5)
 		hold.queue_free()
 		hold = null
 	collision_layer = 0
 	remove_from_group(PlayerCombat.COMBATANT_GROUP)
 	if _glint:
 		_glint.visible = false
-	ragdoll = Ragdoll.fall(model, Vector3(hit.knockback.x, 0.6, hit.knockback.z)) if model else null
+	ragdoll = Ragdoll.fall(model, Vector3(hit.knockback.x, 0.6, hit.knockback.z), hit.point if hit.ranged else Vector3.INF) if model else null
 	if animator and ragdoll == null:
 		animator.play_death()
 	died.emit(self)

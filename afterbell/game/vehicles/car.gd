@@ -40,6 +40,8 @@ const TRIM := 1.3             ## parts shorter than this, corner to corner (m)
 const TRIM_SEEN := 220.0       ## are drawn from this near only
 
 var kind := "runabout"
+var paint := ""
+var wreck := false            ## stands where it was left: nobody drives it
 var driver: Player
 var throttle := 0.0           # -1 .. 1 (negative: reverse)
 var steer_input := 0.0        # -1 (right) .. 1 (left)
@@ -51,9 +53,11 @@ var solid := Callable()
 var wheels: Array[VehicleWheel3D] = []
 
 
-static func make(p_kind := "runabout") -> Car:
+## `p_paint`: another colour for the body, as "rrggbb".
+static func make(p_kind := "runabout", p_paint := "") -> Car:
 	var c := Car.new()
 	c.kind = p_kind if KINDS.has(p_kind) else "runabout"
+	c.paint = p_paint
 	c._build()
 	return c
 
@@ -153,7 +157,7 @@ func _profile(size: Vector3, half_base: float) -> PackedVector2Array:
 func _build_look(k: Dictionary) -> void:
 	var size: Vector3 = k.body
 	var half_base := float(k.base) * 0.5
-	var paint := _mat(Color(str(k.color)), 0.6)
+	var coat := _mat(Color(paint if paint != "" else str(k.color)), 0.6)
 	var trim := _mat(Color(0.16, 0.16, 0.17), 0.85)
 	var cloth := _mat(Color(0.24, 0.22, 0.2), 0.95)
 	var glass := _mat(Color(0.16, 0.2, 0.24, 0.38), 0.15)
@@ -161,7 +165,7 @@ func _build_look(k: Dictionary) -> void:
 	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var hz := size.z * 0.5
 	# body
-	_extrude(_profile(size, half_base), size.x, 0.0, paint)
+	_extrude(_profile(size, half_base), size.x, 0.0, coat)
 	for zc: float in [-half_base, half_base]:   # the inside of each arch
 		_part(Vector3(size.x - 0.55, 0.45, 0.94), Vector3(0, SILL + 0.24, zc), trim)
 	# cabin: glass, roof and pillars
@@ -169,12 +173,12 @@ func _build_look(k: Dictionary) -> void:
 		Vector2(ROOF_BACK, ROOF - 0.04), Vector2(hz - 0.2, BELT)])
 	_extrude(g, size.x - 0.2, 0.0, glass)
 	_extrude(PackedVector2Array([Vector2(ROOF_FRONT - 0.04, ROOF - 0.06), Vector2(ROOF_BACK + 0.04, ROOF - 0.06),
-		Vector2(ROOF_BACK, ROOF), Vector2(ROOF_FRONT, ROOF)]), size.x - 0.14, 0.0, paint)
+		Vector2(ROOF_BACK, ROOF), Vector2(ROOF_FRONT, ROOF)]), size.x - 0.14, 0.0, coat)
 	var px := (size.x - 0.2) * 0.5
 	for side: float in [-1.0, 1.0]:
-		_strut(Vector2(-0.82, BELT - 0.02), Vector2(ROOF_FRONT, ROOF - 0.04), side * px, paint)   # A pillar
-		_strut(Vector2(ROOF_BACK, ROOF - 0.04), Vector2(hz - 0.2, BELT), side * px, paint)        # C pillar
-		_strut(Vector2(0.72, BELT), Vector2(0.72, ROOF - 0.04), side * px, paint)                    # B pillar
+		_strut(Vector2(-0.82, BELT - 0.02), Vector2(ROOF_FRONT, ROOF - 0.04), side * px, coat)   # A pillar
+		_strut(Vector2(ROOF_BACK, ROOF - 0.04), Vector2(hz - 0.2, BELT), side * px, coat)        # C pillar
+		_strut(Vector2(0.72, BELT), Vector2(0.72, ROOF - 0.04), side * px, coat)                    # B pillar
 		_part(Vector3(0.12, 0.1, 0.07), Vector3(side * (size.x * 0.5 + 0.06), BELT + 0.07, -0.62), trim)   # mirror
 		_part(Vector3(0.34, 0.14, 0.04), Vector3(side * 0.58, 0.33, -hz - 0.01), _mat(Color(0.93, 0.91, 0.82), 0.3))   # headlight
 		_part(Vector3(0.3, 0.12, 0.04), Vector3(side * 0.62, 0.4, hz + 0.01), _mat(Color(0.5, 0.1, 0.08), 0.4))       # tail light
@@ -279,7 +283,7 @@ func forward_speed() -> float:
 
 
 func can_enter() -> bool:
-	return driver == null and not Net.active()
+	return driver == null and not wreck and not Net.active()
 
 
 func drive_input(p_throttle: float, p_steer: float, p_handbrake: bool) -> void:
@@ -291,6 +295,10 @@ func drive_input(p_throttle: float, p_steer: float, p_handbrake: bool) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if wreck:
+		freeze = true
+		door.enabled = false
+		return
 	if solid.is_valid():
 		freeze = driver == null and not solid.call(global_position.x, global_position.z)
 	var k := def()

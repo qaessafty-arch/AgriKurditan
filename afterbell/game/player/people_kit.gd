@@ -1,0 +1,136 @@
+class_name PeopleKit
+extends RefCounted
+## The bodies and clothes of Rojan's people (assets/characters/people, made
+## by tools/assets/build_people.py): a man's and a woman's build on the game
+## skeleton,
+## draped cloth, boots, belts, chest rig, pack and headwear, as parts that
+## share one cloth material. FieldClothes chooses and dyes them.
+
+const DIR := "res://assets/characters/people/"
+const SCENE := DIR + "people.glb"
+const TEXTURES := ["T_People_Shade.png", "T_People_Normal.png", "T_People_ORM.png", "T_Weave.png", "T_Weave_Normal.png"]
+## What a part's own colour channel says about a spot: 0 takes the dye.
+const FIXED := {1: Color("4b3828"), 2: Color("6a5f45"), 3: Color("8f8a80"), 4: Color("2b2826")}
+## A plain spot of the shared texture, for pieces made in code.
+const PLAIN := Vector2(0.575, 0.045)
+
+static var _parts := {}         ## name -> [arrays, skin]
+static var _cloth: StandardMaterial3D
+
+
+static func files() -> Array:
+	var out: Array = [SCENE]
+	for t: String in TEXTURES:
+		out.append(DIR + t)
+	return out
+
+
+## Cloth, leather and metal in one material: dyes come from the vertices,
+## folds, seams and wear from the baked maps, the weave from a close tile.
+static func cloth_material() -> StandardMaterial3D:
+	if _cloth:
+		return _cloth
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.albedo_texture = load(DIR + TEXTURES[0])
+	m.albedo_color = Color(1.25, 1.25, 1.25)      # the shade map keeps room above plain cloth
+	m.normal_enabled = true
+	m.normal_texture = load(DIR + TEXTURES[1])
+	m.normal_scale = 1.6      # folds read at arm's length, not only in close-up
+	var orm: Texture2D = load(DIR + TEXTURES[2])
+	m.ao_enabled = true
+	m.ao_texture = orm
+	m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	m.roughness_texture = orm
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	m.metallic = 1.0
+	m.metallic_texture = orm
+	m.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+	m.metallic_specular = 0.3
+	m.detail_enabled = true
+	m.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+	m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	m.detail_albedo = load(DIR + TEXTURES[3])
+	m.detail_normal = load(DIR + TEXTURES[4])
+	_cloth = m
+	return m
+
+
+static func _load() -> void:
+	var root := (load(SCENE) as PackedScene).instantiate()
+	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		_parts[String(m.name)] = [m.mesh.surface_get_arrays(0), m.skin]
+	root.free()
+
+
+static func has(part: String) -> bool:
+	if _parts.is_empty():
+		_load()
+	return _parts.has(part)
+
+
+## The part's arrays, to be changed freely.
+static func arrays(part: String) -> Array:
+	return (_parts[part][0] as Array).duplicate() if has(part) else []
+
+
+## Hangs `part` on the skeleton, dyed. `second` colours a check or stripe;
+## `sleeve` the arms of a jacket worn as a waistcoat over a shirt.
+static func put(sk: Skeleton3D, part: String, dye := Color.WHITE, second := Color.WHITE, sleeve := Color.TRANSPARENT) -> MeshInstance3D:
+	var a := arrays(part)
+	if a.is_empty():
+		return null
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var out := PackedColorArray()
+	out.resize(c.size())
+	for i in c.size():
+		var kind := roundi(c[i].b * 8.0)
+		var col: Color = FIXED[kind] if FIXED.has(kind) else dye.lerp(second, c[i].g)
+		if sleeve.a > 0.0 and absf(v[i].x) > 0.178:
+			col = sleeve
+		var shade := c[i].r
+		col = _worn(v[i], col) if kind == 0 else col
+		out[i] = Color(col.r * shade, col.g * shade, col.b * shade, 1.0)
+	a[Mesh.ARRAY_COLOR] = out
+	return _hang(sk, part, a, _parts[part][1], cloth_material())
+
+
+static func _hang(sk: Skeleton3D, part: String, a: Array, skin: Skin, mat: Material) -> MeshInstance3D:
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	m.surface_set_material(0, mat)
+	var mi := MeshInstance3D.new()
+	mi.name = part
+	mi.mesh = m
+	mi.skin = skin
+	sk.add_child(mi)
+	mi.skeleton = NodePath("..")
+	return mi
+
+
+## Dust from the road at the hem, and dye that has faded unevenly.
+static func _worn(p: Vector3, col: Color) -> Color:
+	var c := col * (0.95 + 0.07 * sin(p.x * 17.0 + p.y * 11.0) * sin(p.z * 19.0 - p.y * 9.0))
+	return c.lerp(Color("8b7a60"), 0.38 * (1.0 - smoothstep(0.02, 0.42, p.y)))
+
+
+## A part as it is cut for a woman, where that differs ("W_" in the file).
+static func womans(part: String) -> String:
+	return "W_" + part if has("W_" + part) else part
+
+
+## Bare hands, in the skin of cell `of` in the row of `cells` skins.
+static func hands(sk: Skeleton3D, of: int, cells: int, woman: bool, skin_material: Material) -> MeshInstance3D:
+	var part := womans("Hands") if woman else "Hands"
+	var a := arrays(part)
+	if a.is_empty():
+		return null
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV].duplicate()
+	for i in uv.size():
+		uv[i].x += float(of) / cells
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_TEX_UV2] = null
+	a[Mesh.ARRAY_COLOR] = null
+	return _hang(sk, "Hands", a, _parts[part][1], skin_material)

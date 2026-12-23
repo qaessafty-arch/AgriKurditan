@@ -39,6 +39,8 @@ var _trauma := 0.0                    # camera shake, 0..1
 ## shoulder. Set by PlayerFirearm while scoped.
 var scope := 1.0
 var _scope_blend := 1.0
+## The scope's drift (ScopeSway), degrees: right, up. Not kept in yaw/pitch.
+var sway := Vector2.ZERO
 const SCOPE_DISTANCE := 0.55
 ## The mouse steers the camera without a button (Rojan on PC).
 var mouse_aim := false
@@ -233,7 +235,7 @@ func enemies_near() -> bool:
 
 
 func _update_transform() -> void:
-	rotation = Vector3(deg_to_rad(pitch + float(_frame.get("pitch_bias", 0.0))), yaw, 0)
+	rotation = Vector3(deg_to_rad(pitch + float(_frame.get("pitch_bias", 0.0)) + sway.y), yaw - deg_to_rad(sway.x), 0)
 	arm.spring_length = _distance
 	if camera:
 		camera.fov = (_fov + _fov_kick) / _scope_blend

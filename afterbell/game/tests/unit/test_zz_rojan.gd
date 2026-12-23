@@ -79,6 +79,24 @@ func test_roads_join_the_places_and_are_level_across() -> void:
 	assert_near(t.height(l.x, l.y), t.height(r.x, r.y), 0.3, "the road is level across")
 
 
+## Every road can be walked: never steeper than a player can climb, along it
+## or across, but for a step or two (B24).
+func test_every_road_can_be_walked() -> void:
+	var t := RojanTerrain.new()
+	for s: Array in t._road_segments:
+		var a: Vector2 = s[0]
+		var b: Vector2 = s[1]
+		var steep := 0
+		var n := int(a.distance_to(b) / 3.0)
+		for i in n:
+			var p := a.lerp(b, float(i) / n)
+			if t.river_distance(p) < 14.0:
+				continue   # a ford's banks are the river's (B25)
+			var g := Vector2(t.height(p.x + 1.0, p.y) - t.height(p.x - 1.0, p.y), t.height(p.x, p.y + 1.0) - t.height(p.x, p.y - 1.0)) * 0.5
+			steep += int(g.length() > 0.9)
+		assert_true(steep <= 1, "%s to %s: %d of %d too steep" % [a, b, steep, n])
+
+
 func test_chunks_settle_and_the_ground_is_solid_where_it_is_drawn() -> void:
 	var t := RojanTerrain.new()
 	var ch := RojanChunks.new().setup(t, Rojan.terrain_material(t))

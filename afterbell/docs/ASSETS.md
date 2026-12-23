@@ -9,10 +9,12 @@ text is stored next to the files.
 |---|---|---|---|
 | Body, hair styles | Quaternius, *Universal Base Characters* (Standard) | CC0 1.0 | `assets/characters/body`, `hair` (+ `LICENSE_Quaternius_UBC.txt`) |
 | Player hero: "The Winged Huntress" | Sketchfab, Marcus Rain Skoog (mistrain), from a concept by Colombe Fretel; link and changes in `CREDITS.txt` | **CC-BY 4.0** (credit required: in-game Credits screen and `CREDITS.txt`) | `assets/characters/hero` (+ the UAL clips re-imported for the humanoid skeleton) |
+| A villager on Rojan's Old Village square: "Kurdish Man" | Sketchfab, AlaPasta, `sketchfab.com/3d-models/kurdish-man-6a5526bdc3c24917a44e9e15ce963f63`; supplied and approved by the owner (2026-12-23). Looks made by an AI image-to-3D tool; the file does not say. Changes in `CREDITS.txt` (`tools/assets/build_kurdish_man.py`) | **CC-BY 4.0** (credit required: in-game Credits screen and `CREDITS.txt`) | `assets/characters/kurdish_man` (1.7 MB) |
 | Ranger outfit (3 texture variants, villagers and enemies) | Quaternius, *Modular Character Outfits - Fantasy* (Standard) | CC0 1.0 | `assets/characters/outfit_ranger` |
 | Rojan field clothes (8 looks) | Cut in code (`player/field_clothes.gd`) from the ranger outfit above; sash, pouches, headscarf and cap are this project's own geometry | CC0 1.0 (source) | no new files |
-| Men's heads for Rojan (4) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier), from the npm package `ara3d-data` 1.4.0; changes in `SOURCE.txt`, made by `tools/assets/build_heads.py` | CC0 1.0 | `assets/characters/men` (+ licence file) |
+| Heads for Rojan (6: four men, two women) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier), from the npm package `ara3d-data` 1.4.0; changes in `SOURCE.txt`, made by `tools/assets/build_heads.py` | CC0 1.0 | `assets/characters/men` (+ licence file) |
 | Light copies of the Rojan scans (`*_lite.res`) | Baked from the Poly Haven scans below by `game/tools/bake_rojan_lite.gd` | CC0 1.0 (source) | beside each scan in `assets/rojan` |
+| Bodies, hands, clothes, boots and gear of Rojan's people | Made for this game by `tools/assets/build_people.py` from MakeHuman's CC0 body (`ara3d-data` 1.4.0) and Poly Haven's *Rough Linen* and *Brown Leather* | CC0 1.0 | `assets/characters/people` (+ `SOURCE.txt`) |
 | 43 animations | Quaternius, *Universal Animation Library* (Standard) | CC0 1.0 | `assets/characters/anim` |
 | Trees, bushes, grass, flowers, rocks | Quaternius, *Stylized Nature MegaKit* (free version) | CC0 1.0 | `assets/nature` |
 | Pines (`Pine_1`, `Pine_3`, `Pine_5`, leaf texture `Leaf_Pine_C` downscaled to 512 px like the rest of the kit) | Quaternius, *Stylized Nature MegaKit* (Standard), the same kit as above; fetched from a university course repository that vendors the kit unchanged (eae-git.eng.utah.edu), checked against the kit's file names and materials | CC0 1.0 | `assets/nature` |
@@ -96,7 +98,15 @@ Made for this game (2026-12-22), no outside source:
 | `double_barrel_shotgun` | the same | 4,412; 1k | the shotgun |
 | `field_revolver` | the same | 4,016; 1k | the revolver |
 | `compact_pistol_9mm` | the same | 8,148; 1k | the compact pistol |
-| `leaves/leaf_spray.png` | `tools/assets/build_leaves.py` | 1024 x 1024 | every tree and bush |
+
+Cut and put together from Poly Haven photos, all CC0 (2026-12-22; sources in
+`leaves/SOURCE.txt`):
+
+| Asset | Made with | Size | Used for |
+|---|---|---|---|
+| `leaves/leaf_spray.png` | `tools/assets/build_growth.py` | 1024 x 1024 | every tree and bush |
+| `leaves/growth.png` | the same | 2048 x 1536 | grass, herbs, flowers, the forest floor |
+| `plants/dry_branches_medium_01` | Poly Haven, Rico Cilliers | 8,399 triangles; 1k | fallen branches in the first wood |
 
 `rocks/rock_07/rock_07_stone.res` is Poly Haven's Rock 07 at 114 triangles
 (`game/tools/bake_stone.gd`), for the small stones.

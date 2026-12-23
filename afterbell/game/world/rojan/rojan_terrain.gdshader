@@ -143,7 +143,7 @@ void fragment() {
 	// the photo is of bright orange fresh leaves, 2 m across: greyed to a
 	// weathered brown, with grass and moss coming through in patches
 	vec3 litter = layer(litter_alb, uv * 2.0, far, vfar);
-	litter = mix(vec3(dot(litter, vec3(0.3, 0.59, 0.11))) * vec3(1.1, 0.97, 0.74), litter, 0.3) * 0.88;
+	litter = mix(vec3(dot(litter, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 0.97, 0.76), litter, 0.14) * 0.86;
 	float moss = smoothstep(0.36, 0.66, vnoise(wpos.xz / 5.5) * 0.65 + vnoise(wpos.xz / 1.7) * 0.35);
 	litter = mix(litter, alb * vec3(0.78, 0.95, 0.72), moss * 0.85);
 	alb = mix(alb, litter * mix(1.0, 0.85, dormant), w_lit);
@@ -171,10 +171,23 @@ void fragment() {
 	// far off, the photo again at the size of gullies and scree fans, so a
 	// mountainside keeps its grain instead of going smooth
 	if (vfar > 0.01) {
-		vec3 big = texture(bare_alb, wpos.xz * 0.0042).rgb / max(mean_of(bare_alb), vec3(0.02));
+		// laid on from the side where the ground is steep, or it smears downhill
+		vec2 side = abs(n.x) > abs(n.z) ? wpos.zy : wpos.xy;
+		vec3 big = mix(texture(bare_alb, wpos.xz * 0.0042).rgb, texture(bare_alb, side * 0.0042).rgb, smoothstep(0.2, 0.45, slope)) / max(mean_of(bare_alb), vec3(0.02));
 		bare *= mix(1.0, clamp(dot(big, vec3(0.33)), 0.45, 1.6), vfar * 0.85);
 	}
-	bare = mix(vec3(dot(bare, vec3(0.3, 0.59, 0.11))), bare, 0.7) * 0.82;
+	// limestone country: grey-buff, not the photo's orange
+	bare = mix(vec3(dot(bare, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.86), bare, 0.3) * 0.86;
+	// turf and scrub hold on in patches, thickest where the ground is hollow
+	// and least on the steepest; between them the soil shows
+	// (worked out only where bare ground shows: five noises a pixel)
+	if (w_bare > 0.01) {
+		float hold = vnoise(wpos.xz / 38.0) * 0.45 + vnoise(wpos.xz / 11.0) * 0.35 + vnoise(wpos.xz / 3.7) * 0.2;
+		float turf = smoothstep(0.47, 0.6, hold + (0.75 - open) * 0.5 - max(0.0, slope - 0.28) * 0.9) * (1.0 - w_high * 0.4);
+		bare = mix(bare, alb * vec3(0.92, 0.95, 0.88), turf * 0.8);
+		// darker crumbs of rock and shade, so a slope is never one flat colour
+		bare *= mix(0.78, 1.08, smoothstep(0.3, 0.7, vnoise(wpos.xz / 6.3) * 0.6 + vnoise(wpos.xz / 2.1) * 0.4) + vfar * 0.3);
+	}
 	alb = mix(alb, bare, w_bare);
 	nrm = mix(nrm, texture(bare_nor, buv).rgb, w_bare);
 
@@ -192,7 +205,7 @@ void fragment() {
 		vec3 strata = mix(texture(cliff_alb, cuv_z * 0.13).rgb, texture(cliff_alb, cuv_x * 0.13).rgb, bx);
 		calb = mix(calb, mix(mean_of(cliff_alb), strata, 0.8), vfar);
 	}
-	calb = mix(vec3(dot(calb, vec3(0.3, 0.59, 0.11))), calb, 0.45) * 0.72;
+	calb = mix(vec3(dot(calb, vec3(0.3, 0.59, 0.11))) * vec3(1.03, 1.0, 0.92), calb, 0.22) * 0.76;
 	vec3 cnor = mix(texture(cliff_nor, cuv_z).rgb, texture(cliff_nor, cuv_x).rgb, bx);
 	calb *= mix(0.75, 1.0, vnoise(wpos.xz / 18.0 + wpos.y / 31.0));   // weathering
 	alb = mix(alb, calb, w_cliff);

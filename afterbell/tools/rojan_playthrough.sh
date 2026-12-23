@@ -8,9 +8,9 @@ OUT="${1:-/tmp/rojan_playthrough}"
 mkdir -p "$OUT/data"
 godot --headless --path "$GAME" --import >/dev/null 2>&1
 export GAME OUT
-printf '%s\n' trail square meadow moves mission | xargs -P 3 -I{} sh -c \
-	'XDG_DATA_HOME="$OUT/data/{}" timeout 170 godot --headless --path "$GAME" res://tests/tools/rojan_playthrough.tscn -- {} >"$OUT/{}.log" 2>&1'
+printf '%s\n' trail square meadow moves mission medicine fort climb | xargs -P 3 -I{} sh -c \
+	'XDG_DATA_HOME="$OUT/data/{}" timeout 280 godot --headless --path "$GAME" res://tests/tools/rojan_playthrough.tscn -- {} >"$OUT/{}.log" 2>&1'
 BAD=$?
 grep -hE "^PLAY|SCRIPT ERROR|Parse Error" "$OUT"/*.log
-[ "$(grep -lE '^PLAY' "$OUT"/*.log | wc -l)" -eq 5 ] || { echo "a part did not finish"; BAD=1; }
+[ "$(grep -lE '^PLAY' "$OUT"/*.log | wc -l)" -eq 8 ] || { echo "a part did not finish"; BAD=1; }
 exit $BAD

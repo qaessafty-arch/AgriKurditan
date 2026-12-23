@@ -35,6 +35,7 @@ const ROWS := [
 	["gameplay/camera_shake", "Camera shake", "slider"],
 	["ui/high_contrast", "High-contrast panels", "toggle"],
 	["ui/action_names", "Action names on buttons", "toggle"],
+	["gameplay/damage_numbers", "Damage numbers (Rojan)", "toggle"],
 	["gameplay/aim_assist", "Aim assist strength", "slider"],
 	["gameplay/difficulty", "Difficulty", "choice", ["easy", "normal", "hard"]],
 	["Interface"],

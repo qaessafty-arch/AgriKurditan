@@ -144,7 +144,10 @@ func test_the_rifle_scope_zooms_and_hits_far() -> void:
 	assert_true(rj.rig.camera.fov < 25.0, "the view narrows (fov %.1f)" % rj.rig.camera.fov)
 	var hp := s.health
 	rj.rig.camera.look_at(s.aim_point())
-	var got := fw.shoot()
+	assert_true(fw.shoot().is_empty(), "not there yet: a round takes time to fly 200 m")
+	assert_eq(s.health, hp, "unhurt while it is on its way")
+	await physics_frames(40)
+	var got := fw.landed
 	assert_eq(got.get("target"), s, "the shot goes where the scope looks, 200 m out")
 	assert_between(hp - s.health, 40.0, 62.0, "a body shot at range (%.1f)" % (hp - s.health))
 	assert_true(s.state in [RojanSoldier.State.ALERT, RojanSoldier.State.FIGHT], "it knows it was shot")
@@ -153,8 +156,11 @@ func test_the_rifle_scope_zooms_and_hits_far() -> void:
 	var s2 := _soldier("militia", "rifleman", "regular", Vector2(p.x + 20.0, p.z - 150.0), p + Vector3.BACK * 400.0)
 	s2.set_physics_process(false)
 	await frames(2)
-	rj.rig.camera.look_at(s2.head_point())
-	got = fw.shoot()
+	# 150 m, zeroed at 100: held a little over, as the scope's ticks say
+	rj.rig.camera.look_at(s2.head_point() + Vector3.UP * 150.0 * tan(RojanScope.fall_angle(150.0, Bullets.speed_of("rifle"))))
+	fw.shoot()
+	await physics_frames(30)
+	got = fw.landed
 	assert_eq(got.get("target"), s2, "a second target")
 	assert_true(float(got.get("damage", 0.0)) > 100.0, "a head shot does far more (%.1f)" % float(got.get("damage", 0.0)))
 	assert_false(s2.is_alive(), "and drops it")
@@ -172,8 +178,9 @@ func test_the_player_never_hits_a_peshmerga_ally() -> void:
 	await frames(20)
 	rj.rig.camera.look_at(ally.aim_point())
 	var hp := ally.health
-	var got := rj.player.firearm.shoot()
-	assert_true(got.is_empty(), "the shot passes an ally by")
+	rj.player.firearm.shoot()
+	await physics_frames(30)
+	assert_true(rj.player.firearm.landed.is_empty(), "the shot passes an ally by")
 	assert_eq(ally.health, hp, "unhurt")
 
 

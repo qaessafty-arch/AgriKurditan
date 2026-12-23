@@ -51,7 +51,51 @@ func test_background_loads_hand_over_everything_and_let_go() -> void:
 		assert_true(RojanPreload.fetch(p) is Mesh, "%s arrives" % p)
 	await RojanPreload.finish()
 	assert_true(RojanPreload._done.is_empty() and RojanPreload._queue.is_empty() \
-		and RojanPreload._tasks.is_empty(), "nothing is kept once the map is built")
+		and RojanPreload._threads.is_empty(), "nothing is kept once the map is built")
+
+
+## B23: the map stood at 35% for good on a phone. The engine's worker pool can
+## forget to mark a task that loads files as completed; three files at once,
+## as on an 8-core phone, made it happen in about 1 load of 8.
+func test_the_map_waits_for_files_not_for_the_worker_pool() -> void:
+	var paths: Array = RojanSettlements.PRELOAD.slice(4, 12)
+	RojanPreload.begin(paths, 3)
+	assert_eq(RojanPreload._threads.size(), 3, "three readers, threads of their own")
+	var seen: Array[int] = []
+	var t0 := Time.get_ticks_msec()
+	await RojanPreload.ready([], func(left: int) -> void: seen.append(left))
+	assert_true(Time.get_ticks_msec() - t0 < 30000, "the wait ends")
+	assert_eq(RojanPreload.left(), 0, "once every file has been read")
+	assert_true(RojanPreload._reading.is_empty(), "and nothing is still down as being read")
+	for i in range(1, seen.size()):
+		assert_true(seen[i] <= seen[i - 1], "the count of files left only falls")
+	await RojanPreload.finish()
+	assert_true(RojanPreload._threads.is_empty(), "the readers are gone")
+
+
+## A reader that has not ended must not hold the map up once the files are in.
+func test_a_reader_that_never_ends_does_not_hold_the_map() -> void:
+	var gate := Semaphore.new()
+	var t := Thread.new()
+	t.start(func() -> void: gate.wait())
+	RojanPreload._threads.append(t)
+	assert_false(RojanPreload._busy([]), "no file left: go on")
+	gate.post()
+	await RojanPreload.finish()
+
+
+func test_the_loading_bar_moves_while_the_settlements_go_up() -> void:
+	var parts: Array[float] = []
+	rj = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	rj.child_entered_tree.connect(func(n: Node) -> void:
+		if n is RojanSettlements:
+			(n as RojanSettlements).progressed.connect(func(p: float) -> void: parts.append(p)))
+	add_child(rj)
+	await physics_frames(2)
+	assert_true(parts.size() >= 15, "many small steps, got %d" % parts.size())
+	assert_true(is_equal_approx(parts[-1], 1.0), "and the last one is the whole of it")
+	for i in range(1, parts.size()):
+		assert_true(parts[i] > parts[i - 1], "it only goes forward")
 
 
 func test_the_preload_lists_cover_what_the_map_loads() -> void:

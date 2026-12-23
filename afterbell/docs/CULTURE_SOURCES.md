@@ -48,9 +48,10 @@ below rests on an excerpt and should be checked against the page.
 | `villager_east` | shirt, waistcoat, wide trousers close at the ankle [10]; women's low round hat wound with a scarf [10]; a felt waistcoat in Hawraman [11] | colours; the long pointed sleeve ends (sorani) are missing |
 | `villager_west` | women's kofi in the villages round Kobani [12] | the men's dress: no source found |
 
-**Known to be wrong:** women wear long dresses in every one of these places.
-The project has no such model, so the women wear a coat, sash and wide
-trousers. This needs a real asset.
+**Long dresses (2026-12-23, awaiting review):** women villagers now wear a
+long dress under the coat and sash, made for the game. It is one plain,
+generic cut in every community: how the dress differs from region to region
+is not sourced and not drawn. Before this they wore wide trousers.
 
 ## Food
 

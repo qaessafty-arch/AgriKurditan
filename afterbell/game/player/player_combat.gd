@@ -577,6 +577,9 @@ func take_hit(hit: Hit) -> bool:
 		# player still or takes the rifle down
 		_mercy = 0.12
 		player.flinch.kick(HitFlinch.push_of(hit, player), atan2(player.facing.x, player.facing.z), HitFlinch.LIGHT * 0.8)
+		var hold := RojanKit.hold_of(player.model)
+		if hold:
+			hold.struck(HitFlinch.push_of(hit, player), hit.point, hit.crit or hit.amount > 30.0)
 		Sfx.play_at(&"player_hurt", player.global_position + Vector3.UP, -4.0)
 		Events.haptic_requested.emit("heavy")
 		Events.camera_shake_requested.emit(clampf(hit.amount / 60.0, 0.15, 0.6))

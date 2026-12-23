@@ -58,7 +58,7 @@ static func dress(env: Environment, quality: String) -> void:
 static func apply_plan(env: Environment, p: Dictionary) -> void:
 	env.ssao_enabled = p.contact_shade
 	env.ssao_radius = 1.4
-	env.ssao_intensity = 2.6
+	env.ssao_intensity = 1.7
 	env.ssao_power = 1.5
 	env.ssao_light_affect = 0.12
 	env.ssil_enabled = p.bounce

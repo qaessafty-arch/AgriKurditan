@@ -1,6 +1,6 @@
 extends TestCase
 ## Rojan, Stage 5b (docs/ROJAN.md): dense grass grows round the player, in
-## blades, on meadows only. It keeps off the roads, the places' levelled
+## tufts, on meadows only; a wood's own floor grows under the slice's stands. It keeps off the roads, the places' levelled
 ## ground, the river and the buildings, stays inside its reach and budget,
 ## grows the same way on the same ground and follows the player.
 
@@ -105,3 +105,53 @@ func test_clump_mesh_is_blades() -> void:
 	assert_eq(tris, RojanGrass.BLADES * 5, "five triangles a blade")
 	var a := m.get_aabb()
 	assert_true(a.size.y > 0.3 and a.size.y < 1.0, "blades are knee-low (%.2f m)" % a.size.y)
+
+
+func test_tuft_mesh_is_a_few_light_cards() -> void:
+	var m := RojanGrass.tuft_mesh(3, 2, Vector2(0.62, 0.36))
+	assert_eq(m.get_faces().size() / 3, 12, "three cards of two rows")
+	var a := m.get_aabb()
+	assert_between(a.size.y, 0.3, 0.4, "a tuft is as high as asked")
+	assert_between(a.position.y, -0.01, 0.01, "and stands on its root")
+
+
+func test_tufts_stand_on_the_ground() -> void:
+	await _load()
+	var g := rj.grass
+	for at: Vector2 in [Vector2(-1418, -580), Vector2(-1312, -440)]:
+		g.build_all_now(rj.terrain.ground(at))
+		var worst := 0.0
+		for p: Vector3 in _clumps(g) + _clumps(g.meadow):
+			worst = maxf(worst, absf(p.y - rj.terrain.height(p.x, p.z)))
+		assert_true(worst < 0.05, "no tuft floats or is buried at %s (worst %.2f m)" % [at, worst])
+
+
+func test_forest_floor_grows_only_in_the_slice() -> void:
+	await _load()
+	var g := rj.grass
+	var deep: Vector2 = RojanForest.STANDS[1][0]
+	assert_true(RojanForest.in_slice(deep), "the slice's wood")
+	assert_true(g._floor_at(deep, 0.1) > 0.5, "ferns and litter where the canopy shades the turf out")
+	assert_eq(g._floor_at(deep, 0.9), 0.0, "with bare ground between them")
+	assert_eq(g._floor_at(Vector2(-600.0, 700.0), 0.1), 0.0, "none on an open meadow")
+	assert_eq(g.meadow._floor_at(deep, 0.1), 0.0, "and none from the tall meadow grass")
+	# the floor's plants keep off the footpath and the road as the turf does
+	g.build_all_now(rj.terrain.ground(deep))
+	for p: Vector3 in _clumps(g):
+		var q := Vector2(p.x, p.z)
+		if RojanTrails.distance(q) < 0.6 or rj.terrain.road_distance(q) < RojanTerrain.ROAD_HALF + 1.0:
+			assert_true(false, "a tuft on the path at %s" % q)
+			return
+
+
+func test_fallen_branches_lie_only_in_the_slice() -> void:
+	await _load()
+	assert_eq(RojanScatter.KINDS.keys().slice(-2), ["branch", "log"], "placed last, so nothing older moves")
+	for w: Array in [[RojanForest.STANDS[1][0], true], [Vector2(-600.0, 700.0), false]]:
+		rj.scatter.build_all_now(rj.terrain.ground(w[0]))
+		var n := 0
+		for cell: Node3D in rj.scatter.cells.values():
+			for mi: MultiMeshInstance3D in cell.find_children("*", "MultiMeshInstance3D", true, false):
+				if mi.multimesh.mesh.resource_path.contains("dry_branches"):
+					n += mi.multimesh.instance_count
+		assert_eq(n > 0, w[1], "branches at %s: %d" % [w[0], n])

@@ -19,6 +19,8 @@ var crit := false
 ## A shot from a firearm (co-op: checked by the host for range and sight
 ## rather than for melee reach).
 var ranged := false
+## The gun it left (co-op: a round may land after its gun was put away).
+var gun := ""
 
 
 static func make(p_amount: float, p_kind: Kind, p_source: Node3D, p_knockback := Vector3.ZERO, p_stagger := 0.3) -> Hit:

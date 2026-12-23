@@ -1,8 +1,11 @@
 class_name RojanScope
 extends CanvasLayer
 ## The rifle scope's view (Rojan): the screen goes black outside a round
-## eyepiece with a thin crosshair and range ticks below the centre. Drawn
-## only while the player's firearm is scoped. Flat black lines, no glow.
+## eyepiece with a thin crosshair. The ticks under the centre are where a
+## round falls at 200, 300 and 400 m (it is on the centre at ZERO); the
+## distance to what the centre looks at stands beside them, and a line at
+## the foot shows how much breath is left. Drawn only while the player's
+## firearm is scoped. Flat lines, no glow.
 
 var firearm: PlayerFirearm
 var _view: Control
@@ -46,8 +49,35 @@ func _draw_view() -> void:
 	_view.draw_line(c + Vector2(0, -r), c + Vector2(0, r), black, thin, true)
 	for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
 		_view.draw_line(c + d * r * 0.55, c + d * r, black, thick, true)
-	# range ticks under the centre
-	for i in range(1, 5):
-		var y := c.y + r * 0.08 * i
-		var w := r * (0.05 if i % 2 == 0 else 0.03)
-		_view.draw_line(Vector2(c.x - w, y), Vector2(c.x + w, y), black, thin, true)
+	var cam := _view.get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var font := _view.get_theme_default_font()
+	var px := maxi(13, roundi(r * 0.045))
+	var span := sz.x if cam.keep_aspect == Camera3D.KEEP_WIDTH else sz.y
+	var speed := Bullets.speed_of(firearm.gun.id)
+	for m: int in [200, 300, 400]:
+		var y := c.y + tan(fall_angle(m, speed)) / tan(deg_to_rad(cam.fov * 0.5)) * span * 0.5
+		var w := r * 0.03 * (m / 200.0)
+		_view.draw_line(Vector2(c.x - w, y), Vector2(c.x + w, y), black, thin * 1.5, true)
+	var away := firearm.sight.looking_at_distance()
+	var far := "%d m" % roundi(away) if away < float(firearm.gun.def().range) - 1.0 else "-"
+	_plain(font, c + Vector2(-r * 0.3, r * 0.1), far, px)   # the hits are added up on the right
+	if not Settings.touch_controls_visible():
+		var b := firearm.sway.breath
+		var half := r * 0.16
+		var at := c + Vector2(0.0, r * 0.8)
+		_view.draw_line(at - Vector2(half, 0), at + Vector2(half, 0), Color(black, 0.35), thin * 3.0)
+		_view.draw_line(at - Vector2(half, 0), at + Vector2(half * (2.0 * b - 1.0), 0), black, thin * 3.0)
+		if b >= 1.0:
+			_plain(font, at + Vector2(-half, -px * 0.6), "Shift: hold breath", px)
+
+
+func _plain(font: Font, at: Vector2, text: String, px: int) -> void:
+	_view.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 4, Color(0.95, 0.94, 0.9, 0.75))
+	_view.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(0.05, 0.05, 0.05))
+
+
+## How far under the crosshair (radians) a round is after `m` metres.
+static func fall_angle(m: float, speed: float) -> float:
+	return atan(Bullets.drop(m, speed) / m) - atan(Bullets.drop(GunSight.ZERO, speed) / GunSight.ZERO)

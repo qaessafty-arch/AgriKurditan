@@ -13,12 +13,12 @@ static var _near: ShaderMaterial
 const LEAF_SHADER := """
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque, specular_disabled;
-// R shade, G the leaf's own number, B twig, A cut-out (tools/assets/build_leaves.py)
+// R shade, G the leaf's own number, B twig, A cut-out (tools/assets/build_growth.py)
 uniform sampler2D leaf_tex : filter_linear_mipmap;
 uniform float leaf_amount = 1.0;   // 0 bare .. 1 full
 uniform float turn = 0.0;          // 0 green .. 1 autumn
 // colours in linear light, not sRGB: a green picked by eye reads as mint
-uniform vec3 green = vec3(0.078, 0.108, 0.034);
+uniform vec3 green = vec3(0.074, 0.104, 0.038);
 uniform vec3 gold = vec3(0.42, 0.24, 0.045);
 uniform vec3 brown = vec3(0.19, 0.095, 0.035);
 uniform vec3 red = vec3(0.34, 0.07, 0.03);
@@ -43,11 +43,12 @@ void vertex() {
 	if (near_r > 0.0 && distance(MODEL_MATRIX[3].xz, near_at) < near_r) { VERTEX = vec3(0.0); }
 }
 void fragment() {
-	vec4 tex = texture(leaf_tex, UV);
+	// read a step sharper: the small mips melt the leaves into one flat patch
+	vec4 tex = texture(leaf_tex, UV, -1.0);
 	// far crowns have no numbered leaves: cells of the card stand in
 	float n = tex.g > 0.08 ? fract(tex.g * 1.7 + v_seed) : hash(floor(UV * 23.0) + v_seed);
 	float dist = length(VERTEX);
-	float twig = step(0.5, tex.b) * step(dist, 60.0);
+	float twig = step(0.5, tex.b) * step(dist, mix(9.0, 60.0, leaf_amount));   // bare, far twigs are specks in the sky
 	// a leaf stays while its own number is under the season's amount
 	// far off a card's leaves thin out in the small mips: cut out less there,
 	// so a crown stays a crown and does not break into specks
@@ -57,7 +58,9 @@ void fragment() {
 	vec3 flat_n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
 	if (flat_cards > 0.5 && dist < 90.0 && abs(dot(flat_n, VIEW)) < 0.27) { discard; }
 	if (flat_cards > 0.5 && !FRONT_FACING) { NORMAL = -NORMAL; }   // the mass's own light, both sides
-	float shade = (tex.g > 0.08 ? 0.36 + tex.r * 1.15 : 0.62 + tex.r * tex.r * 0.85) * (1.0 - UV2.x);
+	// light comes through a crown and round it: no side of it is black
+	if (flat_cards > 0.5) { NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.4)); }
+	float shade = (tex.g > 0.08 ? (0.5 + tex.r * 0.9) * (0.72 + 0.56 * fract(tex.g * 9.0)) : 0.62 + tex.r * tex.r * 0.85) * (1.0 - UV2.x);
 	vec3 autumn = mix(gold, brown, hash(floor(UV * 7.0) + v_seed));
 	// the kind's own tint (vertex colour), and how red it turns (alpha)
 	autumn = mix(autumn, red, COLOR.a * (0.5 + n * 0.5));
@@ -65,7 +68,7 @@ void fragment() {
 	ALBEDO = mix(ALBEDO, vec3(0.09, 0.065, 0.045), twig);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.0;      // towards the sun whole far woods glinted white
-	BACKLIGHT = vec3(0.05, 0.07, 0.015) * (1.0 - turn) * v_lit;
+	BACKLIGHT = vec3(0.07, 0.1, 0.028) * (1.0 - turn) * v_lit;
 }
 """
 

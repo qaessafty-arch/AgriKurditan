@@ -126,7 +126,7 @@ func test_the_fields_lie_clear_and_are_the_same_every_time() -> void:
 func test_trunks_wear_bark_and_leaves_are_small() -> void:
 	RojanTrees.tree_mesh("oak", 0)
 	var bark := RojanTrees.bark_material()
-	assert_true(bark.albedo_texture.resource_path.contains("oak_bark"), "a photo of bark, not planks")
+	assert_true((bark.get_shader_parameter("albedo_tex") as Texture2D).resource_path.contains("oak_bark"), "a photo of bark, not planks")
 	# the bark is not stretched: two metres of limb to one photo, any slope
 	var m := RojanTrees.tree_mesh("oak", 0).surface_get_arrays(0)
 	var vs := m[Mesh.ARRAY_VERTEX] as PackedVector3Array

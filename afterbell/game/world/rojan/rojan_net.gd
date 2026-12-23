@@ -15,13 +15,19 @@ extends NetWorld
 ##   its range from the shooter, its rate of fire and its damage ceiling
 ##   (Net._request_gun_shot), then applied on the host, which owns the
 ##   soldiers and passes a player's damage to that player.
+## - Missions are the host's (RojanMission). A client asks for a step it
+##   has taken; the host checks its side and that it stands there. The host
+##   sends where the missions stand at each step and every few seconds, for
+##   whoever has just arrived.
 ## - Animals are each player's own, as gathering is in story co-op: they
 ##   are not sent over the network.
 
 const SOLDIER_HZ := 10.0
+const MISSION_EVERY := 3.0
 
 var rojan: Node
 var _soldier_t := 0.0
+var _mission_t := 0.0
 var shots_drawn := 0          ## client: soldiers' rounds drawn from the host's word (tests)
 
 
@@ -43,6 +49,8 @@ func _ready() -> void:
 			s.fired.connect(func(_s: RojanSoldier, from: Vector3, to: Vector3) -> void:
 				if Net.active() and not Net.peers.is_empty():
 					Net.send_soldier_shot(i, from, to))
+		var mission: RojanMission = rojan.get(&"mission")
+		mission.changed.connect(func() -> void: _mission_t = 0.0)
 		# the friends follow the host onto the map
 		Net.go_region(Net.ROJAN)
 	else:
@@ -67,6 +75,12 @@ func _physics_process(delta: float) -> void:
 		_soldier_t = 1.0 / SOLDIER_HZ
 		if not Net.peers.is_empty():
 			Net.send_soldiers(soldier_snapshot())
+	_mission_t -= delta
+	if _mission_t <= 0.0:
+		_mission_t = MISSION_EVERY
+		var mission: RojanMission = rojan.get(&"mission")
+		if mission and mission.playing() and not Net.peers.is_empty():
+			Net.send_mission(mission.to_dict())
 
 
 ## Host: six numbers per soldier, in the order they were built (a soldier
@@ -117,6 +131,7 @@ func on_soldier_shot(index: int, from: Vector3, to: Vector3) -> void:
 func on_state(id: int, pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, health: float, p_region: String) -> void:
 	var fresh := not remotes.has(id)
 	super.on_state(id, pos, yaw, speed, grounded, vy, health, p_region)
+	_remember(id)
 	var r: RemotePlayer = remotes.get(id)
 	if r == null:
 		return
@@ -142,12 +157,49 @@ func on_clock(hour: float, day: int, _weather: String, objective := "") -> void:
 		Campaign.world.hour = hour
 		Campaign.world.day = day
 		if panel:
-			panel.set_party_goal(objective)
+			# with the missions shared, our own card says it already
+			var mission: RojanMission = rojan.get(&"mission")
+			panel.set_party_goal("" if mission and mission.playing() else objective)
+
+
+# --- missions ---------------------------------------------------------------
+
+## Client: checked as a save would be before it is used (QuestLog.from_dict).
+func on_mission(d: Dictionary) -> void:
+	var mission: RojanMission = rojan.get(&"mission")
+	if mission and not Net.is_host() and d.keys().all(func(k: Variant) -> bool: return QuestsRojan.QUESTS.has(k)):
+		mission.on_host(d)
+
+
+## Host: a client says it took a step. Believed only for a living
+## Peshmerga player who stands by the person or the thing.
+func apply_mission(peer: int, kind: String, what: String) -> bool:
+	var mission: RojanMission = rojan.get(&"mission")
+	var r: RemotePlayer = remotes.get(peer)
+	if mission == null or r == null or not r.is_alive() or r.team != &"player":
+		return false
+	var at := Vector2.INF
+	match kind:
+		"start":
+			if QuestsRojan.QUESTS.has(what):
+				at = mission.where(QuestsRojan.QUESTS[what].giver)
+		"talk":
+			if RojanMission.PEOPLE.has(what):
+				at = mission.where(what)
+		"take":
+			if RojanMission.THINGS.has(what):
+				at = RojanMission.THINGS[what].at
+	if at == Vector2.INF or Vector2(r.global_position.x, r.global_position.z).distance_to(at) > RojanMission.REACH:
+		return false
+	return mission.act(kind, what)
 
 
 # --- shots ----------------------------------------------------------------
 
-func _gun() -> String:
+## The gun a round came from, which may have been put away since.
+func _gun(hit: Hit) -> String:
+	if hit.gun != "":
+		return hit.gun
 	var player: Player = rojan.get(&"player")
 	if player and player.firearm and player.firearm.gun:
 		return player.firearm.gun.id
@@ -162,7 +214,7 @@ func _forward_soldier_hit(s: RojanSoldier, hit: Hit) -> bool:
 	if i < 0:
 		return false
 	Events.damage_number.emit(hit.point, hit.amount, hit.crit, Color(1.0, 0.85, 0.4) if hit.crit else Color.WHITE)
-	Net.request_gun_shot(i, _gun(), hit.amount, hit.point)
+	Net.request_gun_shot(i, _gun(hit), hit.amount, hit.point)
 	return true
 
 
@@ -171,7 +223,7 @@ func _forward_player_hit(r: RemotePlayer, hit: Hit) -> bool:
 	if r.team == my_team():
 		return false
 	Events.damage_number.emit(hit.point, hit.amount, hit.crit, Color(1.0, 0.85, 0.4) if hit.crit else Color.WHITE)
-	Net.request_gun_shot(-r.peer_id, _gun(), hit.amount, hit.point)
+	Net.request_gun_shot(-r.peer_id, _gun(hit), hit.amount, hit.point)
 	return true
 
 
@@ -219,6 +271,33 @@ func apply_gun_shot(peer: int, target: int, gun: String, amount: float, point: V
 	return true
 
 
+const FLIGHT := 1.0            ## seconds a round may have been on its way
+var _trail := {}               ## peer -> [[seconds, where the host saw them]]
+
+
+func _remember(id: int) -> void:
+	var r: RemotePlayer = remotes.get(id)
+	if r == null or not Net.is_host():
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	var t: Array = _trail.get_or_add(id, [])
+	if t.is_empty() or now - float(t[-1][0]) >= 0.2:
+		t.append([now, r.global_position])
+	while t.size() > 1 and now - float(t[0][0]) > FLIGHT:
+		t.pop_front()
+
+
+## Where the host saw `shooter` now and in the last second.
+func _stood(shooter: Node3D) -> Array[Vector3]:
+	var out: Array[Vector3] = [shooter.global_position]
+	if shooter is RemotePlayer:
+		var now := Time.get_ticks_msec() / 1000.0
+		for e: Array in _trail.get((shooter as RemotePlayer).peer_id, []):
+			if now - float(e[0]) <= FLIGHT:
+				out.append(e[1])
+	return out
+
+
 ## Heights a round may leave from (crouched to standing eye) and reach
 ## (legs to head) on a body standing at a position.
 const FIRE_FROM := [1.0, 1.55]
@@ -227,6 +306,8 @@ const FIRE_AT := [0.6, 1.1, 1.6]
 
 ## Host: whether the world (layer 1: ground, walls, rocks) leaves a line
 ## from the shooter, as the host last saw them, to the target. Any of a
+## moment may have left them somewhere else since: a round takes up to a
+## second to arrive, so where they stood in that second counts too. Any of a
 ## few heights will do, so crouching behind a low wall and a shot at the
 ## legs both count; the line stops just short of the target so the ground
 ## at its feet does not block it. Lenient where the host has no colliders
@@ -237,8 +318,15 @@ func line_of_fire(shooter: Node3D, target_at: Vector3, target: Node = null) -> b
 	for n: Node in [shooter, target]:
 		if n is CollisionObject3D:
 			ex.append((n as CollisionObject3D).get_rid())
+	for from: Vector3 in _stood(shooter):
+		if _clear_from(space, from, target_at, ex):
+			return true
+	return false
+
+
+func _clear_from(space: PhysicsDirectSpaceState3D, from: Vector3, target_at: Vector3, ex: Array[RID]) -> bool:
 	for h0: float in FIRE_FROM:
-		var a := shooter.global_position + Vector3.UP * h0
+		var a := from + Vector3.UP * h0
 		for h1: float in FIRE_AT:
 			var b := target_at + Vector3.UP * h1
 			var d := a.distance_to(b)

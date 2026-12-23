@@ -9,6 +9,8 @@ const AFTER := 9.0            ## seconds since the last hurt
 const RATE := 7.0             ## health a second
 
 var player: Player
+var after := AFTER          ## this player's own (the nurse's kit shortens it)
+var rate := RATE
 var calm := 0.0
 var _was := 0.0
 
@@ -21,14 +23,14 @@ func setup(p: Player) -> RojanRecover:
 
 
 ## Health after `delta` more seconds, `calm` seconds after the last hurt.
-static func step(health: float, most: float, p_calm: float, delta: float) -> float:
-	return minf(most, health + RATE * delta) if p_calm >= AFTER and health > 0.0 else health
+static func step(health: float, most: float, p_calm: float, delta: float, wait := AFTER, a_second := RATE) -> float:
+	return minf(most, health + a_second * delta) if p_calm >= wait and health > 0.0 else health
 
 
 func _physics_process(delta: float) -> void:
 	var s := player.stats
 	calm = 0.0 if s.health < _was - 0.01 else calm + delta
 	if s.health < s.max_health and not s.is_down():
-		s.health = step(s.health, s.max_health, calm, delta)
+		s.health = step(s.health, s.max_health, calm, delta, after, rate)
 		s.changed.emit()
 	_was = s.health

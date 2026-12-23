@@ -1,0 +1,1 @@
+dry_branches_medium_01_game.res: 8399 triangles (from 16803 in the scan), 3 surfaces, size (1.059486, 0.340985, 1.299153) m

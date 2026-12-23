@@ -5,6 +5,81 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The man on the Old Village's square (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **792 tests, 0 failed**.
+   New: four in `test_zz_rojan_bystander.gd`, one in `test_zz_rojan_body.gd`.
+2. Two-process smokes: Rojan and story `fails=0`.
+3. Playthrough: exit 0, all three missions done. It first stalled in the
+   outpost fight, on the version before this one too: the scripted player stood
+   on a hillside too steep to stand on and slid. It now picks level ground with
+   a view. The engine also reported a rounding fault in the soldiers' aim;
+   fixed (`RojanSoldier.turned`).
+4. Cost: 16,000 triangles before distance levels, one draw call.
+5. Visual check: `docs/quality/characters/kurdish_man.jpg`, software Vulkan,
+   by Claude.
+6. Phone and Windows PC: NOT RUN. Clothing: NOT REVIEWED.
+
+## Physical guns, damage counter, body motion (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **787 tests, 0 failed**.
+   New: 11 in `test_zz_rojan_bullets.gd`, 7 in `test_zz_rojan_body.gd`. Two
+   older tests now wait for the round to arrive.
+2. Two-process smokes: Rojan and story `fails=0`.
+3. Playthrough: exit 0; the scripted player aims over and ahead, as a person
+   must.
+4. Cost: 14 to 23 ms a frame without drawing, before and after alike.
+5. Visual check: `docs/quality/combat/physical_guns.jpg`, software Vulkan,
+   by Claude. In slow drawing (2 frames a second) the camera lags the aim.
+6. Phone and Windows PC: NOT RUN.
+
+## Characters, missions two and three (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **769 tests, 0 failed**,
+   before the last change to the clothes (straps, folds, necklines); the people
+   and look tests again after it, 15 of 15.
+   New: five in `test_zz_rojan_people_kit.gd`, and the missions' own.
+2. Two-process smokes on the last version: Rojan and story `fails=0`.
+3. Playthrough: every walk arrives, all three missions done.
+4. Visual check: showcase and in-game pictures, software Vulkan, by Claude.
+5. Phone and Windows PC: NOT RUN. Clothing and mission texts: NOT REVIEWED.
+
+## Rojan stuck at 35% (B23, 2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **757 tests, 0 failed**.
+   New: three in `test_zz_rojan_load.gd`.
+2. Loads with three file readers, as on an 8-core phone, each from an empty
+   shader cache (software Vulkan): before, 3 of 25 stuck at 35%; after, 24 of
+   24 pass that point, and one full load each on Mobile and Forward+ finishes.
+3. Rojan co-op smoke `fails=0`; playthrough: walks arrive, mission done.
+4. Phone and Windows PC: NOT RUN.
+
+## Realism, second pass: roots, moss, logs (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **754 tests, 0 failed**.
+   New: four in `test_zz_rojan_deadwood.gd`.
+2. Two-process smokes: Rojan 4 of 4 runs and the story `fails=0`. Playthrough:
+   every walk arrives, the mission is done. Both ran before the last change to
+   the roots' mesh, which has no body.
+3. Visual check: software Vulkan, pictures of the wood, meadow and edge.
+4. Phone and Windows PC: NOT RUN. Moss and plants per region: NOT REVIEWED.
+
+## Realism slice: wood, meadow, ground (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **750 tests, 0 failed**.
+   New: four in `test_zz_rojan_grass.gd` (tufts stand on the ground; the floor
+   and the branches stay in the slice and off the paths), one in
+   `test_zz_rojan_textures.gd` (every model's texture compressed).
+2. Two-process smokes. The Rojan one failed now and then: a real bug, a player
+   falling through the ground after a long jump (B20). Mended, with a test;
+   then 12 of 12 runs `fails=0`. Story smoke `fails=0`. Playthrough: every walk
+   arrives.
+3. Rocks, shrubs and stumps are where they were: counts and collision shapes
+   compared with the version before at three places, identical. A first try had
+   moved boulders across the map; seen in a picture, mended.
+4. Visual check: software Vulkan, six views, four presets, four seasons.
+5. Phone and Windows PC: NOT RUN. Plants per region: NOT REVIEWED.
+
 ## Seven guns, branching trees and stones, Windows on Forward+ (2026-12-22)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **744 tests, 0 failed**.

@@ -202,3 +202,63 @@ func test_the_host_refuses_rounds_through_walls() -> void:
 	assert_true(rn.apply_gun_shot(5, ip, "rifle", 30.0, pesh.aim_point()), "a round over a low wall lands")
 	wall.queue_free()
 	rn.free()
+
+
+## A client's word on the missions counts only for a living Peshmerga player
+## who stands by the person or the thing, and only for the step asked for.
+func test_the_host_checks_who_moves_a_mission_on() -> void:
+	await _load()
+	var m := rj.mission
+	var net := RojanNet.new()
+	net.rojan = rj
+	var r := RemotePlayer.new().setup(7, "A", 0)
+	rj.add_child(r)
+	r.global_position = rj.terrain.ground(Vector2(-1300, 900))
+	r.team = &"player"
+	r.health = 1.0
+	net.remotes[7] = r
+	var road := QuestsRojan.ROAD
+	assert_false(net.apply_mission(7, "start", road), "from a kilometre away: no")
+	assert_false(net.apply_mission(8, "start", road), "a peer nobody knows: no")
+	r.global_position = rj.terrain.ground(m.where("elder") + Vector2(2, 0))
+	for bad: Array in [["start", QuestsRojan.FORT], ["start", "q_nothing"], ["clear", "militia_outpost"], ["reach", "lookout"], ["talk", "elder"],
+			["talk", ""], ["take", "medicine"], ["take", "../save"], ["done", road], ["", ""]]:
+		assert_false(net.apply_mission(7, bad[0], bad[1]), "%s: no" % [bad])
+	assert_false(m.quests.is_started(road), "nothing has started")
+	r.team = &"enemy"
+	assert_false(net.apply_mission(7, "start", road), "a Varn player: no")
+	r.team = &"player"
+	r.health = 0.0
+	assert_false(net.apply_mission(7, "start", road), "from the ground: no")
+	r.health = 1.0
+	assert_true(net.apply_mission(7, "start", road), "standing by the elder: yes")
+	assert_false(net.apply_mission(7, "start", road), "but not twice")
+	assert_false(net.apply_mission(7, "talk", "commander"), "the commander is far away")
+	net.free()
+
+
+func test_the_co_op_progress_file_is_checked() -> void:
+	var done := {"step": 3, "count": 0, "done": true}
+	var keep := RojanMission.parse_coop({QuestsRojan.ROAD: done, QuestsRojan.MEDICINE: {"step": 1, "count": 0, "done": false}})
+	assert_eq(keep.keys(), [QuestsRojan.ROAD], "what is done is kept, what is half way starts again")
+	for bad: Variant in [null, 7, "x", [], {"q_other": done}, {QuestsRojan.ROAD: "done"}, {QuestsRojan.FORT: done}, {QuestsRojan.ROAD: {"step": 99, "count": -4, "done": "yes"}}]:
+		assert_true(RojanMission.parse_coop(bad).is_empty(), "%s: refused" % [bad])
+
+
+## A client's own steps change nothing here; the host's word does, once it
+## has been checked.
+func test_a_client_follows_the_hosts_missions() -> void:
+	await _load()
+	var m := rj.mission
+	var net := RojanNet.new()
+	net.rojan = rj
+	Net.mode = Net.Mode.CLIENT
+	assert_false(m.act("start", QuestsRojan.ROAD), "a client cannot move a mission on")
+	for bad: Dictionary in [{"q_other": {"step": 0, "count": 0, "done": false}}, {QuestsRojan.ROAD: 5}, {QuestsRojan.ROAD: {"step": "x"}}]:
+		net.on_mission(bad)
+		assert_false(m.quests.is_started(QuestsRojan.ROAD), "a bad word from the host is dropped")
+	net.on_mission({QuestsRojan.ROAD: {"step": 1, "count": 0, "done": false}})
+	assert_true(m.attacking(), "the host's word is taken")
+	assert_false(m.attack_lost(), "and a fall is no failure while others fight")
+	Net.mode = Net.Mode.OFFLINE
+	net.free()
