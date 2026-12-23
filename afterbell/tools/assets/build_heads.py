@@ -207,6 +207,8 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
     fn = np.cross(v[ix[:, 1]] - v[ix[:, 0]], v[ix[:, 2]] - v[ix[:, 0]]); acc = np.zeros((inv.max() + 1, 3))
     for z in range(3): np.add.at(acc, inv[ix[:, z]], fn)
     n = acc[inv]; n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    if name in ('woman', 'matron'):      # the throat's foot goes in behind the collar
+        t = np.clip((1.462 - v[:, 1]) / .03, 0, 1) * np.clip((v[:, 2] + .03) / .04, 0, 1); v[:, 2] -= .03 * t
     print(name, 'k=%.4f' % k, 'verts', len(v), 'tris', len(ix), 'min', v.min(0).round(3), 'max', v.max(0).round(3), 'chin', round(chin_y * k + off[1], 3))
     meshes.append((name, v, n, np.array(uvs), np.array(wts), ix))
 os.makedirs(OUT, exist_ok=True)

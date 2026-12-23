@@ -1,7 +1,7 @@
 # Characters, weapons and animation: audit and upgrade (2026-12-23)
 
 Owner's brief: "Character realism upgrade". Pictures: `docs/quality/characters/`
-(`before_after.jpg`, top row before, bottom row after; `in_game_medium.jpg`,
+(`before_after.jpg`, left two before, right two after; `in_game_medium.jpg`,
 the real map on the phone preset). The look has been judged from pictures by
 Claude only: **not VERIFIED** until a person has played it.
 

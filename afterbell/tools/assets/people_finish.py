@@ -240,7 +240,7 @@ def pieces(b, work):
     def sash(u, v):
         f = folds(u, v, 3, 6); edge = np.sin(np.clip(v, 0, 1) * math.pi) ** .35
         a = u * 2 * math.pi
-        return ringed(w0, .975 + .135 * v + .006 * np.sin(a + 1), u, (per(w1, u) - per(w0, u)) * v + (.017 + .015 * f) * edge + .003)
+        return ringed(w0, .975 + .135 * v + .006 * np.sin(a + 1), u, (per(w1, u) - per(w0, u)) * v + (.016 + .015 * f) * edge + .004)
     out.append(loft('Sash', sash, (33, 8), (420, 120), lambda u, v: (.62 + .46 * folds(u, v, 3, 6), np.zeros_like(u), np.zeros_like(u))))
     # belt with a plain buckle
     bl = S.ring(1.03, .003)
@@ -257,9 +257,9 @@ def pieces(b, work):
     # collar: stands, then folds over; open at the throat
     nk = S.ring(1.455, 0, soft=4)
     def collar(u, v):
-        a = math.pi / 2 + .20 + u * (2 * math.pi - .40)          # from the throat round the back
+        a = math.pi / 2 + .05 + u * (2 * math.pi - .10)          # from the throat round the back
         fr = np.abs(u - .5) * 2                                     # 1 at the two points
-        rise = np.interp(v, [0, .3, .42, .52, 1], [-.012, .026, .031, .026, -.012])
+        rise = np.interp(v, [0, .3, .42, .52, 1], [-.012, .026, .031, .026, -.016])
         outw = np.interp(v, [0, .3, .42, .52, 1], [.0, .001, .006, .012, .030])
         rise = np.where(v > .5, rise - .022 * sm(.75, 1, fr) * (v - .5) * 2, rise)
         R = .072 + .006 * np.abs(np.cos(a)) + outw * 1.25 + .004 * sm(.8, 1, fr)
@@ -327,11 +327,11 @@ def pieces(b, work):
         return ringed(ch, np.full_like(v, 1.165), v, .009), np.stack([np.cos(a), np.zeros_like(a), np.sin(a)], -1)
     def shoulder(side):
         pts = [S.at(math.pi / 2 - side * .42, 1.20, .010)]
-        for y in (1.26, 1.32, 1.37): pts.append(S.at(math.pi / 2 - side * .45, y, .010))
+        for y, t in ((1.26, .52), (1.32, .64), (1.37, .76)): pts.append(S.at(math.pi / 2 - side * t, y, .010))
         for z in np.linspace(.03, -.12, 7):
-            h = S.t.ray_cast(Vector((side * .092, -z, 1.8)), Vector((0, 0, -1)))[0]
-            pts.append(np.array([side * .092, (h.z if h else 1.45) + .010, z]))
-        for k, y in enumerate((1.36, 1.30, 1.24, 1.18)): pts.append(S.at(-math.pi / 2 + side * (.45 - .3 * k), y, .011))
+            h = S.t.ray_cast(Vector((side * .124, -z, 1.8)), Vector((0, 0, -1)))[0]
+            pts.append(np.array([side * .124, (h.z if h else 1.45) + .010, z]))
+        for k, y in enumerate((1.36, 1.30, 1.24, 1.18)): pts.append(S.at(-math.pi / 2 + side * (.7 - .36 * k), y, .011))
         p = np.array(pts); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; d /= d[-1]
         sp = np.linspace(0, 1, 40); q = np.stack([np.interp(sp, d, p[:, k]) for k in range(3)], 1)
         for _ in range(3): q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4

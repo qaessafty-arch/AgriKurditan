@@ -37,6 +37,7 @@ static func cloth_material() -> StandardMaterial3D:
 	m.albedo_color = Color(1.25, 1.25, 1.25)      # the shade map keeps room above plain cloth
 	m.normal_enabled = true
 	m.normal_texture = load(DIR + TEXTURES[1])
+	m.normal_scale = 1.6      # folds read at arm's length, not only in close-up
 	var orm: Texture2D = load(DIR + TEXTURES[2])
 	m.ao_enabled = true
 	m.ao_texture = orm
