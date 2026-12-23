@@ -5,6 +5,20 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Realism slice: wood, meadow, ground (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **749 tests, 0 failed**.
+   New: four in `test_zz_rojan_grass.gd` (tufts stand on the ground; the floor
+   and the branches stay in the slice and off the paths), one in
+   `test_zz_rojan_textures.gd` (every model's texture compressed).
+2. Two-process smokes: `fails=0` on both sides. Playthrough: both walks arrive.
+   Run on the final code.
+3. Rocks, shrubs and stumps are where they were: counts and collision shapes
+   compared with the version before at three places, identical. A first try had
+   moved boulders across the map; seen in a picture, mended.
+4. Visual check: software Vulkan, six views, four presets, four seasons.
+5. Phone and Windows PC: NOT RUN. Plants per region: NOT REVIEWED.
+
 ## Seven guns, branching trees and stones, Windows on Forward+ (2026-12-22)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **744 tests, 0 failed**.

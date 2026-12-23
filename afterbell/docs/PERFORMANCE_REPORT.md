@@ -3,6 +3,35 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Realism slice, 2026-12-23
+
+`tools/env_benchmark.sh`, 960 x 540, spring, clear, software Vulkan in the cloud
+container. "Before" is commit 3b27ddb. Draw calls / thousand triangles:
+
+| View | Windows high before | after | Phone medium before | after | Phone low before | after |
+|---|---|---|---|---|---|---|
+| Dense forest | 605 / 1548 | 624 / 1590 | 120 / 404 | 124 / 424 | 119 / 320 | 124 / 346 |
+| Tall-grass meadow | 678 / 2370 | 689 / 1593 | 114 / 341 | 114 / 232 | 129 / 408 | 128 / 346 |
+| Forest to meadow | 695 / 2120 | 709 / 1569 | 109 / 343 | 111 / 291 | 121 / 386 | 121 / 351 |
+| Mountain valley | 624 / 1886 | 636 / 1226 | 220 / 414 | 221 / 352 | 219 / 367 | 220 / 329 |
+| Village and fields | 655 / 1870 | 672 / 1630 | 191 / 440 | 194 / 424 | 177 / 406 | 177 / 398 |
+| Forest floor | 602 / 1679 | 617 / 1702 | 108 / 360 | 110 / 367 | 96 / 271 | 95 / 278 |
+
+All inside the budgets (phone 300 / 500, Windows 1500 / 3000). Ultra, forest
+and meadow: 836 / 2358 and 870 / 2122.
+
+- **Frame time went up a little.** Phone medium, five runs each in turn, median:
+  forest 731 to 801 ms (+10%), meadow 682 to 720 ms (+6%). Windows high, two
+  runs each: forest 1434 to 1623 ms (+13%), meadow 1525 to 1475 ms. These are
+  a processor drawing without a graphics card. They compare with each other
+  and say nothing about a phone's frame rate.
+- Video memory: phone medium 355 to 366 MB, Windows high 407 to 420 MB.
+- An eight-metre walk with the map streaming, worst frame against the median:
+  before 1.0 to 1.3 times, after 1.2 to 1.4. No spike of another order.
+- Loading is no slower beyond the noise (7 to 13 s before and after).
+
+Phone and Windows PC: NOT RUN.
+
 ## Opening Rojan, 2026-12-22 (B19)
 
 Container, 4 cores, software Vulkan, phone settings at medium, 320 x 144,

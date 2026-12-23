@@ -25,6 +25,16 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **A more real wood and meadow** (`docs/claude/REALISM_AUDIT.md`).
+  - Grass is tufts of photographed blades, herbs and, in spring, drifts of
+    red, white and yellow flowers. It reaches further.
+  - Tree leaves come from a photographed tree; crowns are no longer half black.
+  - The wood by the Old Village has a floor: ferns, shade plants, seedlings,
+    fallen leaves and branches. Other woods wait for the owner's word.
+  - Slopes are grey limestone broken by turf, not striped orange.
+  - Fixed: five guns' textures were not compressed for the graphics card.
+  - Bare winter trees no longer have specks floating round them.
+  - `tools/env_benchmark.sh`: the same six views, pictures and costs.
 - 2026-12-22: **Trees with real branches, stones on the ground** (`docs/claude/ENVIRONMENT_BRIEF.md`).
   - Every tree and bush has limbs that fork, small leaves and sky between
     them, where there were round balls of leaves. Same places, same species.

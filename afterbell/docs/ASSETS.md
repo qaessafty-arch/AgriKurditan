@@ -96,7 +96,15 @@ Made for this game (2026-12-22), no outside source:
 | `double_barrel_shotgun` | the same | 4,412; 1k | the shotgun |
 | `field_revolver` | the same | 4,016; 1k | the revolver |
 | `compact_pistol_9mm` | the same | 8,148; 1k | the compact pistol |
-| `leaves/leaf_spray.png` | `tools/assets/build_leaves.py` | 1024 x 1024 | every tree and bush |
+
+Cut and put together from Poly Haven photos, all CC0 (2026-12-22; sources in
+`leaves/SOURCE.txt`):
+
+| Asset | Made with | Size | Used for |
+|---|---|---|---|
+| `leaves/leaf_spray.png` | `tools/assets/build_growth.py` | 1024 x 1024 | every tree and bush |
+| `leaves/growth.png` | the same | 2048 x 1536 | grass, herbs, flowers, the forest floor |
+| `plants/dry_branches_medium_01` | Poly Haven, Rico Cilliers | 8,399 triangles; 1k | fallen branches in the first wood |
 
 `rocks/rock_07/rock_07_stone.res` is Poly Haven's Rock 07 at 114 triangles
 (`game/tools/bake_stone.gd`), for the small stones.
