@@ -5,12 +5,26 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## People of Rojan, map, equipment, first screen (2026-12-23)
+
+1. Automated tests, final code: `tools/run_tests_parallel.sh 4`, **856 tests,
+   0 failed**. New: `test_zz_rojan_map` (7), `test_zz_title_stage` (2).
+2. Two-process smokes: Rojan and story `fails=0`, with the map and equipment
+   pages in; the first screen came after them and touches no network code.
+3. Playthrough, same code as the smokes: every route reached, all missions
+   done, all three rides ridden by scripted touches.
+4. Visual check: container pictures, sideways and upright, by Claude
+   (`audit_ui/map_and_equipment.jpg`, `first_screen.jpg`,
+   `audit_art/fighter_before_after.jpg`).
+5. Phone, Windows PC, gamepad in hand: NOT RUN. Nobody has played it. Clothing:
+   NOT REVIEWED.
+
 ## Interface faults and new look (2026-12-23)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **845 tests, 0 failed**.
 2. Visual check: every menu and Rojan screen in container pictures, phone
    sideways and upright, and PC (`docs/quality/audit_ui/*_after.jpg`), by Claude.
-3. Two-process smokes: NOT RUN for this change. Phone and Windows PC: NOT RUN.
+3. Two-process smokes: run with the next section. Phone and Windows PC: NOT RUN.
 
 ## Grenades, lying down, rides, villagers, fields (2026-12-23)
 
