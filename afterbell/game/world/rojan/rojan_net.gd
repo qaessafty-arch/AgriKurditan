@@ -15,13 +15,19 @@ extends NetWorld
 ##   its range from the shooter, its rate of fire and its damage ceiling
 ##   (Net._request_gun_shot), then applied on the host, which owns the
 ##   soldiers and passes a player's damage to that player.
+## - Missions are the host's (RojanMission). A client asks for a step it
+##   has taken; the host checks its side and that it stands there. The host
+##   sends where the missions stand at each step and every few seconds, for
+##   whoever has just arrived.
 ## - Animals are each player's own, as gathering is in story co-op: they
 ##   are not sent over the network.
 
 const SOLDIER_HZ := 10.0
+const MISSION_EVERY := 3.0
 
 var rojan: Node
 var _soldier_t := 0.0
+var _mission_t := 0.0
 var shots_drawn := 0          ## client: soldiers' rounds drawn from the host's word (tests)
 
 
@@ -43,6 +49,8 @@ func _ready() -> void:
 			s.fired.connect(func(_s: RojanSoldier, from: Vector3, to: Vector3) -> void:
 				if Net.active() and not Net.peers.is_empty():
 					Net.send_soldier_shot(i, from, to))
+		var mission: RojanMission = rojan.get(&"mission")
+		mission.changed.connect(func() -> void: _mission_t = 0.0)
 		# the friends follow the host onto the map
 		Net.go_region(Net.ROJAN)
 	else:
@@ -67,6 +75,12 @@ func _physics_process(delta: float) -> void:
 		_soldier_t = 1.0 / SOLDIER_HZ
 		if not Net.peers.is_empty():
 			Net.send_soldiers(soldier_snapshot())
+	_mission_t -= delta
+	if _mission_t <= 0.0:
+		_mission_t = MISSION_EVERY
+		var mission: RojanMission = rojan.get(&"mission")
+		if mission and mission.playing() and not Net.peers.is_empty():
+			Net.send_mission(mission.to_dict())
 
 
 ## Host: six numbers per soldier, in the order they were built (a soldier
@@ -142,7 +156,41 @@ func on_clock(hour: float, day: int, _weather: String, objective := "") -> void:
 		Campaign.world.hour = hour
 		Campaign.world.day = day
 		if panel:
-			panel.set_party_goal(objective)
+			# with the missions shared, our own card says it already
+			var mission: RojanMission = rojan.get(&"mission")
+			panel.set_party_goal("" if mission and mission.playing() else objective)
+
+
+# --- missions ---------------------------------------------------------------
+
+## Client: checked as a save would be before it is used (QuestLog.from_dict).
+func on_mission(d: Dictionary) -> void:
+	var mission: RojanMission = rojan.get(&"mission")
+	if mission and not Net.is_host() and d.keys().all(func(k: Variant) -> bool: return QuestsRojan.QUESTS.has(k)):
+		mission.on_host(d)
+
+
+## Host: a client says it took a step. Believed only for a living
+## Peshmerga player who stands by the person or the thing.
+func apply_mission(peer: int, kind: String, what: String) -> bool:
+	var mission: RojanMission = rojan.get(&"mission")
+	var r: RemotePlayer = remotes.get(peer)
+	if mission == null or r == null or not r.is_alive() or r.team != &"player":
+		return false
+	var at := Vector2.INF
+	match kind:
+		"start":
+			if QuestsRojan.QUESTS.has(what):
+				at = mission.where(QuestsRojan.QUESTS[what].giver)
+		"talk":
+			if RojanMission.PEOPLE.has(what):
+				at = mission.where(what)
+		"take":
+			if RojanMission.THINGS.has(what):
+				at = RojanMission.THINGS[what].at
+	if at == Vector2.INF or Vector2(r.global_position.x, r.global_position.z).distance_to(at) > RojanMission.REACH:
+		return false
+	return mission.act(kind, what)
 
 
 # --- shots ----------------------------------------------------------------

@@ -19,6 +19,7 @@ const MUZZLE_HEIGHT := 1.35
 const TRACER := Color(1.0, 0.92, 0.7)
 const HEAD_RADIUS := 0.17     # a shot this close to a target's head_point is a head shot
 
+var steady := 1.0             # shots stray this share as far (Rojan: a sling)
 var player: Player
 var gun := Firearm.new("sidearm")
 ## Set by a mode that hands the player its own gun (Rojan) without touching
@@ -187,10 +188,10 @@ func aiming_along() -> Vector3:
 
 func stance() -> float:
 	if not gun_first or scoped:
-		return 1.0
+		return steady
 	var v := Vector2(player.velocity.x, player.velocity.z).length()
 	var m := lerpf(0.3, 1.0, clampf(v / 4.0, 0.0, 1.0)) + maxf(0.0, v - 5.0) * 0.2
-	return m * (0.65 if player.crouching else 1.0)
+	return m * (0.65 if player.crouching else 1.0) * steady
 
 
 ## Pulls the trigger. Returns {target, damage, distance} for a hit, {} for a
@@ -198,8 +199,8 @@ func stance() -> float:
 func shoot() -> Dictionary:
 	if not can_shoot():
 		return {}
-	var steady := stance()
-	var spread := gun.trigger(scoped) * steady
+	var hold_still := stance()
+	var spread := gun.trigger(scoped) * hold_still
 	if spread < 0.0:
 		if gun.reloading <= 0.0 or gun.ammo <= 0:
 			Sfx.play_at(&"gun_dry", player.global_position + Vector3.UP, -6.0)

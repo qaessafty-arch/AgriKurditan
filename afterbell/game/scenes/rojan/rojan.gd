@@ -89,8 +89,9 @@ var _down := false
 ## chosen in the co-op menu (Net.profile.side).
 var my_side := "peshmerga"
 var net: RojanNet
-## People, missions and the save: a lone player's only (RojanMission).
+## People and missions (RojanMission); in co-op the host keeps them.
 var mission: RojanMission
+var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
 var saver: RojanSave
 var _objective_t := 0.0
@@ -272,10 +273,12 @@ func _ready() -> void:
 
 	_park_car(terrain.place_point(home()))
 	if not Net.active():
-		add_child(RojanRecover.new().setup(player))
-		mission = RojanMission.new().setup(self)
-		add_child(mission)
-		mission.changed.connect(_update_objective)
+		recover = RojanRecover.new().setup(player)
+		add_child(recover)
+	mission = RojanMission.new().setup(self)
+	add_child(mission)
+	mission.changed.connect(_update_objective)
+	if mission.playing():
 		hosts = RojanHosts.new().setup(self)
 		add_child(hosts)
 		hosts.changed.connect(_update_objective)

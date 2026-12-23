@@ -5,8 +5,9 @@ extends Node
 ## a hunt has been shared there. A friend can rest until morning, which
 ## heals. Nothing is bought: there is no money in Rojan.
 ##
-## Single-player only, like the mission: in co-op the scene does not add
-## this node, so nothing here is sent or trusted over the network.
+## In co-op each Peshmerga player makes their own friends: nothing here is
+## sent or trusted over the network. A bed is offered only to a lone player,
+## since the hour and everyone's health are the host's.
 
 signal changed
 
@@ -75,7 +76,9 @@ func talk(id: String) -> void:
 		return
 	var host: RojanPerson = people[id]
 	host.attend(rojan.player)
-	if with(id) == FRIEND:
+	if with(id) == FRIEND and Net.active():
+		await m.say(HostsRojan.passing())
+	elif with(id) == FRIEND:
 		if (await m.say(HostsRojan.friend(id))).has("rest"):
 			_rest()
 	else:

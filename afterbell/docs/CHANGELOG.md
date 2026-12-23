@@ -25,6 +25,17 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **Two more missions on Rojan, and all three in co-op.**
+  - *The Medicine Box*: bring medicine past Sniper Ridge to the North Hamlet.
+    It can be done without a shot. Reward: a field kit (alone, wounds close
+    sooner and faster).
+  - *The People in the Fort*: look at the Varn Stronghold, clear it and free
+    the teacher and the driver, who then live in the Old Village. Reward: a
+    sling (30% less spread with every gun).
+  - In co-op two Peshmerga players share them; the host decides every step. A
+    Varn player or host has none. Players of older builds cannot join
+    (protocol 6).
+- 2026-12-23: **Roads east of the river can be walked** (B24).
 - 2026-12-23: **Rojan no longer stops at 35% while loading** (B23). On phones
   with 8 cores the map could wait for good for files that had already been
   read. The loading bar also moves through the longest step now.

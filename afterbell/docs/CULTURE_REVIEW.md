@@ -178,6 +178,214 @@ has a source and what was filled in). Added 2026-12-22.
 | 48 | a host, over tea | Drink it while it is hot. The road will still be there. | |
 | 49 | a host, over tea | It is good to have somebody at the table who is not in a hurry. | |
 
+## The second and third missions (2026-12-23, waiting for a reviewer)
+
+### Second mission: The Medicine Box
+
+**Nurse, before the mission**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 50 | Nurse | I have clean water and clean cloth, and not much else until the road opens. | |
+
+**Carer in the North Hamlet, before it**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 51 | Carer | The ridge road is watched. Nobody has come up from the south for a while. | |
+
+**The request**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 52 | Nurse | You opened the road. Then I can ask you the next thing. | |
+| 53 | Nurse | Two children in the North Hamlet have a fever. A driver tried the ridge road with their medicine. They shot at the car. He came home on foot. | |
+| 54 | Nurse | The car is still there, beside the ridge road, with the box next to it. Will you take it up to the hamlet? | |
+| 55 | Player's choice | I will bring it | |
+| 56 | Nurse | Two marksmen and a rifleman watch that road. Keep low by the car: on your feet they see you. | |
+| 57 | Nurse | You do not have to fight them. The box is what matters. | |
+| 58 | Player's choice | Not now | |
+| 59 | Nurse | Then rest. But do not rest long. | |
+
+**Reminder**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 60 | Nurse | The car stands beside the ridge road, where Sniper Ridge comes into view. Keep low when you are near it. | |
+
+**Nurse, while the box is on its way**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 61 | Nurse | You have it? Then go north, please. The carer in the hamlet knows what to do. | |
+
+**Carer, before the box is found**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 62 | Carer | The medicine? It got as far as Sniper Ridge, we heard. No further. | |
+
+**The box arrives**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 63 | Carer | That is the box. The seal is whole. Give it here, I will start tonight. | |
+| 64 | Carer | Tell the nurse it came in time. She will not sleep until she hears. | |
+
+**Carer, afterwards**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 65 | Carer | They are both asleep, and cooler. Go and tell the nurse. | |
+
+**The end of the mission**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 66 | Nurse | In time. Good. I have waited all day for those two words. | |
+| 67 | Nurse | Take this field kit, and let me show you how to bind a wound properly. You will be on your feet sooner. | |
+
+**Nurse, later**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 68 | Nurse | Keep the kit dry. And bring it back empty if you must, but bring yourself back. | |
+
+**Carer, later**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 69 | Carer | The two of them are out in the yard again, as loud as ever. | |
+
+**If the player falls**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 70 | They saw you | You were carried off the road. The box still lies by the car, and the ridge is watched again. | |
+| 71 | Player's choice | Try again from further down the road | |
+| 72 | Player's choice | Go back to the Old Village | |
+
+### Third mission: The People in the Fort
+
+**Teacher in the fort, before the mission**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 73 | Teacher | Quietly. They count us morning and evening. Does anyone know that we are here? | |
+
+**Bus driver in the fort, before the mission**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 74 | Bus driver | They kept the bus. They kept us with it. | |
+
+**The request**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 75 | Checkpoint commander | The nurse told me about the ridge. Sit down, this one is longer. | |
+| 76 | Checkpoint commander | The school bus they turned back never came home. The children walked. The teacher and the driver did not. | |
+| 77 | Checkpoint commander | They are in the Varn Stronghold. Six in the yard, three walking the edge, two marksmen on the towers. | |
+| 78 | Checkpoint commander | I can hold this road or I can go and get them. Not both. Will you go? | |
+| 79 | Player's choice | I will bring them out | |
+| 80 | Checkpoint commander | Then look before you shoot. There is a bend in the road, south-west of the fort, with a view of the walls. Past it, the marksmen see you. | |
+| 81 | Checkpoint commander | The marksmen first. After that the walls work for you as well as for them. | |
+| 82 | Player's choice | Not yet | |
+| 83 | Checkpoint commander | Come when you are ready. Not before. | |
+
+**Commander, before the fort has been seen**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 84 | Checkpoint commander | Start at the bend in the road, before the fort. Look first. | |
+
+**Reminder**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 85 | Checkpoint commander | The marksmen on the towers first. Then the gate, on the west side. | |
+
+**Commander, after the fight**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 86 | Checkpoint commander | The fort has gone quiet. Find the teacher, they will not open to just anyone. | |
+
+**Teacher, while guards are left**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 87 | Teacher | Not yet, there are still guards. Get down, we will wait. | |
+
+**Driver, while guards are left**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 88 | Bus driver | Heads down! We will come when it is quiet. | |
+
+**Teacher, free**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 89 | Teacher | Is it over? Then it is over. Thank you. I had begun to give lessons to the wall. | |
+| 90 | Teacher | Go ahead and tell the commander. We know the road home, and today we would like to walk it ourselves. | |
+
+**Teacher, free, asked again**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 91 | Teacher | Go on. We will be in the Old Village before the bread is cold. | |
+
+**Driver, free**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 92 | Bus driver | The bus will need a new tyre. I will not. Let us go home. | |
+
+**The end of the mission**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 93 | Checkpoint commander | My lookout saw two people on the road, walking slowly, arguing about a book. That is them. | |
+| 94 | Checkpoint commander | Take this sling. I carried it for a long time. The rifle sits still in it. | |
+
+**Commander, later**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 95 | Checkpoint commander | The fort is only stones now. Thank you. | |
+
+**Teacher, back in the Old Village**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 96 | Teacher | Eleven pupils this morning. Two of them had done the homework. | |
+
+**Driver, back in the Old Village**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 97 | Bus driver | I drive again on the first day of the week. Slowly. I promised the teacher. | |
+
+**Village elder, at the end**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 98 | Village elder | Everyone is home. I have not been able to say that for a long time. | |
+
+**If the player falls**
+
+| # | Who | Text | Correction or comment |
+|---|---|---|---|
+| 99 | The attack failed | You were carried away from the walls, and the militia hold the fort again. | |
+| 100 | Player's choice | Try again from the road below | |
+| 101 | Player's choice | Go back to the checkpoint | |
+
+The mission cards also show: "The Medicine Box: A car with medicine for the
+North Hamlet was stopped in sight of Sniper Ridge.", "The People in the Fort:
+The teacher and the driver of the school bus are held in the Varn Stronghold."
+and one line a step. Both stories are made up; nobody has reviewed them yet.
+
 ## Place names
 
 All in English for now. A fitting Kurdish name for any of these is welcome,

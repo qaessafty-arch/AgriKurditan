@@ -47,6 +47,12 @@ func _ready() -> void:
 			await _moves()
 		"mission":
 			await _mission()
+		"medicine":
+			await _medicine()
+		"fort":
+			await _fort()
+		"climb":
+			await _climb()
 	get_tree().quit(1 if failed else 0)
 
 
@@ -68,7 +74,7 @@ func _here() -> Vector2:
 	return Vector2(rj.player.global_position.x, rj.player.global_position.z)
 
 
-func _walk(title: String, route: PackedVector2Array, sprint: bool) -> void:
+func _walk(title: String, route: PackedVector2Array, sprint: bool, low := false) -> void:
 	var g := rj.terrain.ground(route[0])
 	rj.chunks.build_all_now(g)
 	rj.scatter.build_all_now(g)
@@ -79,7 +85,7 @@ func _walk(title: String, route: PackedVector2Array, sprint: bool) -> void:
 	var long := 0.0
 	for i in route.size() - 1:
 		long += route[i].distance_to(route[i + 1])
-	var limit := int((long / 2.5 + 20.0) * 60.0)   # slower than any walk
+	var limit := int((long / (1.2 if low else 2.5) + 20.0) * 60.0)   # slower than any walk
 	var stuck := 0
 	var air := 0
 	var used := 0
@@ -92,6 +98,7 @@ func _walk(title: String, route: PackedVector2Array, sprint: bool) -> void:
 	var side := 1.0
 	Input.action_press(InputActions.MOVE_FORWARD)
 	rj.player.sprint_toggled = sprint
+	rj.player.set_crouch(low)
 	while used < limit:
 		if _here().distance_to(route[next]) < ROUTE_NEAR:
 			next += 1
@@ -168,8 +175,7 @@ func _mission() -> void:
 	await _talk("elder")
 	await _talk("commander")
 	print("PLAY mission: %s" % rj.mission.objective())
-	var c: Vector2 = RojanTerrain.PLACES.militia_outpost.at
-	await _fight(c, 3)
+	await _fight("militia_outpost", 3)
 	var left := rj.forces.alive("militia", "militia_outpost")
 	rj.saver.save()
 	print("PLAY car stands %.0f m from the ground it was left on" % absf(rj.car.global_position.y - rj.terrain.height(rj.car.global_position.x, rj.car.global_position.z)))
@@ -180,11 +186,110 @@ func _mission() -> void:
 	var after := rj.forces.alive("militia", "militia_outpost")
 	print("PLAY saved with %d militia left, loaded with %d, %s" % [left, after, "attacking" if rj.mission.attacking() else "NOT attacking"])
 	failed = failed or after != left or not rj.mission.attacking()
-	await _fight(c, 0)
+	await _fight("militia_outpost", 0)
 	await _talk("elder")
-	print("PLAY mission done=%s, tries lost %d" % [rj.mission.done(), rj.mission.tries])
-	failed = failed or not rj.mission.done()
+	print("PLAY mission done=%s, tries lost %d" % [rj.mission.quests.is_done(QuestsRojan.ROAD), rj.mission.tries])
+	failed = failed or not rj.mission.quests.is_done(QuestsRojan.ROAD)
 	RojanSave.remove()
+
+
+## The missions before `id` are behind us.
+func _after(id: String) -> void:
+	for o in QuestsRojan.ORDER:
+		if o == id:
+			break
+		rj.mission.quests.states[o] = {"step": (QuestDB.quest(o).steps as Array).size(), "count": 0, "done": true}
+	rj.mission.changed.emit()
+
+
+## The medicine, without a shot: low along the road to the car, with the
+## marksmen awake, the box, away again, and up to the hamlet.
+func _medicine() -> void:
+	_after(QuestsRojan.MEDICINE)
+	await _talk("nurse")
+	var box: Vector2 = RojanMission.THINGS.medicine.at
+	var from: Vector2 = RojanMission.TRIES[QuestsRojan.MEDICINE].rally
+	rj.player.set_crouch(true)
+	await _walk("low to the car", _way(from, box + Vector2(1.0, 0.9)), false, true)
+	await _step_to(box, 1.1)
+	print("PLAY at the car: health %.0f, prompt %s" % [rj.player.stats.health, rj.player.interaction.current])
+	var ok := rj.player.interaction.interact()
+	await _walk("low away again", _way(box + Vector2(1.0, 0.9), from), false, true)
+	var fighting := rj.forces.soldiers.filter(func(s: RojanSoldier) -> bool:
+		return is_instance_valid(s) and s.place == "sniper_ridge" and s.target != null).size()
+	print("PLAY took the box: %s, health %.0f, %d on the ridge saw us" % [ok, rj.player.stats.health, fighting])
+	rj.player.set_crouch(false)
+	await _talk("carer")
+	await _talk("nurse")
+	var done := rj.mission.quests.is_done(QuestsRojan.MEDICINE)
+	print("PLAY medicine done=%s" % done)
+	failed = failed or not ok or not done
+
+
+## The fort: up to the rise, the fight, the teacher, and back to tell.
+func _fort() -> void:
+	_after(QuestsRojan.FORT)
+	await _talk("commander")
+	await _go_look()
+	await _fight("militia_stronghold", 0)
+	await _talk("teacher")
+	await _talk("commander")
+	print("PLAY fort done=%s, tries lost %d" % [rj.mission.done(), rj.mission.tries])
+	failed = failed or not rj.mission.done()
+
+
+func _go_look() -> void:
+	await _walk("road to the bend", _way(RojanMission.TRIES[QuestsRojan.FORT].rally, RojanMission.SPOTS.lookout.at), false)
+	await _wait(60)
+	print("PLAY from the bend: %s" % rj.mission.objective())
+	failed = failed or not rj.mission.attacking()
+
+
+## The whole road up to the fort's gate, past the bend, on foot.
+func _climb() -> void:
+	var gate: Vector2 = RojanTerrain.PLACES.militia_stronghold.at + Vector2(-55, 60)
+	await _walk("bend to the gate", _way(RojanMission.SPOTS.lookout.at, gate), true)
+
+
+## Walks straight up to `at`.
+func _step_to(at: Vector2, near: float) -> void:
+	Input.action_press(InputActions.MOVE_FORWARD)
+	for i in 400:
+		var d := (at - _here()).normalized()
+		rj.rig.yaw = atan2(-d.x, -d.y)
+		await get_tree().process_frame
+		if _here().distance_to(at) < near:
+			break
+	Input.action_release(InputActions.MOVE_FORWARD)
+	await _wait(12)
+
+
+## The way by road from the bend nearest `from` to the one nearest `to`, and
+## off it at the ends.
+func _way(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var line := PackedVector2Array()
+	for chain: Array in RojanTerrain.ROADS:
+		var pts := PackedVector2Array()
+		for p: Variant in chain:
+			pts.append(RojanTerrain.PLACES[p].at if p is String else p)
+		var fine := PackedVector2Array()
+		for i in pts.size() - 1:
+			var n := maxi(1, int(pts[i].distance_to(pts[i + 1]) / 8.0))
+			for k in n:
+				fine.append(pts[i].lerp(pts[i + 1], float(k) / n))
+		if line.is_empty() or _off(fine, from) + _off(fine, to) < _off(line, from) + _off(line, to):
+			line = fine
+	var a := _nearest(line, from)
+	var b := _nearest(line, to)
+	var out := PackedVector2Array([from])
+	for i in range(a, b, 1 if b >= a else -1):
+		out.append(line[i])
+	out.append(to)
+	return out
+
+
+static func _off(line: PackedVector2Array, p: Vector2) -> float:
+	return line[_nearest(line, p)].distance_to(p)
 
 
 func _go(at: Vector2) -> void:
@@ -216,6 +321,21 @@ func _talk(id: String) -> void:
 	failed = failed or not ok
 
 
+## A spot with a clear line to one of those left at `place`.
+func _beside(place: String, otherwise: Vector2) -> Vector2:
+	for s in rj.forces.soldiers:
+		if not is_instance_valid(s) or not s.is_alive() or s.place != place:
+			continue
+		for r: float in [40.0, 25.0, 14.0, 7.0]:
+			for k in 16:
+				var p := Vector2(s.global_position.x, s.global_position.z) + Vector2.from_angle(k * TAU / 16.0) * r
+				var eye := rj.terrain.ground(p) + Vector3.UP * 1.5
+				var to := s.aim_point() - eye
+				if RojanSoldier.clear_terrain(eye, s.aim_point()) and rj.player.firearm._wall_distance(eye, to.normalized(), to.length()) >= to.length() - 1.0:
+					return p
+	return otherwise
+
+
 func _read() -> void:
 	var box := rj.hud.dialogue
 	for i in 400:
@@ -233,9 +353,15 @@ func _read() -> void:
 ## player's own health, until `leave` of the squad are left: shoots from the
 ## southern edge, goes below the western bank when hurt, and comes back when
 ## whole, as a careful player would. Where it falls, it tries again.
-func _fight(c: Vector2, leave: int) -> void:
+func _fight(place: String, leave: int) -> void:
+	var c: Vector2 = RojanTerrain.PLACES[place].at
 	var post := c + Vector2(0, 90)
 	var cover := c + Vector2(-60, 5)
+	var ring := 90.0
+	if place == "militia_stronghold":   # from outside the walls, through the gate and over them
+		post = c + Vector2(-62, 62)
+		cover = c + Vector2(-130, 190)
+		ring = 80.0
 	var p := rj.player
 	var gun := p.firearm
 	var t := 0
@@ -243,7 +369,7 @@ func _fight(c: Vector2, leave: int) -> void:
 	var lost := rj.mission.tries
 	var hiding := false
 	_go(post)
-	while rj.forces.alive("militia", "militia_outpost") > leave and t < 60 * 240:
+	while rj.forces.alive("militia", place) > leave and t < 60 * 240:
 		await get_tree().physics_frame
 		t += 1
 		if rj.hud.dialogue.is_open():
@@ -269,7 +395,7 @@ func _fight(c: Vector2, leave: int) -> void:
 		var best: RojanSoldier = null
 		var near := INF
 		for s in rj.forces.soldiers:
-			if not is_instance_valid(s) or not s.is_alive() or s.place != "militia_outpost":
+			if not is_instance_valid(s) or not s.is_alive() or s.place != place:
 				continue
 			var d := s.global_position.distance_to(p.global_position)
 			var eye := p.global_position + Vector3.UP * 1.5
@@ -279,7 +405,11 @@ func _fight(c: Vector2, leave: int) -> void:
 				near = d
 		if best == null:
 			if t % 120 == 0:   # nobody in view from here: walk the edge
-				post = c + Vector2.from_angle(lerpf(0.9, 2.0, fposmod(t / 600.0, 1.0))) * 90.0
+				if place == "militia_stronghold" and t % 60 == 0:   # go in after whoever is left
+					post = _beside(place, post)
+					_go(post)
+					continue
+				post = c + Vector2.from_angle(lerpf(0.9, 2.0, fposmod(t / 600.0, 1.0)) if place == "militia_outpost" else t / 300.0) * ring
 				_go(post)
 			continue
 		gun.set_scoped(true)
@@ -291,6 +421,10 @@ func _fight(c: Vector2, leave: int) -> void:
 			gun.shoot()
 	gun.set_scoped(false)
 	p.set_crouch(false)
-	print("PLAY fight: %d left after %.0f s, %d rounds, health %.0f, fell %d times" % [rj.forces.alive("militia", "militia_outpost"),
+	for s in rj.forces.soldiers:
+		if is_instance_valid(s) and s.is_alive() and s.place == place and leave == 0:
+			print("PLAY still up: %s at %s of the middle, %.1f m above it, health %.0f" % [s.role, Vector2(s.global_position.x, s.global_position.z) - c,
+				s.global_position.y - rj.terrain.height(c.x, c.y), s.health])
+	print("PLAY fight: %d left after %.0f s, %d rounds, health %.0f, fell %d times" % [rj.forces.alive("militia", place),
 		t / 60.0, gun.shots - fired, p.stats.health, rj.mission.tries - lost])
-	failed = failed or rj.forces.alive("militia", "militia_outpost") > leave
+	failed = failed or rj.forces.alive("militia", place) > leave

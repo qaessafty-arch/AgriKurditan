@@ -50,6 +50,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F40 | Trees keep their places and species (F15) but get new shapes: branches and small leaves, a light mesh for the woods and a full one near the player | Owner, 2026-12-22: "the graphic is correct but not the environment"; full decision given |
 | F41 | Grass is photographed tufts on cards, not modelled blades; leaves come from a photographed tree. Shared materials changed on the whole Rojan map, new plants and branches only in the first slice (`RojanForest.in_slice`) | Owner's realism brief: one finished section before any expansion. Audit and next steps: `REALISM_AUDIT.md` |
 | F42 | The brief's three profiles are existing presets (ultra on Windows, medium and low on phones). No renderer change | Four presets stay (F27); `REALISM_AUDIT.md` section 2 |
+| F43 | Owner, 2026-12-23: "build the second and third missions, and all remaining parts". Choices made: both stories are made up, people named by role only; rewards are a field kit and a sling; co-op missions are the host's, kept in `user://rojan_coop_missions.json` as finished missions only, and a fall there is no failure | The lines wait for a reviewer (`docs/CULTURE_REVIEW.md`) |
 
 ## Questions for the owner
 

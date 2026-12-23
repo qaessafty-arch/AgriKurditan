@@ -23,7 +23,7 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 5                 # bump when any message changes
+const PROTOCOL := 6                 # bump when any message changes
 const COOP_SAVE := "user://afterbell_coop.json"
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
 const HIT_RANGE := 14.0             # how far a client may be from what it hits
@@ -993,3 +993,44 @@ func _request_gun_shot(target: int, gun: String, amount: float, point: Vector3) 
 		return
 	shots.append(now)
 	world.call(&"apply_gun_shot", id, target, gun, clampf(amount, 0.0, gun_cap(gun)), point)
+
+
+# --------------------------------------------------------------------------
+# Rojan's missions (the host keeps them)
+
+const MISSION_ASKS := ["start", "talk", "take"]
+const MISSION_ASKS_PER_SECOND := 4
+
+
+## Host: where the missions stand, to everyone.
+func send_mission(d: Dictionary) -> void:
+	_mission.rpc(d)
+
+
+@rpc("authority", "reliable")
+func _mission(d: Dictionary) -> void:
+	if world and world.has_method(&"on_mission"):
+		world.call(&"on_mission", d)
+
+
+## Client: this player has done what a mission waits for.
+func request_mission(kind: String, what: String) -> void:
+	_request_mission.rpc_id(1, kind, what)
+
+
+@rpc("any_peer", "reliable")
+func _request_mission(kind: String, what: String) -> void:
+	if not is_host() or world == null or not world.has_method(&"apply_mission"):
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if not peers.has(id) or not MISSION_ASKS.has(kind) or what.length() > 40:
+		return
+	var p: Dictionary = peers[id]
+	var now := Time.get_ticks_msec()
+	var asks: Array = p.get_or_add("mission_asks", [])
+	while not asks.is_empty() and now - int(asks[0]) > 1000:
+		asks.pop_front()
+	if asks.size() >= MISSION_ASKS_PER_SECOND:
+		return
+	asks.append(now)
+	world.call(&"apply_mission", id, kind, what)

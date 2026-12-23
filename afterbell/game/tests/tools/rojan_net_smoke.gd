@@ -14,12 +14,14 @@ func _ready() -> void:
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	var d := Driver.new()
 	d.role = str(args.get("role", "host"))
+	d.friends = args.has("friends")
 	d.name = "RojanNetSmokeDriver"
 	get_tree().root.add_child.call_deferred(d)
 
 
 class Driver extends Node:
 	var role := "host"
+	var friends := false          ## both Peshmerga: the missions together
 	var _fails := 0
 
 	func _ready() -> void:
@@ -28,8 +30,13 @@ class Driver extends Node:
 			_finish())
 		Campaign.save_path = "user://rojan_net_smoke_%s.json" % role
 		Net.profile.name = "Smoke " + role.capitalize()   # not stored
-		Net.profile.side = "peshmerga" if role == "host" else "militia"
-		if role == "host":
+		Net.profile.side = "peshmerga" if role == "host" or friends else "militia"
+		if friends:
+			if role == "host":
+				await _friend_host()
+			else:
+				await _friend_client()
+		elif role == "host":
 			await _host()
 		else:
 			await _client()
@@ -188,3 +195,64 @@ class Driver extends Node:
 		_check(Campaign.save_path == Net.COOP_SAVE, "co-op uses its own save")
 		Net.leave("")
 		_check(Campaign.save_path == "user://rojan_net_smoke_client.json", "leaving restores the story save path")
+
+	# --- the missions, two Peshmerga together ------------------------------
+
+	func _near(rj: Rojan, id: String) -> Vector3:
+		var at := rj.mission.where(id)
+		return rj.terrain.ground(at + Vector2(1.2, 0.0)) + Vector3.UP * 0.2
+
+	func _friend_host() -> void:
+		RojanMission.coop_path = "user://rojan_net_smoke_missions.json"
+		SafeFile.remove(RojanMission.coop_path)
+		_check(Net.host(PORT) == OK, "server opened")
+		Net.region_id = Net.ROJAN
+		SceneLoader.go(Rojan.SCENE_PATH)
+		_check(await _wait(func() -> bool: return _rojan() != null and _rojan().net != null, 60.0), "Rojan loaded")
+		var rj := _rojan()
+		if rj == null:
+			return
+		var m := rj.mission
+		_check(m.playing() and not m.mirror(), "the host keeps the missions")
+		_check(await _wait(func() -> bool: return m.quests.is_active(QuestsRojan.ROAD), 150.0), "the friend took the mission on, standing by the elder")
+		_check(await _wait(func() -> bool: return m.attacking(), 60.0), "the friend spoke with the commander")
+		for s in rj.forces.soldiers.duplicate():
+			if is_instance_valid(s) and s.place == "militia_outpost":
+				s.take_hit(Hit.make(999.0, Hit.Kind.LIGHT, rj.player, Vector3.FORWARD))
+		_check(await _wait(func() -> bool: return str(m.step().get("target")) == "elder", 20.0), "the outpost falls on the host")
+		_check(await _wait(func() -> bool: return m.quests.is_done(QuestsRojan.ROAD), 90.0), "the friend told the elder: done")
+		_check(is_equal_approx(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR), "the host wears the vest too")
+		await _wait(func() -> bool: return Net.peers.is_empty(), 60.0)
+		_check(int((SafeFile.read_json(RojanMission.coop_path, RojanMission.parse_coop, "smoke") as Dictionary).size()) == 1, "the co-op progress is kept")
+		SafeFile.remove(RojanMission.coop_path)
+		Net.leave("")
+
+	func _friend_client() -> void:
+		await get_tree().create_timer(6.0).timeout
+		_check(Net.join("127.0.0.1:%d" % PORT) == OK, "client socket opened")
+		_check(await _wait(func() -> bool: return _rojan() != null and _rojan().net != null, 90.0), "on the Rojan map")
+		var rj := _rojan()
+		if rj == null:
+			return
+		var m := rj.mission
+		_check(m.mirror() and m.playing(), "this side follows the host's missions")
+		await get_tree().create_timer(3.0).timeout
+		# asked for from the base, a kilometre off: refused
+		m.ask("start", QuestsRojan.ROAD)
+		await get_tree().create_timer(4.0).timeout
+		_check(not m.quests.is_started(QuestsRojan.ROAD), "asking from far away starts nothing")
+		rj.player.teleport_to(_near(rj, "elder"))
+		await get_tree().create_timer(2.0).timeout
+		m.ask("start", QuestsRojan.ROAD)
+		_check(await _wait(func() -> bool: return m.quests.is_active(QuestsRojan.ROAD), 30.0), "the host's word comes back: taken on")
+		rj.player.teleport_to(_near(rj, "commander"))
+		await get_tree().create_timer(2.0).timeout
+		m.ask("talk", "commander")
+		_check(await _wait(func() -> bool: return str(m.step().get("target")) == "elder", 60.0), "and the outpost has fallen")
+		_check(rj.hud.objective_label.text.contains("Tell the elder"), "our card says what is next")
+		rj.player.teleport_to(_near(rj, "elder"))
+		await get_tree().create_timer(2.0).timeout
+		m.ask("talk", "elder")
+		_check(await _wait(func() -> bool: return m.quests.is_done(QuestsRojan.ROAD), 30.0), "done here too")
+		_check(is_equal_approx(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR), "and the vest is worn")
+		Net.leave("")

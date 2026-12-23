@@ -17,6 +17,7 @@ var model: CharacterModel
 var animator: PlayerAnimator
 var _home_yaw := 0.0
 var _look: Node3D            ## who they are talking to
+var silent := false          ## has no word for this player
 var _path: Array = []        ## still to walk to
 var _yaw := INF              ## how to face there, INF: as at home
 var _clip := &"Idle"         ## and what to do
@@ -86,6 +87,18 @@ func go_home() -> void:
 		go([_home], INF, &"Idle")
 
 
+## Stands at `at` from now on, facing `yaw`.
+func stand(at: Vector3, yaw: float) -> void:
+	position = at
+	_home = at
+	_home_yaw = yaw
+
+
+## Whether whoever plays here might see them.
+func near_view() -> bool:
+	return is_inside_tree() and visible
+
+
 func arrived() -> bool:
 	return _path.is_empty()
 
@@ -121,6 +134,7 @@ func _process(delta: float) -> void:
 		_check = 0.5
 		var cam := get_viewport().get_camera_3d()
 		visible = cam != null and cam.global_position.distance_to(global_position) < NEAR
+	talk.enabled = _path.is_empty() and _yaw == INF and not silent
 	if not visible:
 		return
 	if _down > 0.0:
