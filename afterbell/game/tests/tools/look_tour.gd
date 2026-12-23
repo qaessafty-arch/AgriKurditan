@@ -5,7 +5,7 @@ extends Node
 ##   -- --out=/dir --quality=high [--only=village,interior]
 
 const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk", "night", "rain", "soldiers", "hero",
-	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle"]
+	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle", "ploughed", "greens", "wheat"]
 
 
 func _ready() -> void:
@@ -90,6 +90,15 @@ func _view(rj: Rojan, v: String) -> void:
 			cam.global_position = rj.terrain.ground(c + Vector2(20, 14)) + Vector3.UP * 3.0
 			cam.look_at(rj.terrain.ground(c) + Vector3.UP * 0.3)
 			rj.chunks.build_all_now(cam.global_position)
+		"ploughed", "greens", "wheat":
+			for n: Node in rj.settlements.find_children("Fields", "", true, false):
+				for f: Array in n.get_meta("fields"):
+					if f[2] == v:
+						var side := Vector2.from_angle(f[1]).orthogonal()
+						cam.global_position = rj.terrain.ground(f[0] + side * 9.0) + Vector3.UP * 1.7
+						cam.look_at(rj.terrain.ground(f[0] - side * 4.0))
+						rj.chunks.build_all_now(cam.global_position)
+						return
 		"face":
 			_people(rj, cam, 1, 0.75, 0.0)
 			cam.fov = 32.0

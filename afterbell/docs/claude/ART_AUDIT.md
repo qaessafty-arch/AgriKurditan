@@ -1,6 +1,7 @@
 # 3D art audit (first step of the 3D brief, 2026-12-23)
 
-No asset was changed. Pictures: `docs/quality/audit_art/`, fifteen fixed views,
+No asset was changed for the audit; the fields were improved right after it
+(`fields_after.jpg`), as already agreed. Pictures: `docs/quality/audit_art/`, fifteen fixed views,
 repeatable with `tools/look_tour.sh OUT --quality=high`. Judged by eye from
 those pictures and by counting the files. **NOT RUN:** Samsung S25 Ultra, any
 Windows PC. Nobody has reviewed the culture side yet.
@@ -24,7 +25,7 @@ pictures: people and houses hold it back most.
 | Terrain, mountains | A | Convincing at distance; some soft blotches at middle distance |
 | Meadow grass | A | Good near; pattern repeats from above |
 | Woods | B | Good trunks; leaf cards in hard clumps; steep wood floors nearly bare |
-| Fields | C | Ploughed and green fields are flat sheets; wheat is a striped carpet with a few stalks |
+| Fields | C, now B | Were flat sheets. Since the audit: photographed soil, furrows, real rows of plants near the player. Low preset still a sheet |
 | Horse | B | Good shape and motion; coat too smooth and glossy, no veins or hair direction |
 | Eagle | B | Good feathers; ruffled neck and legs look like separate cards |
 | Off-roader | B | Convincing form; paint too clean, no dirt, interior sparse |
@@ -45,7 +46,6 @@ transport vehicle, furnished rooms, birds in the sky, rifle animation set.
 |---|---|
 | Houses | Largest thing in most views and the plainest |
 | Clothes | On every person |
-| Fields | Flat at any distance |
 | `modular_electricity_poles` 200,610 triangles, `shrub_01` 156,012, `dead_tree_trunk` 101,802, `namaqualand_boulder_02` 97,964 | Source scans. The game draws baked lighter copies; the full files still fill the package |
 | `assets/rojan` 256 MB, structures 71 MB, props 48 MB | Imported size on disk, the package's biggest part |
 | `environment/towers` 73,472 triangles, 19 MB | Story mode |
@@ -72,7 +72,6 @@ left in the woods. Phones use medium (limit 300 and 0.5 M), not counted here.
 | Smooth clothes | Same patterns, with folds, seams and pockets baked from a detailed version | Simulated and baked with our own Blender scripts: free, one style, same skeleton |
 | Plain houses | Same plans and regions; bevelled edges, worn corners, stains, real window depth, lintels, roof edges | Extend `rojan_house.gd` and its materials |
 | Bare rooms | Few honest things: mattress seats, cushions, stove, shelves, vessels | Poly Haven where it exists, else made; each needs a source row |
-| Field sheets | Real furrows, soil clods, rows of plants | `rojan_fields.gd` |
 | Deer, hare | Better-made animals in one style with the horse | Our own scripts; no free realistic ones were found |
 | Extra vehicles | Pickup from the off-roader's own parts | `build_offroader.py` |
 
@@ -110,7 +109,7 @@ night before it is kept; no copy of the reference pictures.
 ## 7. Order of work
 
 1. People: clothes, skin, eyes, then a rifle animation set.
-2. Houses, then rooms, then fields and wood floors.
+2. Houses, then rooms, then wood floors.
 3. Horse coat, vehicle dirt, pickup, deer; sheep and goats.
 4. Night and lit windows, haze, final check.
 

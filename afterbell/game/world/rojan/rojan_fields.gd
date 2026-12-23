@@ -15,16 +15,25 @@ const CROPS := ["wheat", "greens", "wheat", "ploughed", "greens"]
 const LOOK := {
 	"wheat": [0.5, Color(0.27, 0.32, 0.12), Color(0.5, 0.44, 0.31)],
 	"greens": [0.24, Color(0.2, 0.26, 0.11), Color(0.3, 0.31, 0.15)],
-	"ploughed": [0.07, Color(0.32, 0.26, 0.19), Color(0.38, 0.31, 0.23)],
+	"ploughed": [0.16, Color(0.32, 0.26, 0.19), Color(0.38, 0.31, 0.23)],
 }
+const SOIL := preload("res://assets/rojan/textures/brown_mud_dry/brown_mud_dry_diff_1k.jpg")
 const CANOPY := """
 shader_type spatial;
 render_mode cull_back, diffuse_lambert, specular_disabled;
 uniform float ripe = 0.0;
 uniform float dormant = 0.0;
-varying vec4 ripe_col;
+uniform float stalks = 0.0;   // how far real plants reach; 0 where there are none
+uniform sampler2D soil : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+varying vec4 ripe_col;        // a: the crop's height
+varying float bare;           // 1 where the soil shows between real plants
 void vertex() {
 	ripe_col = CUSTOM0;
+	float away = distance((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
+	bare = stalks > 0.0 ? 1.0 - smoothstep(stalks * 0.55, stalks * 0.95, away) : 0.0;
+	// among the plants the sheet lies down and is the ground they stand in
+	VERTEX.y -= max(0.0, ripe_col.a - 0.16) * bare;
+	bare = max(bare, 1.0 - COLOR.a);
 }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -36,13 +45,27 @@ float vnoise(vec2 p) {
 void fragment() {
 	float far = smoothstep(25.0, 90.0, length(VERTEX));
 	// rows, broken up; far off their mean, so nothing shimmers
-	float row = 0.5 + 0.5 * cos(UV.y * 8.976 + (vnoise(UV * 1.4) - 0.5) * 2.2);
+	float row = 0.5 - 0.5 * cos(UV.y * 8.976 + (vnoise(UV * 1.4) - 0.5) * 2.2);
 	float grain = vnoise(UV * vec2(5.0, 9.0)) * 0.6 + vnoise(UV * 23.0) * 0.4;
 	float k = mix((0.62 + 0.38 * row) * (0.35 + 0.95 * grain), 0.62, far);
 	k *= 0.75 + 0.5 * vnoise(UV / 4.5);   // thicker and thinner growth
 	vec3 c = mix(COLOR.rgb, ripe_col.rgb, ripe);
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));
-	ALBEDO = mix(c, vec3(lum) * vec3(0.95, 0.85, 0.72), dormant * 0.7) * k;
+	vec3 crop = mix(c, vec3(lum) * vec3(0.95, 0.85, 0.72), dormant * 0.7) * k;
+	// turned earth: a photographed soil, dark and damp in the furrows
+	vec3 earth = texture(soil, UV * 0.42).rgb * mix(0.55, 1.05, mix(row, 0.55, far));
+	earth = mix(vec3(dot(earth, vec3(0.3, 0.59, 0.11))), earth, 0.62) * vec3(0.66, 0.6, 0.57);
+	earth *= 0.8 + 0.4 * vnoise(UV / 3.0);
+	ALBEDO = mix(crop, earth, bare);
+	// ridges and clods, lit as if they stood up; none far off
+	float h = (row * 0.09 + vnoise(UV * 7.0) * 0.05 + vnoise(UV * 19.0) * 0.02) * (1.0 - far);
+	vec3 px = dFdx(VERTEX);
+	vec3 py = dFdy(VERTEX);
+	vec3 r1 = cross(py, NORMAL);
+	vec3 r2 = cross(NORMAL, px);
+	float det = dot(px, r1);
+	vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+	NORMAL = normalize(abs(det) * NORMAL - grad);
 	ROUGHNESS = 0.95;
 }
 """
@@ -143,6 +166,7 @@ func grow() -> Node3D:
 	mi.name = "Canopy"
 	mi.mesh = st.commit()
 	mi.material_override = canopy_material()
+	canopy_material().set_shader_parameter("stalks", STALKS if Settings.quality_at_least("medium") else 0.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 1100.0
 	node.add_child(mi)
@@ -198,11 +222,14 @@ func _canopy_of(st: SurfaceTool, c: Vector2, a: float, crop: String) -> void:
 			var h := -0.15 if rim else float(look[0]) * _rng.randf_range(0.86, 1.1)
 			at[Vector2i(i, j)] = [Vector3(p.x - v.at.x, _height(p) + h, p.y - v.at.y), u]
 	var ripe := (look[2] as Color).srgb_to_linear()
+	ripe.a = float(look[0])
+	var green := (look[1] as Color).srgb_to_linear()
+	green.a = 0.0 if crop == "ploughed" else 1.0
 	for i in range(-1, nx + 1):
 		for j in range(-1, ny + 1):
 			var q := [at[Vector2i(i, j)], at[Vector2i(i + 1, j)], at[Vector2i(i + 1, j + 1)], at[Vector2i(i, j + 1)]]
 			for k: int in [0, 1, 2, 0, 2, 3]:
-				st.set_color((look[1] as Color).srgb_to_linear())
+				st.set_color(green)
 				st.set_custom(0, ripe)
 				st.set_uv(q[k][1])
 				st.add_vertex(q[k][0])
@@ -257,6 +284,7 @@ static func canopy_material() -> ShaderMaterial:
 		_canopy = ShaderMaterial.new()
 		_canopy.shader = Shader.new()
 		_canopy.shader.code = CANOPY
+		_canopy.set_shader_parameter("soil", SOIL)
 	return _canopy
 
 
