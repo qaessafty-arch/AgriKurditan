@@ -7,12 +7,14 @@ nothing was played by a person.
 
 ## Realism slice: wood, meadow, ground (2026-12-23)
 
-1. Automated tests: `tools/run_tests_parallel.sh 4`, **749 tests, 0 failed**.
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **750 tests, 0 failed**.
    New: four in `test_zz_rojan_grass.gd` (tufts stand on the ground; the floor
    and the branches stay in the slice and off the paths), one in
    `test_zz_rojan_textures.gd` (every model's texture compressed).
-2. Two-process smokes: `fails=0` on both sides. Playthrough: both walks arrive.
-   Run on the final code.
+2. Two-process smokes. The Rojan one failed now and then: a real bug, a player
+   falling through the ground after a long jump (B20). Mended, with a test;
+   then 12 of 12 runs `fails=0`. Story smoke `fails=0`. Playthrough: every walk
+   arrives.
 3. Rocks, shrubs and stumps are where they were: counts and collision shapes
    compared with the version before at three places, identical. A first try had
    moved boulders across the map; seen in a picture, mended.

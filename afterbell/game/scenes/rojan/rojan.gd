@@ -385,6 +385,7 @@ func _process(delta: float) -> void:
 	# the streamers follow whatever the player moves in
 	var mover: Node3D = player.vehicle if player.vehicle else player
 	chunks.focus = _shot_camera if _shot_camera else mover
+	chunks.held = null if player.vehicle else player
 	scatter.focus = chunks.focus
 	grass.focus = chunks.focus
 	trees.focus = chunks.focus

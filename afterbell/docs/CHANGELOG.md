@@ -32,6 +32,8 @@ are not merged yet.
   - The wood by the Old Village has a floor: ferns, shade plants, seedlings,
     fallen leaves and branches. Other woods wait for the owner's word.
   - Slopes are grey limestone broken by turf, not striped orange.
+  - Fixed: after a long jump across Rojan a player could fall through the
+    ground (B20).
   - Fixed: five guns' textures were not compressed for the graphics card.
   - Bare winter trees no longer have specks floating round them.
   - `tools/env_benchmark.sh`: the same six views, pictures and costs.
