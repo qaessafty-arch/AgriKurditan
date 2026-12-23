@@ -59,7 +59,7 @@ chapter scenes. NPC dialogue, gathering and loot are per player.
 
 The host can take the session to the Rojan map (**Enter Rojan**). Two
 Peshmerga players share its three missions; the host decides every step
-(protocol 7: older builds cannot join). Each
+(protocol 8: older builds cannot join). Each
 player picks a side in the co-op menu (Peshmerga or Varn Militia).
 
 | Thing | Who decides | How it travels |
@@ -70,6 +70,11 @@ player picks a side in the co-op menu (Peshmerga or Varn Militia).
 | PvP damage | host routes it | to itself, or `send_damage` to the player hit |
 | Side | each player | in the profile; sent at join and in the roster |
 | Animals, the car, the hunt | each player for themself | not sent |
+
+Protocol 8. A client's grenade is a request: the host checks how often, how
+many and from where, then flies it and owns the damage. Lying down travels as a
+pose word. A ride stays standing for friends when its rider gets off; if the
+owner whistles it away, friends see it at the old place until it is ridden again.
 
 Proof: `tools/rojan_net_smoke.sh` (a Peshmerga host and a Varn client
 over ENet on localhost): joining onto the map, puppets, snipers on the
@@ -88,7 +93,7 @@ rifle's reach refused.
   Rojan rounds by a line-of-fire check and a magazine count (`ShotGuard`, TD2).
 * Names are sanitised on receipt as well as on send. Rosters are rebuilt by
   the host.
-* Protocol version (`Net.PROTOCOL`, now 5) is checked on join; a mismatch is
+* Protocol version (`Net.PROTOCOL`, now 8) is checked on join; a mismatch is
   rejected with a message. The host can kick players (`Net.kick`).
 * No accounts, passwords or tokens exist, so none are stored.
 

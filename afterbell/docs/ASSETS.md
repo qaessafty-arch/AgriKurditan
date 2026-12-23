@@ -31,6 +31,8 @@ text is stored next to the files.
 | Rojan's off-road vehicle (F47) | Made for this game by `tools/assets/build_offroader.py`; our own design, no make copied, no badge, no textures | Original | `assets/vehicles/offroader` (+ `SOURCE.txt`), 51k triangles with its wheels |
 | Rojan's rides: hooves, the horse's breath, snort and neigh, a whistle, saddle leather, the vehicle's engine, tyres, brakes and knocks, the eagle's wings and cry (F47) | Synthesised by `tools/audiogen/build_rides.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/hoof_*.wav`, `horse_*.wav`, `whistle.wav`, `saddle_creak.wav`, `engine_*.wav`, `tyres_loop.wav`, `gear_clunk.wav`, `brake_squeal.wav`, `car_*.wav`, `wing_flap.wav`, `eagle_cry.wav` |
 | Rojan's horse, its saddle, bridle and hair (F47) | Made for this game by `tools/assets/build_horse.py`; the head follows Poly Haven's *Horse Head* scan by Tina, the body, tack, hair, skeleton and textures are our own | CC0 1.0 (source) | `assets/mounts/horse` (+ `SOURCE.txt`), 24.6k triangles, 2K textures |
+| Grey, black and chestnut horse coats | Recoloured from our bay by `tools/assets/build_horse_coats.py` | Original | `assets/mounts/horse` |
+| Grenade (shape in code, three sounds) | Made for this game | Original | `world/rojan/grenade.gd`, `assets/audio/grenade_*.wav` |
 | Rojan impacts, a round passing close, wind in leaves | Synthesised by `tools/audiogen/build_impacts.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/impact_soil.wav`, `impact_stone.wav`, `impact_wood.wav`, `impact_body.wav`, `shot_crack.wav`, `amb_leaves.wav` |
 | Architecture, portal, shards, sky, VFX, shaders | Written for this project | Original | code |
 

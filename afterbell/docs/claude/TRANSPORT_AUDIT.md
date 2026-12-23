@@ -42,8 +42,9 @@ Frame rate on a phone or PC: NOT RUN.
 
 - No fighting from the saddle, no passengers, no fuel.
 - The off-roader does not go through fords deeper than 0.85 m: it stalls.
-- The driver's hands rest near the wheel and do not follow it round.
-- Friends do not see a horse, eagle or vehicle that nobody is riding.
+- Friends see a ride where its owner left it (2026-12-23), but one the owner
+  whistles away still shows at its old place until it is ridden again.
+- One vehicle type only; no suitable free model of a pickup or transport found.
 
 ## Not claimed
 

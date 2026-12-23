@@ -5,6 +5,18 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Grenades, lying down, rides, villagers, fields (2026-12-23)
+
+1. Automated tests, final code: `tools/run_tests_parallel.sh 4`, **836 tests,
+   0 failed**.
+2. Two-process smokes: Rojan and story `fails=0`.
+3. Playthrough: every route reached, all three missions done; horse, eagle and
+   off-roader ridden by scripted touches.
+4. Visual check: container pictures, high and low presets, software Vulkan, by
+   Claude.
+5. Phone and Windows PC: NOT RUN. Nobody has played it. 21 new villager lines:
+   NOT REVIEWED.
+
 ## Horse, off-roader and giant eagle (2026-12-23)
 
 1. Automated tests, final code: `tools/run_tests_parallel.sh 4`, **818 tests,

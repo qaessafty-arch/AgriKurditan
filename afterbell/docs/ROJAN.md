@@ -164,8 +164,12 @@ played it yet.
 
 Not in this stage:
 - Soldiers do not pick new cover; they hold their post or walk.
-- No grenades and no vehicles for the militia.
+- No vehicles for the militia. They do throw grenades (F48).
 - Soldier and rifle sounds reuse the story mode's gunshot.
+
+**Added 2026-12-23 (F48).** Grenade: T, left trigger, or its touch button.
+Lie down: hold crouch; press it again to rise. Reload: R; on touch it reloads
+by itself. Aiming while moving sideways steps sideways.
 
 ## Animals and hunting (Stage 3, built)
 

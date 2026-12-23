@@ -25,6 +25,17 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **Grenades, lying down and sidestepping in Rojan.** Three
+  grenades (T, left trigger, or the touch button), one back every 40 s; the
+  militia throw too and work in pairs round your side. Hold crouch to lie
+  down. The legs step sideways properly while you aim.
+- 2026-12-23: **Rides.** The driver's hands hold the wheel. A grey, a black and
+  a chestnut horse wait in three villages. A friend's ride stays where they
+  left it.
+- 2026-12-23: **Villagers talk.** Anyone in a village can be spoken to. Where you
+  are a friend they warn of militia and now and then fill your grenade bag.
+- 2026-12-23: **Fields** of real soil with furrows and standing plants (medium
+  preset and up).
 - 2026-12-23: **The eagle flies on a phone.** The FLY button did nothing on
   touch (a held button sends no press); it takes off now, one press climbs to
   20 m by itself, and with a wall close ahead it leaves straight up.
