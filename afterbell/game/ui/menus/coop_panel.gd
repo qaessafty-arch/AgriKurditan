@@ -20,7 +20,7 @@ var _sides: Array[UIButton] = []
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
@@ -29,15 +29,8 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 12)
 	scroll.add_child(box)
 
-	var header := HBoxContainer.new()
+	var header := PanelHeader.new("Online Co-op", _on_back)
 	box.add_child(header)
-	var title := UITheme.label("Online Co-op", UITheme.FONT_TITLE, UITheme.MUSTARD)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	var back := UIButton.new("Back")
-	back.custom_minimum_size = Vector2(150, 64)
-	back.pressed.connect(_on_back)
-	header.add_child(back)
 
 	var note := UITheme.label("Two to four players. Co-op uses its own character and save; your story save is untouched.",
 		UITheme.FONT_SMALL, UITheme.MUTED)
@@ -100,7 +93,7 @@ func _ready() -> void:
 	_start_rojan.visible = false
 	_start_rojan.pressed.connect(_enter_rojan)
 	host_row.add_child(_start_rojan)
-	_host_info = UITheme.label("", UITheme.FONT_BODY, UITheme.CREAM)
+	_host_info = UITheme.label("", UITheme.FONT_BODY, UITheme.TEXT)
 	_host_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_host_info.visible = false
 	box.add_child(_host_info)
@@ -124,7 +117,7 @@ func _ready() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_status)
 	var help := UITheme.label("Same Wi-Fi: works as is. Over the internet: the host forwards UDP port %d on their router, or both join the same VPN (for example Tailscale or ZeroTier). There is no matchmaking server." % Net.PORT,
-		UITheme.FONT_SMALL, Color(UITheme.CREAM, 0.55))
+		UITheme.FONT_SMALL, Color(UITheme.TEXT, 0.55))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(help)
 

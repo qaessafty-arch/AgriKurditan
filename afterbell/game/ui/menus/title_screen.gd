@@ -15,6 +15,7 @@ const CREDITS := [
 	["Story", "Twelve chapters from Wexmoor Academy through ten mythological worlds to the First Gate: Wren Halloway, Professor Odile Marsh, Teo, and the Curator who froze the old stories in 1807."],
 	["Hero (CC BY 4.0)", "\"The Winged Huntress\" by Marcus Rain Skoog (mistrain), from an original concept by Colombe Fretel. From Sketchfab, licensed under Creative Commons Attribution 4.0; re-rigged to the humanoid skeleton, rifle and knife removed, the game's sword in hand."],
 	["Rojan villager (CC BY 4.0)", "\"Kurdish Man\" by AlaPasta. From Sketchfab, licensed under Creative Commons Attribution 4.0; scaled, simplified, given a simple skeleton, one patch on the chest painted over."],
+	["Fonts", "Barlow, by The Barlow Project Authors, and Vazirmatn, by The Vazirmatn Project Authors. SIL Open Font License 1.1."],
 	["Characters and animation", "Quaternius: Universal Base Characters, Universal Animation Library, Modular Character Outfits. CC0 1.0."],
 	["Environment", "Quaternius: Stylized Nature MegaKit. ambientCG: brick, stone, wood, plaster and ground materials. CC0 1.0."],
 	["Wildlife", "Quaternius: Ultimate Animated Animals, Animal Pack Vol.2 (wolf, eagle, piranha). CC0 1.0."],
@@ -92,7 +93,7 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 10)
 	_side.add_child(column)
 	_column = column
-	var wordmark := UITheme.label("null-mythology", UITheme.FONT_TITLE * 2, UITheme.CREAM)
+	var wordmark := UITheme.label("null-mythology", UITheme.FONT_TITLE * 2, UITheme.TEXT)
 	wordmark.add_theme_font_override("font", _tracked_font(2))
 	column.add_child(wordmark)
 	_wordmark = wordmark
@@ -314,7 +315,7 @@ func _spacer(h: int) -> Control:
 
 func _build_credits() -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.offset_left = 60
 	panel.offset_right = -60
@@ -324,15 +325,8 @@ func _build_credits() -> PanelContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	panel.add_child(box)
-	var header := HBoxContainer.new()
+	var header := PanelHeader.new("Credits", _show_menu)
 	box.add_child(header)
-	var title := UITheme.label("Credits", UITheme.FONT_TITLE, UITheme.MUSTARD)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	var back := UIButton.new("Back")
-	back.custom_minimum_size = Vector2(150, 64)
-	back.pressed.connect(_show_menu)
-	header.add_child(back)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -344,7 +338,7 @@ func _build_credits() -> PanelContainer:
 	for entry: Array in CREDITS:
 		var head := UITheme.heading(str(entry[0]))
 		list.add_child(head)
-		var body := UITheme.label(str(entry[1]), UITheme.FONT_BODY, UITheme.CREAM)
+		var body := UITheme.label(str(entry[1]), UITheme.FONT_BODY, UITheme.TEXT)
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		list.add_child(body)

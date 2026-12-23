@@ -25,6 +25,11 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **New interface look and fixes.** Charcoal, white and one blue; a
+  font of its own. On Rojan: a card with the gun's name, shape, rounds and
+  grenades; a reload button on touch; Blink and Pulse off the touch screen
+  unless turned on in Settings; the camera shake setting works; nothing
+  overlaps on PC.
 - 2026-12-23: **Grenades, lying down and sidestepping in Rojan.** Three
   grenades (T, left trigger, or the touch button), one back every 40 s; the
   militia throw too and work in pairs round your side. Hold crouch to lie

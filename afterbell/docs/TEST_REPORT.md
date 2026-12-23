@@ -5,6 +5,13 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Interface faults and new look (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **845 tests, 0 failed**.
+2. Visual check: every menu and Rojan screen in container pictures, phone
+   sideways and upright, and PC (`docs/quality/audit_ui/*_after.jpg`), by Claude.
+3. Two-process smokes: NOT RUN for this change. Phone and Windows PC: NOT RUN.
+
 ## Grenades, lying down, rides, villagers, fields (2026-12-23)
 
 1. Automated tests, final code: `tools/run_tests_parallel.sh 4`, **836 tests,

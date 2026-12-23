@@ -136,6 +136,7 @@ func _loadout() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var p := LoadoutPanel.new()
+	p.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 30)
 	layer.add_child(p)
 	await _wait(5)

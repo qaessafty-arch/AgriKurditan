@@ -27,6 +27,7 @@ const ROWS := [
 	["ui/button_scale", "Button size", "slider"],
 	["ui/left_handed", "Left-handed layout", "toggle"],
 	["ui/hud_opacity", "Button opacity", "slider"],
+	["ui/rojan_powers", "Blink and Pulse buttons on Rojan", "toggle"],
 	["controls/joystick_mode", "Joystick", "choice", ["floating", "fixed"]],
 	["controls/joystick_deadzone", "Stick dead zone", "slider"],
 	["controls/haptics", "Vibration", "toggle"],
@@ -75,19 +76,12 @@ static func format_value(key: String, v: float) -> String:
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 14)
 	add_child(outer)
-	var header := HBoxContainer.new()
+	var header := PanelHeader.new("Settings", func(): closed.emit())
 	outer.add_child(header)
-	var title := UITheme.label("Settings", UITheme.FONT_TITLE, UITheme.MUSTARD)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	var back := UIButton.new("Back")
-	back.custom_minimum_size = Vector2(150, 64)
-	back.pressed.connect(func(): closed.emit())
-	header.add_child(back)
 
 	# Tabs scroll sideways if the screen is too narrow (portrait phones).
 	var tab_scroll := ScrollContainer.new()

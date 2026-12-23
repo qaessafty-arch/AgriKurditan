@@ -89,16 +89,6 @@ func _line(a: Vector2, b: Vector2, c: Color, w: float) -> void:
 	_view.draw_line(a, b, c, w, true)
 
 
-## The gun's name and rounds, bottom right.
-func _draw_rounds(g: Firearm, unit: float) -> void:
-	var font := _view.get_theme_default_font()
-	var text := ("Grenades %d      " % grenades.left if grenades else "") + "%s   %s / %d" % [str(g.def().name), "-" if g.reloading > 0.0 else str(g.ammo), g.magazine()]
-	var px := roundi(19.0 * unit)
-	var at := _view.size - Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 26.0 * unit, 24.0 * unit)
-	_view.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(5.0 * unit), EDGE)
-	_view.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, INK)
-
-
 ## A live grenade near by: which way it lies, and how far.
 func _warn(c: Vector2, unit: float) -> void:
 	var font := _view.get_theme_default_font()
@@ -127,8 +117,6 @@ func _draw_view() -> void:
 	var c := _view.size * 0.5
 	var unit := maxf(1.0, _view.size.y / 720.0)
 	var gun := player.firearm
-	if player.vehicle == null and not Settings.touch_controls_visible():
-		_draw_rounds(gun.gun, unit)   # on touch the fire button counts them
 	if not gun.scoped and gun.can_shoot() and player.vehicle == null:
 		var ink := Color(INK, 0.35) if gun.gun.reloading > 0.0 else INK
 		for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:

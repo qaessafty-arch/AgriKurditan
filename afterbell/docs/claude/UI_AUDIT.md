@@ -47,6 +47,12 @@ results screens, two players connected.
 | 20 | Low | The engine's fallback font only; no font of the game's own. No Arabic-script letters checked for Sorani | `ui_theme.gd` |
 | 21 | Low | The Titans tab lists five titans "Not in this build yet" | `loadout_panel.gd` |
 
+**Done 2026-12-23 (owner approved the look, the hidden powers and the font):**
+2, 3, 4, 5, 6 (Blink and Pulse away, Settings > Controls brings them back), 10,
+11, 12, 16, 17 (panels; the maps keep their land colours), 20. Pictures after:
+`phone_after`, `upright_after`, `pc_after`, `menus_after` .jpg. 18 in part:
+places moved to `hud_places.gd`. Open: 1, 7, 8, 9, 13, 14, 15, 19, 21.
+
 ## Proposed look
 
 Obsidian and charcoal grounds, white and neutral-grey type, one electric blue

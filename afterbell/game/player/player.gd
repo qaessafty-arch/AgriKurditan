@@ -507,6 +507,9 @@ func _unhandled_input(event: InputEvent) -> void:
 ## the right trigger fires and BACK works the ultimate it displaced. True
 ## when the event was used up.
 func _gun_input(event: InputEvent) -> bool:
+	if event.is_action_pressed(InputActions.RELOAD):
+		firearm.reload()
+		return true
 	if event.is_action_pressed(InputActions.POWER2):
 		firearm.throw_asked.emit()   # there a grenade, not a second power
 		return true
@@ -522,9 +525,6 @@ func _gun_input(event: InputEvent) -> bool:
 			return true
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
 		match (event as InputEventKey).physical_keycode:
-			KEY_R:
-				firearm.reload()
-				return true
 			KEY_F:
 				use_power("a")
 				return true

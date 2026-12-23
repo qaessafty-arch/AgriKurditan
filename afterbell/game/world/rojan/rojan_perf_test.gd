@@ -56,7 +56,7 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	add_child(root)
-	_label = UITheme.label("", UITheme.FONT_SMALL, UITheme.CREAM)
+	_label = UITheme.label("", UITheme.FONT_SMALL, UITheme.TEXT)
 	_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 12)
 	_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -170,7 +170,7 @@ func _show() -> void:
 	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(centre)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	centre.add_child(panel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 12)
@@ -180,7 +180,7 @@ func _show() -> void:
 	scroll.custom_minimum_size = Vector2(minf(900.0, view.x - 80.0), minf(560.0, view.y - 160.0))
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
-	var body := UITheme.label(report, UITheme.FONT_SMALL, UITheme.CREAM)
+	var body := UITheme.label(report, UITheme.FONT_SMALL, UITheme.TEXT)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)

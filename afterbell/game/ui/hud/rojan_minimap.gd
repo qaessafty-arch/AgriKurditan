@@ -95,14 +95,14 @@ func _draw() -> void:
 			# off the map: a small mark on the rim, pointing at it
 			var dir := dv.normalized()
 			marks.disc(c + dir * (r - 5.0), 3.0, col)
-	marks.ring(c, r, 2.0, Color(UITheme.CREAM, 0.55)).flush(self)
+	marks.ring(c, r, 2.0, Color(UITheme.TEXT, 0.55)).flush(self)
 	_draw_marker(c, r)
 	# the player
 	var f := player_facing.normalized() if player_facing.length() > 0.01 else Vector2(0, -1)
-	draw_colored_polygon(PackedVector2Array([c + f * 8.0, c + f.rotated(2.5) * 6.0, c + f.rotated(-2.5) * 6.0]), UITheme.CREAM)
+	draw_colored_polygon(PackedVector2Array([c + f * 8.0, c + f.rotated(2.5) * 6.0, c + f.rotated(-2.5) * 6.0]), UITheme.TEXT)
 	var fs := 13
 	draw_string_outline(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.8))
-	draw_string(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.CREAM)
+	draw_string(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.TEXT)
 
 
 ## The mission's mark: a cream diamond at the place, or on the rim pointing
@@ -112,7 +112,7 @@ func _draw_marker(c: Vector2, r: float) -> void:
 		return
 	var dv := to_map(marker) - c
 	var at := c + dv if dv.length() <= r - 9.0 else c + dv.normalized() * (r - 9.0)
-	for d: Array in [[9.0, UITheme.SURFACE], [6.0, UITheme.MUSTARD]]:
+	for d: Array in [[9.0, UITheme.SURFACE], [6.0, UITheme.ACCENT]]:
 		var k: float = d[0]
 		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -k), at + Vector2(k, 0), at + Vector2(0, k), at + Vector2(-k, 0)]), d[1])
 

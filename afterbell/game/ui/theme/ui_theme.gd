@@ -3,44 +3,57 @@ class_name UITheme
 ## size and colours stay consistent everywhere and follow the text-size
 ## setting.
 
-## Look 4: one family of warm charcoals for every surface, darkest at the
-## back: SHADE (dims the game, HUD plates), PANEL and SURFACE (panels over
-## the game, full menus), PANEL_LIGHT (controls on them).
-const INK := Color("211f1c")
-const SHADE := Color("0d0c0b")
-const PANEL := Color("181715d1")
-const SURFACE := Color("181715f7")
-const PANEL_LIGHT := Color("2e2b27f0")
-const PANEL_HOVER := Color("3b3731f5")
-const PANEL_PRESSED := Color("211f1cfa")
-const CREAM := Color("f0e4c8")
-const MUSTARD := Color("e0b35a")
-const CYAN := Color("6fd6ff")
-const ENERGY := Color("58c8ff")
-const TEAL := Color("2f7f7a")
-const RED := Color("c4463c")
-const HEALTH := Color("d45a4a")
-const STAMINA := Color("e2b54a")
-const MUTED := Color(0.94, 0.89, 0.78, 0.6)
+## Look 5 (owner, 2026-12-23): obsidian and charcoal grounds, white and
+## neutral-grey type, one electric blue for what is chosen or yours. Red is
+## danger, amber is a warning, and nothing else is coloured. Solid surfaces
+## with one-pixel edges; no glow, glass or gradient. SHADE is the darkest
+## (dims the game, HUD plates), then PANEL and SURFACE, then PANEL_LIGHT
+## (controls on them).
+const INK := Color("101215")
+const SHADE := Color("08090b")
+const PANEL := Color("14161ae0")
+const SURFACE := Color("14161afa")
+const PANEL_LIGHT := Color("23262cf5")
+const PANEL_HOVER := Color("2e3239f8")
+## A chosen or pressed control: charcoal with a little of the blue in it.
+const PANEL_PRESSED := Color("1b2c47fa")
+const FIELD := Color("0d0f12fa")
+const EDGE := Color(1, 1, 1, 0.1)
+const TEXT := Color("f2f4f6")
+const ACCENT := Color("5a9cff")
+## The same blue for a filled control, dark enough for white words on it.
+const ACCENT_DEEP := Color("1f5fc4")
+const INFO := Color("a9c8f5")
+const WARN := Color("eda640")
+const RED := Color("e5574b")
+const HEALTH := Color("eceff2")
+const STAMINA := Color("98a2b0")
+const ENERGY := Color("5a9cff")
+const MUTED := Color("b4bac4")
 ## Small headings over a group of rows.
-const HEADING := Color("b9ab8e")
-## HUD round buttons (Stage 2): one flat dark body for every button and a
-## single filled colour for the one primary action. No per-button colours.
-const BUTTON := Color("181715")
-const PRIMARY := Color("a5523b")
+const HEADING := Color("9aa1ac")
+## HUD round buttons: one flat dark body for every button and a single
+## filled colour for the one primary action. No per-button colours.
+const BUTTON := Color("101215")
+const PRIMARY := ACCENT_DEEP
 
 const FONT_BODY := 22
 const FONT_SMALL := 18
 const FONT_TITLE := 34
-const RADIUS := 14
+## Corners: 8 for a panel or a plate, 4 for a control on it.
+const RADIUS := 8
+const RADIUS_SMALL := 4
+## Barlow, and Vazirmatn for Arabic script (Sorani); see assets/ui/fonts.
+## The body weight is the project's default font (project.godot, gui/theme).
+const STRONG: Font = preload("res://ui/theme/font_strong.tres")
 
 
-static func panel_box(color: Color = PANEL, radius: int = RADIUS, border: Color = Color(1, 1, 1, 0.08)) -> StyleBoxFlat:
+static func panel_box(color: Color = PANEL, radius: int = RADIUS, border: Color = EDGE) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = color
 	sb.set_corner_radius_all(radius)
 	sb.border_color = border
-	sb.set_border_width_all(2)
+	sb.set_border_width_all(1)
 	if Settings.get_value("ui/high_contrast"):
 		# Opaque panels with a clear edge, for readability.
 		sb.bg_color = Color(color.r, color.g, color.b, maxf(color.a, 0.97))
@@ -53,40 +66,60 @@ static func panel_box(color: Color = PANEL, radius: int = RADIUS, border: Color 
 	return sb
 
 
+## The dark plate behind words and values over the game.
+static func plate(alpha := 0.66) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(SHADE, 0.92 if Settings.get_value("ui/high_contrast") else alpha)
+	sb.border_color = EDGE
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(RADIUS)
+	return sb
+
+
 static func build(text_scale: float = 1.0) -> Theme:
 	var t := Theme.new()
 	t.default_font_size = int(FONT_BODY * text_scale)
-	t.set_color("font_color", "Label", Color.WHITE if Settings.get_value("ui/high_contrast") else CREAM)
+	t.set_color("font_color", "Label", Color.WHITE if Settings.get_value("ui/high_contrast") else TEXT)
 	t.set_color("font_outline_color", "Label", INK)
 	t.set_constant("outline_size", "Label", 0)
+	t.set_constant("line_spacing", "Label", -2)   # the Arabic letters already make a line tall
 	t.set_stylebox("panel", "PanelContainer", panel_box())
 	t.set_stylebox("panel", "Panel", panel_box())
 
-	var normal := panel_box(PANEL_LIGHT, 12)
-	normal.content_margin_top = 14
-	normal.content_margin_bottom = 14
+	var normal := panel_box(PANEL_LIGHT, RADIUS_SMALL)
+	normal.content_margin_top = 9
+	normal.content_margin_bottom = 9
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = PANEL_HOVER
-	hover.border_color = MUSTARD
-	# Pressed and selected: a gold edge, not a colour fill, to keep one
-	# restrained accent across every screen.
+	hover.border_color = Color(1, 1, 1, 0.3)
+	# Chosen: blue ground and a blue foot. Focused (keyboard, gamepad): a
+	# white ring round the control. The two never look alike.
 	var pressed := normal.duplicate() as StyleBoxFlat
 	pressed.bg_color = PANEL_PRESSED
-	pressed.border_color = MUSTARD
-	var focus := normal.duplicate() as StyleBoxFlat
-	focus.border_color = MUSTARD
-	focus.set_border_width_all(3)
+	pressed.border_color = ACCENT
+	pressed.border_width_left = 0
+	pressed.border_width_right = 0
+	pressed.border_width_top = 0
+	pressed.border_width_bottom = 3
+	var focus := StyleBoxFlat.new()
 	focus.draw_center = false
+	focus.border_color = TEXT
+	focus.set_border_width_all(2)
+	focus.set_corner_radius_all(RADIUS_SMALL)
+	var off := normal.duplicate() as StyleBoxFlat
+	off.bg_color = Color(PANEL_LIGHT, 0.45)
 	for type in ["Button", "OptionButton", "CheckButton"]:
 		t.set_stylebox("normal", type, normal)
 		t.set_stylebox("hover", type, hover)
 		t.set_stylebox("pressed", type, pressed)
 		t.set_stylebox("focus", type, focus)
-		t.set_stylebox("disabled", type, normal)
-		t.set_color("font_color", type, CREAM)
+		t.set_stylebox("disabled", type, off)
+		t.set_stylebox("hover_pressed", type, pressed)
+		t.set_font("font", type, STRONG)
+		t.set_color("font_color", type, TEXT)
 		t.set_color("font_hover_color", type, Color.WHITE)
-		t.set_color("font_pressed_color", type, MUSTARD)
-		t.set_color("font_hover_pressed_color", type, MUSTARD)
+		t.set_color("font_pressed_color", type, Color.WHITE)
+		t.set_color("font_hover_pressed_color", type, Color.WHITE)
 		t.set_color("font_focus_color", type, Color.WHITE)
 		t.set_font_size("font_size", type, int(FONT_BODY * text_scale))
 
@@ -96,7 +129,7 @@ static func build(text_scale: float = 1.0) -> Theme:
 		t.set_stylebox(st, "CheckButton", bare)
 	var ring := StyleBoxFlat.new()
 	ring.draw_center = false
-	ring.border_color = MUSTARD
+	ring.border_color = TEXT
 	ring.set_border_width_all(2)
 	ring.set_corner_radius_all(20)
 	t.set_stylebox("focus", "CheckButton", ring)
@@ -105,12 +138,27 @@ static func build(text_scale: float = 1.0) -> Theme:
 	t.set_icon("checked_disabled", "CheckButton", _switch(true, 0.4))
 	t.set_icon("unchecked_disabled", "CheckButton", _switch(false, 0.4))
 
-	var field := panel_box(PANEL_PRESSED, 12)
+	var field := panel_box(FIELD, RADIUS_SMALL)
 	t.set_stylebox("normal", "LineEdit", field)
 	t.set_stylebox("read_only", "LineEdit", field)
 	t.set_stylebox("focus", "LineEdit", focus)
-	t.set_color("font_color", "LineEdit", CREAM)
-	t.set_color("caret_color", "LineEdit", MUSTARD)
+	t.set_color("font_color", "LineEdit", TEXT)
+	t.set_color("caret_color", "LineEdit", ACCENT)
+
+	# the tab row of a TabContainer, the same as a row of chosen buttons
+	for st: Array in [["tab_unselected", normal], ["tab_hovered", hover], ["tab_selected", pressed], ["tab_focus", focus], ["tab_disabled", off]]:
+		t.set_stylebox(st[0], "TabContainer", st[1])
+	t.set_stylebox("panel", "TabContainer", StyleBoxEmpty.new())
+	t.set_font("font", "TabContainer", STRONG)
+	t.set_color("font_selected_color", "TabContainer", Color.WHITE)
+	t.set_color("font_unselected_color", "TabContainer", MUTED)
+	t.set_constant("side_margin", "TabContainer", 0)
+	t.set_constant("h_separation", "TabContainer", 8)
+	t.set_stylebox("panel", "PopupMenu", panel_box(SURFACE, RADIUS_SMALL))
+	t.set_stylebox("hover", "PopupMenu", pressed)
+	t.set_color("font_color", "PopupMenu", TEXT)
+	t.set_font_size("font_size", "PopupMenu", int(FONT_BODY * text_scale))
+	t.set_constant("v_separation", "PopupMenu", 18)
 
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(1, 1, 1, 0.15)
@@ -118,25 +166,25 @@ static func build(text_scale: float = 1.0) -> Theme:
 	track.content_margin_top = 6
 	track.content_margin_bottom = 6
 	var fill := track.duplicate() as StyleBoxFlat
-	fill.bg_color = MUSTARD
+	fill.bg_color = ACCENT
 	t.set_stylebox("slider", "HSlider", track)
 	t.set_stylebox("grabber_area", "HSlider", fill)
 	t.set_stylebox("grabber_area_highlight", "HSlider", fill)
-	t.set_icon("grabber", "HSlider", _dot(28, CREAM))
+	t.set_icon("grabber", "HSlider", _dot(28, TEXT))
 	t.set_icon("grabber_highlight", "HSlider", _dot(28, Color.WHITE))
 	return t
 
 
-## A 72x40 switch: gold track with the knob right when on, dim track with
+## A 72x40 switch: blue track with the knob right when on, dim track with
 ## the knob left when off.
 static func _switch(on: bool, alpha := 1.0) -> Texture2D:
 	var w := 72
 	var h := 40
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var r := h / 2.0
-	var track := Color(MUSTARD, alpha) if on else Color(1, 1, 1, 0.18 * alpha)
+	var track := Color(ACCENT_DEEP, alpha) if on else Color(1, 1, 1, 0.18 * alpha)
 	var knob_c := Vector2(w - r, r) if on else Vector2(r, r)
-	var knob := Color(INK, alpha) if on else Color(CREAM, alpha)
+	var knob := Color(TEXT, alpha)
 	for y in h:
 		for x in w:
 			var p := Vector2(x + 0.5, y + 0.5)
@@ -174,9 +222,11 @@ static func heading(text: String) -> Label:
 	return label(text.to_upper(), FONT_SMALL, HEADING)
 
 
-static func label(text: String, size: int = FONT_BODY, color: Color = CREAM) -> Label:
+static func label(text: String, size: int = FONT_BODY, color: Color = TEXT) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", int(size * float(Settings.get_value("ui/text_scale"))))
 	l.add_theme_color_override("font_color", color)
+	if size >= FONT_TITLE:
+		l.add_theme_font_override("font", STRONG)
 	return l

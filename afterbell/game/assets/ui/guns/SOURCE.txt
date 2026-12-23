@@ -1,0 +1,2 @@
+Side views of Rojan's guns, drawn by tests/tools/gun_pictures.tscn from the
+models in assets/rojan/weapons (licences there and in docs/ASSETS.md).

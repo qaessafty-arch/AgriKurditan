@@ -26,12 +26,12 @@ func _init(p_hud: HUD) -> void:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 14))
+	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	add_child(box)
 
-	_title = UITheme.label("Drag a control to move it. Tap one to change it.", UITheme.FONT_SMALL, UITheme.CREAM)
+	_title = UITheme.label("Drag a control to move it. Tap one to change it.", UITheme.FONT_SMALL, UITheme.TEXT)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_title)
 
@@ -70,7 +70,7 @@ func _ready() -> void:
 		HudLayout.reset()
 		_changed())
 	var d := _button(r4, "Done", func() -> void: done.emit())
-	d.add_theme_color_override("font_color", UITheme.MUSTARD)
+	d.add_theme_color_override("font_color", UITheme.ACCENT)
 	refresh()
 
 
@@ -98,7 +98,7 @@ func _stepper(parent: Control, name: String, cb: Callable) -> Label:
 	var l := UITheme.label(name, UITheme.FONT_SMALL, UITheme.MUTED)
 	parent.add_child(l)
 	_button(parent, "−", cb.bind(-1)).custom_minimum_size = Vector2(48, 48)
-	var v := UITheme.label("", UITheme.FONT_SMALL, UITheme.CREAM)
+	var v := UITheme.label("", UITheme.FONT_SMALL, UITheme.TEXT)
 	v.custom_minimum_size = Vector2(56, 0)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	parent.add_child(v)
@@ -139,4 +139,4 @@ func refresh() -> void:
 	var cur := HudLayout.preset()
 	for p: String in _presets:
 		var b: Button = _presets[p]
-		b.add_theme_color_override("font_color", UITheme.MUSTARD if p == cur else UITheme.CREAM)
+		b.add_theme_color_override("font_color", UITheme.ACCENT if p == cur else UITheme.TEXT)

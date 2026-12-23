@@ -253,8 +253,11 @@ func _ready() -> void:
 	player.firearm.gun_first = true
 	rig.shoulder = 0.55
 	hud.set_armed(true, true)
+	hud.weapon_card.set_gun(player.firearm.gun.id)
+	Events.camera_shake_requested.connect(rig.add_shake)
 	player.firearm.swapped.connect(func(id: String) -> void:
 		hud.set_armed(true, player.firearm.has_scope())
+		hud.weapon_card.set_gun(id)
 		hud.toast(str(Firearm.KINDS[id].name), 1.2))
 	grenades = RojanGrenades.new().setup(player)
 	add_child(grenades)

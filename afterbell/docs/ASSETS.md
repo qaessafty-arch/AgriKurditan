@@ -33,6 +33,9 @@ text is stored next to the files.
 | Rojan's horse, its saddle, bridle and hair (F47) | Made for this game by `tools/assets/build_horse.py`; the head follows Poly Haven's *Horse Head* scan by Tina, the body, tack, hair, skeleton and textures are our own | CC0 1.0 (source) | `assets/mounts/horse` (+ `SOURCE.txt`), 24.6k triangles, 2K textures |
 | Grey, black and chestnut horse coats | Recoloured from our bay by `tools/assets/build_horse_coats.py` | Original | `assets/mounts/horse` |
 | Grenade (shape in code, three sounds) | Made for this game | Original | `world/rojan/grenade.gd`, `assets/audio/grenade_*.wav` |
+| Barlow (body, strong), Latin | The Barlow Project Authors, from npm `@fontsource/barlow` 5.3.1 | OFL 1.1, `Barlow-OFL.txt` | `assets/ui/fonts` |
+| Vazirmatn (body, strong), Arabic script | The Vazirmatn Project Authors, from npm `@fontsource/vazirmatn` 5.3.1 | OFL 1.1, `Vazirmatn-OFL.txt` | `assets/ui/fonts` |
+| Gun shapes for the weapon card | Drawn from the game's own gun models by `tests/tools/gun_pictures.tscn` | as the models | `assets/ui/guns` |
 | Rojan impacts, a round passing close, wind in leaves | Synthesised by `tools/audiogen/build_impacts.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/impact_soil.wav`, `impact_stone.wav`, `impact_wood.wav`, `impact_body.wav`, `shot_crack.wav`, `amb_leaves.wav` |
 | Architecture, portal, shards, sky, VFX, shaders | Written for this project | Original | code |
 

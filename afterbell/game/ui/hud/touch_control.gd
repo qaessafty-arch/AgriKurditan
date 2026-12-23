@@ -115,7 +115,7 @@ func _on_editing_changed() -> void:
 
 func _draw_edit_frame() -> void:
 	if editing:
-		var col := UITheme.CYAN if is_selected else UITheme.MUSTARD
+		var col := UITheme.INFO if is_selected else UITheme.ACCENT
 		draw_arc(size / 2.0, radius + 6, 0, TAU, 48, col, 5.0 if is_selected else 3.0, true)
 		if HudLayout.is_hidden(layout_id):
 			# hidden in play: crossed out, still here so it can be shown again

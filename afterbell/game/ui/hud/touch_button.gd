@@ -6,8 +6,8 @@ extends TouchControl
 ## mode "tap": the action is pressed once on touch (INTERACT, SNEAK).
 ## The icon can change at runtime (contextual action button).
 ##
-## Stage 2 look: every button is the same flat dark disc with a thin cream
-## rim and a cream line icon; only the primary button is filled, with
+## Stage 2 look: every button is the same flat dark disc with a thin white
+## rim and a white line icon; only the primary button is filled, with
 ## UITheme.PRIMARY. `text` is the action's name (FLY, DIVE, TALK...): it is
 ## kept for tests and accessibility, and drawn only when the player turns on
 ## Settings > Accessibility > Action names on buttons. No highlights, glows or gradients.
@@ -25,7 +25,7 @@ signal dragged(relative: Vector2)
 var icon_name := ""
 ## A short count shown in a chip on the rim (potions left); not a label.
 var badge := ""
-## 0..1 progress of a held press (the Titan's hold), a gold sweep.
+## 0..1 progress of a held press (the Titan's hold), a blue sweep.
 var progress := 0.0
 var active := false          # visual "on" state (e.g. sprint toggled)
 var enabled := true
@@ -135,14 +135,14 @@ func body_color() -> Color:
 	return fill
 
 
-## The rim colour and width: thin cream; gold and thicker when toggled on.
+## The rim colour and width: thin white; blue and thicker when toggled on.
 func rim() -> Array:
 	var on_a := 0.75 if enabled and not dimmed else 0.3
 	if active:
-		return [Color(UITheme.MUSTARD, on_a + 0.15), 3.0]
+		return [Color(UITheme.ACCENT, on_a + 0.15), 3.0]
 	if primary:
-		return [Color(UITheme.CREAM, on_a * 0.35), 2.0]
-	return [Color(UITheme.CREAM, on_a * 0.6), 2.0]
+		return [Color(UITheme.TEXT, on_a * 0.35), 2.0]
+	return [Color(UITheme.TEXT, on_a * 0.6), 2.0]
 
 
 func _draw() -> void:
@@ -154,9 +154,9 @@ func _draw() -> void:
 	var shape := DiscBatch.new()
 	shape.disc(c + Vector2(0, 2), r, Color(0, 0, 0, 0.16)).disc(c, r, body_color())
 	if cooldown > 0.0:
-		shape.disc(c, r, Color(0, 0, 0, 0.35)).ring(c, r - 3.5, 4.0, Color(UITheme.CREAM, 0.85), -PI * 0.5, TAU * cooldown)
+		shape.disc(c, r, Color(0, 0, 0, 0.35)).ring(c, r - 3.5, 4.0, Color(UITheme.TEXT, 0.85), -PI * 0.5, TAU * cooldown)
 	if progress > 0.0:
-		shape.ring(c, r - 3.5, 4.0, UITheme.MUSTARD, -PI * 0.5, TAU * clampf(progress, 0.0, 1.0))
+		shape.ring(c, r - 3.5, 4.0, UITheme.ACCENT, -PI * 0.5, TAU * clampf(progress, 0.0, 1.0))
 	var rm := rim()
 	shape.ring(c, r - 1.0, rm[1], rm[0]).flush(self)
 	var alpha := (1.0 if enabled else 0.4) * (0.55 if (cooldown > 0.0 or dimmed) else 1.0)
@@ -165,7 +165,7 @@ func _draw() -> void:
 		tex = Icons.tex(icon_name, int(radius * 1.2))
 	# Icon only; the action's name is drawn only when the player asks for it.
 	var show_text := text != "" and (tex == null or bool(Settings.get_value("ui/action_names")))
-	var ink := Color(UITheme.CREAM, alpha)
+	var ink := Color(UITheme.TEXT, alpha)
 	if tex:
 		var isz := r * (0.9 if not show_text else 0.62)
 		if primary and not show_text:
@@ -192,7 +192,7 @@ func _draw_badge(c: Vector2, r: float) -> void:
 	var at := c + Vector2(cos(-PI * 0.25), sin(-PI * 0.25)) * r
 	var box := Rect2(at - Vector2(w, h) * 0.5, Vector2(w, h))
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(UITheme.CREAM, 0.95)
+	sb.bg_color = Color(UITheme.TEXT, 0.95)
 	sb.set_corner_radius_all(int(h * 0.5))
 	sb.anti_aliasing = true
 	draw_style_box(sb, box)

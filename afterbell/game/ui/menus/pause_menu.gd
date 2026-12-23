@@ -33,13 +33,13 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	center.add_child(panel)
 	_main = VBoxContainer.new()
 	_main.custom_minimum_size = Vector2(420, 0)
 	_main.add_theme_constant_override("separation", 14)
 	panel.add_child(_main)
-	var title := UITheme.label("Paused", UITheme.FONT_TITLE, UITheme.MUSTARD)
+	var title := UITheme.label("Paused", UITheme.FONT_TITLE)
 	_main.add_child(title)
 	_add_button("Resume", func(): resume_requested.emit(), UIButton.Variant.PRIMARY, "resume")
 	if show_loadout:
@@ -76,37 +76,41 @@ func _add_button(text: String, cb: Callable, kind := UIButton.Variant.SECONDARY,
 
 
 var bestiary: BestiaryPanel
+var satchel: SatchelPanel
+var cheats: CheatsPanel
+var _sub: Control
+
+
+## Shows a page in the pause menu's place; its `closed` brings that back.
+func _open_page(page: Control) -> void:
+	_sub = page
+	var frame := _main.get_parent().get_parent() as Control
+	frame.get_parent().add_child(page)
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
+	frame.visible = false
+	page.connect(&"closed", func() -> void:
+		page.queue_free()
+		_sub = null
+		bestiary = null
+		satchel = null
+		cheats = null
+		frame.visible = true
+		(_main.get_child(1) as Button).grab_focus.call_deferred())
+
+
+func _player() -> Player:
+	return get_tree().get_first_node_in_group(&"player") as Player
 
 
 func _open_bestiary() -> void:
 	bestiary = BestiaryPanel.new()
-	_main.get_parent().get_parent().get_parent().add_child(bestiary)
-	bestiary.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
-	_main.get_parent().get_parent().visible = false
-	bestiary.closed.connect(func() -> void:
-		bestiary.queue_free()
-		bestiary = null
-		_main.get_parent().get_parent().visible = true
-		(_main.get_child(1) as Button).grab_focus.call_deferred())
-
-
-var satchel: SatchelPanel
+	_open_page(bestiary)
 
 
 func _open_satchel() -> void:
 	satchel = SatchelPanel.new()
-	satchel.player = get_tree().get_first_node_in_group(&"player") as Player
-	_main.get_parent().get_parent().get_parent().add_child(satchel)
-	satchel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
-	_main.get_parent().get_parent().visible = false
-	satchel.closed.connect(func() -> void:
-		satchel.queue_free()
-		satchel = null
-		_main.get_parent().get_parent().visible = true
-		(_main.get_child(1) as Button).grab_focus.call_deferred())
-
-
-var cheats: CheatsPanel
+	satchel.player = _player()
+	_open_page(satchel)
 
 
 ## The cheats panel is a development tool (TD3): offered in debug builds
@@ -123,15 +127,8 @@ static func perf_allowed() -> bool:
 
 func _open_cheats() -> void:
 	cheats = CheatsPanel.new()
-	cheats.player = get_tree().get_first_node_in_group(&"player") as Player
-	_main.get_parent().get_parent().get_parent().add_child(cheats)
-	cheats.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
-	_main.get_parent().get_parent().visible = false
-	cheats.closed.connect(func() -> void:
-		cheats.queue_free()
-		cheats = null
-		_main.get_parent().get_parent().visible = true
-		(_main.get_child(1) as Button).grab_focus.call_deferred())
+	cheats.player = _player()
+	_open_page(cheats)
 
 
 func _open_settings() -> void:
@@ -146,12 +143,8 @@ func _close_settings() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.PAUSE):
-		if bestiary:
-			bestiary.closed.emit()
-		elif cheats:
-			cheats.closed.emit()
-		elif satchel:
-			satchel.closed.emit()
+		if _sub:
+			_sub.emit_signal(&"closed")
 		elif _settings.visible:
 			_close_settings()
 		else:

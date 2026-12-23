@@ -24,8 +24,8 @@ func set_xp(_xp: int, p_level: int, into: int, span: int) -> void:
 func _draw() -> void:
 	var lw := 46.0
 	if _font:
-		draw_string(_font, Vector2(0, size.y + 1), "LV %d" % level, HORIZONTAL_ALIGNMENT_LEFT, lw, 13, UITheme.MUSTARD)
+		draw_string(_font, Vector2(0, size.y + 1), "LV %d" % level, HORIZONTAL_ALIGNMENT_LEFT, lw, 13, UITheme.ACCENT)
 	var r := Rect2(lw, 2, size.x - lw, size.y - 4)
 	draw_rect(r.grow(1.5), Color(0, 0, 0, 0.45))
 	draw_rect(r, Color(1, 1, 1, 0.08))
-	draw_rect(Rect2(r.position, Vector2(r.size.x * fraction, r.size.y)), UITheme.MUSTARD)
+	draw_rect(Rect2(r.position, Vector2(r.size.x * fraction, r.size.y)), UITheme.ACCENT)

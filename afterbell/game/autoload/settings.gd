@@ -17,6 +17,7 @@ const SCHEMA := {
 	"ui/touch_controls": ["auto", ["auto", "on", "off"]],
 	"ui/left_handed": [false],
 	"ui/hud_opacity": [0.9, 0.3, 1.0],
+	"ui/rojan_powers": [false],    # Blink and Pulse on Rojan's touch screen (owner, 2026-12-23: off)
 	"ui/action_names": [false],    # names under the HUD icons (Stage 2: off)
 	"ui/layout_landscape": [{}],
 	"ui/layout_portrait": [{}],

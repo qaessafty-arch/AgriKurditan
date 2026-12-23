@@ -23,10 +23,10 @@ const SNAP := 14.0
 
 ## Controls the player may hide. Moving, striking, jumping, dodging,
 ## talking and pausing always stay.
-const OPTIONAL := ["sprint", "crouch", "shoot", "blink", "power", "power2", "guard", "lock", "ult", "titan", "item", "swap"]
+const OPTIONAL := ["sprint", "crouch", "shoot", "blink", "power", "power2", "guard", "lock", "ult", "titan", "item", "swap", "reload"]
 const NAMES := {"joystick": "Move stick", "sprint": "Sprint", "crouch": "Crouch", "shoot": "Shoot", "dodge": "Dodge", "blink": "Blink",
 	"jump": "Jump", "interact": "Interact", "attack": "Strike", "guard": "Guard", "power": "Power 1",
-	"lock": "Lock on", "power2": "Power 2", "ult": "Toll (ultimate)", "titan": "Titan", "item": "Quick item", "swap": "Next gun",
+	"lock": "Lock on", "power2": "Power 2", "ult": "Toll (ultimate)", "titan": "Titan", "item": "Quick item", "swap": "Next gun", "reload": "Reload",
 	"pause": "Pause"}
 
 ## Presets are whole layouts over the default positions.

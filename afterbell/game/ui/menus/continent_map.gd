@@ -55,7 +55,7 @@ func _draw() -> void:
 		var b := to_map(pb.from + Continent.offset(p.b))
 		var open := RegionData.is_unlocked(p.a) and RegionData.is_unlocked(p.b)
 		draw_line(a, b, LAND if open else SEALED, maxf(Continent.PASS_HALF * 2.0 * k, 3.0))
-		draw_dashed_line(a, b, Color(UITheme.CREAM, 0.5 if open else 0.2), 1.5, 4.0)
+		draw_dashed_line(a, b, Color(UITheme.TEXT, 0.5 if open else 0.2), 1.5, 4.0)
 	# waystone links: thin cyan arcs between the rings
 	var drawn := {}
 	for id: String in Continent.OFFSET:
@@ -70,28 +70,28 @@ func _draw() -> void:
 			for back: Dictionary in RegionData.region(to).get("portals", []):
 				if str(back.to) == id:
 					b = to_map(Continent.offset(to) + RegionData.region(to).areas[back.area].center)
-			draw_dashed_line(a, b, Color(UITheme.CYAN, 0.55), 1.5, 6.0)
+			draw_dashed_line(a, b, Color(UITheme.INFO, 0.55), 1.5, 6.0)
 	for id: String in Continent.OFFSET:
 		var d := RegionData.region(id)
 		var c := to_map(Continent.offset(id))
 		var open := RegionData.is_unlocked(id)
 		var accent := DimensionStyles.accent(StringName(d.dim))
 		draw_circle(c, float(d.island_radius) * k, LAND.lerp(accent, 0.18) if open else SEALED)
-		var rim := Color(UITheme.MUSTARD, 0.9) if id == region_id else Color(UITheme.CREAM, 0.35 if open else 0.15)
+		var rim := Color(UITheme.ACCENT, 0.9) if id == region_id else Color(UITheme.TEXT, 0.35 if open else 0.15)
 		draw_arc(c, float(d.island_radius) * k, 0, TAU, 64, rim, 3.0 if id == region_id else 1.5, true)
 		# names sit on each land's far side from the middle, clear of the others
 		var out := Continent.offset(id).normalized()
 		var at := c if out == Vector2.ZERO else c + out * (float(d.island_radius) * k + fs * 1.2)
 		if absf(out.x) > 0.5:
 			at.y -= fs * 0.5
-		_label(at, str(d.get("name", id)).trim_prefix("The "), fs, UITheme.CREAM if open else Color(UITheme.CREAM, 0.45))
+		_label(at, str(d.get("name", id)).trim_prefix("The "), fs, UITheme.TEXT if open else Color(UITheme.TEXT, 0.45))
 		if not open:
 			_label(c, "Sealed", fs, UITheme.MUTED)
 			_label(c + Vector2(0, fs * 1.3), "chapter %d" % int(d.chapter), fs, UITheme.MUTED)
 	# you
 	if Continent.has(region_id):
 		var pp := to_map(player_pos + Continent.offset(region_id))
-		draw_circle(pp, maxf(6.0, fs * 0.45), UITheme.HEALTH)
+		draw_circle(pp, maxf(6.0, fs * 0.45), UITheme.TEXT)
 		draw_arc(pp, maxf(6.0, fs * 0.45), 0, TAU, 20, Color.WHITE, 2.0, true)
 	_label(Vector2(fs, fs * 1.2), "N", fs, UITheme.MUTED)
 

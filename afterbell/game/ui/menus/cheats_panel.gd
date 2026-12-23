@@ -15,20 +15,14 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := PanelContainer.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	bg.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	add_child(bg)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	bg.add_child(col)
 
-	var head := HBoxContainer.new()
+	var head := PanelHeader.new("Cheats", func() -> void: closed.emit())
 	col.add_child(head)
-	var title := UITheme.label("Cheats", UITheme.FONT_TITLE, UITheme.MUSTARD)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
-	var back := UIButton.new("Back", UIButton.Variant.SECONDARY)
-	back.pressed.connect(func() -> void: closed.emit())
-	head.add_child(back)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -55,7 +49,7 @@ func _ready() -> void:
 	list.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
 
-	list.add_child(UITheme.label("Codes", UITheme.FONT_BODY, UITheme.MUSTARD))
+	list.add_child(UITheme.label("Codes", UITheme.FONT_BODY, UITheme.ACCENT))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)
@@ -69,7 +63,7 @@ func _ready() -> void:
 		grid.add_child(b)
 		_code_buttons[code] = b
 
-	list.add_child(UITheme.label("Try a power (equips it, unlocking if needed)", UITheme.FONT_BODY, UITheme.MUSTARD))
+	list.add_child(UITheme.label("Try a power (equips it, unlocking if needed)", UITheme.FONT_BODY, UITheme.ACCENT))
 	for id: String in Arsenal.POWERS:
 		var p := Arsenal.power(id)
 		var prow := HBoxContainer.new()
