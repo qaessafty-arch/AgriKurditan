@@ -61,7 +61,7 @@ void fragment() {
 
 
 static func is_desert(path: String) -> bool:
-	return path.contains("namaqualand") or path.contains("rock_07") or path.contains("rock_09")
+	return path.contains("namaqualand") or path.contains("boulder_01") or path.contains("rock_07") or path.contains("rock_09")
 
 
 ## The near scan's own photo and normals, with the orange taken out.

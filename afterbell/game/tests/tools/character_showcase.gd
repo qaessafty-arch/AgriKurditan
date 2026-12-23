@@ -3,7 +3,8 @@ extends Node3D
 ## the map: tools/character_showcase.sh OUT. Two lights (a neutral studio and
 ## the game's own open sky) and, per person: the whole body from front, side
 ## and back, the face, the chest and the hands on the rifle.
-##   -- --out=DIR [--who=peshmerga:0,militia:1] [--light=studio|outdoor] [--views=full,face]
+## --moves takes pictures through a reload and the clips people use most.
+##   -- --out=DIR [--who=peshmerga:0,militia:1] [--light=studio|outdoor] [--views=full,face] [--moves=reload,Walk,Sprint]
 
 const VIEWS := {
 	"full": [Vector3(0.0, 1.25, 3.6), Vector3(0.0, 0.93, 0.0), 32.0],
@@ -56,12 +57,38 @@ func _ready() -> void:
 				for i in (24 if v == "hands" else 8):
 					await get_tree().process_frame
 				get_viewport().get_texture().get_image().save_png("%s/%s_%s_%s.png" % [out, light, who.replace(":", ""), v])
+			for move: String in str(_args.get("moves", "")).split(",", false):
+				await _move(model, hold, move, "%s/%s_%s_%s" % [out, light, who.replace(":", ""), move])
 			model.queue_free()
 			await get_tree().process_frame
 		stage.queue_free()
 		await get_tree().process_frame
 	print("SHOWCASE done")
 	get_tree().quit()
+
+
+## Six moments of a clip, or of a reload.
+func _move(model: CharacterModel, hold: RifleHold, move: String, file: String) -> void:
+	_cam.fov = 30.0
+	_cam.look_at_from_position(Vector3(-2.6, 1.3, 2.6), Vector3(0, 0.95, 0))
+	if move != "reload":
+		model.anim_player.play(StringName(move))
+	for k in 6:
+		var at := (k + 0.5) / 6.0
+		if hold:
+			hold.raised = false
+			hold.held = not move.begins_with("Death")
+			hold.reloading = at if move == "reload" else 0.0
+		if move != "reload":
+			model.anim_player.seek(at * model.anim_player.current_animation_length, true)
+			model.anim_player.speed_scale = 0.0
+		for i in 14:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s%d.png" % [file, k])
+	model.anim_player.speed_scale = 1.0
+	if hold:
+		hold.reloading = 0.0
+	model.anim_player.play(&"Idle")
 
 
 func _stage(kind: String) -> Node3D:

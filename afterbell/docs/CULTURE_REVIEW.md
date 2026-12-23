@@ -139,8 +139,8 @@ has a source and what was filled in). Added 2026-12-22.
 11. What would a host in Hawraman say?
 12. Is it fitting to bring deer to a stranger's fire? May hare be offered, or
     is that wrong for some communities? (Only deer can be shared now.)
-13. Women wear a coat and wide trousers here, for want of a model of a dress.
-    Is that acceptable for now, or better left out until there is one?
+13. Women wear one plain long dress with a coat and sash in every hamlet.
+    Is that respectful, and what should differ from region to region?
 14. Is each food in 38 to 45 right for its region, and fit for a guest?
 15. Tea is poured by someone going round with a kettle, at a low table with
     benches. Would guests sit on the ground instead, and who would serve them?

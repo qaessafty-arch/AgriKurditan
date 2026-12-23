@@ -25,6 +25,14 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **Rojan's people rebuilt.** Real men's and women's builds, bare
+  hands, six faces, clothes draped by a cloth solver with seams, folds and a
+  woven close-up, boots, sash, chest rig and pack. Village women wear long
+  dresses. People stand with their feet under them, a rifle moves with the
+  breath and rocks the shoulders when fired, and a reload fetches a magazine
+  from the belt. About 21,000 triangles and two draw calls a person (25,000
+  and three to four before). `docs/claude/CHARACTER_AUDIT.md`.
+- 2026-12-23: The last orange boulders are grey like the rest of the rock.
 - 2026-12-23: **Two more missions on Rojan, and all three in co-op.**
   - *The Medicine Box*: bring medicine past Sniper Ridge to the North Hamlet.
     It can be done without a shot. Reward: a field kit (alone, wounds close

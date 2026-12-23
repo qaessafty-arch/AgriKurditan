@@ -5,8 +5,8 @@ extends RefCounted
 ## each kept to itself. Cut in code from the same pieces as FieldClothes.
 ##
 ## Sourced and unsourced details are told apart in docs/CULTURE_SOURCES.md;
-## all of it waits for a reviewer. The women's long dresses need a model the
-## project does not have: they wear the same cut as the men below the coat.
+## all of it waits for a reviewer. The women's long dress is one plain
+## generic cut in every community: no source for its regional forms yet.
 
 ## As FieldClothes.DYES: jacket, trousers, sash, headwear, its second
 ## colour, neck scarf.

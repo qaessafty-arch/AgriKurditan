@@ -3,7 +3,9 @@ extends SkeletonModifier3D
 ## Puts a gun in both hands. After the animation has posed the body, the
 ## chest turns towards the aim, the rifle goes to the shoulder (`raised`) or
 ## across the front (at the ready; a pistol is held out instead), and both arms are bent to reach its grip
-## and fore-end (two-bone IK). Shots kick it, reloading works the bolt.
+## and fore-end (two-bone IK). Shots kick it and rock the shoulders; a reload
+## fetches rounds from the belt, seats them and works the bolt; at rest it
+## moves a little with the breath.
 ##
 ## Works in the skeleton's own space, where every Rojan body faces +Z and
 ## its left is +X. The rifle mesh hangs from RojanKit's chest attachment.
@@ -15,6 +17,10 @@ const READY_DIR := Vector3(0.74, -0.46, 0.49)
 const GRIP := -0.17
 const FORE := 0.10
 const BOLT := -0.11
+## A long gun's reload, as [share of the reload, where the hand is]: 0 its own
+## place, 1 the magazine or breech, 2 the belt. The bolt is worked at the end.
+const FETCH := [[0.0, 0.0], [0.12, 1.0], [0.2, 1.0], [0.38, 2.0], [0.46, 2.0], [0.62, 1.0], [0.7, 1.0], [0.8, 0.0]]
+const BOLT_FROM := 0.78
 
 var aim_dir := Vector3.FORWARD     ## world: where the barrel should point
 var raised := false                ## at the shoulder, else at the ready
@@ -26,6 +32,9 @@ var short := false                 ## a pistol: held out in both hands
 var _grip := Vector3.ZERO          ## hand places, from _centre, in metres
 var _fore := Vector3.ZERO
 var _bolt := Vector3.ZERO
+var _feed := Vector3.ZERO          ## where a magazine or a round goes in
+var _right_feeds := false          ## the trigger hand loads, not the other
+var _clock := randf() * 10.0       ## so that a squad does not breathe as one
 var _tip := Vector3.ZERO           ## the muzzle, on the mesh
 var _kick := 0.0
 var _rifle: MeshInstance3D
@@ -74,6 +83,8 @@ func take(id: String) -> void:
 		_grip = m.grip - _centre
 		_fore = m.get("fore", m.grip) - _centre
 		_bolt = m.get("bolt", m.grip) - _centre
+	_feed = (m.feed as Vector3) - _centre if m.has("feed") else _bolt
+	_right_feeds = not m.has("feed")
 	_tip = Vector3(a.end.x if not m.has("tip") else (m.tip as Vector3).x, _centre.y if not m.has("tip") else (m.tip as Vector3).y, _centre.z)
 	_kick = 0.0
 
@@ -108,13 +119,15 @@ func _process_modification_with_delta(delta: float) -> void:
 		return
 	up = move_toward(up, 1.0 if raised and reloading <= 0.0 else 0.0, delta * RAISE_RATE)
 	_kick = move_toward(_kick, 0.0, delta * 7.0)
+	_clock += delta
+	var breath := sin(_clock * 1.5) * (1.0 - 0.8 * up)
 	var sk := get_skeleton()
 	var u := smoothstep(0.0, 1.0, up)
 	var want := (sk.global_basis.inverse() * aim_dir).normalized()
 	var yaw := clampf(atan2(want.x, want.z), -TURN, TURN)
 	var pitch := clampf(asin(clampf(want.y, -1.0, 1.0)), -0.9, 0.9)
 	# the chest takes most of the turn and a little of the tilt
-	_turn(sk, _b["spine_02"], Basis(Vector3.UP, (yaw * 0.75 - 0.22) * u) * Basis(Vector3.RIGHT, -pitch * 0.35 * u))
+	_turn(sk, _b["spine_02"], Basis(Vector3.UP, (yaw * 0.75 - 0.22) * u) * Basis(Vector3.RIGHT, -pitch * 0.35 * u - 0.05 * _kick))
 	_turn(sk, _b["Head"], Basis(Vector3.UP, (yaw * 0.2 + 0.2) * u) * Basis(Vector3.RIGHT, (0.12 - pitch * 0.4) * u) * Basis(Vector3.BACK, -0.14 * u))
 	var chest := sk.get_bone_global_pose(_b["spine_03"])
 	var shoulder := sk.get_bone_global_pose(_b["upperarm_r"]).origin
@@ -126,11 +139,12 @@ func _process_modification_with_delta(delta: float) -> void:
 		ready = Vector3(0.12, -0.72, 0.68).normalized()
 	var d := ready.slerp(aim, u).normalized()
 	d = d.rotated(d.cross(Vector3.UP).normalized(), (0.16 if short else 0.07) * _kick)
+	d = d.rotated(d.cross(Vector3.UP).normalized(), breath * 0.012)
 	var side := d.cross(Vector3.UP).normalized()     # the shooter's right
 	var top := side.cross(d).normalized()
 	var butt := shoulder + Vector3(0.035, 0.075, 0.03)
 	var at_aim := butt + aim * (_length * 0.5 - 0.05 * _kick)
-	var at_ready := chest.origin + Vector3(-0.01, -0.13 if reloading <= 0.0 else -0.02, 0.25)
+	var at_ready := chest.origin + Vector3(-0.01, (-0.13 if reloading <= 0.0 else -0.02) + breath * 0.004, 0.25)
 	if short:
 		# out in front of the eyes, both arms a little bent; low when not
 		var other := sk.get_bone_global_pose(_b["upperarm_l"]).origin
@@ -140,11 +154,20 @@ func _process_modification_with_delta(delta: float) -> void:
 	var rifle := Transform3D(Basis(d, top, side), mid)
 	# the trigger hand from behind and the right, the other cupped underneath
 	var r_at := rifle * (_grip + Vector3(0.0, 0.0, 0.02 if short else 0.035))
+	var load_at := rifle * _feed - top * 0.04
+	var belt := chest.origin + Vector3(-0.1 if _right_feeds else 0.12, -0.24, 0.17)
 	if reloading > 0.0 and not short:
-		r_at = rifle * (_bolt + Vector3(0.0, 0.0, 0.035)) - d * 0.07 * absf(sin(reloading * TAU * 1.5))
+		if _right_feeds:
+			r_at = _fetch(r_at, load_at + side * 0.04, belt, fetching(reloading))
+		if reloading > BOLT_FROM:
+			var w := (reloading - BOLT_FROM) / (1.0 - BOLT_FROM)
+			var at_bolt := rifle * (_bolt + Vector3(0.0, 0.0, 0.035)) - d * 0.07 * sin(clampf(w * 2.0 - 0.5, 0.0, 1.0) * PI)
+			r_at = r_at.lerp(at_bolt, smoothstep(0.0, 0.25, w) * (1.0 - smoothstep(0.75, 1.0, w)))
 	var r_fingers := (d * 0.86 - side * 0.32 - top * 0.38).normalized()
 	_arm(sk, "r", r_at - r_fingers * 0.085, r_fingers, side, Vector3(-0.55, -1.0, -0.35))
 	var l_at := rifle * (_fore + Vector3(0.0, 0.0, 0.03))
+	if reloading > 0.0 and not short and not _right_feeds:
+		l_at = _fetch(l_at, load_at, belt, fetching(reloading))
 	var l_fingers := (d * 0.72 + side * 0.5 + top * 0.42).normalized()
 	var palm := top
 	if short:
@@ -158,6 +181,18 @@ func _process_modification_with_delta(delta: float) -> void:
 	_arm(sk, "l", l_at - l_fingers * 0.085, l_fingers, palm, Vector3(0.5, -1.0, 0.1))
 	var hung := chest.affine_inverse() * Transform3D(rifle.basis, mid - rifle.basis * _centre)
 	_rifle.transform = _carry.interpolate_with(hung, influence)
+
+
+## Where the loading hand is, `at` (0..1) through a reload: see FETCH.
+static func fetching(at: float) -> float:
+	for i in range(1, FETCH.size()):
+		if at <= FETCH[i][0]:
+			return lerpf(FETCH[i - 1][1], FETCH[i][1], smoothstep(FETCH[i - 1][0], FETCH[i][0], at))
+	return FETCH[-1][1]
+
+
+static func _fetch(own: Vector3, feed: Vector3, belt: Vector3, f: float) -> Vector3:
+	return own.lerp(feed, f) if f <= 1.0 else feed.lerp(belt, f - 1.0)
 
 
 ## Turns bone `i` by `by`, given in the skeleton's axes.
