@@ -1,0 +1,12 @@
+Dry Branches Medium 01
+by Rico Cilliers
+https://polyhaven.com/a/dry_branches_medium_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: fallen branches on the floor of the woods
+Resolution: 1k
+Files:
+  dry_branches_medium_01.bin  md5 10de852c8bf38e3f3ca5fb1d6c8de9d0  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dry_branches_medium_01/dry_branches_medium_01.bin
+  dry_branches_medium_01_1k.gltf  md5 bd6d60dff97c59a80d770f94f23b566b  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dry_branches_medium_01/dry_branches_medium_01_1k.gltf
+  textures/dry_branches_medium_01_arm_1k.jpg  md5 a0c5fface8ffdf81a806fcd5cf05788f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dry_branches_medium_01/dry_branches_medium_01_arm_1k.jpg
+  textures/dry_branches_medium_01_diff_1k.jpg  md5 2b01d9d1613c88496250f64828566f7c  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dry_branches_medium_01/dry_branches_medium_01_diff_1k.jpg
+  textures/dry_branches_medium_01_nor_gl_1k.jpg  md5 d374fbbd8c4829310104cce0de7cd826  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dry_branches_medium_01/dry_branches_medium_01_nor_gl_1k.jpg

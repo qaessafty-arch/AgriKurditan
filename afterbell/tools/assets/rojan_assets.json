@@ -343,6 +343,12 @@
       "asset": "tree_stump_02",
       "kind": "props",
       "use": "stumps near the village (firewood) (Stage 5)"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "dry_branches_medium_01",
+      "kind": "plants",
+      "use": "fallen branches on the floor of the woods"
     }
   ],
   "rejected": [
