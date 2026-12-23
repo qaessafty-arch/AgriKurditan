@@ -10,12 +10,16 @@ extends RefCounted
 ## compile its variants; when every other worker is waiting for that same
 ## lock, nobody is left to compile and the game freezes for good. One load
 ## per file did exactly that on a 4-core machine with an empty shader cache.
+##
+## The readers are threads of their own, not WorkerThreadPool tasks (B23):
+## Godot 4.7's pool now and then never marks a task that calls `load` as
+## completed, though it has returned, and the map waited for it for good.
 
 static var _mutex := Mutex.new()
 static var _queue: Array[String] = []
 ## Finished loads, held until `fetch` takes them or `finish` lets go.
 static var _done := {}
-static var _tasks: Array[int] = []
+static var _threads: Array[Thread] = []
 static var _reading := {}        ## under way now
 
 
@@ -43,14 +47,17 @@ static func begin(paths: Array, lanes: int) -> void:
 			_queue.append(p)
 	_mutex.unlock()
 	for i in mini(lanes, _queue.size()):
-		_tasks.append(WorkerThreadPool.add_task(_drain))
+		var t := Thread.new()
+		if t.start(_drain) == OK:
+			_threads.append(t)
 
 
 static func _drain() -> void:
 	while true:
 		_mutex.lock()
 		var p := "" if _queue.is_empty() else str(_queue.pop_front())
-		_reading[p] = true
+		if p != "":
+			_reading[p] = true
 		_mutex.unlock()
 		if p == "":
 			return
@@ -75,20 +82,33 @@ static func fetch(path: String) -> Resource:
 
 ## Waits, a frame at a time, until `paths` have been read (all that were
 ## asked for when empty), so the main thread never stands in a `load`.
-static func ready(paths: Array = []) -> void:
+## `on_left` is told each frame how many are still to come.
+static func ready(paths: Array = [], on_left := Callable()) -> void:
 	while _busy(paths):
+		if on_left.is_valid():
+			on_left.call(left())
 		await LoadPacer.rest()
 
 
+## How many files are still to be read.
+static func left() -> int:
+	_mutex.lock()
+	var n := _queue.size() + _reading.size()
+	_mutex.unlock()
+	return n
+
+
+## Goes by our own record of what has been read, never by whether a thread
+## says it has ended (B23).
 static func _busy(paths: Array) -> bool:
-	if _tasks.all(func(t: int) -> bool: return WorkerThreadPool.is_task_completed(t)):
+	if _threads.is_empty():
 		return false
 	if paths.is_empty():
-		return true
+		return left() > 0
 	_mutex.lock()
-	var left := paths.any(func(p: String) -> bool: return p in _queue or _reading.has(p))
+	var waiting := paths.any(func(p: String) -> bool: return p in _queue or _reading.has(p))
 	_mutex.unlock()
-	return left
+	return waiting
 
 
 ## Stops what has not started and lets go of anything never fetched. Rojan
@@ -98,12 +118,12 @@ static func finish() -> void:
 	_mutex.lock()
 	_queue.clear()
 	_mutex.unlock()
-	var running := _tasks.duplicate()
-	_tasks.clear()
-	for t: int in running:
-		while not WorkerThreadPool.is_task_completed(t):
+	var running := _threads.duplicate()
+	_threads.clear()
+	for t: Thread in running:
+		while t.is_alive():
 			await (Engine.get_main_loop() as SceneTree).process_frame
-		WorkerThreadPool.wait_for_task_completion(t)
+		t.wait_to_finish()
 	_mutex.lock()
 	_done.clear()
 	_mutex.unlock()

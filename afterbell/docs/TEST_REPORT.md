@@ -5,6 +5,16 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Rojan stuck at 35% (B23, 2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **757 tests, 0 failed**.
+   New: three in `test_zz_rojan_load.gd`.
+2. Loads with three file readers, as on an 8-core phone, each from an empty
+   shader cache (software Vulkan): before, 3 of 25 stuck at 35%; after, 24 of
+   24 pass that point, and one full load each on Mobile and Forward+ finishes.
+3. Rojan co-op smoke `fails=0`; playthrough: walks arrive, mission done.
+4. Phone and Windows PC: NOT RUN.
+
 ## Realism, second pass: roots, moss, logs (2026-12-23)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **754 tests, 0 failed**.

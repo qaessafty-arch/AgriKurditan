@@ -148,11 +148,13 @@ func _ready() -> void:
 	await _step("forces")
 
 	if LoadPacer.on:
-		await RojanPreload.ready()
+		var files := maxi(1, RojanPreload.left())
+		await RojanPreload.ready([], func(left: int) -> void: _within("forces", 0.2 * (1.0 - float(left) / files)))
 	_lap("models")
 	settlements = RojanSettlements.new()
 	settlements.name = "Settlements"
 	add_child(settlements)
+	settlements.progressed.connect(func(part: float) -> void: _within("forces", 0.2 + 0.8 * part))
 	await settlements.build(terrain, forces)
 	await _step("settlements")
 
@@ -327,6 +329,12 @@ func _step(step: String) -> void:
 	progress = STEPS.get(step, progress)
 	await LoadPacer.look()
 	_lap_at = Time.get_ticks_usec()
+
+
+## Moves the loading bar `part` (0..1) of the way from the end of `after` to
+## the end of the settlements, the longest wait: it must not look stuck.
+func _within(after: String, part: float) -> void:
+	progress = maxf(progress, lerpf(STEPS[after], STEPS.settlements, clampf(part, 0.0, 1.0)))
 
 
 ## Records the time since the last lap under `step` (load_ms).

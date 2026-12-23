@@ -25,6 +25,9 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **Rojan no longer stops at 35% while loading** (B23). On phones
+  with 8 cores the map could wait for good for files that had already been
+  read. The loading bar also moves through the longest step now.
 - 2026-12-23: **A more real wood and meadow** (`docs/claude/REALISM_AUDIT.md`).
   - Grass is tufts of photographed blades, herbs and, in spring, drifts of
     red, white and yellow flowers. It reaches further.

@@ -20,6 +20,9 @@ extends Node3D
 ## soldier's post or another building; the scatter keeps clear of what is
 ## built here (RojanScatter.keep_clear). Placement is seeded.
 
+## How much of `build` stands, 0..1 (the loading bar).
+signal progressed(part: float)
+
 const STRUCT := "res://assets/rojan/structures/%s/%s_game.res"
 const PROP := "res://assets/rojan/props/%s/%s_game.res"
 ## Every mesh the settlements load, started on worker threads before the
@@ -59,6 +62,8 @@ const POLE := "res://assets/rojan/structures/modular_electricity_poles/modular_e
 const HAMLETS := 12
 const CAMPS := 10
 const POLE_EVERY := 48.0
+## The parts of `build` the loading bar counts, besides the hamlets.
+const PARTS := 12
 ## The power line runs along the first road from the base to the checkpoint.
 const HAMLET_IDS := ["west_terrace", "spring_hamlet", "mill_hamlet", "pasture_hamlet",
 	"riverside_hamlet", "south_hamlet", "lodge_hamlet", "north_hamlet"]
@@ -80,6 +85,7 @@ var citadel: Node3D                  ## the hill citadel's walls (S4)
 var towers: Array[Vector3] = []      ## the fort's tower tops (snipers stand there)
 var clear: Array = []                ## [Vector2 centre, radius] kept free of scatter
 var _meshes := {}
+var _parts := 0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -88,29 +94,40 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	forces = f
 	_rng.seed = hash("rojan_settlements")
 	await _village()
+	_part_done()
 	await LoadPacer.look()
 	_base()
+	_part_done()
 	await LoadPacer.breathe()
 	_checkpoint("valley_checkpoint")
+	_part_done()
 	await LoadPacer.breathe()
 	_outpost("militia_outpost", 2)
 	_outpost("high_pass", 1)
 	_ridge()
+	_part_done()
 	await LoadPacer.breathe()
 	_stronghold()
+	_part_done()
 	await LoadPacer.look()
 	_lodge()
+	_part_done()
 	await LoadPacer.breathe()
 	_wild()
+	_part_done()
 	await LoadPacer.breathe()
 	_power_line()
+	_part_done()
 	await LoadPacer.breathe()
 	for id in HAMLET_IDS:
 		await _hamlet(id)
+		_part_done()
 		await LoadPacer.breathe()
 	await _citadel()
+	_part_done()
 	await LoadPacer.breathe()
 	_landings()
+	_part_done()
 	await LoadPacer.breathe()
 	# camps last: they keep clear of every building and post before them
 	RojanCamp.base(self)
@@ -118,10 +135,18 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	RojanCamp.post(self, "high_pass", 2, RojanForces.FRONT)
 	RojanCamp.post(self, "valley_checkpoint", 2, RojanTerrain.PLACES.militia_outpost.at)
 	RojanDaily.market(self)
+	_part_done()
 	await LoadPacer.breathe()
 	add_child(RojanEdges.build(terrain, buildings))
+	_part_done()
 	await LoadPacer.breathe()
 	RojanLite.patch_props(self, props)
+
+
+## One more part of `build` stands.
+func _part_done() -> void:
+	_parts += 1
+	progressed.emit(minf(1.0, float(_parts) / (PARTS + HAMLET_IDS.size())))
 
 
 # --- helpers ------------------------------------------------------------
