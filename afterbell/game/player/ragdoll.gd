@@ -46,13 +46,15 @@ static func enabled() -> bool:
 ## Starts a ragdoll on `m`, pushed by `push` (m/s). Null when ragdolls are
 ## off, too many are falling, or the rig lacks a bone: the caller plays the
 ## death clip instead.
-static func fall(m: CharacterModel, push: Vector3) -> Ragdoll:
+## `at`: where a round struck; that part of the body is thrown hardest.
+static func fall(m: CharacterModel, push: Vector3, at := Vector3.INF) -> Ragdoll:
 	if m == null or not enabled() or active >= MAX_ACTIVE or m.skeleton == null:
 		return null
 	var r := Ragdoll.new()
 	if not r._build(m):
 		return null
 	r._start(push)
+	r._struck(push, at)
 	return r
 
 
@@ -129,6 +131,17 @@ func _start(push: Vector3) -> void:
 	# the chest takes the blow a little harder: the body folds, not slides
 	if bones.size() > 1:
 		bones[1].linear_velocity = push * 1.3
+
+
+func _struck(push: Vector3, at: Vector3) -> void:
+	if not at.is_finite():
+		return
+	var near: PhysicalBone3D = null
+	for pb in bones:
+		if near == null or pb.global_position.distance_to(at) < near.global_position.distance_to(at):
+			near = pb
+	if near and near.global_position.distance_to(at) < 0.6:
+		near.linear_velocity = push * 2.6 + Vector3.UP * 0.4
 
 
 ## Back on its feet (Player.revive): the pose returns to the animation.

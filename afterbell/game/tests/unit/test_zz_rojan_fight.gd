@@ -83,13 +83,13 @@ func test_an_unscoped_shot_goes_where_the_screen_centre_points() -> void:
 	await frames(2)
 	var cam := rj.rig.camera
 	cam.look_at(s.aim_point())
-	assert_true(fw.view_target(cam, p + Vector3.UP * 1.35).distance_to(s.aim_point()) < 1.0, "the point under the crosshair")
+	assert_true(fw.sight.view_target(cam, p + Vector3.UP * 1.35).distance_to(s.aim_point()) < 1.0, "the point under the crosshair")
 	cam.look_at(s.aim_point() + Vector3(0, 12.0, 0))
 	var up := fw.aim_direction(p + Vector3.UP * 1.35)
 	assert_true(up.y > 0.15, "aiming up shoots up (%.2f)" % up.y)
 	Settings.set_value("gameplay/aim_assist", 1.0, false)
 	cam.look_at(s.aim_point() + Vector3(1.6, 0, 0))
-	var near := fw.view_target(cam, p + Vector3.UP * 1.35)
+	var near := fw.sight.view_target(cam, p + Vector3.UP * 1.35)
 	assert_true(near.distance_to(s.aim_point()) < 0.6, "aim assist takes a near miss to the target")
 
 

@@ -25,6 +25,13 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **Physical guns in Rojan.** Bullets take time to arrive and
+  fall on the way, for the player and for soldiers and snipers. The scope has
+  marks for 200, 300 and 400 m, a distance reading, a drift, and Shift to
+  hold the breath. Hits show their damage and add up. Guns fall from the
+  hands of the dead, cases fly out, and the bolt is worked. Bodies are thrown
+  by where they are hit, lean as they start, stop and turn, and carry the
+  rifle up when they sprint.
 - 2026-12-23: **Rojan's people rebuilt.** Real men's and women's builds, bare
   hands, six faces, clothes draped by a cloth solver with seams, folds and a
   woven close-up, boots, sash, chest rig and pack. Village women wear long

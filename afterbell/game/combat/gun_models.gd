@@ -11,14 +11,14 @@ const DIR := "res://assets/rojan/weapons/"
 ## In the order the swap button goes through them.
 const ORDER: Array[String] = ["rifle", "automatic", "carbine", "shotgun", "sidearm", "compact", "revolver"]
 
-## mesh; short: a pistol, held out in both hands rather than shouldered;
+## mesh; by_hand: the bolt is worked after every shot; short: a pistol, held out in both hands rather than shouldered;
 ## pitch / loud: its report. Hand places are points on the mesh: `grip` the
 ## trigger hand, `fore` the other, `bolt` where it is worked, `butt` the end
 ## that goes to the shoulder, `tip` the muzzle, `feed` a
 ## magazine the other hand changes (without it the trigger hand loads at the bolt). A gun without them (the
 ## scanned rifle) uses shares of its length, measured on the scan.
 const MODELS := {
-	"rifle": {"mesh": "bolt_action_rifle_7_62", "pitch": 0.82, "loud": 0.0},
+	"rifle": {"mesh": "bolt_action_rifle_7_62", "by_hand": true, "pitch": 0.82, "loud": 0.0},
 	"automatic": {"mesh": "automatic_rifle_7_62", "pitch": 1.0, "loud": -1.0,
 		"grip": Vector3(-0.055, -0.07, 0.0), "fore": Vector3(0.27, -0.028, 0.0), "bolt": Vector3(0.11, 0.01, 0.04),
 		"feed": Vector3(0.09, -0.13, 0.0), "butt": Vector3(-0.343, -0.045, 0.0), "tip": Vector3(0.54, 0.0, 0.0)},

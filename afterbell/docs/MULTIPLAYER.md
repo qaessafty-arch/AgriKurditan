@@ -66,7 +66,7 @@ player picks a side in the co-op menu (Peshmerga or Varn Militia).
 |---|---|---|
 | Soldiers | **host only** | 10 Hz snapshot: six floats per soldier in build order (position, yaw, health share, flags) |
 | A soldier's shot | host | unreliable: index, muzzle, end; clients draw it |
-| A client's round | **host** applies it | `request_gun_shot(target, gun, amount, point)`: target is a soldier index or minus a peer id; checked per gun for rate, reach (gun range + 6 m) and damage (gun damage × head factor × 1.5), then sides (no friendly fire) |
+| A client's round | **host** applies it | `request_gun_shot(target, gun, amount, point)`: target is a soldier index or minus a peer id; checked per gun for rate, reach (gun range + 6 m) and damage (gun damage × head factor × 1.5), then sides (no friendly fire). Sent when the round lands, up to about a second after it was fired, so the line of fire is also tried from where the host saw the shooter in that second. Dropped guns and cases are drawn by each machine for itself |
 | PvP damage | host routes it | to itself, or `send_damage` to the player hit |
 | Side | each player | in the profile; sent at join and in the roster |
 | Animals, the car, the hunt | each player for themself | not sent |

@@ -3,11 +3,13 @@ extends CanvasLayer
 ## What tells a rifleman what their shots do (Rojan): four short lines round
 ## the screen's centre as far apart as the next shot may stray, a cross when
 ## a round hits (amber for the head, red when it kills), and a mark on the
-## side a shot came from. Flat lines, no glow.
+## side a shot came from, and what the hits add up to (DamageCounter).
+## Flat lines, no glow.
 
 const HIT_TIME := 0.22
 const FROM_TIME := 1.4
 const INK := Color(0.96, 0.95, 0.9, 0.9)
+const DOWN := Color(0.86, 0.2, 0.14)
 const EDGE := Color(0.05, 0.05, 0.05, 0.55)
 
 var player: Player
@@ -17,6 +19,7 @@ var _hit := 0.0
 var _hit_color := INK
 var _from: Array = []        ## [world position, seconds left]
 var _gap := 12.0
+var counter := DamageCounter.new()
 
 
 func setup(p: Player, c: Camera3D) -> RojanAim:
@@ -42,8 +45,10 @@ func note_hit(target: Node3D, hit: Hit) -> void:
 	_hit = HIT_TIME
 	_hit_color = Color(1.0, 0.76, 0.3) if hit.crit else INK
 	if target and is_instance_valid(target) and target.has_method(&"is_alive") and not target.call(&"is_alive"):
-		_hit_color = Color(0.86, 0.2, 0.14)
+		_hit_color = DOWN
 		_hit = HIT_TIME * 1.8
+	if player and DamageCounter.on():
+		counter.note(hit.amount, hit.point, hit.crit, _hit_color == DOWN, player.global_position.distance_to(hit.point))
 
 
 func note_hurt(hit: Hit) -> void:
@@ -60,6 +65,7 @@ func marks() -> Dictionary:
 
 func _process(delta: float) -> void:
 	_hit = maxf(0.0, _hit - delta)
+	counter.step(delta)
 	for f: Array in _from:
 		f[1] = float(f[1]) - delta
 	_from = _from.filter(func(f: Array) -> bool: return float(f[1]) > 0.0)
@@ -105,6 +111,7 @@ func _draw_view() -> void:
 	if _hit > 0.0:
 		for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			_line(c + d * 7.0 * unit, c + d * 15.0 * unit, Color(_hit_color, clampf(_hit / HIT_TIME * 1.5, 0.0, 1.0)), 2.5 * unit)
+	counter.draw(_view, camera, unit, EDGE)
 	for f: Array in _from:
 		var to: Vector3 = camera.global_basis.inverse() * ((f[0] as Vector3) - player.global_position)
 		var a := atan2(to.x, -to.z) - PI * 0.5

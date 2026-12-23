@@ -84,6 +84,7 @@ var combat: PlayerCombat
 var sword: Sword
 ## Directional lean when a blow lands (PlayerCombat.take_hit).
 var flinch := HitFlinch.new()
+var momentum := Momentum.new()        # Rojan: the body leans with its pace
 var _leaning := false
 var ward: EmberWard                   # set while an Ember Ward is up
 ## Equipped powers (Campaign slots). Null when the slot is empty.
@@ -778,6 +779,9 @@ func _physics_process(delta: float) -> void:
 	# the lean of a blow (HitFlinch); left alone otherwise, so nothing else
 	# that tilts the model is overwritten
 	var lean := flinch.update(delta)
+	if firearm.gun_first:
+		var pace := velocity if is_on_floor() and vehicle == null and not mount_rider.riding() else Vector3.ZERO
+		lean += momentum.update(pace, model.rotation.y, delta)
 	if lean != Vector2.ZERO or _leaning:
 		model.rotation.x = lean.x
 		model.rotation.z = lean.y

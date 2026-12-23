@@ -414,10 +414,14 @@ func _fight(place: String, leave: int) -> void:
 			continue
 		gun.set_scoped(true)
 		var cam := get_viewport().get_camera_3d()
-		var to := best.aim_point() - cam.global_position
+		# as a player does: ahead of a runner, and over for the fall
+		var way := best.aim_point() - cam.global_position
+		var speed := Bullets.speed_of(gun.gun.id)
+		var to := way + Vector3(best.velocity.x, 0.0, best.velocity.z) * way.length() / speed
+		to += Vector3.UP * way.length() * tan(RojanScope.fall_angle(way.length(), speed))
 		rj.rig.yaw = atan2(-to.x, -to.z)
 		rj.rig.pitch = rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length()))
-		if gun.gun.can_fire() and (-cam.global_basis.z).angle_to(to) < 0.006:
+		if gun.gun.can_fire() and (-cam.global_basis.z).angle_to(to) < 0.004:
 			gun.shoot()
 	gun.set_scoped(false)
 	p.set_crouch(false)

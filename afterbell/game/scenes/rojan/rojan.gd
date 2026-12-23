@@ -365,6 +365,11 @@ func _exit_tree() -> void:
 	get_viewport().mesh_lod_threshold = 1.0
 	if building:
 		LoadPacer.unwatch()   # left while loading
+	# the map's ground goes with it, unless another map has taken its place
+	if RojanSoldier.terrain == terrain:
+		RojanSoldier.terrain = null
+	if RojanAnimal.terrain == terrain:
+		RojanAnimal.terrain = null
 	if Reactions.surface_source == self:
 		Reactions.surface_source = null
 	if Events.pause_requested.is_connected(_toggle_pause):

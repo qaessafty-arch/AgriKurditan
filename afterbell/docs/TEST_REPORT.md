@@ -5,6 +5,19 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Physical guns, damage counter, body motion (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **787 tests, 0 failed**.
+   New: 11 in `test_zz_rojan_bullets.gd`, 7 in `test_zz_rojan_body.gd`. Two
+   older tests now wait for the round to arrive.
+2. Two-process smokes: Rojan and story `fails=0`.
+3. Playthrough: exit 0; the scripted player aims over and ahead, as a person
+   must.
+4. Cost: 14 to 23 ms a frame without drawing, before and after alike.
+5. Visual check: `docs/quality/combat/physical_guns.jpg`, software Vulkan,
+   by Claude. In slow drawing (2 frames a second) the camera lags the aim.
+6. Phone and Windows PC: NOT RUN.
+
 ## Characters, missions two and three (2026-12-23)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **769 tests, 0 failed**,
