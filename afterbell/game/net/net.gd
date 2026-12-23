@@ -23,7 +23,7 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 7                 # bump when any message changes
+const PROTOCOL := 8                 # bump when any message changes
 const COOP_SAVE := "user://afterbell_coop.json"
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
 const HIT_RANGE := 14.0             # how far a client may be from what it hits
@@ -997,6 +997,61 @@ func _request_gun_shot(target: int, gun: String, amount: float, point: Vector3) 
 		return
 	shots.append(now)
 	world.call(&"apply_gun_shot", id, target, gun, clampf(amount, 0.0, gun_cap(gun)), point)
+
+
+## A grenade in the air, for the picture (Rojan): `who` threw it, a
+## soldier's index (0 and up) or a player (minus their peer id). What the
+## blast does stays with the host. `but` is the client that has it already.
+func send_grenade(who: int, from: Vector3, vel: Vector3, but := 0) -> void:
+	for id: int in peers:
+		if id != but:
+			_grenade.rpc_id(id, who, from, vel)
+
+
+@rpc("authority", "reliable")
+func _grenade(who: int, from: Vector3, vel: Vector3) -> void:
+	if world and world.has_method(&"on_grenade") and from.is_finite() and vel.is_finite():
+		world.call(&"on_grenade", who, from, vel.limit_length(Grenade.MAX_SPEED))
+
+
+## Client: this player's grenade has left the hand.
+func request_grenade(from: Vector3, vel: Vector3) -> void:
+	_request_grenade.rpc_id(1, from, vel)
+
+
+const GRENADE_HAND := 5.0      # metres from where the host last saw them
+
+
+@rpc("any_peer", "reliable")
+func _request_grenade(from: Vector3, vel: Vector3) -> void:
+	if not is_host() or world == null or not world.has_method(&"apply_grenade"):
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if not peers.has(id) or not from.is_finite() or not vel.is_finite():
+		return
+	var p: Dictionary = peers[id]
+	if from.distance_to(p.get("pos", Vector3.INF)) > GRENADE_HAND:
+		return
+	if not grenade_allowed(p, Time.get_ticks_msec() / 1000.0):
+		return
+	world.call(&"apply_grenade", id, from, vel.limit_length(Grenade.MAX_SPEED))
+
+
+## No more grenades than a player carries and is given back (RojanGrenades),
+## no faster than an arm throws. Counts the one asked for.
+static func grenade_allowed(p: Dictionary, now: float) -> bool:
+	var last := float(p.get("grenade_at", -INF))
+	var got := float(RojanGrenades.CARRIED) if last == -INF \
+			else minf(RojanGrenades.CARRIED, float(p.grenades) + (now - last) / RojanGrenades.REFILL)
+	p.grenades = got
+	if last != -INF:
+		p.grenade_at = now
+	if got < 0.95 or now - float(p.get("grenade_thrown", -INF)) < RifleHold.TOSS_TIME * 0.8:
+		return false
+	p.grenades = got - 1.0
+	p.grenade_at = now
+	p.grenade_thrown = now
+	return true
 
 
 # --------------------------------------------------------------------------

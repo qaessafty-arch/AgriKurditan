@@ -21,6 +21,8 @@ signal spotted(soldier: RojanSoldier, target: Node3D)
 signal gave_up(soldier: RojanSoldier)
 ## A round left the muzzle (the co-op host sends it on to the clients).
 signal fired(soldier: RojanSoldier, from: Vector3, to: Vector3)
+## A grenade left its hand (likewise).
+signal threw(soldier: RojanSoldier, from: Vector3, vel: Vector3)
 
 enum State { IDLE, PATROL, ALERT, FIGHT, DEAD, SEARCH, RETREAT }
 
@@ -51,6 +53,7 @@ const LEASH := 70.0           ## riflemen never chase further than this from the
 const ALERT_TIME := 14.0
 const LOSE_AFTER := 6.0
 const LOW_SIGHT := 0.6        ## a crouching target is seen from this share of the range
+const FLAT_SIGHT := 0.34      ## and one lying down from this
 const EYE := 1.55
 const SPEED_SPREAD := 5.0     ## the spread doubles at this target speed (m/s)
 const RECOIL := 0.12          ## degrees added by each round of a burst
@@ -107,6 +110,7 @@ var _hv := Vector3.ZERO
 var _glint: MeshInstance3D
 var tactics := RojanTactics.new()
 var drill := RojanDrill.new()
+var manoeuvre := RojanManoeuvre.new()
 var squad := 0                ## how many were posted at its place (RojanForces)
 var hold: RifleHold
 var _raised := false          ## the rifle is at the shoulder (clients: from the host)
@@ -319,7 +323,7 @@ func sees(who: Node3D) -> bool:
 	to.y = 0.0
 	var d := to.length()
 	var low: bool = who.get(&"crouching") == true
-	if d > sight_range() * (LOW_SIGHT if low else 1.0):
+	if d > sight_range() * (FLAT_SIGHT if who.get(&"prone") == true else (LOW_SIGHT if low else 1.0)):
 		return false
 	if d > HEAR and d > 0.01 and rad_to_deg(Vector3(facing.x, 0.0, facing.z).angle_to(to)) > VIEW_ARC * 0.5:
 		return false
@@ -353,7 +357,7 @@ func _point_of(who: Node3D) -> Vector3:
 	if who.has_method(&"aim_point"):
 		return who.call(&"aim_point")
 	var low: bool = who.get(&"crouching") == true
-	return who.global_position + Vector3.UP * (0.8 if low else 1.15)
+	return who.global_position + Vector3.UP * (0.3 if who.get(&"prone") == true else (0.8 if low else 1.15))
 
 
 # --- thinking ---------------------------------------------------------
@@ -370,7 +374,7 @@ func _physics_process(delta: float) -> void:
 		_look_around()
 	_cool = maxf(0.0, _cool - delta)
 	tactics.update(delta)
-	_raised = (state == State.FIGHT and unseen <= 0.0) or state == State.SEARCH
+	_raised = (state == State.FIGHT and unseen <= 0.0 and not manoeuvre.flanking()) or state == State.SEARCH
 	if role == "rifleman" and crouching and tactics.pinned <= 0.0 and health >= max_health * 0.5 \
 			and not (tactics.in_cover and (_cool > 0.4 or _reload > 0.0)):
 		_set_crouch(false)
@@ -412,6 +416,11 @@ func _physics_process(delta: float) -> void:
 				gave_up.emit(self)
 		State.RETREAT:
 			want = _fall_back(delta)
+	var away := RojanManoeuvre.flee(self)
+	if away != Vector3.ZERO:
+		want = away
+		if crouching:
+			_set_crouch(false)
 	_move(want, delta)
 	_pose(delta)
 	_update_glint()
@@ -506,6 +515,12 @@ func _fight(delta: float) -> Vector3:
 		return Vector3.ZERO
 	var see := unseen <= 0.0
 	var at := _point_of(target) if see else last_seen
+	if role == "rifleman":
+		var go := manoeuvre.step(self, delta, see, at)
+		if go != Vector3.INF:
+			_aim = 0.0
+			_burst_left = 0
+			return go
 	_turn_to(at - global_position, delta, 6.0)
 	if not see:
 		_aim = 0.0
@@ -542,7 +557,7 @@ func _fight(delta: float) -> Vector3:
 		_fire(at if role == "rifleman" else _aim_at)
 		_burst_left -= 1
 		if _burst_left <= 0:
-			_cool = float(_rl.pause) * rng.randf_range(0.8, 1.25)
+			_cool = float(_rl.pause) * rng.randf_range(0.8, 1.25) * (0.6 if manoeuvre.covering > 0.0 else 1.0)
 			_aim_at = Vector3.INF
 			if role == "sniper":
 				_aim = 0.0
@@ -712,6 +727,12 @@ func net_fire(from: Vector3, to: Vector3) -> void:
 		_shot_fx(from, to)
 
 
+## Client: the host's soldier threw a grenade, which leaves its hand now.
+func net_toss() -> void:
+	if state != State.DEAD and hold:
+		hold.toss(RifleHold.TOSS_GOES - 0.12)
+
+
 func _puppet_step(delta: float) -> void:
 	if _net_to == Vector3.INF:
 		return
@@ -740,6 +761,7 @@ func _calm() -> void:
 	target = null
 	last_seen = Vector3.INF
 	drill.fell_back = false
+	manoeuvre.calm()
 	_aim = 0.0
 	state = State.PATROL if not patrol.is_empty() else State.IDLE
 	if role == "rifleman" and crouching and health >= max_health * 0.5:
@@ -787,6 +809,7 @@ func _step_legs(v: Vector3, delta: float) -> void:
 		model.rotation.y = lerp_angle(model.rotation.y, l.yaw, clampf(delta * 9.0, 0.0, 1.0))
 	if animator:
 		animator.backwards = l.back
+		animator.turned = l.turn
 		animator.update_locomotion(Vector2(v.x, v.z).length(), true, 0.0)
 
 

@@ -84,6 +84,14 @@ func _ready() -> void:
 	_refresh_label()
 
 
+## Sent when a player starts to throw a grenade: a picture only.
+const TOSS_WORD := &"Grenade_Throw"
+## Sent when a player crouches, lies down or stands, with 0, 1 or 2 after it.
+const LOW_WORD := "Low_"
+var crouching := false
+var prone := false
+
+
 func set_state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, p_health: float, p_region: String) -> void:
 	_to = pos
 	_yaw = yaw
@@ -128,6 +136,17 @@ func set_mount(species: String, p_phase: String, pos: Vector3, yaw: float, pitch
 	_set_ride_phase(p_phase)
 
 
+## Standing, crouched or flat, as they say they are: how they are drawn,
+## and on the host how far off they are seen.
+func _set_low(level: int) -> void:
+	crouching = level >= 1
+	prone = level == 2
+	if animator and ride_phase == "" and ride.kind == "":
+		animator.set_mode("crouch" if level == 1 else "ground")
+	if prone and model and model.skeleton:
+		PronePose.of(model)
+
+
 func _set_ride_phase(p_phase: String) -> void:
 	if p_phase == ride_phase:
 		return
@@ -150,6 +169,13 @@ func _exit_tree() -> void:
 
 
 func play(anim: StringName, speed: float) -> void:
+	if anim == TOSS_WORD:
+		if hold:
+			hold.toss()
+		return
+	if String(anim).begins_with(LOW_WORD):
+		_set_low(clampi(int(String(anim).trim_prefix(LOW_WORD)), 0, 2))
+		return
 	if hold and String(anim).begins_with(PlayerFirearm.SWAP_WORD):
 		# their word is only a name: anything but a known gun is ignored
 		var id := String(anim).trim_prefix(PlayerFirearm.SWAP_WORD)
@@ -197,12 +223,22 @@ func _process(delta: float) -> void:
 		return
 	if animator:
 		# a friend backing away from their aim walks backwards here too
-		animator.backwards = _speed > 0.3 and bool(Footwork.legs(step / maxf(delta, 0.001), Vector3(sin(rotation.y), 0.0, cos(rotation.y))).back)
-		animator.update_locomotion(_speed, _grounded, _vy)
+		# and one stepping aside steps aside
+		var l := Footwork.legs(step / maxf(delta, 0.001), Vector3(sin(rotation.y), 0.0, cos(rotation.y)))
+		var going := _speed > 0.3 and (bool(l.back) or absf(float(l.turn)) > 0.25)
+		animator.backwards = going and bool(l.back)
+		animator.turned = wrapf(float(l.yaw) - rotation.y, -PI, PI) + float(l.turn) if going else 0.0
+		animator.update_locomotion(0.0 if prone else _speed, _grounded, _vy)
+	var flat := model.skeleton.get_node_or_null(^"PronePose") as PronePose if model and model.skeleton else null
+	if flat:
+		flat.on = prone and health > 0.0
+		if _speed > 2.5:
+			_set_low(0)   # nobody runs lying down, whatever they say
+		flat.pace = _speed if prone else 0.0
 	if hold:
 		_aiming = maxf(0.0, _aiming - delta)
 		hold.held = health > 0.0 and animator.hands_free()
-		hold.raised = _aiming > 0.0
+		hold.raised = _aiming > 0.0 or prone
 		hold.aim_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y))
 	_footfalls()
 

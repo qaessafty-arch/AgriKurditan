@@ -124,6 +124,14 @@ class Driver extends Node:
 		for k in 3:
 			s._fire(rp.global_position + Vector3.UP * 30.0)
 			await get_tree().create_timer(1.5).timeout
+		# the client lies down and throws two grenades, one of them from
+		# a hand 800 m off: that one is not believed
+		_check(await _wait(func() -> bool: return rp.prone, 40.0), "the client is seen lying down")
+		_check(await _wait(func() -> bool: return not get_tree().get_nodes_in_group(Grenade.GROUP).is_empty(), 40.0), "its grenade is in the air here")
+		_check(await _wait(func() -> bool: return FileAccess.file_exists("user://rojan_net_smoke_nade.json"), 40.0), "both were sent")
+		await get_tree().create_timer(2.0).timeout
+		_check(rj.net.grenades_taken == 1, "one from out of its reach is refused (%d taken)" % rj.net.grenades_taken)
+		DirAccess.remove_absolute("user://rojan_net_smoke_nade.json")
 		var h0 := s.health
 		_check(await _wait(func() -> bool: return s.health < h0, 90.0), "the client's round lands on the host's soldier (%.0f -> %.0f)" % [h0, s.health])
 		var mh := rj.player.stats.max_health
@@ -144,6 +152,7 @@ class Driver extends Node:
 	func _client() -> void:
 		DirAccess.remove_absolute("user://rojan_net_smoke_far.json")
 		DirAccess.remove_absolute("user://rojan_net_smoke_pvp.json")
+		DirAccess.remove_absolute("user://rojan_net_smoke_nade.json")
 		await get_tree().create_timer(6.0).timeout   # let the host open its port and load
 		_check(Net.join("127.0.0.1:%d" % PORT) == OK, "client socket opened")
 		_check(await _wait(func() -> bool: return _rojan() != null and _rojan().net != null, 90.0), "the host's welcome took us onto the Rojan map")
@@ -195,6 +204,19 @@ class Driver extends Node:
 		var shots0 := rj.net.shots_drawn
 		_check(await _wait(func() -> bool: return rj.net.shots_drawn > shots0, 60.0), "a soldier's round fired on the host is drawn here")
 		await get_tree().create_timer(2.0).timeout
+		# lie down, throw a grenade away from everybody, and claim another
+		# from far off
+		_check(rj.player.low.lie(), "we lie down")
+		await get_tree().create_timer(2.0).timeout
+		var hand := rj.player.global_position + Vector3.UP
+		var away := (rj.player.global_position - s.global_position).normalized() * 8.0 + Vector3.UP * 5.0
+		Net.request_grenade(hand, away)
+		await get_tree().create_timer(2.0).timeout
+		Net.request_grenade(hand + Vector3(800.0, 0.0, 0.0), away)
+		await get_tree().create_timer(0.5).timeout
+		_mark("user://rojan_net_smoke_nade.json")
+		await get_tree().create_timer(4.0).timeout
+		rj.player.set_crouch(false)
 		# shoot the soldier's puppet: the hit goes to the host
 		var h0 := s.health
 		for k in 3:

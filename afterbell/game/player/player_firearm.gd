@@ -11,10 +11,13 @@ extends Node
 signal fired(target: Node3D, damage: float)
 signal dry_fired
 signal swapped(id: String)
+## The grenade key or button (Rojan; RojanGrenades throws).
+signal throw_asked
 
 const HOLSTER_AFTER := 3.0    # seconds the gun stays in hand after a shot
 const GUNSHOT_HEARD := 30.0
 const MUZZLE_HEIGHT := 1.35
+const PRONE_MUZZLE := 0.42
 const TRACER := Color(1.0, 0.92, 0.7)
 const HEAD_RADIUS := 0.17     # a shot this close to a target's head_point is a head shot
 
@@ -195,7 +198,7 @@ func stance() -> float:
 		return steady
 	var v := Vector2(player.velocity.x, player.velocity.z).length()
 	var m := lerpf(0.3, 1.0, clampf(v / 4.0, 0.0, 1.0)) + maxf(0.0, v - 5.0) * 0.2
-	return m * (0.65 if player.crouching else 1.0) * steady
+	return m * (0.4 if player.prone else (0.65 if player.crouching else 1.0)) * steady
 
 
 ## Pulls the trigger. Returns {target, damage, distance} for a hit, {} for a
@@ -214,7 +217,7 @@ func shoot() -> Dictionary:
 	shots += 1
 	_shown = HOLSTER_AFTER
 	_ensure_model()
-	var muzzle := player.global_position + Vector3.UP * MUZZLE_HEIGHT
+	var muzzle := player.global_position + Vector3.UP * (PRONE_MUZZLE if player.prone else MUZZLE_HEIGHT)
 	var dir := aim_direction(muzzle)
 	var cam := player.get_viewport().get_camera_3d() if scoped else null
 	if cam:
@@ -380,7 +383,7 @@ func _hold_rifle(delta: float) -> void:
 		return
 	hold.held = not player.stats.is_down() and player.animator.hands_free() and player.hold_mode == "" \
 			and not player.mount_rider.riding() and not player.traversal.busy() and player.vehicle == null
-	hold.raised = _shown > 0.0 or scoped
+	hold.raised = (_shown > 0.0 and not (player.is_sprinting() and player.velocity.length() > 5.5)) or scoped or player.prone
 	hold.reloading = clampf(1.0 - gun.reloading / float(gun.def().reload), 0.01, 1.0) if gun.reloading > 0.0 else 0.0
 	var cam := player.get_viewport().get_camera_3d()
 	hold.aim_dir = -cam.global_basis.z if cam and gun_first else player.facing
@@ -437,7 +440,7 @@ func _drift(delta: float) -> void:
 		return
 	var pace := Vector2(player.velocity.x, player.velocity.z).length()
 	var by := sway.step(delta, player.crouching, pace, Input.is_action_pressed(InputActions.SPRINT))
-	rig.sway = by * (0.35 if Settings.touch_controls_visible() else 1.0) * steady
+	rig.sway = by * (0.45 if player.prone else 1.0) * (0.35 if Settings.touch_controls_visible() else 1.0) * steady
 
 
 ## Knocked down, the gun falls from the hands; back up, it is there again.

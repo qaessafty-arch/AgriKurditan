@@ -161,7 +161,7 @@ static func pick(from: Vector3, dir: Vector3, max_d: float, targets: Array, radi
 			continue
 		# a target may name its own centre and size (a hare is small)
 		var c: Vector3 = n.call(&"aim_point") if n.has_method(&"aim_point") \
-				else (n as Node3D).global_position + Vector3.UP * aim_height
+				else (n as Node3D).global_position + Vector3.UP * (0.3 if n.get(&"prone") == true else aim_height)
 		var r: Variant = n.get(&"hit_radius")
 		var along := (c - from).dot(dir)
 		if along < 0.0 or along > best_d:

@@ -92,6 +92,7 @@ var my_side := "peshmerga"
 var net: RojanNet
 ## People and missions (RojanMission); in co-op the host keeps them.
 var mission: RojanMission
+var grenades: RojanGrenades
 var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
 var saver: RojanSave
@@ -255,10 +256,15 @@ func _ready() -> void:
 	player.firearm.swapped.connect(func(id: String) -> void:
 		hud.set_armed(true, player.firearm.has_scope())
 		hud.toast(str(Firearm.KINDS[id].name), 1.2))
+	grenades = RojanGrenades.new().setup(player)
+	add_child(grenades)
+	grenades.changed.connect(hud.set_grenades)
+	hud.set_grenades(grenades.left)
+	player.low.changed.connect(hud.set_low)
 	scope_view = RojanScope.new()
 	scope_view.firearm = player.firearm
 	add_child(scope_view)
-	add_child(RojanAim.new().setup(player, rig.camera))
+	add_child(RojanAim.new().setup(player, rig.camera, grenades))
 	player.combat.downed.connect(_on_player_downed)
 	forces.place_cleared.connect(func(id: String) -> void:
 		hud.toast("%s cleared" % RojanTerrain.PLACES[id].name, 3.0)
@@ -294,7 +300,7 @@ func _ready() -> void:
 	grass.focus = player
 	# the scope's tip is said once here, not kept on the objective card
 	var how := "Hold FIRE to shoot, the target button is the scope, the arrows change gun" if Settings.touch_controls_visible() \
-			else "Left mouse fires, right mouse scopes, R reloads, 1 to 7 or the wheel change gun"
+			else "Left mouse fires, right mouse scopes, R reloads, T throws a grenade, 1 to 7 or the wheel change gun"
 	if RojanSave.on and RojanSave.resume and saved.is_empty() and not Net.active():
 		hud.toast("The saved game could not be read. Starting fresh; the file is kept aside", 6.0)
 	else:

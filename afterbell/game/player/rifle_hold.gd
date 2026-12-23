@@ -25,6 +25,13 @@ const BOLT := -0.11
 ## place, 1 the magazine or breech, 2 the belt. The bolt is worked at the end.
 const FETCH := [[0.0, 0.0], [0.12, 1.0], [0.2, 1.0], [0.38, 2.0], [0.46, 2.0], [0.62, 1.0], [0.7, 1.0], [0.8, 0.0]]
 const BOLT_FROM := 0.78
+## Throwing a grenade: seconds it takes, when it leaves the hand (a share of
+## it), and where the right wrist is on the way, from the right shoulder.
+const TOSS_TIME := 1.1
+const TOSS_GOES := 0.6
+const TOSS_TAKES := 0.17
+const TOSS := [[0.17, Vector3(-0.06, -0.52, 0.12)], [0.34, Vector3(-0.3, 0.02, -0.12)], [0.46, Vector3(-0.27, 0.3, -0.24)],
+	[0.6, Vector3(-0.1, 0.42, 0.3)], [0.72, Vector3(0.1, 0.02, 0.48)], [0.82, Vector3(0.16, -0.22, 0.36)]]
 
 var aim_dir := Vector3.FORWARD     ## world: where the barrel should point
 var raised := false                ## at the shoulder, else at the ready
@@ -46,6 +53,9 @@ var _twist := 0.0
 var _twist_t := 1.0
 var _bolt_t := 1.0                 ## 0..1 through working the bolt after a shot
 var _clock := randf() * 10.0       ## so that a squad does not breathe as one
+var lying := 0.0                   ## flat on the ground, 0..1 (PronePose): elbows out
+var _toss := 1.0                   ## 0..1 through throwing a grenade
+var _held: MeshInstance3D          ## the grenade in the hand
 var _tip := Vector3.ZERO           ## the muzzle, on the mesh
 var _kick := 0.0
 var _rifle: MeshInstance3D
@@ -120,6 +130,21 @@ func fire() -> void:
 		eject()
 
 
+## Throws a grenade: the picture of it, from `at` (0..1) through the throw.
+func toss(at := 0.0) -> void:
+	_toss = clampf(at, 0.0, 1.0)
+
+
+func tossing() -> bool:
+	return _toss < 1.0
+
+
+## Where the throwing hand is now, in the world.
+func hand() -> Vector3:
+	var sk := get_skeleton()
+	return sk.global_transform * (sk.get_bone_global_pose(_b["hand_r"]) * Vector3(0.0, 0.09, 0.02))
+
+
 ## Throws a case out of the breech, to the gun's right.
 func eject() -> void:
 	if _rifle and _rifle.is_inside_tree() and get_tree().current_scene:
@@ -161,7 +186,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	if influence <= 0.001:
 		_rifle.transform = _carry
 		return
-	up = move_toward(up, 1.0 if raised and reloading <= 0.0 else 0.0, delta * RAISE_RATE)
+	up = move_toward(up, 1.0 if raised and reloading <= 0.0 and _toss >= 0.9 else 0.0, delta * RAISE_RATE * (1.0 if _toss >= 0.9 else 1.6))
 	_kick = move_toward(_kick, 0.0, delta * 7.0)
 	_feel(delta)
 	_clock += delta
@@ -180,6 +205,12 @@ func _process_modification_with_delta(delta: float) -> void:
 	var hurt := _twist * _twist_t * 9.0 * exp(1.0 - _twist_t * 9.0)
 	_turn(sk, _b["spine_02"], Basis(Vector3.UP, hurt - 0.07 * swing) * Basis(Vector3.RIGHT, _reel.lean.x) * Basis(Vector3.BACK, _reel.lean.y))
 	_turn(sk, _b["Head"], Basis(Vector3.UP, 0.05 * swing - hurt * 0.4) * Basis(Vector3.RIGHT, -_reel.lean.x * 1.3))
+	if _toss < 1.0:
+		# wound up over the right shoulder, then thrown through
+		var wind := smoothstep(0.1, 0.45, _toss) * (1.0 - smoothstep(0.46, 0.62, _toss))
+		var through := smoothstep(0.48, 0.66, _toss) * (1.0 - smoothstep(0.72, 1.0, _toss))
+		_turn(sk, _b["spine_02"], Basis(Vector3.UP, 0.55 * through - 0.6 * wind) * Basis(Vector3.RIGHT, 0.22 * through - 0.14 * wind))
+		_turn(sk, _b["Head"], Basis(Vector3.UP, 0.5 * wind - 0.45 * through))
 	var chest := sk.get_bone_global_pose(_b["spine_03"])
 	var shoulder := sk.get_bone_global_pose(_b["upperarm_r"]).origin
 	var aim := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
@@ -220,7 +251,16 @@ func _process_modification_with_delta(delta: float) -> void:
 		if reloading > BOLT_FROM:
 			r_at = _at_bolt(rifle, d, r_at, (reloading - BOLT_FROM) / (1.0 - BOLT_FROM))
 	var r_fingers := (d * 0.86 - side * 0.32 - top * 0.38).normalized()
-	_arm(sk, "r", r_at - r_fingers * 0.085, r_fingers, side, Vector3(-0.55, -1.0, -0.35))
+	var r_pole := Vector3(-0.55, -1.0, -0.35).lerp(Vector3(-1.0, -0.42, -0.1), lying)
+	if _toss < 1.0:
+		var free := smoothstep(0.0, TOSS_TAKES, _toss) * (1.0 - smoothstep(0.82, 1.0, _toss))
+		r_at = r_at.lerp(shoulder + toss_at(_toss), free)
+		r_fingers = r_fingers.slerp(Vector3(0.05, 0.86, 0.5).normalized() if _toss < 0.62 else Vector3(0.2, -0.45, 0.87).normalized(), free).normalized()
+		r_pole = r_pole.lerp(Vector3(-1.0, -0.35, 0.1), free)
+		if free > 0.99:
+			side = -Vector3.RIGHT
+	_arm(sk, "r", r_at - r_fingers * 0.085, r_fingers, side, r_pole)
+	_show_held(sk)
 	var l_at := rifle * (_fore + Vector3(0.0, 0.0, 0.03))
 	if reloading > 0.0 and not short and not _right_feeds:
 		l_at = _fetch(l_at, load_at, belt, fetching(reloading))
@@ -234,7 +274,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			l_at -= top * 0.16 * sin(clampf(reloading * 1.3, 0.0, 1.0) * PI)
 		l_fingers = (d * 0.8 + side * 0.52 - top * 0.3).normalized()
 		palm = side
-	_arm(sk, "l", l_at - l_fingers * 0.085, l_fingers, palm, Vector3(0.5, -1.0, 0.1))
+	_arm(sk, "l", l_at - l_fingers * 0.085, l_fingers, palm, Vector3(0.5, -1.0, 0.1).lerp(Vector3(0.75, -0.65, 0.0), lying))
 	var hung := chest.affine_inverse() * Transform3D(rifle.basis, mid - rifle.basis * _centre)
 	_rifle.transform = _carry.interpolate_with(hung, influence)
 
@@ -244,6 +284,28 @@ func _process_modification_with_delta(delta: float) -> void:
 func _at_bolt(rifle: Transform3D, d: Vector3, own: Vector3, w: float) -> Vector3:
 	var there := rifle * (_bolt + Vector3(0.0, 0.0, 0.035)) - d * 0.07 * sin(clampf(w * 2.0 - 0.5, 0.0, 1.0) * PI)
 	return own.lerp(there, smoothstep(0.0, 0.25, w) * (1.0 - smoothstep(0.75, 1.0, w)))
+
+
+## Where the throwing wrist is, from its shoulder, `at` (0..1) through.
+static func toss_at(at: float) -> Vector3:
+	for i in range(1, TOSS.size()):
+		if at <= float(TOSS[i][0]):
+			return (TOSS[i - 1][1] as Vector3).lerp(TOSS[i][1], smoothstep(TOSS[i - 1][0], TOSS[i][0], at))
+	return TOSS[-1][1] if at > float(TOSS[0][0]) else TOSS[0][1]
+
+
+## The grenade is in the hand from the belt until it is thrown.
+func _show_held(sk: Skeleton3D) -> void:
+	var on := _toss > TOSS_TAKES and _toss < TOSS_GOES
+	if on and _held == null:
+		_held = MeshInstance3D.new()
+		_held.name = "HeldGrenade"
+		_held.mesh = Grenade.mesh()
+		sk.add_child(_held)
+	if _held:
+		_held.visible = on
+		if on:
+			_held.transform = sk.get_bone_global_pose(_b["hand_r"]) * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.085, 0.03))
 
 
 ## Pace, the bolt and what is left of a blow. The pace is measured from how
@@ -260,6 +322,7 @@ func _feel(delta: float) -> void:
 	_run = move_toward(_run, 1.0 if _pace > RUN_FROM and not raised else 0.0, delta * 4.0)
 	_reel.update(delta)
 	_twist_t = minf(1.0, _twist_t + delta)
+	_toss = minf(1.0, _toss + delta / TOSS_TIME)
 	if _bolt_t < 1.0:
 		var was := _bolt_t
 		_bolt_t = minf(1.0, _bolt_t + delta / BOLT_TIME)

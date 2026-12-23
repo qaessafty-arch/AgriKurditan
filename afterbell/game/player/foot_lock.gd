@@ -90,12 +90,12 @@ func _process_modification_with_delta(delta: float) -> void:
 			want = leg.off
 		if want.length_squared() > 1e-8:
 			# the offset in skeleton space (rotation and scale of the body)
-			_reach(sk, b, inv.basis * want)
+			reach(sk, b, inv.basis * want)
 
 
 ## Bends thigh and calf so the foot moves by `off` (skeleton space), the
 ## knee staying in its plane and the foot keeping its animated rotation.
-func _reach(sk: Skeleton3D, b: Array[int], off: Vector3) -> void:
+static func reach(sk: Skeleton3D, b: Array[int], off: Vector3) -> void:
 	var u := sk.get_bone_global_pose(b[0])
 	var l := sk.get_bone_global_pose(b[1])
 	var f := sk.get_bone_global_pose(b[2])

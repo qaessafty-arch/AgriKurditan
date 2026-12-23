@@ -134,6 +134,11 @@ var _busy := 0.0                      # seconds of locked movement (casting etc.
 var dead := false
 ## Low walk: a shorter capsule, the crouch clips, harder to see and hear.
 var crouching := false
+var low := PlayerLow.new(self)
+## Flat on the ground (PlayerLow).
+var prone: bool:
+	get:
+		return low.prone
 ## The physics death while down (Ragdoll.fall); null standing or on low.
 var ragdoll: Ragdoll
 var _bullet := 0.0                    # Matrix style: enemy slow-down after a dodge
@@ -431,6 +436,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if firearm.gun_first and _gun_input(event):
 		return
+	if firearm.gun_first and event.is_action(InputActions.CROUCH) and not event.is_echo():
+		if event.is_pressed():
+			low.press()
+		else:
+			low.release()
+		return
 	if event.is_action_pressed(InputActions.JUMP):
 		if crouching:
 			set_crouch(false)   # jump stands you up first
@@ -494,6 +505,9 @@ func _unhandled_input(event: InputEvent) -> void:
 ## the right trigger fires and BACK works the ultimate it displaced. True
 ## when the event was used up.
 func _gun_input(event: InputEvent) -> bool:
+	if event.is_action_pressed(InputActions.POWER2):
+		firearm.throw_asked.emit()   # there a grenade, not a second power
+		return true
 	if event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -663,6 +677,9 @@ func request_dodge() -> bool:
 		return traversal.request_dive()
 	if _dodge_time > 0.0 or not is_on_floor() or not input_enabled or titan.is_giant() or traversal.busy():
 		return false
+	if prone:
+		low.get_up()   # nobody rolls from flat on their front
+		return false
 	if _busy > 0.0 and not combat.is_attacking():
 		return false   # dodge cancels attacks, not stagger
 	if not stats.spend_stamina(DODGE_STAMINA):
@@ -688,6 +705,7 @@ func _physics_process(delta: float) -> void:
 		Enemy.time_scale = 0.3 if _bullet > 0.0 else 1.0
 	if dead and mount_rider.mount != null:
 		mount_rider.force_off()
+	low.step(delta)
 	if dead:
 		velocity.x = move_toward(velocity.x, 0.0, DECEL * delta)
 		velocity.z = move_toward(velocity.z, 0.0, DECEL * delta)
@@ -744,13 +762,17 @@ func _physics_process(delta: float) -> void:
 		if not titan.is_giant():
 			speed *= Storm.wind_factor(wish, Foliage.wind(), Foliage.wind_dir())   # leaning into a storm
 		if crouching:
-			speed = minf(speed, CROUCH_SPEED)
+			speed = minf(speed, PlayerLow.CRAWL if prone else CROUCH_SPEED)
 	# the rifle up and moving away from where it points: back off, facing it
 	var aim := firearm.aiming_along() if wish.length() > 0.05 else Vector3.ZERO
-	var backing := aim != Vector3.ZERO and bool(Footwork.legs(wish, aim).back)
-	if backing:
-		speed = minf(speed, Footwork.BACK_SPEED)
+	if is_sprinting() or prone:
+		aim = Vector3.ZERO   # running flat out, nobody holds an aim
+	var legs := Footwork.legs(wish, aim) if aim != Vector3.ZERO else {}
+	var backing := not legs.is_empty() and bool(legs.back)
+	if not legs.is_empty():
+		speed = Footwork.pace(wish, aim, speed)
 	animator.backwards = backing and on_floor
+	animator.turned = float(legs.turn) if on_floor and not legs.is_empty() else 0.0
 	if on_floor:
 		_footing_t -= delta
 		if _footing_t <= 0.0:
@@ -772,8 +794,9 @@ func _physics_process(delta: float) -> void:
 		if wish.length() > 0.05 and hold_mode != "drag":   # dragging: face the load
 			# Turn about the up axis (slerp errors on nearly opposite or
 			# slightly non-unit vectors and spams the log).
-			var ang := Vector3(facing.x, 0.0, facing.z).signed_angle_to(Vector3(wish.x, 0.0, wish.z) * (-1.0 if backing else 1.0), Vector3.UP)
-			facing = Vector3(facing.x, 0.0, facing.z).rotated(Vector3.UP, ang * clampf(TURN_SPEED * delta, 0.0, 1.0)).normalized()
+			var ang := Vector3(facing.x, 0.0, facing.z).signed_angle_to(
+					Vector3(sin(legs.yaw), 0.0, cos(legs.yaw)) if not legs.is_empty() else Vector3(wish.x, 0.0, wish.z), Vector3.UP)
+			facing = Vector3(facing.x, 0.0, facing.z).rotated(Vector3.UP, ang * clampf((PlayerLow.TURN if prone else TURN_SPEED) * delta, 0.0, 1.0)).normalized()
 	velocity.x = hv.x
 	velocity.z = hv.z
 
@@ -820,8 +843,8 @@ func _physics_process(delta: float) -> void:
 		respawn()
 	# A giant's stride: feed the animator the speed a human-sized body would
 	# need to cover the same ground, so the feet don't skate.
-	animator.plant_feet = true
-	animator.update_locomotion(Vector3(velocity.x, 0, velocity.z).length() / titan.scale_factor(), is_on_floor(), velocity.y)
+	animator.plant_feet = not prone
+	animator.update_locomotion(0.0 if prone else Vector3(velocity.x, 0, velocity.z).length() / titan.scale_factor(), is_on_floor(), velocity.y)
 
 
 ## Remembers the last position with solid ground well inside a floor, so a

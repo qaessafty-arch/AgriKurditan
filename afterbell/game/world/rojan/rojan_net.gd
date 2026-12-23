@@ -31,6 +31,10 @@ var rojan: Node
 var _soldier_t := 0.0
 var _mission_t := 0.0
 var shots_drawn := 0          ## client: soldiers' rounds drawn from the host's word (tests)
+var grenades_drawn := 0
+var grenades_taken := 0        # friends' grenades the host let through (tests)
+var _low_t := 0.0
+var _low_said := 0
 
 
 func setup(p_rojan: Node) -> NetWorld:
@@ -43,6 +47,15 @@ func setup(p_rojan: Node) -> NetWorld:
 
 func _ready() -> void:
 	super._ready()
+	var mine: RojanGrenades = rojan.get(&"grenades")
+	if mine:
+		mine.thrown.connect(func(from: Vector3, vel: Vector3) -> void:
+			if not Net.active():
+				return
+			if Net.is_host():
+				Net.send_grenade(-1, from, vel)
+			else:
+				Net.request_grenade(from, vel))
 	var forces: RojanForces = rojan.get(&"forces")
 	if Net.is_host():
 		Net.region_id = Net.ROJAN
@@ -51,6 +64,9 @@ func _ready() -> void:
 			s.fired.connect(func(_s: RojanSoldier, from: Vector3, to: Vector3) -> void:
 				if Net.active() and not Net.peers.is_empty():
 					Net.send_soldier_shot(i, from, to))
+			s.threw.connect(func(_s: RojanSoldier, from: Vector3, vel: Vector3) -> void:
+				if Net.active():
+					Net.send_grenade(i, from, vel))
 		var mission: RojanMission = rojan.get(&"mission")
 		mission.changed.connect(func() -> void: _mission_t = 0.0)
 		# the friends follow the host onto the map
@@ -76,6 +92,20 @@ func _send_mount(player: Player) -> void:
 		super._send_mount(player)
 
 
+## Crouched or flat: said when it changes, and now and then for whoever
+## joined since.
+func _tell_low(delta: float) -> void:
+	var player: Player = rojan.get(&"player")
+	if player == null or not Net.active():
+		return
+	_low_t -= delta
+	var now := player.low.level()
+	if now != _low_said or (_low_t <= 0.0 and now > 0):
+		_low_said = now
+		_low_t = 4.0
+		Net.send_action(StringName(RemotePlayer.LOW_WORD + str(now)), 1.0)
+
+
 func _exit_tree() -> void:
 	super._exit_tree()
 	RojanSoldier.net_hit_hook = Callable()
@@ -84,6 +114,7 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
+	_tell_low(delta)
 	if not Net.active() or not Net.is_host():
 		return
 	_soldier_t -= delta
@@ -140,6 +171,31 @@ func on_soldier_shot(index: int, from: Vector3, to: Vector3) -> void:
 			and from.is_finite() and to.is_finite() and from.distance_to(to) < 600.0:
 		forces.soldiers[index].net_fire(from, to)
 		shots_drawn += 1
+
+
+## Client: somebody threw a grenade. Drawn here; the host decides what it
+## does.
+func on_grenade(who: int, from: Vector3, vel: Vector3) -> void:
+	if Net.is_host():
+		return
+	var forces: RojanForces = rojan.get(&"forces")
+	if who >= 0 and who < forces.soldiers.size() and is_instance_valid(forces.soldiers[who]):
+		forces.soldiers[who].net_toss()
+	Grenade.launch(rojan, from, vel)
+	grenades_drawn += 1
+
+
+## Host: a friend's grenade, already checked by Net for its place, its speed
+## and how many they carry. It flies here, and here it hurts.
+func apply_grenade(peer: int, from: Vector3, vel: Vector3) -> bool:
+	var r: RemotePlayer = remotes.get(peer)
+	if r == null or not r.is_alive() or r.ride_phase != "" or r.ride.kind != "":
+		return false
+	r.team = RojanSoldier.TEAMS[Net.side_of(peer)]
+	Grenade.launch(rojan, from, vel, r, RojanGrenades.foes_of.bind(r))
+	grenades_taken += 1
+	Net.send_grenade(-peer, from, vel, peer)
+	return true
 
 
 # --- players and their sides --------------------------------------------
@@ -314,10 +370,10 @@ func _stood(shooter: Node3D) -> Array[Vector3]:
 	return out
 
 
-## Heights a round may leave from (crouched to standing eye) and reach
+## Heights a round may leave from (crouched, standing, flat) and reach
 ## (legs to head) on a body standing at a position.
-const FIRE_FROM := [1.0, 1.55]
-const FIRE_AT := [0.6, 1.1, 1.6]
+const FIRE_FROM := [1.0, 1.55, 0.45]
+const FIRE_AT := [0.6, 1.1, 1.6, 0.3]
 
 
 ## Host: whether the world (layer 1: ground, walls, rocks) leaves a line

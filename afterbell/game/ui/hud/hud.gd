@@ -253,8 +253,9 @@ func _ready() -> void:
 func _on_slots() -> void:
 	btn_power.text = Arsenal.power(Campaign.slot_a).get("label", "PULSE") if Campaign.slot_a != "" else "PULSE"
 	btn_power.icon_name = power_icon(Campaign.slot_a if Campaign.slot_a != "" else "pulse")
-	btn_power2.text = Arsenal.power(Campaign.slot_b).get("label", "")
-	btn_power2.icon_name = power_icon(Campaign.slot_b)
+	if not armed:    # there it throws grenades (set_grenades)
+		btn_power2.text = Arsenal.power(Campaign.slot_b).get("label", "")
+		btn_power2.icon_name = power_icon(Campaign.slot_b)
 	for b in [btn_power, btn_power2, btn_ult]:
 		b.queue_redraw()
 	if is_inside_tree():
@@ -520,7 +521,7 @@ func _layout() -> void:
 	btn_interact.visible = touch and _prompt != "" or editing
 	btn_guard.visible = touch and (in_combat or editing)
 	btn_lock.visible = touch and (in_combat or editing or scope_ready)
-	btn_power2.visible = touch and (Campaign.slot_b != "" or editing or _giant_shown)
+	btn_power2.visible = touch and (Campaign.slot_b != "" or editing or _giant_shown or armed)
 	btn_ult.visible = touch and (Campaign.ultimate != "" or editing)
 	btn_titan.visible = touch and (not Campaign.titans.is_empty() or editing)
 	btn_shoot.visible = touch and (armed or Equipment.owns(Campaign.world.flags, "sidearm") or editing)
@@ -528,7 +529,7 @@ func _layout() -> void:
 	if not editing:
 		for c in _touch_controls:
 			# a mode's own gun keeps its buttons even where the player hid them
-			var kept := ((c == btn_shoot or c == btn_swap) and armed) or (c == btn_lock and scope_ready)
+			var kept := ((c == btn_shoot or c == btn_swap or c == btn_power2) and armed) or (c == btn_lock and scope_ready)
 			if HudLayout.is_hidden(c.layout_id) and not kept:
 				c.visible = false
 	if not ride_words.is_empty() and not editing:
@@ -648,7 +649,8 @@ func _on_vitals(h: float, s: float, e: float) -> void:
 	btn_sprint.dimmed = s < 0.1
 	btn_blink.dimmed = e < Blink.ENERGY_COST / PlayerStats.MAX_ENERGY
 	btn_power.dimmed = e < float(Arsenal.power(Campaign.slot_a).get("energy", Pulse.ENERGY_COST)) / PlayerStats.MAX_ENERGY
-	btn_power2.dimmed = e < float(Arsenal.power(Campaign.slot_b).get("energy", 0.0)) / PlayerStats.MAX_ENERGY
+	if not armed:
+		btn_power2.dimmed = e < float(Arsenal.power(Campaign.slot_b).get("energy", 0.0)) / PlayerStats.MAX_ENERGY
 	for b in [btn_dodge, btn_sprint, btn_blink]:
 		b.queue_redraw()
 	if s <= 0.0:
@@ -730,6 +732,15 @@ func set_armed(gun: bool, scope: bool) -> void:
 	combat_overlay.hurt_edge = 12.0 if gun else 70.0
 	scope_ready = scope
 	_layout()
+
+
+## A mode with grenades (Rojan): the second power's button throws them.
+func set_grenades(left: int) -> void:
+	btn_power2.icon_name = "grenade"
+	set_word(btn_power2, "GRENADE")
+	btn_power2.badge = str(left)
+	btn_power2.dimmed = left <= 0
+	btn_power2.queue_redraw()
 
 
 func toast(text: String, seconds := 1.6) -> void:
@@ -1032,6 +1043,12 @@ func set_firearm(ammo: int, _magazine: int, reload_frac: float) -> void:
 	btn_shoot.dimmed = ammo <= 0 and reload_frac <= 0.0
 	btn_shoot.badge = str(ammo) if armed and not ride_words.has("shoot") else ""
 	btn_shoot.queue_redraw()
+
+
+## Standing, crouched or flat (PlayerLow): the button's picture says which.
+func set_low(level: int) -> void:
+	btn_crouch.icon_name = "prone" if level == 2 else "crouch"
+	btn_crouch.queue_redraw()
 
 
 func set_crouching(on: bool) -> void:
