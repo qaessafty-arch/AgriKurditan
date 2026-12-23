@@ -90,7 +90,7 @@ func test_a_reload_goes_to_the_magazine_then_the_belt_and_back() -> void:
 
 
 ## The folds must be in the shading, not only in the relief: a phone in flat
-## light shows nothing else. The jacket's and trousers' part of the map.
+## light shows nothing else (it was 0.03 before, 0.07 now). The jacket's and trousers' part of the map.
 func test_cloth_has_folds_in_its_shading() -> void:
 	var im := (load(PeopleKit.DIR + PeopleKit.TEXTURES[0]) as Texture2D).get_image()
 	im.decompress()
@@ -104,7 +104,7 @@ func test_cloth_has_folds_in_its_shading() -> void:
 			sum += v
 			squares += v * v
 	var spread := sqrt(maxf(0.0, squares / n - pow(sum / n, 2.0)))
-	assert_true(spread > 0.03, "light and dark in the folds (%.3f)" % spread)
+	assert_true(spread > 0.05, "light and dark in the folds (%.3f)" % spread)
 
 
 ## An open collar shows a shirt, never a hole; a scarf covers it already.
