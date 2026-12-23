@@ -171,3 +171,12 @@ func test_the_save_keeps_the_horse_and_refuses_nonsense() -> void:
 	for bad: Variant in [null, 4, {"horse": 1}, {"horse": [1, 2]}, {"horse": [1, 2, 3, 0, NAN]}, {"horse": [1e9, 2, 3, 0, 1]},
 			{"horse": [1, 2, 3, 0, "1"]}, {"dragon": [1, 2, 3, 0, 1]}, {4: [1, 2, 3, 0, 1]}]:
 		assert_true(RojanRides.parse(bad) == null, "refused: %s" % str(bad))
+
+
+func test_kept_horses_stand_clear_of_their_villages() -> void:
+	for id: String in RojanRides.KEPT:
+		assert_true(RojanTerrain.PLACES.has(RojanRides.KEPT[id]), id)
+		assert_true(RojanHorse.coat_of(id) != "", "%s has a coat" % id)
+		assert_true(ResourceLoader.exists("%s/T_Horse_%s.webp" % [RojanHorse.DIR, RojanHorse.coat_of(id)]), "and its picture")
+	assert_eq(RojanRides.parse({"horse_grey": [1, 2, 3, 0.5, 0.8]}).size(), 1, "the save keeps them")
+	assert_eq(RojanRides.parse({"horse_pink": [1, 2, 3, 0.5, 0.8]}), null)

@@ -164,7 +164,7 @@ func _drop_mount() -> void:
 
 
 func _exit_tree() -> void:
-	ride.drop()
+	ride.clear()
 	_drop_mount()
 
 

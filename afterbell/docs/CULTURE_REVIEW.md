@@ -190,6 +190,27 @@ has a source and what was filled in). Added 2026-12-22.
 | 47 | a seller at the market | The olives are from Pasture, the plums from Spring, the pomegranates from West Terrace. Everyone brings what their own ground gives. | |
 | 48 | a host, over tea | Drink it while it is hot. The road will still be there. | |
 | 49 | a host, over tea | It is good to have somebody at the table who is not in a hurry. | |
+| 50 | a villager by a door | Good day to you. Mind the step. | |
+| 51 | a villager by a door | Quiet today. I like it quiet. | |
+| 52 | a villager by a door | If you are looking for the host, try the middle of the village. | |
+| 53 | a villager on the lanes | Walking is how I get my thinking done. | |
+| 54 | a villager on the lanes | Uphill there, downhill back. That is the right way round. | |
+| 55 | a villager on the lanes | Keep off the seedlings and nobody here will mind you. | |
+| 56 | whoever pours the tea | Find a seat. The kettle will not be long. | |
+| 57 | whoever pours the tea | One more glass never stopped anybody getting home. | |
+| 58 | a guest at tea | Sit, if you have the time. If you have not, sit anyway. | |
+| 59 | a guest at tea | I came for one glass. That was this morning. | |
+| 60 | at the harvest | My knees are older than the rest of me. | |
+| 61 | at the harvest | Every row looks short until you are kneeling in it. | |
+| 62 | carrying water | It is lighter on the way there. | |
+| 63 | carrying water | Full jar. Talk while I walk, or let me past. | |
+| 64 | in the garden | Give it water and leave it alone. That is most of gardening. | |
+| 65 | in the garden | The goats got in once. Once was enough. | |
+| 66 | a buyer at the market | I only came to look. I always only come to look. | |
+| 67 | a buyer at the market | Hold this a moment. No, I have it. | |
+| 68 | a seller at the market | Everything here was in the ground or on the tree this week. | |
+| 69 | a villager, to a friend | Be careful to the (north). There are militia that way. | |
+| 70 | a villager, to a friend | Take these with you, and eat something before you go. | |
 
 ## The second and third missions (2026-12-23, waiting for a reviewer)
 

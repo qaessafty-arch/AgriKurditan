@@ -38,6 +38,31 @@ const MEAL := {
 }
 
 
+## What anyone in a village says, by the work they are at (RojanRound.role;
+## "" is somebody by a door, "walk" somebody on the lanes). Plain talk about
+## the work itself, with no claim about custom.
+const VILLAGER := {
+	"": ["Good day to you. Mind the step.", "Quiet today. I like it quiet.", "If you are looking for the host, try the middle of the village."],
+	"walk": ["Walking is how I get my thinking done.", "Uphill there, downhill back. That is the right way round.", "Keep off the seedlings and nobody here will mind you."],
+	"server": ["Find a seat. The kettle will not be long.", "One more glass never stopped anybody getting home."],
+	"guest": ["Sit, if you have the time. If you have not, sit anyway.", "I came for one glass. That was this morning."],
+	"harvest": ["My knees are older than the rest of me.", "Every row looks short until you are kneeling in it."],
+	"water": ["It is lighter on the way there.", "Full jar. Talk while I walk, or let me past."],
+	"garden": ["Give it water and leave it alone. That is most of gardening.", "The goats got in once. Once was enough."],
+	"buyer": ["I only came to look. I always only come to look.", "Hold this a moment. No, I have it."],
+	"seller": ["Everything here was in the ground or on the tree this week."],
+}
+## Among friends: where the militia is, and something for the road.
+const SEEN := "Be careful to the %s. There are militia that way."
+const GIFT := "Take these with you, and eat something before you go."
+
+
+## The `n`th thing somebody at `role` says.
+static func villager(role: String, n: int) -> Array:
+	var said: Array = VILLAGER.get(role, VILLAGER[""])
+	return [["Seller" if role == "seller" else "Villager", said[n % said.size()]]]
+
+
 static func welcome(id: String) -> Array:
 	var g: Array = GREET[id]
 	return [["Host", "%s. Sit with us, there is tea." % g[0]], ["Host", g[1]]]

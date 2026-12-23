@@ -32,7 +32,11 @@ const DOWN_TIME := 40.0        ## seconds it lies when worn out by wounds
 const CALL_FAR := 500.0
 const GAIT_NAMES := {"walk": "Walk", "trot": "Trot", "canter": "Canter", "gallop": "Gallop"}
 
+const COATS := ["", "Grey", "Black", "Chestnut"]   ## "" is the bay
+
 signal called
+
+var coat := ""
 
 var pose := HorsePose.new()
 var cap := 3                   ## 1 walk, 2 trot, 3 canter: what a full stick asks
@@ -59,6 +63,12 @@ var _frame := 0
 var _skip := 0.0
 var _around := 0.0             ## which way it goes round what is in its way
 var _rng := RandomNumberGenerator.new()
+
+
+## The coat a horse of this kind has ("horse_grey": "Grey").
+static func coat_of(id: String) -> String:
+	var c := id.trim_prefix("horse").trim_prefix("_").capitalize()
+	return c if COATS.has(c) else ""
 
 
 static func files() -> Array:
@@ -105,10 +115,13 @@ func _build() -> void:
 	model.name = "Model"
 	add_child(model)
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
-	var coat := RideMount.solid_material(DIR, "Horse")
-	coat.albedo_color = Color(0.74, 0.69, 0.67)   # a darker bay
+	var hide := RideMount.solid_material(DIR, "Horse")
+	if coat == "":
+		hide.albedo_color = Color(0.74, 0.69, 0.67)   # a darker bay
+	else:
+		hide.albedo_texture = load("%s/T_Horse_%s.webp" % [DIR, coat])
 	var hair := StandardMaterial3D.new()
-	hair.albedo_texture = load(DIR + "/T_Horse_Hair.webp")
+	hair.albedo_texture = load(DIR + ("/T_Horse_Hair_%s.webp" % coat if coat in ["Grey", "Chestnut"] else "/T_Horse_Hair.webp"))
 	hair.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	hair.alpha_scissor_threshold = 0.32
 	hair.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
@@ -116,7 +129,7 @@ func _build() -> void:
 	hair.roughness = 0.62
 	hair.metallic_specular = 0.25
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		mi.material_override = hair if String(mi.name).begins_with("Hair") else coat
+		mi.material_override = hair if String(mi.name).begins_with("Hair") else hide
 		mi.visibility_range_end = 320.0
 		mi.extra_cull_margin = 1.5
 	pose.setup(skeleton, hash(name))

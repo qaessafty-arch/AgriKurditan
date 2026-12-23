@@ -14,3 +14,7 @@ The scan itself is not in the repository. Files read:
 Body, legs, tack, hair, skeleton, weights and textures: our own.
 The saddle, blanket and bridle are a plain working set, not a copy of any
 real or regional pattern; they wait for a reviewer (docs/CULTURE_REVIEW.md).
+
+Grey, black and chestnut coats (T_Horse_Grey, T_Horse_Black, T_Horse_Chestnut
+and their hair): recoloured from our own bay texture by
+tools/assets/build_horse_coats.py.

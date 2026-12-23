@@ -258,6 +258,7 @@ func enter_vehicle(car: Car) -> bool:
 	_drop_crouch()
 	combat.cancel_attack()
 	vehicle = car
+	WheelHands.take(model, car)
 	_enter_t = 0.0
 	_enter_from = global_position
 	car.driver = self
@@ -291,6 +292,7 @@ func exit_vehicle(force := false) -> bool:
 	car.drive_input(0.0, 0.0, true)
 	car.driver = null
 	vehicle = null
+	WheelHands.take(model, null)
 	_body_shape.disabled = false
 	global_position = at
 	model.rotation = Vector3(0.0, model.rotation.y, 0.0)

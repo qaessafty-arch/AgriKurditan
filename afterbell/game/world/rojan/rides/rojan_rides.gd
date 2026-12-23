@@ -5,11 +5,15 @@ extends Node3D
 ## lost, and offers the touch button that whistles for it.
 
 const CALL_NEAR := 14.0        ## closer than this you can walk to it
+## Horses of other coats, kept in villages: anyone may ride one, and it is
+## where it was left as long as the game is.
+const KEPT := {"horse_grey": "old_village", "horse_black": "pasture_hamlet", "horse_chestnut": "mill_hamlet"}
 const LOST := 60.0             ## metres under the ground: put back
 
 var rojan: Rojan
 var horse: RojanHorse
 var eagle: RojanEagle
+var kept: Array[RojanHorse] = []
 var _t := 0.0
 
 
@@ -32,10 +36,32 @@ func bring(at: Vector3) -> void:
 	horse.name = "Horse"
 	add_child(horse)
 	_stand(horse, at + Vector3(-7.0, 0.0, 12.0), deg_to_rad(120.0))
+	for id: String in KEPT:
+		var h := RojanHorse.new()
+		h.kind = id
+		h.coat = RojanHorse.coat_of(id)
+		h.name = id.to_pascal_case()
+		add_child(h)
+		var v := rojan.terrain.place_point(KEPT[id])
+		_stand(h, _clear_by(v, float(RojanTerrain.PLACES[KEPT[id]].radius)), 0.6)
+		kept.append(h)
 	eagle = RojanEagle.new()
 	eagle.name = "GiantEagle"
 	add_child(eagle)
 	_perch(at)
+
+
+## Level, open ground just outside a village.
+func _clear_by(v: Vector3, r: float) -> Vector3:
+	for i in 24:
+		var a := deg_to_rad(65.0 + 137.5 * i)
+		var p := v + Vector3(cos(a), 0.0, sin(a)) * (r + 4.0 + i)
+		p.y = rojan.terrain.height(p.x, p.z)
+		var level := maxf(absf(rojan.terrain.height(p.x + 2.0, p.z) - p.y), absf(rojan.terrain.height(p.x, p.z + 2.0) - p.y))
+		var q := Vector2(p.x, p.z)
+		if level < 0.35 and rojan.terrain.road_distance(q) > 6.0 and rojan.terrain.river_distance(q) > RojanRiver.WIDTH:
+			return p
+	return v + Vector3(r + 6.0, 0.0, 0.0)
 
 
 ## The eagle waits on open, level ground a little outside the base.
@@ -66,6 +92,8 @@ func _all() -> Array[RideMount]:
 	for m: RideMount in [horse, eagle]:
 		if m:
 			out.append(m)
+	for h in kept:
+		out.append(h)
 	return out
 
 
@@ -81,7 +109,7 @@ func _physics_process(delta: float) -> void:
 		if not at.is_finite() or at.y < rojan.terrain.height(at.x, at.z) - LOST:
 			_stand(m, rojan.terrain.place_point(rojan.home()) + Vector3(-7.0, 0.0, 12.0), 0.0)
 		var d := at.distance_to(p.global_position)
-		calls = calls or (m.is_alive() and not m.coming and d > CALL_NEAR and d < (RojanEagle.CALL_FAR if m == eagle else RojanHorse.CALL_FAR))
+		calls = calls or (not KEPT.has(m.kind) and m.is_alive() and not m.coming and d > CALL_NEAR and d < (RojanEagle.CALL_FAR if m == eagle else RojanHorse.CALL_FAR))
 	rojan.hud.show_call(calls and not p.saddle.on and p.vehicle == null and not p.dead and not p.seat.on)
 
 
@@ -111,7 +139,7 @@ static func parse(v: Variant) -> Variant:
 		return null
 	var out := {}
 	for id: Variant in v:
-		if typeof(id) != TYPE_STRING or id not in ["horse", "eagle"]:
+		if typeof(id) != TYPE_STRING or (id not in ["horse", "eagle"] and not KEPT.has(id)):
 			return null
 		var a: Variant = v[id]
 		if typeof(a) != TYPE_ARRAY or (a as Array).size() != 5:

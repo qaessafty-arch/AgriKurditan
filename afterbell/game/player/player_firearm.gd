@@ -430,6 +430,8 @@ func _physics_process(delta: float) -> void:
 		_ensure_model()   # there the gun stays in hand
 	if _model:
 		_model.visible = _shown > 0.0 or gun.reloading > 0.0 or gun_first
+		if player.vehicle:
+			_model.visible = false   # laid down in the car, not across the wheel
 
 
 ## The scope's drift; Shift holds the breath. On a touch screen, with no

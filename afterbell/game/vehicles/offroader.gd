@@ -14,6 +14,7 @@ const DIR := "res://assets/vehicles/offroader"
 const RIDE := 0.62             ## the body's origin over the ground
 const HINGE := Vector3(-0.87, 0.90 - RIDE, -0.65)
 const STEER_AT := Vector3(-0.40, 1.13 - RIDE, -0.25)
+const WHEEL_TURN := 7.0        ## turns of the steering wheel to one of the road wheels
 const OPEN := 1.05             ## radians the door swings
 const WADE := 0.85             ## water over this drowns the engine
 const HULL := 1000.0           ## what it can take
@@ -214,7 +215,10 @@ func can_enter() -> bool:
 func puppet_step(delta: float, v: float) -> void:
 	for w in wheels:
 		(w.get_child(0) as Node3D).rotate_object_local(Vector3.RIGHT, (1.0 if w.position.x > 0.0 else -1.0) * v * delta / 0.405)
-	drive.running = true
+	drive.running = v >= 0.0
+	if v < 0.0:
+		_heard(delta, 0.0, 4)   # left standing
+		return
 	drive.rpm = lerpf(drive.rpm, 900.0 + fmod(v, 8.0) * 300.0, 1.0 - exp(-4.0 * delta))
 	_heard(delta, v, 4)
 
@@ -409,7 +413,7 @@ func _shown(delta: float, v: float) -> void:
 		if d:
 			d.rotation.y = -smoothstep(0.0, 1.0, _swing) * OPEN
 	_steer.rotation = Vector3(-0.42, 0.0, 0.0)
-	_steer.rotate_object_local(Vector3(0, 0, 1), -steering * 7.0)
+	_steer.rotate_object_local(Vector3(0, 0, 1), -steering * WHEEL_TURN)
 	for i in 2:
 		var a := wheels[i * 2]
 		var b := wheels[i * 2 + 1]
@@ -461,6 +465,14 @@ func _heard(delta: float, v: float, held: int) -> void:
 
 
 var _heard_shifts := 0
+
+
+## The steering wheel's plane, not turned: x to the driver's right, y up its
+## face, z towards the driver.
+func wheel_plane() -> Transform3D:
+	var hub := _steer.global_transform
+	var face := global_basis.orthonormalized() * Basis(Vector3.RIGHT, -0.42)
+	return Transform3D(face, hub.origin)
 
 
 ## Its own size, for stepping out.
