@@ -44,6 +44,11 @@ row is filled in by that person.
    trousers, a black sash, white shoes. Does his dress look right, and which
    region does it suggest? Picture: `quality/characters/kurdish_man.jpg`.
 
+10. The fighters' jackets now show two chest pockets, a buttoned front and an
+   undershirt; the trousers a thigh pocket. A generic field cut, copied from no
+   uniform. Is it wrong with the wide trousers and sash? **Not reviewed.**
+   Picture: `quality/audit_art/fighter_before_after.jpg`.
+
 ## The rides (F47, 2026-12-23): not reviewed
 
 The horse's and the eagle's saddles, the red blanket with a pale edge and the

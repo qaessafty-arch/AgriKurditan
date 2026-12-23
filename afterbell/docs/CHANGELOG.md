@@ -25,6 +25,9 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-23: **People of Rojan look better up close.** Real folds, seams,
+  pockets and buttons on the clothes, single hairs in beards and brows, brown
+  living eyes, pores, and no more gap in the collar. Clothing not reviewed.
 - 2026-12-23: **New interface look and fixes.** Charcoal, white and one blue; a
   font of its own. On Rojan: a card with the gun's name, shape, rounds and
   grenades; a reload button on touch; Blink and Pulse off the touch screen

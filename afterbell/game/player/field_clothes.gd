@@ -48,6 +48,8 @@ const HEADS := {
 	"militia": ["bearded", "young", "adult", "bearded"],
 	"villager": ["elder", "", "adult", ""],
 }
+## A plain undershirt, seen only in the open collar.
+const SHIRT := Color("968b74")
 ## Looks that carry a field pack.
 const PACKS := {"peshmerga": [3], "militia": [1]}
 
@@ -108,6 +110,8 @@ static func wear(sk: Skeleton3D, side: String, look: int) -> void:
 			add.call("Pack")
 	if str(dye[5]) != "":
 		add.call("NeckScarf", c.call(5))
+	else:
+		add.call("Shirt", SHIRT)      # closes the gap between collar and throat
 	var hat := str(cut.get("women", "scarf")) if woman else "scarf"
 	if not sash:
 		add.call("Cap", c.call(3))

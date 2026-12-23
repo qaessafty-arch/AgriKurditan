@@ -113,7 +113,17 @@ night before it is kept; no copy of the reference pictures.
 3. Horse coat, vehicle dirt, pickup, deer; sheep and goats.
 4. Night and lit windows, haze, final check.
 
-**First batch, small:** one Peshmerga fighter. Baked folds, seams and pockets on
+**First batch: built 2026-12-23** (`tools/assets/people_folds.py`,
+`build_heads.py`). Creases, seams, thread, pockets and buttons are drawn at about
+a millimetre a texel and shade the cloth; hair is single hairs; eyes are brown,
+not black; an undershirt closes the torn collar. Same skeleton, same two draws,
+same texture sizes; about 300 triangles more a person (fighters 21,700 to 23,100,
+limit 25,000). All people share the cloth, so all have it. Picture:
+`docs/quality/audit_art/fighter_before_after.jpg`. Still weak: boots (plain, no
+visible sole), headscarf's soft pattern, hands. Phone: NOT RUN. Clothing: NOT
+REVIEWED.
+
+**First batch, as planned:** one Peshmerga fighter. Baked folds, seams and pockets on
 jacket, trousers and sash; skin with pores and a little shine; living eyes. Same
 skeleton, same triangle limit. Before and after: close, full, in a fight, night.
 If it is clearly better, the method goes to every person; if not, it is dropped.

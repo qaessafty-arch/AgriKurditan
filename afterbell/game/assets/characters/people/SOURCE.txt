@@ -7,5 +7,6 @@ tools/assets/build_people.py (Blender's bpy module), from:
 - Poly Haven's CC0 textures "Rough Linen" (weave) and "Brown Leather"
   (https://polyhaven.com/license).
 The garments are the body's own surface moved outwards and draped by a cloth solver; seams,
-pockets, boots and gear are modelled in code. Generic: no unit's uniform, badge or flag.
+pockets, boots and gear are modelled in code. Creases, seams, thread and
+pockets are drawn by tools/assets/people_folds.py. Generic: no unit's uniform, badge or flag.
 T_Men.png holds the heads' skins (../men/T_Men_Heads.png) with the hands' below them.

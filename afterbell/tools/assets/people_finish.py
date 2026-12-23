@@ -8,6 +8,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from PIL import Image, ImageFilter
 import people_cloth as pc
+import people_folds as pf
 from people_body import sm
 
 SIZE = int(os.environ.get('PEOPLE_SIZE', 2048))
@@ -17,7 +18,7 @@ RECT = {
     'Boot': (0, .6, .2, .2), 'Pouch': (.2, .6, .14, .2), 'Pack': (.34, .6, .26, .2),
     'Sash': (0, .8, .35, .1), 'Wound': (0, .9, .35, .1), 'Dress': (.35, .8, .15, .2), 'Cap': (.5, .8, .15, .12), 'Crown': (.5, .92, .15, .08),
     'NeckScarf': (.65, .8, .35, .09), 'Collar': (.65, .89, .2, .11), 'Belt': (.85, .89, .15, .035),
-    'Strap': (.85, .925, .15, .035), 'Tail': (.85, .96, .15, .04),
+    'Strap': (.85, .925, .15, .035), 'Tail': (.85, .96, .15, .025), 'Shirt': (.85, .985, .15, .015),
 }
 PAD = 6 / SIZE
 CLOTH, LEATHER, CANVAS, METAL, RUBBER = range(5)
@@ -81,55 +82,7 @@ def face_out(o, closed):
     if ((p - c) * n).sum() < 0: o.data.flip_normals()
 
 
-def pressed_jacket(o):
-    """Placket, pockets, seams, cuffs and hem raised on the high mesh."""
-    p = pc.points(o); n = pc.normals(o)
-    x, y, z = pc.read(o, 'rx'), pc.read(o, 'ry'), pc.read(o, 'rz')
-    ax = np.abs(x); front = sm(-.01, .02, z); torso = 1 - sm(.15, .17, ax)
-    h = np.zeros(len(p))
-    def box(cx, cy, w, hh, e=.003):
-        return (1 - sm(w - e, w + e, np.abs(ax - cx))) * (1 - sm(hh - e, hh + e, np.abs(y - cy)))
-    line = lambda d, w=.003: np.exp(-(d / w) ** 2)
-    h += .0028 * (1 - sm(.016, .020, ax)) * front * torso
-    h -= .0016 * line(ax - .021) * front * torso
-    pocket = box(.088, 1.255, .048, .058) * front
-    flap = box(.088, 1.300, .051, .020) * front
-    h += .0045 * pocket + .0032 * flap
-    h -= .0018 * line(y - 1.279, .0025) * box(.088, 1.28, .05, .02) * front
-    # seams: armhole, shoulder yoke, back yoke, sides
-    seam = line(ax - .172) * (y > 1.2)
-    seam = np.maximum(seam, line(y - 1.395) * (1 - front) * torso)
-    seam = np.maximum(seam, line(z + .045) * torso * (y < 1.3))
-    seam = np.maximum(seam, line(z + .05, .003) * sm(.2, .22, ax) * (y < 1.418))
-    h -= .0022 * seam
-    h += .0022 * sm(.562, .567, ax) - .0016 * line(ax - .560)
-    h += .002 * (1 - sm(.872, .877, y)) * torso - .0015 * line(y - .880) * torso
-    # the sleeve bunches in the elbow's bend and above the cuff
-    a = np.arctan2(y - 1.418, z + .056); arm = ax > .2
-    h += .0045 * arm * np.exp(-((ax - .385) / .055) ** 2) * (.35 + .65 * sm(-.6, .6, np.cos(a))) * np.sin(ax * 170 + 1.3 * np.sin(a * 2) + np.sin(ax * 41))
-    h += .0038 * arm * np.exp(-((ax - .52) / .032) ** 2) * np.sin(ax * 210 + 1.6 * np.sin(a + 1) + x * 9)
-    h += .0030 * arm * np.exp(-((ax - .22) / .05) ** 2) * np.sin(ax * 120 + 2.2 * np.cos(a))
-    # elbow patches
-    h += .0018 * (1 - sm(.050, .056, np.hypot((ax - .40), (z + .075) * 1.1))) * (z < -.055) * (ax > .3)
-    pc.put(o, p + n * h[:, None])
-    mark = np.clip(seam * .6 + line(ax - .021) * front * torso * .5 + line(y - 1.279) * box(.088, 1.28, .05, .02) * front * .5 + line(ax - .560) * .4, 0, 1)
-    pc.attribute(o, 'seam', mark)
-
-
-def pressed_trousers(o):
-    p = pc.points(o); n = pc.normals(o)
-    x, y, z = pc.read(o, 'rx'), pc.read(o, 'ry'), pc.read(o, 'rz')
-    line = lambda d, w=.003: np.exp(-(d / w) ** 2)
-    side = line(z + .045) * (np.abs(x) > .111) * (y > .16)
-    pocket = line((y - .93) + (np.abs(x) - .12) * 1.4) * (z > -.02) * (np.abs(x) > .09) * (y > .84)
-    s = np.maximum(side, pocket)
-    a = np.arctan2(z + .045, np.abs(x) - .111)
-    h = .0050 * np.exp(-((y - .53) / .055) ** 2) * (.3 + .7 * sm(.4, -.6, np.sin(a))) * np.sin(y * 150 + 1.4 * np.sin(a * 2 + x))
-    h += .0050 * np.exp(-((y - .20) / .045) ** 2) * np.sin(y * 170 + 1.8 * np.sin(a * 2 + 1))
-    pc.put(o, p + n * (h - .0022 * s)[:, None]); pc.attribute(o, 'seam', s * .6)
-
-
-def garment(name, blend, work, press, body):
+def garment(name, blend, work, folds_, body):
     pc_ = Piece(name)
     with bpy.data.libraries.load(os.path.abspath(work + blend + '.blend')) as (src, dst):
         dst.objects = [n for n in src.objects if n in ('jacket', 'trousers')]
@@ -142,11 +95,12 @@ def garment(name, blend, work, press, body):
     if name == 'Jacket':      # wool lies calmer on the body than on the sleeves
         k = ((1 - sm(.14, .19, np.abs(pc.read(hi, 'rx')))) * .75)[:, None]
         p = p * (1 - k) + pc.smooth(hi, p, 14) * k; pc.put(hi, p)
-    q = pc.smooth(hi, p, 2)[:len(ids)]
+    # the widest folds are the mesh's own: they show in its outline
+    p = p + pc.normals(hi) * folds_(*(pc.read(hi, 'r' + c).astype(float) for c in 'xyz'), big=True)[:, None]; pc.put(hi, p)
+    q = pc.smooth(hi, p, 1)[:len(ids)]
     pc.put(lo, q)
     m = hi.modifiers.new('s', 'SUBSURF'); m.levels = m.render_levels = 1; m.boundary_smooth = 'PRESERVE_CORNERS'
     bpy.context.view_layer.objects.active = hi; bpy.ops.object.modifier_apply(modifier='s')
-    press(hi)
     # the body's layout, packed to fill its square
     bpy.ops.object.select_all(action='DESELECT'); lo.select_set(True); bpy.context.view_layer.objects.active = lo
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
@@ -154,7 +108,7 @@ def garment(name, blend, work, press, body):
     ul = lo.data.uv_layers[0]; a = np.empty(len(ul.data) * 2); ul.data.foreach_get('uv', a); a = a.reshape(-1, 2)
     a = (a - a.min(0)) / (a.max(0) - a.min(0)).max()
     x, y, rw, rh = rect(name); ul.data.foreach_set('uv', (a * [rw, rh] + [x, y]).ravel())
-    pc_.low, pc_.high, pc_.weights = lo, hi, w; pc_.ids = ids
+    pc_.low, pc_.high, pc_.weights = lo, hi, w; pc_.ids = ids; pc_.folds = folds_; pc_.rest = body.p[ids]
     n = len(ids); pc_.colour = [np.ones(n), np.zeros(n), np.zeros(n)]
     return pc_
 
@@ -223,12 +177,12 @@ def folds(u, v, seed, along=9, n=5):
 
 def pieces(b, work):
     out = []
-    jk = garment('Jacket', 'jacket', work, pressed_jacket, b)
+    jk = garment('Jacket', 'jacket', work, pf.jacket, b)
     out.append(jk)
-    tf = garment('TrousersFull', 'full', work, pressed_trousers, b); out.append(tf)
-    ts = garment('TrousersStraight', 'straight', work, pressed_trousers, b); out.append(ts)
+    tf = garment('TrousersFull', 'full', work, pf.trousers, b); out.append(tf)
+    ts = garment('TrousersStraight', 'straight', work, pf.trousers, b); out.append(ts)
     # same cloth, same layout, so it shares the straight pair's baked folds
-    fi = garment('TrousersStraight', 'fitted', work, pressed_trousers, b); fi.name = 'TrousersFitted'; fi.nobake = True; out.append(fi)
+    fi = garment('TrousersStraight', 'fitted', work, pf.trousers, b); fi.name = 'TrousersFitted'; fi.nobake = True; out.append(fi)
     hang_outside(jk, tf); neckline(jk)
     S = Surface(jk.low)
     plain = lambda kind, shade=1.0: (lambda u, v: (np.full_like(u, shade), np.zeros_like(u), np.full_like(u, kind)))
@@ -266,6 +220,12 @@ def pieces(b, work):
         y = 1.476 + rise - .014 * np.sin(a)
         return np.stack([np.cos(a) * R, y, -.036 + np.sin(a) * R * 1.02], -1)
     out.append(loft('Collar', collar, (25, 8), (300, 90), lambda u, v: (1 - .3 * (np.abs(v - .94) < .012) - .2 * (np.abs(v - .42) < .02), np.zeros_like(u), np.zeros_like(u)), closed=False))
+    # a plain undershirt closes the gap between the jacket and the throat
+    def shirt(u, v):
+        a = u * 2 * math.pi; k = [0, .45, .72, .86, 1]
+        r_ = .054 + .014 * (1 - sm(.2, .95, np.sin(a))) + np.interp(v, k, [.018, .006, .002, -.001, -.030])
+        return np.stack([np.cos(a) * r_, np.interp(v, k, [1.458, 1.478, 1.491, 1.490, 1.472]) - .012 * np.sin(a), -.036 + np.sin(a) * r_], -1)
+    out.append(loft('Shirt', shirt, (25, 7), (200, 40), lambda u, v: (.95 - .3 * (np.abs(v - .55) < .03) - .3 * (v < .25) - .5 * (v > .88), np.zeros_like(u), np.zeros_like(u))))
     # boots: rings along the foot, then up the leg
     K = np.array([  # t, centre z, centre y, tilt (0 upright ring facing ahead, 90 flat ring round the leg), half width, half height
         [0, .196, .034, 0, .006, .010], [.05, .192, .037, 0, .034, .028], [.14, .170, .040, 0, .049, .036], [.28, .118, .046, 4, .055, .044],
@@ -282,14 +242,14 @@ def pieces(b, work):
         wr = .0022 * np.sin(v * 70 + 2 * np.sin(a * 2)) * sm(.44, .55, v) * (1 - sm(.78, .9, v))
         X = cx * (W + lift + wr); L = sy * (H + lift + wr)
         y = g(2) + L * np.cos(t); z = g(1) - L * np.sin(t)
-        sole = sm(-.50, -.56, s) * (v > .02)       # a thick welted sole, its heel a step lower
+        sole = sm(-.30, -.37, s) * (v > .02)       # a thick welted sole, its heel a step lower
         y = np.maximum(y - .004 * sole, .004 * ((v > .36) & (v < .52)))
-        X = X + np.sign(cx) * .005 * sole * np.abs(cx)
+        X = X + np.sign(cx) * .010 * sole * np.abs(cx)
         return np.stack([.111 + X, y, z], -1)
     def boot_c(u, v):
         s = np.sin(u * 2 * math.pi); c = np.cos(u * 2 * math.pi)
         lace = (np.abs(c) < .45) & (s > .3) & (v > .42) & (v < .96)
-        return np.where(lace, .72, 1.0) - .2 * (np.abs(v - .25) < .008), np.zeros_like(u), np.where(s < -.52, RUBBER, LEATHER)
+        return np.where(lace, .72, 1.0) - .2 * (np.abs(v - .25) < .008) - .45 * (np.abs(s + .28) < .05) * (v > .02) - .4 * (np.abs(v - .205) < .004) - .25 * (np.abs(v - .222) < .003), np.zeros_like(u), np.where(s < -.31, RUBBER, LEATHER)
     bt = loft('Boot', boot, (17, 15), (260, 300), boot_c); out.append(bt)
     bt.mirror = True
     # a magazine pouch, made once about the origin (front +z)
@@ -471,7 +431,10 @@ def finish(b, bw, work, fabric, out, men):
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ps = pieces(b, work)
-    nor, occ = bake(ps, fabric)
+    kept = os.environ.get('PEOPLE_BAKE', '')      # a saved bake, for trying out what is painted over it
+    if kept and os.path.exists(kept): nor, occ = (lambda z: (z['nor'], z['occ']))(np.load(kept))
+    else: nor, occ = bake(ps, fabric)
+    if kept: np.savez(kept, nor=nor, occ=occ)
     # shade, roughness and metal, painted from each piece's own functions
     shade = np.ones((SIZE, SIZE)); kind = np.zeros((SIZE, SIZE), int)
     for p in ps:
@@ -479,8 +442,16 @@ def finish(b, bw, work, fabric, out, men):
         x, y, w, h = RECT[p.name if p.name in RECT else 'Strap']
         x0, y0 = int(x * SIZE), int(y * SIZE); s, _, k = p.maps
         shade[y0:y0 + s.shape[0], x0:x0 + s.shape[1]] = s; kind[y0:y0 + s.shape[0], x0:x0 + s.shape[1]] = np.round(k)
-    for p in ps[:3]:      # the clothes that were draped
-        paint_seams(p, shade)
+    H, seam, thread = fine_folds(ps[:3])      # the clothes that were draped
+    n = nor * 2 - 1
+    n[..., 0] -= (np.roll(H, -1, 1) - np.roll(H, 1, 1)) / 2; n[..., 1] -= (np.roll(H, -1, 0) - np.roll(H, 1, 0)) / 2
+    n[..., 2] = np.maximum(n[..., 2], .2)
+    nor = n / np.linalg.norm(n, axis=-1, keepdims=True) * .5 + .5
+    relief = pf.height_of(nor)
+    # hollows hold shadow and dust, ridges are rubbed and faded by the sun
+    low = sum(np.clip(relief - pf.blur(relief, s), -s, s) / s * k for s, k in ((3, .5), (8, .7), (22, .32)))
+    fold = np.where(low < 0, 1 - .55 * (1 - np.exp(low * 1.7)), 1 + .16 * (1 - np.exp(-low * 1.7)))
+    shade = shade * fold * (1 - .42 * np.clip(seam, 0, 1)) * (1 + .16 * thread)
     g = np.random.default_rng(5)
     def cloud(s, a):
         n = Image.fromarray((g.random((SIZE // s, SIZE // s)) * 255).astype('u1')).resize((SIZE, SIZE), Image.BICUBIC)
@@ -492,10 +463,10 @@ def finish(b, bw, work, fabric, out, men):
     ln = np.tile(ln, (2, 2, 1))
     is_l = kind == LEATHER
     cav = np.clip(occ, 0, 1)
-    alb = shade * (.72 + .28 * cav) * (1 + worn) * np.where(is_l, lea, 1)
+    alb = shade * (.45 + .55 * cav ** 1.4) * (1 + worn) * np.where(is_l, lea, 1)
     alb = np.clip(alb, 0, 1.25) / 1.25
     rough = np.array(ROUGH)[kind] + worn * .5 + np.where(is_l, (1 - lea) * .25, 0)
-    orm = np.stack([cav, np.clip(rough, 0, 1), (kind == METAL) * .9], -1)
+    orm = np.stack([np.clip(cav * np.minimum(fold, 1), 0, 1), np.clip(rough, 0, 1), (kind == METAL) * .9], -1)
     nn = nor.copy(); nn[..., :2] += np.where(is_l[..., None], (ln[..., :2] - .5) * .8, 0)
     alb = alb * np.where(kind == RUBBER, .45, 1)
     save = lambda a, n: Image.fromarray((np.clip(a[::-1], 0, 1) * 255 + .5).astype('u1')).save(out + n, optimize=True)
@@ -508,45 +479,23 @@ def finish(b, bw, work, fabric, out, men):
     write_glb(b, bw, ps, out, hands(b, men, out))
 
 
-def paint_seams(p, shade):
-    """Seams are darker: read from the pressed mesh through its texture places."""
-    hi, lo = p.high, p.low
-    s = pc.read(hi, 'seam'); pts = pc.points(hi)
-    t = BVHTree.FromPolygons([v.co[:] for v in hi.data.vertices], [list(q.vertices) for q in hi.data.polygons])
-    lv, uv, tri = tri_mesh(lo); P = pc.points(lo)[lv]
-    for a, b_, c in tri:
-        q = uv[[a, b_, c]] * SIZE
-        x0, y0 = np.floor(q.min(0)).astype(int); x1, y1 = np.ceil(q.max(0)).astype(int)
-        X, Y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5)
-        D = (q[1, 0] - q[0, 0]) * (q[2, 1] - q[0, 1]) - (q[2, 0] - q[0, 0]) * (q[1, 1] - q[0, 1])
-        if abs(D) < 1e-9: continue
-        l1 = ((X - q[0, 0]) * (q[2, 1] - q[0, 1]) - (q[2, 0] - q[0, 0]) * (Y - q[0, 1])) / D
-        l2 = ((q[1, 0] - q[0, 0]) * (Y - q[0, 1]) - (X - q[0, 0]) * (q[1, 1] - q[0, 1])) / D
-        ok = (l1 >= -.02) & (l2 >= -.02) & (l1 + l2 <= 1.02)
-        if not ok.any(): continue
-        # the finest corner values of this face stand for it
-        w = seam_at(t, hi, s, P[a] + l1[ok][:, None] * (P[b_] - P[a]) + l2[ok][:, None] * (P[c] - P[a])) if near_seam(p, a, b_, c, P, t, hi, s) else None
-        if w is not None:
-            yy, xx = np.nonzero(ok); shade[y0 + yy, x0 + xx] *= 1 - .45 * w
-
-
-def near_seam(p, a, b_, c, P, t, hi, s):
-    if not hasattr(p, 'seamy'):
-        i = np.nonzero(s > .1)[0]
-        from mathutils.kdtree import KDTree
-        kd = KDTree(len(i))
-        for k in i: kd.insert(hi.data.vertices[k].co, int(k))
-        kd.balance(); p.seamy = kd
-    m = (P[a] + P[b_] + P[c]) / 3
-    return p.seamy.find(Vector((m[0], -m[2], m[1])))[2] < np.linalg.norm(P[a] - m) + .008
-
-
-def seam_at(t, hi, s, pts):
-    r = np.zeros(len(pts))
-    for i, q in enumerate(pts):
-        _, _, f, _ = t.find_nearest(Vector((q[0], -q[2], q[1])))
-        r[i] = max(s[v] for v in hi.data.polygons[f].vertices)
-    return r
+def fine_folds(ps):
+    """Every draped piece's creases, seams and thread, texel by texel."""
+    H, seam, thread = np.zeros((SIZE, SIZE)), np.zeros((SIZE, SIZE)), np.zeros((SIZE, SIZE))
+    for p in ps:
+        lv, uv, tri = tri_mesh(p.low); P = p.rest[lv]; Q = pc.points(p.low)[lv]
+        at = np.zeros((SIZE, SIZE, 3)); ok = np.zeros((SIZE, SIZE), bool)
+        def put(i, r, c, w): at[r, c] = w @ P[tri[i]]; ok[r, c] = True
+        raster(uv[tri] * SIZE, (SIZE, SIZE), put)
+        h, s, t = np.zeros((SIZE, SIZE)), np.zeros((SIZE, SIZE)), np.zeros((SIZE, SIZE))
+        h[ok], s[ok], t[ok] = p.folds(*at[ok].T)
+        d1, d2 = uv[tri[:, 1]] - uv[tri[:, 0]], uv[tri[:, 2]] - uv[tri[:, 0]]
+        real = np.linalg.norm(np.cross(Q[tri[:, 1]] - Q[tri[:, 0]], Q[tri[:, 2]] - Q[tri[:, 0]]), axis=1).sum()
+        texel = math.sqrt(real / np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]).sum()) / SIZE
+        print('%s: %.2f mm a texel' % (p.name, texel * 1000))
+        h = pf.grown(h, ok) / texel; wide = pf.grown(ok.astype(float), ok) > 0
+        H[wide] = h[wide]; seam[ok] = s[ok]; thread[ok] = t[ok]
+    return H, seam, thread
 
 
 SKINS = ['middleage_caucasian_male', 'young_caucasian_male2', 'middleage_caucasian_male', 'old_caucasian_male', 'young_caucasian_female2', 'middleage_caucasian_female']
@@ -604,13 +553,20 @@ def hands(b, men, out):
     atlas.save(out + 'T_Men.png', optimize=True)
     g = np.asarray(atlas.convert('L').filter(ImageFilter.GaussianBlur(.8))).astype(float)
     g -= np.asarray(atlas.convert('L').filter(ImageFilter.GaussianBlur(7))).astype(float)
-    gy, gx = np.gradient(np.clip(g, -26, 26) / 255); k = 5.0
+    # pores: fine pits on bare skin, none under hair
+    lum = np.asarray(atlas.convert('L')).astype(float) / 255; bare = sm(.30, .48, lum)
+    rng = np.random.default_rng(9); q = Image.fromarray((rng.random(lum.shape) * 255).astype('u1'))
+    pits = np.asarray(q.filter(ImageFilter.GaussianBlur(.8))).astype(float) - np.asarray(q.filter(ImageFilter.GaussianBlur(2.2))).astype(float)
+    pits = np.minimum(pits, 4) / pits.std()
+    gy, gx = np.gradient((np.clip(g, -26, 26) + 2.2 * pits * bare) / 255); k = 5.0
     n = np.stack([-gx * k, gy * k, np.ones_like(gx)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
     Image.fromarray(((n * .5 + .5) * 255 + .5).astype('u1')).save(out + 'T_Men_Normal.png', optimize=True)
     # wet eyes, a little shine on the skin, dull hair
     c3 = np.asarray(atlas).astype(float) / 255; lum = c3.mean(-1)
-    ro = .50 + .34 * sm(.30, .12, lum) + np.clip(-g, -20, 20) / 255
-    for k in range(len(SKINS)): ro[4:100, k * cw + 4:k * cw + 100] = .16
+    ro = .56 + .30 * sm(.34, .14, lum) + np.clip(-g, -20, 20) / 255 - .02 * pits * bare
+    yy, xx = np.mgrid[0:ro.shape[0], 0:cw]      # brow, nose and upper cheeks are oilier (the face lies on its side)
+    oil = np.maximum(np.exp(-(((xx - 270) / 60) ** 2 + ((yy - 512) / 42) ** 2)), .8 * np.exp(-(((xx - 215) / 26) ** 2 + ((yy - 512) / 110) ** 2)))
+    for k in range(len(SKINS)): ro[:, k * cw:(k + 1) * cw] -= .13 * oil * bare[:, k * cw:(k + 1) * cw]; ro[4:100, k * cw + 4:k * cw + 100] = .10
     Image.fromarray((np.clip(ro, 0, 1) * 255).astype('u1')).resize((atlas.width // 2, atlas.height // 2), Image.BOX).save(out + 'T_Men_Rough.png', optimize=True)
     W = np.zeros((len(me.vertices), len(b.names)))
     gi = [b.names.index(x.name) for x in o.vertex_groups]
@@ -667,7 +623,7 @@ def write_glb(b, bw, ps, out, hand):
                 if p.name in HEADED: W[:, ix['Head']] = 1
                 elif p.name == 'Tail':
                     t = 1 - sm(1.50, 1.60, Q[:, 1]); W[:, ix['Head']] = 1 - t; W[:, ix['neck_01']] = t
-                elif p.name == 'NeckScarf':
+                elif p.name in ('NeckScarf', 'Shirt'):
                     t = sm(1.47, 1.52, Q[:, 1]); W[:, ix['neck_01']] = t; W[:, ix['spine_03']] = 1 - t
                 elif p.name == 'Dress':
                     skirt_weights(W, Q, ix, np.ones(len(Q), bool))
@@ -702,7 +658,7 @@ def write_glb(b, bw, ps, out, hand):
     for i in use: kd.insert(b.p[i], int(i))
     kd.balance(); dv = bw.p - b.p
     for m in list(meshes):
-        if m[0] not in ('Jacket', 'Collar', 'Sash', 'TrousersFull', 'Band', 'Strap0', 'Strap1', 'Pouch', 'Pack', 'Hands', 'Dress'): continue
+        if m[0] not in ('Jacket', 'Collar', 'Shirt', 'Sash', 'TrousersFull', 'Band', 'Strap0', 'Strap1', 'Pouch', 'Pack', 'Hands', 'Dress'): continue
         k = 3 if m[0] == 'Hands' else 24
         def moved(q):
             if m[0] not in ('Hands', 'Jacket', 'TrousersFull') and abs(q[0]) > .15: q = np.array([.15 * np.sign(q[0]), q[1], q[2]])
