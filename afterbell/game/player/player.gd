@@ -76,6 +76,8 @@ var model: CharacterModel
 var firearm: PlayerFirearm
 ## The car being driven (Phase 6), or null.
 var vehicle: Car
+var _enter_t := 1.0            ## 0..1 from beside an off-roader into its seat
+var _enter_from := Vector3.ZERO
 var animator: PlayerAnimator
 var stats: PlayerStats
 var blink: Blink
@@ -97,6 +99,7 @@ var team: StringName = &"player"
 var interaction: InteractionDetector
 var traversal := PlayerTraversal.new(self)   # swimming and climbing
 var seat := PlayerSeat.new(self)              # sitting down (tea)
+var saddle := PlayerSaddle.new(self)          # on a Rojan ride (horse, eagle)
 var mount_rider := MountRider.new(self)       # in the saddle of a bonded mount
 var titan: TitanController
 var camera_yaw := 0.0                 # set by the camera rig every frame
@@ -244,12 +247,14 @@ func add_toll(amount: float) -> void:
 ## Gets into a car's driving seat (Phase 6). Not while riding, holding
 ## something, in a traversal, as the giant, or down.
 func enter_vehicle(car: Car) -> bool:
-	if vehicle or car == null or not car.can_enter() or dead or stats.is_down() \
+	if vehicle or saddle.on or car == null or not car.can_enter() or dead or stats.is_down() \
 			or mount_rider.riding() or traversal.busy() or titan.is_giant() or hold_mode != "":
 		return false
 	_drop_crouch()
 	combat.cancel_attack()
 	vehicle = car
+	_enter_t = 0.0
+	_enter_from = global_position
 	car.driver = self
 	_body_shape.disabled = true
 	velocity = Vector3.ZERO
@@ -283,6 +288,7 @@ func exit_vehicle(force := false) -> bool:
 	vehicle = null
 	_body_shape.disabled = false
 	global_position = at
+	model.rotation = Vector3(0.0, model.rotation.y, 0.0)
 	velocity = car.linear_velocity * Vector3(1, 0, 1) * 0.3
 	last_safe_position = at
 	animator.set_mode("crouch" if crouching else "ground")
@@ -311,15 +317,27 @@ func _fold_wings(on: bool) -> void:
 func _drive_step() -> void:
 	var v := move_input()
 	var hb := move_override == Vector2.INF and input_enabled and Input.is_action_pressed(InputActions.JUMP)
-	vehicle.drive_input(-v.y, -v.x, hb)
+	var gas := -v.y
+	if vehicle is Offroader and input_enabled:
+		# GO and BRAKE, or a pad's triggers, with the stick left to steer
+		gas = clampf(gas + maxf(Input.get_action_strength(InputActions.SHOOT), Input.get_action_strength(InputActions.ULT))
+			- maxf(Input.get_action_strength(InputActions.ATTACK), Input.get_action_strength(InputActions.POWER2)), -1.0, 1.0)
+	vehicle.drive_input(gas, -v.x, hb)
 	var seat := vehicle.seat_transform()
 	global_position = seat.origin
+	if vehicle is Offroader and _enter_t < 1.0:
+		# through the door: in and then down into the seat
+		_enter_t = minf(1.0, _enter_t + get_physics_process_delta_time() / 0.65)
+		var k := smoothstep(0.0, 1.0, _enter_t)
+		global_position = _enter_from.lerp(seat.origin, k) + Vector3.UP * sin(PI * k) * 0.12
 	velocity = vehicle.linear_velocity
 	var fwd := -vehicle.global_basis.z
 	fwd.y = 0.0
 	if fwd.length() > 0.05:
 		facing = fwd.normalized()
 		model.rotation.y = atan2(facing.x, facing.z)
+	if vehicle is Offroader:
+		model.rotation = (seat.basis.orthonormalized() * Basis(Vector3.UP, PI)).get_euler()   # leaning with it on a slope
 	animator.update_locomotion(0.0, true, 0.0)
 
 
@@ -385,10 +403,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if vehicle:
 		if event.is_action_pressed(InputActions.INTERACT):
 			exit_vehicle()
+		elif vehicle is Offroader:
+			(vehicle as Offroader).drive_event(event)
 		return
 	if seat.on:
 		if event.is_action_pressed(InputActions.INTERACT) and seat.prompt != "":
 			seat.used.emit()
+		return
+	if saddle.on:
+		saddle.input(event)
+		return
+	if event.is_action_pressed(InputActions.WHISTLE) and hold_mode == "":
+		saddle.whistle()
 		return
 	if event.is_action_pressed(InputActions.TITAN):
 		_drop_crouch()   # the giant form sizes the standing capsule
@@ -675,6 +701,9 @@ func _physics_process(delta: float) -> void:
 	if seat.on:
 		seat.step(delta, wish_direction())
 		return
+	if saddle.on:
+		saddle.step(delta)
+		return
 	_busy = maxf(0.0, _busy - delta)
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	var on_floor := is_on_floor()
@@ -836,6 +865,7 @@ func _on_downed() -> void:
 	if vehicle:
 		exit_vehicle(true)
 	seat.leave()
+	saddle.throw_off()
 	_drop_crouch()
 	dead = true
 	_dodge_time = 0.0
@@ -875,6 +905,7 @@ func respawn() -> void:
 ## Teleports (used by Blink and portals). The caller validates the target.
 func teleport_to(pos: Vector3) -> void:
 	seat.leave()
+	saddle.throw_off()
 	var far := global_position.distance_to(pos) > MoveGuard.SLACK
 	global_position = pos
 	if far:

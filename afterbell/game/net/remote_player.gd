@@ -36,6 +36,7 @@ var steps := 0                # footfalls worked out here (tests)
 ## Their bonded mount, drawn here as a puppet from what their device sends.
 var mount: Creature
 var ride_phase := ""
+var ride := RemoteRide.new(self)   ## Rojan: their horse, eagle or vehicle
 
 
 ## `side`: in Rojan, whose field clothes they wear; "" in the story.
@@ -101,11 +102,16 @@ func set_state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float
 ## Their mount's word (species "" = none). A puppet that cannot be struck,
 ## fed or ridden here; their device moves it.
 func set_mount(species: String, p_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float, key: String) -> void:
-	if species == "" or (mount and is_instance_valid(mount) and mount.species != species):
+	if species == "" or RemoteRide.KINDS.has(species):
 		_drop_mount()
-	if species == "":
 		_set_ride_phase("")
+		if species == "":
+			ride.drop()
+		else:
+			ride.word(species, p_phase, pos, yaw, pitch, roll)
 		return
+	if mount and is_instance_valid(mount) and mount.species != species:
+		_drop_mount()
 	if mount == null or not is_instance_valid(mount):
 		var parent := get_parent()
 		if parent == null:
@@ -139,6 +145,7 @@ func _drop_mount() -> void:
 
 
 func _exit_tree() -> void:
+	ride.drop()
 	_drop_mount()
 
 
@@ -172,6 +179,9 @@ func _refresh_label() -> void:
 
 func _process(delta: float) -> void:
 	if not _placed:
+		return
+	if ride.step(delta):
+		_last = global_position
 		return
 	var k := 1.0 - exp(-FOLLOW * delta)
 	var step := (_to - global_position) * k

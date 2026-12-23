@@ -195,6 +195,10 @@ func _process(delta: float) -> void:
 	# in the saddle: further out to frame the mount; further still in flight
 	if target is Player and (target as Player).mount_rider.riding():
 		size = maxf(size, 1.9 if (target as Player).mount_rider.phase in ["takeoff", "air", "landing"] else 1.55)
+	if target is Player and (target as Player).saddle.on:
+		size = maxf(size, (target as Player).saddle.camera_size())
+	if target is Player and (target as Player).vehicle is Offroader:
+		size = maxf(size, 1.75)
 	_combat_check -= delta
 	if _combat_check <= 0.0:
 		_combat_check = 0.35
@@ -204,7 +208,7 @@ func _process(delta: float) -> void:
 	_scope_blend = move_toward(_scope_blend, scope, delta * maxf(scope, 2.0) * 4.0)
 	var scoped := clampf((_scope_blend - 1.0) / 0.5, 0.0, 1.0)
 	_distance = lerpf(_distance, lerpf(float(_frame["distance"]) * size * lerpf(1.0, COMBAT_DISTANCE, cs), SCOPE_DISTANCE, scoped), maxf(k, scoped))
-	_height = lerpf(_height, float(_frame["height"]) * (1.0 + (size - 1.0) * 1.6), k)
+	_height = lerpf(_height, float(_frame["height"]) * (1.0 + (size - 1.0) * (0.1 if target is Player and ((target as Player).saddle.on or (target as Player).vehicle is Offroader) else 1.6)), k)
 	_fov = lerpf(_fov, float(_frame["fov"]) + COMBAT_FOV * cs, k)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 30.0)
 	_trauma = maxf(0.0, _trauma - delta * 2.2)
@@ -212,7 +216,7 @@ func _process(delta: float) -> void:
 	var tp := target.global_position
 	_follow.x = lerpf(_follow.x, tp.x, clampf(delta * 18.0, 0.0, 1.0))
 	_follow.z = lerpf(_follow.z, tp.z, clampf(delta * 18.0, 0.0, 1.0))
-	_follow.y = lerpf(_follow.y, tp.y, clampf(delta * 7.0, 0.0, 1.0))
+	_follow.y = lerpf(_follow.y, tp.y, clampf(delta * (14.0 if target is Player and (target as Player).saddle.on else 7.0), 0.0, 1.0))
 	if _follow.distance_to(tp) > 6.0:
 		_follow = tp   # teleport: catch up instantly
 	global_position = _follow + Vector3.UP * _height
@@ -235,7 +239,11 @@ func enemies_near() -> bool:
 
 
 func _update_transform() -> void:
-	rotation = Vector3(deg_to_rad(pitch + float(_frame.get("pitch_bias", 0.0)) + sway.y), yaw - deg_to_rad(sway.x), 0)
+	# in the air the view leans a little with the turn
+	var lean := 0.0
+	if target is Player and (target as Player).saddle.on and (target as Player).saddle.mount.medium == "air":
+		lean = (target as Player).saddle.mount.roll * 0.22 * (1.0 if float(Settings.get_value("gameplay/camera_shake")) > 0.0 else 0.0)
+	rotation = Vector3(deg_to_rad(pitch + float(_frame.get("pitch_bias", 0.0)) + sway.y), yaw - deg_to_rad(sway.x), lean)
 	arm.spring_length = _distance
 	if camera:
 		camera.fov = (_fov + _fov_kick) / _scope_blend

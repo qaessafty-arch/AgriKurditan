@@ -19,6 +19,8 @@ extends NetWorld
 ##   has taken; the host checks its side and that it stands there. The host
 ##   sends where the missions stand at each step and every few seconds, for
 ##   whoever has just arrived.
+## - The horse, the giant eagle and the off-roader at the base are each
+##   player's own too; the others see one while it is ridden (RemoteRide).
 ## - Animals are each player's own, as gathering is in story co-op: they
 ##   are not sent over the network.
 
@@ -58,6 +60,20 @@ func _ready() -> void:
 			s.puppet = true
 		RojanSoldier.net_hit_hook = _forward_soldier_hit
 		RemotePlayer.net_hit_hook = _forward_player_hit
+
+
+## What we ride goes out as ours, like our own position; nothing when on foot.
+func _send_mount(player: Player) -> void:
+	var m := player.saddle.mount if player.saddle.on else null
+	if m:
+		_mount_quiet_t = 0.0
+		Net.send_mount(m.kind, m.phase, m.global_position, m.yaw, m.pitch, m.roll, "")
+	elif player.vehicle is Offroader:
+		_mount_quiet_t = 0.0
+		var e := player.vehicle.global_basis.orthonormalized().get_euler()
+		Net.send_mount("offroader", "drive", player.vehicle.global_position, e.y, e.x, e.z, "")
+	else:
+		super._send_mount(player)
 
 
 func _exit_tree() -> void:

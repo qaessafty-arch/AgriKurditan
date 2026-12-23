@@ -158,7 +158,7 @@ func _rig() -> CameraRig:
 
 
 func can_shoot() -> bool:
-	return owned() and player.input_enabled and not player.stats.is_down() \
+	return owned() and player.input_enabled and not player.stats.is_down() and player.vehicle == null \
 		and not player.mount_rider.riding() and not player.traversal.busy() \
 		and not player.titan.is_giant() and player.hold_mode == "" \
 		and not player.combat.is_attacking() and not player.is_dodging()

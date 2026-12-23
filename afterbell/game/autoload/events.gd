@@ -25,6 +25,7 @@ signal buff_changed(id: String, seconds: float)    # food buff started ("" = end
 signal satchel_changed
 signal toast_requested(text: String)
 signal area_discovered(region: String, area: String)   # area first seen, or shrine attuned
+signal ride_changed(state: Dictionary)   # RideHud: a Rojan ride or car; {} = none
 signal mount_changed(phase: String, stamina: float, medium: String)   # "" = on foot
 ## The player crouched (true) or stood up (false).
 signal crouch_changed(on: bool)

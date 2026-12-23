@@ -21,6 +21,10 @@ const KINDS := {
 		"max_speed": 22.0, "reverse": 0.45, "travel": 0.25, "stiffness": 40.0, "damping": 2.2,
 		"rest": 0.45, "wheel_radius": 0.36, "track": 1.5, "base": 2.4, "friction": 4.0,
 		"body": Vector3(1.8, 0.7, 3.8), "color": "5d7482"},
+	"offroader": {"name": "Off-roader", "mass": 1950.0, "engine": 0.0, "brake": 58.0, "steer": 0.58,
+		"max_speed": 36.0, "reverse": 0.3, "travel": 0.30, "stiffness": 32.0, "damping": 2.6,
+		"rest": 0.34, "wheel_radius": 0.405, "track": 1.56, "base": 2.75, "friction": 2.6,
+		"body": Vector3(1.84, 0.7, 4.4), "color": "6b7257", "hang": 0.055},
 }
 const STEER_RATE := 2.5       # radians a second the wheels turn
 const DOOR_RANGE := 1.4
@@ -55,7 +59,7 @@ var wheels: Array[VehicleWheel3D] = []
 
 ## `p_paint`: another colour for the body, as "rrggbb".
 static func make(p_kind := "runabout", p_paint := "") -> Car:
-	var c := Car.new()
+	var c: Car = load("res://vehicles/offroader.gd").new() if p_kind == "offroader" else Car.new()
 	c.kind = p_kind if KINDS.has(p_kind) else "runabout"
 	c.paint = p_paint
 	c._build()
@@ -81,8 +85,9 @@ func _build() -> void:
 	_build_look(k)
 	var half_track := float(k.track) * 0.5
 	var half_base := float(k.base) * 0.5
-	for spot: Array in [[Vector3(half_track, 0.3, -half_base), true], [Vector3(-half_track, 0.3, -half_base), true],
-			[Vector3(half_track, 0.3, half_base), false], [Vector3(-half_track, 0.3, half_base), false]]:
+	var hang := float(k.get("hang", 0.3))
+	for spot: Array in [[Vector3(half_track, hang, -half_base), true], [Vector3(-half_track, hang, -half_base), true],
+			[Vector3(half_track, hang, half_base), false], [Vector3(-half_track, hang, half_base), false]]:
 		var w := VehicleWheel3D.new()
 		w.position = spot[0]
 		w.use_as_steering = spot[1]          # the front pair steers (-Z is forward)

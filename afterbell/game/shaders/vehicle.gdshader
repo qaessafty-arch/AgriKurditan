@@ -1,0 +1,52 @@
+shader_type spatial;
+// The off-roader's surfaces (F47): one flat colour each, the light in
+// corners, dust and mud from the model's vertex colours (R light, G where
+// dirt gathers, B inside the cabin). `mud` rises as it is driven off the
+// road. No textures.
+uniform vec3 albedo : source_color = vec3(0.3);
+uniform float roughness_base = 0.5;
+uniform float metallic_base = 0.0;
+uniform float coat = 0.0;
+uniform float grain = 0.0;          // fine unevenness: rubber, cloth, plastic
+uniform vec3 dust_colour : source_color = vec3(0.46, 0.38, 0.27);
+uniform vec3 mud_colour : source_color = vec3(0.20, 0.145, 0.095);
+uniform float dust = 0.45;
+uniform float mud = 0.0;
+uniform vec3 glow : source_color = vec3(0.0);
+uniform float lit = 0.0;
+varying vec3 at;
+varying vec3 facing;
+
+float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x) {
+	vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+		mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+
+void vertex() {
+	at = VERTEX;
+	facing = NORMAL;
+}
+
+void fragment() {
+	float ao = COLOR.r;
+	float place = COLOR.g;
+	float cabin = COLOR.b;
+	float n = noise(at * 3.1) * 0.55 + noise(at * 11.0) * 0.30 + noise(at * 37.0) * 0.15;
+	float d = clamp(place * 1.5 * dust * (0.35 + n * 1.3), 0.0, 0.85) * (1.0 - cabin * 0.8);
+	float m = smoothstep(0.95 - mud * 0.95, 1.15 - mud * 0.80, place * 0.85 + n * 0.5) * step(0.01, mud) * (1.0 - cabin);
+	vec3 c = albedo * (0.94 + 0.12 * n);
+	c = mix(c, c * 1.9 + vec3(0.010), cabin * 0.7);      // cabin plastics are greyer than the bumpers
+	c = mix(c, dust_colour * (0.8 + 0.4 * n), d);
+	c = mix(c, mud_colour * (0.75 + 0.5 * n), m);
+	ALBEDO = c * mix(0.6, 1.0, ao);
+	AO = ao;
+	AO_LIGHT_AFFECT = 0.35;
+	ROUGHNESS = clamp(mix(mix(roughness_base, 0.92, d), 0.62, m) + grain * (n - 0.5) * 0.3, 0.04, 1.0);
+	METALLIC = metallic_base * (1.0 - max(d, m));
+	CLEARCOAT = coat * (1.0 - max(d, m));
+	CLEARCOAT_ROUGHNESS = 0.08;
+	SPECULAR = 0.5;
+	EMISSION = glow * lit;
+}

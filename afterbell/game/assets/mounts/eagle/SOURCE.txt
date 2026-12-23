@@ -1,0 +1,5 @@
+Giant eagle
+Modelled for this game by tools/assets/build_eagle.py: the project's own
+work, no scan and no other model or texture used. The proportions follow a
+golden eagle's; its size is this game's invention. The saddle is a plain
+working one, not taken from any region.

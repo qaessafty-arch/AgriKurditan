@@ -28,6 +28,7 @@ const ITEM := &"use_item"
 const CROUCH := &"crouch"
 const SHOOT := &"shoot"
 const SWAP_GUN := &"swap_gun"
+const WHISTLE := &"whistle"
 
 
 static func register() -> void:
@@ -55,6 +56,7 @@ static func register() -> void:
 	_add(CROUCH, [KEY_Z], [JOY_BUTTON_DPAD_RIGHT])   # toggles
 	_add(SHOOT, [KEY_L, KEY_B], [JOY_BUTTON_BACK])   # the sidearm, once owned
 	_add(SWAP_GUN, [KEY_N], [], [], [MOUSE_BUTTON_WHEEL_DOWN])   # Rojan: the next gun
+	_add(WHISTLE, [KEY_U], [])   # Rojan: calls the horse
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 
