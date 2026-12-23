@@ -54,6 +54,7 @@ The wood by the Old Village (-1418, -580), the meadow beside it
 | Grass | Tufts of photographed blades on three crossed cards (12 triangles, 6 on phones, was 70). Turf, tall and seeding grass, herbs, and flowers in spring, in drifts. Reaches 45 m, was 30 (phones 30, was 22) |
 | Trees | Same places, species and shapes. New leaf texture from a photographed tree; light passes through the crown |
 | Forest floor | Ferns, shade plants, seedlings, fallen leaves and fallen branches. **Only in the slice's stands** (`RojanForest.in_slice`) |
+| Roots, moss, logs (second pass) | Every nearby tree has roots. In the slice's woods only: moss on trunks, stones and dead wood (`rojan_moss.gd`), and fallen trunks in the glades |
 | Ground | Slopes are limestone, broken by turf, no stripes; litter less red |
 | Light | Shade lifted with sky blue; a little more haze with distance |
 
@@ -74,7 +75,8 @@ See `docs/PERFORMANCE_REPORT.md`, "Realism slice".
 
 - Bare earth between plants in the wood is plain close up.
 - Fern and grass cards show as cards from straight above.
-- Trunks meet the ground without roots; no moss on stones.
+- Whether these woods carry moss at all is not reviewed.
+- Roots show only on the trees near the player, and not on the low preset.
 - The fields' crops still use the old thin blades.
 - Pop-in and flicker were looked for in still pictures and an eight-metre walk
   only, not in moving play.
@@ -84,4 +86,5 @@ See `docs/PERFORMANCE_REPORT.md`, "Realism slice".
 1. Try the slice on the phone and on a Windows PC.
 2. If it runs well: the forest floor in the other woods, region by region, with
    each region's plants checked by someone who knows them.
-3. Roots and moss, then crops in the same photographed style.
+3. Crops in the same photographed style.
+4. The gameplay side: `GAMEPLAY_AUDIT.md`.

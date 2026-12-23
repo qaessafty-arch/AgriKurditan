@@ -32,6 +32,12 @@ are not merged yet.
   - The wood by the Old Village has a floor: ferns, shade plants, seedlings,
     fallen leaves and branches. Other woods wait for the owner's word.
   - Slopes are grey limestone broken by turf, not striped orange.
+  - Second pass (the owner's realism guide): trees near the player have roots;
+    moss on trunks, stones and dead wood and fallen trunks in the glades, in
+    the slice's woods only.
+  - Fixed: dead trunks were not solid and hung in the air on slopes (B21);
+    herb and flower tufts had a dark box at the foot (B22).
+  - Gameplay checked system by system: `docs/claude/GAMEPLAY_AUDIT.md`.
   - Fixed: after a long jump across Rojan a player could fall through the
     ground (B20).
   - Fixed: five guns' textures were not compressed for the graphics card.

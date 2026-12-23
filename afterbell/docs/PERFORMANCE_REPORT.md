@@ -3,6 +3,20 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Realism, second pass, 2026-12-23
+
+Roots, moss, logs and mended tufts against commit e9a0db1, the same benchmark.
+
+- Phone medium, draw calls / thousand triangles: forest 124 / 424 to 124 / 425,
+  meadow 114 / 232 the same, edge 111 / 291 to 111 / 293, valley and village the
+  same. Windows high: forest 624 / 1590 to 626 / 1614, meadow 689 / 1594.
+- Frame time, phone medium, in turn (four runs before, five after), mean of the
+  medians: forest 885 to 849 ms, meadow 814 to 763, floor 823 to 847. Runs
+  differ by up to 20%, so: no change that can be told.
+- Video memory: phone medium 366 to 373 MB, Windows high 420 to 426 MB.
+
+Phone and Windows PC: NOT RUN.
+
 ## Realism slice, 2026-12-23
 
 `tools/env_benchmark.sh`, 960 x 540, spring, clear, software Vulkan in the cloud

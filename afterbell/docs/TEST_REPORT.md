@@ -5,6 +5,16 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Realism, second pass: roots, moss, logs (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **754 tests, 0 failed**.
+   New: four in `test_zz_rojan_deadwood.gd`.
+2. Two-process smokes: Rojan 4 of 4 runs and the story `fails=0`. Playthrough:
+   every walk arrives, the mission is done. Both ran before the last change to
+   the roots' mesh, which has no body.
+3. Visual check: software Vulkan, pictures of the wood, meadow and edge.
+4. Phone and Windows PC: NOT RUN. Moss and plants per region: NOT REVIEWED.
+
 ## Realism slice: wood, meadow, ground (2026-12-23)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **750 tests, 0 failed**.
