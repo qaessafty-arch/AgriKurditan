@@ -12,16 +12,16 @@ the work**, so nothing here says how it feels.
 | Walk, run, sprint, jump, land | WORKING | `player/player.gd`, `player/footwork.gd`; `test_zz_rojan_gait.gd` | No strafe, turn-in-place or rifle-walk clips; the legs are turned by code |
 | Crouch | WORKING | `player.gd:582`; `test_zz_crouch.gd`; steadies the rifle, harder to see | |
 | Prone | MISSING | No code, and none of the 103 animation clips lies or crawls | Needs new clips before code |
-| Aim, fire, reload, switch between guns | WORKING | `player/player_firearm.gd`, `combat/firearm.gd`; `test_zz_rojan_fight.gd` | Reload is posed by code, one motion for all long guns |
+| Aim, fire, reload, switch between guns | WORKING | `player/player_firearm.gd`, `combat/firearm.gd`; `test_zz_rojan_fight.gd` | Reload is posed by code: magazine and belt for the automatic, by hand at the bolt for the others; the magazine does not leave the gun |
 | Recoil, hit marks, where shots came from | WORKING | `scenes/rojan/rojan_aim.gd`; `test_zz_rojan_fight.gd` | |
 | Enemies: patrol, see, hear, search, cover, fall back, give up | WORKING | `world/rojan/rojan_soldier.gd`, `rojan_drill.gd`, `rojan_tactics.gd`; `test_zz_rojan_drill.gd` | Nobody throws grenades or flanks as a pair |
 | Villagers: day's work, shelter from gunfire, talk | WORKING | `rojan_folk.gd`, `rojan_daily.gd`, `rojan_hosts.gd`; `test_zz_rojan_life.gd`, `_daily.gd` | Most villagers cannot be talked to |
-| Missions: ask, do, fail, try again, reward | PARTIALLY WORKING | `rojan_mission.gd`, `quests/quests_rojan.gd`; `test_zz_rojan_mission.gd`; walked by `tools/rojan_playthrough.sh` | **One mission.** Alone only, not in co-op |
+| Missions: ask, do, fail, try again, reward | WORKING | `rojan_mission.gd`, `quests/quests_rojan.gd`; `test_zz_rojan_mission.gd`, `_coop.gd`; walked by `tools/rojan_playthrough.sh` | Three missions; their texts await review |
 | Standing with communities | WORKING | `rojan_hosts.gd`: stranger, met, friend; `test_zz_rojan_regions.gd` | Friendship only gives a bed |
-| Equipment and progression | PARTIALLY WORKING | A vest from the mission; guns are carried from the start | Nothing to find or earn after that |
+| Equipment and progression | PARTIALLY WORKING | A vest, a field kit and a sling, one from each mission; guns are carried from the start | Nothing else to find or earn |
 | Save, load, damaged saves refused | WORKING | `rojan_save.gd`; `test_zz_rojan_mission.gd` | One slot |
 | Touch controls, minimap, menus, PC keys | WORKING | `ui/hud/`, `rojan_minimap.gd`; `test_hud_layout.gd`, `test_zz_rojan_soldiers.gd` | Never used on a phone with this build |
-| Co-op | WORKING | `rojan_net.gd`; `tools/rojan_net_smoke.sh`, two processes | Missions and hosts are left out of it |
+| Co-op | WORKING | `rojan_net.gd`; `tools/rojan_net_smoke.sh`, two processes | Hosts and tea are left out of it |
 
 ## Broken things found
 

@@ -379,6 +379,15 @@ A host lives in each hamlet (alone only, not in co-op): meet them, share a deer
 and you are a friend, with a bed until morning. After the mission the map
 points at the nearest hamlet not yet met.
 
+## Missions
+
+1. *The Road to the Village*: the militia hold the outpost above the road.
+2. *The Medicine Box*: past Sniper Ridge to the North Hamlet.
+3. *The People in the Fort*: free the teacher and the driver.
+
+Alone, or shared by two Peshmerga players in co-op, where the host decides
+every step. All three are fiction; their texts await review.
+
 ## Stages still to build
 
 1. ~~The land, streaming, scatter, base, title entry~~ (Stage 1).

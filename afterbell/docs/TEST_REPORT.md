@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Characters, missions two and three (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **769 tests, 0 failed**,
+   before the last change to the clothes (straps, folds, necklines); the people
+   and look tests again after it, 15 of 15.
+   New: five in `test_zz_rojan_people_kit.gd`, and the missions' own.
+2. Two-process smokes on the last version: Rojan and story `fails=0`.
+3. Playthrough: every walk arrives, all three missions done.
+4. Visual check: showcase and in-game pictures, software Vulkan, by Claude.
+5. Phone and Windows PC: NOT RUN. Clothing and mission texts: NOT REVIEWED.
+
 ## Rojan stuck at 35% (B23, 2026-12-23)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **757 tests, 0 failed**.

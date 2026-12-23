@@ -44,8 +44,8 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Ragdolls | WORKING | `test_zz_ragdoll.gd` |
 | Player classes | MISSING | Not in code; `docs/MASTER_GAME_DESIGN.md` §2 |
 | Male and female customisation | MISSING | `docs/MASTER_GAME_DESIGN.md` §2; only a co-op "look" choice exists (`MULTIPLAYER.md`) |
-| Clothing and armour | PARTIALLY WORKING | Equipment records exist (`test_zz_gear_factions.gd`, commit `4caca46`); no clothing or armour models for Rojan |
-| Soldier player model on Rojan | PARTIALLY WORKING (TESTED 2026-12-21) | `player/field_clothes.gd`: four looks per side for the player, friends and soldiers, on the CC0 female base body; men get MakeHuman CC0 heads and a broader cut (`player/rojan_men.gd`), rifles are held in both hands (`player/rifle_hold.gd`). `test_zz_rojan_look.gd`, `test_zz_rojan_men.gd`. Dress awaits cultural review; not played on a device |
+| Clothing and armour | PARTIALLY WORKING | Equipment records exist (`test_zz_gear_factions.gd`, commit `4caca46`); no armour that changes how a person looks |
+| Rojan's people: bodies, clothes, gear, faces | WORKING (TESTED 2026-12-23, not played by a person; clothing not reviewed) | `player/people_kit.gd`, `player/field_clothes.gd`, `player/rojan_men.gd`, `player/stance.gd`, made by `tools/assets/build_people.py`; four looks a side, six heads, women villagers in long dresses; `test_zz_rojan_people_kit.gd`, `_men`, `_look`. Audit: `CHARACTER_AUDIT.md` |
 
 ## Combat
 
@@ -99,7 +99,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Story quests, branching dialogue, discovery | WORKING | `quests/`, `campaign/`; `test_zz_dialogue_choices.gd`, `test_zz_discovery.gd`, `test_zz_chapter.gd` |
 | RPG stats, levels, skill tree | WORKING | `rpg/`; `test_rpg.gd`, `test_player_stats.gd` |
 | Factions and standing | WORKING (story) | `test_zz_gear_factions.gd` |
-| Rojan missions, story, progression | PARTIALLY WORKING (TESTED 2026-12-22) | One mission, alone only: `quests/quests_rojan.gd`, `world/rojan/rojan_mission.gd`; `test_zz_rojan_mission.gd`; played by `tools/rojan_playthrough.sh`. No further story or progression |
+| Rojan missions, story, progression | WORKING (TESTED 2026-12-23, not played by a person; texts not reviewed) | Three missions, alone or shared by two Peshmerga players with the host deciding: `quests/quests_rojan.gd`, `world/rojan/rojan_mission.gd`; rewards a vest, a field kit, a sling; `test_zz_rojan_mission.gd`, `test_zz_rojan_coop.gd`, `tools/rojan_playthrough.sh` |
 | Rojan communities and hosts | WORKING (TESTED 2026-12-22, not played by a person; culture not reviewed) | `world/rojan/rojan_regions.gd` (which place keeps which tradition), `player/regional_dress.gd`, `world/rojan/rojan_hosts.gd`, `quests/hosts_rojan.gd`; hosts alone only; `test_zz_rojan_regions.gd`; `docs/CULTURE_SOURCES.md` |
 | Medium on a phone | WORKING (TESTED 2026-12-22, no phone used) | `Settings.phone_value`, `RojanLite.quarter`; counts in `docs/PERFORMANCE_REPORT.md` |
 | Rojan save and load | WORKING (TESTED 2026-12-22, not played by a person) | `world/rojan/rojan_save.gd`, own file `user://rojan_save.json`, alone only; `test_zz_rojan_mission.gd` |
