@@ -38,7 +38,6 @@ var pose := HorsePose.new()
 var cap := 3                   ## 1 walk, 2 trot, 3 canter: what a full stick asks
 var kneel := 0.0               ## seconds of a stumble left
 var down_t := 0.0              ## seconds it still lies
-var coming := false            ## on its way to who whistled
 var caller: Node3D
 var refused := ""              ## why it will not go on, for the panel
 var jumps := 0
@@ -235,19 +234,6 @@ func _go(delta: float, want: float) -> void:
 	_walk_on(delta)
 
 
-## Metres to a wall, a trunk or a rock at chest height (INF when open).
-func _clear_ahead(ahead: Vector3) -> float:
-	if not is_inside_tree():
-		return INF
-	var from := global_position + Vector3.UP * 1.25
-	var reach := 3.0 + absf(speed) * 1.1
-	var q := PhysicsRayQueryParameters3D.create(from, from + ahead * reach + Vector3.UP * reach * tan(-pitch), 1, [get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit.is_empty() or (hit.normal as Vector3).y > 0.6:
-		return INF
-	return from.distance_to(hit.position) - 1.25
-
-
 func _walk_on(delta: float) -> void:
 	var was := global_position
 	velocity = forward() * speed
@@ -366,7 +352,7 @@ func hud_state() -> Dictionary:
 
 ## Whistled for: it comes to `who`, if it hears.
 func call_to(who: Node3D) -> bool:
-	if rider or puppet or not is_alive() or down_t > 0.0 or global_position.distance_to(who.global_position) > CALL_FAR:
+	if coming or rider or puppet or not is_alive() or down_t > 0.0 or global_position.distance_to(who.global_position) > CALL_FAR:
 		return false
 	caller = who
 	coming = true

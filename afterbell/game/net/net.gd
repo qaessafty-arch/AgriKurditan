@@ -554,7 +554,7 @@ func send_mount(species: String, ride_phase: String, pos: Vector3, yaw: float, p
 	_mount.rpc(species, ride_phase, pos, yaw, pitch, roll, key)
 
 
-const MOUNT_PHASES := ["", "ground", "takeoff", "air", "landing", "leap", "sea", "deep", "breach"]
+const MOUNT_PHASES := ["", "ground", "takeoff", "air", "landing", "leap", "sea", "deep", "breach", "drive"]
 const MOUNT_KEYS := ["", "idle", "idle_b", "move", "run", "glide", "walk", "leap", "attack", "eat"]
 const MOUNT_REACH := 80.0   # from the sender's own reported position
 
@@ -564,7 +564,11 @@ func _mount(species: String, ride_phase: String, pos: Vector3, yaw: float, pitch
 	var id := multiplayer.get_remote_sender_id()
 	if not peers.has(id) and id != 1:
 		return
-	if species != "" and (not Creature.SPECIES.has(species) or not Creature.SPECIES[species].has("ride")):
+	# on the Rojan map its own rides (F47); in the story a bonded creature
+	if species != "" and region_id == ROJAN:
+		if not RemoteRide.fits(species, ride_phase):
+			return
+	elif species != "" and (not Creature.SPECIES.has(species) or not Creature.SPECIES[species].has("ride") or ride_phase == "drive"):
 		return
 	if not MOUNT_PHASES.has(ride_phase) or not MOUNT_KEYS.has(key):
 		return

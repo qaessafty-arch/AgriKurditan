@@ -76,6 +76,8 @@ var model: CharacterModel
 var firearm: PlayerFirearm
 ## The car being driven (Phase 6), or null.
 var vehicle: Car
+var _enter_t := 1.0            ## 0..1 from beside an off-roader into its seat
+var _enter_from := Vector3.ZERO
 var animator: PlayerAnimator
 var stats: PlayerStats
 var blink: Blink
@@ -251,6 +253,8 @@ func enter_vehicle(car: Car) -> bool:
 	_drop_crouch()
 	combat.cancel_attack()
 	vehicle = car
+	_enter_t = 0.0
+	_enter_from = global_position
 	car.driver = self
 	_body_shape.disabled = true
 	velocity = Vector3.ZERO
@@ -284,6 +288,7 @@ func exit_vehicle(force := false) -> bool:
 	vehicle = null
 	_body_shape.disabled = false
 	global_position = at
+	model.rotation = Vector3(0.0, model.rotation.y, 0.0)
 	velocity = car.linear_velocity * Vector3(1, 0, 1) * 0.3
 	last_safe_position = at
 	animator.set_mode("crouch" if crouching else "ground")
@@ -320,12 +325,19 @@ func _drive_step() -> void:
 	vehicle.drive_input(gas, -v.x, hb)
 	var seat := vehicle.seat_transform()
 	global_position = seat.origin
+	if vehicle is Offroader and _enter_t < 1.0:
+		# through the door: in and then down into the seat
+		_enter_t = minf(1.0, _enter_t + get_physics_process_delta_time() / 0.65)
+		var k := smoothstep(0.0, 1.0, _enter_t)
+		global_position = _enter_from.lerp(seat.origin, k) + Vector3.UP * sin(PI * k) * 0.12
 	velocity = vehicle.linear_velocity
 	var fwd := -vehicle.global_basis.z
 	fwd.y = 0.0
 	if fwd.length() > 0.05:
 		facing = fwd.normalized()
 		model.rotation.y = atan2(facing.x, facing.z)
+	if vehicle is Offroader:
+		model.rotation = (seat.basis.orthonormalized() * Basis(Vector3.UP, PI)).get_euler()   # leaning with it on a slope
 	animator.update_locomotion(0.0, true, 0.0)
 
 

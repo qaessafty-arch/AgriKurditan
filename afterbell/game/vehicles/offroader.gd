@@ -39,6 +39,7 @@ var model: Node3D
 var drowned := 0.0
 var dead := false              ## too broken to run
 
+var puppet := false            ## a friend's, moved by their word
 var _mats := {}                ## material name -> ShaderMaterial
 var _door: Array[Node3D] = []
 var _steer: Node3D
@@ -204,6 +205,20 @@ func _tail() -> void:
 		_mats["reverse"].set_shader_parameter("lit", 1.4 if drive.running and drive.gear < 0 else 0.0)
 
 
+## In co-op each player has their own, so it can be driven there too.
+func can_enter() -> bool:
+	return driver == null and not wreck and not puppet
+
+
+## A friend's: its wheels turn and its engine is heard, nothing is reckoned.
+func puppet_step(delta: float, v: float) -> void:
+	for w in wheels:
+		(w.get_child(0) as Node3D).rotate_object_local(Vector3.RIGHT, (1.0 if w.position.x > 0.0 else -1.0) * v * delta / 0.405)
+	drive.running = true
+	drive.rpm = lerpf(drive.rpm, 900.0 + fmod(v, 8.0) * 300.0, 1.0 - exp(-4.0 * delta))
+	_heard(delta, v, 4)
+
+
 func drive_event(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.DODGE):
 		set_lamps(not lamps)
@@ -240,6 +255,9 @@ static func steer_limit(v: float) -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		door.enabled = false
+		return
 	super._physics_process(delta)
 	if wreck or freeze:
 		engine_force = 0.0

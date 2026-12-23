@@ -24,6 +24,7 @@ var title := "Horse"
 var medium := "land"           ## "land" or "air": what the JUMP button says
 var rider: Player
 var puppet := false
+var coming := false            ## on its way to who whistled
 var puppet_ridden := false     ## a friend sits on it
 var max_health := 200.0
 var health := 200.0
@@ -35,6 +36,7 @@ var yaw := 0.0
 var yaw_rate := 0.0
 var pitch := 0.0
 var roll := 0.0
+var ridden_at := 0             ## when it was last mounted: the whistle calls the last one
 var hurt_t := 0.0              ## counts down while it flinches
 var team: StringName = &"player"
 var door: Interactable
@@ -88,6 +90,19 @@ static func going(on: StringName) -> float:
 		&"snow": return 0.75
 		&"mud": return 0.82
 	return 1.0
+
+
+## Metres to a wall, a trunk or a rock at breast height (INF when open).
+func _clear_ahead(ahead: Vector3, breast := 1.25) -> float:
+	if not is_inside_tree():
+		return INF
+	var from := global_position + Vector3.UP * breast
+	var reach := 3.0 + absf(speed) * 1.1
+	var q := PhysicsRayQueryParameters3D.create(from, from + ahead * reach + Vector3.UP * reach * tan(-pitch), 1, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or (hit.normal as Vector3).y > 0.6:
+		return INF
+	return from.distance_to(hit.position) - 1.25
 
 
 # --- the rider ------------------------------------------------------------

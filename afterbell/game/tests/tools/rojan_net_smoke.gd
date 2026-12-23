@@ -104,6 +104,12 @@ class Driver extends Node:
 		var rp: RemotePlayer = rj.net.remotes.values()[0]
 		_check(await _wait(func() -> bool: return rp.team == &"enemy", 10.0), "the client is on the Varn side (an enemy here)")
 		_check(rp.is_in_group(RojanSoldier.FIGHTERS), "soldiers can see the client as a fighter")
+		# the client rides each of its own; we see them on it
+		for k: String in ["horse", "eagle", "offroader"]:
+			_check(await _wait(func() -> bool: return rp.ride.kind == k, 40.0), "the client is seen on its %s" % k)
+			if k == "eagle":
+				_check(await _wait(func() -> bool: return rp.ride.kind == "eagle" and rp.ride.node.global_position.y > rj.terrain.height(rp.global_position.x, rp.global_position.z) + 3.0, 20.0), "and in the air")
+		_check(await _wait(func() -> bool: return rp.ride.kind == "", 20.0), "and on foot again")
 		var i := _target_index(rj)
 		_check(i >= 0, "a Peshmerga soldier at the base")
 		if i < 0:
@@ -165,6 +171,24 @@ class Driver extends Node:
 					and o._net_to.y > rj.terrain.height(o._net_to.x, o._net_to.z) + 5.0:
 				snipers_up = true
 		_check(snipers_up, "the stronghold's snipers stand on the towers here too")
+		var pl := rj.player
+		for m: RideMount in [rj.rides.horse, rj.rides.eagle]:
+			pl.teleport_to(m.beside(1) + Vector3.UP * 0.1)
+			await get_tree().create_timer(0.5).timeout
+			_check(pl.saddle.get_on(m), "we get on our %s" % m.kind)
+			await get_tree().create_timer(2.5).timeout
+			if m == rj.rides.eagle:
+				_check(rj.rides.eagle.take_off(), "and take off")
+				await get_tree().create_timer(4.0).timeout
+				rj.rides.eagle.land()
+				await _wait(func() -> bool: return m.phase == "ground", 20.0)
+			_check(pl.saddle.get_off(), "and get down")
+			await get_tree().create_timer(1.6).timeout
+		pl.teleport_to(rj.car.global_transform * Vector3(-1.6, 0.2, -0.1))
+		await get_tree().create_timer(0.5).timeout
+		_check(pl.enter_vehicle(rj.car), "we take our off-roader")
+		await get_tree().create_timer(2.5).timeout
+		_check(pl.exit_vehicle(), "and get out")
 		# walk over to where we shoot from (a long jump, announced)
 		rj.player.teleport_to(stand(rj))
 		rj.chunks.build_all_now(rj.player.global_position)

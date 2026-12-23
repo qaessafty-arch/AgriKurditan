@@ -17,9 +17,7 @@ const WARN := Color("e0b35a")
 const SIZE := Vector2(440, 92)
 
 var state := {}
-var btn_call: TouchButton
 var _font: Font
-var _bold: Font
 var _speed := 0.0
 
 
@@ -31,7 +29,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	_font = get_theme_default_font()
-	_bold = _font
 	visible = false
 	Events.ride_changed.connect(set_state)
 

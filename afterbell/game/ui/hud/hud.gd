@@ -25,7 +25,8 @@ const ICONS := {"sprint": "sprint", "crouch": "crouch", "dodge": "dodge", "blink
 const WORD_ICONS := {"JUMP": "jump", "FLY": "fly", "RISE": "rise", "DIVE": "dive", "LEAP": "leap",
 	"BREACH": "breach", "DODGE": "dodge", "STRIKE": "strike", "PUNCH": "punch", "STOMP": "stomp",
 	"BOULDER": "boulder", "TITAN": "titan", "HOLD": "titan", "REVERT": "revert", "GAIT": "ride", "GALLOP": "sprint", "BRAKE": "brake",
-	"LIGHTS": "lamp", "HANDBRAKE": "handbrake", "GO": "gas", "FLAP": "rise", "GLIDE": "fly", "BOOST": "sprint", "LAND": "leap"}
+	"LIGHTS": "lamp", "HANDBRAKE": "handbrake", "GO": "gas", "FLAP": "rise", "GLIDE": "fly", "BOOST": "sprint", "LAND": "leap",
+	"CLIMB": "rise", "RUN": "sprint", "GO ROUND": "rise"}
 ## The first word of an interaction prompt -> its icon (the hand otherwise).
 const PROMPT_ICONS := {"talk": "talk", "speak": "talk", "listen": "talk", "ask": "talk",
 	"open": "open", "enter": "open", "read": "read", "examine": "read", "study": "read",
@@ -891,7 +892,8 @@ func set_ride(state: Dictionary) -> void:
 	var pedals := words.has("shoot")
 	btn_shoot.mode = "hold" if armed or pedals else "tap"
 	btn_attack.mode = "hold" if pedals else "tap"
-	btn_jump.mode = "hold" if pedals else "tap"
+	btn_jump.mode = "hold" if pedals or str(words.get("jump", "")) in ["FLY", "CLIMB"] else "tap"
+	btn_crouch.mode = "hold" if words.has("crouch") else "tap"
 	if pedals:
 		btn_shoot.badge = ""
 	_layout()

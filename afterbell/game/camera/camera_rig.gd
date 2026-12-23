@@ -216,7 +216,7 @@ func _process(delta: float) -> void:
 	var tp := target.global_position
 	_follow.x = lerpf(_follow.x, tp.x, clampf(delta * 18.0, 0.0, 1.0))
 	_follow.z = lerpf(_follow.z, tp.z, clampf(delta * 18.0, 0.0, 1.0))
-	_follow.y = lerpf(_follow.y, tp.y, clampf(delta * 7.0, 0.0, 1.0))
+	_follow.y = lerpf(_follow.y, tp.y, clampf(delta * (14.0 if target is Player and (target as Player).saddle.on else 7.0), 0.0, 1.0))
 	if _follow.distance_to(tp) > 6.0:
 		_follow = tp   # teleport: catch up instantly
 	global_position = _follow + Vector3.UP * _height
@@ -239,7 +239,11 @@ func enemies_near() -> bool:
 
 
 func _update_transform() -> void:
-	rotation = Vector3(deg_to_rad(pitch + float(_frame.get("pitch_bias", 0.0)) + sway.y), yaw - deg_to_rad(sway.x), 0)
+	# in the air the view leans a little with the turn
+	var lean := 0.0
+	if target is Player and (target as Player).saddle.on and (target as Player).saddle.mount.medium == "air":
+		lean = (target as Player).saddle.mount.roll * 0.22 * (1.0 if float(Settings.get_value("gameplay/camera_shake")) > 0.0 else 0.0)
+	rotation = Vector3(deg_to_rad(pitch + float(_frame.get("pitch_bias", 0.0)) + sway.y), yaw - deg_to_rad(sway.x), lean)
 	arm.spring_length = _distance
 	if camera:
 		camera.fov = (_fov + _fov_kick) / _scope_blend

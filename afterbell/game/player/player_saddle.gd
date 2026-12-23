@@ -45,6 +45,7 @@ func get_on(m: RideMount) -> bool:
 	_p.firearm.trigger_held = false
 	mount = m
 	m.rider = _p
+	m.ridden_at = Time.get_ticks_msec()
 	state = "up"
 	t = 0.0
 	side = 1 if m.beside(1).distance_to(_p.global_position) <= m.beside(-1).distance_to(_p.global_position) else -1
@@ -192,7 +193,8 @@ func camera_size() -> float:
 
 ## Part of a blow lands on the mount.
 func shield(amount: float) -> float:
-	if not riding() or not mount.is_alive():
+	# in co-op the host counts our health: the whole blow is ours
+	if not riding() or not mount.is_alive() or Net.active():
 		return amount
 	mount.hurt(amount * 0.5)
 	return amount * 0.6
@@ -208,7 +210,10 @@ func whistle() -> bool:
 	if on or _p.dead:
 		return false
 	Sfx.play_at(&"whistle", _p.global_position + Vector3.UP * 1.6, -2.0)
-	for n: Node in _p.get_tree().get_nodes_in_group(&"rojan_ride"):
+	# the one ridden last comes; whistled again, the other
+	var all := _p.get_tree().get_nodes_in_group(&"rojan_ride")
+	all.sort_custom(func(a: Node, b: Node) -> bool: return a.ridden_at > b.ridden_at)
+	for n: Node in all:
 		if n.has_method(&"call_to") and n.call(&"call_to", _p):
 			return true
 	Events.toast_requested.emit("Nothing hears you")
