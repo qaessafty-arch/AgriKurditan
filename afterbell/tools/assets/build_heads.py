@@ -1,5 +1,5 @@
-"""Builds the men's heads of Rojan's people from MakeHuman's CC0 data
-(npm package ara3d-data, assets/LICENSE.txt). Writes one .glb with four
+"""Builds the heads of Rojan's people from MakeHuman's CC0 data
+(npm package ara3d-data, assets/LICENSE.txt). Writes one .glb with six
 heads (skin, eyes, brows and beard in one texture, UV2 = weight of the
 Head and neck_01 bones) in the game skeleton's rest space.
   python3 -I build_heads.py ASSETS_DIR OUT_DIR
@@ -56,20 +56,25 @@ LOOKS = [
     ('young', {'macrodetails/caucasian-male-young': 1, 'nose/nose-hump-incr': .25, 'head/head-oval': .4, 'nose/nose-scale-horiz-decr': .2},
      'young_caucasian_male2', (.96, .88, .79), (.09, .065, .05), .85, .3, 0, .35),
     ('bearded', {'macrodetails/caucasian-male-young': .55, 'macrodetails/caucasian-male-old': .45, 'nose/nose-hump-incr': .35, 'nose/nose-scale-horiz-incr': .3, 'head/head-square': .45, 'eyebrows/eyebrows-trans-down': .4, 'cheek/l-cheek-bones-incr': .4, 'cheek/r-cheek-bones-incr': .4},
-     'middleage_caucasian_male', (.88, .78, .67), (.085, .06, .045), 1.0, 1.0, 1.0, .6),
+     'middleage_caucasian_male', (.88, .78, .67), (.115, .082, .06), 1.0, 1.0, 1.0, .6),
     ('elder', {'macrodetails/caucasian-male-old': 1, 'nose/nose-hump-incr': .55, 'nose/nose-scale-vert-incr': .3, 'nose/nose-point-down': .4, 'ears/l-ear-scale-incr': .3, 'ears/r-ear-scale-incr': .3},
      'old_caucasian_male', (.90, .80, .70), (.42, .39, .36), .8, 1.0, .75, .4),
+    ('woman', {'macrodetails/caucasian-female-young': 1, 'nose/nose-hump-incr': .25, 'nose/nose-scale-vert-incr': .1, 'head/head-oval': .4},
+     'young_caucasian_female2', (.94, .86, .77), (.09, .065, .05), .55, 0, 0, 0),
+    ('matron', {'macrodetails/caucasian-female-young': .35, 'macrodetails/caucasian-female-old': .65, 'nose/nose-hump-incr': .4, 'nose/nose-point-down': .2},
+     'middleage_caucasian_female', (.91, .81, .71), (.16, .13, .11), .7, 0, 0, 0),
 ]
+N = len(LOOKS)
 CW, CH = 512, 1024
 U0, U1, V0, V1 = .632, 1.0, .165, .87     # the head's part of the skin (image space)
 NCK = (6, 1024 - 106, 90, 100)              # the neck's corner
 EYE = (6, 6, 92)                           # the eye's square inside a cell (free corner)
-atlas = Image.new('RGB', (CW * 4, CH))
+atlas = Image.new('RGB', (CW * N, CH))
 EM, EA = pack('proxies/eyes_low-poly.pack')
 meshes = []
 for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LOOKS):
     P = P0.copy()
-    age = {'macrodetails/universal-male-young-averagemuscle-averageweight': 1.0}
+    age = {'macrodetails/universal-%s-young-averagemuscle-averageweight' % ('female' if name in ('woman', 'matron') else 'male'): 1.0}
     for n, w in {**age, **morph}.items():
         if n not in TM['targets']: print('no morph', n); continue
         i, d = tgt(n)
@@ -77,6 +82,9 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
     J = lambda n: P[M['joints'][n]].mean(0)
     eye = (J('eye.L____head') + J('eye.R____head')) / 2
     mouth = P[tgt('mouth/mouth-scale-horiz-incr')[0]]; mouth = mouth[mouth[:, 2] > np.percentile(mouth[:, 2], 60)].mean(0); mouth[0] = 0
+    # heights below were set on the first man; shorter people's are shifted
+    if li == 0: eye0 = eye[1]
+    dy = eye[1] - eye0
     skinf = (FV.max(1) < 13380)
     top = P[:13380, 1].max()
     hv = P[:13380]; front = hv[(abs(hv[:, 0]) < .08) & (hv[:, 2] > eye[2] - .6)]
@@ -91,15 +99,15 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
         mo = np.exp(-((y - mo_line) / .070) ** 4) * (1 - sm(.30, .40, x)) * sm(mouth[2] - .5, mouth[2] - .25, z) * sm(.7, .95, lips) * (1 - sm(mouth[1] + .19, mouth[1] + .25, y))
         jaw = chin_y - .02 + np.clip(eye[2] - .15 - z, 0, 1.2) * .52     # the jaw's lower edge, rising to the ear
         cheek = mouth[1] - .02 + np.clip((mouth[2] - z) / 1.0, 0, 1) * (eye[1] - .12 - mouth[1])
-        be = (1 - sm(cheek - .02, cheek + .10, y)) * sm(-.16, .04, y - jaw) * sm(.95, 1.2, lips) * sm(eye[2] - 1.0, eye[2] - .86, z) * (1 - sm(.77, .83, x))
+        be = (1 - sm(cheek - .10, cheek + .13, y)) * sm(-.16, .04, y - jaw) * sm(.95, 1.2, lips) * sm(eye[2] - 1.0, eye[2] - .86, z) * (1 - sm(.77, .83, x))
         arch = eye[1] + .185 + .03 * np.sin(np.clip((x - .1) / .45, 0, 1) * np.pi) - .05 * np.clip((x - .38) / .2, 0, 1)
         br = np.exp(-((y - arch) / (.052 * (1.15 - .5 * np.clip((x - .15) / .42, 0, 1)))) ** 2) * sm(.09, .17, x) * (1 - sm(.46, .60, x)) * sm(eye[2] - .5, eye[2] - .1, z)
         return br, mo, be * 1.0, lips
     # position of every texel of the head's skin
-    keep = skinf & (P[FV][:, :, 1].min(1) > 5.45) & (P[FV][:, :, 1].mean(1) < eye[1] + .98)
+    keep = skinf & (P[FV][:, :, 1].min(1) > 5.45 + dy) & (P[FV][:, :, 1].mean(1) < eye[1] + .98)
     neckish = np.linalg.norm(P[FV].mean(1)[:, [0, 2]] - np.array([0, .2]), axis=1)
-    keep &= ~((P[FV][:, :, 1].mean(1) < 6.25) & (neckish > .72))
-    keep &= ~((P[FV][:, :, 1].min(1) < eye[1] - 1.42) & (np.abs(P[FV][:, :, 0]).max(1) > .80))   # inside the collar
+    keep &= ~((P[FV][:, :, 1].mean(1) < 6.25 + dy) & (neckish > .72))
+    keep &= ~((P[FV][:, :, 1].min(1) < eye[1] - 1.42) & (np.abs(P[FV][:, :, 0]).max(1) > (.66 if name in ('woman', 'matron') else .80)))   # inside the collar
     fv, fu = FV[keep], FU[keep]
     uv = UV.copy(); uv[:, 1] = 1 - uv[:, 1]
     q = np.stack([(uv[:, 0] - U0) / (U1 - U0) * CW, (uv[:, 1] - V0) / (V1 - V0) * CH], 1)
@@ -133,7 +141,8 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
     c[NCK[1] - 6:NCK[1] + NCK[3] + 6, 0:NCK[2] + 12] = np.asarray(nim).astype(float)[:, :] / 255
     c = c * np.array(tint)
     br, mo, be, lips = masks(pos)
-    c = np.where((lips < 1)[..., None] & hit[..., None], c * np.array([.86, .80, .80]), c)     # lips less pink
+    fem = name in ('woman', 'matron')
+    if not fem: c = np.where((lips < 1)[..., None] & hit[..., None], c * np.array([.86, .80, .80]), c)     # lips less pink
     rng = np.random.default_rng(li + 3)
     def strokes(sx, sy):    # noise drawn out along the hair
         n = Image.fromarray((rng.random((CH, CW)) * 255).astype('u1'))
@@ -145,14 +154,18 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
         a = np.clip(a, 0, 1)[..., None] * hit[..., None]
         return c * (1 - a) + (hc * (.5 + 1.5 * tone[..., None]) + .02) * a
     c = lay(c, be * stub * (.35 + .45 * hx), hx)
-    c = lay(c, be * beard * (.75 + .5 * hx), hx)
+    # the edge of a beard is single hairs, not a line
+    be = sm(.22, .80, be + (hx - .5) * 2.6 * be * (1 - be))
+    c = lay(c, be * beard * (.62 + .6 * hx), hx)
     c = lay(c, mo * mous * (.9 + .6 * hx), hx)
     c = lay(c, br * brow * (.85 + .5 * hy), hy)
     # cropped hair: behind the ears and temples, above the brow
     x, y, z = abs(pos[..., 0]), pos[..., 1], pos[..., 2]
     sc = np.maximum(sm(eye[1] - .25, eye[1] + .05, y) * (1 - sm(eye[2] - .98, eye[2] - .86, z)), sm(eye[1] + .0, eye[1] + .15, y) * (1 - sm(eye[2] - .74, eye[2] - .58, z)))
     sc = np.maximum(sc, sm(eye[1] + .62, eye[1] + .74, y))
-    c = lay(c, sc * .82, hx)
+    if fem:     # a lower hairline, and hair drawn back over the temples
+        sc = np.maximum(sc, np.maximum(sm(eye[1] + .40, eye[1] + .52, y), sm(eye[1] - .15, eye[1] + .05, y) * (1 - sm(eye[2] - .66, eye[2] - .52, z))))
+    c = lay(c, sc * (.92 if fem else .82), hx)
     cell = Image.fromarray((np.clip(c, 0, 1) * 255).astype('u1'))
     e = np.asarray(Image.open(A + 'textures/eyes_%s.png' % ('darkbrown' if li != 3 else 'brown')).convert('RGB').resize((EYE[2], EYE[2]), Image.LANCZOS)).astype(float) * np.array([.80, .76, .72])
     cell.paste(Image.fromarray(e.astype('u1')), EYE[:2])
@@ -183,11 +196,11 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
         return seen[key]
     for t, u in zip(tri, tru):
         for a, b in zip(t, u):
-            idx.append(add(P[a], ((q[b, 0] + li * CW) / (CW * 4), q[b, 1] / CH), W[a], (a, b)))
+            idx.append(add(P[a], ((q[b, 0] + li * CW) / (CW * N), q[b, 1] / CH), W[a], (a, b)))
     for t, u in zip(et, eut):
         for a, b in zip(t, u):
             x, y = EYE[0] + euv[b, 0] * EYE[2], EYE[1] + (1 - euv[b, 1]) * EYE[2]
-            idx.append(add(ep[a], ((x + li * CW) / (CW * 4), y / CH), np.array([1., 0, 0]), ('e', a, b)))
+            idx.append(add(ep[a], ((x + li * CW) / (CW * N), y / CH), np.array([1., 0, 0]), ('e', a, b)))
     v = np.array(verts); ix = np.array(idx).reshape(-1, 3)
     # smooth normals across the texture's seams
     keyv = np.round(v * 1e5).astype(np.int64); _, inv = np.unique(keyv, axis=0, return_inverse=True); inv = inv.ravel()

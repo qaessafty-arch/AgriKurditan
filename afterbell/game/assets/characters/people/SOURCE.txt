@@ -1,0 +1,11 @@
+people.glb, T_People_*.png, T_Men*.png, T_Weave*.png: bodies, hands, clothes, boots, belts,
+chest rig, pack and headwear of Rojan's people. Made for this game by
+tools/assets/build_people.py (Blender's bpy module), from:
+- MakeHuman's CC0 base mesh, morph targets and skins (Data Collection AB, Joel Palmius,
+  Jonas Hauquier; http://www.makehumancommunity.org), from the npm package ara3d-data 1.4.0
+  (CC0-1.0; licence text in ../men). No community clothes or hair and no motion capture.
+- Poly Haven's CC0 textures "Rough Linen" (weave) and "Brown Leather"
+  (https://polyhaven.com/license).
+The garments are the body's own surface moved outwards and draped by a cloth solver; seams,
+pockets, boots and gear are modelled in code. Generic: no unit's uniform, badge or flag.
+T_Men.png holds the heads' skins (../men/T_Men_Heads.png) with the hands' below them.

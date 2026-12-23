@@ -204,7 +204,7 @@ func build() -> void:
 	anim_player = AnimationPlayer.new()
 	anim_player.name = "AnimationPlayer"
 	_body_root.add_child(anim_player)
-	anim_player.add_animation_library(&"", animation_library())
+	anim_player.add_animation_library(&"", anim_library())
 
 
 ## Field clothes (Rojan): outfit is the side, outfit_variant the look's
@@ -221,7 +221,7 @@ func _build_field() -> void:
 			_settle(_look_key(), true)
 		_add_merged(_look_key())
 		return
-	FieldClothes.wear(skeleton, _attach_parts(OUTFITS.ranger), outfit, int(outfit_variant))
+	FieldClothes.wear(skeleton, outfit, int(outfit_variant))
 	_trim_body()
 
 
@@ -282,7 +282,9 @@ func bone(library_name: String) -> String:
 
 ## The clips for this character's skeleton.
 func anim_library() -> AnimationLibrary:
-	return hero_animation_library() if hero else animation_library()
+	if hero:
+		return hero_animation_library()
+	return Stance.relaxed(animation_library(), skeleton) if FieldClothes.is_field(outfit) else animation_library()
 
 
 ## The library retargeted to the humanoid profile (the hero's), loaded once.
