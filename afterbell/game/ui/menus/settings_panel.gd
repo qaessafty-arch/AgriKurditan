@@ -16,6 +16,7 @@ const ROWS := [
 	["controls/camera_sensitivity", "Camera sensitivity", "slider"],
 	["controls/scope_sensitivity", "Sensitivity through a scope", "slider"],
 	["controls/invert_y", "Invert vertical look", "toggle"],
+	["gameplay/first_person", "First person (Rojan)", "toggle"],
 	["controls/camera_distance", "Camera distance", "slider"],
 	["gameplay/camera_shake", "Camera shake", "slider"],
 	["Touch"],

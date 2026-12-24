@@ -263,6 +263,8 @@ func _ready() -> void:
 	player.firearm.granted = true
 	player.firearm.gun_first = true
 	rig.shoulder = 0.55
+	rig.may_be_first = true
+	hud.show_view_button()
 	hud.set_armed(true, true)
 	hud.weapon_card.set_gun(player.firearm.gun.id)
 	Events.camera_shake_requested.connect(rig.add_shake)
@@ -817,6 +819,9 @@ func open_map() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.MAP):
 		open_map()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(InputActions.VIEW) and not event.is_echo():
+		FirstPerson.toggle()
 		get_viewport().set_input_as_handled()
 
 

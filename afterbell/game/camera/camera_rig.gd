@@ -58,6 +58,10 @@ const COMBAT_FOV := 5.0
 var combat := 0.0                     # 0 explore .. 1 combat (blended)
 var _combat_want := 0.0
 var _combat_check := 0.0
+## A mode where the player may look through their own eyes (Rojan).
+var may_be_first := false
+var _first_wanted := false
+var _first: FirstPerson
 
 
 func _ready() -> void:
@@ -77,7 +81,10 @@ func _ready() -> void:
 	arm.add_child(camera)
 	camera.current = true
 	Events.orientation_changed.connect(func(_p: bool) -> void: _apply_framing(false))
-	Events.settings_changed.connect(func() -> void: _apply_framing(false))
+	Events.settings_changed.connect(func() -> void:
+		_first_wanted = Settings.get_value(FirstPerson.SETTING)
+		_apply_framing(false))
+	_first_wanted = Settings.get_value(FirstPerson.SETTING)
 	_apply_framing(true)
 	if target:
 		snap()
@@ -95,6 +102,35 @@ func snap() -> void:
 	_follow = target.global_position
 	global_position = _follow + Vector3.UP * _height
 	_update_transform()
+
+
+## The view is from the player's own eyes now.
+func first_person() -> bool:
+	return _first != null and is_instance_valid(_first) and _first.on
+
+
+## In or out of the player's own eyes, as asked and as the moment allows.
+func _look_out(delta: float) -> bool:
+	var p := target as Player
+	var on := may_be_first and _first_wanted and p != null and FirstPerson.fits(p, scope)
+	if on or first_person():
+		_first = FirstPerson.of(p) if p else _first
+		if on != _first.on:
+			_first.turn(on)
+			camera.near = FirstPerson.NEAR if on else FirstPerson.FAR_NEAR
+			if not on:
+				pitch = clampf(pitch, PITCH_MIN, PITCH_MAX)
+	if not on:
+		return false
+	_follow = p.global_position
+	_distance = 0.0
+	_fov = FirstPerson.FOV
+	global_position = _first.eye(delta, yaw)
+	return true
+
+
+func _pitch_in(v: float) -> float:
+	return clampf(v, FirstPerson.PITCH_MIN, FirstPerson.PITCH_MAX) if first_person() else clampf(v, PITCH_MIN, PITCH_MAX)
 
 
 func framing_for(portrait: bool) -> Dictionary:
@@ -120,7 +156,7 @@ func add_look_drag(delta: Vector2) -> void:
 	var inv := -1.0 if Settings.get_value("controls/invert_y") else 1.0
 	sens *= scope_slow()
 	yaw -= deg_to_rad(delta.x * LOOK_SPEED_TOUCH * sens)
-	pitch = clampf(pitch - delta.y * LOOK_SPEED_TOUCH * sens * inv, PITCH_MIN, PITCH_MAX)
+	pitch = _pitch_in(pitch - delta.y * LOOK_SPEED_TOUCH * sens * inv)
 	_idle_look = 0.0
 
 
@@ -138,7 +174,7 @@ func kick_fov(amount: float) -> void:
 ## A shot throws the view up; most of it comes back by itself.
 func recoil(degrees: float) -> void:
 	var d := degrees * (0.35 if Settings.reduced_motion() else 1.0)
-	pitch = clampf(pitch + d, PITCH_MIN, PITCH_MAX)
+	pitch = _pitch_in(pitch + d)
 	yaw += deg_to_rad(d * randf_range(-0.22, 0.22))
 	_recoil += d * 0.8
 	_idle_look = 0.0
@@ -171,13 +207,13 @@ func _process(delta: float) -> void:
 		var sens: float = Settings.get_value("controls/camera_sensitivity") * scope_slow()
 		var inv := -1.0 if Settings.get_value("controls/invert_y") else 1.0
 		yaw -= deg_to_rad(stick.x * LOOK_SPEED_STICK * sens * delta)
-		pitch = clampf(pitch - stick.y * LOOK_SPEED_STICK * 0.6 * sens * inv * delta, PITCH_MIN, PITCH_MAX)
+		pitch = _pitch_in(pitch - stick.y * LOOK_SPEED_STICK * 0.6 * sens * inv * delta)
 		_idle_look = 0.0
 	_idle_look += delta
 	if _recoil > 0.0:
 		var back := minf(_recoil, delta * 7.0)
 		_recoil -= back
-		pitch = maxf(PITCH_MIN, pitch - back)
+		pitch = _pitch_in(pitch - back)
 	# Lock-on: keep the target in front, a little above the player's shoulder.
 	if lock_target and is_instance_valid(lock_target):
 		var to := lock_target.global_position - target.global_position
@@ -187,7 +223,7 @@ func _process(delta: float) -> void:
 			yaw = lerp_angle(yaw, want_yaw, clampf(delta * 6.0, 0.0, 1.0))
 			pitch = lerpf(pitch, -18.0, clampf(delta * 3.0, 0.0, 1.0))
 	# Gentle recentre behind a moving player when the camera is left alone.
-	elif target is Player and _idle_look > RECENTER_DELAY:
+	elif target is Player and _idle_look > RECENTER_DELAY and (not first_person() or (target as Player).vehicle != null):
 		var p := target as Player
 		var hv := Vector3(p.velocity.x, 0, p.velocity.z)
 		if hv.length() > 3.0 and p.move_input().y < 0.2:
@@ -228,7 +264,8 @@ func _process(delta: float) -> void:
 	_follow.y = lerpf(_follow.y, tp.y, clampf(delta * (14.0 if target is Player and (target as Player).saddle.on else 7.0), 0.0, 1.0))
 	if _follow.distance_to(tp) > 6.0:
 		_follow = tp   # teleport: catch up instantly
-	global_position = _follow + Vector3.UP * _height
+	if not _look_out(delta):
+		global_position = _follow + Vector3.UP * _height
 	_update_transform()
 	if target is Player:
 		(target as Player).camera_yaw = yaw
@@ -252,12 +289,14 @@ func _update_transform() -> void:
 	var lean := 0.0
 	if target is Player and (target as Player).saddle.on and (target as Player).saddle.mount.medium == "air":
 		lean = (target as Player).saddle.mount.roll * 0.22 * (1.0 if float(Settings.get_value("gameplay/camera_shake")) > 0.0 else 0.0)
-	rotation = Vector3(deg_to_rad(pitch + float(_frame.get("pitch_bias", 0.0)) + sway.y), yaw - deg_to_rad(sway.x), lean)
+	rotation = Vector3(deg_to_rad(pitch + (0.0 if first_person() else float(_frame.get("pitch_bias", 0.0))) + sway.y), yaw - deg_to_rad(sway.x), lean)
 	arm.spring_length = _distance
 	if camera:
 		camera.fov = (_fov + _fov_kick) / _scope_blend
 		# slight over-the-shoulder offset in landscape
 		camera.position.x = shoulder if not Screen.is_portrait() else (shoulder - SHOULDER) * 1.5
+		if first_person():
+			camera.position.x = 0.0
 		var shake := _trauma * _trauma
 		camera.h_offset = (randf() * 2.0 - 1.0) * 0.18 * shake
 		camera.v_offset = (randf() * 2.0 - 1.0) * 0.14 * shake

@@ -103,6 +103,9 @@ func test_a_rider_keeps_the_gun_s_buttons() -> void:
 	assert_eq(_hud.btn_jump.mode, "tap", "a leap, not a pedal")
 	Events.ride_changed.emit({"speed": 10.0, "health": 1.0, "words": {"shoot": "GAS", "attack": "BRAKE"}})
 	assert_eq(_hud.btn_shoot.badge, "", "a pedal has no rounds")
+	_hud.set_firearm(0, 5, 0.5)
+	assert_true(_hud.btn_shoot.cooldown == 0.0 and not _hud.btn_shoot.dimmed, "nor a reload")
+	_hud.set_firearm(5, 5, 0.0)
 	Events.ride_changed.emit({})
 
 

@@ -821,6 +821,8 @@ func set_ride(state: Dictionary) -> void:
 	btn_crouch.mode = "hold" if words.has("crouch") else "tap"
 	if pedals:
 		btn_shoot.badge = ""
+		btn_shoot.cooldown = 0.0
+		btn_shoot.dimmed = false
 	_layout()
 
 
@@ -845,7 +847,22 @@ func show_call(on: bool) -> void:
 	_place_call()
 
 
+## The button that changes between the two views (Rojan, touch only).
+var btn_view: TouchButton
+
+
+func show_view_button() -> void:
+	btn_view = _button("view", InputActions.VIEW, "tap", "VIEW")
+	btn_view.icon_name = "view"
+	_root.add_child(btn_view)
+	_layout()
+
+
 func _place_call() -> void:
+	if btn_view:
+		var by := Rect2(minimap.position, minimap.size)
+		btn_view.place(Vector2(by.get_center().x, by.end.y + 30.0 + R_UTILITY * 3.0) if Screen.is_portrait() else Vector2(by.position.x - 16.0 - R_UTILITY, by.position.y + R_UTILITY * 3.0 + 14.0), R_UTILITY)
+		btn_view.visible = Settings.touch_controls_visible() and not editing and not dialogue.visible
 	if btn_call == null:
 		return
 	# beside the map sideways, under it upright: never over the view's middle
@@ -958,11 +975,11 @@ func set_firearm(ammo: int, magazine: int, reload_frac: float) -> void:
 	btn_reload.dimmed = ammo >= magazine or reload_frac > 0.0
 	btn_reload.cooldown = reload_frac
 	btn_reload.queue_redraw()
-	btn_shoot.cooldown = reload_frac
+	btn_shoot.cooldown = reload_frac if _gun_shown() else 0.0   # not on a pedal
 	btn_fire2.cooldown = reload_frac
 	btn_fire2.dimmed = ammo <= 0 and reload_frac <= 0.0
 	btn_fire2.queue_redraw()
-	btn_shoot.dimmed = ammo <= 0 and reload_frac <= 0.0
+	btn_shoot.dimmed = ammo <= 0 and reload_frac <= 0.0 and _gun_shown()
 	btn_shoot.badge = str(ammo) if armed and (_gun_shown() or not ride_words.has("shoot")) else ""
 	btn_shoot.queue_redraw()
 

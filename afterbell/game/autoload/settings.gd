@@ -42,6 +42,7 @@ const SCHEMA := {
 	"gameplay/camera_shake": [1.0, 0.0, 1.0],
 	"gameplay/aim_assist": [1.0, 0.0, 1.0],
 	"gameplay/damage_numbers": [true],
+	"gameplay/first_person": [false],   # Rojan: through the player's own eyes
 	"gameplay/difficulty": ["normal", ["easy", "normal", "hard"]],
 	"net/profile": [{}],          # co-op name and look (net/net.gd)
 	# "auto" follows the device. Only English ships so far, so the menu does

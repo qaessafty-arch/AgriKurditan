@@ -5,6 +5,11 @@ are not merged yet.
 
 ## 0.15.0 (2026-12-21, not published)
 
+- **First person (Rojan)**. The eye button, the I key or Settings > Camera
+  changes to the player's own eyes and back: on foot, crouched, lying, on a
+  horse, on the eagle, at the wheel and as a passenger. The arms, the gun and
+  the hands on the wheel are the real ones. The scope keeps its own view, and
+  the story stays in third person. Off until asked for.
 - **Shooting from the saddle**. On a horse the gun can be fired, reloaded and
   changed at any pace; it is unsteadier the faster you go. A rider reaches
   ahead and to both sides, not behind (the crosshair fades). No scope and no

@@ -94,6 +94,7 @@ var shadowed := true
 var _lod_t := 0.0
 var _cam_d := 100.0
 var _faded := 0.0
+var own_eyes := false          ## looked out of (FirstPerson): never faded
 var _anim_acc := 0.0
 var _anim_frame := 0
 var _tree: AnimationMixer
@@ -139,6 +140,8 @@ func _process(delta: float) -> void:
 ## pass for every character), so past the halfway mark the body is simply
 ## hidden; below it, it stays solid.
 func set_near_fade(f: float) -> void:
+	if own_eyes:
+		f = 0.0
 	if absf(f - _faded) < 0.02 and not (f == 0.0 and _faded != 0.0):
 		return
 	_faded = f

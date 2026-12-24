@@ -168,7 +168,7 @@ func step(delta: float) -> void:
 				_leave(out)
 				return
 	# with the gun up they face what they aim at, and friends are told so
-	var along := _p.firearm.aiming_along() if armed() else Vector3.ZERO
+	var along := _p.firearm.aiming_along() if armed() and _p.firearm.in_use() else Vector3.ZERO
 	_p.facing = along if along != Vector3.ZERO else m.forward()
 	_p.last_safe_position = m.beside(side)
 	_p.animator.update_locomotion(0.0, true, 0.0)

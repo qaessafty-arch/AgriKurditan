@@ -165,6 +165,11 @@ func _rojan() -> void:
 	await _ticks(20)
 	await _shot("rojan_scope", rj)
 	rj.player.firearm.set_scoped(false)
+	_act(InputActions.VIEW)
+	await _ticks(60)
+	await _shot("rojan_first", rj.hud)
+	_act(InputActions.VIEW)
+	await _ticks(20)
 	var id := "commander"
 	if rj.mission and rj.mission.people.has(id):
 		var who: Node3D = rj.mission.people[id]
@@ -187,6 +192,12 @@ func _rojan() -> void:
 			await _ticks(420)
 		await _shot("rojan_" + m.kind, rj.hud)
 		if m == rj.rides.horse:
+			_act(InputActions.VIEW)
+			rj.player.firearm.shoot()
+			await _ticks(60)
+			await _shot("rojan_horse_first", rj.hud)
+			_act(InputActions.VIEW)
+		if m == rj.rides.horse:
 			_act(InputActions.INTERACT)
 			await _ticks(120)
 	rj.queue_free()
@@ -202,6 +213,10 @@ func _rojan() -> void:
 	_act(InputActions.INTERACT)
 	await _ticks(60)
 	await _shot("rojan_car", rj.hud)
+	_act(InputActions.VIEW)
+	await _ticks(30)
+	await _shot("rojan_car_first", rj.hud)
+	_act(InputActions.VIEW)
 	_act(InputActions.INTERACT)
 	await _ticks(60)
 	rj._toggle_pause()

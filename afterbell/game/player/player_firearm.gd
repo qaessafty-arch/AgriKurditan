@@ -201,6 +201,11 @@ func saddle_input(event: InputEvent) -> bool:
 	return true
 
 
+## Up, or being loaded.
+func in_use() -> bool:
+	return _shown > 0.0 or gun.reloading > 0.0
+
+
 ## The view points where a rider cannot turn the gun to.
 func out_of_reach() -> bool:
 	if not player.saddle.armed():
@@ -226,13 +231,19 @@ func current_spread() -> float:
 ## Where the rifle points along the ground while it is up; ZERO when it is
 ## not. The player backs away from it rather than turning round (Footwork).
 func aiming_along() -> Vector3:
-	if not gun_first or not (_shown > 0.0 or scoped):
+	if not gun_first or not (_shown > 0.0 or scoped or _first_person()):
 		return Vector3.ZERO
 	var cam := player.get_viewport().get_camera_3d()
 	if cam == null:
 		return Vector3.ZERO
 	var d := -cam.global_basis.z
 	return Vector3(d.x, 0.0, d.z).normalized()
+
+
+## Through the player's own eyes the gun is up and the body faces the view.
+func _first_person() -> bool:
+	var rig := _rig()
+	return rig != null and rig.first_person()
 
 
 func stance() -> float:
@@ -424,11 +435,11 @@ func _hold_rifle(delta: float) -> void:
 	if hold == null:
 		return
 	# in the saddle it comes off the back only to be used
-	var riding := player.saddle.armed() and (_shown > 0.0 or gun.reloading > 0.0)
+	var riding := player.saddle.armed() and in_use()
 	hold.turn = RifleHold.SADDLE_TURN if riding else RifleHold.TURN
 	hold.held = not player.stats.is_down() and player.animator.hands_free() and (player.hold_mode == "" or riding) \
 			and not player.mount_rider.riding() and not player.traversal.busy() and player.vehicle == null
-	hold.raised = (_shown > 0.0 and (riding or not (player.is_sprinting() and player.velocity.length() > 5.5))) or scoped or player.prone
+	hold.raised = ((_shown > 0.0 or (_first_person() and not player.saddle.on)) and (riding or not (player.is_sprinting() and player.velocity.length() > 5.5))) or scoped or player.prone
 	hold.reloading = clampf(1.0 - gun.reloading / float(gun.def().reload), 0.01, 1.0) if gun.reloading > 0.0 else 0.0
 	var cam := player.get_viewport().get_camera_3d()
 	hold.aim_dir = -cam.global_basis.z if cam and gun_first else player.facing
