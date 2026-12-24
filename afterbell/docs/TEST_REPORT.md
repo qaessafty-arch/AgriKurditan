@@ -5,6 +5,24 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Own keys, houses, animals, pickup, passengers, saddle shooting, first person (2026-12-24)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **892 tests, 1 failed**:
+   the wall texture drawn by this project's own script names no web page. The
+   check now accepts own scripts that exist, as it did for own gun models;
+   its file was run again (15 tests, 0 failed). No game code changed after the
+   full run; the whole suite was not run a second time.
+2. Two-process smokes, same code: Rojan (both sessions) and story `fails=0`,
+   with a passenger given a seat, refused from 60 m, carried and let out.
+3. Playthrough, same code: every route reached, all missions done, all three
+   rides ridden by scripted touches. It does not use passengers, first person
+   or the gun on horseback; those have unit and in-scene tests.
+4. Visual check: container pictures (software Vulkan), sideways and upright, by
+   Claude: `docs/quality/art/`. Night and dusk looked at again: dark but
+   readable, nothing changed.
+5. Phone, Windows PC, gamepad in hand: NOT RUN. Nobody has played it. Clothing,
+   houses, rooms and livestock: NOT REVIEWED.
+
 ## People of Rojan, map, equipment, first screen (2026-12-23)
 
 1. Automated tests, final code: `tools/run_tests_parallel.sh 4`, **856 tests,
