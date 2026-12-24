@@ -1,14 +1,13 @@
-class_name ClanLink
+class_name ServiceLink
 extends Node
-## The one wire between a player's game and the clan server. Both ends hold
+## The one wire between a player's game and a service (ClanServer,
+## WorldServer). Both ends hold
 ## this node as "Link" under their own root, each with its own MultiplayerAPI,
 ## so it runs beside a co-op session, or both ends in one game.
 ##
 ## Messages are JSON in bytes with a limit on their size, so nothing but plain
 ## values ever arrives, and a wrong one is dropped before anyone reads it.
 
-const PROTOCOL := 1
-const PORT := 24721
 const ASK_MOST := 4096
 const ANSWER_MOST := 200000
 

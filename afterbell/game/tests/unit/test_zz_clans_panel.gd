@@ -32,7 +32,7 @@ func _keep() -> void:
 	var s := ClanServer.new()
 	s.name = "ClanServer"
 	get_tree().root.add_child(s)
-	assert_eq(s.start(ClanLink.PORT, "user://test_clans"), OK, "it starts")
+	assert_eq(s.start(ClanServer.PORT, "user://test_clans"), OK, "it starts")
 	ClanServer.here = s
 	panel = ClansPanel.new()
 	add_child(panel)
@@ -49,6 +49,7 @@ func test_from_nothing_to_a_clan() -> void:
 	assert_true(panel._note.visible, "and it says so")
 	panel.free()
 	await _keep()
+	assert_true(panel.is_ancestor_of(get_viewport().gui_get_focus_owner()) and not get_viewport().gui_get_focus_owner() is LineEdit, "a gamepad has somewhere to be, and no keyboard pops up")
 	assert_true("Search" in _buttons() and panel._where.text.contains(ClansPanel.code()), "connected, with the code friends need")
 	panel.select("form")
 	await frames(2)

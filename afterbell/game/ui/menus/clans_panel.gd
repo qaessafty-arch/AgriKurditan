@@ -172,6 +172,19 @@ func _draw_page() -> void:
 			show_form(not clan().is_empty())
 		_:
 			pages.call(_tab, _box)
+	_refocus.call_deferred()
+
+
+## Keys and gamepad: a page drawn again must not leave them with nothing
+## focused. A field is never taken by itself, as that opens a phone's keyboard.
+func _refocus() -> void:
+	if not is_inside_tree() or not is_visible_in_tree() or get_viewport().gui_get_focus_owner() != null:
+		return
+	for b: UIButton in _tabs.get_children():
+		if b.button_pressed and not b.is_queued_for_deletion():
+			b.grab_focus()
+			return
+	_header.back.grab_focus()
 
 
 func show_form(change: bool) -> void:
@@ -270,7 +283,7 @@ func keep_here() -> void:
 
 ## What friends type to reach the server this device keeps.
 static func code() -> String:
-	return Net.encode_code(Net.local_address(), ClanLink.PORT)
+	return Net.encode_code(Net.local_address(), ClanServer.PORT)
 
 
 func connect_to(text: String) -> bool:
@@ -281,7 +294,7 @@ func connect_to(text: String) -> bool:
 		say("That is no address or code", true)
 		return false
 	if not text.contains(":") and text.count(".") == 3:
-		at.port = ClanLink.PORT          # an address without a port
+		at.port = ClanServer.PORT          # an address without a port
 	_busy = true
 	say("Connecting...")
 	var c := ClanClient.new()

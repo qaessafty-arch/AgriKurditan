@@ -18,7 +18,7 @@ func _ready() -> void:
 	server.name = "ClanServer"
 	add_child(server)
 	server.log_to = func(t: String) -> void: print("CLANS ", t)
-	var port := int(args.get("port", ClanLink.PORT))
+	var port := int(args.get("port", ClanServer.PORT))
 	var err := server.start(port, str(args.get("folder", "user://clans/server")))
 	if err != OK:
 		printerr("CLANS cannot start on UDP %d: %s" % [port, error_string(err)])
@@ -34,9 +34,7 @@ func _ready() -> void:
 
 ## How busy it is, while anyone is on.
 func _figures() -> void:
-	var host := (_server._api.multiplayer_peer as ENetMultiplayerPeer).host
-	var out := host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA) / 5.0
-	var into := host.pop_statistic(ENetConnection.HOST_TOTAL_RECEIVED_DATA) / 5.0
+	var t := _server.traffic(5.0)
 	var n := _server.online().size()
 	if n > 0:
-		print("CLANS %d online, %.1f KB/s out, %.1f KB/s in, %.0f bytes/s for each" % [n, out / 1024.0, into / 1024.0, (out + into) / n])
+		print("CLANS %d online, %.1f KB/s out, %.1f KB/s in, %.0f bytes/s for each" % [n, t.x / 1024.0, t.y / 1024.0, (t.x + t.y) / n])

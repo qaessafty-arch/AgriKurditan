@@ -50,7 +50,7 @@ func _sign_in(n: int) -> void:
 
 
 func _enter(c: ClanClient, i: int, done: Array, bad: Array[String]) -> void:
-	var why := await c.enter("127.0.0.1", int(args.get("port", ClanLink.PORT)), "Player%d" % i)
+	var why := await c.enter("127.0.0.1", int(args.get("port", ClanServer.PORT)), "Player%d" % i)
 	if why != "":
 		bad.append(why)
 	done.append(i)

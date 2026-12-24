@@ -314,7 +314,7 @@ func test_hostile_clients_get_nothing() -> void:
 	c.name = "TestThief"
 	get_tree().root.add_child(c)
 	nodes.append(c)
-	c.link = ClanLink.new()
+	c.link = ServiceLink.new()
 	c.link.name = "Link"
 	c._api = SceneMultiplayer.new()
 	c._api.root_path = c.get_path()
@@ -342,7 +342,7 @@ func test_hostile_clients_get_nothing() -> void:
 	assert_false((await c.ask("sign", {"sign": sig})).ok, "nor try the same bytes twice")
 	# noise, too long, and too fast
 	c.link._ask.rpc_id(1, 900, "me", PackedByteArray([1, 2, 3]))
-	c.link._ask.rpc_id(1, 901, "create", "{}".rpad(ClanLink.ASK_MOST + 10).to_utf8_buffer())
+	c.link._ask.rpc_id(1, 901, "create", "{}".rpad(ServiceLink.ASK_MOST + 10).to_utf8_buffer())
 	var fast := {"ok": true}
 	for i in int(ClanServer.BURST) + 10:
 		fast = await a.ask("browse")
