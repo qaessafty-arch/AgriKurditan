@@ -10,7 +10,7 @@ const DIR := "res://assets/characters/people/"
 const SCENE := DIR + "people.glb"
 const TEXTURES := ["T_People_Shade.png", "T_People_Normal.png", "T_People_ORM.png", "T_Weave.png", "T_Weave_Normal.png"]
 ## What a part's own colour channel says about a spot: 0 takes the dye.
-const FIXED := {1: Color("4b3828"), 2: Color("6a5f45"), 3: Color("8f8a80"), 4: Color("2b2826")}
+const FIXED := {1: Color("3a2c21"), 2: Color("6a5f45"), 3: Color("8f8a80"), 4: Color("2b2826")}
 ## A plain spot of the shared texture, for pieces made in code.
 const PLAIN := Vector2(0.575, 0.045)
 

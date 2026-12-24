@@ -25,6 +25,10 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-24: **Boots, scarves and hands.** Everyone's boots used to stand up
+  to 4 cm in the ground, in every clip; now the soles stand on it. Boots have a
+  welted sole, laces and creases; the headscarf's weave is drawn thread by
+  thread, in black or red; hands have knuckles and nails.
 - 2026-12-24: **Your own keys.** Settings > Keys changes any key or gamepad
   button. Settings are regrouped, with sensitivity through a scope and, on a
   computer, full screen. Touch players get a rifle layout and, if wanted, a

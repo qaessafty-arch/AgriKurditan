@@ -615,7 +615,7 @@ func _build_trimmed(src: ArrayMesh) -> ArrayMesh:
 static func animation_library() -> AnimationLibrary:
 	if _anim_cache:
 		return _anim_cache
-	_anim_cache = _library_from(ANIM_LIBRARY)
+	_anim_cache = Footing.raise(_library_from(ANIM_LIBRARY))
 	return _anim_cache
 
 

@@ -118,3 +118,45 @@ func test_an_open_collar_is_closed_by_a_shirt() -> void:
 		var shirt := bones.has_node("Shirt") or bones.has_node("W_Shirt")
 		assert_true(scarf != shirt, "look %d wears a scarf or a shirt at the neck" % look)
 		sk.queue_free()
+
+
+## The lowest point of the boots in a clip, over its length (m; the ground is 0).
+func _soles(m: CharacterModel, clip: StringName) -> float:
+	var a := PeopleKit.arrays("Boot")
+	var skin: Skin = PeopleKit._parts["Boot"][1]
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var b: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var n := b.size() / v.size()
+	m.anim_player.play(clip)
+	var low := INF
+	for k in 6:
+		m.anim_player.seek(m.anim_player.current_animation_length * k / 6.0, true)
+		var pose := []
+		for i in skin.get_bind_count():
+			var at := m.skeleton.find_bone(skin.get_bind_name(i)) if skin.get_bind_bone(i) < 0 else skin.get_bind_bone(i)
+			pose.append(m.skeleton.get_bone_global_pose(at) * skin.get_bind_pose(i))
+		for i in range(0, v.size(), 3):
+			var p := Vector3.ZERO
+			for j in n:
+				p += ((pose[b[i * n + j]] as Transform3D) * v[i]) * w[i * n + j]
+			low = minf(low, p.y)
+	return low
+
+
+func test_boots_stand_on_the_ground_not_in_it() -> void:
+	var m := _model("peshmerga", 0)
+	for clip: StringName in [&"Idle", &"Idle_Talking", &"Pistol_Idle", &"Walk", &"Jog_Fwd", &"Sprint", &"Crouch_Idle", &"Crouch_Fwd"]:
+		var low := _soles(m, clip)
+		assert_true(low > -0.012 and low < 0.02, "%s: the soles reach the ground and no further (%.3f m)" % [clip, low])
+	m.queue_free()
+
+
+func test_each_scarf_has_its_own_weave() -> void:
+	var cream := Color("cdc4ae")
+	assert_eq(FieldClothes.scarf_part(cream, Color("2b2a28"), false), "WoundDark")
+	assert_eq(FieldClothes.scarf_part(cream, Color("7a2a24"), false), "WoundRed")
+	assert_eq(FieldClothes.scarf_part(cream, Color("9a2620"), true), "WoundCheck")
+	assert_eq(FieldClothes.scarf_part(Color("3b3a36"), Color("8d8574"), false), "Wound", "light on dark is dyed in")
+	for part: String in ["Wound", "WoundDark", "WoundRed", "WoundCheck"]:
+		assert_true(PeopleKit.has(part), part + " is in the file")

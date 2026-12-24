@@ -123,6 +123,12 @@ limit 25,000). All people share the cloth, so all have it. Picture:
 visible sole), headscarf's soft pattern, hands. Phone: NOT RUN. Clothing: NOT
 REVIEWED.
 
+**Second batch: built 2026-12-24.** Those three, and a fault found on the way:
+the clips carried everyone's hips low, so boots stood 1 to 4 cm in the ground
+(`player/footing.gd` raises them once, on loading). Picture:
+`docs/quality/art/boots_and_scarf.jpg`. The scarves' patterns are plain woven
+nets, not a named regional pattern: NOT REVIEWED.
+
 **First batch, as planned:** one Peshmerga fighter. Baked folds, seams and pockets on
 jacket, trousers and sash; skin with pores and a little shine; living eyes. Same
 skeleton, same triangle limit. Before and after: close, full, in a fight, night.

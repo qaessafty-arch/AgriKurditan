@@ -16,14 +16,15 @@ SIZE = int(os.environ.get('PEOPLE_SIZE', 2048))
 RECT = {
     'Jacket': (0, 0, .6, .6), 'TrousersFull': (.6, 0, .4, .4), 'TrousersStraight': (.6, .4, .4, .4),
     'Boot': (0, .6, .2, .2), 'Pouch': (.2, .6, .14, .2), 'Pack': (.34, .6, .26, .2),
-    'Sash': (0, .8, .35, .1), 'Wound': (0, .9, .35, .1), 'Dress': (.35, .8, .15, .2), 'Cap': (.5, .8, .15, .12), 'Crown': (.5, .92, .15, .08),
-    'NeckScarf': (.65, .8, .35, .09), 'Collar': (.65, .89, .2, .11), 'Belt': (.85, .89, .15, .035),
+    'Sash': (0, .8, .35, .1), 'Wound': (0, .9, .35, .033), 'WoundDark': (0, .933, .35, .033), 'WoundRed': (0, .966, .35, .034), 'Dress': (.35, .8, .15, .2), 'Cap': (.5, .8, .15, .12), 'Crown': (.5, .92, .15, .08),
+    'NeckScarf': (.65, .8, .35, .045), 'WoundCheck': (.65, .845, .35, .045), 'Collar': (.65, .89, .2, .11), 'Belt': (.85, .89, .15, .035),
     'Strap': (.85, .925, .15, .035), 'Tail': (.85, .96, .15, .025), 'Shirt': (.85, .985, .15, .015),
 }
 PAD = 6 / SIZE
 CLOTH, LEATHER, CANVAS, METAL, RUBBER = range(5)
 ROUGH = [.92, .52, .86, .38, .8]
 WEAVE = .16      # metres of cloth one tile of the weave covers
+INK, RED = (.16, .15, .15), (.42, .075, .06)      # what a woven pattern leaves of the cloth's own colour
 HEAD = np.array([0, 1.69, -.012])
 
 
@@ -235,22 +236,44 @@ def pieces(b, work):
         g = lambda k: np.interp(v, K[:, 0], K[:, k])
         a = u * 2 * math.pi; c, s = np.cos(a), np.sin(a)
         e = .82; cx = np.sign(c) * np.abs(c) ** e; sy = np.sign(s) * np.abs(s) ** e
-        t = np.radians(g(3)); W, H = g(4), g(5)
-        lace = (np.abs(cx * W) < .022) * (sy > .3) * sm(.38, .42, v) * (1 - sm(.95, .98, v))
-        cross = np.abs(np.mod(v * 26 + np.abs(cx * W) * 22, 1) - .5) < .16
-        lift = lace * (.0012 + .0026 * cross) + .002 * (np.abs(v - .985) < .015) - .0012 * np.exp(-((v - .25 - .02 * sy) / .006) ** 2)
-        wr = .0022 * np.sin(v * 70 + 2 * np.sin(a * 2)) * sm(.44, .55, v) * (1 - sm(.78, .9, v))
+        t = np.radians(g(3)); tip = np.clip(v / .012, 0, 1); W, H = g(4) * tip, g(5) * tip      # closed at the toe
+        q = marks(u, v, cx * W)
+        lift = q['strand'] * .0034 + q['eye'] * .0016 - q['tongue'] * .0022 + .0032 * q['roll'] - .0016 * q['seam']; lift = lift * tip
+        # the leather breaks across the toes where the foot bends, and slumps at the ankle
+        flex = sm(.24, .30, v) * (1 - sm(.40, .46, v)) * sm(.1, .5, s)
+        wr = .0019 * flex * (np.sin(v * 128 + 1.1 * np.cos(a) + .9 * np.sin(a * 3)) + .5 * np.sin(v * 233 + 3 * np.cos(a * 2))) + .0040 * np.sin(v * 74 + 2.2 * np.sin(a * 2 + .5)) * sm(.50, .60, v) * (1 - sm(.80, .92, v)) * (1 - .8 * q['tongue'])
         X = cx * (W + lift + wr); L = sy * (H + lift + wr)
         y = g(2) + L * np.cos(t); z = g(1) - L * np.sin(t)
-        sole = sm(-.30, -.37, s) * (v > .02)       # a thick welted sole, its heel a step lower
-        y = np.maximum(y - .004 * sole, .004 * ((v > .36) & (v < .52)))
-        X = X + np.sign(cx) * .010 * sole * np.abs(cx)
+        sole = sm(-.24, -.31, s) * (v > .02) * (v < .82)       # a thick welted sole, its heel a step lower
+        y = np.maximum(y - .005 * sole, .006 * ((v > .37) & (v < .50)))
+        tread = .0028 * sole * (np.abs(np.mod(v * 34, 1) - .5) < .17) * sm(-.40, -.46, s)      # notches cut in its side
+        X = X + np.sign(cx) * (.013 * sole - tread) * np.abs(cx) * tip
+        z = z + (.007 * sole - tread) * (1 - sm(.02, .10, v))
         return np.stack([.111 + X, y, z], -1)
+    def marks(u, v, x):
+        """Where the laces, eyelets, tongue, padded top and seams of a boot are."""
+        s = np.sin(u * 2 * math.pi); ax = np.abs(x); up = s > .3
+        on = up * sm(.40, .43, v) * (1 - sm(.93, .95, v)); row = v * 15
+        gap = on * (ax < .015)
+        k = np.mod(row + x / .015 * .5, 1), np.mod(row - x / .015 * .5, 1)      # two laces crossing at every row
+        strand = gap * np.maximum(np.abs(k[0] - .5) < .15, np.abs(k[1] - .5) < .15)
+        eye = on * (((ax - .0185) / .0030) ** 2 + ((np.mod(row, 1) - .5) / .13) ** 2 < 1)
+        ln = lambda d, w: np.exp(-(d / w) ** 2)
+        side = (s < .72) * (s > -.2)
+        seam = ln(v - .20 - .015 * s, .0045) * (s > -.2) + ln(v - .212 - .015 * s, .0035) * (s > -.2) * .7 \
+            + ln(v - .47 - .10 * s, .004) * side + ln(v - .83, .004) * (~gap.astype(bool)) + ln(ax - .0245, .0011) * on
+        return {'strand': strand, 'eye': eye, 'tongue': gap * (1 - strand), 'roll': ln(v - .955, .028) * (1 - gap), 'seam': np.clip(seam, 0, 1)}
     def boot_c(u, v):
-        s = np.sin(u * 2 * math.pi); c = np.cos(u * 2 * math.pi)
-        lace = (np.abs(c) < .45) & (s > .3) & (v > .42) & (v < .96)
-        return np.where(lace, .72, 1.0) - .2 * (np.abs(v - .25) < .008) - .45 * (np.abs(s + .28) < .05) * (v > .02) - .4 * (np.abs(v - .205) < .004) - .25 * (np.abs(v - .222) < .003), np.zeros_like(u), np.where(s < -.31, RUBBER, LEATHER)
-    bt = loft('Boot', boot, (17, 15), (260, 300), boot_c); out.append(bt)
+        s = np.sin(u * 2 * math.pi); x = np.cos(u * 2 * math.pi) * np.interp(v, K[:, 0], K[:, 4])
+        q = marks(u, v, x)
+        rub = .10 * np.sin(v * 91 + 7 * s) * np.sin(u * 57 + 3 * v) + .16 * (1 - sm(.04, .17, v)) * (s > 0)      # scuffed toe
+        shade = 1 + rub - .50 * q['tongue'] + .34 * q['strand'] - .45 * q['seam'] - .25 * (np.abs(s + .23) < .035) * (v > .02) * (v < .82)
+        welt = (np.abs(s + .34) < .030) & (v < .82)
+        stitch = welt & (np.mod(v * 120, 1) < .55)
+        rubber = (s < -.27) & (v < .82)
+        shade = np.where(rubber, 1 + 1.1 * stitch + .35 * welt - .45 * (np.abs(np.mod(v * 34, 1) - .5) < .17) * (s < -.42), shade)
+        return shade, np.zeros_like(u), np.where(rubber, RUBBER, np.where(q['eye'], METAL, LEATHER))
+    bt = loft('Boot', boot, (21, 19), (420, 420), boot_c); out.append(bt)
     bt.mirror = True
     # a magazine pouch, made once about the origin (front +z)
     def pouch(u, v):
@@ -342,8 +365,19 @@ def pieces(b, work):
         return np.stack([np.cos(a) * rx, y, HEAD[2] + np.sin(a) * rz], -1)
     def weave(u, v): return ((np.floor(u * 44) % 3 != 0) | (np.floor(v * 11) % 3 != 0))
     out.append(loft('Wound', wound, (45, 11), (440, 140), lambda u, v: (.66 + .42 * folds(u, v, 11, 4.2), np.where(weave(u, v), 0, .75), np.zeros_like(u))))
-    ck = loft('Wound', wound, (45, 11), (45, 11), lambda u, v: (.66 + .42 * folds(u, v, 11, 4.2), (np.floor(u * 44 + .01) + np.floor(v * 10 + .01)) % 2, np.zeros_like(u)))
-    ck.name = 'WoundCheck'; ck.nobake = True; out.append(ck)
+    # the scarves with a woven pattern: drawn thread by thread in the texture,
+    # following the cloth round the head and broken where one turn covers the next
+    def turns(u, v): return v + .012 * np.sin(u * 4 * math.pi + 1) + .055 * folds(u, v, 11, 4.2)
+    def scattered(u, v):
+        w = turns(u, v) * 8; row = np.floor(w); a, c = np.mod(u * 44 + .5 * np.mod(row, 2), 1) - .5, np.mod(w, 1) - .5
+        d = np.abs(a) * 1.25 + np.abs(c)
+        return np.where(d < .30, 1, .7 * (np.abs(c) < .07) * (np.abs(a) < .42))
+    def net(u, v):
+        a, c = np.mod(u * 64, 1) - .5, np.mod(turns(u, v) * 10, 1) - .5
+        return np.where(np.maximum(np.abs(a), np.abs(c)) > .42, .85, .8 * (np.abs(a) + np.abs(c) < .13))
+    wrap = lambda u, v: (.66 + .42 * folds(u, v, 11, 4.2), np.zeros_like(u), np.zeros_like(u))
+    for name, draw, ink in ('WoundDark', scattered, INK), ('WoundRed', scattered, RED), ('WoundCheck', net, RED):
+        out.append(loft(name, wound, (45, 11), (440, 140), wrap)); out[-1].print = (draw, ink)
     def crown(u, v):
         a = u * 2 * math.pi; s = np.cos(v * math.pi / 2); r_ = 1 + .05 * np.sin(a * 5 + v * 4) * np.sin(v * math.pi)
         return np.stack([np.cos(a) * .088 * s * r_, HEAD[1] + .082 + .034 * np.sin(v * math.pi / 2) + .014 * np.sin(a) * s, HEAD[2] + np.sin(a) * .1 * s * r_], -1)
@@ -436,11 +470,17 @@ def finish(b, bw, work, fabric, out, men):
     else: nor, occ = bake(ps, fabric)
     if kept: np.savez(kept, nor=nor, occ=occ)
     # shade, roughness and metal, painted from each piece's own functions
-    shade = np.ones((SIZE, SIZE)); kind = np.zeros((SIZE, SIZE), int)
+    shade = np.ones((SIZE, SIZE)); kind = np.zeros((SIZE, SIZE), int); tint = np.ones((SIZE, SIZE, 3))
     for p in ps:
         if p.maps is None or getattr(p, 'nobake', False): continue
         x, y, w, h = RECT[p.name if p.name in RECT else 'Strap']
         x0, y0 = int(x * SIZE), int(y * SIZE); s, _, k = p.maps
+        if hasattr(p, 'print'):      # four samples a texel, so thin threads stay whole
+            hh, ww = s.shape; i = PAD * SIZE; f = 0
+            for du in (.25, .75):
+                for dv in (.25, .75):
+                    f = f + p.print[0](*np.meshgrid(np.clip((np.arange(ww) + du - i) / (ww - 2 * i), 0, 1), np.clip((np.arange(hh) + dv - i) / (hh - 2 * i), 0, 1))) / 4
+            tint[y0:y0 + hh, x0:x0 + ww] = 1 - f[..., None] * (1 - np.array(p.print[1]))
         shade[y0:y0 + s.shape[0], x0:x0 + s.shape[1]] = s; kind[y0:y0 + s.shape[0], x0:x0 + s.shape[1]] = np.round(k)
     H, seam, thread = fine_folds(ps[:3])      # the clothes that were draped
     n = nor * 2 - 1
@@ -458,7 +498,7 @@ def finish(b, bw, work, fabric, out, men):
         return (np.asarray(n).astype(float) / 255 - .5) * a
     worn = cloud(64, .10) + cloud(12, .06)
     lea = np.asarray(Image.open(fabric + 'brown_leather_Diffuse.jpg').convert('L').resize((SIZE // 2, SIZE // 2))).astype(float)
-    lea = np.tile(lea / lea.mean(), (2, 2))
+    lea = np.tile(1 + .55 * (lea / lea.mean() - 1), (2, 2))
     ln = np.asarray(Image.open(fabric + 'brown_leather_nor_gl.jpg').convert('RGB').resize((SIZE // 2, SIZE // 2))).astype(float)[::-1] / 255
     ln = np.tile(ln, (2, 2, 1))
     is_l = kind == LEATHER
@@ -470,7 +510,7 @@ def finish(b, bw, work, fabric, out, men):
     nn = nor.copy(); nn[..., :2] += np.where(is_l[..., None], (ln[..., :2] - .5) * .8, 0)
     alb = alb * np.where(kind == RUBBER, .45, 1)
     save = lambda a, n: Image.fromarray((np.clip(a[::-1], 0, 1) * 255 + .5).astype('u1')).save(out + n, optimize=True)
-    save(np.repeat(alb[..., None] ** (1 / 2.2), 3, 2), 'T_People_Shade.png'); save(nn, 'T_People_Normal.png'); save(orm, 'T_People_ORM.png')
+    save((alb[..., None] * tint) ** (1 / 2.2), 'T_People_Shade.png'); save(nn, 'T_People_Normal.png'); save(orm, 'T_People_ORM.png')
     # the weave close up: grey about its own mean, tiled
     d = Image.open(fabric + 'rough_linen_Diffuse.jpg').convert('L').resize((512, 512), Image.LANCZOS)
     a = np.asarray(d).astype(float); a = a / np.asarray(d.filter(ImageFilter.GaussianBlur(40))).astype(float)
@@ -500,7 +540,7 @@ def fine_folds(ps):
 
 SKINS = ['middleage_caucasian_male', 'young_caucasian_male2', 'middleage_caucasian_male', 'old_caucasian_male', 'young_caucasian_female2', 'middleage_caucasian_female']
 TINTS = [(.93, .84, .74), (.96, .88, .79), (.88, .78, .67), (.90, .80, .70), (.94, .86, .77), (.91, .81, .71)]     # as build_heads.LOOKS
-HEADS_H, HANDS_H = 1024, 256
+HEADS_H, HANDS_H = 1024, 512
 
 
 def raster(q, size, fn):
@@ -528,7 +568,7 @@ def hands(b, men, out):
         if w.max() > 0:
             g = o.vertex_groups.new(name=n)
             for v in np.nonzero(w > .001)[0]: g.add([int(v)], float(w[v]), 'REPLACE')
-    m = o.modifiers.new('d', 'DECIMATE'); m.ratio = .42; m.use_symmetry = True; m.symmetry_axis = 'X'
+    m = o.modifiers.new('d', 'DECIMATE'); m.ratio = .58; m.use_symmetry = True; m.symmetry_axis = 'X'
     bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='d')
     old = o.data.uv_layers[0]; new = o.data.uv_layers.new(name='N'); o.data.uv_layers.active = new
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
@@ -549,6 +589,9 @@ def hands(b, men, out):
             s = (w @ np.stack([a[t[i]][:, 0], 1 - a[t[i]][:, 1]], 1)) * [im.shape[1], im.shape[0]]
             s = np.clip(s.astype(int), 0, im.shape[0] - 1); cell[r, cc] = im[s[:, 1], s[:, 0]]
         raster(q[t], (cw, HANDS_H), fill)
+        # knuckles, nails and the hollows between the fingers, deeper than the soft photograph has them
+        soft = lambda s: np.asarray(Image.fromarray(np.clip(cell, 0, 255).astype('u1')).filter(ImageFilter.GaussianBlur(s))).astype(float)
+        cell = cell * (1 + (.75 * (cell - soft(9)) + .25 * (cell - soft(40))).mean(-1, keepdims=True) / 128)
         atlas.paste(Image.fromarray(np.clip(cell * tint, 0, 255).astype('u1')), (k * cw, HEADS_H))
     atlas.save(out + 'T_Men.png', optimize=True)
     g = np.asarray(atlas.convert('L').filter(ImageFilter.GaussianBlur(.8))).astype(float)
@@ -593,7 +636,7 @@ def write_glb(b, bw, ps, out, hand):
     jac = ps[0]; ids = b.p
     tree = BVHTree.FromPolygons([v.co[:] for v in jac.low.data.vertices], [list(q.vertices) for q in jac.low.data.polygons])
     jp = pc.points(jac.low)
-    HEADED = {'Wound', 'Crown', 'Cap', 'Peak'}
+    HEADED = {'Wound', 'WoundDark', 'WoundRed', 'WoundCheck', 'Crown', 'Cap', 'Peak'}
     ix = {n: i for i, n in enumerate(names)}
     meshes = []
     for p in ps:
