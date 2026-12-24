@@ -68,7 +68,8 @@ func _ready() -> void:
 		if i % parts != part:
 			continue
 		var script: GDScript = load(DIR + f)
-		if script == null:
+		if script == null or not script.can_instantiate():
+			print("  FAIL %s does not load" % f)
 			all_failures.append("%s: failed to load" % f)
 			failed += 1
 			continue

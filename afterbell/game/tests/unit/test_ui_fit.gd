@@ -221,7 +221,7 @@ func test_title_panel_holds_every_entry() -> void:
 		var t := (load(TitleScreen.SCENE_PATH) as PackedScene).instantiate() as TitleScreen
 		add_child(t)
 		await frames(2)
-		assert_eq(t._menu.get_child_count(), 7, "Continue and Chapters are offered too")
+		assert_eq(t._menu.get_child_count(), 8, "Continue and Chapters are offered too")
 		var need := t._side.get_combined_minimum_size()
 		assert_true(need.y <= (1280.0 if tall else 720.0), "tall enough: needs %d" % need.y)
 		assert_true(need.x <= (720.0 if tall else 660.0), "wide enough: needs %d" % need.x)

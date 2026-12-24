@@ -34,7 +34,7 @@ var _root: Control
 var _side: PanelContainer
 var _column: VBoxContainer
 var _wordmark: Label
-var _menu: VBoxContainer
+var _menu: GridContainer
 var _settings: SettingsPanel
 var _credits: PanelContainer
 var _coop: CoopPanel
@@ -93,9 +93,10 @@ func _ready() -> void:
 	_wordmark = wordmark
 	column.add_child(_spacer(8))
 
-	_menu = VBoxContainer.new()
+	_menu = GridContainer.new()
 	_menu.custom_minimum_size = Vector2(420, 0)
-	_menu.add_theme_constant_override("separation", 10)
+	_menu.add_theme_constant_override("h_separation", 10)
+	_menu.add_theme_constant_override("v_separation", 10)
 	column.add_child(_menu)
 	_build_menu()
 
@@ -176,6 +177,8 @@ func _ready() -> void:
 ## portrait, where every pixel of width counts.
 func _fit_panels() -> void:
 	var m := 20.0 if Screen.is_portrait() else 60.0
+	# too many rows for a phone held sideways: two columns, as when paused
+	_menu.columns = 1 if Screen.is_portrait() or _menu.get_child_count() < 8 else 2
 	# the menu's panel: down the left side, or across the foot of a tall phone
 	if Screen.is_portrait():
 		_side.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -324,6 +327,7 @@ func _build_menu() -> void:
 func _add(b: UIButton, icon_id: String, cb: Callable) -> void:
 	b.with_icon(icon_id)
 	b.custom_minimum_size.y = 64
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(cb)
 	_menu.add_child(b)
 

@@ -159,3 +159,38 @@ func test_the_numbers_are_the_guns_own() -> void:
 	assert_near(RojanMission.VEST_ARMOR, 0.2, 0.001, "the vest's words say a fifth")
 	for id: String in GunModels.ORDER:
 		assert_eq(RojanGearPanel.numbers(id).size(), RojanGearPanel.ROWS.size(), id)
+
+
+## The clan page inside the paused game: the server and the player's line go
+## on while everything else stands still.
+func test_clans_work_while_paused() -> void:
+	var rj: Rojan = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rj)
+	while rj.building:
+		await frames(1)
+	ClanClient.key_path = "user://test_clans/paused.key"
+	var s := ClanServer.new()
+	s.name = "ClanServer"
+	get_tree().root.add_child(s)
+	assert_eq(s.start(ClanServer.PORT, ""), OK, "a clan server")
+	ClanServer.here = s
+	rj._toggle_pause()
+	await frames(2)
+	assert_true(get_tree().paused, "paused")
+	var clan: Array = rj.pause_menu.find_children("*", "UIButton", true, false).filter(func(b: UIButton) -> bool: return b.text == "Clan")
+	assert_eq(clan.size(), 1, "one way in")
+	(clan[0] as UIButton).pressed.emit()
+	await frames(1)
+	var page := rj.pause_menu._sub as ClansPanel
+	await page.keep_here()
+	assert_true(page.client() != null and page.client().signed_in, "signed in: %s" % page._note.text)
+	page.closed.emit()
+	await frames(2)
+	rj._toggle_pause()
+	await frames(2)
+	assert_true(not get_tree().paused and ClanClient.one.signed_in, "still signed in when the game goes on")
+	ClanClient.one.free()
+	s.free()
+	ClanClient.key_path = ClanClient.KEY
+	rj.queue_free()
+	await frames(3)
