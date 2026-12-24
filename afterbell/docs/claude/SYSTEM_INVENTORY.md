@@ -93,10 +93,12 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Fire and elements | WORKING | `world/elements/elements.gd`; `test_zz_elements.gd` |
 | Vehicles: the story's plain car | WORKING | `vehicles/car.gd`; `test_zz_vehicle_mastery.gd`, `test_zz_gear_in_land.gd` |
 | Rojan's off-roader (F47): gears, surfaces, damage, lamps, water; no fuel | WORKING | `vehicles/offroader.gd`, `drivetrain.gd`; `test_zz_rojan_offroader.gd` |
-| Rojan's horse and giant eagle (F47); no fighting from the saddle | WORKING | `world/rojan/rides/`, `player/player_saddle.gd`, `rider_pose.gd`; `test_zz_rojan_horse.gd`, `test_zz_rojan_eagle.gd` |
+| Rojan's horse and giant eagle (F47); guns fire from the horse, not from the eagle | WORKING | `world/rojan/rides/`, `player/player_saddle.gd`, `rider_pose.gd`; `test_zz_rojan_horse.gd`, `test_zz_rojan_eagle.gd` |
 | Rojan grenades, lying down, sidestep (F48) | WORKING | `world/rojan/rojan_grenades.gd`, `player/player_low.gd`, `side_step.gd`; `test_zz_rojan_grenades.gd`, `test_zz_rojan_low.gd` |
 | Talking to any villager (F49) | WORKING | `world/rojan/rojan_chat.gd`; `test_zz_rojan_chat.gd` |
-| Pickup, transport vehicle, passengers, shooting from the saddle | MISSING | - |
+| Pickup; three passengers a vehicle in co-op, seats given by the host | WORKING | `vehicles/offroader.gd`, `net/seat_table.gd`, `world/rojan/rojan_seats.gd`; `test_zz_rojan_seats`, `rojan_net_smoke` |
+| First-person view on Rojan (off by default) | WORKING | `camera/first_person.gd`; `test_zz_rojan_first` |
+| Larger transport vehicle | MISSING | - |
 | Rides in co-op: each player's own, seen by the others while ridden | WORKING | `net/remote_ride.gd`; `test_zz_rojan_ride_net.gd`, `tools/rojan_net_smoke.sh` |
 | City, industrial district, other Rojan regions | MISSING | `MASTER_GAME_DESIGN.md` §2 |
 
