@@ -23,7 +23,7 @@ shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_opaque, specular_schlick_ggx;
 uniform vec3 deep : source_color = vec3(0.135, 0.205, 0.165);
 uniform vec3 shallow : source_color = vec3(0.26, 0.29, 0.21);
-uniform vec3 froth : source_color = vec3(0.86, 0.89, 0.88);
+uniform vec3 froth : source_color = vec3(0.68, 0.71, 0.70);
 uniform sampler2D ripples : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float flow = 0.9;
 varying float depth;
@@ -48,13 +48,15 @@ void fragment() {
 	vec3 body = mix(shallow, deep, smoothstep(0.1, 1.0, depth));
 	// white water: along the fall, and a thin broken line at the banks
 	float grain = n1.x * 0.6 + n2.y * 0.8 + 0.5;
-	float foam = smoothstep(0.62, 0.95, grain + steep * 0.9) * smoothstep(0.05, 0.4, steep);
+	float foam = smoothstep(0.7, 1.3, grain + steep * 0.42) * smoothstep(0.05, 0.4, steep);
 	foam = max(foam, smoothstep(0.6, 1.0, grain) * smoothstep(0.2, 0.06, depth) * (0.12 + steep));
-	ALBEDO = mix(body * (1.0 - fres * 0.3), froth, foam);
-	ROUGHNESS = mix(0.07, 0.6, foam);
+	// far rapids are white threads in dark water, not one white sheet
+	foam *= mix(1.0, 0.4, far);
+	ALBEDO = mix(mix(body, vec3(0.30, 0.35, 0.35), fres * far), froth, foam);
+	ROUGHNESS = mix(mix(0.07, 0.4, far), 0.6, foam);
 	// seen low, the valley's dark sides lie in it, not the pale sky at the
 	// horizon the engine would mirror there: that made it look like tarmac
-	SPECULAR = mix(0.35, 0.18, fres);
+	SPECULAR = mix(0.35, 0.18, fres) * mix(1.0, 0.75, far);
 	ALPHA = smoothstep(0.0, 0.14, depth) * mix(mix(0.42, 0.93, smoothstep(0.1, 1.1, depth)), 0.97, max(fres, foam));
 }
 """

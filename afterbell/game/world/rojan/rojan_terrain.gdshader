@@ -129,7 +129,7 @@ void fragment() {
 	// summer: the grass turns gold, the valleys most (the high pastures are
 	// already withered)
 	// the two grass photos are of yellow-green turf: a little greyer
-	alb = mix(vec3(dot(alb, vec3(0.3, 0.59, 0.11))), alb, 0.72) * vec3(0.88, 1.06, 0.92);
+	alb = mix(vec3(dot(alb, vec3(0.3, 0.59, 0.11))), alb, 0.6) * vec3(0.95, 1.02, 0.84);
 	vec3 straw = vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86);
 	alb = mix(alb, straw, dryness * (0.45 + n2 * 0.4) * (1.0 - w_high * 0.7));
 	// winter: the grass goes dull brown-grey

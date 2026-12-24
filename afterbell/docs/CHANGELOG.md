@@ -56,6 +56,11 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-24: **Greener meadows, a river in its bed, roads a car can take.**
+  Grass and flowers grow up to the edge of every village, camp and crossing.
+  The river has banks on hillsides. A car can drive all seven roads as far as they go
+  (the Lodge Hamlet road still stops below the Hunting Lodge, B25).
+  Night is lit enough to see by. Messages stand at the top, off the player.
 - 2026-12-24: **Water, a clear view and cars that stay on the ground.** The
   river and lake have depth, ripples and white water; the lake reaches its
   shore and nothing grows in it. Plants thin out right by the camera. A driven

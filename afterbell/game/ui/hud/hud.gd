@@ -303,10 +303,23 @@ func fit_plate(l: Label, max_w: float, centre_x := NAN) -> void:
 	var fs := l.get_theme_font_size(&"font_size")
 	var inner := max_w - 24.0
 	var w := font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, inner, fs).x if l.text != "" else 0.0
+	if l == toast_label:
+		# wrapped only when it must be: a wrapped label keeps the height of its
+		# last text for a while, and the card stood half empty
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF if font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= inner else TextServer.AUTOWRAP_WORD_SMART
 	l.size = Vector2(minf(max_w, ceilf(w) + 28.0), 0)
 	if not is_nan(centre_x):
 		l.position.x = centre_x - l.size.x * 0.5
 	l.self_modulate.a = 1.0 if l.text != "" else 0.0
+
+
+## How wide a message may be: beside the task card when it is as high up.
+func _toast_room() -> float:
+	var most: float = _plate_max[toast_label]
+	if not armed or not objective_label.visible or objective_label.text == "" or toast_label.position.y > objective_label.position.y + objective_label.size.y * objective_label.scale.y:
+		return most
+	var edge := objective_label.position.x + objective_label.size.x * objective_label.scale.x + 12.0
+	return clampf(2.0 * (Screen.safe_rect().get_center().x - edge), 220.0, most)
 
 
 func _make_label(size: int, color: Color) -> Label:
@@ -444,7 +457,7 @@ func _layout() -> void:
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 90)
 		if ride_hud.visible:
 			prompt_label.position.y = ride_hud.position.y - 52.0   # clear of the plate
-		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * (0.31 if armed else 0.22))
+		toast_label.position = Vector2(sr.position.x, sr.position.y + (86.0 if armed else sr.size.y * 0.22))   # with a gun: clear of the aim
 	# text panel scale (HUD editor): the cards keep their corner, grow down
 	var ps := HudLayout.panel_scale()
 	for p: Control in [vitals, objective_label, xp_bar, titan_bar]:
@@ -725,7 +738,7 @@ func _process(delta: float) -> void:
 			_layout()
 	for l: Label in _plate_max:
 		if _plate_text.get(l, null) != l.text:
-			fit_plate(l, _plate_max[l], Screen.safe_rect().get_center().x if l == toast_label else NAN)
+			fit_plate(l, _toast_room() if l == toast_label else _plate_max[l], Screen.safe_rect().get_center().x if l == toast_label else NAN)
 	if _toast_t > 0.0:
 		_toast_t -= delta
 		if _toast_t < 0.4:

@@ -158,3 +158,63 @@ func test_nobody_with_a_mission_stands_in_the_road() -> void:
 		var p: Vector2 = (RojanTerrain.PLACES[w.place].at as Vector2) + (w.off as Vector2)
 		if w.place == "valley_checkpoint":
 			assert_true(t.road_distance(p) > RojanTerrain.ROAD_HALF + 1.0, "%s, %.1f m off" % [id, t.road_distance(p)])
+
+
+## On a hillside the river had no bank on its low side: from below, its
+## water was a sheet in the air.
+func test_the_river_is_held_by_its_banks() -> void:
+	var t := RojanTerrain.new()
+	var line := RojanTerrain.river_line()
+	var seen := 0
+	for i in range(1, line.size() - 1):
+		var c: Vector2 = line[i]
+		var on: Vector2 = (line[i + 1] as Vector2 - line[i - 1]).normalized()
+		var side := Vector2(-on.y, on.x) * RojanTerrain.RIM
+		if not t.inside(c, 60.0) or c.distance_to(t.lake_at) < 130.0 or t.place_at(c) != "":
+			continue
+		var level := t.water_level(c, 8.0)
+		for p: Vector2 in [c + side, c - side]:
+			if t.road_distance(p) < 12.0 or RojanTerrain.PLACES.values().any(func(w: Dictionary) -> bool: return p.distance_to(w.at) < float(w.radius) * 1.8) or t.river_distance(p) < RojanTerrain.RIM - 1.0:
+				continue
+			seen += 1
+			assert_true(t.height(p.x, p.y) > level - 0.1, "a bank at %s (%.1f m under the water)" % [p.round(), level - t.height(p.x, p.y)])
+	assert_true(seen > 300, "both banks along the river (%d)" % seen)
+
+
+## Out of a place a road climbed up to twice as steeply as it may (B36),
+## and one ran through water deep enough to stop the engine.
+func test_no_road_is_too_steep_or_too_deep_for_a_car() -> void:
+	var t := RojanTerrain.new()
+	for s: Array in t._road_segments:
+		var a: Vector2 = s[0]
+		var b: Vector2 = s[1]
+		var on := (b - a).normalized()
+		var steep := 0.0
+		var deep := 0.0
+		for i in range(4, int(a.distance_to(b)), 2):
+			var p := a + on * float(i)
+			var q := p - on * 4.0
+			steep = maxf(steep, absf(t.height(p.x, p.y) - t.height(q.x, q.y)) / 4.0)
+			if t.river_distance(p) < 8.0 and t.river_distance(p) > 0.0:
+				deep = maxf(deep, t.water_level(p, 8.0) - t.height(p.x, p.y))
+		assert_true(steep < 0.62, "%s to %s: %.2f" % [a, b, steep])
+		assert_true(deep < Offroader.WADE - 0.1, "%s to %s: %.2f m of water" % [a, b, deep])
+
+
+func test_a_car_fits_through_the_checkpoint() -> void:
+	await _load()
+	var c: Vector2 = RojanTerrain.PLACES.valley_checkpoint.at
+	rj.player.teleport_to(rj.terrain.ground(c + Vector2(5.0, 20.0)) + Vector3.UP)
+	await physics_frames(20)
+	var space := rj.get_world_3d().direct_space_state
+	var g := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.9, 1.0, 1.0)
+	g.shape = box
+	for far: Vector2 in [Vector2(-900.0, 640.0), Vector2(-180.0, 300.0)]:
+		var on := (far - c).normalized()
+		for i in 24:
+			var at := c + on * float(i)
+			g.transform = Transform3D(Basis.looking_at(Vector3(on.x, 0.0, on.y)), rj.terrain.ground(at) + Vector3.UP * 1.1)
+			for hit in space.intersect_shape(g, 4):
+				assert_false(hit.collider is StaticBody3D, "clear %d m toward %s" % [i, far])

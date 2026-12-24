@@ -163,7 +163,7 @@ played it yet.
   soldier struck in the leg is slowed for 2.5 s.
 
 Not in this stage:
-- Soldiers do not pick new cover; they hold their post or walk.
+- Soldiers look for cover in a fight (`RojanTactics.find_cover`); outside one they hold their post or walk.
 - No vehicles for the militia. They do throw grenades (F48).
 - Soldier and rifle sounds reuse the story mode's gunshot.
 

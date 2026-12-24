@@ -576,13 +576,18 @@ func _supply(p: Vector2, turn: float, military: bool) -> void:
 
 func _checkpoint(id: String) -> void:
 	var c: Vector2 = RojanTerrain.PLACES[id].at
-	# barriers staggered across the road, a guard hut beside it
+	# barriers staggered along the road, far enough apart for a car to weave
+	# through; a guard hut beside it
 	var dir := Vector2(-180, 300) - c
 	dir = dir.normalized()
 	var across := Vector2(dir.y, -dir.x)
 	for i in 4:
-		var p := c + dir * (i * 4.0 - 6.0) + across * (2.2 if i % 2 == 0 else -2.2)
-		prop("concrete_road_barrier_02", p, atan2(across.x, across.y) + PI * 0.5, true, 0.0, "structures")
+		var along := i * 11.0 - 16.5
+		# the road bends here: each half follows its own way
+		var way := dir if along > 0.0 else (c - Vector2(-900, 640)).normalized()
+		var over := Vector2(way.y, -way.x)
+		var p := c + way * along + over * (3.1 if i % 2 == 0 else -3.1)
+		prop("concrete_road_barrier_02", p, atan2(over.x, over.y) + PI * 0.5, true, 0.0, "structures")
 	for k in 12:
 		var hp := c + across * _rng.randf_range(9.0, 14.0) * (1.0 if k % 2 == 0 else -1.0) + dir * _rng.randf_range(-6, 6)
 		if is_free(hp, 3.5):

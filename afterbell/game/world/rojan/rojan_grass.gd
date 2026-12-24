@@ -446,7 +446,7 @@ func _grow(c: Vector2i, away := 0.0) -> Dictionary:
 			continue
 		if near_river and terrain.river_distance(p) < 9.0:
 			continue
-		if near_place and (terrain.is_trodden(p) if fields else terrain.place_at(p) != ""):
+		if near_place and (terrain.turf_share(p) <= tint if fields else terrain.place_at(p) != ""):
 			continue
 		var blocked := false
 		for k: Array in clear_here:

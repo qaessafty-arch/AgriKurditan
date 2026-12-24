@@ -277,7 +277,7 @@ func _physics_process(delta: float) -> void:
 	if driver:
 		force = drive.step(delta, back if reversing else gas, v, reversing)
 		if health < HULL * 0.3:
-			force *= 0.55
+			force *= 0.8          # slower, but still up every road there is
 	else:
 		drive.step(delta, 0.0, v, false)
 	# each wheel by its own ground

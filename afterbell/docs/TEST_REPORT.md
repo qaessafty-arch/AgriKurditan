@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Meadows, river banks, roads for cars, night (0.15.0zd, 2026-12-24)
+
+| Check | Result |
+|---|---|
+| Automated tests | 933 run, 0 failed |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures. `net/` was not changed |
+| Scripted playthrough | Missions done, all routes reached |
+| Scripted driving, all seven roads | The main road was done with one stop, at the stronghold's own wall. One stop on the road to the High Pass, at (274, -911), in an earlier run with a damaged car; not driven again after. The last change (the ford by the Lodge Hamlet) was checked by test, not by driving |
+| Visual check | Container pictures only: base, village, pasture, road, river, lodge, fort, mill, night |
+| Android device, Windows PC | NOT RUN |
+
 ## Water, clear camera, cars on the ground, gamepad (2026-12-24)
 
 | Check | Result |
@@ -12,7 +23,7 @@ nothing was played by a person.
 | Automated tests | 929 run, 0 failed |
 | Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures |
 | Scripted playthrough | Missions done, all routes reached |
-| Scripted driving, all seven roads (before the water change) | Never under the ground; every road can be driven end to end |
+| Scripted driving, all seven roads (before the water change) | Never under the ground. Said then that every road could be driven end to end; that was wrong: the car stuck on the main road and was put back on it by the script (B36, fixed in 0.15.0zd) |
 | Visual check | Container pictures only: river, lake, base, lodge, fort, villages, road, night, performance test |
 | Android device, Windows PC, gamepad in hand | NOT RUN |
 
