@@ -331,8 +331,8 @@ func _titans_tab() -> Control:
 		var desc := ""
 		var col := UITheme.MUTED
 		if not f.get("implemented", false):
-			desc = "Not in this build yet."
-		elif Campaign.titans.has(id):
+			continue   # only what can really be played is listed
+		if Campaign.titans.has(id):
 			col = UITheme.ACCENT
 			var mv: Dictionary = f.moves
 			desc = "Unlocked  ·  %ds in form  ·  %ds cooldown  ·  Stability %d\nPunch %d  ·  Stomp %d  ·  Boulder %d  ·  Weak to %s" % [

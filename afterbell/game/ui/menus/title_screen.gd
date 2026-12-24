@@ -387,6 +387,8 @@ func _show_menu() -> void:
 	_settings.visible = false
 	_credits.visible = false
 	_coop.visible = false
+	if stage and stage.look != int(Net.profile.outfit):
+		stage.wear(int(Net.profile.outfit))   # chosen on the co-op page
 	_side.visible = true
 	_card.visible = true
 	var first := _menu.get_child(0) as Control

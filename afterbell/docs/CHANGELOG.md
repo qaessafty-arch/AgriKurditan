@@ -25,6 +25,11 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-24: **Your own keys.** Settings > Keys changes any key or gamepad
+  button. Settings are regrouped, with sensitivity through a scope and, on a
+  computer, full screen. Touch players get a rifle layout and, if wanted, a
+  second fire button for the left hand. Co-op puts Join first. On Rojan the
+  pause menu no longer lists the story's potions and creatures.
 - 2026-12-23: **New first screen.** Rojan leads, your own fighter stands before
   the map's valley (drag to turn, "Change clothes" for the four looks) and a
   card says where the missions stand. The story, co-op, settings and credits

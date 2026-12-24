@@ -156,6 +156,8 @@ func test_settings_sections_cover_every_row() -> void:
 			expected += 1
 	assert_eq(count, expected, "every setting is on a tab")
 	assert_true(names.has("Accessibility"), "accessibility tab exists")
+	for key: String in ["controls/scope_sensitivity", "controls/bindings", "graphics/window", "ui/left_fire"]:
+		assert_true(SettingsPanel.ROWS.any(func(r: Array) -> bool: return r[0] == key), key + " can be reached")
 
 
 func test_slider_readouts() -> void:

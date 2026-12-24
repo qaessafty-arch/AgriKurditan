@@ -305,7 +305,8 @@ func _ready() -> void:
 	grass.focus = player
 	# the scope's tip is said once here, not kept on the objective card
 	var how := "Hold FIRE to shoot, the target button is the scope, the arrows change gun" if Settings.touch_controls_visible() \
-			else "Left mouse fires, right mouse scopes, R reloads, T throws a grenade, 1 to 7 or the wheel change gun"
+			else "Left mouse fires, right mouse scopes, %s reloads, %s throws a grenade, 1 to 7 or the wheel change gun" \
+			% [KeyBinds.word(InputActions.RELOAD), KeyBinds.word(InputActions.POWER2)]
 	if RojanSave.on and RojanSave.resume and saved.is_empty() and not Net.active():
 		hud.toast("The saved game could not be read. Starting fresh; the file is kept aside", 6.0)
 	else:

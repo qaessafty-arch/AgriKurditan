@@ -63,6 +63,7 @@ var weapon_card: WeaponCard
 var armed := false
 var scope_ready := false
 var btn_item: TouchButton
+var btn_fire2: TouchButton             # the left hand's, on Rojan when asked for
 var titan_bar: TitanBar
 var titan: TitanController           # bound by the scene (bind_titan)
 var _giant_shown := false
@@ -194,10 +195,13 @@ func _ready() -> void:
 	btn_shoot = _button("shoot", InputActions.SHOOT, "tap", "SHOOT")
 	btn_swap = _button("swap", InputActions.SWAP_GUN, "tap", "NEXT GUN")
 	btn_reload = _button("reload", InputActions.RELOAD, "tap", "RELOAD")
+	btn_fire2 = _button("fire2", InputActions.SHOOT, "hold", "SHOOT")
+	btn_fire2.icon_name = "fire"
+	btn_fire2.dragged.connect(look_drag.emit)
 	btn_pause = _button("pause", &"", "tap", "PAUSE")
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_shoot, btn_swap, btn_reload, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_shoot, btn_swap, btn_reload, btn_fire2, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
@@ -384,6 +388,7 @@ func _layout() -> void:
 	var L := compute_layout(portrait, sr, Settings.get_value("ui/button_scale"), Settings.get_value("ui/left_handed"))
 	# on Rojan the reload button has Blink's place, unless that is shown
 	L["reload"] = L["blink"] if _powers_away() else L["ult"]
+	L["fire2"] = HudPlaces.left_fire(portrait, sr, L["fit_scale"], Settings.get_value("ui/left_handed"))
 	for c in _touch_controls:
 		var e: Array = L[c.layout_id]
 		c.place(e[0], e[1])
@@ -400,6 +405,7 @@ func _layout() -> void:
 	btn_shoot.visible = touch and (armed or Equipment.owns(Campaign.world.flags, "sidearm") or editing)
 	btn_swap.visible = touch and (armed or editing)
 	btn_reload.visible = touch and armed and (_powers_away() or not btn_ult.visible)
+	btn_fire2.visible = touch and armed and Settings.get_value("ui/left_fire")
 	if _powers_away():
 		btn_blink.visible = false
 		btn_power.visible = false
@@ -533,7 +539,7 @@ func _on_prompt(text: String) -> void:
 	btn_interact.text = text.to_upper() if text.length() <= 10 else "USE"
 	btn_interact.icon_name = prompt_icon(text)
 	btn_interact.queue_redraw()
-	var key := "E" if Input.get_connected_joypads().is_empty() else "X"
+	var key := KeyBinds.word(InputActions.INTERACT, "key" if Input.get_connected_joypads().is_empty() else "pad")
 	prompt_label.text = "[%s] %s" % [key, text] if text != "" else ""
 	_layout()
 
@@ -948,6 +954,9 @@ func set_firearm(ammo: int, magazine: int, reload_frac: float) -> void:
 	btn_reload.cooldown = reload_frac
 	btn_reload.queue_redraw()
 	btn_shoot.cooldown = reload_frac
+	btn_fire2.cooldown = reload_frac
+	btn_fire2.dimmed = ammo <= 0 and reload_frac <= 0.0
+	btn_fire2.queue_redraw()
 	btn_shoot.dimmed = ammo <= 0 and reload_frac <= 0.0
 	btn_shoot.badge = str(ammo) if armed and not ride_words.has("shoot") else ""
 	btn_shoot.queue_redraw()

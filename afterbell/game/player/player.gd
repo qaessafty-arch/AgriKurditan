@@ -513,6 +513,9 @@ func _gun_input(event: InputEvent) -> bool:
 	if event.is_action_pressed(InputActions.POWER2):
 		firearm.throw_asked.emit()   # there a grenade, not a second power
 		return true
+	if event is InputEventKey and event.is_action(InputActions.POWER) and KeyBinds.changed(InputActions.RELOAD) \
+			and not KeyBinds.changed(InputActions.POWER):
+		return true   # R only reloads there; moved away, it does not turn into a power
 	if event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -523,7 +526,7 @@ func _gun_input(event: InputEvent) -> bool:
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			firearm.set_scoped(mb.pressed)
 			return true
-	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
+	elif event is InputEventKey and event.is_pressed() and not event.is_echo() and not KeyBinds.taken(KEY_F):
 		match (event as InputEventKey).physical_keycode:
 			KEY_F:
 				use_power("a")

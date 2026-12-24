@@ -55,8 +55,9 @@ func _ready() -> void:
 	if rojan:
 		_add_button("Map and missions", open_map, UIButton.Variant.SECONDARY, "map")
 		_add_button("Equipment", open_gear, UIButton.Variant.SECONDARY, "shoot")
-	_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
-	_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
+	else:   # potions and the story's creatures: Rojan has neither
+		_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
+		_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
 	if cheats_allowed():
 		_add_button("Cheats", _open_cheats, UIButton.Variant.SECONDARY, "spark")

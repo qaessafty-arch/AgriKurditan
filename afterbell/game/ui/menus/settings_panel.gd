@@ -8,40 +8,47 @@ signal closed
 signal edit_layout_requested
 
 const ROWS := [
-	["Audio"],
-	["audio/master", "Master volume", "slider"],
-	["audio/music", "Ambience", "slider"],
-	["audio/sfx", "Effects", "slider"],
-	["Graphics"],
-	["graphics/quality", "Quality", "choice", ["low", "medium", "high", "ultra"]],
-	["graphics/mode", "Graphics mode (after a restart)", "choice", ["advanced", "standard"]],
-	["graphics/resolution_scale", "Render scale", "slider"],
-	["graphics/fps_cap", "Frame rate", "choice", [30, 60, 120]],
-	["graphics/chapter_styles", "Bold chapter styles", "toggle"],
+	["Play"],
+	["gameplay/difficulty", "Difficulty", "choice", ["easy", "normal", "hard"]],
+	["gameplay/aim_assist", "Aim assist strength", "slider"],
+	["gameplay/damage_numbers", "Damage numbers (Rojan)", "toggle"],
 	["Camera"],
 	["controls/camera_sensitivity", "Camera sensitivity", "slider"],
+	["controls/scope_sensitivity", "Sensitivity through a scope", "slider"],
 	["controls/invert_y", "Invert vertical look", "toggle"],
 	["controls/camera_distance", "Camera distance", "slider"],
-	["Controls"],
+	["gameplay/camera_shake", "Camera shake", "slider"],
+	["Touch"],
 	["ui/touch_controls", "Touch controls", "choice", ["auto", "on", "off"]],
 	["ui/button_scale", "Button size", "slider"],
-	["ui/left_handed", "Left-handed layout", "toggle"],
 	["ui/hud_opacity", "Button opacity", "slider"],
+	["ui/left_handed", "Left-handed layout", "toggle"],
+	["ui/action_names", "Action names on buttons", "toggle"],
+	["ui/left_fire", "Second fire button, left hand (Rojan)", "toggle"],
 	["ui/rojan_powers", "Blink and Pulse buttons on Rojan", "toggle"],
 	["controls/joystick_mode", "Joystick", "choice", ["floating", "fixed"]],
 	["controls/joystick_deadzone", "Stick dead zone", "slider"],
 	["controls/haptics", "Vibration", "toggle"],
+	["Keys"],
+	["controls/bindings", "Keys and gamepad", "keys"],
+	["Graphics"],
+	["graphics/quality", "Quality", "choice", ["low", "medium", "high", "ultra"]],
+	["graphics/window", "Screen", "choice", ["window", "full"]],
+	["graphics/mode", "Graphics mode (after a restart)", "choice", ["advanced", "standard"]],
+	["graphics/resolution_scale", "Render scale", "slider"],
+	["graphics/fps_cap", "Frame rate", "choice", [30, 60, 120]],
+	["graphics/chapter_styles", "Bold chapter styles (story)", "toggle"],
+	["Sound"],
+	["audio/master", "Master volume", "slider"],
+	["audio/music", "Ambience", "slider"],
+	["audio/sfx", "Effects", "slider"],
 	["Accessibility"],
-	["ui/reduced_motion", "Reduced motion", "toggle"],
-	["gameplay/camera_shake", "Camera shake", "slider"],
-	["ui/high_contrast", "High-contrast panels", "toggle"],
-	["ui/action_names", "Action names on buttons", "toggle"],
-	["gameplay/damage_numbers", "Damage numbers (Rojan)", "toggle"],
-	["gameplay/aim_assist", "Aim assist strength", "slider"],
-	["gameplay/difficulty", "Difficulty", "choice", ["easy", "normal", "hard"]],
-	["Interface"],
 	["ui/text_scale", "Text size", "slider"],
+	["ui/high_contrast", "High-contrast panels", "toggle"],
+	["ui/reduced_motion", "Reduced motion", "toggle"],
 ]
+## What a stored value is called where its own word will not do.
+const WORDS := {"window": "In a window", "full": "Full screen"}
 
 var allow_layout_edit := false
 
@@ -142,6 +149,8 @@ func _ready() -> void:
 func _focus_tab() -> void:
 	if is_visible_in_tree() and not _tabs.is_empty():
 		_tabs[clampi(last_tab, 0, _tabs.size() - 1)].grab_focus.call_deferred()
+		await get_tree().process_frame   # the row has its width only then
+		_reveal_tab()
 
 
 func current_tab() -> int:
@@ -176,6 +185,11 @@ func _build_rows() -> void:
 		var key: String = row[0]
 		if key == "graphics/mode" and not AdvancedGraphics.can_choose():
 			continue   # only Windows has two modes
+		if key == "graphics/window" and not Settings.can_window():
+			continue
+		if str(row[2]) == "keys":
+			_list.add_child(KeyList.new())
+			continue
 		var hb := HBoxContainer.new()
 		hb.custom_minimum_size = Vector2(0, 64)
 		hb.add_theme_constant_override("separation", 16)
@@ -221,7 +235,7 @@ func _editor(key: String, row: Array) -> Control:
 			o.custom_minimum_size = Vector2(300, 56)
 			var options: Array = row[3]
 			for i in options.size():
-				o.add_item(str(options[i]).capitalize() if typeof(options[i]) == TYPE_STRING else "%d FPS" % options[i], i)
+				o.add_item(str(WORDS.get(options[i], str(options[i]).capitalize())) if typeof(options[i]) == TYPE_STRING else "%d FPS" % options[i], i)
 			o.selected = options.find(current)
 			o.item_selected.connect(func(i: int):
 				Settings.set_value(key, options[i]))

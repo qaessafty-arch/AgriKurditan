@@ -118,10 +118,17 @@ func _apply_framing(instant: bool) -> void:
 func add_look_drag(delta: Vector2) -> void:
 	var sens: float = Settings.get_value("controls/camera_sensitivity")
 	var inv := -1.0 if Settings.get_value("controls/invert_y") else 1.0
-	sens /= _scope_blend
+	sens *= scope_slow()
 	yaw -= deg_to_rad(delta.x * LOOK_SPEED_TOUCH * sens)
 	pitch = clampf(pitch - delta.y * LOOK_SPEED_TOUCH * sens * inv, PITCH_MIN, PITCH_MAX)
 	_idle_look = 0.0
+
+
+## How much slower the view turns through a scope: by its magnification,
+## and by the player's own setting for it.
+func scope_slow() -> float:
+	var own: float = Settings.get_value("controls/scope_sensitivity")
+	return lerpf(1.0, own, clampf((_scope_blend - 1.0) / 0.5, 0.0, 1.0)) / _scope_blend
 
 
 func kick_fov(amount: float) -> void:
@@ -161,7 +168,7 @@ func _process(delta: float) -> void:
 		return
 	var stick := Input.get_vector(InputActions.LOOK_LEFT, InputActions.LOOK_RIGHT, InputActions.LOOK_UP, InputActions.LOOK_DOWN)
 	if stick.length() > 0.05:
-		var sens: float = Settings.get_value("controls/camera_sensitivity") / _scope_blend
+		var sens: float = Settings.get_value("controls/camera_sensitivity") * scope_slow()
 		var inv := -1.0 if Settings.get_value("controls/invert_y") else 1.0
 		yaw -= deg_to_rad(stick.x * LOOK_SPEED_STICK * sens * delta)
 		pitch = clampf(pitch - stick.y * LOOK_SPEED_STICK * 0.6 * sens * inv * delta, PITCH_MIN, PITCH_MAX)

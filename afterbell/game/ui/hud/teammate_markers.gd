@@ -14,8 +14,15 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 
+var _drawn := false
+
+
+## Drawn anew only while there are friends, and once more when the last goes.
 func _process(_delta: float) -> void:
-	queue_redraw()
+	var some := is_instance_valid(world) and not world.remotes.is_empty()
+	if some or _drawn:
+		queue_redraw()
+	_drawn = some
 
 
 ## Where to draw a marker for a world point, or null when it is in view.

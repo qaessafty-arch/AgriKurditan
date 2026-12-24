@@ -70,7 +70,7 @@ func _draw_view() -> void:
 		_view.draw_line(at - Vector2(half, 0), at + Vector2(half, 0), Color(black, 0.35), thin * 3.0)
 		_view.draw_line(at - Vector2(half, 0), at + Vector2(half * (2.0 * b - 1.0), 0), black, thin * 3.0)
 		if b >= 1.0:
-			_plain(font, at + Vector2(-half, -px * 0.6), "Shift: hold breath", px)
+			_plain(font, at + Vector2(-half, -px * 0.6), "%s: hold breath" % KeyBinds.word(InputActions.SPRINT), px)
 
 
 ## Words on a small dark plate: bare letters are lost over gravel and grass.

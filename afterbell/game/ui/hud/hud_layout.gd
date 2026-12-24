@@ -23,10 +23,10 @@ const SNAP := 14.0
 
 ## Controls the player may hide. Moving, striking, jumping, dodging,
 ## talking and pausing always stay.
-const OPTIONAL := ["sprint", "crouch", "shoot", "blink", "power", "power2", "guard", "lock", "ult", "titan", "item", "swap", "reload"]
+const OPTIONAL := ["sprint", "crouch", "shoot", "blink", "power", "power2", "guard", "lock", "ult", "titan", "item", "swap", "reload", "fire2"]
 const NAMES := {"joystick": "Move stick", "sprint": "Sprint", "crouch": "Crouch", "shoot": "Shoot", "dodge": "Dodge", "blink": "Blink",
 	"jump": "Jump", "interact": "Interact", "attack": "Strike", "guard": "Guard", "power": "Power 1",
-	"lock": "Lock on", "power2": "Power 2", "ult": "Toll (ultimate)", "titan": "Titan", "item": "Quick item", "swap": "Next gun", "reload": "Reload",
+	"lock": "Lock on", "power2": "Power 2", "ult": "Toll (ultimate)", "titan": "Titan", "item": "Quick item", "swap": "Next gun", "reload": "Reload", "fire2": "Left fire",
 	"pause": "Pause"}
 
 ## Presets are whole layouts over the default positions.
@@ -42,9 +42,13 @@ const PRESETS := {
 	"exploration": {"_map": 1.4, "_panels": 1.1,
 		"jump": {"s": 1.15}, "sprint": {"s": 1.15}, "attack": {"s": 0.9},
 		"lock": {"h": true}, "guard": {"h": true}, "power2": {"h": true}},
+	# Rojan: fire has the strike's place there, and the lock is the scope
+	"rifle": {"_map": 1.1,
+		"attack": {"s": 1.15}, "lock": {"s": 1.25}, "crouch": {"s": 1.2}, "reload": {"s": 1.1},
+		"jump": {"s": 0.9}, "dodge": {"s": 0.9}, "shoot": {"s": 0.85}},
 }
 const PRESET_NAMES := {"default": "Default", "minimal": "Minimal", "combat": "Combat",
-	"exploration": "Exploration", "custom": "Custom"}
+	"exploration": "Exploration", "rifle": "Rifle (Rojan)", "custom": "Custom"}
 
 
 static func _key() -> String:

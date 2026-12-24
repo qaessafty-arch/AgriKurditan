@@ -44,6 +44,11 @@ func note(amount: float, at: Vector3, head: bool, killed: bool, distance: float)
 			last += "  %d m" % roundi(distance)
 
 
+## Whether any figure is still up.
+func busy() -> bool:
+	return not numbers.is_empty() or _quiet > 0.0
+
+
 func step(delta: float) -> void:
 	for n in numbers:
 		n.age = float(n.age) + delta

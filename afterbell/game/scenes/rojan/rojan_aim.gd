@@ -76,7 +76,22 @@ func _process(delta: float) -> void:
 	if player and camera and player.firearm:
 		var want := gap_for(player.firearm.current_spread(), camera.fov, _view.size.y)
 		_gap = lerpf(_gap, want, 1.0 - exp(-14.0 * delta))
-	_view.queue_redraw()
+	# standing still with nothing happening, the picture stays as it is
+	var now := [snappedf(_gap, 0.5), _still_state()]
+	if now != _shown or _hit > 0.0 or not _from.is_empty() or counter.busy() \
+			or get_tree().get_first_node_in_group(Grenade.GROUP) != null:
+		_shown = now
+		_view.queue_redraw()
+
+
+var _shown: Array = []
+
+
+func _still_state() -> Array:
+	if player == null or player.firearm == null:
+		return []
+	var g := player.firearm
+	return [g.scoped, g.can_shoot(), g.gun.reloading > 0.0, player.vehicle == null, player.stats.is_down(), _view.size, _hit > 0.0, _from.size()]
 
 
 ## Pixels from the centre that a stray of `spread` degrees covers.

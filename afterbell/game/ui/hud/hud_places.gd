@@ -127,6 +127,14 @@ static func _at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 	return L
 
 
+## The second fire button, for the other hand (ui/left_fire): over the stick,
+## at the size the rest came out at.
+static func left_fire(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Array:
+	var c := Vector2(sr.position.x + 150 * s, sr.end.y - 230 * s) + Vector2(-78, -384) * s if portrait \
+			else Vector2(sr.position.x + 190 * s, sr.end.y - 170 * s) + Vector2(-100, -190) * s
+	return [Vector2(sr.position.x + sr.end.x - c.x, c.y) if left_handed else c, R_SECONDARY * s]
+
+
 ## Where the cards sit (before the editor's panel scale): the player card,
 ## the quest card and the minimap. Public so tests can check that no button
 ## lands on them at any aspect ratio.

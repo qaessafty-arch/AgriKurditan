@@ -55,7 +55,17 @@ places moved to `hud_places.gd`. Phases G and F
 (map, missions, equipment) answer 1: `map_and_equipment.jpg`. Phase C answers 9:
 `first_screen.jpg`; its "Change clothes" changes the fighter really worn on
 Rojan, alone and in co-op, so 15 is left only in the co-op page's own words.
-Open: 7, 8, 13, 14, 15 (part), 19, 21.
+Phases E, H and
+I, 2026-12-24, answer 7, 8, 13, 14, 15, 19 and 21: `settings_and_coop.jpg`.
+- Keys page (`core/key_binds.gd`, `ui/menus/key_list.gd`): every action, key and
+  gamepad button. A taken key is exchanged, so no action loses its key.
+- Settings by what they do: Play, Camera, Touch, Keys, Graphics, Sound,
+  Accessibility. Scope sensitivity; window or full screen on a computer.
+- No colour-blind choice was added: friend and foe are blue and red, which stay
+  apart in the common kinds, and warnings carry words. Not tried by anyone.
+- Touch: a "Rifle (Rojan)" layout, and a second fire button for the left hand.
+- Phase H needed nothing more: the ride plate took the new look in phase B.
+Open: 18 in part (`hud.gd` is still about 980 lines).
 
 ## Proposed look
 

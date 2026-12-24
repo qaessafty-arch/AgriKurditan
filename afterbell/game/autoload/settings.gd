@@ -18,18 +18,22 @@ const SCHEMA := {
 	"ui/left_handed": [false],
 	"ui/hud_opacity": [0.9, 0.3, 1.0],
 	"ui/rojan_powers": [false],    # Blink and Pulse on Rojan's touch screen (owner, 2026-12-23: off)
+	"ui/left_fire": [false],       # Rojan: a second fire button, for the left hand
 	"ui/action_names": [false],    # names under the HUD icons (Stage 2: off)
 	"ui/layout_landscape": [{}],
 	"ui/layout_portrait": [{}],
 	"controls/joystick_mode": ["floating", ["floating", "fixed"]],
 	"controls/joystick_deadzone": [0.12, 0.05, 0.4],
 	"controls/camera_sensitivity": [1.0, 0.3, 2.5],
+	"controls/scope_sensitivity": [1.0, 0.3, 2.0],   # times the camera's, through a scope
+	"controls/bindings": [{}],     # the player's own keys (KeyBinds)
 	"controls/invert_y": [false],
 	"controls/camera_distance": [1.0, 0.7, 1.4],
 	"controls/haptics": [true],
 	"graphics/quality": ["medium", ["low", "medium", "high", "ultra"]],
 	# Windows only (AdvancedGraphics); takes effect at the next start
 	"graphics/mode": ["advanced", ["advanced", "standard"]],
+	"graphics/window": ["window", ["window", "full"]],   # computers only
 	"graphics/resolution_scale": [0.8, 0.5, 1.0],
 	"graphics/fps_cap": [60, [30, 60, 120]],
 	"graphics/chapter_styles": [false],
@@ -56,6 +60,7 @@ var _quality_saved := false
 
 func _ready() -> void:
 	InputActions.register()
+	KeyBinds.remember()
 	reset_to_defaults(false)
 	load_settings()
 	# First run (no quality chosen yet) on a real display: start from what
@@ -117,6 +122,8 @@ func validate(key: String, value: Variant) -> Variant:
 				return null
 			return value if (spec[1] as Array).has(value) else null
 		TYPE_DICTIONARY:
+			if key == "controls/bindings" and typeof(value) == TYPE_DICTIONARY:
+				return KeyBinds.clean(value)
 			return (value as Dictionary).duplicate(true) if typeof(value) == TYPE_DICTIONARY else null
 	return null
 
@@ -219,8 +226,24 @@ func apply() -> void:
 		vp.msaa_3d = Viewport.MSAA_4X if get_value("graphics/quality") == "ultra" \
 				else ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d", Viewport.MSAA_2X)
 	Engine.max_fps = get_value("graphics/fps_cap")
+	KeyBinds.apply(get_value("controls/bindings"))
+	_apply_window()
 	var lang: String = get_value("ui/language")
 	TranslationServer.set_locale(OS.get_locale_language() if lang == "auto" else lang)
+
+
+## Only a computer's own window can fill the screen or leave it.
+func can_window() -> bool:
+	return OS.has_feature("pc") and DisplayServer.get_name() != "headless" and not Engine.is_embedded_in_editor()
+
+
+func _apply_window() -> void:
+	if not can_window():
+		return
+	var full: bool = get_value("graphics/window") == "full"
+	var is_full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if full != is_full:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if full else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 ## Values that depend on the quality preset; world builders read these.
