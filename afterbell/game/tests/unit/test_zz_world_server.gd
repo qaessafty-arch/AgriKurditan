@@ -222,3 +222,16 @@ func test_places_outlast_the_server() -> void:
 	var t2 := _trip("a")
 	assert_eq(await t2.begin("127.0.0.1", 24755, "Ana"), "", "in again")
 	assert_true(t2.line.pos.distance_to(stood) < 0.1, "where they stood")
+
+
+func test_junk_on_arrival_is_answered() -> void:
+	var s := _server("rojan_west", 24756)
+	s.store.commit([["p", "x", {"name": "X", "region": "rojan_east", "pos": [1, 2, 3], "trip": 2, "seen": 0}]])
+	for k: String in ["ticket", "back", "pos"]:
+		for j: Variant in [null, true, 5.0, "x", [], {}, "a.b"]:
+			var a := s._arrive(99, {"id": "x", "name": "X"}, {k: j})
+			assert_true(typeof(a.ok) == TYPE_BOOL, "%s: %s" % [k, j])
+			s._who.erase(99)
+			s.store.commit([["p", "x", {"name": "X", "region": "rojan_east", "pos": [1, 2, 3], "trip": 2, "seen": 0}]])
+	for raw: PackedByteArray in [PackedByteArray(), PackedByteArray([1, 2, 3])]:
+		s._step(99, raw)

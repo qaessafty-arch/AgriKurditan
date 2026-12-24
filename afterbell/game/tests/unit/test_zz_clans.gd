@@ -350,3 +350,29 @@ func test_hostile_clients_get_nothing() -> void:
 			break
 	assert_false(fast.ok, "the hurried are told to wait")
 	assert_eq([s.store.clans.size(), s.store.accounts.size()], [0, 1], "and the server is as it was")
+
+
+## Every question with every kind of junk in every place: always an answer,
+## never a script error (the runner counts those), never a change.
+func test_junk_in_every_place_is_answered() -> void:
+	_people(["ana", "ber", "cem"])
+	_new_clan("ana", "High Peak", "HP")
+	var id: String = store.accounts.ana.clan
+	_add(id, "ber")
+	var junk: Array = [null, true, 5.0, -1e300, "x", "", [], [[1]], {}, {"a": []}, "\u202E", "y".repeat(3000)]
+	var before := JSON.stringify([store.clans, store.accounts])
+	for who: String in ["ana", "ber", "cem", "nobody"]:
+		for what: String in ClanBook.ASKS + ["", "ask", "_done", "setup"]:
+			if what in ["say", "report", "me", "browse", "view", "chat", "leave"] and who != "nobody":
+				continue
+			for k: String in ["clan", "who", "name", "tag", "about", "emblem", "primary", "open", "text", "to", "kind", "yes", "line"]:
+				for j: Variant in junk:
+					var a := book.ask(who, what, {k: j})
+					assert_true(typeof(a.get("ok")) == TYPE_BOOL, "%s %s %s" % [who, what, k])
+	assert_eq(JSON.stringify([store.clans, store.accounts]), before, "nothing changed")
+	for what: String in ["say", "report", "me", "browse", "view", "chat"]:
+		for k: String in ["text", "line", "clan", "sort", "page"]:
+			for j: Variant in junk:
+				assert_true(typeof(book.ask("ber", what, {k: j}).get("ok")) == TYPE_BOOL, "%s %s" % [what, k])
+	assert_true(book.ask("ana", "edit", {"name": "High Peak", "tag": "HP", "about": "", "open": "yes"}.merged(LOOK)).ok, "an odd value among good ones")
+	assert_eq(store.clans[id].open, false, "counts as no")

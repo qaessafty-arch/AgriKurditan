@@ -66,7 +66,7 @@ func _held_back(p: Dictionary, what: String, since: float) -> String:
 
 func _answer(_peer: int, p: Dictionary, what: String, args: Dictionary) -> Dictionary:
 	var a := book.ask(p.id, what, args)
-	if a.get("ok") == true and not what in ["me", "browse", "view", "chat"]:
+	if a.ok and not what in ["me", "browse", "view", "chat"]:
 		log_to.call("%s %s" % [what, str(p.id).left(10)])
 	return a
 

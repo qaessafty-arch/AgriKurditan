@@ -28,6 +28,12 @@ func tell(to: int, kind: String, data: Dictionary) -> void:
 	_told.rpc_id(to, kind, JSON.stringify(data).to_utf8_buffer())
 
 
+## True only for a true: text compared with one is an error in Godot, and
+## what others send may be anything.
+static func yes(v: Variant) -> bool:
+	return typeof(v) == TYPE_BOOL and v
+
+
 static func read(raw: PackedByteArray, most: int) -> Variant:
 	if raw.is_empty() or raw.size() > most:
 		return null

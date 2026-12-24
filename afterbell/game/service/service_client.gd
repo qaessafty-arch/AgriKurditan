@@ -108,7 +108,7 @@ func ask(what: String, args := {}) -> Dictionary:
 	_waiting.erase(n)
 	if a == null:
 		return {"ok": false, "why": "The server did not answer"}
-	return {"ok": a.get("ok") == true, "why": str(a.get("why", ""))}.merged(a)
+	return (a as Dictionary).merged({"ok": ServiceLink.yes(a.get("ok")), "why": str(a.get("why", ""))}, true)
 
 
 ## The key this device made on its first visit. Making one takes a moment on

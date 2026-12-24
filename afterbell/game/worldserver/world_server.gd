@@ -118,7 +118,7 @@ func _arrive(peer: int, p: Dictionary, a: Dictionary) -> Dictionary:
 		trip = int(t.trip)
 		pos = _at(t.pos)
 	elif had.get("region", region) != region:
-		if a.get("back") != true:
+		if not ServiceLink.yes(a.get("back")):
 			return {"ok": true, "elsewhere": _hand_on(p.id, had.pos, had.region, trip)}
 		trip += 1                        # the next server never took them: ours again
 		pos = _at(had.pos)

@@ -178,7 +178,7 @@ func _identity(a: Dictionary, own: String) -> Dictionary:
 	var look := ClanRules.clean_look(a.get("emblem"), a.get("primary"), a.get("secondary"))
 	if look.is_empty():
 		return _no("Pick an emblem and two different colours")
-	look.merge({"name": name, "tag": tag, "about": ClanRules.clean_text(a.get("about"), ClanRules.ABOUT_MAX), "open": a.get("open") == true})
+	look.merge({"name": name, "tag": tag, "about": ClanRules.clean_text(a.get("about"), ClanRules.ABOUT_MAX), "open": ServiceLink.yes(a.get("open"))})
 	return {"ok": true, "fields": look}
 
 
@@ -186,7 +186,7 @@ func _disband(who: String, a: Dictionary) -> Dictionary:
 	var c := _mine(who, "disband")
 	if c.is_empty():
 		return _no("Only the founder may disband the clan")
-	if a.get("name") != c.name:
+	if str(a.get("name")) != c.name:
 		return _no("Type the clan's name to disband it")
 	var rows: Array = [["c", c.id, null]]
 	for id: String in c.members:
@@ -237,7 +237,7 @@ func _answer(who: String, a: Dictionary) -> Dictionary:
 	var c := _clan(a)
 	if c.is_empty() or not c.invites.has(who):
 		return _no("That invitation is gone")
-	if a.get("yes") == true:
+	if ServiceLink.yes(a.get("yes")):
 		return _join(c, who, "")
 	c.invites.erase(who)
 	return _done([["c", c.id, c]], c)
@@ -266,7 +266,7 @@ func _admit(who: String, a: Dictionary) -> Dictionary:
 	var them := str(a.get("who"))
 	if c.is_empty() or not c.asks.has(them):
 		return _no("Nobody by that name is waiting")
-	if a.get("yes") == true:
+	if ServiceLink.yes(a.get("yes")):
 		return _join(c, them, who)
 	c.asks.erase(them)
 	return _done([["c", c.id, c]], c)
