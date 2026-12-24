@@ -19,6 +19,7 @@ static var key_path := KEY
 var me := {}                             ## ClanBook's answer to "me"
 var signed_in := false
 var address := ""
+var my_key := key_path                   ## whose key this one signs with
 
 var link: ClanLink
 var _api: SceneMultiplayer
@@ -150,12 +151,12 @@ func _told(kind: String, d: Dictionary) -> void:
 ## file is only readable to the game, and losing it is losing the account.
 func _own_key() -> CryptoKey:
 	var key := CryptoKey.new()
-	if FileAccess.file_exists(key_path):
-		return key if key.load(key_path) == OK else null    # never replace one that will not open
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(key_path.get_base_dir()))
+	if FileAccess.file_exists(my_key):
+		return key if key.load(my_key) == OK else null    # never replace one that will not open
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(my_key.get_base_dir()))
 	var made: Array[CryptoKey] = []
 	var task := WorkerThreadPool.add_task(func() -> void: made.append(Crypto.new().generate_rsa(2048)))
 	while not WorkerThreadPool.is_task_completed(task):
 		await get_tree().process_frame
 	WorkerThreadPool.wait_for_task_completion(task)
-	return made[0] if made[0].save(key_path) == OK else null
+	return made[0] if made[0].save(my_key) == OK else null

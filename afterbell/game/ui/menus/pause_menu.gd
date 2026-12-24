@@ -58,6 +58,8 @@ func _ready() -> void:
 	else:   # potions and the story's creatures: Rojan has neither
 		_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
 		_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
+	if rojan:
+		_add_button("Clan", func() -> void: _open_page(ClansPanel.new()), UIButton.Variant.SECONDARY, "guard")
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
 	if cheats_allowed():
 		_add_button("Cheats", _open_cheats, UIButton.Variant.SECONDARY, "spark")

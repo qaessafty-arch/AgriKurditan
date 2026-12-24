@@ -45,6 +45,7 @@ const SCHEMA := {
 	"gameplay/first_person": [false],   # Rojan: through the player's own eyes
 	"gameplay/difficulty": ["normal", ["easy", "normal", "hard"]],
 	"net/profile": [{}],          # co-op name and look (net/net.gd)
+	"net/clans": [{}],            # the clan server used last (ClansPanel)
 	# "auto" follows the device. Only English ships so far, so the menu does
 	# not show this yet (docs/IMPLEMENTATION_ROADMAP.md, localisation).
 	"ui/language": ["auto", ["auto", "en"]],

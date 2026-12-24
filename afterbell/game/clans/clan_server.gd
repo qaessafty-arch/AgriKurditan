@@ -20,6 +20,8 @@ const CHAT_A_SECOND := 0.5
 const STRIKES := 200                     ## refused for haste this often: disconnected
 const SALT := "null-methology clans 1 "
 
+static var here: ClanServer              ## the one this game keeps, if it does
+
 var book: ClanBook
 var store: ClanStore
 var link: ClanLink
@@ -33,6 +35,7 @@ var _crypto := Crypto.new()
 
 ## OK, or why it cannot start. `folder` "" keeps nothing (tests).
 func start(p_port := ClanLink.PORT, folder := "user://clans/server") -> Error:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # the clans do not wait for a pause menu
 	store = ClanStore.new()
 	if not store.open(folder):
 		return ERR_FILE_CORRUPT
@@ -70,6 +73,8 @@ func stop() -> void:
 
 
 func _exit_tree() -> void:
+	if here == self:
+		here = null
 	stop()
 	if _api:
 		get_tree().set_multiplayer(null, get_path())

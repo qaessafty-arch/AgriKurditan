@@ -38,6 +38,7 @@ var _menu: VBoxContainer
 var _settings: SettingsPanel
 var _credits: PanelContainer
 var _coop: CoopPanel
+var _clans: ClansPanel
 var _confirm: ConfirmDialog
 var _rojan_ask: ConfirmDialog
 var _dim: ColorRect
@@ -53,6 +54,7 @@ static func menu_items(has_save: bool, has_chapters := false) -> Array[String]:
 	if has_chapters:
 		items.append("chapters")
 	items.append("coop")
+	items.append("clans")
 	items.append("settings")
 	items.append("credits")
 	return items
@@ -130,6 +132,14 @@ func _ready() -> void:
 	_coop.closed.connect(_show_menu)
 	_root.add_child(_coop)
 
+	_clans = ClansPanel.new()
+	_clans.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_clans.offset_top = 30
+	_clans.offset_bottom = -30
+	_clans.visible = false
+	_clans.closed.connect(_show_menu)
+	_root.add_child(_clans)
+
 	_confirm = ConfirmDialog.new()
 	_confirm.setup("Start a new story?",
 		"Your saved story progress will be erased. This cannot be undone.",
@@ -185,7 +195,7 @@ func _fit_panels() -> void:
 	if _wordmark:
 		# the name is long: a little smaller on a narrow phone, so it fits
 		_wordmark.add_theme_font_size_override("font_size", int(UITheme.FONT_TITLE * 1.7))
-	for p: Control in [_settings, _credits]:
+	for p: Control in [_settings, _credits, _clans]:
 		p.offset_left = m
 		p.offset_right = -m
 
@@ -303,6 +313,8 @@ func _build_menu() -> void:
 				_add(UIButton.new("Rojan", UIButton.Variant.PRIMARY), "map", _on_rojan)
 			"coop":
 				_add(UIButton.new("Online Co-op"), "talk", func() -> void: _show(_coop))
+			"clans":
+				_add(UIButton.new("Clans"), "guard", func() -> void: _show(_clans))
 			"settings":
 				_add(UIButton.new("Settings"), "settings", func() -> void: _show(_settings))
 			"credits":
@@ -362,6 +374,7 @@ func _show(view: Control) -> void:
 	_settings.visible = view == _settings
 	_credits.visible = view == _credits
 	_coop.visible = view == _coop
+	_clans.visible = view == _clans
 
 
 ## Settings > Edit HUD from the title: the real HUD over the dimmed stage,
@@ -387,6 +400,7 @@ func _show_menu() -> void:
 	_settings.visible = false
 	_credits.visible = false
 	_coop.visible = false
+	_clans.visible = false
 	if stage and stage.look != int(Net.profile.outfit):
 		stage.wear(int(Net.profile.outfit))   # chosen on the co-op page
 	_side.visible = true
