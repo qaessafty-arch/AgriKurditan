@@ -62,6 +62,20 @@ func test_it_visits_all_three_and_leaves_no_trace() -> void:
 	assert_true(rj.player.global_position.distance_to(from) < 1.0, "and the player")
 	assert_false(saver.hold, "saving goes on")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(t.path))
+	t.queue_free()
+	# the owner's first report from a phone said nothing: it was stopped in the
+	# first place, and what had been measured there was thrown away
+	var cut := RojanPerfTest.new().setup(rj)
+	cut.settle = 0.0
+	rj.add_child(cut)
+	for i in 600:
+		if cut._ms.size() > 5:
+			break
+		await frames(1)
+	cut.stop()
+	assert_eq([cut.finished, cut.results.size()], [0, 1], "a place left half-way is kept")
+	assert_true(cut.report.contains("average") and cut.report.contains("cut short") and cut.report.contains("Short round"), "and reported as such")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cut.path))
 	rj.saver = null
 	saver.queue_free()
 

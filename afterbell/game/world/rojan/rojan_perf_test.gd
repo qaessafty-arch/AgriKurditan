@@ -1,9 +1,12 @@
 class_name RojanPerfTest
 extends CanvasLayer
 ## The owner's device test (docs/PRODUCTION_RULES.md, part 6): puts the
-## player in the three required places, five minutes each at the same hour
-## and weather, and writes down the frame times while they walk and look
+## player in the three required places, at the same hour and weather, and writes down the frame times while they walk and look
 ## about. The numbers are the device's own; nothing here judges them.
+##
+## The short round is a minute a place; the full one, five minutes a place as
+## the rules ask, is offered on its report. A place left half-way is still
+## reported, with how long it ran.
 ##
 ## Only in test builds and only alone (PauseMenu.perf_allowed). The clock,
 ## the weather and where the player stood are put back, and nothing is saved
@@ -11,18 +14,22 @@ extends CanvasLayer
 ## than the first is the sign to look for, and the report says so.
 
 signal ended
+signal full_wanted
 
 const PLACES := [["old_village", "Old Village, elder's square"], ["pasture_hamlet", "Pasture Hamlet"], ["peshmerga_base", "Starting base"]]
 const STAND := {"old_village": Vector2(9.0, 11.0), "pasture_hamlet": Vector2(21.0, 19.0), "peshmerga_base": Vector2(9.0, 9.0)}
 const HOUR := 11.0
+const SHORT := 60.0
+const FULL := 300.0
 const FOLDER := "user://performance"
 
 static var round_no := 0            ## this visit's rounds: the second is the warm one
 
-var seconds := 300.0
+var seconds := SHORT
 var settle := 5.0                   ## not counted: the place is still filling in
 var rojan: Rojan
-var results: Array = []             ## [name, summary] a place
+var results: Array = []             ## [name, summary] a place, the last perhaps cut short
+var finished := 0                   ## places that ran their whole time
 var report := ""
 var path := ""
 
@@ -113,15 +120,22 @@ func _process(_delta: float) -> void:
 				_label.text = "%s  %d:%02d left\nWalk and look around. %d fps" % [PLACES[_at][1], int(seconds - _t) / 60, int(seconds - _t) % 60, Engine.get_frames_per_second()]
 	_last = now
 	if _t >= seconds:
-		var s := PerfStats.summary(_ms)
-		s.merge({"draws": _draws / maxi(1, _ms.size()), "memory": _memory / 1048576.0, "video": _video / 1048576.0})
-		results.append([PLACES[_at][1], s])
+		_keep()
+		finished += 1
 		_next()
 
 
-## Stops early; the places already done are still reported.
+func _keep() -> void:
+	var s := PerfStats.summary(_ms)
+	s.merge({"draws": _draws / maxi(1, _ms.size()), "memory": _memory / 1048576.0, "video": _video / 1048576.0})
+	results.append([PLACES[_at][1], s])
+
+
+## Stops early; what was measured so far is still reported.
 func stop() -> void:
 	if _at < PLACES.size():
+		if not _ms.is_empty():
+			_keep()
 		_at = PLACES.size()
 		_finish()
 
@@ -148,7 +162,7 @@ func text() -> String:
 	var size := DisplayServer.window_get_size()
 	var out := PackedStringArray(["NULL-METHOLOGY performance test, round %d%s" % [round_no, " (first since the game was opened)" if round_no == 1 else " (warm)"],
 		"%s, %s %s" % [OS.get_model_name(), OS.get_name(), OS.get_version()],
-		"%s, version %s" % [RenderingServer.get_video_adapter_name(), ProjectSettings.get_setting("application/config/version")],
+		"%s, version %s, co-op %d" % [RenderingServer.get_video_adapter_name(), ProjectSettings.get_setting("application/config/version"), Net.PROTOCOL],
 		"Quality %s, render scale %d%%, frame limit %d, %d x %d" % [Settings.get_value("graphics/quality"),
 			roundi(float(Settings.get_value("graphics/resolution_scale")) * 100.0), Settings.get_value("graphics/fps_cap"), size.x, size.y], ""])
 	for r: Array in results:
@@ -156,8 +170,10 @@ func text() -> String:
 		if not (r[1] as Dictionary).is_empty():
 			out.append("  draw calls %d, game memory %d MB, video memory %d MB (highest seen)" % [r[1].draws, r[1].memory, r[1].video])
 		out.append("")
-	if results.size() < PLACES.size():
-		out.append("Stopped early: %d of %d places finished." % [results.size(), PLACES.size()])
+	if finished < PLACES.size():
+		out.append("Stopped early: %d of %d places finished%s." % [finished, PLACES.size(), ", the last one above was cut short" if results.size() > finished else ""])
+	if seconds < FULL:
+		out.append("Short round: %d s a place. The full test is five minutes a place." % roundi(seconds))
 	out.append("Heat is not measured. If the last minute is slower than the first, the device may be slowing itself down.")
 	return "\n".join(out)
 
@@ -192,6 +208,12 @@ func _show() -> void:
 		DisplayServer.clipboard_set(report)
 		copy.text = "Copied")
 	row.add_child(copy)
+	if seconds < FULL:
+		var full := UIButton.new("Full test (15 min)", UIButton.Variant.SECONDARY)
+		full.pressed.connect(func() -> void:
+			rojan.free_mouse(false)
+			full_wanted.emit())
+		row.add_child(full)
 	var close := UIButton.new("Close", UIButton.Variant.SECONDARY)
 	close.pressed.connect(func() -> void:
 		rojan.free_mouse(false)

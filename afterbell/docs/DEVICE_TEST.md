@@ -1,16 +1,20 @@
 # Device test: Medium on the Galaxy S25 Ultra, and a PC
 
-**Status: NOT RUN on any phone or PC.** Rules: `PRODUCTION_RULES.md`, part 6.
+**Status: no result yet.** One round was started on a Galaxy S25 Ultra (SM-S938B,
+Adreno 830, Medium, 90% render scale, limit 120) on 2026-12-24 and stopped in the
+first place; that build threw such a round away, so it holds no numbers. Rules: `PRODUCTION_RULES.md`, part 6.
 
 The test packages have a tool for it. A build for players does not: it is
 exported without the feature `testing` (`game/export_presets.cfg`).
 
 1. Install the test package, open Rojan, and set Settings > Graphics > Quality
    to **Medium**. Leave Frame rate as it is and note it.
-2. Pause > **Performance test**. It takes you to the elder's square, Pasture
-   Hamlet and the starting base, five minutes each, all at 11:00 in clear
+2. Pause > **Performance test (3 min)**. It takes you to the elder's square, Pasture
+   Hamlet and the starting base, a minute each, all at 11:00 in clear
    weather. Walk, run, turn the camera, go through the grass and between houses.
-3. At the end tap **Copy results** and paste them somewhere safe.
+3. At the end tap **Copy results** and paste them somewhere safe. Stopped early,
+   it still reports what it had. **Full test (15 min)** on the report runs the
+   five minutes a place the rules ask for; only that one shows slowing by heat.
 4. Run it again at once: that is the warm round.
 5. Note by hand what the tool cannot know: how hot the phone felt, any crash,
    anything that looked wrong or was missing, and where.

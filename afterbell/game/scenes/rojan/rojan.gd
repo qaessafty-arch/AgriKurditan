@@ -786,7 +786,7 @@ func _toggle_pause() -> void:
 	pause_menu = PauseMenu.new()
 	pause_menu.rojan = self
 	if PauseMenu.perf_allowed():
-		pause_menu.perf_text = "Stop performance test" if perf_test else "Performance test"
+		pause_menu.perf_text = "Stop performance test" if perf_test else "Performance test (3 min)"
 	pause_menu.perf_requested.connect(_toggle_perf_test)
 	add_child(pause_menu)
 	pause_menu.resume_requested.connect(_toggle_pause)
@@ -830,10 +830,18 @@ func _toggle_perf_test() -> void:
 	if perf_test:
 		perf_test.stop()
 		return
+	_start_perf_test(RojanPerfTest.SHORT)
+
+
+func _start_perf_test(seconds: float) -> void:
 	perf_test = RojanPerfTest.new().setup(self)
+	perf_test.seconds = seconds
 	perf_test.ended.connect(func() -> void:
 		perf_test.queue_free()
 		perf_test = null)
+	perf_test.full_wanted.connect(func() -> void:
+		perf_test.queue_free()
+		_start_perf_test(RojanPerfTest.FULL))
 	add_child(perf_test)
 
 

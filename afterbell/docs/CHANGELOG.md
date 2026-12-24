@@ -5,6 +5,8 @@ are not merged yet.
 
 ## 0.15.0 (2026-12-21, not published)
 
+- **Performance test**: three minutes instead of fifteen, with the full test on
+  its report; a round stopped early keeps what it measured (it used to lose it).
 - **First person (Rojan)**. The eye button, the I key or Settings > Camera
   changes to the player's own eyes and back: on foot, crouched, lying, on a
   horse, on the eagle, at the wheel and as a passenger. The arms, the gun and
