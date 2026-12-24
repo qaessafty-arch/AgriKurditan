@@ -171,6 +171,10 @@ Not in this stage:
 Lie down: hold crouch; press it again to rise. Reload: R, or the reload
 button on touch. Aiming while moving sideways steps sideways.
 
+**Added 2026-12-24 (B34).** Gamepad: left shoulder reloads, right shoulder
+changes gun, d-pad left calls the ride, d-pad up is first person. The same
+buttons keep their story uses in the story.
+
 ## Animals and hunting (Stage 3, built)
 
 Code: `world/rojan/rojan_animal.gd` (one animal), `world/rojan/rojan_wildlife.gd`

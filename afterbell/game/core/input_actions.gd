@@ -58,11 +58,12 @@ static func register() -> void:
 	_add(ITEM, [KEY_H], [JOY_BUTTON_DPAD_LEFT])
 	_add(CROUCH, [KEY_Z], [JOY_BUTTON_DPAD_RIGHT])   # toggles
 	_add(SHOOT, [KEY_L, KEY_B], [JOY_BUTTON_BACK])   # the sidearm, once owned
-	_add(SWAP_GUN, [KEY_N], [], [], [MOUSE_BUTTON_WHEEL_DOWN])   # Rojan: the next gun
-	_add(WHISTLE, [KEY_U], [])   # Rojan: calls the horse
-	_add(RELOAD, [KEY_R], [])   # with a gun of the mode's own (Rojan); elsewhere R is POWER
+	# Rojan's own share their gamepad buttons with what only the story has
+	_add(SWAP_GUN, [KEY_N], [JOY_BUTTON_RIGHT_SHOULDER], [], [MOUSE_BUTTON_WHEEL_DOWN])   # Rojan: the next gun
+	_add(WHISTLE, [KEY_U], [JOY_BUTTON_DPAD_LEFT])   # Rojan: calls the horse
+	_add(RELOAD, [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])   # with a gun of the mode's own (Rojan); elsewhere R is POWER
 	_add(MAP, [KEY_M], [])   # Rojan: the whole map (a gamepad has it in the pause menu)
-	_add(VIEW, [KEY_I], [])   # Rojan: through the player's own eyes and back
+	_add(VIEW, [KEY_I], [JOY_BUTTON_DPAD_UP])   # Rojan: through the player's own eyes and back
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 

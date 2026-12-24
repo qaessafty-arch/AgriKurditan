@@ -15,7 +15,7 @@ signal changed
 ## point they look at, also from the centre), outfit and look.
 const PEOPLE := {
 	"elder": {"place": "old_village", "off": Vector2(3.5, 4.5), "to": Vector2(-3.0, 9.0), "outfit": "villager", "look": "0"},
-	"commander": {"place": "valley_checkpoint", "off": Vector2(-7.0, 7.0), "to": Vector2(-14.0, 9.0), "outfit": "peshmerga", "look": "1"},
+	"commander": {"place": "valley_checkpoint", "off": Vector2(-4.0, 10.0), "to": Vector2(-14.0, 9.0), "outfit": "peshmerga", "look": "1"},
 	"nurse": {"place": "old_village", "off": Vector2(-5.0, 1.0), "to": Vector2(4.0, 1.0), "outfit": "villager", "look": "1"},
 	"carer": {"place": "north_hamlet", "off": Vector2(-3.0, 9.0), "to": Vector2(-3.0, 20.0), "outfit": "villager", "look": "3"},
 	"teacher": {"place": "militia_stronghold", "off": Vector2(1.5, 5.0), "to": Vector2(0.0, 0.0), "outfit": "villager", "look": "2",

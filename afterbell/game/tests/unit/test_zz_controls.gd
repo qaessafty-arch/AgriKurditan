@@ -50,7 +50,7 @@ func test_a_taken_key_is_exchanged() -> void:
 func test_a_gamepad_button_can_be_taken_for_reloading() -> void:
 	var b := KeyBinds.assign({}, &"reload", "pad", JOY_BUTTON_B)
 	assert_eq(KeyBinds.codes(&"reload", "pad", b), [int(JOY_BUTTON_B)], "B reloads")
-	assert_eq(KeyBinds.codes(&"dodge", "pad", b), [], "dodge goes without")
+	assert_eq(KeyBinds.codes(&"dodge", "pad", b), [int(JOY_BUTTON_LEFT_SHOULDER)], "dodge gets the button given up")
 	assert_eq(KeyBinds.clean(b), b, "and is stored so")
 	assert_eq(KeyBinds.assign({}, &"shoot", "pad", JOY_BUTTON_B), {}, "the trigger stays the trigger")
 
@@ -143,3 +143,35 @@ func test_idle_overlays_rest() -> void:
 	assert_false(c.busy(), "no hits, no figures")
 	c.note(10.0, Vector3.ZERO, false, false, 5.0)
 	assert_true(c.busy())
+
+
+func _pad(button: JoyButton) -> InputEventJoypadButton:
+	var e := InputEventJoypadButton.new()
+	e.button_index = button
+	e.pressed = true
+	return e
+
+
+## A gamepad could not reload, change gun, call the horse or look through
+## the player's eyes without setting it up first.
+func test_everything_rojan_needs_is_on_a_gamepad() -> void:
+	for pair: Array in [[JOY_BUTTON_RIGHT_SHOULDER, &"swap_gun"], [JOY_BUTTON_LEFT_SHOULDER, &"reload"],
+			[JOY_BUTTON_DPAD_LEFT, &"whistle"], [JOY_BUTTON_DPAD_UP, &"view"]]:
+		assert_true(_pad(pair[0]).is_action(pair[1]), "%s has a button" % pair[1])
+	for a: StringName in KeyBinds.NAMES:
+		if a != &"map":   # in the pause menu
+			assert_true(KeyBinds.FIXED_PAD.has(a) or not KeyBinds.codes(a, "pad", {}).is_empty(), "%s can be done on a gamepad" % a)
+
+
+func test_a_shared_button_does_rojans_part_with_a_gun() -> void:
+	var p := Player.new()
+	add_child(p)
+	await physics_frames(3)
+	p.firearm.gun_first = true
+	p._unhandled_input(_pad(JOY_BUTTON_DPAD_UP))
+	assert_true(p.titan._hold < 0.0, "the view's button starts no giant")
+	p.firearm.gun_first = false
+	p._unhandled_input(_pad(JOY_BUTTON_DPAD_UP))
+	assert_true(p.titan._hold >= 0.0, "in the story it still does")
+	p.queue_free()
+	await frames(2)

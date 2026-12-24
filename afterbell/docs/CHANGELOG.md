@@ -56,6 +56,13 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-24: **Water, a clear view and cars that stay on the ground.** The
+  river and lake have depth, ripples and white water; the lake reaches its
+  shore and nothing grows in it. Plants thin out right by the camera. A driven
+  car no longer falls through the map (B30), and the one at the base faces the
+  way out. The performance test is done on foot and keeps clear of the other
+  cards. Reload, next gun, calling the ride and first person are on a gamepad.
+  The owner's picture is the game's logo and icon.
 - 2026-12-24: **Houses and rooms.** Walls are worn: patches where the clay has
   fallen off the stone, hairline cracks, rain streaks under the eaves, rounded
   corners, faces a little out of true. Windows are real openings on every side,

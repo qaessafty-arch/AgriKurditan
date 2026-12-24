@@ -422,10 +422,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if saddle.on:
 		saddle.input(event)
 		return
-	if event.is_action_pressed(InputActions.WHISTLE) and hold_mode == "":
+	# a gamepad button Rojan shares with the story does Rojan's part there
+	var pad := event is InputEventJoypadButton
+	if event.is_action_pressed(InputActions.WHISTLE) and hold_mode == "" and (firearm.gun_first or not pad):
 		saddle.whistle()
 		return
-	if event.is_action_pressed(InputActions.TITAN):
+	if event.is_action_pressed(InputActions.TITAN) and not (pad and firearm.gun_first and event.is_action(InputActions.VIEW)):
 		_drop_crouch()   # the giant form sizes the standing capsule
 		titan.press()
 		return
@@ -509,6 +511,9 @@ func _unhandled_input(event: InputEvent) -> void:
 ## the right trigger fires and BACK works the ultimate it displaced. True
 ## when the event was used up.
 func _gun_input(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton and event.is_action_pressed(InputActions.SWAP_GUN):
+		firearm.swap_next()
+		return true
 	if event.is_action_pressed(InputActions.RELOAD):
 		firearm.reload()
 		return true

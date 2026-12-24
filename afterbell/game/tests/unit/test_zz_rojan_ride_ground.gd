@@ -127,3 +127,34 @@ func test_nothing_grows_in_the_lake() -> void:
 				assert_true(t.water_level(p, 8.0) >= t.lake_level - 0.01, "and has water over it")
 	assert_true(wet > 60, "the lake goes past its old rim")
 	assert_true(is_nan(t.water_level(mid + Vector2(0.0, -140.0), 8.0)) or t.river_distance(mid + Vector2(0.0, -140.0)) < 8.0, "none beyond the shore")
+
+
+func test_the_parked_pickup_stands_by_the_road_and_is_saved() -> void:
+	await _load()
+	var id: String = RojanRides.PARKED.keys()[0]
+	var spot := rj.rides.roadside(RojanRides.PARKED[id])
+	var at := Vector2(spot.origin.x, spot.origin.z)
+	var d := rj.terrain.road_distance(at)
+	assert_true(d >= 2.0 and d <= 2.8, "on the road's edge (%.1f m)" % d)
+	assert_near(rj.terrain.road_distance(at + Vector2(-spot.basis.z.x, -spot.basis.z.z) * 3.0), d, 1.2, "along it")
+	var c: Offroader = rj.rides.cars[0]
+	assert_true(Vector2(c.global_position.x, c.global_position.z).distance_to(at) < 1.5, "and it is there")
+	c.health = Offroader.HULL * 0.5
+	c.global_position += Vector3(6.0, 0.0, 0.0)
+	var kept: Variant = RojanRides.parse(JSON.parse_string(JSON.stringify(rj.rides.to_dict())))
+	assert_true(kept is Dictionary and kept.has(id), "the save reads back")
+	c.health = Offroader.HULL
+	c.global_position = Vector3.ZERO
+	rj.rides.from_dict(kept)
+	assert_near(c.health, Offroader.HULL * 0.5, 0.5, "its damage")
+	assert_true(Vector2(c.global_position.x, c.global_position.z).distance_to(at + Vector2(6.0, 0.0)) < 1.5, "and its place")
+
+
+## The commander stood in the middle of the road through the checkpoint.
+func test_nobody_with_a_mission_stands_in_the_road() -> void:
+	var t := RojanTerrain.new()
+	for id: String in ["elder", "commander", "nurse", "carer"]:
+		var w: Dictionary = RojanMission.PEOPLE[id]
+		var p: Vector2 = (RojanTerrain.PLACES[w.place].at as Vector2) + (w.off as Vector2)
+		if w.place == "valley_checkpoint":
+			assert_true(t.road_distance(p) > RojanTerrain.ROAD_HALF + 1.0, "%s, %.1f m off" % [id, t.road_distance(p)])

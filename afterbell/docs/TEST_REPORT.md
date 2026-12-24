@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Water, clear camera, cars on the ground, gamepad (2026-12-24)
+
+| Check | Result |
+|---|---|
+| Automated tests | 929 run, 0 failed |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures |
+| Scripted playthrough | Missions done, all routes reached |
+| Scripted driving, all seven roads (before the water change) | Never under the ground; every road can be driven end to end |
+| Visual check | Container pictures only: river, lake, base, lodge, fort, villages, road, night, performance test |
+| Android device, Windows PC, gamepad in hand | NOT RUN |
+
 ## Clans and the world server prototype (2026-12-24)
 
 | Check | Result |
