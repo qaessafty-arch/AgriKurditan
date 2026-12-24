@@ -5,6 +5,14 @@ are not merged yet.
 
 ## 0.15.0 (2026-12-21, not published)
 
+- **Clans**. From the title or Rojan's pause menu: found a clan with a name,
+  tag, emblem and colours, find others, invite, apply, six ranks, chat,
+  alliances and rivals, activity, reports. A friend's device or computer keeps
+  them; there is no public server. No levels, headquarters, missions or
+  territory yet.
+- **World server (prototype, not in the game)**: Rojan's two halves on two
+  servers without a playing host, which check each step, send only who is near
+  and hand players on at the border.
 - **Performance test**: three minutes instead of fifteen, with the full test on
   its report; a round stopped early keeps what it measured (it used to lose it).
 - **First person (Rojan)**. The eye button, the I key or Settings > Camera

@@ -58,6 +58,8 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F48 | Grenades, lying down, sidestep (owner, 2026-12-23: "build all the remaining parts"). The host owns every blast; a client asks and is checked for rate, count and reach. Lying down and sidestep are posed in code because no clip for them exists |
 | F49 | Extra horses are recoloured from our own bay, not new breeds. Villagers speak plain English about their work, never custom; gifts are each player's own and not sent in co-op, where the bread is left out because the host counts health |
 | F50 | New look (owner, 2026-12-23: "approve all and start"): charcoal and white, one blue in place of gold; Blink and Pulse off Rojan's touch screen by default (`ui/rojan_powers`); Barlow with Vazirmatn for Arabic script (Open Font Licence) as the project's font. First 3D test is one Peshmerga fighter. No reviewer yet: clothing and rooms stay marked unreviewed |
+| F51 | Clans and world servers (owner's brief, 2026-12-24) are services beside co-op, not a change to it: new folders `service/` (sign-in, pace, journal), `clans/`, `worldserver/`. Own ports: UDP 24721 clans, 24731 and up regions. Identity is a key made on the device; Godot's own Crypto, no dependency, no paid service, no autoload. Clan screens show only what a server really keeps. The world server is a prototype the game does not use. `docs/claude/WORLD_CLANS_PLAN.md` |
+| F52 | The test runner counts a script error inside a test as a failure. Godot ends the function and goes on, so a crashed test used to read as passed |
 
 ## Questions for the owner
 
@@ -70,6 +72,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | Q5 | iOS: dropped for good? | Android + Windows only |
 | Q6 | ~~Forward+ renderer on Windows?~~ | Decided: yes, F37 |
 | Q7 | Fix the multiplayer trust gaps (TD1–TD3) before more Rojan content? | Recommend yes; see `AUDIT_REPORT.md` §8 |
+| Q9 | Who runs a public clan or world server, and with what login (store account, e-mail)? | None: friends keep one on their own device or computer |
 | Q8 | May a CI workflow be added at the repo root (`.github/workflows`)? | No CI |
 
 ## Note on command names

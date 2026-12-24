@@ -128,6 +128,10 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Reconnection | UNKNOWN | `_reconnecting` and disconnect handlers in `net/net.gd` lines 54–63; no test found that covers a reconnect |
 | Internet play without port forwarding (relay) | MISSING | `docs/MULTIPLAYER.md` "Networks" |
 | Dedicated server, accounts, matchmaking | MISSING | Owner chose no hosting costs (`MULTIPLAYER.md`) |
+| Clans: found, find, invite, apply, ranks, hand over, disband, alliances, chat, reports | WORKING (TESTED) | `clans/`, `ui/menus/clans_panel.gd`; `test_zz_clans.gd`, `test_zz_clans_panel.gd`, `tools/clan_smoke.sh`. Only on a server a friend keeps; not on devices |
+| World server: regions, steps, interest, crossing, saving | PARTIAL (prototype, not in the game) | `worldserver/`; `test_zz_world_server.gd`, `tools/world_smoke.sh` |
+| Clan headquarters, missions, territory, treasury, leaderboard | MISSING | `docs/claude/WORLD_CLANS_PLAN.md` |
+| Accounts with goods and progress on a server | MISSING | same |
 
 ## Tooling
 
