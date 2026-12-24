@@ -9,6 +9,26 @@ extends Node
 const DIR := "res://tests/unit/"
 
 
+## A script error ends the test it happens in at once, with every check
+## before it passed: it has to count, or a crash reads as a pass.
+class Crashes extends Logger:
+	var seen: PackedStringArray = []
+	var lock := Mutex.new()
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor: bool, type: int, _traces: Array[ScriptBacktrace]) -> void:
+		if type == ERROR_TYPE_SCRIPT:
+			lock.lock()
+			seen.append("script error: %s (%s, %s:%d)" % [rationale if rationale != "" else code, function, file.get_file(), line])
+			lock.unlock()
+
+	func take() -> PackedStringArray:
+		lock.lock()
+		var out := seen.duplicate()
+		seen.clear()
+		lock.unlock()
+		return out
+
+
 func _ready() -> void:
 	# Every test run uses a scratch save, so tests that start the real game
 	# can never overwrite a player's progress.
@@ -41,6 +61,8 @@ func _ready() -> void:
 	var failed := 0
 	var all_failures: PackedStringArray = []
 	var started := Time.get_ticks_msec()
+	var crashes := Crashes.new()
+	OS.add_logger(crashes)
 	for i in files.size():
 		var f := files[i]
 		if i % parts != part:
@@ -65,6 +87,7 @@ func _ready() -> void:
 			await tc.call(mname)
 			await tc.after_each()
 			total += 1
+			tc.failures.append_array(crashes.take())
 			if tc.failures.is_empty():
 				print("  PASS ", tc.current_test)
 			else:
