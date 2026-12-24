@@ -9,39 +9,53 @@ extends Node3D
 
 const WIDTH := 16.0          ## metres from bank to bank
 const STEP := 4.0            ## metres between cross-sections
-const ACROSS := 6            ## vertices across the stream
+const DRAWN := 23.0          ## the ribbon is wider than the stream: the ground cuts the shore,
+## and where the land is flat it thins out past WIDTH
+const ACROSS := 13            ## vertices across the stream
 const PIECE := 256.0         ## metres of river per mesh
 ## Where the bed falls more steeply than this the stream is a cascade over
 ## rock: the bed is drawn wet, but no level water lies on it.
 const MAX_FALL := 0.18
 const SHORT_STEP := 3            # sections; shorter steps keep their water
+const DEEP := 2.5               ## metres of water a vertex colour can say
 const SHADER := """
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_opaque, specular_schlick_ggx;
-uniform vec4 deep : source_color = vec4(0.05, 0.09, 0.09, 1.0);
-uniform vec4 shallow : source_color = vec4(0.2, 0.22, 0.18, 1.0);
+uniform vec3 deep : source_color = vec3(0.135, 0.205, 0.165);
+uniform vec3 shallow : source_color = vec3(0.26, 0.29, 0.21);
+uniform vec3 froth : source_color = vec3(0.86, 0.89, 0.88);
 uniform sampler2D ripples : hint_normal, filter_linear_mipmap, repeat_enable;
-uniform float flow = 0.35;
-varying float edge;
+uniform float flow = 0.9;
+varying float depth;
+varying float steep;
+varying float still;
 void vertex() {
-	edge = UV.x;
+	depth = COLOR.r * 2.5;
+	steep = COLOR.g;
+	still = 1.0 - COLOR.b * 0.75;   // a lake barely runs
 }
 void fragment() {
-	// UV.x runs bank to bank (0..1), UV.y down the stream in metres
-	float bank = 1.0 - abs(edge * 2.0 - 1.0);
-	vec2 a = vec2(UV.x * 3.0, UV.y * 0.12 - TIME * flow * 0.12);
-	vec2 b = vec2(UV.x * 5.0 + 0.37, UV.y * 0.21 - TIME * flow * 0.2);
-	vec3 n = normalize(texture(ripples, a).xyz * 2.0 - 1.0 + texture(ripples, b).xyz * 2.0 - 1.0);
-	NORMAL_MAP = n * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = 0.25;
-	// clear water: looked into from above it shows its dark bed, at a low
-	// angle it is a mirror of the sky (the reflection comes from the sky's
-	// radiance through the specular term)
+	// UV is metres: x across, y down the stream
+	float t = TIME * flow * still;
+	vec2 n1 = texture(ripples, vec2(UV.x * 0.15, UV.y * 0.10 - t * 0.09)).xy * 2.0 - 1.0;
+	vec2 n2 = texture(ripples, vec2(UV.x * 0.38 + 0.37, UV.y * 0.27 - t * 0.27)).xy * 2.0 - 1.0;
+	vec2 n3 = texture(ripples, vec2(UV.x * 0.04 + t * 0.004, UV.y * 0.03 - t * 0.012)).xy * 2.0 - 1.0;
+	float far = smoothstep(12.0, 110.0, length(VERTEX));
+	vec2 n = n1 * 0.55 + n2 * mix(0.6, 0.1, far) + n3 * 0.5;
+	NORMAL_MAP = vec3(n * 0.5 + 0.5, 1.0);
+	NORMAL_MAP_DEPTH = mix(0.55, 0.3, far) + steep * 0.5;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-	ALBEDO = mix(shallow.rgb, deep.rgb, smoothstep(0.0, 0.6, bank)) * (1.0 - fres * 0.8);
-	ROUGHNESS = 0.04;
-	SPECULAR = 0.5;
-	ALPHA = smoothstep(0.0, 0.3, bank) * mix(0.45 + 0.35 * bank, 0.97, fres);
+	vec3 body = mix(shallow, deep, smoothstep(0.1, 1.0, depth));
+	// white water: along the fall, and a thin broken line at the banks
+	float grain = n1.x * 0.6 + n2.y * 0.8 + 0.5;
+	float foam = smoothstep(0.62, 0.95, grain + steep * 0.9) * smoothstep(0.05, 0.4, steep);
+	foam = max(foam, smoothstep(0.6, 1.0, grain) * smoothstep(0.2, 0.06, depth) * (0.12 + steep));
+	ALBEDO = mix(body * (1.0 - fres * 0.3), froth, foam);
+	ROUGHNESS = mix(0.07, 0.6, foam);
+	// seen low, the valley's dark sides lie in it, not the pale sky at the
+	// horizon the engine would mirror there: that made it look like tarmac
+	SPECULAR = mix(0.35, 0.18, fres);
+	ALPHA = smoothstep(0.0, 0.14, depth) * mix(mix(0.42, 0.93, smoothstep(0.1, 1.1, depth)), 0.97, max(fres, foam));
 }
 """
 
@@ -83,9 +97,13 @@ func build(t: RojanTerrain) -> RojanRiver:
 			all.append([c, Vector2(-dir.y, dir.x), along])
 			# the lake's own disc covers its water; a cascade breaks the stream
 			ok.append(terrain.inside(c, 40.0) and fall <= MAX_FALL
-					and c.distance_to(terrain.lake_at) > RojanTerrain.LAKE_RADIUS - 6.0)
+					and not _in_lake(c))
 			t0 += STEP
 			along += STEP
+	# square to the bend, not to the segment, or the ribbon folds over itself
+	for i in all.size():
+		var on: Vector2 = (all[mini(i + 2, all.size() - 1)][0] as Vector2 - all[maxi(i - 2, 0)][0]).normalized()
+		all[i][1] = Vector2(-on.y, on.x)
 	# a step of a few sections reads as a dam of dry gravel: keep the water
 	# running over it (the lake and the map's edge still break it)
 	var k := 0
@@ -101,7 +119,7 @@ func build(t: RojanTerrain) -> RojanRiver:
 			for m in range(k, e):
 				var c: Vector2 = all[m][0]
 				fill = fill and terrain.inside(c, 40.0) \
-						and c.distance_to(terrain.lake_at) > RojanTerrain.LAKE_RADIUS - 6.0
+						and not _in_lake(c)
 			if fill:
 				for m in range(k, e):
 					ok[m] = true
@@ -129,24 +147,40 @@ func build(t: RojanTerrain) -> RojanRiver:
 	return self
 
 
-## The lake where the two streams meet: a level disc, its rim tucked under
-## the banks.
+## Whether the lake's own water covers the stream here: all of its middle,
+## and as far as its shore where the stream leaves level with it.
+func _in_lake(c: Vector2) -> bool:
+	var d := c.distance_to(terrain.lake_at)
+	return d < RojanTerrain.LAKE_RADIUS - 6.0 or (d < RojanTerrain.LAKE_SHORE - 8.0 and terrain.water_level(c, WIDTH) < terrain.lake_level + 0.3)
+
+
+## The water's depth and fall at a vertex, as the shader reads them.
+func _colour(p: Vector2, level: float, fall: float, lake := 0.0) -> Color:
+	return Color(clampf((level - terrain.height(p.x, p.y)) / DEEP, 0.0, 1.0), clampf(fall / MAX_FALL, 0.0, 1.0), lake)
+
+
+## The lake where the two streams meet: level rings out to the shore, which
+## is wherever the ground comes up through them.
 func _lake(mat: Material) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var c := terrain.lake_at
 	var y := terrain.lake_level
 	var n := 48
-	var r := RojanTerrain.LAKE_RADIUS + 6.0
-	for i in n:
-		var a0 := TAU * i / n
-		var a1 := TAU * (i + 1) / n
-		for v: Array in [[Vector2.ZERO, 1.0], [Vector2(cos(a1), sin(a1)) * r, 0.0], [Vector2(cos(a0), sin(a0)) * r, 0.0]]:
-			var q: Vector2 = c + v[0]
-			# UV.x as the stream's banks: 0.5 in the middle, 0 at the rim
-			st.set_uv(Vector2(0.5 - (1.0 - float(v[1])) * 0.5, q.y))
+	var rings := 12
+	for r in rings + 1:
+		for i in n + 1:
+			var q := c + Vector2.from_angle(TAU * i / n) * RojanTerrain.LAKE_SHORE * float(r) / rings
+			st.set_uv(q)
 			st.set_normal(Vector3.UP)
+			st.set_color(_colour(q, y, 0.0, 1.0))
 			st.add_vertex(Vector3(q.x, y, q.y))
+	for r in rings:
+		for i in n:
+			var a := r * (n + 1) + i
+			var b := a + n + 1
+			for v: int in [a, b, a + 1, a + 1, b, b + 1]:
+				st.add_index(v)
 	st.generate_tangents()
 	var mi := MeshInstance3D.new()
 	mi.name = "Lake"
@@ -156,7 +190,6 @@ func _lake(mat: Material) -> void:
 	mi.visibility_range_end = 2000.0
 	add_child(mi)
 	pieces.append(mi)
-	length += 0.0
 
 
 func _piece(sections: Array, from: int, to: int, mat: Material) -> void:
@@ -167,11 +200,17 @@ func _piece(sections: Array, from: int, to: int, mat: Material) -> void:
 		var side: Vector2 = sections[i][1]
 		var along: float = sections[i][2]
 		var level := terrain.water_level(c, WIDTH)
+		var next: Vector2 = sections[mini(i + 1, to)][0]
+		var last: Vector2 = sections[maxi(i - 1, from)][0]
+		var fall := absf(terrain.water_level(next, WIDTH) - terrain.water_level(last, WIDTH)) / maxf(1.0, next.distance_to(last))
 		for k in ACROSS:
 			var u := float(k) / float(ACROSS - 1)
-			var p := c + side * (u - 0.5) * WIDTH
-			st.set_uv(Vector2(u, along))
+			var p := c + side * (u - 0.5) * DRAWN
+			st.set_uv(Vector2(u * DRAWN, along))
 			st.set_normal(Vector3.UP)
+			var tint := _colour(p, level, fall)
+			tint.r *= smoothstep(DRAWN * 0.5, WIDTH * 0.5, absf(u - 0.5) * DRAWN)
+			st.set_color(tint)
 			st.add_vertex(Vector3(p.x, level, p.y))
 	var rows := to - from + 1
 	for r in rows - 1:

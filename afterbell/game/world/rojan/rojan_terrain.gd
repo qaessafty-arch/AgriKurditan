@@ -112,6 +112,7 @@ const BED_HALF := 7.0            ## half the channel's flat floor
 const BED_DEPTH := 1.2           ## the floor under the water's surface
 const WATER_OVER_BED := 0.9      ## the water's surface above the floor
 const LAKE_RADIUS := 55.0
+const LAKE_SHORE := 90.0         ## no lake water lies further from its middle
 const MEANDER := 26.0            ## metres the river swings off its straight line
 static var _line: Array = []
 ## river_line's segments by 64 m cell: each lists the segments within
@@ -352,7 +353,7 @@ func water_level(p: Vector2, half_width: float) -> float:
 		return lake_level
 	var hit := _river_hit(p)
 	if hit.x > half_width:
-		return NAN
+		return lake_level if p.distance_to(lake_at) < LAKE_SHORE else NAN
 	return hit.y + WATER_OVER_BED
 
 
@@ -460,7 +461,10 @@ func road_distance(p: Vector2) -> float:
 	return best
 
 
+## Metres to the river; 0 in the lake's water.
 func river_distance(p: Vector2) -> float:
+	if p.distance_to(lake_at) < LAKE_SHORE and height(p.x, p.y) < lake_level + 0.1:
+		return 0.0
 	var coarse := _dist_to_chain(p, RIVER)
 	if coarse > 220.0:
 		return coarse - MEANDER

@@ -92,3 +92,38 @@ func test_the_performance_test_measures_its_places_on_foot() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(t.path))
 		t.queue_free()
 		await frames(2)
+
+
+## It stood facing a tent: the first press of the pedal cost it a quarter of
+## its body.
+func test_the_car_at_the_base_can_be_driven_straight_off() -> void:
+	await _load()
+	var from := rj.car.global_position
+	rj.player.enter_vehicle(rj.car)
+	rj.player.move_override = Vector2(0.0, -1.0)
+	var most := 0.0
+	for i in 420:
+		await physics_frames(1)
+		most = maxf(most, rj.car.global_position.distance_to(from))
+		if most > 40.0:
+			break
+	rj.player.move_override = Vector2.ZERO
+	assert_true(most > 40.0, "it got away (%.0f m)" % most)
+	assert_near(rj.car.health, Offroader.HULL, 0.1, "without a scratch")
+
+
+## The lake reaches its shore: no trees stand in it, and it is one water.
+func test_nothing_grows_in_the_lake() -> void:
+	var t := RojanTerrain.new()
+	var mid := t.lake_at
+	assert_eq(t.river_distance(mid), 0.0, "the middle is water")
+	var wet := 0
+	for a in 36:
+		for r in range(50, 90, 5):
+			var p := mid + Vector2.from_angle(TAU * a / 36.0) * float(r)
+			if t.height(p.x, p.y) < t.lake_level:
+				wet += 1
+				assert_eq(t.river_distance(p), 0.0, "under the lake at %s" % p)
+				assert_true(t.water_level(p, 8.0) >= t.lake_level - 0.01, "and has water over it")
+	assert_true(wet > 60, "the lake goes past its old rim")
+	assert_true(is_nan(t.water_level(mid + Vector2(0.0, -140.0), 8.0)) or t.river_distance(mid + Vector2(0.0, -140.0)) < 8.0, "none beyond the shore")

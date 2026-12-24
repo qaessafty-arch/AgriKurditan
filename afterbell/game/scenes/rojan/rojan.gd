@@ -672,9 +672,12 @@ func _park_car(start: Vector3) -> void:
 	car.solid = chunks.is_solid
 	car.ground_height = chunks.ground_height
 	add_child(car)
-	var p := start + Vector3(10.0, 0, 6.0)
+	var p := start + Vector3(1.0, 0, -3.0)
 	p.y = terrain.height(p.x, p.z) + 0.75
-	car.global_transform = Transform3D(Basis.IDENTITY, p)
+	# facing the way out, with nothing in the way of it: beside the tents the
+	# first press of the pedal ran into one
+	var out := RojanTerrain.ROADS[0][1] as Vector2 - Vector2(p.x, p.z)
+	car.global_transform = Transform3D(Basis.looking_at(Vector3(out.x, 0.0, out.y)), p)
 
 
 func _update_objective() -> void:
