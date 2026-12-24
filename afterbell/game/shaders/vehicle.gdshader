@@ -10,7 +10,7 @@ uniform float coat = 0.0;
 uniform float grain = 0.0;          // fine unevenness: rubber, cloth, plastic
 uniform vec3 dust_colour : source_color = vec3(0.46, 0.38, 0.27);
 uniform vec3 mud_colour : source_color = vec3(0.20, 0.145, 0.095);
-uniform float dust = 0.45;
+uniform float dust = 0.55;
 uniform float mud = 0.0;
 uniform vec3 glow : source_color = vec3(0.0);
 uniform float lit = 0.0;
@@ -34,8 +34,14 @@ void fragment() {
 	float place = COLOR.g;
 	float cabin = COLOR.b;
 	float n = noise(at * 3.1) * 0.55 + noise(at * 11.0) * 0.30 + noise(at * 37.0) * 0.15;
+	// dust washed into runs down the sides, and drops thrown up from the wheels
+	float side = 1.0 - abs(facing.y);
+	float runs = noise(vec3(at.x * 23.0, at.y * 1.3, at.z * 23.0)) * side;
+	float drops = smoothstep(0.80, 0.90, noise(at * 58.0)) * smoothstep(0.25, 0.8, place) * (1.0 - cabin);
+	n = clamp(n + (runs - 0.5 * side) * 0.45, 0.0, 1.0);
 	float d = clamp(place * 1.5 * dust * (0.35 + n * 1.3), 0.0, 0.85) * (1.0 - cabin * 0.8);
 	float m = smoothstep(0.95 - mud * 0.95, 1.15 - mud * 0.80, place * 0.85 + n * 0.5) * step(0.01, mud) * (1.0 - cabin);
+	m = max(m, drops * 0.7);
 	vec3 c = albedo * (0.94 + 0.12 * n);
 	c = mix(c, c * 1.9 + vec3(0.010), cabin * 0.7);      // cabin plastics are greyer than the bumpers
 	c = mix(c, dust_colour * (0.8 + 0.4 * n), d);

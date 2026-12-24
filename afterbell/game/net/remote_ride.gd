@@ -5,7 +5,7 @@ extends RefCounted
 ## off-roader standing where their device says. Their device moves it, as it
 ## moves them; nothing here can be mounted, driven or struck.
 
-const KINDS := ["horse", "horse_grey", "horse_black", "horse_chestnut", "eagle", "offroader"]
+const KINDS := ["horse", "horse_grey", "horse_black", "horse_chestnut", "eagle", "offroader", "pickup"]
 const PHASES := ["ground", "leap", "takeoff", "air", "landing", "drive"]
 
 var kind := ""
@@ -20,7 +20,7 @@ var parked := {}               ## kind -> what they got down from, left standing
 
 ## Whether a word about a ride makes sense together (Net._mount checks the rest).
 static func fits(p_kind: String, phase: String) -> bool:
-	return KINDS.has(p_kind) and (phase == "drive") == (p_kind == "offroader") and (phase != "leap" or p_kind.begins_with("horse")) \
+	return KINDS.has(p_kind) and (phase == "drive") == Offroader.MADE.has(p_kind) and (phase != "leap" or p_kind.begins_with("horse")) \
 			and (phase in ["ground", "leap", "drive"] or p_kind == "eagle") and PHASES.has(phase)
 
 
@@ -56,8 +56,8 @@ func _make(p_kind: String, pos: Vector3, yaw: float) -> void:
 		parked.erase(kind)
 		_sit(pos, yaw)
 		return
-	if kind == "offroader":
-		var c := Car.make("offroader") as Offroader
+	if Offroader.MADE.has(kind):
+		var c := Car.make(kind) as Offroader
 		c.puppet = true
 		c.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		c.freeze = true

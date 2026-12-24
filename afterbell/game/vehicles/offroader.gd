@@ -1,6 +1,7 @@
 class_name Offroader
 extends Car
-## Rojan's off-road vehicle (F47). The door, the seat, the save and the
+## Rojan's off-road vehicles (F47): the off-roader, and the pickup made from
+## its parts. The door, the seat, the save and the
 ## mission are Car's own; this adds the made model (assets/vehicles/
 ## offroader), an engine with gears (Drivetrain) driving all four wheels,
 ## grip and drag by what each wheel stands on, lamps, a door that opens,
@@ -10,7 +11,8 @@ extends Car
 ## pad's triggers, do the same with the stick left to steer. JUMP is the
 ## handbrake, DODGE the lamps.
 
-const DIR := "res://assets/vehicles/offroader"
+const MADE := ["offroader", "pickup"]   ## the kinds with a made model
+const DIR := "res://assets/vehicles/%s/%s.glb"
 const RIDE := 0.62             ## the body's origin over the ground
 const HINGE := Vector3(-0.87, 0.90 - RIDE, -0.65)
 const STEER_AT := Vector3(-0.40, 1.13 - RIDE, -0.25)
@@ -62,11 +64,11 @@ var _grace := 0.6
 
 
 static func files() -> Array:
-	return [DIR + "/offroader.glb"]
+	return MADE.map(func(k: String) -> String: return DIR % [k, k])
 
 
 func _build_look(_k: Dictionary) -> void:
-	model = (load(files()[0]) as PackedScene).instantiate() as Node3D
+	model = (load(DIR % [kind, kind]) as PackedScene).instantiate() as Node3D
 	model.name = "Model"
 	model.rotation.y = PI            # made nose +Z; a car's nose is -Z
 	model.position.y = -RIDE
@@ -434,7 +436,7 @@ func _shown(delta: float, v: float) -> void:
 
 func hud_state(v: float) -> Dictionary:
 	var names := {"road": "Road", "": "Firm ground", "dust": "Dry ground", "mud": "Mud", "snow": "Snow", "rock": "Rock"}
-	return {"title": "Off-roader", "speed": absf(v) * 3.6, "gear": drive.gear_name() if drive.running else "-", "health": health / HULL,
+	return {"title": str(def().name), "speed": absf(v) * 3.6, "gear": drive.gear_name() if drive.running else "-", "health": health / HULL,
 		"mode": str(names.get(on, "")), "warn": "" if drive.running or _starting > 0.0 else ("Broken down" if dead else ("Engine flooded" if drowned > 0.0 else "Engine off")),
 		"chips": [["Engine", drive.running], ["Lights", lamps], ["Handbrake", handbrake]],
 		"words": {"jump": "HANDBRAKE", "dodge": "LIGHTS", "shoot": "GO", "attack": "BRAKE"}}

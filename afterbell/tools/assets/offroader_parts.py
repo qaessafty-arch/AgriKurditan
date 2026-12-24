@@ -15,6 +15,7 @@ COLOURS = dict(paint=(.36, .38, .30), plastic=(.045, .046, .047), black=(.022, .
 # (y, z) outlines, counter-clockwise from the lower front
 SIDE_WINDOWS = [[(-.535, 1.215), (.325, 1.215), (.325, 1.745), (-.255, 1.735)], [(.455, 1.215), (1.055, 1.215), (1.055, 1.745), (.455, 1.747)], [(1.185, 1.235), (1.92, 1.235), (1.865, 1.715), (1.185, 1.735)]]
 DOORS = [[(-.655, .635), (.385, .635), (.385, 1.795), (-.275, 1.785), (-.655, 1.20)], [(.395, .635), (.845, .635), (.905, .80), (1.115, .955), (1.115, 1.79), (.395, 1.795)]]
+CABIN_END = 2.0                 # how far back the roofed room reaches
 _mats = {}
 
 
@@ -301,7 +302,7 @@ def colour_all():
         N = np.array([x.vector[:] for x in me.corner_normals])
         low = np.clip((1.05 - P[:, 2]) / .75, 0, 1) ** 1.5; back = np.maximum.reduce([np.clip(1 - np.hypot(P[:, 1] - a - .25, P[:, 2] - .45) / .85, 0, 1) for a in AXLES]); top = np.clip(N[:, 2], 0, 1) * .35
         dirt = np.clip(low * .75 + back * .5 + top + (1 - ao) * .25, 0, 1) if n in ('Body', 'Door', 'Axle') else np.full(len(ao), .55 if n in ('Wheel', 'Spare') else .15)
-        inside = (np.abs(P[:, 0]) < .84) & (P[:, 1] > -.68) & (P[:, 1] < 2.0) & (P[:, 2] > .60) & (P[:, 2] < 1.82)
+        inside = (np.abs(P[:, 0]) < .84) & (P[:, 1] > -.68) & (P[:, 1] < CABIN_END) & (P[:, 2] > .60) & (P[:, 2] < 1.82)
         if n in ('Body', 'Door'): dirt = np.where(inside, .08, dirt)
         out = np.c_[ao, dirt, np.where(inside, 1., 0.), np.ones(len(ao))]; c.data.foreach_set('color_srgb', out.ravel())
 

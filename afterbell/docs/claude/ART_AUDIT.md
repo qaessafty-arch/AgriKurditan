@@ -142,6 +142,10 @@ beside the heaviest flock: 224 draws and 491,772 triangles (container count at
 640x360, not a phone). The hare and wolf are unchanged. Which breeds are kept in
 which region is NOT REVIEWED.
 
+**Fifth batch: built 2026-12-24.** A pickup from the off-roader's own parts
+(`build_offroader.py OUT pickup`), and dust in runs and drops on both vehicles.
+Picture: `docs/quality/art/pickup.jpg`.
+
 **First batch, as planned:** one Peshmerga fighter. Baked folds, seams and pockets on
 jacket, trousers and sash; skin with pores and a little shine; living eyes. Same
 skeleton, same triangle limit. Before and after: close, full, in a fight, night.

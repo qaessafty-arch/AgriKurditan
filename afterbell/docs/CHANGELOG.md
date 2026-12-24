@@ -5,6 +5,9 @@ are not merged yet.
 
 ## 0.15.0 (2026-12-21, not published)
 
+- **Pickup**. A second vehicle stands at the roadside by the Pasture Hamlet: a
+  cab for two and an open bed. It drives, saves and shows in co-op as the
+  off-roader does. Both vehicles gather dust in runs and drops, not evenly.
 - **Animals**. New red deer, and sheep and goats grazing beside five hamlets.
   They walk with their hooves still on the ground, graze, look up, lie down,
   step aside for you and run from a shot. The flocks cannot be hunted and are

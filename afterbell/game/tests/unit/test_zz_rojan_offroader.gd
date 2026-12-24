@@ -147,3 +147,24 @@ func test_on_its_roof_it_is_set_right() -> void:
 	c.global_transform = Transform3D(Basis(Vector3.BACK, PI), Vector3(0, 1.6, 0))
 	await physics_frames(360)
 	assert_true(c.global_basis.y.y > 0.9, "back on its wheels")
+
+
+func test_the_pickup_drives_and_looks_as_it_should() -> void:
+	c.free()
+	c = Car.make("pickup") as Offroader
+	add_child(c)
+	c.global_position = Vector3(0, 0.75, 0)
+	await physics_frames(40)
+	assert_eq(c.hud_state(0.0).title, "Pickup")
+	assert_true(c._steer != null and c._door[0] != null and c._door[1] != null, "its wheel and door are its own")
+	var tris := 0
+	for mi: MeshInstance3D in c.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			tris += (mi.mesh as ArrayMesh).surface_get_array_index_len(i) / 3
+	assert_true(tris < 60000, "%d triangles with its wheels" % tris)
+	await _sit()
+	p.move_override = Vector2(0, -1)
+	await physics_frames(240)
+	assert_true(c.forward_speed() > 9.0, "it gathers way (%.1f m/s)" % c.forward_speed())
+	var seat := c.global_transform.affine_inverse() * p.global_position
+	assert_true(absf(seat.x + 0.41) < 0.1, "the driver sits on the left")

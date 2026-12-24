@@ -87,7 +87,7 @@ func _send_mount(player: Player) -> void:
 	elif player.vehicle is Offroader:
 		_mount_quiet_t = 0.0
 		var e := player.vehicle.global_basis.orthonormalized().get_euler()
-		Net.send_mount("offroader", "drive", player.vehicle.global_position, e.y, e.x, e.z, "")
+		Net.send_mount(player.vehicle.kind, "drive", player.vehicle.global_position, e.y, e.x, e.z, "")
 	else:
 		super._send_mount(player)
 

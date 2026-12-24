@@ -7,7 +7,7 @@ extends Node
 const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk", "night", "rain", "soldiers", "hero",
 	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle", "ploughed", "greens", "wheat",
 	"title_a", "title_b", "title_c",
-	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer"]
+	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer", "pickup", "pickup_back"]
 
 
 func _ready() -> void:
@@ -74,7 +74,7 @@ func _view(rj: Rojan, v: String) -> void:
 			a.merge({"cam": "-1180,16,-250", "look": "-1080,-700,22"})
 		"title_c":
 			a.merge({"cam": "-960,16,-420", "look": "-1200,-640,20"})
-		"horse", "car", "eagle", "weapon", "combat":
+		"horse", "car", "pickup", "pickup_back", "eagle", "weapon", "combat":
 			a.merge({"cam": "-1235,1.7,960", "look": "-1260,930,2"})
 		_:
 			a.merge({"cam": "-1105,1.7,-520", "look": "-1130,-575,2"})
@@ -168,12 +168,13 @@ func _view(rj: Rojan, v: String) -> void:
 			_beside(rj, cam, 1.3)
 			rj.player.model.rotation.y = cam.global_rotation.y + PI * 0.5
 			cam.fov = 45.0
-		"horse", "eagle", "car":
-			var m: Node3D = rj.car if v == "car" else (rj.rides.horse if v == "horse" else rj.rides.eagle)
-			var away := 5.2 if v == "car" else 3.6
+		"horse", "eagle", "car", "pickup", "pickup_back":
+			var m: Node3D = rj.car if v == "car" else rj.rides.cars[0] if v.begins_with("pickup") else (rj.rides.horse if v == "horse" else rj.rides.eagle)
+			var away := 5.2 if m is Car else 3.6
 			cam.fov = 50.0
-			cam.global_position = m.global_transform * Vector3(-away * 0.8, 1.6, -away * 0.75)
-			cam.look_at(m.global_position + Vector3.UP * (0.9 if v == "car" else 1.1))
+			cam.global_position = m.global_transform * Vector3(-away * 0.8, 1.6, away * (0.85 if v == "pickup_back" else -0.75))
+			cam.look_at(m.global_position + Vector3.UP * (0.5 if m is Car else 1.1))
+			rj.chunks.build_all_now(cam.global_position)
 		"hero":
 			var p2 := cam.global_position - cam.global_basis.z * 3.0
 			p2.y = rj.terrain.height(p2.x, p2.z)

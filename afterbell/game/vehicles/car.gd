@@ -25,6 +25,10 @@ const KINDS := {
 		"max_speed": 36.0, "reverse": 0.3, "travel": 0.30, "stiffness": 32.0, "damping": 2.6,
 		"rest": 0.34, "wheel_radius": 0.405, "track": 1.56, "base": 2.75, "friction": 2.6,
 		"body": Vector3(1.84, 0.7, 4.4), "color": "6b7257", "hang": 0.055},
+	"pickup": {"name": "Pickup", "mass": 1880.0, "engine": 0.0, "brake": 58.0, "steer": 0.58,
+		"max_speed": 36.0, "reverse": 0.3, "travel": 0.30, "stiffness": 32.0, "damping": 2.6,
+		"rest": 0.34, "wheel_radius": 0.405, "track": 1.56, "base": 2.75, "friction": 2.5,
+		"body": Vector3(1.84, 0.7, 4.6), "color": "aaa798", "hang": 0.055, "roof_back": 0.3},
 }
 const STEER_RATE := 2.5       # radians a second the wheels turn
 const DOOR_RANGE := 1.4
@@ -59,7 +63,7 @@ var wheels: Array[VehicleWheel3D] = []
 
 ## `p_paint`: another colour for the body, as "rrggbb".
 static func make(p_kind := "runabout", p_paint := "") -> Car:
-	var c: Car = load("res://vehicles/offroader.gd").new() if p_kind == "offroader" else Car.new()
+	var c: Car = load("res://vehicles/offroader.gd").new() if p_kind in Offroader.MADE else Car.new()
 	c.kind = p_kind if KINDS.has(p_kind) else "runabout"
 	c.paint = p_paint
 	c._build()
@@ -81,7 +85,8 @@ func _build() -> void:
 	var size: Vector3 = k.body
 	# Solid where the body is: the lower body, and the cabin under the roof.
 	_collider(Vector3(size.x, BELT - FLOOR, size.z), Vector3(0, (BELT + FLOOR) * 0.5, 0))
-	_collider(Vector3(size.x - 0.2, ROOF - BELT, ROOF_BACK - ROOF_FRONT + 0.4), Vector3(0, (ROOF + BELT) * 0.5, (ROOF_FRONT + ROOF_BACK) * 0.5))
+	var back := float(k.get("roof_back", ROOF_BACK))
+	_collider(Vector3(size.x - 0.2, ROOF - BELT, back - ROOF_FRONT + 0.4), Vector3(0, (ROOF + BELT) * 0.5, (ROOF_FRONT + back) * 0.5))
 	_build_look(k)
 	var half_track := float(k.track) * 0.5
 	var half_base := float(k.base) * 0.5
