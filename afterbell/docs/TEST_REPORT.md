@@ -5,6 +5,19 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Clans and the world server prototype (2026-12-24)
+
+| Check | Result |
+|---|---|
+| Static inspection | Every question a client can ask was read against `rules/security.md`; the gaps left are TD17 to TD19 |
+| Automated tests | 919 run, 0 failed. A script error inside a test, or a test file that does not load, now fails (F52); the full run found none hidden |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures. `net/` was not changed. Run before the title menu fix and the junk-value fix |
+| Scripted playthrough | Missions done, 0 tries lost. Run before the same two fixes |
+| Clan smoke, separate processes, 60 +/- 20 ms each way, 2% lost | 60 players, 6 clans; five asking for one name in the same moment: one gets it; server killed: all 111 confirmed changes kept. Half of the answers within 152 ms, 95 of 100 within 366 ms |
+| World smoke, same line | 80 walkers on two servers, 40 crossed; a 500 m jump put back; one server killed: 40 of 40 returned, 17 m of walking lost (42 m in an earlier run). About 5.6 KB/s down to each with 80 in one crowd; longest round 32 ms, 168 MB for each server |
+| Visual check | Container pictures of the clan page, sideways and upright |
+| Android device, Windows PC, real networks | NOT RUN |
+
 ## Own keys, houses, animals, pickup, passengers, saddle shooting, first person (2026-12-24)
 
 1. Automated tests: `tools/run_tests_parallel.sh 4`, **892 tests, 1 failed**:

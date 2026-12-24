@@ -1,7 +1,7 @@
 extends Node
 ## A clan server by itself, no window and no player:
 ##   godot --headless res://scenes/clan_server/clan_server.tscn -- --port=24721 --folder=user://clans/server
-## or a packaged game started the same way (tools/clan_server.sh).
+## (tools/clan_server.sh)
 
 
 var _server: ClanServer
