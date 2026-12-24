@@ -10,6 +10,7 @@ const HOLD := "ride"           ## Player.hold_mode in the saddle: no gun, no car
 const UP_TIME := 1.45
 const DOWN_TIME := 1.05
 const REACH := 3.4
+const GUN_ARC := 1.9           ## how far round from straight ahead a rider can shoot, radians
 const HIPS := 0.90             ## the hips over the player's feet, standing
 
 var mount: RideMount
@@ -33,6 +34,16 @@ var on: bool:
 
 func riding() -> bool:
 	return state == "on"
+
+
+## A gun can be used from here: a horse, not the eagle.
+func armed() -> bool:
+	return riding() and is_instance_valid(mount) and mount.medium == "land" and _p.firearm.gun_first
+
+
+## Whether a rider can turn far enough to shoot along `dir`.
+func reaches(dir: Vector3) -> bool:
+	return absf(wrapf(atan2(dir.x, dir.z) - mount.yaw, -PI, PI)) <= GUN_ARC
 
 
 func get_on(m: RideMount) -> bool:
@@ -156,7 +167,9 @@ func step(delta: float) -> void:
 			if t >= 1.0:
 				_leave(out)
 				return
-	_p.facing = m.forward()
+	# with the gun up they face what they aim at, and friends are told so
+	var along := _p.firearm.aiming_along() if armed() else Vector3.ZERO
+	_p.facing = along if along != Vector3.ZERO else m.forward()
 	_p.last_safe_position = m.beside(side)
 	_p.animator.update_locomotion(0.0, true, 0.0)
 	_hud_t -= delta
@@ -177,6 +190,8 @@ func input(event: InputEvent) -> void:
 		get_off()
 	elif event.is_action_pressed(InputActions.ITEM):
 		_p.use_quick_item()
+	elif armed() and _p.firearm.saddle_input(event):
+		pass
 	else:
 		mount.ride_input(event)
 

@@ -33,6 +33,10 @@ static func give(model: CharacterModel) -> RiderPose:
 		r._foot_rest[s] = sk.get_bone_global_rest(r._b[s]).basis.orthonormalized()
 	r.active = false
 	sk.add_child(r)
+	# before the gun is put in the hands, so that it can take them off the reins
+	var gun := RojanKit.hold_of(model)
+	if gun:
+		sk.move_child(r, gun.get_index())
 	return r
 
 

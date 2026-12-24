@@ -798,6 +798,11 @@ var ride_hud: RideHud
 var ride_words := {}
 
 
+## The fire button still fires (on a horse); in a car it is the pedal.
+func _gun_shown() -> bool:
+	return ride_words.is_empty() or ride_words.has("reload")
+
+
 func set_ride(state: Dictionary) -> void:
 	var words: Dictionary = state.get("words", {})
 	if words == ride_words:
@@ -809,7 +814,7 @@ func set_ride(state: Dictionary) -> void:
 		set_word(b, words.get(_id_of(b), was))
 		b.queue_redraw()
 	# pedals and the handbrake are held; let go, they are off
-	var pedals := words.has("shoot")
+	var pedals := words.has("shoot") and not _gun_shown()
 	btn_shoot.mode = "hold" if armed or pedals else "tap"
 	btn_attack.mode = "hold" if pedals else "tap"
 	btn_jump.mode = "hold" if pedals or str(words.get("jump", "")) in ["FLY", "CLIMB"] else "tap"
@@ -958,7 +963,7 @@ func set_firearm(ammo: int, magazine: int, reload_frac: float) -> void:
 	btn_fire2.dimmed = ammo <= 0 and reload_frac <= 0.0
 	btn_fire2.queue_redraw()
 	btn_shoot.dimmed = ammo <= 0 and reload_frac <= 0.0
-	btn_shoot.badge = str(ammo) if armed and not ride_words.has("shoot") else ""
+	btn_shoot.badge = str(ammo) if armed and (_gun_shown() or not ride_words.has("shoot")) else ""
 	btn_shoot.queue_redraw()
 
 

@@ -91,7 +91,7 @@ func _still_state() -> Array:
 	if player == null or player.firearm == null:
 		return []
 	var g := player.firearm
-	return [g.scoped, g.can_shoot(), g.gun.reloading > 0.0, player.vehicle == null, player.stats.is_down(), _view.size, _hit > 0.0, _from.size()]
+	return [g.scoped, g.can_shoot(), g.out_of_reach(), g.gun.reloading > 0.0, player.vehicle == null, player.stats.is_down(), _view.size, _hit > 0.0, _from.size()]
 
 
 ## Pixels from the centre that a stray of `spread` degrees covers.
@@ -133,7 +133,7 @@ func _draw_view() -> void:
 	var unit := maxf(1.0, _view.size.y / 720.0)
 	var gun := player.firearm
 	if not gun.scoped and gun.can_shoot() and player.vehicle == null:
-		var ink := Color(INK, 0.35) if gun.gun.reloading > 0.0 else INK
+		var ink := Color(INK, 0.35) if gun.gun.reloading > 0.0 or gun.out_of_reach() else INK
 		for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 			_line(c + d * _gap, c + d * (_gap + 8.0 * unit), ink, 2.0 * unit)
 		_view.draw_circle(c, 1.5 * unit, ink)

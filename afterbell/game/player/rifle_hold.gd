@@ -11,6 +11,7 @@ extends SkeletonModifier3D
 ## its left is +X. The rifle mesh hangs from RojanKit's chest attachment.
 
 const TURN := 1.25                 ## furthest the chest and arms follow, radians
+const SADDLE_TURN := 1.75          ## on a horse, where the hips stay put
 const RAISE_RATE := 6.0
 const READY_DIR := Vector3(0.74, -0.46, 0.49)
 ## At a sprint: up across the chest, the muzzle over the left shoulder.
@@ -33,6 +34,7 @@ const TOSS_TAKES := 0.17
 const TOSS := [[0.17, Vector3(-0.06, -0.52, 0.12)], [0.34, Vector3(-0.3, 0.02, -0.12)], [0.46, Vector3(-0.27, 0.3, -0.24)],
 	[0.6, Vector3(-0.1, 0.42, 0.3)], [0.72, Vector3(0.1, 0.02, 0.48)], [0.82, Vector3(0.16, -0.22, 0.36)]]
 
+var turn := TURN
 var aim_dir := Vector3.FORWARD     ## world: where the barrel should point
 var raised := false                ## at the shoulder, else at the ready
 var reloading := 0.0               ## 0..1 through a reload, 0 = not
@@ -194,7 +196,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	var u := smoothstep(0.0, 1.0, up)
 	var want := (sk.global_basis.inverse() * aim_dir).normalized()
-	var yaw := clampf(atan2(want.x, want.z), -TURN, TURN)
+	var yaw := clampf(atan2(want.x, want.z), -turn, turn)
 	var pitch := clampf(asin(clampf(want.y, -1.0, 1.0)), -0.9, 0.9)
 	# the chest takes most of the turn and a little of the tilt
 	_turn(sk, _b["spine_02"], Basis(Vector3.UP, (yaw * 0.75 - 0.22) * u) * Basis(Vector3.RIGHT, -pitch * 0.35 * u - 0.05 * _kick))

@@ -147,7 +147,7 @@ func toggle_scope() -> void:
 
 
 func set_scoped(on: bool) -> void:
-	on = on and has_scope() and can_shoot()
+	on = on and has_scope() and can_shoot() and not player.saddle.on
 	if on == scoped:
 		return
 	scoped = on
@@ -174,8 +174,39 @@ func can_shoot() -> bool:
 func hands_free() -> bool:
 	return owned() and not player.stats.is_down() and player.vehicle == null \
 		and not player.mount_rider.riding() and not player.traversal.busy() \
-		and not player.titan.is_giant() and player.hold_mode == "" \
+		and not player.titan.is_giant() and (player.hold_mode == "" or player.saddle.armed()) \
 		and not player.combat.is_attacking() and not player.is_dodging()
+
+
+## The gun's keys while on a horse; the mount has the others.
+func saddle_input(event: InputEvent) -> bool:
+	if event.is_action_pressed(InputActions.RELOAD):
+		reload()
+	elif event.is_action_pressed(InputActions.SHOOT):
+		shoot()
+	elif event.is_action_pressed(InputActions.SWAP_GUN):
+		swap_next()
+	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION \
+			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		trigger_held = event.is_pressed()
+		if trigger_held:
+			shoot()
+	elif event is InputEventJoypadMotion and (event as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_RIGHT:
+		var pulled := (event as InputEventJoypadMotion).axis_value > 0.4
+		if pulled and not trigger_held:
+			shoot()
+		trigger_held = pulled
+	else:
+		return false
+	return true
+
+
+## The view points where a rider cannot turn the gun to.
+func out_of_reach() -> bool:
+	if not player.saddle.armed():
+		return false
+	var cam := player.get_viewport().get_camera_3d()
+	return cam != null and not player.saddle.reaches(-cam.global_basis.z)
 
 
 func reload() -> bool:
@@ -216,7 +247,7 @@ func stance() -> float:
 ## miss, no shot (empty, reloading, not allowed) or a round still flying
 ## (Rojan: see `landed`).
 func shoot() -> Dictionary:
-	if not can_shoot():
+	if not can_shoot() or out_of_reach():
 		return {}
 	var hold_still := stance()
 	var spread := gun.trigger(scoped) * hold_still
@@ -392,13 +423,16 @@ func _hold_rifle(delta: float) -> void:
 	var hold := RojanKit.hold_of(player.model)
 	if hold == null:
 		return
-	hold.held = not player.stats.is_down() and player.animator.hands_free() and player.hold_mode == "" \
+	# in the saddle it comes off the back only to be used
+	var riding := player.saddle.armed() and (_shown > 0.0 or gun.reloading > 0.0)
+	hold.turn = RifleHold.SADDLE_TURN if riding else RifleHold.TURN
+	hold.held = not player.stats.is_down() and player.animator.hands_free() and (player.hold_mode == "" or riding) \
 			and not player.mount_rider.riding() and not player.traversal.busy() and player.vehicle == null
-	hold.raised = (_shown > 0.0 and not (player.is_sprinting() and player.velocity.length() > 5.5)) or scoped or player.prone
+	hold.raised = (_shown > 0.0 and (riding or not (player.is_sprinting() and player.velocity.length() > 5.5))) or scoped or player.prone
 	hold.reloading = clampf(1.0 - gun.reloading / float(gun.def().reload), 0.01, 1.0) if gun.reloading > 0.0 else 0.0
 	var cam := player.get_viewport().get_camera_3d()
 	hold.aim_dir = -cam.global_basis.z if cam and gun_first else player.facing
-	if gun_first and hold.raised and cam and hold.held:
+	if gun_first and hold.raised and cam and hold.held and not riding:
 		var flat := Vector3(hold.aim_dir.x, 0.0, hold.aim_dir.z).normalized()
 		if Vector2(player.velocity.x, player.velocity.z).length() < 0.6 and flat != Vector3.ZERO:
 			player.facing = player.facing.slerp(flat, clampf(delta * 10.0, 0.0, 1.0)).normalized()

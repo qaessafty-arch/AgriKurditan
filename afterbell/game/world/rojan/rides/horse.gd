@@ -356,7 +356,7 @@ func hud_state() -> Dictionary:
 	elif speed < -0.2:
 		d.mode = "Backing"
 	d.tired = stamina < 15.0
-	d.words = {"jump": "LEAP", "dodge": "GAIT", "sprint": "GALLOP"}
+	d.words = {"jump": "LEAP", "dodge": "GAIT", "sprint": "GALLOP", "shoot": "SHOOT", "swap": "NEXT GUN", "reload": "RELOAD"}
 	d.chips = [["Walk", cap == 1], ["Trot", cap == 2], ["Canter", cap == 3], ["Gallop", speed > CANTER + 1.0]]
 	return d
 

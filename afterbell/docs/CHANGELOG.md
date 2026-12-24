@@ -5,6 +5,10 @@ are not merged yet.
 
 ## 0.15.0 (2026-12-21, not published)
 
+- **Shooting from the saddle**. On a horse the gun can be fired, reloaded and
+  changed at any pace; it is unsteadier the faster you go. A rider reaches
+  ahead and to both sides, not behind (the crosshair fades). No scope and no
+  gun on the eagle. Friends see it, and the host checks the shots as before.
 - **Riding along (co-op)**. A friend of your side whose vehicle stands or
   rolls slowly offers "Ride along": one place in front and two behind. The
   host gives the seats and takes a passenger's position from the vehicle.

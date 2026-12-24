@@ -92,6 +92,20 @@ func test_get_out_stands_clear_of_the_ride_plate() -> void:
 	Events.interaction_prompt_changed.emit("")
 
 
+func test_a_rider_keeps_the_gun_s_buttons() -> void:
+	Settings.set_value("ui/touch_controls", "on", false)
+	Events.ride_changed.emit({"speed": 10.0, "health": 1.0, "words": {"jump": "LEAP", "shoot": "SHOOT", "swap": "NEXT GUN", "reload": "RELOAD"}})
+	assert_true(_hud.btn_shoot.visible and _hud.btn_swap.visible and _hud.btn_reload.visible, "fire, next gun, reload")
+	assert_eq(_hud.btn_shoot.icon_name, "fire")
+	assert_false(_hud.btn_attack.visible, "nothing that does nothing there")
+	_hud.set_firearm(3, 5, 0.0)
+	assert_eq(_hud.btn_shoot.badge, "3")
+	assert_eq(_hud.btn_jump.mode, "tap", "a leap, not a pedal")
+	Events.ride_changed.emit({"speed": 10.0, "health": 1.0, "words": {"shoot": "GAS", "attack": "BRAKE"}})
+	assert_eq(_hud.btn_shoot.badge, "", "a pedal has no rounds")
+	Events.ride_changed.emit({})
+
+
 func test_in_the_map_shakes_arrive_and_the_button_reloads() -> void:
 	var rj := (load(Rojan.SCENE_PATH) as PackedScene).instantiate() as Rojan
 	add_child(rj)

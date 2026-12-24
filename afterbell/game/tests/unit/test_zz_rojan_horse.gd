@@ -180,3 +180,58 @@ func test_kept_horses_stand_clear_of_their_villages() -> void:
 		assert_true(ResourceLoader.exists("%s/T_Horse_%s.webp" % [RojanHorse.DIR, RojanHorse.coat_of(id)]), "and its picture")
 	assert_eq(RojanRides.parse({"horse_grey": [1, 2, 3, 0.5, 0.8]}).size(), 1, "the save keeps them")
 	assert_eq(RojanRides.parse({"horse_pink": [1, 2, 3, 0.5, 0.8]}), null)
+
+
+func _gun_in_hand() -> CameraRig:
+	p.queue_free()
+	await frames(2)
+	p = Player.new()
+	p.outfit = "peshmerga"
+	add_child(p)
+	p.global_position = Vector3(1.5, 0.1, 0.2)
+	p.firearm.granted = true
+	p.firearm.gun_first = true
+	p.firearm.equip("rifle")
+	var rig := CameraRig.new()
+	add_child(rig)
+	rig.target = p
+	rig.camera.make_current()
+	await physics_frames(12)
+	return rig
+
+
+func test_a_rider_shoots_ahead_and_aside_but_not_behind() -> void:
+	var rig: CameraRig = await _gun_in_hand()
+	await _mount()
+	var f := p.firearm
+	var hold := RojanKit.hold_of(p.model)
+	assert_true(hold != null and not hold.held, "the reins are in the hands")
+	assert_true(f.can_shoot(), "a gun can be taken out")
+	f.set_scoped(true)
+	assert_false(f.scoped, "no scope from the saddle")
+	var rounds := 0
+	for side: float in [1.3, -1.3, -1.6, 1.8]:
+		rig.yaw = h.yaw + PI + side        # the camera looks along -Z of its yaw
+		await physics_frames(3)
+		rounds = f.gun.ammo
+		f.gun.cooldown = 0.0
+		f.shoot()
+		assert_eq(f.gun.ammo, rounds - 1, "fired to the side")
+		await physics_frames(30)
+		assert_true(hold.held and hold.raised, "the gun is at the shoulder")
+		assert_true(p.saddle.riding(), "still riding")
+		assert_true(absf(wrapf(atan2(p.facing.x, p.facing.z) - h.yaw, -PI, PI)) > 1.0, "friends are told where they aim")
+		var barrel := (hold.muzzle() - hold._rifle.global_transform * hold._centre).normalized()
+		var aim := -rig.camera.global_basis.z
+		assert_true(rad_to_deg(Vector3(barrel.x, 0, barrel.z).angle_to(Vector3(aim.x, 0, aim.z))) < 25.0, "and the barrel points there")
+	rig.yaw = h.yaw
+	await physics_frames(3)
+	rounds = f.gun.ammo
+	f.gun.cooldown = 0.0
+	f.shoot()
+	assert_true(f.out_of_reach() and f.gun.ammo == rounds, "not behind them")
+	f._shown = 0.0
+	f.gun.ammo = f.gun.magazine()
+	await physics_frames(20)
+	assert_false(hold.held, "and the hands go back to the reins")
+	rig.queue_free()
