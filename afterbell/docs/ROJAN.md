@@ -27,7 +27,7 @@ Answers given in the session:
 | Six regions, one fully detailed first | One map holding highlands, a village site, a river valley, a frontier pass and a stronghold site | The owner asked for one huge map rather than separate regions |
 | A realistic look | Photo-scanned ground, rocks, grass and bushes (Poly Haven, CC0) | The player model is still the old stylised hero: a gap (below) |
 | Firearms, vehicles, factions | A scoped bolt-action rifle for the player; militia riflemen and snipers; Peshmerga allies; the car at the base | Stage 2 (below). Soldiers wear a retinted placeholder body: no realistic CC0 soldier exists on GitHub |
-| Wildlife | Deer herds, hares, wolf packs and eagles; hunting, blood trails, the Hunting Lodge | Stage 3 (below). The deer and hare are low-poly CC0 placeholders; no realistic CC0 animals exist on GitHub |
+| Wildlife | Deer herds, hares, wolf packs and eagles; hunting, blood trails, the Hunting Lodge | Stage 3 (below). The deer are this project's own models; the hare is a low-poly CC0 placeholder. Sheep and goats graze beside five hamlets (`rojan_flocks.gd`; not game, not saved, not sent in co-op) |
 | Co-op | the existing co-op works in the story mode | Stage 4: co-op on this map, Peshmerga and Varn sides, PvP and PvE (two processes tested, not on devices) |
 | "Real places and communities are not used in conflict storylines" | The owner asked for **Peshmerga** territory by name | The owner's own choice. To stay within the spirit of the rule: the enemy is fictional, no real place or real event is depicted, and the Peshmerga are shown as defenders, not in atrocities. Since Stage 4 a co-op player may take the fictional Varn side against Peshmerga players and bots: a two-sides match with no story and no harm to civilians. The owner should confirm this, and the Varn side in PvP, before anything story-led is written |
 
@@ -472,7 +472,7 @@ every step. All three are fiction; their texts await review.
 |---|---|---|
 | Animal code | A new `RojanAnimal`, not the story's `Creature` | `Creature` falls under gravity onto physics ground, which exists only round the player on this map, and carries the story's bonds, mounts and auras. `RojanAnimal` stands on the analytic terrain like the soldiers |
 | Managers | `RojanWildlife` is a node in the Rojan scene, not an autoload | the standing rule against duplicate managers |
-| Animal models | Čestmír Dammer's deer and rabbit (OpenGameArt, CC0), via the CC0 collection `oosawak/cc0-monsters` on GitHub; the story's Quaternius wolf and eagle | no realistic CC0 animals were found on GitHub; these are the most natural-looking CC0 animals with walk, run, eat and death clips. Marked as placeholders |
+| Animal models (the deer replaced 2026-12-24 by `assets/rojan/herd`) | Čestmír Dammer's deer and rabbit (OpenGameArt, CC0), via the CC0 collection `oosawak/cc0-monsters` on GitHub; the story's Quaternius wolf and eagle | no realistic CC0 animals were found on GitHub; these are the most natural-looking CC0 animals with walk, run, eat and death clips. Marked as placeholders |
 | Sheep | Rejected | the model has stray geometry |
 | Colours | The deer texture darkened, the stag's flat colours set to brown, the wolf warmed | under the map's strong sun the raw colours read pink and blue-grey |
 | Hunting tally | Held by `RojanWildlife` for the session | the story save is not touched; saving the hunt waits for a Rojan save of its own |

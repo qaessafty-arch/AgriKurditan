@@ -82,6 +82,7 @@ var _phase := ""
 var _shot_camera: Camera3D       # screenshots: the streamers follow it
 var forces: RojanForces
 var wildlife: RojanWildlife
+var flocks: RojanFlocks
 var settlements: RojanSettlements
 var river: RojanRiver
 var minimap: RojanMinimap
@@ -116,7 +117,7 @@ func _ready() -> void:
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
 	RojanPreload.start(FieldClothes.files() + GunModels.files() + RojanSettlements.PRELOAD + RojanBystander.files() + RojanScatter.all_paths()
-		+ RojanAnimal.model_paths() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
+		+ RojanAnimal.model_paths() + HerdBody.files() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
 	terrain = RojanTerrain.new()
@@ -201,6 +202,14 @@ func _ready() -> void:
 	wildlife.name = "Wildlife"
 	add_child(wildlife)
 	await wildlife.build(terrain)
+	flocks = RojanFlocks.new()
+	flocks.name = "Flocks"
+	add_child(flocks)
+	var sown := PackedVector2Array()
+	for n: Node in settlements.find_children("Fields*", "", true, false):
+		for field: Array in n.get_meta("fields", []):
+			sown.append(field[0])
+	await flocks.build(terrain, sown)
 	await _step("wildlife")
 
 	player = Player.new()
@@ -425,6 +434,7 @@ func _process(delta: float) -> void:
 	ambience.listener = mover
 	forces.focus = chunks.focus
 	wildlife.focus = chunks.focus
+	flocks.focus = chunks.focus
 	var p := Vector2(mover.global_position.x, mover.global_position.z)
 	var fwd := -mover.global_transform.basis.z
 	minimap.update_player(p, Vector2(fwd.x, fwd.z))

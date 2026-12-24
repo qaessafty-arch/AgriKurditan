@@ -134,6 +134,14 @@ nets, not a named regional pattern: NOT REVIEWED.
 `docs/quality/art/houses_before_after.jpg`, `room.jpg`. Rooms use plain things
 in the rugs' own colours and no region's pattern: NOT REVIEWED.
 
+**Fourth batch: built 2026-12-24.** Red deer, and flocks of sheep and goats at five
+hamlets (`herd_body.gd`, `rojan_flocks.gd`, `tools/assets/build_herd.py`). They
+use the horse's step, so hooves stand still on the ground. 8,500 to 9,752
+triangles, one draw each. Picture: `docs/quality/art/animals.jpg`. Phone, medium,
+beside the heaviest flock: 224 draws and 491,772 triangles (container count at
+640x360, not a phone). The hare and wolf are unchanged. Which breeds are kept in
+which region is NOT REVIEWED.
+
 **First batch, as planned:** one Peshmerga fighter. Baked folds, seams and pockets on
 jacket, trousers and sash; skin with pores and a little shine; living eyes. Same
 skeleton, same triangle limit. Before and after: close, full, in a fight, night.

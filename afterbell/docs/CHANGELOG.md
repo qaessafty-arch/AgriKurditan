@@ -5,6 +5,10 @@ are not merged yet.
 
 ## 0.15.0 (2026-12-21, not published)
 
+- **Animals**. New red deer, and sheep and goats grazing beside five hamlets.
+  They walk with their hooves still on the ground, graze, look up, lie down,
+  step aside for you and run from a shot. The flocks cannot be hunted and are
+  neither saved nor sent in co-op.
 - **Graphics from the device**. On the first run (no saved graphics
   setting) the game picks its preset from the device: low, medium or high
   on Android by GPU family and memory (a Samsung S25 Ultra class phone gets

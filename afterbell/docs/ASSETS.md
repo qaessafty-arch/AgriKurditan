@@ -76,6 +76,7 @@ Haven's file list, both addresses in `SOURCE.txt`).
 | Leaf spray (texture) | this project, drawn by `tools/assets/build_leaves.py` | none: own work | leaves of every Rojan tree (`game/assets/rojan/leaves`) |
 | Relief (texture, 1024, 2 MB) | this project, baked from its own terrain by `tools/assets/dump_heights.gd` and `build_relief.py` | none: own work | slopes, mountain shadow and open sky on Rojan's ground and trees (`game/assets/rojan/relief`) |
 | Wall wear (texture) | this project, drawn by `tools/assets/build_wall_wear.py` | none: own work | bare patches, cracks and rain streaks on Rojan's houses (`game/assets/rojan/textures/wall_wear`) |
+| Red deer (stag, doe), goat, sheep (models) | this project, made by `tools/assets/build_herd.py` | none: own work | the deer to hunt and the hamlets' flocks (`game/assets/rojan/herd`) |
 | Dry Ground Rocks (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-2 | ground: stony slopes |
 | Cliff Side (texture) | Dario Barresi, James Ray Cock, Jenelle van Heerden | polyhaven-textures-stone | ground: cliffs |
 | Snow 02 (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-5 | ground: snow on the peaks |
@@ -137,7 +138,8 @@ OpenGameArt page; the doe's and rabbit's own archives carry a
 has none, so its CC0 rests on the catalogue alone. OpenGameArt itself
 cannot be reached from the build machine, so the pages were not opened.
 Each folder's `SOURCE.txt` has the SHA-256 of every file. These are
-low-poly game models, kept as placeholders. The sheep from the same
+low-poly game models, kept as placeholders; since 2026-12-24 only the hare is
+used (the deer are now this project's own, the old files kept). The sheep from the same
 repository was rejected (stray geometry).
 
 Stage 5a (`game/assets/rojan/{textures,structures,props}`), fetched

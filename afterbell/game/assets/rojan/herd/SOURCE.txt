@@ -1,0 +1,6 @@
+Red deer (stag, doe), goat and sheep: shaped, painted and rigged by this
+project's own script, tools/assets/build_herd.py (with herd_body.py and
+herd_dress.py). No scan, photograph or outside model was used.
+Own work, released as CC0 1.0. No outside source.
+The bones carry the names of this project's horse, so one step moves them all.
+Files: doe.glb stag.glb goat.glb sheep.glb and T_*.webp (colour, normal, ORM).

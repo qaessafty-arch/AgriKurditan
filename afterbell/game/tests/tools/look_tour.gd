@@ -7,7 +7,7 @@ extends Node
 const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk", "night", "rain", "soldiers", "hero",
 	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle", "ploughed", "greens", "wheat",
 	"title_a", "title_b", "title_c",
-	"house", "house_back", "house_night", "hamlet", "square_night"]
+	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer"]
 
 
 func _ready() -> void:
@@ -111,6 +111,25 @@ func _view(rj: Rojan, v: String) -> void:
 			var c: Vector2 = near[0][0]
 			cam.global_position = rj.terrain.ground(c + Vector2(20, 14)) + Vector3.UP * 3.0
 			cam.look_at(rj.terrain.ground(c) + Vector3.UP * 0.3)
+			rj.chunks.build_all_now(cam.global_position)
+		"flock", "flock_near":
+			var fl: Dictionary = rj.flocks.flocks[0]
+			var c2 := rj.terrain.ground(fl.at)
+			var off := Vector3(5, 0, 5) if v == "flock_near" else Vector3(10, 0, 12)
+			cam.global_position = rj.terrain.ground(Vector2(c2.x + off.x, c2.z + off.z)) + Vector3.UP * 1.7
+			cam.look_at(c2 + Vector3.UP * 0.4)
+			rj.flocks.focus = cam
+			rj.chunks.build_all_now(cam.global_position)
+		"deer":
+			var st: RojanAnimal = rj.wildlife.animals.filter(func(x: RojanAnimal) -> bool: return x.species == "stag")[0]
+			cam.global_position = rj.terrain.ground(Vector2(st.global_position.x + 3, st.global_position.z + 4.5)) + Vector3.UP * 1.6
+			cam.look_at(st.global_position + Vector3.UP * 0.9)
+			for an: RojanAnimal in rj.wildlife.animals:
+				an.visible = an.global_position.distance_to(cam.global_position) < 200.0
+				an.process_mode = Node.PROCESS_MODE_INHERIT if an.visible else Node.PROCESS_MODE_DISABLED
+				an.def = an.def.duplicate()
+				an.def.sight = 0.0
+			rj.wildlife.focus = cam
 			rj.chunks.build_all_now(cam.global_position)
 		"ploughed", "greens", "wheat":
 			for n: Node in rj.settlements.find_children("Fields", "", true, false):
