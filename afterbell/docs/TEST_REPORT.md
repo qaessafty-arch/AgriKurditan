@@ -12,7 +12,7 @@ nothing was played by a person.
 | Automated tests | 933 run, 0 failed |
 | Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures. `net/` was not changed |
 | Scripted playthrough | Missions done, all routes reached |
-| Scripted driving, all seven roads | The main road was done with one stop, at the stronghold's own wall. One stop on the road to the High Pass, at (274, -911), in an earlier run with a damaged car; not driven again after. The last change (the ford by the Lodge Hamlet) was checked by test, not by driving |
+| Scripted driving, all seven roads, flat out | Every road driven; the main road, the High Pass road and the Lodge Hamlet road again on the final code. Three stops, none from the road itself: a tree 9 m off a bend, a car wrecked by its own knocks, the stronghold's wall |
 | Visual check | Container pictures only: base, village, pasture, road, river, lodge, fort, mill, night |
 | Android device, Windows PC | NOT RUN |
 
