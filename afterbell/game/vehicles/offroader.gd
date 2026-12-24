@@ -477,6 +477,19 @@ func wheel_plane() -> Transform3D:
 	return Transform3D(face, hub.origin)
 
 
-## Its own size, for stepping out.
+## Where people sit, in its own frame: the driver, then who rides along
+## (SeatTable). The bed's two sit on the wheel boxes, facing each other.
+const PLACES := {
+	"offroader": [[Vector3(-0.41, 0.235, -0.14), 0.0], [Vector3(0.41, 0.235, -0.14), 0.0], [Vector3(-0.41, 0.235, 0.72), 0.0], [Vector3(0.41, 0.235, 0.72), 0.0]],
+	"pickup": [[Vector3(-0.41, 0.235, -0.26), 0.0], [Vector3(0.41, 0.235, -0.26), 0.0], [Vector3(-0.27, 0.40, 1.68), -PI / 2], [Vector3(0.27, 0.40, 1.30), PI / 2]],
+}
+
+
+## Place `n` in the world, 0 the driver's.
+func place(n: int) -> Transform3D:
+	var p: Array = PLACES[kind][clampi(n, 0, 3)]
+	return global_transform * Transform3D(Basis(Vector3.UP, p[1]), (p[0] as Vector3) + Vector3.DOWN * RIDE)
+
+
 func seat_transform() -> Transform3D:
-	return global_transform * Transform3D(Basis.IDENTITY, Vector3(-0.41, 0.235 - RIDE, -0.14))
+	return place(0)

@@ -36,6 +36,9 @@ var steps := 0                # footfalls worked out here (tests)
 ## Their bonded mount, drawn here as a puppet from what their device sends.
 var mount: Creature
 var ride_phase := ""
+var carrier: Offroader           ## the vehicle they ride along in (RojanSeats)
+var carried_at := 0
+var _sat := false
 var ride := RemoteRide.new(self)   ## Rojan: their horse, eagle or vehicle
 
 
@@ -203,8 +206,28 @@ func _refresh_label() -> void:
 	label.modulate = Color(0.75, 0.92, 1.0) if health > 0.0 else Color(0.6, 0.6, 0.6)
 
 
+## In somebody's vehicle: set on their place in it.
+func _carried() -> bool:
+	var on := carrier != null and is_instance_valid(carrier) and carrier.is_inside_tree()
+	if on != _sat:
+		_sat = on
+		animator.set_mode("ride" if on else "ground")
+		model.rotation = Vector3.ZERO
+	if not on:
+		return false
+	var at := carrier.place(carried_at)
+	global_position = at.origin
+	rotation = Vector3.ZERO
+	model.rotation = (at.basis.orthonormalized() * Basis(Vector3.UP, PI)).get_euler()
+	animator.update_locomotion(0.0, true, 0.0)
+	_last = global_position
+	return true
+
+
 func _process(delta: float) -> void:
 	if not _placed:
+		return
+	if _carried():
 		return
 	if ride.step(delta):
 		_last = global_position

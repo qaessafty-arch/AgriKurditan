@@ -204,7 +204,8 @@ func _process(delta: float) -> void:
 		size = maxf(size, 1.9 if (target as Player).mount_rider.phase in ["takeoff", "air", "landing"] else 1.55)
 	if target is Player and (target as Player).saddle.on:
 		size = maxf(size, (target as Player).saddle.camera_size())
-	if target is Player and (target as Player).vehicle is Offroader:
+	var in_car := target is Player and ((target as Player).vehicle is Offroader or (target as Player).seat.carried)
+	if in_car:
 		size = maxf(size, 1.75)
 	_combat_check -= delta
 	if _combat_check <= 0.0:
@@ -216,7 +217,7 @@ func _process(delta: float) -> void:
 	var scoped := clampf((_scope_blend - 1.0) / 0.5, 0.0, 1.0)
 	_distance = lerpf(_distance, lerpf(float(_frame["distance"]) * size * lerpf(1.0, COMBAT_DISTANCE, cs), SCOPE_DISTANCE, scoped), maxf(k, scoped))
 	var lowered := 0.42 if target is Player and (target as Player).prone else 1.0
-	_height = lerpf(_height, float(_frame["height"]) * lowered * (1.0 + (size - 1.0) * (0.1 if target is Player and ((target as Player).saddle.on or (target as Player).vehicle is Offroader) else 1.6)), k)
+	_height = lerpf(_height, float(_frame["height"]) * lowered * (1.0 + (size - 1.0) * (0.1 if target is Player and ((target as Player).saddle.on or in_car) else 1.6)), k)
 	_fov = lerpf(_fov, float(_frame["fov"]) + COMBAT_FOV * cs, k)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 30.0)
 	_trauma = maxf(0.0, _trauma - delta * 2.2)

@@ -21,6 +21,7 @@ extends NetWorld
 ##   whoever has just arrived.
 ## - The horse, the giant eagle and the off-roader at the base are each
 ##   player's own too; the others see one while it is ridden (RemoteRide).
+## - A friend's vehicle takes passengers; the host gives the seats (RojanSeats).
 ## - Animals are each player's own, as gathering is in story co-op: they
 ##   are not sent over the network.
 
@@ -35,6 +36,7 @@ var grenades_drawn := 0
 var grenades_taken := 0        # friends' grenades the host let through (tests)
 var _low_t := 0.0
 var _low_said := 0
+var seats: RojanSeats
 
 
 func setup(p_rojan: Node) -> NetWorld:
@@ -47,6 +49,8 @@ func setup(p_rojan: Node) -> NetWorld:
 
 func _ready() -> void:
 	super._ready()
+	seats = RojanSeats.new().setup(self)
+	add_child(seats)
 	var mine: RojanGrenades = rojan.get(&"grenades")
 	if mine:
 		mine.thrown.connect(func(from: Vector3, vel: Vector3) -> void:
@@ -196,6 +200,18 @@ func apply_grenade(peer: int, from: Vector3, vel: Vector3) -> bool:
 	grenades_taken += 1
 	Net.send_grenade(-peer, from, vel, peer)
 	return true
+
+
+func seat_of(peer: int) -> Vector3:
+	return seats.place_of(peer)
+
+
+func apply_seat(peer: int, driver: int) -> void:
+	seats.ask(peer, driver)
+
+
+func on_seats(packed: PackedInt32Array) -> void:
+	seats.on_seats(packed)
 
 
 # --- players and their sides --------------------------------------------

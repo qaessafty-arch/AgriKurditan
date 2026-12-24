@@ -416,6 +416,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if seat.on:
 		if event.is_action_pressed(InputActions.INTERACT) and seat.prompt != "":
 			seat.used.emit()
+			if seat.carried:
+				seat.leave()
 		return
 	if saddle.on:
 		saddle.input(event)

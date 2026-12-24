@@ -260,6 +260,23 @@ class Driver extends Node:
 			return
 		var m := rj.mission
 		_check(m.playing() and not m.mirror(), "the host keeps the missions")
+		_check(await _wait(func() -> bool: return rj.net.remotes.size() == 1, 120.0), "the friend appears")
+		if rj.net.remotes.is_empty():
+			return
+		var rp: RemotePlayer = rj.net.remotes.values()[0]
+		# we take the wheel; the client asks for a seat, once from too far off
+		rj.player.teleport_to(rj.car.global_transform * Vector3(-1.6, 0.2, -0.1))
+		await get_tree().create_timer(0.5).timeout
+		_check(rj.player.enter_vehicle(rj.car), "the host takes its off-roader")
+		_check(await _wait(func() -> bool: return rj.net.seats.seated(rp.peer_id), 40.0), "the client is given a seat in it")
+		await get_tree().create_timer(1.0).timeout
+		rj.player.move_override = Vector2(0, -1)
+		await get_tree().create_timer(2.0).timeout
+		rj.player.move_override = Vector2.INF
+		var place := rj.net.seats.place_of(rp.peer_id)
+		_check(rp.global_position.distance_to(place) < 0.5 and (Net.peers[rp.peer_id].pos as Vector3).distance_to(place) < 3.0, "and is carried along in it")
+		_check(await _wait(func() -> bool: return not rj.net.seats.seated(rp.peer_id), 30.0), "and gets out again")
+		_check(rj.player.exit_vehicle(true), "the host gets out")
 		_check(await _wait(func() -> bool: return m.quests.is_active(QuestsRojan.ROAD), 150.0), "the friend took the mission on, standing by the elder")
 		_check(await _wait(func() -> bool: return m.attacking(), 60.0), "the friend spoke with the commander")
 		for s in rj.forces.soldiers.duplicate():
@@ -282,6 +299,29 @@ class Driver extends Node:
 			return
 		var m := rj.mission
 		_check(m.mirror() and m.playing(), "this side follows the host's missions")
+		_check(await _wait(func() -> bool: return rj.net.remotes.size() == 1, 60.0), "the host's character appears")
+		var host: RemotePlayer = rj.net.remotes.get(1)
+		var pl := rj.player
+		# ride along with the host
+		_check(await _wait(func() -> bool: return host.ride.kind == "offroader", 30.0), "the host drives")
+		if not host.ride.on():
+			return
+		var theirs := rj.net.seats.vehicle_of(1)
+		pl.teleport_to(rj.terrain.ground(Vector2(theirs.global_position.x + 60.0, theirs.global_position.z)) + Vector3.UP * 0.3)
+		await get_tree().create_timer(1.0).timeout
+		Net.request_seat(1)
+		await get_tree().create_timer(1.5).timeout
+		_check(not pl.seat.on, "asked from 60 m off, no seat is given")
+		pl.teleport_to(theirs.global_transform * Vector3(1.7, 0.1, -0.1))
+		await get_tree().create_timer(1.0).timeout
+		Net.request_seat(1)
+		_check(await _wait(func() -> bool: return pl.seat.carried, 20.0), "beside it, we are given one")
+		var was := pl.global_position
+		await get_tree().create_timer(4.5).timeout
+		_check(pl.global_position.distance_to(was) > 1.5, "the host's driving carries us (%.1f m)" % pl.global_position.distance_to(was))
+		pl.seat.leave()
+		await get_tree().create_timer(1.5).timeout
+		_check(not pl.seat.on, "and we get out")
 		await get_tree().create_timer(3.0).timeout
 		# asked for from the base, a kilometre off: refused
 		m.ask("start", QuestsRojan.ROAD)

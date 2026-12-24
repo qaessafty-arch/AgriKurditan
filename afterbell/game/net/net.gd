@@ -23,7 +23,7 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 8                 # bump when any message changes
+const PROTOCOL := 9                 # bump when any message changes
 const COOP_SAVE := "user://afterbell_coop.json"
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
 const HIT_RANGE := 14.0             # how far a client may be from what it hits
@@ -531,6 +531,10 @@ func _state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, h
 		if warp_count != int(p.get("warps", 0)):
 			p.warps = warp_count
 			move_guard.warp(id, Time.get_ticks_msec() / 1000.0)
+		var sat: Variant = world.call(&"seat_of", id) if world and world.has_method(&"seat_of") else Vector3.INF
+		if sat != Vector3.INF:
+			move_guard.place(id, sat, Time.get_ticks_msec() / 1000.0, region)
+			pos = sat          # a passenger is where the vehicle is
 		pos = move_guard.accept(id, pos, Time.get_ticks_msec() / 1000.0, str(p.get("ride_phase", "")) != "", region)
 		if pos == Vector3.INF:
 			return
@@ -1055,6 +1059,52 @@ static func grenade_allowed(p: Dictionary, now: float) -> bool:
 
 
 # --------------------------------------------------------------------------
+# riding along in a friend's vehicle on Rojan (the host gives the seats)
+
+const SEAT_ASKS_PER_SECOND := 4
+
+
+## Host: who sits where, to everyone (SeatTable.pack).
+func send_seats(packed: PackedInt32Array) -> void:
+	_seats.rpc(packed)
+
+
+@rpc("authority", "reliable")
+func _seats(packed: PackedInt32Array) -> void:
+	if world and world.has_method(&"on_seats"):
+		world.call(&"on_seats", packed)
+
+
+## Client: a seat beside `driver`, please; 0 to get out.
+func request_seat(driver: int) -> void:
+	_request_seat.rpc_id(1, driver)
+
+
+@rpc("any_peer", "reliable")
+func _request_seat(driver: int) -> void:
+	if not is_host() or world == null or not world.has_method(&"apply_seat"):
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if not peers.has(id) or not (driver == 0 or driver == 1 or peers.has(driver)):
+		return
+	if not _asked_slowly(peers[id], "seat_asks", SEAT_ASKS_PER_SECOND):
+		return
+	world.call(&"apply_seat", id, driver)
+
+
+## No more than `most` asks of a kind in a second.
+static func _asked_slowly(p: Dictionary, key: String, most: int) -> bool:
+	var now := Time.get_ticks_msec()
+	var asks: Array = p.get_or_add(key, [])
+	while not asks.is_empty() and now - int(asks[0]) > 1000:
+		asks.pop_front()
+	if asks.size() >= most:
+		return false
+	asks.append(now)
+	return true
+
+
+# --------------------------------------------------------------------------
 # Rojan's missions (the host keeps them)
 
 const MISSION_ASKS := ["start", "talk", "take"]
@@ -1084,12 +1134,6 @@ func _request_mission(kind: String, what: String) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not peers.has(id) or not MISSION_ASKS.has(kind) or what.length() > 40:
 		return
-	var p: Dictionary = peers[id]
-	var now := Time.get_ticks_msec()
-	var asks: Array = p.get_or_add("mission_asks", [])
-	while not asks.is_empty() and now - int(asks[0]) > 1000:
-		asks.pop_front()
-	if asks.size() >= MISSION_ASKS_PER_SECOND:
+	if not _asked_slowly(peers[id], "mission_asks", MISSION_ASKS_PER_SECOND):
 		return
-	asks.append(now)
 	world.call(&"apply_mission", id, kind, what)

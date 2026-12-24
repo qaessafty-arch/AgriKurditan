@@ -339,11 +339,12 @@ func seat_transform() -> Transform3D:
 	return global_transform * Transform3D(Basis.IDENTITY, SEAT)
 
 
-## A clear spot beside the door to step out to, or INF if blocked.
-func exit_point() -> Vector3:
+## A clear spot beside the door to step out to, or INF if blocked. `first`:
+## the side tried first, -1 the driver's.
+func exit_point(first := -1.0) -> Vector3:
 	var size: Vector3 = def().body
 	var space := get_world_3d().direct_space_state
-	for side: float in [-1.0, 1.0]:
+	for side: float in [first, -first]:
 		var p := global_transform * Vector3(side * (size.x * 0.5 + 0.8), 0.9, -0.2)
 		var q := PhysicsShapeQueryParameters3D.new()
 		var s := CapsuleShape3D.new()

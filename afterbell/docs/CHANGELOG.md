@@ -5,6 +5,11 @@ are not merged yet.
 
 ## 0.15.0 (2026-12-21, not published)
 
+- **Riding along (co-op)**. A friend of your side whose vehicle stands or
+  rolls slowly offers "Ride along": one place in front and two behind. The
+  host gives the seats and takes a passenger's position from the vehicle.
+  When the driver gets out, everybody does. Co-op protocol 9: both players
+  need this version.
 - **Pickup**. A second vehicle stands at the roadside by the Pasture Hamlet: a
   cab for two and an open bed. It drives, saves and shows in co-op as the
   off-roader does. Both vehicles gather dust in runs and drops, not evenly.
