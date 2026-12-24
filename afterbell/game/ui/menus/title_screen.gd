@@ -33,7 +33,7 @@ var _card: PanelContainer
 var _root: Control
 var _side: PanelContainer
 var _column: VBoxContainer
-var _wordmark: Label
+var _wordmark: TextureRect
 var _menu: GridContainer
 var _settings: SettingsPanel
 var _credits: PanelContainer
@@ -87,8 +87,14 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 10)
 	_side.add_child(column)
 	_column = column
-	var wordmark := UITheme.label("null-mythology", UITheme.FONT_TITLE * 2, UITheme.TEXT)
-	wordmark.add_theme_font_override("font", _tracked_font(2))
+	# the game's logo (owner's picture, ui/brand/logo.png)
+	var wordmark := TextureRect.new()
+	wordmark.texture = load("res://ui/brand/logo.png")
+	wordmark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	wordmark.custom_minimum_size = Vector2(300, 200)
+	wordmark.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	wordmark.tooltip_text = "NULL-METHOLOGY"
 	column.add_child(wordmark)
 	_wordmark = wordmark
 	column.add_child(_spacer(8))
@@ -195,9 +201,6 @@ func _fit_panels() -> void:
 		_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
 		_card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	if _wordmark:
-		# the name is long: a little smaller on a narrow phone, so it fits
-		_wordmark.add_theme_font_size_override("font_size", int(UITheme.FONT_TITLE * 1.7))
 	for p: Control in [_settings, _credits, _clans]:
 		p.offset_left = m
 		p.offset_right = -m
