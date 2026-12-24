@@ -6,7 +6,8 @@ extends Node
 
 const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk", "night", "rain", "soldiers", "hero",
 	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle", "ploughed", "greens", "wheat",
-	"title_a", "title_b", "title_c"]
+	"title_a", "title_b", "title_c",
+	"house", "house_back", "house_night", "hamlet", "square_night"]
 
 
 func _ready() -> void:
@@ -42,6 +43,16 @@ func _view(rj: Rojan, v: String) -> void:
 			a.merge({"cam": "-1120,9,-430", "look": "-1120,-560,2"})
 		"street":
 			a.merge({"cam": "-1105,1.7,-520", "look": "-1130,-575,2"})
+		"house":
+			a.merge({"cam": "-1106,1.8,-527", "look": "-1115,-541,1.5"})
+		"house_back":
+			a.merge({"cam": "-1118,2.2,-585", "look": "-1126,-572,2"})
+		"house_night":
+			a.merge({"cam": "-1106,1.8,-527", "look": "-1115,-541,1.5", "hour": "20.5"}, true)
+		"square_night":
+			a.merge({"cam": "-1118,2.2,-585", "look": "-1126,-572,2", "hour": "21"}, true)
+		"hamlet":
+			a.merge({"cam": "-829,1.7,869", "look": "-850,850,2"})
 		"base":
 			a.merge({"cam": "-1235,3,960", "look": "-1300,900,2"})
 		"vista":

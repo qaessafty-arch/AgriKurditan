@@ -75,6 +75,7 @@ Haven's file list, both addresses in `SOURCE.txt`).
 | Jolcham Oak Bark 01 (texture) | Charlotte Baglioni | none: from dl.polyhaven.org itself | tree trunks and limbs; colour and normals |
 | Leaf spray (texture) | this project, drawn by `tools/assets/build_leaves.py` | none: own work | leaves of every Rojan tree (`game/assets/rojan/leaves`) |
 | Relief (texture, 1024, 2 MB) | this project, baked from its own terrain by `tools/assets/dump_heights.gd` and `build_relief.py` | none: own work | slopes, mountain shadow and open sky on Rojan's ground and trees (`game/assets/rojan/relief`) |
+| Wall wear (texture) | this project, drawn by `tools/assets/build_wall_wear.py` | none: own work | bare patches, cracks and rain streaks on Rojan's houses (`game/assets/rojan/textures/wall_wear`) |
 | Dry Ground Rocks (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-2 | ground: stony slopes |
 | Cliff Side (texture) | Dario Barresi, James Ray Cock, Jenelle van Heerden | polyhaven-textures-stone | ground: cliffs |
 | Snow 02 (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-5 | ground: snow on the peaks |

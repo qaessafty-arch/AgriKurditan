@@ -9,6 +9,7 @@ extends RefCounted
 
 ## Unit boxes by how often they are cut across, read once each.
 static var _units := {}
+static var _lights := {}
 
 var verts := PackedVector3Array()
 var normals := PackedVector3Array()
@@ -16,30 +17,61 @@ var uvs := PackedVector2Array()
 var tangents := PackedFloat32Array()
 var colors := PackedColorArray()     ## empty until something with colours is added
 var indices := PackedInt32Array()
+var light := PackedInt32Array()      ## the same shapes for a distance: boxes without their cuts along x and z
 
 
-## The arrays of a 1 m box cut across `cuts` times: only vertices, normals,
+## The arrays of a 1 m box cut `cuts` times along each side: only vertices, normals,
 ## UVs and indices are read by `add`.
-static func unit_box(cuts := 0) -> Array:
+static func unit_box(cuts := Vector3i.ZERO) -> Array:
 	if not _units.has(cuts):
 		var bm := BoxMesh.new()
 		bm.size = Vector3.ONE
-		bm.subdivide_height = cuts
+		bm.subdivide_width = cuts.x
+		bm.subdivide_height = cuts.y
+		bm.subdivide_depth = cuts.z
 		_units[cuts] = bm.get_mesh_arrays()
 	return _units[cuts]
 
 
 ## The corners of a box of `size`, in the order `box` adds them.
-static func box_points(size: Vector3, cuts := 0) -> PackedVector3Array:
+static func box_points(size: Vector3, cuts := Vector3i.ZERO) -> PackedVector3Array:
 	return Transform3D(Basis.from_scale(size), Vector3.ZERO) * (unit_box(cuts)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 
 
-func box(xf: Transform3D, size: Vector3, cuts := 0, cols := PackedColorArray()) -> void:
+func box(xf: Transform3D, size: Vector3, cuts := Vector3i.ZERO, cols := PackedColorArray()) -> void:
+	var base := verts.size()
+	for i: int in _light_box(cuts):
+		light.append(base + i)
 	_join(xf * box_points(size, cuts), xf, unit_box(cuts), cols)
+
+
+## The indices, among a cut box's own points, of the same box cut only across.
+static func _light_box(cuts: Vector3i) -> PackedInt32Array:
+	if cuts.x == 0 and cuts.z == 0:
+		return unit_box(cuts)[Mesh.ARRAY_INDEX]
+	if _lights.has(cuts):
+		return _lights[cuts]
+	var full := unit_box(cuts)
+	var at := {}
+	for i in (full[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+		at[_key(full, i)] = i
+	var few := unit_box(Vector3i(0, cuts.y, 0))
+	var out := PackedInt32Array()
+	for i: int in few[Mesh.ARRAY_INDEX]:
+		out.append(int(at[_key(few, i)]))
+	_lights[cuts] = out
+	return out
+
+
+static func _key(arr: Array, i: int) -> Vector3i:
+	var p := (arr[Mesh.ARRAY_VERTEX][i] as Vector3) + (arr[Mesh.ARRAY_NORMAL][i] as Vector3) * 4.0
+	return Vector3i((p * 1000.0).round())
 
 
 ## Any indexed triangle arrays (a mesh's `get_mesh_arrays()`, kept by the caller).
 func add(arr: Array, xf: Transform3D) -> void:
+	for i: int in arr[Mesh.ARRAY_INDEX]:
+		light.append(verts.size() + i)
 	var cols := PackedColorArray()
 	if arr[Mesh.ARRAY_COLOR] != null:
 		cols = arr[Mesh.ARRAY_COLOR]
@@ -84,12 +116,17 @@ func _arrays() -> Array:
 
 
 ## Everything gathered as one surface of `out`, with tangents worked out.
-func commit(out: ArrayMesh = null) -> ArrayMesh:
+## `error`: how far off the light copy may be (m), 0 for none.
+func commit(out: ArrayMesh = null, error := 0.0) -> ArrayMesh:
 	tangents.clear()
 	var st := SurfaceTool.new()
 	st.create_from_arrays(_arrays())
 	st.generate_tangents()
-	return st.commit(out)
+	if error <= 0.0 or light.size() >= indices.size():
+		return st.commit(out)
+	out = out if out else ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays(), [], {error: light})
+	return out
 
 
 ## The same as it was given: shapes that brought their own tangents (none

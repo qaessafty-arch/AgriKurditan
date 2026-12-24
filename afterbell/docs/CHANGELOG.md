@@ -25,6 +25,14 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-24: **Houses and rooms.** Walls are worn: patches where the clay has
+  fallen off the stone, hairline cracks, rain streaks under the eaves, rounded
+  corners, faces a little out of true. Windows are real openings on every side,
+  with a frame and panes that light up after dark. Stone houses are rendered in
+  clay inside; quilts, cushions and a shelf of pots furnish the rooms. Lamplight
+  no longer leaks through roofs. A house stays under 8,000 triangles, and a phone
+  at medium under 300 draws and 500k triangles in the four views counted
+  (software Vulkan; phone NOT RUN). How rooms are furnished: NOT REVIEWED.
 - 2026-12-24: **Boots, scarves and hands.** Everyone's boots used to stand up
   to 4 cm in the ground, in every clip; now the soles stand on it. Boots have a
   welted sole, laces and creases; the headscarf's weave is drawn thread by

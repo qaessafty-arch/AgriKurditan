@@ -86,7 +86,7 @@ func _init(village: RojanVillage) -> void:
 
 ## Finds room for the fields on the side of `toward` and hedges and walls
 ## them (into the village's batches, before it is dressed).
-func lay(toward: float, walls: RojanHouse._Builder, solids: Array) -> void:
+func lay(toward: float, walls: RojanBuilder, solids: Array) -> void:
 	for ring in 4:
 		var r := v.edge + 44.0 + ring * 27.0
 		for i in 12:
@@ -124,7 +124,7 @@ func _fits(c: Vector2, a: float) -> bool:
 	return RojanTrails.distance(c) > SIZE.y * 0.5 + 2.5 and v._off_posts(c, 20.0)
 
 
-func _field(c: Vector2, a: float, crop: String, walls: RojanHouse._Builder, solids: Array) -> void:
+func _field(c: Vector2, a: float, crop: String, walls: RojanBuilder, solids: Array) -> void:
 	fields.append([c, a, crop])
 	var out := Vector2.from_angle(a)
 	var side := out.orthogonal()

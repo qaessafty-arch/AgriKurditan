@@ -21,7 +21,7 @@ var towers := 0
 var baskets := 0
 var _cloth := SurfaceTool.new()
 var _wire := SurfaceTool.new()
-var _wood := RojanHouse._Builder.new()
+var _wood := RojanBuilder.new()
 var _body := StaticBody3D.new()
 var _rng := RandomNumberGenerator.new()
 

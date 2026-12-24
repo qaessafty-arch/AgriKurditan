@@ -88,5 +88,5 @@ static func _stone() -> Mesh:
 	a[Mesh.ARRAY_COLOR] = c
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	m.surface_set_material(0, RojanHouse.material("stone"))
+	m.surface_set_material(0, RojanSurfaces.material("stone"))
 	return m

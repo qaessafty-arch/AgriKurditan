@@ -493,6 +493,7 @@ func _apply_time() -> void:
 		ambience.rainy = WorldSky.is_rainy(w)
 		ambience.hour = h
 	var l := RojanLight.at(h, w)
+	RojanSurfaces.set_night(l.dark)
 	_sun.light_color = l.sun_color
 	_sun.light_energy = l.sun_energy
 	_sun.shadow_opacity = WorldSky.shadow_opacity(w)
@@ -574,7 +575,7 @@ func _make_sky() -> void:
 	# off. The same share of the picture on every phone, however many pixels.
 	var wide := float(maxi(get_window().size.x, get_window().size.y))
 	get_viewport().mesh_lod_threshold = Settings.phone_value(3.0 * maxf(wide, 1.0) / 1600.0, 1.0)
-	_sun.shadow_normal_bias = 1.2
+	_sun.shadow_normal_bias = 2.0
 	add_child(_sun)
 	AdvancedGraphics.dress(_env, Settings.get_value("graphics/quality"))
 

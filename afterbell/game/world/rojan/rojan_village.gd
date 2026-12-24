@@ -140,7 +140,7 @@ func _off_posts(p: Vector2, r: float) -> bool:
 ## Orchards and gardens in walled plots round the houses, poplars beyond
 ## the last house, a shade tree on the square, and the washing.
 func surround(orchards: int, name: String) -> void:
-	var walls := RojanHouse._Builder.new()
+	var walls := RojanBuilder.new()
 	var solids: Array = []
 	var start := rng.randf() * TAU
 	for i in orchards * 8:
@@ -196,7 +196,7 @@ func _tree_fits(p: Vector2, room: float, off_square := true) -> bool:
 
 ## One plot: a dry-stone wall with a way in on the village side, and
 ## fruit trees or rows of low growth inside.
-func _plot(c: Vector2, a: float, garden: bool, walls: RojanHouse._Builder, solids: Array) -> void:
+func _plot(c: Vector2, a: float, garden: bool, walls: RojanBuilder, solids: Array) -> void:
 	plots.append([c, ORCHARD.x * 0.5])
 	var out := Vector2.from_angle(a)
 	var side := out.orthogonal()
@@ -223,7 +223,7 @@ func _plot(c: Vector2, a: float, garden: bool, walls: RojanHouse._Builder, solid
 
 
 ## A dry-stone wall from a to b, in short lengths that follow the ground.
-func _wall(a: Vector2, b: Vector2, walls: RojanHouse._Builder, solids: Array) -> void:
+func _wall(a: Vector2, b: Vector2, walls: RojanBuilder, solids: Array) -> void:
 	var n := maxi(1, roundi(a.distance_to(b) / 2.4))
 	var len := a.distance_to(b) / n
 	var turn := -(b - a).angle()
@@ -245,7 +245,7 @@ func _tree(kind: String, p: Vector2, scale: float) -> void:
 
 
 ## Puts the walls, the trees and their colliders in the scene.
-func _dress(walls: RojanHouse._Builder, solids: Array, name: String) -> void:
+func _dress(walls: RojanBuilder, solids: Array, name: String) -> void:
 	var node := Node3D.new()
 	node.name = "Green_%s" % name
 	node.position = Vector3(at.x, 0, at.y)
@@ -306,7 +306,7 @@ static func tree_mesh(kind: String) -> Mesh:
 func _washing(name: String) -> void:
 	var cloth := SurfaceTool.new()
 	cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var wood := RojanHouse._Builder.new()
+	var wood := RojanBuilder.new()
 	var lines := 0
 	for hs in s.buildings:
 		var p := Vector2(hs.position.x, hs.position.z)

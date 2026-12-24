@@ -429,7 +429,7 @@ func _hamlet(id: String) -> void:
 	var v := RojanVillage.new(self, c, 8.0)
 	v.style = RojanRegions.style(id).duplicate()
 	if v.style.has("rug"):
-		v.style.rug_key = RojanHouse.rug(id, v.style.rug)
+		v.style.rug_key = RojanSurfaces.rug(id, v.style.rug)
 	await v.houses(HAMLET_HOUSES, Vector2(4.5, 7.0), Vector2(4.0, 6.0), Vector2(2.8, 3.2), 0.6)
 	for attempt in 40:
 		if _rng.randf() < 0.5:
@@ -506,7 +506,7 @@ func _well(p: Vector2) -> void:
 	cyl.bottom_radius = 0.95
 	cyl.height = 1.6
 	mi.mesh = cyl
-	mi.material_override = RojanHouse.material("stone")
+	mi.material_override = RojanSurfaces.material("stone")
 	mi.position = Vector3(p.x, y + 0.2, p.y)
 	var hole := MeshInstance3D.new()
 	var hc := CylinderMesh.new()

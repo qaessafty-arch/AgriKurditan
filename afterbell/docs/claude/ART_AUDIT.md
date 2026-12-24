@@ -129,6 +129,11 @@ the clips carried everyone's hips low, so boots stood 1 to 4 cm in the ground
 `docs/quality/art/boots_and_scarf.jpg`. The scarves' patterns are plain woven
 nets, not a named regional pattern: NOT REVIEWED.
 
+**Third batch: built 2026-12-24.** Houses and rooms
+(`house_wall.gdshader`, `rojan_surfaces.gd`, `rojan_builder.gd`). Pictures:
+`docs/quality/art/houses_before_after.jpg`, `room.jpg`. Rooms use plain things
+in the rugs' own colours and no region's pattern: NOT REVIEWED.
+
 **First batch, as planned:** one Peshmerga fighter. Baked folds, seams and pockets on
 jacket, trousers and sash; skin with pores and a little shine; living eyes. Same
 skeleton, same triangle limit. Before and after: close, full, in a fight, night.

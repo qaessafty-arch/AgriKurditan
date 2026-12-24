@@ -42,10 +42,10 @@ func test_a_house_has_a_rug_and_a_lamp_and_a_ruin_has_neither() -> void:
 	var mesh: ArrayMesh = (house.get_node("Rug") as MeshInstance3D).mesh
 	var rug := false
 	for i in mesh.get_surface_count():
-		if mesh.surface_get_material(i) in [RojanHouse.material("carpet"), RojanHouse.material("carpet2")]:
+		if mesh.surface_get_material(i) in [RojanSurfaces.material("carpet"), RojanSurfaces.material("carpet2")]:
 			rug = true
 	assert_true(rug, "the room has a rug")
-	var img := RojanHouse.carpet_image(RojanHouse.CARPETS["carpet"])
+	var img := RojanSurfaces.carpet_image(RojanSurfaces.CARPETS["carpet"])
 	assert_eq(img.get_size(), Vector2i(64, 96), "one rug texture")
 	assert_true(img.get_pixel(1, 1) != img.get_pixel(32, 48), "the border differs from the field")
 	if Settings.quality_at_least("medium"):

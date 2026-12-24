@@ -39,6 +39,7 @@ static func at(hour: float, weather: String) -> Dictionary:
 		# the shade under the trees nearly black
 		"sky_share": day * 0.7,
 		"exposure": 1.22,
+		"dark": maxf(dark, 0.6 * (1.0 - day)),      # lamps in the windows
 		"sky": lerpf(0.25, 1.0, day),
 		"haze": haze,
 		"haze_density": 0.00026 if rainy else (0.00014 if weather != "clear" else 0.0001),

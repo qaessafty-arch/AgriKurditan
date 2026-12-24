@@ -80,7 +80,7 @@ func test_gathered_shapes_match_the_engines_own() -> void:
 		bm.subdivide_height = i
 		var xf := Transform3D(Basis(Vector3.UP, 0.7 * i), Vector3(i, 2, -i))
 		st.append_from(bm, 0, xf)
-		g.box(xf, bm.size, i)
+		g.box(xf, bm.size, Vector3i(0, i, 0))
 	st.generate_tangents()
 	var a := st.commit().surface_get_arrays(0)
 	var b := g.commit().surface_get_arrays(0)
@@ -100,7 +100,18 @@ func test_colours_reach_back_over_what_had_none() -> void:
 	var red := PackedColorArray()
 	red.resize(MeshGather.box_points(Vector3.ONE).size())
 	red.fill(Color.RED)
-	g.box(Transform3D.IDENTITY, Vector3.ONE, 0, red)
+	g.box(Transform3D.IDENTITY, Vector3.ONE, Vector3i.ZERO, red)
 	assert_eq(g.colors.size(), g.verts.size())
 	assert_eq(g.colors[0], Color.WHITE)
 	assert_eq(g.colors[-1], Color.RED)
+
+
+func test_a_cut_box_has_a_light_copy_of_the_same_size() -> void:
+	var g := MeshGather.new()
+	g.box(Transform3D.IDENTITY, Vector3(4, 3, 0.5), Vector3i(3, 5, 0))
+	assert_true(g.light.size() < g.indices.size() / 2, "%d corners for %d" % [g.light.size(), g.indices.size()])
+	var box := AABB(g.verts[g.light[0]], Vector3.ZERO)
+	for i in g.light:
+		box = box.expand(g.verts[i])
+	assert_true(box.size.is_equal_approx(Vector3(4, 3, 0.5)), "as big as the full one (%s)" % box.size)
+	assert_eq(g.commit(null, 0.05).get_surface_count(), 1)
