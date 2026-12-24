@@ -670,6 +670,7 @@ func _dress_base() -> void:
 func _park_car(start: Vector3) -> void:
 	car = Car.make("offroader")
 	car.solid = chunks.is_solid
+	car.ground_height = chunks.ground_height
 	add_child(car)
 	var p := start + Vector3(10.0, 0, 6.0)
 	p.y = terrain.height(p.x, p.z) + 0.75

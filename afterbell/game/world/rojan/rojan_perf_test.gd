@@ -54,7 +54,12 @@ func setup(p_rojan: Rojan) -> RojanPerfTest:
 func _ready() -> void:
 	round_no += 1
 	var w := Campaign.world
-	_home = {"at": rojan.player.global_position, "hour": w.hour, "day": w.day, "weather": rojan.weather_override}
+	# on foot: the places are measured by the person, not by a ride left behind
+	rojan.player.exit_vehicle(true)
+	rojan.player.saddle.throw_off()
+	var from := rojan.player.global_position
+	from.y = minf(from.y, rojan.terrain.height(from.x, from.z) + 12.0)   # off a flying eagle
+	_home = {"at": from, "hour": w.hour, "day": w.day, "weather": rojan.weather_override}
 	if rojan.saver:
 		rojan.saver.hold = true
 	rojan.weather_override = "clear"
@@ -64,13 +69,31 @@ func _ready() -> void:
 	root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	add_child(root)
 	_label = UITheme.label("", UITheme.FONT_SMALL, UITheme.TEXT)
-	_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 12)
+	var plate := UITheme.panel_box(Color(UITheme.SURFACE, 0.8))
+	plate.set_content_margin_all(8)
+	_label.add_theme_stylebox_override("normal", plate)
 	_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_label)
 	_next()
+
+
+## Clear of the cards, the ride's plate and the thumbs: the middle of the top
+## edge, or under the plate on an upright phone.
+func _place() -> void:
+	var sr := Screen.safe_rect()
+	_label.reset_size()
+	_label.position = Vector2(sr.get_center().x - _label.size.x * 0.5,
+		sr.position.y + (sr.size.y * 0.42 if Screen.is_portrait() else 10.0))
+
+
+## The words now: getting ready, or how long is left.
+func _say() -> void:
+	var left := int(maxf(0.0, seconds - _t))
+	var line := "%s: %d:%02d left" % [PLACES[_at][1], left / 60, left % 60] if _t > 0.0 else "%s: getting ready" % PLACES[_at][1]
+	_label.text = "%d of %d  %s\nWalk and look around. %d fps" % [_at + 1, PLACES.size(), line, Engine.get_frames_per_second()]
+	_place()
 
 
 func _next() -> void:
@@ -89,6 +112,7 @@ func _next() -> void:
 	rojan.player.facing = Vector3(-STAND[id].x, 0, -STAND[id].y).normalized()
 	rojan.rig.yaw = atan2(STAND[id].x, STAND[id].y)   # looking at the houses
 	rojan.rig.snap()
+	_say()
 
 
 func _go(p: Vector3) -> void:
@@ -117,7 +141,7 @@ func _process(_delta: float) -> void:
 			if _ms.size() % 60 == 1:
 				_memory = maxf(_memory, Performance.get_monitor(Performance.MEMORY_STATIC))
 				_video = maxf(_video, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
-				_label.text = "%s  %d:%02d left\nWalk and look around. %d fps" % [PLACES[_at][1], int(seconds - _t) / 60, int(seconds - _t) % 60, Engine.get_frames_per_second()]
+				_say()
 	_last = now
 	if _t >= seconds:
 		_keep()

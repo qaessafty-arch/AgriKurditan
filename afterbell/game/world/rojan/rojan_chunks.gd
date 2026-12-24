@@ -98,6 +98,8 @@ func build_all_now(at: Vector3) -> void:
 		for z in COUNT:
 			var k := Vector2i(x, z)
 			var step := step_for(_ring(k))
+			if chunks.has(k) and is_equal_approx(chunks[k].step, step):
+				continue   # drawn that way already
 			_apply(k, step, _compute(k, step))
 	_rebuild_ground()
 

@@ -51,6 +51,7 @@ func bring(at: Vector3) -> void:
 	for id: String in PARKED:
 		var c := Car.make(id) as Offroader
 		c.solid = rojan.chunks.is_solid
+		c.ground_height = rojan.chunks.ground_height
 		add_child(c)
 		var spot := roadside(PARKED[id])
 		_park(c, spot.origin, spot.basis.get_euler().y)

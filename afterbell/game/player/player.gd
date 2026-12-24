@@ -935,6 +935,7 @@ func respawn() -> void:
 ## Teleports (used by Blink and portals). The caller validates the target.
 func teleport_to(pos: Vector3) -> void:
 	seat.leave()
+	exit_vehicle(true)   # a jump takes the person, not the car (B30)
 	saddle.throw_off()
 	var far := global_position.distance_to(pos) > MoveGuard.SLACK
 	global_position = pos
