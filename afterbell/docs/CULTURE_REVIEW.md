@@ -454,6 +454,38 @@ and is "your word" the right thing to weigh?
 | 120 | Checkpoint commander | First, this came for you. One of the two you let go walked half the night to my gate. | |
 | 121 | Checkpoint commander | He says where the marksmen stand on the fort's towers. I will mark them on your map. That is what your word bought. | |
 
+## The camp and its volunteers (2026-12-25): not reviewed
+
+The names are common Kurdish names chosen for invented people. Please also
+check the diwan itself: a canopy with a rug, cushions along three sides and a
+teapot in the middle, and volunteers standing there to be asked.
+
+| # | Who | Line | Reviewer's note |
+|---|---|---|---|
+| 122 | Hawre, young volunteer | (on the page; speaks Kurdish) Eighteen, and the first to sign up. Carried bread to the checkpoint while the road was closed. | |
+| 123 | Hawre, young volunteer | I was on the hill when the outpost fell. I counted the shots. Take me with you, I run fast and I do not complain. | |
+| 124 | Hawre, young volunteer | Tell me where to stand. No, tell me where to run! | |
+| 125 | Azad, veteran scout | (on the page; speaks Kurdish, Arabic) Scouted these hills for twenty years and came back to his orchard. Patient, and hard to impress. | |
+| 126 | Azad, veteran scout | People say you keep your word. I have known commanders who did not. I will walk with you a while and see. | |
+| 127 | Azad, veteran scout | Good. Walk softly, look at the ground, and let the others make the noise. | |
+| 128 | Dilan, field medic | (on the page; speaks Kurdish, English) Learned to bind wounds from the village nurse, on people who could not wait for a doctor. | |
+| 129 | Dilan, field medic | The nurse says the villages trust you. Then somebody should be there when you are hurt. | |
+| 130 | Dilan, field medic | I have a bag, and it is full. Try not to need it. | |
+| 131 | Rebaz, marksman | (on the page; speaks Kurdish, Persian) Has won every shooting match since he was sixteen and will tell you about each of them. | |
+| 132 | Rebaz, marksman | I do not follow people who hang back. You did not hang back. So here I am, and I shoot better than you. | |
+| 133 | Rebaz, marksman | Watch the far one fall first. You will see. | |
+| 134 | Soran, driver and mechanic | (on the page; speaks Kurdish, Arabic) Kept two trucks running on parts from five. Cooks for whoever is standing nearest. | |
+| 135 | Soran, driver and mechanic | You had people behind you at the outpost, or it looked that way from below. I would like to be one of them. | |
+| 136 | Soran, driver and mechanic | Then dinner first. Nobody wins anything hungry. | |
+| 137 | Karwan, lookout | (on the page; speaks Kurdish) Has slept on every ridge in the valley, twice on the wrong side of it. | |
+| 138 | Karwan, lookout | They tell me you stand by your people. I need that. I tend to go first and think on the way down. | |
+| 139 | Karwan, lookout | Point me at something high. | |
+| 140 | any of the six | It is healing. A night or two, and I am with you again. | |
+| 141 | any of the six | We are tired. A hot meal would be worth more than a speech. | |
+| 142 | any of the six | Ready when you are. | |
+| 143 | any of the six | I was just telling the others: this is going well. | |
+| 144 | any of the six | I will be here. There is tea. | |
+
 ## Place names
 
 All in English for now. A fitting Kurdish name for any of these is welcome,
@@ -483,6 +515,6 @@ as long as it does not point at one real village.
 ## After the review
 
 Corrections go into `game/quests/quests_rojan.gd`, `game/quests/rojan_chapter.gd`,
-`game/quests/hosts_rojan.gd`, `game/world/rojan/rojan_regions.gd` and
+`game/quests/hosts_rojan.gd`, `game/quests/recruits_rojan.gd`, `game/world/rojan/rojan_regions.gd` and
 `game/world/rojan/rojan_terrain.gd`; the reviewer (if they agree) and the date
 are recorded at the top of this page.

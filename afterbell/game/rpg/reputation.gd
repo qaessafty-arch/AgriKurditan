@@ -42,6 +42,10 @@ const DEEDS := {
 	"left": {"why": "You left an animal you had shot to lie", "moves": {"honor": -2, "trust": -1}},
 	"doe": {"why": "You shot a doe in spring, when she has young", "moves": {"honor": -3, "trust": -2}},
 	"wolf": {"why": "You killed a wolf that had not attacked", "moves": {"honor": -4, "trust": -2}},
+	"joined": {"why": "%s came to follow you", "moves": {"leadership": 2}},
+	"led": {"why": "You led your people through a fight and nobody fell", "moves": {"leadership": 2, "loyalty": 1}},
+	"fallen": {"why": "%s was badly hurt following you", "moves": {"loyalty": -1}},
+	"meal": {"why": "You cooked for your people", "moves": {"loyalty": 1}},
 	"homes": {"why": "You fired your gun among the homes of %s", "moves": {"trust": -3}},
 }
 ## Rojan's opinion of the player, from the worst: [name, from this standing].

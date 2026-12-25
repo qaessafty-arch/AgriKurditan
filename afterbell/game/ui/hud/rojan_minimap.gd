@@ -18,6 +18,9 @@ const SIDE_COLOURS := {
 	"wild": Color(0.6, 0.6, 0.55),
 }
 
+## Places that are the player's own now, and what they are called (RojanBase).
+static var ours := {}
+
 var terrain: RojanTerrain
 var land: ImageTexture
 ## Where the mission points, in world metres; INF for nowhere.
@@ -129,7 +132,7 @@ func _draw() -> void:
 		var pl: Dictionary = RojanTerrain.PLACES[id]
 		var mp := to_map(pl.at)
 		var dv := mp - c
-		var col: Color = SIDE_COLOURS.get(pl.side, Color.WHITE)
+		var col: Color = SIDE_COLOURS.get("peshmerga" if ours.has(id) else pl.side, Color.WHITE)
 		if dv.length() <= r - 6.0:
 			var pr := maxf(4.0, float(pl.radius) / MAP_RANGE * r)
 			marks.disc(mp, pr, Color(col, 0.55)).ring(mp, pr, 1.5, col)

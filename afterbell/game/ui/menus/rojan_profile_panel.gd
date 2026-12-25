@@ -11,6 +11,7 @@ const REASONS := 2
 
 var rojan: Rojan
 var side: VBoxContainer
+var people_box: VBoxContainer
 var _cols: BoxContainer
 
 
@@ -41,11 +42,53 @@ func _ready() -> void:
 		var why := rep.log.filter(func(e: Dictionary) -> bool: return e.value == v)
 		list.add_child(ReputationRow.new(rep, v, -1, why.slice(-REASONS), Reputation.MEANING[v]))
 	side = _scroll()
+	_people()
 	side.add_child(UITheme.label("What you are remembered for", UITheme.FONT_BODY, UITheme.ACCENT))
 	_deeds(rep)
 	resized.connect(_turn)
 	_turn()
 	head.back.grab_focus.call_deferred()
+
+
+## Those who follow, what they are good at, and who comes along; that is
+## settled at the camp, where they are.
+func _people() -> void:
+	if people_box == null:
+		people_box = VBoxContainer.new()
+		people_box.add_theme_constant_override("separation", 8)
+		side.add_child(people_box)
+	for c in people_box.get_children():
+		c.queue_free()
+	var com := rojan.commander
+	var r := com.roster
+	if r.members.is_empty():
+		return
+	var most := Roster.squad_size(com.rep.of("leadership"))
+	people_box.add_child(UITheme.label("Your people (%d of %d come along)" % [r.along.size(), most], UITheme.FONT_BODY, UITheme.ACCENT))
+	var here := com.base.at_camp()
+	var now := RojanTracks.now_hours()
+	for id: String in r.members:
+		var p: Dictionary = RecruitsRojan.PEOPLE[id]
+		var m: Dictionary = r.members[id]
+		_line("%s, %s, %s clan" % [p.name, str(p.role).to_lower(), p.clan], UITheme.TEXT, people_box)
+		_line("%s, %s. %s. Speaks %s" % [RecruitsRojan.SKILLS[p.skills[0]], str(RecruitsRojan.SKILLS[p.skills[1]]).to_lower(), RecruitsRojan.TRAITS[p.trait], p.languages], UITheme.MUTED, people_box)
+		_line(p.background, UITheme.MUTED, people_box)
+		var how := "hurt, resting" if r.hurt(id, now) else ("comes along" if r.along.has(id) else "at the camp")
+		_line("Loyalty %d, morale %d, %s" % [m.loyalty, m.morale, how], UITheme.INFO, people_box)
+		var on := not r.along.has(id)
+		if here and not r.hurt(id, now) and (not on or r.along.size() < most):
+			var b := Button.new()
+			b.text = "Come along" if on else "Stay at the camp"
+			b.custom_minimum_size.y = 48
+			b.name = "Take_" + id
+			b.pressed.connect(func() -> void:
+				r.take(id, on, com.rep.of("leadership"), RojanTracks.now_hours())
+				com.keep()
+				_people())
+			people_box.add_child(b)
+	if not here:
+		_line("Who comes along is settled at your camp", UITheme.MUTED, people_box)
+	people_box.add_child(HSeparator.new())
 
 
 ## The reasons, newest first, each once with all it moved.
@@ -64,11 +107,11 @@ func _deeds(rep: Reputation) -> void:
 		_line(t.what, UITheme.MUTED)
 
 
-func _line(text: String, col: Color) -> void:
+func _line(text: String, col: Color, into: VBoxContainer = null) -> void:
 	var l := UITheme.label(text, UITheme.FONT_SMALL, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side.add_child(l)
+	(into if into else side).add_child(l)
 
 
 ## Side by side, or one above the other on an upright phone.

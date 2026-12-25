@@ -17,6 +17,9 @@ are not merged yet.
   twigs. Hold Q, or tap Track, to read the ones you have noticed and see the
   wind; deer now smell you from upwind. Does in spring and peaceful wolves cost
   you Honor.
+- **Your camp (Rojan, alone)**. With the road open, the outpost is yours: a
+  tent to rest in, a fire to cook on, and a diwan where volunteers wait. Up to
+  four walk with you, fight, and come or hold on one key.
 
 ## 0.15.0 (2026-12-21, not published)
 

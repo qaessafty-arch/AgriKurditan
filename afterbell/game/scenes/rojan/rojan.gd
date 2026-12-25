@@ -717,6 +717,8 @@ func _update_objective() -> void:
 	if hosts and mission.done():
 		goal = hosts.objective()   # with the road open, the country is yours
 		to = hosts.target(here)
+	if commander and commander.base.word() != "":
+		lines.push_front(commander.base.word())
 	if goal != "":
 		var far := to.distance_to(here)
 		lines.push_front(goal + ("" if far < 15.0 else " (%s)" % distance_text(far)))

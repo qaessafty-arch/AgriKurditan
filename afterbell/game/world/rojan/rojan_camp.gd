@@ -230,6 +230,8 @@ func finish() -> void:
 	node.position = Vector3(at.x, 0, at.y)
 	for part: Array in [[_cloth, RojanVillage.cloth_material()], [_wire, basket_material()]]:
 		var st: SurfaceTool = part[0]
+		if st == _wire and baskets == 0:
+			continue     # a camp without walls
 		st.generate_normals()
 		st.generate_tangents()
 		var mesh := st.commit()
