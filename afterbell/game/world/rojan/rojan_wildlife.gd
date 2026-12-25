@@ -12,6 +12,7 @@ extends Node3D
 ## Placement is seeded, so the same map has the same herds.
 
 signal tally_changed
+signal handed_in(heads: int)
 
 const HERDS := 7               ## a stag and three does each
 const HARES := 20
@@ -232,6 +233,8 @@ func hand_in() -> int:
 		delivered[k] = int(delivered.get(k, 0)) + int(carried[k])
 	carried.clear()
 	tally_changed.emit()
+	if n > 0:
+		handed_in.emit(n)
 	return n
 
 

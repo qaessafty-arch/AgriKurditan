@@ -60,6 +60,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F50 | New look (owner, 2026-12-23: "approve all and start"): charcoal and white, one blue in place of gold; Blink and Pulse off Rojan's touch screen by default (`ui/rojan_powers`); Barlow with Vazirmatn for Arabic script (Open Font Licence) as the project's font. First 3D test is one Peshmerga fighter. No reviewer yet: clothing and rooms stay marked unreviewed |
 | F51 | Clans and world servers (owner's brief, 2026-12-24) are services beside co-op, not a change to it: new folders `service/` (sign-in, pace, journal), `clans/`, `worldserver/`. Own ports: UDP 24721 clans, 24731 and up regions. Identity is a key made on the device; Godot's own Crypto, no dependency, no paid service, no autoload. Clan screens show only what a server really keeps. The world server is a prototype the game does not use. `docs/claude/WORLD_CLANS_PLAN.md` |
 | F52 | The test runner counts a script error inside a test as a failure. Godot ends the function and goes on, so a crashed test used to read as passed |
+| F53 | The owner's concept "Zagros: Legacy of the Clans" (v4, 2026-12-25) is built from its section 20 first, as stacked pull requests on #56 (`docs/ZAGROS_SLICE.md`). Reputation is five values that move only through named deeds, so the debrief can always say why. It is the player's own and alone only: in co-op the host would have to own it. It is a field of the Rojan save, not a new autoload |
 
 ## Questions for the owner
 

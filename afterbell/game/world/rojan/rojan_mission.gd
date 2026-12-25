@@ -10,6 +10,10 @@ extends Node
 ## There a fall is no failure: the others are still fighting.
 
 signal changed
+## A mission is behind them (this player's, or in co-op the host's).
+signal finished(id: String)
+## An attack failed at `place` (alone only).
+signal lost(place: String)
 
 ## id -> where they stand (metres from the place's centre), facing (the
 ## point they look at, also from the centre), outfit and look.
@@ -324,6 +328,8 @@ func act(kind: String, what: String) -> bool:
 		var q := current()
 		if q == "" or quests.notify(kind, what).is_empty():
 			return false
+		if quests.is_done(q):
+			finished.emit(q)   # before the save that `changed` makes
 		_advanced(TITLES[q] if quests.is_done(q) else {"clear": "%s is clear" % RojanTerrain.PLACES.get(what, {}).get("name", ""),
 			"take": "You have the medicine. Take it to the North Hamlet",
 			"reach": "That is the fort. Marksmen stand on its towers"}.get(kind, ""))
@@ -390,6 +396,7 @@ func wake_at() -> Vector2:
 	var t: Dictionary = TRIES[q]
 	tries += 1
 	rojan.forces.restore(t.place)
+	lost.emit(t.place)
 	changed.emit()
 	var picked := await say(QuestsRojan.lines(q, "failed"))
 	if picked.has("again"):

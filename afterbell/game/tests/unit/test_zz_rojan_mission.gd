@@ -69,6 +69,16 @@ func _read(option := 0) -> void:
 	await frames(2)
 
 
+## A mission done ends in a debrief (alone): read, and the world goes on.
+func _debrief() -> void:
+	await frames(2)
+	assert_true(rj.commander.debrief != null and get_tree().paused, "a debrief, and the world waits")
+	if rj.commander.debrief:
+		rj.commander.debrief.close()
+	await frames(2)
+	assert_false(get_tree().paused, "read: the world goes on")
+
+
 func _clear(place: String, but := 0) -> void:
 	var left := rj.forces.alive("militia", place)
 	for s in rj.forces.soldiers.duplicate():
@@ -177,6 +187,7 @@ func test_the_mission_from_request_to_reward_with_a_save_half_way() -> void:
 	assert_eq(rj.minimap.marker, RojanMission.person_at("elder"), "back to the elder")
 	await _talk("elder")
 	assert_true(m.quests.is_done(ROAD), "done")
+	await _debrief()
 	assert_near(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR, 0.001, "the vest is worn")
 	assert_eq(rj.minimap.marker, m.where("nurse"), "the map now points at who asks next")
 	assert_eq(Campaign.quests.to_dict(), story, "the story's quests are untouched")
@@ -230,6 +241,7 @@ func test_the_medicine_reaches_the_hamlet() -> void:
 	await _talk("carer")
 	await _talk("nurse")
 	assert_true(m.quests.is_done(q), "done")
+	await _debrief()
 	assert_true(rj.recover.after < RojanRecover.AFTER and rj.recover.rate > RojanRecover.RATE, "the field kit works")
 
 
@@ -263,6 +275,7 @@ func test_the_people_in_the_fort_come_home() -> void:
 	assert_true(m.where("teacher").distance_to(RojanTerrain.PLACES.militia_stronghold.at) < 40.0, "nobody vanishes before your eyes")
 	await _talk("commander")
 	assert_true(m.done(), "all three are done")
+	await _debrief()
 	assert_near(rj.player.firearm.steady, RojanMission.SLING_STEADY, 0.001, "the sling is worn")
 	await get_tree().create_timer(1.6).timeout
 	assert_true(m.where("teacher").distance_to(RojanTerrain.PLACES.old_village.at) < 20.0, "the teacher is home")
