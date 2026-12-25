@@ -73,6 +73,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Tracking: signs, tracking view, wind and scent, hunting rules | WORKING (TESTED 2026-12-25, not played by a person; alone only; prints are placeholders) | `world/rojan/hunting.gd`, `rojan_tracks.gd`, `track_shapes.gd`, `ui/hud/track_card.gd`; `test_zz_rojan_tracks.gd` |
 | The camp, the diwan, volunteers and the squad | WORKING (TESTED 2026-12-25, not played by a person; alone only; first base tier) | `rpg/roster.gd`, `quests/recruits_rojan.gd`, `world/rojan/rojan_base.gd`, `rojan_squad.gd`, `rojan_follower.gd`, `ui/hud/squad_list.gd`; `test_zz_rojan_squad.gd` |
 | Holding a gun: eight styles, swap by weight, last gun | WORKING (TESTED 2026-12-25, not played by a person) | `combat/handling.gd`, `player/player_handling.gd`, `player/rifle_hold.gd`, `ui/hud/hold_chip.gd`; `test_zz_rojan_handling.gd` |
+| Owner's panel | WORKING (TESTED 2026-12-25, not played by a person; alone, test builds only; no server check) | `world/rojan/rojan_owner.gd`, `ui/menus/rojan_owner_panel.gd`; `test_zz_rojan_owner.gd` |
 | Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Low-poly placeholders |
 | Mythic creatures and mounts (story) | WORKING | `creatures/creature.gd`; `test_zz_mount*.gd`. One known intermittent test (`docs/BUGS.md`, 2026-12-17) |
 

@@ -23,6 +23,9 @@ are not merged yet.
 - **Holding a gun (Rojan)**. Eight ways to hold it, picked for the moment or
   with V: hip, canted beside the scope, braced on a wall and more. Heavy guns
   take longer to bring out; X brings back the one before.
+- **Owner's panel (Rojan, alone, test builds only)**. Picture buttons to
+  summon, bring, remove, jump on the map, heal, fill ammunition and change the
+  weather and the hour, for testing and filming.
 
 ## 0.15.0 (2026-12-21, not published)
 
