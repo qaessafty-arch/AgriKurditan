@@ -20,6 +20,9 @@ are not merged yet.
 - **Your camp (Rojan, alone)**. With the road open, the outpost is yours: a
   tent to rest in, a fire to cook on, and a diwan where volunteers wait. Up to
   four walk with you, fight, and come or hold on one key.
+- **Holding a gun (Rojan)**. Eight ways to hold it, picked for the moment or
+  with V: hip, canted beside the scope, braced on a wall and more. Heavy guns
+  take longer to bring out; X brings back the one before.
 
 ## 0.15.0 (2026-12-21, not published)
 

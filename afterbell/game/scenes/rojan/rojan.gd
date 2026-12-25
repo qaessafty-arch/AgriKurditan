@@ -268,6 +268,7 @@ func _ready() -> void:
 	rig.shoulder = 0.55
 	rig.may_be_first = true
 	hud.show_view_button()
+	minimap.get_parent().add_child(HoldChip.new().setup(hud, player.firearm))
 	hud.set_armed(true, true)
 	hud.weapon_card.set_gun(player.firearm.gun.id)
 	Events.camera_shake_requested.connect(rig.add_shake)

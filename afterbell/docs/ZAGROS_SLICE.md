@@ -117,3 +117,26 @@ owner says otherwise, because people's names wait for a reviewer.
 - Not here: other tiers, building and storage, talks between clans in the
   diwan, training, more orders than come and hold, recruits riding or driving
   with you (they catch up when you get down).
+
+## Part 5: how a gun is held, and changing guns quickly
+
+- **Eight holds** (`combat/handling.gd`). The game picks the natural one: low
+  ready when nothing is going on, shoulder after a shot, hip while running,
+  scope, braced when a rock, a sill or a wall's edge is there to rest on,
+  mounted with a rifle and one hand with a pistol on the horse.
+- **One button** (V, or a tap on the word beside the gun's card) goes round
+  natural, shoulder, hip and, on the gun with a scope, canted. A chosen hold
+  keeps the gun up. X is the Titan's and V the guard's second key in the
+  story; on Rojan both are the guns' (K still guards).
+- **What it does.** Hip: a third looser, less kick, faster walk. Canted: the
+  scoped rifle without its scope, two fifths tighter than from the shoulder.
+  Braced: half the spread, a third of the scope's sway. One hand and mounted:
+  looser. Low ready walks a little faster, the scope slower.
+- **Quick change.** A swap takes 0.4 s (compact pistol) to 0.9 s (rifle). X, or
+  a tap on the gun's card, brings back the gun before this one; a swipe along
+  the card is the next or the last. The wheel and 1 to 7 stay.
+- The arms show hip, canted and one hand. Braced looks like the shoulder.
+  Friends in co-op see your gun at the shoulder.
+- Not here: the concept's four slots (the owner asked for seven guns earlier,
+  see F39 and Q11), three saved loadouts, extra scopes, Quick Hands, a pistol
+  while climbing or carrying, carry styles.

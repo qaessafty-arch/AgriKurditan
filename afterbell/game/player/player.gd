@@ -427,7 +427,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.WHISTLE) and hold_mode == "" and (firearm.gun_first or not pad):
 		saddle.whistle()
 		return
-	if event.is_action_pressed(InputActions.TITAN) and not (pad and firearm.gun_first and event.is_action(InputActions.VIEW)):
+	if event.is_action_pressed(InputActions.TITAN) and not (firearm.gun_first and ((pad and event.is_action(InputActions.VIEW)) or event.is_action(InputActions.LAST_GUN))):
 		_drop_crouch()   # the giant form sizes the standing capsule
 		titan.press()
 		return
@@ -528,6 +528,12 @@ func _gun_input(event: InputEvent) -> bool:
 			if event.is_action(InputActions.BLINK) and Time.get_ticks_msec() - _track_ms < TRACK_HOLD:
 				blink.try_activate()
 			_track_ms = -1
+		return true
+	if event.is_action_pressed(InputActions.LAST_GUN) and not event.is_echo():
+		firearm.swap_last()
+		return true
+	if event.is_action_pressed(InputActions.HOLD) and not event.is_echo():
+		firearm.change_hold()
 		return true
 	if event is InputEventJoypadButton and event.is_action_pressed(InputActions.SWAP_GUN):
 		firearm.swap_next()
@@ -791,6 +797,8 @@ func _physics_process(delta: float) -> void:
 			speed *= SNOW_SPEED
 		if not titan.is_giant():
 			speed *= Storm.wind_factor(wish, Foliage.wind(), Foliage.wind_dir())   # leaning into a storm
+		if firearm.gun_first and not is_sprinting():
+			speed *= firearm.handling.times("pace")
 		if crouching:
 			speed = minf(speed, PlayerLow.CRAWL if prone else CROUCH_SPEED)
 	# the rifle up and moving away from where it points: back off, facing it

@@ -64,6 +64,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F54 | The prisoners' choice is asked inside the elder's last talk and kept as the quest's `outcome`, not as a new quest step: a finished mission in an old save must have as many steps as the quest has, so a new step would refuse those saves. Films play only for a game started from the title (`RojanFilm.on`) |
 | F55 | The tracking view is on Q held, as the concept has it; Q pressed shortly stays Blink (both keep their key in the list). Trails are laid when the player first comes within 430 m of an animal's ground, not at the map's build, and are not saved. The hunting rules are the game's own and are said on the card, not taken from any real law |
 | F56 | The player's first camp is the militia outpost above the road, taken in Chapter 2: the ground is flat, and the place already means something. Squad members who fall are hurt, never dead; the concept's permanent loss can come as a harder setting. A camp sends out at most four. On a gamepad the order is on the extra button (Share, Misc), since the others are taken; it can be moved in Settings |
+| F57 | How a gun is held changes the shot on the player's own device only (spread, sway, kick, pace); the co-op host still checks what it checked before. On a gamepad the hold and the last gun are on the back paddles, since every other button is taken; they can be moved in Settings |
 
 ## Questions for the owner
 
@@ -78,6 +79,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | Q7 | Fix the multiplayer trust gaps (TD1–TD3) before more Rojan content? | Recommend yes; see `AUDIT_REPORT.md` §8 |
 | Q9 | Who runs a public clan or world server, and with what login (store account, e-mail)? | None: friends keep one on their own device or computer |
 | Q10 | The concept calls the enemy "Iron Toll"; the game says "Varn Militia". Rename? | Keep Varn Militia |
+| Q11 | The concept has four weapon slots and three loadouts; F39 gave the player all seven guns at once. Which? | Keep seven guns |
 | Q8 | May a CI workflow be added at the repo root (`.github/workflows`)? | No CI |
 
 ## Note on command names

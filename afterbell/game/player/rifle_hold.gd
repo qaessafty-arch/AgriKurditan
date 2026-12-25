@@ -36,6 +36,7 @@ const TOSS := [[0.17, Vector3(-0.06, -0.52, 0.12)], [0.34, Vector3(-0.3, 0.02, -
 
 var turn := TURN
 var aim_dir := Vector3.FORWARD     ## world: where the barrel should point
+var style := "shoulder"            ## a key of Handling.STYLES: hip, canted and one hand look their own
 var raised := false                ## at the shoulder, else at the ready
 var reloading := 0.0               ## 0..1 through a reload, 0 = not
 var held := true                   ## false hands the arms back to the clip
@@ -47,6 +48,8 @@ var _fore := Vector3.ZERO
 var _bolt := Vector3.ZERO
 var _feed := Vector3.ZERO          ## where a magazine or a round goes in
 var _right_feeds := false          ## the trigger hand loads, not the other
+var _hip := 0.0                    ## 0 at the shoulder, 1 at the hip
+var _cant := 0.0                   ## 0 upright, 1 tilted to the side sight
 var _run := 0.0                    ## 0 walking, 1 at a sprint: the gun is carried up
 var _pace := 0.0
 var _was_at := Vector3.INF
@@ -237,8 +240,14 @@ func _process_modification_with_delta(delta: float) -> void:
 		var other := sk.get_bone_global_pose(_b["upperarm_l"]).origin
 		at_aim = shoulder.lerp(other, 0.42) + Vector3.UP * 0.12 + aim * (0.46 - 0.04 * _kick)
 		at_ready = chest.origin + (Vector3(-0.05, -0.27, 0.27) if reloading <= 0.0 else Vector3(-0.03, -0.08, 0.3))
+	# from the hip: the stock under the elbow, the barrel where the eyes look
+	at_aim = at_aim.lerp(shoulder + Vector3(0.09, -0.29, 0.06) + aim * ((0.3 if short else _length * 0.5 - 0.24) - 0.05 * _kick), _hip)
 	if reloading <= 0.0:
 		at_ready += Vector3(0.035 * swing, 0.02 * absf(swing) + (0.05 * _run if not short else 0.0), 0.03 * _run)
+	if _cant > 0.0:
+		var tilt := 0.75 * _cant * u
+		side = side.rotated(d, tilt)
+		top = top.rotated(d, tilt)
 	var mid := at_ready.lerp(at_aim, u)
 	var rifle := Transform3D(Basis(d, top, side), mid)
 	# the trigger hand from behind and the right, the other cupped underneath
@@ -276,7 +285,8 @@ func _process_modification_with_delta(delta: float) -> void:
 			l_at -= top * 0.16 * sin(clampf(reloading * 1.3, 0.0, 1.0) * PI)
 		l_fingers = (d * 0.8 + side * 0.52 - top * 0.3).normalized()
 		palm = side
-	_arm(sk, "l", l_at - l_fingers * 0.085, l_fingers, palm, Vector3(0.5, -1.0, 0.1).lerp(Vector3(0.75, -0.65, 0.0), lying))
+	if style != "one_hand" or reloading > 0.0:      # else it has the reins, as the clip has it
+		_arm(sk, "l", l_at - l_fingers * 0.085, l_fingers, palm, Vector3(0.5, -1.0, 0.1).lerp(Vector3(0.75, -0.65, 0.0), lying))
 	var hung := chest.affine_inverse() * Transform3D(rifle.basis, mid - rifle.basis * _centre)
 	_rifle.transform = _carry.interpolate_with(hung, influence)
 
@@ -322,6 +332,8 @@ func _feel(delta: float) -> void:
 			_pace = lerpf(_pace, v, 1.0 - exp(-8.0 * delta))
 	_was_at = here
 	_run = move_toward(_run, 1.0 if _pace > RUN_FROM and not raised else 0.0, delta * 4.0)
+	_hip = move_toward(_hip, 1.0 if style == "hip" else 0.0, delta * 6.0)
+	_cant = move_toward(_cant, 1.0 if style == "canted" else 0.0, delta * 6.0)
 	_reel.update(delta)
 	_twist_t = minf(1.0, _twist_t + delta)
 	_toss = minf(1.0, _toss + delta / TOSS_TIME)
