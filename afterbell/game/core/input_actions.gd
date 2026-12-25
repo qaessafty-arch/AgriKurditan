@@ -32,6 +32,7 @@ const WHISTLE := &"whistle"
 const RELOAD := &"reload"
 const MAP := &"map"
 const VIEW := &"view"
+const TRACK := &"track"
 
 
 static func register() -> void:
@@ -64,6 +65,7 @@ static func register() -> void:
 	_add(RELOAD, [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])   # with a gun of the mode's own (Rojan); elsewhere R is POWER
 	_add(MAP, [KEY_M], [])   # Rojan: the whole map (a gamepad has it in the pause menu)
 	_add(VIEW, [KEY_I], [JOY_BUTTON_DPAD_UP])   # Rojan: through the player's own eyes and back
+	_add(TRACK, [KEY_Q], [JOY_BUTTON_DPAD_DOWN])   # Rojan: the tracking view while held; a short press of Q is still Blink
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 

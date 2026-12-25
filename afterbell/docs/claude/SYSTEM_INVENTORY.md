@@ -70,6 +70,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Rojan everyday life and sitting down to tea | WORKING (TESTED 2026-12-22, not played by a person; tea is single-player) | `world/rojan/rojan_daily.gd`, `rojan_round.gd`, `rojan_wares.gd`, `rojan_tea.gd`, `tea_glass.gd`, `player/player_seat.gd`; `test_zz_rojan_daily.gd`, `test_zz_rojan_tea.gd` |
 | Commander: reputation (five values), debrief after a mission, Commander page | WORKING (TESTED 2026-12-25, not played by a person; alone only) | `rpg/reputation.gd`, `world/rojan/rojan_commander.gd`, `ui/menus/rojan_debrief.gd`, `ui/menus/rojan_profile_panel.gd`; `test_zz_rojan_reputation.gd` |
 | Chapter films (opening, closing) and the prisoners' choice | WORKING (TESTED 2026-12-25, not played by a person; alone only; words not reviewed) | `quests/rojan_chapter.gd`, `world/rojan/rojan_film.gd`, `world/rojan/rojan_mission.gd` (`told*`); `test_zz_rojan_chapter.gd` |
+| Tracking: signs, tracking view, wind and scent, hunting rules | WORKING (TESTED 2026-12-25, not played by a person; alone only; prints are placeholders) | `world/rojan/hunting.gd`, `rojan_tracks.gd`, `track_shapes.gd`, `ui/hud/track_card.gd`; `test_zz_rojan_tracks.gd` |
 | Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Low-poly placeholders |
 | Mythic creatures and mounts (story) | WORKING | `creatures/creature.gd`; `test_zz_mount*.gd`. One known intermittent test (`docs/BUGS.md`, 2026-12-17) |
 

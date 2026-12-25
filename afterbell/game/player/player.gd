@@ -506,11 +506,29 @@ func _unhandled_input(event: InputEvent) -> void:
 				combat.release_attack()
 
 
+## Rojan's tracking view is held, and long enough to be meant.
+const TRACK_HOLD := 220
+var _track_ms := -1
+
+
+func tracking_held() -> bool:
+	return _track_ms >= 0 and Input.is_action_pressed(InputActions.TRACK) and Time.get_ticks_msec() - _track_ms >= TRACK_HOLD
+
+
 ## Where the rifle is the main weapon (Rojan): left mouse fires, right mouse
 ## scopes while held, R reloads (F uses the first power instead); on a pad
 ## the right trigger fires and BACK works the ultimate it displaced. True
 ## when the event was used up.
 func _gun_input(event: InputEvent) -> bool:
+	if event.is_action(InputActions.TRACK):
+		if event.is_action_pressed(InputActions.TRACK):
+			_track_ms = Time.get_ticks_msec()
+		elif event.is_action_released(InputActions.TRACK):
+			# a short press of a key both have is the power it always was
+			if event.is_action(InputActions.BLINK) and Time.get_ticks_msec() - _track_ms < TRACK_HOLD:
+				blink.try_activate()
+			_track_ms = -1
+		return true
 	if event is InputEventJoypadButton and event.is_action_pressed(InputActions.SWAP_GUN):
 		firearm.swap_next()
 		return true

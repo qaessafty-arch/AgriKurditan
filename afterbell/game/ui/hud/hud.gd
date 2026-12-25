@@ -871,7 +871,24 @@ func show_view_button() -> void:
 	_layout()
 
 
+## The button of the tracking view (Rojan, touch only): on until tapped again.
+var btn_track: TouchButton
+
+
+func show_track_button() -> TouchButton:
+	btn_track = _button("track", &"", "tap", "TRACK")
+	btn_track.icon_name = "track"
+	_root.add_child(btn_track)
+	_layout()
+	return btn_track
+
+
 func _place_call() -> void:
+	if btn_track:
+		var by := Rect2(minimap.position, minimap.size)
+		# beside the view's button, towards the middle: the row below is the gun's
+		btn_track.place(Vector2(by.get_center().x - R_UTILITY * 2.0 - 14.0, by.end.y + 30.0 + R_UTILITY * 3.0) if Screen.is_portrait() else Vector2(by.position.x - 30.0 - R_UTILITY * 3.0, by.position.y + R_UTILITY * 3.0 + 14.0), R_UTILITY)
+		btn_track.visible = Settings.touch_controls_visible() and not editing and not dialogue.visible and ride_words.is_empty() and not ride_hud.visible
 	if btn_view:
 		var by := Rect2(minimap.position, minimap.size)
 		btn_view.place(Vector2(by.get_center().x, by.end.y + 30.0 + R_UTILITY * 3.0) if Screen.is_portrait() else Vector2(by.position.x - 16.0 - R_UTILITY, by.position.y + R_UTILITY * 3.0 + 14.0), R_UTILITY)
