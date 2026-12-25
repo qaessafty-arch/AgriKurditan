@@ -89,3 +89,31 @@ owner says otherwise, because people's names wait for a reviewer.
 - Alone only. In co-op there are no signs, no wind and no hunting rules.
 - The two animals are the deer and the hare the game already has. The concept's
   wild goat and wild boar need models.
+
+## Part 4: your camp, the diwan and a squad
+
+- **The camp.** When "The Road to the Village" is done, the outpost above the
+  road is yours ("Your camp" on both maps). It is the first of the concept's
+  base tiers; village, stronghold and town are not built.
+- **The diwan.** A canopy with a rug, cushions and tea. Up to three volunteers
+  wait there to be asked. The objective card says when somebody waits.
+- **Six people** (`quests/recruits_rojan.gd`): Hawre, Azad, Dilan, Rebaz, Soran
+  and Karwan, each with a role, a clan, two skills, a trait, languages, a
+  background, loyalty and morale. What they ask of you is a reputation value,
+  for example Honor 52 for Azad. Skill never follows from where someone is
+  from.
+- **The squad.** Leadership decides how many come along: 2, 3 from 47, 4 from
+  60. They walk behind you, crouch when you do, fight, and hold or come along on
+  O (or a tap on their list). Who comes is settled on the Commander page while
+  you are at the camp.
+- **Nobody dies for good.** Whoever falls is carried back and rests eight
+  in-game hours. The others lose some morale. Loyalty under 22: they go home.
+- **The fire** cooks a hare or a deer for everyone: morale and Loyalty rise.
+  **The tent** is a night's rest: you are whole again, and so are the wounded.
+- Morale moves how they fight, up or down one of the game's bot levels. Rebaz
+  shoots straighter and sees further (Marksman); Rebaz and Dilan take aim
+  faster (Steady hands). The other skills are words on the page for now.
+- Alone only. Saved with the reputation; older saves start with nobody.
+- Not here: other tiers, building and storage, talks between clans in the
+  diwan, training, more orders than come and hold, recruits riding or driving
+  with you (they catch up when you get down).

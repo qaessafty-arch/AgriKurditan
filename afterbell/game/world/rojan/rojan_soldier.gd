@@ -786,7 +786,9 @@ func _turn_to(dir: Vector3, delta: float, rate: float) -> void:
 	var d := Vector3(dir.x, 0.0, dir.z)
 	if d.length() < 0.01:
 		return
-	facing = facing.slerp(d.normalized(), clampf(delta * rate, 0.0, 1.0)).normalized()
+	d = d.normalized()
+	# a hair apart, slerp's axis is rounding noise and the engine reports it
+	facing = d if facing.dot(d) > 0.99999 else facing.slerp(d, clampf(delta * rate, 0.0, 1.0)).normalized()
 
 
 func _move(want: Vector3, delta: float) -> void:

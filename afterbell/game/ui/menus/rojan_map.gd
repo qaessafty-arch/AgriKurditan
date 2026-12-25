@@ -211,14 +211,15 @@ func _draw() -> void:
 	for id: String in ids:
 		var pl: Dictionary = RojanTerrain.PLACES[id]
 		var at := to_map(pl.at)
-		var col: Color = RojanMinimap.SIDE_COLOURS[pl.side]
+		var col: Color = RojanMinimap.SIDE_COLOURS["peshmerga" if RojanMinimap.ours.has(id) else pl.side]
+		var called := str(RojanMinimap.ours.get(id, pl.name))
 		var r := maxf(5.0, float(pl.radius) * k)
 		draw_circle(at, r, Color(col, 0.5))
 		draw_arc(at, r, 0, TAU, 32, col.lightened(0.35), 2.0, true)
 		# below it, else above, else clear of a mark standing on it, else beside
-		var half := font.get_string_size(str(pl.name), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x * 0.5
+		var half := font.get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x * 0.5
 		for way: Vector2 in [Vector2(0, r + fs + 1.0), Vector2(0, -r - 4.0), Vector2(0, 17.0 + fs), Vector2(0, -20.0), Vector2(r + 20.0 + half, fs * 0.35), Vector2(-r - 20.0 - half, fs * 0.35)]:
-			if _name(font, fs, str(pl.name), at + way, used, UITheme.TEXT):
+			if _name(font, fs, called, at + way, used, UITheme.TEXT):
 				break
 	for ride: Array in rides:
 		var at := to_map(ride[1])

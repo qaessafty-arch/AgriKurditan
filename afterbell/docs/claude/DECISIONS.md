@@ -63,6 +63,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F53 | The owner's concept "Zagros: Legacy of the Clans" (v4, 2026-12-25) is built from its section 20 first, as stacked pull requests on #56 (`docs/ZAGROS_SLICE.md`). Reputation is five values that move only through named deeds, so the debrief can always say why. It is the player's own and alone only: in co-op the host would have to own it. It is a field of the Rojan save, not a new autoload |
 | F54 | The prisoners' choice is asked inside the elder's last talk and kept as the quest's `outcome`, not as a new quest step: a finished mission in an old save must have as many steps as the quest has, so a new step would refuse those saves. Films play only for a game started from the title (`RojanFilm.on`) |
 | F55 | The tracking view is on Q held, as the concept has it; Q pressed shortly stays Blink (both keep their key in the list). Trails are laid when the player first comes within 430 m of an animal's ground, not at the map's build, and are not saved. The hunting rules are the game's own and are said on the card, not taken from any real law |
+| F56 | The player's first camp is the militia outpost above the road, taken in Chapter 2: the ground is flat, and the place already means something. Squad members who fall are hurt, never dead; the concept's permanent loss can come as a harder setting. A camp sends out at most four. On a gamepad the order is on the extra button (Share, Misc), since the others are taken; it can be moved in Settings |
 
 ## Questions for the owner
 

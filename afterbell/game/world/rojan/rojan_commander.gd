@@ -16,7 +16,11 @@ const LEFT_HOURS := 12.0
 
 var rojan: Rojan
 var rep := Reputation.new()
+var roster := Roster.new()
+var squad: RojanSquad         ## those who walk along
+var base: RojanBase           ## the player's camp, once the road is open
 var debrief: RojanDebrief
+var _fell_in_fight := false
 var _frightened := {}         ## place id -> the day its people last had cause to complain
 var _lying := {}              ## animals the player shot and has not taken -> the hour they fell
 var _look_t := 0.0
@@ -31,6 +35,8 @@ func setup(p_rojan: Rojan) -> RojanCommander:
 
 func _ready() -> void:
 	rojan.mission.finished.connect(_mission_done)
+	rojan.forces.place_cleared.connect(_led)
+	rep.changed.connect(func() -> void: roster.trim(rep.of("leadership")))
 	rojan.mission.lost.connect(func(place: String) -> void: deed("lost", _name(place)))
 	rojan.hosts.shared.connect(func(place: String) -> void: deed("shared", _name(place)))
 	rojan.wildlife.handed_in.connect(func(_n: int) -> void:
@@ -40,6 +46,12 @@ func _ready() -> void:
 	for a in rojan.wildlife.animals:
 		a.died.connect(_fell)
 		a.taken.connect(func(an: RojanAnimal, _by: Node3D) -> void: _found(an))
+	squad = RojanSquad.new().setup(rojan, roster)
+	add_child(squad)
+	rojan.minimap.get_parent().add_child(SquadList.new().setup(squad))
+	base = RojanBase.new().setup(rojan, roster)
+	add_child(base)
+	base.changed.connect(rojan._update_objective)
 	rojan.player.firearm.fired.connect(func(_t: Node3D, _d: float) -> void: _shot())
 
 
@@ -146,7 +158,7 @@ func _shot() -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"rep": rep.to_dict()}
+	return {"rep": rep.to_dict(), "roster": roster.to_dict()}
 
 
 ## Checks a saved commander (untrusted); null when any part is wrong.
@@ -154,8 +166,38 @@ static func parse(v: Variant) -> Variant:
 	if typeof(v) != TYPE_DICTIONARY:
 		return null
 	var r: Variant = Reputation.parse((v as Dictionary).get("rep", {}))
-	return null if r == null else {"rep": r}
+	# saves from before the camp have no roster
+	var people: Variant = Roster.parse((v as Dictionary).get("roster", {}))
+	return null if r == null or people == null else {"rep": r, "roster": people}
 
 
 func from_dict(clean: Dictionary) -> void:
 	rep.from_dict(clean.rep)
+	roster.from_dict(clean.roster)
+
+
+# --- the people who follow (Roster) --------------------------------------------
+
+## One of them fell: carried back to the camp, and the others feel it.
+func hurt(id: String) -> void:
+	_fell_in_fight = true
+	roster.fell(id, RojanTracks.now_hours())
+	deed("fallen", str(RecruitsRojan.PEOPLE[id].name))
+	keep()
+
+
+## A place was taken with the squad there.
+func _led(_place: String) -> void:
+	if roster.along.is_empty() or squad.near() == 0:
+		_fell_in_fight = false
+		return
+	roster.all_feel(1, 8)
+	if not _fell_in_fight:
+		deed("led")
+	_fell_in_fight = false
+
+
+## Saves now, when the game is saved at all.
+func keep() -> void:
+	if rojan.saver:
+		rojan.saver.save()
