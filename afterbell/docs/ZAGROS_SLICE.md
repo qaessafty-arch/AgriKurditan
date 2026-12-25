@@ -140,3 +140,21 @@ owner says otherwise, because people's names wait for a reviewer.
 - Not here: the concept's four slots (the owner asked for seven guns earlier,
   see F39 and Q11), three saved loadouts, extra scopes, Quick Hands, a pistol
   while climbing or carrying, carry styles.
+
+## Part 6: the owner's panel
+
+- **Pause > Owner**, alone, in a debug build or the owner's test packages only.
+  A build for players has no such button, and co-op never shows it.
+- Eleven picture buttons: Summon (an animal, a militia fighter or marksman, a
+  Peshmerga), Call (your people, the horse, the car), Bring and Remove (from a
+  list of who is near), Go to (tap the map), Collect all (game lying near),
+  Heal, Full ammo, No damage, Weather, Time.
+- What is summoned is neither counted in the war nor saved with the map.
+  Removing something moves nobody's opinion of you.
+- Every use is written to `user://owner_log.txt` on the device.
+- **Not the concept's safety.** There the button is sent by a server that knows
+  the owner, after a carved stone in a cave is found, and the server checks
+  every use. This game has no such server or cave. Leaving the panel out of
+  builds for players is what protects it until then.
+- Not here: Add Kûro (the game has no such currency), items and vehicles to
+  summon, tapping a target in the world instead of a list.

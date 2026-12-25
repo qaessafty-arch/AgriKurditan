@@ -65,6 +65,8 @@ func _ready() -> void:
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
 	if cheats_allowed():
 		_add_button("Cheats", _open_cheats, UIButton.Variant.SECONDARY, "spark")
+	if rojan and rojan.commander and RojanOwner.allowed():
+		_add_button("Owner", func() -> void: _open_page(RojanOwnerPanel.new().setup(rojan)), UIButton.Variant.SECONDARY, "guard")
 	if perf_text != "":
 		_add_button(perf_text, func(): perf_requested.emit(), UIButton.Variant.SECONDARY, "settings")
 	_add_button("Main menu", func(): quit_requested.emit(), UIButton.Variant.SECONDARY, "quit")
