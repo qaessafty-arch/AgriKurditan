@@ -9,6 +9,10 @@ are not merged yet.
   Loyalty, Leadership and People's trust move with what you do. After a
   finished mission a debrief shows every change and its reason, and the pause
   menu has a Commander page. Not in co-op.
+- **Chapter 2 (Rojan, alone)**. A new game opens with a short film over the
+  map. At the end of "The Road to the Village" you decide what happens to two
+  captured fighters; it moves your reputation and comes back later. A closing
+  film leads into the debrief. Every film can be skipped.
 
 ## 0.15.0 (2026-12-21, not published)
 

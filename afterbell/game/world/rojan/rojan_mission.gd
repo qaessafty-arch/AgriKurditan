@@ -273,7 +273,7 @@ func talk(id: String) -> void:
 	var q := current()
 	(people[id] as RojanPerson).attend(rojan.player)
 	if q != "" and not quests.is_started(q) and QuestDB.quest(q).giver == id:
-		if (await say(QuestsRojan.lines(q, "offer"))).has("yes"):
+		if (await say(told_lines() + QuestsRojan.lines(q, "offer") if q == QuestsRojan.FORT else QuestsRojan.lines(q, "offer"))).has("yes"):
 			ask("start", q)
 	else:
 		var s := step()
@@ -282,11 +282,36 @@ func talk(id: String) -> void:
 		if asked and q == QuestsRojan.ROAD and id == "commander":
 			if s == QuestDB.quest(q).steps[0] and rojan.forces.alive("militia", "militia_outpost") == 0:
 				lines = QuestsRojan.lines(q, "brief_done")   # it fell before anyone asked for it
-		await say(lines)
+		if asked and q == QuestsRojan.ROAD and id == "elder" and not Net.active():
+			lines = lines.slice(0, 1) + RojanChapter.PRISONERS + lines.slice(1)
+		var picked := await say(lines)
+		for c in RojanChapter.CHOICES:
+			if picked.has(c) and quests.is_active(q):
+				quests.choose(q, c)   # kept with the mission; it ends just below
 		if asked:
 			ask("talk", id)
 	if is_instance_valid(people[id]):
 		(people[id] as RojanPerson).attend(null)
+
+
+## The man who was let go sent word of the fort (RojanChapter): said when the
+## commander asks for it, and his marksmen are marked on the maps until it falls.
+func told() -> bool:
+	return not Net.active() and quests.outcome(QuestsRojan.ROAD) == RojanChapter.SPARE and not freed()
+
+
+func told_lines() -> Array:
+	return QuestsRojan.lines(QuestsRojan.FORT, "told") if told() else []
+
+
+## Where he said the marksmen stand; nothing before the fort is asked for.
+func told_posts() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if told() and quests.is_active(QuestsRojan.FORT) and int(quests.states[QuestsRojan.FORT].step) < 2:
+		for s in rojan.forces.soldiers:
+			if is_instance_valid(s) and s.place == "militia_stronghold" and s.role == "sniper" and s.is_alive():
+				out.append(Vector2(s.global_position.x, s.global_position.z))
+	return out
 
 
 ## What `id` has to say now: their part in the mission under way, else what
@@ -299,6 +324,9 @@ func lines_for(id: String) -> Array:
 			return QuestsRojan.lines(q, says[int(quests.states[q].step)])
 	for i in range(QuestsRojan.ORDER.size() - 1, -1, -1):
 		var o := QuestsRojan.ORDER[i]
+		var after := QuestsRojan.lines(o, "done_%s_%s" % [id, quests.outcome(o)])
+		if quests.is_done(o) and not after.is_empty():
+			return after
 		if quests.is_done(o) and not QuestsRojan.lines(o, "done_" + id).is_empty():
 			return QuestsRojan.lines(o, "done_" + id)
 	for o in QuestsRojan.ORDER:

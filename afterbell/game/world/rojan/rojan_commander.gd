@@ -53,7 +53,19 @@ func _mission_done(id: String) -> void:
 		QuestsRojan.MEDICINE: deed("medicine")
 		QuestsRojan.FORT: deed("fort")
 	deed("word", str(QuestDB.quest(id).giver))
-	show_debrief.call_deferred(str(QuestDB.quest(id).title))
+	var outcome := rojan.mission.quests.outcome(id)
+	if id == QuestsRojan.ROAD and outcome in RojanChapter.CHOICES:
+		deed(outcome)
+	_end_of(id, outcome)
+
+
+## The chapter's closing film where there is one, then the debrief.
+func _end_of(id: String, outcome: String) -> void:
+	await get_tree().process_frame
+	if id == QuestsRojan.ROAD and RojanFilm.on and is_inside_tree():
+		await rojan.film.play(RojanChapter.closing(outcome))
+	if is_inside_tree():
+		show_debrief(str(QuestDB.quest(id).title))
 
 
 ## Every change since the last debrief, and why.

@@ -27,6 +27,8 @@ var own := Vector2.INF:
 	set(v):
 		own = v
 		queue_redraw()
+## Posts someone told the player of (RojanMission.told_posts), in world metres.
+var told: Array[Vector2] = []
 var _tap := -1
 var _tap_at := Vector2.ZERO
 var _tap_ms := 0
@@ -135,6 +137,9 @@ func _draw() -> void:
 			# off the map: a small mark on the rim, pointing at it
 			var dir := dv.normalized()
 			marks.disc(c + dir * (r - 5.0), 3.0, col)
+	for p in told:
+		if to_map(p).distance_to(c) < r - 8.0:
+			marks.disc(to_map(p), 5.0, UITheme.INK).disc(to_map(p), 3.5, UITheme.RED)
 	marks.ring(c, r, 2.0, Color(UITheme.TEXT, 0.55)).flush(self)
 	_draw_marker(c, r)
 	if own != Vector2.INF:

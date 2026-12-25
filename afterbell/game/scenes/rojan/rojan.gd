@@ -98,6 +98,7 @@ var grenades: RojanGrenades
 var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
 var commander: RojanCommander    ## alone only: what people think of the player
+var film: RojanFilm          ## alone only: a chapter's opening and closing
 var saver: RojanSave
 var _objective_t := 0.0
 var community := ""          ## the civilian place we are in, if any
@@ -312,6 +313,8 @@ func _ready() -> void:
 		if not Net.active():
 			commander = RojanCommander.new().setup(self)
 			add_child(commander)
+			film = RojanFilm.new().setup(self)
+			add_child(film)
 	if saver:
 		_start_saving(saved)
 	_update_objective()
@@ -325,7 +328,10 @@ func _ready() -> void:
 	if RojanSave.on and RojanSave.resume and saved.is_empty() and not Net.active():
 		hud.toast("The saved game could not be read. Starting fresh; the file is kept aside", 6.0)
 	else:
-		hud.toast("%s\n%s" % ["Welcome back" if not saved.is_empty() else str(RojanTerrain.PLACES[home()].name), how], 6.0)
+		var hello := "%s\n%s" % ["Welcome back" if not saved.is_empty() else str(RojanTerrain.PLACES[home()].name), how]
+		hud.toast(hello, 6.0)
+		if film and RojanFilm.on and saved.is_empty():
+			film.over.connect(func() -> void: hud.toast(hello, 6.0), CONNECT_ONE_SHOT)
 	free_mouse(false)
 	_man_towers.call_deferred()
 	if Net.active():
@@ -341,6 +347,8 @@ func _ready() -> void:
 	progress = 1.0
 	building = false
 	process_mode = Node.PROCESS_MODE_INHERIT
+	if film and RojanFilm.on and saved.is_empty():
+		film.play(RojanChapter.OPENING)
 
 
 ## A camera behind the loading screen while the map goes up. The graphics
@@ -708,6 +716,8 @@ func _update_objective() -> void:
 		var far := to.distance_to(here)
 		lines.push_front(goal + ("" if far < 15.0 else " (%s)" % distance_text(far)))
 	minimap.marker = to
+	if mission:
+		minimap.told = mission.told_posts()
 	var text := "\n".join(lines)
 	if hud.objective_label.text != text:
 		hud.objective_label.text = text
@@ -778,6 +788,9 @@ func free_mouse(free: bool) -> void:
 
 
 func _toggle_pause() -> void:
+	if film and film.playing:
+		film.skip()
+		return
 	free_mouse(pause_menu == null)
 	if pause_menu:
 		pause_menu.queue_free()

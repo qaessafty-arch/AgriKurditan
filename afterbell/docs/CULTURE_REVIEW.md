@@ -425,6 +425,35 @@ North Hamlet was stopped in sight of Sniper Ridge.", "The People in the Fort:
 The teacher and the driver of the school bus are held in the Varn Stronghold."
 and one line a step. Both stories are made up; nobody has reviewed them yet.
 
+## Chapter 2: the films and the two captured fighters
+
+Added 2026-12-25, not reviewed. Two fighters who gave themselves up are either
+let go or handed to the checkpoint. Is that how a village elder would put it,
+and is "your word" the right thing to weigh?
+
+| # | Who | Line | Correction |
+|---|---|---|---|
+| 102 | Village elder | One more thing, and it is not a small one. Two of them ran down to the road with their hands up. They are in the mill now, eating our bread. | |
+| 103 | Village elder | Send them home and people will say you are just. Hand them to the checkpoint and your own fighters will say you keep them safe. I will not choose for you. | |
+| 104 | Village elder | What do we do with the two fighters? | |
+| 105 | Player's choice | Take their rifles and let them go home | |
+| 106 | Village elder | Then they walk tonight. The younger one asked your name. I told him to remember it. | |
+| 107 | Player's choice | Hand them over to the checkpoint | |
+| 108 | Village elder | Then the commander will send for them. They will be fed on the way, I will see to that. | |
+| 109 | Film (words on the picture) | Rojan | |
+| 110 | Film (words on the picture) | The road to the Old Village has been closed for twelve days. | |
+| 111 | Film (words on the picture) | The Varn Militia hold the outpost above it. Flour, medicine, the teacher's bus: they turn all of it back. | |
+| 112 | Film (words on the picture) | In the village they have started to count the flour. | |
+| 113 | Film (words on the picture) | You have a rifle, a car, and nobody to follow you yet. Begin with the elder. | |
+| 114 | Film (words on the picture) | Before dark the first truck comes up the road. | |
+| 115 | Film (words on the picture) | The road is open | |
+| 116 | Film (words on the picture) | Two men walk home without their rifles. One of them looks back at the village for a long time. | |
+| 117 | Film (words on the picture) | Two men go down to the checkpoint under guard. In the village they sleep with the doors unlocked. | |
+| 118 | Checkpoint commander | Your two are down in the valley with the judge. They get a hearing and three meals. Quiet road today. | |
+| 119 | Village elder | The younger one of your two sent back the coat we lent him. Folded. You are welcome here. | |
+| 120 | Checkpoint commander | First, this came for you. One of the two you let go walked half the night to my gate. | |
+| 121 | Checkpoint commander | He says where the marksmen stand on the fort's towers. I will mark them on your map. That is what your word bought. | |
+
 ## Place names
 
 All in English for now. A fitting Kurdish name for any of these is welcome,
@@ -453,7 +482,7 @@ as long as it does not point at one real village.
 
 ## After the review
 
-Corrections go into `game/quests/quests_rojan.gd`,
+Corrections go into `game/quests/quests_rojan.gd`, `game/quests/rojan_chapter.gd`,
 `game/quests/hosts_rojan.gd`, `game/world/rojan/rojan_regions.gd` and
 `game/world/rojan/rojan_terrain.gd`; the reviewer (if they agree) and the date
 are recorded at the top of this page.
