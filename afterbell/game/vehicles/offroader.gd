@@ -1,6 +1,7 @@
 class_name Offroader
 extends Car
-## Rojan's off-road vehicle (F47). The door, the seat, the save and the
+## Rojan's off-road vehicles (F47): the off-roader, and the pickup made from
+## its parts. The door, the seat, the save and the
 ## mission are Car's own; this adds the made model (assets/vehicles/
 ## offroader), an engine with gears (Drivetrain) driving all four wheels,
 ## grip and drag by what each wheel stands on, lamps, a door that opens,
@@ -10,10 +11,12 @@ extends Car
 ## pad's triggers, do the same with the stick left to steer. JUMP is the
 ## handbrake, DODGE the lamps.
 
-const DIR := "res://assets/vehicles/offroader"
+const MADE := ["offroader", "pickup"]   ## the kinds with a made model
+const DIR := "res://assets/vehicles/%s/%s.glb"
 const RIDE := 0.62             ## the body's origin over the ground
 const HINGE := Vector3(-0.87, 0.90 - RIDE, -0.65)
 const STEER_AT := Vector3(-0.40, 1.13 - RIDE, -0.25)
+const WHEEL_TURN := 7.0        ## turns of the steering wheel to one of the road wheels
 const OPEN := 1.05             ## radians the door swings
 const WADE := 0.85             ## water over this drowns the engine
 const HULL := 1000.0           ## what it can take
@@ -61,11 +64,11 @@ var _grace := 0.6
 
 
 static func files() -> Array:
-	return [DIR + "/offroader.glb"]
+	return MADE.map(func(k: String) -> String: return DIR % [k, k])
 
 
 func _build_look(_k: Dictionary) -> void:
-	model = (load(files()[0]) as PackedScene).instantiate() as Node3D
+	model = (load(DIR % [kind, kind]) as PackedScene).instantiate() as Node3D
 	model.name = "Model"
 	model.rotation.y = PI            # made nose +Z; a car's nose is -Z
 	model.position.y = -RIDE
@@ -214,7 +217,10 @@ func can_enter() -> bool:
 func puppet_step(delta: float, v: float) -> void:
 	for w in wheels:
 		(w.get_child(0) as Node3D).rotate_object_local(Vector3.RIGHT, (1.0 if w.position.x > 0.0 else -1.0) * v * delta / 0.405)
-	drive.running = true
+	drive.running = v >= 0.0
+	if v < 0.0:
+		_heard(delta, 0.0, 4)   # left standing
+		return
 	drive.rpm = lerpf(drive.rpm, 900.0 + fmod(v, 8.0) * 300.0, 1.0 - exp(-4.0 * delta))
 	_heard(delta, v, 4)
 
@@ -271,7 +277,7 @@ func _physics_process(delta: float) -> void:
 	if driver:
 		force = drive.step(delta, back if reversing else gas, v, reversing)
 		if health < HULL * 0.3:
-			force *= 0.55
+			force *= 0.8          # slower, but still up every road there is
 	else:
 		drive.step(delta, 0.0, v, false)
 	# each wheel by its own ground
@@ -409,7 +415,7 @@ func _shown(delta: float, v: float) -> void:
 		if d:
 			d.rotation.y = -smoothstep(0.0, 1.0, _swing) * OPEN
 	_steer.rotation = Vector3(-0.42, 0.0, 0.0)
-	_steer.rotate_object_local(Vector3(0, 0, 1), -steering * 7.0)
+	_steer.rotate_object_local(Vector3(0, 0, 1), -steering * WHEEL_TURN)
 	for i in 2:
 		var a := wheels[i * 2]
 		var b := wheels[i * 2 + 1]
@@ -430,7 +436,7 @@ func _shown(delta: float, v: float) -> void:
 
 func hud_state(v: float) -> Dictionary:
 	var names := {"road": "Road", "": "Firm ground", "dust": "Dry ground", "mud": "Mud", "snow": "Snow", "rock": "Rock"}
-	return {"title": "Off-roader", "speed": absf(v) * 3.6, "gear": drive.gear_name() if drive.running else "-", "health": health / HULL,
+	return {"title": str(def().name), "speed": absf(v) * 3.6, "gear": drive.gear_name() if drive.running else "-", "health": health / HULL,
 		"mode": str(names.get(on, "")), "warn": "" if drive.running or _starting > 0.0 else ("Broken down" if dead else ("Engine flooded" if drowned > 0.0 else "Engine off")),
 		"chips": [["Engine", drive.running], ["Lights", lamps], ["Handbrake", handbrake]],
 		"words": {"jump": "HANDBRAKE", "dodge": "LIGHTS", "shoot": "GO", "attack": "BRAKE"}}
@@ -463,6 +469,27 @@ func _heard(delta: float, v: float, held: int) -> void:
 var _heard_shifts := 0
 
 
-## Its own size, for stepping out.
+## The steering wheel's plane, not turned: x to the driver's right, y up its
+## face, z towards the driver.
+func wheel_plane() -> Transform3D:
+	var hub := _steer.global_transform
+	var face := global_basis.orthonormalized() * Basis(Vector3.RIGHT, -0.42)
+	return Transform3D(face, hub.origin)
+
+
+## Where people sit, in its own frame: the driver, then who rides along
+## (SeatTable). The bed's two sit on the wheel boxes, facing each other.
+const PLACES := {
+	"offroader": [[Vector3(-0.41, 0.235, -0.14), 0.0], [Vector3(0.41, 0.235, -0.14), 0.0], [Vector3(-0.41, 0.235, 0.72), 0.0], [Vector3(0.41, 0.235, 0.72), 0.0]],
+	"pickup": [[Vector3(-0.41, 0.235, -0.26), 0.0], [Vector3(0.41, 0.235, -0.26), 0.0], [Vector3(-0.27, 0.40, 1.68), -PI / 2], [Vector3(0.27, 0.40, 1.30), PI / 2]],
+}
+
+
+## Place `n` in the world, 0 the driver's.
+func place(n: int) -> Transform3D:
+	var p: Array = PLACES[kind][clampi(n, 0, 3)]
+	return global_transform * Transform3D(Basis(Vector3.UP, p[1]), (p[0] as Vector3) + Vector3.DOWN * RIDE)
+
+
 func seat_transform() -> Transform3D:
-	return global_transform * Transform3D(Basis.IDENTITY, Vector3(-0.41, 0.235 - RIDE, -0.14))
+	return place(0)

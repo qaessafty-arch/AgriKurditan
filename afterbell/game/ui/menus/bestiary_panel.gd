@@ -16,18 +16,14 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := PanelContainer.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	bg.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	add_child(bg)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	bg.add_child(col)
-	var head := HBoxContainer.new()
+	var head := PanelHeader.new("Bestiary", func() -> void: closed.emit())
 	col.add_child(head)
-	var title := UITheme.label("Bestiary", UITheme.FONT_TITLE, UITheme.MUSTARD)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
-	_count = UITheme.label("", UITheme.FONT_SMALL, UITheme.MUTED)
-	head.add_child(_count)
+	_count = head.note()
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -36,13 +32,10 @@ func _ready() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 6)
 	scroll.add_child(_list)
-	_detail = UITheme.label("", UITheme.FONT_BODY, UITheme.CREAM)
+	_detail = UITheme.label("", UITheme.FONT_BODY, UITheme.TEXT)
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail.custom_minimum_size = Vector2(0, 96)
 	col.add_child(_detail)
-	var back := UIButton.new("Back", UIButton.Variant.PRIMARY)
-	back.pressed.connect(func() -> void: closed.emit())
-	col.add_child(back)
 	refresh()
 
 

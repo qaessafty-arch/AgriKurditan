@@ -5,6 +5,92 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Meadows, river banks, roads for cars, night (0.15.0zd, 2026-12-24)
+
+| Check | Result |
+|---|---|
+| Automated tests | 933 run, 0 failed |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures. `net/` was not changed |
+| Scripted playthrough | Missions done, all routes reached |
+| Scripted driving, all seven roads, flat out | Every road driven; the main road, the High Pass road and the Lodge Hamlet road again on the final code. Three stops, none from the road itself: a tree 9 m off a bend, a car wrecked by its own knocks, the stronghold's wall |
+| Visual check | Container pictures only: base, village, pasture, road, river, lodge, fort, mill, night |
+| Android device, Windows PC | NOT RUN |
+
+## Water, clear camera, cars on the ground, gamepad (2026-12-24)
+
+| Check | Result |
+|---|---|
+| Automated tests | 929 run, 0 failed |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures |
+| Scripted playthrough | Missions done, all routes reached |
+| Scripted driving, all seven roads (before the water change) | Never under the ground. Said then that every road could be driven end to end; that was wrong: the car stuck on the main road and was put back on it by the script (B36, fixed in 0.15.0zd) |
+| Visual check | Container pictures only: river, lake, base, lodge, fort, villages, road, night, performance test |
+| Android device, Windows PC, gamepad in hand | NOT RUN |
+
+## Clans and the world server prototype (2026-12-24)
+
+| Check | Result |
+|---|---|
+| Static inspection | Every question a client can ask was read against `rules/security.md`; the gaps left are TD17 to TD19 |
+| Automated tests | 919 run, 0 failed. A script error inside a test, or a test file that does not load, now fails (F52); the full run found none hidden |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures. `net/` was not changed. Run before the title menu fix and the junk-value fix |
+| Scripted playthrough | Missions done, 0 tries lost. Run before the same two fixes |
+| Clan smoke, separate processes, 60 +/- 20 ms each way, 2% lost | 60 players, 6 clans; five asking for one name in the same moment: one gets it; server killed: all 111 confirmed changes kept. Half of the answers within 152 ms, 95 of 100 within 366 ms |
+| World smoke, same line | 80 walkers on two servers, 40 crossed; a 500 m jump put back; one server killed: 40 of 40 returned, 17 m of walking lost (42 m in an earlier run). About 5.6 KB/s down to each with 80 in one crowd; longest round 32 ms, 168 MB for each server |
+| Visual check | Container pictures of the clan page, sideways and upright |
+| Android device, Windows PC, real networks | NOT RUN |
+
+## Own keys, houses, animals, pickup, passengers, saddle shooting, first person (2026-12-24)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **892 tests, 1 failed**:
+   the wall texture drawn by this project's own script names no web page. The
+   check now accepts own scripts that exist, as it did for own gun models;
+   its file was run again (15 tests, 0 failed). No game code changed after the
+   full run; the whole suite was not run a second time.
+2. Two-process smokes, same code: Rojan (both sessions) and story `fails=0`,
+   with a passenger given a seat, refused from 60 m, carried and let out.
+3. Playthrough, same code: every route reached, all missions done, all three
+   rides ridden by scripted touches. It does not use passengers, first person
+   or the gun on horseback; those have unit and in-scene tests.
+4. Visual check: container pictures (software Vulkan), sideways and upright, by
+   Claude: `docs/quality/art/`. Night and dusk looked at again: dark but
+   readable, nothing changed.
+5. Phone, Windows PC, gamepad in hand: NOT RUN. Nobody has played it. Clothing,
+   houses, rooms and livestock: NOT REVIEWED.
+
+## People of Rojan, map, equipment, first screen (2026-12-23)
+
+1. Automated tests, final code: `tools/run_tests_parallel.sh 4`, **856 tests,
+   0 failed**. New: `test_zz_rojan_map` (7), `test_zz_title_stage` (2).
+2. Two-process smokes: Rojan and story `fails=0`, with the map and equipment
+   pages in; the first screen came after them and touches no network code.
+3. Playthrough, same code as the smokes: every route reached, all missions
+   done, all three rides ridden by scripted touches.
+4. Visual check: container pictures, sideways and upright, by Claude
+   (`audit_ui/map_and_equipment.jpg`, `first_screen.jpg`,
+   `audit_art/fighter_before_after.jpg`).
+5. Phone, Windows PC, gamepad in hand: NOT RUN. Nobody has played it. Clothing:
+   NOT REVIEWED.
+
+## Interface faults and new look (2026-12-23)
+
+1. Automated tests: `tools/run_tests_parallel.sh 4`, **845 tests, 0 failed**.
+2. Visual check: every menu and Rojan screen in container pictures, phone
+   sideways and upright, and PC (`docs/quality/audit_ui/*_after.jpg`), by Claude.
+3. Two-process smokes: run with the next section. Phone and Windows PC: NOT RUN.
+
+## Grenades, lying down, rides, villagers, fields (2026-12-23)
+
+1. Automated tests, final code: `tools/run_tests_parallel.sh 4`, **836 tests,
+   0 failed**.
+2. Two-process smokes: Rojan and story `fails=0`.
+3. Playthrough: every route reached, all three missions done; horse, eagle and
+   off-roader ridden by scripted touches.
+4. Visual check: container pictures, high and low presets, software Vulkan, by
+   Claude.
+5. Phone and Windows PC: NOT RUN. Nobody has played it. 21 new villager lines:
+   NOT REVIEWED.
+
 ## Horse, off-roader and giant eagle (2026-12-23)
 
 1. Automated tests, final code: `tools/run_tests_parallel.sh 4`, **818 tests,

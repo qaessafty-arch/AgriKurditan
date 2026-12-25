@@ -19,23 +19,19 @@ var _points: Label
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	add_child(v)
-	var head := HBoxContainer.new()
+	var head := PanelHeader.new("Loadout", func() -> void: closed.emit(), "Done")
 	v.add_child(head)
-	var t := UITheme.label("Loadout", UITheme.FONT_TITLE, UITheme.MUSTARD)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(t)
-	_points = UITheme.label("", UITheme.FONT_SMALL, UITheme.CYAN)
-	var back := UIButton.new("Done", UIButton.Variant.PRIMARY)
-	back.pressed.connect(func() -> void: closed.emit())
-	head.add_child(back)
+	var back := head.back
+	_points = UITheme.label("", UITheme.FONT_SMALL, UITheme.INFO)
 	# Narrow screens: the points line goes under the title so the header
 	# never runs off the edge at large text sizes.
 	if Screen.is_portrait():
 		_points.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_points.custom_minimum_size.x = 300   # else its first height is one letter wide
 		v.add_child(_points)
 	else:
 		head.add_child(_points)
@@ -115,7 +111,7 @@ func _character_tab() -> Control:
 	var sb := _scroll("Character")
 	var box: VBoxContainer = sb[1]
 	var totals := Campaign.attribute_totals()
-	box.add_child(UITheme.label("ATTRIBUTES   ·   %d to spend" % Campaign.attr_points, UITheme.FONT_SMALL, UITheme.MUSTARD))
+	box.add_child(UITheme.label("ATTRIBUTES   ·   %d to spend" % Campaign.attr_points, UITheme.FONT_SMALL, UITheme.HEADING))
 	for k: String in Attributes.KEYS:
 		var info: Dictionary = Attributes.INFO[k]
 		var spent := int(Campaign.attributes.get(k, 0))
@@ -133,7 +129,7 @@ func _character_tab() -> Control:
 		[["Reset", func() -> void:
 			Campaign.reset_attributes()
 			refresh(), Campaign.attr_points < Attributes.points_for_level(Campaign.level)]])
-	box.add_child(UITheme.label("TOTAL BONUSES (skills, attributes and gear)", UITheme.FONT_SMALL, UITheme.MUSTARD))
+	box.add_child(UITheme.label("TOTAL BONUSES (skills, attributes and gear)", UITheme.FONT_SMALL, UITheme.HEADING))
 	var lines: PackedStringArray = []
 	for stat: String in ItemDB.AFFIXES:
 		if Attributes.is_key(stat):
@@ -141,7 +137,7 @@ func _character_tab() -> Control:
 		var v := Campaign.stat(stat)
 		if v != 0.0:
 			lines.append(ItemDB.describe_affix(stat, v))
-	var l := UITheme.label("\n".join(lines) if not lines.is_empty() else "No bonuses yet.", UITheme.FONT_SMALL, UITheme.CREAM)
+	var l := UITheme.label("\n".join(lines) if not lines.is_empty() else "No bonuses yet.", UITheme.FONT_SMALL, UITheme.TEXT)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(l)
 	return sb[0]
@@ -157,7 +153,7 @@ func _gear_tab() -> Control:
 	var box: VBoxContainer = sb[1]
 	var inv := Campaign.inventory
 	box.add_child(UITheme.label("EQUIPPED   ·   %d essence   ·   bag %d/%d" % [inv.essence, inv.items.size(), Inventory.CAPACITY],
-		UITheme.FONT_SMALL, UITheme.MUSTARD))
+		UITheme.FONT_SMALL, UITheme.HEADING))
 	for slot: String in ItemDB.SLOTS:
 		var it := inv.equipped_item(slot)
 		if it.is_empty():
@@ -172,7 +168,7 @@ func _gear_tab() -> Control:
 			["Remove", func() -> void:
 				Campaign.unequip_item(slot)
 				refresh(), true]])
-	box.add_child(UITheme.label("BAG", UITheme.FONT_SMALL, UITheme.MUSTARD))
+	box.add_child(UITheme.label("BAG", UITheme.FONT_SMALL, UITheme.HEADING))
 	var shown := 0
 	for it: Dictionary in inv.sorted_bag():
 		if inv.is_equipped(int(it.uid)):
@@ -199,7 +195,7 @@ func _skills_tab() -> Control:
 	var sb := _scroll("Skills")
 	var box: VBoxContainer = sb[1]
 	for branch in SkillTree.BRANCHES:
-		box.add_child(UITheme.label(branch.to_upper(), UITheme.FONT_SMALL, UITheme.MUSTARD))
+		box.add_child(UITheme.label(branch.to_upper(), UITheme.FONT_SMALL, UITheme.HEADING))
 		for id in SkillTree.ids_in(branch):
 			var n := SkillTree.node(id)
 			var rank := int(Campaign.skills.get(id, 0))
@@ -207,7 +203,7 @@ func _skills_tab() -> Control:
 			var req: String = n.requires
 			var note := "" if req == "" or Campaign.skills.has(req) else "   (needs %s)" % SkillTree.node(req).name
 			_row(box, "%s   %d/%d" % [n.name, rank, n.max], "%s  Cost %d.%s" % [n.desc, n.cost, note],
-				UITheme.CREAM if rank > 0 else UITheme.MUTED,
+				UITheme.TEXT if rank > 0 else UITheme.MUTED,
 				[["Learn" if rank == 0 else "Rank up", func() -> void:
 					Campaign.buy_skill(id)
 					Sfx.play_ui(&"unlock", -6.0)
@@ -275,7 +271,7 @@ func _journal_tab() -> Control:
 				continue
 			any = true
 			var l: Array = c.lore[i]
-			_row(box, "%s  —  %s" % [l[0], c.place], l[1], UITheme.CREAM, [])
+			_row(box, "%s  —  %s" % [l[0], c.place], l[1], UITheme.TEXT, [])
 	if not any:
 		_note(box, "Lore stones you read in the dimensions are kept here.", UITheme.FONT_BODY)
 	return sb[0]
@@ -314,13 +310,13 @@ func _quests_tab() -> Control:
 		var region := str(RegionData.region(str(q.region)).get("name", ""))
 		var tag := "MAIN  ·  " if q.get("main", false) else ""
 		_row(box, ("▶ " if id == track else "") + str(q.title), "%s%s\n%s\n→ %s" % [tag, region, q.summary, Campaign.quests.objective_text(id)],
-			UITheme.MUSTARD if id == track else UITheme.CREAM, [])
+			UITheme.ACCENT if id == track else UITheme.TEXT, [])
 	var done: Array[String] = []
 	for id: String in Campaign.quests.states:
 		if Campaign.quests.is_done(id):
 			done.append(id)
 	if not done.is_empty():
-		box.add_child(UITheme.label("Completed", UITheme.FONT_BODY, UITheme.CYAN))
+		box.add_child(UITheme.label("Completed", UITheme.FONT_BODY, UITheme.INFO))
 		for id in done:
 			box.add_child(UITheme.label("✓  " + str(QuestDB.quest(id).get("title", id)), UITheme.FONT_SMALL, UITheme.MUTED))
 	return sb[0]
@@ -335,9 +331,9 @@ func _titans_tab() -> Control:
 		var desc := ""
 		var col := UITheme.MUTED
 		if not f.get("implemented", false):
-			desc = "Not in this build yet."
-		elif Campaign.titans.has(id):
-			col = UITheme.MUSTARD
+			continue   # only what can really be played is listed
+		if Campaign.titans.has(id):
+			col = UITheme.ACCENT
 			var mv: Dictionary = f.moves
 			desc = "Unlocked  ·  %ds in form  ·  %ds cooldown  ·  Stability %d\nPunch %d  ·  Stomp %d  ·  Boulder %d  ·  Weak to %s" % [
 				int(f.duration), int(f.cooldown), int(f.stability), int(mv.punch.damage), int(mv.stomp.damage),
@@ -353,7 +349,7 @@ func _map_tab() -> Control:
 	v.name = "Map"
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
-	var title := UITheme.label(str(RegionData.region(map_region).get("name", "")), UITheme.FONT_BODY, UITheme.MUSTARD)
+	var title := UITheme.label(str(RegionData.region(map_region).get("name", "")), UITheme.FONT_BODY, UITheme.ACCENT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	v.add_child(head)

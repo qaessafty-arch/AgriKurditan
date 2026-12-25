@@ -151,6 +151,9 @@ void vertex() {
 	VERTEX.z += sway * 0.6;
 	// lit as the ground it stands on
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.88));
+	// right by the camera nothing grows up into the picture
+	float room = max(CAMERA_POSITION_WORLD.y - MODEL_MATRIX[3].y - 0.5, 0.08) / max(length(MODEL_MATRIX[1].xyz), 0.01);
+	VERTEX.y = mix(min(VERTEX.y, room), VERTEX.y, smoothstep(1.4, 3.0, d));
 	UV = vec2((UV.x + mod(tile, 4.0)) * 0.25, (1.0 - UV.y + floor(tile / 4.0)) / 3.0);
 	UV2 = vec2(0.0, up);
 }
@@ -443,7 +446,7 @@ func _grow(c: Vector2i, away := 0.0) -> Dictionary:
 			continue
 		if near_river and terrain.river_distance(p) < 9.0:
 			continue
-		if near_place and (terrain.is_trodden(p) if fields else terrain.place_at(p) != ""):
+		if near_place and (terrain.turf_share(p) <= tint if fields else terrain.place_at(p) != ""):
 			continue
 		var blocked := false
 		for k: Array in clear_here:

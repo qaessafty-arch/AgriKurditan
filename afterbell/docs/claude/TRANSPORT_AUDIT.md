@@ -40,10 +40,11 @@ Frame rate on a phone or PC: NOT RUN.
 
 ## Known limits
 
-- No fighting from the saddle, no passengers, no fuel.
+- No fuel. (Shooting from the horse and passengers: built 2026-12-24.)
 - The off-roader does not go through fords deeper than 0.85 m: it stalls.
-- The driver's hands rest near the wheel and do not follow it round.
-- Friends do not see a horse, eagle or vehicle that nobody is riding.
+- Friends see a ride where its owner left it (2026-12-23), but one the owner
+  whistles away still shows at its old place until it is ridden again.
+- Two vehicle types (the pickup is built from the off-roader's parts, 2026-12-24); no larger transport.
 
 ## Not claimed
 

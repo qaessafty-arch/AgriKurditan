@@ -94,9 +94,21 @@ func setup(p_terrain: RojanTerrain) -> RojanScatter:
 				_mossy(m)
 			if RojanLite.is_desert(path):
 				RojanLite.grey_rock(m)
+			if kind in ["grass", "herb", "shrub"]:
+				_clear_of_the_camera(m)
 			list.append(m)
 		meshes[kind] = list
 	return self
+
+
+## A plant right by the camera thins out instead of filling the picture.
+static func _clear_of_the_camera(m: Mesh) -> void:
+	for i in m.get_surface_count():
+		var mat := m.surface_get_material(i) as BaseMaterial3D
+		if mat:
+			mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+			mat.distance_fade_min_distance = 1.4
+			mat.distance_fade_max_distance = 3.0
 
 
 static func _crowded(spots: PackedVector3Array, p: Vector3, r: float) -> bool:

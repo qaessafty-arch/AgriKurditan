@@ -93,6 +93,6 @@ func _draw() -> void:
 	var shape := DiscBatch.new()
 	shape.disc(c, radius, Color(UITheme.BUTTON, base_alpha)).ring(c, radius, 3.0, Color(1, 1, 1, 0.35))
 	var knob := c + output * radius * 0.62
-	shape.disc(knob, radius * 0.42, Color(0.94, 0.89, 0.78, 0.85 if _finger != -1 else 0.55))
+	shape.disc(knob, radius * 0.42, Color(UITheme.TEXT, 0.85 if _finger != -1 else 0.55))
 	shape.ring(knob, radius * 0.42, 2.0, Color(UITheme.INK, 0.6)).flush(self)
 	_draw_edit_frame()

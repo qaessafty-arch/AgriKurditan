@@ -30,17 +30,17 @@ func _ready() -> void:
 	v.custom_minimum_size = Vector2(w, 0)
 	v.position = Vector2((root.get_viewport_rect().size.x - w) * 0.5, root.get_viewport_rect().size.y)
 	root.add_child(v)
-	var t := UITheme.label("null-mythology", 64, UITheme.MUSTARD)
+	var t := UITheme.label("null-mythology", 64, UITheme.ACCENT)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	for line in EPILOGUE:
-		var l := UITheme.label(line, UITheme.FONT_BODY, UITheme.CREAM)
+		var l := UITheme.label(line, UITheme.FONT_BODY, UITheme.TEXT)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.custom_minimum_size = Vector2(w, 0)
 		v.add_child(l)
 	for entry: Array in TitleScreen.CREDITS:
-		var h := UITheme.label(String(entry[0]).to_upper(), UITheme.FONT_SMALL, UITheme.MUSTARD)
+		var h := UITheme.label(String(entry[0]).to_upper(), UITheme.FONT_SMALL, UITheme.HEADING)
 		h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(h)
 		var b := UITheme.label(entry[1], UITheme.FONT_SMALL, UITheme.MUTED)
@@ -48,7 +48,7 @@ func _ready() -> void:
 		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.custom_minimum_size = Vector2(w, 0)
 		v.add_child(b)
-	var end := UITheme.label("Thank you for playing.", UITheme.FONT_TITLE, UITheme.CREAM)
+	var end := UITheme.label("Thank you for playing.", UITheme.FONT_TITLE, UITheme.TEXT)
 	end.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(end)
 	var tw := create_tween()

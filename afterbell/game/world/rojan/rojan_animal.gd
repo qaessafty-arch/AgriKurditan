@@ -16,8 +16,8 @@ extends CharacterBody3D
 ##
 ## Like the soldiers, animals stand on RojanTerrain.height() rather than
 ## physics ground, since the ground's collision only exists round the
-## player. The deer and hare are low-poly CC0 models (placeholders until a
-## realistic CC0 set is found: docs/ASSETS.md); the wolf is the story's.
+## player. The deer are this project's own (`body`: HerdBody moves them); the
+## hare is a low-poly CC0 model, a placeholder, and the wolf is the story's.
 
 signal died(animal: RojanAnimal)
 signal taken(animal: RojanAnimal, by: Node3D)
@@ -32,18 +32,12 @@ const DIR := "res://assets/rojan/animals/"
 ## colors gives a flat-coloured material its colour, and tint warms or darkens
 ## every surface (under strong sun the raw colours read too pale).
 const SPECIES := {
-	"doe": {"name": "Doe", "game": true, "model": DIR + "doe/doe.glb", "scale": 0.38,
+	"doe": {"name": "Doe", "game": true, "body": "doe",
 		"health": 70.0, "walk": 1.1, "run": 11.0, "sight": 95.0, "flee": 90.0, "bleed": 4.0,
-		"aim": 0.95, "hit": 0.42, "radius": 0.45, "head": "Head_2",
-		"clips": {"idle": "Idle", "eat": "Eat_001", "look": "LookAround_000", "run": "Run", "death": "Die_000"},
-		"run_clip_speed": 11.0, "tint": Color(0.74, 0.62, 0.52),
-		"tex": {"body": DIR + "doe/doe-body.png", "head": DIR + "doe/doe-head.png"}},
-	"stag": {"name": "Stag", "game": true, "model": DIR + "stag/stag.glb", "scale": 0.46,
+		"aim": 0.8, "hit": 0.38, "radius": 0.45},
+	"stag": {"name": "Stag", "game": true, "body": "stag",
 		"health": 110.0, "walk": 1.1, "run": 10.5, "sight": 110.0, "flee": 100.0, "bleed": 4.0,
-		"aim": 1.15, "hit": 0.5, "radius": 0.55, "head": "Head_2",
-		"clips": {"idle": "Idle", "eat": "Eat_001", "look": "LookAround_001", "run": "Run", "death": "Die_000"},
-		"run_clip_speed": 11.0, "tex": {},
-		"colors": {"Body": Color(0.42, 0.29, 0.18), "Head": Color(0.38, 0.27, 0.17), "Antlers": Color(0.72, 0.64, 0.52)}},
+		"aim": 0.94, "hit": 0.45, "radius": 0.55},
 	"hare": {"name": "Hare", "game": true, "model": DIR + "hare/hare.glb", "scale": 0.042,
 		"health": 18.0, "walk": 0.6, "run": 12.0, "sight": 45.0, "flee": 50.0, "bleed": 3.0,
 		"aim": 0.3, "hit": 0.22, "radius": 0.2, "head": "Head",
@@ -71,6 +65,9 @@ const MAP_EDGE := 1850.0
 
 ## The terrain animals stand on; set by the scene (RojanWildlife).
 static var terrain: RojanTerrain
+## The wind they smell a hunter on (Hunting.wind, set by RojanTracks); none
+## where nobody keeps a wind, as in co-op.
+static var wind := Vector2.ZERO
 
 var species := "doe"
 var def := {}
@@ -86,9 +83,15 @@ var threat: Node3D
 var threat_at := Vector3.INF
 var model: Node3D
 var anim: AnimationPlayer
+var body: HerdBody              ## the deer: made and moved here, no clips
 var carcass: Interactable
 var rng := RandomNumberGenerator.new()
 var blood_marks := 0
+var attacked := false           ## a predator that came for someone of itself
+var hurt_at := Vector3.INF      ## where the first wound was given
+var killer: Node3D:
+	get:
+		return _killer if is_instance_valid(_killer) else null
 
 var _clips := {}
 var _think := 0.0
@@ -103,6 +106,7 @@ var _skeleton: Skeleton3D
 var _head_bone := -1
 var _mats: Array[StandardMaterial3D] = []
 var _killer: Node3D
+var _was := 0.0
 
 
 ## Configure before adding to the tree.
@@ -168,6 +172,8 @@ var hit_radius: float:
 
 
 func head_point() -> Vector3:
+	if body:
+		return body.head()
 	if _skeleton and _head_bone >= 0:
 		return _skeleton.global_transform * _skeleton.get_bone_global_pose(_head_bone).origin
 	return global_position + Vector3.UP * float(def.aim) * 1.4 + facing * float(def.radius) * 2.0
@@ -184,6 +190,8 @@ func take_hit(hit: Hit) -> bool:
 	Events.damage_number.emit(hit.point, hit.amount, hit.crit, Color(1.0, 0.85, 0.4) if hit.crit else Color.WHITE)
 	if hit.source and is_instance_valid(hit.source):
 		_killer = hit.source
+	if hurt_at == Vector3.INF:
+		hurt_at = global_position
 	if health <= 0.0:
 		_die()
 		return true
@@ -269,6 +277,13 @@ func _look_around() -> void:
 		if d < best and sees(h):
 			best = d
 			seen = h
+	var smelled := false
+	if seen == null and not is_predator() and wind != Vector2.ZERO:
+		var me := Vector2(global_position.x, global_position.z)
+		for h in _hunters():
+			if h is Player and Hunting.smells(me, Vector2(h.global_position.x, h.global_position.z), wind):
+				seen = h
+				smelled = true
 	match state:
 		State.GRAZE, State.ALERT:
 			if seen == null:
@@ -277,7 +292,8 @@ func _look_around() -> void:
 					state = State.GRAZE
 				return
 			# close up, or a hunter that keeps coming, sends it running
-			_noticed += THINK * (2.0 if best < float(def.sight) * 0.35 else 1.0)
+			# a scent alone takes longer to believe than a sight
+			_noticed += THINK * (0.6 if smelled else (2.0 if best < float(def.sight) * 0.35 else 1.0))
 			threat = seen
 			if state == State.GRAZE:
 				state = State.ALERT
@@ -292,6 +308,7 @@ func _look_around() -> void:
 			if seen and best < float(def.chase):
 				threat = seen
 				state = State.CHASE
+				attacked = true
 		State.CHASE:
 			if threat == null or not is_instance_valid(threat) or not threat.call(&"is_alive") \
 					or global_position.distance_to(threat.global_position) > float(def.chase) * 1.6:
@@ -302,6 +319,10 @@ func _look_around() -> void:
 # --- body ---------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if body:
+		var way := atan2(facing.x, facing.z)
+		body.step(delta, _hv.length(), wrapf(way - _was, -PI, PI) / maxf(delta, 0.001), terrain.height if terrain else Callable())
+		_was = way
 	if state == State.DEAD:
 		return
 	_think -= delta
@@ -397,11 +418,11 @@ func _move(want: Vector3, delta: float) -> void:
 	if sp > 0.2:
 		_turn_to(_hv, delta, 5.0)
 		if sp > float(def.walk) * 1.5:
-			_play("run", sp / float(def.run_clip_speed), 0.15)
+			_play("run", sp / float(def.get("run_clip_speed", 1.0)), 0.15)
 		elif _clips.has("walk"):
 			_play("walk", 1.0, 0.2)
 		else:
-			_play("run", maxf(0.3, sp / float(def.run_clip_speed)), 0.2)
+			_play("run", maxf(0.3, sp / float(def.get("run_clip_speed", 1.0))), 0.2)
 	elif anim and anim.current_animation == _clips.get("run", "") and state != State.ALERT:
 		_play("idle", 1.0, 0.3)
 	if bleeding > 0.0 and (_last_blood == Vector3.INF or global_position.distance_to(_last_blood) > BLOOD_EVERY):
@@ -489,13 +510,20 @@ func take(by: Node3D) -> void:
 static func model_paths() -> Array:
 	var out := []
 	for sp: String in SPECIES:
-		var m := str(SPECIES[sp].model)
+		var m := "%s/%s.glb" % [HerdBody.DIR, SPECIES[sp].body] if SPECIES[sp].has("body") else str(SPECIES[sp].model)
 		if not out.has(m):
 			out.append(m)
 	return out
 
 
 func _build_model() -> void:
+	if def.has("body"):
+		body = HerdBody.new().setup(str(def.body), rng.randi())
+		model = body
+		add_child(body)
+		_was = atan2(facing.x, facing.z)
+		model.rotation.y = _was
+		return
 	var ps := RojanPreload.fetch(str(def.model)) as PackedScene
 	if ps == null:
 		push_error("RojanAnimal: no model for %s" % species)
@@ -556,6 +584,9 @@ func _build_model() -> void:
 
 
 func _play(key: String, speed := 1.0, blend := 0.2) -> void:
+	if body:
+		body.mood = {"eat": HerdBody.Mood.GRAZE, "look": HerdBody.Mood.LOOK, "death": HerdBody.Mood.DEAD}.get(key, HerdBody.Mood.STAND)
+		return
 	if anim == null or not _clips.has(key):
 		return
 	var clip: String = _clips[key]

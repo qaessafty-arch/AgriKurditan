@@ -3,13 +3,15 @@ extends Node
 ## A host in each of the eight hamlets (HostsRojan), and how the player
 ## stands with each community: a stranger, met, or a friend once game from
 ## a hunt has been shared there. A friend can rest until morning, which
-## heals. Nothing is bought: there is no money in Rojan.
+## heals, and is warned and helped by everyone there (RojanChat). Nothing is bought: there is no money in Rojan.
 ##
 ## In co-op each Peshmerga player makes their own friends: nothing here is
 ## sent or trusted over the network. A bed is offered only to a lone player,
 ## since the hour and everyone's health are the host's.
 
 signal changed
+## Game was shared at `place`'s fire.
+signal shared(place: String)
 
 enum { STRANGER, MET, FRIEND }
 
@@ -19,6 +21,7 @@ const MORNING := 7.0
 var rojan: Rojan
 var people := {}             ## place id -> RojanPerson
 var tea: RojanTea
+var chat: RojanChat
 var standing := {}           ## place id -> MET or FRIEND
 
 
@@ -41,6 +44,8 @@ func _ready() -> void:
 	var stall := rojan.settlements.find_child("MarketTalk", true, false) as Interactable
 	tea = RojanTea.new().setup(self)
 	add_child(tea)
+	chat = RojanChat.new().setup(self)
+	add_child(chat)
 	if stall:
 		stall.interacted.connect(func(_p: Node) -> void: _market(stall))
 
@@ -93,6 +98,7 @@ func talk(id: String) -> void:
 		if picked.has("share") and rojan.wildlife.share(game):
 			standing[id] = FRIEND
 			rojan.hud.toast("You have friends at %s" % RojanTerrain.PLACES[id].name, 3.0)
+			shared.emit(id)
 		changed.emit()
 	if is_instance_valid(host):
 		host.attend(null)

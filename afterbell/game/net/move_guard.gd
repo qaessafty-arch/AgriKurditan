@@ -88,6 +88,12 @@ func accept(peer: int, pos: Vector3, now: float, riding: bool, region: String) -
 	return cut
 
 
+## The host puts the peer here itself (a passenger in a vehicle).
+func place(peer: int, pos: Vector3, now: float, region: String) -> void:
+	_away[peer] = 0.0
+	_take(peer, pos, now, region)
+
+
 ## The peer announces a legal long jump. True if allowed (it still holds
 ## one of its WARP_BURST warps, earned back one per WARP_EVERY seconds).
 func warp(peer: int, now: float) -> bool:

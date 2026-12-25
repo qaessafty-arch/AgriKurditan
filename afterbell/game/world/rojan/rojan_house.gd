@@ -21,136 +21,15 @@ extends RefCounted
 ## from one wall to the next. The walls go down 2 m below the door sill, a
 ## plinth that meets sloping ground.
 
-const TEX := "res://assets/rojan/textures/%s/%s_%s_1k.jpg"
-## material -> texture, metres per tile
-const SURFACES := {
-	"stone": ["stacked_stone_wall", 2.2],
-	"plaster": ["clay_plaster", 2.5],
-	"roof": ["brown_mud_dry", 3.0],
-	"wood": ["weathered_planks", 1.6],
-	"block": ["concrete_block_wall", 2.4],
-	"floor": ["stony_dirt_path", 2.0],
-	"flag": ["cliff_side", 5.0],
-}
 const WALL := 0.5           ## wall thickness
 const PLINTH := 2.0         ## walls run this far below the sill
 const BEAM_EVERY := 0.65
 const WIN_W := 0.6          ## a front window's opening
 const WIN_H := 0.7
 
-## The woven floor rugs: two colourways, drawn in code (no textile scan is
-## in the project). Plain bands, a border and rows of lozenges, the kind of
-## flat-woven rug found across the mountain villages; no one tribe's or
-## town's pattern is copied.
-const CARPETS := {
-	"carpet": [Color(0.46, 0.12, 0.09), Color(0.16, 0.14, 0.27), Color(0.78, 0.68, 0.5), Color(0.62, 0.42, 0.15)],
-	"carpet2": [Color(0.2, 0.22, 0.32), Color(0.48, 0.14, 0.1), Color(0.76, 0.66, 0.48), Color(0.33, 0.38, 0.22)],
-}
 const LIGHT_LAYER := 1 << 9  ## render layer the house lamps light (the houses only)
 
-static var _mats := {}
-
-
-static func material(key: String) -> StandardMaterial3D:
-	if _mats.has(key):
-		return _mats[key]
-	if CARPETS.has(key):
-		_mats[key] = _carpet_material(CARPETS[key])
-		return _mats[key]
-	var s: Array = SURFACES[key]
-	var asset: String = s[0]
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = load(TEX % [asset, asset, "diff"])
-	m.normal_enabled = true
-	m.normal_texture = load(TEX % [asset, asset, "nor_gl"])
-	var arm: Texture2D = load(TEX % [asset, asset, "arm"])
-	m.ao_enabled = true
-	m.ao_texture = arm
-	m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	m.roughness_texture = arm
-	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-	m.roughness = 1.0
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3.ONE / float(s[1])
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	m.vertex_color_use_as_albedo = true   # each house's own tint and its dirt (_Builder)
-	# the photographed wall is red-brown; the mountains' stone is grey-tan
-	if key == "stone":
-		m.albedo_color = Color(0.92, 1.05, 1.2)
-	elif key == "flag":
-		m.albedo_color = Color(0.62, 0.74, 0.92)
-	_mats[key] = m
-	return m
-
-
-## A wall material in a community's own shade. The shade is on the material:
-## a vertex colour cannot go above 1, so it could never make clay paler.
-static func tinted(key: String, shade: Color) -> StandardMaterial3D:
-	if shade == Color.WHITE:
-		return material(key)
-	var id := key + shade.to_html(false) + str(shade.b)
-	if not _mats.has(id):
-		var m: StandardMaterial3D = material(key).duplicate()
-		m.albedo_color = m.albedo_color * shade
-		_mats[id] = m
-	return _mats[id]
-
-
-const RUG_SEEN := 45.0
-
-
-## A flat-woven rug's texture: field, border, pale lines and lozenges, in
-## four colours [field, border, line, accent]. 64 x 96 texels, one rug.
-static func carpet_image(cols: Array) -> Image:
-	const W := 64
-	const H := 96
-	var img := Image.create(W, H, false, Image.FORMAT_RGB8)
-	var field: Color = cols[0]
-	var border: Color = cols[1]
-	var line: Color = cols[2]
-	var accent: Color = cols[3]
-	for y in H:
-		for x in W:
-			var edge := mini(mini(x, W - 1 - x), mini(y, H - 1 - y))
-			var c := field
-			if edge < 6:
-				c = border
-				if edge == 3 and (x + y) % 4 < 2:
-					c = line
-			elif edge == 6 or edge == 7:
-				c = line
-			else:
-				# rows of lozenges down the field, each outlined
-				var cy := 8 + int((y - 8) / 16) * 16 + 8
-				var d := absi(x - W / 2) + absi(y - cy)
-				if d < 5:
-					c = accent
-				elif d < 7:
-					c = line
-				elif d < 9 and (absi(x - W / 2) % 3 == 0):
-					c = border
-			# a little unevenness in the dye
-			var v := 0.94 + 0.06 * float((x * 7 + y * 13) % 5) / 4.0
-			img.set_pixel(x, y, Color(c.r * v, c.g * v, c.b * v))
-	img.generate_mipmaps()
-	return img
-
-
-## A community's own rug, by place id: the key `material` knows it by.
-static func rug(id: String, cols: Array) -> String:
-	var key := "rug_" + id
-	if not _mats.has(key):
-		_mats[key] = _carpet_material(cols)
-	return key
-
-
-static func _carpet_material(cols: Array) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = ImageTexture.create_from_image(carpet_image(cols))
-	m.roughness = 1.0
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	return m
+const RUG_SEEN := 45.0      ## rugs and bedding are drawn this near (18 m on a phone)
 
 
 ## A building: kind (stone, plaster, block, ruin), its footprint (w along
@@ -165,8 +44,11 @@ static func _carpet_material(cols: Array) -> StandardMaterial3D:
 static func build(kind: String, w: float, d: float, h: float, seed_value: int, plan := "hall", style := {}) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var b := _Builder.new()
+	var b := RojanBuilder.new()
 	b.tint = tint_for(seed_value)
+	if not (kind == "ruin"):
+		b.half = Vector2(w, d) * 0.5
+		b.eaves = h
 	b.tints = {"stone": style.get("wall", Color.WHITE), "plaster": style.get("clay", Color.WHITE)}
 	var wall_key := "plaster" if kind == "plaster" else ("block" if kind == "block" else "stone")
 	var ruin := kind == "ruin"
@@ -182,10 +64,29 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	var ch := h if not ruin else h * 0.55    # collision height
 	var solids: Array = []                   # [centre, size] per collision box
 	var stair := Vector3.INF                 # the stair's top tread, if the house has one
+	# an outside stair, the upper room and the back windows have a seed of
+	# their own, so the rest of the house is the same with or without them
+	var srng := RandomNumberGenerator.new()
+	srng.seed = seed_value * 31 + 7
+	var with_stair := not ruin and kind != "block" and srng.randf() < float(style.get("stair", 0.5))
+	var back: Array = _back_windows(w, d, srng) if not ruin and kind != "block" else []
+	var back_holes: Array = []
+	for x: float in back.slice(0, -1):
+		back_holes.append(_hole(x, h * 0.66, BACK_WIN))
+	var side_holes: Array = [_hole(-float(back[-1]), h * 0.66, BACK_WIN)] if not back.is_empty() else []
 	# back and sides
-	_wall_run(b, wall_key, Vector3(-hw, 0, -hd), Vector3(hw, 0, -hd), bottom, h, ruin, rng)
+	if ruin:
+		_wall_run(b, wall_key, Vector3(-hw, 0, -hd), Vector3(hw, 0, -hd), bottom, h, ruin, rng)
+	else:
+		_wall_with_holes(b, wall_key, -hw, hw, bottom, h, -hd + WALL * 0.5, WALL, back_holes)
 	_wall_run(b, wall_key, Vector3(-hw + WALL * 0.5, 0, -hd + WALL), Vector3(-hw + WALL * 0.5, 0, hd - WALL), bottom, h, ruin, rng, true)
-	_wall_run(b, wall_key, Vector3(hw - WALL * 0.5, 0, -hd + WALL), Vector3(hw - WALL * 0.5, 0, hd - WALL), bottom, h, ruin, rng, true)
+	if ruin:
+		_wall_run(b, wall_key, Vector3(hw - WALL * 0.5, 0, -hd + WALL), Vector3(hw - WALL * 0.5, 0, hd - WALL), bottom, h, ruin, rng, true)
+	else:
+		# the same wall turned a quarter: along it, x runs from the front to the back
+		b.frame = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO)
+		_wall_with_holes(b, wall_key, -hd + WALL, hd - WALL, bottom, h, hw - WALL * 0.5, WALL, side_holes)
+		b.frame = Transform3D.IDENTITY
 	solids.append([Vector3(0, ch * 0.5, -hd + WALL * 0.5), Vector3(w, ch, WALL)])
 	solids.append([Vector3(-hw + WALL * 0.5, ch * 0.5, 0), Vector3(WALL, ch, d)])
 	solids.append([Vector3(hw - WALL * 0.5, ch * 0.5, 0), Vector3(WALL, ch, d)])
@@ -217,9 +118,15 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 		b.box("stone", Vector3(door_x + door_w * 0.5, 0.07, hd + 0.25), Vector3(door_w + 0.3, 0.14, 0.5))
 		solids.append([Vector3(door_x + door_w * 0.5, 0.07, hd + 0.25), Vector3(door_w + 0.3, 0.14, 0.5)])
 		# windows set back in the wall, shuttered, each with a stone sill
+		var look := RandomNumberGenerator.new()      # which stand open, whose lamp is lit
+		look.seed = seed_value * 53 + 11
 		for wx: float in win_at:
-			_window(b, wx, win_y, hd, ws)
-		b.box("wood", Vector3(-hw - 0.01, h * 0.62, rng.randf_range(-hd + 1.0, hd - 1.0)), Vector3(0.06, 0.7, 0.6))
+			_window(b, Transform3D(Basis.IDENTITY, Vector3(wx, win_y, hd - WALL * 0.5)), Vector2(WIN_W, WIN_H) * ws, look)
+		for x: float in back.slice(0, -1):
+			_window(b, Transform3D(Basis(Vector3.UP, PI), Vector3(x, h * 0.66, -hd + WALL * 0.5)), BACK_WIN, look)
+		if not back.is_empty():
+			_window(b, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(hw - WALL * 0.5, h * 0.66, back[-1])), BACK_WIN, look)
+		rng.randf()      # (once a shutter's place; the draw keeps every later detail where it was)
 		_roof(b, kind, w, d, h, rng, float(style.get("parapet", 0.24 if kind != "block" else 0.5)))
 		# beaten earth, a little proud of the land so no grass comes through
 		b.box("roof", Vector3(0, 0.02, 0), Vector3(w - WALL * 2.0, 0.08, d - WALL * 2.0))
@@ -228,14 +135,9 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 			px = rng.randf_range(-hw + 1.2, hw - 1.2)
 			_partition(b, wall_key, px, w, d, bottom, h, solids)
 		_fittings(b, rng, w, d, h, door_x, door_w, two, solids, str(style.get("rug_key", "")))
-		# an outside stair to the roof, on a seed of its own so the rest of the
-		# house is the same with or without it
-		var srng := RandomNumberGenerator.new()
-		srng.seed = seed_value * 31 + 7
-		if kind != "block" and srng.randf() < float(style.get("stair", 0.5)):
+		if with_stair:
 			stair = _stair(b, hw, hd, h, solids)
 		if kind != "block":
-			_back_windows(b, w, d, h, srng)
 			var room := Vector2(4.6, 4.2) if style.has("upper") else Vector2(5.8, 5.0)
 			if w >= room.x and d >= room.y and srng.randf() < float(style.get("upper", 0.45)):
 				_upper_room(b, wall_key, w, d, h + 0.35, srng, solids)
@@ -254,6 +156,8 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	mi.name = "Mesh"
 	mi.mesh = b.mesh()
 	mi.visibility_range_end = 900.0
+	if not ruin:
+		mi.set_instance_shader_parameter("house", Vector4(hw, hd, h, RojanBuilder.ROUND if kind != "block" else 0.0))
 	root.add_child(mi)
 	var woven := b.mesh(true)
 	if woven.get_surface_count() > 0:
@@ -262,7 +166,7 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 		var rugs := MeshInstance3D.new()
 		rugs.name = "Rug"
 		rugs.mesh = woven
-		rugs.visibility_range_end = RUG_SEEN
+		rugs.visibility_range_end = float(Settings.phone_value(18.0, RUG_SEEN))
 		rugs.layers = 1 | LIGHT_LAYER   # the lamp stands on it
 		rugs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(rugs)
@@ -317,76 +221,87 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	return root
 
 
-## A wall across the front at depth z, from x0 to x1 and bottom to top, with
-## rectangular holes [x0, x1, y0, y1] cut through it. Each band of height
-## between the holes' edges is built as boxes between them.
-static func _wall_with_holes(b: _Builder, key: String, x0: float, x1: float, bottom: float, top: float,
+## A wall along x at depth z, from x0 to x1 and bottom to top, with
+## rectangular holes [x0, x1, y0, y1] cut through it. It is built in cells:
+## every row has its upright joints at the same places, so a wall bent out of
+## true (house_wall.gdshader) opens no seams.
+static func _wall_with_holes(b: RojanBuilder, key: String, x0: float, x1: float, bottom: float, top: float,
 		z: float, thick: float, holes: Array) -> void:
 	var ys: Array = [bottom, top]
+	var xs: Array = [x0, x1]
 	for hole: Array in holes:
-		ys.append(clampf(hole[2], bottom, top))
-		ys.append(clampf(hole[3], bottom, top))
+		ys.append_array([clampf(hole[2], bottom, top), clampf(hole[3], bottom, top)])
+		xs.append_array([hole[0], hole[1]])
+	if b.half != Vector2.ZERO and absf(x1 - b.half.x) < 0.01:
+		xs.append_array([x0 + RojanBuilder.ROUND, x1 - RojanBuilder.ROUND])
 	ys.sort()
-	for i in range(ys.size() - 1):
+	xs.sort()
+	for i in ys.size() - 1:
 		var ya: float = ys[i]
 		var yb: float = ys[i + 1]
 		if yb - ya <= 0.001:
 			continue
-		var ym := (ya + yb) * 0.5
-		var cuts: Array = []
-		for hole: Array in holes:
-			if ym > hole[2] and ym < hole[3]:
-				cuts.append(hole)
-		cuts.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
-		var at := x0
-		for hole: Array in cuts:
-			_span(b, key, at, hole[0], ya, yb, z, thick)
-			at = maxf(at, hole[1])
-		_span(b, key, at, x1, ya, yb, z, thick)
+		for k in xs.size() - 1:
+			var xa: float = xs[k]
+			var xb: float = xs[k + 1]
+			var m := Vector2((xa + xb) * 0.5, (ya + yb) * 0.5)
+			if xb - xa > 0.01 and not holes.any(func(o: Array) -> bool: return m.x > o[0] and m.x < o[1] and m.y > o[2] and m.y < o[3]):
+				b.box(key, Vector3(m.x, m.y, z), Vector3(xb - xa, yb - ya, thick))
 
 
-static func _span(b: _Builder, key: String, xa: float, xb: float, ya: float, yb: float, z: float, thick: float) -> void:
-	if xb - xa <= 0.01:
-		return
-	b.box(key, Vector3((xa + xb) * 0.5, (ya + yb) * 0.5, z), Vector3(xb - xa, yb - ya, thick))
+const BACK_WIN := Vector2(0.5, 0.56)     ## the small windows behind
 
 
-## A front window set back in the wall's thickness: a closed wooden shutter
-## in the middle of the wall, two battens across its face, a timber frame
-## round the opening, and a stone sill out on the face.
-static func _window(b: _Builder, wx: float, wy: float, hd: float, size := 1.0) -> void:
-	var ww := WIN_W * size
-	var wh := WIN_H * size
-	var mid := hd - WALL * 0.5
-	b.box("wood", Vector3(wx, wy, mid), Vector3(ww - 0.06, wh - 0.06, 0.05))
-	for by: float in [wy - wh * 0.22, wy + wh * 0.22]:
-		b.box("wood", Vector3(wx, by, mid + 0.035), Vector3(ww - 0.06, 0.07, 0.04))
-	for fx: float in [wx - ww * 0.5 + 0.03, wx + ww * 0.5 - 0.03]:
-		b.box("wood", Vector3(fx, wy, mid), Vector3(0.06, wh, 0.1))
-	for fy: float in [wy - wh * 0.5 + 0.03, wy + wh * 0.5 - 0.03]:
-		b.box("wood", Vector3(wx, fy, mid), Vector3(ww, 0.06, 0.1))
-	b.box("stone", Vector3(wx, wy - wh * 0.5 - 0.04, hd + 0.08), Vector3(ww + 0.2, 0.08, 0.22))
+static func _hole(x: float, y: float, size: Vector2) -> Array:
+	return [x - size.x * 0.5, x + size.x * 0.5, y - size.y * 0.5, y + size.y * 0.5]
 
 
-## Small shuttered windows high on the back wall and the right side, set on
-## the wall's face: from the lane behind, a house is not a blank block.
-static func _back_windows(b: _Builder, w: float, d: float, h: float, rng: RandomNumberGenerator) -> void:
-	var y := h * 0.66
+## A window in its opening. `at` stands in the middle of the wall and faces
+## out. A timber frame, a beam over it and a stone sill; then either two
+## shutters drawn to, with a line of light between them after dark, or the
+## shutters laid back against the wall and a small barred pane.
+static func _window(b: RojanBuilder, at: Transform3D, size: Vector2, look: RandomNumberGenerator) -> void:
+	b.frame = at
+	var ww := size.x
+	var wh := size.y
+	var face := WALL * 0.5
+	for s: float in [-1.0, 1.0]:
+		b.box("wood", Vector3(s * (ww * 0.5 - 0.03), 0, 0), Vector3(0.06, wh, 0.12))
+		b.box("wood", Vector3(0, s * (wh * 0.5 - 0.03), 0), Vector3(ww, 0.06, 0.12))
+	b.box("wood", Vector3(0, wh * 0.5 + 0.06, face - 0.05), Vector3(ww + 0.36, 0.12, 0.16))
+	b.box("stone", Vector3(0, -wh * 0.5 - 0.04, face + 0.03), Vector3(ww + 0.2, 0.08, 0.24))
+	var open := look.randf() < 0.45
+	var lit := look.randf_range(0.55, 1.0) if look.randf() < 0.8 else 0.0
+	b.pane(Vector3(0, 0, -0.02), Vector3(ww - 0.1, wh - 0.1, 0.02), lit)
+	var leaf := ww * 0.5 - 0.045
+	if open:
+		b.box("wood", Vector3(0, 0, 0.0), Vector3(0.03, wh - 0.1, 0.04))
+		b.box("wood", Vector3(0, wh * 0.06, 0.0), Vector3(ww - 0.1, 0.03, 0.04))
+	for s: float in [-1.0, 1.0]:
+		var c := Vector3(s * (leaf * 0.5 + 0.008), 0, 0.035)
+		if open:      # hung on the frame's edge, laid back on the wall
+			c = Vector3(s * (ww * 0.5 + leaf * 0.5 + 0.02), 0, face + 0.035)
+		b.box("wood", c, Vector3(leaf, wh - 0.1, 0.03))
+		for y: float in [-wh * 0.27, wh * 0.27]:
+			b.box("wood", c + Vector3(0, y, 0.025), Vector3(leaf - 0.02, 0.06, 0.025))
+	b.frame = Transform3D.IDENTITY
+
+
+## Where the small windows are, high on the back wall and the right side:
+## the back ones' x, then the side one's z. From the lane behind, a house is
+## not a blank block.
+static func _back_windows(w: float, d: float, rng: RandomNumberGenerator) -> Array:
+	var out: Array = []
 	var n := 1 + int(w > 6.0)
 	for i in n:
-		var x := lerpf(-w * 0.5, w * 0.5, (i + 0.5) / n) + rng.randf_range(-0.3, 0.3)
-		var z := -d * 0.5
-		b.box("wood", Vector3(x, y, z - 0.02), Vector3(0.5, 0.56, 0.05))
-		b.box("wood", Vector3(x, y + 0.34, z - 0.05), Vector3(0.8, 0.12, 0.12))
-		b.box("stone", Vector3(x, y - 0.33, z - 0.06), Vector3(0.7, 0.08, 0.16))
-	var sz := rng.randf_range(-d * 0.2, d * 0.2)
-	b.box("wood", Vector3(w * 0.5 + 0.02, y, sz), Vector3(0.05, 0.56, 0.5))
-	b.box("wood", Vector3(w * 0.5 + 0.05, y + 0.34, sz), Vector3(0.12, 0.12, 0.8))
+		out.append(lerpf(-w * 0.5, w * 0.5, (i + 0.5) / n) + rng.randf_range(-0.3, 0.3))
+	out.append(rng.randf_range(-d * 0.2, d * 0.2))
+	return out
 
 
 ## A room on the roof, set back on the side away from the stair, with a
 ## timber porch before it: a shut door and a window (it is not entered).
-static func _upper_room(b: _Builder, key: String, w: float, d: float, base: float, rng: RandomNumberGenerator, solids: Array) -> void:
+static func _upper_room(b: RojanBuilder, key: String, w: float, d: float, base: float, rng: RandomNumberGenerator, solids: Array) -> void:
 	var rw := w * rng.randf_range(0.5, 0.62)
 	var rd := d * 0.55
 	var rh := 2.35
@@ -407,7 +322,7 @@ static func _upper_room(b: _Builder, key: String, w: float, d: float, base: floa
 
 ## The door's timber: a jamb on each side of the opening, and the door leaf
 ## swung open inside, hinged on the left jamb and standing against the wall.
-static func _door(b: _Builder, door_x: float, door_w: float, door_h: float, hd: float) -> void:
+static func _door(b: RojanBuilder, door_x: float, door_w: float, door_h: float, hd: float) -> void:
 	var zc := hd - WALL * 0.5
 	for jx: float in [door_x + 0.05, door_x + door_w - 0.05]:
 		b.box("wood", Vector3(jx, door_h * 0.5, zc), Vector3(0.1, door_h, WALL * 0.8))
@@ -426,7 +341,7 @@ const STAIR_W := 0.9
 ## climbs towards the back, from the front, and stands on the outside of the
 ## wall, so it only goes on a house deep enough for it. Returns the top
 ## tread's position (height at the roof), or Vector3.INF if there is no stair.
-static func _stair(b: _Builder, hw: float, hd: float, h: float, solids: Array) -> Vector3:
+static func _stair(b: RojanBuilder, hw: float, hd: float, h: float, solids: Array) -> Vector3:
 	var top_h := h + 0.35                       # the roof's surface
 	var n := int(ceil(top_h / STAIR_RISE))
 	var length := n * STAIR_RUN
@@ -444,7 +359,7 @@ static func _stair(b: _Builder, hw: float, hd: float, h: float, solids: Array) -
 
 ## The partition between two rooms (two_room): a wall across the house at
 ## its middle, with a doorway at x = px.
-static func _partition(b: _Builder, key: String, px: float, w: float, d: float, bottom: float, h: float, solids: Array) -> void:
+static func _partition(b: RojanBuilder, key: String, px: float, w: float, d: float, bottom: float, h: float, solids: Array) -> void:
 	var hw := w * 0.5
 	var x0 := -hw + WALL
 	var x1 := hw - WALL
@@ -463,7 +378,7 @@ static func _partition(b: _Builder, key: String, px: float, w: float, d: float, 
 ## What a room has: a hearth (a stone ring with soot) on the side away from
 ## the door, a bed of stacked bedding against a back wall, and a niche in
 ## the back wall. Two rooms each get a bed; the hearth is in the front room.
-static func _fittings(b: _Builder, rng: RandomNumberGenerator, w: float, d: float, h: float,
+static func _fittings(b: RojanBuilder, rng: RandomNumberGenerator, w: float, d: float, h: float,
 		door_x: float, door_w: float, two: bool, solids: Array, rug := "") -> void:
 	var hw := w * 0.5
 	var hd := d * 0.5
@@ -476,9 +391,26 @@ static func _fittings(b: _Builder, rng: RandomNumberGenerator, w: float, d: floa
 	# bedding: a low stack against the back wall of the back room
 	var bx := -side * (hw - 1.3)
 	var bz := -hd * 0.5 if two else -hd + 1.0
-	b.box("plaster", Vector3(bx, 0.15, bz), Vector3(1.9, 0.3, 0.8))
+	b.box("wood", Vector3(bx, 0.09, bz), Vector3(1.9, 0.1, 0.8))
 	solids.append([Vector3(bx, 0.15, bz), Vector3(1.9, 0.3, 0.8)])
-	b.box("plaster", Vector3(bx, 0.36, bz), Vector3(1.5, 0.12, 0.6))
+	# quilts folded on it, cushions along the wall, pots on a shelf: plain
+	# things in the rugs' own colours, no region's pattern (not reviewed)
+	var home := RandomNumberGenerator.new()
+	home.seed = int(rng.seed) * 7 + 5
+	var dyes: Array = RojanSurfaces.DYES
+	for i in 3:
+		b.soft(Vector3(bx + home.randf_range(-0.04, 0.04), 0.20 + i * 0.12, bz), Vector3(1.75 - i * 0.12, 0.125, 0.72 - i * 0.03),
+			dyes[home.randi() % dyes.size()], home.randf_range(-0.03, 0.03))
+	b.soft(Vector3(bx - 0.45, 0.60, bz), Vector3(0.62, 0.16, 0.34), dyes[4], 0.1)
+	var rug_z := hd * 0.5 - 0.1 if two else 0.2
+	for i in 2:
+		b.soft(Vector3(side * (hw - WALL - 0.17), 0.24, rug_z + (i - 0.5) * 0.9 + (0.5 if not two else 0.0)), Vector3(0.2, 0.36, 0.72), dyes[home.randi() % dyes.size()])
+	var sx := bx
+	if w > 4.4 and not two:
+		b.box("wood", Vector3(sx, 1.42, -hd + WALL + 0.13), Vector3(1.2, 0.05, 0.26))
+		for i in 4:
+			b.pot(Vector3(sx - 0.42 + i * 0.28, 1.445, -hd + WALL + 0.13), home.randf_range(0.14, 0.2), home.randf_range(0.14, 0.26),
+				Color(0.36, 0.17, 0.09).lerp(Color(0.30, 0.24, 0.18), home.randf()))
 	# a niche in the back wall, set into it
 	b.box("wood", Vector3(side * (hw - 2.2), h * 0.5, -hd + WALL + 0.12), Vector3(0.7, 0.6, 0.24))
 	# a woven rug on the floor of the room the door opens into, clear of
@@ -494,7 +426,7 @@ static func _fittings(b: _Builder, rng: RandomNumberGenerator, w: float, d: floa
 
 ## The yard in front of a yard house: side walls and a far wall with a gate
 ## in it, centred on the door. Returns the gate's centre in local space.
-static func _yard(b: _Builder, key: String, gate_x: float, w: float, d: float, bottom: float, solids: Array) -> Vector3:
+static func _yard(b: RojanBuilder, key: String, gate_x: float, w: float, d: float, bottom: float, solids: Array) -> Vector3:
 	const YD := 4.0       ## how far the yard reaches out from the front
 	const YH := 1.5       ## its wall height above the sill
 	const GATE := 2.0     ## the gate's width
@@ -516,7 +448,7 @@ static func _yard(b: _Builder, key: String, gate_x: float, w: float, d: float, b
 	return Vector3(gate_x, 0.0, far)
 
 
-static func _wall_run(b: _Builder, key: String, a: Vector3, c: Vector3, bottom: float, h: float,
+static func _wall_run(b: RojanBuilder, key: String, a: Vector3, c: Vector3, bottom: float, h: float,
 		ruin: bool, rng: RandomNumberGenerator, along_z := false) -> void:
 	var length := a.distance_to(c)
 	var mid := (a + c) * 0.5
@@ -539,7 +471,7 @@ static func _wall_run(b: _Builder, key: String, a: Vector3, c: Vector3, bottom: 
 
 ## A flat earth roof on beams: the earth slab, a low parapet, and the
 ## beam ends standing out under the roof line on the front and back.
-static func _roof(b: _Builder, kind: String, w: float, d: float, h: float, rng: RandomNumberGenerator, ph: float) -> void:
+static func _roof(b: RojanBuilder, kind: String, w: float, d: float, h: float, rng: RandomNumberGenerator, ph: float) -> void:
 	var hw := w * 0.5
 	var hd := d * 0.5
 	var slab := 0.35
@@ -558,7 +490,7 @@ static func _roof(b: _Builder, kind: String, w: float, d: float, h: float, rng: 
 		b.box("wood", Vector3(x, h - 0.08, 0), Vector3(0.16, 0.16, d + stick * 2.0))
 
 
-static func _parapet(b: _Builder, kind: String, hw: float, hd: float, base: float, ph: float) -> void:
+static func _parapet(b: RojanBuilder, kind: String, hw: float, hd: float, base: float, ph: float) -> void:
 	var w := hw * 2.0
 	var d := hd * 2.0
 	var par_key := "plaster" if kind != "block" else "block"
@@ -587,49 +519,3 @@ static func tint_for(seed_value: int) -> Color:
 static func light_people(model: CharacterModel) -> void:
 	for m in model.meshes():
 		m.layers |= LIGHT_LAYER
-
-
-## Collects boxes per material into one mesh. Vertex colours carry the
-## house's tint, and on walls the splashed earth and damp at their foot.
-class _Builder:
-	const WALLS := ["stone", "plaster", "block"]
-	var tools := {}
-	var tint := Color.WHITE
-	var tints := {}      ## wall material -> a community's own stone or clay (tinted())
-
-	func box(key: String, at: Vector3, size: Vector3, turn := 0.0) -> void:
-		if size.x <= 0.01 or size.y <= 0.01 or size.z <= 0.01:
-			return
-		if not tools.has(key):
-			tools[key] = MeshGather.new()
-		# a tall wall is cut across, so its foot can be darker than its top
-		var tall := key in WALLS and size.y > 1.2 and at.y - size.y * 0.5 < 0.5
-		var cuts := ceili(size.y / 0.55) - 1 if tall else 0
-		var pts := MeshGather.box_points(size, cuts)
-		var cols := PackedColorArray()
-		cols.resize(pts.size())
-		cols.fill(tint if key in WALLS else Color.WHITE)
-		if tall:
-			for i in pts.size():
-				var y := pts[i].y + at.y
-				var foot := 1.0 - smoothstep(-0.1, 1.1, y + 0.25 * sin((pts[i].x + at.x) * 3.1 + (pts[i].z + at.z) * 2.3))
-				cols[i] = tint * Color(1.0, 1.0, 1.0).lerp(Color(0.5, 0.42, 0.34), foot * 0.8)
-		(tools[key] as MeshGather).box(Transform3D(Basis(Vector3.UP, turn), at), size, cuts, cols)
-
-	## A flat rectangle lying face up (a rug), mapped 0..1 across it.
-	func plane(key: String, at: Vector3, size: Vector2, turn := 0.0) -> void:
-		if not tools.has(key):
-			tools[key] = MeshGather.new()
-		var pm := PlaneMesh.new()
-		pm.size = size
-		(tools[key] as MeshGather).add(pm.get_mesh_arrays(), Transform3D(Basis(Vector3.UP, turn), at))
-
-	## The house, or with `woven` only its rugs.
-	func mesh(woven := false) -> ArrayMesh:
-		var out := ArrayMesh.new()
-		for key: String in tools:
-			if (key.begins_with("rug_") or CARPETS.has(key)) != woven:
-				continue
-			(tools[key] as MeshGather).commit(out)
-			out.surface_set_material(out.get_surface_count() - 1, RojanHouse.tinted(key, tints.get(key, Color.WHITE)))
-		return out

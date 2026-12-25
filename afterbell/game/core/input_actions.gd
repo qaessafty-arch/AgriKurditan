@@ -29,6 +29,13 @@ const CROUCH := &"crouch"
 const SHOOT := &"shoot"
 const SWAP_GUN := &"swap_gun"
 const WHISTLE := &"whistle"
+const RELOAD := &"reload"
+const MAP := &"map"
+const VIEW := &"view"
+const TRACK := &"track"
+const ORDER := &"order"
+const LAST_GUN := &"last_gun"
+const HOLD := &"hold"
 
 
 static func register() -> void:
@@ -55,8 +62,16 @@ static func register() -> void:
 	_add(ITEM, [KEY_H], [JOY_BUTTON_DPAD_LEFT])
 	_add(CROUCH, [KEY_Z], [JOY_BUTTON_DPAD_RIGHT])   # toggles
 	_add(SHOOT, [KEY_L, KEY_B], [JOY_BUTTON_BACK])   # the sidearm, once owned
-	_add(SWAP_GUN, [KEY_N], [], [], [MOUSE_BUTTON_WHEEL_DOWN])   # Rojan: the next gun
-	_add(WHISTLE, [KEY_U], [])   # Rojan: calls the horse
+	# Rojan's own share their gamepad buttons with what only the story has
+	_add(SWAP_GUN, [KEY_N], [JOY_BUTTON_RIGHT_SHOULDER], [], [MOUSE_BUTTON_WHEEL_DOWN])   # Rojan: the next gun
+	_add(WHISTLE, [KEY_U], [JOY_BUTTON_DPAD_LEFT])   # Rojan: calls the horse
+	_add(RELOAD, [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])   # with a gun of the mode's own (Rojan); elsewhere R is POWER
+	_add(MAP, [KEY_M], [])   # Rojan: the whole map (a gamepad has it in the pause menu)
+	_add(VIEW, [KEY_I], [JOY_BUTTON_DPAD_UP])   # Rojan: through the player's own eyes and back
+	_add(TRACK, [KEY_Q], [JOY_BUTTON_DPAD_DOWN])   # Rojan: the tracking view while held; a short press of Q is still Blink
+	_add(ORDER, [KEY_O], [JOY_BUTTON_MISC1])   # Rojan: the squad comes along, or holds here
+	_add(LAST_GUN, [KEY_X], [JOY_BUTTON_PADDLE1])   # Rojan: the gun before this one (X is the Titan's in the story)
+	_add(HOLD, [KEY_V], [JOY_BUTTON_PADDLE2])   # Rojan: another way to hold the gun (K still guards)
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 

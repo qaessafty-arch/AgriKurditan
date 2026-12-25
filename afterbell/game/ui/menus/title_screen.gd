@@ -1,7 +1,8 @@
 class_name TitleScreen
 extends Node
-## The first screen: Continue (when a save exists), New Game, Chapters
-## (once a chapter beyond the first is unlocked), Settings and Credits.
+## The first screen. Rojan leads, with the player's own fighter beside the menu
+## (TitleStage) and where its missions stand; then the story (Continue when a
+## save exists, New, Chapters once unlocked), co-op, Settings and Credits.
 ## Skills, powers and blades live in the in-game Loadout (pause menu).
 
 const SCENE_PATH := "res://scenes/title/title.tscn"
@@ -15,6 +16,7 @@ const CREDITS := [
 	["Story", "Twelve chapters from Wexmoor Academy through ten mythological worlds to the First Gate: Wren Halloway, Professor Odile Marsh, Teo, and the Curator who froze the old stories in 1807."],
 	["Hero (CC BY 4.0)", "\"The Winged Huntress\" by Marcus Rain Skoog (mistrain), from an original concept by Colombe Fretel. From Sketchfab, licensed under Creative Commons Attribution 4.0; re-rigged to the humanoid skeleton, rifle and knife removed, the game's sword in hand."],
 	["Rojan villager (CC BY 4.0)", "\"Kurdish Man\" by AlaPasta. From Sketchfab, licensed under Creative Commons Attribution 4.0; scaled, simplified, given a simple skeleton, one patch on the chest painted over."],
+	["Fonts", "Barlow, by The Barlow Project Authors, and Vazirmatn, by The Vazirmatn Project Authors. SIL Open Font License 1.1."],
 	["Characters and animation", "Quaternius: Universal Base Characters, Universal Animation Library, Modular Character Outfits. CC0 1.0."],
 	["Environment", "Quaternius: Stylized Nature MegaKit. ambientCG: brick, stone, wood, plaster and ground materials. CC0 1.0."],
 	["Wildlife", "Quaternius: Ultimate Animated Animals, Animal Pack Vol.2 (wolf, eagle, piranha). CC0 1.0."],
@@ -25,25 +27,18 @@ const CREDITS := [
 	["Engine", "Godot Engine, MIT licence."],
 ]
 
-## Backdrop camera: a slow sway around the ring, never a full orbit, so the
-## composition (menu left, ring right) always holds.
-const CAM_TARGET := Vector3(0, 2.4, 0)
-const CAM_RADIUS := 12.0   # inside the lamps, so no post stands before the ring
-const CAM_HEIGHT := 3.2
-const CAM_BASE_ANGLE := 0.0
-const CAM_SWAY := 0.22
-const CAM_SWAY_SPEED := 0.045
-
-var _cam: Camera3D
-var _time := 0.0
+var stage: TitleStage
+var _next: Label
+var _card: PanelContainer
 var _root: Control
 var _side: PanelContainer
 var _column: VBoxContainer
-var _wordmark: Label
-var _menu: VBoxContainer
+var _wordmark: TextureRect
+var _menu: GridContainer
 var _settings: SettingsPanel
 var _credits: PanelContainer
 var _coop: CoopPanel
+var _clans: ClansPanel
 var _confirm: ConfirmDialog
 var _rojan_ask: ConfirmDialog
 var _dim: ColorRect
@@ -52,14 +47,14 @@ var _version: Label
 
 ## Which entries the title screen shows. Pure, so tests can check it.
 static func menu_items(has_save: bool, has_chapters := false) -> Array[String]:
-	var items: Array[String] = []
+	var items: Array[String] = ["rojan"]      # the Rojan map, its own mode (docs/ROJAN.md)
 	if has_save:
 		items.append("continue")
 	items.append("new")
 	if has_chapters:
 		items.append("chapters")
-	items.append("rojan")      # the Rojan map, its own mode (docs/ROJAN.md)
 	items.append("coop")
+	items.append("clans")
 	items.append("settings")
 	items.append("credits")
 	return items
@@ -68,7 +63,6 @@ static func menu_items(has_save: bool, has_chapters := false) -> Array[String]:
 func _ready() -> void:
 	# back at the title: any co-op session is over, the story save returns
 	Net.leave("")
-	_build_backdrop()
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -76,8 +70,9 @@ func _ready() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	layer.add_child(_root)
+	_build_stage()
 
-	# One flat panel holds the name and the menu; the courtyard is clear of it.
+	# One flat panel holds the name and the menu; the fighter is clear of it.
 	_side = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = UITheme.SURFACE
@@ -92,15 +87,22 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 10)
 	_side.add_child(column)
 	_column = column
-	var wordmark := UITheme.label("null-mythology", UITheme.FONT_TITLE * 2, UITheme.CREAM)
-	wordmark.add_theme_font_override("font", _tracked_font(2))
+	# the game's logo (owner's picture, ui/brand/logo.png)
+	var wordmark := TextureRect.new()
+	wordmark.texture = load("res://ui/brand/logo.png")
+	wordmark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	wordmark.custom_minimum_size = Vector2(300, 200)
+	wordmark.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	wordmark.tooltip_text = "NULL-METHOLOGY"
 	column.add_child(wordmark)
 	_wordmark = wordmark
 	column.add_child(_spacer(8))
 
-	_menu = VBoxContainer.new()
+	_menu = GridContainer.new()
 	_menu.custom_minimum_size = Vector2(420, 0)
-	_menu.add_theme_constant_override("separation", 10)
+	_menu.add_theme_constant_override("h_separation", 10)
+	_menu.add_theme_constant_override("v_separation", 10)
 	column.add_child(_menu)
 	_build_menu()
 
@@ -137,9 +139,17 @@ func _ready() -> void:
 	_coop.closed.connect(_show_menu)
 	_root.add_child(_coop)
 
+	_clans = ClansPanel.new()
+	_clans.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_clans.offset_top = 30
+	_clans.offset_bottom = -30
+	_clans.visible = false
+	_clans.closed.connect(_show_menu)
+	_root.add_child(_clans)
+
 	_confirm = ConfirmDialog.new()
-	_confirm.setup("Start a new game?",
-		"Your saved progress will be erased. This cannot be undone.",
+	_confirm.setup("Start a new story?",
+		"Your saved story progress will be erased. This cannot be undone.",
 		"Erase and start", "Keep my save", true)
 	_confirm.set_anchors_preset(Control.PRESET_CENTER)
 	_confirm.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -173,6 +183,8 @@ func _ready() -> void:
 ## portrait, where every pixel of width counts.
 func _fit_panels() -> void:
 	var m := 20.0 if Screen.is_portrait() else 60.0
+	# too many rows for a phone held sideways: two columns, as when paused
+	_menu.columns = 1 if Screen.is_portrait() or _menu.get_child_count() < 8 else 2
 	# the menu's panel: down the left side, or across the foot of a tall phone
 	if Screen.is_portrait():
 		_side.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -180,53 +192,68 @@ func _fit_panels() -> void:
 	else:
 		_side.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 		_side.grow_horizontal = Control.GROW_DIRECTION_END
-	if _wordmark:
-		# the name is long: a little smaller on a narrow phone, so it fits
-		_wordmark.add_theme_font_size_override("font_size", int(UITheme.FONT_TITLE * 1.7))
-	for p: Control in [_settings, _credits]:
+	_card.reset_size()
+	if Screen.is_portrait():
+		_card.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 20)
+		# its words take fewer lines at this width: known only next frame
+		_rest_card.call_deferred()
+	else:
+		_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+		_card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	for p: Control in [_settings, _credits, _clans]:
 		p.offset_left = m
 		p.offset_right = -m
 
 
-## The real courtyard, lit as in the game, with the dormant ring in view.
-## It uses the same builder as the game, so the title always matches it.
-func _build_backdrop() -> void:
-	var world := Node3D.new()
-	world.name = "Backdrop"
-	add_child(world)
-	var b := AcademyBuilder.new(&"academy")
-	b.build(world)
-	var sun := DirectionalLight3D.new()
-	world.add_child(sun)
-	Atmosphere.configure_sun(sun, &"academy")
-	var env := WorldEnvironment.new()
-	env.environment = Atmosphere.environment(&"academy")
-	world.add_child(env)
-	var portal := Portal.new()
-	world.add_child(portal)
-	portal.setup(&"academy", b.mats, false)
-	_cam = Camera3D.new()
-	_cam.fov = 52.0
-	world.add_child(_cam)
-	_cam.current = true
-	_place_camera()
-
-
-func _place_camera() -> void:
-	var a := CAM_BASE_ANGLE + sin(_time * CAM_SWAY_SPEED * TAU) * CAM_SWAY
-	var pos := Vector3(sin(a) * CAM_RADIUS, CAM_HEIGHT, cos(a) * CAM_RADIUS)
-	_cam.look_at_from_position(pos, CAM_TARGET)
-	# Shift the frame so the ring sits clear of the menu's panel: right of
-	# it, or above it on a tall phone.
-	_cam.h_offset = 0.0 if Screen.is_portrait() else -3.2
-	_cam.v_offset = -2.6 if Screen.is_portrait() else 0.0
-
-
-func _process(delta: float) -> void:
-	if _cam == null or Settings.reduced_motion():
+## Upright: the card lies just above the menu, clear of the fighter's face.
+func _rest_card() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree() or not Screen.is_portrait():
 		return
-	_time += delta
-	_place_camera()
+	_card.size = Vector2(_root.size.x - 40.0, 0.0)
+	_card.position = Vector2(20.0, _side.position.y - _card.size.y - 16.0)
+
+
+## The fighter, and a card with where Rojan stands and their look.
+func _build_stage() -> void:
+	var saved := RojanSave.read() if RojanSave.exists() else {}
+	stage = TitleStage.new()
+	stage.look = int(Net.profile.outfit)
+	stage.gun = str(saved.get("gun", "rifle"))
+	_root.add_child(stage)
+	_card = PanelContainer.new()
+	var plate := UITheme.plate(0.8)
+	plate.set_content_margin_all(14)
+	_card.add_theme_stylebox_override("panel", plate)
+	_root.add_child(_card)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_card.add_child(box)
+	_next = UITheme.label(rojan_line(saved), UITheme.FONT_SMALL)
+	_next.custom_minimum_size.x = 300
+	_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_next)
+	var other := UIButton.new("Change clothes")
+	other.custom_minimum_size.y = 56
+	other.pressed.connect(func() -> void:
+		stage.wear(stage.look + 1)
+		Net.profile.outfit = stage.look
+		Net.set_player_name(str(Net.profile.name)))   # stores the profile
+	box.add_child(other)
+
+
+## Where the missions of a Rojan save (RojanSave.read, {} for none) stand.
+static func rojan_line(saved: Dictionary) -> String:
+	var log := QuestLog.new()
+	if not saved.is_empty():
+		log.from_dict(saved.get("mission", {}))
+	for id in QuestsRojan.ORDER:
+		if log.is_done(id):
+			continue
+		var q := QuestDB.quest(id)
+		return "Rojan: %s\n%s" % [q.title, log.objective_text(id) if log.is_active(id) else str(q.summary)]
+	return "Rojan: the road is open and the missions are done."
 
 
 func _tracked_font(spacing: int) -> FontVariation:
@@ -283,16 +310,17 @@ func _build_menu() -> void:
 	for item in menu_items(has_save, Campaign.unlocked_chapter > 1):
 		match item:
 			"continue":
-				_add(UIButton.new("Continue", UIButton.Variant.PRIMARY), "resume", _on_continue)
+				_add(UIButton.new("Continue story"), "resume", _on_continue)
 			"new":
-				var kind := UIButton.Variant.SECONDARY if has_save else UIButton.Variant.PRIMARY
-				_add(UIButton.new("New Game", kind), "open", _on_new)
+				_add(UIButton.new("New story"), "open", _on_new)
 			"chapters":
 				_add(UIButton.new("Chapters"), "read", _open_chapters)
 			"rojan":
-				_add(UIButton.new("Rojan"), "map", _on_rojan)
+				_add(UIButton.new("Rojan", UIButton.Variant.PRIMARY), "map", _on_rojan)
 			"coop":
 				_add(UIButton.new("Online Co-op"), "talk", func() -> void: _show(_coop))
+			"clans":
+				_add(UIButton.new("Clans"), "guard", func() -> void: _show(_clans))
 			"settings":
 				_add(UIButton.new("Settings"), "settings", func() -> void: _show(_settings))
 			"credits":
@@ -302,6 +330,7 @@ func _build_menu() -> void:
 func _add(b: UIButton, icon_id: String, cb: Callable) -> void:
 	b.with_icon(icon_id)
 	b.custom_minimum_size.y = 64
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(cb)
 	_menu.add_child(b)
 
@@ -314,7 +343,7 @@ func _spacer(h: int) -> Control:
 
 func _build_credits() -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.offset_left = 60
 	panel.offset_right = -60
@@ -324,15 +353,8 @@ func _build_credits() -> PanelContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	panel.add_child(box)
-	var header := HBoxContainer.new()
+	var header := PanelHeader.new("Credits", _show_menu)
 	box.add_child(header)
-	var title := UITheme.label("Credits", UITheme.FONT_TITLE, UITheme.MUSTARD)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	var back := UIButton.new("Back")
-	back.custom_minimum_size = Vector2(150, 64)
-	back.pressed.connect(_show_menu)
-	header.add_child(back)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -344,7 +366,7 @@ func _build_credits() -> PanelContainer:
 	for entry: Array in CREDITS:
 		var head := UITheme.heading(str(entry[0]))
 		list.add_child(head)
-		var body := UITheme.label(str(entry[1]), UITheme.FONT_BODY, UITheme.CREAM)
+		var body := UITheme.label(str(entry[1]), UITheme.FONT_BODY, UITheme.TEXT)
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		list.add_child(body)
@@ -355,12 +377,14 @@ func _build_credits() -> PanelContainer:
 ## Shows one full-screen view (settings or credits) in place of the menu.
 func _show(view: Control) -> void:
 	_side.visible = false
+	_card.visible = false
 	_settings.visible = view == _settings
 	_credits.visible = view == _credits
 	_coop.visible = view == _coop
+	_clans.visible = view == _clans
 
 
-## Settings > Edit HUD from the title: the real HUD over a dimmed courtyard,
+## Settings > Edit HUD from the title: the real HUD over the dimmed stage,
 ## already in edit mode. Done returns to Settings.
 func _open_hud_editor() -> void:
 	var dim := ColorRect.new()
@@ -383,7 +407,11 @@ func _show_menu() -> void:
 	_settings.visible = false
 	_credits.visible = false
 	_coop.visible = false
+	_clans.visible = false
+	if stage and stage.look != int(Net.profile.outfit):
+		stage.wear(int(Net.profile.outfit))   # chosen on the co-op page
 	_side.visible = true
+	_card.visible = true
 	var first := _menu.get_child(0) as Control
 	if first:
 		first.grab_focus.call_deferred()
@@ -406,6 +434,7 @@ func _open_chapters() -> void:
 	sel.offset_top = 30
 	sel.offset_bottom = -30
 	_side.visible = false
+	_card.visible = false
 	_root.add_child(sel)
 	sel.closed.connect(func() -> void:
 		sel.queue_free()
@@ -451,6 +480,7 @@ func _enter_rojan(resume: bool) -> void:
 		RojanSave.remove()
 	RojanSave.on = true
 	RojanSave.resume = resume
+	RojanFilm.on = true
 	SceneLoader.go(Rojan.SCENE_PATH, "Rojan")
 
 

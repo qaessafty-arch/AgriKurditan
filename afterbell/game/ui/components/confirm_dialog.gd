@@ -12,15 +12,15 @@ var _confirm: UIButton
 
 
 func setup(title_text: String, message: String, confirm_text: String, cancel_text: String, destructive := false) -> void:
-	var sb := UITheme.panel_box(UITheme.SURFACE, 20)
+	var sb := UITheme.panel_box(UITheme.SURFACE)
 	sb.set_content_margin_all(28)
 	add_theme_stylebox_override("panel", sb)
 	custom_minimum_size = Vector2(560, 0)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 16)
 	add_child(box)
-	box.add_child(UITheme.label(title_text, UITheme.FONT_TITLE, UITheme.MUSTARD))
-	var body := UITheme.label(message, UITheme.FONT_BODY, UITheme.CREAM)
+	box.add_child(UITheme.label(title_text, UITheme.FONT_TITLE))
+	var body := UITheme.label(message, UITheme.FONT_BODY, UITheme.TEXT)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(body)
 	var row := HBoxContainer.new()

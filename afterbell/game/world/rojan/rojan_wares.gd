@@ -30,7 +30,7 @@ const GOODS := {
 	"riverside_hamlet": {"name": "bulgur", "col": Color("7f684a"), "col2": Color("8f7757"), "size": Vector3.ZERO, "spread": true},
 }
 
-var wood := RojanHouse._Builder.new()
+var wood := RojanBuilder.new()
 var rng := RandomNumberGenerator.new()
 var _st := SurfaceTool.new()
 var _any := false

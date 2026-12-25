@@ -45,9 +45,9 @@ func _ready() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	_panel.add_child(v)
-	_speaker = UITheme.label("", 20, UITheme.MUSTARD)
+	_speaker = UITheme.label("", 20, UITheme.ACCENT)
 	v.add_child(_speaker)
-	_text = UITheme.label("", 22, UITheme.CREAM)
+	_text = UITheme.label("", 22, UITheme.TEXT)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(_text)
@@ -55,7 +55,7 @@ func _ready() -> void:
 	_choices.add_theme_constant_override("separation", 6)
 	_choices.visible = false
 	v.add_child(_choices)
-	_hint = UITheme.label("tap to continue", 14, UITheme.MUTED)
+	_hint = UITheme.label("tap to continue", UITheme.FONT_SMALL, UITheme.MUTED)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(_hint)
 
@@ -148,7 +148,7 @@ func _next() -> void:
 		speaker = String(l[0])
 		text = String(l[1])
 	_speaker.text = speaker if speaker != "" else "Wren"
-	_speaker.add_theme_color_override("font_color", Color(SPEAKER_COLORS.get(_speaker.text, "d9c9ff")))
+	_speaker.add_theme_color_override("font_color", Color(SPEAKER_COLORS[_speaker.text]) if SPEAKER_COLORS.has(_speaker.text) else UITheme.ACCENT)
 	_text.text = text
 	_text.visible_characters = 0
 	_shown = 0.0

@@ -240,6 +240,11 @@ func test_every_asset_has_a_source_and_a_cc0_licence() -> void:
 				assert_true(text.contains("tools/gun_models") and text.contains("the project's own"), "%s says how it was made and whose it is" % asset)
 				continue
 			assert_true(text.contains("CC0 1.0"), "%s is CC0" % asset)
+			if text.contains("this project's own script"):
+				# drawn, not downloaded: the script stands in for a page, and must be there
+				var script := "tools/assets/build_%s.py" % asset
+				assert_true(text.contains(script) and FileAccess.file_exists(ProjectSettings.globalize_path("res://") + "../" + script), "%s names the script that draws it" % asset)
+				continue
 			var page := "opengameart.org/content/" if kind == "animals" else "polyhaven.com/a/" + asset
 			assert_true(text.contains(page), "%s names its page" % asset)
 	assert_true(n >= 20, "the assets are all accounted for (%d)" % n)

@@ -8,6 +8,8 @@ extends CanvasLayer
 
 const HIT_TIME := 0.22
 const FROM_TIME := 1.4
+const WARN := 13.0             ## metres within which a live grenade is pointed out
+const WARN_INK := Color(0.95, 0.62, 0.22)
 const INK := Color(0.96, 0.95, 0.9, 0.9)
 const DOWN := Color(0.86, 0.2, 0.14)
 const EDGE := Color(0.05, 0.05, 0.05, 0.55)
@@ -20,9 +22,11 @@ var _hit_color := INK
 var _from: Array = []        ## [world position, seconds left]
 var _gap := 12.0
 var counter := DamageCounter.new()
+var grenades: RojanGrenades
 
 
-func setup(p: Player, c: Camera3D) -> RojanAim:
+func setup(p: Player, c: Camera3D, g: RojanGrenades = null) -> RojanAim:
+	grenades = g
 	player = p
 	camera = c
 	name = "Aim"
@@ -72,7 +76,22 @@ func _process(delta: float) -> void:
 	if player and camera and player.firearm:
 		var want := gap_for(player.firearm.current_spread(), camera.fov, _view.size.y)
 		_gap = lerpf(_gap, want, 1.0 - exp(-14.0 * delta))
-	_view.queue_redraw()
+	# standing still with nothing happening, the picture stays as it is
+	var now := [snappedf(_gap, 0.5), _still_state()]
+	if now != _shown or _hit > 0.0 or not _from.is_empty() or counter.busy() \
+			or get_tree().get_first_node_in_group(Grenade.GROUP) != null:
+		_shown = now
+		_view.queue_redraw()
+
+
+var _shown: Array = []
+
+
+func _still_state() -> Array:
+	if player == null or player.firearm == null:
+		return []
+	var g := player.firearm
+	return [g.scoped, g.can_shoot(), g.out_of_reach(), g.gun.reloading > 0.0, player.vehicle == null, player.stats.is_down(), _view.size, _hit > 0.0, _from.size()]
 
 
 ## Pixels from the centre that a stray of `spread` degrees covers.
@@ -85,14 +104,26 @@ func _line(a: Vector2, b: Vector2, c: Color, w: float) -> void:
 	_view.draw_line(a, b, c, w, true)
 
 
-## The gun's name and rounds, bottom right.
-func _draw_rounds(g: Firearm, unit: float) -> void:
+## A live grenade near by: which way it lies, and how far.
+func _warn(c: Vector2, unit: float) -> void:
 	var font := _view.get_theme_default_font()
-	var text := "%s   %s / %d" % [str(g.def().name), "-" if g.reloading > 0.0 else str(g.ammo), g.magazine()]
-	var px := roundi(19.0 * unit)
-	var at := _view.size - Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 26.0 * unit, 24.0 * unit)
-	_view.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(5.0 * unit), EDGE)
-	_view.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, INK)
+	for n: Node in get_tree().get_nodes_in_group(Grenade.GROUP):
+		var g := n as Grenade
+		var far := g.global_position.distance_to(player.global_position)
+		if far > WARN or (g.thrower == player and not g.landed):
+			continue
+		var to: Vector3 = camera.global_basis.inverse() * (g.global_position - player.global_position)
+		var way := Vector2(to.x, to.z).normalized()
+		var at := c + way * 150.0 * unit
+		var side := way.orthogonal()
+		var tip := PackedVector2Array([at + way * 20.0 * unit, at + side * 14.0 * unit, at - side * 14.0 * unit])
+		_view.draw_colored_polygon(tip, WARN_INK)
+		var px := roundi(24.0 * unit)
+		var words := "Grenade %d m" % roundi(far)
+		var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var under := at - way * 26.0 * unit + Vector2(-w * 0.5, 8.0 * unit)
+		_view.draw_string_outline(font, under, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(5.0 * unit), EDGE)
+		_view.draw_string(font, under, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, WARN_INK)
 
 
 func _draw_view() -> void:
@@ -101,16 +132,15 @@ func _draw_view() -> void:
 	var c := _view.size * 0.5
 	var unit := maxf(1.0, _view.size.y / 720.0)
 	var gun := player.firearm
-	if player.vehicle == null and not Settings.touch_controls_visible():
-		_draw_rounds(gun.gun, unit)   # on touch the fire button counts them
 	if not gun.scoped and gun.can_shoot() and player.vehicle == null:
-		var ink := Color(INK, 0.35) if gun.gun.reloading > 0.0 else INK
+		var ink := Color(INK, 0.35) if gun.gun.reloading > 0.0 or gun.out_of_reach() else INK
 		for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 			_line(c + d * _gap, c + d * (_gap + 8.0 * unit), ink, 2.0 * unit)
 		_view.draw_circle(c, 1.5 * unit, ink)
 	if _hit > 0.0:
 		for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			_line(c + d * 7.0 * unit, c + d * 15.0 * unit, Color(_hit_color, clampf(_hit / HIT_TIME * 1.5, 0.0, 1.0)), 2.5 * unit)
+	_warn(c, unit)
 	counter.draw(_view, camera, unit, EDGE)
 	for f: Array in _from:
 		var to: Vector3 = camera.global_basis.inverse() * ((f[0] as Vector3) - player.global_position)

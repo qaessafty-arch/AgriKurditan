@@ -4,7 +4,10 @@ extends Node
 ## (tools/look_tour.sh). Prints the scene cost of each view.
 ##   -- --out=/dir --quality=high [--only=village,interior]
 
-const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk", "night", "rain", "soldiers", "hero"]
+const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk", "night", "rain", "soldiers", "hero",
+	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle", "ploughed", "greens", "wheat",
+	"title_a", "title_b", "title_c",
+	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer", "pickup", "pickup_back"]
 
 
 func _ready() -> void:
@@ -40,6 +43,16 @@ func _view(rj: Rojan, v: String) -> void:
 			a.merge({"cam": "-1120,9,-430", "look": "-1120,-560,2"})
 		"street":
 			a.merge({"cam": "-1105,1.7,-520", "look": "-1130,-575,2"})
+		"house":
+			a.merge({"cam": "-1106,1.8,-527", "look": "-1115,-541,1.5"})
+		"house_back":
+			a.merge({"cam": "-1118,2.2,-585", "look": "-1126,-572,2"})
+		"house_night":
+			a.merge({"cam": "-1106,1.8,-527", "look": "-1115,-541,1.5", "hour": "20.5"}, true)
+		"square_night":
+			a.merge({"cam": "-1118,2.2,-585", "look": "-1126,-572,2", "hour": "21"}, true)
+		"hamlet":
+			a.merge({"cam": "-829,1.7,869", "look": "-850,850,2"})
 		"base":
 			a.merge({"cam": "-1235,3,960", "look": "-1300,900,2"})
 		"vista":
@@ -50,9 +63,25 @@ func _view(rj: Rojan, v: String) -> void:
 			a.merge({"cam": "-1105,1.7,-520", "look": "-1130,-575,2", "hour": "22"}, true)
 		"rain":
 			a.merge({"cam": "-1120,9,-430", "look": "-1120,-560,2", "weather": "rain"}, true)
+		"forest":
+			a.merge({"cam": "-1522,1.7,458", "look": "-1612,368,2.5"})
+		"fields":
+			a.merge({"cam": "-1035,2.2,-470", "look": "-1010,-420,0"})
+		# behind the first screen (assets/ui/title_valley.jpg is one of these)
+		"title_a":
+			a.merge({"cam": "-1060,14,-270", "look": "-1130,-600,16"})
+		"title_b":
+			a.merge({"cam": "-1180,16,-250", "look": "-1080,-700,22"})
+		"title_c":
+			a.merge({"cam": "-960,16,-420", "look": "-1200,-640,20"})
+		"horse", "car", "pickup", "pickup_back", "eagle", "weapon", "combat":
+			a.merge({"cam": "-1235,1.7,960", "look": "-1260,930,2"})
 		_:
 			a.merge({"cam": "-1105,1.7,-520", "look": "-1130,-575,2"})
 	await rj.shot_setup(a)
+	if v.begins_with("title"):
+		for c in rj.find_children("*", "CanvasLayer", true, false):
+			(c as CanvasLayer).visible = false
 	var cam := get_viewport().get_camera_3d()
 	match v:
 		"interior", "room":
@@ -76,6 +105,76 @@ func _view(rj: Rojan, v: String) -> void:
 				s.global_position = p
 				var f := cam.global_position - p
 				s.model.rotation.y = atan2(f.x, f.z)
+		"fields":
+			var fs := rj.settlements.find_children("Fields", "", true, false).filter(func(n: Node) -> bool: return not (n.get_meta("fields") as Array).is_empty())
+			var near: Array = fs[0].get_meta("fields")
+			var c: Vector2 = near[0][0]
+			cam.global_position = rj.terrain.ground(c + Vector2(20, 14)) + Vector3.UP * 3.0
+			cam.look_at(rj.terrain.ground(c) + Vector3.UP * 0.3)
+			rj.chunks.build_all_now(cam.global_position)
+		"flock", "flock_near":
+			var fl: Dictionary = rj.flocks.flocks[0]
+			var c2 := rj.terrain.ground(fl.at)
+			var off := Vector3(5, 0, 5) if v == "flock_near" else Vector3(10, 0, 12)
+			cam.global_position = rj.terrain.ground(Vector2(c2.x + off.x, c2.z + off.z)) + Vector3.UP * 1.7
+			cam.look_at(c2 + Vector3.UP * 0.4)
+			rj.flocks.focus = cam
+			rj.chunks.build_all_now(cam.global_position)
+		"deer":
+			var st: RojanAnimal = rj.wildlife.animals.filter(func(x: RojanAnimal) -> bool: return x.species == "stag")[0]
+			cam.global_position = rj.terrain.ground(Vector2(st.global_position.x + 3, st.global_position.z + 4.5)) + Vector3.UP * 1.6
+			cam.look_at(st.global_position + Vector3.UP * 0.9)
+			for an: RojanAnimal in rj.wildlife.animals:
+				an.visible = an.global_position.distance_to(cam.global_position) < 200.0
+				an.process_mode = Node.PROCESS_MODE_INHERIT if an.visible else Node.PROCESS_MODE_DISABLED
+				an.def = an.def.duplicate()
+				an.def.sight = 0.0
+			rj.wildlife.focus = cam
+			rj.chunks.build_all_now(cam.global_position)
+		"ploughed", "greens", "wheat":
+			for n: Node in rj.settlements.find_children("Fields", "", true, false):
+				for f: Array in n.get_meta("fields"):
+					if f[2] == v:
+						var side := Vector2.from_angle(f[1]).orthogonal()
+						cam.global_position = rj.terrain.ground(f[0] + side * 9.0) + Vector3.UP * 1.7
+						cam.look_at(rj.terrain.ground(f[0] - side * 4.0))
+						rj.chunks.build_all_now(cam.global_position)
+						return
+		"face":
+			_people(rj, cam, 1, 0.75, 0.0)
+			cam.fov = 32.0
+			cam.global_position.y = rj.terrain.height(cam.global_position.x, cam.global_position.z) + 1.62
+			cam.look_at(rj.forces.soldiers[0].global_position + Vector3.UP * 1.6)
+		"villagers":
+			var who := rj.settlements.find_children("Folk_*", "", true, false)
+			var n := 0
+			for f: Node in who:
+				for v2 in (f as RojanFolk).people:
+					if n >= 5:
+						break
+					(f as RojanFolk).set_physics_process(false)
+					var g := cam.global_position - cam.global_basis.z * 4.0 + cam.global_basis.x * (n - 2) * 1.0
+					g.y = rj.terrain.height(g.x, g.z)
+					v2.global_position = g
+					v2.visible = true
+					var t := cam.global_position - g
+					v2.rotation.y = atan2(t.x, t.z)
+					n += 1
+		"combat":
+			_people(rj, cam, 3, 5.0, PI)
+			_beside(rj, cam, 2.6)
+			rj.player.model.rotation.y = cam.global_rotation.y + PI
+		"weapon":
+			_beside(rj, cam, 1.3)
+			rj.player.model.rotation.y = cam.global_rotation.y + PI * 0.5
+			cam.fov = 45.0
+		"horse", "eagle", "car", "pickup", "pickup_back":
+			var m: Node3D = rj.car if v == "car" else rj.rides.cars[0] if v.begins_with("pickup") else (rj.rides.horse if v == "horse" else rj.rides.eagle)
+			var away := 5.2 if m is Car else 3.6
+			cam.fov = 50.0
+			cam.global_position = m.global_transform * Vector3(-away * 0.8, 1.6, away * (0.85 if v == "pickup_back" else -0.75))
+			cam.look_at(m.global_position + Vector3.UP * (0.5 if m is Car else 1.1))
+			rj.chunks.build_all_now(cam.global_position)
 		"hero":
 			var p2 := cam.global_position - cam.global_basis.z * 3.0
 			p2.y = rj.terrain.height(p2.x, p2.z)
@@ -83,6 +182,25 @@ func _view(rj: Rojan, v: String) -> void:
 			rj.player.global_position = p2
 			var f2 := cam.global_position - p2
 			rj.player.model.rotation.y = atan2(f2.x, f2.z) + 0.5
+
+
+## Soldiers of the player's side in a row before the camera, facing it.
+func _people(rj: Rojan, cam: Camera3D, count: int, away: float, turn: float) -> void:
+	for i in count:
+		var s := rj.forces.soldiers[i] as RojanSoldier
+		s.set_physics_process(false)
+		var p := cam.global_position - cam.global_basis.z * away + cam.global_basis.x * (i - (count - 1) * 0.5) * 1.6
+		p.y = rj.terrain.height(p.x, p.z)
+		s.global_position = p
+		var f := cam.global_position - p
+		s.model.rotation.y = atan2(f.x, f.z) + turn
+
+
+func _beside(rj: Rojan, cam: Camera3D, away: float) -> void:
+	var p := cam.global_position - cam.global_basis.z * away
+	p.y = rj.terrain.height(p.x, p.z)
+	rj.player.set_physics_process(false)
+	rj.player.global_position = p
 
 
 func _house(rj: Rojan, meta: String) -> Node3D:

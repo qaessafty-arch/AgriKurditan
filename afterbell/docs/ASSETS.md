@@ -15,6 +15,7 @@ text is stored next to the files.
 | Heads for Rojan (6: four men, two women) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier), from the npm package `ara3d-data` 1.4.0; changes in `SOURCE.txt`, made by `tools/assets/build_heads.py` | CC0 1.0 | `assets/characters/men` (+ licence file) |
 | Light copies of the Rojan scans (`*_lite.res`) | Baked from the Poly Haven scans below by `game/tools/bake_rojan_lite.gd` | CC0 1.0 (source) | beside each scan in `assets/rojan` |
 | Bodies, hands, clothes, boots and gear of Rojan's people | Made for this game by `tools/assets/build_people.py` from MakeHuman's CC0 body (`ara3d-data` 1.4.0) and Poly Haven's *Rough Linen* and *Brown Leather* | CC0 1.0 | `assets/characters/people` (+ `SOURCE.txt`) |
+| Game logo and app icon (flag, Peshmerga figure, mountain and castle, "NULL-METHOLOGY" wordmark) | Supplied by the owner in chat, 2026-12-24, resized to 1024 px (logo), 512 px and 256 px (icon) and a Windows .ico | **Origin and licence not stated: owner to confirm before any release** | `game/ui/brand/` (logo.png, icon_256.png, app.ico), `game/icon.png` |
 | 43 animations | Quaternius, *Universal Animation Library* (Standard) | CC0 1.0 | `assets/characters/anim` |
 | Trees, bushes, grass, flowers, rocks | Quaternius, *Stylized Nature MegaKit* (free version) | CC0 1.0 | `assets/nature` |
 | Pines (`Pine_1`, `Pine_3`, `Pine_5`, leaf texture `Leaf_Pine_C` downscaled to 512 px like the rest of the kit) | Quaternius, *Stylized Nature MegaKit* (Standard), the same kit as above; fetched from a university course repository that vendors the kit unchanged (eae-git.eng.utah.edu), checked against the kit's file names and materials | CC0 1.0 | `assets/nature` |
@@ -29,8 +30,15 @@ text is stored next to the files.
 | Rojan ambience: birdsong, stream, summer insects (S6) | Synthesised by `tools/audiogen/build_rojan.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/amb_birds.wav`, `amb_stream.wav`, `amb_insects.wav` |
 | Rojan's giant eagle (F47) | Made for this game by `tools/assets/build_eagle.py`; proportions of a golden eagle, saddle a plain one of our own | Original | `assets/mounts/eagle` (+ `SOURCE.txt`), 36k triangles, one 1024 px texture |
 | Rojan's off-road vehicle (F47) | Made for this game by `tools/assets/build_offroader.py`; our own design, no make copied, no badge, no textures | Original | `assets/vehicles/offroader` (+ `SOURCE.txt`), 51k triangles with its wheels |
+| Rojan's pickup | Made for this game by the same script (`build_offroader.py OUT pickup`), from the off-roader's parts; our own design, no badge, no textures | Original | `assets/vehicles/pickup` (+ `SOURCE.txt`) |
 | Rojan's rides: hooves, the horse's breath, snort and neigh, a whistle, saddle leather, the vehicle's engine, tyres, brakes and knocks, the eagle's wings and cry (F47) | Synthesised by `tools/audiogen/build_rides.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/hoof_*.wav`, `horse_*.wav`, `whistle.wav`, `saddle_creak.wav`, `engine_*.wav`, `tyres_loop.wav`, `gear_clunk.wav`, `brake_squeal.wav`, `car_*.wav`, `wing_flap.wav`, `eagle_cry.wav` |
 | Rojan's horse, its saddle, bridle and hair (F47) | Made for this game by `tools/assets/build_horse.py`; the head follows Poly Haven's *Horse Head* scan by Tina, the body, tack, hair, skeleton and textures are our own | CC0 1.0 (source) | `assets/mounts/horse` (+ `SOURCE.txt`), 24.6k triangles, 2K textures |
+| Grey, black and chestnut horse coats | Recoloured from our bay by `tools/assets/build_horse_coats.py` | Original | `assets/mounts/horse` |
+| Grenade (shape in code, three sounds) | Made for this game | Original | `world/rojan/grenade.gd`, `assets/audio/grenade_*.wav` |
+| Barlow (body, strong), Latin | The Barlow Project Authors, from npm `@fontsource/barlow` 5.3.1 | OFL 1.1, `Barlow-OFL.txt` | `assets/ui/fonts` |
+| Vazirmatn (body, strong), Arabic script | The Vazirmatn Project Authors, from npm `@fontsource/vazirmatn` 5.3.1 | OFL 1.1, `Vazirmatn-OFL.txt` | `assets/ui/fonts` |
+| Gun shapes for the weapon card | Drawn from the game's own gun models by `tests/tools/gun_pictures.tscn` | as the models | `assets/ui/guns` |
+| First screen's valley (208 KB) | Taken in this game's own Rojan map; sky by Poly Haven (CC0) | as the map's assets, `SOURCE.txt` | `assets/ui/title_valley.jpg` |
 | Rojan impacts, a round passing close, wind in leaves | Synthesised by `tools/audiogen/build_impacts.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/impact_soil.wav`, `impact_stone.wav`, `impact_wood.wav`, `impact_body.wav`, `shot_crack.wav`, `amb_leaves.wav` |
 | Architecture, portal, shards, sky, VFX, shaders | Written for this project | Original | code |
 
@@ -69,6 +77,8 @@ Haven's file list, both addresses in `SOURCE.txt`).
 | Jolcham Oak Bark 01 (texture) | Charlotte Baglioni | none: from dl.polyhaven.org itself | tree trunks and limbs; colour and normals |
 | Leaf spray (texture) | this project, drawn by `tools/assets/build_leaves.py` | none: own work | leaves of every Rojan tree (`game/assets/rojan/leaves`) |
 | Relief (texture, 1024, 2 MB) | this project, baked from its own terrain by `tools/assets/dump_heights.gd` and `build_relief.py` | none: own work | slopes, mountain shadow and open sky on Rojan's ground and trees (`game/assets/rojan/relief`) |
+| Wall wear (texture) | this project, drawn by `tools/assets/build_wall_wear.py` | none: own work | bare patches, cracks and rain streaks on Rojan's houses (`game/assets/rojan/textures/wall_wear`) |
+| Red deer (stag, doe), goat, sheep (models) | this project, made by `tools/assets/build_herd.py` | none: own work | the deer to hunt and the hamlets' flocks (`game/assets/rojan/herd`) |
 | Dry Ground Rocks (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-2 | ground: stony slopes |
 | Cliff Side (texture) | Dario Barresi, James Ray Cock, Jenelle van Heerden | polyhaven-textures-stone | ground: cliffs |
 | Snow 02 (texture) | Rob Tuytel | polyhaven-textures-ground-and-terrain-5 | ground: snow on the peaks |
@@ -130,7 +140,8 @@ OpenGameArt page; the doe's and rabbit's own archives carry a
 has none, so its CC0 rests on the catalogue alone. OpenGameArt itself
 cannot be reached from the build machine, so the pages were not opened.
 Each folder's `SOURCE.txt` has the SHA-256 of every file. These are
-low-poly game models, kept as placeholders. The sheep from the same
+low-poly game models, kept as placeholders; since 2026-12-24 only the hare is
+used (the deer are now this project's own, the old files kept). The sheep from the same
 repository was rejected (stray geometry).
 
 Stage 5a (`game/assets/rojan/{textures,structures,props}`), fetched

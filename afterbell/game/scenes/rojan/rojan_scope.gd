@@ -53,7 +53,7 @@ func _draw_view() -> void:
 	if cam == null:
 		return
 	var font := _view.get_theme_default_font()
-	var px := maxi(13, roundi(r * 0.045))
+	var px := maxi(16, roundi(r * 0.052))
 	var span := sz.x if cam.keep_aspect == Camera3D.KEEP_WIDTH else sz.y
 	var speed := Bullets.speed_of(firearm.gun.id)
 	for m: int in [200, 300, 400]:
@@ -70,12 +70,14 @@ func _draw_view() -> void:
 		_view.draw_line(at - Vector2(half, 0), at + Vector2(half, 0), Color(black, 0.35), thin * 3.0)
 		_view.draw_line(at - Vector2(half, 0), at + Vector2(half * (2.0 * b - 1.0), 0), black, thin * 3.0)
 		if b >= 1.0:
-			_plain(font, at + Vector2(-half, -px * 0.6), "Shift: hold breath", px)
+			_plain(font, at + Vector2(-half, -px * 0.6), "%s: hold breath" % KeyBinds.word(InputActions.SPRINT), px)
 
 
+## Words on a small dark plate: bare letters are lost over gravel and grass.
 func _plain(font: Font, at: Vector2, text: String, px: int) -> void:
-	_view.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 4, Color(0.95, 0.94, 0.9, 0.75))
-	_view.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(0.05, 0.05, 0.05))
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	_view.draw_rect(Rect2(at.x - 6.0, at.y - px, w + 12.0, px * 1.35), Color(UITheme.SHADE, 0.62))
+	_view.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UITheme.TEXT)
 
 
 ## How far under the crosshair (radians) a round is after `m` metres.

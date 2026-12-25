@@ -24,6 +24,7 @@ const G := 9.8
 const DRAG := 0.0037           ## glides about 12 m for each it sinks
 const MAX_BANK := 1.0
 const CEILING := 260.0         ## metres over the land it will climb to
+const RISE_TO := 20.0           ## how high one press of FLY takes it
 const TAKEOFF_COST := 12.0
 const CLIMB_COST := 5.0
 const FAST_COST := 6.0
@@ -58,6 +59,8 @@ var _hover := 0.0
 var _still := 0.0
 var _rng := RandomNumberGenerator.new()
 var _warned := 0.0
+var _rising := false           ## still on its first climb
+var _steep := false            ## something stood close ahead
 
 
 static func files() -> Array:
@@ -132,22 +135,31 @@ func ride_step(delta: float, wish: Vector3, spur: bool) -> void:
 	coming = false
 	_still = 0.0
 	var hands := rider != null and rider.input_enabled and rider.saddle.riding()
+	var was_up := up_held
 	up_held = hands and Input.is_action_pressed(InputActions.JUMP)
+	# a held touch button sends no event (TouchButton "hold"), so the press is
+	# read here as well as in ride_input
+	if up_held and not was_up:
+		_up_pressed()
 	down_held = hands and Input.is_action_pressed(InputActions.CROUCH)
 	_fly_or_walk(delta, wish, spur)
 
 
 func ride_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.JUMP):
-		if phase == "ground":
-			take_off()
-		elif phase == "landing":
-			_go_round()
+		_up_pressed()
 	elif event.is_action_pressed(InputActions.DODGE):
 		if phase == "landing":
 			_go_round()
 		elif phase == "air":
 			land()
+
+
+func _up_pressed() -> void:
+	if phase == "ground":
+		take_off()
+	elif phase == "landing":
+		_go_round()
 
 
 func _fly_or_walk(delta: float, wish: Vector3, spur: bool) -> void:
@@ -215,25 +227,27 @@ func take_off() -> bool:
 		_say("No room to spread its wings")
 		return false
 	stamina -= TAKEOFF_COST
+	_rising = true
 	refused = ""
 	_to_phase("takeoff")
 	return true
 
 
-## Open sky over it and ahead.
+## Open sky over it; with something close ahead it leaves nearly straight up.
 func _room_above() -> bool:
-	return open_sky(global_position)
+	_steep = not _open_to(global_position, forward() * 9.0 + Vector3.UP * 5.0)
+	return _open_to(global_position, Vector3.UP * 9.0)
 
 
 func open_sky(at: Vector3) -> bool:
+	return _open_to(at, Vector3.UP * 9.0) and _open_to(at, forward() * 7.0 + Vector3.UP * 5.0)
+
+
+func _open_to(at: Vector3, to: Vector3) -> bool:
 	if not is_inside_tree():
 		return true
 	var from := at + Vector3.UP * 2.4
-	var space := get_world_3d().direct_space_state
-	for to: Vector3 in [Vector3.UP * 9.0, forward() * 7.0 + Vector3.UP * 5.0]:
-		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + to, 1, [get_rid()])).is_empty():
-			return false
-	return true
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + to, 1, [get_rid()])).is_empty()
 
 
 ## Gathers itself, springs, and beats hard until it is flying.
@@ -243,16 +257,17 @@ func _leave(delta: float, wish: Vector3) -> void:
 		_vy = 5.2
 		return
 	if _phase_t - delta < CROUCH_TIME:
-		speed = maxf(speed, 5.0)
+		speed = maxf(speed, 1.0 if _steep else 5.0)
 		Events.camera_shake_requested.emit(0.06 if rider else 0.0)
-	speed = move_toward(speed, 11.0, 5.5 * delta)
-	_vy = move_toward(_vy, 4.2, 3.0 * delta)
+	var steep := _steep and height < 7.0
+	speed = move_toward(speed, 1.5 if steep else 11.0, 5.5 * delta)
+	_vy = move_toward(_vy, 5.6 if steep else 4.2, 3.0 * delta)
 	_bank_to(delta, wish, 0.4)
 	velocity = forward() * speed + Vector3.UP * _vy
 	move_and_slide()
 	_measure_height()
 	pitch = lerpf(pitch, -0.42, 1.0 - exp(-5.0 * delta))
-	if _phase_t > LEAVE_TIME:
+	if _phase_t > LEAVE_TIME and not steep:
 		speed = maxf(9.0, velocity.length())
 		gamma = 0.35
 		_bout = 3.0
@@ -270,9 +285,12 @@ func _fly(delta: float, wish: Vector3, spur: bool) -> void:
 	# where it would point
 	var want := 0.0
 	var thrust := 0.0
+	# one press of FLY is enough: it climbs to a clear height by itself
+	if down_held or tired or height > RISE_TO:
+		_rising = false
 	if down_held:
 		want = -0.95
-	elif up_held and not tired:
+	elif (up_held or _rising) and not tired:
 		want = 0.52
 		thrust = 5.8
 		stamina -= CLIMB_COST * delta
@@ -285,7 +303,7 @@ func _fly(delta: float, wish: Vector3, spur: bool) -> void:
 			stamina -= (FAST_COST if boosting else CRUISE_COST) * delta
 	else:
 		want = -0.085
-	if thrust <= 0.0 or (mag <= 0.08 and not up_held and not boosting):
+	if thrust <= 0.0 or (mag <= 0.08 and not up_held and not boosting and not _rising):
 		stamina += REGEN * (1.0 if not down_held else 0.6) * delta
 	stamina = clampf(stamina, 0.0, max_stamina)
 	if tired and up_held:

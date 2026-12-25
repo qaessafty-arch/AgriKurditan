@@ -23,8 +23,8 @@ func set_values(p_title: String, t: float, s: float) -> void:
 func _draw() -> void:
 	var font := get_theme_default_font()
 	var w := size.x
-	draw_string(font, Vector2(0, 18), title, HORIZONTAL_ALIGNMENT_LEFT, w, 18, UITheme.CREAM)
-	_bar(Vector2(0, 26), w, time_frac, UITheme.MUSTARD, "TIME")
+	draw_string(font, Vector2(0, 18), title, HORIZONTAL_ALIGNMENT_LEFT, w, 18, UITheme.TEXT)
+	_bar(Vector2(0, 26), w, time_frac, UITheme.ACCENT, "TIME")
 	_bar(Vector2(0, 46), w, stab_frac, UITheme.HEADING if stab_frac > 0.3 else UITheme.RED, "STABILITY")
 
 

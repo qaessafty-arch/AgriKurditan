@@ -11,10 +11,13 @@ signal perf_requested
 
 ## Shows "Loadout" (skills, powers, blades, journal) when true.
 var show_loadout := false
+## On Rojan: whose map and missions "Map and missions" shows.
+var rojan: Rojan
 ## The performance test's button: "" for none.
 var perf_text := ""
 
 var _main: VBoxContainer
+var _list: GridContainer      ## everything under Resume: two abreast sideways
 var _settings: SettingsPanel
 var _dim: ColorRect
 
@@ -33,25 +36,42 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	center.add_child(panel)
 	_main = VBoxContainer.new()
 	_main.custom_minimum_size = Vector2(420, 0)
 	_main.add_theme_constant_override("separation", 14)
 	panel.add_child(_main)
-	var title := UITheme.label("Paused", UITheme.FONT_TITLE, UITheme.MUSTARD)
+	var title := UITheme.label("Paused", UITheme.FONT_TITLE)
 	_main.add_child(title)
 	_add_button("Resume", func(): resume_requested.emit(), UIButton.Variant.PRIMARY, "resume")
+	_list = GridContainer.new()
+	_list.add_theme_constant_override("h_separation", 14)
+	_list.add_theme_constant_override("v_separation", 14)
+	_main.add_child(_list)
+	root.resized.connect(_turn)
 	if show_loadout:
 		_add_button("Loadout · Quests · Map", func(): loadout_requested.emit(), UIButton.Variant.SECONDARY, "loadout")
-	_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
-	_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
+	if rojan:
+		_add_button("Map and missions", open_map, UIButton.Variant.SECONDARY, "map")
+		_add_button("Equipment", open_gear, UIButton.Variant.SECONDARY, "shoot")
+		if rojan.commander:
+			_add_button("Commander", open_profile, UIButton.Variant.SECONDARY, "character")
+	else:   # potions and the story's creatures: Rojan has neither
+		_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
+		_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
+	if rojan:
+		_add_button("Clan", func() -> void: _open_page(ClansPanel.new()), UIButton.Variant.SECONDARY, "guard")
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
 	if cheats_allowed():
 		_add_button("Cheats", _open_cheats, UIButton.Variant.SECONDARY, "spark")
+	if rojan and rojan.commander and RojanOwner.allowed():
+		_add_button("Owner", func() -> void: _open_page(RojanOwnerPanel.new().setup(rojan)), UIButton.Variant.SECONDARY, "guard")
 	if perf_text != "":
 		_add_button(perf_text, func(): perf_requested.emit(), UIButton.Variant.SECONDARY, "settings")
 	_add_button("Main menu", func(): quit_requested.emit(), UIButton.Variant.SECONDARY, "quit")
+
+	_turn()
 
 	_settings = SettingsPanel.new()
 	_settings.allow_layout_edit = true
@@ -67,46 +87,79 @@ func _ready() -> void:
 	(_main.get_child(1) as Button).grab_focus.call_deferred()
 
 
+## One column upright; two when the screen is too low for so many rows.
+func _turn() -> void:
+	_list.columns = 1 if Screen.is_portrait() or _list.get_child_count() < 6 else 2
+	for b: Control in _list.get_children():
+		b.custom_minimum_size.x = 300 if _list.columns == 2 else 0
+
+
 func _add_button(text: String, cb: Callable, kind := UIButton.Variant.SECONDARY, icon_id := "") -> void:
 	var b := UIButton.new(text, kind)
 	if icon_id != "":
 		b.with_icon(icon_id)
 	b.pressed.connect(cb)
-	_main.add_child(b)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	(_list if _list else _main).add_child(b)
 
 
 var bestiary: BestiaryPanel
+var satchel: SatchelPanel
+var cheats: CheatsPanel
+var map: RojanMapPanel
+var gear: RojanGearPanel
+var profile: RojanProfilePanel
+var _sub: Control
+
+
+## Shows a page in the pause menu's place; its `closed` brings that back.
+func _open_page(page: Control) -> void:
+	_sub = page
+	var frame := _main.get_parent().get_parent() as Control
+	frame.get_parent().add_child(page)
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
+	frame.visible = false
+	page.connect(&"closed", func() -> void:
+		page.queue_free()
+		_sub = null
+		bestiary = null
+		satchel = null
+		cheats = null
+		map = null
+		gear = null
+		profile = null
+		frame.visible = true
+		(_main.get_child(1) as Button).grab_focus.call_deferred())
+
+
+func _player() -> Player:
+	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+func open_map() -> void:
+	map = RojanMapPanel.new().setup(rojan)
+	_open_page(map)
+
+
+func open_gear() -> void:
+	gear = RojanGearPanel.new().setup(rojan)
+	_open_page(gear)
+
+
+func open_profile() -> void:
+	profile = RojanProfilePanel.new().setup(rojan)
+	_open_page(profile)
 
 
 func _open_bestiary() -> void:
 	bestiary = BestiaryPanel.new()
-	_main.get_parent().get_parent().get_parent().add_child(bestiary)
-	bestiary.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
-	_main.get_parent().get_parent().visible = false
-	bestiary.closed.connect(func() -> void:
-		bestiary.queue_free()
-		bestiary = null
-		_main.get_parent().get_parent().visible = true
-		(_main.get_child(1) as Button).grab_focus.call_deferred())
-
-
-var satchel: SatchelPanel
+	_open_page(bestiary)
 
 
 func _open_satchel() -> void:
 	satchel = SatchelPanel.new()
-	satchel.player = get_tree().get_first_node_in_group(&"player") as Player
-	_main.get_parent().get_parent().get_parent().add_child(satchel)
-	satchel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
-	_main.get_parent().get_parent().visible = false
-	satchel.closed.connect(func() -> void:
-		satchel.queue_free()
-		satchel = null
-		_main.get_parent().get_parent().visible = true
-		(_main.get_child(1) as Button).grab_focus.call_deferred())
-
-
-var cheats: CheatsPanel
+	satchel.player = _player()
+	_open_page(satchel)
 
 
 ## The cheats panel is a development tool (TD3): offered in debug builds
@@ -123,15 +176,8 @@ static func perf_allowed() -> bool:
 
 func _open_cheats() -> void:
 	cheats = CheatsPanel.new()
-	cheats.player = get_tree().get_first_node_in_group(&"player") as Player
-	_main.get_parent().get_parent().get_parent().add_child(cheats)
-	cheats.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
-	_main.get_parent().get_parent().visible = false
-	cheats.closed.connect(func() -> void:
-		cheats.queue_free()
-		cheats = null
-		_main.get_parent().get_parent().visible = true
-		(_main.get_child(1) as Button).grab_focus.call_deferred())
+	cheats.player = _player()
+	_open_page(cheats)
 
 
 func _open_settings() -> void:
@@ -146,14 +192,13 @@ func _close_settings() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.PAUSE):
-		if bestiary:
-			bestiary.closed.emit()
-		elif cheats:
-			cheats.closed.emit()
-		elif satchel:
-			satchel.closed.emit()
+		if _sub:
+			_sub.emit_signal(&"closed")
 		elif _settings.visible:
 			_close_settings()
 		else:
 			resume_requested.emit()
+		get_viewport().set_input_as_handled()
+	elif map and event.is_action_pressed(InputActions.MAP):
+		resume_requested.emit()
 		get_viewport().set_input_as_handled()

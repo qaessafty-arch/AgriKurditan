@@ -14,19 +14,14 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := PanelContainer.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	bg.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	add_child(bg)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	bg.add_child(col)
-	var head := HBoxContainer.new()
+	var head := PanelHeader.new("Satchel", func() -> void: closed.emit())
 	col.add_child(head)
-	var title := UITheme.label("Satchel", UITheme.FONT_TITLE, UITheme.MUSTARD)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
-	var back := UIButton.new("Back", UIButton.Variant.SECONDARY)
-	back.pressed.connect(func() -> void: closed.emit())
-	head.add_child(back)
+	var back := head.back
 	_status = UITheme.label(_buff_text(), UITheme.FONT_SMALL, UITheme.MUTED)
 	col.add_child(_status)
 	var scroll := ScrollContainer.new()
@@ -98,7 +93,7 @@ func craft(id: String) -> void:
 
 
 func _section(t: String) -> void:
-	_list.add_child(UITheme.label(t, UITheme.FONT_BODY, UITheme.MUSTARD))
+	_list.add_child(UITheme.label(t, UITheme.FONT_BODY, UITheme.ACCENT))
 
 
 func _note(t: String) -> void:

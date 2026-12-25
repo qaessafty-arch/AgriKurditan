@@ -112,6 +112,8 @@ const BED_HALF := 7.0            ## half the channel's flat floor
 const BED_DEPTH := 1.2           ## the floor under the water's surface
 const WATER_OVER_BED := 0.9      ## the water's surface above the floor
 const LAKE_RADIUS := 55.0
+const RIM := 14.0                ## where the river's bank is at its height
+const LAKE_SHORE := 90.0         ## no lake water lies further from its middle
 const MEANDER := 26.0            ## metres the river swings off its straight line
 static var _line: Array = []
 ## river_line's segments by 64 m cell: each lists the segments within
@@ -216,7 +218,7 @@ func _grade_road(pts: Array[Vector2]) -> void:
 		least.append(-INF)
 		most.append(INF)
 		for id: String in PLACES:
-			if p.distance_to(PLACES[id].at) <= float(PLACES[id].radius):
+			if p.distance_to(PLACES[id].at) <= float(PLACES[id].radius) + ROAD_STEP:
 				least[-1] = _flat_height[id]
 				most[-1] = _flat_height[id]
 	var low := land.duplicate()
@@ -352,7 +354,7 @@ func water_level(p: Vector2, half_width: float) -> float:
 		return lake_level
 	var hit := _river_hit(p)
 	if hit.x > half_width:
-		return NAN
+		return lake_level if p.distance_to(lake_at) < LAKE_SHORE else NAN
 	return hit.y + WATER_OVER_BED
 
 
@@ -389,6 +391,7 @@ func height(x: float, z: float) -> float:
 	var h := _natural(x, z)
 	var p := Vector2(x, z)
 	# roads: the cross-section is levelled to the road's centre line
+	var off_road := INF
 	var near: PackedInt32Array = _road_grid.get(Vector2i(floori(x / ROAD_CELL), floori(z / ROAD_CELL)), PackedInt32Array())
 	if not near.is_empty():
 		var best := INF
@@ -403,6 +406,7 @@ func height(x: float, z: float) -> float:
 				which = i
 				on_road = q
 		best = sqrt(best)
+		off_road = best
 		if best < ROAD_REACH:
 			var a: Vector2 = _road_segments[which][0]
 			var hs := _road_heights[which]
@@ -418,7 +422,21 @@ func height(x: float, z: float) -> float:
 		var depth := h - hit.y
 		var bank := BED_HALF + 6.0 + maxf(depth, 0.0) * 1.6
 		if hit.x < bank and depth > 0.0:
-			h = minf(h, lerpf(hit.y, h, smoothstep(BED_HALF, bank, hit.x)))
+			# a road through it is a ford, shallow enough for an engine
+			var floor_y := hit.y + 0.5 * (1.0 - smoothstep(ROAD_HALF, ROAD_HALF + 5.0, off_road))
+			h = minf(h, lerpf(floor_y, h, smoothstep(BED_HALF, bank, hit.x)))
+		# along a hillside the land falls away on one side: a bank there holds
+		# the water in, or its sheet hangs in the air (B35)
+		var rim := hit.y + WATER_OVER_BED + 0.5
+		if hit.x < RIM + 40.0 and h < rim and p.distance_to(lake_at) > LAKE_SHORE:
+			var foot := maxf(6.0, (rim - h) * 2.4)
+			var clear := smoothstep(ROAD_HALF + 1.0, ROAD_HALF + 7.0, off_road)   # a road keeps its own height
+			if hit.x < RIM:
+				# beside the bed a road stays as shallow as in it
+				h = lerpf(maxf(h, hit.y + 0.5), h, smoothstep(ROAD_HALF, ROAD_HALF + 5.0, off_road))
+				h = lerpf(h, maxf(h, lerpf(hit.y, rim, smoothstep(BED_HALF, RIM - 2.0, hit.x))), clear)
+			else:
+				h = lerpf(h, rim, (1.0 - smoothstep(0.0, foot, hit.x - RIM)) * clear)
 		var dl := p.distance_to(lake_at)
 		var lake_floor := lake_level - 2.5
 		if dl < LAKE_RADIUS + 40.0 and h > lake_floor:
@@ -429,7 +447,12 @@ func height(x: float, z: float) -> float:
 		var d := p.distance_to(pl.at)
 		var r: float = pl.radius
 		if d < r * 1.8:
-			h = lerpf(_flat_height[id], h, smoothstep(r, r * 1.8, d))
+			var own := smoothstep(r, r * 1.8, d)
+			if d > r and off_road < ROAD_HALF + 16.0:
+				# a road already climbs from the place at its own grade: eased
+				# as well it was twice as steep (B36)
+				own = lerpf(smoothstep(r, r + ROAD_STEP, d), own, smoothstep(ROAD_HALF, ROAD_HALF + 16.0, off_road))
+			h = lerpf(_flat_height[id], h, own)
 	return h
 
 
@@ -460,7 +483,10 @@ func road_distance(p: Vector2) -> float:
 	return best
 
 
+## Metres to the river; 0 in the lake's water.
 func river_distance(p: Vector2) -> float:
+	if p.distance_to(lake_at) < LAKE_SHORE and height(p.x, p.y) < lake_level + 0.1:
+		return 0.0
 	var coarse := _dist_to_chain(p, RIVER)
 	if coarse > 220.0:
 		return coarse - MEANDER
@@ -488,6 +514,13 @@ static func trodden(id: String) -> float:
 func is_trodden(p: Vector2) -> bool:
 	var id := place_at(p)
 	return id != "" and p.distance_to(PLACES[id].at) < trodden(id)
+
+
+## How much of the grass grows at p: none on beaten ground, more and more
+## toward its edge, where the ground is drawn green in patches (road_mask).
+func turf_share(p: Vector2) -> float:
+	var id := place_at(p)
+	return 1.0 if id == "" else smoothstep(0.58, 0.9, p.distance_to(PLACES[id].at) / trodden(id))
 
 
 ## Who holds the ground at p: peshmerga, militia, contested or wild.

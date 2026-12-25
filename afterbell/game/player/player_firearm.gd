@@ -11,10 +11,13 @@ extends Node
 signal fired(target: Node3D, damage: float)
 signal dry_fired
 signal swapped(id: String)
+## The grenade key or button (Rojan; RojanGrenades throws).
+signal throw_asked
 
 const HOLSTER_AFTER := 3.0    # seconds the gun stays in hand after a shot
 const GUNSHOT_HEARD := 30.0
 const MUZZLE_HEIGHT := 1.35
+const PRONE_MUZZLE := 0.42
 const TRACER := Color(1.0, 0.92, 0.7)
 const HEAD_RADIUS := 0.17     # a shot this close to a target's head_point is a head shot
 
@@ -28,6 +31,7 @@ var granted := false
 var landed := {}
 var sight := GunSight.new(self)
 var sway := ScopeSway.new()
+var handling := PlayerHandling.new(self)     ## how it is held (Rojan)
 var _dropped := false
 ## Looking through the gun's scope (a gun whose kind has "scope").
 var scoped := false
@@ -75,9 +79,11 @@ func swap_to(id: String) -> void:
 		return
 	set_scoped(false)
 	gun.reloading = 0.0
+	if id != gun.id:
+		handling.last_gun = gun.id
 	_kept[gun.id] = gun
 	gun = _kept[id] if _kept.has(id) else Firearm.new(id)
-	gun.cooldown = maxf(gun.cooldown, SWAP_TIME)
+	gun.cooldown = maxf(gun.cooldown, Handling.swap_time(gun.id) if gun_first else SWAP_TIME)
 	_sent_ammo = -1
 	_was_reloading = false
 	var hold := RojanKit.hold_of(player.model) if player else null
@@ -106,8 +112,36 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## The next gun the player carries (Rojan: all of them).
 func swap_next(step := 1) -> void:
-	if gun_first and can_shoot():
-		swap_to(GunModels.next(gun.id, step))
+	if can_shoot():
+		take_out(GunModels.next(gun.id, step))
+
+
+## The gun before this one, or the next when there was none.
+func swap_last() -> void:
+	if handling.last_gun == "" or handling.last_gun == gun.id:
+		swap_next()
+	elif can_shoot():
+		take_out(handling.last_gun)
+
+
+## The other way to hold it (Handling).
+func change_hold() -> void:
+	if gun_first and hands_free():
+		var word := handling.cycle()
+		if player.saddle.on:
+			return
+		Events.toast_requested.emit(word)
+
+
+## At the shoulder, at the hip or to the eye now.
+func is_up() -> bool:
+	return _shown > 0.0 or scoped or _first_person() or handling.keeps_up()
+
+
+## Takes out one of the guns carried, with the move for it.
+func take_out(id: String) -> void:
+	if gun_first and id != gun.id and hands_free():
+		swap_to(id)
 		if player.animator:
 			player.animator.action_played.emit(StringName(SWAP_WORD + gun.id), 1.0)
 
@@ -138,7 +172,7 @@ func toggle_scope() -> void:
 
 
 func set_scoped(on: bool) -> void:
-	on = on and has_scope() and can_shoot()
+	on = on and has_scope() and can_shoot() and not player.saddle.on
 	if on == scoped:
 		return
 	scoped = on
@@ -158,10 +192,51 @@ func _rig() -> CameraRig:
 
 
 func can_shoot() -> bool:
-	return owned() and player.input_enabled and not player.stats.is_down() and player.vehicle == null \
+	return player.input_enabled and hands_free()
+
+
+## Nothing else in hand or under way: a gun could be taken out.
+func hands_free() -> bool:
+	return owned() and not player.stats.is_down() and player.vehicle == null \
 		and not player.mount_rider.riding() and not player.traversal.busy() \
-		and not player.titan.is_giant() and player.hold_mode == "" \
+		and not player.titan.is_giant() and (player.hold_mode == "" or player.saddle.armed()) \
 		and not player.combat.is_attacking() and not player.is_dodging()
+
+
+## The gun's keys while on a horse; the mount has the others.
+func saddle_input(event: InputEvent) -> bool:
+	if event.is_action_pressed(InputActions.RELOAD):
+		reload()
+	elif event.is_action_pressed(InputActions.SHOOT):
+		shoot()
+	elif event.is_action_pressed(InputActions.SWAP_GUN):
+		swap_next()
+	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION \
+			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		trigger_held = event.is_pressed()
+		if trigger_held:
+			shoot()
+	elif event is InputEventJoypadMotion and (event as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_RIGHT:
+		var pulled := (event as InputEventJoypadMotion).axis_value > 0.4
+		if pulled and not trigger_held:
+			shoot()
+		trigger_held = pulled
+	else:
+		return false
+	return true
+
+
+## Up, or being loaded.
+func in_use() -> bool:
+	return _shown > 0.0 or gun.reloading > 0.0
+
+
+## The view points where a rider cannot turn the gun to.
+func out_of_reach() -> bool:
+	if not player.saddle.armed():
+		return false
+	var cam := player.get_viewport().get_camera_3d()
+	return cam != null and not player.saddle.reaches(-cam.global_basis.z)
 
 
 func reload() -> bool:
@@ -181,7 +256,7 @@ func current_spread() -> float:
 ## Where the rifle points along the ground while it is up; ZERO when it is
 ## not. The player backs away from it rather than turning round (Footwork).
 func aiming_along() -> Vector3:
-	if not gun_first or not (_shown > 0.0 or scoped):
+	if not gun_first or not is_up():
 		return Vector3.ZERO
 	var cam := player.get_viewport().get_camera_3d()
 	if cam == null:
@@ -190,19 +265,25 @@ func aiming_along() -> Vector3:
 	return Vector3(d.x, 0.0, d.z).normalized()
 
 
+## Through the player's own eyes the gun is up and the body faces the view.
+func _first_person() -> bool:
+	var rig := _rig()
+	return rig != null and rig.first_person()
+
+
 func stance() -> float:
 	if not gun_first or scoped:
-		return steady
+		return steady * handling.times("spread")
 	var v := Vector2(player.velocity.x, player.velocity.z).length()
 	var m := lerpf(0.3, 1.0, clampf(v / 4.0, 0.0, 1.0)) + maxf(0.0, v - 5.0) * 0.2
-	return m * (0.65 if player.crouching else 1.0) * steady
+	return m * (0.4 if player.prone else (0.65 if player.crouching else 1.0)) * steady * handling.times("spread")
 
 
 ## Pulls the trigger. Returns {target, damage, distance} for a hit, {} for a
 ## miss, no shot (empty, reloading, not allowed) or a round still flying
 ## (Rojan: see `landed`).
 func shoot() -> Dictionary:
-	if not can_shoot():
+	if not can_shoot() or out_of_reach():
 		return {}
 	var hold_still := stance()
 	var spread := gun.trigger(scoped) * hold_still
@@ -214,7 +295,7 @@ func shoot() -> Dictionary:
 	shots += 1
 	_shown = HOLSTER_AFTER
 	_ensure_model()
-	var muzzle := player.global_position + Vector3.UP * MUZZLE_HEIGHT
+	var muzzle := player.global_position + Vector3.UP * (PRONE_MUZZLE if player.prone else MUZZLE_HEIGHT)
 	var dir := aim_direction(muzzle)
 	var cam := player.get_viewport().get_camera_3d() if scoped else null
 	if cam:
@@ -235,7 +316,7 @@ func shoot() -> Dictionary:
 			GunFx.flash(fx_parent, tip, dir)
 		var rig := _rig()
 		if rig:
-			rig.recoil(VIEW_KICK * (0.5 if scoped else 1.0) * clampf(float(gun.def().kick) / 4.0, 0.3, 1.2))
+			rig.recoil(VIEW_KICK * handling.times("kick") * (0.5 if scoped else 1.0) * clampf(float(gun.def().kick) / 4.0, 0.3, 1.2))
 	else:
 		var ends: Array[Array] = []
 		out = _strike_at_once(muzzle, dir, ends)
@@ -378,13 +459,17 @@ func _hold_rifle(delta: float) -> void:
 	var hold := RojanKit.hold_of(player.model)
 	if hold == null:
 		return
-	hold.held = not player.stats.is_down() and player.animator.hands_free() and player.hold_mode == "" \
+	# in the saddle it comes off the back only to be used
+	var riding := player.saddle.armed() and in_use()
+	hold.turn = RifleHold.SADDLE_TURN if riding else RifleHold.TURN
+	hold.held = not player.stats.is_down() and player.animator.hands_free() and (player.hold_mode == "" or riding) \
 			and not player.mount_rider.riding() and not player.traversal.busy() and player.vehicle == null
-	hold.raised = _shown > 0.0 or scoped
+	hold.style = handling.style
+	hold.raised = ((_shown > 0.0 or handling.keeps_up() or (_first_person() and not player.saddle.on)) and (riding or not (player.is_sprinting() and player.velocity.length() > 5.5))) or scoped or player.prone
 	hold.reloading = clampf(1.0 - gun.reloading / float(gun.def().reload), 0.01, 1.0) if gun.reloading > 0.0 else 0.0
 	var cam := player.get_viewport().get_camera_3d()
 	hold.aim_dir = -cam.global_basis.z if cam and gun_first else player.facing
-	if gun_first and hold.raised and cam and hold.held:
+	if gun_first and hold.raised and cam and hold.held and not riding:
 		var flat := Vector3(hold.aim_dir.x, 0.0, hold.aim_dir.z).normalized()
 		if Vector2(player.velocity.x, player.velocity.z).length() < 0.6 and flat != Vector3.ZERO:
 			player.facing = player.facing.slerp(flat, clampf(delta * 10.0, 0.0, 1.0)).normalized()
@@ -393,6 +478,7 @@ func _hold_rifle(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	gun.step(delta)
 	if gun_first:
+		handling.step(delta)
 		if trigger_held and not player.input_enabled:
 			trigger_held = false
 		if (trigger_held or Input.is_action_pressed(InputActions.SHOOT)) and gun.can_fire():
@@ -427,6 +513,8 @@ func _physics_process(delta: float) -> void:
 		_ensure_model()   # there the gun stays in hand
 	if _model:
 		_model.visible = _shown > 0.0 or gun.reloading > 0.0 or gun_first
+		if player.vehicle:
+			_model.visible = false   # laid down in the car, not across the wheel
 
 
 ## The scope's drift; Shift holds the breath. On a touch screen, with no
@@ -437,7 +525,7 @@ func _drift(delta: float) -> void:
 		return
 	var pace := Vector2(player.velocity.x, player.velocity.z).length()
 	var by := sway.step(delta, player.crouching, pace, Input.is_action_pressed(InputActions.SPRINT))
-	rig.sway = by * (0.35 if Settings.touch_controls_visible() else 1.0) * steady
+	rig.sway = by * handling.times("sway") * (0.45 if player.prone else 1.0) * (0.35 if Settings.touch_controls_visible() else 1.0) * steady
 
 
 ## Knocked down, the gun falls from the hands; back up, it is there again.

@@ -156,7 +156,7 @@ func finish() -> Node3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "Stones"
 	mi.mesh = _st.commit()
-	mi.material_override = RojanHouse.material("flag")
+	mi.material_override = RojanSurfaces.material("flag")
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 400.0
 	root.add_child(mi)

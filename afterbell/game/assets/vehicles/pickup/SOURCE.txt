@@ -1,0 +1,5 @@
+Pickup
+Modelled for this game by tools/assets/build_offroader.py ("pickup"), from the
+off-road vehicle's own parts: the project's own work, no scan, no other model
+and no texture used. The shape is our own; it copies no maker's vehicle and
+carries no badge, name or number.

@@ -58,7 +58,7 @@ func _draw() -> void:
 			_strip_clipped(to_map(ps.from), to_map(far), Continent.PASS_HALF * 2.0 * k, c, r, LAND)
 	var st: Dictionary = d.get("settlement", {})
 	if not st.is_empty():
-		_disc_clipped(to_map(st.center), float(st.radius) * k, c, r, Color(UITheme.CREAM, 0.22))
+		_disc_clipped(to_map(st.center), float(st.radius) * k, c, r, Color(UITheme.TEXT, 0.22))
 	var areas: Dictionary = d.get("areas", {})
 	for id: String in areas:
 		var mp := to_map(areas[id].center)
@@ -66,31 +66,31 @@ func _draw() -> void:
 			continue
 		if Discovery.shrines(region_id).has(id):
 			if Discovery.is_seen(region_id, id) or Discovery.is_attuned(region_id, id):
-				var col := UITheme.MUSTARD if Discovery.is_attuned(region_id, id) else Color(UITheme.CREAM, 0.5)
+				var col := UITheme.ACCENT if Discovery.is_attuned(region_id, id) else Color(UITheme.TEXT, 0.5)
 				draw_rect(Rect2(mp - Vector2(3.5, 3.5), Vector2(7, 7)), col)
 			continue
 		if Discovery.is_seen(region_id, id) and id != target_area:
-			draw_circle(mp, 3.0, Color(UITheme.CREAM, 0.55))
+			draw_circle(mp, 3.0, Color(UITheme.TEXT, 0.55))
 	# objective: a ring in range, else an arrow on the rim
 	if target_area != "" and areas.has(target_area):
 		var tp := to_map(areas[target_area].center)
 		var dv := tp - c
 		if dv.length() <= r - 8.0:
-			draw_arc(tp, 6.0, 0, TAU, 20, UITheme.MUSTARD, 2.5, true)
+			draw_arc(tp, 6.0, 0, TAU, 20, UITheme.ACCENT, 2.5, true)
 		else:
 			var dir := dv.normalized()
 			var tip := c + dir * (r - 3.0)
 			draw_colored_polygon(PackedVector2Array([tip, tip - dir * 10.0 + dir.orthogonal() * 6.0,
-				tip - dir * 10.0 - dir.orthogonal() * 6.0]), UITheme.MUSTARD)
+				tip - dir * 10.0 - dir.orthogonal() * 6.0]), UITheme.ACCENT)
 	# the player
 	var f := player_facing.normalized() if player_facing.length() > 0.01 else Vector2(0, -1)
 	var pts := PackedVector2Array([c + f * 8.0, c + f.rotated(2.5) * 6.0, c + f.rotated(-2.5) * 6.0])
-	draw_colored_polygon(pts, UITheme.HEALTH)
-	draw_arc(c, r, 0, TAU, 48, Color(UITheme.CREAM, 0.55), 2.0, true)
+	draw_colored_polygon(pts, UITheme.TEXT)
+	draw_arc(c, r, 0, TAU, 48, Color(UITheme.TEXT, 0.55), 2.0, true)
 	var font := get_theme_default_font()
 	var fs := 13
 	draw_string_outline(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.8))
-	draw_string(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.CREAM)
+	draw_string(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.TEXT)
 
 
 ## A thick straight strip (a pass), intersected with the minimap's circle.

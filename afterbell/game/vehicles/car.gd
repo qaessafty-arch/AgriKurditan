@@ -24,7 +24,11 @@ const KINDS := {
 	"offroader": {"name": "Off-roader", "mass": 1950.0, "engine": 0.0, "brake": 58.0, "steer": 0.58,
 		"max_speed": 36.0, "reverse": 0.3, "travel": 0.30, "stiffness": 32.0, "damping": 2.6,
 		"rest": 0.34, "wheel_radius": 0.405, "track": 1.56, "base": 2.75, "friction": 2.6,
-		"body": Vector3(1.84, 0.7, 4.4), "color": "6b7257", "hang": 0.055},
+		"body": Vector3(1.84, 0.7, 4.4), "color": "6b7257", "ride": 0.62, "hang": 0.055},
+	"pickup": {"name": "Pickup", "mass": 1880.0, "engine": 0.0, "brake": 58.0, "steer": 0.58,
+		"max_speed": 36.0, "reverse": 0.3, "travel": 0.30, "stiffness": 32.0, "damping": 2.6,
+		"rest": 0.34, "wheel_radius": 0.405, "track": 1.56, "base": 2.75, "friction": 2.5,
+		"body": Vector3(1.84, 0.7, 4.6), "color": "aaa798", "ride": 0.62, "hang": 0.055, "roof_back": 0.3},
 }
 const STEER_RATE := 2.5       # radians a second the wheels turn
 const DOOR_RANGE := 1.4
@@ -54,12 +58,14 @@ var door: Interactable
 ## Says whether the ground at (x, z) is solid; a car over ground that is not
 ## loaded waits, frozen, instead of falling. Unset: always solid.
 var solid := Callable()
+## The drawn ground's height at (x, z), for keeping a car above it (B30).
+var ground_height := Callable()
 var wheels: Array[VehicleWheel3D] = []
 
 
 ## `p_paint`: another colour for the body, as "rrggbb".
 static func make(p_kind := "runabout", p_paint := "") -> Car:
-	var c: Car = load("res://vehicles/offroader.gd").new() if p_kind == "offroader" else Car.new()
+	var c: Car = load("res://vehicles/offroader.gd").new() if p_kind in Offroader.MADE else Car.new()
 	c.kind = p_kind if KINDS.has(p_kind) else "runabout"
 	c.paint = p_paint
 	c._build()
@@ -81,7 +87,8 @@ func _build() -> void:
 	var size: Vector3 = k.body
 	# Solid where the body is: the lower body, and the cabin under the roof.
 	_collider(Vector3(size.x, BELT - FLOOR, size.z), Vector3(0, (BELT + FLOOR) * 0.5, 0))
-	_collider(Vector3(size.x - 0.2, ROOF - BELT, ROOF_BACK - ROOF_FRONT + 0.4), Vector3(0, (ROOF + BELT) * 0.5, (ROOF_FRONT + ROOF_BACK) * 0.5))
+	var back := float(k.get("roof_back", ROOF_BACK))
+	_collider(Vector3(size.x - 0.2, ROOF - BELT, back - ROOF_FRONT + 0.4), Vector3(0, (ROOF + BELT) * 0.5, (ROOF_FRONT + back) * 0.5))
 	_build_look(k)
 	var half_track := float(k.track) * 0.5
 	var half_base := float(k.base) * 0.5
@@ -305,7 +312,10 @@ func _physics_process(delta: float) -> void:
 		door.enabled = false
 		return
 	if solid.is_valid():
-		freeze = driver == null and not solid.call(global_position.x, global_position.z)
+		var ready: bool = solid.call(global_position.x, global_position.z)
+		freeze = driver == null and not ready
+		if not freeze and ground_height.is_valid():
+			_keep_up(ready)
 	var k := def()
 	steering = move_toward(steering, steer_input * float(k.steer), STEER_RATE * delta)
 	var v := forward_speed()
@@ -329,16 +339,33 @@ func _physics_process(delta: float) -> void:
 	door.enabled = can_enter()
 
 
+## Never under the map (B30). A driven car is not frozen when the solid ground
+## is not there yet, so it is held at its ride height until it is; and a car
+## found well under solid ground is put back on it, on its wheels.
+func _keep_up(ready: bool) -> void:
+	var floor_y: float = ground_height.call(global_position.x, global_position.z)
+	if ready and global_position.y < floor_y - 1.0:
+		global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y), Vector3(global_position.x, floor_y + 0.75, global_position.z))
+		linear_velocity = Vector3.ZERO
+		angular_velocity = Vector3.ZERO
+		reset_physics_interpolation()
+	elif not ready and global_position.y < floor_y + float(def().get("ride", 0.42)):
+		global_position.y = floor_y + float(def().get("ride", 0.42))
+		linear_velocity.y = maxf(0.0, linear_velocity.y)
+		angular_velocity = Vector3.ZERO
+
+
 ## Where the driver sits, in world space.
 func seat_transform() -> Transform3D:
 	return global_transform * Transform3D(Basis.IDENTITY, SEAT)
 
 
-## A clear spot beside the door to step out to, or INF if blocked.
-func exit_point() -> Vector3:
+## A clear spot beside the door to step out to, or INF if blocked. `first`:
+## the side tried first, -1 the driver's.
+func exit_point(first := -1.0) -> Vector3:
 	var size: Vector3 = def().body
 	var space := get_world_3d().direct_space_state
-	for side: float in [-1.0, 1.0]:
+	for side: float in [first, -first]:
 		var p := global_transform * Vector3(side * (size.x * 0.5 + 0.8), 0.9, -0.2)
 		var q := PhysicsShapeQueryParameters3D.new()
 		var s := CapsuleShape3D.new()

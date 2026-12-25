@@ -4,7 +4,8 @@ extends RefCounted
 ## free to look round, and gets up by moving. The action button does
 ## whatever the seat is for (`used`), and `prompt` is what it says; empty
 ## when there is nothing to do. Whoever offers the seat sets it all up
-## (RojanTea). Single-player for now: nothing about it is sent in co-op.
+## (RojanTea). A place in a friend's vehicle is a seat too (`ride`): it
+## carries the player along, and the action button gets them out.
 
 signal used
 signal left
@@ -14,12 +15,15 @@ const HOLD := "sit"           ## Player.hold_mode while seated: no gun, no car
 
 var on := false
 var prompt := ""
+var carrier: Offroader        ## what carries the seat, or null
 var out := Vector3.ZERO       ## where to stand again
 var _p: Player
 var _from := Vector3.ZERO
 var _to := Vector3.ZERO
 var _yaw := 0.0
 var _t := 0.0
+var _place := 0
+var carried := false           ## the seat is (or was, until it is noticed) a vehicle's
 
 
 func _init(player: Player) -> void:
@@ -48,6 +52,21 @@ func take(at: Vector3, yaw: float, p_out: Vector3) -> bool:
 	return true
 
 
+## Into place `n` of a friend's vehicle. False when the player cannot now.
+func ride(c: Offroader, n: int) -> bool:
+	if not take(c.place(n).origin, 0.0, _p.global_position):
+		return false
+	carrier = c
+	carried = true
+	_place = n
+	prompt = "Get out"
+	_p.animator.ease_idle(&"Idle")
+	_p.animator.set_mode("ride")
+	_p._fold_wings(true)
+	Sfx.play_at(&"car_door", c.global_position, -8.0, 1.25)
+	return true
+
+
 func settled() -> bool:
 	return on and _t >= 1.0
 
@@ -55,6 +74,16 @@ func settled() -> bool:
 func step(delta: float, wish: Vector3) -> void:
 	_t = minf(1.0, _t + delta / SLIDE)
 	var k := smoothstep(0.0, 1.0, _t)
+	if carried:
+		if not is_instance_valid(carrier) or not carrier.is_inside_tree():
+			leave()
+			return
+		var at := carrier.place(_place)
+		_p.global_position = _from.lerp(at.origin, k) + Vector3.UP * sin(PI * k) * 0.12
+		_p.model.rotation = (at.basis.orthonormalized() * Basis(Vector3.UP, PI)).get_euler()
+		_p.facing = Vector3(sin(_p.model.rotation.y), 0.0, cos(_p.model.rotation.y))
+		_p.animator.update_locomotion(0.0, true, 0.0)
+		return
 	_p.global_position = _from.lerp(_to, k)
 	_p.facing = Vector3(sin(_yaw), 0.0, cos(_yaw))
 	_p.model.rotation.y = lerp_angle(_p.model.rotation.y, _yaw, k)
@@ -69,6 +98,8 @@ func leave() -> void:
 		return
 	on = false
 	prompt = ""
+	if carried:
+		_step_out()
 	_p.hold_mode = ""
 	_p._body_shape.disabled = false
 	_p._jump_buffer = 0.0
@@ -76,3 +107,16 @@ func leave() -> void:
 	_p.global_position = out
 	_p.last_safe_position = out
 	left.emit()
+
+
+func _step_out() -> void:
+	if is_instance_valid(carrier) and carrier.is_inside_tree():
+		out = carrier.exit_point(1.0)
+		if out == Vector3.INF:
+			out = carrier.global_position + Vector3.UP * 2.0
+		Sfx.play_at(&"car_door", carrier.global_position, -6.0)
+	carrier = null
+	carried = false
+	_p.animator.set_mode("ground")
+	_p._fold_wings(false)
+	_p.model.rotation = Vector3(0.0, _p.model.rotation.y, 0.0)

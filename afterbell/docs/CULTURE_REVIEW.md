@@ -44,6 +44,11 @@ row is filled in by that person.
    trousers, a black sash, white shoes. Does his dress look right, and which
    region does it suggest? Picture: `quality/characters/kurdish_man.jpg`.
 
+10. The fighters' jackets now show two chest pockets, a buttoned front and an
+   undershirt; the trousers a thigh pocket. A generic field cut, copied from no
+   uniform. Is it wrong with the wide trousers and sash? **Not reviewed.**
+   Picture: `quality/audit_art/fighter_before_after.jpg`.
+
 ## The rides (F47, 2026-12-23): not reviewed
 
 The horse's and the eagle's saddles, the red blanket with a pale edge and the
@@ -190,6 +195,27 @@ has a source and what was filled in). Added 2026-12-22.
 | 47 | a seller at the market | The olives are from Pasture, the plums from Spring, the pomegranates from West Terrace. Everyone brings what their own ground gives. | |
 | 48 | a host, over tea | Drink it while it is hot. The road will still be there. | |
 | 49 | a host, over tea | It is good to have somebody at the table who is not in a hurry. | |
+| 50 | a villager by a door | Good day to you. Mind the step. | |
+| 51 | a villager by a door | Quiet today. I like it quiet. | |
+| 52 | a villager by a door | If you are looking for the host, try the middle of the village. | |
+| 53 | a villager on the lanes | Walking is how I get my thinking done. | |
+| 54 | a villager on the lanes | Uphill there, downhill back. That is the right way round. | |
+| 55 | a villager on the lanes | Keep off the seedlings and nobody here will mind you. | |
+| 56 | whoever pours the tea | Find a seat. The kettle will not be long. | |
+| 57 | whoever pours the tea | One more glass never stopped anybody getting home. | |
+| 58 | a guest at tea | Sit, if you have the time. If you have not, sit anyway. | |
+| 59 | a guest at tea | I came for one glass. That was this morning. | |
+| 60 | at the harvest | My knees are older than the rest of me. | |
+| 61 | at the harvest | Every row looks short until you are kneeling in it. | |
+| 62 | carrying water | It is lighter on the way there. | |
+| 63 | carrying water | Full jar. Talk while I walk, or let me past. | |
+| 64 | in the garden | Give it water and leave it alone. That is most of gardening. | |
+| 65 | in the garden | The goats got in once. Once was enough. | |
+| 66 | a buyer at the market | I only came to look. I always only come to look. | |
+| 67 | a buyer at the market | Hold this a moment. No, I have it. | |
+| 68 | a seller at the market | Everything here was in the ground or on the tree this week. | |
+| 69 | a villager, to a friend | Be careful to the (north). There are militia that way. | |
+| 70 | a villager, to a friend | Take these with you, and eat something before you go. | |
 
 ## The second and third missions (2026-12-23, waiting for a reviewer)
 
@@ -399,6 +425,67 @@ North Hamlet was stopped in sight of Sniper Ridge.", "The People in the Fort:
 The teacher and the driver of the school bus are held in the Varn Stronghold."
 and one line a step. Both stories are made up; nobody has reviewed them yet.
 
+## Chapter 2: the films and the two captured fighters
+
+Added 2026-12-25, not reviewed. Two fighters who gave themselves up are either
+let go or handed to the checkpoint. Is that how a village elder would put it,
+and is "your word" the right thing to weigh?
+
+| # | Who | Line | Correction |
+|---|---|---|---|
+| 102 | Village elder | One more thing, and it is not a small one. Two of them ran down to the road with their hands up. They are in the mill now, eating our bread. | |
+| 103 | Village elder | Send them home and people will say you are just. Hand them to the checkpoint and your own fighters will say you keep them safe. I will not choose for you. | |
+| 104 | Village elder | What do we do with the two fighters? | |
+| 105 | Player's choice | Take their rifles and let them go home | |
+| 106 | Village elder | Then they walk tonight. The younger one asked your name. I told him to remember it. | |
+| 107 | Player's choice | Hand them over to the checkpoint | |
+| 108 | Village elder | Then the commander will send for them. They will be fed on the way, I will see to that. | |
+| 109 | Film (words on the picture) | Rojan | |
+| 110 | Film (words on the picture) | The road to the Old Village has been closed for twelve days. | |
+| 111 | Film (words on the picture) | The Varn Militia hold the outpost above it. Flour, medicine, the teacher's bus: they turn all of it back. | |
+| 112 | Film (words on the picture) | In the village they have started to count the flour. | |
+| 113 | Film (words on the picture) | You have a rifle, a car, and nobody to follow you yet. Begin with the elder. | |
+| 114 | Film (words on the picture) | Before dark the first truck comes up the road. | |
+| 115 | Film (words on the picture) | The road is open | |
+| 116 | Film (words on the picture) | Two men walk home without their rifles. One of them looks back at the village for a long time. | |
+| 117 | Film (words on the picture) | Two men go down to the checkpoint under guard. In the village they sleep with the doors unlocked. | |
+| 118 | Checkpoint commander | Your two are down in the valley with the judge. They get a hearing and three meals. Quiet road today. | |
+| 119 | Village elder | The younger one of your two sent back the coat we lent him. Folded. You are welcome here. | |
+| 120 | Checkpoint commander | First, this came for you. One of the two you let go walked half the night to my gate. | |
+| 121 | Checkpoint commander | He says where the marksmen stand on the fort's towers. I will mark them on your map. That is what your word bought. | |
+
+## The camp and its volunteers (2026-12-25): not reviewed
+
+The names are common Kurdish names chosen for invented people. Please also
+check the diwan itself: a canopy with a rug, cushions along three sides and a
+teapot in the middle, and volunteers standing there to be asked.
+
+| # | Who | Line | Reviewer's note |
+|---|---|---|---|
+| 122 | Hawre, young volunteer | (on the page; speaks Kurdish) Eighteen, and the first to sign up. Carried bread to the checkpoint while the road was closed. | |
+| 123 | Hawre, young volunteer | I was on the hill when the outpost fell. I counted the shots. Take me with you, I run fast and I do not complain. | |
+| 124 | Hawre, young volunteer | Tell me where to stand. No, tell me where to run! | |
+| 125 | Azad, veteran scout | (on the page; speaks Kurdish, Arabic) Scouted these hills for twenty years and came back to his orchard. Patient, and hard to impress. | |
+| 126 | Azad, veteran scout | People say you keep your word. I have known commanders who did not. I will walk with you a while and see. | |
+| 127 | Azad, veteran scout | Good. Walk softly, look at the ground, and let the others make the noise. | |
+| 128 | Dilan, field medic | (on the page; speaks Kurdish, English) Learned to bind wounds from the village nurse, on people who could not wait for a doctor. | |
+| 129 | Dilan, field medic | The nurse says the villages trust you. Then somebody should be there when you are hurt. | |
+| 130 | Dilan, field medic | I have a bag, and it is full. Try not to need it. | |
+| 131 | Rebaz, marksman | (on the page; speaks Kurdish, Persian) Has won every shooting match since he was sixteen and will tell you about each of them. | |
+| 132 | Rebaz, marksman | I do not follow people who hang back. You did not hang back. So here I am, and I shoot better than you. | |
+| 133 | Rebaz, marksman | Watch the far one fall first. You will see. | |
+| 134 | Soran, driver and mechanic | (on the page; speaks Kurdish, Arabic) Kept two trucks running on parts from five. Cooks for whoever is standing nearest. | |
+| 135 | Soran, driver and mechanic | You had people behind you at the outpost, or it looked that way from below. I would like to be one of them. | |
+| 136 | Soran, driver and mechanic | Then dinner first. Nobody wins anything hungry. | |
+| 137 | Karwan, lookout | (on the page; speaks Kurdish) Has slept on every ridge in the valley, twice on the wrong side of it. | |
+| 138 | Karwan, lookout | They tell me you stand by your people. I need that. I tend to go first and think on the way down. | |
+| 139 | Karwan, lookout | Point me at something high. | |
+| 140 | any of the six | It is healing. A night or two, and I am with you again. | |
+| 141 | any of the six | We are tired. A hot meal would be worth more than a speech. | |
+| 142 | any of the six | Ready when you are. | |
+| 143 | any of the six | I was just telling the others: this is going well. | |
+| 144 | any of the six | I will be here. There is tea. | |
+
 ## Place names
 
 All in English for now. A fitting Kurdish name for any of these is welcome,
@@ -427,7 +514,7 @@ as long as it does not point at one real village.
 
 ## After the review
 
-Corrections go into `game/quests/quests_rojan.gd`,
-`game/quests/hosts_rojan.gd`, `game/world/rojan/rojan_regions.gd` and
+Corrections go into `game/quests/quests_rojan.gd`, `game/quests/rojan_chapter.gd`,
+`game/quests/hosts_rojan.gd`, `game/quests/recruits_rojan.gd`, `game/world/rojan/rojan_regions.gd` and
 `game/world/rojan/rojan_terrain.gd`; the reviewer (if they agree) and the date
 are recorded at the top of this page.

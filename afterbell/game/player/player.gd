@@ -134,6 +134,11 @@ var _busy := 0.0                      # seconds of locked movement (casting etc.
 var dead := false
 ## Low walk: a shorter capsule, the crouch clips, harder to see and hear.
 var crouching := false
+var low := PlayerLow.new(self)
+## Flat on the ground (PlayerLow).
+var prone: bool:
+	get:
+		return low.prone
 ## The physics death while down (Ragdoll.fall); null standing or on low.
 var ragdoll: Ragdoll
 var _bullet := 0.0                    # Matrix style: enemy slow-down after a dodge
@@ -253,6 +258,7 @@ func enter_vehicle(car: Car) -> bool:
 	_drop_crouch()
 	combat.cancel_attack()
 	vehicle = car
+	WheelHands.take(model, car)
 	_enter_t = 0.0
 	_enter_from = global_position
 	car.driver = self
@@ -286,6 +292,7 @@ func exit_vehicle(force := false) -> bool:
 	car.drive_input(0.0, 0.0, true)
 	car.driver = null
 	vehicle = null
+	WheelHands.take(model, null)
 	_body_shape.disabled = false
 	global_position = at
 	model.rotation = Vector3(0.0, model.rotation.y, 0.0)
@@ -409,14 +416,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if seat.on:
 		if event.is_action_pressed(InputActions.INTERACT) and seat.prompt != "":
 			seat.used.emit()
+			if seat.carried:
+				seat.leave()
 		return
 	if saddle.on:
 		saddle.input(event)
 		return
-	if event.is_action_pressed(InputActions.WHISTLE) and hold_mode == "":
+	# a gamepad button Rojan shares with the story does Rojan's part there
+	var pad := event is InputEventJoypadButton
+	if event.is_action_pressed(InputActions.WHISTLE) and hold_mode == "" and (firearm.gun_first or not pad):
 		saddle.whistle()
 		return
-	if event.is_action_pressed(InputActions.TITAN):
+	if event.is_action_pressed(InputActions.TITAN) and not (firearm.gun_first and ((pad and event.is_action(InputActions.VIEW)) or event.is_action(InputActions.LAST_GUN))):
 		_drop_crouch()   # the giant form sizes the standing capsule
 		titan.press()
 		return
@@ -430,6 +441,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_titan_input(event)
 		return
 	if firearm.gun_first and _gun_input(event):
+		return
+	if firearm.gun_first and event.is_action(InputActions.CROUCH) and not event.is_echo():
+		if event.is_pressed():
+			low.press()
+		else:
+			low.release()
 		return
 	if event.is_action_pressed(InputActions.JUMP):
 		if crouching:
@@ -489,11 +506,47 @@ func _unhandled_input(event: InputEvent) -> void:
 				combat.release_attack()
 
 
+## Rojan's tracking view is held, and long enough to be meant.
+const TRACK_HOLD := 220
+var _track_ms := -1
+
+
+func tracking_held() -> bool:
+	return _track_ms >= 0 and Input.is_action_pressed(InputActions.TRACK) and Time.get_ticks_msec() - _track_ms >= TRACK_HOLD
+
+
 ## Where the rifle is the main weapon (Rojan): left mouse fires, right mouse
 ## scopes while held, R reloads (F uses the first power instead); on a pad
 ## the right trigger fires and BACK works the ultimate it displaced. True
 ## when the event was used up.
 func _gun_input(event: InputEvent) -> bool:
+	if event.is_action(InputActions.TRACK):
+		if event.is_action_pressed(InputActions.TRACK):
+			_track_ms = Time.get_ticks_msec()
+		elif event.is_action_released(InputActions.TRACK):
+			# a short press of a key both have is the power it always was
+			if event.is_action(InputActions.BLINK) and Time.get_ticks_msec() - _track_ms < TRACK_HOLD:
+				blink.try_activate()
+			_track_ms = -1
+		return true
+	if event.is_action_pressed(InputActions.LAST_GUN) and not event.is_echo():
+		firearm.swap_last()
+		return true
+	if event.is_action_pressed(InputActions.HOLD) and not event.is_echo():
+		firearm.change_hold()
+		return true
+	if event is InputEventJoypadButton and event.is_action_pressed(InputActions.SWAP_GUN):
+		firearm.swap_next()
+		return true
+	if event.is_action_pressed(InputActions.RELOAD):
+		firearm.reload()
+		return true
+	if event.is_action_pressed(InputActions.POWER2):
+		firearm.throw_asked.emit()   # there a grenade, not a second power
+		return true
+	if event is InputEventKey and event.is_action(InputActions.POWER) and KeyBinds.changed(InputActions.RELOAD) \
+			and not KeyBinds.changed(InputActions.POWER):
+		return true   # R only reloads there; moved away, it does not turn into a power
 	if event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -504,11 +557,8 @@ func _gun_input(event: InputEvent) -> bool:
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			firearm.set_scoped(mb.pressed)
 			return true
-	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
+	elif event is InputEventKey and event.is_pressed() and not event.is_echo() and not KeyBinds.taken(KEY_F):
 		match (event as InputEventKey).physical_keycode:
-			KEY_R:
-				firearm.reload()
-				return true
 			KEY_F:
 				use_power("a")
 				return true
@@ -663,6 +713,9 @@ func request_dodge() -> bool:
 		return traversal.request_dive()
 	if _dodge_time > 0.0 or not is_on_floor() or not input_enabled or titan.is_giant() or traversal.busy():
 		return false
+	if prone:
+		low.get_up()   # nobody rolls from flat on their front
+		return false
 	if _busy > 0.0 and not combat.is_attacking():
 		return false   # dodge cancels attacks, not stagger
 	if not stats.spend_stamina(DODGE_STAMINA):
@@ -688,6 +741,7 @@ func _physics_process(delta: float) -> void:
 		Enemy.time_scale = 0.3 if _bullet > 0.0 else 1.0
 	if dead and mount_rider.mount != null:
 		mount_rider.force_off()
+	low.step(delta)
 	if dead:
 		velocity.x = move_toward(velocity.x, 0.0, DECEL * delta)
 		velocity.z = move_toward(velocity.z, 0.0, DECEL * delta)
@@ -743,14 +797,20 @@ func _physics_process(delta: float) -> void:
 			speed *= SNOW_SPEED
 		if not titan.is_giant():
 			speed *= Storm.wind_factor(wish, Foliage.wind(), Foliage.wind_dir())   # leaning into a storm
+		if firearm.gun_first and not is_sprinting():
+			speed *= firearm.handling.times("pace")
 		if crouching:
-			speed = minf(speed, CROUCH_SPEED)
+			speed = minf(speed, PlayerLow.CRAWL if prone else CROUCH_SPEED)
 	# the rifle up and moving away from where it points: back off, facing it
 	var aim := firearm.aiming_along() if wish.length() > 0.05 else Vector3.ZERO
-	var backing := aim != Vector3.ZERO and bool(Footwork.legs(wish, aim).back)
-	if backing:
-		speed = minf(speed, Footwork.BACK_SPEED)
+	if is_sprinting() or prone:
+		aim = Vector3.ZERO   # running flat out, nobody holds an aim
+	var legs := Footwork.legs(wish, aim) if aim != Vector3.ZERO else {}
+	var backing := not legs.is_empty() and bool(legs.back)
+	if not legs.is_empty():
+		speed = Footwork.pace(wish, aim, speed)
 	animator.backwards = backing and on_floor
+	animator.turned = float(legs.turn) if on_floor and not legs.is_empty() else 0.0
 	if on_floor:
 		_footing_t -= delta
 		if _footing_t <= 0.0:
@@ -772,8 +832,9 @@ func _physics_process(delta: float) -> void:
 		if wish.length() > 0.05 and hold_mode != "drag":   # dragging: face the load
 			# Turn about the up axis (slerp errors on nearly opposite or
 			# slightly non-unit vectors and spams the log).
-			var ang := Vector3(facing.x, 0.0, facing.z).signed_angle_to(Vector3(wish.x, 0.0, wish.z) * (-1.0 if backing else 1.0), Vector3.UP)
-			facing = Vector3(facing.x, 0.0, facing.z).rotated(Vector3.UP, ang * clampf(TURN_SPEED * delta, 0.0, 1.0)).normalized()
+			var ang := Vector3(facing.x, 0.0, facing.z).signed_angle_to(
+					Vector3(sin(legs.yaw), 0.0, cos(legs.yaw)) if not legs.is_empty() else Vector3(wish.x, 0.0, wish.z), Vector3.UP)
+			facing = Vector3(facing.x, 0.0, facing.z).rotated(Vector3.UP, ang * clampf((PlayerLow.TURN if prone else TURN_SPEED) * delta, 0.0, 1.0)).normalized()
 	velocity.x = hv.x
 	velocity.z = hv.z
 
@@ -820,8 +881,8 @@ func _physics_process(delta: float) -> void:
 		respawn()
 	# A giant's stride: feed the animator the speed a human-sized body would
 	# need to cover the same ground, so the feet don't skate.
-	animator.plant_feet = true
-	animator.update_locomotion(Vector3(velocity.x, 0, velocity.z).length() / titan.scale_factor(), is_on_floor(), velocity.y)
+	animator.plant_feet = not prone
+	animator.update_locomotion(0.0 if prone else Vector3(velocity.x, 0, velocity.z).length() / titan.scale_factor(), is_on_floor(), velocity.y)
 
 
 ## Remembers the last position with solid ground well inside a floor, so a
@@ -905,6 +966,7 @@ func respawn() -> void:
 ## Teleports (used by Blink and portals). The caller validates the target.
 func teleport_to(pos: Vector3) -> void:
 	seat.leave()
+	exit_vehicle(true)   # a jump takes the person, not the car (B30)
 	saddle.throw_off()
 	var far := global_position.distance_to(pos) > MoveGuard.SLACK
 	global_position = pos

@@ -213,7 +213,7 @@ class _Kit:
 		var mesh := ArrayMesh.new()
 		for key: String in tools:
 			(tools[key] as MeshGather).commit(mesh)
-			mesh.surface_set_material(mesh.get_surface_count() - 1, RojanHouse.material(key))
+			mesh.surface_set_material(mesh.get_surface_count() - 1, RojanSurfaces.material(key))
 		var mi := MeshInstance3D.new()
 		mi.name = "Mesh"
 		mi.mesh = mesh

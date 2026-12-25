@@ -47,3 +47,42 @@ func test_the_doorway_with_its_timber_is_still_open() -> void:
 	var root := await _build("stone", 6.0, 5.0, 3.0, "hall")
 	var door: Vector3 = root.get_meta("door")
 	assert_false(_hit(door + Vector3(0, 1.0, 3.0), door + Vector3(0, 1.0, -0.5)), "a ray through the doorway meets nothing")
+
+
+func test_the_windows_behind_are_real_openings_with_a_pane() -> void:
+	var root := await _build("plaster", 7.0, 5.0, 3.0, "hall")
+	var mesh: ArrayMesh = (root.get_node("Mesh") as MeshInstance3D).mesh
+	var panes := 0
+	var behind := 0
+	for s in mesh.get_surface_count():
+		var m := mesh.surface_get_material(s) as ShaderMaterial
+		if m == null or not m.get_shader_parameter("timber"):
+			continue
+		var a := mesh.surface_get_arrays(s)
+		for i in (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+			if (a[Mesh.ARRAY_COLOR][i] as Color).a < 0.75:
+				panes += 1
+				behind += int((a[Mesh.ARRAY_VERTEX][i] as Vector3).z < -1.0)
+	assert_true(panes >= 24 * 4, "a pane in every window (%d corners)" % panes)
+	assert_true(behind >= 24, "also behind the house")
+
+
+func test_lamplight_shows_after_dark_only() -> void:
+	var m := RojanSurfaces.surface("wood") as ShaderMaterial
+	RojanSurfaces.set_night(RojanLight.at(12.0, "clear").dark)
+	assert_eq(float(m.get_shader_parameter("night")), 0.0, "dark windows at noon")
+	RojanSurfaces.set_night(RojanLight.at(23.0, "clear").dark)
+	assert_true(float(m.get_shader_parameter("night")) > 0.9, "lit at night")
+	RojanSurfaces.set_night(0.0)
+
+
+func test_a_house_stays_within_its_triangles() -> void:
+	for plan: String in ["hall", "two_room", "yard"]:
+		var root := RojanHouse.build("plaster", 8.5, 7.0, 3.2, 5, plan, {"upper": 1.0, "stair": 1.0})
+		var mesh: ArrayMesh = (root.get_node("Mesh") as MeshInstance3D).mesh
+		var tris := 0
+		for s in mesh.get_surface_count():
+			tris += mesh.surface_get_array_index_len(s) / 3
+		print("    %s: %d triangles" % [plan, tris])
+		assert_true(tris <= 8000, "%s: %d triangles" % [plan, tris])
+		root.free()

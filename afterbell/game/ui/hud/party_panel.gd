@@ -19,7 +19,7 @@ func _ready() -> void:
 	add_child(box)
 	_status = UITheme.label("", UITheme.FONT_SMALL - 2, UITheme.HEADING)
 	box.add_child(_status)
-	_goal = UITheme.label("", UITheme.FONT_SMALL - 2, UITheme.MUSTARD)
+	_goal = UITheme.label("", UITheme.FONT_SMALL - 2, UITheme.ACCENT)
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_goal.custom_minimum_size.x = 270
 	_goal.visible = false
@@ -49,7 +49,7 @@ func rebuild() -> void:
 		var p: Dictionary = Net.peers[id]
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
-		var nm := UITheme.label("%s  Lv %d" % [p.name, int(p.level)], UITheme.FONT_SMALL - 2, UITheme.CREAM)
+		var nm := UITheme.label("%s  Lv %d" % [p.name, int(p.level)], UITheme.FONT_SMALL - 2, UITheme.TEXT)
 		nm.custom_minimum_size.x = 150
 		row.add_child(nm)
 		var bar := ProgressBar.new()

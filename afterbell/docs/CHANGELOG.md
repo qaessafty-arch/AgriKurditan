@@ -3,8 +3,63 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Zagros slice (2026-12-25, draft PRs, not published)
+
+- **Reputation and debrief (Rojan, alone)**. Bravery of the clan, Honor,
+  Loyalty, Leadership and People's trust move with what you do. After a
+  finished mission a debrief shows every change and its reason, and the pause
+  menu has a Commander page. Not in co-op.
+- **Chapter 2 (Rojan, alone)**. A new game opens with a short film over the
+  map. At the end of "The Road to the Village" you decide what happens to two
+  captured fighters; it moves your reputation and comes back later. A closing
+  film leads into the debrief. Every film can be skipped.
+- **Tracking (Rojan, alone)**. Animals leave prints, droppings and broken
+  twigs. Hold Q, or tap Track, to read the ones you have noticed and see the
+  wind; deer now smell you from upwind. Does in spring and peaceful wolves cost
+  you Honor.
+- **Your camp (Rojan, alone)**. With the road open, the outpost is yours: a
+  tent to rest in, a fire to cook on, and a diwan where volunteers wait. Up to
+  four walk with you, fight, and come or hold on one key.
+- **Holding a gun (Rojan)**. Eight ways to hold it, picked for the moment or
+  with V: hip, canted beside the scope, braced on a wall and more. Heavy guns
+  take longer to bring out; X brings back the one before.
+- **Owner's panel (Rojan, alone, test builds only)**. Picture buttons to
+  summon, bring, remove, jump on the map, heal, fill ammunition and change the
+  weather and the hour, for testing and filming.
+
 ## 0.15.0 (2026-12-21, not published)
 
+- **Clans**. From the title or Rojan's pause menu: found a clan with a name,
+  tag, emblem and colours, find others, invite, apply, six ranks, chat,
+  alliances and rivals, activity, reports. A friend's device or computer keeps
+  them; there is no public server. No levels, headquarters, missions or
+  territory yet.
+- **World server (prototype, not in the game)**: Rojan's two halves on two
+  servers without a playing host, which check each step, send only who is near
+  and hand players on at the border.
+- **Performance test**: three minutes instead of fifteen, with the full test on
+  its report; a round stopped early keeps what it measured (it used to lose it).
+- **First person (Rojan)**. The eye button, the I key or Settings > Camera
+  changes to the player's own eyes and back: on foot, crouched, lying, on a
+  horse, on the eagle, at the wheel and as a passenger. The arms, the gun and
+  the hands on the wheel are the real ones. The scope keeps its own view, and
+  the story stays in third person. Off until asked for.
+- **Shooting from the saddle**. On a horse the gun can be fired, reloaded and
+  changed at any pace; it is unsteadier the faster you go. A rider reaches
+  ahead and to both sides, not behind (the crosshair fades). No scope and no
+  gun on the eagle. Friends see it, and the host checks the shots as before.
+- **Riding along (co-op)**. A friend of your side whose vehicle stands or
+  rolls slowly offers "Ride along": one place in front and two behind. The
+  host gives the seats and takes a passenger's position from the vehicle.
+  When the driver gets out, everybody does. Co-op protocol 9: both players
+  need this version.
+- **Pickup**. A second vehicle stands at the roadside by the Pasture Hamlet: a
+  cab for two and an open bed. It drives, saves and shows in co-op as the
+  off-roader does. Both vehicles gather dust in runs and drops, not evenly.
+- **Animals**. New red deer, and sheep and goats grazing beside five hamlets.
+  They walk with their hooves still on the ground, graze, look up, lie down,
+  step aside for you and run from a shot. The flocks cannot be hunted and are
+  neither saved nor sent in co-op.
 - **Graphics from the device**. On the first run (no saved graphics
   setting) the game picks its preset from the device: low, medium or high
   on Android by GPU family and memory (a Samsung S25 Ultra class phone gets
@@ -25,6 +80,66 @@ are not merged yet.
 
 ## Unreleased
 
+- 2026-12-24: **Greener meadows, a river in its bed, roads a car can take.**
+  Grass and flowers grow up to the edge of every village, camp and crossing.
+  The river has banks on hillsides. A car can drive all seven roads as far as they go
+  (the Lodge Hamlet road still stops below the Hunting Lodge, B25).
+  Night is lit enough to see by. Messages stand at the top, off the player.
+- 2026-12-24: **Water, a clear view and cars that stay on the ground.** The
+  river and lake have depth, ripples and white water; the lake reaches its
+  shore and nothing grows in it. Plants thin out right by the camera. A driven
+  car no longer falls through the map (B30), and the one at the base faces the
+  way out. The performance test is done on foot and keeps clear of the other
+  cards. Reload, next gun, calling the ride and first person are on a gamepad.
+  The owner's picture is the game's logo and icon.
+- 2026-12-24: **Houses and rooms.** Walls are worn: patches where the clay has
+  fallen off the stone, hairline cracks, rain streaks under the eaves, rounded
+  corners, faces a little out of true. Windows are real openings on every side,
+  with a frame and panes that light up after dark. Stone houses are rendered in
+  clay inside; quilts, cushions and a shelf of pots furnish the rooms. Lamplight
+  no longer leaks through roofs. A house stays under 8,000 triangles, and a phone
+  at medium under 300 draws and 500k triangles in the four views counted
+  (software Vulkan; phone NOT RUN). How rooms are furnished: NOT REVIEWED.
+- 2026-12-24: **Boots, scarves and hands.** Everyone's boots used to stand up
+  to 4 cm in the ground, in every clip; now the soles stand on it. Boots have a
+  welted sole, laces and creases; the headscarf's weave is drawn thread by
+  thread, in black or red; hands have knuckles and nails.
+- 2026-12-24: **Your own keys.** Settings > Keys changes any key or gamepad
+  button. Settings are regrouped, with sensitivity through a scope and, on a
+  computer, full screen. Touch players get a rifle layout and, if wanted, a
+  second fire button for the left hand. Co-op puts Join first. On Rojan the
+  pause menu no longer lists the story's potions and creatures.
+- 2026-12-23: **New first screen.** Rojan leads, your own fighter stands before
+  the map's valley (drag to turn, "Change clothes" for the four looks) and a
+  card says where the missions stand. The story, co-op, settings and credits
+  follow as before.
+- 2026-12-23: **Rojan has a full map, a mission list and an equipment page.**
+  M, a tap on the corner map, or the pause menu. The map shows the land, river,
+  roads, every place, your rides, friends, the mission's point and one mark of
+  your own (not saved). Equipment shows the seven guns by their real numbers.
+  Pausing alone now stops the world.
+- 2026-12-23: **People of Rojan look better up close.** Real folds, seams,
+  pockets and buttons on the clothes, single hairs in beards and brows, brown
+  living eyes, pores, and no more gap in the collar. Clothing not reviewed.
+- 2026-12-23: **New interface look and fixes.** Charcoal, white and one blue; a
+  font of its own. On Rojan: a card with the gun's name, shape, rounds and
+  grenades; a reload button on touch; Blink and Pulse off the touch screen
+  unless turned on in Settings; the camera shake setting works; nothing
+  overlaps on PC.
+- 2026-12-23: **Grenades, lying down and sidestepping in Rojan.** Three
+  grenades (T, left trigger, or the touch button), one back every 40 s; the
+  militia throw too and work in pairs round your side. Hold crouch to lie
+  down. The legs step sideways properly while you aim.
+- 2026-12-23: **Rides.** The driver's hands hold the wheel. A grey, a black and
+  a chestnut horse wait in three villages. A friend's ride stays where they
+  left it.
+- 2026-12-23: **Villagers talk.** Anyone in a village can be spoken to. Where you
+  are a friend they warn of militia and now and then fill your grenade bag.
+- 2026-12-23: **Fields** of real soil with furrows and standing plants (medium
+  preset and up).
+- 2026-12-23: **The eagle flies on a phone.** The FLY button did nothing on
+  touch (a held button sends no press); it takes off now, one press climbs to
+  20 m by itself, and with a wall close ahead it leaves straight up.
 - 2026-12-23: **Three rides in Rojan**, by the player's base.
   - A **horse**: walks to gallops, jumps, tires, refuses walls, cliffs and
     deep water, shies at gunfire, comes when whistled for (U or CALL).

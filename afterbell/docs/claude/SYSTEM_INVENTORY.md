@@ -68,6 +68,12 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Rojan firefight feel (crosshair, marks, recoil, soldiers' cover and flinch) | WORKING (TESTED 2026-12-22, not played by a person) | `scenes/rojan/rojan_aim.gd`, `world/rojan/rojan_tactics.gd`, `combat/gun_fx.gd`; `test_zz_rojan_fight.gd` |
 | Rojan civilians | WORKING (TESTED 2026-12-22, not played by a person) | `world/rojan/rojan_folk.gd`: walk, stand, go in at dusk, shelter from gunfire; `rojan_person.gd`: two who can be talked to; `test_zz_rojan_life.gd`, `test_zz_rojan_mission.gd` |
 | Rojan everyday life and sitting down to tea | WORKING (TESTED 2026-12-22, not played by a person; tea is single-player) | `world/rojan/rojan_daily.gd`, `rojan_round.gd`, `rojan_wares.gd`, `rojan_tea.gd`, `tea_glass.gd`, `player/player_seat.gd`; `test_zz_rojan_daily.gd`, `test_zz_rojan_tea.gd` |
+| Commander: reputation (five values), debrief after a mission, Commander page | WORKING (TESTED 2026-12-25, not played by a person; alone only) | `rpg/reputation.gd`, `world/rojan/rojan_commander.gd`, `ui/menus/rojan_debrief.gd`, `ui/menus/rojan_profile_panel.gd`; `test_zz_rojan_reputation.gd` |
+| Chapter films (opening, closing) and the prisoners' choice | WORKING (TESTED 2026-12-25, not played by a person; alone only; words not reviewed) | `quests/rojan_chapter.gd`, `world/rojan/rojan_film.gd`, `world/rojan/rojan_mission.gd` (`told*`); `test_zz_rojan_chapter.gd` |
+| Tracking: signs, tracking view, wind and scent, hunting rules | WORKING (TESTED 2026-12-25, not played by a person; alone only; prints are placeholders) | `world/rojan/hunting.gd`, `rojan_tracks.gd`, `track_shapes.gd`, `ui/hud/track_card.gd`; `test_zz_rojan_tracks.gd` |
+| The camp, the diwan, volunteers and the squad | WORKING (TESTED 2026-12-25, not played by a person; alone only; first base tier) | `rpg/roster.gd`, `quests/recruits_rojan.gd`, `world/rojan/rojan_base.gd`, `rojan_squad.gd`, `rojan_follower.gd`, `ui/hud/squad_list.gd`; `test_zz_rojan_squad.gd` |
+| Holding a gun: eight styles, swap by weight, last gun | WORKING (TESTED 2026-12-25, not played by a person) | `combat/handling.gd`, `player/player_handling.gd`, `player/rifle_hold.gd`, `ui/hud/hold_chip.gd`; `test_zz_rojan_handling.gd` |
+| Owner's panel | WORKING (TESTED 2026-12-25, not played by a person; alone, test builds only; no server check) | `world/rojan/rojan_owner.gd`, `ui/menus/rojan_owner_panel.gd`; `test_zz_rojan_owner.gd` |
 | Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Low-poly placeholders |
 | Mythic creatures and mounts (story) | WORKING | `creatures/creature.gd`; `test_zz_mount*.gd`. One known intermittent test (`docs/BUGS.md`, 2026-12-17) |
 
@@ -93,7 +99,12 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Fire and elements | WORKING | `world/elements/elements.gd`; `test_zz_elements.gd` |
 | Vehicles: the story's plain car | WORKING | `vehicles/car.gd`; `test_zz_vehicle_mastery.gd`, `test_zz_gear_in_land.gd` |
 | Rojan's off-roader (F47): gears, surfaces, damage, lamps, water; no fuel | WORKING | `vehicles/offroader.gd`, `drivetrain.gd`; `test_zz_rojan_offroader.gd` |
-| Rojan's horse and giant eagle (F47); no fighting from the saddle | WORKING | `world/rojan/rides/`, `player/player_saddle.gd`, `rider_pose.gd`; `test_zz_rojan_horse.gd`, `test_zz_rojan_eagle.gd` |
+| Rojan's horse and giant eagle (F47); guns fire from the horse, not from the eagle | WORKING | `world/rojan/rides/`, `player/player_saddle.gd`, `rider_pose.gd`; `test_zz_rojan_horse.gd`, `test_zz_rojan_eagle.gd` |
+| Rojan grenades, lying down, sidestep (F48) | WORKING | `world/rojan/rojan_grenades.gd`, `player/player_low.gd`, `side_step.gd`; `test_zz_rojan_grenades.gd`, `test_zz_rojan_low.gd` |
+| Talking to any villager (F49) | WORKING | `world/rojan/rojan_chat.gd`; `test_zz_rojan_chat.gd` |
+| Pickup; three passengers a vehicle in co-op, seats given by the host | WORKING | `vehicles/offroader.gd`, `net/seat_table.gd`, `world/rojan/rojan_seats.gd`; `test_zz_rojan_seats`, `rojan_net_smoke` |
+| First-person view on Rojan (off by default) | WORKING | `camera/first_person.gd`; `test_zz_rojan_first` |
+| Larger transport vehicle | MISSING | - |
 | Rides in co-op: each player's own, seen by the others while ridden | WORKING | `net/remote_ride.gd`; `test_zz_rojan_ride_net.gd`, `tools/rojan_net_smoke.sh` |
 | City, industrial district, other Rojan regions | MISSING | `MASTER_GAME_DESIGN.md` §2 |
 
@@ -123,6 +134,10 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Reconnection | UNKNOWN | `_reconnecting` and disconnect handlers in `net/net.gd` lines 54–63; no test found that covers a reconnect |
 | Internet play without port forwarding (relay) | MISSING | `docs/MULTIPLAYER.md` "Networks" |
 | Dedicated server, accounts, matchmaking | MISSING | Owner chose no hosting costs (`MULTIPLAYER.md`) |
+| Clans: found, find, invite, apply, ranks, hand over, disband, alliances, chat, reports | WORKING (TESTED) | `clans/`, `ui/menus/clans_panel.gd`; `test_zz_clans.gd`, `test_zz_clans_panel.gd`, `tools/clan_smoke.sh`. Only on a server a friend keeps; not on devices |
+| World server: regions, steps, interest, crossing, saving | PARTIAL (prototype, not in the game) | `worldserver/`; `test_zz_world_server.gd`, `tools/world_smoke.sh` |
+| Clan headquarters, missions, territory, treasury, leaderboard | MISSING | `docs/claude/WORLD_CLANS_PLAN.md` |
+| Accounts with goods and progress on a server | MISSING | same |
 
 ## Tooling
 

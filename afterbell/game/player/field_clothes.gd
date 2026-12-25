@@ -48,6 +48,8 @@ const HEADS := {
 	"militia": ["bearded", "young", "adult", "bearded"],
 	"villager": ["elder", "", "adult", ""],
 }
+## A plain undershirt, seen only in the open collar.
+const SHIRT := Color("968b74")
 ## Looks that carry a field pack.
 const PACKS := {"peshmerga": [3], "militia": [1]}
 
@@ -108,12 +110,14 @@ static func wear(sk: Skeleton3D, side: String, look: int) -> void:
 			add.call("Pack")
 	if str(dye[5]) != "":
 		add.call("NeckScarf", c.call(5))
+	else:
+		add.call("Shirt", SHIRT)      # closes the gap between collar and throat
 	var hat := str(cut.get("women", "scarf")) if woman else "scarf"
 	if not sash:
 		add.call("Cap", c.call(3))
 		add.call("Peak", c.call(3))
 	elif hat == "scarf":
-		add.call("WoundCheck" if cut.has("check") else "Wound", c.call(3), c.call(4))
+		add.call(scarf_part(c.call(3), c.call(4), cut.has("check")), c.call(3), c.call(4))
 		add.call("Crown", c.call(3))
 		add.call("Tail", c.call(3))
 	else:
@@ -121,6 +125,14 @@ static func wear(sk: Skeleton3D, side: String, look: int) -> void:
 		RegionalDress.hat(made, 0.062 if hat == "hat" else 0.105, c.call(3), c.call(4))
 		sk.add_child(made.finish())
 	RojanMen.wear_head(sk, RojanMen.WOMEN[(look >> 1) % 2] if woman else man)
+
+
+## The wound headscarf in these colours: black or red on light cloth is
+## woven into the texture; other pairs are dyed into the mesh.
+static func scarf_part(cloth: Color, second: Color, check: bool) -> String:
+	if second.r > second.g * 2.0 and cloth.get_luminance() > 0.5:
+		return "WoundCheck" if check else "WoundRed"
+	return "WoundDark" if second.get_luminance() < 0.25 and cloth.get_luminance() > 0.5 else "Wound"
 
 
 static func man_of(side: String, look: int) -> String:

@@ -44,7 +44,7 @@ func test_accent_falls_back_to_global_for_unknown_id() -> void:
 
 func test_title_hides_unbuilt_sections() -> void:
 	var items := TitleScreen.menu_items(false)
-	assert_eq(items, ["new", "rojan", "coop", "settings", "credits"], "no save: no Continue")
+	assert_eq(items, ["rojan", "new", "coop", "clans", "settings", "credits"], "no save: no Continue")
 	for banned in ["chapters", "dimensions", "character", "weapons", "skills", "collection"]:
 		assert_false(items.has(banned), "%s must not appear before it is built" % banned)
 
@@ -54,10 +54,11 @@ func test_chapters_appear_once_unlocked() -> void:
 	assert_false(TitleScreen.menu_items(true, false).has("chapters"), "hidden before")
 
 
-func test_continue_is_first_when_a_save_exists() -> void:
+func test_rojan_leads_and_the_story_goes_on_after() -> void:
 	var items := TitleScreen.menu_items(true)
-	assert_eq(items[0], "continue", "Continue leads when there is a save")
-	assert_eq(items.size(), 6, "continue, new, rojan, coop, settings, credits")
+	# the owner approved Rojan in front, 2026-12-23 (UI_AUDIT, phase C)
+	assert_eq(items.slice(0, 2), ["rojan", "continue"], "Rojan, then the saved story")
+	assert_eq(items.size(), 7, "continue, new, rojan, coop, clans, settings, credits")
 
 
 func test_reduced_motion_is_a_boolean() -> void:
@@ -94,10 +95,39 @@ func test_high_contrast_makes_panels_opaque() -> void:
 	assert_true(hc.border_width_left > normal.border_width_left, "high-contrast border is thicker")
 
 
-func test_primary_button_uses_gold_text() -> void:
+func test_primary_button_is_the_only_filled_one() -> void:
 	var b := UIButton.new("Go", UIButton.Variant.PRIMARY)
-	assert_eq(b.get_theme_color("font_color"), UITheme.MUSTARD, "primary text colour")
+	assert_eq((b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color, UITheme.ACCENT_DEEP, "filled with the one blue")
+	assert_eq(b.get_theme_color("font_color"), UITheme.TEXT, "white words on it")
 	b.free()
+	var o := UIButton.new("Other")
+	assert_false(o.has_theme_stylebox_override("normal"), "the others are not filled")
+	o.free()
+
+
+func _light(c: Color) -> float:
+	var f := func(v: float) -> float: return v / 12.92 if v <= 0.04045 else pow((v + 0.055) / 1.055, 2.4)
+	return 0.2126 * f.call(c.r) + 0.7152 * f.call(c.g) + 0.0722 * f.call(c.b)
+
+
+func test_words_stand_out_from_their_ground() -> void:
+	for p: Array in [[UITheme.TEXT, UITheme.SURFACE], [UITheme.TEXT, UITheme.ACCENT_DEEP], [UITheme.MUTED, UITheme.PANEL_LIGHT], [UITheme.HEADING, UITheme.SURFACE], [UITheme.ACCENT, UITheme.SURFACE], [UITheme.WARN, UITheme.SURFACE], [UITheme.RED, UITheme.SURFACE]]:
+		var ratio := (_light(p[0]) + 0.05) / (_light(p[1]) + 0.05)
+		assert_true(ratio >= 4.5, "%s on %s reads at %.1f to 1" % [p[0], p[1], ratio])
+
+
+func test_focus_never_looks_like_the_chosen_one() -> void:
+	var t := UITheme.build(1.0)
+	var focus := t.get_stylebox("focus", "Button") as StyleBoxFlat
+	var chosen := t.get_stylebox("pressed", "Button") as StyleBoxFlat
+	assert_false(focus.draw_center, "focus is a ring")
+	assert_true(focus.border_color != chosen.border_color, "in another colour")
+
+
+func test_the_font_has_kurdish_letters() -> void:
+	var f := load("res://ui/theme/font_body.tres") as Font
+	for ch: String in ["ê", "î", "û", "ç", "ş", "Ş", "ڕ", "ڵ", "ۆ", "ێ", "ە", "ڤ", "گ"]:
+		assert_true(f.has_char(ch.unicode_at(0)), "has %s" % ch)
 
 
 func test_confirm_dialog_reports_its_answer() -> void:
@@ -126,6 +156,8 @@ func test_settings_sections_cover_every_row() -> void:
 			expected += 1
 	assert_eq(count, expected, "every setting is on a tab")
 	assert_true(names.has("Accessibility"), "accessibility tab exists")
+	for key: String in ["controls/scope_sensitivity", "controls/bindings", "graphics/window", "ui/left_fire"]:
+		assert_true(SettingsPanel.ROWS.any(func(r: Array) -> bool: return r[0] == key), key + " can be reached")
 
 
 func test_slider_readouts() -> void:

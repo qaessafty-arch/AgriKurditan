@@ -42,7 +42,7 @@ func _draw() -> void:
 	var fs := int(UITheme.FONT_SMALL * float(Settings.get_value("ui/text_scale")))
 	draw_rect(Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side)), SEA)
 	draw_circle(c, float(d.island_radius) * k, LAND)
-	draw_arc(c, float(d.island_radius) * k, 0, TAU, 96, Color(UITheme.CREAM, 0.35), 2.0, true)
+	draw_arc(c, float(d.island_radius) * k, 0, TAU, 96, Color(UITheme.TEXT, 0.35), 2.0, true)
 	# the passes out to the continent's other lands, named at the map's edge
 	var box := Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side))
 	for ps: Dictionary in Continent.passes_of(region_id, float(d.island_radius)):
@@ -59,13 +59,13 @@ func _draw() -> void:
 		var to := str(ps.to)
 		var open := RegionData.is_unlocked(to)
 		var name := str(RegionData.region(to).get("name", to))
-		var col := UITheme.CYAN if open else Color(UITheme.CREAM, 0.45)
+		var col := UITheme.INFO if open else Color(UITheme.TEXT, 0.45)
 		var inward: Vector2 = -ps.dir * fs * (1.6 if absf(ps.dir.y) > 0.5 else 0.0)
 		_label(end + inward, ("To " + name) if open else (name + " (sealed)"), fs, col)
 	var st: Dictionary = d.get("settlement", {})
 	if not st.is_empty():
-		draw_circle(to_map(st.center), float(st.radius) * k, Color(UITheme.CREAM, 0.18))
-		_label(to_map(st.center), "Village", fs, UITheme.CREAM)
+		draw_circle(to_map(st.center), float(st.radius) * k, Color(UITheme.TEXT, 0.18))
+		_label(to_map(st.center), "Village", fs, UITheme.TEXT)
 	var areas: Dictionary = d.get("areas", {})
 	var portal_areas := {}
 	for p: Dictionary in d.get("portals", []):
@@ -77,20 +77,20 @@ func _draw() -> void:
 			var t := Icons.tex("waystone", int(fs * 1.6))
 			if t:
 				var s := float(fs) * 1.6
-				draw_texture_rect(t, Rect2(mp - Vector2(s, s) / 2.0, Vector2(s, s)), false, UITheme.CYAN)
-			_label(mp + Vector2(0, fs * 1.4), "To " + str(RegionData.region(portal_areas[id]).get("name", "")), fs, UITheme.CYAN)
+				draw_texture_rect(t, Rect2(mp - Vector2(s, s) / 2.0, Vector2(s, s)), false, UITheme.INFO)
+			_label(mp + Vector2(0, fs * 1.4), "To " + str(RegionData.region(portal_areas[id]).get("name", "")), fs, UITheme.INFO)
 			continue
 		if Discovery.shrines(region_id).has(id):
 			_shrine(mp, id, fs)
 			continue
 		if fog and not Discovery.is_seen(region_id, id) and id != target_area:
-			draw_arc(mp, maxf(float(a.radius) * k, 6.0), 0, TAU, 24, Color(UITheme.CREAM, 0.2), 1.0, true)
-			_label(mp, "?", fs, Color(UITheme.CREAM, 0.35))
+			draw_arc(mp, maxf(float(a.radius) * k, 6.0), 0, TAU, 24, Color(UITheme.TEXT, 0.2), 1.0, true)
+			_label(mp, "?", fs, Color(UITheme.TEXT, 0.35))
 			continue
-		var col := UITheme.MUSTARD if id == target_area else Color(UITheme.CREAM, 0.7)
+		var col := UITheme.ACCENT if id == target_area else Color(UITheme.TEXT, 0.7)
 		if id == event_area:
-			col = UITheme.CYAN
-			draw_arc(mp, maxf(float(a.radius) * k, 6.0) + 6.0, 0, TAU, 32, UITheme.CYAN, 2.0, true)
+			col = UITheme.INFO
+			draw_arc(mp, maxf(float(a.radius) * k, 6.0) + 6.0, 0, TAU, 32, UITheme.INFO, 2.0, true)
 		draw_arc(mp, maxf(float(a.radius) * k, 6.0), 0, TAU, 32, col, 3.0 if id == target_area else 1.5, true)
 		_label(mp, id.capitalize(), fs, col)
 	# The player: a triangle pointing along the facing.
@@ -98,7 +98,7 @@ func _draw() -> void:
 	var f := player_facing.normalized() if player_facing.length() > 0.01 else Vector2(0, -1)
 	var sz := maxf(10.0, fs * 0.7)
 	var pts := PackedVector2Array([pp + f * sz, pp + f.rotated(2.5) * sz * 0.8, pp + f.rotated(-2.5) * sz * 0.8])
-	draw_colored_polygon(pts, UITheme.HEALTH)
+	draw_colored_polygon(pts, UITheme.TEXT)
 	draw_polyline(pts + PackedVector2Array([pts[0]]), Color.WHITE, 2.0, true)
 	# North marker.
 	_label(Vector2(c.x, c.y - side / 2.0 + fs), "N", fs, UITheme.MUTED)
@@ -107,9 +107,9 @@ func _draw() -> void:
 func _shrine(mp: Vector2, id: String, fs: int) -> void:
 	var on := Discovery.is_attuned(region_id, id)
 	if fog and not on and not Discovery.is_seen(region_id, id):
-		_label(mp, "?", fs, Color(UITheme.CREAM, 0.35))
+		_label(mp, "?", fs, Color(UITheme.TEXT, 0.35))
 		return
-	var col := UITheme.MUSTARD if on else Color(UITheme.CREAM, 0.45)
+	var col := UITheme.ACCENT if on else Color(UITheme.TEXT, 0.45)
 	var s := float(fs) * 1.4
 	draw_rect(Rect2(mp - Vector2(s, s) * 0.18, Vector2(s, s) * 0.36), col)
 	draw_arc(mp, s * 0.5, 0, TAU, 24, col, 2.0, true)

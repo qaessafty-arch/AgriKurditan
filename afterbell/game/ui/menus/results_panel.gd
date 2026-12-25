@@ -22,7 +22,7 @@ func setup(n: int, stats: Dictionary, rewards: Dictionary) -> ResultsPanel:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	center.add_child(panel)
 	var v := VBoxContainer.new()
 	v.custom_minimum_size = Vector2(minf(560, (Engine.get_main_loop() as SceneTree).root.get_visible_rect().size.x - 40), 0)
@@ -30,10 +30,10 @@ func setup(n: int, stats: Dictionary, rewards: Dictionary) -> ResultsPanel:
 	panel.add_child(v)
 	var data := ChapterData.get_chapter(n)
 	v.add_child(UITheme.label("CHAPTER %d COMPLETE" % n, UITheme.FONT_SMALL, ThemeRegistry.accent(ChapterData.dimension_of(n))))
-	v.add_child(UITheme.label(data.title, UITheme.FONT_TITLE, UITheme.CREAM))
+	v.add_child(UITheme.label(data.title, UITheme.FONT_TITLE, UITheme.TEXT))
 	var secs := int(stats.get("time", 0.0))
 	v.add_child(UITheme.label("Time %d:%02d   ·   Defeated %d   ·   Echo shards %d/3" % [secs / 60, secs % 60, int(stats.get("kills", 0)), int(stats.get("shards", 0))], UITheme.FONT_SMALL, UITheme.MUTED))
-	v.add_child(UITheme.label("Level %d   ·   +%d XP" % [Campaign.level, int(stats.get("xp", 0))], UITheme.FONT_BODY, UITheme.MUSTARD))
+	v.add_child(UITheme.label("Level %d   ·   +%d XP" % [Campaign.level, int(stats.get("xp", 0))], UITheme.FONT_BODY, UITheme.ACCENT))
 	if rewards.get("first", false):
 		if rewards.get("power", "") != "":
 			var p := Arsenal.power(rewards.power)
@@ -41,7 +41,7 @@ func setup(n: int, stats: Dictionary, rewards: Dictionary) -> ResultsPanel:
 		if rewards.get("weapon", "") != "":
 			var w := Arsenal.weapon(rewards.weapon)
 			v.add_child(UITheme.label("New blade: %s" % w.name, UITheme.FONT_BODY, Arsenal.weapon_color(rewards.weapon).lightened(0.2)))
-		v.add_child(UITheme.label("+1 skill point. Spend it in Loadout (pause menu).", UITheme.FONT_SMALL, UITheme.CYAN))
+		v.add_child(UITheme.label("+1 skill point. Spend it in Loadout (pause menu).", UITheme.FONT_SMALL, UITheme.INFO))
 	var next := UIButton.new("Continue" if n < ChapterData.COUNT else "Epilogue", UIButton.Variant.PRIMARY)
 	next.pressed.connect(func() -> void: next_requested.emit())
 	v.add_child(next)

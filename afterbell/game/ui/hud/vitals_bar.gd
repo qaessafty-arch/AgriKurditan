@@ -96,15 +96,15 @@ func _draw() -> void:
 		var sil := Icons.tex("character", int(face_r * 1.6))
 		if sil:
 			var sz := face_r * 1.45
-			draw_texture_rect(sil, Rect2(mc - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false, Color(UITheme.CREAM, 0.7))
+			draw_texture_rect(sil, Rect2(mc - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false, Color(UITheme.TEXT, 0.7))
 	shape.ring(mc, MEDAL_R - 2.0, 3.0, Color(1, 1, 1, 0.14))
 	if xp_fraction > 0.0:
-		shape.ring(mc, MEDAL_R - 2.0, 3.0, UITheme.MUSTARD, -PI * 0.5, TAU * xp_fraction)
+		shape.ring(mc, MEDAL_R - 2.0, 3.0, UITheme.ACCENT, -PI * 0.5, TAU * xp_fraction)
 	shape.flush(self)
 	if _font:
 		var b := badge_rect()
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = UITheme.MUSTARD
+		sb.bg_color = UITheme.ACCENT_DEEP
 		sb.set_corner_radius_all(int(b.size.y * 0.5))
 		sb.border_color = Color(UITheme.BUTTON, 0.9)
 		sb.set_border_width_all(2)
@@ -112,7 +112,7 @@ func _draw() -> void:
 		draw_style_box(sb, b)
 		var t := str(level)
 		var tw := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		draw_string(_font, Vector2(b.get_center().x - tw * 0.5, b.get_center().y + 5.5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UITheme.INK)
+		draw_string(_font, Vector2(b.get_center().x - tw * 0.5, b.get_center().y + 5.5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
 	# bars on a soft plate to the right of the medallion
 	var x0 := MEDAL_R * 2.0 + 12.0
 	var w := size.x - x0 - 6.0
@@ -127,6 +127,8 @@ func _draw() -> void:
 		var col: Color = rows[i][1]
 		var h: float = rows[i][2]
 		var c := col
+		if i == 0 and v < 0.35:
+			c = UITheme.RED
 		if i == 1 and v < 0.18:
 			c = col.lerp(UITheme.RED, 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012))
 		_bar(Rect2(x0, y, w, h), Color(0, 0, 0, 0.4))

@@ -31,7 +31,18 @@ func _process(delta: float) -> void:
 			_seen.erase(k)
 		else:
 			_seen[k] += delta
-	queue_redraw()
+	var some := busy()
+	if some or _drawn:
+		queue_redraw()
+	_drawn = some
+
+
+var _drawn := false
+
+
+## Whether there is anything to show: a hurt edge, a lock, or story foes.
+func busy() -> bool:
+	return _hurt > 0.0 or is_instance_valid(lock_target) or get_tree().get_first_node_in_group(&"hollow") != null
 
 
 func note_damage(n: Node3D) -> void:

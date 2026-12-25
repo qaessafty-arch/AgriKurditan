@@ -21,6 +21,7 @@ var _grounded := true
 var current_action: StringName = &""
 ## Pins planted feet (the detailed hero only: its retargeted stride skates).
 var foot_lock: FootLock
+var side_step: SideStep        ## made when first needed
 ## Set by the player each frame its feet may be planted (ordinary running
 ## on the ground); traversal, villagers and enemies leave it off.
 var plant_feet := false
@@ -160,6 +161,8 @@ var mode := "ground"
 ## The stride is played backwards (Footwork): the body moves away from
 ## where it faces.
 var backwards := false
+## Radians from the hips to the way the body goes (Footwork, SideStep).
+var turned := 0.0
 var _side := 0
 
 
@@ -240,8 +243,19 @@ func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> v
 	if foot_lock:
 		foot_lock.planting = plant_feet and stride_fit and grounded and speed > 0.3 \
 				and mode in ["ground", "crouch"] and not is_action_playing() and not is_dead()
+	if turned != 0.0 and side_step == null and model and model.skeleton:
+		side_step = SideStep.new()
+		side_step.setup(model)
+		model.skeleton.add_child(side_step)
+		if foot_lock:
+			model.skeleton.move_child(side_step, foot_lock.get_index())
+		else:
+			model.skeleton.move_child(side_step, 0)
+	if side_step:
+		side_step.turn = turned if grounded and speed > 0.2 and mode in ["ground", "crouch"] else 0.0
 	plant_feet = false
 	backwards = false
+	turned = 0.0
 	var want_air := not grounded and vertical_speed < -1.0
 	if not grounded and vertical_speed > 0.0:
 		want_air = true

@@ -68,7 +68,7 @@ func test_grass_keeps_off_roads_places_river_and_buildings() -> void:
 			seen += 1
 			if rj.terrain.road_distance(q) < RojanTerrain.ROAD_HALF + 1.0:
 				bad += 1
-			elif rj.terrain.is_trodden(q):
+			elif rj.terrain.turf_share(q) <= 0.0:
 				bad += 1
 			elif rj.terrain.river_distance(q) < 8.0:
 				bad += 1
@@ -155,3 +155,13 @@ func test_fallen_branches_lie_only_in_the_slice() -> void:
 				if mi.multimesh.mesh.resource_path.contains("dry_branches"):
 					n += mi.multimesh.instance_count
 		assert_eq(n > 0, w[1], "branches at %s: %d" % [w[0], n])
+
+
+## The ground was drawn green round every place, with not a blade on it.
+func test_grass_thins_out_toward_a_place_not_at_a_line() -> void:
+	var t := RojanTerrain.new()
+	var c: Vector2 = RojanTerrain.PLACES.river_crossing.at
+	assert_eq(t.turf_share(c), 0.0, "beaten ground in the middle")
+	var some := t.turf_share(c + Vector2(22.0, 0.0))
+	assert_true(some > 0.2 and some < 0.95, "some of it nearer the edge (%.2f)" % some)
+	assert_eq(t.turf_share(c + Vector2(40.0, 0.0)), 1.0, "all of it outside")

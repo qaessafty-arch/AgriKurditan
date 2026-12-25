@@ -14,6 +14,7 @@ extends Node3D
 ## the fight reset. Everything here is flow and presentation; combat rules
 ## live in combat/, enemies/ and abilities/.
 
+const VEIL_GOLD := Color("e0b35a")   # the story's own light, not the interface's
 const HIT_COLOR := Color(0.75, 0.55, 1.0)
 ## Waves per combat arena (the boss arena has the boss plus summons).
 const WAVES := [1, 2, 2]
@@ -712,8 +713,8 @@ func _on_shake(a: float) -> void:
 func _on_level_up(lvl: int) -> void:
 	hud.toast("Level %d  ·  +1 skill point (Loadout)" % lvl, 2.5)
 	Sfx.play_ui(&"level_up")
-	VFX.burst(self, player.global_position + Vector3.UP, UITheme.MUSTARD, 40, 3.0, 0.8)
-	VFX.shockwave(self, player.global_position, UITheme.MUSTARD, 2.0, 0.5)
+	VFX.burst(self, player.global_position + Vector3.UP, VEIL_GOLD, 40, 3.0, 0.8)
+	VFX.shockwave(self, player.global_position, VEIL_GOLD, 2.0, 0.5)
 
 
 func time_fx(scale: float, seconds: float) -> void:

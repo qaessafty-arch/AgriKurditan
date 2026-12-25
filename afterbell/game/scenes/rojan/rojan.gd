@@ -62,6 +62,7 @@ var car: Car
 var base_props: Node3D
 var side := ""
 var pause_menu: PauseMenu
+var _held := false               ## the pause menu took the controls (co-op)
 var perf_test: RojanPerfTest
 var _sun: DirectionalLight3D
 var _env: Environment
@@ -81,6 +82,7 @@ var _phase := ""
 var _shot_camera: Camera3D       # screenshots: the streamers follow it
 var forces: RojanForces
 var wildlife: RojanWildlife
+var flocks: RojanFlocks
 var settlements: RojanSettlements
 var river: RojanRiver
 var minimap: RojanMinimap
@@ -92,8 +94,12 @@ var my_side := "peshmerga"
 var net: RojanNet
 ## People and missions (RojanMission); in co-op the host keeps them.
 var mission: RojanMission
+var grenades: RojanGrenades
 var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
+var commander: RojanCommander    ## alone only: what people think of the player
+var tracks: RojanTracks      ## alone only: signs on the ground, and the wind
+var film: RojanFilm          ## alone only: a chapter's opening and closing
 var saver: RojanSave
 var _objective_t := 0.0
 var community := ""          ## the civilian place we are in, if any
@@ -114,7 +120,7 @@ func _ready() -> void:
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
 	RojanPreload.start(FieldClothes.files() + GunModels.files() + RojanSettlements.PRELOAD + RojanBystander.files() + RojanScatter.all_paths()
-		+ RojanAnimal.model_paths() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
+		+ RojanAnimal.model_paths() + HerdBody.files() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
 	terrain = RojanTerrain.new()
@@ -199,6 +205,14 @@ func _ready() -> void:
 	wildlife.name = "Wildlife"
 	add_child(wildlife)
 	await wildlife.build(terrain)
+	flocks = RojanFlocks.new()
+	flocks.name = "Flocks"
+	add_child(flocks)
+	var sown := PackedVector2Array()
+	for n: Node in settlements.find_children("Fields*", "", true, false):
+		for field: Array in n.get_meta("fields", []):
+			sown.append(field[0])
+	await flocks.build(terrain, sown)
 	await _step("wildlife")
 
 	player = Player.new()
@@ -242,6 +256,7 @@ func _ready() -> void:
 	story_map.queue_free()
 	hud.minimap = minimap
 	hud.show_minimap("rojan")
+	minimap.asked.connect(open_map)
 	_update_objective()
 	player.respawned.connect(func() -> void: rig.snap())
 	player.stepped.connect(_on_stepped)
@@ -251,14 +266,25 @@ func _ready() -> void:
 	player.firearm.granted = true
 	player.firearm.gun_first = true
 	rig.shoulder = 0.55
+	rig.may_be_first = true
+	hud.show_view_button()
+	minimap.get_parent().add_child(HoldChip.new().setup(hud, player.firearm))
 	hud.set_armed(true, true)
+	hud.weapon_card.set_gun(player.firearm.gun.id)
+	Events.camera_shake_requested.connect(rig.add_shake)
 	player.firearm.swapped.connect(func(id: String) -> void:
 		hud.set_armed(true, player.firearm.has_scope())
+		hud.weapon_card.set_gun(id)
 		hud.toast(str(Firearm.KINDS[id].name), 1.2))
+	grenades = RojanGrenades.new().setup(player)
+	add_child(grenades)
+	grenades.changed.connect(hud.set_grenades)
+	hud.set_grenades(grenades.left)
+	player.low.changed.connect(hud.set_low)
 	scope_view = RojanScope.new()
 	scope_view.firearm = player.firearm
 	add_child(scope_view)
-	add_child(RojanAim.new().setup(player, rig.camera))
+	add_child(RojanAim.new().setup(player, rig.camera, grenades))
 	player.combat.downed.connect(_on_player_downed)
 	forces.place_cleared.connect(func(id: String) -> void:
 		hud.toast("%s cleared" % RojanTerrain.PLACES[id].name, 3.0)
@@ -286,6 +312,15 @@ func _ready() -> void:
 		hosts = RojanHosts.new().setup(self)
 		add_child(hosts)
 		hosts.changed.connect(_update_objective)
+		if not Net.active():
+			commander = RojanCommander.new().setup(self)
+			add_child(commander)
+			tracks = RojanTracks.new().setup(self)
+			add_child(tracks)
+			minimap.get_parent().add_child(TrackCard.new().setup(tracks))
+			hud.show_track_button().pressed.connect(tracks.toggle)
+			film = RojanFilm.new().setup(self)
+			add_child(film)
 	if saver:
 		_start_saving(saved)
 	_update_objective()
@@ -294,11 +329,15 @@ func _ready() -> void:
 	grass.focus = player
 	# the scope's tip is said once here, not kept on the objective card
 	var how := "Hold FIRE to shoot, the target button is the scope, the arrows change gun" if Settings.touch_controls_visible() \
-			else "Left mouse fires, right mouse scopes, R reloads, 1 to 7 or the wheel change gun"
+			else "Left mouse fires, right mouse scopes, %s reloads, %s throws a grenade, 1 to 7 or the wheel change gun" \
+			% [KeyBinds.word(InputActions.RELOAD), KeyBinds.word(InputActions.POWER2)]
 	if RojanSave.on and RojanSave.resume and saved.is_empty() and not Net.active():
 		hud.toast("The saved game could not be read. Starting fresh; the file is kept aside", 6.0)
 	else:
-		hud.toast("%s\n%s" % ["Welcome back" if not saved.is_empty() else str(RojanTerrain.PLACES[home()].name), how], 6.0)
+		var hello := "%s\n%s" % ["Welcome back" if not saved.is_empty() else str(RojanTerrain.PLACES[home()].name), how]
+		hud.toast(hello, 6.0)
+		if film and RojanFilm.on and saved.is_empty():
+			film.over.connect(func() -> void: hud.toast(hello, 6.0), CONNECT_ONE_SHOT)
 	free_mouse(false)
 	_man_towers.call_deferred()
 	if Net.active():
@@ -314,6 +353,8 @@ func _ready() -> void:
 	progress = 1.0
 	building = false
 	process_mode = Node.PROCESS_MODE_INHERIT
+	if film and RojanFilm.on and saved.is_empty():
+		film.play(RojanChapter.OPENING)
 
 
 ## A camera behind the loading screen while the map goes up. The graphics
@@ -413,6 +454,7 @@ func _process(delta: float) -> void:
 	ambience.listener = mover
 	forces.focus = chunks.focus
 	wildlife.focus = chunks.focus
+	flocks.focus = chunks.focus
 	var p := Vector2(mover.global_position.x, mover.global_position.z)
 	var fwd := -mover.global_transform.basis.z
 	minimap.update_player(p, Vector2(fwd.x, fwd.z))
@@ -481,6 +523,7 @@ func _apply_time() -> void:
 		ambience.rainy = WorldSky.is_rainy(w)
 		ambience.hour = h
 	var l := RojanLight.at(h, w)
+	RojanSurfaces.set_night(l.dark)
 	_sun.light_color = l.sun_color
 	_sun.light_energy = l.sun_energy
 	_sun.shadow_opacity = WorldSky.shadow_opacity(w)
@@ -562,7 +605,7 @@ func _make_sky() -> void:
 	# off. The same share of the picture on every phone, however many pixels.
 	var wide := float(maxi(get_window().size.x, get_window().size.y))
 	get_viewport().mesh_lod_threshold = Settings.phone_value(3.0 * maxf(wide, 1.0) / 1600.0, 1.0)
-	_sun.shadow_normal_bias = 1.2
+	_sun.shadow_normal_bias = 2.0
 	add_child(_sun)
 	AdvancedGraphics.dress(_env, Settings.get_value("graphics/quality"))
 
@@ -645,10 +688,14 @@ func _dress_base() -> void:
 func _park_car(start: Vector3) -> void:
 	car = Car.make("offroader")
 	car.solid = chunks.is_solid
+	car.ground_height = chunks.ground_height
 	add_child(car)
-	var p := start + Vector3(10.0, 0, 6.0)
+	var p := start + Vector3(1.0, 0, -3.0)
 	p.y = terrain.height(p.x, p.z) + 0.75
-	car.global_transform = Transform3D(Basis.IDENTITY, p)
+	# facing the way out, with nothing in the way of it: beside the tents the
+	# first press of the pedal ran into one
+	var out := RojanTerrain.ROADS[0][1] as Vector2 - Vector2(p.x, p.z)
+	car.global_transform = Transform3D(Basis.looking_at(Vector3(out.x, 0.0, out.y)), p)
 
 
 func _update_objective() -> void:
@@ -671,10 +718,14 @@ func _update_objective() -> void:
 	if hosts and mission.done():
 		goal = hosts.objective()   # with the road open, the country is yours
 		to = hosts.target(here)
+	if commander and commander.base.word() != "":
+		lines.push_front(commander.base.word())
 	if goal != "":
 		var far := to.distance_to(here)
 		lines.push_front(goal + ("" if far < 15.0 else " (%s)" % distance_text(far)))
 	minimap.marker = to
+	if mission:
+		minimap.told = mission.told_posts()
 	var text := "\n".join(lines)
 	if hud.objective_label.text != text:
 		hud.objective_label.text = text
@@ -745,18 +796,26 @@ func free_mouse(free: bool) -> void:
 
 
 func _toggle_pause() -> void:
+	if film and film.playing:
+		film.skip()
+		return
 	free_mouse(pause_menu == null)
 	if pause_menu:
 		pause_menu.queue_free()
 		pause_menu = null
 		get_tree().paused = false
+		hud.process_mode = Node.PROCESS_MODE_INHERIT
+		if _held and not _down:
+			player.input_enabled = true
+		_held = false
 		return
 	hud.release_all()
 	if saver:
 		saver.save()
 	pause_menu = PauseMenu.new()
+	pause_menu.rojan = self
 	if PauseMenu.perf_allowed():
-		pause_menu.perf_text = "Stop performance test" if perf_test else "Performance test"
+		pause_menu.perf_text = "Stop performance test" if perf_test else "Performance test (3 min)"
 	pause_menu.perf_requested.connect(_toggle_perf_test)
 	add_child(pause_menu)
 	pause_menu.resume_requested.connect(_toggle_pause)
@@ -765,6 +824,34 @@ func _toggle_pause() -> void:
 		if saver:
 			saver.save()
 		SceneLoader.go(TitleScreen.SCENE_PATH))
+	_hold_still()
+
+
+## Alone the world waits for the menu. With others it goes on for them, so
+## only this player's controls are let go.
+func _hold_still() -> void:
+	if not Net.active():
+		get_tree().paused = true
+		return
+	hud.process_mode = Node.PROCESS_MODE_DISABLED
+	_held = player.input_enabled
+	player.input_enabled = false
+
+
+## The whole map at once (M, or a tap on the corner map).
+func open_map() -> void:
+	if pause_menu == null and not building and not (mission and mission.talking):
+		_toggle_pause()
+		pause_menu.open_map()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(InputActions.MAP):
+		open_map()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(InputActions.VIEW) and not event.is_echo():
+		FirstPerson.toggle()
+		get_viewport().set_input_as_handled()
 
 
 func _toggle_perf_test() -> void:
@@ -772,10 +859,18 @@ func _toggle_perf_test() -> void:
 	if perf_test:
 		perf_test.stop()
 		return
+	_start_perf_test(RojanPerfTest.SHORT)
+
+
+func _start_perf_test(seconds: float) -> void:
 	perf_test = RojanPerfTest.new().setup(self)
+	perf_test.seconds = seconds
 	perf_test.ended.connect(func() -> void:
 		perf_test.queue_free()
 		perf_test = null)
+	perf_test.full_wanted.connect(func() -> void:
+		perf_test.queue_free()
+		_start_perf_test(RojanPerfTest.FULL))
 	add_child(perf_test)
 
 

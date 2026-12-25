@@ -36,6 +36,9 @@ var steps := 0                # footfalls worked out here (tests)
 ## Their bonded mount, drawn here as a puppet from what their device sends.
 var mount: Creature
 var ride_phase := ""
+var carrier: Offroader           ## the vehicle they ride along in (RojanSeats)
+var carried_at := 0
+var _sat := false
 var ride := RemoteRide.new(self)   ## Rojan: their horse, eagle or vehicle
 
 
@@ -84,6 +87,14 @@ func _ready() -> void:
 	_refresh_label()
 
 
+## Sent when a player starts to throw a grenade: a picture only.
+const TOSS_WORD := &"Grenade_Throw"
+## Sent when a player crouches, lies down or stands, with 0, 1 or 2 after it.
+const LOW_WORD := "Low_"
+var crouching := false
+var prone := false
+
+
 func set_state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, p_health: float, p_region: String) -> void:
 	_to = pos
 	_yaw = yaw
@@ -128,6 +139,17 @@ func set_mount(species: String, p_phase: String, pos: Vector3, yaw: float, pitch
 	_set_ride_phase(p_phase)
 
 
+## Standing, crouched or flat, as they say they are: how they are drawn,
+## and on the host how far off they are seen.
+func _set_low(level: int) -> void:
+	crouching = level >= 1
+	prone = level == 2
+	if animator and ride_phase == "" and ride.kind == "":
+		animator.set_mode("crouch" if level == 1 else "ground")
+	if prone and model and model.skeleton:
+		PronePose.of(model)
+
+
 func _set_ride_phase(p_phase: String) -> void:
 	if p_phase == ride_phase:
 		return
@@ -145,11 +167,18 @@ func _drop_mount() -> void:
 
 
 func _exit_tree() -> void:
-	ride.drop()
+	ride.clear()
 	_drop_mount()
 
 
 func play(anim: StringName, speed: float) -> void:
+	if anim == TOSS_WORD:
+		if hold:
+			hold.toss()
+		return
+	if String(anim).begins_with(LOW_WORD):
+		_set_low(clampi(int(String(anim).trim_prefix(LOW_WORD)), 0, 2))
+		return
 	if hold and String(anim).begins_with(PlayerFirearm.SWAP_WORD):
 		# their word is only a name: anything but a known gun is ignored
 		var id := String(anim).trim_prefix(PlayerFirearm.SWAP_WORD)
@@ -160,7 +189,9 @@ func play(anim: StringName, speed: float) -> void:
 		_aiming = 4.0
 		hold.up = 1.0
 		hold.fire()
-		var dir := Vector3(sin(rotation.y), 0.0, cos(rotation.y))
+		var yaw := _yaw if ride.on() else rotation.y
+		var dir := Vector3(sin(yaw), 0.0, cos(yaw))
+		hold.aim_dir = dir
 		var from := hold.muzzle()
 		GunFx.shot(get_parent(), from, from + dir * 120.0, false)
 		GunModels.report(hold.gun, from, 1.0)
@@ -177,11 +208,44 @@ func _refresh_label() -> void:
 	label.modulate = Color(0.75, 0.92, 1.0) if health > 0.0 else Color(0.6, 0.6, 0.6)
 
 
+## In somebody's vehicle: set on their place in it.
+func _carried() -> bool:
+	var on := carrier != null and is_instance_valid(carrier) and carrier.is_inside_tree()
+	if on != _sat:
+		_sat = on
+		animator.set_mode("ride" if on else "ground")
+		model.rotation = Vector3.ZERO
+	if not on:
+		return false
+	var at := carrier.place(carried_at)
+	global_position = at.origin
+	rotation = Vector3.ZERO
+	model.rotation = (at.basis.orthonormalized() * Basis(Vector3.UP, PI)).get_euler()
+	animator.update_locomotion(0.0, true, 0.0)
+	_last = global_position
+	return true
+
+
+## The gun off their back while they shoot from a horse; their word's yaw is
+## then the way they aim.
+func _shoot_from_saddle(delta: float) -> void:
+	if hold == null:
+		return
+	_aiming = maxf(0.0, _aiming - delta)
+	hold.held = _aiming > 0.0 and health > 0.0 and ride.node is RideMount
+	hold.raised = hold.held
+	hold.turn = RifleHold.SADDLE_TURN if hold.held else RifleHold.TURN
+	hold.aim_dir = Vector3(sin(_yaw), 0.0, cos(_yaw))
+
+
 func _process(delta: float) -> void:
 	if not _placed:
 		return
+	if _carried():
+		return
 	if ride.step(delta):
 		_last = global_position
+		_shoot_from_saddle(delta)
 		return
 	var k := 1.0 - exp(-FOLLOW * delta)
 	var step := (_to - global_position) * k
@@ -197,12 +261,23 @@ func _process(delta: float) -> void:
 		return
 	if animator:
 		# a friend backing away from their aim walks backwards here too
-		animator.backwards = _speed > 0.3 and bool(Footwork.legs(step / maxf(delta, 0.001), Vector3(sin(rotation.y), 0.0, cos(rotation.y))).back)
-		animator.update_locomotion(_speed, _grounded, _vy)
+		# and one stepping aside steps aside
+		var l := Footwork.legs(step / maxf(delta, 0.001), Vector3(sin(rotation.y), 0.0, cos(rotation.y)))
+		var going := _speed > 0.3 and (bool(l.back) or absf(float(l.turn)) > 0.25)
+		animator.backwards = going and bool(l.back)
+		animator.turned = wrapf(float(l.yaw) - rotation.y, -PI, PI) + float(l.turn) if going else 0.0
+		animator.update_locomotion(0.0 if prone else _speed, _grounded, _vy)
+	var flat := model.skeleton.get_node_or_null(^"PronePose") as PronePose if model and model.skeleton else null
+	if flat:
+		flat.on = prone and health > 0.0
+		if _speed > 2.5:
+			_set_low(0)   # nobody runs lying down, whatever they say
+		flat.pace = _speed if prone else 0.0
 	if hold:
 		_aiming = maxf(0.0, _aiming - delta)
 		hold.held = health > 0.0 and animator.hands_free()
-		hold.raised = _aiming > 0.0
+		hold.raised = _aiming > 0.0 or prone
+		hold.turn = RifleHold.TURN
 		hold.aim_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y))
 	_footfalls()
 

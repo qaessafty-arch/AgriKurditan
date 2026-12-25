@@ -48,6 +48,8 @@ void fragment() {
 	// far crowns have no numbered leaves: cells of the card stand in
 	float n = tex.g > 0.08 ? fract(tex.g * 1.7 + v_seed) : hash(floor(UV * 23.0) + v_seed);
 	float dist = length(VERTEX);
+	// leaf by leaf, a crown between the camera and the player opens up
+	if (!IN_SHADOW_PASS && dist < mix(2.2, 4.2, fract(n * 7.3))) { discard; }
 	float twig = step(0.5, tex.b) * step(dist, mix(9.0, 60.0, leaf_amount));   // bare, far twigs are specks in the sky
 	// a leaf stays while its own number is under the season's amount
 	// far off a card's leaves thin out in the small mips: cut out less there,

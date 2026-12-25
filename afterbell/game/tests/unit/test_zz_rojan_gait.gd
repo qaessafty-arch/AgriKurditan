@@ -103,6 +103,9 @@ func test_no_gait_skates() -> void:
 	p.firearm._shown = 60.0
 	var back := await _slip(p, -stick)
 	print("    backing off, rifle up: %.2f m/s" % back)
+	var side := await _slip(p, Vector2(1, 0))
+	print("    stepping aside, rifle up: %.2f m/s" % side)
+	assert_true(side < 0.6, "stepping aside holds (%.2f m/s)" % side)
 	assert_true(back < 0.5, "backing off holds (%.2f m/s)" % back)
 	assert_true(lift > 0.06, "stepping (%.2f m)" % lift)
 

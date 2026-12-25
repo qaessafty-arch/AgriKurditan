@@ -76,6 +76,8 @@ const LINES := {
 			["Village elder", "This vest was my son's. He is home and does not need it. Wear it."]],
 		"done_elder": [["Village elder", "The road is open and the bread is fresh. You are welcome here."]],
 		"done_commander": [["Checkpoint commander", "Quiet road today. Thank you."]],
+		"done_commander_hand_over": [["Checkpoint commander", "Your two are down in the valley with the judge. They get a hearing and three meals. Quiet road today."]],
+		"done_elder_spare": [["Village elder", "The younger one of your two sent back the coat we lent him. Folded. You are welcome here."]],
 		"idle_commander": [["Checkpoint commander", "The road past the river is closed. The people in the Old Village can tell you what that means."]],
 		"failed": [{"speaker": "The attack failed", "text": "You were carried off the hill, and the militia hold the outpost again.", "choices": [
 			{"id": "again", "text": "Try again from the bend in the road"},
@@ -108,6 +110,8 @@ const LINES := {
 	FORT: {
 		"idle_teacher": [["Teacher", "Quietly. They count us morning and evening. Does anyone know that we are here?"]],
 		"idle_driver": [["Bus driver", "They kept the bus. They kept us with it."]],
+		"told": [["Checkpoint commander", "First, this came for you. One of the two you let go walked half the night to my gate."],
+			["Checkpoint commander", "He says where the marksmen stand on the fort's towers. I will mark them on your map. That is what your word bought."]],
 		"offer": [["Checkpoint commander", "The nurse told me about the ridge. Sit down, this one is longer."],
 			["Checkpoint commander", "The school bus they turned back never came home. The children walked. The teacher and the driver did not."],
 			["Checkpoint commander", "They are in the Varn Stronghold. Six in the yard, three walking the edge, two marksmen on the towers."],

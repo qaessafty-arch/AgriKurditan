@@ -9,18 +9,13 @@ signal closed
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE, 20))
+	add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	add_child(v)
-	var head := HBoxContainer.new()
+	var head := PanelHeader.new("Chapters", func() -> void: closed.emit())
 	v.add_child(head)
-	var t := UITheme.label("Chapters", UITheme.FONT_TITLE, UITheme.MUSTARD)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(t)
-	var back := UIButton.new("Back")
-	back.pressed.connect(func() -> void: closed.emit())
-	head.add_child(back)
+	var back := head.back
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

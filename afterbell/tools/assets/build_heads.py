@@ -6,7 +6,7 @@ Head and neck_01 bones) in the game skeleton's rest space.
 """
 import gzip, json, struct, sys, os
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 A, OUT = sys.argv[1].rstrip('/') + '/', sys.argv[2].rstrip('/') + '/'
 T = {'Uint32Array': '<u4', 'Float32Array': '<f4', 'Uint8Array': 'u1', 'Uint16Array': '<u2'}
 
@@ -48,6 +48,34 @@ for v in range(len(P0)):
     for k in range(B['wOff'][v], B['wOff'][v + 1]):
         W[v, grp[B['wBone'][k]]] += B['wVal'][k]
 W /= np.maximum(W.sum(1, keepdims=True), 1e-6)
+
+SS = 3      # hairs are drawn this many times finer than the texture
+
+def hairs(rng, pos, hit, mask, way, count, long, thick, sink=1.0):
+    """`count` single hairs where `mask` (0..1) allows, `long` decimetres each,
+    combed in the direction way(p) on the face. Returns their cover and tone."""
+    h, w = mask.shape
+    gy = np.gradient(pos, axis=0); gx = np.gradient(pos, axis=1)
+    m = np.where(hit, mask, 0).ravel(); m = np.where(np.linalg.norm(gx, axis=-1).ravel() < .05, m, 0)      # not across the texture's cuts
+    at = rng.choice(len(m), count, p=m / m.sum()); r, c = np.divmod(at, w)
+    d = way(pos[r, c]) + rng.normal(0, .16, (count, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True)
+    A = np.stack([gx[r, c], gy[r, c]], -1)      # texels to decimetres
+    M = np.einsum('nki,nkj->nij', A, A) + np.eye(2) * 1e-9
+    step = np.linalg.solve(M, np.einsum('nki,nk->ni', A, d)[..., None])[..., 0]
+    n = np.linalg.norm(step, axis=1, keepdims=True); step *= np.minimum(1, 260 / np.maximum(n, 1e-6))
+    L = rng.uniform(*long, count) * (.45 + .55 * m[at])
+    cover, tone = Image.new('L', (w * SS, h * SS)), Image.new('L', (w * SS, h * SS), 110)
+    dc, dt = ImageDraw.Draw(cover), ImageDraw.Draw(tone)
+    x, y = (c + rng.random(count)) * SS, (r + rng.random(count)) * SS
+    bow = rng.normal(0, .14, count)
+    for i in range(count):
+        sx, sy = step[i] * L[i] * SS; b = bow[i]
+        pts = [(x[i], y[i]), (x[i] + sx * .5 - sy * b, y[i] + sy * .5 + sx * b), (x[i] + sx, y[i] + sy)]
+        a = int(255 * sink * rng.uniform(.6, 1)); t = int(rng.uniform(40, 215))
+        dc.line(pts[:2], a, thick); dc.line(pts[1:], int(a * .75), max(thick - 1, 1)); dt.line(pts, t, thick + 1)
+    f = lambda q: np.asarray(q.resize((w, h), Image.BOX)).astype(float) / 255
+    return f(cover), f(tone)
+
 
 # (name, morphs, skin, tint, hair colour, brow, moustache, beard, stubble)
 LOOKS = [
@@ -141,6 +169,12 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
     c[NCK[1] - 6:NCK[1] + NCK[3] + 6, 0:NCK[2] + 12] = np.asarray(nim).astype(float)[:, :] / 255
     c = c * np.array(tint)
     br, mo, be, lips = masks(pos)
+    X, Y, Z = abs(pos[..., 0]), pos[..., 1], pos[..., 2]
+    spot = lambda px, py, rx, ry: np.exp(-(((X - px) / rx) ** 2 + ((Y - py) / ry) ** 2)) * sm(eye[2] - .9, eye[2] - .4, Z)
+    ear = sm(.72, .82, X) * (Y > eye[1] - .7) * (Y < eye[1] + .4)
+    blood = .55 * spot(.42, eye[1] - .42, .22, .20) + .6 * spot(0, nose[1], .16, .15) + .5 * ear
+    tired = spot(eye[0] if eye[0] > .1 else .32, eye[1] - .16, .20, .07)
+    c = np.where(hit[..., None], c * (1 - blood[..., None] * np.array([.02, .15, .15])) * (1 - tired[..., None] * np.array([.13, .15, .10])), c)
     fem = name in ('woman', 'matron')
     if not fem: c = np.where((lips < 1)[..., None] & hit[..., None], c * np.array([.86, .80, .80]), c)     # lips less pink
     rng = np.random.default_rng(li + 3)
@@ -154,11 +188,20 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
         a = np.clip(a, 0, 1)[..., None] * hit[..., None]
         return c * (1 - a) + (hc * (.5 + 1.5 * tone[..., None]) + .02) * a
     c = lay(c, be * stub * (.35 + .45 * hx), hx)
-    # the edge of a beard is single hairs, not a line
-    be = sm(.22, .80, be + (hx - .5) * 2.6 * be * (1 - be))
-    c = lay(c, be * beard * (.62 + .6 * hx), hx)
-    c = lay(c, mo * mous * (.9 + .6 * hx), hx)
-    c = lay(c, br * brow * (.85 + .5 * hy), hy)
+    side = lambda p: np.sign(p[:, :1])
+    down = lambda p: np.concatenate([side(p) * .18, np.full((len(p), 1), -1.0), np.full((len(p), 1), .12)], 1)
+    out_ = lambda p: np.concatenate([side(p), np.full((len(p), 1), -.55) - np.clip(np.abs(p[:, :1]) - .12, 0, .3) * 2, np.zeros((len(p), 1))], 1)
+    arch_ = lambda p: np.concatenate([side(p), 1.0 - np.clip(np.abs(p[:, :1]) - .08, 0, .6) * 3.2, np.zeros((len(p), 1))], 1)
+    def grow(c, mask, way, count, long, under, thick=2, sink=1.0):
+        # skin shadowed by the hair's roots, then the hairs
+        a = np.clip(mask * under, 0, 1)[..., None] * hit[..., None]
+        c = c * (1 - a) + (c * .30 + hc * .5) * a
+        cov, tone = hairs(rng, pos, hit, np.clip(mask, 0, 1), way, count, long, thick, sink)
+        return lay(c, cov, tone * .55)
+    if beard: c = grow(c, sm(.15, .85, be) * beard, down, 15000, (.10, .22), .80)
+    elif stub: c = grow(c, be * stub, down, 5200, (.02, .045), .10, 1, .75)
+    if mous: c = grow(c, sm(.35, 1, mo) * mous, out_, int(4200 * mous), (.07, .14), .45 + .3 * mous)
+    c = grow(c, sm(.30, 1, br) * brow, arch_, int((1500 if fem else 820) * brow), (.055, .10), .55 * brow if fem else .34, 2, .9)
     # cropped hair: behind the ears and temples, above the brow
     x, y, z = abs(pos[..., 0]), pos[..., 1], pos[..., 2]
     sc = np.maximum(sm(eye[1] - .25, eye[1] + .05, y) * (1 - sm(eye[2] - .98, eye[2] - .86, z)), sm(eye[1] + .0, eye[1] + .15, y) * (1 - sm(eye[2] - .74, eye[2] - .58, z)))
@@ -167,7 +210,17 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
         sc = np.maximum(sc, np.maximum(sm(eye[1] + .40, eye[1] + .52, y), sm(eye[1] - .15, eye[1] + .05, y) * (1 - sm(eye[2] - .66, eye[2] - .52, z))))
     c = lay(c, sc * (.92 if fem else .82), hx)
     cell = Image.fromarray((np.clip(c, 0, 1) * 255).astype('u1'))
-    e = np.asarray(Image.open(A + 'textures/eyes_%s.png' % ('darkbrown' if li != 3 else 'brown')).convert('RGB').resize((EYE[2], EYE[2]), Image.LANCZOS)).astype(float) * np.array([.80, .76, .72])
+    # eyes: the source's iris is red; ours keeps its pattern in brown, with a
+    # dark rim, and whites that are not paper
+    e = np.asarray(Image.open(A + 'textures/eyes_brown.png').convert('RGB')).astype(float) / 255
+    es = e.shape[0] / 500
+    for ex, ey in ((145, 355), (353, 149)):
+        yy, xx = np.mgrid[0:e.shape[0], 0:e.shape[1]] / es; q_ = np.hypot(xx - ex, yy - ey)
+        l_ = e[..., :2].max(-1); iris = (1 - sm(54, 58, q_)); pupil = 1 - sm(17, 20, q_)
+        tone = np.array([.25, .165, .105] if li == 3 else [.165, .100, .062]) * (.55 + 1.5 * np.clip(l_ / .5, 0, 1))[..., None] * (1 - .62 * sm(42, 55, q_))[..., None] * (1 + .35 * (1 - sm(22, 38, q_)))[..., None]
+        e = e * (1 - iris[..., None]) + (tone * (1 - pupil[..., None]) + .012) * iris[..., None]
+        ball = (q_ < 150) & (iris < 1); e[ball] *= (np.array([.90, .85, .80]) * (1 - .20 * sm(60, 140, q_)[..., None]))[ball]
+    e = np.asarray(Image.fromarray((np.clip(e, 0, 1) * 255).astype('u1')).resize((EYE[2], EYE[2]), Image.LANCZOS)).astype(float)
     cell.paste(Image.fromarray(e.astype('u1')), EYE[:2])
     atlas.paste(cell, (li * CW, 0))
     # the beard and moustache stand off the skin
@@ -177,7 +230,7 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
         for k in range(3): np.add.at(nrm, t[:, k], n)
     nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
     _, vm, vb, _ = masks(P)
-    P = P + nrm * (vb * beard * .07 + vm * mous * .045)[:, None]
+    P = P + nrm * (vb * beard * .06 + vm * mous * .032)[:, None]
     P[:, 1] -= vb * beard * .05 * sm(chin_y + .25, chin_y, P[:, 1])
     # eyes
     r, w, o = EA['refs'].reshape(-1, 3), EA['weights'].reshape(-1, 3), EA['offsets'].reshape(-1, 3)
@@ -201,7 +254,20 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
         for a, b in zip(t, u):
             x, y = EYE[0] + euv[b, 0] * EYE[2], EYE[1] + (1 - euv[b, 1]) * EYE[2]
             idx.append(add(ep[a], ((x + li * CW) / (CW * N), y / CH), np.array([1., 0, 0]), ('e', a, b)))
+    # the mouth's inside was left out: its opening is closed a little way in, dark
+    E = {}
+    for t in tri:
+        for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])): E[(a, b)] = 1
+    rim = [(a, b) for a, b in E if (b, a) not in E and np.linalg.norm((P[a] - mouth) * [.6, 1, .5]) < .42]
+    if rim:
+        inn = P[[a for a, _ in rim]].mean(0) - [0, 0, .16]; r0, c0 = np.unravel_index(np.argmin(np.where(hit, c.sum(-1), 9)), hit.shape)
+        dark = ((c0 + .5 + li * CW) / (CW * N), (r0 + .5) / CH)
+        for a, b in rim: idx += [add(P[b], dark, W[b], ('m', b)), add(P[a], dark, W[a], ('m', a)), add(inn, dark, W[a], ('m', -1))]
+    print('mouth', len(rim))
     v = np.array(verts); ix = np.array(idx).reshape(-1, 3)
+    # the foot of the neck goes in behind the collar
+    ax_ = v[:, [0, 2]] + [0, .036]; r_ = np.linalg.norm(ax_, axis=1); most = np.interp(v[:, 1], [1.46, 1.49, 1.505, 1.525], [.058, .064, .070, .14])
+    v[:, [0, 2]] = ax_ * np.minimum(1, most / np.maximum(r_, 1e-6))[:, None] - [0, .036]
     # smooth normals across the texture's seams
     keyv = np.round(v * 1e5).astype(np.int64); _, inv = np.unique(keyv, axis=0, return_inverse=True); inv = inv.ravel()
     fn = np.cross(v[ix[:, 1]] - v[ix[:, 0]], v[ix[:, 2]] - v[ix[:, 0]]); acc = np.zeros((inv.max() + 1, 3))

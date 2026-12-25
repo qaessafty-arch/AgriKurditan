@@ -37,9 +37,9 @@ func _build(n: int) -> void:
 	v.add_theme_constant_override("separation", 10)
 	_root.add_child(v)
 	for row: Array in [["CHAPTER %s" % ChapterData.ordinal_word(n).to_upper(), 20, accent],
-			[data.title, 52, UITheme.CREAM], [data.place, 22, UITheme.MUSTARD],
+			[data.title, 52, UITheme.TEXT], [data.place, 22, UITheme.ACCENT],
 			["DIMENSION: %s" % String(ArtStyle.of(n).get("name", "")).to_upper(), 20, Color(String(ArtStyle.of(n).get("tint", "ffffff"))).lightened(0.25)],
-			[String(ArtStyle.of(n).get("tag", "")), 18, UITheme.CREAM], ["", 10, UITheme.CREAM], [data.epigraph, 18, UITheme.MUTED]]:
+			[String(ArtStyle.of(n).get("tag", "")), 18, UITheme.TEXT], ["", 10, UITheme.TEXT], [data.epigraph, 18, UITheme.MUTED]]:
 		var l := UITheme.label(row[0], row[1], row[2])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -27,6 +27,7 @@ signal hoof_down(at: Vector3, leg: int)
 var cycle := 0.0                 ## 0..1 through a stride
 var gait := "walk"
 var neck := 0.0                  ## lowered (+) or raised (-), radians
+var bow := 0.0                   ## the whole neck let down from its root, radians (grazing)
 var look := Vector2.ZERO         ## head turned: yaw, pitch
 var ears := 0.0                  ## laid back 0..1
 var tuck := 0.0                  ## 0 on the ground .. 1 in a leap
@@ -151,10 +152,10 @@ func _body(_delta: float, pace: float, turning: float, _slope: float) -> void:
 	var nod := (sin(w * 2.0 + 2.2) * 0.045 if gait == "walk" else (0.02 * sin(w * 2.0) if two else sin(w + 0.7 + PI) * 0.10)) * _go
 	var n := lean + reach + nod + sin(_t * 0.7) * 0.012
 	var yaw := look.x + side
-	_put("neck1", "chest", lean + (n - lean) * 0.5, yaw * 0.3)
-	_put("neck2", "neck1", lean + (n - lean) * 0.85, yaw * 0.3)
-	_put("neck3", "neck2", n, yaw * 0.25)
-	_put("head", "neck3", n * 0.45 + neck * 0.12 - look.y - smoothstep(8.0, 13.0, pace) * 0.24, yaw * 0.25)
+	_put("neck1", "chest", lean + (n - lean) * 0.5 + bow, yaw * 0.3)
+	_put("neck2", "neck1", lean + (n - lean) * 0.85 + bow, yaw * 0.3)
+	_put("neck3", "neck2", n + bow, yaw * 0.25)
+	_put("head", "neck3", n * 0.45 + neck * 0.12 + bow * 0.6 - look.y - smoothstep(8.0, 13.0, pace) * 0.24, yaw * 0.25)
 	_put("jaw", "head", float(_turn.head) + (0.05 if pace > 9.0 else 0.0))
 
 

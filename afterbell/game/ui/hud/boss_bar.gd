@@ -39,11 +39,11 @@ func _draw() -> void:
 	if _font == null:
 		return
 	var w := size.x
-	draw_string(_font, Vector2(0, 20), boss_name.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, w, 22, UITheme.CREAM)
+	draw_string(_font, Vector2(0, 20), boss_name.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, w, 22, UITheme.TEXT)
 	draw_string(_font, Vector2(0, 38), title, HORIZONTAL_ALIGNMENT_CENTER, w, 14, UITheme.MUTED)
 	var r := Rect2(0, 44, w, 10)
 	draw_rect(r.grow(2.0), Color(0, 0, 0, 0.6))
 	draw_rect(r, Color(1, 1, 1, 0.08))
 	draw_rect(Rect2(0, 44, w * _trail, 10), Color(1, 1, 1, 0.5))
-	draw_rect(Rect2(0, 44, w * fraction, 10), UITheme.RED.lerp(UITheme.MUSTARD, 0.15))
-	draw_line(Vector2(w * 0.5, 42), Vector2(w * 0.5, 56), UITheme.CREAM, 2.0)
+	draw_rect(Rect2(0, 44, w * fraction, 10), UITheme.RED.lerp(UITheme.ACCENT, 0.15))
+	draw_line(Vector2(w * 0.5, 42), Vector2(w * 0.5, 56), UITheme.TEXT, 2.0)

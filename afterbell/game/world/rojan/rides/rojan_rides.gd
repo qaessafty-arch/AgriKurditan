@@ -5,11 +5,18 @@ extends Node3D
 ## lost, and offers the touch button that whistles for it.
 
 const CALL_NEAR := 14.0        ## closer than this you can walk to it
+## Horses of other coats, kept in villages: anyone may ride one, and it is
+## where it was left as long as the game is.
+const KEPT := {"horse_grey": "old_village", "horse_black": "pasture_hamlet", "horse_chestnut": "mill_hamlet"}
+## Vehicles left standing at the roadside nearest to a village.
+const PARKED := {"pickup": "pasture_hamlet"}
 const LOST := 60.0             ## metres under the ground: put back
 
 var rojan: Rojan
 var horse: RojanHorse
 var eagle: RojanEagle
+var kept: Array[RojanHorse] = []
+var cars: Array[Offroader] = []
 var _t := 0.0
 
 
@@ -32,10 +39,40 @@ func bring(at: Vector3) -> void:
 	horse.name = "Horse"
 	add_child(horse)
 	_stand(horse, at + Vector3(-7.0, 0.0, 12.0), deg_to_rad(120.0))
+	for id: String in KEPT:
+		var h := RojanHorse.new()
+		h.kind = id
+		h.coat = RojanHorse.coat_of(id)
+		h.name = id.to_pascal_case()
+		add_child(h)
+		var v := rojan.terrain.place_point(KEPT[id])
+		_stand(h, _clear_by(v, float(RojanTerrain.PLACES[KEPT[id]].radius)), 0.6)
+		kept.append(h)
+	for id: String in PARKED:
+		var c := Car.make(id) as Offroader
+		c.solid = rojan.chunks.is_solid
+		c.ground_height = rojan.chunks.ground_height
+		add_child(c)
+		var spot := roadside(PARKED[id])
+		_park(c, spot.origin, spot.basis.get_euler().y)
+		cars.append(c)
 	eagle = RojanEagle.new()
 	eagle.name = "GiantEagle"
 	add_child(eagle)
 	_perch(at)
+
+
+## Level, open ground just outside a village.
+func _clear_by(v: Vector3, r: float) -> Vector3:
+	for i in 24:
+		var a := deg_to_rad(65.0 + 137.5 * i)
+		var p := v + Vector3(cos(a), 0.0, sin(a)) * (r + 4.0 + i)
+		p.y = rojan.terrain.height(p.x, p.z)
+		var level := maxf(absf(rojan.terrain.height(p.x + 2.0, p.z) - p.y), absf(rojan.terrain.height(p.x, p.z + 2.0) - p.y))
+		var q := Vector2(p.x, p.z)
+		if level < 0.35 and rojan.terrain.road_distance(q) > 6.0 and rojan.terrain.river_distance(q) > RojanRiver.WIDTH:
+			return p
+	return v + Vector3(r + 6.0, 0.0, 0.0)
 
 
 ## The eagle waits on open, level ground a little outside the base.
@@ -56,6 +93,29 @@ func _stand(m: RideMount, at: Vector3, yaw: float) -> void:
 	m.reset_physics_interpolation()
 
 
+## On the edge of the nearest road, along it.
+func roadside(id: String) -> Transform3D:
+	var t := rojan.terrain
+	var v: Vector2 = RojanTerrain.PLACES[id].at
+	for i in 2400:
+		var p := v + Vector2.from_angle(2.399963 * i) * (float(RojanTerrain.PLACES[id].radius) + 0.25 * i)
+		var d := t.road_distance(p)
+		if d < 2.0 or d > 2.8 or t.place_at(p) != "" or t.river_distance(p) < 30.0:
+			continue
+		var out := Vector2(t.road_distance(p + Vector2(0.5, 0)) - d, t.road_distance(p + Vector2(0, 0.5)) - d).normalized()
+		var along := Vector3(-out.y, 0.0, out.x)
+		if absf(t.height(p.x + along.x * 2.5, p.y + along.z * 2.5) - t.height(p.x - along.x * 2.5, p.y - along.z * 2.5)) < 0.5:
+			return Transform3D(Basis.looking_at(along), t.ground(p))
+	return Transform3D(Basis.IDENTITY, _clear_by(t.place_point(id), float(RojanTerrain.PLACES[id].radius)))
+
+
+func _park(c: Offroader, at: Vector3, yaw: float) -> void:
+	c.linear_velocity = Vector3.ZERO
+	c.angular_velocity = Vector3.ZERO
+	c.global_transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(at.x, maxf(at.y, rojan.terrain.height(at.x, at.z)) + 0.75, at.z))
+	c.reset_physics_interpolation()
+
+
 func _exit_tree() -> void:
 	RideMount.terrain = null
 	RideMount.surface_of = Callable()
@@ -66,6 +126,8 @@ func _all() -> Array[RideMount]:
 	for m: RideMount in [horse, eagle]:
 		if m:
 			out.append(m)
+	for h in kept:
+		out.append(h)
 	return out
 
 
@@ -81,7 +143,7 @@ func _physics_process(delta: float) -> void:
 		if not at.is_finite() or at.y < rojan.terrain.height(at.x, at.z) - LOST:
 			_stand(m, rojan.terrain.place_point(rojan.home()) + Vector3(-7.0, 0.0, 12.0), 0.0)
 		var d := at.distance_to(p.global_position)
-		calls = calls or (m.is_alive() and not m.coming and d > CALL_NEAR and d < (RojanEagle.CALL_FAR if m == eagle else RojanHorse.CALL_FAR))
+		calls = calls or (not KEPT.has(m.kind) and m.is_alive() and not m.coming and d > CALL_NEAR and d < (RojanEagle.CALL_FAR if m == eagle else RojanHorse.CALL_FAR))
 	rojan.hud.show_call(calls and not p.saddle.on and p.vehicle == null and not p.dead and not p.seat.on)
 
 
@@ -92,6 +154,9 @@ func to_dict() -> Dictionary:
 	for m in _all():
 		var p := m.global_position
 		out[m.kind] = [p.x, p.y, p.z, m.yaw, m.health / m.max_health]
+	for c in cars:
+		var q := c.global_position
+		out[c.kind] = [q.x, q.y, q.z, c.global_basis.get_euler().y, c.health / Offroader.HULL]
 	return out
 
 
@@ -102,6 +167,11 @@ func from_dict(d: Dictionary) -> void:
 			var h: Array = d[m.kind]
 			_stand(m, Vector3(h[0], h[1], h[2]), h[3])
 			m.health = maxf(0.2, h[4]) * m.max_health
+	for c in cars:
+		if d.has(c.kind):
+			var h: Array = d[c.kind]
+			_park(c, Vector3(h[0], rojan.terrain.height(h[0], h[2]), h[2]), h[3])
+			c.health = maxf(0.2, h[4]) * Offroader.HULL
 
 
 ## Checks the raw field of a save: clean, {} when it is not there, or null
@@ -111,7 +181,7 @@ static func parse(v: Variant) -> Variant:
 		return null
 	var out := {}
 	for id: Variant in v:
-		if typeof(id) != TYPE_STRING or id not in ["horse", "eagle"]:
+		if typeof(id) != TYPE_STRING or (id not in ["horse", "eagle"] and not KEPT.has(id) and not PARKED.has(id)):
 			return null
 		var a: Variant = v[id]
 		if typeof(a) != TYPE_ARRAY or (a as Array).size() != 5:
