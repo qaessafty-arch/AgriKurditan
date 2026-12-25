@@ -14,7 +14,7 @@ extends RefCounted
 const NAMES := {
 	&"move_forward": "Move forward", &"move_back": "Move back", &"move_left": "Move left", &"move_right": "Move right",
 	&"sprint": "Sprint, hold breath", &"jump": "Jump", &"crouch": "Crouch, lie down", &"dodge": "Dodge",
-	&"interact": "Talk, use, get in", &"shoot": "Shoot", &"reload": "Reload", &"swap_gun": "Next gun",
+	&"interact": "Talk, use, get in", &"shoot": "Shoot", &"reload": "Reload", &"swap_gun": "Next gun", &"last_gun": "The gun before", &"hold": "Hold the gun another way",
 	&"power2": "Grenade (story: second power)", &"lock_on": "Scope (story: lock on)", &"attack": "Strike",
 	&"guard": "Guard", &"whistle": "Call the ride", &"map": "Map", &"view": "First person and back", &"track": "Read tracks (hold)", &"order": "Your people: come or hold", &"blink": "Blink", &"power": "First power",
 	&"ultimate": "Toll (story)", &"titan": "Titan (story)", &"use_item": "Quick item (story)",
