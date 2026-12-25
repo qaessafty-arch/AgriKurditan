@@ -480,6 +480,7 @@ func _enter_rojan(resume: bool) -> void:
 		RojanSave.remove()
 	RojanSave.on = true
 	RojanSave.resume = resume
+	RojanFilm.on = true
 	SceneLoader.go(Rojan.SCENE_PATH, "Rojan")
 
 

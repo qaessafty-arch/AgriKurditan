@@ -16,6 +16,7 @@ const MARK_HIT := 22.0          ## pixels round the mark that take it away
 var terrain: RojanTerrain
 var land: Texture2D
 var mission := Vector2.INF
+var told: Array[Vector2] = []    ## posts someone told the player of
 var mark := Vector2.INF
 var me := Vector2.ZERO
 var facing := Vector2(0, -1)
@@ -230,6 +231,9 @@ func _draw() -> void:
 		draw_circle(at, 7.0, UITheme.SURFACE)
 		draw_circle(at, 5.0, UITheme.INFO)
 		_name(font, fs, str(f[0]), at + Vector2(0, 7 + fs), used, UITheme.INFO)
+	for p in told:
+		draw_circle(to_map(p), 6.0, UITheme.INK)
+		draw_circle(to_map(p), 4.0, UITheme.RED)
 	if mission != Vector2.INF:
 		diamond(self, to_map(mission), 8.0)
 	if mark != Vector2.INF:

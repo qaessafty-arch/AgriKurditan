@@ -61,6 +61,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F51 | Clans and world servers (owner's brief, 2026-12-24) are services beside co-op, not a change to it: new folders `service/` (sign-in, pace, journal), `clans/`, `worldserver/`. Own ports: UDP 24721 clans, 24731 and up regions. Identity is a key made on the device; Godot's own Crypto, no dependency, no paid service, no autoload. Clan screens show only what a server really keeps. The world server is a prototype the game does not use. `docs/claude/WORLD_CLANS_PLAN.md` |
 | F52 | The test runner counts a script error inside a test as a failure. Godot ends the function and goes on, so a crashed test used to read as passed |
 | F53 | The owner's concept "Zagros: Legacy of the Clans" (v4, 2026-12-25) is built from its section 20 first, as stacked pull requests on #56 (`docs/ZAGROS_SLICE.md`). Reputation is five values that move only through named deeds, so the debrief can always say why. It is the player's own and alone only: in co-op the host would have to own it. It is a field of the Rojan save, not a new autoload |
+| F54 | The prisoners' choice is asked inside the elder's last talk and kept as the quest's `outcome`, not as a new quest step: a finished mission in an old save must have as many steps as the quest has, so a new step would refuse those saves. Films play only for a game started from the title (`RojanFilm.on`) |
 
 ## Questions for the owner
 
@@ -74,6 +75,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | Q6 | ~~Forward+ renderer on Windows?~~ | Decided: yes, F37 |
 | Q7 | Fix the multiplayer trust gaps (TD1–TD3) before more Rojan content? | Recommend yes; see `AUDIT_REPORT.md` §8 |
 | Q9 | Who runs a public clan or world server, and with what login (store account, e-mail)? | None: friends keep one on their own device or computer |
+| Q10 | The concept calls the enemy "Iron Toll"; the game says "Varn Militia". Rename? | Keep Varn Militia |
 | Q8 | May a CI workflow be added at the repo root (`.github/workflows`)? | No CI |
 
 ## Note on command names

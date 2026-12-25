@@ -32,6 +32,8 @@ const DEEDS := {
 	"road": {"why": "You opened the road to the Old Village", "moves": {"bravery": 6, "leadership": 4, "trust": 8}},
 	"medicine": {"why": "You brought the medicine in time", "moves": {"honor": 4, "trust": 8}},
 	"fort": {"why": "You brought the teacher and the driver home", "moves": {"bravery": 8, "loyalty": 4, "trust": 6}},
+	"spare": {"why": "You let the two captured fighters go home", "moves": {"honor": 6, "trust": 2, "bravery": -2}},
+	"hand_over": {"why": "You handed the two captured fighters over", "moves": {"leadership": 3, "loyalty": 4, "honor": -1}},
 	"word": {"why": "You did what you promised the %s", "moves": {"honor": 3}},
 	"lost": {"why": "The attack at %s failed", "moves": {"bravery": -3, "leadership": -2}},
 	"shared": {"why": "You shared your game at %s", "moves": {"trust": 3, "honor": 1}},
