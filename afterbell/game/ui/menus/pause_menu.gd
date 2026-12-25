@@ -55,6 +55,8 @@ func _ready() -> void:
 	if rojan:
 		_add_button("Map and missions", open_map, UIButton.Variant.SECONDARY, "map")
 		_add_button("Equipment", open_gear, UIButton.Variant.SECONDARY, "shoot")
+		if rojan.commander:
+			_add_button("Commander", open_profile, UIButton.Variant.SECONDARY, "character")
 	else:   # potions and the story's creatures: Rojan has neither
 		_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
 		_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
@@ -104,6 +106,7 @@ var satchel: SatchelPanel
 var cheats: CheatsPanel
 var map: RojanMapPanel
 var gear: RojanGearPanel
+var profile: RojanProfilePanel
 var _sub: Control
 
 
@@ -122,6 +125,7 @@ func _open_page(page: Control) -> void:
 		cheats = null
 		map = null
 		gear = null
+		profile = null
 		frame.visible = true
 		(_main.get_child(1) as Button).grab_focus.call_deferred())
 
@@ -138,6 +142,11 @@ func open_map() -> void:
 func open_gear() -> void:
 	gear = RojanGearPanel.new().setup(rojan)
 	_open_page(gear)
+
+
+func open_profile() -> void:
+	profile = RojanProfilePanel.new().setup(rojan)
+	_open_page(profile)
 
 
 func _open_bestiary() -> void:

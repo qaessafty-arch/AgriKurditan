@@ -10,6 +10,8 @@ extends Node
 ## since the hour and everyone's health are the host's.
 
 signal changed
+## Game was shared at `place`'s fire.
+signal shared(place: String)
 
 enum { STRANGER, MET, FRIEND }
 
@@ -96,6 +98,7 @@ func talk(id: String) -> void:
 		if picked.has("share") and rojan.wildlife.share(game):
 			standing[id] = FRIEND
 			rojan.hud.toast("You have friends at %s" % RojanTerrain.PLACES[id].name, 3.0)
+			shared.emit(id)
 		changed.emit()
 	if is_instance_valid(host):
 		host.attend(null)

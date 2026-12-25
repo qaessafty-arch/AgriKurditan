@@ -107,7 +107,8 @@ static func capture(rj: Rojan) -> Dictionary:
 		"hunt": {"carried": rj.wildlife.carried.duplicate(), "delivered": rj.wildlife.delivered.duplicate(),
 			"taken": rj.wildlife.taken.duplicate()},
 		"mission": rj.mission.to_dict() if rj.mission else {},
-		"friends": rj.hosts.to_dict() if rj.hosts else {}}
+		"friends": rj.hosts.to_dict() if rj.hosts else {},
+		"commander": rj.commander.to_dict() if rj.commander else {}}
 
 
 ## Puts a parsed save on a freshly built map. The player's place is set by
@@ -131,6 +132,8 @@ static func apply(rj: Rojan, d: Dictionary) -> void:
 		rj.mission.from_dict(d.mission)
 	if rj.hosts:
 		rj.hosts.from_dict(d.friends)
+	if rj.commander:
+		rj.commander.from_dict(d.commander)
 
 
 ## Where a parsed save stands the player: never under the ground.
@@ -188,6 +191,10 @@ static func parse(v: Variant) -> Dictionary:
 	var rides: Variant = RojanRides.parse(d.get("rides", {}))
 	if rides == null:
 		return {}
+	# nor saves from before reputation
+	var commander: Variant = RojanCommander.parse(d.get("commander", {}))
+	if commander == null:
+		return {}
 	# saves from before there was more than the rifle have neither
 	var gun: Variant = d.get("gun", "rifle")
 	var rounds: Variant = d.get("rounds", {})
@@ -201,7 +208,7 @@ static func parse(v: Variant) -> Dictionary:
 	return {"version": VERSION, "gun": gun, "rounds": left, "hour": minf(float(d.hour), 23.99), "day": int(d.day), "yaw": float(d.yaw),
 		"health": float(d.health), "ammo": int(d.ammo), "at": _floats(d.at), "car": _floats(d.car),
 		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone},
-		"mission": mission, "friends": friends, "rides": rides}
+		"mission": mission, "friends": friends, "rides": rides, "commander": commander}
 
 
 static func _num(v: Variant, lo: float, hi: float) -> bool:

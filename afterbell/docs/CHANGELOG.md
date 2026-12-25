@@ -3,6 +3,13 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Zagros slice (2026-12-25, draft PRs, not published)
+
+- **Reputation and debrief (Rojan, alone)**. Bravery of the clan, Honor,
+  Loyalty, Leadership and People's trust move with what you do. After a
+  finished mission a debrief shows every change and its reason, and the pause
+  menu has a Commander page. Not in co-op.
+
 ## 0.15.0 (2026-12-21, not published)
 
 - **Clans**. From the title or Rojan's pause menu: found a clan with a name,

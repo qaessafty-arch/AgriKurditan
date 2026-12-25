@@ -97,6 +97,7 @@ var mission: RojanMission
 var grenades: RojanGrenades
 var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
+var commander: RojanCommander    ## alone only: what people think of the player
 var saver: RojanSave
 var _objective_t := 0.0
 var community := ""          ## the civilian place we are in, if any
@@ -308,6 +309,9 @@ func _ready() -> void:
 		hosts = RojanHosts.new().setup(self)
 		add_child(hosts)
 		hosts.changed.connect(_update_objective)
+		if not Net.active():
+			commander = RojanCommander.new().setup(self)
+			add_child(commander)
 	if saver:
 		_start_saving(saved)
 	_update_objective()
