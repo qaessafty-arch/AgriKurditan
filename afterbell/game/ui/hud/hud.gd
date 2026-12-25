@@ -503,6 +503,18 @@ func _powers_away() -> bool:
 	return armed and not Settings.get_value("ui/rojan_powers")
 
 
+## Where the card would stand if the objective above it were short.
+var _card_y := 0.0
+
+
+## Under the objective, the gun's card gives way when that grows a line.
+func _clear_card() -> void:
+	if not weapon_card.visible or _card_y > Screen.safe_rect().get_center().y:
+		return
+	var o := objective_label
+	weapon_card.position.y = maxf(_card_y, o.position.y + o.size.y * o.scale.y + 6.0) if o.visible and o.text != "" else _card_y
+
+
 ## The gun's card: only with a gun of the mode's own, on foot, and never
 ## under someone's words.
 func _place_card() -> void:
@@ -516,6 +528,7 @@ func _place_card() -> void:
 	var k := HudLayout.panel_scale()
 	weapon_card.scale = Vector2(k, k)
 	weapon_card.position = WeaponCard.spot(Screen.is_portrait(), sr, touch, taken, WeaponCard.SIZE * k)
+	_card_y = weapon_card.position.y
 
 
 func _on_orientation(_portrait: bool) -> void:
@@ -739,6 +752,7 @@ func _process(delta: float) -> void:
 	for l: Label in _plate_max:
 		if _plate_text.get(l, null) != l.text:
 			fit_plate(l, _toast_room() if l == toast_label else _plate_max[l], Screen.safe_rect().get_center().x if l == toast_label else NAN)
+	_clear_card()
 	if _toast_t > 0.0:
 		_toast_t -= delta
 		if _toast_t < 0.4:

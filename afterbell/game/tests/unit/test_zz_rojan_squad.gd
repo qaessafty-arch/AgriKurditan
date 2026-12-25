@@ -276,3 +276,23 @@ func test_the_camp_stands_where_the_fallen_are_long_gone() -> void:
 	await physics_frames(2)
 	assert_true(rj.commander.base.guests.has("hawre"))
 	assert_between(rj.commander.base.diwan.distance_to(RojanBase.centre()), 5.0, 24.0)
+
+
+func test_on_an_upright_phone_the_cards_stand_clear_of_each_other() -> void:
+	Settings.set_value("ui/touch_controls", "on", false)
+	await _load()
+	_stand(RojanBase.centre() + Vector2(0, 14))
+	await _open()
+	rj.commander.roster.join("hawre", 60)
+	rj.commander.roster.join("azad", 60)
+	rj.hud.objective_label.text = "One line\nTwo lines\nThree lines\nFour lines"
+	rj.hud._card_y = 188.0      # where an upright screen has it (WeaponCard.spot)
+	rj._objective_t = 60.0
+	rj.tracks.toggle()
+	await frames(4)
+	var o := rj.hud.objective_label.get_rect()
+	var gun := Rect2(rj.hud.weapon_card.position, WeaponCard.SIZE)
+	var list: SquadList = rj.minimap.get_parent().get_node("SquadList")
+	assert_true(gun.position.y >= o.end.y, "the gun's card is under the objective")
+	assert_false(list.get_rect().intersects(gun) or list.get_rect().intersects(o), "the list under both")
+	Settings.set_value("ui/touch_controls", "auto", false)
