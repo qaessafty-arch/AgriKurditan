@@ -48,12 +48,14 @@ func fits(p: Vector2, r: float) -> bool:
 func off_ways(p: Vector2, r: float) -> bool:
 	if s.forces == null:
 		return true
-	for so in s.forces.soldiers:
+	for so: Variant in s.forces.soldiers:
+		if not is_instance_valid(so):
+			continue     # fallen, and its body gone: a camp set up later (RojanBase)
 		if Vector2(so.post.x, so.post.z).distance_to(p) < r:
 			return false
 		for i in so.patrol.size():
-			var a := so.patrol[i]
-			var b := so.patrol[(i + 1) % so.patrol.size()]
+			var a: Vector3 = so.patrol[i]
+			var b: Vector3 = so.patrol[(i + 1) % so.patrol.size()]
 			var q := Geometry2D.get_closest_point_to_segment(p, Vector2(a.x, a.z), Vector2(b.x, b.z))
 			if q.distance_to(p) < r:
 				return false

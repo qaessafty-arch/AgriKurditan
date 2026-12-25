@@ -264,3 +264,15 @@ func test_the_squad_is_there_again_after_a_save() -> void:
 	await frames(2)
 	assert_eq(com.squad.people.keys(), ["hawre"])
 	assert_true(com.roster.members.has("azad"), "and the one who stayed behind")
+
+
+func test_the_camp_stands_where_the_fallen_are_long_gone() -> void:
+	await _load()
+	_stand(RojanBase.centre() + Vector2(0, 14))
+	var gone := range(1, 40).map(func(n: int) -> String: return "%s:%d" % [RojanBase.PLACE, n])
+	rj.forces.lay_down(gone)      # as after a save, or half a minute after the fight
+	await physics_frames(3)
+	rj.commander.base._open()
+	await physics_frames(2)
+	assert_true(rj.commander.base.guests.has("hawre"))
+	assert_between(rj.commander.base.diwan.distance_to(RojanBase.centre()), 5.0, 24.0)
