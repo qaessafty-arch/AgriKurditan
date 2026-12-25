@@ -38,6 +38,10 @@ const DEEDS := {
 	"lost": {"why": "The attack at %s failed", "moves": {"bravery": -3, "leadership": -2}},
 	"shared": {"why": "You shared your game at %s", "moves": {"trust": 3, "honor": 1}},
 	"lodge": {"why": "You brought game to the Hunting Lodge", "moves": {"trust": 1}},
+	"found": {"why": "You followed a wounded animal and found it", "moves": {"honor": 1}},
+	"left": {"why": "You left an animal you had shot to lie", "moves": {"honor": -2, "trust": -1}},
+	"doe": {"why": "You shot a doe in spring, when she has young", "moves": {"honor": -3, "trust": -2}},
+	"wolf": {"why": "You killed a wolf that had not attacked", "moves": {"honor": -4, "trust": -2}},
 	"homes": {"why": "You fired your gun among the homes of %s", "moves": {"trust": -3}},
 }
 ## Rojan's opinion of the player, from the worst: [name, from this standing].

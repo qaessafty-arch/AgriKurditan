@@ -13,6 +13,10 @@ are not merged yet.
   map. At the end of "The Road to the Village" you decide what happens to two
   captured fighters; it moves your reputation and comes back later. A closing
   film leads into the debrief. Every film can be skipped.
+- **Tracking (Rojan, alone)**. Animals leave prints, droppings and broken
+  twigs. Hold Q, or tap Track, to read the ones you have noticed and see the
+  wind; deer now smell you from upwind. Does in spring and peaceful wolves cost
+  you Honor.
 
 ## 0.15.0 (2026-12-21, not published)
 

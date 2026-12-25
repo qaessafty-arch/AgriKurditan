@@ -65,6 +65,9 @@ const MAP_EDGE := 1850.0
 
 ## The terrain animals stand on; set by the scene (RojanWildlife).
 static var terrain: RojanTerrain
+## The wind they smell a hunter on (Hunting.wind, set by RojanTracks); none
+## where nobody keeps a wind, as in co-op.
+static var wind := Vector2.ZERO
 
 var species := "doe"
 var def := {}
@@ -84,6 +87,11 @@ var body: HerdBody              ## the deer: made and moved here, no clips
 var carcass: Interactable
 var rng := RandomNumberGenerator.new()
 var blood_marks := 0
+var attacked := false           ## a predator that came for someone of itself
+var hurt_at := Vector3.INF      ## where the first wound was given
+var killer: Node3D:
+	get:
+		return _killer if is_instance_valid(_killer) else null
 
 var _clips := {}
 var _think := 0.0
@@ -182,6 +190,8 @@ func take_hit(hit: Hit) -> bool:
 	Events.damage_number.emit(hit.point, hit.amount, hit.crit, Color(1.0, 0.85, 0.4) if hit.crit else Color.WHITE)
 	if hit.source and is_instance_valid(hit.source):
 		_killer = hit.source
+	if hurt_at == Vector3.INF:
+		hurt_at = global_position
 	if health <= 0.0:
 		_die()
 		return true
@@ -267,6 +277,13 @@ func _look_around() -> void:
 		if d < best and sees(h):
 			best = d
 			seen = h
+	var smelled := false
+	if seen == null and not is_predator() and wind != Vector2.ZERO:
+		var me := Vector2(global_position.x, global_position.z)
+		for h in _hunters():
+			if h is Player and Hunting.smells(me, Vector2(h.global_position.x, h.global_position.z), wind):
+				seen = h
+				smelled = true
 	match state:
 		State.GRAZE, State.ALERT:
 			if seen == null:
@@ -275,7 +292,8 @@ func _look_around() -> void:
 					state = State.GRAZE
 				return
 			# close up, or a hunter that keeps coming, sends it running
-			_noticed += THINK * (2.0 if best < float(def.sight) * 0.35 else 1.0)
+			# a scent alone takes longer to believe than a sight
+			_noticed += THINK * (0.6 if smelled else (2.0 if best < float(def.sight) * 0.35 else 1.0))
 			threat = seen
 			if state == State.GRAZE:
 				state = State.ALERT
@@ -290,6 +308,7 @@ func _look_around() -> void:
 			if seen and best < float(def.chase):
 				threat = seen
 				state = State.CHASE
+				attacked = true
 		State.CHASE:
 			if threat == null or not is_instance_valid(threat) or not threat.call(&"is_alive") \
 					or global_position.distance_to(threat.global_position) > float(def.chase) * 1.6:

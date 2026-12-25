@@ -9,11 +9,17 @@ extends Node
 ## unless militia stand as near.
 const HOMES := 15.0
 const FOES_NEAR := 180.0
+## A wounded animal that ran this far before it fell was followed.
+const FOLLOWED := 35.0
+## In-game hours an animal the player shot may lie before it is a waste.
+const LEFT_HOURS := 12.0
 
 var rojan: Rojan
 var rep := Reputation.new()
 var debrief: RojanDebrief
 var _frightened := {}         ## place id -> the day its people last had cause to complain
+var _lying := {}              ## animals the player shot and has not taken -> the hour they fell
+var _look_t := 0.0
 var _fed := 0                 ## the day the lodge last thanked the player
 
 
@@ -31,6 +37,9 @@ func _ready() -> void:
 		if _fed != _day():
 			_fed = _day()
 			deed("lodge"))
+	for a in rojan.wildlife.animals:
+		a.died.connect(_fell)
+		a.taken.connect(func(an: RojanAnimal, _by: Node3D) -> void: _found(an))
 	rojan.player.firearm.fired.connect(func(_t: Node3D, _d: float) -> void: _shot())
 
 
@@ -83,6 +92,42 @@ func show_debrief(title: String) -> void:
 			rojan.free_mouse(false)
 		if rojan.saver:
 			rojan.saver.save())
+
+
+# --- the hunt (Hunting's rules) ----------------------------------------------
+
+## An animal is down: what the player should not have shot costs them.
+func _fell(a: RojanAnimal) -> void:
+	if a.killer != rojan.player:
+		return
+	var season := str(rojan.land_now.get("name", "spring"))
+	var bad := Hunting.wrong(a.species, season, a.attacked)
+	if bad != "":
+		deed(bad)
+		rojan.hud.toast(Hunting.why_not(a.species, season), 3.0)
+	if a.species != "wolf":
+		_lying[a] = RojanTracks.now_hours()
+
+
+## Taken: a wounded one that ran off and was followed is worth a word.
+func _found(a: RojanAnimal) -> void:
+	if _lying.has(a) and a.hurt_at != Vector3.INF and a.hurt_at.distance_to(a.global_position) > FOLLOWED:
+		deed("found")
+	_lying.erase(a)
+
+
+func _process(delta: float) -> void:
+	_look_t -= delta
+	if _look_t > 0.0:
+		return
+	_look_t = 2.0
+	var now := RojanTracks.now_hours()
+	for a: Variant in _lying.keys():
+		if not is_instance_valid(a) or now - float(_lying[a]) > LEFT_HOURS:
+			_lying.erase(a)
+			if is_instance_valid(a):
+				deed("left")
+				rojan.hud.toast("An animal you shot was left to lie", 3.0)
 
 
 ## A shot among people's homes, with nobody there to shoot at.

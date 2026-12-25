@@ -13,7 +13,7 @@ Everything below is at most TESTED. Android and Windows devices: NOT RUN.
 | Rojan village and forest | Old Village, eight hamlets, forests, weather, day and night | | |
 | One modelled, animated Commander | People made by our own tools, dressed as a fighter | Stand-in: the same body | The modelled Commander and his levels of detail need an artist |
 | Chapter 2, opening to closing | "The Road to the Village": elder, commander, outpost | The debrief (part 1); opening, the prisoners' choice, closing (part 2) | |
-| Tracking and hunting, two animals | Deer and hares, blood trail, lodge | | Signs, tracking view, wind, hunting rules (part 3) |
+| Tracking and hunting, two animals | Deer and hares, blood trail, lodge | Signs, tracking view, wind, hunting rules (part 3) | Goat, boar and the other animals, binoculars, photographs |
 | Reputation, all five values | | `Reputation`, the debrief, the Commander page (part 1) | |
 | Recruiting | | | Volunteers and a squad (part 4) |
 | Camp-tier base and diwan | Camps as scenery | | Your own camp with a diwan (part 4) |
@@ -65,3 +65,27 @@ beyond the opinion shown; recruiting (part 4) is what will use them.
 The concept calls the enemy the Iron Toll and the elder Mam Salih. The game's
 own invented name, the Varn Militia, and "Village elder" are kept until the
 owner says otherwise, because people's names wait for a reviewer.
+
+## Part 3: tracking, wind and the hunt
+
+- **Signs.** Each herd, pack and hare has a way it came: prints, droppings,
+  broken twigs, older the further back, 80 to 250 m long. Animals near you
+  leave fresh prints as they walk. All of it is made in code
+  (`track_shapes.gd`), as a placeholder for better art.
+- **Noticing.** You notice a sign from 6.5 m walking, 10 m crouched, and not at
+  all running.
+- **The tracking view.** Hold Q (or pad down), or tap Track on a phone. A small
+  ring stands over each sign you have noticed, the nearest one is read out
+  (animal, size, age, which way), and an arrow shows the wind. No line joins
+  one sign to the next. A short press of Q is still Blink. The key can be
+  changed under Settings > Keys.
+- **Wind.** It turns slowly through the day and blows harder in bad weather.
+  Deer and hares now smell you when you stand upwind, up to 45 m in light wind
+  and 130 m in a storm, even when they cannot see you.
+- **Rules.** Does are left alone in spring. Wolves are left alone unless they
+  attack. An animal you shot must be taken within half an in-game day.
+  Breaking one costs Honor and People's trust; following a wounded animal until
+  you find it earns Honor. Stags and hares may be hunted all year.
+- Alone only. In co-op there are no signs, no wind and no hunting rules.
+- The two animals are the deer and the hare the game already has. The concept's
+  wild goat and wild boar need models.

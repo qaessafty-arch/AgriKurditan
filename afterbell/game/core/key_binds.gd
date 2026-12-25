@@ -16,7 +16,7 @@ const NAMES := {
 	&"sprint": "Sprint, hold breath", &"jump": "Jump", &"crouch": "Crouch, lie down", &"dodge": "Dodge",
 	&"interact": "Talk, use, get in", &"shoot": "Shoot", &"reload": "Reload", &"swap_gun": "Next gun",
 	&"power2": "Grenade (story: second power)", &"lock_on": "Scope (story: lock on)", &"attack": "Strike",
-	&"guard": "Guard", &"whistle": "Call the ride", &"map": "Map", &"view": "First person and back", &"blink": "Blink", &"power": "First power",
+	&"guard": "Guard", &"whistle": "Call the ride", &"map": "Map", &"view": "First person and back", &"track": "Read tracks (hold)", &"blink": "Blink", &"power": "First power",
 	&"ultimate": "Toll (story)", &"titan": "Titan (story)", &"use_item": "Quick item (story)",
 }
 ## On a gamepad these are the sticks and triggers, which stay.

@@ -98,6 +98,7 @@ var grenades: RojanGrenades
 var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
 var commander: RojanCommander    ## alone only: what people think of the player
+var tracks: RojanTracks      ## alone only: signs on the ground, and the wind
 var film: RojanFilm          ## alone only: a chapter's opening and closing
 var saver: RojanSave
 var _objective_t := 0.0
@@ -313,6 +314,10 @@ func _ready() -> void:
 		if not Net.active():
 			commander = RojanCommander.new().setup(self)
 			add_child(commander)
+			tracks = RojanTracks.new().setup(self)
+			add_child(tracks)
+			minimap.get_parent().add_child(TrackCard.new().setup(tracks))
+			hud.show_track_button().pressed.connect(tracks.toggle)
 			film = RojanFilm.new().setup(self)
 			add_child(film)
 	if saver:
