@@ -84,7 +84,11 @@ func _process(_delta: float) -> void:
 	var wide := minf(WIDE, sr.size.x * (0.6 if up else 0.32))
 	_lines.custom_minimum_size.x = wide - 28.0
 	_panel.size = Vector2(wide, 0.0)
-	_panel.position = Vector2(sr.position.x + 20.0, sr.position.y + 300.0) if up else Vector2(sr.get_center().x - _panel.size.x * 0.5, sr.position.y + 136.0)
+	var under := sr.position.y + 300.0
+	var people := get_parent().get_node_or_null("SquadList") as Control
+	if up and people and people.visible:
+		under = maxf(under, people.position.y + people.size.y + 8.0)
+	_panel.position = Vector2(sr.position.x + 20.0, under) if up else Vector2(sr.get_center().x - _panel.size.x * 0.5, sr.position.y + 136.0)
 
 
 ## Up on the arrow is ahead of the view.
