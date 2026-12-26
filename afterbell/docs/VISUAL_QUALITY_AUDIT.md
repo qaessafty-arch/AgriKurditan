@@ -17,7 +17,7 @@ They show the look, never the speed.
 | Engine | Godot 4.7, Jolt |
 | Renderer | Phones: Mobile. Windows: Forward+, with a "standard" switch back |
 | Code | commit 1517ead (0.15.0 with the Zagros slice, truck, hare, encrypted servers) |
-| Automated tests | 933 run, 0 failed |
+| Automated tests | 933 run, 0 failed, on this branch before the Zagros slice was merged into it; the first full run after that was on 2026-12-26 with this overhaul: 1,005 run, 1 failed (a test that remembered another test's server; the test is corrected) |
 | Two-process co-op checks, clan and world servers, scripted playthrough | 0 failures |
 | Import | 0 errors |
 | Draws and triangles | Phone medium 108 to 221 draws, 291,000 to 424,000 triangles in six views (2026-12-23, `PERFORMANCE_REPORT.md`; limit 300 and 500,000). Windows high up to 709 draws and 1.7 M (limit 1,500 and 3 M) |
