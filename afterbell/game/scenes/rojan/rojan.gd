@@ -339,6 +339,7 @@ func _ready() -> void:
 			hud.show_track_button().pressed.connect(tracks.toggle)
 			film = RojanFilm.new().setup(self)
 			add_child(film)
+	Events.settings_changed.connect(func() -> void: _applied_h = -1.0)     # the air may have been changed
 	atlas = RojanAtlas.new().setup(self)
 	add_child(atlas)
 	minimap.get_parent().add_child(WayMarker.new().setup(self))
@@ -544,7 +545,7 @@ func _apply_time() -> void:
 	if ambience:
 		ambience.rainy = WorldSky.is_rainy(w)
 		ambience.hour = h
-	var l := RojanLight.at(h, w)
+	var l := RojanLight.at(h, w, Settings.get_value("graphics/clear_air"))
 	RojanSurfaces.set_night(l.dark)
 	RojanFire.set_air(l.dark, l.haze, WorldSky.is_rainy(w))
 	RojanRooms.set_day(get_tree(), l.day)

@@ -38,7 +38,7 @@ const MUTED := Color("aab6c8")
 const HEADING := Color("8fa0b8")
 ## HUD round buttons: one flat dark body for every button and a single
 ## filled colour for the one primary action. No per-button colours.
-const BUTTON := Color("101215")
+const BUTTON := Color("0c1119")
 const PRIMARY := ACCENT_DEEP
 
 const FONT_BODY := 22

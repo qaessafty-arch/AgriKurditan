@@ -35,6 +35,16 @@ func test_discovering_going_and_coming_back() -> void:
 	await physics_frames(60)
 	assert_true(a.seen.has_found("market_town"), "found by going there")
 	assert_true(a.seen.is_seen(c), "and the mist is off it")
+	# the sellers there tell of two more, heard of but not yet been to
+	var told := RojanHosts.untold(a, c)
+	assert_eq(told.size(), 2)
+	for id: String in told:
+		assert_true(str(a.marks.all[id].side) != "militia", "never a militia post")
+		a.seen.hear(id)
+		if RojanTerrain.PLACES.has(id):
+			assert_true(a.refusal(id) != "", "hearing of %s is not having been there" % id)
+	assert_false(RojanHosts.untold(a, c).any(func(id: String) -> bool: return id in told), "not told twice")
+	assert_true(rj.settlements.find_child("TownTalk", true, false) != null)
 	# one goal for the maps, the compass and the world
 	rj.minimap.own = Vector2(RojanTerrain.PLACES.valley_checkpoint.at) + Vector2(0, 40)
 	await physics_frames(40)

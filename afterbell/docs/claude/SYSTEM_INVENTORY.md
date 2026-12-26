@@ -120,8 +120,11 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Medium on a phone | WORKING (TESTED 2026-12-22, no phone used) | `Settings.phone_value`, `RojanLite.quarter`; counts in `docs/PERFORMANCE_REPORT.md` |
 | Own land: building, farming, animals | WORKING (TESTED 2026-12-26, not played by a person) | `world/rojan/homestead/`, `ui/menus/homestead_panel.gd`; `test_homestead_rules.gd`, `test_zz_rojan_homestead.gd`. Also in co-op (F74): `homestead_net.gd`, `race_party.gd`; `test_zz_rojan_together.gd`, `rojan_net_smoke` |
 | Horse race | WORKING (TESTED 2026-12-26, not played by a person) | `world/rojan/race/`; `test_race_rules.gd`, `test_zz_rojan_race.gd`. Also in co-op (F74): `homestead_net.gd`, `race_party.gd`; `test_zz_rojan_together.gd`, `rojan_net_smoke` |
-| Compass strip; map with height lines, grid, legend, layers | WORKING (TESTED 2026-12-26, not played by a person) | `ui/hud/compass_strip.gd`, `ui/menus/rojan_map*.gd`; `test_zz_rojan_map.gd` |
+| Compass strip; first whole map (since rewritten, below) | WORKING (TESTED 2026-12-26, not played by a person) | `ui/hud/compass_strip.gd`, `ui/menus/rojan_map*.gd`; `test_zz_rojan_map.gd` |
 | Friends' marks on the map | WORKING (TESTED 2026-12-26, two processes) | `world/rojan/rojan_marks.gd`; `test_zz_rojan_together.gd`, `rojan_net_smoke` |
+| Map in relief, discovery, routes, travel | WORKING (TESTED 2026-12-26, not played by a person) | `world/rojan/map/`, `ui/menus/map/`, `ui/menus/rojan_map*.gd`, `ui/hud/way_marker.gd`; `test_rojan_atlas.gd`, `test_zz_rojan_travel.gd`, `test_zz_rojan_map.gd` |
+| Lake, rowing boats, fishing, market town | WORKING (TESTED 2026-12-26, not played by a person) | `world/rojan/rojan_lake.gd`, `rojan_shore.gd`, `rojan_town.gd`, `rojan_fishing.gd`, `rides/row_boat.gd`; `test_rojan_lake.gd`, `test_zz_rojan_plain.gd` |
+| Clan territories, voice radio | MISSING (decision F80) | - |
 | Fires, wells, camps, tall stones | WORKING (TESTED 2026-12-26, not played by a person) | `world/rojan/rojan_fire.gd`, `rojan_landmarks.gd`; `test_zz_rojan_landmarks.gd` |
 | Rojan save and load | WORKING (TESTED 2026-12-22, not played by a person) | `world/rojan/rojan_save.gd`, own file `user://rojan_save.json`, alone only; `test_zz_rojan_mission.gd` |
 | Historical discovery (manuscripts, oral histories) | MISSING | `MASTER_GAME_DESIGN.md` §2 |

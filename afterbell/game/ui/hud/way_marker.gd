@@ -43,6 +43,8 @@ func _draw() -> void:
 	var at: Vector2 = cam.unproject_position(spot) if off == null else off
 	var quiet := clampf(at.distance_to(view.get_center()) / 90.0, 0.25, 1.0) * (0.95 if off == null else 0.6)
 	draw_set_transform(at, 0.0, Vector2.ONE)
+	if rojan.hud.toast_label.modulate.a > 0.05 and rojan.hud.toast_label.get_global_rect().grow(20.0).has_point(at):
+		quiet = 0.0      # a message is being read there
 	modulate.a = quiet
 	if rojan.minimap.own != Vector2.INF:
 		RojanMap.flag(self, Vector2.ZERO, 8.0)

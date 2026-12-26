@@ -293,7 +293,7 @@ func _follow() -> void:
 	map.facing = rojan.minimap.player_facing
 	_title.text = MapSpace.part_of(map.me)
 	var n := RojanTerrain.PLACES.keys().filter(func(id: String) -> bool: return rojan.atlas.seen.has_found(id)).size()
-	_under.text = "Explored %d%%, places %d of %d" % [roundi(rojan.atlas.seen.share() * 100.0), n, RojanTerrain.PLACES.size()]
+	_under.text = "Explored %s, places %d of %d" % ["%d%%" % roundi(rojan.atlas.seen.share() * 100.0), n, RojanTerrain.PLACES.size()]
 	map.queue_redraw()
 
 

@@ -83,6 +83,11 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F73 | Flames are drawn by our own shader and their sound is synthesised; tall stones are bare weathered rock without carving or name, so nothing is claimed about real monuments | Owner: "build all the remaining parts". No licensed asset was needed |
 | F74 | In co-op the land and the race are the host's (F71 and F72 said alone only). Friends work through the host's rules; goods and prizes go into one store; only the host takes buildings down or rests the night. The shared land has its own file, first copied from the host's own, which is never written to | Same request. Keeps the co-op rule that a session never touches a lone player's save |
 | F75 | A friend cutting wood is believed for the place, the pace and once a day a spot, not for which tree: trees stand differently at other graphics settings | The most a cheat gains is wood at the speed of honest work, in a store friends share |
+| F76 | The thick mauve air (F66) stays; a setting "Clear air at midday" (off) burns it off from 8 to 17 o'clock on a clear day | The owner approved the air earlier and now asks for more realism with a clear-air picture; both can be seen before one is chosen |
+| F77 | A lake with boats and fishing and a market town fill the empty south. Names and shapes are made up; Dokan and Rawanduz are inspiration only | Owner's map brief, and docs/PRODUCTION_RULES.md |
+| F78 | The map's data (marks, mist, routes) is apart from its screen and is read by the map, corner map, compass and world sign. The picture is baked from the game's own ground and a test holds its heights to it | Owner's map brief: one shared waypoint, separated services, an authored picture |
+| F79 | Travel only alone, to places one has been, on foot and out of danger; time passes | It must not break co-op or be a way out of a fight |
+| F80 | Clan territories and voice radio are not built and are shown nowhere as if they were | A territory needs a server that is always on (owner's decision); radio: "not yet" |
 
 ## Questions for the owner
 

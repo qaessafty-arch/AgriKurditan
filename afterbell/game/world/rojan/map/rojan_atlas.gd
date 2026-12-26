@@ -21,7 +21,7 @@ const ABOUT := {
 	"militia_outpost": "The Varn Militia's eyes on the pass road.", "sniper_ridge": "A bare ridge with a long view.",
 	"militia_stronghold": "The heart of the Varn Militia's ground.", "high_pass": "The way through the snow.",
 	"hunting_lodge": "Hand in what you have hunted.", "hill_citadel": "Old walls on the hill above the village.",
-	"market_town": "Forty roofs round a covered market, where every village's goods come.", "lake_landing": "Nets, boats, and fish at dawn and dusk.",
+	"market_town": "Nearly forty roofs round a covered market, where every village's goods come.", "lake_landing": "Nets, boats, and fish at dawn and dusk.",
 }
 const WOODS := [["wood_north", Vector2(-1100, -1450), "Northern Oakwood"], ["wood_middle", Vector2(-300, -650), "Middle Forest"], ["wood_west", Vector2(-1700, 350), "Western Oakwood"],
 	["wood_east", Vector2(1330, 720), "Lodge Forest"], ["wood_south", Vector2(-1000, 1750), "Southern Oakwood"]]
@@ -167,9 +167,10 @@ func _physics_process(delta: float) -> void:
 	seen.reveal(p, HIGH_SIGHT if high else SIGHT)
 	for id: String in marks.all:
 		var m: Dictionary = marks.all[id]
-		if m.secret and not seen.has_found(id) and p.distance_to(m.at) < float(m.get("radius", 0.0)) + MapExplored.FOUND_AT:
+		if m.secret and not seen.has_been(id) and p.distance_to(m.at) < float(m.get("radius", 0.0)) + MapExplored.FOUND_AT:
 			seen.find(id)
 	_find_way(p)
+	rojan.minimap.way = way
 
 
 func _find_way(p: Vector2) -> void:
@@ -192,7 +193,7 @@ func refusal(id: String) -> String:
 	var m: Dictionary = marks.all.get(id, {})
 	if m.is_empty() or not RojanTerrain.PLACES.has(id):
 		return "There is no road there"
-	if not seen.has_found(id):
+	if not seen.has_been(id):      # to have heard of it is not enough
 		return "You have not been there yet"
 	if Net.active():
 		return "Not with others: they would be left behind"

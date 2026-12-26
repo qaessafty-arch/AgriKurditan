@@ -41,6 +41,7 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	Settings.set_value("graphics/quality", str(args.get("quality", "medium")), false)
+	Settings.set_value("graphics/clear_air", args.has("clear"), false)
 	var out := str(args.get("out", "/tmp"))
 	var only: PackedStringArray = str(args.get("only", ",".join(VIEWS))).split(",")
 	# the benchmark is seen as a new player sees it: on the first day of spring
@@ -154,8 +155,10 @@ func _view(rj: Rojan, v: String) -> void:
 				if worst < low:
 					low = worst
 					best = way
-			var eye := c + best * (r * 1.25 + 14.0)
-			a.merge({"cam": "%f,%f,%f" % [eye.x, maxf(5.0, r * 0.24), eye.y], "look": "%f,%f,2" % [c.x, c.y], "hour": "10"}, true)
+			var eye := c + best * (r * 0.8 + 9.0)
+			if v == "card_long_lake" or v == "card_peak_north":
+				eye = c + best * r * 1.6
+			a.merge({"cam": "%f,%f,%f" % [eye.x, maxf(4.0, r * 0.22), eye.y], "look": "%f,%f,2" % [c.x, c.y], "hour": "10"}, true)
 		_ when PLAIN.has(v):
 			a.merge(PLAIN[v], true)
 		_:

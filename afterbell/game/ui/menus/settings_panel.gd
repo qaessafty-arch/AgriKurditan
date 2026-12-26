@@ -39,6 +39,7 @@ const ROWS := [
 	["graphics/mode", "Graphics mode (after a restart)", "choice", ["advanced", "standard"]],
 	["graphics/resolution_scale", "Render scale", "slider"],
 	["graphics/fps_cap", "Frame rate", "choice", [30, 60, 120]],
+	["graphics/clear_air", "Clear air at midday (Rojan)", "toggle"],
 	["graphics/chapter_styles", "Bold chapter styles (story)", "toggle"],
 	["Sound"],
 	["audio/master", "Master volume", "slider"],
@@ -47,6 +48,7 @@ const ROWS := [
 	["Accessibility"],
 	["ui/text_scale", "Text size", "slider"],
 	["ui/compass", "Compass (Rojan)", "toggle"],
+	["ui/way_marker", "The goal's sign in the world", "toggle"],
 	["ui/high_contrast", "High-contrast panels", "toggle"],
 	["ui/reduced_motion", "Reduced motion", "toggle"],
 ]

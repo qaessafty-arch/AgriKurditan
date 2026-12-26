@@ -48,6 +48,9 @@ func _ready() -> void:
 	add_child(chat)
 	if stall:
 		stall.interacted.connect(func(_p: Node) -> void: _market(stall))
+	var town := rojan.settlements.find_child("TownTalk", true, false) as Interactable
+	if town:
+		town.interacted.connect(func(_p: Node) -> void: _town(town))
 
 
 func with(id: String) -> int:
@@ -116,6 +119,33 @@ func _market(stall: Interactable) -> void:
 	if m == null or m.talking or rojan.is_down() or not (stall.get_parent() as Node3D).visible:
 		return
 	await m.say(HostsRojan.market())
+
+
+## The sellers of the town come from everywhere, and tell of what lies there:
+## the two nearest places the player has not found are on their map after it.
+func _town(stall: Interactable) -> void:
+	var m := rojan.mission
+	if m == null or m.talking or rojan.is_down() or not (stall.get_parent() as Node3D).visible:
+		return
+	if not (await m.say(HostsRojan.town())).has("ask"):
+		return
+	var at := Vector2(rojan.player.global_position.x, rojan.player.global_position.z)
+	var told := untold(rojan.atlas, at)
+	if told.is_empty():
+		await m.say(HostsRojan.town_nothing())
+		return
+	for id: String in told:
+		rojan.atlas.seen.hear(id)
+	rojan.hud.toast("Marked on your map: %s" % ", ".join(told.map(func(id: String) -> String: return Lang.words(rojan.atlas.marks.all[id].name))), 4.0)
+
+
+## The two nearest villages and places not found yet; never a militia post,
+## which only the mission's people tell of.
+static func untold(atlas: RojanAtlas, at: Vector2) -> Array:
+	var left := atlas.marks.all.values().filter(func(x: Dictionary) -> bool:
+		return bool(x.secret) and MapMarks.layer_of(x) in ["places", "nature"] and str(x.side) != "militia" and str(x.name) != "" and not atlas.seen.has_found(x.id))
+	left.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return at.distance_to(a.at) < at.distance_to(b.at))
+	return left.slice(0, 2).map(func(x: Dictionary) -> String: return x.id)
 
 
 ## Sleeps until morning: whole again, and the night is gone.

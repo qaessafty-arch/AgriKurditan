@@ -6,6 +6,7 @@ extends RefCounted
 
 signal found(id: String)
 
+const HEARD := "?"           ## before the id of a place only heard of, in the save
 const N := 64
 const CELL := RojanTerrain.SIZE / N
 const FOUND_AT := 60.0          ## metres past a place's edge
@@ -46,15 +47,26 @@ func is_seen(p: Vector2) -> bool:
 
 ## A place found; true the first time.
 func find(id: String) -> bool:
-	if places.has(id) or places.size() >= IDS:
+	if has_been(id) or places.size() >= IDS:
 		return false
 	places[id] = true
 	found.emit(id)
 	return true
 
 
+## On the map, whether by going there or by hearing of it.
 func has_found(id: String) -> bool:
 	return places.has(id)
+
+
+func has_been(id: String) -> bool:
+	return bool(places.get(id, false))
+
+
+## Told of a place: it is on the map, and still to be gone to.
+func hear(id: String) -> void:
+	if not places.has(id) and places.size() < IDS:
+		places[id] = false
 
 
 func share() -> float:
@@ -82,7 +94,7 @@ func to_dict() -> Dictionary:
 	for i in _seen.size():
 		if _seen[i]:
 			bits[i >> 3] |= 1 << (i & 7)
-	return {"seen": bits.hex_encode(), "places": places.keys()}
+	return {"seen": bits.hex_encode(), "places": places.keys().map(func(id: String) -> String: return id if places[id] else HEARD + id)}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -91,7 +103,7 @@ func from_dict(d: Dictionary) -> void:
 	_count = 0
 	_stale = true
 	for id: String in d.get("places", []):
-		places[id] = true
+		places[id.trim_prefix(HEARD)] = not id.begins_with(HEARD)
 	var bits := str(d.get("seen", "")).hex_decode()
 	for i in _seen.size() if bits.size() == N * N / 8 else 0:
 		_seen[i] = (bits[i >> 3] >> (i & 7)) & 1

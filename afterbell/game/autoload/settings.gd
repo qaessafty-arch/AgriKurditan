@@ -46,6 +46,7 @@ const SCHEMA := {
 	"graphics/resolution_scale": [0.8, 0.5, 1.0],
 	"graphics/fps_cap": [60, [30, 60, 120]],
 	"graphics/chapter_styles": [false],
+	"graphics/clear_air": [false],  # Rojan: the thick valley air burns off at midday
 	"ui/reduced_motion": [false],
 	"ui/high_contrast": [false],
 	"gameplay/camera_shake": [1.0, 0.0, 1.0],

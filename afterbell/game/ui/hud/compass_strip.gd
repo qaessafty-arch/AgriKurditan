@@ -86,8 +86,9 @@ func _draw() -> void:
 	var h := heading()
 	var half := size.x * 0.5
 	var line := 24.0
-	draw_line(Vector2(0, line), Vector2(size.x, line), Color(UITheme.INK, 0.55), 4.0)
-	draw_line(Vector2(0, line), Vector2(size.x, line), Color(UITheme.TEXT, 0.6), 1.5)
+	draw_style_box(UITheme.plate(0.5), Rect2(-10, 0, size.x + 20, line + 4.0))
+	draw_colored_polygon(PackedVector2Array([Vector2(half - 5, -1), Vector2(half + 5, -1), Vector2(half, 6)]), UITheme.ACCENT)
+	draw_line(Vector2(0, line), Vector2(size.x, line), Color(UITheme.TEXT, 0.3), 1.0)
 	for deg in range(0, 360, 15):
 		var x := along(deg, h)
 		if absf(x) > 1.0:
@@ -121,7 +122,7 @@ func _draw() -> void:
 			nearest = off
 			told = ("%s  " % s[2] if s[2] != "" else "") + Rojan.distance_text(d)
 	if told != "":
-		_words(told, Vector2(half, line + 22.0), 15, UITheme.TEXT)
+		_words(told, Vector2(half, line + 24.0), 15, UITheme.TEXT)
 
 
 ## [kind, where, name]: only what the maps show as well.

@@ -95,11 +95,14 @@ func test_mist_lifts_and_is_kept() -> void:
 	assert_true(a.is_seen(Vector2(300, 700)) and not a.is_seen(Vector2(-900, 700)))
 	a.reveal(Vector2(-RojanTerrain.HALF, RojanTerrain.HALF), 200.0)      # a corner breaks nothing
 	assert_true(a.find("lake") and not a.find("lake"), "found once")
+	a.hear("ridge")
+	a.hear("lake")
+	assert_true(a.has_found("ridge") and not a.has_been("ridge") and a.has_been("lake"), "to hear of a place is not to have been there")
 	var d: Variant = MapExplored.parse(JSON.parse_string(JSON.stringify(a.to_dict())))
 	var b := MapExplored.new()
 	b.from_dict(d)
 	assert_near(b.share(), a.share(), 0.00001, "as much is seen after loading")
-	assert_true(b.is_seen(Vector2(300, 700)) and b.has_found("lake") and not b.is_seen(Vector2(900, -900)))
+	assert_true(b.is_seen(Vector2(300, 700)) and b.has_been("lake") and b.has_found("ridge") and not b.has_been("ridge") and not b.is_seen(Vector2(900, -900)))
 	assert_eq(b.to_dict(), a.to_dict())
 
 
