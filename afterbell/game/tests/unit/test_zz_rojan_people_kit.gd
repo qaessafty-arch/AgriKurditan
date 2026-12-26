@@ -202,3 +202,22 @@ func test_a_boot_stands_on_heel_and_toe() -> void:
 				heel = minf(heel, v.z)
 				toe = maxf(toe, v.z)
 		assert_true(toe - heel > 0.24, "%s: %.2f m on the ground" % [part, toe - heel])
+
+
+## The crouching clips open the hands: they were seen flat beside the gun.
+func test_hands_stay_closed_on_the_gun_in_every_pose() -> void:
+	var m := _model("peshmerga", 0)
+	var held := RifleHold.closed_hand(m, "l")
+	assert_eq(held.size(), 15, "three joints a finger")
+	var h := RifleHold.new()
+	h.learn(m)
+	m.anim_player.play(&"Crouch_Idle")
+	m.anim_player.seek(0.3, true)
+	var open := 0.0
+	for i: int in held:
+		open = maxf(open, m.skeleton.get_bone_pose_rotation(i).angle_to(held[i]))
+	assert_true(open > 0.3, "the clip opens the hand (%.2f)" % open)
+	h._close(m.skeleton, "l")
+	for i: int in held:
+		assert_near(m.skeleton.get_bone_pose_rotation(i).angle_to(held[i]), 0.0, 0.01, "closed")
+	h.free()

@@ -18,3 +18,4 @@ real or regional pattern; they wait for a reviewer (docs/CULTURE_REVIEW.md).
 Grey, black and chestnut coats (T_Horse_Grey, T_Horse_Black, T_Horse_Chestnut
 and their hair): recoloured from our own bay texture by
 tools/assets/build_horse_coats.py.
+2026-12-26: the coat's roughness in T_Horse_ORM.webp raised (0.36 + 0.70 x, metal left alone), short hair not varnish.

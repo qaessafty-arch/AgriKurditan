@@ -48,6 +48,7 @@ var _fore := Vector3.ZERO
 var _bolt := Vector3.ZERO
 var _feed := Vector3.ZERO          ## where a magazine or a round goes in
 var _right_feeds := false          ## the trigger hand loads, not the other
+var _closed := {"l": {}, "r": {}}  ## see closed_hand
 var _hip := 0.0                    ## 0 at the shoulder, 1 at the hip
 var _cant := 0.0                   ## 0 upright, 1 tilted to the side sight
 var _run := 0.0                    ## 0 walking, 1 at a sprint: the gun is carried up
@@ -125,6 +126,30 @@ func learn(model: CharacterModel) -> void:
 		var a1 := sk.get_bone_global_rest(_b["lowerarm_" + s]).origin
 		var a2 := sk.get_bone_global_rest(_b["hand_" + s]).origin
 		_reach[s] = [a0.distance_to(a1), a1.distance_to(a2)]
+		_closed[s] = closed_hand(model, s)
+
+
+## The fingers of hand `s` as the standing clip closes them: {bone: turn}.
+## Other clips, the crouch and the prone one, open the hand.
+static func closed_hand(model: CharacterModel, s: String) -> Dictionary:
+	var out := {}
+	if model.anim_player == null or not model.anim_player.has_animation(&"Idle"):
+		return out
+	var clip := model.anim_player.get_animation(&"Idle")
+	for t in clip.get_track_count():
+		var bone := String(clip.track_get_path(t).get_concatenated_subnames())
+		if clip.track_get_type(t) != Animation.TYPE_ROTATION_3D or not bone.ends_with("_" + s):
+			continue
+		for finger: String in ["thumb_", "index_", "middle_", "ring_", "pinky_"]:
+			if bone.begins_with(finger) and model.skeleton.find_bone(bone) >= 0:
+				out[model.skeleton.find_bone(bone)] = clip.rotation_track_interpolate(t, 0.0)
+	return out
+
+
+func _close(sk: Skeleton3D, s: String) -> void:
+	var hand_: Dictionary = _closed[s]
+	for i: int in hand_:
+		sk.set_bone_pose_rotation(i, hand_[i])
 
 
 func fire() -> void:
@@ -271,6 +296,8 @@ func _process_modification_with_delta(delta: float) -> void:
 		if free > 0.99:
 			side = -Vector3.RIGHT
 	_arm(sk, "r", r_at - r_fingers * 0.085, r_fingers, side, r_pole)
+	if _toss >= 1.0:
+		_close(sk, "r")
 	_show_held(sk)
 	var l_at := rifle * (_fore + Vector3(0.0, 0.0, 0.03))
 	if reloading > 0.0 and not short and not _right_feeds:
@@ -287,6 +314,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		palm = side
 	if style != "one_hand" or reloading > 0.0:      # else it has the reins, as the clip has it
 		_arm(sk, "l", l_at - l_fingers * 0.085, l_fingers, palm, Vector3(0.5, -1.0, 0.1).lerp(Vector3(0.75, -0.65, 0.0), lying))
+		_close(sk, "l")
 	var hung := chest.affine_inverse() * Transform3D(rifle.basis, mid - rifle.basis * _centre)
 	_rifle.transform = _carry.interpolate_with(hung, influence)
 

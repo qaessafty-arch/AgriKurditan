@@ -116,8 +116,9 @@ func _build() -> void:
 	add_child(model)
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	var hide := RideMount.solid_material(DIR, "Horse")
+	hide.metallic_specular = 0.16   # short hair, not varnish
 	if coat == "":
-		hide.albedo_color = Color(0.74, 0.69, 0.67)   # a darker bay
+		hide.albedo_color = Color(0.60, 0.64, 0.66)   # a darker, browner bay
 	else:
 		hide.albedo_texture = load("%s/T_Horse_%s.webp" % [DIR, coat])
 	var hair := StandardMaterial3D.new()
