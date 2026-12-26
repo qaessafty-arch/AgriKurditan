@@ -206,7 +206,7 @@ func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float, 
 	hs.set_meta("kind", kind)
 	add_child(hs)
 	buildings.append(hs)
-	clear.append([p, maxf(w, d) * 0.75 + 1.5])
+	clear.append([p, maxf(w, d) * 0.75 + 1.5, Vector2(w, d) * 0.5, face])   # and its outline, for the grass
 	if plan == "yard":
 		# the yard reaches out in front of the door
 		clear.append([p + Vector2(sin(face), cos(face)) * (d * 0.5 + 2.5), 5.0])

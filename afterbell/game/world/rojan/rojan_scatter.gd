@@ -34,6 +34,7 @@ const KINDS := {
 	"log": ["plants", ["dead_tree_trunk"], 2, Vector2(1.2, 1.9), 120.0, 150.0],
 }
 const SOLID_RADIUS := 90.0
+const STANDING := 1.9           ## how much taller a standing boulder is
 const GLADE := 0.35              ## logs lie where a glade leaves fewer trees than this
 ## kinds drawn only when their leaves are cut out by a real alpha map
 const LEAFY := ["herb", "shrub"]
@@ -278,10 +279,15 @@ func _build(c: Vector2i) -> void:
 			var a := mesh.get_aabb()
 			# sit the model on the ground: its lowest point, sunk a little
 			var sink := 0.18 * s * a.size.y if kind in ["boulder", "stone"] else 0.02
-			var origin := Vector3(px, h, pz) - basis.scaled(Vector3.ONE * s) * Vector3(a.get_center().x, a.position.y, a.get_center().z) - up * sink
+			if kind == "boulder":   # its downhill side goes into the slope too
+				sink += 0.4 * s * maxf(a.size.x, a.size.z) * sqrt(maxf(0.0, 1.0 - nrm.y * nrm.y)) / nrm.y
+			# one boulder in three stands on end, dark against the haze
+			var stand := STANDING if kind == "boulder" and posmod(hash(Vector2i(int(px), int(pz))), 3) == 0 else 1.0
+			var sized := basis * Basis.from_scale(Vector3(s, s * stand, s))
+			var origin := Vector3(px, h, pz) - sized * Vector3(a.get_center().x, a.position.y, a.get_center().z) - up * sink
 			if not per_mesh.has(mi):
 				per_mesh[mi] = []
-			(per_mesh[mi] as Array).append(Transform3D(basis.scaled(Vector3.ONE * s), origin - centre))
+			(per_mesh[mi] as Array).append(Transform3D(sized, origin - centre))
 			placed += 1
 			spots.append(Vector3(px, h, pz))
 			if kind in ["deadwood", "boulder", "stone", "log"]:
@@ -294,7 +300,7 @@ func _build(c: Vector2i) -> void:
 				var cs := CollisionShape3D.new()
 				var cyl := CylinderShape3D.new()
 				cyl.radius = maxf(a.size.x, a.size.z) * s * 0.42
-				cyl.height = a.size.y * s
+				cyl.height = a.size.y * s * stand
 				cs.shape = cyl
 				cs.position = Vector3(px, h + cyl.height * 0.35, pz) - centre
 				body.add_child(cs)

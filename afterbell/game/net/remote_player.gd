@@ -23,6 +23,7 @@ var animator: PlayerAnimator
 var label: Label3D
 var hold: RifleHold           ## Rojan: their rifle, in both hands
 var _aiming := 0.0
+var _rounds := Firearm.new("rifle")   ## their magazine as counted here from their shots: only the picture of a reload
 var _to := Vector3.ZERO
 var _yaw := 0.0
 var _speed := 0.0
@@ -186,11 +187,13 @@ func play(anim: StringName, speed: float) -> void:
 		var id := String(anim).trim_prefix(PlayerFirearm.SWAP_WORD)
 		if GunModels.MODELS.has(id):
 			hold.take(id)
+			_rounds = Firearm.new(id)
 		return
 	if hold and anim == PlayerFirearm.SHOT_WORD:
 		_aiming = 4.0
 		hold.up = 1.0
 		hold.fire()
+		_rounds.shot_seen()
 		var yaw := _yaw if ride.on() else rotation.y
 		var dir := Vector3(sin(yaw), 0.0, cos(yaw))
 		hold.aim_dir = dir
@@ -268,6 +271,7 @@ func _process(delta: float) -> void:
 		var going := _speed > 0.3 and (bool(l.back) or absf(float(l.turn)) > 0.25)
 		animator.backwards = going and bool(l.back)
 		animator.turned = wrapf(float(l.yaw) - rotation.y, -PI, PI) + float(l.turn) if going else 0.0
+		animator.set_health(health)
 		animator.update_locomotion(0.0 if prone else _speed, _grounded, _vy)
 	var flat := model.skeleton.get_node_or_null(^"PronePose") as PronePose if model and model.skeleton else null
 	if flat:
@@ -279,6 +283,10 @@ func _process(delta: float) -> void:
 		_aiming = maxf(0.0, _aiming - delta)
 		hold.held = health > 0.0 and animator.hands_free()
 		hold.raised = _aiming > 0.0 or prone
+		_rounds.step(delta)
+		if _aiming <= 0.0 and _rounds.ammo < _rounds.magazine():
+			_rounds.start_reload()
+		hold.reloading = _rounds.reload_share()
 		hold.turn = RifleHold.TURN
 		hold.aim_dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y))
 	_footfalls()

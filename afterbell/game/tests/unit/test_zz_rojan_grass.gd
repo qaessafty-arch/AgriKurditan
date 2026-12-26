@@ -74,7 +74,7 @@ func test_grass_keeps_off_roads_places_river_and_buildings() -> void:
 				bad += 1
 			else:
 				for k: Array in rj.settlements.clear:
-					if q.distance_to(k[0]) < float(k[1]) - 0.01:
+					if RojanGrass.on_ground_of(k, q):
 						bad += 1
 						break
 	assert_true(seen > 0, "some grass grew round the places")
@@ -165,3 +165,27 @@ func test_grass_thins_out_toward_a_place_not_at_a_line() -> void:
 	var some := t.turf_share(c + Vector2(22.0, 0.0))
 	assert_true(some > 0.2 and some < 0.95, "some of it nearer the edge (%.2f)" % some)
 	assert_eq(t.turf_share(c + Vector2(40.0, 0.0)), 1.0, "all of it outside")
+
+
+func test_grass_grows_up_to_a_house_and_not_into_it() -> void:
+	# a house 10 x 6 m, turned a quarter: its long side lies along z
+	var k := [Vector2(100, 100), 9.0, Vector2(5, 3), PI / 2.0]
+	assert_true(RojanGrass.on_ground_of(k, Vector2(100, 104.8)), "under the house")
+	assert_false(RojanGrass.on_ground_of(k, Vector2(104.0, 100)), "a metre from its long wall")
+	assert_false(RojanGrass.on_ground_of(k, Vector2(100, 106.0)), "a metre from its end")
+	assert_true(RojanGrass.on_ground_of([Vector2.ZERO, 3.0], Vector2(2.9, 0)), "a plain circle stays a circle")
+
+
+func test_the_old_village_street_is_green_to_the_walls() -> void:
+	await _load()
+	var g := rj.grass
+	var at: Vector2 = RojanTerrain.PLACES["old_village"].at
+	var near := 0
+	var ring := 0
+	g.build_all_now(rj.terrain.ground(at + Vector2(0, 40)))
+	for p: Vector3 in _clumps(g):
+		var q := Vector2(p.x, p.z)
+		for k: Array in rj.settlements.clear:
+			if k.size() > 2 and q.distance_to(k[0]) < float(k[1]):
+				ring += 1
+	assert_true(ring > 40, "grass grows in what was a bare ring round each house (%d)" % ring)

@@ -483,6 +483,7 @@ func _process(delta: float) -> void:
 static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://world/rojan/rojan_terrain.gdshader")
+	m.set_shader_parameter("turf_map", load("res://assets/rojan/textures/turf/turf.png"))
 	for layer: String in LAYERS:
 		var asset: String = LAYERS[layer]
 		m.set_shader_parameter(layer + "_alb", load(TEX % [asset, asset, "diff"]))
@@ -540,7 +541,8 @@ func _apply_time() -> void:
 	_env.adjustment_saturation = l.colour
 	_env.background_energy_multiplier = l.sky
 	_env.fog_light_color = l.haze
-	_env.fog_density = l.haze_density
+	_env.fog_density = l.haze_most
+	_env.fog_depth_end = l.haze_end
 	_env.fog_sky_affect = l.sky_cover
 	_env.fog_height = Weather.FOG_HEIGHT
 	_env.fog_height_density = Weather.height_fog(h, w)
@@ -590,12 +592,14 @@ func _make_sky() -> void:
 	# haze: far ridges take the sky's own colour (aerial perspective), so the
 	# ranges fade blue-grey as they do in the hills
 	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_aerial_perspective = 0.2
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 18.0
+	env.fog_depth_curve = 0.62
+	env.fog_aerial_perspective = 0.0
 	env.fog_sun_scatter = 0.08
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.0
-	env.adjustment_contrast = 1.06
+	env.adjustment_contrast = 1.14
 	_env = env
 	var we := WorldEnvironment.new()
 	we.environment = env

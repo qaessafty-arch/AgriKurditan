@@ -3,7 +3,41 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
-## Painted ground, grass and rocks (2026-12-26, draft PR, not published)
+## The owner's reference look, and languages (2026-12-26, draft PR, not published)
+
+- **Rojan's air and light follow the owner's reference video**: thick mauve haze that
+  turns the mountains into flat shapes behind one another, a warmer, softer sun, a veiled
+  sky, darker mossy ground.
+- **Grass grows in round cushions** instead of thin upright cards, dark at the foot and
+  pale at the crown, with straw between them. Dark boulders stand on end here and there.
+- **The tufts are feathery fans** drawn for the game, and near the player the ground is a turf
+  of short blades instead of a smooth blur. The shade in the woods is no longer black.
+- **Grass reaches the walls** in the villages: it was kept out of a whole circle round
+  every house, now only out of the house itself. Bare slopes and woods carry more green.
+- **The first screen** has the same evening light and a new picture of the valley.
+- **Languages, a first draft**: Kurdish (Sorani), Kurdish (Kurmanji) and Arabic, in
+  Settings > Play > Language. Menus, buttons, places, guns and mission goals in all
+  three; the three missions' conversations and films, and what
+  hosts, villagers and recruits say, in Sorani. Pages are laid out from
+  the right for Sorani and Arabic. What is not translated yet stays English. **No fluent
+  reader has checked any of it** (`docs/LANGUAGE_REVIEW.md`).
+
+## Reloads, a limp, village grass (2026-12-26, draft PR, not published)
+
+- **Every gun is loaded its own way.** The rifle's bolt is opened, rounds pressed in and the
+  bolt closed; the automatic changes magazine; the carbine takes a clip; the shotgun tips
+  its barrels down for two shells; pistols take a magazine and the slide is drawn; the
+  revolver drops its cases muzzle up. The new rounds are seen in the hand. How long a
+  reload takes has not changed.
+- **Friends are seen reloading** in co-op, worked out from their shots on each device:
+  nothing more is sent.
+- **The badly hurt limp**: below 30% health players, friends and soldiers walk and jog bent
+  over one leg, until they are back above 40%. Only the look: nobody is slower.
+- **Grass reaches the houses**: low and even round a village, where it stopped in islands.
+- The app leaves out six old plant and rock files nothing uses any more (they stay in the
+  repository).
+
+## Painted ground, grass and rocks (2026-12-26, merged, not published)
 
 - **The ground of Rojan is painted now**, from the owner's Stylized Nature MegaKit:
   whole tufts of grass with pale straw between them, clover, flowers and dark simple

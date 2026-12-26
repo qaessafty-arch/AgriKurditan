@@ -55,6 +55,7 @@ func _ready() -> void:
 	_panel = PanelContainer.new()
 	_panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
 	add_child(_panel)
+	Lang.page(_panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	_panel.add_child(box)

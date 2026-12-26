@@ -38,7 +38,8 @@ func _ready() -> void:
 			var route := PackedVector2Array()
 			for i in range(_nearest(line, Vector2(-1414, -590)), line.size(), 3):
 				route.append(line[i])
-			route.append_array([line[-1], v + Vector2(-9, 7)])
+			route.append(line[-1])
+			route.append_array(_between_houses(line[-1], v + Vector2(-9, 7)))
 			await _walk("wood to square", route, true)
 		"square":
 			await _walk("hillside to square", [v + Vector2(-150, -90), v + Vector2(-9, 7)], false)
@@ -75,6 +76,40 @@ static func _nearest(line: PackedVector2Array, p: Vector2) -> int:
 	return best
 
 
+## The way from `a` to `b` between the houses, as somebody who sees them goes
+## (B38: straight at the square scrapes along three walls).
+func _between_houses(a: Vector2, b: Vector2) -> PackedVector2Array:
+	const STEP := 1.5
+	var grid := AStarGrid2D.new()
+	var box := Rect2(a, Vector2.ZERO).expand(b).grow(24.0)
+	grid.region = Rect2i(Vector2i.ZERO, Vector2i(box.size / STEP))
+	grid.cell_size = Vector2.ONE * STEP
+	grid.offset = box.position
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	var q := PhysicsShapeQueryParameters3D.new()
+	var body := SphereShape3D.new()
+	body.radius = 0.9
+	q.shape = body
+	q.exclude = [rj.player.get_rid()]
+	var space := rj.player.get_world_3d().direct_space_state
+	for y in grid.region.size.y:
+		for x in grid.region.size.x:
+			var c := Vector2i(x, y)
+			q.transform.origin = rj.terrain.ground(grid.get_point_position(c)) + Vector3.UP * 1.3
+			grid.set_point_solid(c, not space.intersect_shape(q, 1).is_empty())
+	var from := Vector2i((a - box.position) / STEP)
+	var to := Vector2i((b - box.position) / STEP)
+	grid.set_point_solid(from, false)
+	grid.set_point_solid(to, false)
+	var out := PackedVector2Array()
+	var way := grid.get_point_path(from, to)
+	for i in range(2, way.size(), 3):
+		out.append(way[i])
+	out.append(b)
+	return out
+
+
 func _here() -> Vector2:
 	return Vector2(rj.player.global_position.x, rj.player.global_position.z)
 
@@ -105,7 +140,8 @@ func _walk(title: String, route: PackedVector2Array, sprint: bool, low := false)
 	rj.player.sprint_toggled = sprint
 	rj.player.set_crouch(low)
 	while used < limit:
-		if _here().distance_to(route[next]) < ROUTE_NEAR:
+		var near := ROUTE_NEAR if next == route.size() - 1 else minf(ROUTE_NEAR, route[next].distance_to(route[next + 1]) * 0.5)
+		if _here().distance_to(route[next]) < near:
 			next += 1
 			if next >= route.size():
 				break

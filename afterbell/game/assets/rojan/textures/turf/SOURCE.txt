@@ -1,0 +1,4 @@
+turf.png: short grass from above, light and dark only.
+Drawn by this project's own script, tools/assets/build_turf.py
+(thousands of small blades; no photograph).
+Own work, released as CC0 1.0. No outside source.

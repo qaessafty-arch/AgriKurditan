@@ -74,7 +74,7 @@ func _draw() -> void:
 	if _font == null or gun_name == "":
 		return
 	draw_style_box(UITheme.plate(), Rect2(Vector2.ZERO, SIZE))
-	draw_string(_font, Vector2(12, 21), gun_name, HORIZONTAL_ALIGNMENT_LEFT, 180, 16, UITheme.MUTED)
+	draw_string(_font, Vector2(12, 21), Lang.words(gun_name), HORIZONTAL_ALIGNMENT_LEFT, 180, 16, UITheme.MUTED)
 	if picture:
 		draw_texture_rect(picture, Rect2(10, 27, 126, 42), false, Color(UITheme.TEXT, 0.92))
 	var ink := UITheme.TEXT

@@ -28,6 +28,8 @@ uniform sampler2D road_nor : hint_normal, filter_linear_mipmap, repeat_enable;
 // beaten earth: the levelled places' trodden ground
 uniform sampler2D yard_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D road_mask : filter_linear;
+// short blades seen from above, light and dark round 0.5 (build_turf.py)
+uniform sampler2D turf_map : filter_linear_mipmap_anisotropic, repeat_enable;
 // metres to the nearest footpath / 12 (RojanTrails.mask), and where it lies:
 // its corner and its size
 uniform sampler2D trail_mask : filter_linear, repeat_disable, hint_default_white;
@@ -44,6 +46,8 @@ uniform float canopy_from = 1000.0;
 uniform float map_size = 4096.0;
 // how far the photos are flattened to painted colour, 0..1 (F63)
 uniform float painted = 0.6;
+// what is left of that right by the player, where the turf's blades must show
+uniform float near_grain = 0.15;
 uniform float tile = 0.25;          // texture repeats per metre, near
 uniform float snow_line = 820.0;
 uniform float high_line = 330.0;
@@ -80,10 +84,10 @@ vec3 mean_of(sampler2D t) {
 // A layer read near and far, blended by distance; very far it is its mean
 // colour, so a texture's grain does not shimmer on a ridge 2 km off.
 // Near too most of the photo's grain is taken out (`painted`), so the ground
-// lies quiet under the painted plants.
-vec3 layer(sampler2D t, vec2 uv, float far, float vfar) {
+// lies quiet under the painted plants; right by the player it stays.
+vec3 layer(sampler2D t, vec2 uv, float far, float quiet) {
 	vec3 c = mix(texture(t, uv).rgb, texture(t, uv * 0.25).rgb, far);
-	return mix(c, mean_of(t), max(vfar, painted));
+	return mix(c, mean_of(t), quiet);
 }
 
 void vertex() {
@@ -96,6 +100,8 @@ void fragment() {
 	float dist = length(wpos - CAMERA_POSITION_WORLD);
 	float far = smoothstep(25.0, 160.0, dist);
 	float vfar = smoothstep(350.0, 1400.0, dist);
+	float flat_here = painted * mix(near_grain, 1.0, smoothstep(6.0, 45.0, dist));
+	float quiet = max(vfar, flat_here);
 	vec3 n = normalize(wnor);
 	vec4 rel = mix(vec4(0.5, 0.5, 1.0, 1.0), texture(relief, wpos.xz / map_size + 0.5), relief_on);
 	vec2 fine = rel.rg * 2.0 - 1.0;
@@ -119,7 +125,7 @@ void fragment() {
 	float w_dry = smoothstep(0.45, 0.8, n1 * 0.75 + n2 * 0.3 + smoothstep(120.0, 360.0, wpos.y) * 0.25);
 	w_dry = clamp(w_dry + dryness * 0.5, 0.0, 1.0);
 	float w_high = smoothstep(high_line - 50.0, high_line + 60.0, wpos.y + (n1 - 0.5) * 90.0);
-	float w_bare = smoothstep(0.14, 0.3, slope + (n2 - 0.5) * 0.14);
+	float w_bare = smoothstep(0.19, 0.34, slope + (n2 - 0.5) * 0.14);
 	float w_cliff = smoothstep(0.38, 0.56, slope + (n1 - 0.5) * 0.08);
 	float w_snow = smoothstep(snow_line - 40.0, snow_line + 40.0, wpos.y + (n1 - 0.5) * 140.0) * (1.0 - smoothstep(0.32, 0.5, slope));
 	vec3 mask = texture(road_mask, wpos.xz / map_size + 0.5).rgb;
@@ -127,9 +133,9 @@ void fragment() {
 	float trod = smoothstep(0.42, 0.62, mask.g + (vnoise(wpos.xz / 9.0) - 0.5) * 0.55 + (vnoise(wpos.xz / 3.0) - 0.5) * 0.3) * 0.9;
 	float w_bed = mask.b;
 
-	vec3 alb = mix(layer(meadow_alb, uv, far, vfar), layer(dry_alb, uv * 0.9, far, vfar), w_dry);
+	vec3 alb = mix(layer(meadow_alb, uv, far, quiet), layer(dry_alb, uv * 0.9, far, quiet), w_dry);
 	vec3 nrm = mix(texture(meadow_nor, uv).rgb, texture(dry_nor, uv * 0.9).rgb, w_dry);
-	alb = mix(alb, layer(high_alb, uv * 0.8, far, vfar), w_high * 0.85);
+	alb = mix(alb, layer(high_alb, uv * 0.8, far, quiet), w_high * 0.85);
 	// summer: the grass turns gold, the valleys most (the high pastures are
 	// already withered)
 	// the two grass photos are of yellow-green turf: a little greyer
@@ -137,7 +143,7 @@ void fragment() {
 	// one dark olive, moss-dark in soft patches: the tufts stand out on it
 	float gl = dot(alb, vec3(0.3, 0.59, 0.11));
 	float moss_at = smoothstep(0.35, 0.7, vnoise(wpos.xz / 8.0) * 0.6 + vnoise(wpos.xz / 2.6) * 0.4);
-	vec3 olive = mix(vec3(0.088, 0.096, 0.033), vec3(0.050, 0.060, 0.022), moss_at * (1.0 - far * 0.6));
+	vec3 olive = mix(vec3(0.066, 0.098, 0.036), vec3(0.041, 0.063, 0.025), moss_at * (1.0 - far * 0.6));
 	alb = mix(alb, olive * (0.45 + gl * 5.0), 0.72);
 	vec3 straw = vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86);
 	alb = mix(alb, straw, dryness * (0.45 + n2 * 0.4) * (1.0 - w_high * 0.7));
@@ -151,12 +157,12 @@ void fragment() {
 	float w_lit = smoothstep(0.25, 0.75, fm.r + (n2 - 0.5) * 0.35);
 	// the photo is of bright orange fresh leaves, 2 m across: greyed to a
 	// weathered brown, with grass and moss coming through in patches
-	vec3 litter = layer(litter_alb, uv * 2.0, far, vfar);
+	vec3 litter = layer(litter_alb, uv * 2.0, far, quiet);
 	litter = mix(vec3(dot(litter, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 0.97, 0.76), litter, 0.14) * 0.86;
 	float moss = smoothstep(0.36, 0.66, vnoise(wpos.xz / 5.5) * 0.65 + vnoise(wpos.xz / 1.7) * 0.35);
 	litter = mix(litter, alb * vec3(0.78, 0.95, 0.72), moss * 0.85);
 	alb = mix(alb, litter * mix(1.0, 0.85, dormant), w_lit);
-	alb *= mix(1.0, 0.8, smoothstep(0.5, 1.0, fm.r));
+	alb *= mix(1.0, 1.15, smoothstep(0.5, 1.0, fm.r));
 	vec3 canopy = vec3(0.1, 0.15, 0.06) * (0.8 + n2 * 0.4);
 	canopy = mix(canopy, canopy * vec3(1.35, 1.1, 0.7), dryness * 0.5);
 	float w_can = smoothstep(canopy_from - 150.0, canopy_from, dist) * smoothstep(0.35, 0.8, fm.r + (n2 - 0.5) * 0.3) * (1.0 - dormant);
@@ -173,10 +179,17 @@ void fragment() {
 	float tuft = vnoise(wpos.xz * 1.9) * 0.55 + vnoise(wpos.xz * 0.6) * 0.45;
 	alb *= mix(1.0, 0.55 + tuft * 0.9, (1.0 - smoothstep(60.0, 260.0, dist)) * (1.0 - w_lit));
 
+	// right by the player the turf is made of blades, read at two sizes so
+	// that the repeat does not show
+	if (dist < 60.0) {
+		float blades = texture(turf_map, wpos.xz * 0.7).r * 0.62 + texture(turf_map, wpos.zx * 0.23 + 0.37).r * 0.38;
+		alb *= mix(1.0, 0.12 + blades * 2.05, (1.0 - smoothstep(18.0, 60.0, dist)) * (1.0 - w_lit * 0.6) * 0.9);
+	}
+
 	vec2 buv = uv * 0.8;
 	// the photo is of sunlit sand-coloured ground: greyed and darkened a
 	// little toward weathered limestone
-	vec3 bare = layer(bare_alb, buv, far, vfar);
+	vec3 bare = layer(bare_alb, buv, far, quiet);
 	// far off, the photo again at the size of gullies and scree fans, so a
 	// mountainside keeps its grain instead of going smooth
 	if (vfar > 0.01) {
@@ -186,7 +199,7 @@ void fragment() {
 		bare *= mix(1.0, clamp(dot(big, vec3(0.33)), 0.45, 1.6), vfar * 0.85);
 	}
 	// limestone country: grey-buff, not the photo's orange
-	bare = mix(vec3(dot(bare, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.86), bare, 0.3) * 0.86;
+	bare = mix(vec3(dot(bare, vec3(0.3, 0.59, 0.11))) * vec3(1.04, 1.0, 0.90), bare, 0.25) * 0.62;
 	// turf and scrub hold on in patches, thickest where the ground is hollow
 	// and least on the steepest; between them the soil shows
 	// (worked out only where bare ground shows: five noises a pixel)
@@ -194,7 +207,7 @@ void fragment() {
 		// ledges: the turf lies along the slope, not in round spots
 		float ledge = vnoise(vec2(wpos.y / 7.0 + vnoise(wpos.xz / 60.0) * 3.0, (wpos.x + wpos.z) / 90.0));
 		float hold = mix(vnoise(wpos.xz / 38.0), ledge, 0.6) * 0.45 + vnoise(wpos.xz / 11.0) * 0.35 + vnoise(wpos.xz / 3.7) * 0.2;
-		float turf = smoothstep(0.47, 0.6, hold + (0.75 - open) * 0.5 - max(0.0, slope - 0.28) * 0.9) * (1.0 - w_high * 0.4);
+		float turf = smoothstep(0.33, 0.5, hold + (0.75 - open) * 0.5 - max(0.0, slope - 0.28) * 0.9) * (1.0 - w_high * 0.4);
 		bare = mix(bare, alb * vec3(0.92, 0.95, 0.88), turf * 0.8);
 		// darker crumbs of rock and shade, so a slope is never one flat colour
 		bare *= mix(0.78, 1.08, smoothstep(0.3, 0.7, vnoise(wpos.xz / 6.3) * 0.6 + vnoise(wpos.xz / 2.1) * 0.4) + vfar * 0.3);
@@ -225,10 +238,10 @@ void fragment() {
 
 	// height blending: the pale stones of a photo keep to the top, so a
 	// border is broken by stones and tufts, not a soft smear
-	vec3 road = layer(road_alb, uv * 1.1, far, vfar);
+	vec3 road = layer(road_alb, uv * 1.1, far, quiet);
 	// the photo is of red gravel: greyed toward the limestone round it
 	road = mix(vec3(dot(road, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.9), road, 0.5);
-	vec3 yard = layer(yard_alb, uv * 0.75, far, vfar);
+	vec3 yard = layer(yard_alb, uv * 0.75, far, quiet);
 	yard = mix(vec3(dot(yard, vec3(0.3, 0.59, 0.11))), yard, 0.8) * mix(0.82, 1.08, n2);
 	float under = dot(alb, vec3(0.33)) * 1.6;
 	float stones = smoothstep(0.5, 0.85, vnoise(wpos.xz / 6.0) * 0.7 + n2 * 0.4) * 0.75;
@@ -270,7 +283,7 @@ void fragment() {
 
 	ALBEDO = alb;
 	NORMAL_MAP = nrm;
-	NORMAL_MAP_DEPTH = 1.0 - painted * 0.6;
+	NORMAL_MAP_DEPTH = 1.0 - flat_here * 0.6;
 	ROUGHNESS = rough;
 	SPECULAR = 0.25;
 	AO = mix(0.35, 1.0, smoothstep(0.35, 0.95, open));
