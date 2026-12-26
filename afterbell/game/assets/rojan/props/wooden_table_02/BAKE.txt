@@ -1,0 +1,1 @@
+wooden_table_02_game.res: 196 triangles (from 196 in the scan), 1 surfaces, size (1.134417, 0.799543, 0.706025) m

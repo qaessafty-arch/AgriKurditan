@@ -1,0 +1,12 @@
+Rusted Spade 01
+by Blemonade
+https://polyhaven.com/a/rusted_spade_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: digging tool at the fields and the building site
+Resolution: 1k
+Files:
+  rusted_spade_01.bin  md5 711dd23b96e5083ab06623eb7660dacd  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/rusted_spade_01/rusted_spade_01.bin
+  rusted_spade_01_1k.gltf  md5 491c4e090b3e836c79a3c954ba3ee213  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rusted_spade_01/rusted_spade_01_1k.gltf
+  textures/rusted_spade_01_arm_1k.jpg  md5 7f044d6fe73243259de3d3e2a9f32f26  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rusted_spade_01/rusted_spade_01_arm_1k.jpg
+  textures/rusted_spade_01_diff_1k.jpg  md5 f45b63ecdafaf0b2a9ba11af71d499d4  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rusted_spade_01/rusted_spade_01_diff_1k.jpg
+  textures/rusted_spade_01_nor_gl_1k.jpg  md5 e74e88df7540d62a922a682c69cc7065  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rusted_spade_01/rusted_spade_01_nor_gl_1k.jpg

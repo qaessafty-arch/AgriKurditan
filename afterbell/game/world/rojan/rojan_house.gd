@@ -74,6 +74,7 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	for x: float in back.slice(0, -1):
 		back_holes.append(_hole(x, h * 0.66, BACK_WIN))
 	var side_holes: Array = [_hole(-float(back[-1]), h * 0.66, BACK_WIN)] if not back.is_empty() else []
+	b.indoors = not ruin      # from afar a shell stands for the four walls
 	# back and sides
 	if ruin:
 		_wall_run(b, wall_key, Vector3(-hw, 0, -hd), Vector3(hw, 0, -hd), bottom, h, ruin, rng)
@@ -127,7 +128,10 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 		if not back.is_empty():
 			_window(b, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(hw - WALL * 0.5, h * 0.66, back[-1])), BACK_WIN, look)
 		rng.randf()      # (once a shutter's place; the draw keeps every later detail where it was)
+		b.indoors = false
+		b.shell(wall_key, Vector3(0, (h + bottom) * 0.5, 0), Vector3(w, h - bottom, d))
 		_roof(b, kind, w, d, h, rng, float(style.get("parapet", 0.24 if kind != "block" else 0.5)))
+		b.indoors = true
 		# beaten earth, a little proud of the land so no grass comes through
 		b.box("roof", Vector3(0, 0.02, 0), Vector3(w - WALL * 2.0, 0.08, d - WALL * 2.0))
 		solids.append([Vector3(0, 0.02, 0), Vector3(w - WALL * 2.0, 0.08, d - WALL * 2.0)])
@@ -135,6 +139,7 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 			px = rng.randf_range(-hw + 1.2, hw - 1.2)
 			_partition(b, wall_key, px, w, d, bottom, h, solids)
 		RojanRooms.fittings(b, rng, w, d, h, door_x, door_w, two, solids, str(style.get("rug_key", "")))
+		b.indoors = false
 		if with_stair:
 			stair = _stair(b, hw, hd, h, solids)
 		if kind != "block":

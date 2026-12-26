@@ -95,9 +95,17 @@ func test_scatter_keeps_clear_of_buildings() -> void:
 	await _load()
 	var s := rj.settlements
 	assert_true(rj.scatter.keep_clear.size() == s.clear.size(), "scatter shares the settlements' clear list")
-	var b: Node3D = s.buildings[0]
-	var p := Vector2(b.position.x, b.position.z)
-	assert_true(rj.scatter._kept_clear(p), "a house's own spot is kept clear")
+	await rj.scatter.build_all_now(s.buildings[0].position)
+	var near := s.buildings.filter(func(b: Node3D) -> bool: return b.position.distance_to(s.buildings[0].position) < 80.0 and b.has_meta("size"))
+	var seen := 0
+	for c: Node3D in rj.scatter.cells.values():
+		for q: Vector3 in c.get_meta("spots"):
+			seen += 1
+			for b: Node3D in near:
+				var size: Vector3 = b.get_meta("size")
+				var at := b.to_local(q)
+				assert_false(absf(at.x) < size.x * 0.5 and absf(at.z) < size.y * 0.5, "nothing grows or lies in %s" % b.name)
+	assert_true(seen > 100 and near.size() > 2, "there is growth round the houses (%d by %d)" % [seen, near.size()])
 
 
 func test_power_line_from_base() -> void:
@@ -135,3 +143,20 @@ func test_minimap_is_rojans() -> void:
 	var base: Vector2 = RojanTerrain.PLACES.peshmerga_base.at
 	assert_true(m.to_map(p).distance_to(m.size * 0.5) < 0.5, "the player is at its centre")
 	assert_true(m.to_map(base + Vector2(RojanMinimap.MAP_RANGE, 0)).x > m.to_map(base).x, "east is to the right")
+
+
+func test_things_by_the_doors_leave_the_doorway_free() -> void:
+	await _load()
+	var things := 0
+	for hs: Node3D in rj.settlements.buildings:
+		if not hs.has_meta("door"):
+			continue
+		var door: Vector3 = hs.get_meta("door")
+		for n in hs.get_children():
+			if not RojanDoorstep.paths().any(func(p: String) -> bool: return p.get_file().begins_with(str(n.name))):
+				continue
+			things += 1
+			var q: Vector3 = (n as Node3D).position
+			assert_true(absf(q.x - door.x) > 0.8, "%s is beside the door of %s" % [n.name, hs.name])
+			assert_true(q.z > door.z, "and outside")
+	assert_true(things > 40, "the villages have things at their doors (%d)" % things)

@@ -11,12 +11,20 @@ extends RefCounted
 static var _units := {}
 static var _lights := {}
 
+## A box whose second longest side is shorter than this (m) is left out of
+## the far copy: beam ends, sills, shutters, tools.
+const FAR_SIDE := 0.5
+const FAR_ERROR := 0.4     ## what the far copy may be wrong by, m
+
 var verts := PackedVector3Array()
 var normals := PackedVector3Array()
 var uvs := PackedVector2Array()
 var tangents := PackedFloat32Array()
 var colors := PackedColorArray()     ## empty until something with colours is added
 var indices := PackedInt32Array()
+var far := PackedInt32Array()        ## and for a long way off: only what is large enough to be seen there
+var hidden := false                  ## what is added now stands indoors: not in the far copy
+var shell := false                   ## what is added now is in the far copy alone
 var light := PackedInt32Array()      ## the same shapes for a distance: boxes without their cuts along x and z
 
 
@@ -40,8 +48,19 @@ static func box_points(size: Vector3, cuts := Vector3i.ZERO) -> PackedVector3Arr
 
 func box(xf: Transform3D, size: Vector3, cuts := Vector3i.ZERO, cols := PackedColorArray()) -> void:
 	var base := verts.size()
+	if shell:
+		for i: int in _light_box(cuts):
+			far.append(base + i)
+		var near := indices
+		indices = PackedInt32Array()
+		_join(xf * box_points(size, cuts), xf, unit_box(cuts), cols)
+		indices = near
+		return
 	for i: int in _light_box(cuts):
 		light.append(base + i)
+	if not hidden and size.x + size.y + size.z - size[size.min_axis_index()] - size[size.max_axis_index()] >= FAR_SIDE:
+		for i: int in _light_box(cuts):
+			far.append(base + i)
 	_join(xf * box_points(size, cuts), xf, unit_box(cuts), cols)
 
 
@@ -122,10 +141,16 @@ func commit(out: ArrayMesh = null, error := 0.0) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.create_from_arrays(_arrays())
 	st.generate_tangents()
-	if error <= 0.0 or light.size() >= indices.size():
+	var lods := {}
+	if error > 0.0 and light.size() < indices.size():
+		lods[error] = light
+	var few := far if not far.is_empty() else light.slice(0, 36)     # an empty copy is not allowed: one box stands for all
+	if error > 0.0 and few.size() < light.size() * 0.7:
+		lods[FAR_ERROR] = few
+	if lods.is_empty():
 		return st.commit(out)
 	out = out if out else ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays(), [], {error: light})
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays(), [], lods)
 	return out
 
 

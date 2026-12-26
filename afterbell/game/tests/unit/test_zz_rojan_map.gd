@@ -96,7 +96,7 @@ func test_the_page_on_the_running_map() -> void:
 	var page := rj.pause_menu.map
 	var here := Vector2(rj.player.global_position.x, rj.player.global_position.z)
 	assert_near(page.map.me.distance_to(here), 0.0, 1.0, "we are where we are")
-	assert_eq(page.map.rides.size(), 3, "the car, the horse and the eagle")
+	assert_eq(page.map.rides.size(), 5, "the car, the horse, the eagle, the player's land and the race")
 	assert_true(page.map.mission != Vector2.INF, "the mission's point is on it")
 	var words := ""
 	for l: Node in page.find_children("*", "Label", true, false):

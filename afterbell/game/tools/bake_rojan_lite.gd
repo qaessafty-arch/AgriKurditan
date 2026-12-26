@@ -15,14 +15,21 @@ const ROCKS := 520
 const FOLDERS := ["rocks", "props", "structures"]
 
 
+## `-- --asset=a,b` bakes only those and leaves the others' files untouched.
 func _init() -> void:
+	var assets := PackedStringArray()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--asset="):
+			assets = a.substr(8).split(",", false)
 	for kind: String in FOLDERS:
 		var base := "res://assets/rojan/" + kind
 		for asset in DirAccess.get_directories_at(base):
+			if not assets.is_empty() and not asset in assets:
+				continue
 			for f in DirAccess.get_files_at(base + "/" + asset):
 				if f.ends_with(".res") and not f.ends_with("_lite.res") and (f.contains("_game") or f.contains("_piece_")):
 					_bake(base + "/" + asset + "/" + f)
-	for f: String in ["dead_tree_trunk", "tree_stump_01"]:
+	for f: String in [] if not assets.is_empty() else ["dead_tree_trunk", "tree_stump_01"]:
 		var p := "res://assets/rojan/plants/%s/%s_game.res" % [f, f]
 		if ResourceLoader.exists(p):
 			_bake(p)

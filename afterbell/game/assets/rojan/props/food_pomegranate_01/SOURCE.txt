@@ -1,0 +1,12 @@
+Food Pomegranate 01
+by Oliver Harries
+https://polyhaven.com/a/food_pomegranate_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: in a basket by the house
+Resolution: 1k
+Files:
+  food_pomegranate_01.bin  md5 9cada4f5f04b70cb224de5f027ce1c6b  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_pomegranate_01/food_pomegranate_01.bin
+  food_pomegranate_01_1k.gltf  md5 09a7ca6cb1d8754ce5bbb713d9aefc8e  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_pomegranate_01/food_pomegranate_01_1k.gltf
+  textures/food_pomegranate_01_diff_1k.jpg  md5 a1775d44f6e38487fbe0c0ad89c6f766  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_pomegranate_01/food_pomegranate_01_diff_1k.jpg
+  textures/food_pomegranate_01_nor_gl_1k.jpg  md5 55f2e1762133bafd5fc4f68db20d7e83  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_pomegranate_01/food_pomegranate_01_nor_gl_1k.jpg
+  textures/food_pomegranate_01_rough_1k.jpg  md5 24b9aba6a3d4b8b262a4612937450529  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_pomegranate_01/food_pomegranate_01_rough_1k.jpg

@@ -10,10 +10,11 @@ extends RefCounted
 ## the darkened photo, so the ambient light moves from the sky to a plain
 ## colour (`sky_share`); without that the night ground was black.
 
-## By day the valley stands in warm dust, which lays ridge behind ridge and
-## draws the painted land together (F63).
-const DAY_HAZE := Color(0.74, 0.70, 0.67)
-const DUSK_HAZE := Color(0.60, 0.54, 0.52)
+## The valley stands in thick mauve-grey air (F66, the owner's reference): a
+## tree a hundred metres off is half gone, a mountain is a flat shape. The air
+## never closes entirely (`haze_most`), so the ridges can still be read.
+const DAY_HAZE := Color(0.475, 0.42, 0.40)
+const DUSK_HAZE := Color(0.41, 0.345, 0.32)
 const NIGHT_HAZE := Color(0.035, 0.05, 0.095)
 const DUSK_AMBIENT := Color(0.50, 0.55, 0.70)
 const NIGHT_AMBIENT := Color(0.42, 0.47, 0.56)
@@ -37,13 +38,13 @@ static func at(hour: float, weather: String) -> Dictionary:
 	return {
 		# the photographed sun stands high all day: at dusk a full orange on
 		# every surface reads as another planet, so it is held back
-		"sun_color": MOON if night else (sun.color as Color).lerp(Color(1.0, 0.86, 0.72), maxf(maxf(0.8 * (1.0 - day), 0.55 * low), 0.3)),
-		"sun_energy": (0.78 if night else float(sun.energy) * lerpf(1.12, 1.66, day)) * WorldSky.sun_scale(weather),
-		"ambient": lerpf(lerpf(1.0, 0.72, dark), 2.0, day) * (1.25 if rainy else 1.0),
+		"sun_color": MOON if night else (sun.color as Color).lerp(Color(1.0, 0.86, 0.72), maxf(maxf(0.8 * (1.0 - day), 0.7 * low), 0.55)),
+		"sun_energy": (0.78 if night else float(sun.energy) * lerpf(1.12, 1.28, day)) * WorldSky.sun_scale(weather),
+		"ambient": lerpf(lerpf(1.15, 0.72, dark), 2.6, day) * (1.25 if rainy else 1.0),
 		"ambient_color": DUSK_AMBIENT.lerp(NIGHT_AMBIENT, dark),
 		# by day a part of it stays a plain sky blue: the photo's own light left
 		# the shade under the trees nearly black
-		"sky_share": day * 0.7,
+		"sky_share": day * 0.45,
 		"exposure": 1.22 + 0.2 * (1.0 - day) * (1.0 - dark),      # the eye opens at dusk
 		"dark": maxf(dark, 0.6 * (1.0 - day)),      # lamps in the windows
 		# the photo is of a midday sky: at night hardly any of it may show
@@ -51,6 +52,8 @@ static func at(hour: float, weather: String) -> Dictionary:
 		"colour": lerpf(1.05, 0.62, dark),      # the eye sees little colour by moonlight
 		"day": day,      # daylight through the doors (RojanRooms.set_day)
 		"haze": haze,
-		"haze_density": 0.0006 if rainy else (0.0004 if weather != "clear" else lerpf(0.0002, 0.00030, day) + 0.00022 * low),
-		"sky_cover": maxf(WorldSky.sky_cover(weather, 1.0), lerpf(lerpf(0.62, 0.97, dark), 0.0, day)),
+		# metres at which the air is as thick as it gets, and how thick that is
+		"haze_end": (420.0 if rainy else (560.0 if weather != "clear" else 760.0)) * lerpf(1.0, 1.15, low),
+		"haze_most": 0.93 if rainy else lerpf(0.80, 0.84, day),
+		"sky_cover": maxf(WorldSky.sky_cover(weather, 1.0), lerpf(lerpf(0.92, 0.97, dark), 0.93, day)),
 	}

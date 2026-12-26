@@ -197,6 +197,11 @@ func test_the_closing_film_comes_before_the_debrief() -> void:
 	assert_true(rj.film._truck != null, "a truck on the open road")
 	if rj.film._truck:
 		var at := rj.film._truck.global_position
+		var waited := 0      # it rolls once the picture shows, when the ground there is built
+		while rj.film._black.modulate.a >= 1.0 and waited < 600:
+			waited += 1
+			await frames(1)
+		assert_true(waited < 200, "the picture comes soon (%d frames)" % waited)
 		await frames(120)
 		assert_true(is_instance_valid(rj.film._truck) and rj.film._truck.global_position.distance_to(at) > 5.0, "and it drives")
 		var p := rj.film._truck.global_position

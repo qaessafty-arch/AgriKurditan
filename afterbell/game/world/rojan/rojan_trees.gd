@@ -49,6 +49,7 @@ const BUSH_TRIES := 500
 var terrain: RojanTerrain
 var focus: Node3D
 var keep_clear: Array = []      ## [Vector2 centre, radius]: buildings
+var _clear := []                ## the same as the worker reads it: the list itself may grow meanwhile
 var density := 1.0
 ## Shapes per kind and fill radius, by quality preset (fewer meshes and a
 ## shorter reach are fewer draw calls on phones; S5 measurement).
@@ -179,6 +180,7 @@ func _process(_delta: float) -> void:
 		var mode := _mode(c, _last)
 		if not cells.has(c) and mode != "":
 			var job := {"cell": c, "mode": mode, "result": {}}
+			_clear = _clear_near(c)
 			job.task = WorkerThreadPool.add_task(func() -> void: job.result = _compute(c, mode))
 			_job = job
 	elif not _job.is_empty() and WorkerThreadPool.is_task_completed(_job.task):
@@ -202,6 +204,25 @@ func _finish_job() -> void:
 		if not cells.has(_job.cell):
 			_queue.push_front(_job.cell)
 		_job = {}
+
+
+## Something was built within `r` of `at` (keep_clear has it): any tree cell
+## with a tree there is planted again.
+func clear_again(at: Vector2, r: float) -> void:
+	_finish_job()
+	for c: Vector2i in cells.keys():
+		if (_origin(c) + Vector2.ONE * CELL * 0.5).distance_to(at) > r + 3.0 + CELL * 0.71:
+			continue
+		_clear = _clear_near(c)
+		var touched := false
+		for s: Vector3 in (cells[c] as Node3D).get_meta("spots", PackedVector3Array()):
+			if Vector2(s.x, s.z).distance_to(at) < r + 3.0 and _kept_clear(Vector2(s.x, s.z)):
+				touched = true
+				break
+		if touched:
+			(cells[c] as Node3D).queue_free()
+			cells.erase(c)
+			_build(c)
 
 
 ## Fills the cells near `at` at once (first frame, tests); the rest are
@@ -262,6 +283,7 @@ func _refresh(p: Vector3) -> void:
 ## Builds cell c now, on this thread.
 func _build(c: Vector2i) -> void:
 	var mode := _mode(c, _last)
+	_clear = _clear_near(c)
 	_apply(c, mode, _compute(c, mode))
 
 
@@ -428,8 +450,14 @@ func _plant(per: Dictionary, kind: String, v: int, xf: Transform3D) -> void:
 	(per[kind][v] as Array).append(xf)
 
 
+## What of keep_clear reaches into cell `c`.
+func _clear_near(c: Vector2i) -> Array:
+	var at := _origin(c) + Vector2.ONE * CELL * 0.5
+	return keep_clear.filter(func(k: Array) -> bool: return at.distance_to(k[0]) < float(k[1]) + 3.0 + CELL * 0.71)
+
+
 func _kept_clear(p: Vector2) -> bool:
-	for k: Array in keep_clear:
+	for k: Array in _clear:
 		if p.distance_to(k[0]) < float(k[1]) + 3.0:
 			return true
 	return false

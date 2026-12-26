@@ -1,0 +1,1 @@
+wooden_stool_01_game.res: 5472 triangles (from 10946 in the scan), 1 surfaces, size (0.425355, 0.437353, 0.442363) m

@@ -1,0 +1,1 @@
+vintage_oil_lamp_game.res: 3608 triangles (from 7208 in the scan), 3 surfaces, size (0.22, 0.801637, 0.22) m

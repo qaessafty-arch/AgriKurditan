@@ -1,0 +1,1 @@
+rusted_spade_01_game.res: 5718 triangles (from 11436 in the scan), 1 surfaces, size (0.168115, 1.100905, 0.045564) m

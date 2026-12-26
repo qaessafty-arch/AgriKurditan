@@ -76,6 +76,10 @@ var objective_label: Label
 var minimap: Minimap               # open regions only (region sets region_id)
 var shard_label: Label
 var prompt_label: Label
+const TOAST_LEAST := 380.0       ## the narrowest a message beside the task card gets
+const TOAST_UNDER := 470.0       ## as wide as one under it gets
+var _toast_top := 0.0
+
 var toast_label: Label
 var edit_overlay: Control
 var _root: Control
@@ -143,6 +147,7 @@ func _ready() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
+	_root.layout_direction = Control.LAYOUT_DIRECTION_LTR   # thumbs stay where they are in every language
 	add_child(_root)
 
 	combat_overlay = CombatOverlay.new()
@@ -158,6 +163,7 @@ func _ready() -> void:
 	vitals.person = face_person
 	_root.add_child(vitals)
 	objective_label = _make_label(20, UITheme.TEXT)
+	Lang.page(objective_label)
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	shard_label = _make_label(20, UITheme.INFO)
 	shard_label.visible = false
@@ -218,6 +224,7 @@ func _ready() -> void:
 	_root.add_child(xp_bar)
 	dialogue = DialogueBox.new()
 	_root.add_child(dialogue)
+	Lang.page(dialogue)
 	titan_bar = TitanBar.new()
 	_root.add_child(titan_bar)
 	_build_edit_overlay()
@@ -304,24 +311,31 @@ func fit_plate(l: Label, max_w: float, centre_x := NAN) -> void:
 	var font := l.get_theme_font(&"font")
 	var fs := l.get_theme_font_size(&"font_size")
 	var inner := max_w - 24.0
-	var w := font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, inner, fs).x if l.text != "" else 0.0
+	var words := Lang.words(l.text)   # as it is shown, not as it is written in the code
+	var w := font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, inner, fs).x if words != "" else 0.0
 	if l == toast_label:
 		# wrapped only when it must be: a wrapped label keeps the height of its
 		# last text for a while, and the card stood half empty
-		l.autowrap_mode = TextServer.AUTOWRAP_OFF if font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= inner else TextServer.AUTOWRAP_WORD_SMART
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF if font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= inner else TextServer.AUTOWRAP_WORD_SMART
 	l.size = Vector2(minf(max_w, ceilf(w) + 28.0), 0)
 	if not is_nan(centre_x):
 		l.position.x = centre_x - l.size.x * 0.5
 	l.self_modulate.a = 1.0 if l.text != "" else 0.0
 
 
-## How wide a message may be: beside the task card when it is as high up.
-func _toast_room() -> float:
+## Where a message may stand, as [its greatest width, its middle, its top]:
+## beside the task card when it is as high up. If a long task leaves too little
+## room there it goes under the card, between the two columns of buttons.
+func _toast_room() -> Array:
+	var mid := Screen.safe_rect().get_center().x
 	var most: float = _plate_max[toast_label]
-	if not armed or not objective_label.visible or objective_label.text == "" or toast_label.position.y > objective_label.position.y + objective_label.size.y * objective_label.scale.y:
-		return most
-	var edge := objective_label.position.x + objective_label.size.x * objective_label.scale.x + 12.0
-	return clampf(2.0 * (Screen.safe_rect().get_center().x - edge), 220.0, most)
+	var under := objective_label.position.y + objective_label.size.y * objective_label.scale.y
+	if not armed or not objective_label.visible or objective_label.text == "" or _toast_top > under:
+		return [most, mid, _toast_top]
+	var room := 2.0 * (mid - (objective_label.position.x + objective_label.size.x * objective_label.scale.x + 12.0))
+	if room < TOAST_LEAST:
+		return [minf(TOAST_UNDER, most), mid, under + 10.0]
+	return [minf(room, most), mid, _toast_top]
 
 
 func _make_label(size: int, color: Color) -> Label:
@@ -489,6 +503,7 @@ func _layout() -> void:
 	_plate_max[objective_label] = objective_label.size.x
 	_plate_max[shard_label] = 220.0 if (minimap.visible and not portrait) else minf(560.0, sr.size.x - 40.0)
 	_plate_max[toast_label] = toast_label.size.x
+	_toast_top = toast_label.position.y
 	_plate_text.clear()
 	if editor_bar:
 		editor_bar.reset_size()
@@ -753,7 +768,10 @@ func _process(delta: float) -> void:
 			_layout()
 	for l: Label in _plate_max:
 		if _plate_text.get(l, null) != l.text:
-			fit_plate(l, _toast_room() if l == toast_label else _plate_max[l], Screen.safe_rect().get_center().x if l == toast_label else NAN)
+			var room: Array = _toast_room() if l == toast_label else [_plate_max[l], NAN]
+			fit_plate(l, room[0], room[1])
+			if l == toast_label:
+				l.position.y = room[2]
 	_clear_card()
 	if _toast_t > 0.0:
 		_toast_t -= delta

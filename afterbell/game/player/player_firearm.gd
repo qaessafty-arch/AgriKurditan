@@ -466,7 +466,7 @@ func _hold_rifle(delta: float) -> void:
 			and not player.mount_rider.riding() and not player.traversal.busy() and player.vehicle == null
 	hold.style = handling.style
 	hold.raised = ((_shown > 0.0 or handling.keeps_up() or (_first_person() and not player.saddle.on)) and (riding or not (player.is_sprinting() and player.velocity.length() > 5.5))) or scoped or player.prone
-	hold.reloading = clampf(1.0 - gun.reloading / float(gun.def().reload), 0.01, 1.0) if gun.reloading > 0.0 else 0.0
+	hold.reloading = gun.reload_share()
 	var cam := player.get_viewport().get_camera_3d()
 	hold.aim_dir = -cam.global_basis.z if cam and gun_first else player.facing
 	if gun_first and hold.raised and cam and hold.held and not riding:

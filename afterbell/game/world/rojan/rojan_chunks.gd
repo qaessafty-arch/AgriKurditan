@@ -161,7 +161,7 @@ func _request(k: Vector2i) -> void:
 		return
 	var step := step_for(_ring(k))
 	var job := {"step": step, "result": []}
-	job.task = WorkerThreadPool.add_task(func() -> void: job.result = _compute(k, step))
+	job.task = WorkerThreadPool.add_task(func() -> void: job.result = _compute(k, step), true)   # the ground before what grows on it
 	_pending[k] = job
 
 

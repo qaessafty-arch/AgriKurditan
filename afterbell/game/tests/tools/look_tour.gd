@@ -8,7 +8,16 @@ const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk"
 	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle", "ploughed", "greens", "wheat",
 	"title_a", "title_b", "title_c",
 	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer", "pickup", "pickup_back",
-	"yard_stack", "yard_trough", "yard_sacks", "yard_tools"]
+	"yard_stack", "yard_trough", "yard_sacks", "yard_tools", "doorstep", "well",
+	"bench_meadow", "bench_wood", "bench_dusk", "bench_far"]
+## The graphics benchmark (docs/graphics/): the player through the game's own
+## camera. [where they stand, which way they look in degrees, camera pitch, hour]
+const BENCH := {
+	"bench_meadow": ["-1100,-300", 5.0, -0.12, "11"],
+	"bench_wood": ["-1540,440", 45.0, -0.12, "11"],
+	"bench_dusk": ["-1100,-300", 5.0, -0.12, "17.2"],
+	"bench_far": ["-1180,-250", -20.0, -0.32, "11"],
+}
 
 
 func _ready() -> void:
@@ -19,7 +28,8 @@ func _ready() -> void:
 	Settings.set_value("graphics/quality", str(args.get("quality", "medium")), false)
 	var out := str(args.get("out", "/tmp"))
 	var only: PackedStringArray = str(args.get("only", ",".join(VIEWS))).split(",")
-	Campaign.world.day = 40
+	# the benchmark is seen as a new player sees it: on the first day of spring
+	Campaign.world.day = int(args.get("day", "1" if only[0].begins_with("bench") else "40"))
 	Campaign.world.hour = 11.0
 	var rj: Rojan = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
 	add_child(rj)
@@ -56,6 +66,14 @@ func _view(rj: Rojan, v: String) -> void:
 			a.merge({"cam": "-1106,1.8,-527", "look": "-1115,-541,1.5", "hour": "20.5"}, true)
 		"square_night":
 			a.merge({"cam": "-1118,2.2,-585", "look": "-1126,-572,2", "hour": "21"}, true)
+		"doorstep", "well":       # what stands by a door of the hamlet, and its well
+			var hs: Node3D = null
+			for b: Node3D in rj.settlements.buildings:
+				if b.position.distance_to(Vector3(-850, b.position.y, 850)) < 60.0 and b.get_children().any(func(n: Node) -> bool: return str(n.name).begins_with("spinning_wheel") or str(n.name).begins_with("wooden_broom")):
+					hs = b
+			var door: Vector3 = hs.transform * ((hs.get_meta("door") as Vector3) + Vector3(-0.4, 0, 0)) if v == "doorstep" else rj.terrain.ground(Vector2(-852, 852))
+			var from := door + (hs.basis.z * 3.6 + hs.basis.x * 0.6 if v == "doorstep" else Vector3(2.6, 0, 3.0))
+			a.merge({"cam": "%f,1.6,%f" % [from.x, from.z], "look": "%f,%f,0.7" % [door.x, door.z]})
 		"hamlet":
 			a.merge({"cam": "-829,1.7,869", "look": "-850,850,2"})
 		"base":
@@ -74,15 +92,20 @@ func _view(rj: Rojan, v: String) -> void:
 			a.merge({"cam": "-1035,2.2,-470", "look": "-1010,-420,0"})
 		# behind the first screen (assets/ui/title_valley.jpg is one of these)
 		"title_a":
-			a.merge({"cam": "-1060,14,-270", "look": "-1130,-600,16"})
+			a.merge({"cam": "-1060,14,-270", "look": "-1130,-600,16", "hour": "17.2"}, true)
 		"title_b":
-			a.merge({"cam": "-1180,16,-250", "look": "-1080,-700,22"})
+			a.merge({"cam": "-1180,16,-250", "look": "-1080,-700,22", "hour": "17.2"}, true)
 		"title_c":
-			a.merge({"cam": "-960,16,-420", "look": "-1200,-640,20"})
+			a.merge({"cam": "-960,16,-420", "look": "-1200,-640,20", "hour": "17.2"}, true)
 		"horse", "car", "pickup", "pickup_back", "eagle", "weapon", "combat":
 			a.merge({"cam": "-1235,1.7,960", "look": "-1260,930,2"})
 		_:
 			a.merge({"cam": "-1105,1.7,-520", "look": "-1130,-575,2"})
+	if BENCH.has(v):
+		var b: Array = BENCH[v]
+		await rj.shot_setup({"weather": "clear", "hour": b[3], "at": b[0], "yaw": str(b[1]), "pitch": str(b[2])})
+		rj.hud.visible = false
+		return
 	await rj.shot_setup(a)
 	if v.begins_with("title"):
 		for c in rj.find_children("*", "CanvasLayer", true, false):

@@ -118,6 +118,8 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Rojan missions, story, progression | WORKING (TESTED 2026-12-23, not played by a person; texts not reviewed) | Three missions, alone or shared by two Peshmerga players with the host deciding: `quests/quests_rojan.gd`, `world/rojan/rojan_mission.gd`; rewards a vest, a field kit, a sling; `test_zz_rojan_mission.gd`, `test_zz_rojan_coop.gd`, `tools/rojan_playthrough.sh` |
 | Rojan communities and hosts | WORKING (TESTED 2026-12-22, not played by a person; culture not reviewed) | `world/rojan/rojan_regions.gd` (which place keeps which tradition), `player/regional_dress.gd`, `world/rojan/rojan_hosts.gd`, `quests/hosts_rojan.gd`; hosts alone only; `test_zz_rojan_regions.gd`; `docs/CULTURE_SOURCES.md` |
 | Medium on a phone | WORKING (TESTED 2026-12-22, no phone used) | `Settings.phone_value`, `RojanLite.quarter`; counts in `docs/PERFORMANCE_REPORT.md` |
+| Own land: building, farming, animals | WORKING (TESTED 2026-12-26, not played by a person) | `world/rojan/homestead/`, `ui/menus/homestead_panel.gd`; `test_homestead_rules.gd`, `test_zz_rojan_homestead.gd`. Alone only |
+| Horse race | WORKING (TESTED 2026-12-26, not played by a person) | `world/rojan/race/`; `test_race_rules.gd`, `test_zz_rojan_race.gd`. Alone only |
 | Rojan save and load | WORKING (TESTED 2026-12-22, not played by a person) | `world/rojan/rojan_save.gd`, own file `user://rojan_save.json`, alone only; `test_zz_rojan_mission.gd` |
 | Historical discovery (manuscripts, oral histories) | MISSING | `MASTER_GAME_DESIGN.md` §2 |
 | Mythology content (10 lands, 12 chapters, Titans, CC-BY assets) | WORKING | `docs/CHAPTERS.md`, `docs/STORY.md`. Future undecided (owner) |

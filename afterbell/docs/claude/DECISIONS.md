@@ -71,6 +71,15 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F61 | A person's face moves (blink, talk, glance) through a second head mesh with three shapes, shown only within 6 m of the camera while the merged head is shrunk inside the neck by a second skin (`PersonFace`, `CharacterModel.own_head`), because shapes on the merged mesh would be stored for all the clothes too (about 2 MB a look), and a separate head for everybody cost 34 draws in the village on phones. Nothing is sent over the network |
 | F62 | The people of Rojan move by recorded clips (Microsoft Rocketbox, MIT) laid onto our skeleton by `build_moves.py`, not by the general library: its jog is made for 6.1 m/s and played at 4.6 it became slow lunges. Every gait is one cycle in one second from the same foot, so blends stay in step; pace = speed / stride (`Gaits`). `FeetRest` holds standing feet and steps them. Speeds, damage, collision and network are unchanged; story people keep their clips |
 | F63 | Rojan's grass, tufts, flowers and rocks take the painted look of the Stylized Nature MegaKit (Quaternius, CC0), with one olive palette and warm haze (`tools/bake_kit_nature.gd`, `tools/assets/build_painted_growth.py`). Trees and bushes stay the earlier ones | Owner, 2026-12-26: "Apply the file as the style"; then, seeing the kit's trees in the game: "older tree was better". The photographed grass and rocks stay in the repository, unused, until the owner says otherwise |
+| F64 | Reloads per gun are a table of hand paths (`GunReload`), not clips: the free libraries have one pistol reload. The limp is Rocketbox's injured run (MIT), shortened for the walk, and changes no speed. A friend's reload is counted from their shots, no new message | Owner, 2026-12-26: "build all the remaining parts" |
+| F65 | Assets nothing uses are left out of the packages by `exclude_filter`, not deleted; `test_what_the_packages_leave_out_is_not_used` guards it. No texture is made smaller to save space | The Android app passed 400 MB, the most that can be sent in chat; a zip goes round that |
+| F66 | Rojan takes the look of the owner's reference video: depth haze that never closes entirely (`RojanLight` `haze_end`, `haze_most`), a veiled sky by day, grass as round mounds with a dome's normals (`RojanGrass.mound_mesh`, half as many, each with more cards), standing boulders. The older trees stay | "the graphics aren't the one i wanted"; the video is what was meant |
+| F67 | A language is one column of `game/i18n/words.json`; the English in the code is the key and Godot's own auto-translation does the rest. `LangTable` (a `Translation`) also matches texts with something filled in, so no screen had to be rewritten. No autoload: `Lang` is static and `Settings.apply()` calls it | "start the languages" |
+| F68 | Unreviewed translations are only for who picks them: "auto" stays English, Settings calls them drafts | `PRODUCTION_RULES.md`: no Kurdish presented as authentic before a fluent reader has seen it |
+| F69 | The owner's graphics briefs are followed milestone by milestone (`docs/graphics/IMPLEMENTATION_ROADMAP.md`). Where their words and the reference video disagree (blue mountains, little fog, realism), the video decides | The briefs name it the source of truth |
+| F70 | The turf keeps some of summer's gold in every season (ground 0.42, tufts 0.3; colour only). Look pictures are taken on the first day of spring | The game begins there, and the reference's olive had only been matched in summer |
+| F71 | The player may take a piece of land above Pasture Hamlet and build on it: houses, stable, fold, well, fields, arbour, walls; farm and keep sheep and goats. Alone only; saved with the game | Owner, 2026-12-26: "can build houses, race animals, farms", detailed 3D, not simple shapes. The houses are the villages' own (`RojanHouse`), so no new building claim is made |
+| F72 | A horse race round Pasture Hamlet against three riders on the player's own kind of horse; prizes are building goods. No betting. Alone only | Same request. Riders get no help the player does not have |
 
 ## Questions for the owner
 
@@ -87,6 +96,8 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | Q10 | The concept calls the enemy "Iron Toll"; the game says "Varn Militia". Rename? | Keep Varn Militia |
 | Q11 | The concept has four weapon slots and three loadouts; F39 gave the player all seven guns at once. Which? | Keep seven guns |
 | Q8 | May a CI workflow be added at the repo root (`.github/workflows`)? | No CI |
+| Q12 | HUD and menu in the reference's shape? | ANSWERED 2026-12-26: no. The round grey and blue ones stay |
+| Q13 | Voice radio | ANSWERED 2026-12-26: not yet. No microphone is opened |
 
 ## Note on command names
 

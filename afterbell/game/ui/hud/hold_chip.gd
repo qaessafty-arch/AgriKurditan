@@ -46,7 +46,7 @@ func word() -> String:
 func _draw() -> void:
 	draw_style_box(UITheme.plate(), Rect2(Vector2.ZERO, SIZE))
 	var own := firearm.handling.chosen != Handling.NATURAL
-	draw_string(_font, Vector2(0, 26), word(), HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, 16, UITheme.TEXT if own else UITheme.MUTED)
+	draw_string(_font, Vector2(0, 26), Lang.words(word()), HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, 16, UITheme.TEXT if own else UITheme.MUTED)
 
 
 func _input(event: InputEvent) -> void:

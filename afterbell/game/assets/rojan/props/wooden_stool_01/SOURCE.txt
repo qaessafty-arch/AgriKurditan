@@ -1,0 +1,12 @@
+Wooden Stool 01
+by Kuutti Siitonen
+https://polyhaven.com/a/wooden_stool_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: outside the player's house
+Resolution: 1k
+Files:
+  textures/wooden_stool_01_diff_1k.jpg  md5 11e0ab4da421bf248e8d9de2c34a95fb  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_stool_01/wooden_stool_01_diff_1k.jpg
+  textures/wooden_stool_01_nor_gl_1k.jpg  md5 99541327d77d7f8a740aad45ff86760f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_stool_01/wooden_stool_01_nor_gl_1k.jpg
+  textures/wooden_stool_01_rough_1k.jpg  md5 339c0ab3c8c1618a0ebcd281004ea5ba  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_stool_01/wooden_stool_01_rough_1k.jpg
+  wooden_stool_01.bin  md5 883e9617a69e90be7e19447dca83041c  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_stool_01/wooden_stool_01.bin
+  wooden_stool_01_1k.gltf  md5 6a3c9169ce7ade1796efca8b88c75c50  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_stool_01/wooden_stool_01_1k.gltf

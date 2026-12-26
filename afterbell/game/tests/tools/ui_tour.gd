@@ -1,7 +1,7 @@
 extends Node
 ## Every screen of the interface, photographed and measured, for the
 ## before and after of UI work:
-##   tests/tools/ui_tour.tscn -- --out=DIR --touch=on|off [--part=menus|rojan|loadout]
+##   tests/tools/ui_tour.tscn -- --out=DIR --touch=on|off [--part=menus|rojan|loadout] [--lang=ckb]
 ## Beside each picture it prints what a ruler says: buttons that lie over
 ## each other or over words, anything outside the safe area, targets under
 ## the size a thumb needs (MIN_TARGET), and letters under MIN_TEXT.
@@ -26,6 +26,9 @@ func _ready() -> void:
 			only = a.trim_prefix("--part=")
 		elif a.begins_with("--touch="):
 			Settings.set_value("ui/touch_controls", a.trim_prefix("--touch="), false)
+		elif a.begins_with("--lang="):
+			Settings.set_value("ui/language", a.trim_prefix("--lang="), false)
+			Settings.apply()
 	Settings.set_value("graphics/quality", "medium", false)
 	get_viewport().scaling_3d_scale = 0.6
 	for part: String in ["menus", "loadout", "rojan", "map"]:

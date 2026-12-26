@@ -135,6 +135,13 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	RojanCamp.post(self, "high_pass", 2, RojanForces.FRONT)
 	RojanCamp.post(self, "valley_checkpoint", 2, RojanTerrain.PLACES.militia_outpost.at)
 	RojanDaily.market(self)
+	# the race's course is kept open, in co-op too: everyone has the same land
+	var gates := RaceRules.course(terrain)
+	for i in gates.size():
+		var a: Vector2 = gates[i].at
+		var b: Vector2 = gates[(i + 1) % gates.size()].at
+		for k in ceili(a.distance_to(b) / 6.0):
+			clear.append([a.lerp(b, k * 6.0 / a.distance_to(b)), 6.5])
 	_part_done()
 	await LoadPacer.breathe()
 	add_child(RojanEdges.build(terrain, buildings))
@@ -206,7 +213,7 @@ func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float, 
 	hs.set_meta("kind", kind)
 	add_child(hs)
 	buildings.append(hs)
-	clear.append([p, maxf(w, d) * 0.75 + 1.5])
+	clear.append([p, maxf(w, d) * 0.75 + 1.5, Vector2(w, d) * 0.5, face])   # and its outline, for the grass
 	if plan == "yard":
 		# the yard reaches out in front of the door
 		clear.append([p + Vector2(sin(face), cos(face)) * (d * 0.5 + 2.5), 5.0])
@@ -481,6 +488,7 @@ func _house_life(hs: Node3D, w: float, d: float) -> void:
 	var fwd := Vector2(sin(face), cos(face))
 	var side := Vector2(fwd.y, -fwd.x)
 	var front := at + fwd * (d * 0.5 + 0.7)
+	var before := props.size()
 	if _rng.randf() < 0.75:
 		var lp := at + side * (w * 0.5 - 0.6) + fwd * (d * 0.5 + 0.35)
 		var l := prop("wooden_ladder", lp, face + PI * 0.5)
@@ -494,43 +502,13 @@ func _house_life(hs: Node3D, w: float, d: float) -> void:
 		prop("propane_tank", at - side * (w * 0.5 + 0.4), _rng.randf() * TAU)
 	if _rng.randf() < 0.3:
 		prop("tree_stump_02", at - fwd * (d * 0.5 + 2.0), _rng.randf() * TAU)
+	RojanDoorstep.furnish(hs, w, d, terrain, props.slice(before))
 
 
-## A village well: a round stone kerb with a bucket on it.
+## A village well.
 func _well(p: Vector2) -> void:
-	var y := terrain.height(p.x, p.y)
-	var mi := MeshInstance3D.new()
-	mi.name = "Well"
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.9
-	cyl.bottom_radius = 0.95
-	cyl.height = 1.6
-	mi.mesh = cyl
-	mi.material_override = RojanSurfaces.material("stone")
-	mi.position = Vector3(p.x, y + 0.2, p.y)
-	var hole := MeshInstance3D.new()
-	var hc := CylinderMesh.new()
-	hc.top_radius = 0.6
-	hc.bottom_radius = 0.6
-	hc.height = 0.05
-	hole.mesh = hc
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.04, 0.04, 0.035)
-	hole.material_override = dark
-	hole.position.y = 0.79
-	mi.add_child(hole)
-	var body := StaticBody3D.new()
-	var cs := CollisionShape3D.new()
-	var shape := CylinderShape3D.new()
-	shape.radius = 0.95
-	shape.height = 1.6
-	cs.shape = shape
-	body.add_child(cs)
-	mi.add_child(body)
-	add_child(mi)
-	props.append(mi)
-	prop("wooden_bucket_01", p + Vector2(0.75, 0.1), 0.4, false, 1.0)
-	clear.append([p, 2.0])
+	add_child(RojanDoorstep.well(p, terrain))
+	clear.append([p, 2.4])
 
 
 # --- military places ----------------------------------------------------

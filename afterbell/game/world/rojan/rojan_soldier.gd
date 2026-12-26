@@ -813,6 +813,7 @@ func _step_legs(v: Vector3, delta: float) -> void:
 	if animator:
 		animator.backwards = l.back
 		animator.turned = l.turn
+		animator.set_health(health_fraction())
 		animator.update_locomotion(Vector2(v.x, v.z).length(), true, 0.0)
 
 

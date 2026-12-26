@@ -14,7 +14,8 @@ RAW, UAL, OUT = sys.argv[1:4]
 C = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)      # z up, -y ahead -> y up, +z ahead
 # name in the game: (file, kind, stride stretch, seconds kept or None)
 GAITS = {'M_Stroll': ('m_walk_slow_01', 1.0), 'M_Walk': ('m_walk_neutral', 1.0), 'M_WalkFast': ('m_walk_fast_02', 1.0), 'M_Run': ('m_run_neutral', 1.0),
-         'M_RunFast': ('m_run_fast_01', 1.0), 'M_Sprint': ('m_run_fast_01', 1.18), 'W_Walk': ('f_walk_neutral', .9), 'W_Run': ('f_run_neutral', 1.0)}
+         'M_RunFast': ('m_run_fast_01', 1.0), 'M_Sprint': ('m_run_fast_01', 1.18), 'W_Walk': ('f_walk_neutral', .9), 'W_Run': ('f_run_neutral', 1.0),
+         'H_Walk': ('m_run_injured', .6), 'H_Run': ('m_run_injured', 1.0)}
 LIFT = {'M_Run': .013, 'W_Run': .013, 'M_RunFast': .007, 'M_Sprint': .007, 'W_Walk': .009}      # the toe rolls over: how far the boot's tip would go in
 # name in the game: (files one after the other, seconds kept or None)
 STILLS = {'M_Idle': (['m_idle_neutral_01'], None), 'M_Stand': (['m_idle_neutral_01', 'm_idle_look_around_01'], None), 'M_Talk': (['m_gestic_talk_neutral_01'], 14.0)}

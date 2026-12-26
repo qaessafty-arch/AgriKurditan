@@ -1,0 +1,1 @@
+brass_pan_01_game.res: 4340 triangles (from 4340 in the scan), 1 surfaces, size (0.19127, 0.052509, 0.449665) m

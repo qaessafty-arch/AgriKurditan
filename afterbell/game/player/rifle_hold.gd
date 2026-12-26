@@ -24,10 +24,6 @@ const FORE := 0.10
 const BOLT := -0.11
 ## The arm (m) the guns' "fore" places are measured for, a woman's.
 const SHORT_ARM := 0.49
-## A long gun's reload, as [share of the reload, where the hand is]: 0 its own
-## place, 1 the magazine or breech, 2 the belt. The bolt is worked at the end.
-const FETCH := [[0.0, 0.0], [0.12, 1.0], [0.2, 1.0], [0.38, 2.0], [0.46, 2.0], [0.62, 1.0], [0.7, 1.0], [0.8, 0.0]]
-const BOLT_FROM := 0.78
 ## Throwing a grenade: seconds it takes, when it leaves the hand (a share of
 ## it), and where the right wrist is on the way, from the right shoulder.
 const TOSS_TIME := 1.1
@@ -49,7 +45,8 @@ var _grip := Vector3.ZERO          ## hand places, from _centre, in metres
 var _fore := Vector3.ZERO
 var _bolt := Vector3.ZERO
 var _feed := Vector3.ZERO          ## where a magazine or a round goes in
-var _right_feeds := false          ## the trigger hand loads, not the other
+var _way := {}                     ## how it is loaded (GunReload)
+var _rounds: MeshInstance3D        ## what is being loaded, in the hand
 var _closed := {"l": {}, "r": {}}  ## see closed_hand
 var _hip := 0.0                    ## 0 at the shoulder, 1 at the hip
 var _cant := 0.0                   ## 0 upright, 1 tilted to the side sight
@@ -114,7 +111,14 @@ func take(id: String) -> void:
 		_fore = m.get("fore", m.grip) - _centre
 		_bolt = m.get("bolt", m.grip) - _centre
 	_feed = (m.feed as Vector3) - _centre if m.has("feed") else _bolt
-	_right_feeds = not m.has("feed")
+	_way = GunReload.way(id)
+	if short:
+		# a magazine goes in under the grip, a revolver's rounds behind the barrel
+		_feed = _grip + (Vector3(0.05, 0.05, -0.02) if id == "revolver" else Vector3(-0.01, -0.09, 0.0))
+		_bolt = _grip + Vector3(0.0, 0.075, -0.02)
+	if _rounds:
+		_rounds.queue_free()
+		_rounds = null
 	_tip = Vector3(a.end.x if not m.has("tip") else (m.tip as Vector3).x, _centre.y if not m.has("tip") else (m.tip as Vector3).y, _centre.z)
 	_kick = 0.0
 
@@ -219,6 +223,8 @@ func _process_modification_with_delta(delta: float) -> void:
 		return
 	influence = move_toward(influence, 1.0 if held else 0.0, delta * 7.0)
 	if influence <= 0.001:
+		if _rounds:
+			_rounds.visible = false
 		_rifle.transform = _carry
 		return
 	up = move_toward(up, 1.0 if raised and reloading <= 0.0 and _toss >= 0.9 else 0.0, delta * RAISE_RATE * (1.0 if _toss >= 0.9 else 1.6))
@@ -252,6 +258,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var ready := READY_DIR.normalized()
 	if reloading > 0.0:
 		ready = Vector3(0.45, 0.28, 0.85).normalized()
+		ready = ready.rotated(ready.cross(Vector3.UP).normalized(), GunReload.along(_way.tip, reloading))
 	if short and reloading <= 0.0:
 		ready = Vector3(0.12, -0.72, 0.68).normalized()
 	elif not short and reloading <= 0.0:
@@ -283,14 +290,15 @@ func _process_modification_with_delta(delta: float) -> void:
 	# the trigger hand from behind and the right, the other cupped underneath
 	var r_at := rifle * (_grip + Vector3(0.0, 0.0, 0.02 if short else 0.035))
 	var load_at := rifle * _feed - top * 0.04
-	var belt := chest.origin + Vector3(-0.1 if _right_feeds else 0.12, -0.24, 0.17)
+	var belt := chest.origin + Vector3(-0.1 if _way.hand == "r" else 0.12, -0.24, 0.17)
 	if _bolt_t < 1.0 and reloading <= 0.0 and not short:
 		r_at = _at_bolt(rifle, d, r_at, _bolt_t)
-	if reloading > 0.0 and not short:
-		if _right_feeds:
-			r_at = _fetch(r_at, load_at + side * 0.04, belt, fetching(reloading))
-		if reloading > BOLT_FROM:
-			r_at = _at_bolt(rifle, d, r_at, (reloading - BOLT_FROM) / (1.0 - BOLT_FROM))
+	if reloading > 0.0:
+		if _way.hand == "r":
+			r_at = _fetch(r_at, load_at + side * 0.04, belt, fetching(reloading, _way.path))
+		var draws := GunReload.working(_way, "r", reloading)
+		if draws >= 0.0:
+			r_at = _at_bolt(rifle, d, r_at, draws)
 	var r_fingers := (d * 0.86 - side * 0.32 - top * 0.38).normalized()
 	var r_pole := Vector3(-0.55, -1.0, -0.35).lerp(Vector3(-1.0, -0.42, -0.1), lying)
 	if _toss < 1.0:
@@ -305,21 +313,23 @@ func _process_modification_with_delta(delta: float) -> void:
 		_close(sk, "r")
 	_show_held(sk)
 	var l_at := rifle * (_fore + Vector3(_ahead, 0.0, 0.03))
-	if reloading > 0.0 and not short and not _right_feeds:
-		l_at = _fetch(l_at, load_at, belt, fetching(reloading))
 	var l_fingers := (d * 0.72 + side * 0.5 + top * 0.42).normalized()
 	var palm := top
 	if short:
 		# the other hand wraps the first from the left; reloading, it fetches
 		# a magazine from the belt
 		l_at = rifle * (_grip + Vector3(0.012, -0.012, -0.02))
-		if reloading > 0.0:
-			l_at -= top * 0.16 * sin(clampf(reloading * 1.3, 0.0, 1.0) * PI)
 		l_fingers = (d * 0.8 + side * 0.52 - top * 0.3).normalized()
 		palm = side
+	if reloading > 0.0 and _way.hand == "l":
+		l_at = _fetch(l_at, load_at, belt, fetching(reloading, _way.path))
+		var slides := GunReload.working(_way, "l", reloading)
+		if slides >= 0.0:
+			l_at = _at_bolt(rifle, d, l_at, slides)
 	if style != "one_hand" or reloading > 0.0:      # else it has the reins, as the clip has it
 		_arm(sk, "l", l_at - l_fingers * 0.085, l_fingers, palm, Vector3(0.5, -1.0, 0.1).lerp(Vector3(0.75, -0.65, 0.0), lying))
 		_close(sk, "l")
+	_show_rounds(sk)
 	var hung := chest.affine_inverse() * Transform3D(rifle.basis, mid - rifle.basis * _centre)
 	_rifle.transform = _carry.interpolate_with(hung, influence)
 
@@ -329,6 +339,22 @@ func _process_modification_with_delta(delta: float) -> void:
 func _at_bolt(rifle: Transform3D, d: Vector3, own: Vector3, w: float) -> Vector3:
 	var there := rifle * (_bolt + Vector3(0.0, 0.0, 0.035)) - d * 0.07 * sin(clampf(w * 2.0 - 0.5, 0.0, 1.0) * PI)
 	return own.lerp(there, smoothstep(0.0, 0.25, w) * (1.0 - smoothstep(0.75, 1.0, w)))
+
+
+## What is being loaded is in the loading hand from the belt to the gun.
+func _show_rounds(sk: Skeleton3D) -> void:
+	var on := reloading > 0.0 and GunReload.carrying(_way, reloading)
+	if on and _rounds == null:
+		_rounds = MeshInstance3D.new()
+		_rounds.name = "Rounds"
+		_rounds.mesh = GunReload.rounds(gun)
+		_rounds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sk.add_child(_rounds)
+	if _rounds:
+		_rounds.visible = on
+		if on:
+			var s: String = _way.hand
+			_rounds.transform = sk.get_bone_global_pose(_b["hand_" + s]) * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.1, 0.03))
 
 
 ## Where the throwing wrist is, from its shoulder, `at` (0..1) through.
@@ -377,12 +403,9 @@ func _feel(delta: float) -> void:
 			eject()
 
 
-## Where the loading hand is, `at` (0..1) through a reload: see FETCH.
-static func fetching(at: float) -> float:
-	for i in range(1, FETCH.size()):
-		if at <= FETCH[i][0]:
-			return lerpf(FETCH[i - 1][1], FETCH[i][1], smoothstep(FETCH[i - 1][0], FETCH[i][0], at))
-	return FETCH[-1][1]
+## Where the loading hand is, `at` (0..1) through a reload (GunReload.WAYS).
+static func fetching(at: float, path: Array = GunReload.WAYS.magazine.path) -> float:
+	return GunReload.along(path, at)
 
 
 static func _fetch(own: Vector3, feed: Vector3, belt: Vector3, f: float) -> Vector3:

@@ -1,6 +1,6 @@
 title_valley.jpg: a picture of this game's own Rojan map, taken in the game
-(tests/tools/look_tour.gd, view "title_b", preset ultra, day 40, 11:00, no
-interface), softened a little. Its sky is Poly Haven's
+(tests/tools/look_tour.gd, view "title_a", preset ultra, day 40, 17:12, no
+interface), softened a little and darkened to its edges. Its sky is Poly Haven's
 kloofendal_38d_partly_cloudy_puresky (CC0); everything else in it is listed in
 docs/ASSETS.md. No real place is shown.
 

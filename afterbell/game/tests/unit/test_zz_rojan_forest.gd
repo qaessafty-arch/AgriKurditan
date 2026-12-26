@@ -316,6 +316,6 @@ func test_short_grass_thins_under_the_closed_stand() -> void:
 	for i in 200:
 		if rj.grass._spot_ok(deep, i / 200.0):
 			kept += 1
-	assert_between(kept / 200.0, 0.1, 0.3, "about one clump in five kept in the deep stand")
+	assert_between(kept / 200.0, 0.4, 0.65, "about half the clumps kept in the deep stand (F66: the reference is green under its trees)")
 	var open := _open_ground()
 	assert_true(rj.grass._spot_ok(open, 0.99), "open ground keeps its grass")

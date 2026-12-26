@@ -30,8 +30,8 @@ func test_night_ground_has_its_own_light() -> void:
 	assert_true(c.b > c.r, "moonlight is cool")
 
 
-func test_the_midday_sky_photo_is_covered_when_the_sun_is_gone() -> void:
-	assert_near(float(RojanLight.at(12.0, "clear").sky_cover), WorldSky.sky_cover("clear", 1.0), 0.01, "midday shows the photo")
+func test_the_sky_is_veiled_by_day_and_covered_at_night() -> void:
+	assert_between(float(RojanLight.at(12.0, "clear").sky_cover), 0.85, 0.96, "midday is veiled, with a little of the photo's cloud (F66)")
 	assert_true(float(RojanLight.at(0.0, "clear").sky_cover) > 0.9, "night hides it")
 	assert_true(float(RojanLight.at(18.2, "clear").sky_cover) > 0.5, "so does dusk")
 

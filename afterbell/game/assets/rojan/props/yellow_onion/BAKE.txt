@@ -1,0 +1,1 @@
+yellow_onion_game.res: 5444 triangles (from 5444 in the scan), 1 surfaces, size (0.072482, 0.086376, 0.068637) m

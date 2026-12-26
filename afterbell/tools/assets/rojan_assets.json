@@ -349,6 +349,108 @@
       "asset": "dry_branches_medium_01",
       "kind": "plants",
       "use": "fallen branches on the floor of the woods"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "wicker_basket_01",
+      "kind": "props",
+      "use": "harvest baskets on the player's land"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "wicker_basket_02",
+      "kind": "props",
+      "use": "harvest baskets on the player's land"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "watering_can_metal_01",
+      "kind": "props",
+      "use": "beside the player's own fields"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "rusted_spade_01",
+      "kind": "props",
+      "use": "digging tool at the fields and the building site"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "hatchet",
+      "kind": "props",
+      "use": "beside the wood pile"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "handsaw_wood",
+      "kind": "props",
+      "use": "on the building site"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "wooden_hammer_01",
+      "kind": "props",
+      "use": "on the building site"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "wooden_bucket_02",
+      "kind": "props",
+      "use": "at the stable's trough"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "wooden_stool_01",
+      "kind": "props",
+      "use": "outside the player's house"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "wooden_table_02",
+      "kind": "props",
+      "use": "the work table on the building site"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "spinning_wheel_01",
+      "kind": "props",
+      "use": "in the wool corner of the stable"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "vintage_oil_lamp",
+      "kind": "props",
+      "use": "on the player's work table"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "jug_01",
+      "kind": "props",
+      "use": "milk jug at the stable"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "wooden_broom",
+      "kind": "props",
+      "use": "by the stable door"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "food_pomegranate_01",
+      "kind": "props",
+      "use": "in a basket by the house"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "yellow_onion",
+      "kind": "props",
+      "use": "in a basket by the field"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "brass_pan_01",
+      "kind": "props",
+      "use": "by the player's fire"
     }
   ],
   "rejected": [

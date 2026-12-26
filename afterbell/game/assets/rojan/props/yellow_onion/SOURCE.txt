@@ -1,0 +1,12 @@
+Yellow Onion
+by Kuutti Siitonen
+https://polyhaven.com/a/yellow_onion
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: in a basket by the field
+Resolution: 1k
+Files:
+  textures/yellow_onion_arm_1k.jpg  md5 b3cf49965fa2ee909b819a19ba321c6f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/yellow_onion/yellow_onion_arm_1k.jpg
+  textures/yellow_onion_diff_1k.jpg  md5 65504103b6b8af63ba39e2b7d8f6805a  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/yellow_onion/yellow_onion_diff_1k.jpg
+  textures/yellow_onion_nor_gl_1k.jpg  md5 649caf0e1fa5a79a9aa1319012def387  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/yellow_onion/yellow_onion_nor_gl_1k.jpg
+  yellow_onion.bin  md5 d85feec8c46d2aa13479cabbaf6a27cc  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/yellow_onion/yellow_onion.bin
+  yellow_onion_1k.gltf  md5 dae6fea89c74167e9140866b0b16201d  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/yellow_onion/yellow_onion_1k.gltf

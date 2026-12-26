@@ -109,6 +109,8 @@ static func capture(rj: Rojan) -> Dictionary:
 		"mission": rj.mission.to_dict() if rj.mission else {},
 		"friends": rj.hosts.to_dict() if rj.hosts else {},
 		"commander": rj.commander.to_dict() if rj.commander else {},
+		"land": rj.land.to_dict() if rj.land else {},
+		"race": rj.race.to_dict() if rj.race else {},
 		"mark": [] if rj.minimap.own == Vector2.INF else [rj.minimap.own.x, rj.minimap.own.y]}
 
 
@@ -136,6 +138,10 @@ static func apply(rj: Rojan, d: Dictionary) -> void:
 		rj.hosts.from_dict(d.friends)
 	if rj.commander:
 		rj.commander.from_dict(d.commander)
+	if rj.race:
+		rj.race.from_dict(d.race)
+	if rj.land:
+		rj.land.from_dict(d.land)
 
 
 ## Where a parsed save stands the player: never under the ground.
@@ -197,6 +203,13 @@ static func parse(v: Variant) -> Dictionary:
 	var commander: Variant = RojanCommander.parse(d.get("commander", {}))
 	if commander == null:
 		return {}
+	# nor saves from before the player's own land
+	var land: Variant = HomesteadRules.parse(d.get("land", {}))
+	if land == null:
+		return {}
+	var race: Variant = RaceRules.parse(d.get("race", {}))
+	if race == null:
+		return {}
 	# saves from before there was more than the rifle have neither
 	var gun: Variant = d.get("gun", "rifle")
 	var rounds: Variant = d.get("rounds", {})
@@ -217,7 +230,7 @@ static func parse(v: Variant) -> Dictionary:
 	return {"version": VERSION, "gun": gun, "rounds": left, "hour": minf(float(d.hour), 23.99), "day": int(d.day), "yaw": float(d.yaw),
 		"health": float(d.health), "ammo": int(d.ammo), "at": _floats(d.at), "car": _floats(d.car),
 		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone},
-		"mission": mission, "friends": friends, "rides": rides, "commander": commander,
+		"mission": mission, "friends": friends, "rides": rides, "commander": commander, "land": land, "race": race,
 		"mark": _floats(mark)}
 
 

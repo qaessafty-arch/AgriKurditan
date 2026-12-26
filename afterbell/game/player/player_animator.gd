@@ -184,6 +184,7 @@ var mode := "ground"
 var backwards := false
 ## Radians from the hips to the way the body goes (Footwork, SideStep).
 var turned := 0.0
+var hurt := false              ## limping (set_health)
 var _side := 0
 
 
@@ -191,6 +192,21 @@ func set_mode(m: String) -> void:
 	if tree == null or m == mode or not MODE_CLIPS.has(m):
 		return
 	mode = m
+	_change_over()
+
+
+## Their health, as a share: badly hurt, the people of Rojan limp.
+func set_health(share: float) -> void:
+	var now := not gaits.is_empty() and Gaits.limping(share, hurt)
+	if tree == null or now == hurt:
+		return
+	hurt = now
+	if mode == "ground":
+		_change_over()
+
+
+## Fades to the other locomotion space, filled with the present clips.
+func _change_over() -> void:
 	_side = 1 - _side
 	var loco := (tree.tree_root as AnimationNodeBlendTree).get_node(LOCO[_side]) as AnimationNodeBlendSpace1D
 	for i in loco.get_blend_point_count():
@@ -201,7 +217,7 @@ func set_mode(m: String) -> void:
 ## The clip of blend point `i` in the present mode.
 func _clip_at(i: int) -> StringName:
 	if gaits and mode == "ground":
-		return gaits[i][1]
+		return (Gaits.HURT if hurt else gaits)[i][1]
 	var clips: Array = MODE_CLIPS[mode]
 	return clips[mini(i, clips.size() - 1)]
 
@@ -267,7 +283,7 @@ func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> v
 	var clips: Array = HERO_CLIP_SPEED if model and model.hero else CLIP_SPEED
 	var rate := stride_rate(speed, clips) if stride_fit else 1.0
 	if gaits and mode == "ground" and stride_fit:
-		rate = Gaits.rate(speed, gaits, _shown) if speed > 0.15 else _own
+		rate = Gaits.rate(speed, Gaits.HURT if hurt else gaits, _shown) if speed > 0.15 else _own
 	if mode == "crouch":
 		rate = clampf(speed / CROUCH_CLIP_SPEED, 0.6, CROUCH_MAX_RATE) if speed > 0.15 and stride_fit else 1.0
 	tree.set("parameters/loco_speed/scale", -rate if backwards and speed > 0.15 else rate)

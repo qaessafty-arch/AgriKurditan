@@ -1,0 +1,12 @@
+Brass Pan 01
+by Rico Cilliers
+https://polyhaven.com/a/brass_pan_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: by the player's fire
+Resolution: 1k
+Files:
+  brass_pan_01.bin  md5 3099c59ef46a50380487ad9b92d4dfbd  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/brass_pan_01/brass_pan_01.bin
+  brass_pan_01_1k.gltf  md5 4baf504c0b665858296de702f93beda5  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/brass_pan_01/brass_pan_01_1k.gltf
+  textures/brass_pan_01_arm_1k.jpg  md5 3a01028fb8d35b065a02ed4f0e3a2414  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_pan_01/brass_pan_01_arm_1k.jpg
+  textures/brass_pan_01_diff_1k.jpg  md5 50d7fe9790c6ad162674e7b536ff3e49  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_pan_01/brass_pan_01_diff_1k.jpg
+  textures/brass_pan_01_nor_gl_1k.jpg  md5 a17f5ad48de5a433b793de3868580dc1  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_pan_01/brass_pan_01_nor_gl_1k.jpg

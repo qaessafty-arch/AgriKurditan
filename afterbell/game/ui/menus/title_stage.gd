@@ -64,27 +64,29 @@ func _ready() -> void:
 	_cam.fov = FOV
 	_view.add_child(_cam)
 	resized.connect(_aim)
+	add_to_group(Lang.FOLLOW)
 	_aim()
 	wear(look)
 
 
-## Sun and open sky as in the valley's picture.
+## The last of the sun from one side and the valley's mauve air from the other,
+## as in the valley's picture (F66).
 func _light() -> void:
 	var sun := DirectionalLight3D.new()
-	sun.light_color = Color(1.0, 0.95, 0.86)
-	sun.light_energy = 1.5
+	sun.light_color = Color(1.0, 0.80, 0.58)
+	sun.light_energy = 1.25
 	sun.shadow_enabled = true
 	# one shadow picture round the fighter alone: a clean edge on a near face
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 4.4
 	sun.shadow_blur = 0.5
-	sun.rotation_degrees = Vector3(-42, 40, 0)
+	sun.rotation_degrees = Vector3(-24, 52, 0)
 	_view.add_child(sun)
 	var e := Environment.new()
 	e.background_mode = Environment.BG_CLEAR_COLOR
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.74, 0.82, 0.95)
-	e.ambient_light_energy = 0.55
+	e.ambient_light_color = Color(0.66, 0.60, 0.62)
+	e.ambient_light_energy = 0.42
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
 	var we := WorldEnvironment.new()
 	we.environment = e
@@ -111,8 +113,13 @@ func _aim() -> void:
 		_cam.v_offset = -0.52
 	else:
 		_cam.fov = FOV
-		_cam.h_offset = -0.5
+		_cam.h_offset = 0.5 if Lang.ALL[Lang.now][2] else -0.5   # the menu is on the side the language starts
 		_cam.v_offset = 0.0
+
+
+## The language changed, and with it perhaps the menu's side.
+func language_changed() -> void:
+	_aim()
 
 
 ## The fighter in look `i`, as they will stand on the map; `who` is the person
