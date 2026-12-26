@@ -771,3 +771,4 @@ player chooses a language.
 | 748 | Cloudy | هەور | Ewrî | غائم | |
 | 749 | Rain | باران | Baran | مطر | |
 | 750 | Storm | زریان | Bahoz | عاصفة | |
+| 751 | %s away | {0} دوورە | {0} dûr | على بعد {0} | |

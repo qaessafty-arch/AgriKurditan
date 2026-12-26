@@ -57,7 +57,15 @@ func setup(rj: Rojan, now: String) -> HubBar:
 	row.add_child(back)
 	col.add_child(Motif.new(7.0))
 	_say()
+	_into_view.call_deferred(scroll, now)
 	return self
+
+
+## The open page's tab is in view, from whichever side the language starts.
+func _into_view(scroll: ScrollContainer, now: String) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(scroll) and tabs.has(now):
+		scroll.ensure_control_visible(tabs[now])
 
 
 static func _tab(text: String, now: bool) -> UIButton:

@@ -71,7 +71,7 @@ Read by excerpt, like the rest. A host names a food only where one was found.
 **The market town** (2026-12-26) is invented. A covered market of stone piers and round arches with a
 timber roof, sellers in two rows and cloth sold beside fruit and fish is a general form of the region's
 bazaars, not a copy of one; no real town is named or claimed. The sellers wear the communities' clothes
-already on record above. The fish (carp, barbel, trout, catfish) are kinds found in the region's waters in
+already on record above. The fish (carp, barbel, trout, catfish) are filled in from general knowledge, without a source, in
 general. Not reviewed by anyone who knows the subject: see `CULTURE_REVIEW.md`.
 
 **On the cloths and the market's stalls** (`RojanWares.GOODS`): the same

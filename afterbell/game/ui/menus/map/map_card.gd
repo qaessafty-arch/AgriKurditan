@@ -117,7 +117,7 @@ func show_mark(p_id: String, me: Vector2) -> void:
 	_name.text = str(m.name)
 	_name.add_theme_color_override("font_color", UITheme.GOLD if MapMarks.rare(m) else UITheme.TEXT)
 	_sort.text = " · ".join([Lang.words(str(kind.name)), Lang.words(MapSpace.part_of(m.at)), RojanMap.square_of(m.at)])
-	_far.text = Lang.words("%s away") % Rojan.distance_text(me.distance_to(m.at)) + ("" if str(m.side) == "" else " · " + Lang.words(SIDES[m.side]))
+	_far.text = Lang.words("%s away" % Rojan.distance_text(me.distance_to(m.at))) + ("" if str(m.side) == "" else " · " + Lang.words(SIDES[m.side]))
 	_about.text = str(m.about)
 	_about.visible = _about.text != ""
 	_goal.text = "Clear the goal" if _is_goal() else "Set as goal"

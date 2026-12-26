@@ -63,7 +63,7 @@ func _ready() -> void:
 	_shade()
 	_follow()
 	map.relief = 1.0 if Settings.get_value("ui/map_relief") else 0.0
-	map.look_at_point(map.me * 0.6, 1.35)
+	map.look_at_point(map.me * 0.6, 2.0 if Screen.is_portrait() else 1.35)
 	resized.connect(_lay_out)
 	_lay_out()
 	_goal_changed()

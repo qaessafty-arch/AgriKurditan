@@ -114,6 +114,10 @@ func test_the_page_picks_searches_and_puts_layers_away() -> void:
 	assert_false("nature" in page.map.layers, "a layer is really put away")
 	assert_false(rj.atlas.marks.shown(page.map.layers, rj.atlas.seen).any(func(m: Dictionary) -> bool: return m.id == "long_lake"))
 	nature.button_pressed = true
+	Lang.use("ckb")
+	page._show("long_lake")
+	assert_false(page.card._far.text.contains("away"), "the distance is told in the chosen language: %s" % page.card._far.text)
+	Lang.use("en")
 	for tab: String in ["gear", "commander", "settings", "missions", "map"]:
 		if rj.pause_menu.hub.tabs.has(tab):
 			rj.pause_menu.hub.asked.emit(tab)
