@@ -172,7 +172,7 @@ def main(people, body, out):
             by = nearest(q, jacket[0]); q = q + jacket[1][by]
             if node['name'] == 'Collar':      # its points lie on the chest, they stood 35 mm off it
                 on = jacket[0] + jacket[1]; by = nearest(q, on); out_ = ((q - on[by]) * jacket[2][by]).sum(1)
-                q = q - jacket[2][by] * (np.maximum(out_ - .010, 0) * .8)[:, None]
+                q = q - jacket[2][by] * (np.maximum(out_ - .010, 0) * .8 * np.clip((q[:, 2] - .02) / .03, 0, 1) * np.clip((to['neck_01'][1] - q[:, 1]) / .02, 0, 1))[:, None]
         # turn the old normals as the faces under them turned: folds stay
         n1, n2 = normals(p, tri), normals(q, tri)
         n = n0 + (n2 - n1); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
