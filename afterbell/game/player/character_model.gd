@@ -341,7 +341,7 @@ func _add_merged(key: String) -> void:
 
 func _look_key() -> String:
 	if FieldClothes.is_field(outfit):
-		return "%s|%s|%s" % [outfit, outfit_variant, head]
+		return "%s|%s" % [outfit, outfit_variant] + ("|" + head if head != "" else "")
 	return "%s|%s|%s|%s|%s" % [outfit, outfit_variant, hood_up, hair, hair_color.to_html()]
 
 
