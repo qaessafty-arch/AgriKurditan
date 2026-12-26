@@ -1,15 +1,16 @@
 class_name RojanTrees
 extends Node3D
 ## Rojan's trees (S5, docs/ROJAN_SLICE.md): open oak woodland on the
-## valley sides, the Zagros oak belt; poplars by the river. The shapes are
-## the painted kit's (RojanTreeShape).
+## valley sides, the Zagros oak belt; poplars by the river. Built in code:
+## the tree scans Poly Haven offers are 150k to 17M triangles each, far
+## over a phone's budget for a tree placed hundreds of times.
 ##
 ##  oak     a short trunk that forks into a few limbs under a broad, lumpy
 ##          crown: the low, round-crowned oaks of the Zagros woodland;
 ##  poplar  a tall, narrow crown on a straight trunk, the poplars grown
 ##          along streams (and cut for roof beams).
 ##
-## Each kind comes in VARIANTS meshes (bark and leaves, under 400
+## Each kind comes in VARIANTS meshes (bark and leaves, about 300-450
 ## triangles). The map is cut into CELL-metre cells, filled from their own
 ## seed near the focus and dropped when far: one MultiMeshInstance3D per
 ## cell and variant (one per far forest cell). A cell is planted on a
@@ -26,8 +27,8 @@ const CELL := 256.0
 const YOUNG := 0.5
 ## Places tried for each tree wanted; most fall on road, rock or open meadow.
 const TRIES := 7
-## the kit's painted bark (Quaternius, CC0)
-const BARK := "res://assets/nature/Bark_TwistedTree%s.png"
+## oak bark, a photo 1 m round and 2 m tall (Poly Haven, CC0)
+const BARK := "res://assets/rojan/textures/jolcham_oak_bark_01/jolcham_oak_bark_01_%s_1k.jpg"
 const RADIUS := 620.0           ## cells within this are filled
 const SOLID := 120.0            ## cells within this get solid trunks
 const VARIANTS := 3
@@ -72,7 +73,6 @@ var _noise := FastNoiseLite.new()
 
 static var _trunks := {}        ## shared trunk colliders by radius step
 static var bark: ShaderMaterial
-static var _light_bark: ShaderMaterial
 
 
 func setup(t: RojanTerrain) -> RojanTrees:
@@ -103,13 +103,11 @@ static func far_reach_for_preset() -> float:
 	return Settings.quality_value(440.0, 1100.0, 1500.0, 1900.0)
 
 
-## The bark every tree wears. `light`: the light trees', hidden close to
-## the player where RojanNearTrees draws the tree in full.
-static func bark_material(light := false) -> ShaderMaterial:
+static func bark_material() -> ShaderMaterial:
 	if bark == null:
-		bark = RojanMoss.model(load(BARK % ""), load(BARK % "_Normal"), Color(0.86, 0.82, 0.76), true)
-		_light_bark = bark.duplicate()
-	return _light_bark if light else bark
+		# the tint: less red than the photo
+		bark = RojanMoss.model(load(BARK % "diff"), load(BARK % "nor_gl"), Color(0.8, 0.84, 0.88), true)
+	return bark
 
 
 ## Where a kind grows: oaks on the valley sides below the oak line and not
@@ -130,6 +128,38 @@ static func fits(kind: String, slope: float, height: float, river: float, wood: 
 ## One tree's mesh: two surfaces, bark then leaves. `v` picks a variant.
 static func tree_mesh(kind: String, v: int) -> ArrayMesh:
 	return RojanTreeShape.build(kind, v)
+
+
+## A trunk from the ground to b: it spreads at the foot, where the roots go
+## in, then tapers.
+static func _trunk(st: SurfaceTool, b: Vector3, ra: float, rb: float) -> void:
+	var foot := b * (0.4 / b.y)
+	_limb(st, Vector3.DOWN * 0.1, foot, ra * 1.75, ra * 1.08, 8)
+	_limb(st, foot, b, ra * 1.08, rb, 8, 0.25)
+
+
+## A tapered limb from a to b. The bark runs once round it and one photo
+## every two metres along it (`v0` is where along the photo it starts).
+static func _limb(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float, sides := 6, v0 := 0.0) -> void:
+	var long := a.distance_to(b) * 0.5
+	var axis := (b - a).normalized()
+	var side := axis.cross(Vector3.FORWARD if absf(axis.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	var up := axis.cross(side)
+	for i in sides:
+		var a0 := TAU * i / sides
+		var a1 := TAU * (i + 1) / sides
+		var o0 := side * cos(a0) + up * sin(a0)
+		var o1 := side * cos(a1) + up * sin(a1)
+		var p00 := a + o0 * ra
+		var p01 := a + o1 * ra
+		var p10 := b + o0 * rb
+		var p11 := b + o1 * rb
+		var u0 := float(i) / sides
+		var u1 := float(i + 1) / sides
+		for c: Array in [[p00, u0, 0.0], [p10, u0, long], [p01, u1, 0.0], [p01, u1, 0.0], [p10, u0, long], [p11, u1, long]]:
+			st.set_normal(((c[0] as Vector3) - (a if c[2] == 0.0 else b)).normalized())
+			st.set_uv(Vector2(c[1], v0 + float(c[2])))
+			st.add_vertex(c[0])
 
 
 # --- streaming ----------------------------------------------------------

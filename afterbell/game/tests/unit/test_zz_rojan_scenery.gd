@@ -4,22 +4,22 @@ extends TestCase
 
 
 func _tris(a: Array) -> int:
-	if a.is_empty():
-		return 0   # a bush is all leaves
 	var ix: Variant = a[Mesh.ARRAY_INDEX]
 	return ((ix as PackedInt32Array).size() if ix != null else (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
 
 
-func test_no_two_shapes_of_a_tree_are_alike() -> void:
+func test_trees_branch_and_no_two_shapes_are_alike() -> void:
 	for kind: String in RojanTreeShape.KINDS:
-		var sizes := {}
+		var tall := {}
 		for v in RojanTrees.VARIANTS:
-			for level: String in ["near", "light", "lean"]:
-				var a := RojanTreeShape.arrays(kind, v, level)
-				assert_eq(a[0].is_empty(), kind == "bush", "%s %d %s: a trunk, but for a bush" % [kind, v, level])
-				assert_true(_tris(a[1]) >= 60, "%s %d %s carries leaves" % [kind, v, level])
-			sizes[RojanTrees.tree_mesh(kind, v).get_aabb().size.snappedf(0.01)] = true
-		assert_eq(sizes.size(), RojanTrees.VARIANTS, kind + ": different trees")
+			var sk := RojanTreeShape.skeleton(kind, v)
+			assert_true((sk.limbs as Array).size() >= 4, "%s %d has limbs" % [kind, v])
+			assert_true((sk.twigs as Array).size() >= 5, "%s %d has branches that carry leaves" % [kind, v])
+			for l: Array in sk.limbs:
+				assert_true(float(l[2]) >= float(l[3]), "%s %d: limbs taper %s" % [kind, v, l])
+				assert_true((l[1] as Vector3).y > -0.05, "%s %d: no limb goes into the ground" % [kind, v])
+			tall[snappedf(sk.half.y, 0.001)] = true
+		assert_eq(tall.size(), RojanTrees.VARIANTS, kind + ": different trees")
 
 
 func test_the_fine_tree_fits_the_light_one() -> void:
@@ -28,7 +28,7 @@ func test_the_fine_tree_fits_the_light_one() -> void:
 		var fine := RojanTreeShape.fine_arrays(kind, 1)
 		assert_eq(fine.size(), 2, "twigs and leaves")
 		var n := _tris(fine[0]) + _tris(fine[1])
-		assert_true(n > _tris(light.surface_get_arrays(light.get_surface_count() - 1)) * 2, "%s: far more leaves (%d)" % [kind, n])
+		assert_true(n > _tris(light.surface_get_arrays(1)) * 2, "%s: far more leaves (%d)" % [kind, n])
 		assert_true(n <= 2200, "%s: within 2200 triangles (%d)" % [kind, n])
 		var box := AABB((fine[1][Mesh.ARRAY_VERTEX] as PackedVector3Array)[0], Vector3.ZERO)
 		for p in fine[1][Mesh.ARRAY_VERTEX] as PackedVector3Array:
@@ -57,8 +57,6 @@ func test_near_trees_are_drawn_once_in_full() -> void:
 	assert_eq(nt.shown, 4, "the trees at 0, 10, 20 and 30 m of a 34 m ring")
 	var m := RojanLeaves.near_material()
 	assert_eq(float(m.get_shader_parameter("near_r")), nt.reach, "the light crowns there are hidden, no others")
-	assert_eq(float(RojanTrees.bark_material(true).get_shader_parameter("near_r")), nt.reach, "and the light trunks")
-	assert_true(RojanTrees.bark_material().get_shader_parameter("near_r") == null, "but not the full ones")
 	nt.gather(Vector3(90, 0, 0))
 	assert_eq(nt.shown, 4, "and it follows the player")
 	assert_eq(m.get_shader_parameter("near_at"), Vector2(90, 0))

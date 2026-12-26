@@ -22,7 +22,8 @@ const KINDS := {
 	"tussock": ["painted", ["tussock_1", "tussock_2"], 170, Vector2(0.7, 1.7), 62.0, 80.0],
 	"straw": ["painted", ["straw_1"], 30, Vector2(0.7, 1.35), 90.0, 110.0],
 	"herb": ["painted", ["clover_1"], 20, Vector2(0.7, 1.4), 40.0, 60.0],
-	"shrub": ["painted", ["bush_1", "bush_2"], 9, Vector2(0.55, 1.15), 220.0, 240.0],
+	# bushes and dead wood are scans, like the trees they stand among
+	"shrub": ["plants", ["shrub_02", "shrub_04"], 12, Vector2(0.8, 1.4), 220.0, 240.0],
 	"deadwood": ["plants", ["dead_tree_trunk", "tree_stump_01"], 0, Vector2(0.9, 1.4), 170.0, 200.0],
 	"boulder": ["painted", ["boulder_1", "boulder_2", "boulder_3"], 2, Vector2(0.7, 2.1), 380.0, 400.0],
 	"stone": ["painted", ["stone_1", "stone_2", "stone_3"], 4, Vector2(2.5, 6.0), 150.0, 200.0],
@@ -103,12 +104,6 @@ func setup(p_terrain: RojanTerrain) -> RojanScatter:
 				m.surface_set_material(0, wood)
 			if kind in LEAFY:
 				_clear_of_the_camera(m)
-				if (m as ArrayMesh).surface_get_name(0) == "crown":
-					# a bush wears the trees' leaves, and turns with them
-					var leaves := RojanTreeShape.tinted("bush", m.surface_get_arrays(0))
-					m = ArrayMesh.new()
-					m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, leaves)
-					m.surface_set_material(0, RojanLeaves.leaf_material())
 			list.append(m)
 		meshes[kind] = list
 	return self

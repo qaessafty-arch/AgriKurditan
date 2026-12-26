@@ -3,17 +3,16 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
-## The painted look (2026-12-26, draft PR, not published)
+## Painted ground, grass and rocks (2026-12-26, draft PR, not published)
 
-- **Rojan's nature is painted now**, from the owner's Stylized Nature MegaKit: broad
-  trees with thick trunks and round crowns, bushes, clover, flowers, dark simple
-  rocks, and whole tufts of grass with pale straw standing between them.
-- One quiet olive for ground, grass and leaves instead of photographed grain; the
-  ground is darker, so that what grows on it stands out.
+- **The ground of Rojan is painted now**, from the owner's Stylized Nature MegaKit:
+  whole tufts of grass with pale straw between them, clover, flowers and dark simple
+  rocks. The trees and bushes stay as they were: the owner tried the kit's and liked
+  the old ones better.
+- One quiet olive for ground and grass instead of photographed grain; the ground is
+  darker, so that what grows on it stands out.
 - Warm dust in the distance lays ridge behind ridge. The mountains stay in sight.
-- The seasons still turn: leaves fall one by one, grass dries, winter is dormant.
-- It costs less to draw than before at medium: 195 draws for 271 in the forest, 298
-  for 331 above the village (counted here, not on a phone).
+- The first screen's valley picture is taken again.
 
 ## Better hair, beards and older women (2026-12-26, draft PR, not published)
 

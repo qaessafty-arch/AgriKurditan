@@ -158,10 +158,10 @@ func test_new_species_are_cheap_and_far_crowns_cheaper() -> void:
 	for kind: String in RojanForest.KINDS:
 		for v in RojanTrees.VARIANTS:
 			var m := RojanTrees.tree_mesh(kind, v)
-			assert_eq(m.get_surface_count(), 1 if kind == "bush" else 2, "%s %d: bark and leaves" % [kind, v])
+			assert_eq(m.get_surface_count(), 2, "%s %d: bark and leaves" % [kind, v])
 			var tris := 0
 			for si in m.get_surface_count():
-				tris += (m.surface_get_arrays(si)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				tris += (m.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
 			assert_true(tris < 400, "%s %d: %d triangles" % [kind, v, tris])
 		assert_true(RojanForest.far_fit(kind).basis.get_scale().x > 0.5, "%s has a far crown's size" % kind)
 	var far := RojanForest.far_mesh()

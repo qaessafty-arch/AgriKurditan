@@ -51,31 +51,37 @@ func test_fallen_trunks_lie_in_the_wood_solid_and_on_the_ground() -> void:
 	await frames(2)
 
 
-func test_trunks_reach_into_the_ground() -> void:
+func test_roots_reach_the_ground_and_only_from_real_trunks() -> void:
 	for kind: String in RojanTreeShape.KINDS:
-		if kind == "bush":
-			continue
-		for level: String in ["near", "light", "lean"]:
-			var low := INF
-			for p: Vector3 in RojanTreeShape.arrays(kind, 0, level)[0][Mesh.ARRAY_VERTEX]:
-				low = minf(low, p.y)
-			assert_between(low, -0.8, 0.02, "%s, %s: the foot stands in the ground" % [kind, level])
+		var vs := RojanTreeShape.fine_arrays(kind, 0)[0][Mesh.ARRAY_VERTEX] as PackedVector3Array
+		var low := INF
+		for p in vs:
+			low = minf(low, p.y)
+		var trunk: float = (RojanTreeShape.KINDS[kind].r as Vector2).x
+		if kind == "bush" or trunk < 0.08:
+			assert_true(low > -0.15, kind + ": no roots on a stem")
+		else:
+			assert_true(low < -trunk * 1.5, "%s: roots go into the ground (%.2f)" % [kind, low])
 
 
-func test_simplified_bark_faces_outwards() -> void:
-	for kind: String in RojanTreeShape.KINDS:
-		for level: String in ["near", "light", "lean"]:
-			var a := RojanTreeShape.arrays(kind, 0, level)[0]
-			if a.is_empty():
-				continue
-			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-			var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
-			var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-			var out := 0
-			for i in range(0, ix.size(), 3):
-				# clockwise is Godot's front
-				out += 1 if (v[ix[i + 2]] - v[ix[i]]).cross(v[ix[i + 1]] - v[ix[i]]).dot(n[ix[i]] + n[ix[i + 1]] + n[ix[i + 2]]) > 0.0 else 0
-			assert_true(out / (ix.size() / 3.0) > 0.97, "%s, %s: %d of %d sides face out" % [kind, level, out, ix.size() / 3])
+func test_roots_face_outwards_like_the_trunk() -> void:
+	var facing := {}
+	for f: String in ["limb", "root"]:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		if f == "limb":
+			RojanTrees._limb(st, Vector3.ZERO, Vector3.UP, 0.2, 0.1, 6)
+		else:
+			RojanTreeShape._roots(st, {"stems": false, "r": 0.25}, "oak", 0)
+		var arr := st.commit_to_arrays()
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var out := 0
+		for i in range(0, v.size(), 3):
+			out += 1 if (v[i + 1] - v[i]).cross(v[i + 2] - v[i]).dot(n[i]) > 0.0 else -1
+		facing[f] = float(out) / (v.size() / 3)
+	assert_eq(absf(facing.limb), 1.0, "every side of a limb faces one way")
+	assert_true(facing.root * facing.limb > 0.95, "and every side of a root too (%s)" % facing)
 
 
 func test_moss_grows_in_the_slices_woods_only() -> void:

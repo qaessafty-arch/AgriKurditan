@@ -24,14 +24,12 @@ func test_the_season_reaches_the_tufts() -> void:
 	RojanTussock.set_season(0.0, 0.0)
 
 
-func test_a_scattered_bush_wears_the_trees_leaves_and_tint() -> void:
+func test_scattered_tufts_wear_their_material() -> void:
 	var s := RojanScatter.new().setup(RojanTerrain.new())
-	for m: Mesh in s.meshes["shrub"]:
-		assert_eq(m.surface_get_material(0), RojanLeaves.leaf_material(), "one leaf material")
-		var cols := m.surface_get_arrays(0)[Mesh.ARRAY_COLOR] as PackedColorArray
-		assert_true(cols.size() > 0 and absf(cols[0].g - RojanForest.TINT.bush.g) < 0.01 and absf(cols[0].b - RojanForest.TINT.bush.b) < 0.01, "and the bush's green")
-	for m: Mesh in s.meshes["tussock"]:
-		assert_eq(m.surface_get_material(0), RojanTussock.material("tussock"))
+	for kind: String in ["tussock", "straw"]:
+		assert_true((s.meshes[kind] as Array).size() > 0, kind + " is there")
+		for m: Mesh in s.meshes[kind]:
+			assert_eq(m.surface_get_material(0), RojanTussock.material(kind))
 	s.free()
 
 
