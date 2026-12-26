@@ -75,8 +75,10 @@ func _draw() -> void:
 		return
 	draw_style_box(UITheme.plate(), Rect2(Vector2.ZERO, SIZE))
 	draw_string(_font, Vector2(12, 21), Lang.words(gun_name), HORIZONTAL_ALIGNMENT_LEFT, 180, 16, UITheme.MUTED)
+	draw_rect(Rect2(0, 8, 3, SIZE.y - 16), UITheme.ACCENT)
+	_rounds()
 	if picture:
-		draw_texture_rect(picture, Rect2(10, 27, 126, 42), false, Color(UITheme.TEXT, 0.92))
+		draw_texture_rect(picture, Rect2(10, 23, 126, 42), false, Color(UITheme.TEXT, 0.92))
 	var ink := UITheme.TEXT
 	if ammo <= 0:
 		ink = UITheme.RED
@@ -84,13 +86,24 @@ func _draw() -> void:
 		ink = UITheme.WARN
 	var of := " / %d" % magazine
 	var w := _font.get_string_size(of, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-	draw_string(_font, Vector2(SIZE.x - 12 - w, 60), of, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UITheme.MUTED)
+	draw_string(_font, Vector2(SIZE.x - 12 - w, 57), of, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UITheme.MUTED)
 	if reload_left > 0.0:
 		ink = UITheme.MUTED
-	draw_string(UITheme.STRONG, Vector2(136, 60), str(ammo), HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 148 - w, 34, ink)
+	draw_string(UITheme.STRONG, Vector2(136, 57), str(ammo), HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 148 - w, 34, ink)
 	if grenades >= 0:
 		var tex := Icons.tex("grenade", 18)
 		draw_texture_rect(tex, Rect2(SIZE.x - 46, 7, 18, 18), false, UITheme.TEXT if grenades > 0 else UITheme.MUTED)
 		draw_string(_font, Vector2(SIZE.x - 24, 22), str(grenades), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, UITheme.TEXT if grenades > 0 else UITheme.MUTED)
 	if reload_left > 0.0:
 		draw_rect(Rect2(0, SIZE.y - 3, SIZE.x * (1.0 - reload_left), 3), UITheme.ACCENT)
+
+
+## The magazine along the foot: a stroke a round, spent ones dim.
+func _rounds() -> void:
+	if magazine <= 0 or reload_left > 0.0:
+		return
+	var n := mini(magazine, 40)
+	var step := (SIZE.x - 24.0) / n
+	for i in n:
+		var full := i < ceili(float(ammo) * n / magazine)
+		draw_rect(Rect2(12.0 + i * step, SIZE.y - 9.0, maxf(1.5, step - 2.0), 4.0), Color(UITheme.WARN if is_low() else UITheme.TEXT, 0.95) if full else Color(UITheme.TEXT, 0.16))

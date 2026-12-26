@@ -133,14 +133,15 @@ func _open_map() -> void:
 	said.text = "Go to: tap the map"
 	var rj := owner_tools.rojan
 	map = RojanMap.new()
-	map.terrain = rj.terrain
-	map.land = rj.minimap.land
+	map.atlas = rj.atlas
+	map.layers = ["places"]
 	map.me = Vector2(rj.player.global_position.x, rj.player.global_position.z)
 	map.custom_minimum_size.y = maxf(320.0, size.y * 0.55)
 	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	map.marked.connect(func(at: Vector2) -> void:
 		if at != Vector2.INF:
 			_do("go", at))
+	map.picked.connect(func(mark_id: String) -> void: _do("go", rj.atlas.marks.all[mark_id].at))
 	choices.add_child(map)
 
 

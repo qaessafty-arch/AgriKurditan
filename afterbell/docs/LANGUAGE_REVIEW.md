@@ -526,3 +526,249 @@ player chooses a language.
 | 503 | Hunt: %s; %d handed in at the lodge. | ڕاو: {0}؛ {1} دراوەتە خانووی ڕاوچییان. | Nêçîr: {0}; {1} radestî xaniyê nêçîrvanan bûne. | الصيد: {0}؛ سُلّم {1} في النُّزل. | |
 | 504 | carrying nothing | هیچت پێ نییە | tiştek bi te re tune ye | لا تحمل شيئًا | |
 | 505 | carrying %s | پێتە: {0} | bi te re: {0} | تحمل: {0} | |
+| 506 | A cloth on poles, rugs and cushions under it. | قوماشێک لەسەر دار، بەڕە و پشتی لە ژێری. | Cawek li ser stûnan, xalî û balgih li bin wê. | قماش على أعمدة، وتحته بسط ووسائد. | |
+| 507 | A fenced yard for up to six sheep and goats. | حەوشەیەکی پەرژینکراو بۆ شەش مەڕ و بزن. | Hewşeke bi çeper ji bo heta şeş mih û bizinan. | حظيرة مسوّرة لستة من الخراف والماعز. | |
+| 508 | A hot meal from your own fields | ژەمێکی گەرم لە کێڵگەی خۆت | Xwarineke germ ji zeviyên te | وجبة ساخنة من حقولك | |
+| 509 | A roof for horses. Your horse rests here and is whole again. | سەقفێک بۆ ئەسپ. ئەسپەکەت لێرە پشوو دەدات و چاک دەبێتەوە. | Sergehek ji bo hespan. Hespê te li vir radihêle û baş dibe. | سقف للخيل. يستريح حصانك هنا ويستعيد عافيته. | |
+| 510 | A room to live in and a room for guests. | ژوورێک بۆ ژیان و ژوورێک بۆ میوان. | Odeyek ji bo jiyanê û odeyek ji bo mêvanan. | غرفة للمعيشة وغرفة للضيوف. | |
+| 511 | A walled yard in front, with a gate. | حەوشەیەکی دیواردار لە پێشەوە، بە دەرگا. | Hewşeke bi dîwar li pêş, bi derî. | فناء مسوّر في الأمام له بوابة. | |
+| 512 | Barter with Pasture Hamlet | ئاڵوگۆڕ لەگەڵ گوندی لەوەڕگە | Danûstandin bi Gundê Mêrgê re | مقايضة مع قرية المرعى | |
+| 513 | Break stone | بەرد بشکێنە | Kevir bişkîne | كسّر الحجر | |
+| 514 | Bring a horse here first | سەرەتا ئەسپێک بهێنە ئێرە | Pêşî hespekî bîne vir | أحضر حصاناً إلى هنا أولاً | |
+| 515 | Build (%s) | دروستی بکە ({0}) | Ava bike ({0}) | ابنِ ({0}) | |
+| 516 | Build | دروستکردن | Avakirin | البناء | |
+| 517 | Clay house | خانووی قوڕ | Mala kelpîç | بيت طيني | |
+| 518 | Cook a meal (%s) | چێشت لێبنێ ({0}) | Xwarinê çêke ({0}) | اطبخ وجبة ({0}) | |
+| 519 | Cut wood | دار ببڕە | Daran bibire | اقطع الخشب | |
+| 520 | Dry-stone wall | دیواری بەردی وشک | Dîwarê kevirê hişk | جدار حجري جاف | |
+| 521 | Fed and rested | تێر و پشوودراو | Têr û vehesiyayî | شبعان ومستريح | |
+| 522 | Field | کێڵگە | Zevî | حقل | |
+| 523 | First | یەکەم | Yekem | الأول | |
+| 524 | Second | دووەم | Duyem | الثاني | |
+| 525 | Third | سێیەم | Sêyem | الثالث | |
+| 526 | Last | دواهەمین | Dawî | الأخير | |
+| 527 | Fold | پەچە | Kox | حظيرة | |
+| 528 | Four metres of wall. | چوار مەتر دیوار. | Çar metre dîwar. | أربعة أمتار من الجدار. | |
+| 529 | Gate | دەروازە | Dergeh | بوابة | |
+| 530 | Goat | بزن | Bizin | ماعز | |
+| 531 | Sheep | مەڕ | Mih | خروف | |
+| 532 | Greens | سەوزە | Sebze | خضار | |
+| 533 | Harvest | دروێنە بکە | Dirûn bike | احصد | |
+| 534 | House with a courtyard | خانوو بە حەوشە | Mal bi hewş | بيت بفناء | |
+| 535 | I will ride | سواری دەبم | Ez ê lê siwar bibim | سأركب | |
+| 536 | Marked out. Now build it, one turn at a time | شوێنەکەی دیاری کرا. ئێستا هەنگاو بە هەنگاو دروستی بکە | Cih hat nîşankirin. Niha gav bi gav ava bike | حُدّد المكان. ابنِه الآن خطوة بعد خطوة | |
+| 537 | Milk | شیر | Şîr | حليب | |
+| 538 | Wool | خوری | Hirî | صوف | |
+| 539 | Wood | دار | Dar | خشب | |
+| 540 | Stone | بەرد | Kevir | حجر | |
+| 541 | Wheat | گەنم | Genim | قمح | |
+| 542 | Needs room in a fold | پێویستی بە شوێنە لە پەچە | Cih di koxê de divê | يحتاج مكاناً في الحظيرة | |
+| 543 | Nobody works the ground above Pasture Hamlet. The cairn with the pole marks it | کەس لە زەوییەکەی سەرووی گوندی لەوەڕگە کار ناکات. کەڵەکە بەردەکە بە دارەکەوە نیشانیەتی | Kes li erdê jorê Gundê Mêrgê naxebite. Koma keviran bi stûnê nîşana wê ye | لا أحد يعمل في الأرض فوق قرية المرعى. تدل عليها كومة الحجارة ذات العمود | |
+| 544 | Not with the militia this near | نا، میلیشیا زۆر نزیکە | Na, milîs pir nêzîk e | ليس والميليشيا بهذا القرب | |
+| 545 | Nothing yet | هێشتا هیچ | Hê tiştek tune | لا شيء بعد | |
+| 546 | Off your land | لە دەرەوەی زەوییەکەت | Li derveyî erdê te | خارج أرضك | |
+| 547 | One room and a hearth. Sleep and cook here. | یەک ژوور و ئاگردانێک. لێرە بخەوە و چێشت لێبنێ. | Odeyek û kuçikek. Li vir razê û xwarinê çêke. | غرفة وموقد. نم واطبخ هنا. | |
+| 548 | Place here | لێرە دایبنێ | Li vir deyne | ضعه هنا | |
+| 549 | Place | دایبنێ | Deyne | ضع | |
+| 550 | Plan your land | پلان بۆ زەوییەکەت دابنێ | Erdê xwe plan bike | خطّط أرضك | |
+| 551 | Plastered walls: clay and straw over stone. | دیواری سواغدراو: قوڕ و کا لەسەر بەرد. | Dîwarên seyandî: herî û ka li ser kevir. | جدران مطلية: طين وتبن فوق الحجر. | |
+| 552 | Race starter | دەستپێکەری پێشبڕکێ | Destpêkerê pêşbaziyê | منظّم السباق | |
+| 553 | Horse race | پێشبڕکێی ئەسپ | Pêşbaziya hespan | سباق الخيل | |
+| 554 | Rest or cook | پشوو بدە یان چێشت لێبنێ | Vehese yan xwarinê çêke | استرح أو اطبخ | |
+| 555 | Sit down | دابنیشە | Rûne | اجلس | |
+| 556 | Sow | بچێنە | Biçîne | ازرع | |
+| 557 | Sown. It grows twice as fast on wet ground | چێنرا. لە زەوی تەڕدا دوو هێندە خێراتر گەشە دەکات | Hat çandin. Li erdê şil du caran zûtir mezin dibe | زُرع. ينمو أسرع بمرتين في الأرض الرطبة | |
+| 558 | Stable | گەوڕی ئەسپ | Axurê hespan | إسطبل | |
+| 559 | Standing here | لێرە وەستاوە | Li vir radiweste | قائم هنا | |
+| 560 | Stone house | خانووی بەرد | Mala kevirî | بيت حجري | |
+| 561 | Take down | هەڵیوەشێنەوە | Hilweşîne | فكّكه | |
+| 562 | Take this land | ئەم زەوییە ببە | Vî erdî bistîne | خذ هذه الأرض | |
+| 563 | Tend the animals | ئاژەڵەکان بەخێو بکە | Li heywanan binêre | اعتنِ بالحيوانات | |
+| 564 | Tend the horse | ئاگات لە ئەسپەکە بێت | Li hespî binêre | اعتنِ بالحصان | |
+| 565 | The animals have nowhere else to go | ئاژەڵەکان شوێنی تریان نییە | Cihê din ê heywanan tune | لا مكان آخر للحيوانات | |
+| 566 | The door is yours to close. | دەرگاکە هی تۆیە، دایبخە. | Derî yê te ye, tu dikarî bigirî. | الباب بابك. | |
+| 567 | The fold is empty. Barter for sheep and goats on your land's page | پەچەکە بەتاڵە. لە پەڕەی زەوییەکەت مەڕ و بزن بگۆڕەوە | Kox vala ye. Li rûpela erdê xwe mih û bizinan bistîne | الحظيرة فارغة. قايض خرافاً وماعزاً من صفحة أرضك | |
+| 568 | The ground is too steep | زەوییەکە زۆر لێژە | Erd pir berwar e | الأرض شديدة الانحدار | |
+| 569 | The ground is wet. %d hours to go | زەوییەکە تەڕە. {0} کاتژمێر ماوە | Erd şil e. {0} saet mane | الأرض رطبة. بقي {0} ساعة | |
+| 570 | The race is over. They went home without you | پێشبڕکێکە تەواو بوو. بەبێ تۆ گەیشتنەوە | Pêşbazî qediya. Bê te gihîştin | انتهى السباق. وصلوا من دونك | |
+| 571 | There is no room left on your land | شوێن لە زەوییەکەتدا نەما | Li erdê te cih nema | لم يبق مكان في أرضك | |
+| 572 | There is no water here. Build a well, or wait for rain | لێرە ئاو نییە. بیرێک لێبدە یان چاوەڕێی باران بکە | Li vir av tune. Bîrekê bikole, an li benda baranê be | لا ماء هنا. احفر بئراً أو انتظر المطر | |
+| 573 | They have been seen to today | ئەمڕۆ ئاگایان لێ کراوە | Îro li wan hat nêrîn | اعتُني بها اليوم | |
+| 574 | They need %s | پێویستیان بە {0} هەیە | {0} ji wan re divê | تحتاج إلى {0} | |
+| 575 | This ground is yours now. Plan what to build on it | ئەم زەوییە ئێستا هی تۆیە. پلان دابنێ چی لەسەر دروست دەکەیت | Ev erd niha yê te ye. Plan bike ka tu çi li ser ava bikî | هذه الأرض لك الآن. خطّط لما تبنيه عليها | |
+| 576 | This needs %s. Cut trees, break rocks or barter | ئەمە پێویستی بە {0} هەیە. دار ببڕە، بەرد بشکێنە یان ئاڵوگۆڕ بکە | Ji bo vê {0} divê. Daran bibire, keviran bişkîne an danûstandinê bike | يحتاج هذا إلى {0}. اقطع الأشجار أو كسّر الصخور أو قايض | |
+| 577 | Three are waiting for a fourth. Will you ride? | سێ کەس چاوەڕێی چوارەمن. سوار دەبیت؟ | Sê kes li benda yê çarem in. Tu siwar dibî? | ثلاثة ينتظرون رابعاً. هل تركب؟ | |
+| 578 | Through every gate, once round the hamlet, home between these two poles. Nobody has your name here yet. | بەناو هەموو دەروازەکاندا، یەک جار بە دەوری گونددا، و گەڕانەوە لە نێوان ئەم دوو دارەدا. هێشتا کەس لێرە ناوی تۆ نازانێت. | Di her dergehî re, carekê li dora gund, û vegera navbera van herdu stûnan. Hê kes li vir navê te nizane. | عبر كل بوابة، دورة حول القرية، والعودة بين هذين العمودين. لا أحد هنا يعرف اسمك بعد. | |
+| 579 | Through every gate, once round the hamlet, home between these two poles. Your best is %s. | بەناو هەموو دەروازەکاندا، یەک جار بە دەوری گونددا، و گەڕانەوە لە نێوان ئەم دوو دارەدا. باشترین کاتت {0} ـە. | Di her dergehî re, carekê li dora gund, û vegera navbera van herdu stûnan. Dema te ya herî baş {0} ye. | عبر كل بوابة، دورة حول القرية، والعودة بين هذين العمودين. أفضل وقت لك {0}. | |
+| 580 | Too close to the %s | زۆر نزیکە لە {0} | Pir nêzîkî {0} | قريب جداً من {0} | |
+| 581 | Too far off the course | زۆر دوور لە ڕێگای پێشبڕکێ | Pir dûrî rêya pêşbaziyê | بعيد جداً عن المسار | |
+| 582 | Turn | بیسووڕێنە | Bizivirîne | أدر | |
+| 583 | Turned earth for wheat or greens. | خاکی کێڵدراو بۆ گەنم یان سەوزە. | Axa kêlandî ji bo genim an sebze. | أرض محروثة للقمح أو الخضار. | |
+| 584 | Two-room house | خانووی دوو ژوور | Mala du odeyî | بيت بغرفتين | |
+| 585 | Water for the fields: watered crops grow twice as fast. | ئاو بۆ کێڵگەکان: بەرهەمی ئاودراو دوو هێندە خێراتر گەشە دەکات. | Av ji bo zeviyan: çandiniya avdayî du caran zûtir mezin dibe. | ماء للحقول: المحاصيل المروية تنمو أسرع بمرتين. | |
+| 586 | Water the field | کێڵگەکە ئاو بدە | Zeviyê av bide | اسقِ الحقل | |
+| 587 | Well | بیر | Bîr | بئر | |
+| 588 | What will you sow? | چی دەچێنیت؟ | Tu ê çi biçînî? | ماذا ستزرع؟ | |
+| 589 | You have no seed for that | تۆوی ئەوەت نییە | Tovê te ji bo wê tune | ليس لديك بذور لهذا | |
+| 590 | You left the race | پێشبڕکێکەت بەجێهێشت | Te dev ji pêşbaziyê berda | تركت السباق | |
+| 591 | You need %s | پێویستت بە {0} هەیە | {0} ji te re divê | تحتاج إلى {0} | |
+| 592 | Your horse is not fit to race. Let it rest first | ئەسپەکەت ئامادەی پێشبڕکێ نییە. با سەرەتا پشوو بدات | Hespê te ne amade ye. Pêşî bila vehese | حصانك غير جاهز للسباق. دعه يستريح أولاً | |
+| 593 | Your land | زەوییەکەت | Erdê te | أرضك | |
+| 594 | Free land | زەوی بێ خاوەن | Erdê vala | أرض خالية | |
+| 595 | Shade | کەپر | Kepir | عريشة | |
+| 596 | First home in %s | یەکەم گەیشتیتەوە لە {0} | Yekem gihîşt di {0} de | وصلت أولاً في {0} | |
+| 597 | Second home in %s | دووەم گەیشتیتەوە لە {0} | Duyem gihîşt di {0} de | وصلت ثانياً في {0} | |
+| 598 | Third home in %s | سێیەم گەیشتیتەوە لە {0} | Sêyem gihîşt di {0} de | وصلت ثالثاً في {0} | |
+| 599 | Last home in %s | دواهەمین گەیشتیتەوە لە {0} | Dawî gihîşt di {0} de | وصلت أخيراً في {0} | |
+| 600 | Your best time | باشترین کاتت | Dema te ya herî baş | أفضل وقت لك | |
+| 601 | Height lines | هێڵەکانی بەرزی | Xetên bilindahiyê | خطوط الارتفاع | |
+| 602 | Grid | تۆڕ | Tor | الشبكة | |
+| 603 | Place names | ناوی شوێنەکان | Navên cihan | أسماء الأماكن | |
+| 604 | Rides and land | سواری و زەوی | Siwarî û erd | الركوب والأرض | |
+| 605 | Your mark | نیشانەی تۆ | Nîşana te | علامتك | |
+| 606 | Friend | هاوڕێ | Heval | صديق | |
+| 607 | Ride or land | سواری یان زەوی | Siwarî an erd | ركوب أو أرض | |
+| 608 | Reported post | بنکەی ڕاپۆرتکراو | Nuqteya ragihandî | موقع مُبلَّغ عنه | |
+| 609 | Contested | ناکۆکی لەسەر | Nakokî li ser | متنازع عليه | |
+| 610 | Compass (Rojan) | قیبلەنما (ڕۆژان) | Pûsula (Rojan) | البوصلة (روجان) | |
+| 611 | Your mark: %s away, square %s | نیشانەکەت: {0} دوورە، چوارگۆشەی {1} | Nîşana te: {0} dûr e, çargoşeya {1} | علامتك: على بعد {0}، المربع {1} | |
+| 612 | Legend | نیشانەکان | Nîşan | دليل الرموز | |
+| 613 | Woodland | دارستان | Daristan | غابة | |
+| 614 | Mission | ئەرک | Erk | المهمة | |
+| 615 | Shepherds' camp | کەمپی شوانان | Kampa şivanan | مخيم الرعاة | |
+| 616 | Tall stones | بەردە بەرزەکان | Kevirên bilind | الأحجار العالية | |
+| 617 | Take this land first | سەرەتا ئەم زەوییە وەربگرە | Pêşî vê erdê bistîne | خذ هذه الأرض أولاً | |
+| 618 | This ground is taken | ئەم زەوییە گیراوە | Ev erd hatiye girtin | هذه الأرض مأخوذة | |
+| 619 | It is not there any more | چیتر لەوێ نییە | Êdî ne li wir e | لم يعد موجوداً | |
+| 620 | It is not ripe yet | هێشتا پێنەگەیشتووە | Hîn negihîştiye | لم ينضج بعد | |
+| 621 | Build a house first | سەرەتا خانوویەک دروست بکە | Pêşî xaniyekî ava bike | ابنِ بيتاً أولاً | |
+| 622 | The best time yet | باشترین کات تا ئێستا | Dema herî baş heta niha | أفضل وقت حتى الآن | |
+| 623 | They are getting ready. Will you ride with them? | خۆیان ئامادە دەکەن. لەگەڵیان سواری دەبیت؟ | Ew xwe amade dikin. Tu ê bi wan re siwar bibî? | إنهم يستعدون. هل ستركب معهم؟ | |
+| 624 | %s will ride the horse race. Speak to the race starter to join | {0} لە پێشبڕکێی ئەسپدا سواری دەبێت. بۆ بەشداری لەگەڵ دەستپێکەری پێشبڕکێ قسە بکە | {0} ê di pêşbaziya hespan de siwar bibe. Ji bo beşdarbûnê bi destpêkerê pêşbaziyê re biaxive | سيشارك {0} في سباق الخيل. تحدث إلى مُطلق السباق للانضمام | |
+| 625 | Fish from the lake, cloth from the north, fruit from every terrace. If we do not have it, it does not grow here. | ماسی لە دەریاچەوە، قوماش لە باکوورەوە، میوە لە هەموو باخێکەوە. ئەگەر لای ئێمە نەبێت، لێرە ناڕوێت. | Masî ji golê, qumaş ji bakur, fêkî ji her rezî. Eger li cem me tune be, li vir şîn nabe. | السمك من البحيرة، والقماش من الشمال، والفاكهة من كل مدرج. ما ليس عندنا لا ينبت هنا. | |
+| 626 | And whoever sells here has walked every road. Is there somewhere you are looking for? | ئەوەی لێرە دەفرۆشێت هەموو ڕێگایەکی بڕیوە. بەدوای شوێنێکدا دەگەڕێیت؟ | Yê ku li vir difiroşe li her rêyê geriyaye. Tu li cihekî digerî? | ومن يبيع هنا مشى في كل طريق. هل تبحث عن مكان؟ | |
+| 627 | What is there to see round here? | لەم دەوروبەرە چی هەیە بیبینم؟ | Li vê derê çi heye ku ez bibînim? | ماذا يوجد هنا لأراه؟ | |
+| 628 | Only looking | تەنها سەیر دەکەم | Tenê lê dinêrim | أتفرج فقط | |
+| 629 | You have seen more of this land than I have. Sit, and tell me about it. | تۆ لە من زیاترت لەم خاکە بینیوە. دانیشە و بۆم باس بکە. | Te ji min zêdetir ev welat dîtiye. Rûne û ji min re bêje. | رأيت من هذه الأرض أكثر مما رأيت. اجلس وحدثني عنها. | |
+| 630 | Online: %d | سەرهێڵ: {0} | Serhêl: {0} | متصل: {0} | |
+| 631 | Playing alone | بە تەنها یاری دەکەیت | Bi tenê dilîzî | تلعب وحدك | |
+| 632 | Held by the Peshmerga | لە دەستی پێشمەرگەدایە | Di destê Pêşmergeyan de ye | بيد البيشمركة | |
+| 633 | Held by the Varn Militia | لە دەستی میلیشیای ڤارندایە | Di destê Milîsên Varn de ye | بيد ميليشيا فارن | |
+| 634 | Held by nobody | لە دەستی کەسدا نییە | Di destê kesî de nîne | ليس بيد أحد | |
+| 635 | Open country | دەشتی کراوە | Welatê vekirî | أرض مفتوحة | |
+| 636 | Set as goal | بیکە بە ئامانج | Bike armanc | اجعله الهدف | |
+| 637 | Clear the goal | ئامانجەکە لابە | Armancê rake | أزل الهدف | |
+| 638 | Travel | بڕۆ بۆ ئەوێ | Biçe wir | اذهب | |
+| 639 | Travel, %d min | بڕۆ، {0} خولەک | Biçe, {0} deqe | اذهب، {0} دقيقة | |
+| 640 | Search known places | لە شوێنە ناسراوەکاندا بگەڕێ | Li cihên naskirî bigere | ابحث في الأماكن المعروفة | |
+| 641 | Layers | چینەکان | Tebeqe | الطبقات | |
+| 642 | Relief | بەرجەستە | Rolyef | تضاريس | |
+| 643 | Heights | بەرزییەکان | Bilindahî | الارتفاعات | |
+| 644 | Who holds it | لە دەستی کێدایە | Di destê kê de | بيد من | |
+| 645 | Names | ناوەکان | Nav | الأسماء | |
+| 646 | Closer | نزیکتر | Nêzîktir | أقرب | |
+| 647 | Further | دوورتر | Dûrtir | أبعد | |
+| 648 | Where I am | لە کوێم | Ez li ku me | أين أنا | |
+| 649 | All | هەموو | Hemû | الكل | |
+| 650 | The whole map | هەموو نەخشەکە | Hemû nexşe | الخريطة كلها | |
+| 651 | What is shown | چی پیشان دەدرێت | Çi tê nîşandan | ما يظهر | |
+| 652 | Explored %s, places %d of %d | گەڕاویت {0}، شوێن {1} لە {2} | Gerî {0}, cih {1} ji {2} | استكشفت {0}، الأماكن {1} من {2} | |
+| 653 | Tap open ground to set your goal | دەست لە زەوی کراوە بدە بۆ دانانی ئامانج | Ji bo armancê li erda vekirî bixe | المس أرضا خالية لتحديد هدفك | |
+| 654 | Click open ground to set your goal | کرتە لە زەوی کراوە بکە بۆ دانانی ئامانج | Ji bo armancê li erda vekirî bitikîne | انقر أرضا خالية لتحديد هدفك | |
+| 655 | Your goal | ئامانجەکەت | Armanca te | هدفك | |
+| 656 | The mission | ئەرکەکە | Erk | المهمة | |
+| 657 | %s: %s, square %s | {0}: {1}، چوارگۆشەی {2} | {0}: {1}, çargoşe {2} | {0}: {1}، المربع {2} | |
+| 658 | Nothing you know of | هیچ شتێک کە بیناسیت | Tiştek ku tu dizanî tune | لا شيء تعرفه | |
+| 659 | Fish landed: %d | ماسی گیراو: {0} | Masiyên girtî: {0} | سمك مصطاد: {0} | |
+| 660 | Done: %s | تەواو: {0} | Qediya: {0} | تم: {0} | |
+| 661 | Show on the map | لەسەر نەخشە پیشانی بدە | Li ser nexşeyê nîşan bide | أظهره على الخريطة | |
+| 662 | Clear air at midday (Rojan) | هەوای ڕوون لە نیوەڕۆدا (ڕۆژان) | Hewaya zelal di nîvro de (Rojan) | هواء صاف عند الظهر (روجان) | |
+| 663 | The goal's sign in the world | نیشانەی ئامانج لە جیهاندا | Nîşana armancê di cîhanê de | علامة الهدف في العالم | |
+| 664 | Carp | کارپ | Karp | كارب | |
+| 665 | Barbel | باربل | Berbel | بني | |
+| 666 | Trout | قزڵئاڵا | Masiyê xalxalî | سلمون مرقط | |
+| 667 | Catfish | لۆچ | Masiyê simbêl | سلور | |
+| 668 | Fish | ماسی | Masî | سمك | |
+| 669 | Base | بنکە | Binke | قاعدة | |
+| 670 | Town | شارۆچکە | Bajarok | بلدة | |
+| 671 | Village | گوند | Gund | قرية | |
+| 672 | Post | خاڵی پاسەوانی | Nuqte | مخفر | |
+| 673 | Lodge | خانووی ڕاوچییان | Xaniyê nêçîrvanan | نزل | |
+| 674 | Ancient place | شوێنی دێرین | Cihê kevnar | مكان قديم | |
+| 675 | Mountains | چیاکان | Çiya | جبال | |
+| 676 | Water | ئاو | Av | ماء | |
+| 677 | Forest | دارستان | Daristan | غابة | |
+| 678 | Ruin | کەلاوە | Kavil | أطلال | |
+| 679 | Market | بازاڕ | Bazar | سوق | |
+| 680 | Fishing | ڕاوەماسی | Masîgirî | صيد السمك | |
+| 681 | Boat | بەلەم | Qeyik | قارب | |
+| 682 | Friend's mark | نیشانەی هاوڕێ | Nîşana heval | علامة صديق | |
+| 683 | Places | شوێنەکان | Cih | الأماكن | |
+| 684 | Nature | سروشت | Xweza | الطبيعة | |
+| 685 | Services | خزمەتگوزاری | Xizmet | الخدمات | |
+| 686 | Story | چیرۆک | Çîrok | القصة | |
+| 687 | Friends | هاوڕێیان | Heval | الأصدقاء | |
+| 688 | Rides | سوارییەکان | Siwarî | المركوبات | |
+| 689 | The White Peaks | لووتکە سپییەکان | Lûtkeyên Spî | القمم البيضاء | |
+| 690 | Varn Heights | بەرزاییەکانی ڤارن | Bilindahiyên Varn | مرتفعات فارن | |
+| 691 | The High Woods | دارستانە بەرزەکان | Daristanên Bilind | الغابات العالية | |
+| 692 | The Old Valley | دۆڵە کۆنەکە | Geliyê Kevn | الوادي القديم | |
+| 693 | The River Country | وڵاتی ڕووبار | Welatê Çem | بلاد النهر | |
+| 694 | Forward Hills | گردەکانی پێشەوە | Girên Pêş | التلال الأمامية | |
+| 695 | The Lake Plain | دەشتی دەریاچە | Deşta Golê | سهل البحيرة | |
+| 696 | Lodge Woods | دارستانی ڕاوچییان | Daristana Nêçîrvanan | غابات النزل | |
+| 697 | The Southern Rim | لێواری باشوور | Keviya Başûr | الحافة الجنوبية | |
+| 698 | The Snow Wall | دیواری بەفر | Dîwarê Berfê | جدار الثلج | |
+| 699 | A village of %s. | گوندێکی {0}. | Gundekî {0}. | قرية من {0}. | |
+| 700 | The Peshmerga's own ground. Missions begin here. | خاکی پێشمەرگەیە. ئەرکەکان لێرەوە دەست پێ دەکەن. | Erda Pêşmergeyan e. Erk ji vir dest pê dikin. | أرض البيشمركة. من هنا تبدأ المهمات. | |
+| 701 | Watches the road where three ways meet. | چاودێری ئەو شوێنە دەکات کە سێ ڕێگا بەیەک دەگەن. | Li cihê ku sê rê digihîjin hev dinêre. | يراقب ملتقى ثلاثة طرق. | |
+| 702 | Terraced houses, a market by the road, and the citadel above. | خانووی پلەپلە، بازاڕێک لای ڕێگاکە و قەڵاکە لە سەرەوە. | Xaniyên bi pêpelûk, bazarek li ber rê û keleh li jor. | بيوت متدرجة وسوق عند الطريق والقلعة في الأعلى. | |
+| 703 | Where the road meets the river. Whoever holds it holds the road. | ئەو شوێنەی ڕێگا دەگاتە ڕووبار. هەرکەس بیگرێت ڕێگاکە دەگرێت. | Cihê ku rê digihîje çem. Kî wê bigire rê digire. | حيث يلتقي الطريق بالنهر. من يمسكه يمسك الطريق. | |
+| 704 | The Varn Militia's eyes on the pass road. | چاوی میلیشیای ڤارن بەسەر ڕێگای گەلییەوە. | Çavên Milîsên Varn li ser rêya derbasgehê. | عيون ميليشيا فارن على طريق الممر. | |
+| 705 | The heart of the Varn Militia's ground. | ناوجەرگەی خاکی میلیشیای ڤارن. | Dilê erda Milîsên Varn. | قلب أرض ميليشيا فارن. | |
+| 706 | The way through the snow. | ڕێگاکە بەناو بەفردا. | Rêya di nav berfê re. | الطريق عبر الثلج. | |
+| 707 | Hand in what you have hunted. | ئەوەی ڕاوت کردووە لێرە بیدە. | Nêçîra xwe li vir bide. | سلم ما اصطدته. | |
+| 708 | Old walls on the hill above the village. | دیواری کۆن لەسەر گردەکەی سەرووی گوند. | Dîwarên kevn li ser girê li jora gund. | جدران قديمة على التل فوق القرية. | |
+| 709 | Nearly forty roofs round a covered market, where every village's goods come. | نزیکەی چل سەربان لە دەوری بازاڕێکی سەرپۆشراو، کە کاڵای هەموو گوندێک دێتە ئێرە. | Nêzîkî çil ban li dora bazareke sergirtî, ku malê her gundî tê vir. | نحو أربعين سقفا حول سوق مغطى تأتيه بضائع كل القرى. | |
+| 710 | Nets, boats, and fish at dawn and dusk. | تۆڕ و بەلەم، و ماسی لە بەرەبەیان و ئێوارەدا. | Tor, qeyik û masî di berbang û êvarê de. | شباك وقوارب، وسمك عند الفجر والغروب. | |
+| 711 | Northern Oakwood | دارستانی بەڕووی باکوور | Daristana Berû ya Bakur | غابة البلوط الشمالية | |
+| 712 | Middle Forest | دارستانی ناوەڕاست | Daristana Navîn | الغابة الوسطى | |
+| 713 | Western Oakwood | دارستانی بەڕووی ڕۆژئاوا | Daristana Berû ya Rojava | غابة البلوط الغربية | |
+| 714 | Lodge Forest | دارستانی خانووی ڕاوچییان | Daristana Xaniyê Nêçîrê | غابة النزل | |
+| 715 | Southern Oakwood | دارستانی بەڕووی باشوور | Daristana Berû ya Başûr | غابة البلوط الجنوبية | |
+| 716 | Discovered: %s | دۆزرایەوە: {0} | Hat dîtin: {0} | اكتشفت: {0} | |
+| 717 | The Long Lake | دەریاچە درێژەکە | Gola Dirêj | البحيرة الطويلة | |
+| 718 | Deep enough to swim in. Boats lie at its jetties. | بەس قووڵە بۆ مەلە. بەلەم لە سەکۆکانی وەستاون. | Ji bo avjeniyê têra xwe kûr e. Qeyik li ber skeleyan in. | عميقة بما يكفي للسباحة. القوارب عند أرصفتها. | |
+| 719 | The Island Tower | قوللەی دوورگەکە | Birca Giravê | برج الجزيرة | |
+| 720 | An old lookout. It can only be reached over the water. | چاودێرگەیەکی کۆن. تەنها بە ئاودا دەگەیتێ. | Çavdêriyeke kevn. Tenê di avê re tu digihîjî wir. | نقطة مراقبة قديمة. لا يوصل إليها إلا عبر الماء. | |
+| 721 | Covered market | بازاڕی سەرپۆشراو | Bazara sergirtî | سوق مغطى | |
+| 722 | Build, sow and raise animals here. | لێرە خانوو بکە، بچێنە و ئاژەڵ بەخێو بکە. | Li vir ava bike, biçîne û heywanan xwedî bike. | ابن وازرع ورب الحيوانات هنا. | |
+| 723 | Five riders, one road. Ride through the first gate. | پێنج سوار، یەک ڕێگا. بە دەروازەی یەکەمدا بڕۆ. | Pênc siwar, yek rê. Di deriyê yekem re derbas bibe. | خمسة فرسان وطريق واحد. اعبر البوابة الأولى. | |
+| 724 | There is no road there | ڕێگا بۆ ئەوێ نییە | Rê naçe wir | لا طريق إلى هناك | |
+| 725 | You have not been there yet | هێشتا نەچوویتە ئەوێ | Tu hê neçûyî wir | لم تذهب إلى هناك بعد | |
+| 726 | Not with others: they would be left behind | نەک لەگەڵ کەسانی تر: ئەوان بەجێ دەمێنن | Ne bi yên din re: ew ê li paş bimînin | ليس مع الآخرين: سيتركون خلفك | |
+| 727 | The Varn Militia hold it | لە دەستی میلیشیای ڤارندایە | Milîsên Varn ew girtine | ميليشيا فارن تمسكه | |
+| 728 | You are there | لەوێیت | Tu li wir î | أنت هناك | |
+| 729 | Stand on your own feet first | یەکەم جار دابەزە | Pêşî peya bibe | انزل على قدميك أولا | |
+| 730 | Not while you are being hunted | نەک لەکاتێکدا بەدواتەوەن | Ne dema ku li pey te ne | ليس وهم يطاردونك | |
+| 731 | Rowing boat | بەلەمی سەوڵ | Qeyika bêrikan | قارب تجديف | |
+| 732 | Row the boat | سەوڵ لێبدە | Bêrikan bikişîne | جدف القارب | |
+| 733 | Aground | لە زەوی گیراوە | Li erdê ye | جانح | |
+| 734 | Rowing | سەوڵ لێدان | Bêrik dikişîne | تجديف | |
+| 735 | Drifting | بە ئاودا دەڕوات | Li ser avê diçe | ينجرف | |
+| 736 | Stick to row, sprint to pull harder | دەسک بۆ سەوڵ لێدان، ڕاکردن بۆ بەهێزتر | Destik ji bo bêrikan, bez ji bo xurttir | العصا للتجديف، والركض لسحب أقوى | |
+| 737 | Sit down to fish | دانیشە بۆ ڕاوەماسی | Ji bo masîgiriyê rûne | اجلس لتصطاد | |
+| 738 | Pull when the float goes under. Move to get up | کە سەرئاوکەوتووەکە نقووم بوو ڕایبکێشە. بجووڵێ بۆ هەستان | Dema şamandir noq bû bikişîne. Ji bo rabûnê bilive | اسحب حين تغوص العوامة. تحرك لتنهض | |
+| 739 | Too soon. The line is out again | زوو بوو. داوەکە دیسان لەناو ئاوەکەدایە | Zû bû. Ta dîsa di avê de ye | مبكر جدا. الخيط في الماء ثانية | |
+| 740 | It got away | دەرچوو | Reviya | أفلتت | |
+| 741 | Your heaviest yet | قورسترینت تا ئێستا | Ya te ya herî giran heta niha | أثقل ما اصطدت | |
+| 742 | Pull! | ڕایبکێشە! | Bikişîne! | اسحب! | |
+| 743 | Pull in | ڕایبکێشە | Bikişîne | اسحب | |
+| 744 | Marked on your map: %s | لەسەر نەخشەکەت نیشان کرا: {0} | Li ser nexşeya te hat nîşankirin: {0} | وضع على خريطتك: {0} | |
+| 745 | Market Town | شارۆچکەی بازاڕ | Bajaroka Bazarê | بلدة السوق | |
+| 746 | Lake Landing | بەندەری دەریاچە | Bendera Golê | مرسى البحيرة | |
+| 747 | Clear | سامال | Sayî | صحو | |
+| 748 | Cloudy | هەور | Ewrî | غائم | |
+| 749 | Rain | باران | Baran | مطر | |
+| 750 | Storm | زریان | Bahoz | عاصفة | |
+| 751 | %s away | {0} دوورە | {0} dûr | على بعد {0} | |

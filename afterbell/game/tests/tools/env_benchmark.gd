@@ -11,6 +11,10 @@ const VIEWS := {
 	"meadow": [Vector2(-1290, -420), Vector2(-1360, -480), 9.0, 1.7, 0.0],
 	"edge": [Vector2(-1345, -478), Vector2(-1420, -520), 16.0, 1.7, 0.0],
 	"valley": [Vector2(-1240, -420), Vector2(-1000, 300), 9.0, 4.0, 0.0],
+	# the market town from its road, in its hall, and the lake from the landing
+	"town": [Vector2(300, 790), Vector2(385, 762), 12.0, 1.7, 0.0],
+	"town_hall": [Vector2(372, 768), Vector2(400, 755), 11.0, 1.7, 0.0],
+	"lake": [Vector2(70, 846), Vector2(-90, 880), 10.0, 1.7, 0.0],
 	"village": [Vector2(-1180, -470), Vector2(-1110, -560), 16.0, 1.7, 0.0],
 	"floor": [Vector2(-1436, -596), Vector2(-1440, -600), 12.0, 1.6, -1.3],
 }

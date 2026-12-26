@@ -22,6 +22,7 @@ var dress := "villager"      ## whose clothes they wear (RegionalDress)
 var jobs: Array[RojanRound] = []    ## work, given out before the doors and lanes
 var table := {}              ## the tea table's two free places (RojanDaily._tea)
 var goods: Node3D            ## put away when they go in (a market's wares)
+var roofed := false          ## they stand under a roof: on a phone they cast no shadow of their own
 var _walks: Array = []
 var _spots: Array = []       ## [Vector2, facing, clip]
 var _count := 0
@@ -201,6 +202,9 @@ func _add(i: int) -> void:
 		var stay := RojanRound.new("", [RojanRound.stop(spot[0], spot[1], spot[2])])
 		p.set_meta("round", stay)
 		stay.start(self, p, model)
+	if roofed and Settings.phone_value(true, false):
+		for mi: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	people.append(p)
 
 

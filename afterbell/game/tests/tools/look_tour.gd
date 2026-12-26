@@ -9,7 +9,21 @@ const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk"
 	"title_a", "title_b", "title_c",
 	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer", "pickup", "pickup_back",
 	"yard_stack", "yard_trough", "yard_sacks", "yard_tools", "doorstep", "well", "fire", "fire_night", "camp", "wild_well", "stones",
-	"bench_meadow", "bench_wood", "bench_dusk", "bench_far", "bench_back", "horse_near", "wall_near", "tree_near"]
+	"bench_meadow", "bench_wood", "bench_dusk", "bench_far", "bench_back", "horse_near", "wall_near", "tree_near",
+	"lake", "lake_jetty", "lake_boat", "lake_island", "lake_dusk", "town", "town_square", "town_hall", "town_far", "town_house"]
+const MARKS := {"long_lake": [Vector2(-40, 890), 130.0], "island_ruin": [Vector2(-78, 872), 16.0], "wood_middle": [Vector2(-300, -650), 60.0], "peak_north": [Vector2(500, -1700), 150.0]}
+const PLAIN := {
+	"lake": {"cam": "120,14,935", "look": "-150,880,0"},
+	"lake_jetty": {"cam": "78,1.9,850", "look": "30,872,1.4"},
+	"lake_boat": {"cam": "38,1.7,866", "look": "28,874,0.8"},
+	"lake_island": {"cam": "-60,1.7,878", "look": "-78,872,2.5"},
+	"lake_dusk": {"cam": "95,5,900", "look": "-150,860,6", "hour": "17.6"},
+	"town": {"cam": "455,12,690", "look": "385,762,3"},
+	"town_square": {"cam": "404,1.8,752", "look": "378,766,2.4"},
+	"town_hall": {"cam": "395,1.9,765", "look": "375,759,1.6"},
+	"town_house": {"cam": "430,2.2,722", "look": "418,742,4"},
+	"town_far": {"cam": "300,24,690", "look": "400,775,4"},
+}
 ## The graphics benchmark (docs/graphics/): the player through the game's own
 ## camera. [where they stand, which way they look in degrees, camera pitch, hour]
 const BENCH := {
@@ -27,6 +41,7 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	Settings.set_value("graphics/quality", str(args.get("quality", "medium")), false)
+	Settings.set_value("graphics/clear_air", args.has("clear"), false)
 	var out := str(args.get("out", "/tmp"))
 	var only: PackedStringArray = str(args.get("only", ",".join(VIEWS))).split(",")
 	# the benchmark is seen as a new player sees it: on the first day of spring
@@ -125,6 +140,27 @@ func _view(rj: Rojan, v: String) -> void:
 			a.merge({"cam": "-960,16,-420", "look": "-1200,-640,20", "hour": "17.2"}, true)
 		"horse", "car", "pickup", "pickup_back", "eagle", "weapon", "combat":
 			a.merge({"cam": "-1235,1.7,960", "look": "-1260,930,2"})
+		_ when v.begins_with("card_"):      # a place's picture for its card on the map
+			var id := v.trim_prefix("card_")
+			var c: Vector2 = MARKS[id][0] if MARKS.has(id) else RojanTerrain.PLACES[id].at
+			var r: float = MARKS[id][1] if MARKS.has(id) else float(RojanTerrain.PLACES[id].radius)
+			# with the sun at one side, from wherever the ground is not in the way
+			var best := Vector2.ZERO
+			var low := INF
+			for k in 12:
+				var way := Vector2.from_angle(TAU * k / 12.0)
+				var worst := absf(way.angle_to(Vector2(0.5, 0.85))) * 2.0
+				for i in range(1, 5):
+					worst += maxf(0.0, rj.terrain.height(c.x + way.x * r * i * 0.4, c.y + way.y * r * i * 0.4) - rj.terrain.height(c.x, c.y))
+				if worst < low:
+					low = worst
+					best = way
+			var eye := c + best * (r * 0.8 + 9.0)
+			if v == "card_long_lake" or v == "card_peak_north":
+				eye = c + best * r * 1.6
+			a.merge({"cam": "%f,%f,%f" % [eye.x, maxf(4.0, r * 0.22), eye.y], "look": "%f,%f,2" % [c.x, c.y], "hour": "10"}, true)
+		_ when PLAIN.has(v):
+			a.merge(PLAIN[v], true)
 		_:
 			a.merge({"cam": "-1105,1.7,-520", "look": "-1130,-575,2"})
 	if BENCH.has(v):

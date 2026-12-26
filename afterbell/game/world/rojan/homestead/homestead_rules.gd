@@ -13,7 +13,7 @@ const FLOCK := 6                        ## animals one fold holds
 ## What the player has: good -> [its name, what is there on the first day].
 const GOODS := {
 	"wood": ["Wood", 24], "stone": ["Stone", 30], "wheat": ["Wheat", 6], "greens": ["Greens", 4],
-	"wool": ["Wool", 0], "milk": ["Milk", 0],
+	"wool": ["Wool", 0], "milk": ["Milk", 0], "fish": ["Fish", 0],
 }
 const MOST_GOODS := 999
 
@@ -43,7 +43,8 @@ const DRY := 0.5                        ## how fast it grows on dry ground
 ## animal -> its price in the pasture's barter, and what it gives a day.
 const STOCK := {"sheep": {"name": "Sheep", "price": {"wheat": 8}, "gives": "wool"}, "goat": {"name": "Goat", "price": {"wheat": 6}, "gives": "milk"}}
 ## What the hamlet takes and gives for it.
-const TRADES := [[{"greens": 4}, {"wood": 12}], [{"wheat": 5}, {"stone": 18}], [{"milk": 2}, {"wheat": 5}], [{"wool": 2}, {"wood": 14, "stone": 10}], [{"stone": 10}, {"wheat": 2}]]
+const TRADES := [[{"greens": 4}, {"wood": 12}], [{"wheat": 5}, {"stone": 18}], [{"milk": 2}, {"wheat": 5}], [{"wool": 2}, {"wood": 14, "stone": 10}], [{"stone": 10}, {"wheat": 2}],
+	[{"fish": 2}, {"wheat": 5}], [{"fish": 4}, {"wood": 16, "stone": 8}]]
 const MEAL := {"wheat": 2, "greens": 1}
 
 

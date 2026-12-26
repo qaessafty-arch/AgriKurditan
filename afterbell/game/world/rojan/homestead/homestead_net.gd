@@ -25,6 +25,7 @@ var _asked := 0                 ## a friend: how many deeds were asked for
 var _asked_at := -100.0
 var _answered := {}             ## the host: peer -> the last of theirs it heard
 var _worked := {}               ## peer -> when they last worked
+var _fished := {}               ## peer -> when they last landed a fish
 var _taken := {}                ## where wood or stone was taken -> the day
 
 
@@ -128,6 +129,8 @@ func apply(peer: int, number: int, deed: String, given: Array) -> bool:
 		return false
 	if deed in HomesteadActs.WORKED:
 		_worked[peer] = _now()
+	if deed == "fish":
+		_fished[peer] = _now()
 	if deed == "gather":
 		_taken[_spot(clean)] = int(Campaign.world.day)
 	return true
@@ -144,6 +147,9 @@ func _may(peer: int, deed: String, given: Array) -> bool:
 		return false
 	var p := Vector2(at.x, at.z)
 	match deed:
+		"fish":
+			return RojanShore.jetties().any(func(j: Dictionary) -> bool: return p.distance_to(RojanShore.stool(j)) < ARM) \
+					and _now() - float(_fished.get(peer, -100.0)) > FishingRules.WAIT.x * FishingRules.EARLY * FishingRules.RAIN
 		"claim":
 			return p.distance_to(HomesteadRules.AT + Homestead.POST) < ARM
 		"place":

@@ -258,20 +258,41 @@ func _map() -> void:
 	await _ticks(20)
 	rj.mission.quests.start(QuestsRojan.ROAD)
 	rj.mission.changed.emit()
+	for id: String in ["market_town", "lake_landing", "old_village", "spring_hamlet", "mill_hamlet", "riverside_hamlet", "south_hamlet", "hill_citadel", "river_crossing", "militia_outpost", "hunting_lodge"]:
+		rj.atlas.seen.places[id] = true
+		rj.atlas.seen.reveal(RojanTerrain.PLACES[id].at, 420.0)
+	for id: String in ["long_lake", "island_ruin", "wood_middle", "well_1", "camp_1", "stones_1"]:
+		if rj.atlas.marks.all.has(id):
+			rj.atlas.seen.places[id] = true
 	rj.open_map()
 	await _wait(8)
 	await _shot("map", rj.pause_menu)
-	var big: RojanMap = rj.pause_menu.map.map
-	while RojanMapRelief.fine == null:
-		await _wait(5)
-	big.look_at_point(big.me, 3.0)
-	big.tap(big.size * Vector2(0.7, 0.4))
+	var page := rj.pause_menu.map
+	page.map.set_mark(Vector2(900, 1010))
+	page._show("market_town")
+	await get_tree().create_timer(0.7, true).timeout
 	await _wait(4)
 	await _shot("map_near", rj.pause_menu)
-	(rj.pause_menu.map.find_children("*", "RojanMapKey", true, false)[0] as Control).visible = true
-	big.queue_redraw()
-	await _shot("map_legend", rj.pause_menu)
-	rj.pause_menu.map.closed.emit()
+	page._pick("")
+	page.map.look_at_point(Vector2.ZERO, 1.0)
+	page.map.relief = 0.0
+	Settings.set_value("ui/map_grid", true)
+	Settings.set_value("ui/map_control", true)
+	page._shade()
+	await _wait(4)
+	await _shot("map_flat", rj.pause_menu)
+	Settings.set_value("ui/map_style", "heights")
+	Settings.set_value("ui/map_control", false)
+	page.map.relief = 1.0
+	page._shade()
+	await _wait(4)
+	await _shot("map_heights", rj.pause_menu)
+	Settings.set_value("ui/map_style", "land")
+	Settings.set_value("ui/map_grid", false)
+	rj.pause_menu.hub.asked.emit("missions")
+	await _wait(4)
+	await _shot("missions", rj.pause_menu)
+	rj.pause_menu._sub.emit_signal(&"closed")
 	await _shot("pause", rj.pause_menu)
 	rj.pause_menu.open_gear()
 	await _wait(6)

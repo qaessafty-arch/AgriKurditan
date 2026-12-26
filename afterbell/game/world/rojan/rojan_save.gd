@@ -111,6 +111,7 @@ static func capture(rj: Rojan) -> Dictionary:
 		"commander": rj.commander.to_dict() if rj.commander else {},
 		"land": rj.land.to_dict() if rj.land else {},
 		"race": rj.race.to_dict() if rj.race else {},
+		"atlas": rj.atlas.seen.to_dict() if rj.atlas else {},
 		"mark": [] if rj.minimap.own == Vector2.INF else [rj.minimap.own.x, rj.minimap.own.y]}
 
 
@@ -138,6 +139,8 @@ static func apply(rj: Rojan, d: Dictionary) -> void:
 		rj.hosts.from_dict(d.friends)
 	if rj.commander:
 		rj.commander.from_dict(d.commander)
+	if rj.atlas:
+		rj.atlas.take_up(d.atlas, d.friends)
 	if rj.race:
 		rj.race.from_dict(d.race)
 	if rj.land:
@@ -147,7 +150,10 @@ static func apply(rj: Rojan, d: Dictionary) -> void:
 ## Where a parsed save stands the player: never under the ground.
 static func standing(d: Dictionary, t: RojanTerrain) -> Vector3:
 	var a: Array = d.at
-	return Vector3(a[0], maxf(a[1], t.height(a[0], a[2])) + 0.1, a[2])
+	var y := t.height(a[0], a[2])
+	if RojanLake.off(Vector2(a[0], a[2])) < 0.0:
+		y = maxf(y, t.lake2_level - 1.2)      # swimming, or on a jetty: never on the bed
+	return Vector3(a[0], maxf(a[1], y) + 0.1, a[2])
 
 
 ## Checks raw JSON. The clean save, or {} when any field is wrong.
@@ -222,6 +228,10 @@ static func parse(v: Variant) -> Dictionary:
 	for m: Variant in mark:
 		if not _num(m, -edge, edge):
 			return {}
+	# and what they have seen of it last of all
+	var atlas: Variant = MapExplored.parse(d.get("atlas", {}))
+	if atlas == null:
+		return {}
 	var left := {}
 	for id: Variant in rounds:
 		if typeof(id) != TYPE_STRING or not GunModels.MODELS.has(id) or not _num(rounds[id], 0, 1000):
@@ -231,7 +241,7 @@ static func parse(v: Variant) -> Dictionary:
 		"health": float(d.health), "ammo": int(d.ammo), "at": _floats(d.at), "car": _floats(d.car),
 		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone},
 		"mission": mission, "friends": friends, "rides": rides, "commander": commander, "land": land, "race": race,
-		"mark": _floats(mark)}
+		"mark": _floats(mark), "atlas": atlas}
 
 
 static func _num(v: Variant, lo: float, hi: float) -> bool:

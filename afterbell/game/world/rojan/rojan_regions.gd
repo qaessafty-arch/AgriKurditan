@@ -59,6 +59,10 @@ const PLACES := {
 		"dress": "villager_west", "stone": 0.0, "wall": Color(1.0, 0.95, 0.88), "clay": Color(0.8, 0.8, 0.93), "upper": 0.0, "stair": 0.2, "parapet": 0.0,
 		"window": 0.75, "yards": true, "fruit": "pear",
 		"rug": [Color(0.55, 0.2, 0.12), Color(0.2, 0.18, 0.2), Color(0.82, 0.74, 0.56), Color(0.26, 0.34, 0.3)]},
+	"market_town": {"part": "south", "after": "the market towns between the hills and the plain", "speech": "Sorani",
+		"dress": "villager", "stone": 0.45, "wall": Color(1.16, 1.1, 1.0), "clay": Color(1.08, 1.12, 1.28), "upper": 0.85, "stair": 0.45, "parapet": 0.5,
+		"window": 1.05, "yards": false, "fruit": "pear",
+		"rug": [Color(0.48, 0.12, 0.12), Color(0.12, 0.16, 0.28), Color(0.8, 0.72, 0.55), Color(0.62, 0.46, 0.18)]},
 }
 
 

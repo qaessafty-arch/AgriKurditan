@@ -106,22 +106,19 @@ func _draw() -> void:
 	if _font:
 		var b := badge_rect()
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = UITheme.ACCENT_DEEP
 		sb.set_corner_radius_all(int(b.size.y * 0.5))
-		sb.border_color = Color(UITheme.BUTTON, 0.9)
-		sb.set_border_width_all(2)
+		sb.bg_color = UITheme.INK
+		sb.border_color = UITheme.GOLD
+		sb.set_border_width_all(1)
 		sb.anti_aliasing = true
 		draw_style_box(sb, b)
 		var t := str(level)
 		var tw := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		draw_string(_font, Vector2(b.get_center().x - tw * 0.5, b.get_center().y + 5.5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
+		draw_string(_font, Vector2(b.get_center().x - tw * 0.5, b.get_center().y + 5.5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UITheme.GOLD)
 	# bars on a soft plate to the right of the medallion
 	var x0 := MEDAL_R * 2.0 + 12.0
 	var w := size.x - x0 - 6.0
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = Color(UITheme.SHADE, 0.42)
-	plate.set_corner_radius_all(8)
-	draw_style_box(plate, Rect2(x0 - 6.0, 6.0, w + 12.0, size.y - 12.0))
+	draw_style_box(UITheme.plate(0.6), Rect2(x0 - 6.0, 6.0, w + 12.0, size.y - 12.0))
 	var rows := [[health, UITheme.HEALTH, 13.0], [stamina, UITheme.STAMINA, 7.0], [energy, UITheme.ENERGY, 7.0]]
 	var y := 12.0
 	for i in 3:
@@ -136,6 +133,9 @@ func _draw() -> void:
 		_bar(Rect2(x0, y, w, h), Color(0, 0, 0, 0.4))
 		_bar(Rect2(x0, y, w * _trail[i] / MAX, h), Color(1, 1, 1, 0.4))
 		_bar(Rect2(x0, y, w * v / MAX, h), c)
+		if i == 0:      # quarters, so a loss can be counted
+			for k in range(1, 4):
+				draw_rect(Rect2(x0 + w * k * 0.25 - 1.0, y, 2.0, h), Color(UITheme.INK, 0.75))
 		y += h + 5.0
 
 
@@ -144,7 +144,7 @@ func _bar(r: Rect2, c: Color) -> void:
 		return
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = c
-	sb.set_corner_radius_all(int(r.size.y * 0.5))
+	sb.set_corner_radius_all(2)
 	sb.anti_aliasing = true
 	draw_style_box(sb, r)
 

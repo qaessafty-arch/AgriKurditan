@@ -10,7 +10,7 @@ extends Node
 
 ## Loudest level of each loop in dB, where its mix weight is 1.
 const PEAK := {"birds": -14.0, "stream": -10.0, "insects": -20.0, "wind": -16.0,
-	"rain": -11.0, "leaves": -17.0}
+	"rain": -11.0, "leaves": -17.0, "shore": -15.0}
 const SILENT := -60.0
 ## How often the listener's surroundings are read again (seconds); volumes
 ## glide between readings, so nothing jumps.
@@ -55,7 +55,7 @@ func _ready() -> void:
 ## centre line, `trees` the trees within 40 m, `height` the listener's
 ## height and `snow_line` where the snow lies.
 static func mix(p_hour: float, p_season: String, p_rainy: bool, river: float,
-		tree_count: int, height: float, p_snow_line: float) -> Dictionary:
+		tree_count: int, height: float, p_snow_line: float, lake := 999.0) -> Dictionary:
 	var day := smoothstep(4.5, 6.5, p_hour) * (1.0 - smoothstep(19.0, 21.0, p_hour))
 	var dawn := exp(-pow((p_hour - 6.5) / 1.6, 2.0))      # the dawn chorus
 	var snowy := p_season == "winter" or height > p_snow_line
@@ -75,7 +75,7 @@ static func mix(p_hour: float, p_season: String, p_rainy: bool, river: float,
 	# a wood is never silent; in rain and wind it roars, bare in winter it does not
 	var leaves := wood * (1.0 if p_rainy else 0.45) * (0.25 if p_season == "winter" else 1.0)
 	var rain := 1.0 if p_rainy and not snowy else 0.0     # snow falls without a sound
-	return {"rain": rain, "leaves": leaves, "birds": clampf(birds, 0.0, 1.0), "stream": stream,
+	return {"shore": 1.0 - smoothstep(5.0, 60.0, lake), "rain": rain, "leaves": leaves, "birds": clampf(birds, 0.0, 1.0), "stream": stream,
 		"insects": clampf(insects, 0.0, 1.0), "wind": clampf(wind, 0.0, 1.0)}
 
 
@@ -107,4 +107,4 @@ func _read() -> void:
 	var at := listener.global_position
 	var p := Vector2(at.x, at.z)
 	var near := trees.trees_near(p, 40.0).size() if trees else 0
-	target = mix(hour, season, rainy, terrain.river_distance(p), near, at.y, snow_line)
+	target = mix(hour, season, rainy, terrain.river_distance(p), near, at.y, snow_line, RojanLake.off(p))

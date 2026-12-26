@@ -89,6 +89,17 @@ static func market() -> Array:
 		["Seller", "The olives are from Pasture, the plums from Spring, the pomegranates from West Terrace. Everyone brings what their own ground gives."]]
 
 
+## In the market town, where the goods of every village meet.
+static func town() -> Array:
+	return [["Seller", "Fish from the lake, cloth from the north, fruit from every terrace. If we do not have it, it does not grow here."],
+		{"speaker": "Seller", "text": "And whoever sells here has walked every road. Is there somewhere you are looking for?",
+			"choices": [{"id": "ask", "text": "What is there to see round here?"}, {"id": "go", "text": "Only looking"}]}]
+
+
+static func town_nothing() -> Array:
+	return [["Seller", "You have seen more of this land than I have. Sit, and tell me about it."]]
+
+
 static func passing() -> Array:
 	return [["Host", "The hills round here are full of game. Whoever brings some to the fire is a friend of the house."]]
 

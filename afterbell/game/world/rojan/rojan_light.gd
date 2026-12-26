@@ -14,6 +14,7 @@ extends RefCounted
 ## tree a hundred metres off is half gone, a mountain is a flat shape. The air
 ## never closes entirely (`haze_most`), so the ridges can still be read.
 const DAY_HAZE := Color(0.475, 0.42, 0.40)
+const CLEAR_HAZE := Color(0.56, 0.62, 0.70)
 const DUSK_HAZE := Color(0.41, 0.345, 0.32)
 const NIGHT_HAZE := Color(0.035, 0.05, 0.095)
 const DUSK_AMBIENT := Color(0.50, 0.55, 0.70)
@@ -21,7 +22,9 @@ const NIGHT_AMBIENT := Color(0.42, 0.47, 0.56)
 const MOON := Color(0.74, 0.80, 0.90)
 
 
-static func at(hour: float, weather: String) -> Dictionary:
+## With `clear_noon` (graphics/clear_air) the thick air burns off in the
+## middle of a clear day: blue distance, the far ridges and the photo's sky.
+static func at(hour: float, weather: String, clear_noon := false) -> Dictionary:
 	var sun := WorldClock.sun(hour)
 	var k := clampf(float(sun.ambient), 0.0, 1.0)
 	var night := bool(sun.night)
@@ -35,6 +38,8 @@ static func at(hour: float, weather: String) -> Dictionary:
 	var haze := DUSK_HAZE.lerp(NIGHT_HAZE, dark).lerp(DAY_HAZE, day)
 	if weather != "clear":
 		haze = haze.lerp(Color(0.55, 0.58, 0.62) * lerpf(0.12, 1.0, day), 0.55)
+	var thin := smoothstep(8.0, 10.0, hour) * (1.0 - smoothstep(15.0, 17.0, hour)) if clear_noon and weather == "clear" else 0.0
+	haze = haze.lerp(CLEAR_HAZE, thin)
 	return {
 		# the photographed sun stands high all day: at dusk a full orange on
 		# every surface reads as another planet, so it is held back
@@ -53,7 +58,7 @@ static func at(hour: float, weather: String) -> Dictionary:
 		"day": day,      # daylight through the doors (RojanRooms.set_day)
 		"haze": haze,
 		# metres at which the air is as thick as it gets, and how thick that is
-		"haze_end": (420.0 if rainy else (560.0 if weather != "clear" else 760.0)) * lerpf(1.0, 1.15, low),
-		"haze_most": 0.93 if rainy else lerpf(0.80, 0.84, day),
-		"sky_cover": maxf(WorldSky.sky_cover(weather, 1.0), lerpf(lerpf(0.92, 0.97, dark), 0.93, day)),
+		"haze_end": (420.0 if rainy else (560.0 if weather != "clear" else 760.0)) * lerpf(1.0, 1.15, low) * lerpf(1.0, 3.2, thin),
+		"haze_most": 0.93 if rainy else lerpf(lerpf(0.80, 0.84, day), 0.66, thin),
+		"sky_cover": lerpf(maxf(WorldSky.sky_cover(weather, 1.0), lerpf(lerpf(0.92, 0.97, dark), 0.93, day)), 0.22, thin),
 	}

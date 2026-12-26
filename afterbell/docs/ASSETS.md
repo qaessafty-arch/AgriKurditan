@@ -47,6 +47,7 @@ text is stored next to the files.
 | Vazirmatn (body, strong), Arabic script | The Vazirmatn Project Authors, from npm `@fontsource/vazirmatn` 5.3.1 | OFL 1.1, `Vazirmatn-OFL.txt` | `assets/ui/fonts` |
 | Gun shapes for the weapon card | Drawn from the game's own gun models by `tests/tools/gun_pictures.tscn` | as the models | `assets/ui/guns` |
 | First screen's valley (208 KB) | Taken in this game's own Rojan map; sky by Poly Haven (CC0) | as the map's assets, `SOURCE.txt` | `assets/ui/title_valley.jpg` |
+| Rojan's map picture and heights (1.2 MB), pictures of its places | Baked from this game's own ground and views (`tools/assets/dump_heights.gd`, `dump_map.gd`, `build_map.py`, `game/tests/tools/look_tour.gd`) | own work, CC0; `SOURCE.txt` | `assets/rojan/map` |
 | Rojan impacts, a round passing close, wind in leaves | Synthesised by `tools/audiogen/build_impacts.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/impact_soil.wav`, `impact_stone.wav`, `impact_wood.wav`, `impact_body.wav`, `shot_crack.wav`, `amb_leaves.wav` |
 | Architecture, portal, shards, sky, VFX, shaders | Written for this project | Original | code |
 

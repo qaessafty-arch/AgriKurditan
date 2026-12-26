@@ -20,10 +20,14 @@ const SCHEMA := {
 	"ui/rojan_powers": [false],    # Blink and Pulse on Rojan's touch screen (owner, 2026-12-23: off)
 	"ui/left_fire": [false],       # Rojan: a second fire button, for the left hand
 	"ui/compass": [true],          # Rojan: the compass along the top
-	"ui/map_lines": [true],        # Rojan's whole map: height lines, grid, names, rides
-	"ui/map_grid": [true],
+	"ui/map_lines": [false],       # Rojan's whole map: height lines, grid, names
+	"ui/map_grid": [false],
 	"ui/map_names": [true],
-	"ui/map_things": [true],
+	"ui/map_control": [false],     # who holds what, laid over it
+	"ui/map_relief": [true],       # leaning, in relief, or flat from above
+	"ui/map_style": ["land", ["land", "heights"]],
+	"ui/map_off": [{}],            # layers of signs put away (MapMarks.LAYERS)
+	"ui/way_marker": [true],       # the goal's sign in the world, with its distance
 	"ui/action_names": [false],    # names under the HUD icons (Stage 2: off)
 	"ui/layout_landscape": [{}],
 	"ui/layout_portrait": [{}],
@@ -42,6 +46,7 @@ const SCHEMA := {
 	"graphics/resolution_scale": [0.8, 0.5, 1.0],
 	"graphics/fps_cap": [60, [30, 60, 120]],
 	"graphics/chapter_styles": [false],
+	"graphics/clear_air": [false],  # Rojan: the thick valley air burns off at midday
 	"ui/reduced_motion": [false],
 	"ui/high_contrast": [false],
 	"gameplay/camera_shake": [1.0, 0.0, 1.0],

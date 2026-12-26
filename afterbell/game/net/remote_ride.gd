@@ -5,7 +5,7 @@ extends RefCounted
 ## off-roader standing where their device says. Their device moves it, as it
 ## moves them; nothing here can be mounted, driven or struck.
 
-const KINDS := ["horse", "horse_grey", "horse_black", "horse_chestnut", "eagle", "offroader", "pickup", "truck"]
+const KINDS := ["horse", "horse_grey", "horse_black", "horse_chestnut", "eagle", "boat", "boat_west", "offroader", "pickup", "truck"]
 const PHASES := ["ground", "leap", "takeoff", "air", "landing", "drive"]
 
 var kind := ""
@@ -63,7 +63,7 @@ func _make(p_kind: String, pos: Vector3, yaw: float) -> void:
 		c.freeze = true
 		node = c
 	else:
-		var m: RideMount = RojanEagle.new() if kind == "eagle" else RojanHorse.new()
+		var m: RideMount = RojanEagle.new() if kind == "eagle" else RowBoat.new() if kind.begins_with("boat") else RojanHorse.new()
 		if m is RojanHorse:
 			(m as RojanHorse).coat = RojanHorse.coat_of(kind)
 		m.puppet = true

@@ -2,15 +2,15 @@ class_name RojanMinimap
 extends Minimap
 ## The HUD's corner map on the Rojan map (docs/ROJAN.md, Stage 5b). It
 ## takes the story minimap's place in the HUD (same slot, same layout) and
-## draws the land shaded from the terrain, the river, the roads and the
-## places coloured by who holds them. Soldiers and animals are not shown.
+## shows the whole map's own picture of the land (MapSpace.PICTURE), the
+## places coloured by who holds them, the way to the goal, and under it
+## where one is. Soldiers and animals are not shown.
 
 ## Touched: show the whole map.
 signal asked
 
 const REACHED := 12.0       ## metres from the own mark: you are there
 const MAP_RANGE := 320.0     ## metres from the centre to the rim
-const GRID := 192            ## pixels across the baked land picture
 const SIDE_COLOURS := {
 	"peshmerga": Color(0.36, 0.55, 0.32),
 	"militia": Color(0.66, 0.27, 0.2),
@@ -26,7 +26,9 @@ static var ours := {}
 static var land_at := Vector2.INF
 
 var terrain: RojanTerrain
-var land: ImageTexture
+var land: Texture2D
+## The way to the goal along the roads, set by RojanAtlas.
+var way := PackedVector2Array()
 ## Where the mission points, in world metres; INF for nowhere.
 var marker := Vector2.INF
 ## The player's own mark, set on the full map (RojanMap); gone once reached.
@@ -45,7 +47,7 @@ var _tap_ms := 0
 
 func setup(t: RojanTerrain) -> RojanMinimap:
 	terrain = t
-	land = ImageTexture.create_from_image(bake(t))
+	land = load(MapSpace.PICTURE)
 	return self
 
 
@@ -72,41 +74,6 @@ func _input(event: InputEvent) -> void:
 			asked.emit()
 
 
-## A top-down picture of the land: grass low down, rock on the steep and
-## the high, snow on the tops, shaded from the north-west. A worker making a
-## large one gives up, with null, once anything is put in `stop`. The heights
-## it read go into `heights`, for the lines (RojanMapRelief).
-static func bake(t: RojanTerrain, grid := GRID, stop: Array = [], heights: Array = []) -> Image:
-	var hs := PackedFloat32Array()
-	hs.resize(grid * grid)
-	var cell := RojanTerrain.SIZE / float(grid)
-	for j in grid:
-		if not stop.is_empty():
-			return null
-		for i in grid:
-			var x := -RojanTerrain.HALF + (i + 0.5) * cell
-			var z := -RojanTerrain.HALF + (j + 0.5) * cell
-			hs[j * grid + i] = t.height(x, z)
-	heights.append(hs)
-	var img := Image.create(grid, grid, false, Image.FORMAT_RGB8)
-	var light := Vector3(-0.6, 1.0, -0.6).normalized()
-	for j in grid:
-		if not stop.is_empty():
-			return null
-		for i in grid:
-			var h := hs[j * grid + i]
-			var dx := hs[j * grid + mini(i + 1, grid - 1)] - hs[j * grid + maxi(i - 1, 0)]
-			var dz := hs[mini(j + 1, grid - 1) * grid + i] - hs[maxi(j - 1, 0) * grid + i]
-			var n := Vector3(-dx, 2.0 * cell, -dz).normalized()
-			var col := Color(0.33, 0.42, 0.22)
-			col = col.lerp(Color(0.5, 0.47, 0.4), clampf((h - 260.0) / 220.0, 0.0, 1.0))
-			col = col.lerp(Color(0.52, 0.5, 0.46), clampf((1.0 - n.y) * 3.0, 0.0, 1.0))
-			col = col.lerp(Color(0.9, 0.9, 0.88), clampf((h - 620.0) / 120.0, 0.0, 1.0))
-			var shade := clampf(n.dot(light) * 0.9 + 0.25, 0.35, 1.15)
-			img.set_pixel(i, j, Color(col.r * shade, col.g * shade, col.b * shade))
-	return img
-
-
 func to_map(p: Vector2) -> Vector2:
 	var r := minf(size.x, size.y) * 0.5
 	return size * 0.5 + (p - player_pos) / MAP_RANGE * r
@@ -126,13 +93,15 @@ func _draw() -> void:
 		var w := player_pos + d * MAP_RANGE
 		uvs.append((w + Vector2.ONE * RojanTerrain.HALF) / RojanTerrain.SIZE)
 	draw_colored_polygon(pts, Color(1, 1, 1, 0.92), uvs, land)
-	# the river and the roads, in short pieces kept inside the rim
-	_chain(RojanTerrain.river_line(), Color(0.22, 0.36, 0.42, 0.95), 3.0, c, r)
+	# the roads, in short pieces kept inside the rim
 	for road: Array in RojanTerrain.ROADS:
 		var pts2: Array = []
 		for q: Variant in road:
 			pts2.append(RojanTerrain.PLACES[q].at if q is String else q)
-		_chain(pts2, Color(0.72, 0.62, 0.46, 0.95), 2.0, c, r)
+		_chain(pts2, Color(0.80, 0.72, 0.56, 0.7), 1.5, c, r)
+	if way.size() > 1:
+		_chain(Array(way), Color(UITheme.INK, 0.8), 5.0, c, r)
+		_chain(Array(way), UITheme.ACCENT, 2.5, c, r)
 	# the places
 	var font := get_theme_default_font()
 	var marks := DiscBatch.new()
@@ -149,24 +118,32 @@ func _draw() -> void:
 			var dir := dv.normalized()
 			marks.disc(c + dir * (r - 5.0), 3.0, col)
 	if land_at != Vector2.INF:
-		var way := to_map(land_at) - c
-		marks.ring(c + way.limit_length(r - 5.0), 8.0 if way.length() < r - 9.0 else 3.0, 2.0, SIDE_COLOURS.peshmerga.lightened(0.2))
+		var to_land := to_map(land_at) - c
+		marks.ring(c + to_land.limit_length(r - 5.0), 8.0 if to_land.length() < r - 9.0 else 3.0, 2.0, SIDE_COLOURS.peshmerga.lightened(0.2))
 	for p in told:
 		if to_map(p).distance_to(c) < r - 8.0:
 			marks.disc(to_map(p), 5.0, UITheme.INK).disc(to_map(p), 3.5, UITheme.RED)
-	marks.ring(c, r, 2.0, Color(UITheme.TEXT, 0.55)).flush(self)
+	marks.ring(c, r, 5.0, Color(UITheme.INK, 0.85)).ring(c, r + 1.0, 1.5, Color(UITheme.TEXT, 0.6)).flush(self)
+	for i in 12:
+		var d := Vector2.from_angle(TAU * i / 12.0)
+		draw_line(c + d * (r - (5.0 if i % 3 == 0 else 2.5)), c + d * r, Color(UITheme.TEXT, 0.75), 1.5, true)
 	_draw_marker(c, r)
 	for m: Array in theirs:
 		RojanMap.flag(self, c + (to_map(m[1]) - c).limit_length(r - 9.0), 6.0, UITheme.INFO)
 	if own != Vector2.INF:
-		var way := to_map(own) - c
-		RojanMap.flag(self, c + way.limit_length(r - 9.0), 6.0)
+		var to_own := to_map(own) - c
+		RojanMap.flag(self, c + to_own.limit_length(r - 9.0), 6.0)
 	# the player
 	var f := player_facing.normalized() if player_facing.length() > 0.01 else Vector2(0, -1)
 	draw_colored_polygon(PackedVector2Array([c + f * 8.0, c + f.rotated(2.5) * 6.0, c + f.rotated(-2.5) * 6.0]), UITheme.TEXT)
 	var fs := 13
 	draw_string_outline(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.8))
 	draw_string(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.TEXT)
+	# where that is: the part of the land and its square on the whole map
+	var here := "%s  %s" % [Lang.words(MapSpace.part_of(player_pos)), RojanMap.square_of(player_pos)]
+	var w := font.get_string_size(here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	draw_string_outline(font, Vector2(c.x - w * 0.5, c.y + r + 17.0), here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(UITheme.INK, 0.8))
+	draw_string(font, Vector2(c.x - w * 0.5, c.y + r + 17.0), here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(UITheme.TEXT, 0.9))
 
 
 ## The mission's mark: a cream diamond at the place, or on the rim pointing

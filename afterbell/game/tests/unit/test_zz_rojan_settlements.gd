@@ -127,7 +127,7 @@ func test_river_has_water() -> void:
 	assert_true(not is_nan(w), "a point on the river has a surface")
 	assert_between(w - rj.terrain.height(at.x, at.y), 0.3, 1.5, "the water stands in its carved bed, wading deep")
 	assert_true(is_nan(rv.surface_at(at + Vector2(0, 60))), "60 m off the river is dry")
-	assert_true(rj.player.get_parent() != null and rv.find_children("*", "CollisionObject3D", true, false).is_empty(),
+	assert_true(rj.player.get_parent() != null and rv.find_children("*", "PhysicsBody3D", true, false).is_empty(),
 		"the water has no collision: it is waded through")
 
 
@@ -136,7 +136,7 @@ func test_minimap_is_rojans() -> void:
 	var m := rj.hud.minimap
 	assert_true(m is RojanMinimap, "the HUD's corner map is Rojan's")
 	assert_true(m.visible, "it is shown")
-	assert_true((m as RojanMinimap).land.get_width() == RojanMinimap.GRID, "the land picture is baked")
+	assert_true((m as RojanMinimap).land != null, "it has the picture of the land")
 	await physics_frames(2)
 	var p := Vector2(rj.player.global_position.x, rj.player.global_position.z)
 	assert_true(m.player_pos.distance_to(p) < 1.0, "it follows the player")

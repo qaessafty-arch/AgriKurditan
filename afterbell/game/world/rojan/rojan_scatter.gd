@@ -341,7 +341,8 @@ func _compute(c: Vector2i, tier: Tier) -> Dictionary:
 				continue
 			var mi := rng.randi() % (meshes[kind] as Array).size()
 			if lean and kind in ["shrub", "herb"]:
-				mi = posmod(c.x * 7 + c.y * 13, (meshes[kind] as Array).size())
+				var few: Array = RojanLite.light_ones(kind, meshes[kind])
+				mi = few[posmod(c.x * 7 + c.y * 13, few.size())]
 			var s := rng.randf_range(k[3].x, k[3].y)
 			var up := Vector3.UP.lerp(nrm, 0.95 if kind in ["branch", "log", "deadwood"] else 0.6 if kind in LEAFY or kind in SMALL else 0.35).normalized()
 			var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)

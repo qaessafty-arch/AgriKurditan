@@ -239,6 +239,9 @@ func test_every_asset_has_a_source_and_a_cc0_licence() -> void:
 				# the project's own work: how it was made stands in for a page
 				assert_true(text.contains("tools/gun_models") and text.contains("the project's own"), "%s says how it was made and whose it is" % asset)
 				continue
+			if text.contains("Taken in this game"):
+				assert_true(text.contains("tools/look_tour.sh") and text.contains("the project's own"), "%s says how it was taken and whose it is" % asset)
+				continue
 			assert_true(text.contains("CC0 1.0"), "%s is CC0" % asset)
 			if text.contains("this project's own script"):
 				# drawn, not downloaded: the script stands in for a page, and must be there

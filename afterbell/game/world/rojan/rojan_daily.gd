@@ -44,12 +44,19 @@ func _init(settlements: RojanSettlements, village: RojanVillage, place: String, 
 	taken = [[well, 1.0], [fire, 0.8], [host, 0.9], [v.at + Vector2.from_angle(v.lanes[1] + 0.7) * v.square * 0.62, 0.5]]
 	if old:
 		taken.append([v.at + Vector2(-3.0, 9.0), 1.2])     # where the elder looks to
+	if id == RojanTown.ID:
+		# the covered market stands in the middle, with its own work in it
+		well = s.get_meta("town_well")
+		taken[0] = [well, 1.0]
+		var along := Vector2.from_angle(v.lanes[0])
+		for k in range(-3, 4):
+			taken.append([v.at + along * k * RojanTown.BAY, RojanTown.HALL + 1.2])
 	for i in range(first, s.buildings.size()):
 		if s.buildings[i].has_meta("size"):
 			_homes.append(s.buildings[i])
 	_wares = RojanWares.new(hash([id, "daily"]))
 	var table := _room(1.75, host)
-	if table != Vector2.INF:
+	if table != Vector2.INF and id != RojanTown.ID:      # no fire burns on the town's square to brew over
 		_tea(table, fire)
 	var mat := _room(1.6, well)
 	if mat != Vector2.INF:
@@ -160,7 +167,7 @@ static func _to(from: Vector2, to: Vector2) -> float:
 ## The hamlet's harvest on its cloth, and someone kneeling to turn it.
 func _harvest(p: Vector2) -> void:
 	var turn := -(v.at - p).angle() + PI * 0.5
-	if id != "old_village":
+	if RojanWares.GOODS.has(id):
 		_wares.drying(id, p, CLOTH, turn, _at)
 	else:
 		_wares.drying("mill_hamlet", p, CLOTH, turn, _at)

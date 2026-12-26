@@ -165,7 +165,7 @@ func test_letting_them_go_and_what_comes_of_it() -> void:
 	rj._toggle_pause()
 	rj.pause_menu.open_map()
 	await frames(3)
-	assert_eq((rj.find_children("*", "RojanMap", true, false)[0] as RojanMap).told.size(), 2, "on the whole map too")
+	assert_true(rj.atlas.marks.all.has("told_0") and rj.atlas.marks.all.has("told_1"), "on the whole map too")
 	rj._toggle_pause()
 
 

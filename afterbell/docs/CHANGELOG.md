@@ -3,6 +3,23 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## A real map, a lake, a market town, a new look (0.15.0zm, 2026-12-26, draft PR, not published)
+
+- **The map** is the land itself in relief: lean it, turn it flat, or show heights. Drag, wheel, pinch,
+  arrows or gamepad. Mist lies over what you have not seen. Search what you know, switch layers, pick a
+  place to see its picture, who holds it and how far it is.
+- **Discovery**: places appear when you reach them or hear of them in the market town. Kept in the save.
+- **The way** to your goal follows the roads on both maps; a small sign with metres stands in the world.
+- **Travel** to a place you have been to: alone, on foot, out of danger. The hours pass.
+- **The Long Lake**: swim, row a boat, fish from the jetties (four kinds; mornings and evenings are best),
+  and an old tower on an island only a boat or a swimmer reaches.
+- **Market town**: 36 houses round a covered market, a lake landing beside it.
+  Stone flags in the hall; fewer small things there on a phone.
+- **New look**: obsidian and navy with one electric blue; gold only for what is rare. Rojan's pages have tabs.
+  The HUD: health in quarters, a stroke for every round, the land's own picture on the corner map with where you are.
+- **Clear air at midday** in Settings (off): blue distance and far ridges instead of the thick valley air.
+- Co-op needs this version on every device (protocol 11).
+
 ## With friends on the land, a fuller map, fire, places to find (0.15.0zl, 2026-12-26, draft PR, not published)
 
 - **Together**: a friend's mark shows on your map and compass (your own side only). Peshmerga friends work

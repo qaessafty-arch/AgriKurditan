@@ -57,6 +57,8 @@ var _dust_step := 0
 var player: Player
 var rig: CameraRig
 var hud: HUD
+var fishing: RojanFishing
+var atlas: RojanAtlas        ## the player's map: marks, what is seen, the way to the goal
 var rides: RojanRides
 var car: Car
 var base_props: Node3D
@@ -312,6 +314,8 @@ func _ready() -> void:
 	rides = RojanRides.new().setup(self)
 	add_child(rides)
 	rides.bring(terrain.place_point(home()))
+	fishing = RojanFishing.new().setup(self)
+	add_child(fishing)
 	if not Net.active():
 		recover = RojanRecover.new().setup(player)
 		add_child(recover)
@@ -335,6 +339,10 @@ func _ready() -> void:
 			hud.show_track_button().pressed.connect(tracks.toggle)
 			film = RojanFilm.new().setup(self)
 			add_child(film)
+	Events.settings_changed.connect(func() -> void: _applied_h = -1.0)     # the air may have been changed
+	atlas = RojanAtlas.new().setup(self)
+	add_child(atlas)
+	minimap.get_parent().add_child(WayMarker.new().setup(self))
 	if saver:
 		_start_saving(saved)
 	_update_objective()
@@ -537,7 +545,7 @@ func _apply_time() -> void:
 	if ambience:
 		ambience.rainy = WorldSky.is_rainy(w)
 		ambience.hour = h
-	var l := RojanLight.at(h, w)
+	var l := RojanLight.at(h, w, Settings.get_value("graphics/clear_air"))
 	RojanSurfaces.set_night(l.dark)
 	RojanFire.set_air(l.dark, l.haze, WorldSky.is_rainy(w))
 	RojanRooms.set_day(get_tree(), l.day)

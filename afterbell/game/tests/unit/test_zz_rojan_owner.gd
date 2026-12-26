@@ -112,6 +112,7 @@ func test_the_panel_and_who_gets_it() -> void:
 	page._press("go")
 	await frames(2)
 	assert_true(page.map != null)
+	page.map.look_at_point(Vector2(-300, 420), 6.0)      # near enough that no sign is under the finger
 	page.map.tap(page.map.to_map(Vector2(-300, 420)))
 	assert_true(rj.player.global_position.distance_to(rj.terrain.ground(Vector2(-300, 420))) < 40.0, page.said.text)
 	page.queue_free()
