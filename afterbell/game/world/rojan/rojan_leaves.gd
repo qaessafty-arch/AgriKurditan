@@ -14,7 +14,7 @@ const LEAF_SHADER := """
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque, specular_disabled;
 // R shade, G the leaf's own number, B twig, A cut-out (tools/assets/build_growth.py)
-uniform sampler2D leaf_tex : filter_linear_mipmap;
+uniform sampler2D leaf_tex : filter_linear_mipmap_anisotropic;
 uniform float leaf_amount = 1.0;   // 0 bare .. 1 full
 uniform float turn = 0.0;          // 0 green .. 1 autumn
 // colours in linear light, not sRGB: a green picked by eye reads as mint
@@ -59,7 +59,7 @@ void fragment() {
 	if (tex.a < cut || (n > leaf_amount && twig < 0.5)) { discard; }
 	// a card seen on edge is a streak, not leaves: leave it out
 	vec3 flat_n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
-	if (flat_cards > 0.5 && dist < 90.0 && abs(dot(flat_n, VIEW)) < 0.27) { discard; }
+	if (flat_cards > 0.5 && dist < 90.0 && abs(dot(flat_n, VIEW)) < mix(0.46, 0.27, smoothstep(5.0, 28.0, dist))) { discard; }
 	if (flat_cards > 0.5 && !FRONT_FACING) { NORMAL = -NORMAL; }   // the mass's own light, both sides
 	// light comes through a crown and round it: no side of it is black
 	if (flat_cards > 0.5) { NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.4)); }

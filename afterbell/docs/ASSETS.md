@@ -33,6 +33,8 @@ text is stored next to the files.
 | Deadwood: fallen trunk, stump | Modelled for this project in Sculta 0.4.7 (same tool as the houses; `tools/models/fallen_log.sculta`, `stump.sculta`). Untextured models; the kit's bark texture is wrapped round them in `Foliage.bark_wrapped` | Original (bark texture CC0, Quaternius) | `assets/nature/FallenLog_1.glb`, `Stump_1.glb` |
 | Sound effects and ambience | Synthesised by `tools/audiogen/build.py` | Original | `assets/audio` |
 | Rojan ambience: birdsong, stream, summer insects (S6) | Synthesised by `tools/audiogen/build_rojan.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/amb_birds.wav`, `amb_stream.wav`, `amb_insects.wav` |
+| Rojan's wood fire, crackling (F73) | Synthesised by `tools/audiogen/build_fire.py` (noise and envelopes, seeded; no samples) | Original | `assets/audio/amb_fire.wav` |
+| Horse's short hair (F73) | Drawn by `tools/assets/build_coat_strands.py` (seeded; no photographs) | Original | `assets/mounts/horse/T_Horse_Strands.png` |
 | Rojan's giant eagle (F47) | Made for this game by `tools/assets/build_eagle.py`; proportions of a golden eagle, saddle a plain one of our own | Original | `assets/mounts/eagle` (+ `SOURCE.txt`), 36k triangles, one 1024 px texture |
 | Rojan's off-road vehicle (F47) | Made for this game by `tools/assets/build_offroader.py`; our own design, no make copied, no badge, no textures | Original | `assets/vehicles/offroader` (+ `SOURCE.txt`), 51k triangles with its wheels |
 | Rojan's pickup | Made for this game by the same script (`build_offroader.py OUT pickup`), from the off-roader's parts; our own design, no badge, no textures | Original | `assets/vehicles/pickup` (+ `SOURCE.txt`) |

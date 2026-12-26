@@ -9,7 +9,7 @@ const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk"
 	"title_a", "title_b", "title_c",
 	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer", "pickup", "pickup_back",
 	"yard_stack", "yard_trough", "yard_sacks", "yard_tools", "doorstep", "well", "fire", "fire_night", "camp", "wild_well", "stones",
-	"bench_meadow", "bench_wood", "bench_dusk", "bench_far", "bench_back"]
+	"bench_meadow", "bench_wood", "bench_dusk", "bench_far", "bench_back", "horse_near", "wall_near", "tree_near"]
 ## The graphics benchmark (docs/graphics/): the player through the game's own
 ## camera. [where they stand, which way they look in degrees, camera pitch, hour]
 const BENCH := {
@@ -89,6 +89,17 @@ func _view(rj: Rojan, v: String) -> void:
 			elif kind == "camp":
 				back = Vector2(17.0, 15.0)
 			a.merge({"cam": "%f,1.9,%f" % [at.x + back.x, at.y + back.y], "look": "%f,%f,1.1" % [at.x, at.y], "hour": "21.5" if v == "fire_night" else "11"}, true)
+		"horse_near":             # a horse's side from two steps away
+			var h: Node3D = get_tree().get_nodes_in_group(&"rojan_ride").filter(func(r: Node) -> bool: return r is RojanHorse)[int(a.get("n", "0"))]
+			var side := h.global_position + h.global_basis.x * 1.5 + h.global_basis.z * 0.3
+			a.merge({"cam": "%f,1.55,%f" % [side.x, side.z], "look": "%f,%f,1.15" % [h.global_position.x, h.global_position.z]}, true)
+		"wall_near":              # a house of the Old Village from two steps away
+			var hs: Node3D = rj.settlements.buildings.filter(func(b: Node3D) -> bool: return b.get_meta("kind", "") == "stone" and b.has_meta("door"))[3]
+			var out: Vector3 = hs.transform * ((hs.get_meta("door") as Vector3) + Vector3(-0.9, 0, 3.4))
+			var on: Vector3 = hs.transform * ((hs.get_meta("door") as Vector3) + Vector3(0.5, 0, 0))
+			a.merge({"cam": "%f,1.6,%f" % [out.x, out.z], "look": "%f,%f,1.5" % [on.x, on.z]}, true)
+		"tree_near":
+			a.merge({"cam": "-1522,1.7,458", "look": "-1530,447,2.4"}, true)
 		"hamlet":
 			a.merge({"cam": "-829,1.7,869", "look": "-850,850,2"})
 		"base":
