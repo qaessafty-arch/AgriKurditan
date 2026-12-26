@@ -23,6 +23,10 @@ extends Node3D
 ## Where trees grow is a pure rule (fits), tested on its own.
 
 const CELL := 256.0
+## The share of open woodland that stands in groups round an older oak.
+const YOUNG := 0.5
+## Places tried for each tree wanted; most fall on road, rock or open meadow.
+const TRIES := 7
 ## oak bark, a photo 1 m round and 2 m tall (Poly Haven, CC0)
 const BARK := "res://assets/rojan/textures/jolcham_oak_bark_01/jolcham_oak_bark_01_%s_1k.jpg"
 const RADIUS := 620.0           ## cells within this are filled
@@ -54,6 +58,8 @@ var reach := RADIUS
 ## forest_full; past it, out to far_reach, their trees are far crowns (one
 ## card set a tree): a closed stand in full is too many triangles.
 var forest_full := 300.0
+## The same for the open woodland (m).
+var open_full := 540.0
 ## shapes per forest species: the mix of species gives the variety, and
 ## each shape is a draw call a cell
 var forest_variants := 1
@@ -76,6 +82,7 @@ func setup(t: RojanTerrain) -> RojanTrees:
 	density = Settings.quality_value(0.45, 0.7, 1.0, 1.25)
 	variants = int(Settings.quality_value(1, 2, VARIANTS, VARIANTS))
 	reach = Settings.quality_value(440.0, 540.0, RADIUS, RADIUS)
+	open_full = Settings.phone_value(150.0, reach)
 	forest_full = Settings.phone_value(115.0, Settings.quality_value(150.0, 220.0, 320.0, 420.0))
 	forest_variants = int(Settings.quality_value(1, 1, 2, VARIANTS))
 	far_reach = far_reach_for_preset()
@@ -219,7 +226,7 @@ func _origin(c: Vector2i) -> Vector2:
 
 
 ## How cell `c` is drawn from `p`: "near" (full trees, solid trunks),
-## "full", "far" (forest crowns only) or "" (empty). `built` is how it is
+## "full", "far" (crowns only) or "" (empty). `built` is how it is
 ## drawn now: a built cell keeps its way half a cell longer, so walking
 ## along a border does not rebuild it back and forth.
 func _mode(c: Vector2i, p: Vector3, built := "") -> String:
@@ -228,9 +235,9 @@ func _mode(c: Vector2i, p: Vector3, built := "") -> String:
 	var forest := RojanForest.touches(_origin(c), CELL)
 	if d <= SOLID:
 		return "near"
-	if d <= (minf(reach, forest_full) if forest else reach) + (slack if built == "full" else 0.0):
+	if d <= (minf(reach, forest_full) if forest else open_full) + (slack if built == "full" else 0.0):
 		return "full"
-	if forest and d <= far_reach + (slack if built == "far" else 0.0):
+	if d <= far_reach + (slack if built == "far" else 0.0):
 		return "far"
 	return ""
 
@@ -272,12 +279,28 @@ func _compute(c: Vector2i, mode: String) -> Dictionary:
 	for kind: String in ["oak", "poplar"]:
 		var count := int(round(float(OAKS if kind == "oak" else POPLARS) * density))
 		var found := 0
-		for t in count * 3:
+		var group := PackedVector2Array()   # the oak a group stands round, then its young ones
+		for t in count * TRIES:
 			var p := origin + Vector2(rng.randf(), rng.randf()) * CELL
 			var roll := rng.randf()
 			var v := rng.randi() % variants
 			var sc := rng.randf_range(0.8, 1.25)
 			var yaw := rng.randf() * TAU
+			var young := rng.randf() < YOUNG and kind == "oak"
+			if young:
+				# seeded by an old oak near by; few are planted in all,
+				# since where no old one took root none of these does either
+				if group.is_empty():
+					continue
+				p = group[0] + Vector2.from_angle(yaw) * lerpf(4.0, 15.0, roll)
+				if Array(group).any(func(o: Vector2) -> bool: return o.distance_to(p) < 3.2) \
+						or not Rect2(origin, Vector2.ONE * CELL).has_point(p):
+					continue
+				roll = 0.0
+				sc *= 0.72
+			else:
+				group.clear()
+				sc *= 1.08
 			if found >= 400 or not _open(p) or RojanForest.weight(p) > 0.3:
 				continue
 			var slope := 1.0 - terrain.normal(p.x, p.y, 3.0).y
@@ -286,6 +309,7 @@ func _compute(c: Vector2i, mode: String) -> Dictionary:
 				continue
 			_plant(per, kind, v, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), Vector3(p.x, h - 0.15, p.y) - centre))
 			spots.append(Vector3(p.x, h - 0.15, p.y))
+			group.append(p)
 			found += 1
 	if RojanForest.touches(origin, CELL):
 		RojanStand.fill(self, rng, origin, centre, mode, per, spots)
@@ -356,7 +380,7 @@ func _apply(c: Vector2i, mode: String, data: Dictionary) -> void:
 				mi.name = "%s_%d_%d" % [kind, v, q]
 				RojanNearTrees.source(mi, kind, v, part)
 				mi.multimesh = mm
-				mi.visibility_range_end = forest_full + 30.0 if forest else reach + 80.0
+				mi.visibility_range_end = forest_full + 30.0 if forest else open_full + CELL
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade and kind != "bush" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				node.add_child(mi)
 	# a wood's quarters further off are far crowns, as whole cells are later

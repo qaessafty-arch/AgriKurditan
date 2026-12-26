@@ -25,8 +25,11 @@ func _ready() -> void:
 	await get_tree().process_frame
 	for v in only:
 		await _view(rj, v)
-		# the player is set down from a little way up: wait until they stand
-		for i in (50 if v in ["hero", "face", "combat", "weapon", "interior", "room"] else 12):
+		# a view may stop the player's physics the moment they are moved, and
+		# they would hold the falling pose for the picture
+		if not rj.player.is_physics_processing():
+			rj.player.animator.update_locomotion(0.0, true, 0.0)
+		for i in 16:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		print("TOUR %s draws=%d prims=%d" % [v,
