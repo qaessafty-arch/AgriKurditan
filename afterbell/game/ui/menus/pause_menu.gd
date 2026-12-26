@@ -54,7 +54,8 @@ func _ready() -> void:
 	if show_loadout:
 		_add_button("Loadout · Quests · Map", func(): loadout_requested.emit(), UIButton.Variant.SECONDARY, "loadout")
 	if rojan:
-		_add_button("Map and missions", open_map, UIButton.Variant.SECONDARY, "map")
+		_add_button("Map", open_map, UIButton.Variant.SECONDARY, "map")
+		_add_button("Missions", open_missions, UIButton.Variant.SECONDARY, "journal")
 		_add_button("Equipment", open_gear, UIButton.Variant.SECONDARY, "shoot")
 		if rojan.commander:
 			_add_button("Commander", open_profile, UIButton.Variant.SECONDARY, "character")
@@ -62,7 +63,7 @@ func _ready() -> void:
 		_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
 		_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
 	if rojan:
-		_add_button("Clan", func() -> void: _open_page(ClansPanel.new()), UIButton.Variant.SECONDARY, "guard")
+		_add_button("Clan", open_clan, UIButton.Variant.SECONDARY, "guard")
 	if rojan and rojan.land and rojan.land.claimed and rojan.land.here():
 		_add_button("Your land", _open_land, UIButton.Variant.SECONDARY, "map")
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
@@ -116,15 +117,31 @@ var _sub: Control
 
 
 ## Shows a page in the pause menu's place; its `closed` brings that back.
-func _open_page(page: Control) -> void:
+func _open_page(page: Control, tab := "") -> void:
 	_sub = page
 	var frame := _main.get_parent().get_parent() as Control
+	if tab != "" and rojan:
+		_head(tab, frame.get_parent())
 	frame.get_parent().add_child(page)
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
+	if hub:
+		# the tabs name the page and lead back: its own head would say it twice
+		var sr := Screen.safe_rect()
+		var all := Vector2(page.get_viewport_rect().size)
+		page.offset_left = sr.position.x
+		page.offset_right = sr.end.x - all.x
+		page.offset_bottom = sr.end.y - all.y
+		page.offset_top = sr.position.y + HUB
+		for h: Node in page.find_children("*", "PanelHeader", true, false):
+			(h as PanelHeader).back.visible = false
 	frame.visible = false
 	page.connect(&"closed", func() -> void:
 		page.queue_free()
+		if hub:
+			hub.queue_free()
+			hub = null
 		_sub = null
+		missions = null
 		bestiary = null
 		satchel = null
 		cheats = null
@@ -135,23 +152,73 @@ func _open_page(page: Control) -> void:
 		(_main.get_child(1) as Button).grab_focus.call_deferred())
 
 
+const HUB := 66.0
+
+var hub: HubBar
+var missions: RojanMissionsPanel
+
+
+## The tabs over Rojan's pages. Another tab puts its page in this one's place.
+func _head(tab: String, root: Control) -> void:
+	hub = HubBar.new().setup(rojan, tab)
+	root.add_child(hub)
+	hub.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	hub.offset_top = Screen.safe_rect().position.y
+	hub.closed.connect(func() -> void: _sub.emit_signal(&"closed"))
+	hub.asked.connect(func(to: String) -> void:
+		if to == tab:
+			hub.tabs[tab].set_chosen(true)
+			return
+		_sub.emit_signal(&"closed")
+		go(to)
+		hub.tabs[to].grab_focus())
+
+
+func go(tab: String) -> void:
+	match tab:
+		"map": open_map()
+		"missions": open_missions()
+		"gear": open_gear()
+		"commander": open_profile()
+		"clan": open_clan()
+		"settings":
+			var page := SettingsPanel.new()
+			page.allow_layout_edit = true
+			page.edit_layout_requested.connect(func() -> void: edit_layout_requested.emit())
+			_open_page(page, "settings")
+
+
+func open_missions() -> void:
+	missions = RojanMissionsPanel.new().setup(rojan)
+	_open_page(missions, "missions")
+	missions.show_place.connect(func(at: Vector2) -> void:
+		_sub.emit_signal(&"closed")
+		open_map()
+		map.show_place(at))
+
+
+func open_clan() -> void:
+	_open_page(ClansPanel.new(), "clan")
+
+
 func _player() -> Player:
 	return get_tree().get_first_node_in_group(&"player") as Player
 
 
 func open_map() -> void:
 	map = RojanMapPanel.new().setup(rojan)
-	_open_page(map)
+	map.resume_asked.connect(func() -> void: resume_requested.emit())
+	_open_page(map, "map")
 
 
 func open_gear() -> void:
 	gear = RojanGearPanel.new().setup(rojan)
-	_open_page(gear)
+	_open_page(gear, "gear")
 
 
 func open_profile() -> void:
 	profile = RojanProfilePanel.new().setup(rojan)
-	_open_page(profile)
+	_open_page(profile, "commander")
 
 
 func _open_bestiary() -> void:

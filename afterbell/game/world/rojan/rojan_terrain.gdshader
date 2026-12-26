@@ -263,10 +263,10 @@ void fragment() {
 	alb = mix(alb, mix(mix(yard, road, stones * 0.6) * 1.15, vec3(0.36, 0.29, 0.2) * (0.8 + 0.4 * vnoise(wpos.xz * 5.0)), 0.55), w_trail);
 
 	// the river's bed: the gravel, darkened where it is wet
-	vec3 gravel = mix(texture(bare_alb, uv * 1.6).rgb, mean_of(bare_alb), vfar) * mix(0.55, 0.9, smoothstep(0.12, 0.3, slope));
+	vec3 gravel = mix(texture(bare_alb, uv * 1.6).rgb, mean_of(bare_alb) * mix(0.82, 1.14, vnoise(wpos.xz / 7.0) * 0.6 + vnoise(wpos.xz / 2.3) * 0.4), max(vfar, smoothstep(18.0, 75.0, dist) * 0.92)) * mix(0.55, 0.9, smoothstep(0.12, 0.3, slope));
 	gravel = mix(vec3(dot(gravel, vec3(0.3, 0.59, 0.11))) * vec3(1.05, 1.0, 0.92), gravel, 0.3);
 	alb = mix(alb, gravel, w_bed);
-	nrm = mix(nrm, texture(bare_nor, uv * 1.6).rgb, w_bed);
+	nrm = mix(nrm, mix(texture(bare_nor, uv * 1.6).rgb, vec3(0.5, 0.5, 1.0), smoothstep(18.0, 75.0, dist) * 0.9), w_bed);
 
 	alb = mix(alb, mix(texture(snow_alb, uv * 0.8).rgb, mean_of(snow_alb), max(far, vfar)) * 0.92, w_snow);
 	nrm = mix(nrm, vec3(0.5, 0.5, 1.0), max(max(w_snow * 0.6, far * 0.5), vfar));

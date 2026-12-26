@@ -55,6 +55,9 @@ const PLACES := {
 	"south_hamlet": {"at": Vector2(450, 1000), "radius": 46.0, "side": "wild", "name": "South Hamlet"},
 	"lodge_hamlet": {"at": Vector2(1000, 700), "radius": 44.0, "side": "wild", "name": "Lodge Hamlet"},
 	"north_hamlet": {"at": Vector2(-650, -1100), "radius": 46.0, "side": "contested", "name": "North Hamlet"},
+	# the plain in the south-east (F77): a town at a crossing of ways
+	"market_town": {"at": Vector2(385, 762), "radius": 92.0, "side": "wild", "name": "Market Town"},
+	"lake_landing": {"at": Vector2(66, 868), "radius": 17.0, "side": "wild", "name": "Lake Landing"},
 }
 
 ## Roads as chains of place ids (and bends), each 7 m wide. East of the
@@ -75,6 +78,8 @@ const ROADS := [
 	["west_terrace", Vector2(-554, 321)],
 	["mill_hamlet", Vector2(-547, 299)],
 	# over the ford, then along the bank to climb with the lodge's other road (B25)
+	["market_town", Vector2(452, 690), Vector2(480, 640)],
+	["market_town", Vector2(250, 800), Vector2(150, 838), "lake_landing"],
 	["lodge_hamlet", Vector2(982, 990), Vector2(977, 1003), Vector2(962, 1004), Vector2(945, 1012)],
 ]
 const ROAD_HALF := 3.5
@@ -108,6 +113,7 @@ var _flat_height := {}           # place id -> levelled height
 var _bed: PackedFloat32Array = PackedFloat32Array()
 var lake_at := Vector2.ZERO
 var lake_level := 0.0
+var lake2_level := 0.0           ## the Long Lake's surface (RojanLake)
 const BED_STEP := 8.0
 const BED_HALF := 7.0            ## half the channel's flat floor
 const BED_DEPTH := 1.2           ## the floor under the water's surface
@@ -186,9 +192,10 @@ func _init(p_seed := 4096) -> void:
 	_detail.seed = seed + 2
 	_detail.fractal_octaves = 3
 	_detail.frequency = 1.0 / 70.0
+	lake2_level = RojanLake.level_in(_natural)
 	for id: String in PLACES:
 		var c: Vector2 = PLACES[id].at
-		_flat_height[id] = _natural(c.x, c.y)
+		_flat_height[id] = _land(c)
 	_carve_bed()
 	for chain: Array in ROADS:
 		var pts: Array[Vector2] = []
@@ -215,7 +222,7 @@ func _grade_road(pts: Array[Vector2]) -> void:
 	var least := PackedFloat32Array()   # the bounds the places set
 	var most := PackedFloat32Array()
 	for p in at:
-		land.append(_natural(p.x, p.y))
+		land.append(_land(p))
 		least.append(-INF)
 		most.append(INF)
 		for id: String in PLACES:
@@ -370,6 +377,8 @@ func _river_hit(p: Vector2) -> Vector2:
 ## The water's surface over the river at p (NAN off the river), and over
 ## the lake.
 func water_level(p: Vector2, half_width: float) -> float:
+	if RojanLake.off(p) < RojanLake.DRAWN:
+		return lake2_level
 	if p.distance_to(lake_at) < LAKE_RADIUS:
 		return lake_level
 	var hit := _river_hit(p)
@@ -406,10 +415,15 @@ func _natural(x: float, z: float) -> float:
 	return h
 
 
+## The land with the Long Lake in it, before the places and roads.
+func _land(p: Vector2) -> float:
+	return RojanLake.shape(_natural(p.x, p.y), p, lake2_level)
+
+
 ## Height of the ground at (x, z), in metres.
 func height(x: float, z: float) -> float:
-	var h := _natural(x, z)
 	var p := Vector2(x, z)
+	var h := _land(p)
 	# roads: the cross-section is levelled to the road's centre line
 	var off_road := INF
 	var near: PackedInt32Array = _road_grid.get(Vector2i(floori(x / ROAD_CELL), floori(z / ROAD_CELL)), PackedInt32Array())
@@ -503,8 +517,12 @@ func road_distance(p: Vector2) -> float:
 	return best
 
 
-## Metres to the river; 0 in the lake's water.
+## Metres to the nearest water, the river or a lake; 0 in a lake.
 func river_distance(p: Vector2) -> float:
+	return minf(_to_river(p), maxf(0.0, RojanLake.off(p)))
+
+
+func _to_river(p: Vector2) -> float:
 	if p.distance_to(lake_at) < LAKE_SHORE and height(p.x, p.y) < lake_level + 0.1:
 		return 0.0
 	var coarse := _dist_to_chain(p, RIVER)
@@ -527,6 +545,8 @@ static func trodden(id: String) -> float:
 	var r: float = PLACES[id].radius
 	if id == "old_village":
 		return 52.0
+	if id == "market_town":
+		return 58.0
 	return r * 0.72 if id.ends_with("_hamlet") or id == "west_terrace" else r
 
 
@@ -617,6 +637,15 @@ func road_mask(metres := 4.0) -> ImageTexture:
 	for py in range(maxi(0, int(c.y - lr)), mini(n, int(c.y + lr) + 1)):
 		for px in range(maxi(0, int(c.x - lr)), mini(n, int(c.x + lr) + 1)):
 			var v := 1.0 - smoothstep(0.75, 1.0, Vector2(px + 0.5, py + 0.5).distance_to(c) / lr)
+			var was := img.get_pixel(px, py)
+			if v > was.b:
+				img.set_pixel(px, py, Color(was.r, was.g, v))
+	# the Long Lake: gravel under its water and along the beach
+	var lo2 := (RojanLake.AT + Vector2.ONE * (HALF - RojanLake.MOST - 16.0)) / metres
+	var hi2 := (RojanLake.AT + Vector2.ONE * (HALF + RojanLake.MOST + 16.0)) / metres
+	for py in range(int(lo2.y), int(hi2.y) + 1):
+		for px in range(int(lo2.x), int(hi2.x) + 1):
+			var v := 1.0 - smoothstep(1.5, 10.0, RojanLake.off(Vector2(px + 0.5, py + 0.5) * metres - Vector2.ONE * HALF))
 			var was := img.get_pixel(px, py)
 			if v > was.b:
 				img.set_pixel(px, py, Color(was.r, was.g, v))

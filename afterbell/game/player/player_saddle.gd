@@ -47,13 +47,15 @@ func reaches(dir: Vector3) -> bool:
 
 
 func get_on(m: RideMount) -> bool:
+	var afloat := m is RowBoat        # it can be climbed into from the water
 	if on or m == null or not m.can_mount(_p) or _p.dead or _p.stats.is_down() or _p.vehicle or _p.seat.on \
-			or _p.hold_mode != "" or _p.mount_rider.riding() or _p.traversal.busy() or _p.titan.is_giant() \
+			or _p.hold_mode != "" or _p.mount_rider.riding() or (_p.traversal.busy() and not (afloat and _p.traversal.swimming)) or _p.titan.is_giant() \
 			or _p.global_position.distance_to(m.global_position) > REACH:
 		return false
 	_p._drop_crouch()
 	_p.combat.cancel_attack()
 	_p.firearm.trigger_held = false
+	_p.traversal.swimming = false
 	mount = m
 	m.rider = _p
 	m.ridden_at = Time.get_ticks_msec()
@@ -76,6 +78,8 @@ func get_off() -> bool:
 	if not mount.can_dismount():
 		Events.toast_requested.emit("Land first")
 		return false
+	if mount is RowBoat:
+		side = (mount as RowBoat).best_side(side)
 	# down on the side it was mounted from, or the other when that is blocked
 	if not _open(side):
 		if not _open(-side):

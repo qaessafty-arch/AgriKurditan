@@ -8,10 +8,10 @@ extends RefCounted
 const TAKES := {
 	"claim": [], "place": ["kind", "x", "z", "turn", "id"], "build": ["id"], "down": ["id"],
 	"sow": ["id", "crop"], "reap": ["id"], "water": ["id"], "tend": [], "cook": [],
-	"gather": ["good", "x", "z"], "animal": ["stock"], "trade": ["trade"],
+	"gather": ["good", "x", "z"], "animal": ["stock"], "trade": ["trade"], "fish": [],
 }
 ## Those that take the hands a while.
-const WORKED := ["build", "sow", "reap", "water", "tend", "cook", "gather"]
+const WORKED := ["build", "sow", "reap", "water", "tend", "cook", "gather", "fish"]
 const FOUND := {"wood": {"wood": 6}, "stone": {"stone": 5}}   ## what a tree or a rock gives
 
 var land: Homestead
@@ -51,6 +51,8 @@ static func clean(deed: Variant, given: Variant) -> Variant:
 func refusal(deed: String, given: Array) -> String:
 	if deed == "claim":
 		return "This ground is taken" if land.claimed else ""
+	if deed == "fish":
+		return ""                  # the lake is everyone's
 	if not land.claimed:
 		return "Take this land first"
 	var t := {}
@@ -173,6 +175,8 @@ func carry_out(deed: String, given: Array) -> Dictionary:
 		"gather":
 			HomesteadRules.gain(land.goods, FOUND[given[0]])
 			said = "+%s" % HomesteadRules.words(FOUND[given[0]])
+		"fish":
+			HomesteadRules.gain(land.goods, {"fish": 1})
 		"animal":
 			HomesteadRules.pay(land.goods, HomesteadRules.STOCK[given[0]].price)
 			land.stock[given[0]] = int(land.stock[given[0]]) + 1

@@ -160,7 +160,7 @@ static func _to(from: Vector2, to: Vector2) -> float:
 ## The hamlet's harvest on its cloth, and someone kneeling to turn it.
 func _harvest(p: Vector2) -> void:
 	var turn := -(v.at - p).angle() + PI * 0.5
-	if id != "old_village":
+	if RojanWares.GOODS.has(id):
 		_wares.drying(id, p, CLOTH, turn, _at)
 	else:
 		_wares.drying("mill_hamlet", p, CLOTH, turn, _at)

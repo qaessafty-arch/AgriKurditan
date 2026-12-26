@@ -1,0 +1,4 @@
+Rojan's map picture and heights: own work for this project, CC0.
+Baked from the game's own ground by afterbell/tools/assets/dump_heights.gd,
+dump_map.gd and build_map.py. No outside picture, photo or map was used.
+places/: pictures of the game's own places, taken in the game (look_tour.gd).

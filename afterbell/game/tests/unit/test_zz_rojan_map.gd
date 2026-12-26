@@ -68,17 +68,17 @@ func test_a_mission_is_told_as_it_stands() -> void:
 	var m := RojanMission.new()
 	m.rojan = null
 	var road := QuestsRojan.ROAD
-	assert_eq(RojanMapPanel.state_of(m, road), "open", "the first waits to be asked for")
-	assert_eq(RojanMapPanel.state_of(m, QuestsRojan.FORT), "later", "the last comes later")
+	assert_eq(RojanMissionsPanel.state_of(m, road), "open", "the first waits to be asked for")
+	assert_eq(RojanMissionsPanel.state_of(m, QuestsRojan.FORT), "later", "the last comes later")
 	m.quests.start(road)
-	assert_eq(RojanMapPanel.state_of(m, road), "now", "taken on")
+	assert_eq(RojanMissionsPanel.state_of(m, road), "now", "taken on")
 	for s: Dictionary in QuestDB.quest(road).steps:
 		m.quests.notify(s.type, s.target)
-	assert_eq(RojanMapPanel.state_of(m, road), "done", "and done")
-	assert_eq(RojanMapPanel.state_of(m, QuestsRojan.MEDICINE), "open", "the next one waits")
+	assert_eq(RojanMissionsPanel.state_of(m, road), "done", "and done")
+	assert_eq(RojanMissionsPanel.state_of(m, QuestsRojan.MEDICINE), "open", "the next one waits")
 	for id: String in QuestsRojan.ORDER:
 		for r: String in QuestDB.quest(id).rewards:
-			assert_true(RojanMapPanel.REWARDS.has(r), "the reward %s has words" % r)
+			assert_true(RojanMissionsPanel.REWARDS.has(r), "the reward %s has words" % r)
 	m.free()
 
 
@@ -96,20 +96,25 @@ func test_the_page_on_the_running_map() -> void:
 	var page := rj.pause_menu.map
 	var here := Vector2(rj.player.global_position.x, rj.player.global_position.z)
 	assert_near(page.map.me.distance_to(here), 0.0, 1.0, "we are where we are")
-	assert_eq(page.map.rides.size(), 5, "the car, the horse, the eagle, the player's land and the race")
-	assert_true(page.map.mission != Vector2.INF, "the mission's point is on it")
+	for id: String in ["ride_car", "ride_horse", "ride_eagle", "land", "race", "mission", "peshmerga_base"]:
+		assert_true(rj.atlas.marks.all.has(id) and MapMarks.known(rj.atlas.marks.all[id], rj.atlas.seen), "%s is on it" % id)
+	assert_false(MapMarks.known(rj.atlas.marks.all.militia_stronghold, rj.atlas.seen), "what was not found is not")
 	var words := ""
-	for l: Node in page.find_children("*", "Label", true, false):
+	rj.pause_menu.hub.asked.emit("missions")
+	await frames(2)
+	for l: Node in rj.pause_menu.missions.find_children("*", "Label", true, false):
 		words += (l as Label).text + "\n"
 	for id: String in QuestsRojan.ORDER:
 		assert_true(words.contains(QuestDB.quest(id).title), "lists %s" % id)
 	assert_true(words.contains("Varn Militia left: %d" % rj.forces.alive("militia")), "the count is the real one")
-	page.map.look_at_point(here, 3.0)
+	rj.pause_menu.hub.asked.emit("map")
+	await frames(2)
+	page = rj.pause_menu.map
+	page.map.look_at_point(here, 6.0)
 	page.map.tap(page.map.to_map(here + Vector2(100, 0)))
 	assert_near(rj.minimap.own.distance_to(here + Vector2(100, 0)), 0.0, 1.0, "the mark is on the corner map too")
 	rj.pause_menu._unhandled_input(_key(KEY_M))
 	await frames(2)
-	assert_eq(RojanMapRelief._task, -1, "no worker is left behind")
 	assert_true(rj.pause_menu == null and not get_tree().paused, "M closes it and the world goes on")
 	assert_true(rj.player.input_enabled, "with the controls back")
 	rj.minimap.update_player(rj.minimap.own + Vector2(5, 0), Vector2.UP)
@@ -197,22 +202,6 @@ func test_clans_work_while_paused() -> void:
 	ClanClient.key_path = ClanClient.KEY
 	rj.queue_free()
 	await frames(3)
-
-
-func test_height_lines_follow_the_land() -> void:
-	# a plain slope rising 1 m a metre to the east: straight lines, 25 m apart
-	var n := 16
-	var cell := RojanTerrain.SIZE / n
-	var hs := PackedFloat32Array()
-	for j in n:
-		for i in n:
-			hs.append(i * 10.0 + 1.0)
-	var weak := PackedVector2Array()
-	var strong := PackedVector2Array()
-	RojanMapRelief.contours(hs, n, weak, strong)
-	assert_true(weak.size() > 0 and strong.size() > 0, "weak and strong lines")
-	for p in strong:
-		assert_near((p.x + RojanTerrain.HALF) / cell - 0.5, 9.9, 0.01, "the 100 m line is where the land is 100 m high")
 
 
 func test_the_grid_names_a_place() -> void:

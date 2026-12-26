@@ -3,24 +3,28 @@ class_name UITheme
 ## size and colours stay consistent everywhere and follow the text-size
 ## setting.
 
-## Look 5 (owner, 2026-12-23): obsidian and charcoal grounds, white and
-## neutral-grey type, one electric blue for what is chosen or yours. Red is
-## danger, amber is a warning, and nothing else is coloured. Solid surfaces
+## Look 6 (owner, 2026-12-26): obsidian ground, deep navy panels, white and
+## muted grey type, one electric blue for what is chosen or yours, and GOLD
+## only for what is rare or first. Red is danger, amber a warning, and
+## nothing else is coloured. A thin row of diamonds (Motif), the plainest
+## figure of woven work, closes the head of a page. Solid surfaces
 ## with one-pixel edges; no glow, glass or gradient. SHADE is the darkest
 ## (dims the game, HUD plates), then PANEL and SURFACE, then PANEL_LIGHT
 ## (controls on them).
-const INK := Color("101215")
-const SHADE := Color("08090b")
-const PANEL := Color("14161ae0")
-const SURFACE := Color("14161afa")
-const PANEL_LIGHT := Color("23262cf5")
-const PANEL_HOVER := Color("2e3239f8")
-## A chosen or pressed control: charcoal with a little of the blue in it.
-const PANEL_PRESSED := Color("1b2c47fa")
-const FIELD := Color("0d0f12fa")
-const EDGE := Color(1, 1, 1, 0.1)
+const INK := Color("0a0d13")
+const SHADE := Color("05080d")
+const PANEL := Color("0d1420e0")
+const SURFACE := Color("0d1420fa")
+const PANEL_LIGHT := Color("1a2435f5")
+const PANEL_HOVER := Color("25334af8")
+## A chosen or pressed control: navy with more of the blue in it.
+const PANEL_PRESSED := Color("16345ffa")
+const FIELD := Color("080c14fa")
+const EDGE := Color(0.56, 0.70, 0.95, 0.17)
 const TEXT := Color("f2f4f6")
-const ACCENT := Color("5a9cff")
+const ACCENT := Color("4f9dff")
+## For the rare and the first only: an old place, a record, a rank.
+const GOLD := Color("e0b662")
 ## The same blue for a filled control, dark enough for white words on it.
 const ACCENT_DEEP := Color("1f5fc4")
 const INFO := Color("a9c8f5")
@@ -28,10 +32,10 @@ const WARN := Color("eda640")
 const RED := Color("e5574b")
 const HEALTH := Color("eceff2")
 const STAMINA := Color("98a2b0")
-const ENERGY := Color("5a9cff")
-const MUTED := Color("b4bac4")
+const ENERGY := Color("4f9dff")
+const MUTED := Color("aab6c8")
 ## Small headings over a group of rows.
-const HEADING := Color("9aa1ac")
+const HEADING := Color("8fa0b8")
 ## HUD round buttons: one flat dark body for every button and a single
 ## filled colour for the one primary action. No per-button colours.
 const BUTTON := Color("101215")

@@ -25,6 +25,8 @@ uniform vec3 deep : source_color = vec3(0.135, 0.205, 0.165);
 uniform vec3 shallow : source_color = vec3(0.26, 0.29, 0.21);
 uniform vec3 froth : source_color = vec3(0.68, 0.71, 0.70);
 uniform sampler2D ripples : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform vec3 far_off : source_color = vec3(0.584, 0.627, 0.627);   // what it looks like seen low and far away
+uniform float mirror = 1.0;                      // how much of the sky lies in it
 uniform float flow = 0.9;
 varying float depth;
 varying float steep;
@@ -52,11 +54,11 @@ void fragment() {
 	foam = max(foam, smoothstep(0.6, 1.0, grain) * smoothstep(0.2, 0.06, depth) * (0.12 + steep));
 	// far rapids are white threads in dark water, not one white sheet
 	foam *= mix(1.0, 0.4, far);
-	ALBEDO = mix(mix(body, vec3(0.30, 0.35, 0.35), fres * far), froth, foam);
+	ALBEDO = mix(mix(body, far_off, fres * far), froth, foam);
 	ROUGHNESS = mix(mix(0.07, 0.4, far), 0.6, foam);
 	// seen low, the valley's dark sides lie in it, not the pale sky at the
 	// horizon the engine would mirror there: that made it look like tarmac
-	SPECULAR = mix(0.35, 0.18, fres) * mix(1.0, 0.75, far);
+	SPECULAR = mix(0.35, 0.18, fres) * mix(1.0, 0.75, far) * mirror;
 	ALPHA = smoothstep(0.0, 0.14, depth) * mix(mix(0.42, 0.93, smoothstep(0.1, 1.1, depth)), 0.97, max(fres, foam));
 }
 """
@@ -146,6 +148,13 @@ func build(t: RojanTerrain) -> RojanRiver:
 				start = end
 		run = []
 	_lake(mat)
+	# the Long Lake: deep blue-green, holding the hills more than the sky
+	var wide := mat.duplicate() as ShaderMaterial
+	wide.set_shader_parameter("deep", Color("24434a"))
+	wide.set_shader_parameter("shallow", Color("667a6b"))
+	wide.set_shader_parameter("far_off", Color("5b7480"))
+	wide.set_shader_parameter("mirror", 0.42)
+	add_child(RojanLake.new().build(terrain, wide))
 	return self
 
 

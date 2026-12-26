@@ -16,6 +16,7 @@ var rojan: Rojan
 var horse: RojanHorse
 var eagle: RojanEagle
 var kept: Array[RojanHorse] = []
+var boats: Array[RowBoat] = []
 var cars: Array[Offroader] = []
 var _t := 0.0
 
@@ -56,6 +57,16 @@ func bring(at: Vector3) -> void:
 		var spot := roadside(PARKED[id])
 		_park(c, spot.origin, spot.basis.get_euler().y)
 		cars.append(c)
+	for j: Dictionary in RojanShore.jetties():
+		if not j.has("boat"):
+			continue
+		var b := RowBoat.new()
+		b.kind = j.boat
+		b.name = str(j.boat).to_pascal_case()
+		add_child(b)
+		var by := RojanShore.mooring(j)
+		_stand(b, Vector3(by.x, rojan.terrain.lake2_level, by.y), atan2(j.dir.x, j.dir.y))
+		boats.append(b)
 	eagle = RojanEagle.new()
 	eagle.name = "GiantEagle"
 	add_child(eagle)
@@ -128,6 +139,8 @@ func _all() -> Array[RideMount]:
 			out.append(m)
 	for h in kept:
 		out.append(h)
+	for b in boats:
+		out.append(b)
 	return out
 
 
@@ -143,7 +156,7 @@ func _physics_process(delta: float) -> void:
 		if not at.is_finite() or at.y < rojan.terrain.height(at.x, at.z) - LOST:
 			_stand(m, rojan.terrain.place_point(rojan.home()) + Vector3(-7.0, 0.0, 12.0), 0.0)
 		var d := at.distance_to(p.global_position)
-		calls = calls or (not KEPT.has(m.kind) and m.is_alive() and not m.coming and d > CALL_NEAR and d < (RojanEagle.CALL_FAR if m == eagle else RojanHorse.CALL_FAR))
+		calls = calls or (not KEPT.has(m.kind) and not m is RowBoat and m.is_alive() and not m.coming and d > CALL_NEAR and d < (RojanEagle.CALL_FAR if m == eagle else RojanHorse.CALL_FAR))
 	rojan.hud.show_call(calls and not p.saddle.on and p.vehicle == null and not p.dead and not p.seat.on)
 
 
@@ -181,7 +194,7 @@ static func parse(v: Variant) -> Variant:
 		return null
 	var out := {}
 	for id: Variant in v:
-		if typeof(id) != TYPE_STRING or (id not in ["horse", "eagle"] and not KEPT.has(id) and not PARKED.has(id)):
+		if typeof(id) != TYPE_STRING or (id not in ["horse", "eagle", "boat", "boat_west"] and not KEPT.has(id) and not PARKED.has(id)):
 			return null
 		var a: Variant = v[id]
 		if typeof(a) != TYPE_ARRAY or (a as Array).size() != 5:
