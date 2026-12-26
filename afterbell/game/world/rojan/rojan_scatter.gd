@@ -1,7 +1,7 @@
 class_name RojanScatter
 extends Node3D
-## Rocks and plants over the Rojan map, from the baked Poly Haven scans
-## (assets/rojan/*/<asset>_game*.res). The map is cut into CELL-metre
+## Rocks and plants over the Rojan map, from the baked painted kit and a few
+## Poly Haven scans (assets/rojan/*/<asset>_game*.res). The map is cut into CELL-metre
 ## cells; each cell near the focus is filled from its own seed, so the same
 ## spot always holds the same rocks, and dropped again once far away.
 ##
@@ -17,18 +17,15 @@ extends Node3D
 const CELL := 64.0
 const KINDS := {
 	# kind: [folder, assets, per cell, scale range, visible to (m), radius kept (m)]
-	# the scans are true to size: grass clumps 5-26 cm, shrub_01 seedlings
-	# under 40 cm, shrub_02 and shrub_04 bushes of 1-2 m; scaled only a
-	# little, so leaves keep their real size
-	# grass is dense but only close by, where a meadow is seen blade by
-	# blade; further out the ground texture carries it
-	"grass": ["plants", ["grass_medium_01"], 700, Vector2(2.2, 3.2), 30.0, 45.0],
-	"herb": ["plants", ["shrub_01"], 60, Vector2(1.4, 2.2), 60.0, 80.0],
-	"shrub": ["plants", ["shrub_02", "shrub_04"], 12, Vector2(0.8, 1.4), 220.0, 240.0],
+	# "painted" is the Stylized Nature MegaKit, baked true to size
+	# (tools/bake_kit_nature.gd); the grass itself is RojanGrass
+	"tussock": ["painted", ["tussock_1", "tussock_2"], 170, Vector2(0.7, 1.7), 62.0, 80.0],
+	"straw": ["painted", ["straw_1"], 30, Vector2(0.7, 1.35), 90.0, 110.0],
+	"herb": ["painted", ["clover_1"], 20, Vector2(0.7, 1.4), 40.0, 60.0],
+	"shrub": ["painted", ["bush_1", "bush_2"], 9, Vector2(0.55, 1.15), 220.0, 240.0],
 	"deadwood": ["plants", ["dead_tree_trunk", "tree_stump_01"], 0, Vector2(0.9, 1.4), 170.0, 200.0],
-	"boulder": ["rocks", ["boulder_01", "namaqualand_boulder_02", "namaqualand_boulder_04"], 2, Vector2(0.8, 2.6), 380.0, 400.0],
-	"stone": ["rocks", ["rock_07", "rock_09"], 4, Vector2(4.0, 12.0), 150.0, 200.0],
-	"outcrop": ["rocks", ["rock_face_01"], 0, Vector2(1.0, 2.4), 420.0, 440.0],
+	"boulder": ["painted", ["boulder_1", "boulder_2", "boulder_3"], 2, Vector2(0.7, 2.1), 380.0, 400.0],
+	"stone": ["painted", ["stone_1", "stone_2", "stone_3"], 4, Vector2(2.5, 6.0), 150.0, 200.0],
 	# fallen branches, on the floor of the slice's woods (RojanForest.in_slice);
 	# last, so that everything above keeps the places it had
 	"branch": ["plants", ["dry_branches_medium_01"], 16, Vector2(0.8, 1.5), 45.0, 60.0],
@@ -38,7 +35,9 @@ const KINDS := {
 const SOLID_RADIUS := 90.0
 const GLADE := 0.35              ## logs lie where a glade leaves fewer trees than this
 ## kinds drawn only when their leaves are cut out by a real alpha map
-const LEAFY := ["grass", "herb", "shrub"]
+const LEAFY := ["herb", "shrub"]
+## small growth: thinned with the preset (density)
+const SMALL := ["tussock", "straw", "herb"]
 
 var terrain: RojanTerrain
 ## Footprints kept free of scatter: [Vector2 centre, radius] (the
@@ -94,8 +93,22 @@ func setup(p_terrain: RojanTerrain) -> RojanScatter:
 				_mossy(m)
 			if RojanLite.is_desert(path):
 				RojanLite.grey_rock(m)
-			if kind in ["grass", "herb", "shrub"]:
+			if kind in ["tussock", "straw"]:
+				m.surface_set_material(0, RojanTussock.material(kind))
+			if kind == "branch":
+				# weathered wood in one colour, not the photo's orange
+				var wood := StandardMaterial3D.new()
+				wood.albedo_color = Color(0.30, 0.25, 0.20)
+				wood.roughness = 0.95
+				m.surface_set_material(0, wood)
+			if kind in LEAFY:
 				_clear_of_the_camera(m)
+				if (m as ArrayMesh).surface_get_name(0) == "crown":
+					# a bush wears the trees' leaves, and turns with them
+					var leaves := RojanTreeShape.tinted("bush", m.surface_get_arrays(0))
+					m = ArrayMesh.new()
+					m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, leaves)
+					m.surface_set_material(0, RojanLeaves.leaf_material())
 			list.append(m)
 		meshes[kind] = list
 	return self
@@ -225,20 +238,18 @@ func _build(c: Vector2i) -> void:
 		var k: Array = KINDS[kind]
 		if dist > float(k[5]) or (meshes[kind] as Array).is_empty():
 			continue
-		var count: int = int(round(float(k[2]) * (density if kind in ["grass", "herb"] else 1.0)))
+		var count: int = int(round(float(k[2]) * (density if kind in SMALL else 1.0)))
 		match kind:
 			"deadwood":
 				count = 1 if rng.randf() < 0.35 else 0
-			"outcrop":
-				count = 0
 			"branch", "log":
 				if not RojanForest.in_slice(Vector2(centre.x, centre.z)):
 					count = 0
 		var per_mesh := {}   # mesh index -> Array[Transform3D]
-		var tries := count * 3 + (6 if kind == "outcrop" else 0)
+		var tries := count * 3
 		var placed := 0
 		for t in tries:
-			if placed >= count and kind != "outcrop":
+			if placed >= count:
 				break
 			var px := x0 + rng.randf() * CELL
 			var pz := z0 + rng.randf() * CELL
@@ -250,6 +261,8 @@ func _build(c: Vector2i) -> void:
 			var nrm := terrain.normal(px, pz, 3.0)
 			var slope := 1.0 - nrm.y
 			var h := terrain.height(px, pz)
+			if kind in ["tussock", "straw"] and RojanForest.weight(p2) > 0.55:
+				continue   # little grass under a closed canopy
 			if kind == "branch" and (not RojanForest.in_slice(p2) or rng.randf() > RojanForest.weight(p2)):
 				continue
 			if kind == "log" and (not RojanForest.in_slice(p2) or RojanForest.weight(p2) < 0.5 or RojanForest.glade_keep(p2) > GLADE):
@@ -260,18 +273,16 @@ func _build(c: Vector2i) -> void:
 				continue   # nor across one in the next cell
 			if kind == "log" and _crowded(heavy, Vector3(px, h, pz), 4.0):
 				continue
-			if kind == "outcrop" and placed >= 1:
-				break
 			var mi := rng.randi() % (meshes[kind] as Array).size()
 			if lean and kind in ["shrub", "herb"]:
 				mi = posmod(c.x * 7 + c.y * 13, (meshes[kind] as Array).size())
 			var s := rng.randf_range(k[3].x, k[3].y)
-			var up := Vector3.UP.lerp(nrm, 0.95 if kind in ["branch", "log", "deadwood"] else 0.6 if kind in ["grass", "herb", "shrub"] else 0.35).normalized()
+			var up := Vector3.UP.lerp(nrm, 0.95 if kind in ["branch", "log", "deadwood"] else 0.6 if kind in LEAFY or kind in SMALL else 0.35).normalized()
 			var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)
 			var mesh: Mesh = meshes[kind][mi]
 			var a := mesh.get_aabb()
 			# sit the model on the ground: its lowest point, sunk a little
-			var sink := 0.18 * s * a.size.y if kind in ["boulder", "stone", "outcrop"] else 0.02
+			var sink := 0.18 * s * a.size.y if kind in ["boulder", "stone"] else 0.02
 			var origin := Vector3(px, h, pz) - basis.scaled(Vector3.ONE * s) * Vector3(a.get_center().x, a.position.y, a.get_center().z) - up * sink
 			if not per_mesh.has(mi):
 				per_mesh[mi] = []
@@ -280,7 +291,7 @@ func _build(c: Vector2i) -> void:
 			spots.append(Vector3(px, h, pz))
 			if kind in ["deadwood", "boulder", "stone", "log"]:
 				heavy.append(Vector3(px, h, pz))
-			if near and kind in ["boulder", "outcrop"] and a.size.y * s > 0.9:
+			if near and kind == "boulder" and a.size.y * s > 0.9:
 				if body == null:
 					body = StaticBody3D.new()
 					body.collision_layer = 1
@@ -320,7 +331,7 @@ func _build(c: Vector2i) -> void:
 			mmi.visibility_range_end = reach + CELL * 0.71
 			mmi.visibility_range_end_margin = 12.0
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["boulder", "outcrop", "deadwood", "log"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["boulder", "deadwood", "log"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(mmi)
 			var light := RojanLite.of(mm.mesh)
 			if light:
@@ -344,8 +355,8 @@ func _build(c: Vector2i) -> void:
 func _fits(kind: String, slope: float, h: float, river: float, rng: RandomNumberGenerator) -> bool:
 	var snow := h > 520.0
 	match kind:
-		"grass":
-			return slope < 0.22 and not snow and (river < 300.0 or rng.randf() < 0.6)
+		"tussock", "straw":
+			return slope < 0.27 and not snow and river > 7.0
 		"herb":
 			return slope < 0.28 and not snow and h < 420.0
 		"shrub":
@@ -358,8 +369,6 @@ func _fits(kind: String, slope: float, h: float, river: float, rng: RandomNumber
 			return slope > 0.06 or rng.randf() < 0.3
 		"stone":
 			return slope > 0.12 or rng.randf() < 0.25
-		"outcrop":
-			return slope > 0.32
 	return false
 
 

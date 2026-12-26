@@ -3,6 +3,18 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## The painted look (2026-12-26, draft PR, not published)
+
+- **Rojan's nature is painted now**, from the owner's Stylized Nature MegaKit: broad
+  trees with thick trunks and round crowns, bushes, clover, flowers, dark simple
+  rocks, and whole tufts of grass with pale straw standing between them.
+- One quiet olive for ground, grass and leaves instead of photographed grain; the
+  ground is darker, so that what grows on it stands out.
+- Warm dust in the distance lays ridge behind ridge. The mountains stay in sight.
+- The seasons still turn: leaves fall one by one, grass dries, winter is dormant.
+- It costs less to draw than before at medium: 195 draws for 271 in the forest, 298
+  for 331 above the village (counted here, not on a phone).
+
 ## Fitting room (2026-12-26, draft PR, not published)
 
 - **A fitting room** on the first screen, in place of "Change clothes": 20 men's and 14

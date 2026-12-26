@@ -123,33 +123,30 @@ func test_the_fields_lie_clear_and_are_the_same_every_time() -> void:
 	assert_eq(str(rj.settlements.get_node("Fields").get_meta("fields")), first, "the same fields on every machine")
 
 
-func test_trunks_wear_bark_and_leaves_are_small() -> void:
-	RojanTrees.tree_mesh("oak", 0)
+func test_trunks_wear_bark_and_leaves_fall_one_by_one() -> void:
 	var bark := RojanTrees.bark_material()
-	assert_true((bark.get_shader_parameter("albedo_tex") as Texture2D).resource_path.contains("oak_bark"), "a photo of bark, not planks")
-	# the bark is not stretched: two metres of limb to one photo, any slope
-	var m := RojanTrees.tree_mesh("oak", 0).surface_get_arrays(0)
-	var vs := m[Mesh.ARRAY_VERTEX] as PackedVector3Array
-	var uv := m[Mesh.ARRAY_TEX_UV] as PackedVector2Array
-	for i in range(0, vs.size(), 6):
-		var along := vs[i].distance_to(vs[i + 1])
-		if along > 0.3:
-			assert_between(absf(uv[i + 1].y - uv[i].y) / along, 0.4, 0.55, "bark scale on limb %d" % (i / 6))
-	# leaves: distinct numbers across the card, and small on it
-	var img := (load(RojanLeaves.LEAVES) as Texture2D).get_image()
-	if img.is_compressed():
-		img.decompress()
-	var kinds := {}
-	var solid := 0
-	for y in range(0, img.get_height(), 8):
-		for x in range(0, img.get_width(), 8):
-			var c := img.get_pixel(x, y)
-			if c.a > 0.5:
-				solid += 1
-				kinds[int(c.g * 32.0)] = true
-	var share := solid / (img.get_width() * img.get_height() / 64.0)
-	assert_between(share, 0.2, 0.6, "a spray, not a sheet (%.2f)" % share)
-	assert_true(kinds.size() > 12, "leaves have their own numbers (%d)" % kinds.size())
+	assert_true((bark.get_shader_parameter("albedo_tex") as Texture2D).resource_path.contains("nature/Bark_"), "the painted kit's bark, not planks")
+	# simplifying must not smear the whole picture over one side of a limb
+	for level: String in ["near", "light", "lean"]:
+		var a := RojanTreeShape.arrays("oak", 0, level)[0]
+		var uv := a[Mesh.ARRAY_TEX_UV] as PackedVector2Array
+		var ix := a[Mesh.ARRAY_INDEX] as PackedInt32Array
+		var smeared := 0
+		for i in range(0, ix.size(), 3):
+			if absf(uv[ix[i]].x - uv[ix[i + 1]].x) > 0.8 or absf(uv[ix[i]].x - uv[ix[i + 2]].x) > 0.8:
+				smeared += 1
+		assert_true(smeared <= ix.size() / 3 * 0.05, "%s: %d smeared" % [level, smeared])
+	# every card its own number, spread evenly: the season takes them by it
+	var under := 0
+	var seen := {}
+	var uv2 := RojanTreeShape.arrays("oak", 0, "near")[1][Mesh.ARRAY_TEX_UV2] as PackedVector2Array
+	for q in uv2:
+		assert_true(q.y >= 0.0 and q.y <= 1.0 and q.x >= 0.0 and q.x <= 1.0)
+		seen[q.y] = true
+	for y: float in seen:
+		under += 1 if y < 0.5 else 0
+	assert_true(seen.size() > 300, "leaves have their own numbers (%d)" % seen.size())
+	assert_between(float(under) / seen.size(), 0.38, 0.62, "half of them gone at half the season")
 
 
 func test_the_ground_is_merged_right_and_quickly() -> void:

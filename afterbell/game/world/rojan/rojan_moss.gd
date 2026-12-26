@@ -36,11 +36,15 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float trunk = 0.0;   // 1: a standing tree, green at the foot
+// light trees this near are drawn in full by RojanNearTrees instead
+uniform vec2 near_at = vec2(0.0);
+uniform float near_r = 0.0;
 %s
 void vertex() {
 	float f = faces(normalize(mat3(MODEL_MATRIX) * NORMAL));
 	float foot = 1.0 - smoothstep(0.1, 1.9, VERTEX.y);
 	v_moss = in_woods((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz) * mix(f, (0.38 + f * 0.6) * foot, trunk);
+	if (near_r > 0.0 && distance(MODEL_MATRIX[3].xz, near_at) < near_r) { VERTEX = vec3(0.0); }
 }
 void fragment() {
 	ALBEDO = mossy(texture(albedo_tex, UV).rgb * tint.rgb, v_moss);

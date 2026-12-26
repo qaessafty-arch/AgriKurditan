@@ -1,0 +1,5 @@
+Baked by game/tools/bake_kit_nature.gd from Rock_Medium_3 of the
+Stylized Nature MegaKit (standard, free version) by Quaternius.
+https://quaternius.com
+Licence: CC0 1.0 (assets/nature/LICENSE_Quaternius_NatureMegaKit.txt)
+Changes made: scaled to size, simplified, merged for this game's shaders.

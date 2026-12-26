@@ -1,14 +1,13 @@
 class_name RojanNearTrees
 extends Node3D
-## The trees within a few steps of the player, in full: thin twigs and many
-## small leaf sprays (RojanTreeShape.fine) in place of the light mesh's
-## larger ones. Every MultiMesh of trees that calls source() takes part:
+## The trees within a few steps of the player, in full
+## (RojanTreeShape.fine_arrays) in place of the light ones. Every MultiMesh of trees that calls source() takes part:
 ## the woods, the orchards and the hedges.
 ##
-## The leaves' shader hides a light crown whose tree stands within
-## `near_r` of `near_at`; this node draws the fine crown for exactly those
+## The shaders hide a light tree that stands within
+## `near_r` of `near_at`; this node draws the full one for exactly those
 ## trees and moves both together, so none shows twice or not at all. The
-## bark is the light mesh's in both.
+## light bark is hidden the same way.
 
 const GROUP := &"rojan_leafy"
 const BUCKET := 24.0
@@ -46,12 +45,12 @@ static func source(mi: MultiMeshInstance3D, kind: String, v: int, list: Array) -
 
 
 static func near(at: Vector3, r: float) -> void:
-	var m := RojanLeaves.near_material()
-	m.set_shader_parameter("near_at", Vector2(at.x, at.z))
-	m.set_shader_parameter("near_r", r)
+	for m: ShaderMaterial in [RojanLeaves.near_material(), RojanTrees.bark_material(true)]:
+		m.set_shader_parameter("near_at", Vector2(at.x, at.z))
+		m.set_shader_parameter("near_r", r)
 
 
-## Shapes the fine meshes on a worker thread (some 10 ms each here).
+## Reads the full trees on a worker thread.
 func _shape_all() -> void:
 	for kind: String in RojanTreeShape.KINDS:
 		for v in RojanTrees.VARIANTS:
@@ -136,11 +135,7 @@ func _index(mi: MultiMeshInstance3D) -> void:
 
 
 func _batch(key: String) -> MultiMeshInstance3D:
-	var mesh := ArrayMesh.new()
-	for a: Array in _arrays[key]:
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	mesh.surface_set_material(0, RojanTrees.bark_material())
-	mesh.surface_set_material(1, RojanLeaves.leaf_material())
+	var mesh := RojanTreeShape.mesh_of(_arrays[key], RojanTrees.bark_material(), RojanLeaves.leaf_material())
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
