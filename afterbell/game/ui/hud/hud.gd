@@ -60,6 +60,7 @@ var weapon_card: WeaponCard
 ## A mode that hands the player a gun of its own, outside the campaign's
 ## gear (Rojan), shows the shoot button; `scope_ready` shows the lock button,
 ## which then works the rifle's scope.
+var peaceful := false        ## the story: nothing to fight with, so none of its buttons
 var armed := false
 var scope_ready := false
 var btn_item: TouchButton
@@ -444,6 +445,9 @@ func _layout() -> void:
 			var kept := ((c == btn_shoot or c == btn_swap or c == btn_power2 or c == btn_reload) and armed) or (c == btn_lock and scope_ready)
 			if HudLayout.is_hidden(c.layout_id) and not kept:
 				c.visible = false
+	if peaceful and not editing:
+		for c: Control in [btn_attack, btn_power, btn_power2, btn_guard, btn_lock, btn_ult, btn_titan, btn_blink, btn_shoot, btn_fire2, btn_swap, btn_reload]:
+			c.visible = c.visible and ride_words.has(_id_of(c))
 	if not ride_words.is_empty() and not editing:
 		for c in _touch_controls:
 			if not ride_words.has(_id_of(c)) and c not in [btn_pause, btn_interact, joystick, btn_item]:
@@ -666,6 +670,8 @@ func _refresh_item() -> void:
 ## The rifle takes the big button (held: keeps firing; dragged: aims), and
 ## the strike its small one.
 func set_armed(gun: bool, scope: bool) -> void:
+	if peaceful:
+		return
 	if gun != armed:
 		var slot := btn_attack.layout_id
 		btn_attack.layout_id = btn_shoot.layout_id
@@ -682,6 +688,13 @@ func set_armed(gun: bool, scope: bool) -> void:
 	armed = gun
 	combat_overlay.hurt_edge = 12.0 if gun else 70.0
 	scope_ready = scope
+	_layout()
+
+
+## The story on Rojan: hands with nothing in them.
+func set_peaceful() -> void:
+	set_armed(false, false)
+	peaceful = true
 	_layout()
 
 

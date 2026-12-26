@@ -205,7 +205,7 @@ func mirror() -> bool:
 
 ## The missions are the Peshmerga's, and in co-op the host's.
 func playing() -> bool:
-	return rojan.my_side == "peshmerga" and (not Net.active() or Net.side_of(1) == "peshmerga")
+	return not SagaSave.on and rojan.my_side == "peshmerga" and (not Net.active() or Net.side_of(1) == "peshmerga")
 
 
 ## The mission under way or next to be asked for; "" when all are done.

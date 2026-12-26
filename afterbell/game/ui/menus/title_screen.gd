@@ -43,13 +43,14 @@ var _coop: CoopPanel
 var _clans: ClansPanel
 var _confirm: ConfirmDialog
 var _rojan_ask: ConfirmDialog
+var _saga_ask: ConfirmDialog
 var _dim: ColorRect
 var _version: Label
 
 
 ## Which entries the title screen shows. Pure, so tests can check it.
 static func menu_items(has_save: bool, has_chapters := false) -> Array[String]:
-	var items: Array[String] = ["rojan"]      # the Rojan map, its own mode (docs/ROJAN.md)
+	var items: Array[String] = ["rojan", "saga"]      # the Rojan map and its story (docs/ROJAN.md, docs/SAGA.md)
 	if has_save:
 		items.append("continue")
 	items.append("new")
@@ -164,19 +165,13 @@ func _ready() -> void:
 	# Rojan has its own save: go on from it, or start that map again
 	RojanSave.on = false
 	RojanSave.resume = false
-	_rojan_ask = ConfirmDialog.new()
-	_rojan_ask.setup("Rojan", "You have a saved game on this map. Starting again erases it; the story save is not touched.",
-		"Start again", "Continue", true)
-	_rojan_ask.set_anchors_preset(Control.PRESET_CENTER)
-	_rojan_ask.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_rojan_ask.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_rojan_ask.visible = false
-	_rojan_ask.cancelled.connect(_enter_rojan.bind(true))
-	_rojan_ask.confirmed.connect(_enter_rojan.bind(false))
-	_root.add_child(_rojan_ask)
+	SagaSave.on = false
+	SagaSave.begin = {}
+	_rojan_ask = _ask("Rojan", "You have a saved game on this map. Starting again erases it; the story save is not touched.", _enter_rojan)
+	_saga_ask = _ask("What Remains", "You have begun this story. Starting again erases how far you are and what you chose.", _enter_saga)
 
 	_root.layout_direction = Control.LAYOUT_DIRECTION_LTR   # the menu stays clear of the fighter
-	for p: Control in [_side, _card, _settings, _credits, _coop, _clans, _confirm, _rojan_ask]:
+	for p: Control in [_side, _card, _settings, _credits, _coop, _clans, _confirm, _rojan_ask, _saga_ask]:
 		Lang.page(p)
 	_show_menu()
 	_animate_in()
@@ -339,6 +334,8 @@ func _build_menu() -> void:
 				_add(UIButton.new("Chapters"), "read", _open_chapters)
 			"rojan":
 				_add(UIButton.new("Rojan", UIButton.Variant.PRIMARY), "map", _on_rojan)
+			"saga":
+				_add(UIButton.new("What Remains"), "journal", _on_saga)
 			"coop":
 				_add(UIButton.new("Online Co-op"), "talk", func() -> void: _show(_coop))
 			"clans":
@@ -486,14 +483,50 @@ func _on_new() -> void:
 		_start_new()
 
 
-func _on_rojan() -> void:
-	if not RojanSave.exists():
-		_enter_rojan(false)
-		return
+## Go on from the save, or start again.
+func _ask(title: String, text: String, enter: Callable) -> ConfirmDialog:
+	var d := ConfirmDialog.new()
+	d.setup(title, text, "Start again", "Continue", true)
+	d.set_anchors_preset(Control.PRESET_CENTER)
+	d.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	d.grow_vertical = Control.GROW_DIRECTION_BOTH
+	d.visible = false
+	d.cancelled.connect(enter.bind(true))
+	d.confirmed.connect(enter.bind(false))
+	_root.add_child(d)
+	return d
+
+
+func _open_ask(d: ConfirmDialog) -> void:
 	_dim.visible = true
-	_rojan_ask.visible = true
+	d.visible = true
 	_set_menu_focusable(false)
-	_rojan_ask.focus_default()
+	d.focus_default()
+
+
+func _on_rojan() -> void:
+	if RojanSave.exists():
+		_open_ask(_rojan_ask)
+	else:
+		_enter_rojan(false)
+
+
+func _on_saga() -> void:
+	if SagaSave.exists():
+		_open_ask(_saga_ask)
+	else:
+		_enter_saga(false)
+
+
+## Into the story of Aras and Sherko, told on the Rojan map.
+func _enter_saga(resume: bool) -> void:
+	if not resume:
+		SagaSave.remove()
+	RojanSave.on = false
+	SagaSave.on = true
+	SagaSave.keeps = true
+	RojanFilm.on = true
+	SceneLoader.go(Rojan.SCENE_PATH, "What Remains")
 
 
 ## Onto the Rojan map, from its save or from the start.
