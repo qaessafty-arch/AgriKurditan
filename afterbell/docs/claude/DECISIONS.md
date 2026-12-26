@@ -78,6 +78,8 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F68 | Unreviewed translations are only for who picks them: "auto" stays English, Settings calls them drafts | `PRODUCTION_RULES.md`: no Kurdish presented as authentic before a fluent reader has seen it |
 | F69 | The owner's graphics briefs are followed milestone by milestone (`docs/graphics/IMPLEMENTATION_ROADMAP.md`). Where their words and the reference video disagree (blue mountains, little fog, realism), the video decides | The briefs name it the source of truth |
 | F70 | The turf keeps some of summer's gold in every season (ground 0.42, tufts 0.3; colour only). Look pictures are taken on the first day of spring | The game begins there, and the reference's olive had only been matched in summer |
+| F71 | The player may take a piece of land above Pasture Hamlet and build on it: houses, stable, fold, well, fields, arbour, walls; farm and keep sheep and goats. Alone only; saved with the game | Owner, 2026-12-26: "can build houses, race animals, farms", detailed 3D, not simple shapes. The houses are the villages' own (`RojanHouse`), so no new building claim is made |
+| F72 | A horse race round Pasture Hamlet against three riders on the player's own kind of horse; prizes are building goods. No betting. Alone only | Same request. Riders get no help the player does not have |
 
 ## Questions for the owner
 
@@ -94,8 +96,8 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | Q10 | The concept calls the enemy "Iron Toll"; the game says "Varn Militia". Rename? | Keep Varn Militia |
 | Q11 | The concept has four weapon slots and three loadouts; F39 gave the player all seven guns at once. Which? | Keep seven guns |
 | Q8 | May a CI workflow be added at the repo root (`.github/workflows`)? | No CI |
-| Q12 | HUD and menu in the reference's shape (square, cut corner, black, white and red)? | Keep the round grey and blue ones |
-| Q13 | Voice radio: before or after easier online play; own simple codec or the Opus library (`docs/graphics/MAP_AND_RADIO_AUDIT.md`)? | No microphone is opened |
+| Q12 | HUD and menu in the reference's shape? | ANSWERED 2026-12-26: no. The round grey and blue ones stay |
+| Q13 | Voice radio | ANSWERED 2026-12-26: not yet. No microphone is opened |
 
 ## Note on command names
 

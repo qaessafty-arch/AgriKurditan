@@ -110,6 +110,32 @@ func _ready() -> void:
 		rj.rig.snap()
 		land.planner.start("well")
 		await _shot(a.out, "plan", 30)
+	if want.is_empty() or want.has("race") or want.has("ride"):
+		var race := rj.race
+		var g0 := race.gates[0]
+		rj.player.teleport_to(rj.terrain.ground(g0.at) + Vector3.UP * 0.2)
+		await rj.chunks.build_all_now(rj.terrain.ground(g0.at))
+		await race.ready_up()
+		rj.hud.visible = true
+		if want.is_empty() or want.has("race"):
+			race._count = 9.0
+			var way := Vector3(g0.way.x, 0, g0.way.y)
+			var side := way.cross(Vector3.UP)
+			var c := Camera3D.new()
+			c.fov = 60.0
+			add_child(c)
+			c.global_position = rj.terrain.ground(g0.at) + way * 5.0 + side * 4.0 + Vector3.UP * 1.9
+			c.look_at(rj.terrain.ground(g0.at) - way * 5.0 + Vector3.UP * 1.6)
+			c.make_current()
+			await _shot(a.out, "race", 8)
+			c.queue_free()
+		if want.is_empty() or want.has("ride"):
+			rj.rig.camera.make_current()
+			race._count = 0.2
+			Input.action_press("move_forward")
+			for i in 190:
+				await get_tree().physics_frame
+			await _shot(a.out, "ride", 2)
 	get_tree().quit()
 
 

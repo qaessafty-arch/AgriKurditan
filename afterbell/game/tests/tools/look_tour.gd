@@ -8,7 +8,7 @@ const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk"
 	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle", "ploughed", "greens", "wheat",
 	"title_a", "title_b", "title_c",
 	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer", "pickup", "pickup_back",
-	"yard_stack", "yard_trough", "yard_sacks", "yard_tools",
+	"yard_stack", "yard_trough", "yard_sacks", "yard_tools", "doorstep", "well",
 	"bench_meadow", "bench_wood", "bench_dusk", "bench_far"]
 ## The graphics benchmark (docs/graphics/): the player through the game's own
 ## camera. [where they stand, which way they look in degrees, camera pitch, hour]
@@ -66,6 +66,14 @@ func _view(rj: Rojan, v: String) -> void:
 			a.merge({"cam": "-1106,1.8,-527", "look": "-1115,-541,1.5", "hour": "20.5"}, true)
 		"square_night":
 			a.merge({"cam": "-1118,2.2,-585", "look": "-1126,-572,2", "hour": "21"}, true)
+		"doorstep", "well":       # what stands by a door of the hamlet, and its well
+			var hs: Node3D = null
+			for b: Node3D in rj.settlements.buildings:
+				if b.position.distance_to(Vector3(-850, b.position.y, 850)) < 60.0 and b.get_children().any(func(n: Node) -> bool: return str(n.name).begins_with("spinning_wheel") or str(n.name).begins_with("wooden_broom")):
+					hs = b
+			var door: Vector3 = hs.transform * ((hs.get_meta("door") as Vector3) + Vector3(-0.4, 0, 0)) if v == "doorstep" else rj.terrain.ground(Vector2(-852, 852))
+			var from := door + (hs.basis.z * 3.6 + hs.basis.x * 0.6 if v == "doorstep" else Vector3(2.6, 0, 3.0))
+			a.merge({"cam": "%f,1.6,%f" % [from.x, from.z], "look": "%f,%f,0.7" % [door.x, door.z]})
 		"hamlet":
 			a.merge({"cam": "-829,1.7,869", "look": "-850,850,2"})
 		"base":

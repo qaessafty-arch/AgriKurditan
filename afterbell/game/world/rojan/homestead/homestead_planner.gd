@@ -131,7 +131,7 @@ func _follow() -> void:
 	_put.global_position = p.global_position
 	_word.text = why if why != "" else str(HomesteadRules.BUILDS[kind].name)
 	var sr := Screen.safe_rect()
-	_bar.position = Vector2(sr.get_center().x - _bar.size.x * 0.5, sr.position.y + (sr.size.y * 0.16 if Screen.is_portrait() else 74.0))
+	_bar.position = Vector2(sr.get_center().x - _bar.size.x * 0.5, sr.position.y + (sr.size.y * 0.16 if Screen.is_portrait() else 168.0))
 
 
 func _physics_process(_delta: float) -> void:

@@ -143,3 +143,20 @@ func test_minimap_is_rojans() -> void:
 	var base: Vector2 = RojanTerrain.PLACES.peshmerga_base.at
 	assert_true(m.to_map(p).distance_to(m.size * 0.5) < 0.5, "the player is at its centre")
 	assert_true(m.to_map(base + Vector2(RojanMinimap.MAP_RANGE, 0)).x > m.to_map(base).x, "east is to the right")
+
+
+func test_things_by_the_doors_leave_the_doorway_free() -> void:
+	await _load()
+	var things := 0
+	for hs: Node3D in rj.settlements.buildings:
+		if not hs.has_meta("door"):
+			continue
+		var door: Vector3 = hs.get_meta("door")
+		for n in hs.get_children():
+			if not RojanDoorstep.paths().any(func(p: String) -> bool: return p.get_file().begins_with(str(n.name))):
+				continue
+			things += 1
+			var q: Vector3 = (n as Node3D).position
+			assert_true(absf(q.x - door.x) > 0.8, "%s is beside the door of %s" % [n.name, hs.name])
+			assert_true(q.z > door.z, "and outside")
+	assert_true(things > 40, "the villages have things at their doors (%d)" % things)

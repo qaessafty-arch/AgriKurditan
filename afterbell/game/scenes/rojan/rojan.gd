@@ -121,7 +121,7 @@ func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_DISABLED
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
-	RojanPreload.start(FieldClothes.files() + FaceKit.files(PersonLook.read(Net.profile.person)) + GunModels.files() + RojanSettlements.PRELOAD + RojanBystander.files() + RojanScatter.all_paths()
+	RojanPreload.start(FieldClothes.files() + FaceKit.files(PersonLook.read(Net.profile.person)) + GunModels.files() + RojanSettlements.PRELOAD + RojanDoorstep.paths() + RojanBystander.files() + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + HerdBody.files() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)

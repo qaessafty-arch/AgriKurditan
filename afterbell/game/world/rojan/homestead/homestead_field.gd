@@ -88,6 +88,10 @@ func grow(p_crop: String, ripeness: float) -> void:
 				_plants.multimesh.set_instance_custom_data(i, Color(fmod(i * 0.618, 1.0), 0.05, fmod(i * 0.381, 1.0), 0.0))
 			# its own copy: this field ripens on its own days
 			_plants.material_override = RojanFields.stalk_material(crop).duplicate()
+			if crop == "greens":      # up close, the village's far fields' green is too fresh for this country
+				var mat := _plants.material_override as ShaderMaterial
+				mat.set_shader_parameter("base_color", Color(0.09, 0.12, 0.045))
+				mat.set_shader_parameter("tip_color", Color(0.21, 0.26, 0.115))
 			_plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_plants.visibility_range_end = RojanFields.STALKS + 12.0
 			add_child(_plants)

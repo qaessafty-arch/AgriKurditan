@@ -3,6 +3,22 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Your own land, a horse race, more detail, less stutter (0.15.0zk, 2026-12-26, draft PR, not published)
+
+- **Your own land** on the rise above Pasture Hamlet (a cairn with a pole marks it): stone, clay,
+  two-room and courtyard houses you can walk into, a stable, a woven fold, a well, fields, an
+  arbour and dry-stone walls. Each is marked out, then built turn by turn with real materials;
+  wood comes from trees and stone from rocks, or by barter. Kept in the save.
+- **Farming**: sow wheat or greens, water from the well (or rain), watch it grow by the day, harvest.
+  Sheep and goats live in the fold and give wool and milk once a day; a horse rests in the stable.
+- **A horse race** of twelve gates round the hamlet against three riders whose horses tire like
+  yours. Your best time is kept, the first three win building goods.
+- **17 more scanned things** (Poly Haven, CC0): spinning wheel, baskets, broom, tools, jugs and more, at
+  the villages' doors and on your land. The village wells are laid stone by stone.
+- **Smoother**: bushes and rocks are worked out beside the game, not in it; villages far off are drawn
+  as plain shells; grass tufts cost a phone half as much.
+- Your land and the race are for playing alone; not in co-op yet.
+
 ## The owner's reference look, and languages (2026-12-26, draft PR, not published)
 
 - **Rojan's air and light follow the owner's reference video**: thick mauve haze that
