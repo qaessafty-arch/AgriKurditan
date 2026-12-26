@@ -181,7 +181,7 @@ static func _landing(s: RojanSettlements) -> void:
 	jobs.append(RojanRound.new("shore", [RojanRound.stop(c - side * 1.0 + out * 1.4, RojanSettlements._face(c - side * 1.0 + out * 1.4, c - side * 2.5 + out), &"Idle_Talking", &"", 12.0),
 		RojanRound.stop(c - out * 13.0, RojanSettlements._face(c, c - out * 9.0), &"Idle", &"", 10.0)]))
 	var folk := RojanFolk.new().setup(s.terrain, c, 2, [], [])
-	folk.name = "Folk_landing"
+	folk.name = "Landing_folk"
 	folk.jobs = jobs
 	s.add_child(folk)
 

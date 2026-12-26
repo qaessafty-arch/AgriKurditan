@@ -39,6 +39,7 @@ static func build(s: RojanSettlements) -> void:
 	_trade(s, c, turn)
 	var well := c + Vector2.from_angle(v.lanes[1] + 0.55) * (SQUARE - 7.0)
 	s._well(well)
+	s.set_meta("town_well", well)      # for whoever carries water (RojanDaily)
 	await LoadPacer.breathe()
 	s._people(ID, v, first, 13)
 

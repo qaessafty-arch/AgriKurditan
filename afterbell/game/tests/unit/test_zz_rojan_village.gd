@@ -60,7 +60,7 @@ func test_villages_are_close_built_and_houses_stand_apart() -> void:
 func test_people_walk_open_lanes() -> void:
 	await _load()
 	var folk := rj.settlements.find_children("Folk_*", "Node3D", false, false)
-	assert_eq(folk.size(), 1 + RojanSettlements.HAMLET_IDS.size(), "every village has people")
+	assert_eq(folk.size(), 2 + RojanSettlements.HAMLET_IDS.size(), "every village and the town have people")
 	for f: RojanFolk in folk:
 		assert_true(f._count > 0 and not f._walks.is_empty(), "%s has people and walks" % f.name)
 		var homes := _homes(String(f.name).trim_prefix("Folk_"))

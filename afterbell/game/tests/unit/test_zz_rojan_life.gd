@@ -56,7 +56,7 @@ func test_the_player_leaves_prints_and_hears_the_land() -> void:
 	await physics_frames(20)
 	assert_eq(Reactions.surface_source, rj, "the map tells the footprints what the ground is")
 	assert_true(rj.ambience != null, "the outdoor sound is there")
-	assert_eq(rj.ambience.players.size(), 6, "birds, stream, insects, wind, leaves, rain")
+	assert_eq(rj.ambience.players.size(), 7, "birds, stream, insects, wind, leaves, rain, the lake's shore")
 	for p: AudioStreamPlayer in rj.ambience.players.values():
 		assert_true(p.stream != null, "%s has its loop" % p.name)
 		assert_true((p.stream as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_DISABLED, "%s loops" % p.name)
