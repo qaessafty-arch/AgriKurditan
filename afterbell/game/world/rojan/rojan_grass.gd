@@ -460,7 +460,11 @@ func _grow(c: Vector2i, away := 0.0) -> Dictionary:
 		var other := origin + Vector2(rng.randf(), rng.randf()) * _cell
 		var rich := drift(p)
 		var rich2 := drift(other)
-		if rich2 > rich:
+		# round the houses it is walked on and grazed: low and even, no drifts
+		var share := terrain.turf_share(p) if near_place else 1.0
+		if share < 1.0:
+			rich *= share * 0.6
+		elif rich2 > rich:
 			p = other
 			rich = rich2
 		var yaw := rng.randf() * TAU
@@ -478,7 +482,7 @@ func _grow(c: Vector2i, away := 0.0) -> Dictionary:
 			continue
 		if near_river and terrain.river_distance(p) < 9.0:
 			continue
-		if near_place and (terrain.turf_share(p) <= tint if fields else terrain.place_at(p) != ""):
+		if near_place and (terrain.turf_share(p) <= tint * 0.8 if fields else terrain.place_at(p) != ""):
 			continue
 		var blocked := false
 		for k: Array in clear_here:

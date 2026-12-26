@@ -540,7 +540,7 @@ func is_trodden(p: Vector2) -> bool:
 ## toward its edge, where the ground is drawn green in patches (road_mask).
 func turf_share(p: Vector2) -> float:
 	var id := place_at(p)
-	return 1.0 if id == "" else smoothstep(0.58, 0.9, p.distance_to(PLACES[id].at) / trodden(id))
+	return 1.0 if id == "" else smoothstep(0.46, 0.86, p.distance_to(PLACES[id].at) / trodden(id))
 
 
 ## Who holds the ground at p: peshmerga, militia, contested or wild.

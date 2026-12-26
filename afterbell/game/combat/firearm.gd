@@ -76,6 +76,22 @@ func magazine() -> int:
 	return int(def().magazine)
 
 
+## How far through a reload it is, 0..1; 0 when it is not reloading.
+func reload_share() -> float:
+	return clampf(1.0 - reloading / float(def().reload), 0.01, 1.0) if reloading > 0.0 else 0.0
+
+
+## A friend's shot was seen: one round fewer in the magazine as it is counted
+## on this machine. A shot during a reload means they had finished it.
+func shot_seen() -> void:
+	if reloading > 0.0 or ammo <= 0:
+		reloading = 0.0
+		ammo = magazine()
+	ammo -= 1
+	if ammo <= 0:
+		start_reload()
+
+
 func can_fire() -> bool:
 	return ammo > 0 and reloading <= 0.0 and cooldown <= 0.0
 

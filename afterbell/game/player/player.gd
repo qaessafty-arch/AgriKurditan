@@ -884,6 +884,7 @@ func _physics_process(delta: float) -> void:
 	# A giant's stride: feed the animator the speed a human-sized body would
 	# need to cover the same ground, so the feet don't skate.
 	animator.plant_feet = not prone
+	animator.set_health(stats.health / stats.max_health)
 	animator.update_locomotion(0.0 if prone else Vector3(velocity.x, 0, velocity.z).length() / titan.scale_factor(), is_on_floor(), velocity.y)
 
 

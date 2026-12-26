@@ -3,7 +3,22 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
-## Painted ground, grass and rocks (2026-12-26, draft PR, not published)
+## Reloads, a limp, village grass (2026-12-26, draft PR, not published)
+
+- **Every gun is loaded its own way.** The rifle's bolt is opened, rounds pressed in and the
+  bolt closed; the automatic changes magazine; the carbine takes a clip; the shotgun tips
+  its barrels down for two shells; pistols take a magazine and the slide is drawn; the
+  revolver drops its cases muzzle up. The new rounds are seen in the hand. How long a
+  reload takes has not changed.
+- **Friends are seen reloading** in co-op, worked out from their shots on each device:
+  nothing more is sent.
+- **The badly hurt limp**: below 30% health players, friends and soldiers walk and jog bent
+  over one leg, until they are back above 40%. Only the look: nobody is slower.
+- **Grass reaches the houses**: low and even round a village, where it stopped in islands.
+- The app leaves out six old plant and rock files nothing uses any more (they stay in the
+  repository).
+
+## Painted ground, grass and rocks (2026-12-26, merged, not published)
 
 - **The ground of Rojan is painted now**, from the owner's Stylized Nature MegaKit:
   whole tufts of grass with pale straw between them, clover, flowers and dark simple

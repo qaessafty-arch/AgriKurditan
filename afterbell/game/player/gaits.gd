@@ -9,6 +9,13 @@ const MOVES := "res://assets/characters/moves/moves.glb"
 ## [ground speed, clip, metres in one cycle (two steps)]
 const MEN := [[0.0, &"Idle", 0.0], [1.35, &"M_Walk", 1.56], [2.05, &"M_WalkFast", 1.88], [3.3, &"M_Run", 2.46], [5.8, &"M_RunFast", 3.65], [7.2, &"M_Sprint", 4.31]]
 const WOMEN := [[0.0, &"Idle", 0.0], [1.35, &"W_Walk", 1.50], [2.05, &"M_WalkFast", 1.88], [3.3, &"W_Run", 2.74], [5.8, &"M_RunFast", 3.65], [7.2, &"M_Sprint", 4.31]]
+## The same paces with a wound: one leg spared, the body bent over it. A
+## sprint stays a sprint; whoever can still do that forgets the pain.
+const HURT := [[0.0, &"Idle", 0.0], [1.35, &"H_Walk", 1.44], [2.05, &"H_Walk", 1.44], [3.3, &"H_Run", 2.40], [5.8, &"M_RunFast", 3.65], [7.2, &"M_Sprint", 4.31]]
+## Below this share of their health people limp; above the second they stop
+## (apart, so that nobody flickers between the two).
+const LIMPS := 0.3
+const MENDED := 0.4
 ## Clips that take the place of the library's own. Villagers look about them
 ## now and then; fighters do not, or their heads would turn while they aim.
 const INSTEAD := {&"Idle": &"M_Idle", &"Idle_Talking": &"M_Talk"}
@@ -50,6 +57,11 @@ static func of(m: CharacterModel) -> Array:
 	if not FieldClothes.is_field(m.outfit):
 		return []
 	return WOMEN if FieldClothes.man_of(m.outfit, int(m.outfit_variant)) == "" else MEN
+
+
+## Whether someone with this share of their health limps, given whether they did.
+static func limping(share: float, was: bool) -> bool:
+	return share > 0.0 and share < (MENDED if was else LIMPS)
 
 
 ## Cycles a second at `speed` while the body shows the gait of `shown`: the
