@@ -216,6 +216,9 @@ class _Made:
 			idx.append(base + i)
 
 	func finish() -> MeshInstance3D:
+		if RojanMen.is_man(sk):      # made at the library's height, like the heads
+			for i in v.size():
+				v[i] += RojanMen.moved(BONES[b[i]])
 		var a := []
 		a.resize(Mesh.ARRAY_MAX)
 		a[Mesh.ARRAY_VERTEX] = v

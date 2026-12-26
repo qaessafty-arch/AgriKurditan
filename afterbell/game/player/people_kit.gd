@@ -89,7 +89,7 @@ static func put(sk: Skeleton3D, part: String, dye := Color.WHITE, second := Colo
 	for i in c.size():
 		var kind := roundi(c[i].b * 8.0)
 		var col: Color = FIXED[kind] if FIXED.has(kind) else dye.lerp(second, c[i].g)
-		if sleeve.a > 0.0 and absf(v[i].x) > 0.178 + (0.0 if part.begins_with("W_") else RojanMen.SHOULDER):
+		if sleeve.a > 0.0 and absf(v[i].x) > 0.178 + (0.0 if part.begins_with("W_") else RojanMen.moved("upperarm_l").x):
 			col = sleeve
 		var shade := c[i].r
 		col = _worn(v[i], col) if kind == 0 else col

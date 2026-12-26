@@ -78,3 +78,34 @@ func test_props_hand_over_to_their_patch() -> void:
 		assert_eq(mi.get_node(mi.visibility_parent), far[0], "hidden while the merged one is drawn")
 		assert_true(mi.visibility_range_end > far[0].visibility_range_begin, "no gap between them")
 	root.queue_free()
+
+
+## A man had the library woman's arms, trunk and shoulders until 2026-12-26.
+func test_a_man_has_a_mans_lengths_and_a_woman_keeps_hers() -> void:
+	var between := func(m: CharacterModel, a: String, b: String) -> float:
+		var sk := m.skeleton
+		return sk.get_bone_global_rest(sk.find_bone(a)).origin.distance_to(sk.get_bone_global_rest(sk.find_bone(b)).origin)
+	var man := _model("peshmerga", 0)
+	var woman := _model("peshmerga", 2)
+	assert_near(between.call(man, "upperarm_l", "upperarm_r"), 0.374, 0.004, "shoulders")
+	assert_near(between.call(man, "thigh_l", "thigh_r"), 0.190, 0.004, "hips")
+	assert_near(between.call(man, "upperarm_l", "lowerarm_l"), 0.284, 0.004, "upper arm")
+	assert_near(between.call(man, "lowerarm_r", "hand_r"), 0.270, 0.004, "forearm")
+	assert_near(between.call(woman, "upperarm_l", "upperarm_r"), 0.304, 0.004, "a woman's shoulders")
+	for bone: String in ["calf_l", "foot_l", "foot_r", "pelvis"]:
+		var y := func(m: CharacterModel) -> float:
+			return m.skeleton.get_bone_global_rest(m.skeleton.find_bone(bone)).origin.y
+		assert_near(y.call(man), y.call(woman), 0.001, bone + " as high: the clips' feet still meet the ground")
+	man.queue_free()
+	woman.queue_free()
+
+
+func test_a_mans_head_sits_on_his_neck() -> void:
+	var m := _model("peshmerga", 0)
+	var sk := m.skeleton
+	var head := RojanMen._head("adult").get_aabb()
+	var neck := sk.get_bone_global_rest(sk.find_bone("neck_01")).origin.y
+	var top := head.position.y + head.size.y
+	assert_true(top > 1.76 and top < 1.86, "%.2f m to the crown" % top)
+	assert_true(head.position.y < neck + 0.02, "the neck goes down into the collar")
+	m.queue_free()
