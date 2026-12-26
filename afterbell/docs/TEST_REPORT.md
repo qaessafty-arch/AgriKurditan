@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Reloads, a limp, village grass (0.15.0zi, 2026-12-26)
+
+| Check | Result |
+|---|---|
+| Automated tests | 1,052 run, 0 failed (7 new: `test_zz_rojan_reload.gd`) |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures. `net/remote_player.gd` changed: the picture of a friend only, no new message |
+| Scripted playthrough | 9 of 9 parts pass, all missions done; `trail` bumps for 0.1 s (B38 fixed) |
+| Drawing at high, container | Hamlet 467 draw calls, as before |
+| Visual check | Container pictures: six of the seven guns at seven moments of a reload, walk and limp side by side, the hamlet's grass |
+| Android device, Windows PC, frame rate | NOT RUN |
+
 ## Painted ground, grass and rocks (0.15.0zh, 2026-12-26)
 
 | Check | Result |
