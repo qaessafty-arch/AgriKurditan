@@ -123,13 +123,15 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
         x, y, z = abs(p[..., 0]), p[..., 1], p[..., 2]
         fr = sm(eye[2] - .95, eye[2] - .55, z)
         lips = np.sqrt((x / .27) ** 2 + ((y - mouth[1]) / .105) ** 2)
-        mo_line = mouth[1] + .122 - .42 * np.maximum(x - .14, 0)
-        mo = np.exp(-((y - mo_line) / .070) ** 4) * (1 - sm(.30, .40, x)) * sm(mouth[2] - .5, mouth[2] - .25, z) * sm(.7, .95, lips) * (1 - sm(mouth[1] + .19, mouth[1] + .25, y))
+        mo_line = mouth[1] + .108 - .46 * np.maximum(x - .13, 0)
+        mo = np.exp(-((y - mo_line) / (.056 - .05 * np.clip(x - .1, 0, .3))) ** 4) * (1 - sm(.27, .37, x)) * sm(mouth[2] - .5, mouth[2] - .25, z) * sm(.7, .95, lips) * (1 - sm(mouth[1] + .150, mouth[1] + .190, y))
+        # on the lip, not on the nose above it
+        mo = mo * (1 - sm(.05, .13, z - (mouth[2] - .9 * x * x)) * (1 - sm(.12, .18, x)) * sm(mouth[1] + .07, mouth[1] + .12, y))
         jaw = chin_y - .02 + np.clip(eye[2] - .15 - z, 0, 1.2) * .52     # the jaw's lower edge, rising to the ear
         cheek = mouth[1] - .02 + np.clip((mouth[2] - z) / 1.0, 0, 1) * (eye[1] - .12 - mouth[1])
-        be = (1 - sm(cheek - .10, cheek + .13, y)) * sm(-.16, .04, y - jaw) * sm(.95, 1.2, lips) * sm(eye[2] - 1.0, eye[2] - .86, z) * (1 - sm(.77, .83, x))
+        be = (1 - sm(cheek - .10, cheek + .13, y)) * sm(-.16, .04, y - jaw) * sm(.80, 1.0, lips) * sm(eye[2] - 1.0, eye[2] - .86, z) * (1 - sm(.77, .83, x))
         arch = eye[1] + .185 + .03 * np.sin(np.clip((x - .1) / .45, 0, 1) * np.pi) - .05 * np.clip((x - .38) / .2, 0, 1)
-        br = np.exp(-((y - arch) / (.052 * (1.15 - .5 * np.clip((x - .15) / .42, 0, 1)))) ** 2) * sm(.09, .17, x) * (1 - sm(.46, .60, x)) * sm(eye[2] - .5, eye[2] - .1, z)
+        br = np.exp(-((y - arch) / (.040 * (1.15 - .5 * np.clip((x - .15) / .42, 0, 1)))) ** 2) * sm(.10, .24, x) * (1 - sm(.44, .60, x)) * sm(eye[2] - .5, eye[2] - .1, z)
         return br, mo, be * 1.0, lips
     # position of every texel of the head's skin
     keep = skinf & (P[FV][:, :, 1].min(1) > 5.45 + dy) & (P[FV][:, :, 1].mean(1) < eye[1] + .98)
@@ -174,7 +176,7 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
     ear = sm(.72, .82, X) * (Y > eye[1] - .7) * (Y < eye[1] + .4)
     blood = .55 * spot(.42, eye[1] - .42, .22, .20) + .6 * spot(0, nose[1], .16, .15) + .5 * ear
     tired = spot(eye[0] if eye[0] > .1 else .32, eye[1] - .16, .20, .07)
-    c = np.where(hit[..., None], c * (1 - blood[..., None] * np.array([.02, .15, .15])) * (1 - tired[..., None] * np.array([.13, .15, .10])), c)
+    c = np.where(hit[..., None], c * (1 - blood[..., None] * np.array([.03, .22, .21])) * (1 - tired[..., None] * np.array([.20, .23, .17])), c)
     fem = name in ('woman', 'matron')
     if not fem: c = np.where((lips < 1)[..., None] & hit[..., None], c * np.array([.86, .80, .80]), c)     # lips less pink
     rng = np.random.default_rng(li + 3)
@@ -201,7 +203,7 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
     if beard: c = grow(c, sm(.15, .85, be) * beard, down, 15000, (.10, .22), .80)
     elif stub: c = grow(c, be * stub, down, 5200, (.02, .045), .10, 1, .75)
     if mous: c = grow(c, sm(.35, 1, mo) * mous, out_, int(4200 * mous), (.07, .14), .45 + .3 * mous)
-    c = grow(c, sm(.30, 1, br) * brow, arch_, int((1500 if fem else 820) * brow), (.055, .10), .55 * brow if fem else .34, 2, .9)
+    c = grow(c, sm(.30, 1, br) * brow, arch_, int((1500 if fem else 820) * brow), (.05, .09), .55 * brow if fem else .24, 2, .9)
     # cropped hair: behind the ears and temples, above the brow
     x, y, z = abs(pos[..., 0]), pos[..., 1], pos[..., 2]
     sc = np.maximum(sm(eye[1] - .25, eye[1] + .05, y) * (1 - sm(eye[2] - .98, eye[2] - .86, z)), sm(eye[1] + .0, eye[1] + .15, y) * (1 - sm(eye[2] - .74, eye[2] - .58, z)))
@@ -260,9 +262,13 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
         for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])): E[(a, b)] = 1
     rim = [(a, b) for a, b in E if (b, a) not in E and np.linalg.norm((P[a] - mouth) * [.6, 1, .5]) < .42]
     if rim:
-        inn = P[[a for a, _ in rim]].mean(0) - [0, 0, .16]; r0, c0 = np.unravel_index(np.argmin(np.where(hit, c.sum(-1), 9)), hit.shape)
-        dark = ((c0 + .5 + li * CW) / (CW * N), (r0 + .5) / CH)
-        for a, b in rim: idx += [add(P[b], dark, W[b], ('m', b)), add(P[a], dark, W[a], ('m', a)), add(inn, dark, W[a], ('m', -1))]
+        inn = P[[a for a, _ in rim]].mean(0) - [0, 0, .16]; 
+        # a dark patch, not one point: faces without an extent in the texture
+        # have no tangents, and the relief map then lights them white
+        tone = np.asarray(Image.fromarray((np.where(hit, c.mean(-1), 1) * 255).astype('u1')).filter(ImageFilter.BoxBlur(5))); r0, c0 = np.unravel_index(np.argmin(tone[8:-8, 8:-8]), (CH - 16, CW - 16)); r0 += 8; c0 += 8
+        dark = lambda p: ((c0 + .5 + np.clip(p[0] / .25, -1, 1) * 4 + li * CW) / (CW * N), (r0 + .5 + np.clip((p[1] - inn[1]) / .05 + (p[2] - inn[2]) / .2, -1, 1) * 4) / CH)
+        for a, b in rim:
+            idx += [add(P[b], dark(P[b]), W[b], ('m', b)), add(P[a], dark(P[a]), W[a], ('m', a)), add(inn, dark(inn), W[a], ('m', -1))]
     print('mouth', len(rim))
     v = np.array(verts); ix = np.array(idx).reshape(-1, 3)
     # the foot of the neck goes in behind the collar

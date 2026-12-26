@@ -15,6 +15,12 @@ const HEADS_SHARE := 2.0 / 3.0      ## of the texture's height; the hands have t
 const NAMES := ["adult", "young", "bearded", "elder", "woman", "matron"]
 const WOMEN := ["woman", "matron"]
 const BONES := ["Head", "neck_01", "spine_03"]
+## The library's skeleton is a woman's. A man's shoulders are further apart
+## and his hips closer (m, each side). The clips only turn these bones, so
+## they play as before. tools/assets/people_body.py cuts his clothes to the
+## same two numbers.
+const SHOULDER := 0.024
+const HIP := -0.014
 
 static var _meshes := {}
 static var _skin: StandardMaterial3D
@@ -30,6 +36,20 @@ static func skin_material() -> StandardMaterial3D:
 		_skin.roughness_texture = load(ROUGH)
 		_skin.metallic_specular = 0.4
 	return _skin
+
+
+## Gives a skeleton a man's shoulders and hips. Doing it twice changes nothing.
+static func frame(sk: Skeleton3D) -> void:
+	if sk.has_meta(&"man"):
+		return
+	sk.set_meta(&"man", true)
+	for joint: Array in [["upperarm_l", SHOULDER], ["upperarm_r", -SHOULDER], ["thigh_l", HIP], ["thigh_r", -HIP]]:
+		var i := sk.find_bone(joint[0])
+		var over := sk.get_bone_global_rest(sk.get_bone_parent(i)).basis.inverse()
+		var rest := sk.get_bone_rest(i)
+		rest.origin += over * Vector3(joint[1], 0.0, 0.0)
+		sk.set_bone_rest(i, rest)
+		sk.set_bone_pose_position(i, rest.origin)
 
 
 ## Swaps the base body for the person `who`: their head and hands.

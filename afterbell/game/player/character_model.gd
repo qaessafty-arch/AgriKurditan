@@ -215,6 +215,8 @@ func build() -> void:
 func _build_field() -> void:
 	hair = ""
 	hood_up = false
+	if FieldClothes.man_of(outfit, int(outfit_variant)) != "":
+		RojanMen.frame(skeleton)
 	if merge and (_merged_cache.has(_look_key()) or _pending.has(_look_key())):
 		for c in skeleton.get_children():
 			if c is MeshInstance3D:

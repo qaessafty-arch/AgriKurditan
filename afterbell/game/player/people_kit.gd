@@ -10,7 +10,7 @@ const DIR := "res://assets/characters/people/"
 const SCENE := DIR + "people.glb"
 const TEXTURES := ["T_People_Shade.png", "T_People_Normal.png", "T_People_ORM.png", "T_Weave.png", "T_Weave_Normal.png"]
 ## What a part's own colour channel says about a spot: 0 takes the dye.
-const FIXED := {1: Color("3a2c21"), 2: Color("6a5f45"), 3: Color("8f8a80"), 4: Color("2b2826")}
+const FIXED := {1: Color("3a2c21"), 2: Color("57472f"), 3: Color("8f8a80"), 4: Color("2b2826")}
 ## A plain spot of the shared texture, for pieces made in code.
 const PLAIN := Vector2(0.575, 0.045)
 
@@ -76,8 +76,9 @@ static func arrays(part: String) -> Array:
 
 
 ## Hangs `part` on the skeleton, dyed. `second` colours a check or stripe;
-## `sleeve` the arms of a jacket worn as a waistcoat over a shirt.
-static func put(sk: Skeleton3D, part: String, dye := Color.WHITE, second := Color.WHITE, sleeve := Color.TRANSPARENT) -> MeshInstance3D:
+## `sleeve` the arms of a jacket worn as a waistcoat over a shirt; below
+## `cut_at` (m) nothing is drawn: a jacket tucked in under the sash.
+static func put(sk: Skeleton3D, part: String, dye := Color.WHITE, second := Color.WHITE, sleeve := Color.TRANSPARENT, cut_at := 0.0) -> MeshInstance3D:
 	var a := arrays(part)
 	if a.is_empty():
 		return null
@@ -88,12 +89,19 @@ static func put(sk: Skeleton3D, part: String, dye := Color.WHITE, second := Colo
 	for i in c.size():
 		var kind := roundi(c[i].b * 8.0)
 		var col: Color = FIXED[kind] if FIXED.has(kind) else dye.lerp(second, c[i].g)
-		if sleeve.a > 0.0 and absf(v[i].x) > 0.178:
+		if sleeve.a > 0.0 and absf(v[i].x) > 0.178 + (0.0 if part.begins_with("W_") else RojanMen.SHOULDER):
 			col = sleeve
 		var shade := c[i].r
 		col = _worn(v[i], col) if kind == 0 else col
 		out[i] = Color(col.r * shade, col.g * shade, col.b * shade, 1.0)
 	a[Mesh.ARRAY_COLOR] = out
+	if cut_at > 0.0:
+		var kept := PackedInt32Array()
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		for t in range(0, idx.size(), 3):
+			if maxf(v[idx[t]].y, maxf(v[idx[t + 1]].y, v[idx[t + 2]].y)) > cut_at:
+				kept.append_array([idx[t], idx[t + 1], idx[t + 2]])
+		a[Mesh.ARRAY_INDEX] = kept
 	return _hang(sk, part, a, _parts[part][1], cloth_material())
 
 

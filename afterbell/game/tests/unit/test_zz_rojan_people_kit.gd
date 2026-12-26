@@ -160,3 +160,45 @@ func test_each_scarf_has_its_own_weave() -> void:
 	assert_eq(FieldClothes.scarf_part(Color("3b3a36"), Color("8d8574"), false), "Wound", "light on dark is dyed in")
 	for part: String in ["Wound", "WoundDark", "WoundRed", "WoundCheck"]:
 		assert_true(PeopleKit.has(part), part + " is in the file")
+
+
+## A man's bones are set further apart in code and his clothes are cut to
+## that by a script: if one changes without the other, sleeves and legs twist.
+func test_clothes_are_cut_for_the_bones_they_hang_on() -> void:
+	for side: String in ["peshmerga", "militia", "villager"]:
+		for look in 2:
+			var m := CharacterModel.new()
+			m.merge = false
+			m.outfit = side
+			m.outfit_variant = str(look)
+			add_child(m)
+			var checked := 0
+			for part: MeshInstance3D in m.skeleton.find_children("*", "MeshInstance3D", true, false):
+				if part.skin == null or not PeopleKit.has(String(part.name)):
+					continue
+				var used := {}
+				var a := PeopleKit.arrays(String(part.name))
+				for k in (a[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array).size():
+					if a[Mesh.ARRAY_WEIGHTS][k] > 0.0:
+						used[a[Mesh.ARRAY_BONES][k]] = true
+				for i: int in used:
+					var bone := m.skeleton.find_bone(part.skin.get_bind_name(i))
+					if bone < 0:
+						continue
+					var off := (m.skeleton.get_bone_global_rest(bone) * part.skin.get_bind_pose(i)).origin.length()
+					assert_true(off < 0.004, "%s %d %s: %s is %.3f m off" % [side, look, part.name, part.skin.get_bind_name(i), off])
+					checked += 1
+			assert_true(checked > 60, "%s %d: %d joints looked at" % [side, look, checked])
+			m.queue_free()
+
+
+## The sole reached only from the toe to the arch once (2026-12-26).
+func test_a_boot_stands_on_heel_and_toe() -> void:
+	for part: String in ["Boot", "W_Boot"]:
+		var heel := INF
+		var toe := -INF
+		for v: Vector3 in PeopleKit.arrays(part)[Mesh.ARRAY_VERTEX]:
+			if v.y < 0.02:
+				heel = minf(heel, v.z)
+				toe = maxf(toe, v.z)
+		assert_true(toe - heel > 0.24, "%s: %.2f m on the ground" % [part, toe - heel])

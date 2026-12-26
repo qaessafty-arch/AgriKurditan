@@ -47,6 +47,9 @@ row is filled in by that person.
 10. The fighters' jackets now show two chest pockets, a buttoned front and an
    undershirt; the trousers a thigh pocket. A generic field cut, copied from no
    uniform. Is it wrong with the wide trousers and sash? **Not reviewed.**
+   Since 2026-12-26 a man's jacket goes into the trousers under the sash, the
+   trousers narrow to the ankle over the boot, and jacket, trousers and sash differ
+   in colour. Is that worn so, and in which region? **Not reviewed.**
    Picture: `quality/audit_art/fighter_before_after.jpg`.
 
 ## The rides (F47, 2026-12-23): not reviewed

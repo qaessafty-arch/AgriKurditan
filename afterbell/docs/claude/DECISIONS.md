@@ -67,6 +67,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F57 | How a gun is held changes the shot on the player's own device only (spread, sway, kick, pace); the co-op host still checks what it checked before. On a gamepad the hold and the last gun are on the back paddles, since every other button is taken; they can be moved in Settings |
 | F58 | The owner's panel follows the game's other test tools (debug builds and packages exported with "testing", alone) instead of the concept's server check, since there is no server that knows the owner. It must not be offered in a build for players before that exists |
 | F59 | Servers are encrypted with Godot's own DTLS and a certificate each server makes for itself, remembered by the player's game on the first visit (as SSH does), because a certificate from an authority needs a public address and somebody who runs it. Protocol 2 for clans and the world prototype; older test builds cannot connect |
+| F60 | Men of Rojan get their own shoulder and hip width by moving four joints of the shared skeleton in code (`RojanMen.frame`), in place of a second skeleton file, because every clip only turns those bones, so all 43 animations, the weapon hold and the network stay as they are. The clothes are cut to the same two numbers and a test holds them together |
 
 ## Questions for the owner
 
