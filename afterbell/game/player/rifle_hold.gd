@@ -137,9 +137,10 @@ func learn(model: CharacterModel) -> void:
 ## Other clips, the crouch and the prone one, open the hand.
 static func closed_hand(model: CharacterModel, s: String) -> Dictionary:
 	var out := {}
-	if model.anim_player == null or not model.anim_player.has_animation(&"Idle"):
+	var fist: StringName = Gaits.FIST if model.anim_player and model.anim_player.has_animation(Gaits.FIST) else &"Idle"
+	if model.anim_player == null or not model.anim_player.has_animation(fist):
 		return out
-	var clip := model.anim_player.get_animation(&"Idle")
+	var clip := model.anim_player.get_animation(fist)
 	for t in clip.get_track_count():
 		var bone := String(clip.track_get_path(t).get_concatenated_subnames())
 		if clip.track_get_type(t) != Animation.TYPE_ROTATION_3D or not bone.ends_with("_" + s):
