@@ -18,6 +18,7 @@ var land: Texture2D
 var mission := Vector2.INF
 var told: Array[Vector2] = []    ## posts someone told the player of
 var mark := Vector2.INF
+var theirs: Array = []         ## friends' marks, [[name, where]]
 var me := Vector2.ZERO
 var facing := Vector2(0, -1)
 var friends: Array = []         ## [name, Vector2]
@@ -220,6 +221,9 @@ func _draw() -> void:
 		draw_circle(at, 7.0, UITheme.SURFACE)
 		draw_circle(at, 5.0, UITheme.INFO)
 		_name(font, fs, str(f[0]), at + Vector2(0, 7 + fs), used, UITheme.INFO)
+	for m: Array in theirs:
+		flag(self, to_map(m[1]), 9.0, UITheme.INFO)
+		_name(font, fs, str(m[0]), to_map(m[1]) + Vector2(0, 11 + fs), used, UITheme.INFO)
 	for p in told:
 		draw_circle(to_map(p), 6.0, UITheme.INK)
 		draw_circle(to_map(p), 4.0, UITheme.RED)
@@ -308,10 +312,11 @@ static func diamond(on: CanvasItem, at: Vector2, s: float) -> void:
 
 
 ## The player's own mark: a ring with a dot, unlike the mission's diamond.
-static func flag(on: CanvasItem, at: Vector2, s: float) -> void:
+## A friend's is in the colour friends have.
+static func flag(on: CanvasItem, at: Vector2, s: float, col := UITheme.TEXT) -> void:
 	on.draw_circle(at, s + 2.0, UITheme.SURFACE)
-	on.draw_arc(at, s - 1.0, 0, TAU, 24, UITheme.TEXT, 2.5, true)
-	on.draw_circle(at, s * 0.35, UITheme.TEXT)
+	on.draw_arc(at, s - 1.0, 0, TAU, 24, col, 2.5, true)
+	on.draw_circle(at, s * 0.35, col)
 
 
 func _name(font: Font, fs: int, name_text: String, at: Vector2, used: Array[Rect2], col: Color) -> bool:

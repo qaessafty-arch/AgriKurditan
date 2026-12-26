@@ -6,8 +6,6 @@ extends Node3D
 
 const WORK := 2.6               ## seconds one turn takes
 const REACH := 2.1              ## m to a tree or rock
-const CUT := {"wood": 6}
-const BROKEN := {"stone": 5}
 const SOURCES := 600            ## remembered at most
 
 var land: Homestead
@@ -45,9 +43,16 @@ func _at_post() -> void:
 	if land.claimed:
 		HomesteadPanel.open(land)
 		return
-	land.claim()
-	plan.prompt = "Plan your land"
-	HomesteadPanel.open(land)
+	if land.act("claim"):
+		plan.prompt = "Plan your land"
+		HomesteadPanel.open(land)
+
+
+## The post's word. On a friend's machine it waits for the host's.
+func known() -> void:
+	plan.prompt = "Plan your land" if land.claimed else "Take this land"
+	plan.enabled = not land.mirror() or land.party.heard
+	freshen()
 
 
 ## A button for everything on the land, where its work is done.
@@ -194,31 +199,21 @@ func _hold(tool: String) -> void:
 	_tool.add_child(mi)
 
 
+## A turn's work for `deed`, if it may be done at all; then it is.
+func _work_on(deed: String, given: Array, tool: String, sound: String) -> bool:
+	var no := land.acts.refusal(deed, given)
+	if no != "":
+		land.rojan.hud.toast(no, 3.0)
+		return false
+	return await work(tool, sound) and land.act(deed, given)
+
+
 func _build(t: Dictionary) -> void:
-	var cost := HomesteadRules.share(t.kind, t.done)
-	if not HomesteadRules.affords(land.goods, cost):
-		land.rojan.hud.toast("This needs %s. Cut trees, break rocks or barter" % HomesteadRules.words(cost), 3.5)
-		return
-	if not await work("wooden_hammer_01", "gear_clunk"):
-		return
-	var i := land.things.find(t)
-	if i < 0:
-		return
-	HomesteadRules.pay(land.goods, cost)
-	t.done = int(t.done) + 1
-	_stand_clear(t)
-	land.show_thing(i)
-	var called: String = HomesteadRules.BUILDS[t.kind].name
-	if land.whole(t):
-		Sfx.play_ui(&"unlock", -6.0)
-		land.rojan.hud.toast("%s finished" % called, 3.0)
-	else:
-		land.rojan.hud.toast("%s: %d of %d" % [called, t.done, int(HomesteadRules.BUILDS[t.kind].work)], 2.0)
-	land.keep()
+	await _work_on("build", [int(t.seed)], "wooden_hammer_01", "gear_clunk")
 
 
 ## Nobody is walled in: whoever stands where a wall now rises steps out in front.
-func _stand_clear(t: Dictionary) -> void:
+func stand_clear(t: Dictionary) -> void:
 	var p := land.rojan.player
 	var size: Vector2 = HomesteadRules.BUILDS[t.kind].size
 	var q := (Vector2(p.global_position.x, p.global_position.z) - (t.at as Vector2)).rotated(float(t.turn))
@@ -229,66 +224,23 @@ func _stand_clear(t: Dictionary) -> void:
 
 
 func _field(t: Dictionary) -> void:
-	var hud := land.rojan.hud
+	var id := int(t.seed)
 	if t.crop == "":
 		var choices := []
 		for c: String in HomesteadRules.CROPS:
 			choices.append({"id": c, "text": "%s: %d sown, %d back" % [HomesteadRules.CROPS[c].name, HomesteadRules.SEED, HomesteadRules.CROPS[c].gives]})
 		choices.append({"id": "no", "text": "Not now"})
 		var picked := await land.rojan.mission.say([{"speaker": "Field", "text": "What will you sow?", "choices": choices}])
-		if picked.is_empty() or picked[0] == "no":
-			return
-		var c: String = picked[0]
-		if not HomesteadRules.affords(land.goods, {c: HomesteadRules.SEED}):
-			hud.toast("You have no seed for that", 2.6)
-			return
-		if await work("rusted_spade_01", "step_2"):
-			HomesteadRules.pay(land.goods, {c: HomesteadRules.SEED})
-			t.crop = c
-			t.grown = 0.0
-			hud.toast("Sown. It grows twice as fast on wet ground", 3.0)
+		if not picked.is_empty() and picked[0] != "no":
+			await _work_on("sow", [id, picked[0]], "rusted_spade_01", "step_2")
 	elif HomesteadRules.ripe(t):
-		if await work("", "step_2"):
-			var c: String = t.crop
-			HomesteadRules.gain(land.goods, {c: HomesteadRules.CROPS[c].gives})
-			t.crop = ""
-			t.grown = 0.0
-			Sfx.play_ui(&"pickup", -6.0)
-			hud.toast("+%s" % HomesteadRules.words({c: HomesteadRules.CROPS[c].gives}), 2.6)
-	elif float(t.wet) > 0.0:
-		hud.toast("The ground is wet. %d hours to go" % ceili(float(HomesteadRules.CROPS[t.crop].hours) - float(t.grown)), 2.6)
-		return
-	elif land.count("well") == 0:
-		hud.toast("There is no water here. Build a well, or wait for rain", 3.0)
-		return
-	elif await work("watering_can_metal_01", "splash"):
-		t.wet = HomesteadRules.WATERED
-	var i := land.things.find(t)
-	if i >= 0:
-		land.show_crop(i)
-	freshen()
-	land.keep()
+		await _work_on("reap", [id], "", "step_2")
+	else:
+		await _work_on("water", [id], "watering_can_metal_01", "splash")
 
 
 func _tend() -> void:
-	var hud := land.rojan.hud
-	if land.stock.sheep + land.stock.goat == 0:
-		hud.toast("The fold is empty. Barter for sheep and goats on your land's page", 3.5)
-		return
-	if land.tended == int(Campaign.world.day):
-		hud.toast("They have been seen to today", 2.4)
-		return
-	var feed := HomesteadRules.fodder(land.stock)
-	if not HomesteadRules.affords(land.goods, feed):
-		hud.toast("They need %s" % HomesteadRules.words(feed), 2.6)
-		return
-	if await work("wicker_basket_01", "step_2"):
-		HomesteadRules.pay(land.goods, feed)
-		var got := HomesteadRules.tended(land.stock)
-		HomesteadRules.gain(land.goods, got)
-		land.tended = int(Campaign.world.day)
-		hud.toast("+%s" % HomesteadRules.words(got), 2.8)
-		land.keep()
+	await _work_on("tend", [], "wicker_basket_01", "step_2")
 
 
 func _stable(t: Dictionary) -> void:
@@ -305,10 +257,12 @@ func _stable(t: Dictionary) -> void:
 
 
 func _home() -> void:
-	var picked := await land.rojan.mission.say([{"speaker": "Home", "text": "The door is yours to close.", "choices": [
-		{"id": "rest", "text": "Rest until morning"},
+	var choices := [{"id": "rest", "text": "Rest until morning"},
 		{"id": "cook", "text": "Cook a meal (%s)" % HomesteadRules.words(HomesteadRules.MEAL)},
-		{"id": "no", "text": "Not now"}]}])
+		{"id": "no", "text": "Not now"}]
+	if land.mirror():
+		choices.pop_front()        # the night is the host's to end
+	var picked := await land.rojan.mission.say([{"speaker": "Home", "text": "The door is yours to close.", "choices": choices}])
 	if picked.has("rest"):
 		if land.rojan.commander and land.rojan.commander.base._foes_near():
 			land.rojan.hud.toast("Not with the militia this near", 2.6)
@@ -317,13 +271,8 @@ func _home() -> void:
 		land.pass_time()
 		land.keep()
 	elif picked.has("cook"):
-		if not HomesteadRules.affords(land.goods, HomesteadRules.MEAL):
-			land.rojan.hud.toast("You need %s" % HomesteadRules.words(HomesteadRules.MEAL), 2.6)
-		elif await work("brass_pan_01", ""):
-			HomesteadRules.pay(land.goods, HomesteadRules.MEAL)
+		if await _work_on("cook", [], "brass_pan_01", ""):
 			land.rojan.player.stats.health = land.rojan.player.stats.max_health
-			land.rojan.hud.toast("A hot meal from your own fields", 2.6)
-			land.keep()
 
 
 func _sit(i: int) -> void:
@@ -390,6 +339,4 @@ func _gather() -> void:
 	_used[_key(from.at)] = int(Campaign.world.day)
 	_what = {}
 	source.enabled = false
-	HomesteadRules.gain(land.goods, CUT if wood else BROKEN)
-	land.rojan.hud.toast("+%s" % HomesteadRules.words(CUT if wood else BROKEN), 2.0)
-	land.changed.emit()
+	land.act("gather", [str(from.good), (from.at as Vector3).x, (from.at as Vector3).z])

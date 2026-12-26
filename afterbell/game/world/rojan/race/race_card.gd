@@ -21,8 +21,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	visible = race.state != ""
-	if visible:
+	var called: bool = race.state == "call" and race.party.slots.has(Net.my_id())
+	visible = called or (race.ours and race.state in ["ready", "on"])
+	if called:
+		queue_redraw()
+	elif visible:
 		var g: Vector2 = race.gates[race.next].at
 		race.rojan.minimap.race = g
 		queue_redraw()
@@ -31,6 +34,9 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var sr := Screen.safe_rect()
 	var mid := sr.get_center().x
+	if race.state == "call":
+		_big(str(maxi(0, ceili(race.party.clock))), Vector2(mid, sr.position.y + sr.size.y * 0.3))
+		return
 	if race.state == "ready":
 		if race._count < 3.0:
 			_big(str(ceili(race._count)), Vector2(mid, sr.position.y + sr.size.y * 0.3))
@@ -39,7 +45,7 @@ func _draw() -> void:
 	var plate := Rect2(mid - 150.0, top, 300.0, 62.0)
 	draw_style_box(UITheme.plate(), plate)
 	var place := race.place()
-	draw_string(_font, plate.position + Vector2(16, 42), "%d/%d" % [place, race.rivals.size() + 1], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, UITheme.ACCENT if place == 1 else UITheme.TEXT)
+	draw_string(_font, plate.position + Vector2(16, 42), "%d/%d" % [place, race.field()], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, UITheme.ACCENT if place == 1 else UITheme.TEXT)
 	draw_string(_font, plate.position + Vector2(110, 26), "%s %d/%d" % [Lang.words("Gate"), posmod(race.next - 1, race.gates.size()) + 1, race.gates.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, UITheme.MUTED)
 	draw_string(_font, plate.position + Vector2(110, 51), RaceRules.clock(race.seconds), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UITheme.TEXT)
 	_pointer(sr)

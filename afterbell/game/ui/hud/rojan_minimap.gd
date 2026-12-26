@@ -34,6 +34,8 @@ var own := Vector2.INF:
 	set(v):
 		own = v
 		queue_redraw()
+## Friends' marks, [[name, where]] (RojanMarks).
+var theirs: Array = []
 ## Posts someone told the player of (RojanMission.told_posts), in world metres.
 var told: Array[Vector2] = []
 var _tap := -1
@@ -154,6 +156,8 @@ func _draw() -> void:
 			marks.disc(to_map(p), 5.0, UITheme.INK).disc(to_map(p), 3.5, UITheme.RED)
 	marks.ring(c, r, 2.0, Color(UITheme.TEXT, 0.55)).flush(self)
 	_draw_marker(c, r)
+	for m: Array in theirs:
+		RojanMap.flag(self, c + (to_map(m[1]) - c).limit_length(r - 9.0), 6.0, UITheme.INFO)
 	if own != Vector2.INF:
 		var way := to_map(own) - c
 		RojanMap.flag(self, c + way.limit_length(r - 9.0), 6.0)

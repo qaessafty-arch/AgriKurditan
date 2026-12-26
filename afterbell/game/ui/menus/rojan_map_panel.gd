@@ -124,6 +124,7 @@ func _follow() -> void:
 	map.facing = rojan.minimap.player_facing
 	map.mission = rojan.minimap.marker
 	map.told = rojan.minimap.told
+	map.theirs = rojan.minimap.theirs
 	map.friends = []
 	if rojan.net:
 		for r: RemotePlayer in rojan.net.remotes.values():

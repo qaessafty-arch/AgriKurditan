@@ -109,8 +109,7 @@ func put() -> void:
 	var a := at
 	var t := _yaw
 	stop()
-	var no := land.place(k, a, t)
-	land.rojan.hud.toast(no if no != "" else "Marked out. Now build it, one turn at a time", 3.0)
+	land.act("place", [k, a.x, a.y, t, land.fresh_id()])
 
 
 var _yaw := 0.0

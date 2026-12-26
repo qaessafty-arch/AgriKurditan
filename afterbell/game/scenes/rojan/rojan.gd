@@ -100,8 +100,8 @@ var hosts: RojanHosts
 var commander: RojanCommander    ## alone only: what people think of the player
 var tracks: RojanTracks      ## alone only: signs on the ground, and the wind
 var film: RojanFilm          ## alone only: a chapter's opening and closing
-var land: Homestead          ## alone only: the player's own ground
-var race: RojanRace          ## alone only
+var land: Homestead          ## the Peshmerga's own ground; in co-op the host's
+var race: RojanRace
 var saver: RojanSave
 var _objective_t := 0.0
 var community := ""          ## the civilian place we are in, if any
@@ -322,6 +322,10 @@ func _ready() -> void:
 		hosts = RojanHosts.new().setup(self)
 		add_child(hosts)
 		hosts.changed.connect(_update_objective)
+		land = Homestead.new().setup(self)
+		add_child(land)
+		race = RojanRace.new().setup(self)
+		add_child(race)
 		if not Net.active():
 			commander = RojanCommander.new().setup(self)
 			add_child(commander)
@@ -331,10 +335,6 @@ func _ready() -> void:
 			hud.show_track_button().pressed.connect(tracks.toggle)
 			film = RojanFilm.new().setup(self)
 			add_child(film)
-			land = Homestead.new().setup(self)
-			add_child(land)
-			race = RojanRace.new().setup(self)
-			add_child(race)
 	if saver:
 		_start_saving(saved)
 	_update_objective()

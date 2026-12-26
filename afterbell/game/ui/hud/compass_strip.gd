@@ -112,6 +112,7 @@ func _draw() -> void:
 		match str(s[0]):
 			"mission": RojanMap.diamond(self, at, 6.0)
 			"mark": RojanMap.flag(self, at, 7.0)
+			"their mark": RojanMap.flag(self, at, 7.0, UITheme.INFO)
 			"friend":
 				draw_circle(at, 7.0, UITheme.SURFACE)
 				draw_circle(at, 5.0, UITheme.INFO)
@@ -131,6 +132,8 @@ func _signs() -> Array:
 		for r: RemotePlayer in rojan.net.remotes.values():
 			if r.team == rojan.net.my_team():
 				out.append(["friend", Vector2(r.global_position.x, r.global_position.z), r.display_name])
+	for t: Array in m.theirs:
+		out.append(["their mark", t[1], t[0]])
 	if m.own != Vector2.INF:
 		out.append(["mark", m.own, ""])
 	var goal := m.race if m.race != Vector2.INF else m.marker

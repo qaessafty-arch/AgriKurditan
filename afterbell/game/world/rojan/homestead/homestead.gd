@@ -3,10 +3,12 @@ extends Node3D
 ## The player's own land above Pasture Hamlet (F71): empty ground until they
 ## take it, then whatever they build on it, turn by turn, from wood and stone
 ## they cut, break or barter for. Fields, a fold and a well make it a farm.
-## Alone only, like the camp (RojanBase); kept in the save.
+## Kept in the save. In co-op it is the host's, and friends work on it too
+## (HomesteadNet).
 ##
 ## Here is what is so: what stands where, what is in store, how the days pass
-## over it. What the player does at each thing is HomesteadChores, where a new
+## over it. What may be done to it is HomesteadActs, what the player does at
+## each thing HomesteadChores, where a new
 ## one goes HomesteadPlanner, the page HomesteadPanel, the rules
 ## HomesteadRules, the looks HomesteadThings.
 
@@ -23,6 +25,8 @@ var things: Array[Dictionary] = []   ## {kind, at, turn, done, seed} and for a f
 var stock := {"sheep": 0, "goat": 0}
 var tended := 0                 ## the day the animals were last seen to
 var clock := -1.0               ## hours since the first day, up to which the fields have grown
+var acts: HomesteadActs
+var party: HomesteadNet         ## co-op only
 var chores: HomesteadChores
 var planner: HomesteadPlanner
 var herd: HomesteadHerd
@@ -34,6 +38,7 @@ var _told := false
 func setup(p_rojan: Rojan) -> Homestead:
 	rojan = p_rojan
 	name = "Homestead"
+	acts = HomesteadActs.new(self)
 	return self
 
 
@@ -90,8 +95,24 @@ func claim() -> void:
 		return
 	claimed = true
 	clock = now()
-	keep()
-	rojan.hud.toast("This ground is yours now. Plan what to build on it", 4.0)
+
+
+## Does `deed` and tells the player how it went. A friend's machine shows it
+## at once and asks the host, whose word then stands. True when it was done.
+func act(deed: String, given := []) -> bool:
+	var d := acts.carry_out(deed, given)
+	if d.say != "":
+		rojan.hud.toast(d.say, 3.0)
+	if d.sound != &"":
+		Sfx.play_ui(d.sound, -6.0)
+	if d.ok and mirror():
+		party.ask(deed, given)
+	return d.ok
+
+
+## A friend's copy of the host's land.
+func mirror() -> bool:
+	return party != null and Net.is_client()
 
 
 ## Saves, and tells whoever shows the land.
@@ -103,30 +124,62 @@ func keep() -> void:
 
 # --- what stands on it ---------------------------------------------------------------
 
+## Where in `things` the one with this number is (its seed), or -1.
+func index_of(id: int) -> int:
+	for i in things.size():
+		if int(things[i].seed) == id:
+			return i
+	return -1
+
+
 ## Marks out `kind` at `at`; the reason it cannot be, or "".
 func place(kind: String, at: Vector2, turn: float) -> String:
 	var no := HomesteadRules.refusal(kind, at, turn, things, height)
-	if no != "":
-		return no
-	var t := {"kind": kind, "at": at, "turn": turn, "done": 0, "seed": randi() & 0xffffff}
+	if no == "":
+		put_down(kind, at, turn, fresh_id())
+		keep()
+	return no
+
+
+func fresh_id() -> int:
+	var id := randi() & 0xffffff
+	while index_of(id) >= 0:
+		id = randi() & 0xffffff
+	return id
+
+
+func put_down(kind: String, at: Vector2, turn: float, id: int) -> void:
+	var t := {"kind": kind, "at": at, "turn": turn, "done": 0, "seed": id}
 	if kind == "field":
 		t.merge({"crop": "", "grown": 0.0, "wet": 0.0})
+	_add(t)
+
+
+func _add(t: Dictionary) -> void:
 	things.append(t)
 	nodes.append(null)
 	_clear_for(t)
-	_grow_round(at, _room(kind))
+	_grow_round(t.at, _room(t.kind))
 	show_thing(things.size() - 1)
-	keep()
-	return ""
 
 
 ## Takes thing `i` down: half of what went into it comes back. The reason it
 ## cannot be, or "".
 func take_down(i: int) -> String:
+	var no := acts.refusal("down", [int(things[i].seed)])
+	if no == "":
+		take_away(i)
+		keep()
+	return no
+
+
+func take_away(i: int) -> void:
+	HomesteadRules.gain(goods, HomesteadRules.back(things[i].kind, things[i].done))
+	_drop(i)
+
+
+func _drop(i: int) -> void:
 	var t := things[i]
-	if t.kind == "fold" and whole(t) and stock.sheep + stock.goat > (count("fold") - 1) * HomesteadRules.FLOCK:
-		return "The animals have nowhere else to go"
-	HomesteadRules.gain(goods, HomesteadRules.back(t.kind, t.done))
 	things.remove_at(i)
 	if nodes[i]:
 		nodes[i].queue_free()
@@ -137,8 +190,13 @@ func take_down(i: int) -> String:
 	_grow_round(t.at, _room(t.kind))
 	chores.refresh()
 	herd.refresh()
-	keep()
-	return ""
+
+
+## Thing `i` has had another turn of work: nobody stays walled in, and it is
+## drawn as it is now.
+func raise(i: int) -> void:
+	chores.stand_clear(things[i])
+	show_thing(i)
 
 
 func whole(t: Dictionary) -> bool:
@@ -221,6 +279,8 @@ func _process(delta: float) -> void:
 		return
 	_t = 1.0
 	if not claimed:
+		if mirror() and not party.heard:
+			return
 		var p := rojan.player.global_position
 		if not _told and not rojan.building and Vector2(p.x, p.z).distance_to(HomesteadRules.AT) < TOLD and not busy():
 			_told = true
@@ -237,6 +297,39 @@ func _process(delta: float) -> void:
 
 func to_dict() -> Dictionary:
 	return {"claimed": claimed, "goods": goods.duplicate(), "things": things.map(HomesteadRules.written), "stock": stock.duplicate(), "tended": tended, "clock": clock}
+
+
+## A friend's machine: the land as the host has it. Only what differs is
+## built again.
+func follow(d: Dictionary) -> void:
+	claimed = d.claimed
+	goods = (d.goods as Dictionary).duplicate()
+	tended = d.tended
+	clock = d.clock
+	var moved: bool = stock != d.stock
+	stock = (d.stock as Dictionary).duplicate()
+	var kept := {}
+	for t: Dictionary in d.things:
+		kept[int(t.seed)] = t
+	for i in range(things.size() - 1, -1, -1):
+		var t: Dictionary = kept.get(int(things[i].seed), {})
+		if t.is_empty() or t.kind != things[i].kind or not (t.at as Vector2).is_equal_approx(things[i].at) or not is_equal_approx(t.turn, things[i].turn):
+			_drop(i)
+	for t: Dictionary in d.things:
+		var i := index_of(t.seed)
+		if i < 0:
+			_add(t)
+			continue
+		var was := int(things[i].done)
+		things[i].merge(t, true)
+		if was != int(t.done):
+			raise(i)
+		elif nodes[i] is HomesteadField:
+			show_crop(i)
+	if moved:
+		herd.refresh()
+	chores.known()
+	changed.emit()
 
 
 ## From a parsed save (HomesteadRules.parse).

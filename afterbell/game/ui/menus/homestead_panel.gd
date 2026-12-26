@@ -2,12 +2,14 @@ class_name HomesteadPanel
 extends CanvasLayer
 ## The player's land on one page (F71): what is in store, what can be built
 ## and what it takes, what stands there, and barter with Pasture Hamlet. The
-## world waits meanwhile (alone only).
+## world waits meanwhile; in co-op it goes on, and only this player stands.
 
 signal closed
 
 var land: Homestead
 var _was_paused := false
+var _held := false             ## co-op: the player could move before
+var _stale := false
 var _stock: HBoxContainer
 var _cols: BoxContainer
 var _lists: Array[VBoxContainer] = []
@@ -29,7 +31,12 @@ func _ready() -> void:
 	layer = 28
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_was_paused = get_tree().paused
-	get_tree().paused = true
+	if Net.active():
+		_held = land.rojan.player.input_enabled
+		land.rojan.player.input_enabled = false
+		land.changed.connect(_later)
+	else:
+		get_tree().paused = true
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
@@ -112,7 +119,7 @@ func fill() -> void:
 		var t := land.things[i]
 		var work := int(HomesteadRules.BUILDS[t.kind].work)
 		_row(right, HomesteadRules.BUILDS[t.kind].name, "" if land.whole(t) else "%d of %d" % [int(t.done), work],
-			"%d m away" % roundi((t.at as Vector2).distance_to(_me())), "Take down", true, func() -> void: _down(i))
+			"%d m away" % roundi((t.at as Vector2).distance_to(_me())), "Take down", not land.mirror(), func() -> void: _down(i))
 
 
 func _me() -> Vector2:
@@ -149,35 +156,43 @@ func _choose(kind: String) -> void:
 
 
 func _animal(s: String) -> void:
-	HomesteadRules.pay(land.goods, HomesteadRules.STOCK[s].price)
-	land.stock[s] = int(land.stock[s]) + 1
-	land.herd.refresh()
-	_done()
+	_do("animal", [s])
 
 
 func _trade(i: int) -> void:
-	HomesteadRules.pay(land.goods, HomesteadRules.TRADES[i][0])
-	HomesteadRules.gain(land.goods, HomesteadRules.TRADES[i][1])
-	_done()
+	_do("trade", [i])
 
 
 func _down(i: int) -> void:
-	var no := land.take_down(i)
-	if no != "":
-		land.rojan.hud.toast(no, 2.6)
-	_done()
+	_do("down", [int(land.things[i].seed)])
 
 
-func _done() -> void:
-	land.keep()
+func _do(deed: String, given: Array) -> void:
+	land.act(deed, given)
 	fill()
 	_head.back.grab_focus.call_deferred()
+
+
+## Somebody else changed the land while this page is open: drawn again once
+## the finger is off, so no button goes from under it.
+func _later() -> void:
+	_stale = true
+
+
+func _process(_delta: float) -> void:
+	if _stale and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_stale = false
+		fill()
+		if get_viewport().gui_get_focus_owner() == null:
+			_head.back.grab_focus()
 
 
 func close() -> void:
 	if is_queued_for_deletion():
 		return
 	get_tree().paused = _was_paused
+	if _held:
+		land.rojan.player.input_enabled = not land.rojan.is_down()
 	land.rojan.free_mouse(false)
 	closed.emit()
 	queue_free()
