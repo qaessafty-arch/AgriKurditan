@@ -109,3 +109,17 @@ func test_a_mans_head_sits_on_his_neck() -> void:
 	assert_true(top > 1.76 and top < 1.86, "%.2f m to the crown" % top)
 	assert_true(head.position.y < neck + 0.02, "the neck goes down into the collar")
 	m.queue_free()
+
+
+## With the guns' own places a man's longer left arm was folded double at the shoulder.
+func test_long_arms_hold_the_gun_further_out() -> void:
+	var ahead := func(look: int) -> float:
+		var m := _model("peshmerga", look)
+		var h := RifleHold.new()
+		h.learn(m)
+		var out := h._ahead
+		h.free()
+		m.queue_free()
+		return out
+	assert_near(ahead.call(0), 0.05, 0.001, "a man's")
+	assert_near(ahead.call(2), 0.0, 0.002, "a woman's, as before")

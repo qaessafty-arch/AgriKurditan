@@ -167,9 +167,12 @@ def main(people, body, out):
         q = move(p, b, w, names, at, to); far = 0
         if node['name'] in ('Jacket', 'TrousersFull', 'TrousersStraight', 'TrousersFitted'):
             q0 = q; q, far = pushed(q, tri, dummy, dnorm, to['upperarm_l'][1])
-            if node['name'] == 'Jacket': jacket = q0, q - q0
+            if node['name'] == 'Jacket': jacket = q0, q - q0, normals(q, tri)
         elif node['name'] in OVER:      # what is worn over the jacket goes out with it
             by = nearest(q, jacket[0]); q = q + jacket[1][by]
+            if node['name'] == 'Collar':      # its points lie on the chest, they stood 35 mm off it
+                on = jacket[0] + jacket[1]; by = nearest(q, on); out_ = ((q - on[by]) * jacket[2][by]).sum(1)
+                q = q - jacket[2][by] * (np.maximum(out_ - .010, 0) * .8)[:, None]
         # turn the old normals as the faces under them turned: folds stay
         n1, n2 = normals(p, tri), normals(q, tri)
         n = n0 + (n2 - n1); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
