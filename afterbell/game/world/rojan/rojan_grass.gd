@@ -162,6 +162,11 @@ void vertex() {
 	VERTEX.z += sway * 0.6;
 	// lit as the ground it stands on
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), mix(0.88, 0.3, mound)));
+	// fallen leaves are drawn from above: they lie, every card in the same place
+	if (tile > 9.5 && tile < 10.5) {
+		VERTEX = vec3(UV.x * 0.62 - 0.31, 0.03, UV.y * 0.62 - 0.13) * step(0.01, grow);
+		NORMAL = vec3(0.0, 1.0, 0.0);
+	}
 	// right by the camera nothing grows up into the picture
 	float room = max(CAMERA_POSITION_WORLD.y - MODEL_MATRIX[3].y - 0.5, 0.08) / max(length(MODEL_MATRIX[1].xyz), 0.01);
 	VERTEX.y = mix(min(VERTEX.y, room), VERTEX.y, smoothstep(1.4, 3.0, d));
@@ -197,7 +202,7 @@ void fragment() {
 	if (tile > 7.5) {
 		// the floor's plants keep their own colours, in the canopy's shade
 		bool litter = tile > 9.5 && tile < 10.5;
-		vec3 leaf = litter ? c * 0.85 : mix(c, vec3(lum) * vec3(0.94, 1.1, 0.55), 0.7) * 0.5;
+		vec3 leaf = litter ? mix(c, vec3(lum) * vec3(1.25, 1.0, 0.68), 0.75) * 3.6 : mix(c, vec3(lum) * vec3(0.94, 1.1, 0.55), 0.7) * 0.5;
 		leaf = mix(leaf, vec3(min(lum, 0.3)) * vec3(0.78, 0.56, 0.34), (season_dry * 0.35 + dormant * 0.9) * (0.5 + tint * 0.5));
 		g = leaf * (0.75 + tint * 0.5) * (mound > 0.5 ? 0.6 : 1.0);
 	}

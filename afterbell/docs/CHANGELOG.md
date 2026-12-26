@@ -18,7 +18,8 @@ are not merged yet.
 - **Fire**: every fire pit burns, with flames, smoke, light and sound. A campfire on the first screen.
 - **Closer camera** on foot, a little higher; deeper folds in the clothes.
 - **Close up**: horses have a coat of short hair; washing hangs in soft folds; branches seen edge-on no
-  longer turn into flat sheets of leaves; fallen branches and logs in every wood.
+  longer turn into flat sheets of leaves; fallen branches and logs in every wood. Fallen leaves lie on
+  the ground (they stood up as black stars).
 
 ## Your own land, a horse race, more detail, less stutter (0.15.0zk, 2026-12-26, draft PR, not published)
 
