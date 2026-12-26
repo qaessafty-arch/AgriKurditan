@@ -134,6 +134,7 @@ func is_cinematic() -> bool:
 ## Whose face the player card shows (set before the HUD enters the tree).
 var face_outfit := "huntress"
 var face_look := "hero"
+var face_person := ""
 
 
 func _ready() -> void:
@@ -154,6 +155,7 @@ func _ready() -> void:
 	vitals = VitalsBar.new()
 	vitals.outfit = face_outfit
 	vitals.look = face_look
+	vitals.person = face_person
 	_root.add_child(vitals)
 	objective_label = _make_label(20, UITheme.TEXT)
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

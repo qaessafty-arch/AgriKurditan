@@ -111,7 +111,7 @@ static func put(sk: Skeleton3D, part: String, dye := Color.WHITE, second := Colo
 
 ## A man's part brought to where the library's own joints, a woman's, are.
 static func _lower(a: Array, skin: Skin) -> void:
-	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX].duplicate()      # the part itself is shared by everybody
 	var b: PackedInt32Array = a[Mesh.ARRAY_BONES]
 	var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
 	var each := b.size() / v.size()

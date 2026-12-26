@@ -92,14 +92,16 @@ static func cloth_material() -> StandardMaterial3D:
 
 ## Dresses a base body. `look` picks the colours, 0 .. LOOKS - 1.
 ## `head`: whose head instead of the look's own (RojanMen).
-static func wear(sk: Skeleton3D, side: String, look: int, head := "") -> void:
+## `person`: the head, headwear and dyes chosen in the fitting room, if any.
+static func wear(sk: Skeleton3D, side: String, look: int, head := "", person: PersonLook = null) -> void:
 	look = posmod(look, LOOKS)
 	var dye: Array = dyes(side)[look]
+	if person and side == "peshmerga":      # the other side keeps its own colours, to be told apart by
+		dye = FaceKit.dyed(dye, person)
 	var cut := RegionalDress.cut(side)
 	var fighter := not side.begins_with("villager")
 	var sash := side != "militia"
-	var man := man_of(side, look)
-	var woman := man == ""
+	var woman := not person.is_man(side, look) if person else man_of(side, look) == ""
 	var c := func(i: int) -> Color: return Color(str(dye[i]))
 	var add := func(part: String, dyed := Color.WHITE, second := Color.WHITE, sleeve := Color.TRANSPARENT, cut_at := 0.0) -> void:
 		PeopleKit.put(sk, PeopleKit.womans(part) if woman else part, dyed, second, sleeve, cut_at)
@@ -122,7 +124,9 @@ static func wear(sk: Skeleton3D, side: String, look: int, head := "") -> void:
 	else:
 		add.call("Shirt", SHIRT)      # closes the gap between collar and throat
 	var hat := str(cut.get("women", "scarf")) if woman else "scarf"
-	if not sash:
+	if person and person.bare == 1:
+		pass      # their own hair (FaceKit)
+	elif not sash:
 		add.call("Cap", c.call(3))
 		add.call("Peak", c.call(3))
 	elif hat == "scarf":
@@ -133,7 +137,10 @@ static func wear(sk: Skeleton3D, side: String, look: int, head := "") -> void:
 		var made := _Made.new(sk)
 		RegionalDress.hat(made, 0.062 if hat == "hat" else 0.105, c.call(3), c.call(4))
 		sk.add_child(made.finish())
-	RojanMen.wear_head(sk, head if head != "" else head_of(side, look))
+	if person and person.face > 0:
+		FaceKit.wear(sk, person)
+	else:
+		RojanMen.wear_head(sk, head if head != "" else head_of(side, look))
 
 
 ## The wound headscarf in these colours: black or red on light cloth is

@@ -49,7 +49,9 @@ var shot_guard := ShotGuard.new()
 ## TD1: the host's record of each friend's health (HealthLedger).
 var health_ledger := HealthLedger.new()
 var _health_fix_at := {}   # peer -> when the host last corrected them
-var profile := {"name": "Wanderer", "outfit": 0, "side": "peshmerga"}
+## `person`: a PersonLook's code for the Rojan map; `looks`: those kept in the
+## fitting room, on this device only.
+var profile := {"name": "Wanderer", "outfit": 0, "side": "peshmerga", "person": "", "looks": []}
 var world: Node                     # the live NetWorld, if a region is loaded
 var region_id := ""                 # the host's region
 var last_error := ""
@@ -70,6 +72,8 @@ func _ready() -> void:
 	profile.name = clean_name(str(saved.get("name", "Wanderer")))
 	profile.outfit = clampi(int(saved.get("outfit", 0)), 0, 3)
 	profile.side = clean_side(saved.get("side", "peshmerga"))
+	profile.person = PersonLook.clean(saved.get("person", ""))
+	profile.looks = clean_looks(saved.get("looks", []))
 
 
 func active() -> bool:
@@ -295,11 +299,36 @@ static func clean_name(s: String) -> String:
 
 func set_player_name(n: String) -> void:
 	profile.name = clean_name(n)
-	Settings.set_value("net/profile", profile.duplicate())
+	Settings.set_value("net/profile", profile.duplicate(true))
 
 
 func profile_public() -> Dictionary:
-	return {"name": profile.name, "level": Campaign.level, "outfit": int(profile.outfit), "side": clean_side(profile.side)}
+	return {"name": profile.name, "level": Campaign.level, "outfit": int(profile.outfit), "side": clean_side(profile.side),
+		"person": PersonLook.clean(profile.person)}
+
+
+const LOOKS_KEPT := 6
+
+
+## Stores what the fitting room chose: clothes, and the person in them.
+func set_person(outfit: int, code: String) -> void:
+	profile.outfit = clampi(outfit, 0, 3)
+	profile.person = PersonLook.clean(code)
+	Settings.set_value("net/profile", profile.duplicate(true))
+
+
+func set_looks(all: Array) -> void:
+	profile.looks = clean_looks(all)
+	Settings.set_value("net/profile", profile.duplicate(true))
+
+
+## The kept looks, each [clothes, code], with anything unreadable left out.
+static func clean_looks(v: Variant) -> Array:
+	var out := []
+	for e: Variant in (v if v is Array else []):
+		if e is Array and (e as Array).size() == 2 and typeof(e[0]) in [TYPE_INT, TYPE_FLOAT] and out.size() < LOOKS_KEPT:
+			out.append([clampi(int(e[0]), 0, 3), PersonLook.clean(e[1])])
+	return out
 
 
 ## A side as sent over the wire: one of SIDES, Peshmerga if anything else.
@@ -311,7 +340,7 @@ static func clean_side(v: Variant) -> String:
 ## The side this player takes on the Rojan map; saved with the profile.
 func set_side(v: String) -> void:
 	profile.side = clean_side(v)
-	Settings.set_value("net/profile", profile.duplicate())
+	Settings.set_value("net/profile", profile.duplicate(true))
 
 
 ## The side of a player in the session (our own for our id).
@@ -324,14 +353,16 @@ func side_of(id: int) -> String:
 static func _sanitize(p: Variant) -> Dictionary:
 	var d: Dictionary = p if p is Dictionary else {}
 	return {"name": clean_name(str(d.get("name", ""))), "level": clampi(int(d.get("level", 1)), 1, 99),
-		"outfit": clampi(int(d.get("outfit", 0)), 0, 3), "side": clean_side(d.get("side", "")), "pos": Vector3.ZERO, "yaw": 0.0, "health": 1.0,
+		"outfit": clampi(int(d.get("outfit", 0)), 0, 3), "side": clean_side(d.get("side", "")),
+		"person": PersonLook.clean(d.get("person", "")), "pos": Vector3.ZERO, "yaw": 0.0, "health": 1.0,
 		"region": "", "hits": [], "ignites": []}
 
 
 func public_roster() -> Dictionary:
 	var r := {1: profile_public()} if is_host() else {}
 	for id: int in peers:
-		r[id] = {"name": peers[id].name, "level": peers[id].level, "outfit": peers[id].outfit, "side": peers[id].get("side", "peshmerga")}
+		r[id] = {"name": peers[id].name, "level": peers[id].level, "outfit": peers[id].outfit, "side": peers[id].get("side", "peshmerga"),
+			"person": peers[id].get("person", "")}
 	return r
 
 
@@ -464,6 +495,7 @@ func _apply_roster(roster: Dictionary) -> void:
 		keep.level = clampi(int(r.get("level", 1)), 1, 99)
 		keep.outfit = clampi(int(r.get("outfit", 0)), 0, 3)
 		keep.side = clean_side(r.get("side", ""))
+		keep.person = PersonLook.clean(r.get("person", ""))
 		peers[id] = keep
 	peers_changed.emit()
 
