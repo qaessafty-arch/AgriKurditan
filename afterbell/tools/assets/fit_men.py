@@ -149,6 +149,28 @@ def pushed(p, f, body, bn, top, rounds=3):
     return q[one], total.max()
 
 
+def hemmed(p, f):
+    """The sleeves' ends cut straight and round, a little closer to the wrist:
+    the draped edge ran in steps of 15 mm."""
+    _, first, one = np.unique(np.round(p, 5), axis=0, return_index=True, return_inverse=True); one = one.ravel()
+    q = p[first].copy(); e = one[np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])]
+    have = {(a, b) for a, b in e}; after = {a: b for a, b in have if (b, a) not in have}
+    for side in (-1, 1):
+        start = next(a for a in after if side * q[a, 0] > .5); loop = [start]
+        while after[loop[-1]] != start: loop.append(after[loop[-1]])
+        ring = q[loop]; mid = ring.mean(0); n = len(loop)
+        # evenly round the wrist: the first two waves of the outline, no smaller ones
+        c = ring[:, 1] + 1j * ring[:, 2]; k = np.fft.fft(c); k[np.abs(np.fft.fftfreq(n, 1 / n)) > 1] = 0; c = np.fft.ifft(k)
+        new = np.stack([np.full(n, side * np.abs(ring[:, 0]).max()), c.real, c.imag], 1)
+        new[:, 1:] = mid[1:] + (new[:, 1:] - mid[1:]) * .90
+        moved = new - ring; q[loop] = new
+        # the cloth behind the edge goes with it, less and less
+        near = np.where((side * q[:, 0] > side * mid[0] - .045) & ~np.isin(np.arange(len(q)), loop))[0]
+        by = ((q[near][:, None, 1:] - ring[None, :, 1:]) ** 2).sum(2).argmin(1)
+        q[near] += moved[by] * np.clip(1 - (side * mid[0] - side * q[near, 0]) / .045, 0, 1)[:, None] * .7
+    return q[one]
+
+
 def main(people, body, out):
     f = File(people); names, at = f.skin(0); to = grown(at)
     if max(np.abs(to[n] - at[n]).max() for n in names) < 1e-4:
@@ -167,7 +189,9 @@ def main(people, body, out):
         q = move(p, b, w, names, at, to); far = 0
         if node['name'] in ('Jacket', 'TrousersFull', 'TrousersStraight', 'TrousersFitted'):
             q0 = q; q, far = pushed(q, tri, dummy, dnorm, to['upperarm_l'][1])
-            if node['name'] == 'Jacket': jacket = q0, q - q0, normals(q, tri)
+            if node['name'] == 'Jacket':
+                q = hemmed(q, tri)
+                jacket = q0, q - q0, normals(q, tri)
         elif node['name'] in OVER:      # what is worn over the jacket goes out with it
             by = nearest(q, jacket[0]); q = q + jacket[1][by]
             if node['name'] == 'Collar':      # its points lie on the chest, they stood 35 mm off it

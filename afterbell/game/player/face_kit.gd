@@ -411,7 +411,9 @@ static func wear(sk: Skeleton3D, p: PersonLook) -> void:
 		if own:
 			sk.remove_child(own)
 			own.free()
-	PeopleKit.hands(sk, 4 if p.woman else 0, RojanMen.NAMES.size(), p.woman == 1, hands_skin(p))
+	var cell := 1.0 / RojanMen.NAMES.size()
+	var own_hands := Rect2(0.0, RojanMen.HEADS_SHARE, cell, 1.0 - RojanMen.HEADS_SHARE)
+	PeopleKit.hands(sk, own_hands, Rect2((4 if p.woman else 0) * cell, own_hands.position.y, cell, own_hands.size.y), p.woman == 1, hands_skin(p))
 	add_head(sk, p)
 	add_hair(sk, p)
 

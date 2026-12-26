@@ -64,6 +64,8 @@ const OUTFIT_TEXTURES := {
 
 @export var outfit := "ranger"
 @export var outfit_variant := "shadow"
+## Whose head, in field clothes, instead of the look's own (RojanMen).
+@export var head := ""
 @export var hood_up := false
 @export var hair := "long"
 const HAIR_COLOR := Color(0.55, 0.16, 0.08)
@@ -232,7 +234,7 @@ func _build_field() -> void:
 		_add_merged(_look_key())
 		PersonFace.give(self)
 		return
-	FieldClothes.wear(skeleton, outfit, int(outfit_variant), person)
+	FieldClothes.wear(skeleton, outfit, int(outfit_variant), head, person)
 	_trim_body()
 
 
@@ -342,7 +344,7 @@ func _add_merged(key: String) -> void:
 
 func _look_key() -> String:
 	if FieldClothes.is_field(outfit):
-		return "%s|%s" % [outfit, outfit_variant] + ("|" + person.code() if person and not person.plain() else "")
+		return "%s|%s|%s" % [outfit, outfit_variant, head] + ("|" + person.code() if person and not person.plain() else "")
 	return "%s|%s|%s|%s|%s" % [outfit, outfit_variant, hood_up, hair, hair_color.to_html()]
 
 
@@ -361,8 +363,9 @@ static var _pending: Dictionary = {}
 ## the first character of that look later finds it ready (see settle_prewarm).
 ## Used while a neighbouring land streams in, so its villagers appear
 ## without a stall.
-static func prewarm(p_outfit: String, variant: String, p_hair: String, p_hair_color: Color, hood := false, who: PersonLook = null) -> void:
+static func prewarm(p_outfit: String, variant: String, p_hair: String, p_hair_color: Color, hood := false, p_head := "", who: PersonLook = null) -> void:
 	var m := CharacterModel.new()
+	m.head = p_head
 	m.outfit = p_outfit
 	m.outfit_variant = variant
 	m.hair = p_hair
@@ -458,22 +461,22 @@ static func _merge_finish(src: Array) -> Array:
 ## again (PersonFace). Returns the head's mesh, null when away.
 func own_head(who: String, on: bool) -> MeshInstance3D:
 	var body := skeleton.get_node_or_null("Merged") as MeshInstance3D
-	var head := skeleton.get_node_or_null("Man") as MeshInstance3D
-	if body == null or on == (head != null):
-		return head
+	var man := skeleton.get_node_or_null("Man") as MeshInstance3D
+	if body == null or on == (man != null):
+		return man
 	var entry: Array = _merged_cache[_look_key()]
 	body.skin = entry[3] if on else entry[1]
 	_mesh_list.clear()
 	if not on:
-		skeleton.remove_child(head)
-		head.queue_free()
+		skeleton.remove_child(man)
+		man.queue_free()
 		return null
-	head = FaceKit.add_head(skeleton, person) if person and person.face > 0 else RojanMen.add_head(skeleton, who)
-	head.cast_shadow = body.cast_shadow
-	head.material_override = body.material_override
-	head.visible = body.visible
-	head.layers = body.layers
-	return head
+	man = FaceKit.add_head(skeleton, person) if person and person.face > 0 else RojanMen.add_head(skeleton, who)
+	man.cast_shadow = body.cast_shadow
+	man.material_override = body.material_override
+	man.visible = body.visible
+	man.layers = body.layers
+	return man
 
 
 ## LOD levels per surface of this character's merged mesh (tests, report).

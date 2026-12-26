@@ -146,15 +146,16 @@ static func womans(part: String) -> String:
 	return "W_" + part if has("W_" + part) else part
 
 
-## Bare hands, in the skin of cell `of` in the row of `cells` skins.
-static func hands(sk: Skeleton3D, of: int, cells: int, woman: bool, skin_material: Material) -> MeshInstance3D:
+## Bare hands. The mesh is made for the piece `from` of the shared skin
+## texture; `at` is where this person's hands are in theirs (parts of its size).
+static func hands(sk: Skeleton3D, from: Rect2, at: Rect2, woman: bool, skin_material: Material) -> MeshInstance3D:
 	var part := womans("Hands") if woman else "Hands"
 	var a := arrays(part)
 	if a.is_empty():
 		return null
 	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV].duplicate()
 	for i in uv.size():
-		uv[i].x += float(of) / cells
+		uv[i] = at.position + (uv[i] - from.position) / from.size * at.size
 	a[Mesh.ARRAY_TEX_UV] = uv
 	a[Mesh.ARRAY_TEX_UV2] = null
 	a[Mesh.ARRAY_COLOR] = null

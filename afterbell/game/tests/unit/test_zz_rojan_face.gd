@@ -16,7 +16,7 @@ func _shape(f: PersonFace, i: int) -> float:
 
 
 func test_everybody_has_a_face_that_can_move() -> void:
-	for who: String in RojanMen.NAMES:
+	for who: String in RojanMen.NAMES + RojanMen.OWN.keys():
 		var mesh := RojanMen._head(who)
 		assert_eq(mesh.get_blend_shape_count(), 3, "%s: blink, talk, look" % who)
 	for i in 2:      # the second is made from the first one's merged look

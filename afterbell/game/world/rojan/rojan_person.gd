@@ -34,6 +34,7 @@ func setup(p_id: String, at: Vector3, yaw: float, outfit: String, look: String) 
 	model = CharacterModel.new()
 	model.outfit = outfit
 	model.outfit_variant = look
+	model.head = FieldClothes.others_head(outfit, int(look)) if FieldClothes.is_field(outfit) else ""
 	return self
 
 

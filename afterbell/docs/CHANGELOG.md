@@ -24,6 +24,9 @@ are not merged yet.
 - **A grown man's lengths.** Men's arms, trunk and shoulders are a man's, and their clothes
   are cut to them. Legs and clips are as they were. The front hand holds a long gun
   further along, and the collar lies on the chest (it stood 3 cm off it).
+- **The hero has a face of his own**: a stronger, bearded one from the kit the owner chose.
+  It blinks, talks and glances like the others, and his hands match its skin. Squadmates
+  in the same clothes keep the old face. Sleeves end in a clean round edge.
 - **Faces live.** People blink, glance aside and move their mouths while they talk; a
   fallen person's eyes are shut. Only for people within about 6 m, not on low.
 - **Hands stay closed on the gun** when crouching and lying down (they opened flat

@@ -151,7 +151,7 @@ func _ready() -> void:
 	await FieldClothes.prewarm(["peshmerga", "militia", "villager"])
 	var me := PersonLook.read(Net.profile.person)
 	if not me.plain():
-		CharacterModel.prewarm(my_side, str(Net.profile.outfit), "", CharacterModel.HAIR_COLOR, false, me)
+		CharacterModel.prewarm(my_side, str(Net.profile.outfit), "", CharacterModel.HAIR_COLOR, false, "", me)
 	forces = RojanForces.new()
 	forces.name = "Forces"
 	add_child(forces)

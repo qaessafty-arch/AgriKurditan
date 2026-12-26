@@ -8,3 +8,11 @@ the game skeleton's rest pose; MakeHuman's expression morphs kept as three shape
 (blink, talk, look: player/person_face.gd); brows, moustaches, beards and cropped hair painted in
 code; the six skins and the eyes packed into one texture.
 UV2 holds the weight of the Head and neck_01 bones (the rest is spine_03).
+
+hero_head.glb, T_Hero*.png: the hero's head
+Made from Quaternius' Universal Base Characters (CC0-1.0; licence text in ../body): face,
+eyes and brows of Superhero_Male_FullBody and the kit's Hair_Beard. The rest of that body
+is not in the game. Changes (tools/assets/build_hero_head.py): neck narrowed to the other
+heads', beard shortened and laid closer, cropped hair and beard roots painted, blink, talk
+and look shapes made, everything packed into one texture with the game's own hands
+(../people/T_Men.png) toned to his skin.
