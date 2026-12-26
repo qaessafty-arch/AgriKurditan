@@ -89,6 +89,15 @@ func test_every_face_is_there_and_is_its_own() -> void:
 		seen[p.woman].append([pts, p])
 
 
+func test_every_neck_stays_inside_the_collar() -> void:
+	for p in _all():
+		var widest := 0.0
+		for v: Vector3 in (FaceKit.head(p)[0] as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if v.y < 1.535:
+				widest = maxf(widest, absf(v.x))
+		assert_true(widest < 0.076, "%s %d: %.0f mm to each side" % ["woman" if p.woman else "man", p.face, widest * 1000.0])
+
+
 func test_a_made_face_is_worn_moves_and_costs_little() -> void:
 	for p: PersonLook in [PersonLook.new().take_face(false, 4), PersonLook.new().take_face(true, 3)]:
 		for bare in 2:

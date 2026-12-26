@@ -20,6 +20,7 @@ uniform vec3 tone : source_color = vec3(0.7, 0.5, 0.4);
 uniform vec3 hair : source_color = vec3(0.08, 0.06, 0.05);
 uniform vec3 iris : source_color = vec3(0.3, 0.2, 0.12);
 uniform vec3 scalp_on = vec3(0.0);
+uniform float scalp_thick = 0.0;    // 1: as thick as the hair that stands on it, no skin between
 uniform vec3 mark_on = vec3(0.0);
 uniform float beard_on = 0.0;
 uniform float brow_on = 1.0;
@@ -80,7 +81,8 @@ void fragment() {
 		float bare = 1.0 - m.b;
 		vec3 s = texture(scalp, UV).rgb * scalp_on;
 		float on_skull = max(s.r, max(s.g, s.b));
-		c = mix(c, own_hair * 0.95 + 0.004, on_skull);
+		on_skull = mix(on_skull, smoothstep(0.30, 0.55, on_skull), scalp_thick);
+		c = mix(c, own_hair * 0.95 + 0.002, on_skull);
 		c = mix(c, own_hair * (0.35 + 1.5 * b.g) + 0.003, b.r * beard_on);
 		c = mix(c, own_hair * (0.30 + 1.3 * w.g) + 0.002, w.r * brow_on * bare);
 		float cover = max(on_skull, max(b.r * beard_on, w.r * brow_on * bare));

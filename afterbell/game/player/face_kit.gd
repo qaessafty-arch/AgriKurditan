@@ -246,6 +246,14 @@ static func _moved(s: FaceShapes, i: int, n: int) -> PackedVector3Array:
 
 ## The foot of the neck goes in behind the collar.
 static func _collar(v: Vector3, man: bool) -> Vector3:
+	if man and v.y > 1.49 and v.y < 1.56:
+		# a man's shoulders begin where the neck is cut: no corner of them may
+		# stand out over the collar
+		var side := remap(v.y, 1.49, 1.51, 0.064, 0.068) if v.y < 1.51 else remap(v.y, 1.51, 1.54, 0.068, 0.072) if v.y < 1.54 else remap(v.y, 1.54, 1.56, 0.072, 0.090)
+		if absf(v.x) > side:
+			var in_ := side / absf(v.x)
+			v.x *= in_
+			v.z = (v.z + 0.036) * in_ - 0.036
 	if v.y > 1.53:
 		return v
 	var a := Vector2(v.x, v.z + 0.036)
@@ -378,6 +386,7 @@ static func skin(p: PersonLook, m: ShaderMaterial = null) -> ShaderMaterial:
 		on = Vector3(0.35, 0.0, 0.0)
 	elif p.hair == 2:
 		on = Vector3(0.0, 0.9, 0.0)
+	m.set_shader_parameter("scalp_thick", float(p.bare == 1 and HAIRS[p.hair][1] != ""))
 	m.set_shader_parameter("scalp_on", on)
 	return m
 
