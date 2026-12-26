@@ -60,3 +60,54 @@ static func set_season(dryness: float, dormant: float) -> void:
 	for kind: String in ["tussock", "straw"]:
 		material(kind).set_shader_parameter("season_dry", dryness)
 		material(kind).set_shader_parameter("dormant", dormant if kind == "tussock" else 0.0)
+
+
+## A tuft for a phone: every second blade, each a little wider, so it covers
+## as much ground with half the triangles.
+static func sparse(m: ArrayMesh) -> ArrayMesh:
+	const WIDER := 1.55
+	var arr := m.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	# a blade is what hangs together: corners at one place are one
+	var at := {}
+	var root := PackedInt32Array()
+	root.resize(v.size())
+	for i in v.size():
+		var key := Vector3i((v[i] * 2000.0).round())
+		root[i] = at.get_or_add(key, i)
+	var find := func(i: int) -> int:
+		while root[i] != i:
+			i = root[i]
+		return i
+	for t in range(0, idx.size(), 3):
+		var a: int = find.call(idx[t])
+		for k in [1, 2]:
+			root[find.call(idx[t + k])] = a
+	var blades := {}
+	for t in range(0, idx.size(), 3):
+		(blades.get_or_add(find.call(idx[t]), []) as Array).append(t)
+	var kept := PackedInt32Array()
+	var n := 0
+	for b: int in blades:
+		n += 1
+		if n % 2 == 0:
+			continue
+		var mid := Vector3.ZERO
+		var mine := {}
+		for t: int in blades[b]:
+			for k in 3:
+				kept.append(idx[t + k])
+				mine[idx[t + k]] = true
+		for i: int in mine:
+			mid += v[i]
+		mid /= mine.size()
+		var out := Vector3(mid.x, 0.0, mid.z).normalized()
+		var side := Vector3(-out.z, 0.0, out.x)      # a blade leans outward: this is across it
+		for i: int in mine:
+			v[i] += side * (v[i] - mid).dot(side) * (WIDER - 1.0)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_INDEX] = kept
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return mesh

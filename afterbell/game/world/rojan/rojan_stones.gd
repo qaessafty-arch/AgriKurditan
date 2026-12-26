@@ -79,3 +79,24 @@ static func batch(list: Array[Transform3D]) -> MultiMeshInstance3D:
 	mi.visibility_range_end = SEEN + RojanScatter.CELL * 0.71
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
+
+
+## Every solid thing of a cell on one body: `solids` are [kind, size, transform].
+static func body(solids: Array) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	for s: Array in solids:
+		var cs := CollisionShape3D.new()
+		var size: Vector3 = s[1]
+		if s[0] == "rock":
+			var cyl := CylinderShape3D.new()
+			cyl.radius = size.x
+			cyl.height = size.y
+			cs.shape = cyl
+		else:
+			var box := BoxShape3D.new()
+			box.size = size
+			cs.shape = box
+		cs.transform = s[2]
+		body.add_child(cs)
+	return body

@@ -214,6 +214,7 @@ void fragment() {
 var terrain: RojanTerrain
 var focus: Node3D
 var keep_clear: Array = []          ## [Vector2 centre, radius]: buildings
+var _clear := []                    ## the same as the worker reads it: the list itself may grow meanwhile
 var cells := {}                     ## Vector2i -> MultiMeshInstance3D
 var _mesh: ArrayMesh
 static var _tufts: Shader
@@ -366,6 +367,21 @@ func _process(_delta: float) -> void:
 		_refresh(focus.global_position)
 
 
+## Something was built within `r` of `at` (keep_clear has it): the grass there
+## grows again round it, at once.
+func clear_again(at: Vector2, r: float) -> void:
+	_finish_job()
+	_clear = keep_clear.duplicate()
+	for c: Vector2i in cells.keys():
+		var mid := (Vector2(c) + Vector2(0.5, 0.5)) * _cell
+		if mid.distance_to(at) < r + _cell * 0.75:
+			(cells[c] as Node).queue_free()
+			_show(c, _grow(c, mid.distance_to(Vector2(focus.global_position.x, focus.global_position.z)) if focus else 0.0))
+	if meadow:
+		meadow.keep_clear = keep_clear
+		meadow.clear_again(at, r)
+
+
 ## Grows every cell round `at` now (start, teleports, screenshots, tests).
 func build_all_now(at: Vector3) -> void:
 	_finish_job()
@@ -439,6 +455,7 @@ func _refresh(at: Vector3, now := false) -> void:
 			cells.erase(c)
 	if todo.is_empty() or (not now and not _job.is_empty()):
 		return
+	_clear = keep_clear.duplicate()
 	todo.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	if now:
 		for w: Array in todo:
@@ -486,7 +503,7 @@ func _grow(c: Vector2i, away := 0.0) -> Dictionary:
 		if mid.distance_to(RojanTerrain.PLACES[id].at) < float(RojanTerrain.PLACES[id].radius) + half_diag:
 			near_place = true
 	var clear_here: Array = []
-	for k: Array in keep_clear:
+	for k: Array in _clear:
 		if mid.distance_to(k[0]) < float(k[1]) + half_diag:
 			clear_here.append(k)
 	var rng := RandomNumberGenerator.new()

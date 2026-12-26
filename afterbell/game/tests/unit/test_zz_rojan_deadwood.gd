@@ -89,3 +89,35 @@ func test_moss_grows_in_the_slices_woods_only() -> void:
 	assert_eq(code.count("vec3(%.1f" % (RojanForest.STANDS[0][0] as Vector2).x), 1, "the first wood")
 	assert_true(code.contains("WOODS[%d]" % RojanForest.STANDS.size()), "as many as the slice has")
 	assert_eq(RojanTrees.bark_material().get_shader_parameter("trunk"), 1.0, "bark is green at the foot")
+
+
+func test_rocks_stand_in_one_place_from_near_and_far() -> void:
+	# the big rocks of a cell are solid: each player builds the cell from
+	# where they are, and all must get the same rocks
+	var s := RojanScatter.new().setup(RojanTerrain.new())
+	add_child(s)
+	var some := 0
+	for c: Vector2i in [Vector2i(20, 20), Vector2i(31, 12), Vector2i(40, 38), Vector2i(12, 45)]:
+		var near: Dictionary = s._compute(c, RojanScatter.Tier.NEAR).per
+		for tier: RojanScatter.Tier in [RojanScatter.Tier.MIDDLE, RojanScatter.Tier.FAR]:
+			var other: Dictionary = s._compute(c, tier).per
+			assert_eq(str(other.get("boulder")), str(near.get("boulder")), "cell %s, tier %d: the same boulders" % [c, tier])
+		some += (near.get("boulder", {}) as Dictionary).size()
+	assert_true(some > 0, "there were rocks to compare")
+	assert_true(RojanScatter.holds(RojanScatter.Tier.MIDDLE, "shrub"), "bushes stand as far as they can be seen")
+	assert_false(RojanScatter.holds(RojanScatter.Tier.FAR, "tussock"), "tufts nobody can see are not made")
+
+
+func test_rocks_are_worked_out_off_the_main_thread() -> void:
+	var s := RojanScatter.new().setup(RojanTerrain.new())
+	add_child(s)
+	var walker := Node3D.new()
+	add_child(walker)
+	walker.global_position = s.terrain.ground(Vector2(-1296, 867))
+	s.focus = walker
+	s._process(0.0)
+	assert_true(s.cells.is_empty() and not s._job.is_empty(), "a worker has the first cell, the frame none")
+	var until := Time.get_ticks_msec() + 10000
+	while s.cells.size() < 3 and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	assert_true(s.cells.size() >= 3, "and the cells come in")

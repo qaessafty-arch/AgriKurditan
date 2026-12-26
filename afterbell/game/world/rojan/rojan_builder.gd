@@ -19,7 +19,28 @@ var tint := Color.WHITE
 var tints := {}      ## wall material -> a community's own stone or clay (RojanSurfaces.surface)
 var half := Vector2.ZERO   ## a house's half width and depth: its corners are cut to be rounded
 var eaves := 0.0     ## where its roof starts; rain runs down the wall from there
+var indoors := false:      ## what is added now is inside a house: nobody sees it from afar
+	set(v):
+		indoors = v
+		for t: MeshGather in tools.values():
+			t.hidden = v
 var frame := Transform3D.IDENTITY    ## everything is added in this frame (a window on a side wall)
+
+
+## A plain box in place of a house's walls, for the copy seen from afar.
+func shell(key: String, at: Vector3, size: Vector3) -> void:
+	if not tools.has(key):
+		tools[key] = _gather()
+	var g: MeshGather = tools[key]
+	g.shell = true
+	_put(key, at, size, 0.0)
+	g.shell = false
+
+
+func _gather() -> MeshGather:
+	var g := MeshGather.new()
+	g.hidden = indoors
+	return g
 
 
 func box(key: String, at: Vector3, size: Vector3, turn := 0.0) -> void:
@@ -48,7 +69,7 @@ func box(key: String, at: Vector3, size: Vector3, turn := 0.0) -> void:
 
 func _put(key: String, at: Vector3, size: Vector3, turn: float, fine := 0, axis := 0) -> void:
 	if not tools.has(key):
-		tools[key] = MeshGather.new()
+		tools[key] = _gather()
 	# a tall wall is cut across, so its foot can be darker than its top
 	var tall := key in WALLS and size.y > 1.2 and at.y - size.y * 0.5 < 0.5
 	var shaped := key in SHAPED
@@ -89,7 +110,7 @@ static func _grain(size: Vector3, cols: PackedColorArray) -> void:
 ## A window's pane, `lit` as bright as its room is at night (0 .. 1).
 func pane(at: Vector3, size: Vector3, lit: float) -> void:
 	if not tools.has(TIMBER):
-		tools[TIMBER] = MeshGather.new()
+		tools[TIMBER] = _gather()
 	var cols := PackedColorArray()
 	cols.resize(MeshGather.box_points(size).size())
 	cols.fill(Color(1, 1, 1, lit * 0.5))
@@ -99,7 +120,7 @@ func pane(at: Vector3, size: Vector3, lit: float) -> void:
 ## A flat rectangle lying face up (a rug), mapped 0..1 across it.
 func plane(key: String, at: Vector3, size: Vector2, turn := 0.0) -> void:
 	if not tools.has(key):
-		tools[key] = MeshGather.new()
+		tools[key] = _gather()
 	var pm := PlaneMesh.new()
 	pm.size = size
 	(tools[key] as MeshGather).add(pm.get_mesh_arrays(), Transform3D(Basis(Vector3.UP, turn), at))
@@ -138,7 +159,7 @@ func pot(at: Vector3, wide: float, high: float, colour: Color) -> void:
 
 func _coloured(arr: Array, at: Vector3, colour: Color, turn: float) -> void:
 	if not tools.has(RojanSurfaces.CLOTH):
-		tools[RojanSurfaces.CLOTH] = MeshGather.new()
+		tools[RojanSurfaces.CLOTH] = _gather()
 	var cols := PackedColorArray()
 	cols.resize((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
 	cols.fill(colour)

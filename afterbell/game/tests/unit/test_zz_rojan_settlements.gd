@@ -95,9 +95,17 @@ func test_scatter_keeps_clear_of_buildings() -> void:
 	await _load()
 	var s := rj.settlements
 	assert_true(rj.scatter.keep_clear.size() == s.clear.size(), "scatter shares the settlements' clear list")
-	var b: Node3D = s.buildings[0]
-	var p := Vector2(b.position.x, b.position.z)
-	assert_true(rj.scatter._kept_clear(p), "a house's own spot is kept clear")
+	await rj.scatter.build_all_now(s.buildings[0].position)
+	var near := s.buildings.filter(func(b: Node3D) -> bool: return b.position.distance_to(s.buildings[0].position) < 80.0 and b.has_meta("size"))
+	var seen := 0
+	for c: Node3D in rj.scatter.cells.values():
+		for q: Vector3 in c.get_meta("spots"):
+			seen += 1
+			for b: Node3D in near:
+				var size: Vector3 = b.get_meta("size")
+				var at := b.to_local(q)
+				assert_false(absf(at.x) < size.x * 0.5 and absf(at.z) < size.y * 0.5, "nothing grows or lies in %s" % b.name)
+	assert_true(seen > 100 and near.size() > 2, "there is growth round the houses (%d by %d)" % [seen, near.size()])
 
 
 func test_power_line_from_base() -> void:

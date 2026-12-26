@@ -33,6 +33,10 @@ const KINDS := {
 	# and fallen trunks, in the glades those left
 	"log": ["plants", ["dead_tree_trunk"], 2, Vector2(1.2, 1.9), 120.0, 150.0],
 }
+## How much of itself a cell holds, by its distance: everything and solid,
+## what can be seen from there, or the big rocks alone.
+enum Tier { NONE, FAR, MIDDLE, NEAR }
+const REACH := {Tier.FAR: 400.0, Tier.MIDDLE: 250.0, Tier.NEAR: SOLID_RADIUS}
 const SOLID_RADIUS := 90.0
 const STANDING := 1.9           ## how much taller a standing boulder is
 const GLADE := 0.35              ## logs lie where a glade leaves fewer trees than this
@@ -54,8 +58,12 @@ var density := 1.0
 var lean := false
 var meshes := {}         # kind -> Array[Mesh]
 var cells := {}          # Vector2i -> Node3D
+var _clear := []         ## keep_clear as the worker's cell reads it: the list itself may grow meanwhile
 var _last_focus := Vector3(INF, 0, INF)
 var _queue: Array[Vector2i] = []
+var _job := {}           ## the cell a worker is on: {cell, tier, task, result}
+var _sizes := {}         ## kind -> Array[AABB], and
+var _light := {}         ## kind -> the light copies' arrays ([] for none), for the worker
 
 
 ## The mesh files of one kind, in a fixed order (also handed to
@@ -96,6 +104,8 @@ func setup(p_terrain: RojanTerrain) -> RojanScatter:
 			if RojanLite.is_desert(path):
 				RojanLite.grey_rock(m)
 			if kind in ["tussock", "straw"]:
+				if Settings.phone_value(true, false):
+					m = RojanTussock.sparse(m)
 				m.surface_set_material(0, RojanTussock.material(kind))
 			if kind == "branch":
 				# weathered wood in one colour, not the photo's orange
@@ -107,6 +117,15 @@ func setup(p_terrain: RojanTerrain) -> RojanScatter:
 				_clear_of_the_camera(m)
 			list.append(m)
 		meshes[kind] = list
+		_sizes[kind] = list.map(func(m: Mesh) -> AABB: return m.get_aabb())
+		_light[kind] = list.map(func(m: Mesh) -> Array:
+			var light := RojanLite.of(m)
+			if light == null:
+				return []
+			var arr := light.surface_get_arrays(0)
+			arr[Mesh.ARRAY_TANGENT] = null   # its colours are in its corners: no photo, no normal map
+			arr[Mesh.ARRAY_TEX_UV] = null
+			return arr)
 	return self
 
 
@@ -139,42 +158,79 @@ static func _mossy(m: Mesh) -> void:
 			m.surface_set_material(i, RojanMoss.model(was.albedo_texture, was.normal_texture, was.albedo_color))
 
 
+## What of keep_clear reaches into cell `c`.
+func _clear_near(c: Vector2i) -> Array:
+	var m := _centre(c)
+	var at := Vector2(m.x, m.z)
+	return keep_clear.filter(func(k: Array) -> bool: return at.distance_to(k[0]) < float(k[1]) + CELL * 0.71)
+
+
 func _kept_clear(p: Vector2) -> bool:
-	for c: Array in keep_clear:
+	for c: Array in _clear:
 		if p.distance_to(c[0]) < float(c[1]):
 			return true
 	return false
-
-
-func _max_radius() -> float:
-	var r := 0.0
-	for kind: String in KINDS:
-		r = maxf(r, float(KINDS[kind][5]))
-	return r
 
 
 func _process(_delta: float) -> void:
 	if focus == null or not is_instance_valid(focus):
 		return
 	var p := focus.global_position
-	if Vector2(p.x - _last_focus.x, p.z - _last_focus.z).length() > CELL * 0.5:
+	if Vector2(p.x - _last_focus.x, p.z - _last_focus.z).length() > CELL * 0.25:
 		_last_focus = p
 		_refresh(p)
-	# build a couple of cells a frame, nearest first
-	for i in 2:
-		if _queue.is_empty():
-			break
+	# a cell is worked out on a worker thread (50-80 ms here, a stall on the
+	# main one) and put in the scene when it is done; one at a time, nearest
+	# first. The cell it replaces stands until then.
+	if not _job.is_empty():
+		if WorkerThreadPool.is_task_completed(_job.task):
+			WorkerThreadPool.wait_for_task_completion(_job.task)
+			if _tier(_job.cell, _last_focus, _built(_job.cell)) == _job.tier:
+				_apply(_job.cell, _job.tier, _job.result)
+			_job = {}
+			_refresh(_last_focus)
+	elif not _queue.is_empty():
 		var c: Vector2i = _queue.pop_front()
-		if not cells.has(c) and _cell_distance(c, _last_focus) <= _max_radius():
-			_build(c)
+		var job := {"cell": c, "tier": _tier(c, _last_focus, _built(c)), "result": {}}
+		if job.tier == Tier.NONE:
+			return
+		_clear = _clear_near(c)
+		job.task = WorkerThreadPool.add_task(func() -> void: job.result = _compute(c, job.tier))
+		_job = job
+
+
+func _exit_tree() -> void:
+	_finish_job()
+
+
+## Waits for the worker's cell, if any, and drops it.
+func _finish_job() -> void:
+	if not _job.is_empty():
+		WorkerThreadPool.wait_for_task_completion(_job.task)
+		_job = {}
+
+
+## Something was built within `r` of `at` (keep_clear has it): those cells
+## are worked out again. What stands there stays until then.
+func clear_again(at: Vector2, r: float) -> void:
+	_finish_job()
+	for c: Vector2i in cells:
+		var m := _centre(c)
+		if Vector2(m.x, m.z).distance_to(at) < r + CELL * 0.75:
+			(cells[c] as Node3D).set_meta("tier", Tier.NONE)
+	_refresh(_last_focus)
 
 
 ## Fills everything around `at` at once (first frame, tests).
 func build_all_now(at: Vector3) -> void:
+	_finish_job()
 	_last_focus = at
 	_refresh(at)
 	while not _queue.is_empty():
-		_build(_queue.pop_front())
+		var c: Vector2i = _queue.pop_front()
+		var tier := _tier(c, at, _built(c))
+		_clear = _clear_near(c)
+		_apply(c, tier, _compute(c, tier))
 		await LoadPacer.breathe()
 
 
@@ -183,17 +239,29 @@ func _cell_distance(c: Vector2i, p: Vector3) -> float:
 	return centre.distance_to(Vector2(p.x, p.z))
 
 
+## How much of cell `c` is wanted from `p`. A cell already standing keeps its
+## tier a little longer, so walking along an edge does not build it over and over.
+func _tier(c: Vector2i, p: Vector3, built := Tier.NONE) -> Tier:
+	var d := _cell_distance(c, p)
+	for t: Tier in [Tier.NEAR, Tier.MIDDLE, Tier.FAR]:
+		if d <= float(REACH[t]) + (CELL * 0.3 if built >= t else 0.0):
+			return t
+	return Tier.NONE
+
+
+func _built(c: Vector2i) -> Tier:
+	return (cells[c] as Node3D).get_meta("tier") if cells.has(c) else Tier.NONE
+
+
+## The kinds a tier holds: all that can be seen from its inner edge.
+static func holds(tier: Tier, kind: String) -> bool:
+	return tier == Tier.NEAR or float(KINDS[kind][5]) > float(REACH[Tier.NEAR if tier == Tier.MIDDLE else Tier.MIDDLE])
+
+
 func _refresh(p: Vector3) -> void:
-	var r := _max_radius()
-	# drop far cells
+	var r := float(REACH[Tier.FAR])
 	for c: Vector2i in cells.keys():
-		if _cell_distance(c, p) > r + CELL:
-			(cells[c] as Node3D).queue_free()
-			cells.erase(c)
-	# rebuild cells whose near-only parts (grass, solid rocks) changed
-	for c: Vector2i in cells.keys():
-		var near := _cell_distance(c, p) <= SOLID_RADIUS
-		if bool((cells[c] as Node3D).get_meta("near", false)) != near:
+		if _tier(c, p, _built(c)) == Tier.NONE:
 			(cells[c] as Node3D).queue_free()
 			cells.erase(c)
 	var n := int(RojanTerrain.SIZE / CELL)
@@ -203,37 +271,40 @@ func _refresh(p: Vector3) -> void:
 	for x in range(maxi(0, lo.x), mini(n - 1, hi.x) + 1):
 		for z in range(maxi(0, lo.y), mini(n - 1, hi.y) + 1):
 			var c := Vector2i(x, z)
-			if not cells.has(c) and _cell_distance(c, p) <= r:
+			var built := _built(c)
+			if _tier(c, p, built) != built:
 				want.append(c)
 	want.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _cell_distance(a, p) < _cell_distance(b, p))
 	_queue = want
 
 
-func _build(c: Vector2i) -> void:
-	var node := Node3D.new()
-	node.name = "Cell_%d_%d" % [c.x, c.y]
-	# the node sits at the cell's centre, its instances relative to it, so
-	# visibility ranges and mesh LODs are measured from the cell
-	var centre := Vector3((c.x + 0.5) * CELL - RojanTerrain.HALF, 0.0, (c.y + 0.5) * CELL - RojanTerrain.HALF)
-	node.position = centre
-	var near := _cell_distance(c, _last_focus) <= SOLID_RADIUS
-	node.set_meta("near", near)
-	add_child(node)
-	cells[c] = node
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(Vector3i(c.x, c.y, terrain.seed))
-	var x0 := c.x * CELL - RojanTerrain.HALF
-	var z0 := c.y * CELL - RojanTerrain.HALF
-	var dist := _cell_distance(c, _last_focus)
-	var body: StaticBody3D = null
-	var far := []                        # [light mesh, transform] of what is merged
-	var swapped := []                    # the nodes it stands in for
+static func _centre(c: Vector2i) -> Vector3:
+	return Vector3((c.x + 0.5) * CELL - RojanTerrain.HALF, 0.0, (c.y + 0.5) * CELL - RojanTerrain.HALF)
+
+
+## What stands in cell `c`: {per: kind -> model -> Array of Transform3D,
+## solids: [shape kind, size, transform], stones, far: the merged light copy's
+## arrays, spots}. Reads the terrain, the rules and the meshes' sizes only, so
+## it runs on a worker thread. Every kind has its own seed: what a tier leaves
+## out moves nothing else, so a rock stands in one place from near and far and
+## for every player.
+func _compute(c: Vector2i, tier: Tier) -> Dictionary:
+	var centre := _centre(c)
+	var near := tier == Tier.NEAR
+	var x0 := centre.x - CELL * 0.5
+	var z0 := centre.z - CELL * 0.5
+	var per := {}
+	var solids := []
+	var gather := MeshGather.new()
 	var heavy := PackedVector3Array()   # rocks and dead wood here
 	var spots := PackedVector3Array()   # where things were placed (tests)
+	var rocks := PackedVector3Array()   # and the rocks among them (rocks_near)
 	for kind: String in KINDS:
 		var k: Array = KINDS[kind]
-		if dist > float(k[5]) or (meshes[kind] as Array).is_empty():
+		if not holds(tier, kind) or (meshes[kind] as Array).is_empty():
 			continue
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([c.x, c.y, terrain.seed, kind])
 		var count: int = int(round(float(k[2]) * (density if kind in SMALL else 1.0)))
 		match kind:
 			"deadwood":
@@ -242,9 +313,8 @@ func _build(c: Vector2i) -> void:
 				if not RojanForest.in_slice(Vector2(centre.x, centre.z)):
 					count = 0
 		var per_mesh := {}   # mesh index -> Array[Transform3D]
-		var tries := count * 3
 		var placed := 0
-		for t in tries:
+		for t in count * 3:
 			if placed >= count:
 				break
 			var px := x0 + rng.randf() * CELL
@@ -275,8 +345,7 @@ func _build(c: Vector2i) -> void:
 			var s := rng.randf_range(k[3].x, k[3].y)
 			var up := Vector3.UP.lerp(nrm, 0.95 if kind in ["branch", "log", "deadwood"] else 0.6 if kind in LEAFY or kind in SMALL else 0.35).normalized()
 			var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)
-			var mesh: Mesh = meshes[kind][mi]
-			var a := mesh.get_aabb()
+			var a: AABB = _sizes[kind][mi]
 			# sit the model on the ground: its lowest point, sunk a little
 			var sink := 0.18 * s * a.size.y if kind in ["boulder", "stone"] else 0.02
 			if kind == "boulder":   # its downhill side goes into the slope too
@@ -290,66 +359,86 @@ func _build(c: Vector2i) -> void:
 			(per_mesh[mi] as Array).append(Transform3D(sized, origin - centre))
 			placed += 1
 			spots.append(Vector3(px, h, pz))
+			if kind in ["boulder", "stone"]:
+				rocks.append(Vector3(px, h, pz))
 			if kind in ["deadwood", "boulder", "stone", "log"]:
 				heavy.append(Vector3(px, h, pz))
 			if near and kind == "boulder" and a.size.y * s > 0.9:
-				if body == null:
-					body = StaticBody3D.new()
-					body.collision_layer = 1
-					node.add_child(body)
-				var cs := CollisionShape3D.new()
-				var cyl := CylinderShape3D.new()
-				cyl.radius = maxf(a.size.x, a.size.z) * s * 0.42
-				cyl.height = a.size.y * s * stand
-				cs.shape = cyl
-				cs.position = Vector3(px, h + cyl.height * 0.35, pz) - centre
-				body.add_child(cs)
+				var tall := a.size.y * s * stand
+				solids.append(["rock", Vector3(maxf(a.size.x, a.size.z) * s * 0.42, tall, 0.0), Transform3D(Basis.IDENTITY, Vector3(px, h + tall * 0.35, pz) - centre)])
 			elif near and kind in ["deadwood", "log"]:
 				# dead wood stops feet and rounds too
-				if body == null:
-					body = StaticBody3D.new()
-					body.collision_layer = 1
-					node.add_child(body)
-				var wood := CollisionShape3D.new()
-				var box := BoxShape3D.new()
-				box.size = Vector3(a.size.x, a.size.y * 0.8, a.size.z * 0.8) * s
-				wood.shape = box
-				wood.transform = Transform3D(basis, origin - centre + basis * a.get_center() * s)
-				body.add_child(wood)
+				solids.append(["wood", Vector3(a.size.x, a.size.y * 0.8, a.size.z * 0.8) * s, Transform3D(basis, origin - centre + basis * a.get_center() * s)])
+		if per_mesh.is_empty():
+			continue
+		per[kind] = per_mesh
 		for mi: int in per_mesh:
-			var list: Array = per_mesh[mi]
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = meshes[kind][mi]
-			mm.instance_count = list.size()
-			for i in list.size():
-				mm.set_instance_transform(i, list[i])
-			var mmi := MultiMeshInstance3D.new()
-			mmi.multimesh = mm
-			# a MultiMesh's range is measured from its cell's centre, which
-			# can be half a diagonal (45 m) from the nearest instance
-			var reach := float(k[4]) * (float(Settings.phone_value(0.48, 0.6)) if lean and kind in ["shrub", "herb"] else 1.0)
-			mmi.visibility_range_end = reach + CELL * 0.71
-			mmi.visibility_range_end_margin = 12.0
-			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["boulder", "deadwood", "log"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			node.add_child(mmi)
-			var light := RojanLite.of(mm.mesh)
-			if light:
-				swapped.append(mmi)
-				for x: Transform3D in list:
-					far.append([light, x])
+			if not (_light[kind][mi] as Array).is_empty():
+				for x: Transform3D in per_mesh[mi]:
+					gather.add(_light[kind][mi], x)
+	var stones: Array[Transform3D] = []
 	if near:
-		var pebbles := RandomNumberGenerator.new()   # its own, so nothing else moves
+		var pebbles := RandomNumberGenerator.new()
 		pebbles.seed = hash(Vector3i(c.x, c.y, terrain.seed + 77))
-		var lain := RojanStones.lay(terrain, Vector2(x0, z0), CELL, centre, density * float(Settings.phone_value(0.4, 1.0)), _kept_clear, pebbles)
-		if not lain.is_empty():
-			node.add_child(RojanStones.batch(lain))
-	if not far.is_empty():
-		var merged := RojanLite.merge(far)
+		stones = RojanStones.lay(terrain, Vector2(x0, z0), CELL, centre, density * float(Settings.phone_value(0.4, 1.0)), _kept_clear, pebbles)
+	return {"per": per, "solids": solids, "stones": stones, "far": gather, "spots": spots, "rocks": rocks}
+
+
+## Puts a cell in the scene in place of the one that stands there. The node
+## sits at the cell's centre, its instances relative to it, so visibility
+## ranges and mesh LODs are measured from the cell.
+func _apply(c: Vector2i, tier: Tier, data: Dictionary) -> void:
+	if cells.has(c):
+		(cells[c] as Node3D).name = "Old"
+		(cells[c] as Node3D).queue_free()
+	var node := Node3D.new()
+	node.name = "Cell_%d_%d" % [c.x, c.y]
+	node.position = _centre(c)
+	node.set_meta("near", tier == Tier.NEAR)
+	node.set_meta("tier", tier)
+	node.set_meta("spots", data.spots)
+	node.set_meta("rocks", data.rocks)
+	var swapped := []                    # the nodes the merged copy stands in for
+	for kind: String in data.per:
+		for mi: int in data.per[kind]:
+			var mmi := _batch(kind, mi, data.per[kind][mi])
+			node.add_child(mmi)
+			if not (_light[kind][mi] as Array).is_empty():
+				swapped.append(mmi)
+	if not (data.solids as Array).is_empty():
+		node.add_child(RojanStones.body(data.solids))
+	if not (data.stones as Array).is_empty():
+		node.add_child(RojanStones.batch(data.stones))
+	add_child(node)
+	cells[c] = node
+	if not swapped.is_empty():
+		var merged := MeshInstance3D.new()
+		merged.name = "Far"
+		merged.mesh = (data.far as MeshGather).plain()
+		(merged.mesh as ArrayMesh).surface_set_material(0, RojanLite.material())
+		merged.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(merged)
 		RojanLite.swap(swapped, merged, RojanLite.switch_distance(), float(Settings.phone_value(ROCKS_PHONE, KINDS.boulder[4])) + CELL * 0.71, CELL * 0.71)
-	node.set_meta("spots", spots)
+
+
+func _batch(kind: String, mi: int, list: Array) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = meshes[kind][mi]
+	mm.instance_count = list.size()
+	for i in list.size():
+		mm.set_instance_transform(i, list[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "%s_%d" % [kind, mi]
+	mmi.multimesh = mm
+	# a MultiMesh's range is measured from its cell's centre, which
+	# can be half a diagonal (45 m) from the nearest instance
+	var reach := float(KINDS[kind][4]) * (float(Settings.phone_value(0.48, 0.6)) if lean and kind in ["shrub", "herb"] else 1.0)
+	mmi.visibility_range_end = reach + CELL * 0.71
+	mmi.visibility_range_end_margin = 12.0
+	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["boulder", "deadwood", "log"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mmi
 
 
 ## Where each kind grows or lies.
@@ -384,6 +473,19 @@ static func _cut_out(m: Mesh) -> bool:
 
 
 ## Instances drawn in total (tests and the profiler).
+## Every boulder's foot within `r` of p.
+func rocks_near(p: Vector2, r: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for c: Vector2i in cells:
+		var m := _centre(c)
+		if Vector2(m.x, m.z).distance_to(p) > CELL * 0.71 + r:
+			continue
+		for s: Vector3 in (cells[c] as Node3D).get_meta("rocks", PackedVector3Array()):
+			if Vector2(s.x, s.z).distance_to(p) <= r:
+				out.append(s)
+	return out
+
+
 func instance_count() -> int:
 	var n := 0
 	for c: Vector2i in cells:
