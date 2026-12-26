@@ -283,10 +283,11 @@ static func mound_mesh(cards: int, rows: int) -> ArrayMesh:
 		var inner := c % 2 == 1
 		var ang := TAU * c / cards + (0.35 if inner else 0.0)
 		var out := Vector3(cos(ang), 0.0, sin(ang))
-		var side := Vector3(-sin(ang), 0.0, cos(ang)) * (0.27 if inner else 0.31)
-		var foot := out * (0.03 if inner else 0.12)
-		var reach := 0.17 if inner else 0.36
-		var tall := 0.50 if inner else 0.34
+		# the picture is a fan from one root: every card starts in the middle
+		var side := Vector3(-sin(ang), 0.0, cos(ang)) * (0.30 if inner else 0.36)
+		var foot := out * 0.02
+		var reach := 0.24 if inner else 0.50
+		var tall := 0.40 if inner else 0.27
 		for k in rows:
 			var q: Array = []
 			for f: float in [float(k) / rows, float(k + 1) / rows]:

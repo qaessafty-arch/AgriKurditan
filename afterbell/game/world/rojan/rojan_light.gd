@@ -39,8 +39,8 @@ static func at(hour: float, weather: String) -> Dictionary:
 		# the photographed sun stands high all day: at dusk a full orange on
 		# every surface reads as another planet, so it is held back
 		"sun_color": MOON if night else (sun.color as Color).lerp(Color(1.0, 0.86, 0.72), maxf(maxf(0.8 * (1.0 - day), 0.7 * low), 0.55)),
-		"sun_energy": (0.78 if night else float(sun.energy) * lerpf(1.12, 1.35, day)) * WorldSky.sun_scale(weather),
-		"ambient": lerpf(lerpf(1.0, 0.72, dark), 2.0, day) * (1.25 if rainy else 1.0),
+		"sun_energy": (0.78 if night else float(sun.energy) * lerpf(1.12, 1.28, day)) * WorldSky.sun_scale(weather),
+		"ambient": lerpf(lerpf(1.15, 0.72, dark), 2.6, day) * (1.25 if rainy else 1.0),
 		"ambient_color": DUSK_AMBIENT.lerp(NIGHT_AMBIENT, dark),
 		# by day a part of it stays a plain sky blue: the photo's own light left
 		# the shade under the trees nearly black

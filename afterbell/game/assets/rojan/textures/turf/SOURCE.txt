@@ -1,0 +1,3 @@
+turf.png: short grass seen from above, light and dark only. Drawn by this
+project's own script (tools/assets/draw_turf.py) from numbers; no picture or
+other asset was read. The project's own work.

@@ -4,3 +4,5 @@ of the Stylized Nature MegaKit (standard, free version) by Quaternius.
 https://quaternius.com
 Licence: CC0 1.0 (assets/nature/LICENSE_Quaternius_NatureMegaKit.txt)
 Changes made: plants set together as tufts, shaded, recoloured.
+The two turf tufts (tiles 0 and 1) are not the kit's: they are drawn by
+tools/assets/draw_fans.py from numbers, the project's own work.

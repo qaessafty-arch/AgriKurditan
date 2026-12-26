@@ -483,6 +483,7 @@ func _process(delta: float) -> void:
 static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://world/rojan/rojan_terrain.gdshader")
+	m.set_shader_parameter("turf_map", load("res://assets/rojan/textures/turf/turf.png"))
 	for layer: String in LAYERS:
 		var asset: String = LAYERS[layer]
 		m.set_shader_parameter(layer + "_alb", load(TEX % [asset, asset, "diff"]))
