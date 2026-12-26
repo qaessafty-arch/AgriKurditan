@@ -28,7 +28,8 @@ func _ready() -> void:
 	Settings.set_value("graphics/quality", str(args.get("quality", "medium")), false)
 	var out := str(args.get("out", "/tmp"))
 	var only: PackedStringArray = str(args.get("only", ",".join(VIEWS))).split(",")
-	Campaign.world.day = 40
+	# the benchmark is seen as a new player sees it: on the first day of spring
+	Campaign.world.day = int(args.get("day", "1" if only[0].begins_with("bench") else "40"))
 	Campaign.world.hour = 11.0
 	var rj: Rojan = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
 	add_child(rj)

@@ -500,5 +500,8 @@
 "They tell me you stand by your people. I need that. I tend to go first and think on the way down.": ["پێم دەڵێن پشتی خەڵکی خۆت دەگریت. پێویستم بەوەیە. من زۆرجار یەکەم دەچم و لە ڕێگای کەوتندا بیر دەکەمەوە."],
 "Point me at something high.": ["شتێکی بەرزم پیشان بدە."],
 "Welcome": ["بەخێربێیت", "Bi xêr hatî", "أهلًا بك"],
-"Share the %s with the hamlet": ["{0} لەگەڵ خەڵکی گوند بەش بکە"]
+"Share the %s with the hamlet": ["{0} لەگەڵ خەڵکی گوند بەش بکە"],
+"Hunt: %s; %d handed in at the lodge.": ["ڕاو: {0}؛ {1} دراوەتە خانووی ڕاوچییان.", "Nêçîr: {0}; {1} radestî xaniyê nêçîrvanan bûne.", "الصيد: {0}؛ سُلّم {1} في النُّزل."],
+"carrying nothing": ["هیچت پێ نییە", "tiştek bi te re tune ye", "لا تحمل شيئًا"],
+"carrying %s": ["پێتە: {0}", "bi te re: {0}", "تحمل: {0}"]
 }

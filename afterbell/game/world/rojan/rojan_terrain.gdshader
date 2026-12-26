@@ -53,6 +53,8 @@ uniform float snow_line = 820.0;
 uniform float high_line = 330.0;
 // the season (S2): 0 green .. 1 dry gold grass; the snow line above moves too
 uniform float dryness = 0.0;
+// the least of that gold in any season, colour only
+uniform float gold_least = 0.42;
 // the cold season: grass gone dull brown-grey
 uniform float dormant = 0.0;
 
@@ -146,7 +148,8 @@ void fragment() {
 	vec3 olive = mix(vec3(0.066, 0.098, 0.036), vec3(0.041, 0.063, 0.025), moss_at * (1.0 - far * 0.6));
 	alb = mix(alb, olive * (0.45 + gl * 5.0), 0.72);
 	vec3 straw = vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86);
-	alb = mix(alb, straw, dryness * (0.45 + n2 * 0.4) * (1.0 - w_high * 0.7));
+	// (some of it even in spring: the turf is olive all year, F66)
+	alb = mix(alb, straw, max(dryness, gold_least) * (0.45 + n2 * 0.4) * (1.0 - w_high * 0.7));
 	// winter: the grass goes dull brown-grey
 	float lum = dot(alb, vec3(0.3, 0.59, 0.11));
 	alb = mix(alb, vec3(lum) * vec3(0.95, 0.85, 0.72), dormant * 0.75);

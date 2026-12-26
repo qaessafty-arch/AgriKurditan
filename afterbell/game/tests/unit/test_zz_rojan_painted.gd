@@ -42,3 +42,15 @@ func test_the_haze_lets_the_mountains_show() -> void:
 			assert_true(float(l.haze_most) <= 0.87, "%s at %.1f h" % [w, h])
 			assert_true(float(l.haze_end) >= 500.0, "%s at %.1f h" % [w, h])
 	assert_true(float(RojanLight.at(12.0, "rain").haze_end) < float(RojanLight.at(12.0, "clear").haze_end), "rain closes in")
+
+
+## The game begins in spring: its land must be the reference's olive too, not
+## the plain green it was while only the dry summer was looked at (F70).
+func test_spring_turf_keeps_some_gold_and_less_than_summer() -> void:
+	var land := (load("res://world/rojan/rojan_terrain.gdshader") as Shader).code
+	var least := RegEx.create_from_string("uniform float gold_least = ([0-9.]+);").search(land)
+	assert_true(least != null and land.contains("max(dryness, gold_least)"), "the ground has a least gold")
+	if least:
+		var gold := float(least.get_string(1))
+		assert_true(gold > 0.2, "enough of it to be olive (%.2f)" % gold)
+		assert_true(gold < float(Season.LAND.summer.dryness) - 0.2, "summer is still seen to be drier")

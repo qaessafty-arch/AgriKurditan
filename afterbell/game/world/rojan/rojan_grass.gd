@@ -88,6 +88,8 @@ render_mode cull_disabled, diffuse_lambert, specular_disabled;
 uniform sampler2D growth : source_color, filter_linear_mipmap, repeat_disable;
 uniform float radius = 45.0;
 uniform float season_dry = 0.0;
+// the turf is olive all year: the least of the gold in any season (crops keep their green)
+const float GOLD_LEAST = 0.3;
 uniform float height_scale = 1.0;
 uniform float bloom = 0.0;
 uniform float dormant = 0.0;
@@ -179,11 +181,11 @@ void fragment() {
 	float l = clamp(lum / (tile > 3.5 && mound < 0.5 ? 0.045 : 0.1), 0.2, 2.2);
 	l = mix(1.0, l, 0.75);
 	vec3 fresh = mix(vec3(0.098, 0.112, 0.034), c / max(lum, 0.01) * 0.1, 0.25);
-	vec3 g = mix(fresh, vec3(0.165, 0.132, 0.06), clamp(dry * 0.45 * tint + season_dry * (0.7 + tint * 0.35), 0.0, 1.0));
+	vec3 g = mix(fresh, vec3(0.165, 0.132, 0.06), clamp(dry * 0.45 * tint + max(season_dry, GOLD_LEAST) * (0.7 + tint * 0.35), 0.0, 1.0));
 	g = mix(g, vec3(0.105, 0.088, 0.066), dormant * 0.8) * l * (0.50 + tint * 0.22) * mix(0.72, 1.08, UV2.y);
 	if (mound > 0.5 && tile < 4.5) {
 		// a cushion: near black at its foot, soft pale moss at the crown
-		vec3 crown = mix(vec3(0.098, 0.122, 0.052), vec3(0.165, 0.138, 0.068), clamp(dry * 0.4 * tint + season_dry * (0.7 + tint * 0.35), 0.0, 1.0));
+		vec3 crown = mix(vec3(0.098, 0.122, 0.052), vec3(0.165, 0.138, 0.068), clamp(dry * 0.4 * tint + max(season_dry, GOLD_LEAST) * (0.7 + tint * 0.35), 0.0, 1.0));
 		crown = mix(crown, vec3(0.150, 0.126, 0.094), dormant * 0.8) * (0.8 + tint * 0.4);
 		g = mix(vec3(0.032, 0.041, 0.018), crown, smoothstep(0.05, 1.0, UV2.y)) * mix(1.0, l, 0.2) * (tile > 3.5 ? 0.6 : 1.0);
 	}
@@ -200,7 +202,7 @@ void fragment() {
 		g = leaf * (0.75 + tint * 0.5) * (mound > 0.5 ? 0.6 : 1.0);
 	}
 	// far tufts take the ground's own colour, so the grass has no rim
-	vec3 ground = mix(far_green, vec3(dot(far_green, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86), clamp(dry * 0.4 + season_dry * 0.65, 0.0, 1.0));
+	vec3 ground = mix(far_green, vec3(dot(far_green, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86), clamp(dry * 0.4 + max(season_dry, 0.42) * 0.65, 0.0, 1.0));
 	ground = mix(ground, vec3(dot(far_green, vec3(0.3, 0.59, 0.11))) * vec3(0.95, 0.85, 0.72), dormant * 0.75);
 	g = mix(g, ground * mix(1.0, l, 0.35), smoothstep(0.15, 0.85, away) * (tile > 7.5 ? 0.25 : 0.8));
 	ALBEDO = mix(g, c * 0.72, petal);

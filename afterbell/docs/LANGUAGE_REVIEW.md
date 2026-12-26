@@ -523,3 +523,6 @@ player chooses a language.
 | 500 | Point me at something high. | شتێکی بەرزم پیشان بدە. | - | - | |
 | 501 | Welcome | بەخێربێیت | Bi xêr hatî | أهلًا بك | |
 | 502 | Share the %s with the hamlet | {0} لەگەڵ خەڵکی گوند بەش بکە | - | - | |
+| 503 | Hunt: %s; %d handed in at the lodge. | ڕاو: {0}؛ {1} دراوەتە خانووی ڕاوچییان. | Nêçîr: {0}; {1} radestî xaniyê nêçîrvanan bûne. | الصيد: {0}؛ سُلّم {1} في النُّزل. | |
+| 504 | carrying nothing | هیچت پێ نییە | tiştek bi te re tune ye | لا تحمل شيئًا | |
+| 505 | carrying %s | پێتە: {0} | bi te re: {0} | تحمل: {0} | |

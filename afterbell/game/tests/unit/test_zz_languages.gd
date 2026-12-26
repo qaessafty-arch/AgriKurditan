@@ -158,3 +158,11 @@ func test_the_game_closes_cleanly_in_every_language() -> void:
 		if OS.get_name() != "Linux":
 			return
 		assert_eq(OS.execute("sh", ["-c", line], out, true), 0, code)
+
+
+func test_the_hunt_is_told_in_every_language() -> void:
+	for code: String in ["ckb", "kmr", "ar"]:
+		Lang.use(code)
+		for line: String in ["Hunt: carrying nothing; 0 handed in at the lodge.", "Hunt: carrying 2 hares; 3 handed in at the lodge."]:
+			var said := tr(line)
+			assert_true(said != line and not said.contains("Hunt") and not said.contains("carrying"), "%s: %s" % [code, said])
