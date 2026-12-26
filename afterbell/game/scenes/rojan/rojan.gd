@@ -273,6 +273,8 @@ func _ready() -> void:
 	player.firearm.granted = true
 	player.firearm.gun_first = true
 	rig.shoulder = 0.55
+	rig.walk_near = 0.72
+	rig.walk_lift = 0.12
 	rig.may_be_first = true
 	hud.show_view_button()
 	minimap.get_parent().add_child(HoldChip.new().setup(hud, player.firearm))
@@ -619,6 +621,7 @@ func _make_sky() -> void:
 	_sun.directional_shadow_mode = Settings.phone_value(DirectionalLight3D.SHADOW_ORTHOGONAL, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS)
 	_sun.directional_shadow_max_distance = Settings.phone_value(40.0, Settings.quality_value(60.0, 100.0, 150.0, 220.0))
 	_sun.shadow_bias = 0.04
+	_sun.shadow_blur = 0.35      # few samples: a wide blur is a dotted pattern on cloth and walls
 	# A phone's sharp little screen would pick people's finest detail from far
 	# off. The same share of the picture on every phone, however many pixels.
 	var wide := float(maxi(get_window().size.x, get_window().size.y))

@@ -138,7 +138,16 @@ static func _hang(sk: Skeleton3D, part: String, a: Array, skin: Skin, mat: Mater
 ## Dust from the road at the hem, and dye that has faded unevenly.
 static func _worn(p: Vector3, col: Color) -> Color:
 	var c := col * (0.95 + 0.07 * sin(p.x * 17.0 + p.y * 11.0) * sin(p.z * 19.0 - p.y * 9.0))
-	return c.lerp(Color("8b7a60"), 0.38 * (1.0 - smoothstep(0.02, 0.42, p.y)))
+	# bleached by the sun on the shoulders, darker with sweat down the back
+	var up := smoothstep(1.36, 1.5, p.y)
+	c = c.lerp(Color(c.r * 1.16 + 0.03, c.g * 1.15 + 0.028, c.b * 1.12 + 0.02), up)
+	var back := (1.0 - smoothstep(0.05, 0.13, absf(p.x))) * smoothstep(-0.02, -0.1, p.z) * smoothstep(1.06, 1.2, p.y) * (1.0 - smoothstep(1.3, 1.42, p.y))
+	c = c.darkened(0.2 * back)
+	# the knees and the seat have knelt and sat on the ground
+	var knee := exp(-pow((p.y - 0.5) / 0.07, 2.0)) * smoothstep(-0.02, 0.05, p.z)
+	var seat := exp(-pow((p.y - 0.86) / 0.07, 2.0)) * smoothstep(-0.03, -0.11, p.z)
+	c = c.lerp(Color("8b7a60"), 0.3 * maxf(knee, seat))
+	return c.lerp(Color("8b7a60"), 0.45 * (1.0 - smoothstep(0.02, 0.42, p.y)))
 
 
 ## A part as it is cut for a woman, where that differs ("W_" in the file).

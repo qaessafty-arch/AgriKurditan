@@ -9,7 +9,7 @@ const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk"
 	"title_a", "title_b", "title_c",
 	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer", "pickup", "pickup_back",
 	"yard_stack", "yard_trough", "yard_sacks", "yard_tools", "doorstep", "well",
-	"bench_meadow", "bench_wood", "bench_dusk", "bench_far"]
+	"bench_meadow", "bench_wood", "bench_dusk", "bench_far", "bench_back"]
 ## The graphics benchmark (docs/graphics/): the player through the game's own
 ## camera. [where they stand, which way they look in degrees, camera pitch, hour]
 const BENCH := {
@@ -17,6 +17,7 @@ const BENCH := {
 	"bench_wood": ["-1540,440", 45.0, -0.12, "11"],
 	"bench_dusk": ["-1100,-300", 5.0, -0.12, "17.2"],
 	"bench_far": ["-1180,-250", -20.0, -0.32, "11"],
+	"bench_back": ["-1100,-300", 60.0, -8.0, "11"],
 }
 
 
@@ -46,6 +47,8 @@ func _ready() -> void:
 		print("TOUR %s draws=%d prims=%d" % [v,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+		if BENCH.has(v):
+			print("TOUR rig distance %.2f height %.2f arm %.2f afoot %s combat %.2f" % [rj.rig._distance, rj.rig._height, rj.rig.arm.get_hit_length(), rj.rig.afoot(), rj.rig.combat])
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, v])
 	print("TOUR done")
 	get_tree().quit()
@@ -105,6 +108,10 @@ func _view(rj: Rojan, v: String) -> void:
 		var b: Array = BENCH[v]
 		await rj.shot_setup({"weather": "clear", "hour": b[3], "at": b[0], "yaw": str(b[1]), "pitch": str(b[2])})
 		rj.hud.visible = false
+		rj.rig.walk_near = 0.72
+		if v == "bench_back":      # the clothes, close
+			rj.rig.walk_near = 0.36
+			rj.rig._distance = 1.5
 		return
 	await rj.shot_setup(a)
 	if v.begins_with("title"):
