@@ -112,25 +112,30 @@ func _room(camp: RojanCamp, r: float, from: float) -> Vector2:
 
 ## A rug under the cloth, cushions along three sides, tea in the middle.
 func _furnish(at: Vector2, face: float) -> void:
-	var b := RojanBuilder.new()
-	var cols: Array = RojanRegions.of("west_terrace").rug     # the nearest village's
-	b.plane(RojanSurfaces.rug("diwan", cols), Vector3(0, 0.05, 0), Vector2(DIWAN.x - 1.4, DIWAN.y - 1.4))
-	var x := DIWAN.x * 0.5 - 0.95
-	var z := DIWAN.y * 0.5 - 0.95
-	var red := (cols[0] as Color).lightened(0.05)
-	for i in 4:
-		b.soft(Vector3(-x + 0.6 + i * 1.5, 0.15, -z), Vector3(1.4, 0.2, 0.62), red if i % 2 == 0 else (cols[3] as Color))
-	for i in 2:
-		for side: float in [-1.0, 1.0]:
-			b.soft(Vector3(side * x, 0.15, -z + 1.4 + i * 1.5), Vector3(0.62, 0.2, 1.4), red if i % 2 == 1 else (cols[3] as Color))
-	b.pot(Vector3(0.25, 0.05, 0.1), 0.2, 0.26, Color(0.55, 0.42, 0.24))
 	var mi := MeshInstance3D.new()
 	mi.name = "Diwan"
-	mi.mesh = b.mesh(true)
+	mi.mesh = furnishing(DIWAN, "west_terrace")     # the nearest village's
 	mi.position = rojan.terrain.ground(at)
 	mi.rotation.y = face
 	mi.visibility_range_end = 220.0
 	rojan.settlements.add_child(mi)
+
+
+## A guest place's rug, cushions and pot under a cloth of `size`, in `region`'s colours.
+static func furnishing(size: Vector2, region: String) -> ArrayMesh:
+	var b := RojanBuilder.new()
+	var cols: Array = RojanRegions.of(region).rug
+	b.plane(RojanSurfaces.rug("diwan" if region == "west_terrace" else "diwan_" + region, cols), Vector3(0, 0.05, 0), size - Vector2.ONE * 1.4)
+	var x := size.x * 0.5 - 0.95
+	var z := size.y * 0.5 - 0.95
+	var red := (cols[0] as Color).lightened(0.05)
+	for i in int((size.x - 1.6) / 1.5):
+		b.soft(Vector3(-x + 0.6 + i * 1.5, 0.15, -z), Vector3(1.4, 0.2, 0.62), red if i % 2 == 0 else (cols[3] as Color))
+	for i in int((size.y - 3.0) / 1.5):
+		for side: float in [-1.0, 1.0]:
+			b.soft(Vector3(side * x, 0.15, -z + 1.4 + i * 1.5), Vector3(0.62, 0.2, 1.4), red if i % 2 == 1 else (cols[3] as Color))
+	b.pot(Vector3(0.25, 0.05, 0.1), 0.2, 0.26, Color(0.55, 0.42, 0.24))
+	return b.mesh(true)
 
 
 func _use(prompt: String, at: Vector2, r: float) -> Interactable:

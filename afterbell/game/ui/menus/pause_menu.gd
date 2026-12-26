@@ -63,6 +63,8 @@ func _ready() -> void:
 		_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
 	if rojan:
 		_add_button("Clan", func() -> void: _open_page(ClansPanel.new()), UIButton.Variant.SECONDARY, "guard")
+	if rojan and rojan.land and rojan.land.claimed and rojan.land.here():
+		_add_button("Your land", _open_land, UIButton.Variant.SECONDARY, "map")
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
 	if cheats_allowed():
 		_add_button("Cheats", _open_cheats, UIButton.Variant.SECONDARY, "spark")
@@ -179,6 +181,12 @@ func _open_cheats() -> void:
 	cheats = CheatsPanel.new()
 	cheats.player = _player()
 	_open_page(cheats)
+
+
+func _open_land() -> void:
+	var land := rojan.land
+	resume_requested.emit()
+	HomesteadPanel.open(land)
 
 
 func _open_settings() -> void:

@@ -135,6 +135,13 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	RojanCamp.post(self, "high_pass", 2, RojanForces.FRONT)
 	RojanCamp.post(self, "valley_checkpoint", 2, RojanTerrain.PLACES.militia_outpost.at)
 	RojanDaily.market(self)
+	# the race's course is kept open, in co-op too: everyone has the same land
+	var gates := RaceRules.course(terrain)
+	for i in gates.size():
+		var a: Vector2 = gates[i].at
+		var b: Vector2 = gates[(i + 1) % gates.size()].at
+		for k in ceili(a.distance_to(b) / 6.0):
+			clear.append([a.lerp(b, k * 6.0 / a.distance_to(b)), 6.5])
 	_part_done()
 	await LoadPacer.breathe()
 	add_child(RojanEdges.build(terrain, buildings))

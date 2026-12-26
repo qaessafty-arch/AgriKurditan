@@ -19,7 +19,11 @@ const SIDE_COLOURS := {
 }
 
 ## Places that are the player's own now, and what they are called (RojanBase).
+## The race's next gate (RaceCard); INF for none. It goes before the mission's mark.
+var race := Vector2.INF
 static var ours := {}
+## The player's own ground, or what could be (Homestead); INF for none.
+static var land_at := Vector2.INF
 
 var terrain: RojanTerrain
 var land: ImageTexture
@@ -140,6 +144,9 @@ func _draw() -> void:
 			# off the map: a small mark on the rim, pointing at it
 			var dir := dv.normalized()
 			marks.disc(c + dir * (r - 5.0), 3.0, col)
+	if land_at != Vector2.INF:
+		var way := to_map(land_at) - c
+		marks.ring(c + way.limit_length(r - 5.0), 8.0 if way.length() < r - 9.0 else 3.0, 2.0, SIDE_COLOURS.peshmerga.lightened(0.2))
 	for p in told:
 		if to_map(p).distance_to(c) < r - 8.0:
 			marks.disc(to_map(p), 5.0, UITheme.INK).disc(to_map(p), 3.5, UITheme.RED)
@@ -159,9 +166,10 @@ func _draw() -> void:
 ## The mission's mark: a cream diamond at the place, or on the rim pointing
 ## the way there.
 func _draw_marker(c: Vector2, r: float) -> void:
-	if marker == Vector2.INF:
+	var goal := race if race != Vector2.INF else marker
+	if goal == Vector2.INF:
 		return
-	var dv := to_map(marker) - c
+	var dv := to_map(goal) - c
 	var at := c + dv if dv.length() <= r - 9.0 else c + dv.normalized() * (r - 9.0)
 	for d: Array in [[9.0, UITheme.SURFACE], [6.0, UITheme.ACCENT]]:
 		var k: float = d[0]

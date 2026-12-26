@@ -123,6 +123,10 @@ func _follow() -> void:
 	for r: Array in [["Car", rojan.car], ["Horse", rojan.rides.horse], ["Eagle", rojan.rides.eagle]]:
 		if is_instance_valid(r[1]) and r[1] != mover:
 			map.rides.append([r[0], flat.call(r[1])])
+	if rojan.land:
+		map.rides.append(["Your land" if rojan.land.claimed else "Free land", HomesteadRules.AT])
+	if rojan.race:
+		map.rides.append(["Horse race", rojan.race.gates[0].at])
 	map.queue_redraw()
 
 
