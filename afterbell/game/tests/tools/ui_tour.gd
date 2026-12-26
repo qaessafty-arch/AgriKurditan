@@ -262,12 +262,15 @@ func _map() -> void:
 	await _wait(8)
 	await _shot("map", rj.pause_menu)
 	var big: RojanMap = rj.pause_menu.map.map
-	while RojanMap._fine == null:
+	while RojanMapRelief.fine == null:
 		await _wait(5)
 	big.look_at_point(big.me, 3.0)
 	big.tap(big.size * Vector2(0.7, 0.4))
 	await _wait(4)
 	await _shot("map_near", rj.pause_menu)
+	(rj.pause_menu.map.find_children("*", "RojanMapKey", true, false)[0] as Control).visible = true
+	big.queue_redraw()
+	await _shot("map_legend", rj.pause_menu)
 	rj.pause_menu.map.closed.emit()
 	await _shot("pause", rj.pause_menu)
 	rj.pause_menu.open_gear()

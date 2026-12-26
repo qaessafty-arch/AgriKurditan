@@ -46,6 +46,7 @@ const ROWS := [
 	["audio/sfx", "Effects", "slider"],
 	["Accessibility"],
 	["ui/text_scale", "Text size", "slider"],
+	["ui/compass", "Compass (Rojan)", "toggle"],
 	["ui/high_contrast", "High-contrast panels", "toggle"],
 	["ui/reduced_motion", "Reduced motion", "toggle"],
 ]

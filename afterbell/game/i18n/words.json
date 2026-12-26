@@ -598,5 +598,21 @@
 "Second home in %s": ["دووەم گەیشتیتەوە لە {0}", "Duyem gihîşt di {0} de", "وصلت ثانياً في {0}"],
 "Third home in %s": ["سێیەم گەیشتیتەوە لە {0}", "Sêyem gihîşt di {0} de", "وصلت ثالثاً في {0}"],
 "Last home in %s": ["دواهەمین گەیشتیتەوە لە {0}", "Dawî gihîşt di {0} de", "وصلت أخيراً في {0}"],
-"Your best time": ["باشترین کاتت", "Dema te ya herî baş", "أفضل وقت لك"]
+"Your best time": ["باشترین کاتت", "Dema te ya herî baş", "أفضل وقت لك"],
+"Height lines": ["هێڵەکانی بەرزی", "Xetên bilindahiyê", "خطوط الارتفاع"],
+"Grid": ["تۆڕ", "Tor", "الشبكة"],
+"Place names": ["ناوی شوێنەکان", "Navên cihan", "أسماء الأماكن"],
+"Rides and land": ["سواری و زەوی", "Siwarî û erd", "الركوب والأرض"],
+"Your mark": ["نیشانەی تۆ", "Nîşana te", "علامتك"],
+"Friend": ["هاوڕێ", "Heval", "صديق"],
+"Ride or land": ["سواری یان زەوی", "Siwarî an erd", "ركوب أو أرض"],
+"Reported post": ["بنکەی ڕاپۆرتکراو", "Nuqteya ragihandî", "موقع مُبلَّغ عنه"],
+"Contested": ["ناکۆکی لەسەر", "Nakokî li ser", "متنازع عليه"],
+"Compass (Rojan)": ["قیبلەنما (ڕۆژان)", "Pûsula (Rojan)", "البوصلة (روجان)"],
+"Your mark: %s away, square %s": ["نیشانەکەت: {0} دوورە، چوارگۆشەی {1}", "Nîşana te: {0} dûr e, çargoşeya {1}", "علامتك: على بعد {0}، المربع {1}"],
+"Legend": ["نیشانەکان", "Nîşan", "دليل الرموز"],
+"Woodland": ["دارستان", "Daristan", "غابة"],
+"Mission": ["ئەرک", "Erk", "المهمة"],
+"Shepherds' camp": ["کەمپی شوانان", "Kampa şivanan", "مخيم الرعاة"],
+"Tall stones": ["بەردە بەرزەکان", "Kevirên bilind", "الأحجار العالية"]
 }

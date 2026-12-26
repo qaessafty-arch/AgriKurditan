@@ -109,7 +109,7 @@ func test_the_page_on_the_running_map() -> void:
 	assert_near(rj.minimap.own.distance_to(here + Vector2(100, 0)), 0.0, 1.0, "the mark is on the corner map too")
 	rj.pause_menu._unhandled_input(_key(KEY_M))
 	await frames(2)
-	assert_eq(RojanMap._task, -1, "no worker is left behind")
+	assert_eq(RojanMapRelief._task, -1, "no worker is left behind")
 	assert_true(rj.pause_menu == null and not get_tree().paused, "M closes it and the world goes on")
 	assert_true(rj.player.input_enabled, "with the controls back")
 	rj.minimap.update_player(rj.minimap.own + Vector2(5, 0), Vector2.UP)
@@ -197,3 +197,43 @@ func test_clans_work_while_paused() -> void:
 	ClanClient.key_path = ClanClient.KEY
 	rj.queue_free()
 	await frames(3)
+
+
+func test_height_lines_follow_the_land() -> void:
+	# a plain slope rising 1 m a metre to the east: straight lines, 25 m apart
+	var n := 16
+	var cell := RojanTerrain.SIZE / n
+	var hs := PackedFloat32Array()
+	for j in n:
+		for i in n:
+			hs.append(i * 10.0 + 1.0)
+	var weak := PackedVector2Array()
+	var strong := PackedVector2Array()
+	RojanMapRelief.contours(hs, n, weak, strong)
+	assert_true(weak.size() > 0 and strong.size() > 0, "weak and strong lines")
+	for p in strong:
+		assert_near((p.x + RojanTerrain.HALF) / cell - 0.5, 9.9, 0.01, "the 100 m line is where the land is 100 m high")
+
+
+func test_the_grid_names_a_place() -> void:
+	assert_eq(RojanMap.square_of(Vector2(-RojanTerrain.HALF + 1, -RojanTerrain.HALF + 1)), "A 1")
+	assert_eq(RojanMap.square_of(Vector2(RojanTerrain.HALF, RojanTerrain.HALF)), "H 8", "the far corner too")
+	assert_eq(RojanMap.ruler_for(0.2, 180.0), 500.0, "the longest length that fits")
+	assert_eq(RojanMap.ruler_for(2.0, 180.0), 50.0)
+
+
+func test_the_compass_points_the_right_way() -> void:
+	assert_near(CompassStrip.bearing(Vector2.ZERO, Vector2(0, -10)), 0.0, 0.01, "north is -Z")
+	assert_near(CompassStrip.bearing(Vector2.ZERO, Vector2(10, 0)), 90.0, 0.01, "east is +X")
+	assert_near(CompassStrip.along(10.0, 350.0) * CompassStrip.VIEW * 0.5, 20.0, 0.01, "across north")
+	assert_true(CompassStrip.along(180.0, 0.0) > 1.0 or CompassStrip.along(180.0, 0.0) < -1.0, "behind is out of view")
+
+
+func test_the_compass_has_room_on_every_screen() -> void:
+	for sr: Rect2 in [Rect2(0, 0, 1280, 720), Rect2(60, 0, 1500, 720), Rect2(0, 0, 960, 720), Rect2(0, 0, 720, 1280), Rect2(0, 40, 720, 1500)]:
+		for scale: float in [0.8, 1.0, 1.4]:
+			var tall := sr.size.y > sr.size.x
+			var r := CompassStrip.room(tall, sr, scale)
+			assert_true(sr.encloses(r) and r.size.x > 100.0, "on the screen %s x%.1f: %s" % [sr, scale, r])
+			for card: Rect2 in HudPlaces.panels(tall, sr, scale, true).values():
+				assert_false(card.intersects(r), "clear of the cards %s x%.1f" % [sr, scale])

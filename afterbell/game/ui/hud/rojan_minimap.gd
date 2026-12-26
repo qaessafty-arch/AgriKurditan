@@ -72,8 +72,9 @@ func _input(event: InputEvent) -> void:
 
 ## A top-down picture of the land: grass low down, rock on the steep and
 ## the high, snow on the tops, shaded from the north-west. A worker making a
-## large one gives up, with null, once anything is put in `stop`.
-static func bake(t: RojanTerrain, grid := GRID, stop: Array = []) -> Image:
+## large one gives up, with null, once anything is put in `stop`. The heights
+## it read go into `heights`, for the lines (RojanMapRelief).
+static func bake(t: RojanTerrain, grid := GRID, stop: Array = [], heights: Array = []) -> Image:
 	var hs := PackedFloat32Array()
 	hs.resize(grid * grid)
 	var cell := RojanTerrain.SIZE / float(grid)
@@ -84,6 +85,7 @@ static func bake(t: RojanTerrain, grid := GRID, stop: Array = []) -> Image:
 			var x := -RojanTerrain.HALF + (i + 0.5) * cell
 			var z := -RojanTerrain.HALF + (j + 0.5) * cell
 			hs[j * grid + i] = t.height(x, z)
+	heights.append(hs)
 	var img := Image.create(grid, grid, false, Image.FORMAT_RGB8)
 	var light := Vector3(-0.6, 1.0, -0.6).normalized()
 	for j in grid:

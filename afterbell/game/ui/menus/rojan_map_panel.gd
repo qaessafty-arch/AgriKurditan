@@ -43,6 +43,9 @@ func _ready() -> void:
 	map.terrain = rojan.terrain
 	map.land = rojan.minimap.land
 	map.mark = rojan.minimap.own
+	map.relief.houses = RojanMapRelief.houses_of(rojan)
+	map.relief.spots = rojan.settlements.landmarks.spots
+	map.relief.fields = RojanMapRelief.fields_of(rojan)
 	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	map.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	map.size_flags_stretch_ratio = 1.5
@@ -66,11 +69,18 @@ func _ready() -> void:
 	tools.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	tools.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	map.add_child(tools)
-	for b: Array in [["+", func() -> void: map.zoom_by(1.6)], ["−", func() -> void: map.zoom_by(1.0 / 1.6)], ["Me", func() -> void: map.look_at_point(map.me, maxf(map.zoom, 3.0))]]:
+	var key := RojanMapKey.new()
+	key.visible = false
+	key.changed.connect(map.queue_redraw)
+	for b: Array in [["Legend", func() -> void:
+			key.visible = not key.visible
+			map.queue_redraw()], ["+", func() -> void: map.zoom_by(1.6)], ["−", func() -> void: map.zoom_by(1.0 / 1.6)], ["Me", func() -> void: map.look_at_point(map.me, maxf(map.zoom, 3.0))]]:
 		var button := UIButton.new(b[0])
-		button.custom_minimum_size = Vector2(64, 56)
+		button.custom_minimum_size = Vector2(96, 56)
 		button.pressed.connect(b[1])
 		tools.add_child(button)
+	map.add_child(key)
+	key.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 10)
 
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -135,7 +145,7 @@ func _say_mark() -> void:
 	if map.mark == Vector2.INF:
 		_note.text = "Tap to set your mark" if touch else "Click to set your mark"
 	else:
-		_note.text = "Your mark: %s away" % Rojan.distance_text(map.mark.distance_to(map.me))
+		_note.text = "Your mark: %s away, square %s" % [Rojan.distance_text(map.mark.distance_to(map.me)), RojanMap.square_of(map.mark)]
 
 
 ## How far a mission is: "done", "now", "open" (to be asked for) or "later".

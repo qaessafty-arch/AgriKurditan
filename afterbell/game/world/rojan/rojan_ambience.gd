@@ -90,6 +90,8 @@ func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = READ_EVERY
+		if listener:
+			RojanFire.listen(get_tree(), listener.global_position)
 		_read()
 	var k := clampf(delta / GLIDE, 0.0, 1.0)
 	for id: String in players:

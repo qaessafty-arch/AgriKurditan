@@ -121,7 +121,7 @@ func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_DISABLED
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
-	RojanPreload.start(FieldClothes.files() + FaceKit.files(PersonLook.read(Net.profile.person)) + GunModels.files() + RojanSettlements.PRELOAD + RojanDoorstep.paths() + RojanBystander.files() + RojanScatter.all_paths()
+	RojanPreload.start(FieldClothes.files() + FaceKit.files(PersonLook.read(Net.profile.person)) + GunModels.files() + RojanSettlements.PRELOAD + RojanDoorstep.paths() + RojanLandmarks.paths() + RojanBystander.files() + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + HerdBody.files() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
@@ -264,6 +264,7 @@ func _ready() -> void:
 	hud.minimap = minimap
 	hud.show_minimap("rojan")
 	minimap.asked.connect(open_map)
+	minimap.get_parent().add_child(CompassStrip.new().setup(self))
 	_update_objective()
 	player.respawned.connect(func() -> void: rig.snap())
 	player.stepped.connect(_on_stepped)
@@ -538,6 +539,7 @@ func _apply_time() -> void:
 		ambience.hour = h
 	var l := RojanLight.at(h, w)
 	RojanSurfaces.set_night(l.dark)
+	RojanFire.set_air(l.dark, l.haze, WorldSky.is_rainy(w))
 	RojanRooms.set_day(get_tree(), l.day)
 	_sun.light_color = l.sun_color
 	_sun.light_energy = l.sun_energy

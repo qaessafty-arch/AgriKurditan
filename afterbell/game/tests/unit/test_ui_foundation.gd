@@ -208,6 +208,28 @@ func test_camera_pulls_back_in_combat() -> void:
 	t.queue_free()
 
 
+func test_a_mode_may_stand_closer_on_foot_but_not_in_a_fight() -> void:
+	var rig := CameraRig.new()
+	add_child(rig)
+	var p := Player.new()
+	add_child(p)
+	p.set_physics_process(false)
+	rig.walk_near = 0.72
+	rig.set_target(p)
+	for i in 120:
+		rig._process(1.0 / 30.0)
+	assert_near(rig._distance, float(rig._frame["distance"]) * 0.72, 0.02, "closer while walking")
+	var foe := Node3D.new()
+	add_child(foe)
+	rig.lock_target = foe
+	for i in 120:
+		rig._process(1.0 / 30.0)
+	assert_true(rig._distance > float(rig._frame["distance"]) * 1.15, "a fight has the room it always had")
+	rig.queue_free()
+	foe.queue_free()
+	p.queue_free()
+
+
 ## Phase 1: a 120 fps cap for PC and fast phones; a language setting that
 ## only accepts languages the game ships, and falls back to English.
 func test_frame_cap_and_language_settings() -> void:
