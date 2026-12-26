@@ -61,7 +61,8 @@ func _ready() -> void:
 	cam.fov = 9.6
 	var turn: float = {"front": 0.12, "part": 0.36, "turned": 0.7, "side": PI / 2, "back": PI}.get(str(_args.get("view", "turned")), 0.7)
 	var d := float(_args.get("dist", "2.6"))
-	var y := 1.655 if sex else 1.69
+	var y := float(_args.get("y", "1.655" if sex else "1.69"))
+	cam.fov = float(_args.get("fov", "9.6"))
 	cam.look_at_from_position(Vector3(sin(turn) * d, y + 0.03, cos(turn) * d), Vector3(0.0, y - 0.02, 0.0))
 	var moves := str(_args.get("moves", "")).split(",", false)
 	var cols := int(_args.get("cols", "7"))
