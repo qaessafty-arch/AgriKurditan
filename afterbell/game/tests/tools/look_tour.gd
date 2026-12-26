@@ -25,7 +25,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	for v in only:
 		await _view(rj, v)
-		for i in 12:
+		# the player is set down from a little way up: wait until they stand
+		for i in (50 if v in ["hero", "face", "combat", "weapon", "interior", "room"] else 12):
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		print("TOUR %s draws=%d prims=%d" % [v,
