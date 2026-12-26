@@ -48,6 +48,15 @@ static func use(code: String) -> void:
 		tree.call_group(FOLLOW, &"language_changed")
 
 
+## Before the game closes: the engine lets go of its translations after the
+## scripts are gone, and a table written in script crashed it there.
+static func put_away() -> void:
+	if _table:
+		TranslationServer.remove_translation(_table)
+		_table = null
+	now = "en"
+
+
 ## `control` is a page of words: it starts on the side the language is written
 ## from, now and when the language changes. What is placed by hand (the HUD's
 ## buttons, the map) is no page and stays where it is.

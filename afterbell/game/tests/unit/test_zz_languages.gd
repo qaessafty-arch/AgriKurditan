@@ -146,3 +146,15 @@ func test_what_villagers_and_recruits_say_is_in_sorani() -> void:
 		if Lang.words(t) == t:
 			left.append(t)
 	assert_eq(left, [], "still in English")
+
+
+func test_the_game_closes_cleanly_in_every_language() -> void:
+	# a language left in the engine at the end crashed it there: a second copy
+	# of the game, with a folder of its own, is started and closed in each
+	var home := ProjectSettings.globalize_path("user://closing")
+	for code: String in ["en", "ckb", "kmr", "ar"]:
+		var out := []
+		var line := "XDG_DATA_HOME='%s' '%s' --headless --path '%s' res://tests/tools/closing.tscn -- --lang=%s" % [home, OS.get_executable_path(), ProjectSettings.globalize_path("res://"), code]
+		if OS.get_name() != "Linux":
+			return
+		assert_eq(OS.execute("sh", ["-c", line], out, true), 0, code)

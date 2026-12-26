@@ -278,6 +278,10 @@ func quality_at_least(level: String) -> bool:
 	return order.find(str(get_value("graphics/quality"))) >= order.find(level)
 
 
+func _exit_tree() -> void:
+	Lang.put_away()
+
+
 func _apply_volume(bus_name: String, linear: float) -> void:
 	var idx := AudioServer.get_bus_index(bus_name)
 	if idx >= 0:

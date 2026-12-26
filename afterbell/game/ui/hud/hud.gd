@@ -76,7 +76,9 @@ var objective_label: Label
 var minimap: Minimap               # open regions only (region sets region_id)
 var shard_label: Label
 var prompt_label: Label
-const TOAST_LEAST := 380.0       ## the narrowest a wrapped message gets
+const TOAST_LEAST := 380.0       ## the narrowest a message beside the task card gets
+const TOAST_UNDER := 470.0       ## as wide as one under it gets
+var _toast_top := 0.0
 
 var toast_label: Label
 var edit_overlay: Control
@@ -321,19 +323,19 @@ func fit_plate(l: Label, max_w: float, centre_x := NAN) -> void:
 	l.self_modulate.a = 1.0 if l.text != "" else 0.0
 
 
-## Where a message may stand, as [its greatest width, its middle]: beside the
-## task card when it is as high up. If a long task leaves too little room round
-## the screen's middle, it moves over rather than turning into a tall column.
+## Where a message may stand, as [its greatest width, its middle, its top]:
+## beside the task card when it is as high up. If a long task leaves too little
+## room there it goes under the card, between the two columns of buttons.
 func _toast_room() -> Array:
 	var mid := Screen.safe_rect().get_center().x
 	var most: float = _plate_max[toast_label]
-	if not armed or not objective_label.visible or objective_label.text == "" or toast_label.position.y > objective_label.position.y + objective_label.size.y * objective_label.scale.y:
-		return [most, mid]
-	var edge := objective_label.position.x + objective_label.size.x * objective_label.scale.x + 12.0
-	var room := 2.0 * (mid - edge)
+	var under := objective_label.position.y + objective_label.size.y * objective_label.scale.y
+	if not armed or not objective_label.visible or objective_label.text == "" or _toast_top > under:
+		return [most, mid, _toast_top]
+	var room := 2.0 * (mid - (objective_label.position.x + objective_label.size.x * objective_label.scale.x + 12.0))
 	if room < TOAST_LEAST:
-		return [minf(TOAST_LEAST, most), edge + minf(TOAST_LEAST, most) * 0.5]
-	return [minf(room, most), mid]
+		return [minf(TOAST_UNDER, most), mid, under + 10.0]
+	return [minf(room, most), mid, _toast_top]
 
 
 func _make_label(size: int, color: Color) -> Label:
@@ -501,6 +503,7 @@ func _layout() -> void:
 	_plate_max[objective_label] = objective_label.size.x
 	_plate_max[shard_label] = 220.0 if (minimap.visible and not portrait) else minf(560.0, sr.size.x - 40.0)
 	_plate_max[toast_label] = toast_label.size.x
+	_toast_top = toast_label.position.y
 	_plate_text.clear()
 	if editor_bar:
 		editor_bar.reset_size()
@@ -767,6 +770,8 @@ func _process(delta: float) -> void:
 		if _plate_text.get(l, null) != l.text:
 			var room: Array = _toast_room() if l == toast_label else [_plate_max[l], NAN]
 			fit_plate(l, room[0], room[1])
+			if l == toast_label:
+				l.position.y = room[2]
 	_clear_card()
 	if _toast_t > 0.0:
 		_toast_t -= delta
