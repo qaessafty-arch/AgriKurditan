@@ -16,8 +16,8 @@ extends CharacterBody3D
 ##
 ## Like the soldiers, animals stand on RojanTerrain.height() rather than
 ## physics ground, since the ground's collision only exists round the
-## player. The deer are this project's own (`body`: HerdBody moves them); the
-## hare is a low-poly CC0 model, a placeholder, and the wolf is the story's.
+## player. The deer and the hare are this project's own (`body`: HerdBody and
+## HareBody move them); the wolf is the story's.
 
 signal died(animal: RojanAnimal)
 signal taken(animal: RojanAnimal, by: Node3D)
@@ -38,12 +38,9 @@ const SPECIES := {
 	"stag": {"name": "Stag", "game": true, "body": "stag",
 		"health": 110.0, "walk": 1.1, "run": 10.5, "sight": 110.0, "flee": 100.0, "bleed": 4.0,
 		"aim": 0.94, "hit": 0.45, "radius": 0.55},
-	"hare": {"name": "Hare", "game": true, "model": DIR + "hare/hare.glb", "scale": 0.042,
+	"hare": {"name": "Hare", "game": true, "body": "hare",
 		"health": 18.0, "walk": 0.6, "run": 12.0, "sight": 45.0, "flee": 50.0, "bleed": 3.0,
-		"aim": 0.3, "hit": 0.22, "radius": 0.2, "head": "Head",
-		"clips": {"idle": "Sitting_000", "eat": "Sitting_001", "look": "Guarding", "run": "Running", "death": "Dying_000"},
-		"run_clip_speed": 9.0,
-		"tex": {"Fur": DIR + "hare/hare-fur.png", "Fur.001": DIR + "hare/hare-skin.png"}},
+		"aim": 0.18, "hit": 0.2, "radius": 0.2},
 	"wolf": {"name": "Wolf", "game": true, "predator": true, "model": "res://assets/creatures/Wolf_UAA.glb", "scale": 0.36,
 		"health": 90.0, "walk": 1.6, "run": 8.5, "sight": 70.0, "flee": 120.0, "bleed": 3.0,
 		"aim": 0.65, "hit": 0.4, "radius": 0.45, "head": "Head",
@@ -368,7 +365,12 @@ func _wander(delta: float) -> Vector3:
 			_graze_to = p if Vector2(p.x, p.z).length() < MAP_EDGE else Vector3.INF
 		else:
 			_graze_to = Vector3.INF
-			_play("eat" if rng.randf() < 0.6 else "idle", 1.0, 0.3)
+			var what := rng.randf()
+			if body and what > 0.8:
+				_play("rest")            # lies down a while, chewing
+				_graze_t = rng.randf_range(15.0, 35.0)
+			else:
+				_play("eat" if what < 0.5 else "idle", 1.0, 0.3)
 	if _graze_to == Vector3.INF:
 		return Vector3.ZERO
 	var to := _graze_to - global_position
@@ -518,7 +520,7 @@ static func model_paths() -> Array:
 
 func _build_model() -> void:
 	if def.has("body"):
-		body = HerdBody.new().setup(str(def.body), rng.randi())
+		body = (HareBody.new() if species == "hare" else HerdBody.new()).setup(str(def.body), rng.randi())
 		model = body
 		add_child(body)
 		_was = atan2(facing.x, facing.z)
@@ -585,7 +587,7 @@ func _build_model() -> void:
 
 func _play(key: String, speed := 1.0, blend := 0.2) -> void:
 	if body:
-		body.mood = {"eat": HerdBody.Mood.GRAZE, "look": HerdBody.Mood.LOOK, "death": HerdBody.Mood.DEAD}.get(key, HerdBody.Mood.STAND)
+		body.mood = {"eat": HerdBody.Mood.GRAZE, "look": HerdBody.Mood.LOOK, "death": HerdBody.Mood.DEAD, "rest": HerdBody.Mood.REST}.get(key, HerdBody.Mood.STAND)
 		return
 	if anim == null or not _clips.has(key):
 		return

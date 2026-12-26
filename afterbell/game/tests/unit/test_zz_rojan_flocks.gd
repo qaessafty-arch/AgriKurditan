@@ -116,3 +116,65 @@ func test_flocks_graze_beside_the_hamlets() -> void:
 	await physics_frames(150)
 	assert_true(near.global_position.distance_to(who.global_position) > 1.6, "it steps aside (%.2f m)" % near.global_position.distance_to(who.global_position))
 	who.free()
+
+
+## Resting, its body comes down to the ground and its legs fold: none goes
+## through the ground.
+func test_a_resting_animal_lies_on_folded_legs() -> void:
+	for k: String in HerdBody.KINDS:
+		var b := _body(k)
+		_run(b, 1.0)
+		var stood := _bone_y(b, "chest")
+		b.mood = HerdBody.Mood.REST
+		_run(b, 6.0)
+		assert_true(_bone_y(b, "chest") < stood * 0.55, "%s: from %.2f to %.2f m" % [k, stood, _bone_y(b, "chest")])
+		assert_true(_lowest(b) > -0.05, "%s: no leg in the ground (%.2f)" % [k, _lowest(b)])
+		_drop(b)
+
+
+func test_the_hare_sits_up_grazes_runs_and_dies() -> void:
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.make_current()
+	var b := HareBody.new().setup("hare", 4)
+	add_child(b)
+	b.set_meta("cam", cam)
+	_run(b, 1.0)
+	var stood := b.head().y
+	assert_between(stood, 0.2, 0.5, "as big as a hare (head at %.2f m)" % stood)
+	b.mood = HerdBody.Mood.LOOK
+	_run(b, 2.0)
+	assert_true(b.head().y > stood + 0.04, "sits up (%.2f)" % b.head().y)
+	assert_true(_lowest(b) > -0.03, "on the ground, not in it")
+	b.mood = HerdBody.Mood.GRAZE
+	_run(b, 2.0)
+	assert_true(b.head().y < stood * 0.7, "head down (%.2f)" % b.head().y)
+	b.mood = HerdBody.Mood.REST
+	_run(b, 2.0)
+	assert_true(_lowest(b) > -0.03, "lies on the ground")
+	b.mood = HerdBody.Mood.STAND
+	var low := INF
+	var high := -INF
+	for i in 60:
+		_run(b, 0.034, 11.0)
+		low = minf(low, _lowest(b))
+		high = maxf(high, _lowest(b))
+	assert_true(low > -0.04, "running, no foot in the ground (%.3f)" % low)
+	assert_true(high > 0.03, "and it leaves the ground (%.3f)" % high)
+	b.mood = HerdBody.Mood.DEAD
+	_run(b, 2.0)
+	assert_true(absf(b.rotation.z) > 1.2 and b.head().y < 0.2, "on its side")
+	assert_eq(b.mesh.mesh.get_surface_count(), 1, "one draw")
+	assert_true((b.mesh.mesh as ArrayMesh).surface_get_array_index_len(0) / 3 <= 6000)
+	_drop(b)
+
+
+func _bone_y(b: HerdBody, bone: String) -> float:
+	return (b.skeleton.global_transform * b.skeleton.get_bone_global_pose(b.skeleton.find_bone(bone))).origin.y
+
+
+func _lowest(b: HerdBody) -> float:
+	var y := INF
+	for i in b.skeleton.get_bone_count():
+		y = minf(y, (b.skeleton.global_transform * b.skeleton.get_bone_global_pose(i)).origin.y if i > 0 else y)
+	return y

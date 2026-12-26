@@ -34,6 +34,7 @@ var tuck := 0.0                  ## 0 on the ground .. 1 in a leap
 var rise := 0.0                  ## the leap's way: 1 going up, -1 coming down
 var stumble := 0.0               ## 0..1 down on its knees
 var lie := 0.0                   ## 0..1 lying down
+var low := 0.72                  ## how far the body goes down to lie
 var hoofs: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]   ## in the mount's frame
 var planted: Array[bool] = [true, true, true, true]
 
@@ -135,7 +136,7 @@ func _body(_delta: float, pace: float, turning: float, _slope: float) -> void:
 	bob *= _go
 	rock *= _go
 	var breath := sin(_t * (1.5 + pace * 0.25)) * 0.004
-	var drop := Vector3(0.0, bob + breath - stumble * 0.24 - lie * 0.72 - tuck * 0.02, 0.0)
+	var drop := Vector3(0.0, bob + breath - stumble * 0.24 - lie * low - tuck * 0.02, 0.0)
 	_sk.set_bone_pose_position(_bone["root"], (_sk.get_bone_rest(_bone["root"]).origin) + drop)
 	_drop = Vector2(0.0, drop.y)
 	var lean := rock + tuck * -0.16 * rise + stumble * 0.26
@@ -237,6 +238,9 @@ func _fore(s: String, foot: Vector2, fold: float) -> void:
 	_bend(b[2], b[3], b[4], b[1], elbow, fet, 1.0)
 	_put(b[4], b[3], fold * 1.15 + (0.0 if fold > 0.0 else -0.10 * maxf(0.0, -ahead)))
 	_put(b[5], b[4], fold * 1.6 + (0.25 * maxf(0.0, -ahead) if fold <= 0.0 else 0.0))
+	if lie > 0.0:
+		# the knee ahead on the ground, the foot back under the chest
+		_fold(b, 2, [Vector2(1.0, 0.03), Vector2(-1.0, -0.02), Vector2(-1.0, 0.0), Vector2(-1.0, -0.1)])
 
 
 func _hind(s: String, foot: Vector2, fold: float) -> void:
@@ -251,6 +255,18 @@ func _hind(s: String, foot: Vector2, fold: float) -> void:
 	_bend(b[1], b[2], b[3], b[0], stifle, fet, -1.0)
 	_put(b[3], b[2], fold * 1.0)
 	_put(b[4], b[3], fold * 1.45 + (0.25 * maxf(0.0, -ahead) if fold <= 0.0 else 0.0))
+	if lie > 0.0:
+		# the stifle ahead, the hock on the ground, the foot forward again
+		_fold(b, 0, [Vector2(0.72, -0.62), Vector2(-0.95, -0.30), Vector2(1.0, 0.02), Vector2(1.0, 0.0), Vector2(1.0, -0.1)])
+
+
+## Lays the bones of a leg from `first` on along `ways` as the body lies down.
+func _fold(b: Array, first: int, ways: Array) -> void:
+	for i in ways.size():
+		var n: String = b[first + i]
+		var up: String = b[first + i - 1] if first + i > 0 else "pelvis"
+		var rest: Vector2 = _at(b[first + i + 1]) - _at(n) if first + i + 1 < b.size() else Vector2(0.06, -0.07)
+		_put(n, up, lerp_angle(_turn[n], wrapf(_ang(ways[i]) - _ang(rest), -PI, PI), smoothstep(0.0, 1.0, lie)))
 
 
 ## Turns two bones so that the end of the second reaches `to`; `way` 1 bends
