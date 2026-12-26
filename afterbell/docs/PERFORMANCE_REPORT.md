@@ -3,6 +3,22 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Graphics and character overhaul, 2026-12-26
+
+`tools/env_benchmark.sh OUT android-high`, 960 x 540, cloud container. Draw calls /
+thousand triangles, phone medium: forest 133 / 451, meadow 119 / 237, edge 119 / 309,
+valley 225 / 393, village 202 / 438, floor 114 / 374. All inside 300 / 500.
+
+- The new trees first took the village view to 552,000. Hillside trees past 150 m on
+  a phone are now light crowns, as the forests' already were.
+- Without any open-woodland trees the village is 194 / 426, the valley 208 / 397.
+- Twenty pictures of animals and horses were loaded unpacked and without smaller
+  copies. Packed: textures on the graphics card 298 to 255 MB (phone medium, one
+  scene). The benchmark's video memory was 471 to 481 MB before that; it was 366 to
+  373 MB on 2026-12-23, and most of the growth is what was added since.
+
+Phone and Windows PC, frames a second: NOT RUN.
+
 ## Realism, second pass, 2026-12-23
 
 Roots, moss, logs and mended tufts against commit e9a0db1, the same benchmark.

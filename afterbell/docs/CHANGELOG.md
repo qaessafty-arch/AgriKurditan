@@ -3,6 +3,22 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Graphics and character overhaul (from 2026-12-26, draft PR, not published)
+
+- **The people of Rojan are rebuilt.** Men have a man's shoulders and hips, a waist, and
+  boots with a heel (everybody stood on toe and arch only). Jacket, trousers, sash and
+  gear are each their own colour, the jacket goes in under the sash, trousers narrow to
+  the ankle, faces are cleaner, and people stand closer and straighter. Same cost.
+- **Light and depth.** Sunlight is a little stronger against the shade, far ridges
+  fade more, and morning and afternoon sun is warmer.
+- **Trees in groups.** Oaks on the open hillsides stand in groups, young ones round
+  an old one, in place of even spacing, about twice as many as before, and they
+  can be seen from further off.
+- **Less graphics memory.** Animals' and horses' pictures are packed (about 43 MB)
+  and no longer shimmer in the distance.
+- New documents: visual and character audits, roadmap, art direction, how people
+  are made, presets, licences and a checklist for pictures.
+
 ## Zagros slice (2026-12-25, draft PRs, not published)
 
 - **Reputation and debrief (Rojan, alone)**. Bravery of the clan, Honor,

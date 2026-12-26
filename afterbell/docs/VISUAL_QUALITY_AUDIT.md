@@ -59,8 +59,9 @@ Severity is how much it hurts the picture. Cost is for a phone.
 | V9 | Low | Wheat looks like yellow sticks | `rojan_fields.gd` | Photographed ears as for the grass | None |
 | V10 | Low | Night is blue and even; few lit windows | `rojan_light.gd`, `rojan_house.gd` | More lit homes, a little less blue | None |
 
-Not faults: a raised foot in some of the pictures was the picture tool dropping
-the player; the tool now waits.
+Not a fault: the raised leg in some of the pictures. The picture tool stopped the
+player's physics while they were being set down, which held the falling pose. In
+play the physics never stops. The tool is corrected.
 
 ## 4. Limits that bound the work
 
