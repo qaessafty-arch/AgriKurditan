@@ -5,6 +5,19 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Reference look, first languages, graphics benchmark 1 (0.15.0zj, 2026-12-26)
+
+| Check | Result |
+|---|---|
+| Automated tests | 1,065 run, 0 failed, on the final game code |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures, closing cleanly. Run before the last colour and word changes (spring turf, hunting line); `net/` was not changed |
+| Scripted playthrough | 9 of 9 parts, all missions done, all routes reached. Run before the same two changes |
+| Phone setting, container | Six views, at most 230 draw calls and 432 thousand triangles (`graphics/BEFORE_AFTER_REPORT.md`) |
+| Found and fixed | The game crashed on closing (exit 134) when Sorani, Kurmanji or Arabic was chosen; a test now closes it in each language |
+| Visual check | Container pictures only |
+| Kurdish and Arabic read by a fluent person | NOT RUN |
+| Android device, Windows PC, frame rate | NOT RUN |
+
 ## Reloads, a limp, village grass (0.15.0zi, 2026-12-26)
 
 | Check | Result |

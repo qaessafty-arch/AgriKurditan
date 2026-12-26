@@ -77,6 +77,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F67 | A language is one column of `game/i18n/words.json`; the English in the code is the key and Godot's own auto-translation does the rest. `LangTable` (a `Translation`) also matches texts with something filled in, so no screen had to be rewritten. No autoload: `Lang` is static and `Settings.apply()` calls it | "start the languages" |
 | F68 | Unreviewed translations are only for who picks them: "auto" stays English, Settings calls them drafts | `PRODUCTION_RULES.md`: no Kurdish presented as authentic before a fluent reader has seen it |
 | F69 | The owner's graphics briefs are followed milestone by milestone (`docs/graphics/IMPLEMENTATION_ROADMAP.md`). Where their words and the reference video disagree (blue mountains, little fog, realism), the video decides | The briefs name it the source of truth |
+| F70 | The turf keeps some of summer's gold in every season (ground 0.42, tufts 0.3; colour only). Look pictures are taken on the first day of spring | The game begins there, and the reference's olive had only been matched in summer |
 
 ## Questions for the owner
 

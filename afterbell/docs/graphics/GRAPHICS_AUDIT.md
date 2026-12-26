@@ -33,6 +33,7 @@ stones are MultiMeshes by cell with visibility ranges.
 | Water, rain, snow | Working | Not judged against the reference: it shows none |
 | Fire and smoke | Partial | Camp fires only; the reference's first screen shows large ones |
 | Presets | Complete | Four, all change real cost (`GRAPHICS_PRESETS.md`) |
+| Seasons | Working | Four, from the calendar; spring was plain green, now olive |
 | Phone speed | **Unknown** | Draw calls and triangles are counted; no device has measured a frame |
 
 Expensive: woods (2.1 M triangles at high), people near the camera, clothes.
