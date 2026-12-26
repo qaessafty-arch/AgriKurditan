@@ -5,6 +5,19 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Own land, horse race, detail, less stutter (0.15.0zk, 2026-12-26)
+
+| Check | Result |
+|---|---|
+| Automated tests | 1,088 run, 2 failed: the map test counted three marks (now five), and the closing film's truck was measured before the picture showed. Ground is now built before plants; both tests corrected. The files chapter, map, settlements, load, homestead and race then ran again with 0 failed. The full suite was NOT run again after that |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures, final code |
+| Scripted playthrough | 9 of 9 parts, final code |
+| Phone setting, container (draws / thousand triangles, before to now) | Forest 112/415 to 113/413; meadow 119/258 to 115/234; edge 117/336 to 123/325; valley 230/432 to 217/314; village 208/419 to 212/338; forest floor 109/368 to 113/386. Video memory up to 487 MB (was 447) |
+| Stutter, medium, container, 60 s ride | Longest frame 84 to 29 ms; frames over 50 ms 12 to 0; over 25 ms 29 to 6. Measured before the doorstep things were added |
+| Visual check | Container pictures only |
+| Sorani text of the new pages, seen or read | NOT RUN |
+| Android device, Windows PC, frame rate | NOT RUN |
+
 ## Reference look, first languages, graphics benchmark 1 (0.15.0zj, 2026-12-26)
 
 | Check | Result |
