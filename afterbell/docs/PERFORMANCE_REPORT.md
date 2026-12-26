@@ -593,3 +593,7 @@ after 25.8 and 24.4 s in the container, so no slower.
 used**. Draws / thousand triangles, before to after: forest 133/451 to 133/452, meadow
 119/237 to 119/237, valley 225/393 to 225/397, village 202/438 to 199/402 (wheat is
 lighter now).
+
+Moving faces (same day, same tool): village 199 to 213 draws, forest unchanged at 133.
+Giving everybody the moving head all the time cost 34 draws, so only people within 6 m
+have it; everybody else stays at two draws.

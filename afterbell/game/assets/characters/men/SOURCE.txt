@@ -4,6 +4,7 @@ Made from MakeHuman's CC0 base mesh, morph targets, skins and eyes
 taken from the npm package ara3d-data 1.4.0 (CC0-1.0), licence file beside this one.
 No motion-capture data and no community clothes or hair were used.
 Changes (tools/assets/build_heads.py): morphs mixed, cut to head and neck, fitted to
-the game skeleton's rest pose; brows, moustaches, beards and cropped hair painted in
+the game skeleton's rest pose; MakeHuman's expression morphs kept as three shapes
+(blink, talk, look: player/person_face.gd); brows, moustaches, beards and cropped hair painted in
 code; the six skins and the eyes packed into one texture.
 UV2 holds the weight of the Head and neck_01 bones (the rest is spine_03).

@@ -199,6 +199,8 @@ func build() -> void:
 			_tint_hair(m)
 	if merge and skeleton.get_child_count() > 1:
 		_merge_parts()
+		if FieldClothes.is_field(outfit) and PersonFace.of(skeleton) == null:
+			PersonFace.give(self)
 	for m in skeleton.get_children():
 		if m is MeshInstance3D:
 			(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -225,6 +227,7 @@ func _build_field() -> void:
 		if _pending.has(_look_key()):
 			_settle(_look_key(), true)
 		_add_merged(_look_key())
+		PersonFace.give(self)
 		return
 	FieldClothes.wear(skeleton, outfit, int(outfit_variant))
 	_trim_body()
@@ -413,10 +416,11 @@ func _merge_source(parts: Array[MeshInstance3D]) -> Array:
 			if bname.is_empty():
 				bname = skeleton.get_bone_name(sk.get_bind_bone(b))
 			var pose := sk.get_bind_pose(b)
-			var k := bname + str(pose)
+			# the head has binds of its own, so it can stand aside (PersonFace)
+			var k := bname + str(pose) + ("head" if p.name == &"Man" else "")
 			if not bind_index.has(k):
 				bind_index[k] = binds.size()
-				binds.append([bname, pose])
+				binds.append([bname, pose, p.name == &"Man"])
 			remap.append(bind_index[k])
 		for s in p.mesh.get_surface_count():
 			var mat := p.get_active_material(s)
@@ -439,7 +443,33 @@ static func _merge_finish(src: Array) -> Array:
 	var skin := Skin.new()
 	for b in binds:
 		skin.add_named_bind(b[0], b[1])
-	return [im.get_mesh(), skin, lods]
+	# the same person with their own head shrunk to nothing inside the neck
+	var aside := Skin.new()
+	for b in binds:
+		aside.add_named_bind(b[0], Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3.ZERO) if b[2] else b[1])
+	return [im.get_mesh(), skin, lods, aside]
+
+
+## Puts the moving head `who` in the place of the merged one, or takes it away
+## again (PersonFace). Returns the head's mesh, null when away.
+func own_head(who: String, on: bool) -> MeshInstance3D:
+	var body := skeleton.get_node_or_null("Merged") as MeshInstance3D
+	var head := skeleton.get_node_or_null("Man") as MeshInstance3D
+	if body == null or on == (head != null):
+		return head
+	var entry: Array = _merged_cache[_look_key()]
+	body.skin = entry[3] if on else entry[1]
+	_mesh_list.clear()
+	if not on:
+		skeleton.remove_child(head)
+		head.queue_free()
+		return null
+	head = RojanMen.add_head(skeleton, who)
+	head.cast_shadow = body.cast_shadow
+	head.material_override = body.material_override
+	head.visible = body.visible
+	head.layers = body.layers
+	return head
 
 
 ## LOD levels per surface of this character's merged mesh (tests, report).

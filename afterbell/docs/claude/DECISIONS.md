@@ -68,6 +68,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F58 | The owner's panel follows the game's other test tools (debug builds and packages exported with "testing", alone) instead of the concept's server check, since there is no server that knows the owner. It must not be offered in a build for players before that exists |
 | F59 | Servers are encrypted with Godot's own DTLS and a certificate each server makes for itself, remembered by the player's game on the first visit (as SSH does), because a certificate from an authority needs a public address and somebody who runs it. Protocol 2 for clans and the world prototype; older test builds cannot connect |
 | F60 | Men of Rojan get their own shoulder and hip width by moving four joints of the shared skeleton in code (`RojanMen.frame`), in place of a second skeleton file, because every clip only turns those bones, so all 43 animations, the weapon hold and the network stay as they are. The clothes are cut to the same two numbers and a test holds them together |
+| F61 | A person's face moves (blink, talk, glance) through a second head mesh with three shapes, shown only within 6 m of the camera while the merged head is shrunk inside the neck by a second skin (`PersonFace`, `CharacterModel.own_head`), because shapes on the merged mesh would be stored for all the clothes too (about 2 MB a look), and a separate head for everybody cost 34 draws in the village on phones. Nothing is sent over the network |
 
 ## Questions for the owner
 

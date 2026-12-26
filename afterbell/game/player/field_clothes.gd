@@ -128,7 +128,7 @@ static func wear(sk: Skeleton3D, side: String, look: int) -> void:
 		var made := _Made.new(sk)
 		RegionalDress.hat(made, 0.062 if hat == "hat" else 0.105, c.call(3), c.call(4))
 		sk.add_child(made.finish())
-	RojanMen.wear_head(sk, RojanMen.WOMEN[(look >> 1) % 2] if woman else man)
+	RojanMen.wear_head(sk, head_of(side, look))
 
 
 ## The wound headscarf in these colours: black or red on light cloth is
@@ -137,6 +137,12 @@ static func scarf_part(cloth: Color, second: Color, check: bool) -> String:
 	if second.r > second.g * 2.0 and cloth.get_luminance() > 0.5:
 		return "WoundCheck" if check else "WoundRed"
 	return "WoundDark" if second.get_luminance() < 0.25 and cloth.get_luminance() > 0.5 else "Wound"
+
+
+## Whose head a look has.
+static func head_of(side: String, look: int) -> String:
+	var man := man_of(side, look)
+	return man if man != "" else RojanMen.WOMEN[(look >> 1) % 2]
 
 
 static func man_of(side: String, look: int) -> String:

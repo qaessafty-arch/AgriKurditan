@@ -134,6 +134,9 @@ func setup(m: CharacterModel, plant := false) -> void:
 ## Swaps the clip held when standing still (villager activities: kneeling,
 ## sitting, holding a torch). The blend space keeps its other points.
 func set_idle(anim: StringName) -> void:
+	var face := PersonFace.of(model.skeleton) if model else null
+	if face:
+		face.talking = anim == &"Idle_Talking"
 	if tree == null:
 		return
 	var loco := (tree.tree_root as AnimationNodeBlendTree).get_node(LOCO[_side]) as AnimationNodeBlendSpace1D
