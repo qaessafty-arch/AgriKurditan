@@ -3,6 +3,18 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Fitting room (2026-12-26, draft PR, not published)
+
+- **A fitting room** on the first screen, in place of "Change clothes": 20 men's and 14
+  women's faces, each with age, skin, eyes, brows, beard, marks and 16 sliders for its
+  shape; hair or a headscarf; the colours of jacket, trousers, sash and headscarf. Turn
+  the fighter, come close, see them walk, run and aim. Undo, redo, random, reset, and
+  six looks to keep.
+- The faces blink, glance and talk like everybody's, and are worn on the Rojan map, in
+  the portrait and by friends in co-op. The story's own hero is not changed.
+- A headscarf no longer sinks a little with every woman made (`PeopleKit._lower`
+  changed a shared array).
+
 ## Graphics and character overhaul (from 2026-12-26, draft PR, not published)
 
 - **The people of Rojan are rebuilt.** Men have a man's shoulders and hips, a waist, and

@@ -28,6 +28,7 @@ const CREDITS := [
 ]
 
 var stage: TitleStage
+var fitting: FittingRoom              ## while it is open
 var _next: Label
 var _card: PanelContainer
 var _root: Control
@@ -220,6 +221,7 @@ func _build_stage() -> void:
 	var saved := RojanSave.read() if RojanSave.exists() else {}
 	stage = TitleStage.new()
 	stage.look = int(Net.profile.outfit)
+	stage.person = PersonLook.read(Net.profile.person)
 	stage.gun = str(saved.get("gun", "rifle"))
 	_root.add_child(stage)
 	_card = PanelContainer.new()
@@ -234,13 +236,21 @@ func _build_stage() -> void:
 	_next.custom_minimum_size.x = 300
 	_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_next)
-	var other := UIButton.new("Change clothes")
+	var other := UIButton.new("Fitting room").with_icon("character")
 	other.custom_minimum_size.y = 56
-	other.pressed.connect(func() -> void:
-		stage.wear(stage.look + 1)
-		Net.profile.outfit = stage.look
-		Net.set_player_name(str(Net.profile.name)))   # stores the profile
+	other.pressed.connect(open_fitting_room)
 	box.add_child(other)
+
+
+## The player's face and clothes, chosen on the fighter behind the menu.
+func open_fitting_room() -> void:
+	_show(null)
+	fitting = FittingRoom.new().setup(stage)
+	_root.add_child(fitting)
+	fitting.closed.connect(func() -> void:
+		fitting.queue_free()
+		fitting = null
+		_show_menu())
 
 
 ## Where the missions of a Rojan save (RojanSave.read, {} for none) stand.
@@ -292,6 +302,14 @@ func shot_setup(args: Dictionary) -> void:
 				_settings._select_tab(int(args.tab))
 		"credits":
 			_show(_credits)
+		"fitting":
+			if args.has("person"):
+				Net.profile.person = PersonLook.clean(args.person)
+				stage.wear(int(args.get("outfit", "0")), PersonLook.read(args.person))
+			open_fitting_room()
+			fitting.show_page(int(args.get("tab", "0")))
+			if args.has("woman"):
+				fitting.pick_sex(1)
 		"coop":
 			_show(_coop)
 		"hud":
@@ -408,8 +426,8 @@ func _show_menu() -> void:
 	_credits.visible = false
 	_coop.visible = false
 	_clans.visible = false
-	if stage and stage.look != int(Net.profile.outfit):
-		stage.wear(int(Net.profile.outfit))   # chosen on the co-op page
+	if stage and (stage.look != int(Net.profile.outfit) or stage.person.code() != str(Net.profile.person)):
+		stage.wear(int(Net.profile.outfit), PersonLook.read(Net.profile.person))   # chosen on the co-op page
 	_side.visible = true
 	_card.visible = true
 	var first := _menu.get_child(0) as Control

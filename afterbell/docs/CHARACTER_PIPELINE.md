@@ -51,3 +51,14 @@ row in `ASSETS.md` and the licence beside the files, then this page's standards.
 
 `git revert` the commit: the scripts, `people.glb`, the maps and `FRAME` in
 `rojan_men.gd` belong together and must go back together.
+
+## The fitting room's faces
+
+    python3 tools/assets/build_faces.py ASSETS game/assets/characters/faces WORK
+    godot --headless --path game -s res://tools/bake_faces.gd -- WORK
+
+`ASSETS` is the same MakeHuman data. A person is a `PersonLook` (a short text in the
+save and over the wire); `FaceRecipes` holds the ready faces, `FaceKit` mixes the
+head's points and dresses `shaders/person_skin.gdshader`. Look at them with
+`tools/face_sheet.sh OUT.jpg [--sex=woman] [--bare] [--moves=blink,talk,look]
+[--slider] [--random=SEED]`, and take the tiles again (`--thumbs`) after a recipe changes.

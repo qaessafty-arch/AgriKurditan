@@ -119,7 +119,7 @@ func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_DISABLED
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
-	RojanPreload.start(FieldClothes.files() + GunModels.files() + RojanSettlements.PRELOAD + RojanBystander.files() + RojanScatter.all_paths()
+	RojanPreload.start(FieldClothes.files() + FaceKit.files(PersonLook.read(Net.profile.person)) + GunModels.files() + RojanSettlements.PRELOAD + RojanBystander.files() + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + HerdBody.files() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
@@ -149,6 +149,9 @@ func _ready() -> void:
 	if LoadPacer.on:
 		await RojanPreload.ready(FieldClothes.files())   # never stand waiting for a file
 	await FieldClothes.prewarm(["peshmerga", "militia", "villager"])
+	var me := PersonLook.read(Net.profile.person)
+	if not me.plain():
+		CharacterModel.prewarm(my_side, str(Net.profile.outfit), "", CharacterModel.HAIR_COLOR, false, me)
 	forces = RojanForces.new()
 	forces.name = "Forces"
 	add_child(forces)
@@ -218,7 +221,8 @@ func _ready() -> void:
 	player = Player.new()
 	player.name = "Player"
 	player.outfit = my_side
-	player.outfit_look = str(Net.profile.outfit)   # the look picked in Online Co-op
+	player.outfit_look = str(Net.profile.outfit)   # the look picked in the fitting room
+	player.person = str(Net.profile.person)
 	player.add_to_group("player")
 	player.team = RojanSoldier.TEAMS[my_side]
 	player.add_to_group(RojanSoldier.FIGHTERS)
@@ -242,6 +246,7 @@ func _ready() -> void:
 	hud = HUD.new()
 	hud.face_outfit = player.outfit
 	hud.face_look = player.outfit_look
+	hud.face_person = player.person
 	add_child(hud)
 	hud.look_drag.connect(rig.add_look_drag)
 	hud.pause_pressed.connect(_toggle_pause)

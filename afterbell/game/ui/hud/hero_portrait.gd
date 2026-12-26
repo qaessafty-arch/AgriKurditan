@@ -18,6 +18,7 @@ var rendered := false
 ## Whose face: the story's winged hero, or a side's field clothes (Rojan).
 var outfit := "huntress"
 var look := "hero"
+var person := ""      ## a PersonLook code, with field clothes
 var _frames := 0
 
 
@@ -66,6 +67,7 @@ func _add_fighter() -> void:
 	var model := CharacterModel.new()
 	model.outfit = outfit
 	model.outfit_variant = look
+	model.person = PersonLook.read(person)
 	add_child(model)
 	model.anim_player.play("Idle")
 	model.anim_player.seek(0.0, true)

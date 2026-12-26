@@ -71,6 +71,7 @@ const POWER_SCRIPTS := {
 ## a side's field clothes in Rojan. Set before adding to the tree.
 var outfit := "huntress"
 var outfit_look := "hero"
+var person := ""             ## Rojan: a PersonLook code from the fitting room
 var model: CharacterModel
 ## The sidearm (Phase 4): inert until Equipment says it is owned.
 var firearm: PlayerFirearm
@@ -171,6 +172,7 @@ func _ready() -> void:
 	# hero apart from the villagers (who wear the forest and scholar looks)
 	model.outfit = outfit
 	model.outfit_variant = outfit_look
+	model.person = PersonLook.read(person)
 	add_child(model)
 	stats = PlayerStats.new()
 	stats.name = "Stats"

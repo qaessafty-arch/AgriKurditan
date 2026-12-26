@@ -529,3 +529,10 @@ things in the villages: stacked wood, a chopping block, a stone trough, sacks, b
 a hoe, a rake, a broom; indoors a chest, flour sacks, a kettle, a tea tray, folded
 quilts and a plain banded cloth on the wall. No pattern or name is claimed for any
 region. A reviewer should say what does not belong, and what is missing.
+
+## Fitting room added 2026-12-26 (not reviewed)
+
+Players may choose a bare head, any of 13 plain dyes for jacket, trousers and sash and
+seven for the headscarf, and women may wear any of the four outfits. The clothes
+themselves are unchanged. No colour or style is claimed for any region or group. A
+reviewer should say which of them do not belong.

@@ -392,7 +392,7 @@ func on_state(id: int, pos: Vector3, yaw: float, speed: float, grounded: bool, v
 	if r == null:
 		var p: Dictionary = Net.peers.get(id, {})
 		r = RemotePlayer.new().setup(id, str(p.get("name", "Friend")), int(p.get("outfit", 0)),
-			Net.side_of(id) if region_id == Net.ROJAN else "")
+			Net.side_of(id) if region_id == Net.ROJAN else "", str(p.get("person", "")))
 		region.add_child(r)
 		remotes[id] = r
 	r.set_state(pos, yaw, speed, grounded, vy, health, p_region)

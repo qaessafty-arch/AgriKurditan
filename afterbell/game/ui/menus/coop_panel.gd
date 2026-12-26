@@ -112,7 +112,7 @@ func _ready() -> void:
 		looks.add_child(b)
 		_looks.append(b)
 	_pick_look(int(Net.profile.outfit))
-	var look_note := UITheme.label("On Rojan the same choice picks one of four sets of clothes. The first screen shows them: Change clothes.",
+	var look_note := UITheme.label("On Rojan the same choice picks one of four sets of clothes. Pick those, and your face, in the fitting room on the first screen.",
 		UITheme.FONT_SMALL, UITheme.MUTED)
 	look_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	you.add_child(look_note)
@@ -159,8 +159,7 @@ func _save_name() -> void:
 
 
 func _pick_look(i: int) -> void:
-	Net.profile.outfit = i
-	Net.set_player_name(str(Net.profile.name))   # stores the profile
+	Net.set_person(i, str(Net.profile.person))
 	for j in _looks.size():
 		_looks[j].set_chosen(j == i)
 
