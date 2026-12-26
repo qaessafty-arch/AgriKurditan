@@ -175,6 +175,9 @@ func _ready() -> void:
 	_rojan_ask.confirmed.connect(_enter_rojan.bind(false))
 	_root.add_child(_rojan_ask)
 
+	_root.layout_direction = Control.LAYOUT_DIRECTION_LTR   # the menu stays clear of the fighter
+	for p: Control in [_side, _card, _settings, _credits, _coop, _clans, _confirm, _rojan_ask]:
+		Lang.page(p)
 	_show_menu()
 	_animate_in()
 	_fit_panels()

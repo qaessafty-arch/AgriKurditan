@@ -48,7 +48,7 @@ const SCHEMA := {
 	"net/clans": [{}],            # the clan server used last (ClansPanel)
 	# "auto" follows the device. Only English ships so far, so the menu does
 	# not show this yet (docs/IMPLEMENTATION_ROADMAP.md, localisation).
-	"ui/language": ["auto", ["auto", "en"]],
+	"ui/language": ["auto", ["auto", "en", "ckb", "kmr", "ar"]],
 }
 
 const HAPTIC_MS := {"light": 12, "medium": 25, "heavy": 45}
@@ -231,7 +231,7 @@ func apply() -> void:
 	KeyBinds.apply(get_value("controls/bindings"))
 	_apply_window()
 	var lang: String = get_value("ui/language")
-	TranslationServer.set_locale(OS.get_locale_language() if lang == "auto" else lang)
+	Lang.use("en" if lang == "auto" else lang)   # the drafts are only for who chooses them
 
 
 ## Only a computer's own window can fill the screen or leave it.

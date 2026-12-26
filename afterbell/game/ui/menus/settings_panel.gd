@@ -9,6 +9,7 @@ signal edit_layout_requested
 
 const ROWS := [
 	["Play"],
+	["ui/language", "Language (Kurdish and Arabic are drafts)", "choice", ["en", "ckb", "kmr", "ar"]],
 	["gameplay/difficulty", "Difficulty", "choice", ["easy", "normal", "hard"]],
 	["gameplay/aim_assist", "Aim assist strength", "slider"],
 	["gameplay/damage_numbers", "Damage numbers (Rojan)", "toggle"],
@@ -235,8 +236,11 @@ func _editor(key: String, row: Array) -> Control:
 			var o := OptionButton.new()
 			o.custom_minimum_size = Vector2(300, 56)
 			var options: Array = row[3]
+			if key == "ui/language":
+				current = Lang.now   # "auto" too is one of them
+				o.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # each by its own name
 			for i in options.size():
-				o.add_item(str(WORDS.get(options[i], str(options[i]).capitalize())) if typeof(options[i]) == TYPE_STRING else "%d FPS" % options[i], i)
+				o.add_item(str(Lang.ALL[options[i]][0] if key == "ui/language" else WORDS.get(options[i], str(options[i]).capitalize())) if typeof(options[i]) == TYPE_STRING else "%d FPS" % options[i], i)
 			o.selected = options.find(current)
 			o.item_selected.connect(func(i: int):
 				Settings.set_value(key, options[i]))

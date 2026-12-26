@@ -273,7 +273,8 @@ static func flag(on: CanvasItem, at: Vector2, s: float) -> void:
 	on.draw_circle(at, s * 0.35, UITheme.TEXT)
 
 
-func _name(font: Font, fs: int, text: String, at: Vector2, used: Array[Rect2], col: Color) -> bool:
+func _name(font: Font, fs: int, name_text: String, at: Vector2, used: Array[Rect2], col: Color) -> bool:
+	var text := Lang.words(name_text)
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var x := clampf(at.x, w * 0.5 + 3.0, maxf(w * 0.5 + 3.0, size.x - w * 0.5 - 3.0))
 	var box := Rect2(x - w * 0.5, at.y - fs, w, fs * 1.25)

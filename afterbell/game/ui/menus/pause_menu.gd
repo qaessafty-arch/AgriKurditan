@@ -29,6 +29,7 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = UITheme.build(Settings.get_value("ui/text_scale"))
 	add_child(root)
+	Lang.page(root)
 	_dim = UITheme.dim()
 	root.add_child(_dim)
 

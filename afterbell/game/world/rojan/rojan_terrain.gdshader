@@ -137,7 +137,7 @@ void fragment() {
 	// one dark olive, moss-dark in soft patches: the tufts stand out on it
 	float gl = dot(alb, vec3(0.3, 0.59, 0.11));
 	float moss_at = smoothstep(0.35, 0.7, vnoise(wpos.xz / 8.0) * 0.6 + vnoise(wpos.xz / 2.6) * 0.4);
-	vec3 olive = mix(vec3(0.088, 0.096, 0.033), vec3(0.050, 0.060, 0.022), moss_at * (1.0 - far * 0.6));
+	vec3 olive = mix(vec3(0.068, 0.086, 0.035), vec3(0.036, 0.050, 0.022), moss_at * (1.0 - far * 0.6));
 	alb = mix(alb, olive * (0.45 + gl * 5.0), 0.72);
 	vec3 straw = vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86);
 	alb = mix(alb, straw, dryness * (0.45 + n2 * 0.4) * (1.0 - w_high * 0.7));
@@ -186,7 +186,7 @@ void fragment() {
 		bare *= mix(1.0, clamp(dot(big, vec3(0.33)), 0.45, 1.6), vfar * 0.85);
 	}
 	// limestone country: grey-buff, not the photo's orange
-	bare = mix(vec3(dot(bare, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.86), bare, 0.3) * 0.86;
+	bare = mix(vec3(dot(bare, vec3(0.3, 0.59, 0.11))) * vec3(1.04, 1.0, 0.90), bare, 0.25) * 0.62;
 	// turf and scrub hold on in patches, thickest where the ground is hollow
 	// and least on the steepest; between them the soil shows
 	// (worked out only where bare ground shows: five noises a pixel)
@@ -194,7 +194,7 @@ void fragment() {
 		// ledges: the turf lies along the slope, not in round spots
 		float ledge = vnoise(vec2(wpos.y / 7.0 + vnoise(wpos.xz / 60.0) * 3.0, (wpos.x + wpos.z) / 90.0));
 		float hold = mix(vnoise(wpos.xz / 38.0), ledge, 0.6) * 0.45 + vnoise(wpos.xz / 11.0) * 0.35 + vnoise(wpos.xz / 3.7) * 0.2;
-		float turf = smoothstep(0.47, 0.6, hold + (0.75 - open) * 0.5 - max(0.0, slope - 0.28) * 0.9) * (1.0 - w_high * 0.4);
+		float turf = smoothstep(0.33, 0.5, hold + (0.75 - open) * 0.5 - max(0.0, slope - 0.28) * 0.9) * (1.0 - w_high * 0.4);
 		bare = mix(bare, alb * vec3(0.92, 0.95, 0.88), turf * 0.8);
 		// darker crumbs of rock and shade, so a slope is never one flat colour
 		bare *= mix(0.78, 1.08, smoothstep(0.3, 0.7, vnoise(wpos.xz / 6.3) * 0.6 + vnoise(wpos.xz / 2.1) * 0.4) + vfar * 0.3);

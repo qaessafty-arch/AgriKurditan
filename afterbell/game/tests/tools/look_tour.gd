@@ -74,11 +74,11 @@ func _view(rj: Rojan, v: String) -> void:
 			a.merge({"cam": "-1035,2.2,-470", "look": "-1010,-420,0"})
 		# behind the first screen (assets/ui/title_valley.jpg is one of these)
 		"title_a":
-			a.merge({"cam": "-1060,14,-270", "look": "-1130,-600,16"})
+			a.merge({"cam": "-1060,14,-270", "look": "-1130,-600,16", "hour": "17.2"}, true)
 		"title_b":
-			a.merge({"cam": "-1180,16,-250", "look": "-1080,-700,22"})
+			a.merge({"cam": "-1180,16,-250", "look": "-1080,-700,22", "hour": "17.2"}, true)
 		"title_c":
-			a.merge({"cam": "-960,16,-420", "look": "-1200,-640,20"})
+			a.merge({"cam": "-960,16,-420", "look": "-1200,-640,20", "hour": "17.2"}, true)
 		"horse", "car", "pickup", "pickup_back", "eagle", "weapon", "combat":
 			a.merge({"cam": "-1235,1.7,960", "look": "-1260,930,2"})
 		_:

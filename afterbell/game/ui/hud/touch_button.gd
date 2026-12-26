@@ -104,7 +104,7 @@ func label_font_size() -> int:
 	var has_icon := icon != null or icon_name != ""
 	var fs := int(clampf(radius * (0.24 if has_icon else 0.3), 12, 26) * float(Settings.get_value("ui/text_scale")))
 	var max_w := radius * (1.55 if has_icon else 1.75)
-	while fs > 10 and _font and _font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x > max_w:
+	while fs > 10 and _font and _font.get_string_size(Lang.words(text), HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x > max_w:
 		fs -= 1
 	return fs
 
@@ -174,10 +174,10 @@ func _draw() -> void:
 		draw_texture_rect(tex, Rect2(c.x - isz / 2.0, icon_y, isz, isz), false, ink)
 	if show_text:
 		var fs := label_font_size()
-		var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
+		var tw := _font.get_string_size(Lang.words(text), HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 		var ty := c.y + (r * 0.64 if tex else fs * 0.35)
-		draw_string_outline(_font, Vector2(c.x - tw / 2.0, ty), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.6 * alpha))
-		draw_string(_font, Vector2(c.x - tw / 2.0, ty), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+		draw_string_outline(_font, Vector2(c.x - tw / 2.0, ty), Lang.words(text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.6 * alpha))
+		draw_string(_font, Vector2(c.x - tw / 2.0, ty), Lang.words(text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 	if badge != "" and _font:
 		_draw_badge(c, r)
 	_draw_edit_frame()
