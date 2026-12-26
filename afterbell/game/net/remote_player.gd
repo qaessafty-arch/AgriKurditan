@@ -42,8 +42,9 @@ var _sat := false
 var ride := RemoteRide.new(self)   ## Rojan: their horse, eagle or vehicle
 
 
-## `side`: in Rojan, whose field clothes they wear; "" in the story.
-func setup(id: int, p_name: String, look: int, side := "") -> RemotePlayer:
+## `side`: in Rojan, whose field clothes they wear; "" in the story. `person`:
+## the PersonLook code they chose for Rojan.
+func setup(id: int, p_name: String, look: int, side := "", person := "") -> RemotePlayer:
 	peer_id = id
 	display_name = p_name
 	name = "Remote_%d" % id
@@ -56,6 +57,7 @@ func setup(id: int, p_name: String, look: int, side := "") -> RemotePlayer:
 	if FieldClothes.is_field(side):
 		model.outfit = side
 		model.outfit_variant = str(clampi(look, 0, FieldClothes.LOOKS - 1))
+		model.person = PersonLook.read(person)
 	return self
 
 

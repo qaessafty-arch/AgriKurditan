@@ -72,6 +72,9 @@ const HAIR_COLOR := Color(0.55, 0.16, 0.08)
 @export var hair_color := HAIR_COLOR
 ## When set, replaces every surface's material (enemies, silhouettes).
 @export var override_material: Material
+## Who they are, for a player's own fighter (FittingRoom); null for the face
+## that comes with the clothes. Only with field clothes.
+var person: PersonLook
 ## Merges the body, outfit and hair parts into one skinned mesh with one
 ## surface per material and distance LODs (quality milestone E). Turn off
 ## only for tools that need the separate parts.
@@ -219,7 +222,7 @@ func build() -> void:
 func _build_field() -> void:
 	hair = ""
 	hood_up = false
-	if FieldClothes.man_of(outfit, int(outfit_variant)) != "":
+	if person.is_man(outfit, int(outfit_variant)) if person else FieldClothes.man_of(outfit, int(outfit_variant)) != "":
 		RojanMen.frame(skeleton)
 	if merge and (_merged_cache.has(_look_key()) or _pending.has(_look_key())):
 		for c in skeleton.get_children():
@@ -231,7 +234,7 @@ func _build_field() -> void:
 		_add_merged(_look_key())
 		PersonFace.give(self)
 		return
-	FieldClothes.wear(skeleton, outfit, int(outfit_variant), head)
+	FieldClothes.wear(skeleton, outfit, int(outfit_variant), head, person)
 	_trim_body()
 
 
@@ -341,7 +344,7 @@ func _add_merged(key: String) -> void:
 
 func _look_key() -> String:
 	if FieldClothes.is_field(outfit):
-		return "%s|%s" % [outfit, outfit_variant] + ("|" + head if head != "" else "")
+		return "%s|%s" % [outfit, outfit_variant] + ("|" + head if head != "" else "") + ("|" + person.code() if person and not person.plain() else "")
 	return "%s|%s|%s|%s|%s" % [outfit, outfit_variant, hood_up, hair, hair_color.to_html()]
 
 
@@ -360,7 +363,7 @@ static var _pending: Dictionary = {}
 ## the first character of that look later finds it ready (see settle_prewarm).
 ## Used while a neighbouring land streams in, so its villagers appear
 ## without a stall.
-static func prewarm(p_outfit: String, variant: String, p_hair: String, p_hair_color: Color, hood := false, p_head := "") -> void:
+static func prewarm(p_outfit: String, variant: String, p_hair: String, p_hair_color: Color, hood := false, p_head := "", who: PersonLook = null) -> void:
 	var m := CharacterModel.new()
 	m.head = p_head
 	m.outfit = p_outfit
@@ -368,6 +371,7 @@ static func prewarm(p_outfit: String, variant: String, p_hair: String, p_hair_co
 	m.hair = p_hair
 	m.hair_color = p_hair_color
 	m.hood_up = hood
+	m.person = who
 	var key := m._look_key()
 	if _merged_cache.has(key) or _pending.has(key):
 		m.free()
@@ -467,7 +471,7 @@ func own_head(who: String, on: bool) -> MeshInstance3D:
 		skeleton.remove_child(man)
 		man.queue_free()
 		return null
-	man = RojanMen.add_head(skeleton, who)
+	man = FaceKit.add_head(skeleton, person) if person and person.face > 0 else RojanMen.add_head(skeleton, who)
 	man.cast_shadow = body.cast_shadow
 	man.material_override = body.material_override
 	man.visible = body.visible

@@ -78,3 +78,14 @@ A look wears a head by name. The six in `men_heads.glb` share one texture;
 `build_hero_head.py` finds the lids and lips by numbers read off this one
 face (`SKIN_EYE`, `BALL`, `LINE`, `top`, `bot`). Another kit's face needs its
 own.
+
+## The fitting room's faces
+
+    python3 tools/assets/build_faces.py ASSETS game/assets/characters/faces WORK
+    godot --headless --path game -s res://tools/bake_faces.gd -- WORK
+
+`ASSETS` is the same MakeHuman data. A person is a `PersonLook` (a short text in the
+save and over the wire); `FaceRecipes` holds the ready faces, `FaceKit` mixes the
+head's points and dresses `shaders/person_skin.gdshader`. Look at them with
+`tools/face_sheet.sh OUT.jpg [--sex=woman] [--bare] [--moves=blink,talk,look]
+[--slider] [--random=SEED]`, and take the tiles again (`--thumbs`) after a recipe changes.

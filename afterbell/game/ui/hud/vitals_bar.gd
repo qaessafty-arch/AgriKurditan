@@ -19,6 +19,7 @@ const MEDAL_R := 28.0
 ## Whose face it is: a CharacterModel outfit and look (set before _ready).
 var outfit := "huntress"
 var look := "hero"
+var person := ""
 ## The rendered face (null until built; `portrait.rendered` once it shows).
 var portrait: HeroPortrait
 
@@ -28,6 +29,7 @@ func _ready() -> void:
 	portrait = HeroPortrait.new()
 	portrait.outfit = outfit
 	portrait.look = look
+	portrait.person = person
 	add_child(portrait)
 	portrait.finished.connect(func(_ok: bool) -> void: queue_redraw())
 

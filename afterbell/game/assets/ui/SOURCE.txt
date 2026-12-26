@@ -3,3 +3,7 @@ title_valley.jpg: a picture of this game's own Rojan map, taken in the game
 interface), softened a little. Its sky is Poly Haven's
 kloofendal_38d_partly_cloudy_puresky (CC0); everything else in it is listed in
 docs/ASSETS.md. No real place is shown.
+
+faces_men.webp, faces_women.webp: pictures of the fitting room's own faces,
+taken in the game (tools/face_sheet.sh OUT.webp --thumbs --view=part
+[--sex=woman]). Take them again after changing player/face_recipes.gd.

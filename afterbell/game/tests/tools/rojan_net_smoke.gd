@@ -24,6 +24,9 @@ class Driver extends Node:
 	var friends := false          ## both Peshmerga: the missions together
 	var _fails := 0
 
+	## What each made in the fitting room.
+	var LOOKS := {"host": PersonLook.new().take_face(false, 4).code(), "client": PersonLook.new().take_face(true, 2).code()}
+
 	func _ready() -> void:
 		get_tree().create_timer(600.0).timeout.connect(func() -> void:
 			_check(false, "timed out")
@@ -31,6 +34,7 @@ class Driver extends Node:
 		Campaign.save_path = "user://rojan_net_smoke_%s.json" % role
 		Net.profile.name = "Smoke " + role.capitalize()   # not stored
 		Net.profile.side = "peshmerga" if role == "host" or friends else "militia"
+		Net.profile.person = LOOKS[role]
 		if friends:
 			if role == "host":
 				await _friend_host()
@@ -99,6 +103,7 @@ class Driver extends Node:
 		_check(rj.my_side == "peshmerga" and rj.player.team == &"player", "the host is Peshmerga")
 		_check(await _wait(func() -> bool: return Net.peers.size() == 1, 90.0), "a client joined")
 		_check(await _wait(func() -> bool: return rj.net.remotes.size() == 1, 40.0), "the client's character appears")
+		_check(not rj.net.remotes.is_empty() and rj.net.remotes.values()[0].model.person.code() == LOOKS.client, "with the face they chose")
 		if rj.net.remotes.is_empty():
 			return
 		var rp: RemotePlayer = rj.net.remotes.values()[0]
@@ -166,6 +171,7 @@ class Driver extends Node:
 			all_puppets = all_puppets and s.puppet
 		_check(all_puppets, "every soldier here is a puppet of the host's")
 		_check(await _wait(func() -> bool: return rj.net.remotes.size() == 1, 40.0), "the host's character appears")
+		_check(rj.net.remotes.has(1) and rj.net.remotes[1].model.person.code() == LOOKS.host, "with the face they chose")
 		var host: RemotePlayer = rj.net.remotes.get(1)
 		_check(host != null and host.team == &"player", "the host is Peshmerga (an enemy to us)")
 		var i := _target_index(rj)
@@ -261,6 +267,7 @@ class Driver extends Node:
 		var m := rj.mission
 		_check(m.playing() and not m.mirror(), "the host keeps the missions")
 		_check(await _wait(func() -> bool: return rj.net.remotes.size() == 1, 120.0), "the friend appears")
+		_check(not rj.net.remotes.is_empty() and rj.net.remotes.values()[0].model.person.code() == LOOKS.client, "with the face they chose")
 		if rj.net.remotes.is_empty():
 			return
 		var rp: RemotePlayer = rj.net.remotes.values()[0]
@@ -300,6 +307,7 @@ class Driver extends Node:
 		var m := rj.mission
 		_check(m.mirror() and m.playing(), "this side follows the host's missions")
 		_check(await _wait(func() -> bool: return rj.net.remotes.size() == 1, 60.0), "the host's character appears")
+		_check(rj.net.remotes.has(1) and rj.net.remotes[1].model.person.code() == LOOKS.host, "with the face they chose")
 		var host: RemotePlayer = rj.net.remotes.get(1)
 		var pl := rj.player
 		# ride along with the host
