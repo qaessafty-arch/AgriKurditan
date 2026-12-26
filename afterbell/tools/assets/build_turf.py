@@ -3,7 +3,7 @@
 lying over one another, as light and dark only (the ground's shader gives the
 colour). It repeats without a seam. Drawn from numbers; no picture is read.
 
-Run: python3 draw_turf.py OUT.png   (numpy, pillow)
+Run: python3 build_turf.py OUT.png   (numpy, pillow)
 """
 import math, random, sys
 import numpy as np

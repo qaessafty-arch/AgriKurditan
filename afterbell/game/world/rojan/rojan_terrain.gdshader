@@ -28,7 +28,7 @@ uniform sampler2D road_nor : hint_normal, filter_linear_mipmap, repeat_enable;
 // beaten earth: the levelled places' trodden ground
 uniform sampler2D yard_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D road_mask : filter_linear;
-// short blades seen from above, light and dark round 0.5 (draw_turf.py)
+// short blades seen from above, light and dark round 0.5 (build_turf.py)
 uniform sampler2D turf_map : filter_linear_mipmap_anisotropic, repeat_enable;
 // metres to the nearest footpath / 12 (RojanTrails.mask), and where it lies:
 // its corner and its size

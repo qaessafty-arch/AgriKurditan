@@ -10,6 +10,8 @@ are not merged yet.
   sky, darker mossy ground.
 - **Grass grows in round cushions** instead of thin upright cards, dark at the foot and
   pale at the crown, with straw between them. Dark boulders stand on end here and there.
+- **The tufts are feathery fans** drawn for the game, and near the player the ground is a turf
+  of short blades instead of a smooth blur. The shade in the woods is no longer black.
 - **Grass reaches the walls** in the villages: it was kept out of a whole circle round
   every house, now only out of the house itself. Bare slopes and woods carry more green.
 - **The first screen** has the same evening light and a new picture of the valley.

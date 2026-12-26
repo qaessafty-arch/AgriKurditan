@@ -4,7 +4,7 @@ growth_painted.png) as feathery fans: a few hundred thin blades spreading from
 one root, the way a low cushion of grass grows. Drawn from nothing but numbers;
 no picture is read but the atlas itself, whose other ten tiles stay.
 
-Run: python3 draw_fans.py ATLAS.png   (numpy, pillow)
+Run: python3 build_fans.py ATLAS.png   (numpy, pillow)
 """
 import math, random, sys
 from PIL import Image, ImageDraw
