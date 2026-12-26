@@ -33,7 +33,10 @@ func _ready() -> void:
 	rug.interacted.connect(func(_p: Node) -> void: sit_down())
 	bed.interacted.connect(func(_p: Node) -> void: lie_down())
 	rojan.player.seat.used.connect(_used)
-	rojan.player.seat.left.connect(func() -> void: resting = "")
+	rojan.player.seat.left.connect(func() -> void:
+		if resting != "" and rojan.saga == null:
+			rojan.hud.set_resting(false)
+		resting = "")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -99,6 +102,8 @@ func _rest(how: String, at: Vector3, yaw: float, out: Vector3) -> bool:
 	if rojan.is_down() or (rojan.mission and rojan.mission.talking) or not rojan.player.seat.take(at, yaw, out, how):
 		return false
 	resting = how
+	if rojan.saga == null:
+		rojan.hud.set_resting(true)
 	rojan.player.seat.prompt = "" if Net.active() else ("Sleep till morning" if how == "bed" else "")
 	rojan.hud.toast("Move to get up", 2.2)
 	return true

@@ -303,7 +303,7 @@ func on_clock(hour: float, day: int, _weather: String, objective := "") -> void:
 ## Client: checked as a save would be before it is used (QuestLog.from_dict).
 func on_mission(d: Dictionary) -> void:
 	var mission: RojanMission = rojan.get(&"mission")
-	if mission and not Net.is_host() and d.keys().all(func(k: Variant) -> bool: return QuestsRojan.QUESTS.has(k)):
+	if mission and not Net.is_host() and d.keys().all(MissionBook.known):
 		mission.on_host(d)
 
 
@@ -317,8 +317,8 @@ func apply_mission(peer: int, kind: String, what: String) -> bool:
 	var at := Vector2.INF
 	match kind:
 		"start":
-			if QuestsRojan.QUESTS.has(what):
-				at = mission.where(QuestsRojan.QUESTS[what].giver)
+			if MissionBook.known(what):
+				at = mission.where(QuestDB.quest(what).giver)
 		"talk":
 			if RojanMission.PEOPLE.has(what):
 				at = mission.where(what)

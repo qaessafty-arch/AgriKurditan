@@ -144,7 +144,7 @@ func _ready() -> void:
 		Campaign.world.hour = saved.hour
 		Campaign.world.day = saved.day
 		start = RojanSave.standing(saved, terrain)
-	var told := RojanSaga.opening_state() if SagaSave.on else {}
+	var told := SagaSave.opening() if SagaSave.on else {}
 	if not told.is_empty():
 		start = terrain.ground(told.at if told.at != Vector2.INF else SagaRules.spot(RojanSaga.HOME))
 	_terrain_mat = terrain_material(terrain)
@@ -235,7 +235,7 @@ func _ready() -> void:
 	player.outfit_look = str(Net.profile.outfit)   # the look picked in the fitting room
 	player.person = str(Net.profile.person)
 	if not told.is_empty():
-		RojanSaga.dress(player, told.state)
+		SagaRules.dress(player, told.state)
 	player.add_to_group("player")
 	player.team = RojanSoldier.TEAMS[my_side]
 	player.add_to_group(RojanSoldier.FIGHTERS)

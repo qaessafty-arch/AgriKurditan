@@ -79,7 +79,7 @@ func fill() -> void:
 	if not m.playing():
 		_line(_list, "The missions belong to the Peshmerga.", UITheme.MUTED)
 	else:
-		for id: String in QuestsRojan.ORDER:
+		for id: String in MissionBook.order():
 			_mission(m, id)
 	_side.add_child(UITheme.label("Rojan", UITheme.FONT_BODY, UITheme.ACCENT))
 	if m.playing():

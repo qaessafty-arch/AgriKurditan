@@ -113,19 +113,51 @@ func _view(v: String) -> void:
 	get_tree().paused = false
 
 
-## saga:CHAPTER ids, each its own scene.
+## saga:CHAPTER or saga:CHAPTER:BEAT (the beat's kind: talk, tune, look...),
+## each its own scene.
 func _saga(only: PackedStringArray) -> void:
 	for v in only:
 		var id := v.get_slice(":", 1)
+		var kind := v.get_slice(":", 2) if v.count(":") > 1 else ""
+		var st := SagaRules.fresh()
+		for c: Dictionary in SagaRules.chapters():
+			if c.id == id:
+				break
+			st.done.append(c.id)
+		st.tale = id
 		SagaSave.on = true
 		SagaSave.keeps = false
-		SagaSave.begin = {}
+		SagaSave.begin = st
 		rj = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
 		add_child(rj)
-		await _wait(20)
-		if id != "":
-			rj.saga.begin(id)
-			await _wait(90)
-		await _shot("saga_" + id)
+		while rj.saga == null or rj.saga.state.is_empty():
+			await get_tree().process_frame
+		await _wait(150)
+		if kind != "":
+			await _beat(kind)
+		await _shot("saga_%s_%s" % [id, kind])
 		rj.queue_free()
 		await _wait(6)
+
+
+func _beat(kind: String) -> void:
+	var g := rj.saga
+	for i in (g.tale().beats as Array).size():
+		var b: Dictionary = g.tale().beats[i]
+		if b["do"] != kind:
+			continue
+		g.state.beat = i
+		g.stage.people_for(g.state)
+		await g.bring(g.target() + Vector2(1.6, 0.6))
+		g._enter()
+		await _wait(40)
+		if kind == "talk":
+			var who: Node3D = g.stage.people[b.who]
+			var p := rj.player
+			p.global_position = rj.terrain.ground(Vector2(who.global_position.x, who.global_position.z) + Vector2(sin(who.model.rotation.y), cos(who.model.rotation.y)) * 1.7) + Vector3.UP * 0.1
+			await _wait(20)
+			g._talked(b.who)
+			await _wait(150)
+			var side := (who.global_position - p.global_position).normalized().cross(Vector3.UP)
+			_from((who.global_position + p.global_position) * 0.5 + side * 2.6 + Vector3.UP * 1.65, (who.global_position + p.global_position) * 0.5 + Vector3.UP * 1.2, 50.0)
+		return

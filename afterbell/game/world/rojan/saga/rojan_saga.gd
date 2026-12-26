@@ -37,28 +37,6 @@ func setup(p_rojan: Rojan) -> RojanSaga:
 	return self
 
 
-## What the map needs before it is built: whose story it is, and where they
-## stand. Called by Rojan.
-static func opening_state() -> Dictionary:
-	if not SagaSave.begin.is_empty():
-		return {"state": SagaSave.begin, "at": Vector2.INF}
-	var d := SagaSave.read() if SagaSave.keeps else {}
-	return d if not d.is_empty() else {"state": SagaRules.fresh(), "at": Vector2.INF}
-
-
-static func hero_of(st: Dictionary) -> String:
-	return SagaRules.hero(st.tale) if st.tale != "" else "aras"
-
-
-## The hero of this part, before the player is built.
-static func dress(p: Player, st: Dictionary) -> void:
-	var looks: Array = SagaRules.LOOKS[hero_of(st)]
-	p.outfit = looks[0]
-	p.outfit_look = looks[1]
-	p.outfit_head = looks[2]
-	p.person = ""
-
-
 func _ready() -> void:
 	rojan.film = RojanFilm.new().setup(rojan)
 	rojan.add_child.call_deferred(rojan.film)
@@ -89,7 +67,7 @@ func save() -> bool:
 	return SagaSave.write(state, rojan.player.global_position, float(Campaign.world.hour))
 
 
-## The map stands: go on from `d` (opening_state).
+## The map stands: go on from `d` (SagaSave.opening).
 func go_on(d: Dictionary) -> void:
 	state = d.state
 	SagaSave.begin = {}
@@ -436,9 +414,7 @@ func _open_radio(b: Dictionary) -> void:
 		await _say(null, SagaRules.lines(state.tale, state.beat, "", SagaRules.flags(state)))
 		_next()
 
-
 # --- the end ------------------------------------------------------------------------------
-
 func _end(answer: String) -> void:
 	var came := SagaRules.ending(answer, state)
 	await _say(null, SagaRules.ending_lines(answer, state))
@@ -452,9 +428,7 @@ func _end(answer: String) -> void:
 		rojan.hud.toast("The story is told. Other endings, and other stories, are under Missions", 7.0)
 		_finish()
 
-
 # --- while it is played ---------------------------------------------------------------------
-
 func _physics_process(delta: float) -> void:
 	if busy or state.is_empty() or state.tale == "" or rojan.player == null or rojan.is_down():
 		return
@@ -471,7 +445,7 @@ func _physics_process(delta: float) -> void:
 			if _there(b) and b.who.all(func(w: String) -> bool: return stage.people[w].global_position.distance_to(rojan.player.global_position) < 16.0):
 				_next()
 		"sneak":
-			if stage.watchers.any(_sees):
+			if stage.watchers.any(stage.sees):
 				_seen(b)
 			elif _there(b):
 				rojan.hud.toast("Nobody saw you", 2.0)
@@ -481,15 +455,6 @@ func _physics_process(delta: float) -> void:
 func _there(b: Dictionary) -> bool:
 	var p := rojan.player.global_position
 	return Vector2(p.x, p.z).distance_to(SagaRules.spot(b.at)) <= float(b.near)
-
-
-func _sees(w: SagaPerson) -> bool:
-	var p := rojan.player.global_position
-	if not SagaPerson.would_see(w.global_position, w.model.rotation.y, p, rojan.player.crouching):
-		return false
-	var q := PhysicsRayQueryParameters3D.create(w.global_position + Vector3.UP * 1.6, p + Vector3.UP * (0.7 if rojan.player.crouching else 1.4), 1)
-	q.exclude = [rojan.player.get_rid()]
-	return rojan.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 func _seen(b: Dictionary) -> void:
@@ -526,18 +491,8 @@ func target() -> Vector2:
 		for m: Dictionary in b.marks:
 			if state.got.has(m.id):
 				continue
-			var at := _where(m)
+			var at := stage.where(m)
 			if best == Vector2.INF or at.distance_to(here) < best.distance_to(here):
 				best = at
 		return best
-	return _where(b)
-
-
-func _where(d: Dictionary) -> Vector2:
-	if d.has("at") and d.get("do", "") != "talk":
-		var at := SagaRules.spot(d.at)
-		return stage.spots.get(at, at)
-	if stage.people.has(d.get("who", "")):
-		var p: Vector3 = stage.people[d.who].position
-		return Vector2(p.x, p.z)
-	return Vector2.INF
+	return stage.where(b)

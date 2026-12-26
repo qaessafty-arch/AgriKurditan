@@ -54,3 +54,12 @@ static func line(d: Dictionary) -> String:
 		return ""
 	var id := SagaRules.next_chapter(d.state)
 	return "" if id == "" else "Chapter %d: %s" % [SagaRules.tale(id).number, SagaRules.tale(id).title]
+
+
+## What the map needs before it is built: whose story it is, and where they
+## stand. Called by Rojan.
+static func opening() -> Dictionary:
+	if not begin.is_empty():
+		return {"state": begin, "at": Vector2.INF}
+	var d := read() if keeps else {}
+	return d if not d.is_empty() else {"state": SagaRules.fresh(), "at": Vector2.INF}

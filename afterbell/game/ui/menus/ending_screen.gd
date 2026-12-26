@@ -39,7 +39,7 @@ func _ready() -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.custom_minimum_size = Vector2(w, 0)
 		v.add_child(l)
-	for entry: Array in TitleScreen.CREDITS:
+	for entry: Array in TitleCredits.CREDITS:
 		var h := UITheme.label(String(entry[0]).to_upper(), UITheme.FONT_SMALL, UITheme.HEADING)
 		h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(h)

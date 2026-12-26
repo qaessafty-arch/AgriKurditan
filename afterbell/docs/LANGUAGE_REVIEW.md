@@ -772,3 +772,198 @@ player chooses a language.
 | 749 | Rain | باران | Baran | مطر | |
 | 750 | Storm | زریان | Bahoz | عاصفة | |
 | 751 | %s away | {0} دوورە | {0} dûr | على بعد {0} | |
+| 752 | What Remains | ئەوەی دەمێنێتەوە | Ya ku Dimîne | ما يبقى | |
+| 753 | The Road Home | ڕێگای ماڵەوە | Riya Malê | طريق البيت | |
+| 754 | The Empty Village | گوندە چۆڵەکە | Gundê Vala | القرية الخالية | |
+| 755 | Blood and Names | خوێن و ناو | Xwîn û Nav | دم وأسماء | |
+| 756 | Voices Without Faces | دەنگە بێ ڕوخسارەکان | Dengên Bê Rû | أصوات بلا وجوه | |
+| 757 | The Man on the Radio | پیاوی ناو ڕادیۆکە | Mirovê li ser Radyoyê | الرجل في الراديو | |
+| 758 | The Price of Loyalty | نرخی دڵسۆزی | Bihayê Dilsoziyê | ثمن الولاء | |
+| 759 | The City Beneath the City | شاری ژێر شار | Bajarê Binê Bajêr | المدينة تحت المدينة | |
+| 760 | The Broken Oath | سوێندە شکاوەکە | Sonda Şikestî | القسم المكسور | |
+| 761 | The Valley Divided | دۆڵە دابەشکراوەکە | Newala Parvebûyî | الوادي المنقسم | |
+| 762 | The Hollow Archive | ئەرشیڤە بۆشەکە | Arşîva Vala | الأرشيف الأجوف | |
+| 763 | When the Mountains Listen | کاتێک شاخەکان گوێ دەگرن | Dema Çiya Guhdarî Dikin | حين تصغي الجبال | |
+| 764 | The Light | ڕووناکی | Ronahî | النور | |
+| 765 | The Broken Banner | ئاڵا شکاوەکە | Ala Şikestî | الراية المكسورة | |
+| 766 | The Silent Mountain | شاخە بێدەنگەکە | Çiyayê Bêdeng | الجبل الصامت | |
+| 767 | The Endless Fire | ئاگرە بێکۆتاییەکە | Agirê Bêdawî | النار التي لا تنتهي | |
+| 768 | Go home to the Old Village | بگەڕێوە ماڵەوە بۆ گوندە کۆنەکە | Vegere malê, Gundê Kevn | عد إلى بيتك في القرية القديمة | |
+| 769 | Speak with the neighbour in the square | لە گۆڕەپانەکە لەگەڵ دراوسێکە قسە بکە | Li meydanê bi cîran re biaxive | تحدث مع الجار في الساحة | |
+| 770 | Speak with your mother | لەگەڵ دایکت قسە بکە | Bi diya xwe re biaxive | تحدث مع أمك | |
+| 771 | Look at Sherko's radio | سەیری ڕادیۆکەی شێرکۆ بکە | Li radyoya Şêrko binêre | انظر إلى راديو شيركو | |
+| 772 | Find father's three places in the village (%d of %d) | سێ شوێنەکەی باوکم لە گوند بدۆزەرەوە ({0} لە {1}) | Sê cihên bavo li gund bibîne ({0} ji {1}) | اعثر على أماكن أبي الثلاثة في القرية ({0} من {1}) | |
+| 773 | Tune the radio to the three places | ڕادیۆکە لەسەر سێ شوێنەکە ڕێک بخە | Radyoyê li ser sê cihan eyar bike | اضبط الراديو على الأماكن الثلاثة | |
+| 774 | Speak with the strangers at Sherko's shed | لای کۆگاکەی شێرکۆ لەگەڵ بێگانەکان قسە بکە | Li ber embara Şêrko bi biyaniyan re biaxive | تحدث مع الغرباء عند مخزن شيركو | |
+| 775 | Search Sherko's shed before they come back | پێش گەڕانەوەیان کۆگاکەی شێرکۆ بپشکنە | Berî ku vegerin li embara Şêrko bigere | فتّش مخزن شيركو قبل أن يعودوا | |
+| 776 | Ask the shepherd at the North Hamlet about the photograph | لە گوندی باکوور لە شوانەکە بپرسە دەربارەی وێنەکە | Li Gundê Bakur ji şivan li ser wêneyê bipirse | اسأل الراعي في قرية الشمال عن الصورة | |
+| 777 | Find Gundê Bêdeng, west of the North Hamlet | گوندی بێدەنگ بدۆزەرەوە، ڕۆژئاوای گوندی باکوور | Gundê Bêdeng bibîne, li rojavayê Gundê Bakur | اعثر على كوندي بيدنگ غرب قرية الشمال | |
+| 778 | Find out what happened here (%d of %d) | بزانە لێرە چی ڕوویدا ({0} لە {1}) | Fêr bibe li vir çi qewimî ({0} ji {1}) | اعرف ما حدث هنا ({0} من {1}) | |
+| 779 | Look at the camp behind the last wall | سەیری ئۆردوگاکەی پشت دوایین دیوار بکە | Li kampa pişt dîwarê dawî binêre | انظر إلى المخيم خلف الجدار الأخير | |
+| 780 | Hear the Roj elder at Spring Hamlet | لە گوندی کانی گوێ لە ڕیشسپی ڕۆژ بگرە | Li Gundê Kaniyê guh bide rîspiyê Roj | استمع إلى شيخ روج في قرية النبع | |
+| 781 | Hear the Baran elder at Mill Hamlet | لە گوندی ئاش گوێ لە ڕیشسپی باران بگرە | Li Gundê Aş guh bide rîspiyê Baran | استمع إلى شيخ باران في قرية الطاحونة | |
+| 782 | Hear the Soran elder at Riverside Hamlet | لە گوندی کەنار ڕووبار گوێ لە ڕیشسپی سۆران بگرە | Li Gundê Kenarê Çem guh bide rîspiyê Soran | استمع إلى شيخ سوران في قرية ضفة النهر | |
+| 783 | Compare the three papers (%d of %d) | سێ کاغەزەکە بەراورد بکە ({0} لە {1}) | Her sê kaxezan bide ber hev ({0} ji {1}) | قارن الأوراق الثلاث ({0} من {1}) | |
+| 784 | Give the elders your answer at Riverside Hamlet | لە گوندی کەنار ڕووبار وەڵامەکەت بدە بە ڕیشسپییەکان | Li Gundê Kenarê Çem bersiva xwe bide rîspiyan | أعطِ الشيوخ جوابك في قرية ضفة النهر | |
+| 785 | Ask about the families in the barn | دەربارەی خێزانەکانی ناو تەویلەکە بپرسە | Li ser malbatên di axur de bipirse | اسأل عن العائلات في الحظيرة | |
+| 786 | Find Avin in the Market Town | ئاڤین لە شارۆچکەی بازاڕ بدۆزەرەوە | Avînê li Bajaroka Bazarê bibîne | اعثر على آفين في بلدة السوق | |
+| 787 | Hear the three witnesses again (%d of %d) | دووبارە گوێ لە سێ شایەتەکە بگرە ({0} لە {1}) | Dîsa guh bide sê şahidan ({0} ji {1}) | استمع إلى الشهود الثلاثة ثانية ({0} من {1}) | |
+| 788 | Tell Avin which tape was changed | بە ئاڤین بڵێ کام شریت گۆڕدراوە | Ji Avînê re bêje kîjan kaset hatiye guhertin | أخبر آفين أي شريط غُيّر | |
+| 789 | Decide with Avin about the names | لەگەڵ ئاڤین بڕیار لەسەر ناوەکان بدە | Bi Avînê re li ser navan biryar bide | قرّر مع آفين بشأن الأسماء | |
+| 790 | Sherko's radio is making a noise. Tune it | ڕادیۆکەی شێرکۆ دەنگی لێوە دێت. ڕێکی بخە | Deng ji radyoya Şêrko tê. Eyar bike | راديو شيركو يصدر صوتاً. اضبطه | |
+| 791 | Speak with the medic on the pass road | لە ڕێگای گەلییەکە لەگەڵ پزیشکیارەکە قسە بکە | Li riya geliyê bi bijîşkê re biaxive | تحدث مع المسعفة على طريق الممر | |
+| 792 | Find the family in the snow | خێزانەکە لەناو بەفردا بدۆزەرەوە | Malbatê di berfê de bibîne | اعثر على العائلة في الثلج | |
+| 793 | Speak with the father | لەگەڵ باوکەکە قسە بکە | Bi bav re biaxive | تحدث مع الأب | |
+| 794 | Bring the family down to Dilan. Do not walk too fast | خێزانەکە بهێنە خوارەوە بۆ لای دیلان. زۆر خێرا مەڕۆ | Malbatê bîne jêr ba Dîlanê. Pir zû nemeşe | أنزل العائلة إلى ديلان. لا تسرع في المشي | |
+| 795 | Speak with Dilan | لەگەڵ دیلان قسە بکە | Bi Dîlanê re biaxive | تحدث مع ديلان | |
+| 796 | Find the old radio room on the pass | ژوورە کۆنەکەی ڕادیۆ لە گەلییەکە بدۆزەرەوە | Odeya kevn a radyoyê li geliyê bibîne | اعثر على غرفة الراديو القديمة في الممر | |
+| 797 | Listen to what the room was sending | گوێ لەوە بگرە کە ژوورەکە ناردوویەتی | Guh bide tiştê ku odeyê dişand | استمع إلى ما كانت الغرفة ترسله | |
+| 798 | Speak with Avin by the road | لای ڕێگاکە لەگەڵ ئاڤین قسە بکە | Li ber rê bi Avînê re biaxive | تحدث مع آفين عند الطريق | |
+| 799 | Tell the commander she has gone | بە فەرماندە بڵێ کە ئەو ڕۆیشتووە | Ji fermandar re bêje ku ew çûye | أخبر القائد أنها رحلت | |
+| 800 | Speak with the clerk who will not look up | لەگەڵ ئەو فەرمانبەرە قسە بکە کە سەر هەڵنابڕێت | Bi karmendê ku serê xwe ranake re biaxive | تحدث مع الكاتب الذي لا يرفع رأسه | |
+| 801 | Read the evacuation records | تۆمارەکانی چۆڵکردن بخوێنەرەوە | Tomarên valakirinê bixwîne | اقرأ سجلات الإخلاء | |
+| 802 | Face the commander | ڕووبەڕووی فەرماندە ببەرەوە | Li hember fermandar raweste | واجه القائد | |
+| 803 | Tell Avin what you found | بە ئاڤین بڵێ چیت دۆزییەوە | Ji Avînê re bêje te çi dît | أخبر آفين بما وجدت | |
+| 804 | Speak with the keeper of the registers in the Hill Citadel | لە قەڵای سەر گرد لەگەڵ پارێزەری تۆمارەکان قسە بکە | Li Keleha Girê bi parêzvanê tomaran re biaxive | تحدث مع أمين السجلات في قلعة التل | |
+| 805 | Follow the fields of Bêdeng through the registers (%d of %d) | لە تۆمارەکاندا بەدوای کێڵگەکانی بێدەنگدا بگەڕێ ({0} لە {1}) | Di tomaran de li pey zeviyên Bêdengê here ({0} ji {1}) | تتبع حقول بيدنگ في السجلات ({0} من {1}) | |
+| 806 | A man in a good coat is waiting in the yard. Speak with him | پیاوێک بە پاڵتۆیەکی جوانەوە لە حەوشەکە چاوەڕێیە. قسەی لەگەڵ بکە | Mirovek bi qapûtekî xweş li hewşê li bendê ye. Pê re biaxive | رجل بمعطف أنيق ينتظر في الفناء. تحدث معه | |
+| 807 | Tell Avin about the burnt shelf | باسی ڕەفە سووتاوەکە بۆ ئاڤین بکە | Ji Avînê re behsa refika şewitî bike | أخبر آفين عن الرف المحترق | |
+| 808 | Speak with the engineer | لەگەڵ ئەندازیارەکە قسە بکە | Bi endezyar re biaxive | تحدث مع المهندس | |
+| 809 | Knock on the doors (%d of %d) | لە دەرگاکان بدە ({0} لە {1}) | Li deriyan bixe ({0} ji {1}) | اطرق الأبواب ({0} من {1}) | |
+| 810 | Lead them down to the trucks | ببە پێشیان بۆ خوارەوە، بۆ لای لۆرییەکان | Wan bibe jêr ber kamyonan | قُدهم نزولاً إلى الشاحنات | |
+| 811 | Go back and wait for the fifth journey | بگەڕێوە و چاوەڕێی گەشتی پێنجەم بکە | Vegere û li benda rêwîtiya pêncem be | عد وانتظر الرحلة الخامسة | |
+| 812 | It is morning. The slope has not moved. Speak with the man by the marker | بەیانییە. لێژاییەکە نەجووڵاوە. لەگەڵ پیاوەکەی لای نیشانەکە قسە بکە | Sibeh e. Berwar neliviye. Bi mirovê li ber nîşanê re biaxive | إنه الصباح. المنحدر لم يتحرك. تحدث مع الرجل عند العلامة | |
+| 813 | The list of the families is in your coat | لیستی خێزانەکان لە پاڵتۆکەتدایە | Lîsteya malbatan di qapûtê te de ye | قائمة العائلات في معطفك | |
+| 814 | Stop the quarrel in the market | شەڕەقسەکەی بازاڕ ڕابگرە | Li bazarê pevçûnê rawestîne | أوقف الشجار في السوق | |
+| 815 | Go to Dilan at the Lake Landing | بڕۆ بۆ لای دیلان لە بەندەری دەریاچە | Here ba Dîlanê li Bendera Golê | اذهب إلى ديلان عند مرسى البحيرة | |
+| 816 | Find the lost boat along the shore | بەلەمە ونبووەکە بە درێژایی کەنارەکە بدۆزەرەوە | Keştiyoka winda li qeraxê bibîne | اعثر على القارب المفقود على الشاطئ | |
+| 817 | Bring the boatman back to the landing | بەلەمەوانەکە بگەڕێنەرەوە بۆ بەندەرەکە | Keştîvan vegerîne benderê | أعد صاحب القارب إلى المرسى | |
+| 818 | Speak with the boatman | لەگەڵ بەلەمەوانەکە قسە بکە | Bi keştîvan re biaxive | تحدث مع صاحب القارب | |
+| 819 | Sit down for a moment with Dilan | ساتێک لەگەڵ دیلان دابنیشە | Bîskekê bi Dîlanê re rûne | اجلس لحظة مع ديلان | |
+| 820 | Speak with Avin below the signal station | لە خوار وێستگەی ئاماژەکە لەگەڵ ئاڤین قسە بکە | Li jêr îstasyona sînyalê bi Avînê re biaxive | تحدث مع آفين أسفل محطة الإشارة | |
+| 821 | Get to the wall without being seen | بێ ئەوەی ببینرێیت بگەرە لای دیوارەکە | Bêyî ku werî dîtin bigihîje dîwêr | صل إلى الجدار دون أن يراك أحد | |
+| 822 | Find the station's generator | موەلیدەکەی وێستگەکە بدۆزەرەوە | Jeneratora îstasyonê bibîne | اعثر على مولد المحطة | |
+| 823 | Look through the archive (%d of %d) | ئەرشیڤەکە بپشکنە ({0} لە {1}) | Li arşîvê binêre ({0} ji {1}) | تصفح الأرشيف ({0} من {1}) | |
+| 824 | Go to the last light | بڕۆ بۆ لای دوایین ڕووناکی | Here ber ronahiya dawî | اذهب إلى آخر ضوء | |
+| 825 | Bring Sherko out to Avin | شێرکۆ ببە دەرەوە بۆ لای ئاڤین | Şêrko derxe ba Avînê | أخرج شيركو إلى آفين | |
+| 826 | Speak with Avin | لەگەڵ ئاڤین قسە بکە | Bi Avînê re biaxive | تحدث مع آفين | |
+| 827 | Your mother is standing in front of Sherko. Go to them | دایکت لەبەردەم شێرکۆ وەستاوە. بڕۆ بۆ لایان | Diya te li ber Şêrko rawestiyaye. Here ba wan | أمك تقف أمام شيركو. اذهب إليهما | |
+| 828 | Plan with Avin and Sherko | لەگەڵ ئاڤین و شێرکۆ پلان دابنێ | Bi Avîn û Şêrko re plan bike | خطط مع آفين وشيركو | |
+| 829 | Bring word to the witness at the Lodge Hamlet | هەواڵ ببە بۆ شایەتەکەی گوندی ڕاوچییان | Peyam bibe ji şahidê Gundê Nêçîrvanan re | أوصل الخبر إلى الشاهد في قرية النُّزل | |
+| 830 | Bring word to the witness at the Pasture Hamlet | هەواڵ ببە بۆ شایەتەکەی گوندی لەوەڕگا | Peyam bibe ji şahidê Gundê Mêrgê re | أوصل الخبر إلى الشاهد في قرية المرعى | |
+| 831 | Leave the hamlet without being followed | بێ ئەوەی بەدواتەوە بن گوندەکە جێ بهێڵە | Bêyî ku li pey te werin ji gund derkeve | غادر القرية دون أن يتبعك أحد | |
+| 832 | Speak with Sherko in the Old Village | لە گوندە کۆنەکە لەگەڵ شێرکۆ قسە بکە | Li Gundê Kevn bi Şêrko re biaxive | تحدث مع شيركو في القرية القديمة | |
+| 833 | Dilan is packing her bag. Speak with her | دیلان جانتاکەی دەپێچێتەوە. قسەی لەگەڵ بکە | Dîlan çenteyê xwe amade dike. Pê re biaxive | ديلان تحزم حقيبتها. تحدث معها | |
+| 834 | Go to your mother by the fire | بڕۆ بۆ لای دایکت لای ئاگرەکە | Here ba diya xwe li ber êgir | اذهب إلى أمك قرب النار | |
+| 835 | Light the Newroz fire | ئاگری نەورۆز بکەرەوە | Agirê Newrozê vêxe | أشعل نار نوروز | |
+| 836 | Kamran is standing in the light. Speak with him | کامەران لەبەر ڕووناکییەکە وەستاوە. قسەی لەگەڵ بکە | Kamran di ronahiyê de rawestiyaye. Pê re biaxive | كامران يقف في الضوء. تحدث معه | |
+| 837 | Everyone is looking at you. Decide | هەمووان سەیری تۆ دەکەن. بڕیار بدە | Her kes li te dinêre. Biryar bide | الجميع ينظر إليك. قرّر | |
+| 838 | The Lost Convoy | کاروانە ونبووەکە | Karwanê Winda | القافلة المفقودة | |
+| 839 | Three trucks with blankets left the base, and only their tracks are left. | سێ لۆری بەتانی لە بنکەکە دەرچوون و تەنها شوێن تایەکانیان ماوە. | Sê kamyonên betaniyan ji baregehê derketin û tenê şopa wan ma. | غادرت القاعدة ثلاث شاحنات محملة بالبطانيات، ولم يبق سوى آثارها. | |
+| 840 | Search the River Crossing for the trucks | لە پەڕینەوەی ڕووبار بەدوای لۆرییەکاندا بگەڕێ | Li Derbasgeha Çem li kamyonan bigere | ابحث عن الشاحنات عند معبر النهر | |
+| 841 | Fetch the blankets from the roadside | بەتانییەکان لە کەنار ڕێگاکە بهێنە | Betaniyan ji kenarê rê bîne | أحضر البطانيات من جانب الطريق | |
+| 842 | Bring the blankets to the North Hamlet | بەتانییەکان ببە بۆ گوندی باکوور | Betaniyan bibe Gundê Bakur | أوصل البطانيات إلى قرية الشمال | |
+| 843 | Winter Line | هێڵی زستان | Xeta Zivistanê | خط الشتاء | |
+| 844 | The hamlets above the snow line have not been heard from for two days. | دوو ڕۆژە هیچ هەواڵێک لە گوندەکانی سەرووی هێڵی بەفر نییە. | Du roj in ji gundên li jor xeta berfê deng nehatiye. | لم تصل أخبار من القرى فوق خط الثلج منذ يومين. | |
+| 845 | Look for smoke from the High Pass road | لە ڕێگای گەلی بەرزەوە بەدوای دووکەڵدا بگەڕێ | Ji riya Geliyê Bilind li dûmanê bigere | ابحث عن الدخان من طريق الممر العالي | |
+| 846 | Ask at the Lodge Hamlet | لە گوندی ڕاوچییان بپرسە | Li Gundê Nêçîrvanan bipirse | اسأل في قرية النُّزل | |
+| 847 | Tell the nurse in the Old Village who needs her | بە پەرستارەکەی گوندە کۆنەکە بڵێ کێ پێویستی پێیەتی | Ji hemşîreya Gundê Kevn re bêje kî hewcedarî wê ye | أخبر الممرضة في القرية القديمة بمن يحتاجها | |
+| 848 | The Broken Network | تۆڕە پچڕاوەکە | Tora Qutbûyî | الشبكة المقطوعة | |
+| 849 | Without the radio masts nobody can call for help. | بەبێ تاوەرەکانی ڕادیۆ کەس ناتوانێت داوای یارمەتی بکات. | Bê stûnên radyoyê kes nikare bangî alîkariyê bike. | من دون أبراج الراديو لا يستطيع أحد طلب المساعدة. | |
+| 850 | Fetch the battery from the Market Town road | پاترییەکە لە ڕێگای شارۆچکەی بازاڕ بهێنە | Bataryayê ji riya Bajaroka Bazarê bîne | أحضر البطارية من طريق بلدة السوق | |
+| 851 | Carry it to the mast on Sniper Ridge | هەڵیبگرە بۆ تاوەرەکەی لووتکەی نیشانشکێن | Bibe ber stûna Gaza Nîşangir | احملها إلى البرج على حافة القناص | |
+| 852 | Test the line with the commander at the Valley Checkpoint | لەگەڵ فەرماندە لە بازگەی دۆڵ هێڵەکە تاقی بکەرەوە | Li Xala Kontrolê ya Newalê bi fermandar re xetê biceribîne | اختبر الخط مع القائد عند حاجز الوادي | |
+| 853 | The Divided Valley | دۆڵە دووبەشەکە | Newala Dubendî | الوادي المقسوم | |
+| 854 | Two hamlets will not share a road. Neither will say why. | دوو گوند ڕێگایەک بەش ناکەن. هیچیان ناڵێن بۆچی. | Du gund riyekê parve nakin. Ne yek ji wan dibêje çima. | قريتان لا تتقاسمان طريقاً. ولا تقول أي منهما السبب. | |
+| 855 | Hear the people at Mill Hamlet | گوێ لە خەڵکی گوندی ئاش بگرە | Guh bide xelkê Gundê Aş | استمع إلى أهل قرية الطاحونة | |
+| 856 | Hear the people at Riverside Hamlet | گوێ لە خەڵکی گوندی کەنار ڕووبار بگرە | Guh bide xelkê Gundê Kenarê Çem | استمع إلى أهل قرية ضفة النهر | |
+| 857 | Bring both answers to the elder in the Old Village | هەردوو وەڵامەکە ببە بۆ ڕیشسپی گوندە کۆنەکە | Her du bersivan bibe ji rîspiyê Gundê Kevn re | أحضر الجوابين إلى الشيخ في القرية القديمة | |
+| 858 | The Archive Returns | ئەرشیڤەکە دەگەڕێتەوە | Arşîv Vedigere | عودة الأرشيف | |
+| 859 | A box of letters has turned up. Every one of them was meant for somebody. | سندوقێک نامە دۆزراوەتەوە. هەر یەکێکیان بۆ کەسێک بووە. | Qutiyek name hatiye dîtin. Her yek ji wan ji bo kesekî bû. | ظهر صندوق رسائل. كل واحدة منها كانت لشخص ما. | |
+| 860 | Fetch the box of letters by the lake | سندوقی نامەکان لە کەنار دەریاچەکە بهێنە | Qutiya nameyan ji ber golê bîne | أحضر صندوق الرسائل قرب البحيرة | |
+| 861 | Read out the names at South Hamlet | لە گوندی باشوور ناوەکان بخوێنەرەوە | Li Gundê Başûr navan bixwîne | اقرأ الأسماء في قرية الجنوب | |
+| 862 | Bring the rest to the teacher | ئەوانی تر ببە بۆ مامۆستا | Yên mayî bibe ji mamoste re | أحضر البقية إلى المعلم | |
+| 863 | The Long Road Home | ڕێگای درێژی ماڵەوە | Riya Dirêj a Malê | الطريق الطويل إلى البيت | |
+| 864 | The first families are going back. They have asked for company on the road. | یەکەم خێزانەکان دەگەڕێنەوە. داوای هاوڕێیەتی ڕێگایان کردووە. | Malbatên pêşîn vedigerin. Wan li ser rê hevrêtî xwest. | العائلات الأولى تعود. وقد طلبت رفقة في الطريق. | |
+| 865 | Meet the families at Spring Hamlet | لە گوندی کانی چاوت بە خێزانەکان بکەوێت | Li Gundê Kaniyê malbatan bibîne | التقِ العائلات في قرية النبع | |
+| 866 | Go ahead of them to the North Hamlet and light the lamp | پێشیان بکەوە بۆ گوندی باکوور و چراکە داگیرسێنە | Li pêşiya wan here Gundê Bakur û çirayê vêxe | اسبقهم إلى قرية الشمال وأشعل المصباح | |
+| 867 | Tell the carer that they are home | بە چاودێرەکە بڵێ کە گەیشتوونەتە ماڵەوە | Ji xwedîker re bêje ku ew li malê ne | أخبر الراعية أنهم وصلوا إلى البيت | |
+| 868 | Take the blankets | بەتانییەکان ببە | Betaniyan bibe | خذ البطانيات | |
+| 869 | Take the battery | پاترییەکە ببە | Bataryayê bibe | خذ البطارية | |
+| 870 | Take the box of letters | سندوقی نامەکان ببە | Qutiya nameyan bibe | خذ صندوق الرسائل | |
+| 871 | The Last Dengbêj | دوایین دەنگبێژ | Dengbêjê Dawî | الدنكبيج الأخير | |
+| 872 | The Pomegranate Tree | داری هەنارەکە | Dara Hinarê | شجرة الرمان | |
+| 873 | A Letter That Arrived Thirty Years Late | نامەیەک کە سی ساڵ درەنگ گەیشت | Nameyek ku Sî Sal Dereng Gihîşt | رسالة وصلت متأخرة ثلاثين عاماً | |
+| 874 | The Wedding Without Music | زەماوەندە بێ مۆسیقاکە | Daweta Bê Muzîk | العرس بلا موسيقى | |
+| 875 | The Forgotten School | قوتابخانە لەبیرکراوەکە | Dibistana Jibîrkirî | المدرسة المنسية | |
+| 876 | The Woman Who Named the Mountains | ئەو ژنەی ناوی لە شاخەکان نا | Jina ku Nav li Çiyan Kir | المرأة التي سمّت الجبال | |
+| 877 | The Broken Bridge | پردە شکاوەکە | Pira Şikestî | الجسر المكسور | |
+| 878 | The Shepherd's Compass | قیبلەنمای شوانەکە | Qiblenameya Şivan | بوصلة الراعي | |
+| 879 | The House Under the Water | ماڵەکەی ژێر ئاو | Mala Binê Avê | البيت تحت الماء | |
+| 880 | The Cave of Echoes | ئەشکەوتی دەنگدانەوە | Şikefta Dengvedanê | كهف الصدى | |
+| 881 | The Price of Water | نرخی ئاو | Bihayê Avê | ثمن الماء | |
+| 882 | The Returning Family | خێزانە گەڕاوەکە | Malbata Vegeriyayî | العائلة العائدة | |
+| 883 | The Old Mechanic | میکانیکە پیرەکە | Mekanîkê Pîr | الميكانيكي العجوز | |
+| 884 | One More Newroz | نەورۆزێکی تر | Newrozeke Din | نوروز آخر | |
+| 885 | The Empty Radio Station | وێستگە چۆڵەکەی ڕادیۆ | Îstasyona Radyoyê ya Vala | محطة الراديو الخالية | |
+| 886 | The Young Artist | هونەرمەندە گەنجەکە | Hunermendê Ciwan | الفنان الشاب | |
+| 887 | Sit down here | لێرە دابنیشە | Li vir rûne | اجلس هنا | |
+| 888 | Lie down | پاڵبکەوە | Dirêj bibe | استلقِ | |
+| 889 | Sleep till morning | تا بەیانی بنوو | Heta sibehê razê | نم حتى الصباح | |
+| 890 | Sit down on the ground, get up | لەسەر زەوی دابنیشە، هەستە | Li erdê rûne, rabe | اجلس على الأرض، انهض | |
+| 891 | SIT | دانیشتن | RÛNE | اجلس | |
+| 892 | dinars | دینار | dînar | دينار | |
+| 893 | Buy and sell | کڕین و فرۆشتن | Kirîn û firotin | بيع وشراء | |
+| 894 | Buy | بکڕە | Bikire | اشترِ | |
+| 895 | Sell | بفرۆشە | Bifiroşe | بِع | |
+| 896 | Sell what you grow, catch and hunt. Buy what you need. | ئەوەی دەیچێنیت، دەیگریت و ڕاوی دەکەیت بیفرۆشە. ئەوەی پێویستتە بیکڕە. | Tiştê ku diçînî, digirî û nêçîr dikî bifiroşe. Tiştê ku hewce ye bikire. | بع ما تزرعه وتصيده. واشتر ما تحتاجه. | |
+| 897 | A hot meal: whole again | ژەمێکی گەرم: تەندروستی تەواو | Xwarineke germ: dîsa baş | وجبة ساخنة: عافية كاملة | |
+| 898 | Rice, bread and tea. You feel whole again | برنج و نان و چا. دووبارە تەندروستیت باشە | Birinc, nan û çay. Tu dîsa baş î | أرز وخبز وشاي. عدت بكامل عافيتك | |
+| 899 | %d for %s | {0} بە {1} | {0} bi {1} | {0} مقابل {1} | |
+| 900 | %s: yours | {0}: هی تۆیە | {0}: ya te ye | {0}: صار لك | |
+| 901 | One more in your fold | یەکێکی تر لە پەچەکەتدا | Yek din di koxa te de | واحد آخر في حظيرتك | |
+| 902 | Grenades: as many as you can carry | نارنجۆک: چەندت پێ هەڵدەگیرێت | Narincok: bi qasî ku tu hildigirî | قنابل: بقدر ما تستطيع حمله | |
+| 903 | Nothing to sell yet. Hunt, fish, or work your own land. | هێشتا هیچ نییە بیفرۆشیت. ڕاو بکە، ماسی بگرە، یان زەوییەکەت بکێڵە. | Hêj tiştek ji bo firotinê tune. Nêçîrê bike, masiyan bigire, an erdê xwe biçîne. | لا شيء للبيع بعد. اصطد أو ازرع أرضك. | |
+| 904 | Goods and animals need land of your own, above Pasture Hamlet. | بۆ کەلوپەل و ئاژەڵ پێویستت بە زەویی خۆتە، لە سەرووی گوندی لەوەڕگا. | Ji bo tişt û heywanan erdekî te divê, li jor Gundê Mêrgê. | تحتاج البضائع والحيوانات إلى أرض لك فوق قرية المرعى. | |
+| 905 | For what you did | بۆ ئەوەی کردت | Ji bo tiştê ku te kir | لقاء ما فعلت | |
+| 906 | The lodge | خانووی ڕاوچییان | Xaniyê nêçîrê | النُّزل | |
+| 907 | The race | پێشبڕکێکە | Pêşbazî | السباق | |
+| 908 | Not yours yet | هێشتا هی تۆ نییە | Hêj ne ya te ye | ليس لك بعد | |
+| 909 | Market Town sells it for %s. | شارۆچکەی بازاڕ بە {0} دەیفرۆشێت. | Bajaroka Bazarê bi {0} difiroşe. | تبيعه بلدة السوق مقابل {0}. | |
+| 910 | Stag | کەڵەکێوی | Pezkoviyê nêr | أيل | |
+| 911 | Doe | ئاسکی مێ | Xezala mê | ظبية | |
+| 912 | Owner code | کۆدی خاوەن | Koda xwedî | رمز المالك | |
+| 913 | Code | کۆد | Kod | الرمز | |
+| 914 | Enter | بنێرە | Têkeve | إدخال | |
+| 915 | Not the code | کۆدەکە ئەمە نییە | Ne ev kod e | ليس هذا الرمز | |
+| 916 | On: see Owner in Rojan's pause menu | چالاکە: لە لیستی وەستاندنی ڕۆژان سەیری خاوەن بکە | Vekirî ye: di menuya rawestanê ya Rojan de li Xwedî binêre | مفعّل: انظر «المالك» في قائمة الإيقاف في روجان | |
+| 917 | Owner | خاوەن | Xwedî | المالك | |
+| 918 | Begin | دەست پێ بکە | Dest pê bike | ابدأ | |
+| 919 | Chapter %d: %s | بەشی {0}: {1} | Beşa {0}: {1} | الفصل {0}: {1} | |
+| 920 | Endings seen | کۆتاییە بینراوەکان | Dawiyên dîtî | النهايات التي رأيتها | |
+| 921 | Evidence | بەڵگەکان | Delîl | الأدلة | |
+| 922 | Evidence: %s | بەڵگە: {0} | Delîl: {0} | دليل: {0} | |
+| 923 | Field radio | ڕادیۆی مەیدانی | Radyoya qadê | راديو ميداني | |
+| 924 | Go on to %s | بەردەوام بە بۆ {0} | Bidomîne ji bo {0} | تابع إلى {0} | |
+| 925 | Hear it | گوێی لێ بگرە | Guh bidê | استمع إليه | |
+| 926 | Higher | بەرزتر | Bilindtir | أعلى | |
+| 927 | Lower | نزمتر | Nizmtir | أخفض | |
+| 928 | Legends and dreams | ئەفسانە و خەونەکان | Efsane û xewn | أساطير وأحلام | |
+| 929 | Nobody saw you | کەس نەیبینیت | Kesî tu nedîtî | لم يرك أحد | |
+| 930 | Nothing yet. | هێشتا هیچ. | Hêj tiştek tune. | لا شيء بعد. | |
+| 931 | Only noise | تەنها ژاوەژاو | Tenê xişexiş | ضجيج فقط | |
+| 932 | People will tell you theirs after the first chapter. | دوای بەشی یەکەم خەڵک چیرۆکەکانی خۆیانت بۆ دەگێڕنەوە. | Piştî beşa yekem xelk ê yên xwe ji te re bibêjin. | سيروي لك الناس قصصهم بعد الفصل الأول. | |
+| 933 | Play it again | دووبارە یاری بکەرەوە | Dîsa bilîze | العبه ثانية | |
+| 934 | Put it down | دایبنێ | Deyne | ضعه جانباً | |
+| 935 | Set it aside | لایبخە | Bide aliyekî | نحِّه جانباً | |
+| 936 | Side stories | چیرۆکە لاوەکییەکان | Çîrokên alî | قصص جانبية | |
+| 937 | Something is there, under the noise | شتێک لەوێیە، لە ژێر ژاوەژاوەکەدا | Li bin xişexişê tiştek heye | هناك شيء تحت الضجيج | |
+| 938 | Stay a while. Others have stories too | کەمێک بمێنەوە. خەڵکی تریش چیرۆکیان هەیە | Bîskekê bimîne. Çîrokên yên din jî hene | ابقَ قليلاً. للآخرين قصص أيضاً | |
+| 939 | The next chapter waits under Missions | بەشی داهاتوو لە ئەرکەکاندا چاوەڕێیە | Beşa din di Erkan de li bendê ye | الفصل التالي ينتظر في المهام | |
+| 940 | The story is told. Other endings, and other stories, are under Missions | چیرۆکەکە گێڕدرایەوە. کۆتایی و چیرۆکی تر لە ئەرکەکاندان | Çîrok hat gotin. Dawî û çîrokên din di Erkan de ne | رُويت القصة. النهايات والقصص الأخرى في المهام | |
+| 941 | They have seen you. You slip away and try again | بینیتیان. خۆت دەدزیتەوە و دووبارە هەوڵ دەدەیتەوە | Wan tu dîtî. Tu direvî û dîsa diceribînî | لقد رأوك. تنسل وتحاول من جديد | |
+| 942 | Told by the fire, or dreamt. None of it is history. | لە لای ئاگر گێڕدراونەتەوە، یان خەون بوون. هیچیان مێژوو نین. | Li ber êgir hatine gotin, an xewn in. Tu yek ne dîrok e. | رُويت قرب النار أو في الحلم. لا شيء منها تاريخ. | |
+| 943 | Told | گێڕدراوەتەوە | Hat gotin | رُويت | |
+| 944 | Tune the radio | ڕادیۆکە ڕێک بخە | Radyoyê eyar bike | اضبط الراديو | |
+| 945 | You have begun this story. Starting again erases how far you are and what you chose. | ئەم چیرۆکەت دەست پێ کردووە. دەستپێکردنەوە پێشکەوتن و هەڵبژاردنەکانت دەسڕێتەوە. | Te dest bi vê çîrokê kiriye. Destpêkirina ji nû ve pêşketin û hilbijartinên te jê dibe. | لقد بدأت هذه القصة. البدء من جديد يمحو تقدمك وما اخترته. | |
+| 946 | Neighbour | دراوسێ | Cîran | الجار | |

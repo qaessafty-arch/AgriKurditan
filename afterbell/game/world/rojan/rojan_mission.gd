@@ -28,7 +28,8 @@ const PEOPLE := {
 		"home": {"place": "old_village", "off": Vector2(7.5, 10.5), "to": Vector2(0.0, 9.0)}},
 }
 ## id -> a thing to pick up, seen while its mission asks for it.
-const THINGS := {"medicine": {"quest": QuestsRojan.MEDICINE, "at": Vector2(540.0, -650.0), "prompt": "Take the medicine"}}
+const THINGS := {"medicine": {"quest": QuestsRojan.MEDICINE, "at": Vector2(540.0, -650.0), "prompt": "Take the medicine", "car": true},
+	"echo_blankets": QuestsEcho.THINGS.echo_blankets, "echo_battery": QuestsEcho.THINGS.echo_battery, "echo_letters": QuestsEcho.THINGS.echo_letters}
 ## id -> a spot to stand on, and how near is near enough.
 const SPOTS := {"lookout": {"at": Vector2(1045.0, -637.0), "near": 14.0}}
 ## The steps where a fall is the attempt failing: how near to `place`, where
@@ -91,7 +92,7 @@ func _ready() -> void:
 	if Net.is_host() and playing():
 		quests.from_dict(SafeFile.read_json(coop_path, parse_coop, "Rojan co-op missions"))
 		if done():
-			quests.clear()   # all three behind them: a new round
+			quests.clear()   # all of them behind them: a new round
 		changed.connect(func() -> void:
 			if quests.states.values().any(func(s: Dictionary) -> bool: return s.done):
 				SafeFile.write_json(coop_path, to_dict(), "Rojan co-op missions"))
@@ -113,13 +114,15 @@ func _process(delta: float) -> void:
 	if not mirror():
 		var s := step()
 		if s.get("type", "") == "reach":
-			var spot: Dictionary = SPOTS[s.target]
-			if _someone_near(spot.at, spot.near):
+			var there := MissionBook.spot(s.target)
+			if _someone_near(there.at, there.near):
 				act("reach", s.target)
 
 
 ## The car that was stopped, and what is to be fetched from beside it.
 func _put_thing(id: String) -> void:
+	if id in QuestsEcho.THINGS and not Net.active():
+		return
 	var at: Vector2 = THINGS[id].at
 	var node := Node3D.new()
 	node.name = id.capitalize()
@@ -135,6 +138,8 @@ func _put_thing(id: String) -> void:
 	node.add_child(take)
 	rojan.add_child.call_deferred(node)
 	things[id] = node
+	if not THINGS[id].has("car"):
+		return
 	var stopped := Car.make("runabout", "8b8672")
 	stopped.name = "StoppedCar"
 	stopped.wreck = true
@@ -210,7 +215,7 @@ func playing() -> bool:
 
 ## The mission under way or next to be asked for; "" when all are done.
 func current() -> String:
-	for id in QuestsRojan.ORDER:
+	for id in MissionBook.order():
 		if not quests.is_done(id):
 			return id
 	return ""
@@ -245,7 +250,7 @@ func target() -> Vector2:
 	match str(s.type):
 		"clear": return RojanTerrain.PLACES[s.target].at
 		"take": return THINGS[s.target].at
-		"reach": return SPOTS[s.target].at
+		"reach": return MissionBook.spot(s.target).at
 	return where(s.target)
 
 
@@ -273,7 +278,7 @@ func talk(id: String) -> void:
 	var q := current()
 	(people[id] as RojanPerson).attend(rojan.player)
 	if q != "" and not quests.is_started(q) and QuestDB.quest(q).giver == id:
-		if (await say(told_lines() + QuestsRojan.lines(q, "offer") if q == QuestsRojan.FORT else QuestsRojan.lines(q, "offer"))).has("yes"):
+		if (await say(told_lines() + QuestsRojan.lines(q, "offer") if q == QuestsRojan.FORT else MissionBook.lines(q, "offer"))).has("yes"):
 			ask("start", q)
 	else:
 		var s := step()
@@ -319,9 +324,9 @@ func told_posts() -> Array[Vector2]:
 func lines_for(id: String) -> Array:
 	var q := current()
 	if quests.is_active(q):
-		var says: Array = (QuestsRojan.SAYS[q] as Dictionary).get(id, [])
+		var says: Array = ((QuestsEcho.SAYS if QuestsEcho.QUESTS.has(q) else QuestsRojan.SAYS)[q] as Dictionary).get(id, [])
 		if not says.is_empty():
-			return QuestsRojan.lines(q, says[int(quests.states[q].step)])
+			return MissionBook.lines(q, says[int(quests.states[q].step)])
 	for i in range(QuestsRojan.ORDER.size() - 1, -1, -1):
 		var o := QuestsRojan.ORDER[i]
 		var after := QuestsRojan.lines(o, "done_%s_%s" % [id, quests.outcome(o)])
@@ -358,7 +363,7 @@ func act(kind: String, what: String) -> bool:
 			return false
 		if quests.is_done(q):
 			finished.emit(q)   # before the save that `changed` makes
-		_advanced(TITLES[q] if quests.is_done(q) else {"clear": "%s is clear" % RojanTerrain.PLACES.get(what, {}).get("name", ""),
+		_advanced(MissionBook.title_done(q) if quests.is_done(q) else QuestsEcho.DID[what] if QuestsEcho.DID.has(what) else {"clear": "%s is clear" % RojanTerrain.PLACES.get(what, {}).get("name", ""),
 			"take": "You have the medicine. Take it to the North Hamlet",
 			"reach": "That is the fort. Marksmen stand on its towers"}.get(kind, ""))
 		if quests.is_active(QuestsRojan.ROAD) and attacking():
@@ -465,7 +470,7 @@ func on_host(d: Dictionary) -> void:
 	if not from_dict(d) or not playing():
 		return
 	if was != "" and quests.is_done(was):
-		rojan.hud.toast(TITLES[was], 4.0)
+		rojan.hud.toast(MissionBook.title_done(was), 4.0)
 	elif objective() != "":
 		rojan.hud.toast(objective(), 4.0)
 
@@ -473,13 +478,13 @@ func on_host(d: Dictionary) -> void:
 ## Checks the co-op file (untrusted): the missions that are done, in
 ## order; {} when anything is wrong.
 static func parse_coop(v: Variant) -> Dictionary:
-	if typeof(v) != TYPE_DICTIONARY or not (v as Dictionary).keys().all(func(k: Variant) -> bool: return QuestsRojan.QUESTS.has(k)):
+	if typeof(v) != TYPE_DICTIONARY or not (v as Dictionary).keys().all(MissionBook.known):
 		return {}
 	var log := QuestLog.new()
 	if not log.from_dict(v):
 		return {}
 	var out := {}
-	for id in QuestsRojan.ORDER:
+	for id: String in QuestsRojan.ORDER + QuestsEcho.ORDER:
 		if not log.is_done(id):
 			break
 		out[id] = log.states[id]

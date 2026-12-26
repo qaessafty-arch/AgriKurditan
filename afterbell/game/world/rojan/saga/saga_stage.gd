@@ -160,3 +160,24 @@ func clear() -> void:
 	people.clear()
 	crowd.clear()
 	spots.clear()
+
+
+## Whether this watcher sees the player now.
+func sees(w: SagaPerson) -> bool:
+	var p := rojan.player.global_position
+	if not SagaPerson.would_see(w.global_position, w.model.rotation.y, p, rojan.player.crouching):
+		return false
+	var q := PhysicsRayQueryParameters3D.create(w.global_position + Vector3.UP * 1.6, p + Vector3.UP * (0.7 if rojan.player.crouching else 1.4), 1)
+	q.exclude = [rojan.player.get_rid()]
+	return rojan.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Where a beat or one of its marks is: where it was set down, or who it is.
+func where(d: Dictionary) -> Vector2:
+	if d.has("at") and d.get("do", "") != "talk":
+		var at := SagaRules.spot(d.at)
+		return spots.get(at, at)
+	if people.has(d.get("who", "")):
+		var p: Vector3 = people[d.who].position
+		return Vector2(p.x, p.z)
+	return Vector2.INF

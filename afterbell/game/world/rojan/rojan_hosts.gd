@@ -3,7 +3,7 @@ extends Node
 ## A host in each of the eight hamlets (HostsRojan), and how the player
 ## stands with each community: a stranger, met, or a friend once game from
 ## a hunt has been shared there. A friend can rest until morning, which
-## heals, and is warned and helped by everyone there (RojanChat). Nothing is bought: there is no money in Rojan.
+## heals, and is warned and helped by everyone there (RojanChat). Nothing is asked for it: a guest does not pay.
 ##
 ## In co-op each Peshmerga player makes their own friends: nothing here is
 ## sent or trusted over the network. A bed is offered only to a lone player,

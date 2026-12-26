@@ -65,7 +65,7 @@ const THINGS := {
 	"echo_letters": {"quest": ARCHIVE, "at": Vector2(96.0, 850.0), "prompt": "Take the box of letters"},
 }
 const SPOTS := {
-	"echo_ford": {"at": Vector2(96.0, 250.0), "near": 18.0},
+	"echo_ford": {"at": Vector2(132.0, 262.0), "near": 18.0},
 	"echo_pass": {"at": Vector2(-80.0, -1420.0), "near": 20.0},
 	"echo_lodge": {"at": Vector2(1000.0, 716.0), "near": 22.0},
 	"echo_ridge": {"at": Vector2(330.0, -752.0), "near": 18.0},

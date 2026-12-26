@@ -698,6 +698,13 @@ func set_peaceful() -> void:
 	_layout()
 
 
+## Sitting or lying down (RojanIndoors): the fight's buttons are put away.
+func set_resting(on: bool) -> void:
+	peaceful = on
+	weapon_card.modulate.a = 0.0 if on else 1.0
+	_layout()
+
+
 ## A mode with grenades (Rojan): the second power's button throws them.
 func set_grenades(left: int) -> void:
 	btn_power2.icon_name = "grenade"

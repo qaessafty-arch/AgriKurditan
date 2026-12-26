@@ -20,7 +20,7 @@ func test_he_is_credited_with_his_licence() -> void:
 	var txt := FileAccess.get_file_as_string(RojanBystander.DIR + "CREDITS.txt")
 	for need in ["AlaPasta", "CC-BY 4.0", "sketchfab.com/3d-models/kurdish-man", "Changes made"]:
 		assert_true(txt.contains(need), "CREDITS.txt has " + need)
-	assert_true(str(TitleScreen.CREDITS).contains("\\\"Kurdish Man\\\" by AlaPasta") or str(TitleScreen.CREDITS).contains("\"Kurdish Man\" by AlaPasta"), "and the Credits screen")
+	assert_true(str(TitleCredits.CREDITS).contains("\\\"Kurdish Man\\\" by AlaPasta") or str(TitleCredits.CREDITS).contains("\"Kurdish Man\" by AlaPasta"), "and the Credits screen")
 
 
 func test_his_body_costs_no_more_than_a_villager() -> void:

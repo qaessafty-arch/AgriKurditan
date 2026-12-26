@@ -324,3 +324,16 @@ static func parse(v: Variant) -> Dictionary:
 	else:
 		out.got = []
 	return out
+
+
+static func hero_of(st: Dictionary) -> String:
+	return hero(st.tale) if st.tale != "" else "aras"
+
+
+## The hero of this part, before the player is built.
+static func dress(p: Player, st: Dictionary) -> void:
+	var looks: Array = LOOKS[hero_of(st)]
+	p.outfit = looks[0]
+	p.outfit_look = looks[1]
+	p.outfit_head = looks[2]
+	p.person = ""
