@@ -129,3 +129,20 @@ func test_the_plate_fits_the_words_that_are_shown() -> void:
 		var shown := font.get_string_size(Lang.words(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		assert_near(l.size.x, ceilf(shown) + 28.0, 6.0, code)
 	hud.queue_free()
+
+
+func test_what_villagers_and_recruits_say_is_in_sorani() -> void:
+	Lang.use("ckb")
+	var left := []
+	var texts: Array = []
+	for id: String in HostsRojan.GREET:
+		texts.append(HostsRojan.GREET[id][1])
+		texts.append(HostsRojan.MEAL[id])
+	for role: String in HostsRojan.VILLAGER:
+		texts.append_array(HostsRojan.VILLAGER[role])
+	for id: String in RecruitsRojan.PEOPLE:
+		texts.append_array([RecruitsRojan.PEOPLE[id].come, RecruitsRojan.PEOPLE[id].joined])
+	for t: String in texts:
+		if Lang.words(t) == t:
+			left.append(t)
+	assert_eq(left, [], "still in English")

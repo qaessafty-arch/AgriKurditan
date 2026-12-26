@@ -442,3 +442,84 @@ player chooses a language.
 | 419 | In the village they bake for everyone tonight. | ئەمشەو لە گوندەکە نان بۆ هەمووان دەکەن. | - | - | |
 | 420 | %s (%s km) | {0} ({1} کم) | {0} ({1} km) | {0} ({1} كم) | |
 | 421 | %s (%s m) | {0} ({1} م) | {0} ({1} m) | {0} ({1} م) | |
+| 422 | Host | خانەخوێ | - | - | |
+| 423 | Villager | گوندنشین | - | - | |
+| 424 | Seller | فرۆشیار | - | - | |
+| 425 | %s. Sit with us, there is tea. | {0}. لەگەڵمان دابنیشە، چا هەیە. | - | - | |
+| 426 | Our fathers cut this stone out of the hill, and the hill carries the houses, one above the other. | باوانمان ئەم بەردەیان لە گردەکە بڕیوە، گردەکەش خانووەکانی هەڵگرتووە، یەک لەسەر یەک. | - | - | |
+| 427 | We build in clay, round a yard. The yard is the best room in the house: shade, and nobody's eyes. | ئێمە بە قوڕ خانوو دروست دەکەین، بە دەوری حەوشەیەکدا. حەوشە باشترین ژووری ماڵە: سێبەر، بێ چاوی کەس. | - | - | |
+| 428 | Stone below, timber and earth above. We build up, not out. Flat ground is for the crops. | خوارەوە بەرد، سەرەوە دار و گڵ. بەرەو سەرەوە دروست دەکەین، نەک بەرەو دەرەوە. زەوی تەخت بۆ کشتوکاڵە. | - | - | |
+| 429 | Black stone, all of it. People say it is a hard colour. In summer you will be glad of the cool behind it. | هەمووی بەردی ڕەشە. خەڵک دەڵێن ڕەنگێکی ڕەقە. لە هاویندا دڵت بە فێنکیی پشتی خۆش دەبێت. | - | - | |
+| 430 | Thick walls, small windows. We learned that from the winters, and the summers agreed. | دیواری ئەستوور، پەنجەرەی بچووک. ئەمە لە زستانەوە فێر بووین، هاوینیش پشتگیریی کرد. | - | - | |
+| 431 | No mortar in these walls, only the right stone in the right place. The fields up there are held the same way. | ئەم دیوارانە قوڕیان تێدا نییە، تەنها بەردی گونجاو لە شوێنی گونجاودا. کێڵگەکانی سەرەوەش هەر وا ڕاگیراون. | - | - | |
+| 432 | You see the grey trees? Olives. My family counts its years by them. | دارە خۆڵەمێشییەکان دەبینیت؟ زەیتوونن. خێزانەکەم ساڵەکانی خۆی بەوان دەژمێرێت. | - | - | |
+| 433 | Earth from the field, straw, water and the sun. When a wall is tired we make it again. | گڵی کێڵگە، کا، ئاو و خۆر. کە دیوارێک ماندوو بوو، سەرلەنوێ دروستی دەکەینەوە. | - | - | |
+| 434 | There is dolma on the wood fire, and syrup from our own pomegranates. | دۆڵمە لەسەر ئاگری دارە، لەگەڵ دۆشاوی هەناری خۆمان. | - | - | |
+| 435 | The bread is still warm. Take it while it is. | نانەکە هێشتا گەرمە. تا گەرمە لێی بخۆ. | - | - | |
+| 436 | There is a stew of dried plums on the fire. It is what the high winters taste of. | شلەی هەڵووژەی وشک لەسەر ئاگرە. تامی زستانی چیاکانە. | - | - | |
+| 437 | Lamb and aubergine, in one pot, sour with sumac. Take more than you think you want. | گۆشتی بەرخ و باینجان لە یەک مەنجەڵدا، بە سماق ترشە. لەوە زیاتر ببە کە پێت وایە دەتەوێت. | - | - | |
+| 438 | Take the bread first. The rest will be along. | یەکەم جار نان ببە. ئەوانی تریش دێن. | - | - | |
+| 439 | In winter the whole village cooks one pot here: meat, wheat and dried yogurt. You will come back for that. | لە زستاندا هەموو گوند لێرە یەک مەنجەڵ لێ دەنێت: گۆشت، گەنم و کەشک. بۆ ئەوە دەگەڕێیتەوە. | - | - | |
+| 440 | Lentils, bulgur, what the garden gives, and all of it in our own oil. | نیسک، ساوەر، ئەوەی باخچە دەیدات، هەمووشی بە زەیتی خۆمان. | - | - | |
+| 441 | Our own bulgur. We boil the wheat, dry it in the sun and grind it by hand. | ساوەری خۆمانە. گەنمەکە دەکوڵێنین، لەبەر خۆر وشکی دەکەینەوە و بە دەست دەیهاڕین. | - | - | |
+| 442 | Good day to you. Mind the step. | ڕۆژت باش. ئاگات لە پلیکانەکە بێت. | - | - | |
+| 443 | Quiet today. I like it quiet. | ئەمڕۆ بێدەنگە. من بێدەنگیم پێ خۆشە. | - | - | |
+| 444 | If you are looking for the host, try the middle of the village. | ئەگەر بەدوای خانەخوێدا دەگەڕێیت، ناوەڕاستی گوند ببینە. | - | - | |
+| 445 | Walking is how I get my thinking done. | بە ڕۆیشتن بیر دەکەمەوە. | - | - | |
+| 446 | Uphill there, downhill back. That is the right way round. | چوون بەرەو هەوراز، گەڕانەوە بەرەو نشێو. ڕاستەکەی وایە. | - | - | |
+| 447 | Keep off the seedlings and nobody here will mind you. | پێ لە نەمامەکان مەنێ، کەس لێرە هیچت پێ ناڵێت. | - | - | |
+| 448 | Find a seat. The kettle will not be long. | شوێنێک بدۆزەرەوە و دابنیشە. کتری زۆری نەماوە. | - | - | |
+| 449 | One more glass never stopped anybody getting home. | پیاڵەیەکی تر هەرگیز ڕێگری لە گەڕانەوەی کەس نەکردووە. | - | - | |
+| 450 | Sit, if you have the time. If you have not, sit anyway. | ئەگەر کاتت هەیە دابنیشە. ئەگەر نیشتە، هەر دابنیشە. | - | - | |
+| 451 | I came for one glass. That was this morning. | بۆ یەک پیاڵە هاتم. ئەوە بەیانی بوو. | - | - | |
+| 452 | My knees are older than the rest of me. | ئەژنۆکانم لە خۆم پیرترن. | - | - | |
+| 453 | Every row looks short until you are kneeling in it. | هەموو ڕیزێک کورت دیارە تا تێیدا دەکەویتە سەر ئەژنۆ. | - | - | |
+| 454 | It is lighter on the way there. | بە چوون سووکترە. | - | - | |
+| 455 | Full jar. Talk while I walk, or let me past. | گۆزەکە پڕە. بە دەم ڕۆیشتنەوە قسە بکە، یان ڕێگام بدە. | - | - | |
+| 456 | Give it water and leave it alone. That is most of gardening. | ئاوی بدە و لێی گەڕێ. زۆربەی باخەوانی هەر ئەوەیە. | - | - | |
+| 457 | The goats got in once. Once was enough. | بزنەکان جارێک چوونە ژوورەوە. جارێک بەس بوو. | - | - | |
+| 458 | I only came to look. I always only come to look. | تەنها بۆ سەیرکردن هاتووم. هەمیشە تەنها بۆ سەیرکردن دێم. | - | - | |
+| 459 | Hold this a moment. No, I have it. | ساتێک ئەمەم بۆ بگرە. نا، گرتم. | - | - | |
+| 460 | Everything here was in the ground or on the tree this week. | هەرچی لێرەیە ئەم هەفتەیە لە زەوی یان بە دارەوە بوو. | - | - | |
+| 461 | Be careful to the %s. There are militia that way. | لە لای {0} ئاگات لە خۆت بێت. میلیشیا لەو لایەن. | - | - | |
+| 462 | Take these with you, and eat something before you go. | ئەمانە لەگەڵ خۆت ببە و پێش ڕۆیشتن شتێک بخۆ. | - | - | |
+| 463 | north | باکوور | - | - | |
+| 464 | north-east | باکووری ڕۆژهەڵات | - | - | |
+| 465 | east | ڕۆژهەڵات | - | - | |
+| 466 | south-east | باشووری ڕۆژهەڵات | - | - | |
+| 467 | south | باشوور | - | - | |
+| 468 | south-west | باشووری ڕۆژاوا | - | - | |
+| 469 | west | ڕۆژاوا | - | - | |
+| 470 | north-west | باکووری ڕۆژاوا | - | - | |
+| 471 | You have been hunting, I see. | وا دیارە لە ڕاو بوویت. | - | - | |
+| 472 | Keep it | بۆ خۆم | - | - | |
+| 473 | Then we eat together tonight. | کەواتە ئەمشەو پێکەوە نان دەخۆین. | - | - | |
+| 474 | You have a bed here whenever you need one. | هەر کاتێک پێویستت بوو لێرە جێگات هەیە. | - | - | |
+| 475 | It is yours. Good hunting. | هی خۆتە. ڕاوێکی باش. | - | - | |
+| 476 | Drink it while it is hot. The road will still be there. | تا گەرمە بیخۆرەوە. ڕێگاکە هەر لەوێ دەبێت. | - | - | |
+| 477 | It is good to have somebody at the table who is not in a hurry. | خۆشە کەسێک لەسەر سفرە بێت کە پەلەی نەبێت. | - | - | |
+| 478 | Look as long as you like. Looking is half of a market. | چەندت دەوێت سەیر بکە. سەیرکردن نیوەی بازاڕە. | - | - | |
+| 479 | The olives are from Pasture, the plums from Spring, the pomegranates from West Terrace. Everyone brings what their own ground gives. | زەیتوون لە گوندی لەوەڕگاوەیە، هەڵووژە لە گوندی کانییەوە، هەنار لە گوندی ڕۆژاواوە. هەر کەس ئەوە دەهێنێت کە زەوییەکەی خۆی دەیدات. | - | - | |
+| 480 | The hills round here are full of game. Whoever brings some to the fire is a friend of the house. | گردەکانی ئەم دەوروبەرە پڕن لە نێچیر. هەر کەسێک شتێک بهێنێتە سەر ئاگر، دۆستی ماڵە. | - | - | |
+| 481 | %s. The bed is made, if you want it. | {0}. جێگاکەت ڕاخراوە، ئەگەر دەتەوێت. | - | - | |
+| 482 | Only passing | تەنها تێدەپەڕم | - | - | |
+| 483 | You are welcome here | لێرە بەخێربێیت | - | - | |
+| 484 | I will be here. There is tea. | من لێرە دەبم. چا هەیە. | - | - | |
+| 485 | It is healing. A night or two, and I am with you again. | چاک دەبێتەوە. شەوێک دووان و دیسان لەگەڵتم. | - | - | |
+| 486 | We are tired. A hot meal would be worth more than a speech. | ماندووین. ژەمێکی گەرم لە وتارێک بەنرخترە. | - | - | |
+| 487 | Ready when you are. | هەر کاتێک تۆ ئامادە بیت، منیش ئامادەم. | - | - | |
+| 488 | I was just telling the others: this is going well. | هەر ئێستا بە ئەوانی ترم دەگوت: کارەکە باش بەڕێوە دەچێت. | - | - | |
+| 489 | I was on the hill when the outpost fell. I counted the shots. Take me with you, I run fast and I do not complain. | کە بنکەکە کەوت من لەسەر گردەکە بووم. تەقەکانم ژمارد. لەگەڵ خۆتم ببە، خێرا ڕا دەکەم و گلەیی ناکەم. | - | - | |
+| 490 | Tell me where to stand. No, tell me where to run! | پێم بڵێ لە کوێ بوەستم. نا، پێم بڵێ بۆ کوێ ڕا بکەم! | - | - | |
+| 491 | People say you keep your word. I have known commanders who did not. I will walk with you a while and see. | خەڵک دەڵێن قسەی خۆت دەبەیتە سەر. فەرماندەی وام ناسیوە کە وا نەبوون. ماوەیەک لەگەڵت دەڕۆم و دەبینم. | - | - | |
+| 492 | Good. Walk softly, look at the ground, and let the others make the noise. | باشە. بە هێواشی بڕۆ، سەیری زەوی بکە و لێگەڕێ با ئەوانی تر دەنگەدەنگ بکەن. | - | - | |
+| 493 | The nurse says the villages trust you. Then somebody should be there when you are hurt. | پەرستارەکە دەڵێت گوندەکان متمانەت پێ دەکەن. کەواتە دەبێت کەسێک لەوێ بێت کاتێک بریندار دەبیت. | - | - | |
+| 494 | I have a bag, and it is full. Try not to need it. | جانتایەکم هەیە و پڕە. هەوڵ بدە پێویستت پێی نەبێت. | - | - | |
+| 495 | I do not follow people who hang back. You did not hang back. So here I am, and I shoot better than you. | من دوای کەسێک ناکەوم کە خۆی دوا بخات. تۆ خۆت دوا نەخست. کەواتە ئەوەتام، و لە تۆ باشتر تەقە دەکەم. | - | - | |
+| 496 | Watch the far one fall first. You will see. | سەیر بکە، ئەوەی دوورتر یەکەم جار دەکەوێت. دەبینیت. | - | - | |
+| 497 | You had people behind you at the outpost, or it looked that way from below. I would like to be one of them. | لە بنکەکە خەڵکت لەپشتەوە بوو، یان لە خوارەوە وا دیار بوو. حەز دەکەم یەکێک بم لەوان. | - | - | |
+| 498 | Then dinner first. Nobody wins anything hungry. | کەواتە یەکەم جار نانی ئێوارە. کەس بە برسێتی هیچ ناباتەوە. | - | - | |
+| 499 | They tell me you stand by your people. I need that. I tend to go first and think on the way down. | پێم دەڵێن پشتی خەڵکی خۆت دەگریت. پێویستم بەوەیە. من زۆرجار یەکەم دەچم و لە ڕێگای کەوتندا بیر دەکەمەوە. | - | - | |
+| 500 | Point me at something high. | شتێکی بەرزم پیشان بدە. | - | - | |
+| 501 | Welcome | بەخێربێیت | Bi xêr hatî | أهلًا بك | |
+| 502 | Share the %s with the hamlet | {0} لەگەڵ خەڵکی گوند بەش بکە | - | - | |

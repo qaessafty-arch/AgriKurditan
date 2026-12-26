@@ -15,7 +15,8 @@ are not merged yet.
 - **The first screen** has the same evening light and a new picture of the valley.
 - **Languages, a first draft**: Kurdish (Sorani), Kurdish (Kurmanji) and Arabic, in
   Settings > Play > Language. Menus, buttons, places, guns and mission goals in all
-  three; the three missions' conversations and films in Sorani. Pages are laid out from
+  three; the three missions' conversations and films, and what
+  hosts, villagers and recruits say, in Sorani. Pages are laid out from
   the right for Sorani and Arabic. What is not translated yet stays English. **No fluent
   reader has checked any of it** (`docs/LANGUAGE_REVIEW.md`).
 
