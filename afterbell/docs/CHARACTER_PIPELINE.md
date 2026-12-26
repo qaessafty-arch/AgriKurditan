@@ -10,6 +10,7 @@ maker's computer only; the game does not need it.
 |---|---|---|
 | Skeleton | `dump_skeleton.gd` | The game's 65 bones as `skel.json` |
 | Heads | `build_heads.py ASSETS OUT` | Six heads and `T_Men_Heads.png` |
+| Necks | `fit_necks.py men_heads.glb` | Brings the foot of the men's necks inside their collars. Run after `build_heads.py`; a second run changes nothing |
 | The hero's head | `build_hero_head.py BODIES HAIR game` | `hero_head.glb` and `T_Hero*.png` from Quaternius' male face and beard. Needs `men_heads.glb` and `T_Men*.png` |
 | Cloth | `build_people.py drape jacket\|full\|straight\|fitted ASSETS SKEL WORK` | Jacket and trousers fall onto the body by cloth simulation |
 | Everything | `build_people.py finish ASSETS SKEL WORK FABRIC OUT HEADS` | `people.glb`, the clothes' maps, the skin maps |

@@ -159,3 +159,19 @@ func test_the_heros_lids_stay_on_his_eyes() -> void:
 			seen += 1
 			assert_true(w[i * 4] > 0.99, "a point by the eye goes with the head (%.2f)" % w[i * 4])
 	assert_true(seen > 100, "%d points looked at" % seen)
+
+
+## A corner of shoulder once stood out over the collar on both sides.
+func test_a_mans_neck_stays_inside_his_collar() -> void:
+	for who: String in RojanMen.NAMES + RojanMen.OWN.keys():
+		if RojanMen.WOMEN.has(who):
+			continue
+		var widest := 0.0
+		var foot := INF
+		for p: Vector3 in RojanMen._head(who).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var y := p.y - RojanMen.moved("neck_01").y
+			foot = minf(foot, y)
+			if y < 1.535:
+				widest = maxf(widest, absf(p.x))
+		assert_true(widest < 0.076, "%s: %.0f mm to each side" % [who, widest * 1000.0])
+		assert_true(foot < 1.47, "%s: and goes down into it" % who)
