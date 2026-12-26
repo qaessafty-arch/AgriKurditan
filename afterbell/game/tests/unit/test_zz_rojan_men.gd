@@ -32,7 +32,7 @@ func test_a_man_is_dressed_with_a_mans_head_and_few_draws() -> void:
 
 
 func test_a_head_is_weighted_to_the_neck() -> void:
-	for who: String in RojanMen.NAMES:
+	for who: String in RojanMen.NAMES + RojanMen.OWN.keys():
 		var a := RojanMen._head(who).surface_get_arrays(0)
 		var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
 		var worst := 0.0
@@ -123,3 +123,39 @@ func test_long_arms_hold_the_gun_further_out() -> void:
 		return out
 	assert_near(ahead.call(0), 0.05, 0.001, "a man's")
 	assert_near(ahead.call(2), 0.0, 0.002, "a woman's, as before")
+
+
+## The hero has a face of his own since 2026-12-26 (tools/assets/build_hero_head.py).
+func test_the_heros_face_is_the_players_alone() -> void:
+	assert_eq(FieldClothes.head_of("peshmerga", 0), "hero", "the player's first look")
+	assert_eq(FieldClothes.others_head("peshmerga", 0), FieldClothes.NOT_HERO, "a squadmate in the same clothes")
+	assert_eq(FieldClothes.others_head("peshmerga", 1), "", "other looks keep their own")
+	var hero := _model("peshmerga", 0)
+	var other := CharacterModel.new()
+	other.outfit = "peshmerga"
+	other.outfit_variant = "0"
+	other.head = FieldClothes.NOT_HERO
+	add_child(other)
+	var draws := 0
+	for mi: MeshInstance3D in hero.skeleton.find_children("*", "MeshInstance3D", false, false):
+		draws += mi.mesh.get_surface_count() if mi.name == &"Merged" else 0
+	assert_eq(draws, 2, "still cloth and skin")
+	var a := hero.skeleton.get_node("Merged") as MeshInstance3D
+	var b := other.skeleton.get_node("Merged") as MeshInstance3D
+	assert_true(a.mesh != b.mesh, "two people, not one twice")
+	hero.queue_free()
+	other.queue_free()
+
+
+## His lids once followed the neck a little and left the eyes when he nodded.
+func test_the_heros_lids_stay_on_his_eyes() -> void:
+	var a := RojanMen._head("hero").surface_get_arrays(0)
+	var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var eyes := Vector3(0.034, 1.656, 0.066) + RojanMen.moved("Head")
+	var seen := 0
+	for i in v.size():
+		if Vector3(absf(v[i].x), v[i].y, v[i].z).distance_to(eyes) < 0.025:
+			seen += 1
+			assert_true(w[i * 4] > 0.99, "a point by the eye goes with the head (%.2f)" % w[i * 4])
+	assert_true(seen > 100, "%d points looked at" % seen)

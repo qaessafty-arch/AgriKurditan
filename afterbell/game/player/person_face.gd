@@ -36,7 +36,7 @@ static func give(m: CharacterModel) -> PersonFace:
 	var f := PersonFace.new()
 	f.name = NAME
 	f._model = m
-	f._who = FieldClothes.head_of(m.outfit, int(m.outfit_variant))
+	f._who = m.head if m.head != "" else FieldClothes.head_of(m.outfit, int(m.outfit_variant))
 	m.skeleton.add_child(f)
 	return f
 

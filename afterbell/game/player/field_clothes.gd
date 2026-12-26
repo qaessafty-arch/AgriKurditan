@@ -44,10 +44,12 @@ const DYES := {
 }
 ## Whose head each look wears: a man's (RojanMen), or "" for the women.
 const HEADS := {
-	"peshmerga": ["adult", "bearded", "", "elder"],
+	"peshmerga": ["hero", "bearded", "", "elder"],
 	"militia": ["bearded", "young", "adult", "bearded"],
 	"villager": ["elder", "", "adult", ""],
 }
+## The hero's face is the player's: everybody else in that look has this one.
+const NOT_HERO := "adult"
 ## With a sash, the jacket goes into the trousers under it (m above the
 ## ground); its skirt hangs free over a belt or a dress.
 const TUCKED := 1.0
@@ -60,7 +62,8 @@ const PACKS := {"peshmerga": [3], "militia": [1]}
 ## The files every fighter and villager is made from, for reading in the
 ## background (RojanPreload).
 static func files() -> Array:
-	var out: Array = [CharacterModel.BODY, CharacterModel.ANIM_LIBRARY, RojanMen.HEADS, RojanMen.SKIN, RojanMen.RELIEF, RojanMen.ROUGH]
+	var out: Array = [CharacterModel.BODY, CharacterModel.ANIM_LIBRARY]
+	out.append_array(RojanMen.files())
 	out.append_array(PeopleKit.files())
 	return out
 
@@ -70,8 +73,9 @@ static func files() -> Array:
 static func prewarm(sides: Array) -> void:
 	for side: String in sides:
 		for look in LOOKS:
-			CharacterModel.prewarm(side, str(look), "", CharacterModel.HAIR_COLOR)
-			await LoadPacer.breathe()
+			for head: String in ["", others_head(side, look)] if others_head(side, look) != "" else [""]:
+				CharacterModel.prewarm(side, str(look), "", CharacterModel.HAIR_COLOR, false, head)
+				await LoadPacer.breathe()
 
 
 static func is_field(outfit: String) -> bool:
@@ -87,7 +91,8 @@ static func cloth_material() -> StandardMaterial3D:
 
 
 ## Dresses a base body. `look` picks the colours, 0 .. LOOKS - 1.
-static func wear(sk: Skeleton3D, side: String, look: int) -> void:
+## `head`: whose head instead of the look's own (RojanMen).
+static func wear(sk: Skeleton3D, side: String, look: int, head := "") -> void:
 	look = posmod(look, LOOKS)
 	var dye: Array = dyes(side)[look]
 	var cut := RegionalDress.cut(side)
@@ -128,7 +133,7 @@ static func wear(sk: Skeleton3D, side: String, look: int) -> void:
 		var made := _Made.new(sk)
 		RegionalDress.hat(made, 0.062 if hat == "hat" else 0.105, c.call(3), c.call(4))
 		sk.add_child(made.finish())
-	RojanMen.wear_head(sk, head_of(side, look))
+	RojanMen.wear_head(sk, head if head != "" else head_of(side, look))
 
 
 ## The wound headscarf in these colours: black or red on light cloth is
@@ -143,6 +148,11 @@ static func scarf_part(cloth: Color, second: Color, check: bool) -> String:
 static func head_of(side: String, look: int) -> String:
 	var man := man_of(side, look)
 	return man if man != "" else RojanMen.WOMEN[(look >> 1) % 2]
+
+
+## The head for people who are not the player: "" when the look's own will do.
+static func others_head(side: String, look: int) -> String:
+	return NOT_HERO if man_of(side, look) == "hero" else ""
 
 
 static func man_of(side: String, look: int) -> String:

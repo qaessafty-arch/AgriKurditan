@@ -10,6 +10,7 @@ maker's computer only; the game does not need it.
 |---|---|---|
 | Skeleton | `dump_skeleton.gd` | The game's 65 bones as `skel.json` |
 | Heads | `build_heads.py ASSETS OUT` | Six heads and `T_Men_Heads.png` |
+| The hero's head | `build_hero_head.py BODIES HAIR game` | `hero_head.glb` and `T_Hero*.png` from Quaternius' male face and beard. Needs `men_heads.glb` and `T_Men*.png` |
 | Cloth | `build_people.py drape jacket\|full\|straight\|fitted ASSETS SKEL WORK` | Jacket and trousers fall onto the body by cloth simulation |
 | Everything | `build_people.py finish ASSETS SKEL WORK FABRIC OUT HEADS` | `people.glb`, the clothes' maps, the skin maps |
 | A man's lengths | `fit_men.py people.glb Superhero_Male_FullBody.gltf` | Moves the men's parts onto a man's joints, then a man's body (Quaternius, CC0, not shipped) pushes the cloth out where it would come through. Last step; a second run changes nothing |
@@ -51,3 +52,28 @@ row in `ASSETS.md` and the licence beside the files, then this page's standards.
 
 `git revert` the commit: the scripts, `people.glb`, the maps and `FRAME` in
 `rojan_men.gd` belong together and must go back together.
+
+## Adding a face with a texture of its own
+
+A look wears a head by name. The six in `men_heads.glb` share one texture;
+`RojanMen.OWN` lists heads that bring their own, like the hero's.
+
+1. **The mesh:** one surface, in the library skeleton's rest space: eyes at
+   1.656 m with their front at z = 0.0745, neck down to about 1.42 m, UV2 =
+   weights of `Head` and `neck_01`. A man's extra height is added in code.
+2. **The neck:** below 1.52 m it must be no wider than the other heads', or it
+   comes through the collar. `build_hero_head.py` pulls each point in to the
+   outline of `men_heads.glb` there, and takes that head's weights.
+3. **The three shapes:** `blink`, `talk`, `look`, in that order, as whole
+   distances. Lids go over the ball (its radius and 1.4 mm), the lashes go with
+   them, the jaw turns about the ear. Everything by the eyes and lips hangs on
+   `Head` alone, or it slides when he nods.
+4. **The texture:** the hands are in it too; `hands` in `OWN` says where.
+   Tone them to the cheek.
+5. **In the game:** an entry in `RojanMen.OWN`, then the name in
+   `FieldClothes.HEADS`, or `CharacterModel.head` for one person.
+   `test_zz_rojan_face` and `test_zz_rojan_men` check every entry.
+
+`build_hero_head.py` finds the lids and lips by numbers read off this one
+face (`SKIN_EYE`, `BALL`, `LINE`, `top`, `bot`). Another kit's face needs its
+own.
