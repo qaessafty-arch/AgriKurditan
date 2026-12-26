@@ -29,6 +29,14 @@ are not merged yet.
 
 ## 0.15.0 (2026-12-21, not published)
 
+- **Truck**. A cargo truck stands at the roadside by the Mill Hamlet: a cab
+  for two and an open bed with benches. It is heavy, slow to pull away and
+  climbs every road. It saves and shows in co-op as the other vehicles do.
+- **Hare**. A new model, made for this game, that hops, bounds, sits up to look
+  and grazes. Deer and hares now also lie down to rest, legs folded.
+- **The mark on your map** is kept in the save.
+- **Clan and world servers are encrypted**, and the game remembers each server and
+  asks before it goes on to one that has changed.
 - **Clans**. From the title or Rojan's pause menu: found a clan with a name,
   tag, emblem and colours, find others, invite, apply, six ranks, chat,
   alliances and rivals, activity, reports. A friend's device or computer keeps
@@ -82,8 +90,7 @@ are not merged yet.
 
 - 2026-12-24: **Greener meadows, a river in its bed, roads a car can take.**
   Grass and flowers grow up to the edge of every village, camp and crossing.
-  The river has banks on hillsides. A car can drive all seven roads as far as they go
-  (the Lodge Hamlet road still stops below the Hunting Lodge, B25).
+  The river has banks on hillsides. A car can drive all seven roads.
   Night is lit enough to see by. Messages stand at the top, off the player.
 - 2026-12-24: **Water, a clear view and cars that stay on the ground.** The
   river and lake have depth, ripples and white water; the lake reaches its

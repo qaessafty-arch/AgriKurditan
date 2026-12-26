@@ -151,8 +151,9 @@ A clan lives on a clan server: one a friend keeps (Clans > Start here, or
 `tools/clan_server.sh`), UDP 24721, beside co-op and not part of it. Friends
 type its code or address. The server decides everything: names, ranks,
 invitations, chat. Who a player is comes from a key their device made on the
-first visit (`user://clans/player.key`). The wire is not encrypted: open the
-port only to people you know. What is kept: `user://clans/server` on the
+first visit (`user://clans/player.key`). The wire is encrypted; the first visit
+shows twelve characters to compare with whoever keeps the server, and the game
+asks before it goes on to a server that has changed. What is kept: `user://clans/server` on the
 device that keeps it. A public server, headquarters, missions and territory:
 `claude/WORLD_CLANS_PLAN.md`.
 

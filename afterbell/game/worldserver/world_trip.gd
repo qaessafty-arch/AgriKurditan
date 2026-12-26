@@ -15,6 +15,7 @@ var called := ""
 var my_key := ServiceClient.key_path
 var crossings := 0
 
+var _cert: X509Certificate               ## the world's: every region's server has it
 var _home: Array = []                    ## [address, port] of the line we hold
 var _busy := false
 
@@ -40,13 +41,14 @@ func _go(address: String, port: int, args: Dictionary) -> String:
 		c.name = "Line%d" % (Time.get_ticks_usec() % 1000000)
 		c.my_key = my_key
 		add_child(c)
-		var a := await c.enter(address, port, called, args)
+		var a := await c.enter(address, port, called, args, _cert)
 		if not is_inside_tree():
 			return "Stopped"
 		if a.ok and a.has("pos"):
 			if line:
 				line.queue_free()
 			line = c
+			_cert = c.cert
 			_home = [address, port]
 			c.stand.connect(func(p: Vector3) -> void: put.emit(p))
 			c.cross.connect(_cross)
@@ -55,6 +57,7 @@ func _go(address: String, port: int, args: Dictionary) -> String:
 			put.emit(c.pos)
 			moved.emit(c.region)
 			return ""
+		_cert = c.cert if a.ok else _cert
 		c.queue_free()
 		if not a.ok:
 			why = str(a.why)

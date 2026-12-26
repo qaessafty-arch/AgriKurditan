@@ -28,8 +28,8 @@ func salt() -> String:
 
 
 ## Signs in and arrives: the server's answer, or {"ok": false, "why"}.
-func enter(at: String, port: int, player_name: String, args := {}) -> Dictionary:
-	var why := await sign_in(at, port, player_name)
+func enter(at: String, port: int, player_name: String, args := {}, known: X509Certificate = null) -> Dictionary:
+	var why := await sign_in(at, port, player_name, known)
 	if why != "":
 		return {"ok": false, "why": why}
 	_api.peer_packet.connect(_heard)

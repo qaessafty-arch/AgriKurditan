@@ -23,6 +23,6 @@ before anyone fixes it. Paths relative to `afterbell/game/`.
 | TD14 | Screenshot harness hangs on quit in region scenes | Low | `docs/BUGS.md` 2026-12-16 | Wrap in `timeout`, as documented |
 | TD15 | Reconnection not covered by a test | Low | `net/net.gd` lines 54–63 | Add a smoke-test phase that drops and rejoins a client |
 | TD16 | README and `project.godot` description still describe the fantasy school game and iOS | Low | `afterbell/README.md`, `project.godot` | Update after the owner confirms identity (C1, C2) |
-| TD17 | Clan and world servers: the wire is not encrypted, and a dishonest server can pass on another's sign-in bytes | High before any public server; low among friends | `service/service_server.gd` | ENet over DTLS with a pinned certificate |
+| TD17 | Clan and world servers: closed 2026-12-25 (encrypted, certificate remembered, sign-in bound to it). Left over: the first visit is trusted unless the player compares the characters shown | Low | `service/service_seal.gd` | A certificate from a known authority once there is a public address |
 | TD18 | A player key cannot be recovered or moved to another device | Medium | `service/service_client.gd` | A platform login, or an export the player keeps |
 | TD19 | World prototype: no collision with houses or walls, no riding, no sight across a border | Expected of a prototype | `worldserver/world_server.gd` | `WORLD_CLANS_PLAN.md` section 5 |

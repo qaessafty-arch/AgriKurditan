@@ -74,7 +74,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | The camp, the diwan, volunteers and the squad | WORKING (TESTED 2026-12-25, not played by a person; alone only; first base tier) | `rpg/roster.gd`, `quests/recruits_rojan.gd`, `world/rojan/rojan_base.gd`, `rojan_squad.gd`, `rojan_follower.gd`, `ui/hud/squad_list.gd`; `test_zz_rojan_squad.gd` |
 | Holding a gun: eight styles, swap by weight, last gun | WORKING (TESTED 2026-12-25, not played by a person) | `combat/handling.gd`, `player/player_handling.gd`, `player/rifle_hold.gd`, `ui/hud/hold_chip.gd`; `test_zz_rojan_handling.gd` |
 | Owner's panel | WORKING (TESTED 2026-12-25, not played by a person; alone, test builds only; no server check) | `world/rojan/rojan_owner.gd`, `ui/menus/rojan_owner_panel.gd`; `test_zz_rojan_owner.gd` |
-| Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Low-poly placeholders |
+| Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Deer and hare are the project's own models; the wolf is still the story's |
 | Mythic creatures and mounts (story) | WORKING | `creatures/creature.gd`; `test_zz_mount*.gd`. One known intermittent test (`docs/BUGS.md`, 2026-12-17) |
 
 ## World
@@ -134,7 +134,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Reconnection | UNKNOWN | `_reconnecting` and disconnect handlers in `net/net.gd` lines 54–63; no test found that covers a reconnect |
 | Internet play without port forwarding (relay) | MISSING | `docs/MULTIPLAYER.md` "Networks" |
 | Dedicated server, accounts, matchmaking | MISSING | Owner chose no hosting costs (`MULTIPLAYER.md`) |
-| Clans: found, find, invite, apply, ranks, hand over, disband, alliances, chat, reports | WORKING (TESTED) | `clans/`, `ui/menus/clans_panel.gd`; `test_zz_clans.gd`, `test_zz_clans_panel.gd`, `tools/clan_smoke.sh`. Only on a server a friend keeps; not on devices |
+| Clans: found, find, invite, apply, ranks, hand over, disband, alliances, chat, reports; encrypted | WORKING (TESTED) | `clans/`, `service/`, `ui/menus/clans_panel.gd`; `test_zz_clans.gd`, `test_zz_clans_panel.gd`, `tools/clan_smoke.sh`. Only on a server a friend keeps; not on devices |
 | World server: regions, steps, interest, crossing, saving | PARTIAL (prototype, not in the game) | `worldserver/`; `test_zz_world_server.gd`, `tools/world_smoke.sh` |
 | Clan headquarters, missions, territory, treasury, leaderboard | MISSING | `docs/claude/WORLD_CLANS_PLAN.md` |
 | Accounts with goods and progress on a server | MISSING | same |
