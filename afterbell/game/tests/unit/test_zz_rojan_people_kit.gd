@@ -146,7 +146,7 @@ func _soles(m: CharacterModel, clip: StringName) -> float:
 
 func test_boots_stand_on_the_ground_not_in_it() -> void:
 	var m := _model("peshmerga", 0)
-	for clip: StringName in [&"Idle", &"Idle_Talking", &"Pistol_Idle", &"Walk", &"Jog_Fwd", &"Sprint", &"Crouch_Idle", &"Crouch_Fwd"]:
+	for clip: StringName in [&"Idle", &"Idle_Talking", &"M_Walk", &"M_WalkFast", &"W_Walk", &"W_Run", &"M_Run", &"M_RunFast", &"M_Sprint", &"Pistol_Idle", &"Walk", &"Jog_Fwd", &"Sprint", &"Crouch_Idle", &"Crouch_Fwd"]:
 		var low := _soles(m, clip)
 		assert_true(low > -0.012 and low < 0.02, "%s: the soles reach the ground and no further (%.3f m)" % [clip, low])
 	m.queue_free()

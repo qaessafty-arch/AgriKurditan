@@ -297,7 +297,7 @@ func bone(library_name: String) -> String:
 func anim_library() -> AnimationLibrary:
 	if hero:
 		return hero_animation_library()
-	return Stance.relaxed(animation_library(), skeleton) if FieldClothes.is_field(outfit) else animation_library()
+	return Gaits.library(animation_library(), outfit) if FieldClothes.is_field(outfit) else animation_library()
 
 
 ## The library retargeted to the humanoid profile (the hero's), loaded once.

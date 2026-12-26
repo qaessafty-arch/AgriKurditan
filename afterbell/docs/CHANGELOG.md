@@ -21,6 +21,10 @@ are not merged yet.
   boots with a heel (everybody stood on toe and arch only). Jacket, trousers, sash and
   gear are each their own colour, the jacket goes in under the sash, trousers narrow to
   the ankle, faces are cleaner, and people stand closer and straighter. Same cost.
+- **People move like people.** Walking, running, sprinting, standing and talking are
+  recorded from real people. Runners take quick natural steps upright instead of long
+  slow lunges, arms swing, talkers gesture, villagers shift and look about, and no two
+  stand in step. Feet stay on the ground when somebody turns or stops, and step round.
 - **A grown man's lengths.** Men's arms, trunk and shoulders are a man's, and their clothes
   are cut to them. Legs and clips are as they were. The front hand holds a long gun
   further along, and the collar lies on the chest (it stood 3 cm off it).

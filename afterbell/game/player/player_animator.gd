@@ -22,6 +22,11 @@ var current_action: StringName = &""
 ## Pins planted feet (the detailed hero only: its retargeted stride skates).
 var foot_lock: FootLock
 var side_step: SideStep        ## made when first needed
+var feet_rest: FeetRest
+var _fresh := false            ## not shown yet
+var _own := 1.0                ## how fast this one breathes: no two in step
+var _shown := 0.0              ## the speed the body shows, a little behind the real one
+var gaits: Array = []          ## recorded gaits (Gaits.MEN), empty for the story's people
 ## Set by the player each frame its feet may be planted (ordinary running
 ## on the ground); traversal, villagers and enemies leave it off.
 var plant_feet := false
@@ -34,6 +39,10 @@ func setup(m: CharacterModel, plant := false) -> void:
 	tree.name = "AnimationTree"
 	m.get_node("Rig").add_child(tree)
 	tree.add_animation_library(&"", m.anim_library())
+	gaits = Gaits.of(m)
+	var points := []
+	for p: Array in (gaits if gaits else [[0.0, &"Idle"], [1.8, &"Walk"], [4.6, &"Jog_Fwd"], [7.2, &"Sprint"]]):
+		points.append([p[1], p[0]])
 	var root := AnimationNodeBlendTree.new()
 
 	for id: StringName in LOCO:
@@ -41,7 +50,7 @@ func setup(m: CharacterModel, plant := false) -> void:
 		loco.min_space = 0.0
 		loco.max_space = 8.0
 		loco.sync = true
-		for p in [[&"Idle", 0.0], [&"Walk", 1.8], [&"Jog_Fwd", 4.6], [&"Sprint", 7.2]]:
+		for p: Array in points:
 			var a := AnimationNodeAnimation.new()
 			a.animation = p[0]
 			loco.add_blend_point(a, p[1], -1, p[0])
@@ -123,12 +132,20 @@ func setup(m: CharacterModel, plant := false) -> void:
 		foot_lock.name = "FootLock"
 		m.skeleton.add_child(foot_lock)
 		foot_lock.setup(m)
+	if gaits:
+		feet_rest = FeetRest.new()
+		m.skeleton.add_child(feet_rest)
+		feet_rest.setup(m)
 	# The ground/air Transition outputs nothing until it gets a first
 	# request; without this, anything that starts on the ground and never
 	# leaves it (villagers) stays in its bind pose.
 	tree.set("parameters/air/transition_request", "ground")
 	tree.set("parameters/gait/transition_request", "a")
 	tree.set("parameters/life/transition_request", "alive")
+	if gaits:
+		# people standing together do not move as one
+		_own = randf_range(0.9, 1.1)
+		_fresh = true
 
 
 ## Swaps the clip held when standing still (villager activities: kneeling,
@@ -160,6 +177,7 @@ const MODE_CLIPS := {
 ## clips and is faded to, so nobody snaps into a crouch.
 const LOCO: Array[StringName] = [&"loco", &"loco_b"]
 const MODE_FADE := 0.2
+const GET_GOING := 9.0
 var mode := "ground"
 ## The stride is played backwards (Footwork): the body moves away from
 ## where it faces.
@@ -175,10 +193,17 @@ func set_mode(m: String) -> void:
 	mode = m
 	_side = 1 - _side
 	var loco := (tree.tree_root as AnimationNodeBlendTree).get_node(LOCO[_side]) as AnimationNodeBlendSpace1D
-	var clips: Array = MODE_CLIPS[m]
-	for i in mini(clips.size(), loco.get_blend_point_count()):
-		(loco.get_blend_point_node(i) as AnimationNodeAnimation).animation = clips[i]
+	for i in loco.get_blend_point_count():
+		(loco.get_blend_point_node(i) as AnimationNodeAnimation).animation = _clip_at(i)
 	tree.set("parameters/gait/transition_request", "b" if _side == 1 else "a")
+
+
+## The clip of blend point `i` in the present mode.
+func _clip_at(i: int) -> StringName:
+	if gaits and mode == "ground":
+		return gaits[i][1]
+	var clips: Array = MODE_CLIPS[mode]
+	return clips[mini(i, clips.size() - 1)]
 
 
 ## As set_idle, but the body moves over into `anim` instead of snapping to
@@ -191,9 +216,8 @@ func ease_idle(anim: StringName) -> void:
 		return
 	_side = 1 - _side
 	var loco := root.get_node(LOCO[_side]) as AnimationNodeBlendSpace1D
-	var clips: Array = MODE_CLIPS[mode]
-	for i in mini(clips.size(), loco.get_blend_point_count()):
-		(loco.get_blend_point_node(i) as AnimationNodeAnimation).animation = anim if i == 0 else clips[i]
+	for i in loco.get_blend_point_count():
+		(loco.get_blend_point_node(i) as AnimationNodeAnimation).animation = anim if i == 0 else _clip_at(i)
 	tree.set("parameters/gait/transition_request", "b" if _side == 1 else "a")
 
 
@@ -236,13 +260,19 @@ static func stride_rate(speed: float, clips: Array = CLIP_SPEED) -> float:
 func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> void:
 	if tree == null:
 		return
+	# a body takes a moment to get into a run and out of it
+	_shown = lerpf(_shown, speed, 1.0 - exp(-GET_GOING * get_process_delta_time())) if gaits else speed
 	for id in LOCO:
-		tree.set("parameters/%s/blend_position" % id, speed)
+		tree.set("parameters/%s/blend_position" % id, _shown)
 	var clips: Array = HERO_CLIP_SPEED if model and model.hero else CLIP_SPEED
 	var rate := stride_rate(speed, clips) if stride_fit else 1.0
+	if gaits and mode == "ground" and stride_fit:
+		rate = Gaits.rate(speed, gaits, _shown) if speed > 0.15 else _own
 	if mode == "crouch":
 		rate = clampf(speed / CROUCH_CLIP_SPEED, 0.6, CROUCH_MAX_RATE) if speed > 0.15 and stride_fit else 1.0
 	tree.set("parameters/loco_speed/scale", -rate if backwards and speed > 0.15 else rate)
+	if feet_rest:
+		feet_rest.standing = grounded and speed < 0.3 and mode in ["ground", "crouch"] and not is_action_playing() and not is_dead()
 	if foot_lock:
 		foot_lock.planting = plant_feet and stride_fit and grounded and speed > 0.3 \
 				and mode in ["ground", "crouch"] and not is_action_playing() and not is_dead()
@@ -259,6 +289,11 @@ func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> v
 	plant_feet = false
 	backwards = false
 	turned = 0.0
+	if _fresh:
+		# here, not in setup: by now they have been told to sit or stand, and
+		# the first step of a tree does not fade into that
+		_fresh = false
+		tree.advance(randf() * 12.0)
 	var want_air := not grounded and vertical_speed < -1.0
 	if not grounded and vertical_speed > 0.0:
 		want_air = true

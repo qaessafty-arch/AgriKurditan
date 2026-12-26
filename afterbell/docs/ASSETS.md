@@ -8,6 +8,7 @@ text is stored next to the files.
 | Asset | Source | Licence | In repo |
 |---|---|---|---|
 | Body, hair styles | Quaternius, *Universal Base Characters* (Standard) | CC0 1.0 | `assets/characters/body`, `hair` (+ `LICENSE_Quaternius_UBC.txt`) |
+| Walks, runs, idle and talk of the people of Rojan (`moves.glb`, 1 MB) | Microsoft, *Rocketbox Avatar Library* animations; clips and changes in `SOURCE.txt`. No Rocketbox body or texture | **MIT**, Copyright (c) 2020 Microsoft (notice kept: `LICENSE.txt`, in-game Credits) | `assets/characters/moves` |
 | Player hero: "The Winged Huntress" | Sketchfab, Marcus Rain Skoog (mistrain), from a concept by Colombe Fretel; link and changes in `CREDITS.txt` | **CC-BY 4.0** (credit required: in-game Credits screen and `CREDITS.txt`) | `assets/characters/hero` (+ the UAL clips re-imported for the humanoid skeleton) |
 | A villager on Rojan's Old Village square: "Kurdish Man" | Sketchfab, AlaPasta, `sketchfab.com/3d-models/kurdish-man-6a5526bdc3c24917a44e9e15ce963f63`; supplied and approved by the owner (2026-12-23). Looks made by an AI image-to-3D tool; the file does not say. Changes in `CREDITS.txt` (`tools/assets/build_kurdish_man.py`) | **CC-BY 4.0** (credit required: in-game Credits screen and `CREDITS.txt`) | `assets/characters/kurdish_man` (1.7 MB) |
 | Ranger outfit (3 texture variants, villagers and enemies) | Quaternius, *Modular Character Outfits - Fantasy* (Standard) | CC0 1.0 | `assets/characters/outfit_ranger` |

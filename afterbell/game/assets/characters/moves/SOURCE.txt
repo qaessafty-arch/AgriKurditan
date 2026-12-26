@@ -1,0 +1,13 @@
+moves.glb: how the people of Rojan walk, run, stand and talk.
+
+Made from the recorded animations of the Microsoft Rocketbox Avatar Library
+(https://github.com/microsoft/Microsoft-Rocketbox), Copyright (c) 2020
+Microsoft, MIT licence: see LICENSE.txt, which must stay with this file.
+Clips used: m_walk_slow_01, m_walk_neutral, m_walk_fast_02, m_run_neutral,
+m_run_fast_01, f_walk_neutral, f_run_neutral, m_idle_neutral_01,
+m_idle_look_around_01, m_gestic_talk_neutral_01.
+
+Changed: laid onto this game's skeleton (UAL, Quaternius, CC0), gaits made one
+cycle long and one second each, sprint lengthened, legs solved to the ground.
+No Rocketbox body, face or texture is in the game.
+Made by: tools/assets/dump_moves.py, then tools/assets/build_moves.py.

@@ -37,7 +37,7 @@ figures for grown men in published body surveys (about 1.76 m tall).
 | C6 | Medium | A white line through the lips; dark gaps at the collar | `build_heads.py`, `people_finish.py` `shirt` | Close both | A few triangles |
 | C7 | Medium | Skin smooth and even; eyes flat | `T_Men*.png`, `rojan_men.gd` | Deeper relief, redder ears and nose, lid shadow | None |
 | C8 | Medium | Cloth folds soft, hem and cuffs without an edge | `people_folds.py` | Stronger wide folds, a turned edge | None |
-| C9 | Medium | No real rifle walk, no reload per gun, no wounded walk | animation library: 43 general clips | List below; no free fitting clips found so far | - |
+| C9 | Medium | No real rifle walk, no reload per gun, no wounded walk | animation library: 43 general clips | List below; no free fitting clips found so far | Walks, runs, idle and talk recorded from people (F62), TESTED. Reload per gun and wounded walk: open |
 | C10 | Low | Hair is painted on; lips and eyes do not move | heads | Later | Medium |
 
 ## 3. What is sound and stays
