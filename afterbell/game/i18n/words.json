@@ -622,5 +622,5 @@
 "Build a house first": ["سەرەتا خانوویەک دروست بکە", "Pêşî xaniyekî ava bike", "ابنِ بيتاً أولاً"],
 "The best time yet": ["باشترین کات تا ئێستا", "Dema herî baş heta niha", "أفضل وقت حتى الآن"],
 "They are getting ready. Will you ride with them?": ["خۆیان ئامادە دەکەن. لەگەڵیان سواری دەبیت؟", "Ew xwe amade dikin. Tu ê bi wan re siwar bibî?", "إنهم يستعدون. هل ستركب معهم؟"],
-"%s will ride the horse race. Speak to the race starter to join": ["%s لە پێشبڕکێی ئەسپدا سواری دەبێت. بۆ بەشداری لەگەڵ دەستپێکەری پێشبڕکێ قسە بکە", "%s ê di pêşbaziya hespan de siwar bibe. Ji bo beşdarbûnê bi destpêkerê pêşbaziyê re biaxive", "سيشارك %s في سباق الخيل. تحدث إلى مُطلق السباق للانضمام"]
+"%s will ride the horse race. Speak to the race starter to join": ["{0} لە پێشبڕکێی ئەسپدا سواری دەبێت. بۆ بەشداری لەگەڵ دەستپێکەری پێشبڕکێ قسە بکە", "{0} ê di pêşbaziya hespan de siwar bibe. Ji bo beşdarbûnê bi destpêkerê pêşbaziyê re biaxive", "سيشارك {0} في سباق الخيل. تحدث إلى مُطلق السباق للانضمام"]
 }

@@ -59,7 +59,7 @@ chapter scenes. NPC dialogue, gathering and loot are per player.
 
 The host can take the session to the Rojan map (**Enter Rojan**). Two
 Peshmerga players share its three missions; the host decides every step
-(protocol 8: older builds cannot join). Each
+(protocol 10: older builds cannot join). Each
 player picks a side in the co-op menu (Peshmerga or Varn Militia).
 
 | Thing | Who decides | How it travels |
@@ -69,9 +69,12 @@ player picks a side in the co-op menu (Peshmerga or Varn Militia).
 | A client's round | **host** applies it | `request_gun_shot(target, gun, amount, point)`: target is a soldier index or minus a peer id; checked per gun for rate, reach (gun range + 6 m) and damage (gun damage × head factor × 1.5), then sides (no friendly fire). Sent when the round lands, up to about a second after it was fired, so the line of fire is also tried from where the host saw the shooter in that second. Dropped guns and cases are drawn by each machine for itself |
 | PvP damage | host routes it | to itself, or `send_damage` to the player hit |
 | Side | each player | in the profile; sent at join and in the roster |
-| Animals, the car, the hunt | each player for themself | not sent |
+| A player's mark on the map | each player | on change, at most 3/s, must lie on the map; the host sends each player their own side's marks (`RojanMarks`), again every 5 s |
+| The land above Pasture Hamlet (`HomesteadNet`) | **host only** | a friend asks for a deed (at most 5/s): known deed and types (`HomesteadActs.clean`), alive, Peshmerga, on foot, in reach of the thing, no faster than the work takes, then the same rules as the host's own hands. The whole land comes back: up to about 7 KB with 40 things, 0.25 s after a change, else every 6 s |
+| The horse race (`RaceParty`) | **host only** | a friend asks at the starter (within 6 m). 10 Hz while it lasts, unreliable: who rides, their next gate, the hamlet's riders; about 180 bytes with two of them. Gates are judged from where the host sees the rider; eagles and vehicles do not count; 2.5 s out of the saddle ends it |
+| Wild animals, the car, the hunt | each player for themself | not sent |
 
-Protocol 8. A client's grenade is a request: the host checks how often, how
+A client's grenade is a request: the host checks how often, how
 many and from where, then flies it and owns the damage. Lying down travels as a
 pose word. A ride stays standing for friends when its rider gets off; if the
 owner whistles it away, friends see it at the old place until it is ridden again.
@@ -93,7 +96,7 @@ rifle's reach refused.
   Rojan rounds by a line-of-fire check and a magazine count (`ShotGuard`, TD2).
 * Names are sanitised on receipt as well as on send. Rosters are rebuilt by
   the host.
-* Protocol version (`Net.PROTOCOL`, now 8) is checked on join; a mismatch is
+* Protocol version (`Net.PROTOCOL`, now 10) is checked on join; a mismatch is
   rejected with a message. The host can kick players (`Net.kick`).
 * No accounts, passwords or tokens exist, so none are stored.
 

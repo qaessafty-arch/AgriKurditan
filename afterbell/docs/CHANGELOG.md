@@ -3,6 +3,23 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## With friends on the land, a fuller map, fire, places to find (0.15.0zl, 2026-12-26, draft PR, not published)
+
+- **Together**: a friend's mark shows on your map and compass (your own side only). Peshmerga friends work
+  on the host's land with you: build, sow, water, harvest, tend, cut wood, barter. The race is ridden with
+  friends; the hamlet's riders take the places left. The host checks everything. The land you share is kept
+  in its own file on the host's device, begun from the host's own land. Only the host takes buildings down.
+  Co-op needs this version on every device.
+- **Compass** along the top: north, the mission, your mark, friends. It can be switched off in Settings.
+- **Map**: height lines, woods, houses, wells and camps, a lettered grid ("C 5"), a scale bar, a legend
+  that also switches layers on and off.
+- **Places in the open land**: six wells by the roads, shepherds' camps with folds and shade, seven groups
+  of tall weathered stones.
+- **Fire**: every fire pit burns, with flames, smoke, light and sound. A campfire on the first screen.
+- **Closer camera** on foot, a little higher; deeper folds in the clothes.
+- **Close up**: horses have a coat of short hair; washing hangs in soft folds; branches seen edge-on no
+  longer turn into flat sheets of leaves; fallen branches and logs in every wood.
+
 ## Your own land, a horse race, more detail, less stutter (0.15.0zk, 2026-12-26, draft PR, not published)
 
 - **Your own land** on the rise above Pasture Hamlet (a cairn with a pole marks it): stone, clay,
