@@ -7,7 +7,8 @@ extends Node
 const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk", "night", "rain", "soldiers", "hero",
 	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle", "ploughed", "greens", "wheat",
 	"title_a", "title_b", "title_c",
-	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer", "pickup", "pickup_back"]
+	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer", "pickup", "pickup_back",
+	"yard_stack", "yard_trough", "yard_sacks", "yard_tools"]
 
 
 func _ready() -> void:
@@ -179,6 +180,16 @@ func _view(rj: Rojan, v: String) -> void:
 			cam.global_position = m.global_transform * Vector3(-away * 0.8, 1.6, away * (0.85 if v == "pickup_back" else -0.75))
 			cam.look_at(m.global_position + Vector3.UP * (0.5 if m is Car else 1.1))
 			rj.chunks.build_all_now(cam.global_position)
+		"yard_stack", "yard_trough", "yard_sacks", "yard_tools":
+			for n: Node3D in rj.settlements.find_children("Yards_*", "", true, false):
+				for t: Array in n.get_meta("things"):
+					if t[0] == v.trim_prefix("yard_"):
+						var at := rj.terrain.ground(t[1])
+						var from := Vector2(sin(float(t[3]) + 0.5), cos(float(t[3]) + 0.5)) * 2.6
+						cam.global_position = rj.terrain.ground(t[1] + from) + Vector3.UP * 1.5
+						cam.look_at(at + Vector3.UP * 0.5)
+						rj.chunks.build_all_now(cam.global_position)
+						return
 		"hero":
 			var p2 := cam.global_position - cam.global_basis.z * 3.0
 			p2.y = rj.terrain.height(p2.x, p2.z)

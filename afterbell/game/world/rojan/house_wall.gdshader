@@ -108,7 +108,7 @@ void fragment() {
 			alb = vec3(0.035, 0.040, 0.045);
 			rough = 0.22;
 			NORMAL_MAP = vec3(0.5, 0.5, 1.0);
-			EMISSION = vec3(1.0, 0.56, 0.24) * lit * lit * night * 0.85;
+			EMISSION = vec3(1.0, 0.56, 0.24) * lit * night * 1.15;
 		}
 		ALBEDO = alb * shade * mix(1.0, 0.72, wetness);
 	} else {

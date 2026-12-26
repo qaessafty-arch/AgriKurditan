@@ -93,8 +93,12 @@ uniform float dormant = 0.0;
 // how much of the ground is tall grass, and how much flowers at full bloom
 uniform float tall_share = 0.12;
 uniform float flower_rate = 0.3;
+// a field of one crop: its tuft (2 or 3), green and ripe; -1 for wild ground
+uniform float crop = -1.0;
+uniform vec3 crop_green = vec3(0.09, 0.12, 0.03);
+uniform vec3 crop_ripe = vec3(0.235, 0.150, 0.052);
 // the ground's own grass (rojan_terrain.gdshader), which far tufts take
-uniform vec3 far_green = vec3(0.105, 0.115, 0.045);
+uniform vec3 far_green = vec3(0.090, 0.099, 0.040);
 varying flat float tile;
 varying flat float tint;
 varying flat float dry;
@@ -123,6 +127,7 @@ void vertex() {
 		float lead = floor(vnoise(at / 23.0 + 11.0) * 2.99);
 		tile = 5.0 + (tint < 0.75 ? lead : floor(tint * 11.9 - 8.9));
 	}
+	if (crop >= 0.0) { tile = r2 < 0.8 ? crop : 2.0; }
 	// under the canopy: ferns in the damp hollows, shade plants, leaf litter
 	float wood = INSTANCE_CUSTOM.a;
 	if (wood > 0.0) {
@@ -171,7 +176,12 @@ void fragment() {
 	l = mix(1.0, l, 0.75);
 	vec3 fresh = mix(vec3(0.072, 0.094, 0.026), c / max(lum, 0.01) * 0.082, 0.35);
 	vec3 g = mix(fresh, vec3(0.165, 0.132, 0.06), clamp(dry * 0.45 * tint + season_dry * (0.7 + tint * 0.35), 0.0, 1.0));
-	g = mix(g, vec3(0.105, 0.088, 0.066), dormant * 0.8) * l * (0.56 + tint * 0.24);
+	g = mix(g, vec3(0.105, 0.088, 0.066), dormant * 0.8) * l * (0.50 + tint * 0.22) * mix(0.72, 1.08, UV2.y);
+	if (crop >= 0.0) {
+		// the photo's light on the crop's own colour, the ears palest
+		g = mix(crop_green, crop_ripe, clamp(season_dry + dry * 0.3, 0.0, 1.0)) * mix(0.55, 1.15, UV2.y) * mix(1.0, l, 0.7) * (0.8 + tint * 0.4);
+		g = mix(g, vec3(0.105, 0.088, 0.066), dormant * 0.8);
+	}
 	if (tile > 7.5) {
 		// the floor's plants keep their own colours, in the canopy's shade
 		bool litter = tile > 9.5 && tile < 10.5;
@@ -200,6 +210,7 @@ var _radius := RADIUS
 var _density := 1.0
 var _cell := CELL
 var _clumps := CLUMPS
+var _drifts := _drift_noise()
 var _job := {}                      ## the cell growing on a worker thread
 ## the tall-grass meadow layer (RojanMeadow), kept in step with this one
 var meadow: RojanGrass
@@ -322,6 +333,20 @@ func build_all_now(at: Vector3) -> void:
 		meadow.build_all_now(at)
 
 
+static func _drift_noise() -> FastNoiseLite:
+	var n := FastNoiseLite.new()
+	n.seed = 41
+	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	n.frequency = 1.0 / 15.0
+	n.fractal_octaves = 2
+	return n
+
+
+## How richly grass grows at p: 0 thin, short turf, 1 the heart of a drift.
+func drift(p: Vector2) -> float:
+	return smoothstep(-0.38, 0.42, _drifts.get_noise_2d(p.x, p.y))
+
+
 ## Whether a cell (its corner, its size) may hold any grass at all.
 func _cell_wanted(_origin: Vector2) -> bool:
 	return true
@@ -431,6 +456,13 @@ func _grow(c: Vector2i, away := 0.0) -> Dictionary:
 	var n := int(_clumps * _density * lerpf(1.0, 0.45, clampf((away - _cell) / _radius, 0.0, 1.0)))
 	for i in n:
 		var p := origin + Vector2(rng.randf(), rng.randf()) * _cell
+		# of two spots the richer: the same number of tufts, but in drifts
+		var other := origin + Vector2(rng.randf(), rng.randf()) * _cell
+		var rich := drift(p)
+		var rich2 := drift(other)
+		if rich2 > rich:
+			p = other
+			rich = rich2
 		var yaw := rng.randf() * TAU
 		var s := rng.randf_range(0.75, 1.3)
 		var tint := rng.randf()
@@ -462,7 +494,10 @@ func _grow(c: Vector2i, away := 0.0) -> Dictionary:
 		var slope := 1.0 - nrm.y
 		if slope > MAX_SLOPE:
 			continue
-		var b := Basis(Vector3.UP, yaw).scaled(Vector3(s, s * rng.randf_range(0.8, 1.25), s))
+		# a drift stands tall; between them low turf spreads wide
+		var wide := s * (1.0 if wood > 0.0 else lerpf(1.5, 1.05, rich))
+		var high := s * rng.randf_range(0.8, 1.25) * (1.0 if wood > 0.0 else lerpf(0.5, 1.3, rich))
+		var b := Basis(Vector3.UP, yaw).scaled(Vector3(wide, high, wide))
 		# upright, but its foot runs along the slope: no edge in the air
 		b.x.y = -(nrm.x * b.x.x + nrm.z * b.x.z) / nrm.y
 		b.z.y = -(nrm.x * b.z.x + nrm.z * b.z.z) / nrm.y

@@ -586,3 +586,10 @@ Low costs 10 to 14% more triangles than before, inside the budget. Forward+
 counts more draw calls than Mobile at high (413, 483) for the same picture; the
 budget is 1,500. Opening Rojan, two runs each in turn: before 29.8 and 25.9 s,
 after 25.8 and 24.4 s in the container, so no slower.
+
+### Grass, yards, rooms and night (2026-12-26)
+
+`tools/env_benchmark.sh OUT android-high`, a software renderer: counts only, **no phone was
+used**. Draws / thousand triangles, before to after: forest 133/451 to 133/452, meadow
+119/237 to 119/237, valley 225/393 to 225/397, village 202/438 to 199/402 (wheat is
+lighter now).

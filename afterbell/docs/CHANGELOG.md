@@ -16,6 +16,14 @@ are not merged yet.
 - **Trees in groups.** Oaks on the open hillsides stand in groups, young ones round
   an old one, in place of even spacing, about twice as many as before, and they
   can be seen from further off.
+- **Grass in drifts**: tall and full in some places, low and thin in others, and nearer
+  the ground's own colour. Wheat has real ears.
+- **Village yards.** Split wood stacked at the walls, water troughs, sacks, baskets,
+  hoes, rakes and brooms. They are solid and keep clear of doors and paths.
+- **Rooms.** Daylight falls in at the door; chests, sacks, firewood, a kettle, tea on
+  the rug, a cloth on the wall. Rugs and quilts are less bright.
+- **Night** is dark with a pale moon, not blue under a daytime sky; more windows are lit.
+- **Mountains** show beds of rock and grassy ledges in place of round spots.
 - **Less graphics memory.** Animals' and horses' pictures are packed (about 43 MB)
   and no longer shimmer in the distance.
 - New documents: visual and character audits, roadmap, art direction, how people

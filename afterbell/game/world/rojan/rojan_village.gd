@@ -166,7 +166,10 @@ func surround(orchards: int, name: String) -> void:
 	if name == "old_village":
 		fields = RojanFields.new(self)
 		fields.lay(PI, walls, solids)   # west, towards the wood
+	var yards := RojanYards.new(self, name)
+	yards.lay(solids)
 	_dress(walls, solids, name)
+	s.add_child(yards.node())
 	if fields:
 		s.add_child(fields.grow())
 	_washing(name)

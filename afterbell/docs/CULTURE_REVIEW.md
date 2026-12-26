@@ -521,3 +521,11 @@ Corrections go into `game/quests/quests_rojan.gd`, `game/quests/rojan_chapter.gd
 `game/quests/hosts_rojan.gd`, `game/quests/recruits_rojan.gd`, `game/world/rojan/rojan_regions.gd` and
 `game/world/rojan/rojan_terrain.gd`; the reviewer (if they agree) and the date
 are recorded at the top of this page.
+
+## Yards and rooms added 2026-12-26 (not reviewed)
+
+`game/world/rojan/rojan_yards.gd` and `rojan_rooms.gd` put plain household and farm
+things in the villages: stacked wood, a chopping block, a stone trough, sacks, baskets,
+a hoe, a rake, a broom; indoors a chest, flour sacks, a kettle, a tea tray, folded
+quilts and a plain banded cloth on the wall. No pattern or name is claimed for any
+region. A reviewer should say what does not belong, and what is missing.

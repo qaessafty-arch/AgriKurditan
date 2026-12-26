@@ -14,7 +14,8 @@ const DAY_HAZE := Color(0.66, 0.74, 0.85)
 const DUSK_HAZE := Color(0.60, 0.54, 0.52)
 const NIGHT_HAZE := Color(0.035, 0.05, 0.095)
 const DUSK_AMBIENT := Color(0.50, 0.55, 0.70)
-const NIGHT_AMBIENT := Color(0.41, 0.50, 0.66)
+const NIGHT_AMBIENT := Color(0.42, 0.47, 0.56)
+const MOON := Color(0.74, 0.80, 0.90)
 
 
 static func at(hour: float, weather: String) -> Dictionary:
@@ -34,7 +35,7 @@ static func at(hour: float, weather: String) -> Dictionary:
 	return {
 		# the photographed sun stands high all day: at dusk a full orange on
 		# every surface reads as another planet, so it is held back
-		"sun_color": (sun.color as Color).lerp(Color(1.0, 0.86, 0.72), 0.0 if night else maxf(0.8 * (1.0 - day), 0.55 * low)),
+		"sun_color": MOON if night else (sun.color as Color).lerp(Color(1.0, 0.86, 0.72), maxf(0.8 * (1.0 - day), 0.55 * low)),
 		"sun_energy": (0.78 if night else float(sun.energy) * lerpf(1.12, 1.66, day)) * WorldSky.sun_scale(weather),
 		"ambient": lerpf(lerpf(1.0, 0.72, dark), 2.0, day) * (1.25 if rainy else 1.0),
 		"ambient_color": DUSK_AMBIENT.lerp(NIGHT_AMBIENT, dark),
@@ -43,7 +44,10 @@ static func at(hour: float, weather: String) -> Dictionary:
 		"sky_share": day * 0.7,
 		"exposure": 1.22 + 0.2 * (1.0 - day) * (1.0 - dark),      # the eye opens at dusk
 		"dark": maxf(dark, 0.6 * (1.0 - day)),      # lamps in the windows
-		"sky": lerpf(0.25, 1.0, day),
+		# the photo is of a midday sky: at night hardly any of it may show
+		"sky": lerpf(lerpf(0.25, 0.05, dark), 1.0, day),
+		"colour": lerpf(1.0, 0.62, dark),      # the eye sees little colour by moonlight
+		"day": day,      # daylight through the doors (RojanRooms.set_day)
 		"haze": haze,
 		"haze_density": 0.00026 if rainy else (0.00014 if weather != "clear" else lerpf(0.00012, 0.00019, day) + 0.00009 * low),
 		"sky_cover": maxf(WorldSky.sky_cover(weather, 1.0), lerpf(lerpf(0.62, 0.97, dark), 0.0, day)),

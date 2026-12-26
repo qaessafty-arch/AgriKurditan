@@ -240,7 +240,7 @@ func _canopy_of(st: SurfaceTool, c: Vector2, a: float, crop: String) -> void:
 func _stalks(node: Node3D, c: Vector2, a: float, crop: String) -> void:
 	var out := Vector2.from_angle(a)
 	var side := out.orthogonal()
-	var gap: float = Settings.quality_value(1.0, 0.8, 0.62, 0.52)
+	var gap: float = Settings.quality_value(1.0, 0.8, 0.62, 0.52) * (0.62 if crop == "wheat" else 1.0)
 	for part in 2:
 		for half in 2:
 			var mid := c + side * SIZE.x * (part * 0.5 - 0.25) + out * SIZE.y * (half * 0.5 - 0.25)
@@ -258,7 +258,7 @@ func _stalks(node: Node3D, c: Vector2, a: float, crop: String) -> void:
 			mm.instance_count = xf.size()
 			for i in xf.size():
 				mm.set_instance_transform(i, xf[i])
-				mm.set_instance_custom_data(i, Color(_rng.randf(), _rng.randf_range(0.0, 0.2) * (1.0 if crop == "wheat" else 0.0), 0, 0))
+				mm.set_instance_custom_data(i, Color(_rng.randf(), _rng.randf_range(0.0, 0.2) * (1.0 if crop == "wheat" else 0.0), _rng.randf(), 0))
 			var mi := MultiMeshInstance3D.new()
 			mi.name = "Stalks"
 			mi.multimesh = mm
@@ -274,7 +274,7 @@ static var _stalk_meshes := {}
 
 static func stalk_mesh(crop: String) -> ArrayMesh:
 	if not _stalk_meshes.has(crop):
-		_stalk_meshes[crop] = RojanGrass.clump_mesh(8, 23, 0.55, 0.82, 1.1) if crop == "wheat" \
+		_stalk_meshes[crop] = RojanGrass.tuft_mesh(3, int(Settings.phone_value(1, 2)), Vector2(0.72, 0.46)) if crop == "wheat" \
 				else RojanGrass.clump_mesh(9, 5, 0.2, 0.38, 2.4)
 	return _stalk_meshes[crop]
 
@@ -288,19 +288,24 @@ static func canopy_material() -> ShaderMaterial:
 	return _canopy
 
 
-## The stalks wear the grass's shader (wind, season, thinning by distance).
+## The stalks wear the grass's shaders (wind, season, thinning by distance):
+## wheat is the photographed seeding grass in the crop's colours.
 static func stalk_material(crop: String) -> ShaderMaterial:
+	if not _stalks_mat.has(crop) and crop == "wheat":
+		var w := RojanGrass.tuft_material(STALKS)
+		w.set_shader_parameter("crop", 3.0)
+		w.set_shader_parameter("tall_share", 0.0)
+		_stalks_mat[crop] = w
 	if not _stalks_mat.has(crop):
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
 		m.shader.code = RojanGrass.SHADER
-		var wheat := crop == "wheat"
 		m.set_shader_parameter("radius", STALKS)
 		m.set_shader_parameter("flower_rate", 0.0)
-		m.set_shader_parameter("base_color", Color(0.24, 0.27, 0.1) if wheat else Color(0.1, 0.17, 0.05))
-		m.set_shader_parameter("tip_color", Color(0.5, 0.49, 0.22) if wheat else Color(0.24, 0.35, 0.12))
-		m.set_shader_parameter("dry_color", Color(0.66, 0.52, 0.28) if wheat else Color(0.32, 0.36, 0.15))
-		m.set_shader_parameter("far_color", Color(0.45, 0.4, 0.19) if wheat else Color(0.18, 0.25, 0.08))
+		m.set_shader_parameter("base_color", Color(0.1, 0.17, 0.05))
+		m.set_shader_parameter("tip_color", Color(0.24, 0.35, 0.12))
+		m.set_shader_parameter("dry_color", Color(0.32, 0.36, 0.15))
+		m.set_shader_parameter("far_color", Color(0.18, 0.25, 0.08))
 		_stalks_mat[crop] = m
 	return _stalks_mat[crop]
 

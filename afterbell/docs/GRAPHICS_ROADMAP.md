@@ -15,8 +15,8 @@ Findings C1 to C10: `CHARACTER_QUALITY_AUDIT.md`. V1 to V10: `VISUAL_QUALITY_AUD
 | C | Hero's proportions, then all men (C1, C2, C4) | `tools/assets/build_people.py`, `people_finish.py`; `player/rojan_men.gd`, `stance.gd` | Highest | Weapon hold, riding hands, footing, first person: their tests and pictures. Back: the old `people.glb` and textures from git | Done for all men; pictures `quality/overhaul/hero_1_after.jpg` |
 | D | Cloth, colours, face (C3, C5 to C8) | `field_clothes.gd`, `people_folds.py`, `build_heads.py` | High | Clothing not reviewed. Back: revert | Colours, moustache, lips, strap done. Hair, moving eyes and lips: not |
 | E | Movement (C9) | `stance.gd`, `player_animator.gd` | Medium | Feel changes: the owner must try it. Damage, speed and network stay | |
-| F | Light and depth (V4, V10) | `rojan_light.gd`, `scenes/rojan/rojan.gd` | High | Too dark or washed out: day, dusk, night, rain, indoors checked | Depth and sun done; night (V10) open |
-| G | Trees in groups, grass in drifts, village ground (V2, V5 to V9) | `rojan_trees.gd`, `rojan_grass.gd`, `rojan_village.gd`, terrain shader | High | Same seed on every device; trees keep out of roads and homes. V3 waits for a phone report | Tree groups done; grass, yard, mountains, rooms, wheat open |
+| F | Light and depth (V4, V10) | `rojan_light.gd`, `scenes/rojan/rojan.gd` | High | Too dark or washed out: day, dusk, night, rain, indoors checked | Done (V4, V10) |
+| G | Trees in groups, grass in drifts, village ground (V2, V5 to V9) | `rojan_trees.gd`, `rojan_grass.gd`, `rojan_village.gd`, terrain shader | High | Same seed on every device; trees keep out of roads and homes. V3 waits for a phone report | V2, V5 to V9 done; no trodden ground drawn at each door yet; V3 waits |
 | H | Phone and PC cost | benchmark, `GRAPHICS_PRESETS.md` | - | Needs the owner's phone | 43 MB of graphics memory saved; speed NOT RUN |
 | I | Co-op checks | `tools/rojan_net_smoke.sh`, `net_smoke.sh` | - | Looks send nothing new | After each phase |
 | J | The slice polished | all above | - | - | |
