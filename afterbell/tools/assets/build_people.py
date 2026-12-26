@@ -15,24 +15,23 @@ from people_body import sm
 
 
 def body(assets, skel):
-    b = pb.Body(assets, skel, pb.MAN)
-    # the game's frame is a slight one: the man is built broader on it
-    p = b.p; x, y = np.abs(p[:, 0]), p[:, 1]
-    torso = sm(.92, 1.1, y) * (1 - sm(1.46, 1.52, y)) * (1 - sm(.17, .26, x))
-    p[:, 0] *= 1 + .09 * torso
-    p[:, 2] = -.045 + (p[:, 2] + .045) * (1 + .05 * torso)
-    arm = sm(.18, .26, x) * (1 - sm(.56, .63, x))
-    p[:, 1] = 1.418 + (y - 1.418) * (1 + .06 * arm); p[:, 2] = -.056 + (p[:, 2] + .056) * (1 + .06 * arm)
+    b = pb.Body(assets, pb.frame(json.load(open(skel))), pb.MAN)
+    # broad at the chest, narrow at the waist
+    p = b.p; x, y = np.abs(pb.classic(p)[:, 0]), p[:, 1]
+    mid = 1 - sm(.17, .26, x); chest = sm(1.14, 1.30, y) * (1 - sm(1.46, 1.52, y)) * mid
+    waist = np.exp(-((y - 1.05) / .10) ** 2) * mid
+    p[:, 0] *= 1 + .05 * chest - .06 * waist
+    p[:, 2] = -.045 + (p[:, 2] + .045) * (1 + .05 * chest - .05 * waist)
     return b
 
 
-JACKET = lambda p: (np.abs(p[:, 0]) < .610) & (p[:, 1] > .84) & ((p[:, 1] < 1.485) | ((np.abs(p[:, 0]) > .08) & (p[:, 1] < 1.56)))
+JACKET = lambda q: (lambda p: (np.abs(p[:, 0]) < .610) & (p[:, 1] > .84) & ((p[:, 1] < 1.485) | ((np.abs(p[:, 0]) > .08) & (p[:, 1] < 1.56))))(pb.classic(q))
 LEGS = lambda p: (np.abs(p[:, 0]) < .35) & (p[:, 1] < 1.07) & (p[:, 1] > .10)
 
 
 # half the width of a trouser leg at seven heights from ankle to hip
 CUTS = {
-    'full': [.062, .068, .108, .128, .134, .132, .12],
+    'full': [.068, .072, .098, .112, .126, .136, .124],      # wide at the thigh, gathered at the ankle over the boot
     'straight': [.066, .072, .084, .092, .100, .110, .115],
     'fitted': [.062, .064, .070, .082, .128, .134, .12],     # full to the knee, close below
 }
@@ -45,7 +44,7 @@ def level(o, p):
     n = np.bincount(e, minlength=len(o.data.edges))
     rim = np.unique(pc.edges(o)[n == 1]); r = np.zeros(len(p), bool); r[rim] = True
     x, y = np.abs(p[:, 0]), p[:, 1]
-    cuff = r & (x > .55); p[cuff, 0] = np.sign(p[cuff, 0]) * .604
+    cuff = r & (x > .55); p[cuff, 0] = np.sign(p[cuff, 0]) * (.604 + pb.SHOULDER)
     for lo, hi, at in ((.05, .3, .122), (.7, .98, .858), (.99, 1.15, 1.06)):
         k = r & ~cuff & (y > lo) & (y < hi); p[k, 1] = at
     return p
@@ -87,7 +86,7 @@ def spanned(q, torso):
     f = np.mod(a / (2 * np.pi), 1) * A; i0 = f.astype(int) % A; t = f - np.floor(f)
     g = np.clip((y - Y[0]) / (Y[1] - Y[0]), 0, len(Y) - 1.001); j0 = g.astype(int); s = g - j0
     want = (R[j0, i0] * (1 - t) + R[j0, (i0 + 1) % A] * t) * (1 - s) + (R[j0 + 1, i0] * (1 - t) + R[j0 + 1, (i0 + 1) % A] * t) * s
-    k = 1 - sm(1.26, 1.40, y)
+    k = (1 - sm(1.26, 1.40, y)) * (.25 + .75 * sm(1.08, 1.24, y))
     n = np.maximum(r, r + (want - r) * k)
     out = q.copy(); out[torso, 0] = x / r * n; out[torso, 2] = z / r * n - .03
     return out
@@ -103,35 +102,35 @@ def drape(which, assets, skel, work):
         o, w, ids = pc.part_of(b, JACKET, 'jacket')
         p = level(o, pc.points(o)); pc.put(o, p)
         n = pc.normals(o); n = pc.smooth(o, n, 12); n /= np.linalg.norm(n, axis=1, keepdims=True)
-        x, y = np.abs(p[:, 0]), p[:, 1]
+        c = pb.classic(p); x, y = np.abs(c[:, 0]), p[:, 1]
         arm = sm(.17, .24, x)
-        ease = .015 + .009 * arm + .012 * sm(1.12, 1.3, y) * (1 - arm) + .016 * (1 - sm(.92, 1.05, y))
+        ease = .010 + .004 * arm + .008 * sm(1.14, 1.3, y) * (1 - arm) + .012 * (1 - sm(.92, 1.03, y))
         ease = np.where((y > 1.45) & (x < .13), .009, ease)
-        # the chest falls straight from its fullest point, not into the waist
+        # the cloth bridges the chest's hollows and is drawn in at the waist
         q = p + n * ease[:, None]
         q = spanned(q, x < .17)
         # the wrist is a round opening, narrower than the ball of the thumb
         d = q[:, 1:] - [1.418, -.054]; r = np.maximum(np.linalg.norm(d, axis=1), 1e-6); k = sm(.48, .57, x)
         q[:, 1:] = [1.418, -.054] + d * ((1 - k) + k * .037 / r)[:, None]
         q = pc.smooth(o, q, 3)
-        rest = {'rx': p[:, 0], 'ry': p[:, 1], 'rz': p[:, 2]}
-        frames, kw = 20, dict(gravity=.3, grow=.13, stiff=12, bend=.15, quality=5)
+        rest = {'rx': c[:, 0], 'ry': p[:, 1], 'rz': p[:, 2]}
+        frames, kw = 20, dict(gravity=.3, grow=.085, stiff=12, bend=.12, quality=5)
     else:
         full = which == 'full'
         o, w, ids = pc.part_of(b, LEGS, 'trousers')
         p = level(o, pc.points(o)); pc.put(o, p); y = p[:, 1]
-        s = np.sign(p[:, 0]); cx, cz = .111 * s, -.045
+        c = pb.classic(p); s = np.sign(p[:, 0]); cx, cz = (.111 + pb.HIP) * s, -.045
         d = np.stack([p[:, 0] - cx, p[:, 2] - cz], 1); r = np.linalg.norm(d, axis=1); u = d / np.maximum(r, 1e-6)[:, None]
         leg = 1 - sm(.74, .9, y)
         want = np.interp(y, [.10, .14, .22, .35, .55, .75, .9], CUTS[which])
-        want = np.minimum(want, .106 / np.maximum(np.clip(-u[:, 0] * s, 0, 1), .01))
+        want = np.minimum(want, (.105 + pb.HIP) / np.maximum(np.clip(-u[:, 0] * s, 0, 1), .01))
         rr = r + (np.maximum(want, r + .016) - r) * leg
         q = p.copy(); q[:, 0] = cx + u[:, 0] * rr; q[:, 2] = cz + u[:, 1] * rr
         q += pc.normals(o) * ((1 - leg) * .018)[:, None]
         # the seat hangs low between the legs
-        q[:, 1] -= (.055 if full else .02) * np.exp(-(p[:, 0] / .05) ** 2) * np.exp(-((y - .86) / .06) ** 2)
+        q[:, 1] -= (.085 if full else .02) * np.exp(-(p[:, 0] / .06) ** 2) * np.exp(-((y - .86) / .07) ** 2)
         q = pc.smooth(o, q, 3)
-        rest = {'rx': p[:, 0], 'ry': p[:, 1], 'rz': p[:, 2]}
+        rest = {'rx': c[:, 0], 'ry': p[:, 1], 'rz': p[:, 2]}
         frames, kw = 36, dict(gravity=1.0, grow=.07 if full else .06, stiff=10, bend=.35, quality=6)
     for k, a in rest.items(): pc.attribute(o, k, a)
     pc.put(o, q)

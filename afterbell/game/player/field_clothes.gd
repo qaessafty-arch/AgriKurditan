@@ -23,10 +23,10 @@ const LOOKS := 4
 ## Written as seen (sRGB); worn, dyed cloth: nothing bright.
 const DYES := {
 	"peshmerga": [
-		["6b6a4c", "66654a", "7d7360", "cdc4ae", "2b2a28", ""],
-		["7c7052", "776b4f", "4b4a40", "c9bfa8", "7a2a24", ""],
-		["5a5e47", "57593f", "8a7c62", "3b3a36", "8d8574", "8a7c62"],
-		["736a58", "5f5a45", "5c3f33", "cbc1ab", "34322e", "4d4f3d"],
+		["6b6a4c", "5d5341", "a08a63", "cdc4ae", "2b2a28", ""],
+		["7c7052", "655a45", "57463a", "c9bfa8", "7a2a24", ""],
+		["5a5e47", "4d4a3a", "94805c", "3b3a36", "8d8574", "8a7c62"],
+		["736a58", "564f3d", "6b4738", "cbc1ab", "34322e", "4d4f3d"],
 	],
 	"militia": [
 		["4a443c", "3f3b35", "2e2a26", "3a362f", "3a362f", "5b5346"],
@@ -48,6 +48,9 @@ const HEADS := {
 	"militia": ["bearded", "young", "adult", "bearded"],
 	"villager": ["elder", "", "adult", ""],
 }
+## With a sash, the jacket goes into the trousers under it (m above the
+## ground); its skirt hangs free over a belt or a dress.
+const TUCKED := 1.0
 ## A plain undershirt, seen only in the open collar.
 const SHIRT := Color("968b74")
 ## Looks that carry a field pack.
@@ -93,9 +96,10 @@ static func wear(sk: Skeleton3D, side: String, look: int) -> void:
 	var man := man_of(side, look)
 	var woman := man == ""
 	var c := func(i: int) -> Color: return Color(str(dye[i]))
-	var add := func(part: String, dyed := Color.WHITE, second := Color.WHITE, sleeve := Color.TRANSPARENT) -> void:
-		PeopleKit.put(sk, PeopleKit.womans(part) if woman else part, dyed, second, sleeve)
-	add.call("Jacket", c.call(0), Color.WHITE, Color(str(cut.sleeve)) if cut.has("sleeve") and not woman else Color.TRANSPARENT)
+	var add := func(part: String, dyed := Color.WHITE, second := Color.WHITE, sleeve := Color.TRANSPARENT, cut_at := 0.0) -> void:
+		PeopleKit.put(sk, PeopleKit.womans(part) if woman else part, dyed, second, sleeve, cut_at)
+	add.call("Jacket", c.call(0), Color.WHITE, Color(str(cut.sleeve)) if cut.has("sleeve") and not woman else Color.TRANSPARENT,
+			TUCKED if sash and not (woman and not fighter) else 0.0)
 	add.call("Collar", c.call(0))
 	if woman and not fighter:
 		add.call("Dress", c.call(1))      # long, in every region (docs/CULTURE_SOURCES.md)
@@ -124,7 +128,7 @@ static func wear(sk: Skeleton3D, side: String, look: int) -> void:
 		var made := _Made.new(sk)
 		RegionalDress.hat(made, 0.062 if hat == "hat" else 0.105, c.call(3), c.call(4))
 		sk.add_child(made.finish())
-	RojanMen.wear_head(sk, RojanMen.WOMEN[(look >> 1) % 2] if woman else man)
+	RojanMen.wear_head(sk, head_of(side, look))
 
 
 ## The wound headscarf in these colours: black or red on light cloth is
@@ -133,6 +137,12 @@ static func scarf_part(cloth: Color, second: Color, check: bool) -> String:
 	if second.r > second.g * 2.0 and cloth.get_luminance() > 0.5:
 		return "WoundCheck" if check else "WoundRed"
 	return "WoundDark" if second.get_luminance() < 0.25 and cloth.get_luminance() > 0.5 else "Wound"
+
+
+## Whose head a look has.
+static func head_of(side: String, look: int) -> String:
+	var man := man_of(side, look)
+	return man if man != "" else RojanMen.WOMEN[(look >> 1) % 2]
 
 
 static func man_of(side: String, look: int) -> String:

@@ -7,9 +7,9 @@ extends RefCounted
 
 const CLIPS := [&"Idle", &"Idle_Talking"]
 ## How much of each foot's distance from the hip is kept: sideways, ahead.
-const KEEP := Vector2(0.62, 0.42)
+const KEEP := Vector2(0.45, 0.38)
 ## How far the knees straighten towards a leg at full stretch.
-const STRAIGHTEN := 0.7
+const STRAIGHTEN := 0.9
 const LEGS := ["_l", "_r"]
 
 

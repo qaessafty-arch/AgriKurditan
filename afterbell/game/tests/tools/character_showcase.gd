@@ -4,6 +4,8 @@ extends Node3D
 ## the game's own open sky) and, per person: the whole body from front, side
 ## and back, the face, the chest and the hands on the rifle.
 ## --moves takes pictures through a reload and the clips people use most.
+## --neutral stands them straight with the arms hanging and no gun, for
+## judging proportions with the front, side and rear views.
 ##   -- --out=DIR [--who=peshmerga:0,militia:1] [--light=studio|outdoor] [--views=full,face] [--moves=reload,Walk,Sprint]
 
 const VIEWS := {
@@ -16,6 +18,10 @@ const VIEWS := {
 	"wrist": [Vector3(-1.9, 1.35, 1.6), Vector3(-0.2, 1.2, 0.2), 9.0],
 	"hips": [Vector3(1.6, 1.3, 2.0), Vector3(0.05, 0.92, 0.0), 14.0],
 	"boots": [Vector3(0.9, 0.7, 1.9), Vector3(0.0, 0.2, 0.0), 24.0],
+	# for measuring: level and far off, so nearer parts do not look larger
+	"front": [Vector3(0.0, 0.95, 9.0), Vector3(0.0, 0.95, 0.0), 13.5],
+	"side": [Vector3(9.0, 0.95, 0.0), Vector3(0.0, 0.95, 0.0), 13.5],
+	"rear": [Vector3(0.0, 0.95, -9.0), Vector3(0.0, 0.95, 0.0), 13.5],
 	# as the player sees people: over the shoulder, ten metres off
 	"game": [Vector3(2.2, 1.9, 8.5), Vector3(0.0, 1.0, 0.0), 60.0],
 }
@@ -42,11 +48,13 @@ func _ready() -> void:
 			model.hair = ""
 			add_child(model)
 			var hold: RifleHold = null
-			if not side.begins_with("villager"):
+			if not side.begins_with("villager") and not _args.has("neutral"):
 				hold = RojanKit.hold_of(model)
 				if hold == null:
 					hold = RifleHold.give(model, RojanKit.rifle_attachment(model), str(_args.get("gun", "automatic")))
 			model.anim_player.play(&"Idle")
+			if _args.has("neutral"):
+				_neutral(model)
 			for v: String in str(_args.get("views", "full,back,face,chest,hands,game")).split(","):
 				var view: Array = VIEWS[v]
 				if hold:
@@ -65,6 +73,20 @@ func _ready() -> void:
 		await get_tree().process_frame
 	print("SHOWCASE done")
 	get_tree().quit()
+
+
+## The rest pose with the arms let down to the sides.
+func _neutral(model: CharacterModel) -> void:
+	model.anim_player.stop()
+	var sk := model.skeleton
+	sk.reset_bone_poses()
+	for s: String in ["_l", "_r"]:
+		var i := sk.find_bone("upperarm" + s)
+		var at := sk.get_bone_global_pose(i)
+		var hand := sk.get_bone_global_pose(sk.find_bone("hand" + s)).origin - at.origin
+		var down := Vector3(signf(hand.x) * 0.2, -1.0, 0.0).normalized()
+		at.basis = Basis(Quaternion(hand.normalized(), down)) * at.basis
+		sk.set_bone_global_pose(i, at)
 
 
 ## Six moments of a clip, or of a reload.

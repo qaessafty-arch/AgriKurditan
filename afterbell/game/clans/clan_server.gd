@@ -4,9 +4,10 @@ extends ServiceServer
 ## itself (scenes/clan_server) or inside one player's game for friends on
 ## the same network.
 
-const PROTOCOL := 1
+const PROTOCOL := 2                      ## 2: encrypted
 const PORT := 24721
 const SALT := "null-methology clans 1 "
+const FOLDER := "user://clans/server"
 const CHAT_BURST := 5.0
 const CHAT_A_SECOND := 0.5
 
@@ -17,13 +18,13 @@ var store: ClanStore
 
 
 ## OK, or why it cannot start. `folder` "" keeps nothing (tests).
-func start(p_port := PORT, folder := "user://clans/server") -> Error:
+func start(p_port := PORT, folder := FOLDER) -> Error:
 	store = ClanStore.new()
 	if not store.open(folder):
 		return ERR_FILE_CORRUPT
 	book = ClanBook.new().setup(store)
 	book.tell = _tell
-	var err := listen(p_port)
+	var err := listen(p_port, folder)
 	if err != OK:
 		stop()
 	return err

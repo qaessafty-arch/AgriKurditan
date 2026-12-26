@@ -218,3 +218,45 @@ func test_a_car_fits_through_the_checkpoint() -> void:
 			g.transform = Transform3D(Basis.looking_at(Vector3(on.x, 0.0, on.y)), rj.terrain.ground(at) + Vector3.UP * 1.1)
 			for hit in space.intersect_shape(g, 4):
 				assert_false(hit.collider is StaticBody3D, "clear %d m toward %s" % [i, far])
+
+
+## B25: the Lodge Hamlet road ended under the river; it goes on to meet the
+## Hunting Lodge's other road, at that road's own height.
+func test_the_lodge_hamlet_road_reaches_the_lodge() -> void:
+	var t := RojanTerrain.new()
+	var road: Array = RojanTerrain.ROADS.filter(func(r: Array) -> bool: return r[0] == "lodge_hamlet" and r[1] is Vector2)[0]
+	var end: Vector2 = road[-1]
+	assert_true(t.river_distance(end) > RojanRiver.WIDTH, "it ends on dry ground")
+	var other := INF
+	for r: Array in RojanTerrain.ROADS:
+		if r == road:
+			continue
+		for i in r.size() - 1:
+			var a: Vector2 = RojanTerrain.PLACES[r[i]].at if r[i] is String else r[i]
+			var b: Vector2 = RojanTerrain.PLACES[r[i + 1]].at if r[i + 1] is String else r[i + 1]
+			other = minf(other, end.distance_to(Geometry2D.get_closest_point_to_segment(end, a, b)))
+	assert_true(other < 1.0, "on another road (%.1f m off it)" % other)
+	var step := 0.0
+	for i in 24:
+		var p := end + Vector2.from_angle(TAU * i / 24.0) * 1.5
+		step = maxf(step, absf(t.height(p.x, p.y) - t.height(end.x, end.y)))
+	assert_true(step < 1.0, "with no ledge where they meet (%.2f m)" % step)
+
+
+func test_the_mark_on_the_map_is_saved() -> void:
+	await _load()
+	rj.minimap.own = Vector2(120.5, -340.0)
+	var raw: Dictionary = JSON.parse_string(JSON.stringify(RojanSave.capture(rj)))
+	var kept := RojanSave.parse(raw)
+	assert_false(kept.is_empty(), "the save reads back")
+	rj.minimap.own = Vector2.INF
+	RojanSave.apply(rj, kept)
+	assert_eq(rj.minimap.own, Vector2(120.5, -340.0))
+	var old := raw.duplicate(true)
+	old.erase("mark")
+	RojanSave.apply(rj, RojanSave.parse(old))
+	assert_eq(rj.minimap.own, Vector2.INF, "an older save has none")
+	for bad: Variant in ["here", [1.0], [1.0, 2.0, 3.0], [1e9, 0.0], ["a", "b"], {"x": 1}]:
+		var d := raw.duplicate(true)
+		d.mark = bad
+		assert_true(RojanSave.parse(d).is_empty(), "refuses %s" % [bad])

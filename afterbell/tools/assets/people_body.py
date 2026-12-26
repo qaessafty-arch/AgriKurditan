@@ -54,6 +54,36 @@ def turn(a, b):
     return np.eye(3) + K + K @ K / (1 + c)
 
 
+# A man is broader at the shoulder and closer at the hip than the skeleton the
+# game came with, a woman's: how far each side's joints move out (m). The same
+# two numbers are in player/rojan_men.gd, which moves the game's bones.
+SHOULDER, HIP = .024, -.014
+
+
+def frame(sk):
+    """The skeleton (dump_skeleton.gd) with a man's shoulders and hips."""
+    out = json.loads(json.dumps(sk))
+    def under(n, top):
+        while n:
+            if n == top: return True
+            n = sk[n]['parent']
+        return False
+    for s, d in (('_l', 1), ('_r', -1)):
+        for n in out:
+            if under(n, 'upperarm' + s): out[n]['p'][0] += d * SHOULDER
+            if under(n, 'thigh' + s): out[n]['p'][0] += d * HIP
+    return out
+
+
+def classic(p):
+    """Places on the man's body as they were before the shoulders were moved
+    out: seams, folds and cuts are laid out in these."""
+    x, y = np.abs(p[:, 0]), p[:, 1]
+    out = SHOULDER * sm(.10, .17, x) * sm(1.12, 1.24, y) + HIP * np.clip(x / .05, 0, 1) * (1 - sm(.80, 1.0, y))
+    q = p.copy(); q[:, 0] = np.sign(p[:, 0]) * (x - out)
+    return q
+
+
 class Body:
     def __init__(self, assets, skeleton, morphs):
         M, B = pack(assets + 'base.pack')
@@ -69,7 +99,8 @@ class Body:
         self.faces = B['faceVerts'].reshape(-1, 4).astype(int)
         self.face_uvs = B['faceUVs'].reshape(-1, 4).astype(int)
         self.uvs = B['uvs'].reshape(-1, 2)
-        sk = json.load(open(skeleton))
+        sk = skeleton if isinstance(skeleton, dict) else json.load(open(skeleton))
+        self.sk = sk
         self.names = list(sk)
         G = {n: np.array(v['p']) for n, v in sk.items()}
         self.joints = G
@@ -168,5 +199,5 @@ class Body:
         self.src, self.eye = P, k
 
 
-MAN = {'macrodetails/universal-male-young-averagemuscle-averageweight': .55, 'macrodetails/universal-male-young-maxmuscle-averageweight': .45, 'macrodetails/caucasian-male-young': 1.0}
+MAN = {'macrodetails/universal-male-young-averagemuscle-averageweight': .35, 'macrodetails/universal-male-young-maxmuscle-averageweight': .65, 'macrodetails/caucasian-male-young': 1.0}
 WOMAN = {'macrodetails/universal-female-young-averagemuscle-averageweight': .7, 'macrodetails/universal-female-young-averagemuscle-maxweight': .3, 'macrodetails/caucasian-female-young': 1.0}

@@ -168,7 +168,10 @@ func test_clans_work_while_paused() -> void:
 	add_child(rj)
 	while rj.building:
 		await frames(1)
-	ClanClient.key_path = "user://test_clans/paused.key"
+	# this test's server makes a new certificate each time; one remembered from
+	# an earlier test at the same address would rightly be refused
+	ClanClient.key_path = "user://test_clans_paused/me.key"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_clans_paused/" + ServiceSeal.PINS))
 	var s := ClanServer.new()
 	s.name = "ClanServer"
 	get_tree().root.add_child(s)

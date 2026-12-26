@@ -74,7 +74,8 @@ const ROADS := [
 	# these end just outside the existing place's buildings, not on its centre
 	["west_terrace", Vector2(-554, 321)],
 	["mill_hamlet", Vector2(-547, 299)],
-	["lodge_hamlet", Vector2(982, 1006)],
+	# over the ford, then along the bank to climb with the lodge's other road (B25)
+	["lodge_hamlet", Vector2(982, 990), Vector2(977, 1003), Vector2(962, 1004), Vector2(945, 1012)],
 ]
 const ROAD_HALF := 3.5
 ## The steepest a road climbs (rise over run). Where the ground does more,
@@ -223,6 +224,11 @@ func _grade_road(pts: Array[Vector2]) -> void:
 				most[-1] = _flat_height[id]
 	var low := land.duplicate()
 	var high := land.duplicate()
+	# a road that ends on one already drawn meets it at its height
+	var met := _road_height(at[-1])
+	if not is_nan(met):
+		least[-1] = met
+		most[-1] = met
 	for back: bool in [false, true]:
 		for j in range(1, n_at):
 			var i := n_at - 1 - j if back else j
@@ -242,6 +248,20 @@ func _grade_road(pts: Array[Vector2]) -> void:
 		_road_segments.append([pts[s], pts[s + 1]])
 		_road_heights.append(hs)
 		_road_cuts.append(cuts)
+
+
+## The height of a road already worked out that passes under p, or NAN.
+func _road_height(p: Vector2) -> float:
+	for i in _road_segments.size():
+		var a: Vector2 = _road_segments[i][0]
+		var b: Vector2 = _road_segments[i][1]
+		var q := Geometry2D.get_closest_point_to_segment(p, a, b)
+		if p.distance_to(q) < 1.0:
+			var hs := _road_heights[i]
+			var f := a.distance_to(q) / a.distance_to(b) * (hs.size() - 1)
+			var k := clampi(int(f), 0, hs.size() - 2)
+			return lerpf(hs[k], hs[k + 1], f - k)
+	return NAN
 
 
 func _index_roads() -> void:

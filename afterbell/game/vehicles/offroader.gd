@@ -1,7 +1,7 @@
 class_name Offroader
 extends Car
-## Rojan's off-road vehicles (F47): the off-roader, and the pickup made from
-## its parts. The door, the seat, the save and the
+## Rojan's vehicles (F47): the off-roader, the pickup made from its parts,
+## and the cargo truck. The door, the seat, the save and the
 ## mission are Car's own; this adds the made model (assets/vehicles/
 ## offroader), an engine with gears (Drivetrain) driving all four wheels,
 ## grip and drag by what each wheel stands on, lamps, a door that opens,
@@ -11,11 +11,8 @@ extends Car
 ## pad's triggers, do the same with the stick left to steer. JUMP is the
 ## handbrake, DODGE the lamps.
 
-const MADE := ["offroader", "pickup"]   ## the kinds with a made model
+const MADE := ["offroader", "pickup", "truck"]   ## the kinds with a made model
 const DIR := "res://assets/vehicles/%s/%s.glb"
-const RIDE := 0.62             ## the body's origin over the ground
-const HINGE := Vector3(-0.87, 0.90 - RIDE, -0.65)
-const STEER_AT := Vector3(-0.40, 1.13 - RIDE, -0.25)
 const WHEEL_TURN := 7.0        ## turns of the steering wheel to one of the road wheels
 const OPEN := 1.05             ## radians the door swings
 const WADE := 0.85             ## water over this drowns the engine
@@ -29,9 +26,10 @@ const LOOK := {
 	"paint": {"r": 0.42, "coat": 0.55}, "plastic": {"r": 0.72, "g": 0.6}, "black": {"r": 0.6, "g": 0.4}, "steel": {"r": 0.5, "g": 0.4},
 	"chrome": {"r": 0.14, "m": 1.0}, "rubber": {"r": 0.9, "g": 0.8}, "amber": {"r": 0.2, "glow": "ff8a1e"}, "taillamp": {"r": 0.18, "glow": "ff1a0c"},
 	"reverse": {"r": 0.2, "glow": "ffffff"}, "headlamp": {"r": 0.1, "glow": "fff0cf"}, "spot": {"r": 0.12, "glow": "fff0cf"}, "tow": {"r": 0.45},
-	"canvas": {"r": 0.95, "g": 1.0}, "cloth": {"r": 0.96, "g": 1.0}, "carpet": {"r": 1.0, "g": 1.0}, "gauge": {"r": 0.3, "glow": "bcd2e6"}, "rim": {"r": 0.45, "m": 0.35}, "can": {"r": 0.55},
+	"wood": {"r": 0.92, "g": 1.0}, "canvas": {"r": 0.95, "g": 1.0}, "cloth": {"r": 0.96, "g": 1.0}, "carpet": {"r": 1.0, "g": 1.0}, "gauge": {"r": 0.3, "glow": "bcd2e6"}, "rim": {"r": 0.45, "m": 0.35}, "can": {"r": 0.55},
 }
 
+var ride := 0.62              ## the body's origin over the ground
 var drive := Drivetrain.new()
 var lamps := false
 var health := HULL
@@ -67,11 +65,14 @@ static func files() -> Array:
 	return MADE.map(func(k: String) -> String: return DIR % [k, k])
 
 
-func _build_look(_k: Dictionary) -> void:
+func _build_look(k: Dictionary) -> void:
+	ride = float(k.ride)
+	drive = Drivetrain.new(k.get("gears", {}))
+	var lift := float(k.get("lift", 0.0))
 	model = (load(DIR % [kind, kind]) as PackedScene).instantiate() as Node3D
 	model.name = "Model"
 	model.rotation.y = PI            # made nose +Z; a car's nose is -Z
-	model.position.y = -RIDE
+	model.position.y = -ride
 	add_child(model)
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.10, 0.13, 0.13, 0.34)
@@ -88,9 +89,9 @@ func _build_look(_k: Dictionary) -> void:
 	for n: String in ["Door", "DoorGlass"]:
 		_door.append(model.find_child(n, true, false) as Node3D)
 	_steer = model.find_child("Steer", true, false) as Node3D
-	_steer.position = Vector3(0.40, 1.13, 0.25)
+	_steer.position = Vector3(0.40, 1.13 + lift, 0.25)
 	_beam = SpotLight3D.new()
-	_beam.position = Vector3(0, 0.93 - RIDE, -2.2)
+	_beam.position = Vector3(0, 0.93 + lift - ride, -2.2 - lift)
 	_beam.rotation.x = -0.09
 	_beam.spot_range = 48.0
 	_beam.spot_angle = 34.0
@@ -124,7 +125,7 @@ func _surface(id: String, src: Material) -> ShaderMaterial:
 ## axles follow the two wheels they join.
 func _build() -> void:
 	super._build()
-	center_of_mass = Vector3(0, -0.18, 0.05)
+	center_of_mass = Vector3(0, -0.18, 0.05 + 1.5 * float(def().get("middle", 0.0)))
 	angular_damp = 0.6
 	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE   # the drag below is the car's own
 	linear_damp = 0.0
@@ -145,7 +146,7 @@ func _build() -> void:
 	axle.free()
 	contact_monitor = true
 	max_contacts_reported = 4
-	door.position = Vector3(-1.45, -0.2, -0.1)
+	door.position = Vector3(-1.45 - 0.2 * float(def().get("lift", 0.0)), -0.2, -0.1)
 
 
 func _drop_trim_far_off() -> void:
@@ -216,7 +217,7 @@ func can_enter() -> bool:
 ## A friend's: its wheels turn and its engine is heard, nothing is reckoned.
 func puppet_step(delta: float, v: float) -> void:
 	for w in wheels:
-		(w.get_child(0) as Node3D).rotate_object_local(Vector3.RIGHT, (1.0 if w.position.x > 0.0 else -1.0) * v * delta / 0.405)
+		(w.get_child(0) as Node3D).rotate_object_local(Vector3.RIGHT, (1.0 if w.position.x > 0.0 else -1.0) * v * delta / float(def().wheel_radius))
 	drive.running = v >= 0.0
 	if v < 0.0:
 		_heard(delta, 0.0, 4)   # left standing
@@ -329,7 +330,7 @@ func _run(delta: float) -> void:
 	var deep := 0.0
 	if RideMount.terrain:
 		var p := global_position
-		deep = maxf(0.0, RideMount.terrain.water_level(Vector2(p.x, p.z), RojanRiver.WIDTH) - (p.y - RIDE)) if RideMount.terrain.river_distance(Vector2(p.x, p.z)) < RojanRiver.WIDTH * 0.5 else 0.0
+		deep = maxf(0.0, RideMount.terrain.water_level(Vector2(p.x, p.z), RojanRiver.WIDTH) - (p.y - ride)) if RideMount.terrain.river_distance(Vector2(p.x, p.z)) < RojanRiver.WIDTH * 0.5 else 0.0
 	drowned = 1.0 if deep > WADE else maxf(0.0, drowned - delta)
 	if drive.running and (dead or deep > WADE):
 		drive.running = false
@@ -406,7 +407,7 @@ func _wash(delta: float, v: float, held: int) -> void:
 	if on == "":
 		return
 	for x: float in [-0.75, 0.75]:
-		VFX.dust(get_parent(), global_transform * Vector3(x, -RIDE + 0.1, 1.9), 0.5 + fast * 0.7, c)
+		VFX.dust(get_parent(), global_transform * Vector3(x, -ride + 0.1, 0.5 + float(def().base) * 0.5), 0.5 + fast * 0.7, c)
 
 
 func _shown(delta: float, v: float) -> void:
@@ -478,17 +479,19 @@ func wheel_plane() -> Transform3D:
 
 
 ## Where people sit, in its own frame: the driver, then who rides along
-## (SeatTable). The bed's two sit on the wheel boxes, facing each other.
+## (SeatTable). The pickup's two sit on the wheel boxes, the truck's on its
+## benches, facing each other.
 const PLACES := {
 	"offroader": [[Vector3(-0.41, 0.235, -0.14), 0.0], [Vector3(0.41, 0.235, -0.14), 0.0], [Vector3(-0.41, 0.235, 0.72), 0.0], [Vector3(0.41, 0.235, 0.72), 0.0]],
 	"pickup": [[Vector3(-0.41, 0.235, -0.26), 0.0], [Vector3(0.41, 0.235, -0.26), 0.0], [Vector3(-0.27, 0.40, 1.68), -PI / 2], [Vector3(0.27, 0.40, 1.30), PI / 2]],
+	"truck": [[Vector3(-0.41, 0.655, -0.26), 0.0], [Vector3(0.41, 0.655, -0.26), 0.0], [Vector3(-0.50, 0.98, 2.35), -PI / 2], [Vector3(0.50, 0.98, 1.95), PI / 2]],
 }
 
 
 ## Place `n` in the world, 0 the driver's.
 func place(n: int) -> Transform3D:
 	var p: Array = PLACES[kind][clampi(n, 0, 3)]
-	return global_transform * Transform3D(Basis(Vector3.UP, p[1]), (p[0] as Vector3) + Vector3.DOWN * RIDE)
+	return global_transform * Transform3D(Basis(Vector3.UP, p[1]), (p[0] as Vector3) + Vector3.DOWN * ride)
 
 
 func seat_transform() -> Transform3D:

@@ -134,7 +134,7 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 		if two:
 			px = rng.randf_range(-hw + 1.2, hw - 1.2)
 			_partition(b, wall_key, px, w, d, bottom, h, solids)
-		_fittings(b, rng, w, d, h, door_x, door_w, two, solids, str(style.get("rug_key", "")))
+		RojanRooms.fittings(b, rng, w, d, h, door_x, door_w, two, solids, str(style.get("rug_key", "")))
 		if with_stair:
 			stair = _stair(b, hw, hd, h, solids)
 		if kind != "block":
@@ -200,6 +200,7 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 			lamp.distance_fade_length = 10.0
 			lamp.position = Vector3(0, h * 0.75, -hd * 0.3 if not two else hd * 0.4)
 			root.add_child(lamp)
+			root.add_child(RojanRooms.daylight(Vector3(door_x + door_w * 0.5, door_h - 0.1, hd - WALL * 0.6), d))
 	# collision: the outline of the walls, the doorways open
 	var body := StaticBody3D.new()
 	body.name = "Body"
@@ -270,8 +271,8 @@ static func _window(b: RojanBuilder, at: Transform3D, size: Vector2, look: Rando
 		b.box("wood", Vector3(0, s * (wh * 0.5 - 0.03), 0), Vector3(ww, 0.06, 0.12))
 	b.box("wood", Vector3(0, wh * 0.5 + 0.06, face - 0.05), Vector3(ww + 0.36, 0.12, 0.16))
 	b.box("stone", Vector3(0, -wh * 0.5 - 0.04, face + 0.03), Vector3(ww + 0.2, 0.08, 0.24))
-	var open := look.randf() < 0.45
-	var lit := look.randf_range(0.55, 1.0) if look.randf() < 0.8 else 0.0
+	var open := look.randf() < 0.6
+	var lit := look.randf_range(0.55, 1.0) if look.randf() < 0.9 else 0.0
 	b.pane(Vector3(0, 0, -0.02), Vector3(ww - 0.1, wh - 0.1, 0.02), lit)
 	var leaf := ww * 0.5 - 0.045
 	if open:
@@ -373,55 +374,6 @@ static func _partition(b: RojanBuilder, key: String, px: float, w: float, d: flo
 		solids.append([Vector3(c, h * 0.5, 0), Vector3(sx, h, WALL)])
 	b.box(key, Vector3(px, (door_top + h) * 0.5, 0), Vector3(1.0, h - door_top, WALL))
 	solids.append([Vector3(px, (door_top + h) * 0.5, 0), Vector3(1.0, h - door_top, WALL)])
-
-
-## What a room has: a hearth (a stone ring with soot) on the side away from
-## the door, a bed of stacked bedding against a back wall, and a niche in
-## the back wall. Two rooms each get a bed; the hearth is in the front room.
-static func _fittings(b: RojanBuilder, rng: RandomNumberGenerator, w: float, d: float, h: float,
-		door_x: float, door_w: float, two: bool, solids: Array, rug := "") -> void:
-	var hw := w * 0.5
-	var hd := d * 0.5
-	var side := -1.0 if door_x + door_w * 0.5 > 0.0 else 1.0
-	var hx := side * (hw - 1.1)
-	var hz := hd * 0.5 if two else -hd + 1.3
-	b.box("stone", Vector3(hx, 0.21, hz), Vector3(1.0, 0.42, 1.0))
-	b.box("roof", Vector3(hx, 0.43, hz), Vector3(0.75, 0.02, 0.75))
-	solids.append([Vector3(hx, 0.21, hz), Vector3(1.0, 0.42, 1.0)])
-	# bedding: a low stack against the back wall of the back room
-	var bx := -side * (hw - 1.3)
-	var bz := -hd * 0.5 if two else -hd + 1.0
-	b.box("wood", Vector3(bx, 0.09, bz), Vector3(1.9, 0.1, 0.8))
-	solids.append([Vector3(bx, 0.15, bz), Vector3(1.9, 0.3, 0.8)])
-	# quilts folded on it, cushions along the wall, pots on a shelf: plain
-	# things in the rugs' own colours, no region's pattern (not reviewed)
-	var home := RandomNumberGenerator.new()
-	home.seed = int(rng.seed) * 7 + 5
-	var dyes: Array = RojanSurfaces.DYES
-	for i in 3:
-		b.soft(Vector3(bx + home.randf_range(-0.04, 0.04), 0.20 + i * 0.12, bz), Vector3(1.75 - i * 0.12, 0.125, 0.72 - i * 0.03),
-			dyes[home.randi() % dyes.size()], home.randf_range(-0.03, 0.03))
-	b.soft(Vector3(bx - 0.45, 0.60, bz), Vector3(0.62, 0.16, 0.34), dyes[4], 0.1)
-	var rug_z := hd * 0.5 - 0.1 if two else 0.2
-	for i in 2:
-		b.soft(Vector3(side * (hw - WALL - 0.17), 0.24, rug_z + (i - 0.5) * 0.9 + (0.5 if not two else 0.0)), Vector3(0.2, 0.36, 0.72), dyes[home.randi() % dyes.size()])
-	var sx := bx
-	if w > 4.4 and not two:
-		b.box("wood", Vector3(sx, 1.42, -hd + WALL + 0.13), Vector3(1.2, 0.05, 0.26))
-		for i in 4:
-			b.pot(Vector3(sx - 0.42 + i * 0.28, 1.445, -hd + WALL + 0.13), home.randf_range(0.14, 0.2), home.randf_range(0.14, 0.26),
-				Color(0.36, 0.17, 0.09).lerp(Color(0.30, 0.24, 0.18), home.randf()))
-	# a niche in the back wall, set into it
-	b.box("wood", Vector3(side * (hw - 2.2), h * 0.5, -hd + WALL + 0.12), Vector3(0.7, 0.6, 0.24))
-	# a woven rug on the floor of the room the door opens into, clear of
-	# the hearth (the bedding may sit on its edge)
-	var cw := clampf(w - 3.4, 1.0, 2.4)
-	var cz := hd * 0.5 - 0.1 if two else 0.2
-	var cd := clampf(hd - 1.2, 0.8, 1.6) if two else clampf(d - 2.4, 1.0, 1.8)
-	var key := "carpet" if rng.randf() < 0.6 else "carpet2"
-	if rug != "":
-		key = rug
-	b.plane(key, Vector3(0, 0.072, cz), Vector2(cw, cd))
 
 
 ## The yard in front of a yard house: side walls and a far wall with a gate

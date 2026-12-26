@@ -53,10 +53,13 @@ What stood in the way of a server without a player:
 
 ## 4. Before anything is opened to the public
 
+Closed since: the wire is encrypted (DTLS), each server has its own certificate
+that the player's game remembers after the first visit, and a sign-in is signed
+for that one certificate, so a dishonest server cannot use it elsewhere
+(`service/service_seal.gd`, `test_zz_service_seal.gd`). The first visit itself
+is trusted unless the player compares the twelve characters shown.
+
 Fine among friends; each of these must be closed first on a public server:
-- **The wire is not encrypted.** Chat and names can be read on the way.
-- **A dishonest server could sign in elsewhere as its visitor** by passing on
-  another server's random bytes. Encryption with a pinned certificate closes both.
 - **A device can make any number of keys**, so bans and one-account rules do
   not hold. That needs a store or platform login (owner's choice).
 - **Nobody moderates.** Reports are only kept.

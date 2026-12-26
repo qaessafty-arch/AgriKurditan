@@ -18,7 +18,7 @@ extends ServiceServer
 ## Not here yet: riding, fighting, soldiers, wildlife, houses and walls, and
 ## seeing players on the other side of a border (docs/claude/WORLD_CLANS_PLAN.md).
 
-const PROTOCOL := 1
+const PROTOCOL := 2                      ## 2: encrypted
 const PORT := 24731
 const SALT := "null-methology world 1 "
 
@@ -60,7 +60,7 @@ func start(p_region: String, p_port := PORT, folder := "user://world/server", se
 	if _secret.is_empty() or not store.open(folder):
 		return ERR_FILE_CORRUPT
 	_land = RojanTerrain.new()
-	var err := listen(p_port)
+	var err := listen(p_port, secret_path.get_base_dir() if secret_path != "" else "")   # one certificate for all its regions
 	if err != OK:
 		stop()
 		return err

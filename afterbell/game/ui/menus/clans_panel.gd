@@ -122,7 +122,7 @@ func _rebuild() -> void:
 	for b in _tabs.get_children():
 		b.queue_free()
 	var on := client() != null and client().signed_in
-	_where.text = ("Clan code %s" % code() if ClanServer.here else "Server %s" % client().address) if on else ""
+	_where.text = ("%s     Check: %s" % ["Clan code %s" % code() if ClanServer.here else "Server %s" % client().address, ServiceSeal.words(ServiceSeal.print_of(client().cert))]) if on else ""
 	(_tabs.get_parent() as Control).visible = on
 	if not on:
 		_tab = ""
@@ -224,6 +224,20 @@ func search(text: String) -> void:
 
 
 func ask_first(title: String, words: String, yes: String, what: String, args: Dictionary) -> void:
+	_sure(title, words, yes, act.bind(what, args))
+
+
+## Another server answers where a known one did: a friend's device that got a
+## new address or was set up again, or somebody in between. Only the player
+## can find out which.
+func _ask_about_server(text: String, at: Dictionary) -> void:
+	_sure("A different server", "The server at %s is not the one you used before. That is normal if it was set up again, or if another device has this address now. If you did not expect it, ask the person who keeps it to read you the check on their screen." % at.address,
+		"Connect anyway", func() -> void:
+			ServiceClient.forget_server(at.address, at.port)
+			connect_to(text))
+
+
+func _sure(title: String, words: String, yes: String, then: Callable) -> void:
 	if _over:
 		_over.queue_free()
 	_over = UITheme.dim()
@@ -244,7 +258,7 @@ func ask_first(title: String, words: String, yes: String, what: String, args: Di
 	q.cancelled.connect(end)
 	q.confirmed.connect(func() -> void:
 		end.call()
-		act(what, args))
+		then.call())
 
 
 # --- which server ---------------------------------------------------------------
@@ -271,6 +285,8 @@ func keep_here() -> void:
 		var s := ClanServer.new()
 		s.name = "ClanServer"
 		get_tree().root.add_child(s)
+		say("Getting ready...")
+		await ServiceSeal.ready_in(ClanServer.FOLDER, get_tree())
 		var err := s.start()
 		if err != OK:
 			s.queue_free()
@@ -306,11 +322,14 @@ func connect_to(text: String) -> bool:
 	var why := await c.enter(at.address, at.port, str(Net.profile.name))
 	_busy = false
 	if why != "":
+		var other := is_instance_valid(c) and c.changed_server
 		if is_instance_valid(c):
 			c.queue_free()
 		ClanClient.one = null
 		if is_inside_tree():
 			say(why, true)
+			if other:
+				_ask_about_server(text, at)
 		return false
 	if at.address != "127.0.0.1":
 		Settings.set_value("net/clans", {"at": text})

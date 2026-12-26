@@ -182,12 +182,15 @@ void fragment() {
 	// and least on the steepest; between them the soil shows
 	// (worked out only where bare ground shows: five noises a pixel)
 	if (w_bare > 0.01) {
-		float hold = vnoise(wpos.xz / 38.0) * 0.45 + vnoise(wpos.xz / 11.0) * 0.35 + vnoise(wpos.xz / 3.7) * 0.2;
+		// ledges: the turf lies along the slope, not in round spots
+		float ledge = vnoise(vec2(wpos.y / 7.0 + vnoise(wpos.xz / 60.0) * 3.0, (wpos.x + wpos.z) / 90.0));
+		float hold = mix(vnoise(wpos.xz / 38.0), ledge, 0.6) * 0.45 + vnoise(wpos.xz / 11.0) * 0.35 + vnoise(wpos.xz / 3.7) * 0.2;
 		float turf = smoothstep(0.47, 0.6, hold + (0.75 - open) * 0.5 - max(0.0, slope - 0.28) * 0.9) * (1.0 - w_high * 0.4);
 		bare = mix(bare, alb * vec3(0.92, 0.95, 0.88), turf * 0.8);
 		// darker crumbs of rock and shade, so a slope is never one flat colour
 		bare *= mix(0.78, 1.08, smoothstep(0.3, 0.7, vnoise(wpos.xz / 6.3) * 0.6 + vnoise(wpos.xz / 2.1) * 0.4) + vfar * 0.3);
 	}
+	bare *= mix(1.0, 0.8, far);      // pale spots on a far hillside read as snow
 	alb = mix(alb, bare, w_bare);
 	nrm = mix(nrm, texture(bare_nor, buv).rgb, w_bare);
 
@@ -248,6 +251,12 @@ void fragment() {
 	// is stronger, standing in for the scrub, scree and shadowed gullies a
 	// texture cannot show at that distance
 	float blotch = vnoise(wpos.xz / 60.0) * 0.6 + vnoise(wpos.xz / 17.0) * 0.4;
+	if (vfar > 0.01 && slope > 0.12) {
+		// on a mountainside the light and dark lie in beds of rock
+		float bed = wpos.y + vnoise(wpos.xz / 150.0) * 46.0;
+		float beds = vnoise(vec2(bed / 17.0, (wpos.x - wpos.z) / 420.0)) * 0.62 + vnoise(vec2(bed / 5.5, (wpos.x + wpos.z) / 160.0)) * 0.38;
+		blotch = mix(blotch, beds, smoothstep(0.12, 0.34, slope) * 0.8);
+	}
 	alb *= mix(mix(0.82, 1.06, macro), mix(0.62, 1.08, blotch * 0.6 + macro * 0.4), vfar * (1.0 - w_snow));
 
 	ALBEDO = alb;

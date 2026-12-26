@@ -9,7 +9,7 @@ const CALL_NEAR := 14.0        ## closer than this you can walk to it
 ## where it was left as long as the game is.
 const KEPT := {"horse_grey": "old_village", "horse_black": "pasture_hamlet", "horse_chestnut": "mill_hamlet"}
 ## Vehicles left standing at the roadside nearest to a village.
-const PARKED := {"pickup": "pasture_hamlet"}
+const PARKED := {"pickup": "pasture_hamlet", "truck": "mill_hamlet"}
 const LOST := 60.0             ## metres under the ground: put back
 
 var rojan: Rojan

@@ -3,6 +3,22 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Graphics and character overhaul, 2026-12-26
+
+`tools/env_benchmark.sh OUT android-high`, 960 x 540, cloud container. Draw calls /
+thousand triangles, phone medium: forest 133 / 451, meadow 119 / 237, edge 119 / 309,
+valley 225 / 393, village 202 / 438, floor 114 / 374. All inside 300 / 500.
+
+- The new trees first took the village view to 552,000. Hillside trees past 150 m on
+  a phone are now light crowns, as the forests' already were.
+- Without any open-woodland trees the village is 194 / 426, the valley 208 / 397.
+- Twenty pictures of animals and horses were loaded unpacked and without smaller
+  copies. Packed: textures on the graphics card 298 to 255 MB (phone medium, one
+  scene). The benchmark's video memory was 471 to 481 MB before that; it was 366 to
+  373 MB on 2026-12-23, and most of the growth is what was added since.
+
+Phone and Windows PC, frames a second: NOT RUN.
+
 ## Realism, second pass, 2026-12-23
 
 Roots, moss, logs and mended tufts against commit e9a0db1, the same benchmark.
@@ -570,3 +586,14 @@ Low costs 10 to 14% more triangles than before, inside the budget. Forward+
 counts more draw calls than Mobile at high (413, 483) for the same picture; the
 budget is 1,500. Opening Rojan, two runs each in turn: before 29.8 and 25.9 s,
 after 25.8 and 24.4 s in the container, so no slower.
+
+### Grass, yards, rooms and night (2026-12-26)
+
+`tools/env_benchmark.sh OUT android-high`, a software renderer: counts only, **no phone was
+used**. Draws / thousand triangles, before to after: forest 133/451 to 133/452, meadow
+119/237 to 119/237, valley 225/393 to 225/397, village 202/438 to 199/402 (wheat is
+lighter now).
+
+Moving faces (same day, same tool): village 199 to 213 draws, forest unchanged at 133.
+Giving everybody the moving head all the time cost 34 draws, so only people within 6 m
+have it; everybody else stays at two draws.

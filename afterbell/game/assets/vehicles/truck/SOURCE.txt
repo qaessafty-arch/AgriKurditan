@@ -1,0 +1,5 @@
+Truck
+Modelled for this game by tools/assets/build_truck.py; its wheels and cabin
+fittings are the pickup's: the project's own work, no scan, no other model
+and no texture used. The shape is our own; it copies no maker's vehicle and
+carries no badge, name or number.

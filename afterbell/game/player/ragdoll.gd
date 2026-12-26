@@ -61,6 +61,8 @@ static func fall(m: CharacterModel, push: Vector3, at := Vector3.INF) -> Ragdoll
 func _build(m: CharacterModel) -> bool:
 	model = m
 	var sk := m.skeleton
+	if PersonFace.of(sk):
+		PersonFace.of(sk).shut(true)
 	var idx := {}
 	for seg: Array in SEGMENTS:
 		for n: String in [seg[0], seg[1]]:
@@ -150,6 +152,8 @@ func stop() -> void:
 		return
 	sim.physical_bones_stop_simulation()
 	sim.queue_free()
+	if is_instance_valid(model) and PersonFace.of(model.skeleton):
+		PersonFace.of(model.skeleton).shut(false)
 
 
 ## Where the hips lie now (world space).

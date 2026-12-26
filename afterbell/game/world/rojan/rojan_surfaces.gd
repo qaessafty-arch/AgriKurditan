@@ -20,8 +20,8 @@ const SURFACES := {
 ## flat-woven rug found across the mountain villages; no one tribe's or
 ## town's pattern is copied.
 const CARPETS := {
-	"carpet": [Color(0.46, 0.12, 0.09), Color(0.16, 0.14, 0.27), Color(0.78, 0.68, 0.5), Color(0.62, 0.42, 0.15)],
-	"carpet2": [Color(0.2, 0.22, 0.32), Color(0.48, 0.14, 0.1), Color(0.76, 0.66, 0.48), Color(0.33, 0.38, 0.22)],
+	"carpet": [Color(0.41, 0.16, 0.13), Color(0.16, 0.14, 0.27), Color(0.78, 0.68, 0.5), Color(0.62, 0.42, 0.15)],
+	"carpet2": [Color(0.2, 0.22, 0.32), Color(0.42, 0.17, 0.13), Color(0.76, 0.66, 0.48), Color(0.33, 0.38, 0.22)],
 }
 
 static var _mats := {}
@@ -125,7 +125,7 @@ static func set_night(k: float) -> void:
 
 ## Bedding, cushions and pots indoors: one matt material, coloured by vertex.
 const CLOTH := "cloth"
-const DYES := [Color(0.40, 0.11, 0.09), Color(0.17, 0.19, 0.29), Color(0.28, 0.32, 0.19), Color(0.52, 0.36, 0.15), Color(0.62, 0.55, 0.43)]
+const DYES := [Color(0.34, 0.155, 0.125), Color(0.18, 0.20, 0.265), Color(0.27, 0.29, 0.20), Color(0.44, 0.33, 0.19), Color(0.62, 0.55, 0.43)]
 
 
 static func _cloth_material() -> StandardMaterial3D:
@@ -188,6 +188,8 @@ static func rug(id: String, cols: Array) -> String:
 static func _carpet_material(cols: Array) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = ImageTexture.create_from_image(carpet_image(cols))
+	m.albedo_color = Color(0.80, 0.78, 0.74)      # years of feet and sun on the dye
+	m.metallic_specular = 0.2
 	m.roughness = 1.0
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return m

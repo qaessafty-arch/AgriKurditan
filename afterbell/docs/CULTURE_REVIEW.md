@@ -47,6 +47,9 @@ row is filled in by that person.
 10. The fighters' jackets now show two chest pockets, a buttoned front and an
    undershirt; the trousers a thigh pocket. A generic field cut, copied from no
    uniform. Is it wrong with the wide trousers and sash? **Not reviewed.**
+   Since 2026-12-26 a man's jacket goes into the trousers under the sash, the
+   trousers narrow to the ankle over the boot, and jacket, trousers and sash differ
+   in colour. Is that worn so, and in which region? **Not reviewed.**
    Picture: `quality/audit_art/fighter_before_after.jpg`.
 
 ## The rides (F47, 2026-12-23): not reviewed
@@ -518,3 +521,11 @@ Corrections go into `game/quests/quests_rojan.gd`, `game/quests/rojan_chapter.gd
 `game/quests/hosts_rojan.gd`, `game/quests/recruits_rojan.gd`, `game/world/rojan/rojan_regions.gd` and
 `game/world/rojan/rojan_terrain.gd`; the reviewer (if they agree) and the date
 are recorded at the top of this page.
+
+## Yards and rooms added 2026-12-26 (not reviewed)
+
+`game/world/rojan/rojan_yards.gd` and `rojan_rooms.gd` put plain household and farm
+things in the villages: stacked wood, a chopping block, a stone trough, sacks, baskets,
+a hoe, a rake, a broom; indoors a chest, flour sacks, a kettle, a tea tray, folded
+quilts and a plain banded cloth on the wall. No pattern or name is claimed for any
+region. A reviewer should say what does not belong, and what is missing.

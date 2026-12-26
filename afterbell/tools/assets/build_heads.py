@@ -123,13 +123,15 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
         x, y, z = abs(p[..., 0]), p[..., 1], p[..., 2]
         fr = sm(eye[2] - .95, eye[2] - .55, z)
         lips = np.sqrt((x / .27) ** 2 + ((y - mouth[1]) / .105) ** 2)
-        mo_line = mouth[1] + .122 - .42 * np.maximum(x - .14, 0)
-        mo = np.exp(-((y - mo_line) / .070) ** 4) * (1 - sm(.30, .40, x)) * sm(mouth[2] - .5, mouth[2] - .25, z) * sm(.7, .95, lips) * (1 - sm(mouth[1] + .19, mouth[1] + .25, y))
+        mo_line = mouth[1] + .108 - .46 * np.maximum(x - .13, 0)
+        mo = np.exp(-((y - mo_line) / (.056 - .05 * np.clip(x - .1, 0, .3))) ** 4) * (1 - sm(.27, .37, x)) * sm(mouth[2] - .5, mouth[2] - .25, z) * sm(.7, .95, lips) * (1 - sm(mouth[1] + .150, mouth[1] + .190, y))
+        # on the lip, not on the nose above it
+        mo = mo * (1 - sm(.05, .13, z - (mouth[2] - .9 * x * x)) * (1 - sm(.12, .18, x)) * sm(mouth[1] + .07, mouth[1] + .12, y))
         jaw = chin_y - .02 + np.clip(eye[2] - .15 - z, 0, 1.2) * .52     # the jaw's lower edge, rising to the ear
         cheek = mouth[1] - .02 + np.clip((mouth[2] - z) / 1.0, 0, 1) * (eye[1] - .12 - mouth[1])
-        be = (1 - sm(cheek - .10, cheek + .13, y)) * sm(-.16, .04, y - jaw) * sm(.95, 1.2, lips) * sm(eye[2] - 1.0, eye[2] - .86, z) * (1 - sm(.77, .83, x))
+        be = (1 - sm(cheek - .10, cheek + .13, y)) * sm(-.16, .04, y - jaw) * sm(.80, 1.0, lips) * sm(eye[2] - 1.0, eye[2] - .86, z) * (1 - sm(.77, .83, x))
         arch = eye[1] + .185 + .03 * np.sin(np.clip((x - .1) / .45, 0, 1) * np.pi) - .05 * np.clip((x - .38) / .2, 0, 1)
-        br = np.exp(-((y - arch) / (.052 * (1.15 - .5 * np.clip((x - .15) / .42, 0, 1)))) ** 2) * sm(.09, .17, x) * (1 - sm(.46, .60, x)) * sm(eye[2] - .5, eye[2] - .1, z)
+        br = np.exp(-((y - arch) / (.040 * (1.15 - .5 * np.clip((x - .15) / .42, 0, 1)))) ** 2) * sm(.10, .24, x) * (1 - sm(.44, .60, x)) * sm(eye[2] - .5, eye[2] - .1, z)
         return br, mo, be * 1.0, lips
     # position of every texel of the head's skin
     keep = skinf & (P[FV][:, :, 1].min(1) > 5.45 + dy) & (P[FV][:, :, 1].mean(1) < eye[1] + .98)
@@ -174,7 +176,7 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
     ear = sm(.72, .82, X) * (Y > eye[1] - .7) * (Y < eye[1] + .4)
     blood = .55 * spot(.42, eye[1] - .42, .22, .20) + .6 * spot(0, nose[1], .16, .15) + .5 * ear
     tired = spot(eye[0] if eye[0] > .1 else .32, eye[1] - .16, .20, .07)
-    c = np.where(hit[..., None], c * (1 - blood[..., None] * np.array([.02, .15, .15])) * (1 - tired[..., None] * np.array([.13, .15, .10])), c)
+    c = np.where(hit[..., None], c * (1 - blood[..., None] * np.array([.03, .22, .21])) * (1 - tired[..., None] * np.array([.20, .23, .17])), c)
     fem = name in ('woman', 'matron')
     if not fem: c = np.where((lips < 1)[..., None] & hit[..., None], c * np.array([.86, .80, .80]), c)     # lips less pink
     rng = np.random.default_rng(li + 3)
@@ -201,7 +203,7 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
     if beard: c = grow(c, sm(.15, .85, be) * beard, down, 15000, (.10, .22), .80)
     elif stub: c = grow(c, be * stub, down, 5200, (.02, .045), .10, 1, .75)
     if mous: c = grow(c, sm(.35, 1, mo) * mous, out_, int(4200 * mous), (.07, .14), .45 + .3 * mous)
-    c = grow(c, sm(.30, 1, br) * brow, arch_, int((1500 if fem else 820) * brow), (.055, .10), .55 * brow if fem else .34, 2, .9)
+    c = grow(c, sm(.30, 1, br) * brow, arch_, int((1500 if fem else 820) * brow), (.05, .09), .55 * brow if fem else .24, 2, .9)
     # cropped hair: behind the ears and temples, above the brow
     x, y, z = abs(pos[..., 0]), pos[..., 1], pos[..., 2]
     sc = np.maximum(sm(eye[1] - .25, eye[1] + .05, y) * (1 - sm(eye[2] - .98, eye[2] - .86, z)), sm(eye[1] + .0, eye[1] + .15, y) * (1 - sm(eye[2] - .74, eye[2] - .58, z)))
@@ -232,6 +234,14 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
     _, vm, vb, _ = masks(P)
     P = P + nrm * (vb * beard * .06 + vm * mous * .032)[:, None]
     P[:, 1] -= vb * beard * .05 * sm(chin_y + .25, chin_y, P[:, 1])
+    # what the face can do (MakeHuman's own expression morphs, CC0): how far each
+    # point goes in a blink and with the mouth a little open
+    MOVES = {'blink': [('eye-left-closure', 1.0), ('eye-right-closure', 1.0)], 'talk': [('mouth-open', .30)]}
+    go = {}
+    for mv, parts in MOVES.items():
+        go[mv] = np.zeros_like(P)
+        for n_, w_ in parts:
+            i, d = tgt('expression/units/caucasian/' + n_); go[mv][i] += d * w_
     # eyes
     r, w, o = EA['refs'].reshape(-1, 3), EA['weights'].reshape(-1, 3), EA['offsets'].reshape(-1, 3)
     sc = np.array([abs(P[a, k] - P[b, k]) / d for k, (a, b, d) in enumerate(EM['scale'])])
@@ -242,27 +252,38 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
     # into the game skeleton's rest space: the eyes and the crown decide
     k = (1.782 - 1.656) / (top - ep[:, 1].mean()); k = min(max(k, .098), .106)
     off = np.array([0, 1.656 - ep[:, 1].mean() * k, .0745 - ep[:, 2].max() * k])
-    verts, uvs, wts, idx, seen = [], [], [], [], {}
-    def add(p, u, wt, key):
+    # the eyes turn about their own middles, to one side
+    turned = np.zeros_like(ep)
+    for s_ in (-1, 1):
+        ball = np.sign(ep[:, 0]) == s_; mid = (ep[ball].min(0) + ep[ball].max(0)) / 2; a_ = np.radians(14); rel = ep[ball] - mid
+        turned[ball] = np.stack([rel[:, 0] * np.cos(a_) + rel[:, 2] * np.sin(a_), rel[:, 1], -rel[:, 0] * np.sin(a_) + rel[:, 2] * np.cos(a_)], 1) - rel
+    verts, uvs, wts, idx, seen, moves = [], [], [], [], {}, []
+    still = np.zeros(3)
+    def add(p, u, wt, key, mv=(still, still, still)):
         if key not in seen:
-            seen[key] = len(verts); verts.append(p * k + off); uvs.append(u); wts.append(wt)
+            seen[key] = len(verts); verts.append(p * k + off); moves.append(np.array(mv) * k); uvs.append(u); wts.append(wt)
         return seen[key]
     for t, u in zip(tri, tru):
         for a, b in zip(t, u):
-            idx.append(add(P[a], ((q[b, 0] + li * CW) / (CW * N), q[b, 1] / CH), W[a], (a, b)))
+            idx.append(add(P[a], ((q[b, 0] + li * CW) / (CW * N), q[b, 1] / CH), W[a], (a, b), (go['blink'][a], go['talk'][a], still)))
     for t, u in zip(et, eut):
         for a, b in zip(t, u):
             x, y = EYE[0] + euv[b, 0] * EYE[2], EYE[1] + (1 - euv[b, 1]) * EYE[2]
-            idx.append(add(ep[a], ((x + li * CW) / (CW * N), y / CH), np.array([1., 0, 0]), ('e', a, b)))
+            idx.append(add(ep[a], ((x + li * CW) / (CW * N), y / CH), np.array([1., 0, 0]), ('e', a, b), (still, still, turned[a])))
     # the mouth's inside was left out: its opening is closed a little way in, dark
     E = {}
     for t in tri:
         for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])): E[(a, b)] = 1
     rim = [(a, b) for a, b in E if (b, a) not in E and np.linalg.norm((P[a] - mouth) * [.6, 1, .5]) < .42]
     if rim:
-        inn = P[[a for a, _ in rim]].mean(0) - [0, 0, .16]; r0, c0 = np.unravel_index(np.argmin(np.where(hit, c.sum(-1), 9)), hit.shape)
-        dark = ((c0 + .5 + li * CW) / (CW * N), (r0 + .5) / CH)
-        for a, b in rim: idx += [add(P[b], dark, W[b], ('m', b)), add(P[a], dark, W[a], ('m', a)), add(inn, dark, W[a], ('m', -1))]
+        inn = P[[a for a, _ in rim]].mean(0) - [0, 0, .16]; 
+        # a dark patch, not one point: faces without an extent in the texture
+        # have no tangents, and the relief map then lights them white
+        tone = np.asarray(Image.fromarray((np.where(hit, c.mean(-1), 1) * 255).astype('u1')).filter(ImageFilter.BoxBlur(5))); r0, c0 = np.unravel_index(np.argmin(tone[8:-8, 8:-8]), (CH - 16, CW - 16)); r0 += 8; c0 += 8
+        dark = lambda p: ((c0 + .5 + np.clip(p[0] / .25, -1, 1) * 4 + li * CW) / (CW * N), (r0 + .5 + np.clip((p[1] - inn[1]) / .05 + (p[2] - inn[2]) / .2, -1, 1) * 4) / CH)
+        deep = go['talk'][[a for a, _ in rim]].mean(0)
+        for a, b in rim:
+            idx += [add(P[b], dark(P[b]), W[b], ('m', b), (still, go['talk'][b], still)), add(P[a], dark(P[a]), W[a], ('m', a), (still, go['talk'][a], still)), add(inn, dark(inn), W[a], ('m', -1), (still, deep, still))]
     print('mouth', len(rim))
     v = np.array(verts); ix = np.array(idx).reshape(-1, 3)
     # the foot of the neck goes in behind the collar
@@ -276,7 +297,7 @@ for li, (name, morph, skin, tint, hair, brow, mous, beard, stub) in enumerate(LO
     if name in ('woman', 'matron'):      # the throat's foot goes in behind the collar
         t = np.clip((1.462 - v[:, 1]) / .03, 0, 1) * np.clip((v[:, 2] + .03) / .04, 0, 1); v[:, 2] -= .03 * t
     print(name, 'k=%.4f' % k, 'verts', len(v), 'tris', len(ix), 'min', v.min(0).round(3), 'max', v.max(0).round(3), 'chin', round(chin_y * k + off[1], 3))
-    meshes.append((name, v, n, np.array(uvs), np.array(wts), ix))
+    meshes.append((name, v, n, np.array(uvs), np.array(wts), ix, np.array(moves)))
 os.makedirs(OUT, exist_ok=True)
 atlas.save(OUT + 'T_Men_Heads.png', optimize=True)
 g = {'asset': {'version': '2.0', 'generator': 'tools/assets/build_heads.py'}, 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'accessors': [], 'bufferViews': [], 'buffers': []}
@@ -288,9 +309,12 @@ def acc(a, typ, comp, target):
     e = {'bufferView': len(g['bufferViews']) - 1, 'componentType': comp, 'count': len(a), 'type': typ}
     if typ == 'VEC3': e['min'], e['max'] = a.min(0).tolist(), a.max(0).tolist()
     g['accessors'].append(e); return len(g['accessors']) - 1
-for name, v, n, u, w, ix in meshes:
+for name, v, n, u, w, ix, mv in meshes:
     at = {'POSITION': acc(v.astype('<f4'), 'VEC3', 5126, 34962), 'NORMAL': acc(n.astype('<f4'), 'VEC3', 5126, 34962), 'TEXCOORD_0': acc(u.astype('<f4'), 'VEC2', 5126, 34962), 'TEXCOORD_1': acc(w[:, :2].astype('<f4'), 'VEC2', 5126, 34962)}
-    g['meshes'].append({'name': name, 'primitives': [{'attributes': at, 'indices': acc(ix.reshape(-1).astype('<u4'), 'SCALAR', 5125, 34963)}]})
+    # the game drives these three (player/person_face.gd)
+    targets = [{'POSITION': acc(mv[:, t_].astype('<f4'), 'VEC3', 5126, 34962)} for t_ in range(3)]
+    g['meshes'].append({'name': name, 'weights': [0, 0, 0], 'extras': {'targetNames': ['blink', 'talk', 'look']},
+                        'primitives': [{'attributes': at, 'indices': acc(ix.reshape(-1).astype('<u4'), 'SCALAR', 5125, 34963), 'targets': targets}]})
     g['nodes'].append({'name': name, 'mesh': len(g['meshes']) - 1}); g['scenes'][0]['nodes'].append(len(g['nodes']) - 1)
 while len(buf) % 4: buf += b'\0'
 g['buffers'].append({'byteLength': len(buf)}); js = json.dumps(g).encode(); js += b' ' * (-len(js) % 4)

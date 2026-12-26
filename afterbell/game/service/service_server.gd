@@ -8,9 +8,8 @@ extends Node
 ## Who someone is: their game makes a key pair once and keeps the private
 ## half (ServiceClient). The server sends random bytes, the game signs them,
 ## and the account is the fingerprint of the public half. No password exists
-## to be stolen here or on the way. The wire is not encrypted, and a dishonest
-## server could pass another's random bytes on to be signed: for a public
-## server both have to be closed first (docs/claude/WORLD_CLANS_PLAN.md).
+## to be stolen here or on the way. The wire is encrypted, and what is signed
+## names this server's certificate (ServiceSeal).
 
 const SIGN_IN_WITHIN := 15.0
 const PEERS_MOST := 200
@@ -19,6 +18,7 @@ const A_SECOND := 6.0                    ## and what comes back each second
 const STRIKES := 200                     ## refused for haste this often: disconnected
 
 var link: ServiceLink
+var seal: ServiceSeal
 var port := 0
 var log_to := func(_t: String) -> void: pass
 
@@ -59,7 +59,11 @@ func _held_back(_p: Dictionary, _what: String, _seconds_since: float) -> String:
 
 # --- the connection ---------------------------------------------------------------
 
-func listen(p_port: int) -> Error:
+## `folder`: where its certificate is kept, "" for one that is not.
+func listen(p_port: int, folder := "") -> Error:
+	seal = ServiceSeal.own(folder)
+	if seal == null:
+		return ERR_FILE_CORRUPT
 	process_mode = Node.PROCESS_MODE_ALWAYS   # it does not wait for a pause menu
 	link = ServiceLink.new()
 	link.name = "Link"
@@ -72,6 +76,10 @@ func listen(p_port: int) -> Error:
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(p_port, PEERS_MOST)
 	if err != OK:
+		return err
+	err = peer.host.dtls_server_setup(TLSOptions.server(seal.key, seal.cert))
+	if err != OK:
+		peer.close()
 		return err
 	_api.multiplayer_peer = peer
 	_api.peer_connected.connect(func(id: int) -> void:
@@ -153,6 +161,8 @@ func _asked(from: int, number: int, what: String, args: Dictionary) -> void:
 	p.left -= 1.0
 	var a: Dictionary
 	match what:
+		"who":
+			a = {"ok": true, "cert": seal.cert.save_to_string()}
 		"key":
 			a = _key(p, args)
 		"sign":
@@ -183,7 +193,7 @@ func _sign(peer: int, p: Dictionary, a: Dictionary) -> Dictionary:
 		return {"ok": false, "why": "Not signed in"}
 	var key := CryptoKey.new()
 	if key.load_from_string(p.key, true) != OK \
-			or not _crypto.verify(HashingContext.HASH_SHA256, (salt() + nonce).sha256_buffer(), Marshalls.base64_to_raw(sig), key):
+			or not _crypto.verify(HashingContext.HASH_SHA256, (salt() + ServiceSeal.print_of(seal.cert) + nonce).sha256_buffer(), Marshalls.base64_to_raw(sig), key):
 		return {"ok": false, "why": "The server could not tell who you are"}
 	var id := account_id(key)
 	var why := _arrived(peer, id, Net.clean_name(p.name)) if p.id == "" else "Already signed in"

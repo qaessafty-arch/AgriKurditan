@@ -31,6 +31,7 @@ text is stored next to the files.
 | Rojan's giant eagle (F47) | Made for this game by `tools/assets/build_eagle.py`; proportions of a golden eagle, saddle a plain one of our own | Original | `assets/mounts/eagle` (+ `SOURCE.txt`), 36k triangles, one 1024 px texture |
 | Rojan's off-road vehicle (F47) | Made for this game by `tools/assets/build_offroader.py`; our own design, no make copied, no badge, no textures | Original | `assets/vehicles/offroader` (+ `SOURCE.txt`), 51k triangles with its wheels |
 | Rojan's pickup | Made for this game by the same script (`build_offroader.py OUT pickup`), from the off-roader's parts; our own design, no badge, no textures | Original | `assets/vehicles/pickup` (+ `SOURCE.txt`) |
+| Rojan's truck | Made for this game by `tools/assets/build_truck.py`, wheels and cabin fittings from the pickup; our own design, no badge, no textures | Original | `assets/vehicles/truck` (+ `SOURCE.txt`) |
 | Rojan's rides: hooves, the horse's breath, snort and neigh, a whistle, saddle leather, the vehicle's engine, tyres, brakes and knocks, the eagle's wings and cry (F47) | Synthesised by `tools/audiogen/build_rides.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/hoof_*.wav`, `horse_*.wav`, `whistle.wav`, `saddle_creak.wav`, `engine_*.wav`, `tyres_loop.wav`, `gear_clunk.wav`, `brake_squeal.wav`, `car_*.wav`, `wing_flap.wav`, `eagle_cry.wav` |
 | Rojan's horse, its saddle, bridle and hair (F47) | Made for this game by `tools/assets/build_horse.py`; the head follows Poly Haven's *Horse Head* scan by Tina, the body, tack, hair, skeleton and textures are our own | CC0 1.0 (source) | `assets/mounts/horse` (+ `SOURCE.txt`), 24.6k triangles, 2K textures |
 | Grey, black and chestnut horse coats | Recoloured from our bay by `tools/assets/build_horse_coats.py` | Original | `assets/mounts/horse` |
@@ -140,8 +141,8 @@ OpenGameArt page; the doe's and rabbit's own archives carry a
 has none, so its CC0 rests on the catalogue alone. OpenGameArt itself
 cannot be reached from the build machine, so the pages were not opened.
 Each folder's `SOURCE.txt` has the SHA-256 of every file. These are
-low-poly game models, kept as placeholders; since 2026-12-24 only the hare is
-used (the deer are now this project's own, the old files kept). The sheep from the same
+low-poly game models, kept as placeholders; since 2026-12-24 none is
+used (the deer and the hare are now this project's own, the old files kept). The sheep from the same
 repository was rejected (stray geometry).
 
 Stage 5a (`game/assets/rojan/{textures,structures,props}`), fetched
@@ -169,7 +170,7 @@ a phone.
 |---|---|---|
 | Game-ready realistic trees (oak, pine, poplar, walnut) | None | Poly Haven's trees are film scans (see Rejected). No game-ready realistic CC0 tree set was found on GitHub |
 | Soldiers: Peshmerga and militia, with uniforms and gear | Placeholder: the story mode's ranger body, retinted by side, carrying the real rifle (`RojanKit.dress`) | No realistic CC0 human or soldier models on GitHub. The player is still the stylised hero |
-| Realistic wildlife (deer, hare, goat, boar, wolf, birds) | Placeholders: low-poly CC0 deer and hare (Čestmír Dammer), the story's Quaternius wolf and eagle; no goats or boar | No realistic (scanned or high-detail) CC0 animals found on GitHub |
+| Realistic wildlife (goat, boar, wolf) | The deer, hare, sheep and goat are this project's own (`build_herd.py`, `build_hare.py`). The wolf is the story's Quaternius one; no wild goat or boar | No realistic CC0 animals found on GitHub |
 | The Hunting Lodge building | Done (Stage 5a): a stone house built in code beside the table | - |
 | Military vehicles (pickup, Humvee-type) | None | The drivable car is modelled in code. No realistic CC0 military vehicle on GitHub |
 | Kurdish stone houses, base buildings, the stronghold | Done (Stage 5a): houses built in code from Poly Haven stone, plaster, mud and block scans; the fort is Poly Haven's modular fort | No CC0 Kurdish house model exists; interiors are empty and doors do not open |

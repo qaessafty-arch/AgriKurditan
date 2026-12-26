@@ -10,10 +10,10 @@ const DIR := "res://assets/rojan/herd"
 const TALL := 1.5                 ## the models' height at the withers
 ## How high each kind stands (m), and the coats it comes in ("" is the first).
 const KINDS := {
-	"doe": {"height": 1.02, "coats": [""], "bow": 1.05},
-	"stag": {"height": 1.18, "coats": [""], "bow": 1.0},
-	"goat": {"height": 0.74, "coats": ["", "", "", "Brown"], "bow": 0.85},
-	"sheep": {"height": 0.76, "coats": [""], "bow": 0.8},
+	"doe": {"height": 1.02, "coats": [""], "bow": 1.05, "low": 0.87},
+	"stag": {"height": 1.18, "coats": [""], "bow": 1.0, "low": 0.87},
+	"goat": {"height": 0.74, "coats": ["", "", "", "Brown"], "bow": 0.85, "low": 0.69},
+	"sheep": {"height": 0.76, "coats": [""], "bow": 0.8, "low": 0.66},
 }
 const NEAR := 45.0                ## every frame within this of the camera
 const FAR := 170.0                ## past this the legs are not worth moving
@@ -73,6 +73,7 @@ func setup(p_kind: String, seed_value: int) -> HerdBody:
 	mesh.lod_bias = float(Settings.phone_value(0.12, 1.0))   # a flock is ten of these
 	mesh.extra_cull_margin = 0.6
 	pose.setup(skeleton, seed_value)
+	pose.low = def.low
 	pose.step(0.016, 0.0, 0.0, Callable(), 0.0)
 	return self
 
@@ -98,7 +99,7 @@ func step(delta: float, speed: float, turning: float, height: Callable) -> void:
 	pose.bow = lerpf(pose.bow, float(KINDS[kind].bow) if graze else 0.0, ease_in)
 	pose.look = pose.look.lerp(Vector2(sin(_chew * 0.45) * 0.35 if graze else sin(_chew * 0.3) * 0.25, sin(_chew * 6.0) * 0.03 if graze else 0.0), ease_in)
 	pose.ears = move_toward(pose.ears, 1.0 if speed > 5.0 else 0.0, dt * 3.0)
-	pose.lie = move_toward(pose.lie, 1.0 if mood == Mood.REST and speed < 0.1 else 0.0, dt * 0.7)
+	pose.lie = move_toward(pose.lie, 1.0 if mood == Mood.REST and speed < 0.1 else 0.0, dt * (0.7 if speed < 0.1 else 3.0))
 	var ground := Callable()
 	if height.is_valid() and far < NEAR:
 		var xf := global_transform

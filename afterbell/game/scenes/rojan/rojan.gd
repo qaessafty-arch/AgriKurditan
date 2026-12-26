@@ -524,6 +524,7 @@ func _apply_time() -> void:
 		ambience.hour = h
 	var l := RojanLight.at(h, w)
 	RojanSurfaces.set_night(l.dark)
+	RojanRooms.set_day(get_tree(), l.day)
 	_sun.light_color = l.sun_color
 	_sun.light_energy = l.sun_energy
 	_sun.shadow_opacity = WorldSky.shadow_opacity(w)
@@ -531,6 +532,7 @@ func _apply_time() -> void:
 	_env.ambient_light_color = l.ambient_color
 	_env.ambient_light_sky_contribution = l.sky_share
 	_env.tonemap_exposure = l.exposure
+	_env.adjustment_saturation = l.colour
 	_env.background_energy_multiplier = l.sky
 	_env.fog_light_color = l.haze
 	_env.fog_density = l.haze_density

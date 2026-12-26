@@ -108,7 +108,8 @@ static func capture(rj: Rojan) -> Dictionary:
 			"taken": rj.wildlife.taken.duplicate()},
 		"mission": rj.mission.to_dict() if rj.mission else {},
 		"friends": rj.hosts.to_dict() if rj.hosts else {},
-		"commander": rj.commander.to_dict() if rj.commander else {}}
+		"commander": rj.commander.to_dict() if rj.commander else {},
+		"mark": [] if rj.minimap.own == Vector2.INF else [rj.minimap.own.x, rj.minimap.own.y]}
 
 
 ## Puts a parsed save on a freshly built map. The player's place is set by
@@ -117,6 +118,7 @@ static func apply(rj: Rojan, d: Dictionary) -> void:
 	rj.forces.lay_down(d.fallen)
 	rj.wildlife.restore(d.hunt.carried, d.hunt.delivered, d.hunt.taken)
 	var p := rj.player
+	rj.minimap.own = Vector2(d.mark[0], d.mark[1]) if d.mark.size() == 2 else Vector2.INF
 	p.stats.health = maxf(1.0, float(d.health) * p.stats.max_health)
 	p.firearm.set_rounds(d.rounds)
 	p.firearm.swap_to(d.gun)
@@ -200,6 +202,13 @@ static func parse(v: Variant) -> Dictionary:
 	var rounds: Variant = d.get("rounds", {})
 	if typeof(gun) != TYPE_STRING or not GunModels.MODELS.has(gun) or typeof(rounds) != TYPE_DICTIONARY:
 		return {}
+	# the player's mark on the map came later still
+	var mark: Variant = d.get("mark", [])
+	if typeof(mark) != TYPE_ARRAY or not (mark as Array).size() in [0, 2]:
+		return {}
+	for m: Variant in mark:
+		if not _num(m, -edge, edge):
+			return {}
 	var left := {}
 	for id: Variant in rounds:
 		if typeof(id) != TYPE_STRING or not GunModels.MODELS.has(id) or not _num(rounds[id], 0, 1000):
@@ -208,7 +217,8 @@ static func parse(v: Variant) -> Dictionary:
 	return {"version": VERSION, "gun": gun, "rounds": left, "hour": minf(float(d.hour), 23.99), "day": int(d.day), "yaw": float(d.yaw),
 		"health": float(d.health), "ammo": int(d.ammo), "at": _floats(d.at), "car": _floats(d.car),
 		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone},
-		"mission": mission, "friends": friends, "rides": rides, "commander": commander}
+		"mission": mission, "friends": friends, "rides": rides, "commander": commander,
+		"mark": _floats(mark)}
 
 
 static func _num(v: Variant, lo: float, hi: float) -> bool:

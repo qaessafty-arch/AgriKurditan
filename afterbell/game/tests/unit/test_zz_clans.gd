@@ -323,19 +323,20 @@ func test_hostile_clients_get_nothing() -> void:
 	c.link.answered.connect(func(n: int, d: Dictionary) -> void: c._waiting[n] = d)
 	var peer := ENetMultiplayerPeer.new()
 	peer.create_client("127.0.0.1", 24742)
+	peer.host.dtls_client_setup(ServiceSeal.NAME, TLSOptions.client_unsafe())
 	c._api.multiplayer_peer = peer
-	for i in 120:
-		if peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
-			break
+	var until := Time.get_ticks_msec() + 8000
+	while peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED and Time.get_ticks_msec() < until:
 		await frames(1)
+	assert_eq(peer.get_connection_status(), MultiplayerPeer.CONNECTION_CONNECTED, "a stranger may connect")
 	assert_false((await c.ask("me")).ok, "no name, no answer")
 	assert_false((await c.ask("sign", {"sign": "AAAA"})).ok, "nothing to sign")
-	assert_false((await c.ask("key", {"protocol": 1, "key": "x".repeat(400)})).ok, "no key")
+	assert_false((await c.ask("key", {"protocol": ClanServer.PROTOCOL, "key": "x".repeat(400)})).ok, "no key")
 	# Ana's public key without her private one
 	var key := CryptoKey.new()
 	key.load(FOLDER + "/a.key")
 	var hers := key.save_to_string(true)
-	assert_true((await c.ask("key", {"protocol": 1, "key": hers, "name": "Ana"})).ok, "anyone may show it")
+	assert_true((await c.ask("key", {"protocol": ClanServer.PROTOCOL, "key": hers, "name": "Ana"})).ok, "anyone may show it")
 	var other := Crypto.new().generate_rsa(1024)
 	var sig := Marshalls.raw_to_base64(Crypto.new().sign(HashingContext.HASH_SHA256, "x".sha256_buffer(), other))
 	assert_false((await c.ask("sign", {"sign": sig})).ok, "but not be her")

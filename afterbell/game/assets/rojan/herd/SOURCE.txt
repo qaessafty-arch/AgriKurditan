@@ -4,3 +4,5 @@ herd_dress.py). No scan, photograph or outside model was used.
 Own work, released as CC0 1.0. No outside source.
 The bones carry the names of this project's horse, so one step moves them all.
 Files: doe.glb stag.glb goat.glb sheep.glb and T_*.webp (colour, normal, ORM).
+The hare (hare.glb, T_Hare*.webp) is made the same way by
+tools/assets/build_hare.py. Own work, CC0 1.0, no outside source.
