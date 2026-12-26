@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Painted ground, grass and rocks (0.15.0zh, 2026-12-26)
+
+| Check | Result |
+|---|---|
+| Automated tests | 1,045 run, 0 failed |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures. `net/` was not changed |
+| Scripted playthrough | 8 of 9 parts pass, all missions done, all routes reached. `trail` fails its bumping limit (3.3 s for 3.0) as the build before did: B38 |
+| Drawing at high, container | Draw calls: forest 418 to 381, village 551 to 539, title 363 to 346, hamlet 476 to 467 |
+| Visual check | Container pictures only, same places before and after |
+| Android device, Windows PC, frame rate | NOT RUN |
+
 ## Meadows, river banks, roads for cars, night (0.15.0zd, 2026-12-24)
 
 | Check | Result |
