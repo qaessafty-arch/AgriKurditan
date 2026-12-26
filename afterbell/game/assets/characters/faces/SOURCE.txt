@@ -8,5 +8,7 @@ man.res, woman.res: the head's points, 85 shapes each, and where hair and eyes h
   (tools/assets/build_faces.py, then game/tools/bake_faces.gd).
 skin_*: MakeHuman's skins cut to the head and brought to one middle tone; the
   person's own tone is laid on in the game. relief_*: their relief.
-rough, scalp, marks, brow_*, beard_*: made in code by the same script.
+rough, scalp*, marks, brow_*, beard_*: made in code by the same script.
+scalp*: hair drawn on the skin one by one: how much it covers, how light each is and
+  (short, curly, swept) how high it stands. A man's short hair is thin layers of these.
 hair_*, eyes: MakeHuman's own, brought to grey with the painted light evened out.

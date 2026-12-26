@@ -17,6 +17,8 @@ extends Resource
 ## "eyes" and each hair: ref, w (three points a vertex and their shares), off,
 ## uv, ix, and size: three [point, point, distance], one for each axis
 @export var worn := {}
+## Short hair -> how deep it is grown at each drawn vertex, in decimetres
+@export var grown := {}
 
 var _find := {}
 

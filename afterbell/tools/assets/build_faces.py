@@ -9,10 +9,11 @@ OUT gets the pictures (.webp), WORK the numbers as raw arrays, which
 game/tools/bake_faces.gd then packs into man.res and woman.res.
 The reading of the packs and the drawing of hairs are as in build_heads.py.
 """
-import gzip, json, os, struct, sys
+import gzip, json, multiprocessing, os, struct, sys, zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import binary_closing, binary_fill_holes, binary_opening, gaussian_filter
+from scipy.spatial import cKDTree
 A, OUT, WORK = (p.rstrip('/') + '/' for p in sys.argv[1:4])
 T = {'Uint32Array': '<u4', 'Float32Array': '<f4', 'Uint8Array': 'u1', 'Uint16Array': '<u2'}
 os.makedirs(OUT, exist_ok=True); os.makedirs(WORK, exist_ok=True)
@@ -108,7 +109,9 @@ PAIRS = {      # what a slider or a face's recipe moves: below nought the first,
 SOLO = {k: one('head/head-' + k) for k in ('oval', 'round', 'square', 'rectangular', 'triangular', 'invertedtriangular', 'diamond')}
 MOVES = {'_blink': [('expression/units/caucasian/eye-left-closure', 1), ('expression/units/caucasian/eye-right-closure', 1)], '_talk': [('expression/units/caucasian/mouth-open', .30)]}
 RACES = ('caucasian', 'african', 'asian')
-HAIR = {'short': 'short02', 'curly': 'short01', 'swept': 'short04', 'bob': 'toigo_blunt_bob', 'fringe': 'toigo_curled_under_bob_with_bangs', 'ponytail': 'ponytail01', 'bun': 'rehmanpolanski_hair_bun_brown', 'braid': 'braid01', 'long': 'long01'}
+HAIR = {'bob': 'toigo_blunt_bob', 'fringe': 'toigo_curled_under_bob_with_bangs', 'ponytail': 'ponytail01', 'bun': 'rehmanpolanski_hair_bun_brown', 'braid': 'braid01', 'long': 'long01', 'swept': 'short04', 'short': 'short02'}
+# Short hair grown from the skull itself, in decimetres: how deep on top, at the sides, at the nape.
+GROWN = {'short': (.27, .10, .04), 'curly': (.32, .20, .07), 'swept': (.16, .10, .08)}
 CW, CH = 768, 1472
 U0, U1, V0, V1 = .632, 1.0, .165, .87
 NCK = (8, 1320, 132, 144)
@@ -197,6 +200,9 @@ def write(h, wide):
         dark += [add(at[b_], (4, 4), ('m', b_)), add(at[a], (4, 4), ('m', a))]
     info['mouth_from'] = min(dark); info['lip'] = len(dark)
     put('mouth', dark, '<i4')
+    first = min(dark)
+    for name in GROWN if h['sex'] == 'man' else ():
+        g = np.zeros(len(vp), '<f4'); g[:first] = deep(h, name, S[pts[np.array(vp[:first])]]); put('grow_' + name, g, '<f4')
     put('v_point', vp, '<i4'); put('v_uv', vu, '<f4'); put('index', ix, '<i4')
     et, eu = split(EA['faceVerts'].reshape(-1, 4).astype(int), EA['faceUVs'].reshape(-1, 4).astype(int)); euv = EA['uvs'].reshape(-1, 2)
     def fitted(name, m, a, t, u, uvs):
@@ -257,7 +263,7 @@ def place(h):
 
 
 SS = 3
-def hairs(rng, pos, hit, mask, way, count, long, thick, sink=1.0):
+def hairs(rng, pos, hit, mask, way, count, long, thick, sink=1.0, standing=False):
     """Single hairs where `mask` allows, combed along way(p). Cover and tone."""
     hh, w = mask.shape
     gy = np.gradient(pos, axis=0); gx = np.gradient(pos, axis=1)
@@ -269,15 +275,16 @@ def hairs(rng, pos, hit, mask, way, count, long, thick, sink=1.0):
     n = np.linalg.norm(step, axis=1, keepdims=True); step *= np.minimum(1, 380 / np.maximum(n, 1e-6))
     L = rng.uniform(*long, count) * (.45 + .55 * m[at])
     cover, tone = Image.new('L', (w * SS, hh * SS)), Image.new('L', (w * SS, hh * SS), 110)
-    dc, dt = ImageDraw.Draw(cover), ImageDraw.Draw(tone)
+    dc, dt = ImageDraw.Draw(cover), ImageDraw.Draw(tone); high = Image.new('L', (w * SS, hh * SS), 0); dh = ImageDraw.Draw(high)
     x, y = (c + rng.random(count)) * SS, (r + rng.random(count)) * SS; bow = rng.normal(0, .14, count)
     for i in range(count):
         sx, sy = step[i] * L[i] * SS; b = bow[i]
         p = [(x[i], y[i]), (x[i] + sx * .5 - sy * b, y[i] + sy * .5 + sx * b), (x[i] + sx, y[i] + sy)]
-        a = int(255 * sink * rng.uniform(.6, 1)); t = int(rng.uniform(40, 215))
+        a = int(255 * sink * rng.uniform(.6, 1)); t = int(255 * (.10 + .85 * rng.beta(1.1, 1.3)))
         dc.line(p[:2], a, thick); dc.line(p[1:], int(a * .75), max(thick - 1, 1)); dt.line(p, t, thick + 1)
+        if standing: dh.line(p, int(255 * (.25 + .75 * ((i * .6180339887) % 1))), thick + 1)
     f = lambda k: np.asarray(k.resize((w, hh), Image.BOX)).astype(float) / 255
-    return f(cover), f(tone)
+    return (f(cover), f(tone), f(high)) if standing else (f(cover), f(tone))
 
 
 side = lambda p: np.sign(p[:, :1])
@@ -303,7 +310,7 @@ def layers(h):
     around = np.exp(-((x - .33) / .075) ** 2) * (1 - sm(mouth[1] + .06, mouth[1] + .12, y)) * sm(Z['chin'] - .05, Z['chin'] + .1, y)
     edge = (1 - sm(.0, .20, y - Z['jaw'])) + sm(eye[2] - .72, eye[2] - .86, z) * .9
     loose = (1 - sm(Z['cheek'] + .15, Z['cheek'] + .3, y)) * sm(eye[2] - 1.02, eye[2] - .92, z) * sm(.72, .95, Z['lips'])      # no hair on the lips, and none strays round to the neck's back
-    solid = sm(.12, .75, be); lip = sm(.30, .95, mo)
+    solid = sm(.02, .95, be) ** 1.4; lip = sm(.30, .95, mo)
     # name: [(zone, hairs, length, thickness, roots' shadow, way)]
     STY = {
         'stubble': [(np.maximum(be, mo * .9), 9000, (.015, .035), 1, .16, down)],
@@ -338,16 +345,7 @@ def layers(h):
     for name, m in zone.items():
         fat = BRO[name][4]; cov, tone = hairs(rng, pos, hit, sm(.12, .8, m), arch_, int(42000 * fat), (.05, .095), 2, .95)
         c, t = lay(None, cov, tone, m * (.50 + 3.0 * fat)); save('brow_' + name, cut2(c * hitf), cut2(t), cut2(np.zeros_like(c)))
-    # hair cut close, painted on the skull: cropped, receding, a woman's drawn back
-    n = Image.fromarray((rng.random((CH, CW)) * 255).astype('u1')); grain = np.asarray(n.filter(ImageFilter.GaussianBlur(.6))).astype(float); grain = np.clip((grain - grain.mean()) / grain.std() * .05 + .94, 0, 1)
-    back = 1 - sm(eye[2] - .98, eye[2] - .84, z)
-    crop = np.maximum(sm(eye[1] - .25, eye[1] + .05, y) * back, sm(eye[1], eye[1] + .15, y) * (1 - sm(eye[2] - .74, eye[2] - .56, z)))
-    front = eye[1] + .74 + .035 * np.sin(np.clip(x / .45, 0, 1) * np.pi) - .10 * sm(.36, .58, x)
-    cropped = np.maximum(crop, sm(front - .07, front + .07, y)); nape = sm(eye[1] - .72, eye[1] - .45, y) * (1 - sm(eye[2] - 1.35, eye[2] - 1.15, z)); cropped = np.maximum(cropped, nape)
-    receding = np.maximum(np.maximum(crop, nape), sm(eye[1] + .95, eye[1] + 1.12, y - 0 + .55 * np.clip(eye[2] - .75 - z, 0, 1)))
-    woman = np.maximum(np.maximum(crop, nape), np.maximum(sm(eye[1] + .46, eye[1] + .60, y + .0 * x), sm(eye[1] - .15, eye[1] + .05, y) * (1 - sm(eye[2] - .66, eye[2] - .50, z))))
     half = lambda a: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype('u1')).resize((CW // 2, CH // 2), Image.BOX)) / 255
-    save('scalp', half(cropped * grain * hitf), half(receding * grain * hitf), half(woman * grain * hitf))
     # marks: freckles, a scar on the cheek, a scar through the brow
     fre = np.zeros((CH, CW)); m = np.exp(-((x - .26) / .26) ** 2 - ((y - (eye[1] - .30)) / .15) ** 2) * sm(eye[2] - .6, eye[2] - .2, z) * hitf
     pick = rng.choice(CH * CW, 420, p=(m / m.sum()).ravel()); img = Image.new('L', (CW * 2, CH * 2)); d = ImageDraw.Draw(img)
@@ -367,6 +365,105 @@ def layers(h):
     lipz = (1 - sm(.75, 1.0, Z['lips'])) * sm(mouth[2] - .4, mouth[2] - .2, z)
     save('rough', *[half(.62 - .11 * oil - .14 * lipz)] * 3)
     return pos, hit, Z
+
+
+def over(h, name):
+    """Points of a hairstyle where it hangs on the average head, close to the skull."""
+    m, a = pack('proxies/hair_%s.pack' % HAIR[name]); S = h['S']
+    size = np.array([abs(S[i][k] - S[j][k]) / d for k, (i, j, d) in enumerate(m['scale'])])
+    v = (S[a['refs'].reshape(-1, 3).astype(int)] * a['weights'].reshape(-1, 3)[..., None]).sum(1) + a['offsets'].reshape(-1, 3) * size
+    t, u = split(a['faceVerts'].reshape(-1, 4).astype(int), a['faceUVs'].reshape(-1, 4).astype(int)); uv = a['uvs'].reshape(-1, 2)
+    alpha = np.asarray(Image.open(A + 'textures/hair_%s.png' % HAIR[name]).convert('RGBA').resize((1024, 1024), Image.LANCZOS))[..., 3] / 255
+    rng = np.random.default_rng(3); b = rng.dirichlet((1, 1, 1), 40)
+    p = np.einsum('kc,tcj->tkj', b, v[t]).reshape(-1, 3); q = np.einsum('kc,tcj->tkj', b, uv[u]).reshape(-1, 2)
+    on = alpha[np.clip(((1 - q[:, 1]) * 1024).astype(int), 0, 1023), np.clip((q[:, 0] * 1024).astype(int), 0, 1023)] > .42
+    return p[on]
+
+
+def ear_of(h):
+    e = h['S'][np.unique(np.concatenate([tgt('ears/%s-ear-scale-incr' % k)[0] for k in 'lr']))]; d = e - h['eye'] * [0, 1, 1]
+    e = e[(abs(d[:, 0]) > .70) & (d[:, 1] > -.45) & (d[:, 1] < .14) & (d[:, 2] < -.45) & (d[:, 2] > -1.1)]
+    return e
+
+
+def off_ears(h, pos, hit):
+    """0 on the ears, 1 a little beside them."""
+    near = np.zeros((CH, CW), bool); near[hit] = cKDTree(ear_of(h)).query(pos[hit])[0] < .034
+    d = pos - h['eye'] * [0, 1, 1]; near &= d[..., 1] < .13 - 1.1 * np.maximum(-.74 - d[..., 2], 0)
+    near = binary_opening(binary_closing(np.pad(near, 20), iterations=12), iterations=5)[20:-20, 20:-20]
+    return 1 - np.clip(gaussian_filter(near.astype(float), 1.6), 0, 1)
+
+
+def roots(man, woman):
+    """Hair on the skull itself, drawn hair by hair (cover, how light each is):
+    cut close, receding, drawn back under a scarf, and under every hairstyle,
+    reaching a little beyond its edge so that no style ends like a cap."""
+    jobs = [(man, n) for n in ('', 'receding', 'short', 'curly', 'swept')] + [(woman, n) for n in ('scarf', 'bun', 'ponytail', 'bob', 'fringe', 'braid', 'long')]
+    with multiprocessing.get_context('fork').Pool(4) as pool: pool.starmap(root, jobs, 1)
+
+
+def within(h, name, p):
+    """How far inside the hairline of a short style points are (dm, below 0
+    outside): over the brow, before the ear and at the nape, corners rounded."""
+    eye = h['eye']; x, y, z = abs(p[..., 0]), p[..., 1], p[..., 2]
+    smooth = lambda a, b, k: .5 * (a + b + np.sqrt((a - b) ** 2 + k * k))
+    least = lambda a, b, k: .5 * (a + b - np.sqrt((a - b) ** 2 + k * k))
+    temple = np.exp(-((x - .43) / .17) ** 2)
+    line = lambda up, deep: y - (eye[1] + up + deep * temple - .32 * sm(.50, .72, x))
+    her = name == 'scarf'      # a woman's: no whiskers before the ear
+    sides = .05 + least((eye[2] - (.50 if her else .37) - .09 * (1 - sm(eye[1] - .1, eye[1] + .5, y))) - z, y - (eye[1] - (.0 if her else .24)), .08)
+    nape = least(eye[2] - 1.22 - z, y - (eye[1] - .62), .12)
+    rest = smooth(sides, nape, .10)
+    if name == 'receding': front = least(line(.62, 0), (eye[2] - .98 + .25 * sm(eye[1] + .9, eye[1] + .3, y)) - z - .55 * sm(eye[1] + .75, eye[1] + 1.25, y), .1)
+    else: front = line(*{'': (.66, .04), 'scarf': (.60, .02), 'short': (.60, .02), 'curly': (.62, .0), 'swept': (.66, .10)}[name])
+    return smooth(front, rest, .22 if name not in ('receding', 'scarf') else .16)
+
+
+def deep(h, name, p):
+    """How deep a grown style is at points of the head: nothing at its edge."""
+    top, side_, nape = GROWN[name]; eye = h['eye']; y, z = p[..., 1], p[..., 2]
+    up = sm(eye[1] + .45, eye[1] + 1.05, y); low = 1 - sm(eye[1] - .45, eye[1] + .10, y)
+    d = side_ * (1 - up) + top * up; d = d * (1 - low) + nape * low
+    if name == 'short': d = d * (1 + .25 * sm(eye[2] - 1.1, eye[2] - .4, z) * up)
+    if name == 'curly': d = d * (1 + .28 * np.sin(p[..., 0] * 13 + p[..., 1] * 7) * np.sin(p[..., 2] * 12 - p[..., 1] * 9))
+    return d * sm(.02, .30 if name != 'swept' else .22, within(h, name, p)) * off_ears_at(h, p)
+
+
+def off_ears_at(h, p):
+    e = ear_of(h); return sm(.03, .16, cKDTree(e).query(p.reshape(-1, 3))[0]).reshape(p.shape[:-1])
+
+
+def root(h, name):
+    pos, hit = place(h); eye = h['eye']; y, z = pos[..., 1], pos[..., 2]
+    top = h['S'][:SKIN_END, 1].max(); crown = np.array([.05, top + .1, eye[2] - 1.25]); knot = np.array([0, eye[1] + .35, eye[2] - 2.2])
+    away = lambda p: (p - crown) / np.linalg.norm(p - crown, axis=1, keepdims=True) + [0, -.25, 0]
+    back = lambda p: (knot - p) / np.linalg.norm(knot - p, axis=1, keepdims=True)
+    rng = np.random.default_rng(zlib.crc32(name.encode()))
+    curl = lambda p: away(p) * .5 + np.stack([np.sin(p[:, 1] * 23 + p[:, 2] * 9), np.sin(p[:, 2] * 27 + p[:, 0] * 11), np.sin(p[:, 0] * 25 + p[:, 1] * 13)], 1)
+    soft = lambda r: (lambda n: (n - n.mean()) / n.std())(gaussian_filter(rng.standard_normal((CH, CW)), r))
+    wild = .5 * soft(5) + .5 * soft(1.6)
+    clear = off_ears(h, pos, hit)
+    way, count, long, thick = away, 62000, (.05, .09), 2
+    if name in ('', 'receding', 'scarf') or name in GROWN:
+        m = sm(-.09, .20, within(h, name, pos) + .022 * wild) ** 1.3
+        if name in ('scarf', 'swept'): way, long = back, (.12, .22)
+        elif name == 'short': long = (.12, .22)
+        elif name == 'curly': way, long = curl, (.08, .15)
+    else:
+        p = over(h, name); d, i = cKDTree(pos[hit]).query(p); near = d < .22
+        if name in ('bob', 'fringe', 'long', 'braid'): near &= p[:, 1] > eye[1] + .1
+        on = np.zeros((CH, CW), bool); q = pos[hit]; on[hit] = cKDTree(q[np.unique(i[near])]).query(q)[0] < .035
+        on = binary_fill_holes(binary_closing(np.pad(on, 16), iterations=14))[16:-16, 16:-16] & hit
+        far = np.zeros((CH, CW)); far[hit] = cKDTree(pos[on]).query(q)[0]
+        m = (1 - sm(-.01, .05 if name in ('bob', 'fringe', 'long', 'braid') else .15, far + .013 * wild)) ** 1.4; m = np.maximum(m, sm(-.02, .10, np.minimum(eye[2] - 1.22 - z, y - (eye[1] - .62))))
+        way, long = back, (.09, .16)
+        if name in ('bob', 'fringe', 'long', 'braid'): m = m * sm(eye[1] + .05, eye[1] + .25, y + .4 * (z < eye[2] - 1))
+    m = m * clear * hit
+    cov, tone, tall = hairs(rng, pos, hit, m, way, count, long, thick, .95, True)
+    close = name in ('', 'receding')
+    c, t = lay(None, cov, tone, sm(.20, .9, m) * (.80 if close else .96)); c = sm(.04, .86, c) if close or name in GROWN else sm(.08, .80, c)
+    # cover, how light, and for grown hair how tall each hair stands
+    save('scalp' + ('_' + name if name else ''), c, t, tall * cov if name in GROWN else np.zeros_like(c)); print('roots', name or 'cropped')
 
 
 SKINS = {'man': {'young': 'young_caucasian_male', 'fresh': 'young_caucasian_male2', 'grown': 'middleage_caucasian_male', 'old': 'old_caucasian_male'},
@@ -401,6 +498,8 @@ def skins(h):
         w = np.where(hit, 1.0, 0)[..., None]; low = soft(c * w, 14) / np.maximum(soft(np.repeat(w, 3, -1), 14), 1e-3)
         off = np.clip(np.maximum(sm(eye[1] - .95, eye[1] - 1.2, y), np.maximum(sm(eye[1] + .55, eye[1] + .8, y), 1 - sm(eye[2] - 1.15, eye[2] - .85, z))), 0, 1)[..., None] * w
         c = c * (1 - off) + (c / np.maximum(low, .05) * .97) * off
+        # the photograph's own cut hair behind the ears goes
+        ruff = (sm(-(eye[2] - .72), -(eye[2] - .84), -z) * off_ears(h, pos, hit))[..., None]; c = c * (1 - ruff) + np.maximum(c, .97 - .06 * (1 - np.clip(c, 0, 1))) * ruff
         blood = .50 * spot(.42, eye[1] - .42, .22, .20) + .55 * spot(0, nose[1], .16, .15) + .35 * sm(.72, .82, x) * (y > eye[1] - .7) * (y < eye[1] + .4)
         c *= 1 - blood[..., None] * np.array([.02, .20, .20])
         hollow = .30 * spot(ball - .20, eye[1] + .05, .09, .10) + .16 * spot(ball, eye[1] + .14, .22, .06) + .16 * spot(ball, eye[1] - .17, .20, .06)
@@ -446,10 +545,11 @@ def hair_pictures(names):
 
 
 if __name__ == '__main__':
-    only = sys.argv[4].split(',') if len(sys.argv) > 4 else ['data', 'layers', 'skins', 'hair']
+    only = sys.argv[4].split(',') if len(sys.argv) > 4 else ['data', 'layers', 'roots', 'skins', 'hair']
     man, woman = head('man'), head('woman')
-    MEN, WOMEN = ('short', 'curly', 'swept', 'bun', 'ponytail'), ('bob', 'fringe', 'ponytail', 'bun', 'braid', 'long', 'swept', 'short')
+    MEN, WOMEN = ('bun', 'ponytail'), ('bob', 'fringe', 'ponytail', 'bun', 'braid', 'long', 'swept', 'short')      # a woman's short hair is longer than a man's
     if 'data' in only: write(man, MEN); write(woman, WOMEN)
     if 'layers' in only: layers(man)
+    if 'roots' in only: roots(man, woman)
     if 'skins' in only: skins(man); skins(woman)
     if 'hair' in only: eyes_picture(); hair_pictures(HAIR)
