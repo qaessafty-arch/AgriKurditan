@@ -207,3 +207,21 @@ static func patch_props(root: Node3D, props: Array) -> Array[MeshInstance3D]:
 		swap(patches[k], far, switch_distance(), end, PATCH * 0.75)
 		out.append(far)
 	return out
+
+
+## The plants of a kind a phone draws: those of at most LEAN_TRIS triangles.
+## One bush of 8,500 made a dozen cells cost more than the market town.
+const LEAN_TRIS := 2700
+static var _few_of := {}
+
+static func light_ones(kind: String, all: Array) -> Array:
+	if not _few_of.has(kind):
+		var few: Array = []
+		for i in all.size():
+			var n := 0
+			for s in (all[i] as Mesh).get_surface_count():
+				n += (all[i] as ArrayMesh).surface_get_array_index_len(s) / 3 if all[i] is ArrayMesh else 0
+			if n <= LEAN_TRIS:
+				few.append(i)
+		_few_of[kind] = few if not few.is_empty() else range(all.size())
+	return _few_of[kind]

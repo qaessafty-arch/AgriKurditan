@@ -29,6 +29,10 @@ static func build(s: RojanSettlements) -> void:
 	v.lane_to(RojanTerrain.PLACES.lake_landing.at)
 	s.clear.append([c, SQUARE - 1.0])
 	await v.houses(HOUSES, Vector2(5.6, 8.8), Vector2(5.0, 7.0), Vector2(3.0, 3.6), 0.85)
+	# three dozen houses round one square: a phone takes their light copies sooner
+	if Settings.phone_value(true, false):
+		for h: Node3D in s.buildings.slice(first):
+			(h.get_node("Mesh") as MeshInstance3D).lod_bias = 0.2
 	await LoadPacer.breathe()
 	v.surround(6, ID)
 	await LoadPacer.breathe()
@@ -41,7 +45,7 @@ static func build(s: RojanSettlements) -> void:
 	s._well(well)
 	s.set_meta("town_well", well)      # for whoever carries water (RojanDaily)
 	await LoadPacer.breathe()
-	s._people(ID, v, first, 13)
+	s._people(ID, v, first, int(Settings.phone_value(6, 13)))
 
 
 ## A point of the hall: along its length, across it, up.
@@ -86,7 +90,24 @@ static func _hall(s: RojanSettlements, c: Vector2, turn: float) -> void:
 		b.box("roof", Vector3(0, 0.25, -side * (run - 1.3) * 0.5 + side * 0.45), Vector3(long + 1.5, 0.14, run - 0.3))
 		b.frame = was
 	# worn flags underfoot
-	b.box("flag", Vector3(0, 0.0, 0), Vector3(long + 1.4, 0.12, HALL * 2.0 + 1.4))
+	# (laid by hand: no two the same, their joints dark with earth)
+	b.box("roof", Vector3(0, -0.03, 0), Vector3(long + 1.4, 0.14, HALL * 2.0 + 1.4))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("town_flags")
+	var wide := long + 1.3
+	var deep := HALL * 2.0 + 1.3
+	var z := -deep * 0.5
+	while z < deep * 0.5 - 0.3:
+		var row := minf(rng.randf_range(0.75, 1.15), deep * 0.5 - z)
+		var x := -wide * 0.5
+		while x < wide * 0.5 - 0.3:
+			var one := minf(rng.randf_range(0.9, 1.7), wide * 0.5 - x)
+			var grey := rng.randf_range(0.62, 0.9)
+			b.tint = Color(grey * 0.86, grey * 0.98, grey * 1.2)      # the clay photo is orange: this makes it stone
+			b.box("plaster", Vector3(x + one * 0.5, 0.045 + rng.randf_range(-0.006, 0.006), z + row * 0.5), Vector3(one - 0.035, 0.05, row - 0.035))
+			x += one
+		z += row
+	b.tint = Color.WHITE
 	var mi := MeshInstance3D.new()
 	mi.name = "CoveredMarket"
 	mi.mesh = b.mesh()
@@ -155,8 +176,9 @@ static func _trade(s: RojanSettlements, c: Vector2, turn: float) -> void:
 	var goods := w.node("Town_goods")
 	s.add_child(goods)
 	RojanDaily._block(s, solids)
-	var folk := RojanFolk.new().setup(s.terrain, c, int(Settings.quality_value(6, 10, jobs.size())), [], [])
+	var folk := RojanFolk.new().setup(s.terrain, c, int(Settings.quality_value(5, Settings.phone_value(5, 10), jobs.size())), [], [])
 	folk.name = "Town_market_folk"
+	folk.roofed = true
 	# sellers and buyers mixed, so a phone's fewer people are some of each
 	var mixed: Array[RojanRound] = []
 	for i in range(BAYS * 2):
