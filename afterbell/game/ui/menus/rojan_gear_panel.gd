@@ -163,9 +163,10 @@ func show_gun(id: String) -> void:
 	var held := fire.gun.id == id
 	var left := int(fire.rounds().get(id, Firearm.KINDS[id].magazine))
 	_name.text = "%s\n%d of %d rounds in it" % [Firearm.KINDS[id].name, left, Firearm.KINDS[id].magazine]
-	take.text = "In hand" if held else "Take in hand"
-	take.disabled = held or not fire.hands_free()
-	_why.text = "" if held or fire.hands_free() else "Not while your hands are full: get off, stand up or finish first."
+	var mine_too := fire.has(id)
+	take.text = "In hand" if held else ("Take in hand" if mine_too else "Not yours yet")
+	take.disabled = held or not mine_too or not fire.hands_free()
+	_why.text = "Market Town sells it for %s." % Purse.words(Purse.gun_price(id)) if not mine_too else "" if held or fire.hands_free() else "Not while your hands are full: get off, stand up or finish first."
 	_why.visible = _why.text != ""
 	for c in _rows.get_children():
 		_rows.remove_child(c)

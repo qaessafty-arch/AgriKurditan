@@ -6,18 +6,19 @@ extends RefCounted
 ##
 ## What it is not: the concept's panel is given out by a server that knows the
 ## owner, after a stone in a cave is found. There is no such server and no
-## cave, so this one follows the game's other test tools instead: only in a
-## debug build or the owner's test packages, never in co-op, and a build made
-## for players has no button for it (PauseMenu.perf_allowed).
+## cave: it is there in a debug build, in the owner's test packages, and on a
+## device where the owner's code was typed (OwnerCode); never in co-op.
 
 const LOG := "user://owner_log.txt"
 const LOG_MOST := 200000      ## bytes; then it starts again
 const AROUND := 80.0          ## "collect all" and the lists reach this far
 const FAR := 400.0
 const SUMMON := {
-	"stag": "Stag", "hare": "Hare", "wolf": "Wolf",
+	"stag": "Stag", "doe": "Doe", "hare": "Hare", "wolf": "Wolf",
 	"militia": "Militia rifleman", "marksman": "Militia marksman", "friend": "Peshmerga rifleman",
+	"wolf*3": "Three wolves", "doe*4": "Four does", "militia*6": "Six militia", "friend*6": "Six Peshmerga",
 }
+const CALL := {"squad": "Your people", "ride": "The horse", "eagle": "The giant eagle", "car": "The car", "pickup": "The pickup", "truck": "The truck", "horse_grey": "The grey horse", "horse_black": "The black horse", "horse_chestnut": "The chestnut horse"}
 const WEATHER := {"": "As it comes", "clear": "Clear", "cloudy": "Cloudy", "rain": "Rain", "storm": "Storm", "snow": "Snow"}
 const HOURS := {"Dawn": 5.5, "Morning": 8.0, "Noon": 12.0, "Evening": 18.5, "Night": 23.0}
 
@@ -30,7 +31,7 @@ func _init(p_rojan: Rojan) -> void:
 
 
 static func allowed() -> bool:
-	return PauseMenu.perf_allowed()
+	return not Net.active() and (PauseMenu.perf_allowed() or OwnerCode.on())
 
 
 ## Runs one button. What it did, in words; "" when it may not or could not.
@@ -47,6 +48,9 @@ func use(what: String, with: Variant = null) -> String:
 		"collect": said = _collect()
 		"heal": said = _heal()
 		"ammo": said = _ammo()
+		"give", "take": said = RojanOwnerGifts.use(rojan, what, str(with))
+		"kill": said = _kill(str(with))
+		"reveal": said = _reveal()
 		"god":
 			Cheats.set_toggle("god", not Cheats.get_toggle("god"))
 			said = "Nothing hurts you now" if Cheats.get_toggle("god") else "You can be hurt again"
@@ -83,8 +87,17 @@ func _ahead(d: float) -> Vector3:
 func _summon(id: String) -> String:
 	if not SUMMON.has(id):
 		return ""
+	var kind := id.get_slice("*", 0)
+	for i in maxi(1, id.get_slice("*", 1).to_int() if "*" in id else 1):
+		_make(kind, i)
+	return "%s summoned" % SUMMON[id]
+
+
+func _make(id: String, i: int) -> void:
 	_made += 1
-	var at := _ahead(12.0)
+	var aside := rojan.player.facing.cross(Vector3.UP) * (((i + 1) / 2) * (1 if i % 2 else -1) * 3.0)
+	var a_at := _ahead(12.0) + aside
+	var at := rojan.terrain.ground(Vector2(a_at.x, a_at.z))
 	if RojanAnimal.SPECIES.has(id):
 		var a := RojanAnimal.new()
 		a.setup(id, at, _made, "")
@@ -94,11 +107,14 @@ func _summon(id: String) -> String:
 	else:
 		var s := RojanSoldier.new()
 		var foe := id != "friend"
-		s.setup("militia" if foe else "peshmerga", "sniper" if id == "marksman" else "rifleman", "regular", _ahead(45.0 if foe else 6.0), -rojan.player.facing, 5000 + _made)
+		s.setup("militia" if foe else "peshmerga", "sniper" if id == "marksman" else "rifleman", "regular", _by(_ahead(45.0 if foe else 6.0) + aside), -rojan.player.facing, 5000 + _made)
 		s.place = "owner"
 		s.add_to_group(&"owner_made")
 		rojan.add_child(s)
-	return "%s summoned" % SUMMON[id]
+
+
+func _by(v: Vector3) -> Vector3:
+	return rojan.terrain.ground(Vector2(v.x, v.z))
 
 
 ## Who comes when called. The horse and the car only where there is room for
@@ -122,6 +138,8 @@ func _call(who: String) -> String:
 			rojan.car.linear_velocity = Vector3.ZERO
 			rojan.car.angular_velocity = Vector3.ZERO
 			return "The car is here"
+	if CALL.has(who) and rojan.rides and rojan.rides.fetch(who, _ahead(7.0), atan2(rojan.player.facing.x, rojan.player.facing.z) + PI * 0.5):
+		return "%s is here" % CALL[who]
 	return ""
 
 
@@ -158,6 +176,38 @@ func _remove(n: Node3D) -> String:
 	var said := "%s removed" % word(n)
 	n.call(&"take_hit", Hit.make(100000.0, Hit.Kind.LIGHT, null, Vector3.UP))
 	return said
+
+
+const KILL := {"militia": "The militia near me", "wild": "The animals near me", "army": "Every militia fighter on the map"}
+
+
+func _kill(who: String) -> String:
+	if not KILL.has(who):
+		return ""
+	var n := 0
+	for x: Node3D in near():
+		var foe := x is RojanSoldier and (x as RojanSoldier).side == "militia"
+		if (who == "militia" and foe) or (who == "wild" and x is RojanAnimal):
+			x.call(&"take_hit", Hit.make(100000.0, Hit.Kind.LIGHT, null, Vector3.UP))
+			n += 1
+	if who == "army":
+		for m: RojanSoldier in rojan.forces.soldiers.duplicate():
+			if is_instance_valid(m) and m.side == "militia" and m.is_alive():
+				m.take_hit(Hit.make(100000.0, Hit.Kind.LIGHT, null, Vector3.UP))
+				n += 1
+	return "" if n == 0 else "%d down" % n
+
+
+## Every place on the map, as if it had been walked to.
+func _reveal() -> String:
+	if rojan.atlas == null:
+		return ""
+	var n := 0
+	for id: String in rojan.atlas.marks.all:
+		if not rojan.atlas.seen.has_found(id):
+			rojan.atlas.seen.find(id)
+			n += 1
+	return "The whole map is known"
 
 
 func _go(at: Vector2) -> String:

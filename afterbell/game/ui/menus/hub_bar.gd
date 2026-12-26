@@ -103,6 +103,8 @@ func _say() -> void:
 static func status(rj: Rojan) -> Array:
 	var h := float(Campaign.world.hour)
 	var out := ["%02d:%02d" % [int(h), int(fposmod(h, 1.0) * 60.0)], rj._weather.capitalize(), str(rj.land_now.get("name", "spring")).capitalize()]
+	if rj.market:
+		out.append(Purse.words(rj.market.purse.dinars))
 	if Net.active():
 		out.append("Online: %d" % maxi(1, Net.peers.size()))
 	else:

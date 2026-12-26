@@ -36,7 +36,7 @@ func clear_ground(p: Vector2) -> Vector2:
 	q.collision_mask = 1
 	for i in 90:
 		var at := p + Vector2.from_angle(i * 2.39996) * sqrt(float(i)) * 1.25
-		if rojan.terrain.river_distance(at) < 6.0 or RojanLake.off(at) < 1.0 or _taken(at):
+		if rojan.terrain.river_distance(at) < 6.0 or RojanLake.off(at) < 1.0 or rojan.terrain.normal(at.x, at.y).y < 0.8 or _taken(at):
 			continue
 		var g := rojan.terrain.ground(at)
 		q.transform = Transform3D(Basis.IDENTITY, g + Vector3.UP * 1.25)

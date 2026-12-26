@@ -196,6 +196,7 @@ func test_every_legend_can_be_played_to_its_end() -> void:
 func test_people_and_things_stand_free_on_the_ground() -> void:
 	await _open(_after(12))
 	await _wait()
+	var here := Vector2.INF
 	for t: Dictionary in SagaRules.chapters() + SagaRules.sides() + SagaRules.legends():
 		var all := SagaRules.cast(t.id, 99).values()
 		for b: Dictionary in t.beats:
@@ -204,8 +205,10 @@ func test_people_and_things_stand_free_on_the_ground() -> void:
 					all.append(m.at)
 		for at: Array in all:
 			var want := SagaRules.spot(at)
-			await rj.build_round(rj.terrain.ground(want))
-			await physics_frames(2)
+			if want.distance_to(here) > 60.0:      # solid land and houses are round us already
+				await rj.build_round(rj.terrain.ground(want))
+				await physics_frames(2)
+				here = want
 			rj.saga.stage.spots.clear()
 			var got := rj.saga.stage.clear_ground(want)
 			assert_true(rj.saga.stage.spots.has(want), "%s: free ground near %s" % [t.id, at])
@@ -245,12 +248,15 @@ func test_the_storys_page_shows_where_it_stands() -> void:
 	st.endings = ["banner"]
 	await _open(st)
 	await _wait()
-	rj.pause_menu.open_missions()
+	var menu := PauseMenu.new()
+	menu.rojan = rj
+	rj.add_child(menu)
+	menu.open_missions()
 	await frames(3)
-	var page: SagaPanel = rj.pause_menu._sub
+	var page: SagaPanel = menu._sub
 	var words := page.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
 	assert_true(words.has("Chapter 4: %s" % SagaRules.chapters()[3].title), "words.has('Chapter 4: s'  SagaRules.chapters()[3].title)")
 	assert_true(words.has(SagaThree.EVIDENCE.values()[0][0]), "words.has(SagaThree.EVIDENCE.values()[0][0])")
 	assert_eq(SagaPanel.state_of(st, SagaRules.chapters()[3].id), "open")
 	assert_eq(SagaPanel.state_of(st, SagaRules.chapters()[4].id), "later")
-	rj.pause_menu._sub.emit_signal(&"closed")
+	menu._sub.emit_signal(&"closed")

@@ -39,6 +39,7 @@ static func build(s: RojanSettlements) -> void:
 	s._lay_paths(ID, c, SQUARE - 3.0, first)
 	await LoadPacer.breathe()
 	var turn := -v.lanes[0]                    # the hall runs along the road in
+	s.set_meta("town_turn", turn)
 	_hall(s, c, turn)
 	_trade(s, c, turn)
 	var well := c + Vector2.from_angle(v.lanes[1] + 0.55) * (SQUARE - 7.0)
@@ -46,6 +47,14 @@ static func build(s: RojanSettlements) -> void:
 	s.set_meta("town_well", well)      # for whoever carries water (RojanDaily)
 	await LoadPacer.breathe()
 	s._people(ID, v, first, int(Settings.phone_value(6, 13)))
+
+
+## Before the `i`th stall, for whoever buys (RojanMarket).
+static func front(s: RojanSettlements, i: int) -> Vector2:
+	var c: Vector2 = RojanTerrain.PLACES[ID].at
+	var side := -1.0 if i % 2 == 0 else 1.0
+	var p := _at(s, c, float(s.get_meta("town_turn", 0.0)), (i / 2 * 3 + 0.5) * BAY - BAY * BAYS * 0.5, side * (HALL - 2.5 - 1.25), 0.0)
+	return Vector2(p.x, p.z)
 
 
 ## A point of the hall: along its length, across it, up.

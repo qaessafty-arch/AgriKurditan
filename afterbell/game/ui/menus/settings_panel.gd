@@ -13,6 +13,7 @@ const ROWS := [
 	["gameplay/difficulty", "Difficulty", "choice", ["easy", "normal", "hard"]],
 	["gameplay/aim_assist", "Aim assist strength", "slider"],
 	["gameplay/damage_numbers", "Damage numbers (Rojan)", "toggle"],
+	["owner/code", "Owner code", "code"],
 	["Camera"],
 	["controls/camera_sensitivity", "Camera sensitivity", "slider"],
 	["controls/scope_sensitivity", "Sensitivity through a scope", "slider"],
@@ -195,6 +196,9 @@ func _build_rows() -> void:
 		if str(row[2]) == "keys":
 			_list.add_child(KeyList.new())
 			continue
+		if str(row[2]) == "code":
+			_list.add_child(_code_row(str(row[1])))
+			continue
 		var hb := HBoxContainer.new()
 		hb.custom_minimum_size = Vector2(0, 64)
 		hb.add_theme_constant_override("separation", 16)
@@ -204,6 +208,36 @@ func _build_rows() -> void:
 		hb.add_child(name_label)
 		hb.add_child(_editor(key, row))
 		_list.add_child(hb)
+
+
+## The owner's code (OwnerCode): typed here once, it opens the Owner page in
+## Rojan's pause menu.
+func _code_row(title: String) -> Control:
+	var hb := HBoxContainer.new()
+	hb.custom_minimum_size = Vector2(0, 64)
+	hb.add_theme_constant_override("separation", 16)
+	var l := UITheme.label(title)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hb.add_child(l)
+	var said := UITheme.label("On: see Owner in Rojan's pause menu" if OwnerCode.on() else "", UITheme.FONT_SMALL, UITheme.GOLD)
+	hb.add_child(said)
+	var e := LineEdit.new()
+	e.name = "OwnerCode"
+	e.secret = true
+	e.max_length = 32
+	e.placeholder_text = "Code"
+	e.custom_minimum_size = Vector2(180, 56)
+	hb.add_child(e)
+	var go := UIButton.new("Enter")
+	go.custom_minimum_size = Vector2(120, 56)
+	hb.add_child(go)
+	var submit := func() -> void:
+		said.text = "On: see Owner in Rojan's pause menu" if OwnerCode.enter(e.text) else "Not the code"
+		e.text = ""
+	go.pressed.connect(submit)
+	e.text_submitted.connect(func(_t: String) -> void: submit.call())
+	return hb
 
 
 func _editor(key: String, row: Array) -> Control:

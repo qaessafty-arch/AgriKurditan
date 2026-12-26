@@ -127,6 +127,25 @@ func _park(c: Offroader, at: Vector3, yaw: float) -> void:
 	c.reset_physics_interpolation()
 
 
+## Sets one of them down at `at` (the owner's panel). False when it is being
+## ridden or there is no such ride.
+func fetch(id: String, at: Vector3, yaw: float) -> bool:
+	for c in cars:
+		if c.name.to_snake_case() == id or c.kind == id:
+			if rojan.player.vehicle == c:
+				return false
+			_park(c, at, yaw)
+			return true
+	var m: RideMount = eagle if id == "eagle" else null
+	for h in kept:
+		if h.kind == id:
+			m = h
+	if m == null or rojan.player.saddle.mount == m:
+		return false
+	_stand(m, at, yaw)
+	return true
+
+
 func _exit_tree() -> void:
 	RideMount.terrain = null
 	RideMount.surface_of = Callable()

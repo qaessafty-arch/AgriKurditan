@@ -13,7 +13,7 @@ const DOES := ["reach", "talk", "look", "gather", "radio", "puzzle", "sneak", "g
 const POINTS := ["truth", "family", "loyalty", "trust", "revenge"]
 ## Gundê Bêdeng is of the story alone: it stands only while the story is
 ## played. Level, dry ground west of the North Hamlet, found by a probe.
-const BEDENG := Vector2(-905.0, -1165.0)
+const BEDENG := Vector2(-1120.0, -1180.0)
 ## who -> [outfit, look, head]. The rest are given one by their name.
 const LOOKS := {
 	"aras": ["villager", "2", "young"], "sherko": ["peshmerga", "1", ""], "dayika": ["villager", "1", ""], "avin": ["villager", "3", ""],

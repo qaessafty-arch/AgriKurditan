@@ -930,7 +930,23 @@ func show_track_button() -> TouchButton:
 	return btn_track
 
 
+## The button that sits the player down where they are (Rojan, touch only).
+var btn_sit: TouchButton
+
+
+func show_sit_button() -> void:
+	btn_sit = _button("sit", InputActions.SIT, "tap", "SIT")
+	btn_sit.icon_name = "sit"
+	_root.add_child(btn_sit)
+	_layout()
+
+
 func _place_call() -> void:
+	if btn_sit:
+		var by := Rect2(minimap.position, minimap.size)
+		# beside the ride's call, over the track button
+		btn_sit.place(Vector2(by.get_center().x - R_UTILITY * 2.0 - 14.0, by.end.y + 16.0 + R_UTILITY) if Screen.is_portrait() else Vector2(by.position.x - 30.0 - R_UTILITY * 3.0, by.position.y + R_UTILITY), R_UTILITY)
+		btn_sit.visible = Settings.touch_controls_visible() and not editing and not dialogue.visible and not in_combat and ride_words.is_empty() and not ride_hud.visible
 	if btn_track:
 		var by := Rect2(minimap.position, minimap.size)
 		# beside the view's button, towards the middle: the row below is the gun's

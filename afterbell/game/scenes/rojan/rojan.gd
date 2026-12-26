@@ -101,6 +101,8 @@ var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
 var commander: RojanCommander    ## alone only: what people think of the player
 var tracks: RojanTracks      ## alone only: signs on the ground, and the wind
+var market: RojanMarket     ## alone, not in the story: money, buying and selling
+var indoors: RojanIndoors    ## sitting and lying down, in any house and on the ground
 var saga: RojanSaga          ## the owner's story is played (SagaSave.on); most of the rest is not there then
 var film: RojanFilm          ## alone only: a chapter's opening and closing
 var land: Homestead          ## the Peshmerga's own ground; in co-op the host's
@@ -175,6 +177,7 @@ func _ready() -> void:
 	add_child(settlements)
 	settlements.progressed.connect(func(part: float) -> void: _within("forces", 0.2 + 0.8 * part))
 	await settlements.build(terrain, forces)
+	forces.open_doors(settlements.buildings)
 	await _step("settlements")
 
 	river = RojanRiver.new()
@@ -339,6 +342,10 @@ func _ready() -> void:
 		race = RojanRace.new().setup(self)
 		add_child(race)
 		if not Net.active():
+			market = RojanMarket.new().setup(self)
+			add_child(market)
+			if RojanSave.on:     # a visit that is not saved (pictures, tests) carries every gun
+				player.firearm.carried = market.purse.guns
 			commander = RojanCommander.new().setup(self)
 			add_child(commander)
 			tracks = RojanTracks.new().setup(self)
@@ -348,6 +355,9 @@ func _ready() -> void:
 			film = RojanFilm.new().setup(self)
 			add_child(film)
 	Events.settings_changed.connect(func() -> void: _applied_h = -1.0)     # the air may have been changed
+	indoors = RojanIndoors.new().setup(self)
+	add_child(indoors)
+	hud.show_sit_button()
 	atlas = RojanAtlas.new().setup(self)
 	add_child(atlas)
 	minimap.get_parent().add_child(WayMarker.new().setup(self))

@@ -36,6 +36,7 @@ var focus: Node3D
 var soldiers: Array[RojanSoldier] = []
 var _check := 0.0
 var _cleared := {}
+var _bags: Array[Node3D] = []
 var _posts: Array[Dictionary] = []   ## how each of `soldiers` was made, to make it again
 
 
@@ -154,6 +155,19 @@ func _sandbags(at: Vector3, look: Vector3, seed_value: int) -> void:
 	w.position = front
 	w.rotation.y = atan2(look.x, look.z)
 	add_child(w)
+	_bags.append(w)
+
+
+## Takes away cover that stands in a doorway (the houses are built later).
+func open_doors(houses: Array[Node3D]) -> void:
+	for h in houses:
+		if not h.has_meta("door"):
+			continue
+		var door := h.to_global(h.get_meta("door"))
+		for w: Node3D in _bags.duplicate():
+			if w.global_position.distance_to(door) < 2.6:
+				_bags.erase(w)
+				w.queue_free()
 
 
 func alive(side: String, place := "") -> int:
