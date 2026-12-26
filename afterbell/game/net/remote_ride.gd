@@ -5,7 +5,7 @@ extends RefCounted
 ## off-roader standing where their device says. Their device moves it, as it
 ## moves them; nothing here can be mounted, driven or struck.
 
-const KINDS := ["horse", "horse_grey", "horse_black", "horse_chestnut", "eagle", "offroader", "pickup"]
+const KINDS := ["horse", "horse_grey", "horse_black", "horse_chestnut", "eagle", "offroader", "pickup", "truck"]
 const PHASES := ["ground", "leap", "takeoff", "air", "landing", "drive"]
 
 var kind := ""

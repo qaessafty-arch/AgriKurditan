@@ -29,6 +29,15 @@ const KINDS := {
 		"max_speed": 36.0, "reverse": 0.3, "travel": 0.30, "stiffness": 32.0, "damping": 2.6,
 		"rest": 0.34, "wheel_radius": 0.405, "track": 1.56, "base": 2.75, "friction": 2.5,
 		"body": Vector3(1.84, 0.7, 4.6), "color": "aaa798", "ride": 0.62, "hang": 0.055, "roof_back": 0.3},
+	"truck": {"name": "Truck", "mass": 4100.0, "engine": 0.0, "brake": 105.0, "steer": 0.52,
+		"max_speed": 24.0, "reverse": 0.3, "travel": 0.32, "stiffness": 30.0, "damping": 2.8,
+		"rest": 0.36, "wheel_radius": 0.486, "track": 1.70, "base": 3.50, "friction": 2.5,
+		"body": Vector3(2.1, 0.7, 5.8), "color": "56604a", "ride": 0.80, "hang": -0.04, "lift": 0.42, "middle": 0.20,
+		"gears": {"ratios": [5.2, 2.9, 1.7, 1.0], "reverse": 5.0, "final": 5.6, "torque": 640.0, "wheel_radius": 0.486},
+		"solid": [[Vector3(2.0, 0.40, 5.7), Vector3(0, 0.18, 0.36)], [Vector3(1.9, 0.45, 1.7), Vector3(0, 0.55, -1.55)],
+			[Vector3(1.74, 1.15, 1.2), Vector3(0, 0.93, -0.05)], [Vector3(0.10, 0.80, 2.5), Vector3(1.05, 0.72, 1.94)],
+			[Vector3(0.10, 0.80, 2.5), Vector3(-1.05, 0.72, 1.94)], [Vector3(2.1, 0.80, 0.10), Vector3(0, 0.72, 0.68)],
+			[Vector3(2.1, 0.80, 0.10), Vector3(0, 0.72, 3.20)]]},
 }
 const STEER_RATE := 2.5       # radians a second the wheels turn
 const DOOR_RANGE := 1.4
@@ -86,15 +95,20 @@ func _build() -> void:
 	center_of_mass = Vector3(0, -0.15, 0)
 	var size: Vector3 = k.body
 	# Solid where the body is: the lower body, and the cabin under the roof.
-	_collider(Vector3(size.x, BELT - FLOOR, size.z), Vector3(0, (BELT + FLOOR) * 0.5, 0))
-	var back := float(k.get("roof_back", ROOF_BACK))
-	_collider(Vector3(size.x - 0.2, ROOF - BELT, back - ROOF_FRONT + 0.4), Vector3(0, (ROOF + BELT) * 0.5, (ROOF_FRONT + back) * 0.5))
+	# `solid` gives the boxes of one that is built otherwise: [size, middle].
+	for b: Array in k.get("solid", []):
+		_collider(b[0], b[1])
+	if not k.has("solid"):
+		_collider(Vector3(size.x, BELT - FLOOR, size.z), Vector3(0, (BELT + FLOOR) * 0.5, 0))
+		var back := float(k.get("roof_back", ROOF_BACK))
+		_collider(Vector3(size.x - 0.2, ROOF - BELT, back - ROOF_FRONT + 0.4), Vector3(0, (ROOF + BELT) * 0.5, (ROOF_FRONT + back) * 0.5))
 	_build_look(k)
 	var half_track := float(k.track) * 0.5
 	var half_base := float(k.base) * 0.5
 	var hang := float(k.get("hang", 0.3))
-	for spot: Array in [[Vector3(half_track, hang, -half_base), true], [Vector3(-half_track, hang, -half_base), true],
-			[Vector3(half_track, hang, half_base), false], [Vector3(-half_track, hang, half_base), false]]:
+	var mid := float(k.get("middle", 0.0))   # the axles' middle, behind the origin
+	for spot: Array in [[Vector3(half_track, hang, mid - half_base), true], [Vector3(-half_track, hang, mid - half_base), true],
+			[Vector3(half_track, hang, mid + half_base), false], [Vector3(-half_track, hang, mid + half_base), false]]:
 		var w := VehicleWheel3D.new()
 		w.position = spot[0]
 		w.use_as_steering = spot[1]          # the front pair steers (-Z is forward)
