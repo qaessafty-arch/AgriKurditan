@@ -1,0 +1,5 @@
+Pictures of the places on the Rojan map, shown on the map's cards.
+
+Taken in this game: screenshots of the game's own map, rendered with
+tools/look_tour.sh (views per place in game/tests/tools) and cropped.
+Licence: the project's own. What is seen in them is listed in docs/ASSETS.md.

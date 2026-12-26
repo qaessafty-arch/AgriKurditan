@@ -5,6 +5,20 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## A real map, a lake, a market town, a new look (0.15.0zm, 2026-12-26)
+
+| Check | Result |
+|---|---|
+| Automated tests | 1,125 run on the final game code, 1 failed: the 24 pictures of places had no `SOURCE.txt`. Added, and that test ran again and passes. No game code changed after the full run |
+| Co-op smokes, two processes | Rojan (both sessions): 0 failures on the final code. Story: 0 failures, run one commit earlier; that commit changed the market hall, not `net/` |
+| Scripted playthrough | Passes on the final code |
+| Phone setting, container (draws / thousand triangles) | Forest 113/413, edge 123/325, floor 113/386, meadow 115/234, valley 217/317, village 212/340, town 213/386, lake 172/302. **The market hall is over the plan: 214/558 against 500** (it was 683). Video memory up to 547 MB (was 499) |
+| Windows high, container | Market hall 631 draws, 2.67 million triangles |
+| Visual check | Container pictures only |
+| Lake, boats and fishing with a real friend on two devices | NOT RUN |
+| New Kurdish and Arabic texts read by a fluent speaker | NOT RUN |
+| Android device, Windows PC, frame rate | NOT RUN |
+
 ## Together, map, fire, places (0.15.0zl, 2026-12-26)
 
 | Check | Result |

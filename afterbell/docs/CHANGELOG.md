@@ -14,6 +14,7 @@ are not merged yet.
 - **The Long Lake**: swim, row a boat, fish from the jetties (four kinds; mornings and evenings are best),
   and an old tower on an island only a boat or a swimmer reaches.
 - **Market town**: 36 houses round a covered market, a lake landing beside it.
+  Stone flags in the hall; fewer small things there on a phone.
 - **New look**: obsidian and navy with one electric blue; gold only for what is rare. Rojan's pages have tabs.
   The HUD: health in quarters, a stroke for every round, the land's own picture on the corner map with where you are.
 - **Clear air at midday** in Settings (off): blue distance and far ridges instead of the thick valley air.
