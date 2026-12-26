@@ -48,6 +48,11 @@ var mouse_aim := false
 ## with a crosshair uses more, so the player's back does not cover it.
 const SHOULDER := 0.35
 var shoulder := SHOULDER
+## A mode may stand closer and a little higher while the player walks about
+## on foot (Rojan): share of the usual distance, metres added to the height.
+## It eases back to the usual framing for a fight, a ride or lying down.
+var walk_near := 1.0
+var walk_lift := 0.0
 const MOUSE_AIM := 0.45               # share of the drag speed
 var _recoil := 0.0                    # degrees still to fall back
 ## Combat framing: with enemies close the camera eases back and widens so
@@ -251,9 +256,10 @@ func _process(delta: float) -> void:
 	var cs := smoothstep(0.0, 1.0, combat)
 	_scope_blend = move_toward(_scope_blend, scope, delta * maxf(scope, 2.0) * 4.0)
 	var scoped := clampf((_scope_blend - 1.0) / 0.5, 0.0, 1.0)
-	_distance = lerpf(_distance, lerpf(float(_frame["distance"]) * size * lerpf(1.0, COMBAT_DISTANCE, cs), SCOPE_DISTANCE, scoped), maxf(k, scoped))
+	var walk := (1.0 - cs) if afoot() and size == 1.0 else 0.0
+	_distance = lerpf(_distance, lerpf(float(_frame["distance"]) * lerpf(1.0, walk_near, walk) * size * lerpf(1.0, COMBAT_DISTANCE, cs), SCOPE_DISTANCE, scoped), maxf(k, scoped))
 	var lowered := 0.42 if target is Player and (target as Player).prone else 1.0
-	_height = lerpf(_height, float(_frame["height"]) * lowered * (1.0 + (size - 1.0) * (0.1 if target is Player and ((target as Player).saddle.on or in_car) else 1.6)), k)
+	_height = lerpf(_height, float(_frame["height"]) * lowered * (1.0 + (size - 1.0) * (0.1 if target is Player and ((target as Player).saddle.on or in_car) else 1.6)) + walk_lift * walk, k)
 	_fov = lerpf(_fov, float(_frame["fov"]) + COMBAT_FOV * cs, k)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 30.0)
 	_trauma = maxf(0.0, _trauma - delta * 2.2)
@@ -269,6 +275,12 @@ func _process(delta: float) -> void:
 	_update_transform()
 	if target is Player:
 		(target as Player).camera_yaw = yaw
+
+
+## On their own feet, upright: the closer framing may be used.
+func afoot() -> bool:
+	var p := target as Player
+	return p != null and not p.prone and p.vehicle == null and not p.saddle.on and not p.mount_rider.riding()
 
 
 ## A living enemy within COMBAT_RANGE of the target, or a lock-on.

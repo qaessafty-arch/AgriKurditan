@@ -10,3 +10,4 @@ The garments are the body's own surface moved outwards and draped by a cloth sol
 pockets, boots and gear are modelled in code. Creases, seams, thread and
 pockets are drawn by tools/assets/people_folds.py. Generic: no unit's uniform, badge or flag.
 T_Men.png holds the heads' skins (../men/T_Men_Heads.png) with the hands' below them.
+2026-12-26: folds in T_People_Shade.png deepened once by tools/assets/deepen_folds.py (contrast 0.090 to 0.123).

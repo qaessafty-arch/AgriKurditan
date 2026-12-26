@@ -27,7 +27,7 @@ const KINDS := {
 	"deadwood": ["plants", ["dead_tree_trunk", "tree_stump_01"], 0, Vector2(0.9, 1.4), 170.0, 200.0],
 	"boulder": ["painted", ["boulder_1", "boulder_2", "boulder_3"], 2, Vector2(0.7, 2.1), 380.0, 400.0],
 	"stone": ["painted", ["stone_1", "stone_2", "stone_3"], 4, Vector2(2.5, 6.0), 150.0, 200.0],
-	# fallen branches, on the floor of the slice's woods (RojanForest.in_slice);
+	# fallen branches, on the floor of every wood;
 	# last, so that everything above keeps the places it had
 	"branch": ["plants", ["dry_branches_medium_01"], 16, Vector2(0.8, 1.5), 45.0, 60.0],
 	# and fallen trunks, in the glades those left
@@ -310,7 +310,7 @@ func _compute(c: Vector2i, tier: Tier) -> Dictionary:
 			"deadwood":
 				count = 1 if rng.randf() < 0.35 else 0
 			"branch", "log":
-				if not RojanForest.in_slice(Vector2(centre.x, centre.z)):
+				if not RojanForest.touches(Vector2(x0, z0), CELL):
 					count = 0
 		var per_mesh := {}   # mesh index -> Array[Transform3D]
 		var placed := 0
@@ -329,9 +329,9 @@ func _compute(c: Vector2i, tier: Tier) -> Dictionary:
 			var h := terrain.height(px, pz)
 			if kind in ["tussock", "straw"] and RojanForest.weight(p2) > 0.55:
 				continue   # little grass under a closed canopy
-			if kind == "branch" and (not RojanForest.in_slice(p2) or rng.randf() > RojanForest.weight(p2)):
+			if kind == "branch" and rng.randf() > RojanForest.weight(p2):
 				continue
-			if kind == "log" and (not RojanForest.in_slice(p2) or RojanForest.weight(p2) < 0.5 or RojanForest.glade_keep(p2) > GLADE):
+			if kind == "log" and (RojanForest.weight(p2) < 0.5 or RojanForest.glade_keep(p2) > GLADE):
 				continue
 			if not _fits(kind, slope, h, terrain.river_distance(p2), rng):
 				continue

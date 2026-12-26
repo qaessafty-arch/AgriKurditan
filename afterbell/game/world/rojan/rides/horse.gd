@@ -115,12 +115,14 @@ func _build() -> void:
 	model.name = "Model"
 	add_child(model)
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
-	var hide := RideMount.solid_material(DIR, "Horse")
-	hide.metallic_specular = 0.16   # short hair, not varnish
+	var hide := ShaderMaterial.new()
+	hide.shader = preload("res://world/rojan/rides/coat.gdshader")
+	hide.set_shader_parameter("hide", load("%s/T_Horse%s.webp" % [DIR, "_" + coat if coat != "" else ""]))
+	hide.set_shader_parameter("orm", load(DIR + "/T_Horse_ORM.webp"))
+	hide.set_shader_parameter("shape", load(DIR + "/T_Horse_Normal.webp"))
+	hide.set_shader_parameter("strands", load(DIR + "/T_Horse_Strands.png"))
 	if coat == "":
-		hide.albedo_color = Color(0.60, 0.64, 0.66)   # a darker, browner bay
-	else:
-		hide.albedo_texture = load("%s/T_Horse_%s.webp" % [DIR, coat])
+		hide.set_shader_parameter("tint", Vector3(0.50, 0.62, 0.72))   # a darker, browner bay (linear)
 	var hair := StandardMaterial3D.new()
 	hair.albedo_texture = load(DIR + ("/T_Horse_Hair_%s.webp" % coat if coat in ["Grey", "Chestnut"] else "/T_Horse_Hair.webp"))
 	hair.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR

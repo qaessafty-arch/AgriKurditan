@@ -17,6 +17,7 @@ const CLOTHS := ["8d3b32", "c9bda2", "4f5f73", "a98a4b", "6d7355", "d5cdbb"]
 
 static var _tree_meshes := {}
 static var _cloth: StandardMaterial3D
+static var _linen: StandardMaterial3D
 
 var s: RojanSettlements
 var rng: RandomNumberGenerator
@@ -342,7 +343,7 @@ func _washing(name: String) -> void:
 	cloth.generate_normals()
 	var mesh := wood.mesh()
 	cloth.commit(mesh)
-	mesh.surface_set_material(mesh.get_surface_count() - 1, cloth_material())
+	mesh.surface_set_material(mesh.get_surface_count() - 1, washing_material())
 	var mi := MeshInstance3D.new()
 	mi.name = "Washing_%s" % name
 	mi.mesh = mesh
@@ -351,20 +352,31 @@ func _washing(name: String) -> void:
 	s.add_child(mi)
 
 
-## One hanging cloth between a and b, `drop` long, with a few soft folds.
+## One hanging cloth between a and b, `drop` long: gathered at its two pegs,
+## sagging between them, its folds deeper towards the hem.
 static func _cloth_on(st: SurfaceTool, a: Vector3, b: Vector3, drop: float, col: Color) -> void:
-	const N := 6
+	const N := 16
+	const M := 6
 	var side := (b - a).cross(Vector3.UP).normalized()
+	var wide := a.distance_to(b)
+	var own := fposmod(a.x * 3.1 + a.z * 1.7, TAU)
+	var at_ := func(i: int, j: int) -> Vector3:
+		var u := float(i) / N
+		var v := float(j) / M
+		var peg := 1.0 - pow(absf(u * 2.0 - 1.0), 3.0)        # 0 at the pegs
+		var down := drop * v + 0.035 * peg * (1.0 - v) + 0.018 * sin(u * 9.0 + own) * v
+		var out := sin(u * 15.0 + own + v * 0.9) * 0.034 * (0.25 + 0.75 * v) + sin(u * 6.1 - own) * 0.05 * v
+		return a.lerp(b, u) + Vector3.DOWN * down + side * out
 	for i in N:
-		var q: Array[Vector3] = []
-		for k: Array in [[i, 0.0], [i + 1, 0.0], [i + 1, 1.0], [i, 1.0]]:
-			var u: float = float(k[0]) / N
-			var v: float = k[1]
-			q.append(a.lerp(b, u) + Vector3.DOWN * drop * v + side * sin(u * 11.0) * 0.045 * (0.3 + v))
-		var shade := col * (0.88 + 0.12 * sin(i * 2.1))
-		for k: int in [0, 1, 2, 0, 2, 3]:
-			st.set_color(shade)
-			st.add_vertex(q[k])
+		for j in M:
+			for k: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var u := float(i + k.x) / N
+				var v := float(j + k.y) / M
+				# paler where the sun has it, a hem along the edges, damp at the foot
+				var hem := 0.86 if (j + k.y == 0 or j + k.y == M or i + k.x == 0 or i + k.x == N) else 1.0
+				st.set_color(col * hem * lerpf(1.04, 0.9, v) * (0.95 + 0.07 * sin(u * 15.0 + own + 1.2)))
+				st.set_uv(Vector2(u * wide, v * drop) / 0.16)
+				st.add_vertex(at_.call(i + k.x, j + k.y))
 
 
 static func cloth_material() -> StandardMaterial3D:
@@ -375,6 +387,17 @@ static func cloth_material() -> StandardMaterial3D:
 		_cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_cloth.roughness = 1.0
 	return _cloth
+
+
+## Washing hangs where people walk past it: the same cloth with its threads.
+static func washing_material() -> StandardMaterial3D:
+	if _linen == null:
+		_linen = cloth_material().duplicate()
+		_linen.albedo_texture = load("res://assets/characters/people/T_Weave.png")
+		_linen.albedo_color = Color(1.12, 1.12, 1.12)
+		_linen.backlight_enabled = true
+		_linen.backlight = Color(0.16, 0.15, 0.13)
+	return _linen
 
 
 ## Walks for the people: out from the square down a lane and back round to

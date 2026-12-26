@@ -80,6 +80,9 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F70 | The turf keeps some of summer's gold in every season (ground 0.42, tufts 0.3; colour only). Look pictures are taken on the first day of spring | The game begins there, and the reference's olive had only been matched in summer |
 | F71 | The player may take a piece of land above Pasture Hamlet and build on it: houses, stable, fold, well, fields, arbour, walls; farm and keep sheep and goats. Alone only; saved with the game | Owner, 2026-12-26: "can build houses, race animals, farms", detailed 3D, not simple shapes. The houses are the villages' own (`RojanHouse`), so no new building claim is made |
 | F72 | A horse race round Pasture Hamlet against three riders on the player's own kind of horse; prizes are building goods. No betting. Alone only | Same request. Riders get no help the player does not have |
+| F73 | Flames are drawn by our own shader and their sound is synthesised; tall stones are bare weathered rock without carving or name, so nothing is claimed about real monuments | Owner: "build all the remaining parts". No licensed asset was needed |
+| F74 | In co-op the land and the race are the host's (F71 and F72 said alone only). Friends work through the host's rules; goods and prizes go into one store; only the host takes buildings down or rests the night. The shared land has its own file, first copied from the host's own, which is never written to | Same request. Keeps the co-op rule that a session never touches a lone player's save |
+| F75 | A friend cutting wood is believed for the place, the pace and once a day a spot, not for which tree: trees stand differently at other graphics settings | The most a cheat gains is wood at the speed of honest work, in a store friends share |
 
 ## Questions for the owner
 

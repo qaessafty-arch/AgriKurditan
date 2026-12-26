@@ -5,6 +5,20 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Together, map, fire, places (0.15.0zl, 2026-12-26)
+
+| Check | Result |
+|---|---|
+| Automated tests | 1,104 run, 1 failed: one new translation row had `%s` for the filled-in name where the table wants `{0}`. Corrected; the languages chapter then ran again, 10 of 10. After that one shader changed (fallen leaves lie flat, see below) and the grass chapter ran again, 12 of 12. The full suite was NOT run again |
+| Co-op smokes, two processes | Rojan (both sessions, now with marks, land and race) and story: 0 failures; run before the leaf fix, which touches no co-op code. The first run found that the land and the race were only made when playing alone; fixed |
+| Scripted playthrough | 9 of 9 parts; before the leaf fix |
+| Phone setting, container, before the leaf fix, which adds no triangles (draws / thousand triangles, 0.15.0zk to now) | Forest 113/413, edge 123/325, floor 113/386, meadow 115/234 to the same; valley 217/314 to 218/315; village 212/338 to 212/341. Video memory up to 499 MB (was 487) |
+| Found by looking | Black stars on the ground in the woods: the leaf litter, drawn from above, stood upright on the grass cards. It lies flat now, in dry-leaf brown |
+| Land or race with a real friend on two devices | NOT RUN |
+| Visual check | Container pictures only |
+| New Kurdish and Arabic texts read by a fluent speaker | NOT RUN |
+| Android device, Windows PC, frame rate | NOT RUN |
+
 ## Own land, horse race, detail, less stutter (0.15.0zk, 2026-12-26)
 
 | Check | Result |

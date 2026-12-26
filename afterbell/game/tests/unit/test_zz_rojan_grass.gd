@@ -189,3 +189,12 @@ func test_the_old_village_street_is_green_to_the_walls() -> void:
 			if k.size() > 2 and q.distance_to(k[0]) < float(k[1]):
 				ring += 1
 	assert_true(ring > 40, "grass grows in what was a bare ring round each house (%d)" % ring)
+
+
+## The leaf litter is drawn from above; it once stood upright on the grass
+## cards and read as a black star on the ground.
+func test_fallen_leaves_lie_on_the_ground() -> void:
+	var code := RojanGrass.TUFTS
+	var lie := code.find("VERTEX = vec3(UV.x * 0.62 - 0.31, 0.03,")
+	assert_true(lie > code.find("VERTEX.x += sway"), "laid flat after everything that lifts or bends a card")
+	assert_true(code.rfind("tile > 9.5 && tile < 10.5", lie) > 0, "only the litter")

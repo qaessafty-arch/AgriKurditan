@@ -20,6 +20,8 @@ const CLOSE_AT := Vector3(0.0, 1.665, 0.0)
 const MOVES := [["Stand", &"Idle", false], ["Walk", &"Walk", false], ["Run", &"Jog_Fwd", false], ["Aim", &"Idle", true]]
 
 var fighter: CharacterModel
+var _flames: ColorRect
+var fire: RojanFire                        ## burning beside them, its foot below the picture
 var look := 0
 var person := PersonLook.new()
 var gun := "rifle"
@@ -48,6 +50,12 @@ func _ready() -> void:
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
+	_flames = ColorRect.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://world/rojan/fire_flat.gdshader")
+	_flames.material = mat
+	_flames.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_flames)
 	var frame := SubViewportContainer.new()
 	frame.stretch = true
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -60,6 +68,8 @@ func _ready() -> void:
 	_view.handle_input_locally = false
 	frame.add_child(_view)
 	_light()
+	fire = RojanFire.light_at(_view_root(), Vector3.ZERO, 1.0, false)
+	fire.hour = 0.55
 	_cam = Camera3D.new()
 	_cam.fov = FOV
 	_view.add_child(_cam)
@@ -93,8 +103,19 @@ func _light() -> void:
 	_view.add_child(we)
 
 
+func _view_root() -> Node3D:
+	var n := Node3D.new()
+	_view.add_child(n)
+	return n
+
+
 ## Beside the menu's panel, or above it on an upright phone.
 func _aim() -> void:
+	# in the open between the menu and the fighter, a step behind them; the
+	# fitting room does without
+	fire.visible = not fitting
+	_flames.visible = not fitting
+	fire.position = Vector3((0.66 if Lang.ALL[Lang.now][2] else -0.66) if not Screen.is_portrait() else -0.5, 0.36, -0.6)
 	if fitting:
 		var size_ := Vector2(maxf(1.0, size.x), maxf(1.0, size.y))
 		var wide := FOV * (1.9 if Screen.is_portrait() else 1.0)
@@ -115,6 +136,12 @@ func _aim() -> void:
 		_cam.fov = FOV
 		_cam.h_offset = 0.5 if Lang.ALL[Lang.now][2] else -0.5   # the menu is on the side the language starts
 		_cam.v_offset = 0.0
+	# the flames stand on the logs, whatever the screen's shape
+	var tall := maxf(1.0, size.y) / (2.0 * tan(deg_to_rad(_cam.fov * 0.5)) * (_cam.global_position - fire.position).length())
+	var foot := size * 0.5 + Vector2(fire.position.x - _cam.h_offset, 0) * tall
+	foot.y -= (_cam.global_basis.inverse() * (fire.position - _cam.global_position)).y * tall - _cam.v_offset * tall
+	_flames.size = Vector2(1.05, 1.15) * tall
+	_flames.position = foot - Vector2(_flames.size.x * 0.5, _flames.size.y * 0.97)
 
 
 ## The language changed, and with it perhaps the menu's side.

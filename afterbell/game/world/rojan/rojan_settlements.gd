@@ -83,6 +83,8 @@ var props: Array[Node3D] = []
 var fort: Node3D
 var citadel: Node3D                  ## the hill citadel's walls (S4)
 var towers: Array[Vector3] = []      ## the fort's tower tops (snipers stand there)
+var camps: Array = []                ## the shepherds': [hut, fire]
+var landmarks: RojanLandmarks
 var clear: Array = []                ## [Vector2 centre, radius] kept free of scatter
 var _meshes := {}
 var _parts := 0
@@ -142,6 +144,7 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 		var b: Vector2 = gates[(i + 1) % gates.size()].at
 		for k in ceili(a.distance_to(b) / 6.0):
 			clear.append([a.lerp(b, k * 6.0 / a.distance_to(b)), 6.5])
+	landmarks = RojanLandmarks.build(self, camps)
 	_part_done()
 	await LoadPacer.breathe()
 	add_child(RojanEdges.build(terrain, buildings))
@@ -173,6 +176,8 @@ func prop(asset: String, p: Vector2, yaw := 0.0, solid := false, lift := 0.0, ki
 	mi.name = asset
 	mi.mesh = mesh
 	var a := mesh.get_aabb()
+	if asset == "stone_fire_pit":
+		lift -= 0.25     # the scan is a bowl: its ring of stones lies on the ground
 	mi.position = Vector3(p.x, terrain.height(p.x, p.y) - a.position.y + lift - 0.02, p.y)
 	mi.rotation.y = yaw
 	mi.visibility_range_end = float(Settings.phone_value(80.0, 220.0)) if a.size.length() < 2.5 else 600.0
@@ -182,6 +187,8 @@ func prop(asset: String, p: Vector2, yaw := 0.0, solid := false, lift := 0.0, ki
 		_box_body(mi, a)
 	add_child(mi)
 	props.append(mi)
+	if asset == "stone_fire_pit":
+		RojanFire.light_at(self, Vector3(p.x, terrain.height(p.x, p.y) + 0.02, p.y), 1.55)
 	return mi
 
 
@@ -741,6 +748,7 @@ func _wild() -> void:
 		prop("plastic_jerrycan", fire + Vector2(1.4, 0.6), _rng.randf() * TAU)
 		prop("tree_stump_02", fire + Vector2(-1.8, 0.8), _rng.randf() * TAU)
 		clear.append([fire, 2.5])
+		camps.append([p, fire])
 		made += 1
 
 

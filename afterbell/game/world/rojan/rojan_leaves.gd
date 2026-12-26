@@ -14,7 +14,7 @@ const LEAF_SHADER := """
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque, specular_disabled;
 // R shade, G the leaf's own number, B twig, A cut-out (tools/assets/build_growth.py)
-uniform sampler2D leaf_tex : filter_linear_mipmap;
+uniform sampler2D leaf_tex : filter_linear_mipmap_anisotropic;
 uniform float leaf_amount = 1.0;   // 0 bare .. 1 full
 uniform float turn = 0.0;          // 0 green .. 1 autumn
 // colours in linear light, not sRGB: a green picked by eye reads as mint
@@ -44,21 +44,22 @@ void vertex() {
 }
 void fragment() {
 	// read a step sharper: the small mips melt the leaves into one flat patch
-	vec4 tex = texture(leaf_tex, UV, -1.0);
+	vec4 tex = texture(leaf_tex, UV, -0.5);
 	// far crowns have no numbered leaves: cells of the card stand in
 	float n = tex.g > 0.08 ? fract(tex.g * 1.7 + v_seed) : hash(floor(UV * 23.0) + v_seed);
 	float dist = length(VERTEX);
 	// leaf by leaf, a crown between the camera and the player opens up
-	if (!IN_SHADOW_PASS && dist < mix(2.2, 4.2, fract(n * 7.3))) { discard; }
+	// (a sprig at a time: single leaves going looked like flies)
+	if (!IN_SHADOW_PASS && dist < mix(1.8, 3.6, hash(floor(UV * 4.0) + v_seed))) { discard; }
 	float twig = step(0.5, tex.b) * step(dist, mix(9.0, 60.0, leaf_amount));   // bare, far twigs are specks in the sky
 	// a leaf stays while its own number is under the season's amount
 	// far off a card's leaves thin out in the small mips: cut out less there,
 	// so a crown stays a crown and does not break into specks
-	float cut = mix(0.5, 0.12, smoothstep(14.0, 200.0, dist));
+	float cut = mix(mix(0.46, 0.35, smoothstep(3.0, 16.0, dist)), 0.12, smoothstep(16.0, 200.0, dist));
 	if (tex.a < cut || (n > leaf_amount && twig < 0.5)) { discard; }
 	// a card seen on edge is a streak, not leaves: leave it out
 	vec3 flat_n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
-	if (flat_cards > 0.5 && dist < 90.0 && abs(dot(flat_n, VIEW)) < 0.27) { discard; }
+	if (flat_cards > 0.5 && dist < 90.0 && abs(dot(flat_n, VIEW)) < mix(0.46, 0.27, smoothstep(5.0, 28.0, dist))) { discard; }
 	if (flat_cards > 0.5 && !FRONT_FACING) { NORMAL = -NORMAL; }   // the mass's own light, both sides
 	// light comes through a crown and round it: no side of it is black
 	if (flat_cards > 0.5) { NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.4)); }

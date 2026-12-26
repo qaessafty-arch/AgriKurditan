@@ -22,7 +22,11 @@ extends NetWorld
 ## - The horse, the giant eagle and the off-roader at the base are each
 ##   player's own too; the others see one while it is ridden (RemoteRide).
 ## - A friend's vehicle takes passengers; the host gives the seats (RojanSeats).
-## - Animals are each player's own, as gathering is in story co-op: they
+## - Each player's mark on the map is shown to their own side (RojanMarks).
+## - The land above Pasture Hamlet is the host's, and friends work on it
+##   (HomesteadNet); the horse race is ridden together (RaceParty). Both the
+##   Peshmerga's, like the missions.
+## - Wild animals are each player's own, as gathering is in story co-op: they
 ##   are not sent over the network.
 
 const SOLDIER_HZ := 10.0
@@ -37,6 +41,9 @@ var grenades_taken := 0        # friends' grenades the host let through (tests)
 var _low_t := 0.0
 var _low_said := 0
 var seats: RojanSeats
+var marks: RojanMarks
+var homestead: HomesteadNet
+var race: RaceParty
 
 
 func setup(p_rojan: Node) -> NetWorld:
@@ -51,6 +58,14 @@ func _ready() -> void:
 	super._ready()
 	seats = RojanSeats.new().setup(self)
 	add_child(seats)
+	marks = RojanMarks.new().setup(self)
+	add_child(marks)
+	if rojan.get(&"land"):
+		homestead = HomesteadNet.new().setup(self)
+		add_child(homestead)
+	if rojan.get(&"race"):
+		race = RaceParty.new().setup(self)
+		add_child(race)
 	var mine: RojanGrenades = rojan.get(&"grenades")
 	if mine:
 		mine.thrown.connect(func(from: Vector3, vel: Vector3) -> void:
@@ -212,6 +227,39 @@ func apply_seat(peer: int, driver: int) -> void:
 
 func on_seats(packed: PackedInt32Array) -> void:
 	seats.on_seats(packed)
+
+
+func apply_mark(peer: int, at: Vector2, on: bool) -> void:
+	marks.put(peer, at if on else Vector2.INF)
+
+
+func on_marks(who: PackedInt32Array, at: PackedVector2Array) -> void:
+	marks.on_marks(who, at)
+
+
+func apply_land(peer: int, number: int, deed: String, given: Array) -> void:
+	if homestead:
+		homestead.apply(peer, number, deed, given)
+
+
+func on_land(answered: int, d: Dictionary) -> void:
+	if homestead:
+		homestead.on_land(answered, d)
+
+
+func apply_race(peer: int) -> void:
+	if race:
+		race.apply(peer)
+
+
+func on_race(who: PackedInt32Array, nums: PackedFloat32Array) -> void:
+	if race:
+		race.on_race(who, nums)
+
+
+func on_race_word(word: int, place: int, seconds: float) -> void:
+	if race:
+		race.on_word(word, place, seconds)
 
 
 # --- players and their sides --------------------------------------------

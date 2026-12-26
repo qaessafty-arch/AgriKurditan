@@ -8,8 +8,8 @@ const VIEWS := ["village", "street", "interior", "room", "base", "vista", "dusk"
 	"face", "villagers", "combat", "weapon", "forest", "fields", "horse", "car", "eagle", "ploughed", "greens", "wheat",
 	"title_a", "title_b", "title_c",
 	"house", "house_back", "house_night", "hamlet", "square_night", "flock", "flock_near", "deer", "pickup", "pickup_back",
-	"yard_stack", "yard_trough", "yard_sacks", "yard_tools", "doorstep", "well",
-	"bench_meadow", "bench_wood", "bench_dusk", "bench_far"]
+	"yard_stack", "yard_trough", "yard_sacks", "yard_tools", "doorstep", "well", "fire", "fire_night", "camp", "wild_well", "stones",
+	"bench_meadow", "bench_wood", "bench_dusk", "bench_far", "bench_back", "horse_near", "wall_near", "tree_near"]
 ## The graphics benchmark (docs/graphics/): the player through the game's own
 ## camera. [where they stand, which way they look in degrees, camera pitch, hour]
 const BENCH := {
@@ -17,6 +17,7 @@ const BENCH := {
 	"bench_wood": ["-1540,440", 45.0, -0.12, "11"],
 	"bench_dusk": ["-1100,-300", 5.0, -0.12, "17.2"],
 	"bench_far": ["-1180,-250", -20.0, -0.32, "11"],
+	"bench_back": ["-1100,-300", 60.0, -8.0, "11"],
 }
 
 
@@ -46,6 +47,8 @@ func _ready() -> void:
 		print("TOUR %s draws=%d prims=%d" % [v,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+		if BENCH.has(v):
+			print("TOUR rig distance %.2f height %.2f arm %.2f afoot %s combat %.2f" % [rj.rig._distance, rj.rig._height, rj.rig.arm.get_hit_length(), rj.rig.afoot(), rj.rig.combat])
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, v])
 	print("TOUR done")
 	get_tree().quit()
@@ -74,6 +77,29 @@ func _view(rj: Rojan, v: String) -> void:
 			var door: Vector3 = hs.transform * ((hs.get_meta("door") as Vector3) + Vector3(-0.4, 0, 0)) if v == "doorstep" else rj.terrain.ground(Vector2(-852, 852))
 			var from := door + (hs.basis.z * 3.6 + hs.basis.x * 0.6 if v == "doorstep" else Vector3(2.6, 0, 3.0))
 			a.merge({"cam": "%f,1.6,%f" % [from.x, from.z], "look": "%f,%f,0.7" % [door.x, door.z]})
+		"fire", "fire_night", "camp", "wild_well", "stones":   # in the open land (RojanLandmarks), "n=" picks one
+			var kind: String = {"wild_well": "well", "stones": "stones"}.get(v, "camp")
+			var all: Array = rj.settlements.landmarks.spots.filter(func(o: Array) -> bool: return o[0] == kind)
+			print("TOUR spots ", rj.settlements.landmarks.spots)
+			var at: Vector2 = all[int(a.get("n", "1")) % all.size()][1]
+			var back := Vector2(8.0, 5.0)
+			if v.begins_with("fire"):
+				at = rj.settlements.camps[int(a.get("n", "1"))][1]
+				back = (at - (rj.settlements.camps[int(a.get("n", "1"))][0] as Vector2)).normalized().rotated(0.5) * 2.9
+			elif kind == "camp":
+				back = Vector2(17.0, 15.0)
+			a.merge({"cam": "%f,1.9,%f" % [at.x + back.x, at.y + back.y], "look": "%f,%f,1.1" % [at.x, at.y], "hour": "21.5" if v == "fire_night" else "11"}, true)
+		"horse_near":             # a horse's side from two steps away
+			var h: Node3D = get_tree().get_nodes_in_group(&"rojan_ride").filter(func(r: Node) -> bool: return r is RojanHorse)[int(a.get("n", "0"))]
+			var side := h.global_position + h.global_basis.x * 1.5 + h.global_basis.z * 0.3
+			a.merge({"cam": "%f,1.55,%f" % [side.x, side.z], "look": "%f,%f,1.15" % [h.global_position.x, h.global_position.z]}, true)
+		"wall_near":              # a house of the Old Village from two steps away
+			var hs: Node3D = rj.settlements.buildings.filter(func(b: Node3D) -> bool: return b.get_meta("kind", "") == "stone" and b.has_meta("door"))[3]
+			var out: Vector3 = hs.transform * ((hs.get_meta("door") as Vector3) + Vector3(-0.9, 0, 3.4))
+			var on: Vector3 = hs.transform * ((hs.get_meta("door") as Vector3) + Vector3(0.5, 0, 0))
+			a.merge({"cam": "%f,1.6,%f" % [out.x, out.z], "look": "%f,%f,1.5" % [on.x, on.z]}, true)
+		"tree_near":
+			a.merge({"cam": "-1522,1.7,458", "look": "-1530,447,2.4"}, true)
 		"hamlet":
 			a.merge({"cam": "-829,1.7,869", "look": "-850,850,2"})
 		"base":
@@ -105,6 +131,10 @@ func _view(rj: Rojan, v: String) -> void:
 		var b: Array = BENCH[v]
 		await rj.shot_setup({"weather": "clear", "hour": b[3], "at": b[0], "yaw": str(b[1]), "pitch": str(b[2])})
 		rj.hud.visible = false
+		rj.rig.walk_near = 0.72
+		if v == "bench_back":      # the clothes, close
+			rj.rig.walk_near = 0.36
+			rj.rig._distance = 1.5
 		return
 	await rj.shot_setup(a)
 	if v.begins_with("title"):

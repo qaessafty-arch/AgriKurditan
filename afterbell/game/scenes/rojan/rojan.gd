@@ -100,8 +100,8 @@ var hosts: RojanHosts
 var commander: RojanCommander    ## alone only: what people think of the player
 var tracks: RojanTracks      ## alone only: signs on the ground, and the wind
 var film: RojanFilm          ## alone only: a chapter's opening and closing
-var land: Homestead          ## alone only: the player's own ground
-var race: RojanRace          ## alone only
+var land: Homestead          ## the Peshmerga's own ground; in co-op the host's
+var race: RojanRace
 var saver: RojanSave
 var _objective_t := 0.0
 var community := ""          ## the civilian place we are in, if any
@@ -121,7 +121,7 @@ func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_DISABLED
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
-	RojanPreload.start(FieldClothes.files() + FaceKit.files(PersonLook.read(Net.profile.person)) + GunModels.files() + RojanSettlements.PRELOAD + RojanDoorstep.paths() + RojanBystander.files() + RojanScatter.all_paths()
+	RojanPreload.start(FieldClothes.files() + FaceKit.files(PersonLook.read(Net.profile.person)) + GunModels.files() + RojanSettlements.PRELOAD + RojanDoorstep.paths() + RojanLandmarks.paths() + RojanBystander.files() + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + HerdBody.files() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
 	ArtStyle.clear()
 	Weather.set_snow(0.0)
@@ -264,6 +264,7 @@ func _ready() -> void:
 	hud.minimap = minimap
 	hud.show_minimap("rojan")
 	minimap.asked.connect(open_map)
+	minimap.get_parent().add_child(CompassStrip.new().setup(self))
 	_update_objective()
 	player.respawned.connect(func() -> void: rig.snap())
 	player.stepped.connect(_on_stepped)
@@ -273,6 +274,8 @@ func _ready() -> void:
 	player.firearm.granted = true
 	player.firearm.gun_first = true
 	rig.shoulder = 0.55
+	rig.walk_near = 0.72
+	rig.walk_lift = 0.12
 	rig.may_be_first = true
 	hud.show_view_button()
 	minimap.get_parent().add_child(HoldChip.new().setup(hud, player.firearm))
@@ -319,6 +322,10 @@ func _ready() -> void:
 		hosts = RojanHosts.new().setup(self)
 		add_child(hosts)
 		hosts.changed.connect(_update_objective)
+		land = Homestead.new().setup(self)
+		add_child(land)
+		race = RojanRace.new().setup(self)
+		add_child(race)
 		if not Net.active():
 			commander = RojanCommander.new().setup(self)
 			add_child(commander)
@@ -328,10 +335,6 @@ func _ready() -> void:
 			hud.show_track_button().pressed.connect(tracks.toggle)
 			film = RojanFilm.new().setup(self)
 			add_child(film)
-			land = Homestead.new().setup(self)
-			add_child(land)
-			race = RojanRace.new().setup(self)
-			add_child(race)
 	if saver:
 		_start_saving(saved)
 	_update_objective()
@@ -536,6 +539,7 @@ func _apply_time() -> void:
 		ambience.hour = h
 	var l := RojanLight.at(h, w)
 	RojanSurfaces.set_night(l.dark)
+	RojanFire.set_air(l.dark, l.haze, WorldSky.is_rainy(w))
 	RojanRooms.set_day(get_tree(), l.day)
 	_sun.light_color = l.sun_color
 	_sun.light_energy = l.sun_energy
@@ -619,6 +623,7 @@ func _make_sky() -> void:
 	_sun.directional_shadow_mode = Settings.phone_value(DirectionalLight3D.SHADOW_ORTHOGONAL, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS)
 	_sun.directional_shadow_max_distance = Settings.phone_value(40.0, Settings.quality_value(60.0, 100.0, 150.0, 220.0))
 	_sun.shadow_bias = 0.04
+	_sun.shadow_blur = 0.35      # few samples: a wide blur is a dotted pattern on cloth and walls
 	# A phone's sharp little screen would pick people's finest detail from far
 	# off. The same share of the picture on every phone, however many pixels.
 	var wide := float(maxi(get_window().size.x, get_window().size.y))

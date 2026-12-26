@@ -28,7 +28,7 @@ class Driver extends Node:
 	var LOOKS := {"host": PersonLook.new().take_face(false, 4).code(), "client": PersonLook.new().take_face(true, 2).code()}
 
 	func _ready() -> void:
-		get_tree().create_timer(600.0).timeout.connect(func() -> void:
+		get_tree().create_timer(1100.0).timeout.connect(func() -> void:
 			_check(false, "timed out")
 			_finish())
 		Campaign.save_path = "user://rojan_net_smoke_%s.json" % role
@@ -257,6 +257,8 @@ class Driver extends Node:
 	func _friend_host() -> void:
 		RojanMission.coop_path = "user://rojan_net_smoke_missions.json"
 		SafeFile.remove(RojanMission.coop_path)
+		HomesteadNet.coop_path = "user://rojan_net_smoke_land.json"
+		SafeFile.remove(HomesteadNet.coop_path)
 		_check(Net.host(PORT) == OK, "server opened")
 		Net.region_id = Net.ROJAN
 		SceneLoader.go(Rojan.SCENE_PATH)
@@ -292,10 +294,86 @@ class Driver extends Node:
 		_check(await _wait(func() -> bool: return str(m.step().get("target")) == "elder", 20.0), "the outpost falls on the host")
 		_check(await _wait(func() -> bool: return m.quests.is_done(QuestsRojan.ROAD), 90.0), "the friend told the elder: done")
 		_check(is_equal_approx(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR), "the host wears the vest too")
+		await _together_host(rj, rp)
 		await _wait(func() -> bool: return Net.peers.is_empty(), 60.0)
 		_check(int((SafeFile.read_json(RojanMission.coop_path, RojanMission.parse_coop, "smoke") as Dictionary).size()) == 1, "the co-op progress is kept")
 		SafeFile.remove(RojanMission.coop_path)
 		Net.leave("")
+		var land := SafeFile.read_json(HomesteadNet.coop_path, HomesteadNet.parse, "smoke")
+		_check(not land.is_empty() and land.land.claimed and float(land.race.best) > 0.0, "the shared land and the best time are kept")
+		SafeFile.remove(HomesteadNet.coop_path)
+
+	# --- marks, the land and the race (F74) -----------------------------------
+
+	func _together_host(rj: Rojan, rp: RemotePlayer) -> void:
+		rj.minimap.own = Vector2(-500, 300)
+		_check(await _wait(func() -> bool: return not rj.minimap.theirs.is_empty(), 60.0), "the friend's mark is on our map")
+		_check(rj.minimap.theirs.size() == 1 and (rj.minimap.theirs[0][1] as Vector2).distance_to(Vector2(400, -600)) < 0.1, "where they set it")
+		_check(await _wait(func() -> bool: return rj.land.claimed, 60.0), "the friend took the land for both")
+		_check(await _wait(func() -> bool: return rj.land.things.size() == 1 and int(rj.land.things[0].done) == 1, 60.0), "and dug a field on it")
+		_check(rj.net.homestead.refused >= 1, "what they asked from too far off was refused")
+		var race := rj.race
+		_check(await _wait(func() -> bool: return race.state == "call", 60.0), "the friend calls a race")
+		race.party.join()
+		_check(await _wait(func() -> bool: return race.state == "ready", 60.0), "both are at the line")
+		_check(race.ours and race.others.has(rp.peer_id) and race.rivals.size() == 2, "with two of the hamlet's riders")
+		_check(await _wait(func() -> bool: return race.state == "on", 30.0), "off")
+		race.leave("the host stays behind")
+		_check(race.state == "on", "it goes on for the friend")
+		var wheat := int(rj.land.goods.wheat)
+		_check(await _wait(func() -> bool: return race.best > 0.0, 240.0), "the friend comes home by the host's own count (%s)" % race.ended)
+		_check(int(rj.land.goods.wheat) >= wheat, "prizes go to the shared store")
+		await get_tree().create_timer(6.0).timeout       # it is written within five
+
+	func _together_client(rj: Rojan) -> void:
+		var pl := rj.player
+		var land := rj.land
+		_check(await _wait(func() -> bool: return rj.net.homestead.heard, 30.0), "the host told us of its land")
+		rj.minimap.own = Vector2(400, -600)
+		_check(await _wait(func() -> bool: return not rj.minimap.theirs.is_empty(), 30.0), "the host's mark is on our map")
+		Net.request_land(1, "claim", [])       # from the hamlet, out of reach
+		await get_tree().create_timer(2.0).timeout
+		_check(not land.claimed, "asked from far off, nothing is taken")
+		pl.teleport_to(rj.terrain.ground(HomesteadRules.AT + Homestead.POST + Vector2(1.5, 0)) + Vector3.UP * 0.2)
+		await get_tree().create_timer(2.0).timeout
+		_check(land.act("claim"), "at the post we take it")
+		var at := Vector2.INF
+		for i in 200:
+			var p := HomesteadRules.AT + Vector2.from_angle(i * 2.4) * sqrt(i) * 1.5
+			if HomesteadRules.refusal("field", p, 0.0, land.things, land.height) == "":
+				at = p
+				break
+		pl.teleport_to(rj.terrain.ground(at) + Vector3.UP * 0.2)
+		await get_tree().create_timer(2.0).timeout
+		_check(land.act("place", ["field", at.x, at.y, 0.0, land.fresh_id()]), "a field is marked out")
+		await get_tree().create_timer(1.0).timeout
+		_check(land.act("build", [int(land.things[0].seed)]), "and dug")
+		await get_tree().create_timer(3.0).timeout
+		_check(land.claimed and land.things.size() == 1 and int(land.things[0].done) == 1, "and the host's word agrees")
+		# the race
+		var race := rj.race
+		pl.teleport_to(race.starter.global_position + Vector3(1.2, 0.2, 1.2))
+		await get_tree().create_timer(2.0).timeout
+		race.party.join()
+		_check(await _wait(func() -> bool: return race.ours, 60.0), "we are in the saddle at the line")
+		_check(await _wait(func() -> bool: return race.state == "on", 40.0), "the host lets us go")
+		_check(race.rivals.size() == 2 and race.rivals[0].puppet, "the hamlet's riders are the host's")
+		var home := [0]
+		race.finished.connect(func(p: int, _s: float) -> void: home[0] = p)
+		var was0 := race.rivals[0].global_position if not race.rivals.is_empty() else Vector3.ZERO
+		# round the course at a gallop, from gate to gate
+		var m := pl.saddle.mount
+		for i in range(1, race.gates.size() + 1):
+			var g := race.gates[i % race.gates.size()]
+			for to: Vector2 in [(g.at as Vector2) - (g.way as Vector2) * 3.0, (g.at as Vector2) + (g.way as Vector2) * 3.0]:
+				while m and Vector2(m.global_position.x, m.global_position.z).distance_to(to) > 0.6 and home[0] == 0 and race.ours:
+					var p := Vector2(m.global_position.x, m.global_position.z).move_toward(to, 15.0 / Engine.physics_ticks_per_second)
+					m.global_position = rj.terrain.ground(p)
+					await get_tree().physics_frame
+		_check(await _wait(func() -> bool: return home[0] > 0, 20.0), "home, place %d (gate %d, %s)" % [home[0], race.next, race.ended])
+		_check(race.rivals.is_empty() or race.rivals[0].global_position.distance_to(was0) > 50.0, "the others rode too")
+		pl.saddle.get_off()
+		await get_tree().create_timer(3.0).timeout
 
 	func _friend_client() -> void:
 		await get_tree().create_timer(6.0).timeout
@@ -349,4 +427,5 @@ class Driver extends Node:
 		m.ask("talk", "elder")
 		_check(await _wait(func() -> bool: return m.quests.is_done(QuestsRojan.ROAD), 30.0), "done here too")
 		_check(is_equal_approx(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR), "and the vest is worn")
+		await _together_client(rj)
 		Net.leave("")

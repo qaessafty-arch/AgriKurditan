@@ -23,7 +23,7 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 9                 # bump when any message changes
+const PROTOCOL := 10                # bump when any message changes
 const COOP_SAVE := "user://afterbell_coop.json"
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
 const HIT_RANGE := 14.0             # how far a client may be from what it hits
@@ -1169,3 +1169,100 @@ func _request_mission(kind: String, what: String) -> void:
 	if not _asked_slowly(peers[id], "mission_asks", MISSION_ASKS_PER_SECOND):
 		return
 	world.call(&"apply_mission", id, kind, what)
+
+
+# --------------------------------------------------------------------------
+# Rojan together (F74): marks on the map, the land, the race. The host hears
+# what friends ask for and tells everyone how things stand.
+
+const MARK_ASKS_PER_SECOND := 3
+const LAND_ASKS_PER_SECOND := 5
+const RACE_ASKS_PER_SECOND := 2
+
+
+## Client: our mark on the map, for our own side; `on` false takes it away.
+func request_mark(at: Vector2, on: bool) -> void:
+	_request_mark.rpc_id(1, at if on else Vector2.ZERO, on)
+
+
+@rpc("any_peer", "reliable")
+func _request_mark(at: Vector2, on: bool) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not _may_ask(id, &"apply_mark", "mark_asks", MARK_ASKS_PER_SECOND) or not RojanMarks.on_map(at):
+		return
+	world.call(&"apply_mark", id, at, on)
+
+
+## Host: the marks of `to`'s side, whose each is and where.
+func send_marks(to: int, who: PackedInt32Array, at: PackedVector2Array) -> void:
+	_marks.rpc_id(to, who, at)
+
+
+@rpc("authority", "reliable")
+func _marks(who: PackedInt32Array, at: PackedVector2Array) -> void:
+	if world and world.has_method(&"on_marks"):
+		world.call(&"on_marks", who, at)
+
+
+## Client: a deed on the host's land (HomesteadActs), our `number`th.
+func request_land(number: int, deed: String, given: Array) -> void:
+	_request_land.rpc_id(1, number, deed, given)
+
+
+@rpc("any_peer", "reliable")
+func _request_land(number: int, deed: String, given: Array) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if deed.length() > 12 or given.size() > 5 or not _may_ask(id, &"apply_land", "land_asks", LAND_ASKS_PER_SECOND):
+		return
+	world.call(&"apply_land", id, number, deed, given)
+
+
+## Host: its land as it stands, and the last of `to`'s deeds it heard.
+func send_land(to: int, answered: int, d: Dictionary) -> void:
+	_land.rpc_id(to, answered, d)
+
+
+@rpc("authority", "reliable")
+func _land(answered: int, d: Dictionary) -> void:
+	if world and world.has_method(&"on_land"):
+		world.call(&"on_land", answered, d)
+
+
+## Client: we will ride in the race.
+func request_race() -> void:
+	_request_race.rpc_id(1)
+
+
+@rpc("any_peer", "reliable")
+func _request_race() -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if _may_ask(id, &"apply_race", "race_asks", RACE_ASKS_PER_SECOND):
+		world.call(&"apply_race", id)
+
+
+## Host: how the race stands (RaceParty.pack), ten times a second while it lasts.
+func send_race(who: PackedInt32Array, nums: PackedFloat32Array) -> void:
+	_race.rpc(who, nums)
+
+
+@rpc("authority", "unreliable_ordered")
+func _race(who: PackedInt32Array, nums: PackedFloat32Array) -> void:
+	if world and world.has_method(&"on_race"):
+		world.call(&"on_race", who, nums)
+
+
+## Host: something about the race for one friend (RaceParty.WORDS).
+func send_race_word(to: int, word: int, place := 0, seconds := 0.0) -> void:
+	_race_word.rpc_id(to, word, place, seconds)
+
+
+@rpc("authority", "reliable")
+func _race_word(word: int, place: int, seconds: float) -> void:
+	if world and world.has_method(&"on_race_word"):
+		world.call(&"on_race_word", word, place, seconds)
+
+
+## Host: whether to listen to `id` at all: somebody in the session, about a
+## thing this map has, not more often than people do.
+func _may_ask(id: int, about: StringName, key: String, most: int) -> bool:
+	return is_host() and world != null and world.has_method(about) and peers.has(id) and _asked_slowly(peers[id], key, most)
