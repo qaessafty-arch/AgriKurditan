@@ -182,7 +182,11 @@ parts.append((b + SHIFT, bt, full(bu % 1, STRAND), HEAD(len(b)), [shut_l, 0 * b,
 h = File(HAIR + 'Hair_Beard.gltf'); m, mt, mu, _ = part(h, 'Hair_Beard')
 mv = m.copy()
 by = ((m[:, None] - v_file[None]) ** 2).sum(2).argmin(1)
-mv += (v_file[by] - m) * (.42 * sm(1.585, 1.605, m[:, 1]))[:, None]
+# it is a thick shell: by the ears it lies flat on the cheek, in front it keeps its body
+aside = sm(.058, .030, m[:, 2]) * sm(1.575, 1.600, m[:, 1])
+off = m - v_file[by]; out_by = (off * n[by]).sum(1)
+mv += (v_file[by] - m) * (.42 * sm(1.585, 1.605, m[:, 1]) * (1 - aside))[:, None]
+mv += n[by] * ((np.clip(out_by * .30, .0002, .0032) - out_by) * aside)[:, None]
 under = np.clip(1.588 - m[:, 1], 0, 1)
 mv[:, 1] += under * .62                                      # it ended in a spike 3 cm below the chin
 mv[:, 2] -= np.clip(m[:, 2] - .070, 0, 1) * sm(1.615, 1.580, m[:, 1]) * .60
@@ -243,6 +247,13 @@ crop = np.maximum(sm(1.672, 1.700, y) * sm(-.005, -.020, z), np.maximum(sm(1.700
 hair(crop * ~ear, .88)
 cheek = 1.628 + np.clip((.085 - z) / .085, 0, 1) * .050
 hair(sm(cheek + .010, cheek - .006, y) * sm(1.572, 1.588, y + np.clip(.06 - z, 0, .06) * -.35) * sm(-.004, .008, z) * ~ear * (1 - sm(.026, .020, x) * sm(.013, .009, np.abs(y - LINE)) * (z > .07)), .72)
+# the closer to the beard itself, the thicker: no step where it begins
+shell = mv[mt].mean(1); shell = np.vstack([shell, mv]); far = np.full((H, W), 9.)
+rows, cols = np.where(hit & (y < 1.70) & (y > 1.54) & (z > -.02))
+for i in range(0, len(rows), 4000):
+    r_, c_ = rows[i:i + 4000], cols[i:i + 4000]
+    far[r_, c_] = np.sqrt(((pos[r_, c_][:, None] - shell[None]) ** 2).sum(2).min(1))
+hair(sm(.016, .004, far) * ~ear * (1 - sm(.026, .020, x) * sm(.013, .009, np.abs(y - LINE)) * (z > .07)), .92)
 # the mouth's inside lies in shadow
 rim = np.abs(v_file[:, 1] - LINE) < .003
 seam = np.array([v_file[rim & (np.abs(np.abs(v_file[:, 0]) - k) < .004), 2].max() for k in np.linspace(0, .028, 8)])

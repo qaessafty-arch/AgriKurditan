@@ -7,6 +7,7 @@ Changes (tools/assets/build_heads.py): morphs mixed, cut to head and neck, fitte
 the game skeleton's rest pose; MakeHuman's expression morphs kept as three shapes
 (blink, talk, look: player/person_face.gd); brows, moustaches, beards and cropped hair painted in
 code; the six skins and the eyes packed into one texture.
+The foot of the men's necks was then brought inside the collar (tools/assets/fit_necks.py).
 UV2 holds the weight of the Head and neck_01 bones (the rest is spine_03).
 
 hero_head.glb, T_Hero*.png: the hero's head
