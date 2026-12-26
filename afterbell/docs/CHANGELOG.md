@@ -3,6 +3,17 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Painted ground, grass and rocks (2026-12-26, draft PR, not published)
+
+- **The ground of Rojan is painted now**, from the owner's Stylized Nature MegaKit:
+  whole tufts of grass with pale straw between them, clover, flowers and dark simple
+  rocks. The trees and bushes stay as they were: the owner tried the kit's and liked
+  the old ones better.
+- One quiet olive for ground and grass instead of photographed grain; the ground is
+  darker, so that what grows on it stands out.
+- Warm dust in the distance lays ridge behind ridge. The mountains stay in sight.
+- The first screen's valley picture is taken again.
+
 ## Better hair, beards and older women (2026-12-26, draft PR, not published)
 
 - **Men's short, curly and combed-back hair grows from the skin**: a drawn hairline with

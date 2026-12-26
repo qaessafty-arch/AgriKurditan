@@ -42,6 +42,8 @@ uniform float bloom = 0.0;
 // distant wood reads as a wood, not as bare brown ground
 uniform float canopy_from = 1000.0;
 uniform float map_size = 4096.0;
+// how far the photos are flattened to painted colour, 0..1 (F63)
+uniform float painted = 0.6;
 uniform float tile = 0.25;          // texture repeats per metre, near
 uniform float snow_line = 820.0;
 uniform float high_line = 330.0;
@@ -77,9 +79,11 @@ vec3 mean_of(sampler2D t) {
 
 // A layer read near and far, blended by distance; very far it is its mean
 // colour, so a texture's grain does not shimmer on a ridge 2 km off.
+// Near too most of the photo's grain is taken out (`painted`), so the ground
+// lies quiet under the painted plants.
 vec3 layer(sampler2D t, vec2 uv, float far, float vfar) {
 	vec3 c = mix(texture(t, uv).rgb, texture(t, uv * 0.25).rgb, far);
-	return mix(c, mean_of(t), vfar);
+	return mix(c, mean_of(t), max(vfar, painted));
 }
 
 void vertex() {
@@ -130,6 +134,11 @@ void fragment() {
 	// already withered)
 	// the two grass photos are of yellow-green turf: a little greyer
 	alb = mix(vec3(dot(alb, vec3(0.3, 0.59, 0.11))), alb, 0.6) * vec3(0.95, 1.02, 0.84);
+	// one dark olive, moss-dark in soft patches: the tufts stand out on it
+	float gl = dot(alb, vec3(0.3, 0.59, 0.11));
+	float moss_at = smoothstep(0.35, 0.7, vnoise(wpos.xz / 8.0) * 0.6 + vnoise(wpos.xz / 2.6) * 0.4);
+	vec3 olive = mix(vec3(0.088, 0.096, 0.033), vec3(0.050, 0.060, 0.022), moss_at * (1.0 - far * 0.6));
+	alb = mix(alb, olive * (0.45 + gl * 5.0), 0.72);
 	vec3 straw = vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86);
 	alb = mix(alb, straw, dryness * (0.45 + n2 * 0.4) * (1.0 - w_high * 0.7));
 	// winter: the grass goes dull brown-grey
@@ -261,7 +270,7 @@ void fragment() {
 
 	ALBEDO = alb;
 	NORMAL_MAP = nrm;
-	NORMAL_MAP_DEPTH = 1.0;
+	NORMAL_MAP_DEPTH = 1.0 - painted * 0.6;
 	ROUGHNESS = rough;
 	SPECULAR = 0.25;
 	AO = mix(0.35, 1.0, smoothstep(0.35, 0.95, open));

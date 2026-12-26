@@ -2,25 +2,21 @@ class_name RojanStones
 extends RefCounted
 ## Small stones lying half sunk in the ground near the player, in loose
 ## groups: more on slopes and along the roads' edges, few in deep meadow.
-## One light scanned rock, stretched and turned for each stone, so a cell of
+## One light rock, stretched and turned for each stone, so a cell of
 ## RojanScatter pays one draw call for all of them.
 
 const SEEN := 48.0            ## metres
 const GROUPS := 46            ## a cell, at full density
-const STONE := "res://assets/rojan/rocks/rock_07/rock_07_stone.res"
-const SKIN := "res://assets/rojan/rocks/rock_07/rock_07_game.res"
+const STONE := "res://assets/rojan/painted/pebble/pebble_game.res"
 
 static var _mesh: Mesh
 
 
-## One stone, one unit long: the scanned rock_07 at 114 triangles
-## (tools/bake_stone.gd) in its own photo, greyed as the boulders are.
+## One stone, one unit long: a painted rock at about 100 triangles.
 static func mesh() -> Mesh:
 	if _mesh == null:
 		_mesh = load(STONE)
-		var scan: Mesh = RojanPreload.fetch(SKIN)
-		RojanLite.grey_rock(scan)
-		_mesh.surface_set_material(0, scan.surface_get_material(0))
+		RojanLite.grey_rock(_mesh)
 	return _mesh
 
 

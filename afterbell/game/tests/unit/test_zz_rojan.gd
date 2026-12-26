@@ -245,6 +245,6 @@ func test_every_asset_has_a_source_and_a_cc0_licence() -> void:
 				var script := "tools/assets/build_%s.py" % asset
 				assert_true(text.contains(script) and FileAccess.file_exists(ProjectSettings.globalize_path("res://") + "../" + script), "%s names the script that draws it" % asset)
 				continue
-			var page := "opengameart.org/content/" if kind == "animals" else "polyhaven.com/a/" + asset
+			var page: String = {"animals": "opengameart.org/content/", "painted": "https://quaternius.com"}[kind] if kind in ["animals", "painted"] else "polyhaven.com/a/" + asset
 			assert_true(text.contains(page), "%s names its page" % asset)
 	assert_true(n >= 20, "the assets are all accounted for (%d)" % n)

@@ -1,0 +1,6 @@
+growth_painted.png: drawn by this project's own script,
+tools/assets/build_painted_growth.py, from the grass, clover, fern and flowers
+of the Stylized Nature MegaKit (standard, free version) by Quaternius.
+https://quaternius.com
+Licence: CC0 1.0 (assets/nature/LICENSE_Quaternius_NatureMegaKit.txt)
+Changes made: plants set together as tufts, shaded, recoloured.

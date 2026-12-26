@@ -34,9 +34,11 @@ static func _switch_for_preset() -> float:
 	return Settings.quality_value(SWITCH[0], SWITCH[1], SWITCH[2], SWITCH[3])
 
 
-## The desert boulders and red stones are photographed bright orange: most of their colour
+## The desert boulders and red stones are photographed bright orange, and
+## the painted kit's rocks are mint: most of their colour
 ## is taken out, toward this country's grey-tan limestone, near and far alike.
 const GREY := Vector3(1.04, 0.99, 0.9)   ## what the grey leans to
+const PAINTED := 0.46                    ## the painted rocks stand dark on the grass (F63)
 const GREYED := 0.8                      ## how much of the colour goes
 const ROCK := """
 shader_type spatial;
@@ -61,7 +63,12 @@ void fragment() {
 
 
 static func is_desert(path: String) -> bool:
-	return path.contains("namaqualand") or path.contains("boulder_01") or path.contains("rock_07") or path.contains("rock_09")
+	return path.contains("namaqualand") or path.contains("boulder_01") or path.contains("rock_07") or path.contains("rock_09") or path.contains("painted/boulder") or path.contains("painted/stone") or path.contains("painted/pebble")
+
+
+## What the grey of this rock leans to, and how dark it is.
+static func grey_of(m: Mesh) -> Vector3:
+	return GREY * PAINTED if m.resource_path.contains("/painted/") else GREY
 
 
 ## The near scan's own photo and normals, with the orange taken out.
@@ -76,8 +83,8 @@ static func grey_rock(m: Mesh) -> void:
 		mat.set_shader_parameter("albedo_tex", was.albedo_texture)
 		mat.set_shader_parameter("normal_tex", was.normal_texture)
 		mat.set_shader_parameter("rough_tex", was.roughness_texture)
-		mat.set_shader_parameter("grey", GREY)
-		mat.set_shader_parameter("greyed", GREYED)
+		mat.set_shader_parameter("grey", grey_of(m))
+		mat.set_shader_parameter("greyed", 0.96 if m.resource_path.contains("/painted/") else GREYED)
 		m.surface_set_material(si, mat)
 
 
@@ -85,10 +92,12 @@ static func grey_rock(m: Mesh) -> void:
 static func _greyed_lite(m: Mesh) -> Mesh:
 	var arr := m.surface_get_arrays(0)
 	var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	var grey := grey_of(m)
+	var greyed := 0.96 if m.resource_path.contains("/painted/") else GREYED
 	for i in cols.size():
 		var c := cols[i]
 		var l := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
-		cols[i] = Color(lerpf(c.r, l * GREY.x, GREYED), lerpf(c.g, l * GREY.y, GREYED), lerpf(c.b, l * GREY.z, GREYED), c.a)
+		cols[i] = Color(lerpf(c.r, l * grey.x, greyed), lerpf(c.g, l * grey.y, greyed), lerpf(c.b, l * grey.z, greyed), c.a)
 	arr[Mesh.ARRAY_COLOR] = cols
 	var out := ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)

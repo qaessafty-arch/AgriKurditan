@@ -1,7 +1,7 @@
 class_name RojanGrass
 extends Node3D
 ## Dense grass round the player (docs/ROJAN.md, Stage 5b): tufts of
-## photographed blades, herbs and flowers (tools/assets/build_growth.py) on
+## painted blades, herbs and flowers (tools/assets/build_painted_growth.py) on
 ## crossed cards, drawn as one MultiMesh per CELL, only within reach of the
 ## focus, and sinking away towards the edge so nothing pops. What grows
 ## where follows the ground: patches of herbs, of seeding grass and, in
@@ -15,7 +15,7 @@ const CELL := 16.0
 const RADIUS := 45.0                ## metres of grass round the focus
 const CLUMPS := 675                 ## clumps a cell tries to place
 const BLADES := 14                  ## blades in a crop's clump
-const GROWTH := "res://assets/rojan/leaves/growth.png"
+const GROWTH := "res://assets/rojan/leaves/growth_painted.png"
 const MAX_SLOPE := 0.2              ## 1 - normal.y
 const MAX_HEIGHT := 470.0
 const SHADER := """
@@ -78,7 +78,7 @@ void fragment() {
 }
 """
 
-## The tufts' own look. growth.png is 4 x 3 tufts: 0-1 turf, 2 tall, 3
+## The tufts' own look. growth_painted.png is 4 x 3 tufts: 0-1 turf, 2 tall, 3
 ## seeding, 4 herbs, 5-7 herbs in yellow, white and red flower, and for a
 ## wood's floor 8 fern, 9 shade plants, 10 fallen leaves, 11 seedlings.
 const TUFTS := """
@@ -98,7 +98,7 @@ uniform float crop = -1.0;
 uniform vec3 crop_green = vec3(0.09, 0.12, 0.03);
 uniform vec3 crop_ripe = vec3(0.235, 0.150, 0.052);
 // the ground's own grass (rojan_terrain.gdshader), which far tufts take
-uniform vec3 far_green = vec3(0.090, 0.099, 0.040);
+uniform vec3 far_green = vec3(0.072, 0.082, 0.029);
 varying flat float tile;
 varying flat float tint;
 varying flat float dry;
@@ -171,10 +171,10 @@ void fragment() {
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));
 	// petals keep their colour: they are the only strong ones in the picture
 	float petal = tile > 4.5 && tile < 7.5 ? smoothstep(0.06, 0.14, max(max(c.r - c.g * 1.3, c.b - 0.2), min(c.r, c.g) * 1.4 - 0.4)) * smoothstep(0.35, 0.5, UV2.y) : 0.0;
-	// the photo gives the light and the grain; how green comes from the land
+	// the picture gives the light; how green comes from the land
 	float l = clamp(lum / (tile > 3.5 ? 0.045 : 0.1), 0.2, 2.2);
 	l = mix(1.0, l, 0.75);
-	vec3 fresh = mix(vec3(0.072, 0.094, 0.026), c / max(lum, 0.01) * 0.082, 0.35);
+	vec3 fresh = mix(vec3(0.098, 0.112, 0.034), c / max(lum, 0.01) * 0.1, 0.25);
 	vec3 g = mix(fresh, vec3(0.165, 0.132, 0.06), clamp(dry * 0.45 * tint + season_dry * (0.7 + tint * 0.35), 0.0, 1.0));
 	g = mix(g, vec3(0.105, 0.088, 0.066), dormant * 0.8) * l * (0.50 + tint * 0.22) * mix(0.72, 1.08, UV2.y);
 	if (crop >= 0.0) {

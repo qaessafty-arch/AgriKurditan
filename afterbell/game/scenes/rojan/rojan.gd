@@ -570,6 +570,7 @@ func _apply_season(h: float) -> void:
 	if grass:
 		grass.set_season(land_now.dryness, land_now.grass_height, land_now.bloom, land_now.dormant)
 	RojanLeaves.set_season(land_now.leaves, land_now.turn)
+	RojanTussock.set_season(land_now.dryness, land_now.dormant)
 	RojanFields.set_season(land_now.dryness, land_now.dormant)
 	if ambience:
 		ambience.season = str(land_now.name)
@@ -590,7 +591,7 @@ func _make_sky() -> void:
 	# ranges fade blue-grey as they do in the hills
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_aerial_perspective = 0.5
+	env.fog_aerial_perspective = 0.2
 	env.fog_sun_scatter = 0.08
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.0
