@@ -1,0 +1,1 @@
+wooden_broom_game.res: 5612 triangles (from 14258 in the scan), 4 surfaces, size (0.490237, 1.453568, 0.112514) m

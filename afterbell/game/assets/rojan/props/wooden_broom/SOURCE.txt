@@ -1,0 +1,13 @@
+Wooden Broom
+by Balen
+https://polyhaven.com/a/wooden_broom
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: by the stable door
+Resolution: 1k
+Files:
+  textures/wooden_broom_arm_1k.jpg  md5 5877e946e33ec34b2d344bbda0946ac6  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_broom/wooden_broom_arm_1k.jpg
+  textures/wooden_broom_bristles_diff_1k.jpg  md5 463e5bd2311720359f4e5cd19720601c  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_broom/wooden_broom_bristles_diff_1k.jpg
+  textures/wooden_broom_diff_1k.jpg  md5 ff42e9a9b701b859e232d19474e62618  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_broom/wooden_broom_diff_1k.jpg
+  textures/wooden_broom_nor_gl_1k.jpg  md5 20fee130def21a2365679b78bb4e2cbb  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_broom/wooden_broom_nor_gl_1k.jpg
+  wooden_broom.bin  md5 88cabae1cd73ba54ae7ef0155ed3d3ef  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_broom/wooden_broom.bin
+  wooden_broom_1k.gltf  md5 11da4c522ca1a479ec65b17866f2e7be  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_broom/wooden_broom_1k.gltf

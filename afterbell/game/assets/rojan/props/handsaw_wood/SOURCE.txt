@@ -1,0 +1,12 @@
+Handsaw Wood
+by Konrad Szałankiewicz
+https://polyhaven.com/a/handsaw_wood
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: on the building site
+Resolution: 1k
+Files:
+  handsaw_wood.bin  md5 a6c9236ed8f9201bbd13f1ef984b21ca  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/handsaw_wood/handsaw_wood.bin
+  handsaw_wood_1k.gltf  md5 2b685f9c8f55c9d7b6c1268be3357eae  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/handsaw_wood/handsaw_wood_1k.gltf
+  textures/handsaw_wood_arm_1k.jpg  md5 d17f9336d40d0dffd54bece4918cf435  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/handsaw_wood/handsaw_wood_arm_1k.jpg
+  textures/handsaw_wood_diff_1k.jpg  md5 87f284a7b1b1ef73a72acbd67082accb  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/handsaw_wood/handsaw_wood_diff_1k.jpg
+  textures/handsaw_wood_nor_gl_1k.jpg  md5 3d4b36392ce0517862f9c45fce6ca5eb  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/handsaw_wood/handsaw_wood_nor_gl_1k.jpg

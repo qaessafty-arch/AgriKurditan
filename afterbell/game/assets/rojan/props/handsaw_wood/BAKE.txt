@@ -1,0 +1,1 @@
+handsaw_wood_game.res: 2548 triangles (from 2548 in the scan), 1 surfaces, size (0.040834, 0.16652, 0.632979) m

@@ -1,0 +1,12 @@
+Spinning Wheel 01
+by Sofia Pahaoja
+https://polyhaven.com/a/spinning_wheel_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: in the wool corner of the stable
+Resolution: 1k
+Files:
+  spinning_wheel_01.bin  md5 2db8e2c16dbe4b28305704ba7602cf6e  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/spinning_wheel_01/spinning_wheel_01.bin
+  spinning_wheel_01_1k.gltf  md5 7cafc1cb742c3498a693669b1d7075c9  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/spinning_wheel_01/spinning_wheel_01_1k.gltf
+  textures/spinning_wheel_01_arm_1k.jpg  md5 069808ba8a4a563f6c9933641427a7d3  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spinning_wheel_01/spinning_wheel_01_arm_1k.jpg
+  textures/spinning_wheel_01_diff_1k.jpg  md5 fafaee776a28fba00a99751aeed9997f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spinning_wheel_01/spinning_wheel_01_diff_1k.jpg
+  textures/spinning_wheel_01_nor_gl_1k.jpg  md5 d46c99ff191e82a57f91436dfc7af8a9  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spinning_wheel_01/spinning_wheel_01_nor_gl_1k.jpg

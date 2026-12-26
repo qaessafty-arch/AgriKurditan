@@ -1,0 +1,1 @@
+spinning_wheel_01_game.res: 3246 triangles (from 52023 in the scan), 1 surfaces, size (0.4894, 0.966221, 1.024857) m

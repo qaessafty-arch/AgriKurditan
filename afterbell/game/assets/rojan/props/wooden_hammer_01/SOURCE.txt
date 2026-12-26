@@ -1,0 +1,12 @@
+Wooden Hammer 01
+by James Ray Cock
+https://polyhaven.com/a/wooden_hammer_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: on the building site
+Resolution: 1k
+Files:
+  textures/wooden_hammer_01_arm_1k.jpg  md5 7398afa41fa7dc36fc7d08621a9ee0e3  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_hammer_01/wooden_hammer_01_arm_1k.jpg
+  textures/wooden_hammer_01_diff_1k.jpg  md5 f0647f60301b547bf717eab1147c1d30  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_hammer_01/wooden_hammer_01_diff_1k.jpg
+  textures/wooden_hammer_01_nor_gl_1k.jpg  md5 a1e06da5b306f9b053353009d1f172ed  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_hammer_01/wooden_hammer_01_nor_gl_1k.jpg
+  wooden_hammer_01.bin  md5 1c6495d23cf3d120897a1655f93750e5  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_hammer_01/wooden_hammer_01.bin
+  wooden_hammer_01_1k.gltf  md5 1fa784bf9596aabe6ae63b07541ec8f8  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_hammer_01/wooden_hammer_01_1k.gltf

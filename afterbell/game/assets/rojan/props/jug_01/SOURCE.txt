@@ -1,0 +1,12 @@
+Jug 01
+by Kuutti Siitonen
+https://polyhaven.com/a/jug_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: milk jug at the stable
+Resolution: 1k
+Files:
+  jug_01.bin  md5 f4818dd15e25681e1fcf718c9c488998  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/jug_01/jug_01.bin
+  jug_01_1k.gltf  md5 b8b3c0c9faf48e2370485a04288da9c4  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/jug_01/jug_01_1k.gltf
+  textures/jug_01_arm_1k.jpg  md5 ca8d04eb674fb6c77582383cde180319  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jug_01/jug_01_arm_1k.jpg
+  textures/jug_01_diff_1k.jpg  md5 ffe6e4999d473e6969c1432fa1ea5e21  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jug_01/jug_01_diff_1k.jpg
+  textures/jug_01_nor_gl_1k.jpg  md5 51321fce3679b61a41c9267f18d5ef12  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jug_01/jug_01_nor_gl_1k.jpg

@@ -1,0 +1,1 @@
+wicker_basket_02_game.res: 4462 triangles (from 17850 in the scan), 2 surfaces, size (0.346917, 0.200458, 0.254451) m

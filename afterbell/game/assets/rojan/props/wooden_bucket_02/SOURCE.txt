@@ -1,0 +1,12 @@
+Wooden Bucket 02
+by James Ray Cock
+https://polyhaven.com/a/wooden_bucket_02
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: at the stable's trough
+Resolution: 1k
+Files:
+  textures/wooden_bucket_02_arm_1k.jpg  md5 5c84ac7cecbf56c17d173ec77689516f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bucket_02/wooden_bucket_02_arm_1k.jpg
+  textures/wooden_bucket_02_diff_1k.jpg  md5 767e56a66acea53b9f6600f8895fcdb4  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bucket_02/wooden_bucket_02_diff_1k.jpg
+  textures/wooden_bucket_02_nor_gl_1k.jpg  md5 2c85542496f2ca81528b2bf217774d39  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bucket_02/wooden_bucket_02_nor_gl_1k.jpg
+  wooden_bucket_02.bin  md5 1795ede198f19fe6b81c92690a90fd79  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_bucket_02/wooden_bucket_02.bin
+  wooden_bucket_02_1k.gltf  md5 d4f4c816e7f21e7532862935a9b8389c  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bucket_02/wooden_bucket_02_1k.gltf

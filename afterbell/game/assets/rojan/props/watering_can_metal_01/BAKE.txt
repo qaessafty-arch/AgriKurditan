@@ -1,0 +1,1 @@
+watering_can_metal_01_game.res: 5917 triangles (from 11837 in the scan), 1 surfaces, size (0.191019, 0.196819, 0.452336) m

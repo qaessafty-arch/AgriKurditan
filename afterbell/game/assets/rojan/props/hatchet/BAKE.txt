@@ -1,0 +1,1 @@
+hatchet_game.res: 5250 triangles (from 5250 in the scan), 1 surfaces, size (0.026022, 0.288729, 0.10427) m

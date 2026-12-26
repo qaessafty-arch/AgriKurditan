@@ -1,0 +1,12 @@
+Watering Can Metal 01
+by Charles Nderitu
+https://polyhaven.com/a/watering_can_metal_01
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: beside the player's own fields
+Resolution: 1k
+Files:
+  textures/watering_can_metal_01_arm_1k.jpg  md5 ccc868c2394c1d085f1f76997626ccac  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/watering_can_metal_01/watering_can_metal_01_arm_1k.jpg
+  textures/watering_can_metal_01_diff_1k.jpg  md5 ea49aa546a86f15b6401b1a1bdc8cac2  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/watering_can_metal_01/watering_can_metal_01_diff_1k.jpg
+  textures/watering_can_metal_01_nor_gl_1k.jpg  md5 a94eebe05e42b53dd3b8f75a9a341598  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/watering_can_metal_01/watering_can_metal_01_nor_gl_1k.jpg
+  watering_can_metal_01.bin  md5 26a41806730e420dc894a685d9a80fe3  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/watering_can_metal_01/watering_can_metal_01.bin
+  watering_can_metal_01_1k.gltf  md5 38a69c7bdf66a2a9e3348b4c766c8d64  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/watering_can_metal_01/watering_can_metal_01_1k.gltf

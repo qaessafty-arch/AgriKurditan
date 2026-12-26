@@ -1,0 +1,1 @@
+wooden_hammer_01_game.res: 3617 triangles (from 3617 in the scan), 1 surfaces, size (0.111812, 0.27915, 0.023398) m

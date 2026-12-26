@@ -1,0 +1,12 @@
+Wicker Basket 02
+by Kuutti Siitonen
+https://polyhaven.com/a/wicker_basket_02
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: harvest baskets on the player's land
+Resolution: 1k
+Files:
+  textures/wicker_basket_02_arm_1k.jpg  md5 2967de2f99b85ee52d6bab63978c003a  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_02/wicker_basket_02_arm_1k.jpg
+  textures/wicker_basket_02_diff_1k.jpg  md5 61471823114f02ca04197e7e2af13e8f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_02/wicker_basket_02_diff_1k.jpg
+  textures/wicker_basket_02_nor_gl_1k.jpg  md5 502447f7dc5687b386f8c417c31feb07  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_02/wicker_basket_02_nor_gl_1k.jpg
+  wicker_basket_02.bin  md5 32a855c75791b16826530611f9199e82  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wicker_basket_02/wicker_basket_02.bin
+  wicker_basket_02_1k.gltf  md5 aed62a99730dec42ef32e51c36187f37  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wicker_basket_02/wicker_basket_02_1k.gltf

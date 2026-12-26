@@ -1,0 +1,12 @@
+Wooden Table 02
+by Serhii Khromov
+https://polyhaven.com/a/wooden_table_02
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: the work table on the building site
+Resolution: 1k
+Files:
+  textures/wooden_table_02_arm_1k.jpg  md5 8ee06c71a226e7f53b2ba53da79a55be  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_table_02/wooden_table_02_arm_1k.jpg
+  textures/wooden_table_02_diff_1k.jpg  md5 07075a87918208594260c86c727e4396  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_table_02/wooden_table_02_diff_1k.jpg
+  textures/wooden_table_02_nor_gl_1k.jpg  md5 63ac7819b624149e77ae9459472ded6d  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_table_02/wooden_table_02_nor_gl_1k.jpg
+  wooden_table_02.bin  md5 a17c24e5366a0f7ad5522b88a4a9ea85  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_table_02/wooden_table_02.bin
+  wooden_table_02_1k.gltf  md5 957c5d94784eed976cb4c6f0256a85e7  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_table_02/wooden_table_02_1k.gltf

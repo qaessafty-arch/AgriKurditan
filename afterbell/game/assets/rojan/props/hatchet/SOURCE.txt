@@ -1,0 +1,12 @@
+Hatchet
+by James Ray Cock, Ulan Cabanilla
+https://polyhaven.com/a/hatchet
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: beside the wood pile
+Resolution: 1k
+Files:
+  hatchet.bin  md5 8bd5390cfa607c765015987b4ca08560  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/hatchet/hatchet.bin
+  hatchet_1k.gltf  md5 df2b0ec1772498e34029564dd4a69629  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hatchet/hatchet_1k.gltf
+  textures/hatchet_arm_1k.jpg  md5 f32397f946c5afd043c273291e5f74ec  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hatchet/hatchet_arm_1k.jpg
+  textures/hatchet_diff_1k.jpg  md5 348d694ebb19250cbfb2645d0eeaa27c  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hatchet/hatchet_diff_1k.jpg
+  textures/hatchet_nor_gl_1k.jpg  md5 aca9618cbd4bb3b16a7f06696e72d6cc  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hatchet/hatchet_nor_gl_1k.jpg
