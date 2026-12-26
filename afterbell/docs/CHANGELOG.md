@@ -3,7 +3,17 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
-## Fitting room (2026-12-26, draft PR, not published)
+## Better hair, beards and older women (2026-12-26, draft PR, not published)
+
+- **Men's short, curly and combed-back hair grows from the skin**: a drawn hairline with
+  temples and whiskers, and thin layers of strands over it, in place of a cap. Cropped and
+  receding heads and the roots under every other style are drawn hair by hair too.
+- **Beards, brows and hair have strands.** Grey hair keeps darker ones among the light, and
+  a beard thins out on the cheek.
+- **Four older women reshaped** (faces 4, 6, 8 and 12): smaller jaw and chin, softer brow,
+  slimmer neck, fuller lips. Saved looks and co-op are as they were.
+
+## Fitting room (2026-12-26, merged, not published)
 
 - **A fitting room** on the first screen, in place of "Change clothes": 20 men's and 14
   women's faces, each with age, skin, eyes, brows, beard, marks and 16 sliders for its

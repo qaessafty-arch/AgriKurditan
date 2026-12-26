@@ -23,6 +23,9 @@ func _init() -> void:
 		f.index = get_.call("index")
 		f.covered = int(info.covered)
 		f.lip = get_.call("mouth")
+		for k: String in info.arrays:
+			if k.begins_with("grow_"):
+				f.grown[k.trim_prefix("grow_")] = get_.call(k)
 		f.names = PackedStringArray(info.shapes)
 		for i in f.names.size():
 			f.at.append(get_.call("s%d_i" % i))

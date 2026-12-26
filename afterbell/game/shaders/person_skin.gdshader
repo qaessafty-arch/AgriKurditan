@@ -19,8 +19,8 @@ uniform vec4 mark_rect;
 uniform vec3 tone : source_color = vec3(0.7, 0.5, 0.4);
 uniform vec3 hair : source_color = vec3(0.08, 0.06, 0.05);
 uniform vec3 iris : source_color = vec3(0.3, 0.2, 0.12);
-uniform vec3 scalp_on = vec3(0.0);
-uniform float scalp_thick = 0.0;    // 1: as thick as the hair that stands on it, no skin between
+uniform float scalp_on = 0.0;
+uniform float grey = 0.0;           // 1: hair that keeps some dark strands among the light
 uniform vec3 mark_on = vec3(0.0);
 uniform float beard_on = 0.0;
 uniform float brow_on = 1.0;
@@ -41,6 +41,11 @@ vec2 part(sampler2D from, vec2 uv, vec4 rect) {
 	vec2 inside = step(vec2(0.0), p) * step(p, vec2(1.0));
 	vec2 t = texture(from, p).rg;
 	return vec2(t.r * inside.x * inside.y, t.g);
+}
+
+// How light a hair is, from its place among the others.
+float strand(float t) {
+	return mix(0.35 + 1.5 * t, 0.16 + 1.05 * smoothstep(0.10, 0.62, t), grey);
 }
 
 void fragment() {
@@ -79,16 +84,23 @@ void fragment() {
 		vec2 b = part(beard, UV, beard_rect);
 		vec2 w = part(brow, UV, brow_rect);
 		float bare = 1.0 - m.b;
-		vec3 s = texture(scalp, UV).rgb * scalp_on;
-		float on_skull = max(s.r, max(s.g, s.b));
-		on_skull = mix(on_skull, smoothstep(0.30, 0.55, on_skull), scalp_thick);
-		c = mix(c, own_hair * 0.95 + 0.002, on_skull);
-		c = mix(c, own_hair * (0.35 + 1.5 * b.g) + 0.003, b.r * beard_on);
-		c = mix(c, own_hair * (0.30 + 1.3 * w.g) + 0.002, w.r * brow_on * bare);
+		vec2 s = texture(scalp, UV).rg;
+		float on_skull = s.r * scalp_on;
+		c = mix(c, own_hair * strand(s.g) + 0.002, on_skull);
+		c = mix(c, own_hair * strand(b.g) + 0.003, b.r * beard_on);
+		c = mix(c, own_hair * strand(w.g) * mix(0.9, 0.72, grey) + 0.002, w.r * brow_on * bare);
 		float cover = max(on_skull, max(b.r * beard_on, w.r * brow_on * bare));
 		ALBEDO = c;
-		ROUGHNESS = mix(shine - 0.08 * scar, 0.78, cover);
-		SPECULAR = mix(0.4, 0.22, cover);
+		// the hairs stand a little off the skin and shade each other
+		float h = (s.g * on_skull + b.g * b.r * beard_on + 0.6 * w.g * w.r * bare) * 0.0011;
+		vec3 dx = dFdx(VERTEX);
+		vec3 dy = dFdy(VERTEX);
+		vec3 e1 = cross(dy, NORMAL);
+		vec3 e2 = cross(NORMAL, dx);
+		float det = dot(dx, e1);
+		NORMAL = normalize(abs(det) * NORMAL - sign(det) * (dFdx(h) * e1 + dFdy(h) * e2));
+		ROUGHNESS = mix(shine - 0.08 * scar, 0.62, cover);
+		SPECULAR = mix(0.4, 0.3, cover);
 		NORMAL_MAP = texture(relief, UV).rgb;
 		NORMAL_MAP_DEPTH = 1.0 - 0.6 * cover;
 	}

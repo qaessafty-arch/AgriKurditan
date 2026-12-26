@@ -8,6 +8,7 @@ extends RefCounted
 
 const DIR := "res://assets/characters/faces/"
 const SHADER := preload("res://shaders/person_skin.gdshader")
+const HAIR_SHADER := preload("res://shaders/person_hair.gdshader")
 ## [name, picture's or painted hair's key, who has it: 0 both, 1 men, 2 women].
 const HAIRS := [["Cropped", "", 1], ["Shaved", "", 1], ["Receding", "", 1], ["Short", "short", 1], ["Curly", "curly", 1],
 	["Combed back", "swept", 0], ["Bob, fringe", "fringe", 2], ["Short, neat", "short", 2], ["Tied up", "bun", 0], ["Ponytail", "ponytail", 0],
@@ -37,6 +38,8 @@ const BROW_AT := Rect2(344, 488, 96, 492)
 const MARK_AT := Rect2(352, 484, 216, 484)
 ## A ready hand's own tone in RojanMen.SKIN (linear): a man's, a woman's.
 const HAND := [Color(0.546, 0.25, 0.136), Color(0.546, 0.25, 0.147)]
+## Short hair is this many thin layers of its strands, one over the other.
+const LAYERS := 7
 const KEPT := 6      ## heads kept made; more are only made in the fitting room
 
 static var _shapes := {}
@@ -55,7 +58,7 @@ static func shapes(woman: bool) -> FaceShapes:
 static func files(p: PersonLook) -> Array:
 	if p.face == 0:
 		return []
-	var out: Array = [DIR + ("woman.res" if p.woman else "man.res"), DIR + "rough.webp", DIR + "scalp.webp", DIR + "marks.webp", DIR + "eyes.webp"]
+	var out: Array = [DIR + ("woman.res" if p.woman else "man.res"), DIR + "rough.webp", DIR + _scalp(p), DIR + "marks.webp", DIR + "eyes.webp"]
 	var s := _skin_of(p)
 	out.append_array([DIR + "skin_%s.webp" % s, DIR + "relief_%s.webp" % s, DIR + "brow_%s.webp" % BROWS[p.brow], DIR + "beard_%s.webp" % _beard(p)])
 	return out
@@ -72,6 +75,24 @@ static func hairs(woman: bool) -> Array[int]:
 
 static func _skin_of(p: PersonLook) -> String:
 	return "%s_%s" % ["woman" if p.woman else "man", SKINS[0 if p.age < 2 else 1 if p.age < 4 else 2 if p.age < 8 else 3]]
+
+
+## The hair drawn on the skull: all there is of short hair, and the roots of the
+## rest, a little beyond its edge.
+static func _scalp(p: PersonLook) -> String:
+	var worn := str(HAIRS[p.hair][1])
+	if p.woman == 1 and (p.bare == 0 or worn == ""):
+		return "scalp_scarf.webp"
+	if p.woman == 1 and worn in ["short", "swept"]:
+		return "scalp_bun.webp"      # a woman's is longer and hangs over a softer hairline
+	if p.bare == 1 and worn != "":
+		return "scalp_%s.webp" % worn
+	return "scalp_receding.webp" if p.woman == 0 and p.hair == 2 else "scalp.webp"
+
+
+## How much of the hair has gone light among darker strands.
+static func _grey(p: PersonLook) -> float:
+	return 1.0 if p.hair_color >= 8 else 0.0
 
 
 static func _beard(p: PersonLook) -> String:
@@ -230,6 +251,9 @@ static func _make(p: PersonLook) -> Array:
 		nn.append((eye[i] - Vector3(m.x, m.y, m.z - 0.02)).normalized())
 		uv.append(euv[i] + Vector2(2.0, 0.0))
 		w.append(Vector2(1.0, 0.0))
+	var kind := str(HAIRS[p.hair][1]) if p.bare == 1 else ""
+	if s.grown.has(kind):
+		return [_mesh(v, nn, uv, w, idx, [shut, open, aside]), _grown(s, kind, v, nn, w, k, off + up)]
 	return [_mesh(v, nn, uv, w, idx, [shut, open, aside]), _hair(s, p, points(p) if p.bare == 1 else PackedVector3Array(), k, off + up)]
 
 
@@ -314,6 +338,63 @@ static func _mesh(v: PackedVector3Array, n: PackedVector3Array, uv: PackedVector
 	return m
 
 
+## Short hair, grown from the skin itself so its edge is the hairline: layers of
+## the picture of its strands, of which each keeps only those that reach it.
+static func _grown(s: FaceShapes, kind: String, skin_v: PackedVector3Array, skin_n: PackedVector3Array, skin_w: PackedVector2Array, k: float, off: Vector3) -> Array:
+	var depth: PackedFloat32Array = s.grown[kind]
+	var place := PackedInt32Array()      # a skin vertex's own number in the hair
+	place.resize(depth.size())
+	place.fill(-1)
+	var used := PackedInt32Array()
+	var tri := PackedInt32Array()
+	for t in range(0, s.index.size(), 3):
+		if maxf(depth[s.index[t]], maxf(depth[s.index[t + 1]], depth[s.index[t + 2]])) < 0.004:
+			continue
+		for q: int in [s.index[t], s.index[t + 2], s.index[t + 1]]:
+			if place[q] < 0:
+				place[q] = used.size()
+				used.append(q)
+			tri.append(place[q])
+	var crown := off + Vector3(0.005, 0.0, -0.045)
+	for i in used:
+		crown.y = maxf(crown.y, skin_v[i].y)
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var level := PackedColorArray()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	var idx := PackedInt32Array()
+	for layer in LAYERS:
+		var h := (layer + 1.0) / LAYERS
+		var from := v.size()
+		for i in used:
+			var up := skin_n[i]
+			var along := skin_v[i] - crown      # combed from the crown, or back
+			if kind == "swept":
+				along = Vector3(0.0, 0.15, -1.0)
+			along = (along - up * along.dot(up)).limit_length(0.06) / 0.06
+			var high := depth[i] * k * h
+			v.append(skin_v[i] + up * high + along * high * h * 0.7)
+			n.append((up + along * 0.25).normalized())
+			uv.append(s.v_uv[i])
+			level.append(Color(h, h, h))
+			bones.append_array([0, 1, 2, 0])
+			weights.append_array([skin_w[i].x, skin_w[i].y, maxf(0.0, 1.0 - skin_w[i].x - skin_w[i].y), 0.0])
+		for i in tri:
+			idx.append(from + i)
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = n
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_COLOR] = level
+	a[Mesh.ARRAY_INDEX] = idx
+	a[Mesh.ARRAY_BONES] = bones
+	a[Mesh.ARRAY_WEIGHTS] = weights
+	return a
+
+
 ## The hair on a bare head, hanging from the skull's points.
 static func _hair(s: FaceShapes, p: PersonLook, pts: PackedVector3Array, k: float, off: Vector3) -> Array:
 	var kind := str(HAIRS[p.hair][1])
@@ -363,7 +444,7 @@ static func skin(p: PersonLook, m: ShaderMaterial = null) -> ShaderMaterial:
 	if m == null:
 		m = ShaderMaterial.new()
 		m.shader = SHADER
-		for t in ["rough", "scalp", "marks", "eyes"]:
+		for t in ["rough", "marks", "eyes"]:
 			m.set_shader_parameter(t, load(DIR + t + ".webp"))
 		m.set_shader_parameter("beard_rect", _at(BEARD_AT))
 		m.set_shader_parameter("brow_rect", _at(BROW_AT))
@@ -378,16 +459,9 @@ static func skin(p: PersonLook, m: ShaderMaterial = null) -> ShaderMaterial:
 	m.set_shader_parameter("hair", Color(str(HAIR_COLORS[p.hair_color])))
 	m.set_shader_parameter("iris", Color(str(IRIS[p.eyes])))
 	m.set_shader_parameter("mark_on", Vector3(float(p.mark == 1), float(p.mark == 2), float(p.mark == 3)))
-	var on := Vector3(1.0, 0.0, 0.0)
-	if p.woman == 1:
-		# under a scarf drawn back from the brow; under hair of her own only behind
-		on = Vector3(0.0, 0.0, 0.95) if p.bare == 0 else Vector3(1.0, 0.0, 0.0) if HAIRS[p.hair][1] == "" else Vector3(0.0, 0.95, 0.0)
-	elif p.hair == 1:
-		on = Vector3(0.35, 0.0, 0.0)
-	elif p.hair == 2:
-		on = Vector3(0.0, 0.9, 0.0)
-	m.set_shader_parameter("scalp_thick", float(p.bare == 1 and HAIRS[p.hair][1] != ""))
-	m.set_shader_parameter("scalp_on", on)
+	m.set_shader_parameter("grey", _grey(p))
+	m.set_shader_parameter("scalp", load(DIR + _scalp(p)))
+	m.set_shader_parameter("scalp_on", 0.45 if p.woman == 0 and p.hair == 1 else 1.0)
 	return m
 
 
@@ -399,17 +473,15 @@ static func hands_skin(p: PersonLook) -> StandardMaterial3D:
 	return m
 
 
-static func hair_material(p: PersonLook) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = load(DIR + "hair_%s.webp" % HAIRS[p.hair][1])
-	# the pictures' strands lie about a middle grey (0.30 linear)
-	var c := Color(str(HAIR_COLORS[p.hair_color])).srgb_to_linear() * (1.0 / 0.30)
-	m.albedo_color = Color(c.r, c.g, c.b).linear_to_srgb()
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	m.alpha_scissor_threshold = 0.42
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.roughness = 0.74
-	m.metallic_specular = 0.28
+static func hair_material(p: PersonLook) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = HAIR_SHADER
+	var kind := str(HAIRS[p.hair][1])
+	var is_grown := shapes(p.woman == 1).grown.has(kind)
+	m.set_shader_parameter("strands", load(DIR + ("scalp_%s.webp" if is_grown else "hair_%s.webp") % kind))
+	m.set_shader_parameter("grown", is_grown)
+	m.set_shader_parameter("hair", Color(str(HAIR_COLORS[p.hair_color])))
+	m.set_shader_parameter("grey", _grey(p))
 	return m
 
 
@@ -446,7 +518,7 @@ static func add_hair(sk: Skeleton3D, p: PersonLook) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "Hair"
 	mi.mesh = m
-	_bind(sk, mi, ["Head"])
+	_bind(sk, mi, RojanMen.BONES)
 	return mi
 
 

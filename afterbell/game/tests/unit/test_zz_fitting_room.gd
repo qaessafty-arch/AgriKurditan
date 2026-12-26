@@ -124,6 +124,29 @@ func test_a_made_face_is_worn_moves_and_costs_little() -> void:
 			await frames(1)
 
 
+func test_every_hairstyle_has_its_hairline_and_short_hair_costs_little() -> void:
+	for woman in 2:
+		for i: int in FaceKit.hairs(woman == 1):
+			var p := PersonLook.new().take_face(woman == 1, 1)
+			p.hair = i
+			for bare in 2:
+				p.bare = bare
+				for f: String in FaceKit.files(p):
+					assert_true(ResourceLoader.exists(f), "%s is there for hair %d" % [f, i])
+			var a: Array = FaceKit.head(p)[1]
+			if FaceKit.shapes(woman == 1).grown.has(FaceKit.HAIRS[i][1]):
+				var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+				assert_between(ix.size() / 3.0, 1000.0, 12000.0, "short hair %d, %d triangles" % [i, ix.size() / 3])
+				var top := 0.0
+				for q: Vector3 in (FaceKit.head(p)[0] as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+					top = maxf(top, q.y)
+				var high := 0.0
+				for q in v:
+					high = maxf(high, q.y)
+				assert_between(high - top, 0.005, 0.05, "hair %d stands %.1f mm over the head" % [i, (high - top) * 1000.0])
+
+
 func test_clothes_keep_their_shape_after_many_people() -> void:
 	var tops: Array[float] = []
 	for i in 4:
