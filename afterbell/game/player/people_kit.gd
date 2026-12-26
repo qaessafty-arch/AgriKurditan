@@ -89,7 +89,7 @@ static func put(sk: Skeleton3D, part: String, dye := Color.WHITE, second := Colo
 	for i in c.size():
 		var kind := roundi(c[i].b * 8.0)
 		var col: Color = FIXED[kind] if FIXED.has(kind) else dye.lerp(second, c[i].g)
-		if sleeve.a > 0.0 and absf(v[i].x) > 0.178 + (0.0 if part.begins_with("W_") else RojanMen.SHOULDER):
+		if sleeve.a > 0.0 and absf(v[i].x) > 0.178 + (0.0 if part.begins_with("W_") else RojanMen.moved("upperarm_l").x):
 			col = sleeve
 		var shade := c[i].r
 		col = _worn(v[i], col) if kind == 0 else col
@@ -102,7 +102,24 @@ static func put(sk: Skeleton3D, part: String, dye := Color.WHITE, second := Colo
 			if maxf(v[idx[t]].y, maxf(v[idx[t + 1]].y, v[idx[t + 2]].y)) > cut_at:
 				kept.append_array([idx[t], idx[t + 1], idx[t + 2]])
 		a[Mesh.ARRAY_INDEX] = kept
-	return _hang(sk, part, a, _parts[part][1], cloth_material())
+	var skin: Skin = _parts[part][1]
+	if not RojanMen.is_man(sk) and not part.begins_with("W_"):
+		_lower(a, skin)      # a scarf or a cap both wear, made for a man's height
+		skin = _parts["W_Jacket"][1]
+	return _hang(sk, part, a, skin, cloth_material())
+
+
+## A man's part brought to where the library's own joints, a woman's, are.
+static func _lower(a: Array, skin: Skin) -> void:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var b: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var each := b.size() / v.size()
+	for i in v.size():
+		for k in range(i * each, (i + 1) * each):
+			if w[k] > 0.0:
+				v[i] -= RojanMen.moved(skin.get_bind_name(b[k])) * w[k]
+	a[Mesh.ARRAY_VERTEX] = v
 
 
 static func _hang(sk: Skeleton3D, part: String, a: Array, skin: Skin, mat: Material) -> MeshInstance3D:
@@ -129,15 +146,16 @@ static func womans(part: String) -> String:
 	return "W_" + part if has("W_" + part) else part
 
 
-## Bare hands, in the skin of cell `of` in the row of `cells` skins.
-static func hands(sk: Skeleton3D, of: int, cells: int, woman: bool, skin_material: Material) -> MeshInstance3D:
+## Bare hands. The mesh is made for the piece `from` of the shared skin
+## texture; `at` is where this person's hands are in theirs (parts of its size).
+static func hands(sk: Skeleton3D, from: Rect2, at: Rect2, woman: bool, skin_material: Material) -> MeshInstance3D:
 	var part := womans("Hands") if woman else "Hands"
 	var a := arrays(part)
 	if a.is_empty():
 		return null
 	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV].duplicate()
 	for i in uv.size():
-		uv[i].x += float(of) / cells
+		uv[i] = at.position + (uv[i] - from.position) / from.size * at.size
 	a[Mesh.ARRAY_TEX_UV] = uv
 	a[Mesh.ARRAY_TEX_UV2] = null
 	a[Mesh.ARRAY_COLOR] = null

@@ -22,6 +22,8 @@ const BOLT_TIME := 1.0             ## seconds to work the bolt after a shot
 const GRIP := -0.17
 const FORE := 0.10
 const BOLT := -0.11
+## The arm (m) the guns' "fore" places are measured for, a woman's.
+const SHORT_ARM := 0.49
 ## A long gun's reload, as [share of the reload, where the hand is]: 0 its own
 ## place, 1 the magazine or breech, 2 the belt. The bolt is worked at the end.
 const FETCH := [[0.0, 0.0], [0.12, 1.0], [0.2, 1.0], [0.38, 2.0], [0.46, 2.0], [0.62, 1.0], [0.7, 1.0], [0.8, 0.0]]
@@ -70,6 +72,7 @@ var _centre := Vector3.ZERO
 var _length := 1.1
 var _b := {}                       ## bone name -> index
 var _reach := {}                   ## "l"/"r" -> [upper arm, forearm] lengths
+var _ahead := 0.0                  ## how much further along the fore-end long arms hold (m)
 
 
 ## Adds the hold to `model`, whose rifle hangs in `at` (rifle_attachment).
@@ -127,6 +130,7 @@ func learn(model: CharacterModel) -> void:
 		var a2 := sk.get_bone_global_rest(_b["hand_" + s]).origin
 		_reach[s] = [a0.distance_to(a1), a1.distance_to(a2)]
 		_closed[s] = closed_hand(model, s)
+	_ahead = clampf(_reach["l"][0] + _reach["l"][1] - SHORT_ARM, 0.0, 0.05)
 
 
 ## The fingers of hand `s` as the standing clip closes them: {bone: turn}.
@@ -299,7 +303,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	if _toss >= 1.0:
 		_close(sk, "r")
 	_show_held(sk)
-	var l_at := rifle * (_fore + Vector3(0.0, 0.0, 0.03))
+	var l_at := rifle * (_fore + Vector3(_ahead, 0.0, 0.03))
 	if reloading > 0.0 and not short and not _right_feeds:
 		l_at = _fetch(l_at, load_at, belt, fetching(reloading))
 	var l_fingers := (d * 0.72 + side * 0.5 + top * 0.42).normalized()

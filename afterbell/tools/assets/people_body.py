@@ -55,8 +55,8 @@ def turn(a, b):
 
 
 # A man is broader at the shoulder and closer at the hip than the skeleton the
-# game came with, a woman's: how far each side's joints move out (m). The same
-# two numbers are in player/rojan_men.gd, which moves the game's bones.
+# game came with, a woman's: how far each side's joints move out (m). fit_men.py
+# then takes the finished clothes to a man's full lengths (player/rojan_men.gd FRAME).
 SHOULDER, HIP = .024, -.014
 
 

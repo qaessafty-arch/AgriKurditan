@@ -34,6 +34,7 @@ func enlist(id: String, p_lead: Node3D, at: Vector3, p_level: String) -> RojanFo
 func _ready() -> void:
 	super()
 	model.outfit_variant = str(RecruitsRojan.PEOPLE[recruit].look)
+	model.head = FieldClothes.others_head(side, int(model.outfit_variant))
 
 
 func _physics_process(delta: float) -> void:
