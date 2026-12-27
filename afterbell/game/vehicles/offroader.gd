@@ -241,11 +241,11 @@ func _under(w: VehicleWheel3D) -> StringName:
 	var t := RideMount.terrain
 	if t == null or not RideMount.surface_of.is_valid():
 		return &"road"
-	if t.road_distance(Vector2(p.x, p.z)) < 3.5:
-		return &"road"
 	if wading > 0.05:
 		return &"water"
 	var s: StringName = TyreGrip.wetted(RideMount.surface_of.call(p), Weather.wetness)
+	if s != &"snow" and t.road_distance(Vector2(p.x, p.z)) < 3.5:
+		return &"road"
 	if s == &"" and w.is_in_contact() and w.get_contact_normal().y < 0.80:
 		return &"rock"
 	return s

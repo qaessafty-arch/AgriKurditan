@@ -10,6 +10,8 @@ are not merged yet.
 - **Dust, mud, snow and water** (`vehicles/wheel_spray.gd`): a cloud rolls up off the back wheels, spreads, hangs
   and drifts, lit by the sun; mud, stones, snow and water fly and fall. Wheels leave tread marks that fade
   (`tyre_tracks.gd`, one draw). Rain lays the dust and makes mud. Snow packs on the bodywork as mud does.
+- **Winter snow lies in the valley** (`rojan_snow.gd`): it whitens the hills, then the valley, and melts slowly when
+  it stops. Before, snow fell but lay only above 300 m. Roads under it are slippery.
 - **Driving** (`tyre_grip.gd`): each ground holds a tyre differently, to turn, to pull and to stop. Wheels spin, sink
   in mud and snow when slow, and ride over when fast. Softer springs: the body leans and dips, and feels the bumps.
   The loaded truck is slow and heavy; a low range comes in by itself on a steep slope.

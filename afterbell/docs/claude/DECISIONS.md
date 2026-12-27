@@ -104,6 +104,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F94 | The realistic people come from Microsoft's Rocketbox Avatar Library (MIT): bodies, faces and clothes, dressed anew. Extends F-rule "movements only" | Owner, 2026-12-27: "yes, use the Rocketbox people and upload them to GitHub" |
 | F96 | The truck and the pickup are parked in the player's base. The player's rounds hit the shape of the body instead of a 0.6 m ball round the chest, and a leg takes 75% of the damage; soldiers' rounds are reckoned as before | Owner, 2026-12-27: "where is the truck we build?", "fix weapons ... more accurate"; the leg's share is the developer's choice |
 | F97 | Recorded sounds may be used when they are CC0: the gun reports, loading, brass and skid come from the npm package `game-sound-effects` | Follows the rule that CC0 needs no asking; owner, 2026-12-27: "sounds better" |
+| F98 | Falling winter snow settles on the whole valley (about 45 s) and melts over 7 minutes of clear weather; each machine reckons it from the shared weather, nothing new is sent in co-op | Owner, 2026-12-27: "improve it ... dust, snow, mud"; the times are the developer's choice |
 | F95 | Men are bare-headed: no jamana unless a player picks a scarf in the fitting room. Nobody is dressed as an Arab man. The militia keep a plain field cap | Owner, 2026-12-27: "I don't want arab people", "Renove the jamana" |
 
 ## Questions for the owner

@@ -71,3 +71,24 @@ func test_rojan_shows_the_season_on_its_land() -> void:
 	assert_true(tm != null, "the terrain material is kept")
 	assert_true(float(tm.get_shader_parameter("dryness")) > 0.5, "the terrain is dry gold in summer")
 	assert_eq(float(tm.get_shader_parameter("snow_line")), float(Season.LAND.summer.snow_line), "the snow line is summer's")
+
+
+func test_winter_snow_settles_from_the_hills_down_and_melts() -> void:
+	var s := RojanSnow.new()
+	s.step(0.1, "winter", false)
+	assert_eq(s.lying, 0.0, "a clear winter day opens without new snow")
+	s.step(RojanSnow.SETTLES * 0.3, "winter", true)
+	var some: float = s.on_land(Season.land(25, 12.0)).snow_line
+	s.step(RojanSnow.SETTLES, "winter", true)
+	var all: float = s.on_land(Season.land(25, 12.0)).snow_line
+	assert_true(some < float(Season.LAND.winter.snow_line) and all < some, "the snow line comes down as it falls")
+	assert_eq(all, RojanSnow.DOWN_TO, "in the end the valley is white")
+	s.step(RojanSnow.MELTS * 0.5, "winter", false)
+	assert_true(s.lying > 0.4 and s.lying < 0.6, "it lies on for a while after")
+	s.step(RojanSnow.THAWS, "spring", true)
+	assert_eq(s.lying, 0.0, "spring rain clears it")
+	var fresh := RojanSnow.new()
+	fresh.step(0.1, "winter", true)
+	assert_eq(fresh.lying, 1.0, "a map opened in snowfall is white already")
+	fresh.step(9999.0, "summer", false)
+	fresh.on_land(Season.land(10, 12.0))

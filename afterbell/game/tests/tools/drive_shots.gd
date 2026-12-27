@@ -4,7 +4,7 @@ extends Node
 ##   xvfb-run godot --fixed-fps 30 --path game res://tests/tools/drive_shots.tscn -- --out=DIR [--on=dust,mud,snow,road] [--ride=pickup] [--views=side,behind] [--at=x,z] [--yaw=deg] [--quality=high]
 ## [day (a season is 7), weather, where, which way]
 const WHEN := {"dust": ["11", "clear", "-930,850", "20"], "road": ["11", "clear", "-1230,882", "-70"],
-	"mud": ["4", "rain", "-930,850", "20"], "snow": ["25", "snow", "-930,850", "20"]}
+	"mud": ["4", "rain", "-930,850", "20"], "snow": ["25", "rain", "-930,850", "20"]}
 const VIEWS := {"side": [6.5, Vector3(-7.5, 1.5, 4.5), 1.5], "behind": [6.8, Vector3(2.4, 2.2, 13.0), 2.0],
 	"wheel": [7.2, Vector3(-3.2, 0.7, 4.6), 1.2], "track": [7.9, Vector3(-2.0, 4.2, 9.0), 4.0]}
 var rj: Rojan
@@ -38,6 +38,7 @@ func _drive(on: String) -> void:
 	var w: Array = WHEN[on]
 	var yaw := deg_to_rad(float(args.get("yaw", w[3])))
 	rj.shot_setup({"at": args.get("at", w[2]), "yaw": str(rad_to_deg(yaw)), "weather": w[1], "day": w[0], "hour": args.get("hour", "10")})
+	rj.snow.lying = 1.0 if on == "snow" else 0.0     # settled already
 	for i in 10:
 		await get_tree().physics_frame
 	if w[1] == "rain":

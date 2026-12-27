@@ -70,6 +70,7 @@ var _sun: DirectionalLight3D
 var _env: Environment
 var _rain: GPUParticles3D
 var _snow: GPUParticles3D
+var snow := RojanSnow.new()   # what lies of it on the land
 var _terrain_mat: ShaderMaterial
 ## The season's values on the land now (S2, Season.land), for tests too.
 var land_now := {}
@@ -469,6 +470,7 @@ func _process(delta: float) -> void:
 		var t := WorldClock.advance(float(Campaign.world.hour), int(Campaign.world.day), delta)
 		Campaign.world.hour = t.hour
 		Campaign.world.day = t.day
+	snow.step(delta, Season.name_of(int(Campaign.world.day)), WorldSky.is_rainy(_weather))
 	_apply_time()
 	if player == null:
 		return
@@ -599,7 +601,7 @@ func _apply_time() -> void:
 ## rebuilt. A new season is announced.
 func _apply_season(h: float) -> void:
 	var was := str(land_now.get("name", ""))
-	land_now = Season.land(int(Campaign.world.day), h)
+	land_now = snow.on_land(Season.land(int(Campaign.world.day), h))
 	if _terrain_mat:
 		_terrain_mat.set_shader_parameter("dryness", land_now.dryness)
 		_terrain_mat.set_shader_parameter("snow_line", land_now.snow_line)

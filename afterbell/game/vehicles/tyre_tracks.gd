@@ -9,7 +9,7 @@ const STEP := 0.7              ## metres of one length
 const WIDTH := 0.26
 ## colour (alpha: how plain) and how long it lasts, by ground
 const LOOK := {
-	&"mud": [Color(0.10, 0.07, 0.045, 0.85), 120.0], &"snow": [Color(0.40, 0.46, 0.55, 0.75), 150.0],
+	&"mud": [Color(0.10, 0.07, 0.045, 0.85), 120.0], &"snow": [Color(0.47, 0.50, 0.55, 0.70), 150.0],
 	&"dust": [Color(0.24, 0.21, 0.17, 0.50), 60.0], &"road": [Color(0.26, 0.23, 0.18, 0.40), 40.0], &"": [Color(0.20, 0.17, 0.10, 0.42), 45.0],
 }
 
