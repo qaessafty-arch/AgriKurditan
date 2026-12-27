@@ -14,8 +14,7 @@ nothing was played by a person.
 | Scripted playthrough | Passes, all parts |
 | Visual check | Container pictures: six places in six kinds of light and weather, boots on slopes, first screen of the packed game with the new logo |
 | Packages | Android (signed) and Windows build; the Windows pack opens on the first screen |
-| Frame time, phone preset, one round in a container (0.15.0zt to 54caab7, median ms) | forest 1099 to 967, edge 1083 to 1105, valley 576 to 511, village 1225 to 1287. Software drawing and a busy machine: a comparison only |
-| Frame time, PC preset, before and after; cost of the feet on the ground | NOT measured |
+| Frame time in a container, software drawing (0.15.0zt to 0.15.0zv, median ms) | Phone: forest 1029 to 1015, edge 1063 to 1141, valley 592 to 599, village 1556 to 1430. PC: 2176 to 2302, 2057 to 1915, 1098 to 1074, 2249 to 2090. Rounds differ by up to 27%, so: no difference that can be measured |
 | Android device, Windows PC, real gamepad, two devices | NOT RUN |
 
 ## Vehicles, guns and grips (0.15.0zt), 2026-12-27

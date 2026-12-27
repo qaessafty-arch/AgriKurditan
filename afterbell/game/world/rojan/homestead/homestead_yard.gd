@@ -176,7 +176,7 @@ static func _bench(g: Callable) -> Node3D:
 static func _table(g: Callable, rng: RandomNumberGenerator) -> Node3D:
 	var root := Node3D.new()
 	var y := maxf(g.call(-0.5, 0.0), g.call(0.5, 0.0))
-	HomesteadThings.scan(root, "wooden_table_02", Vector3(0, y, 0))
+	_weather(HomesteadThings.scan(root, "wooden_table_02", Vector3(0, y, 0)))
 	var solids := [[Vector3(0, y + 0.4, 0), Vector3(1.14, 0.8, 0.72)]]
 	for p: Vector2 in [Vector2(-0.95, 0.05), Vector2(0.95, -0.05), Vector2(0.1, 0.68)]:
 		HomesteadThings.scan(root, "wooden_stool_01", Vector3(p.x, g.call(p.x, p.y), p.y), rng.randf() * TAU)
@@ -191,6 +191,18 @@ static func _table(g: Callable, rng: RandomNumberGenerator) -> Node3D:
 	root.set_meta("use", Vector3(0.0, g.call(0.0, 1.0), 1.0))
 	root.set_meta("seat", {"at": Vector3(0.1, g.call(0.1, 0.68), 0.68), "yaw": PI, "out": Vector3(0.1, g.call(0.1, 1.35) + 0.1, 1.35)})
 	return root
+
+
+static var _worn: StandardMaterial3D
+
+## The scanned table is an indoor one, new and orange: out here it has
+## stood in sun and rain.
+static func _weather(mi: MeshInstance3D) -> void:
+	if _worn == null and mi.mesh.surface_get_material(0) is StandardMaterial3D:
+		_worn = mi.mesh.surface_get_material(0).duplicate()
+		_worn.albedo_color = Color(0.50, 0.56, 0.66)
+		_worn.roughness = 1.0
+	mi.set_surface_override_material(0, _worn)
 
 
 ## Split wood in rows between two stakes, ends to the front, boards on top.

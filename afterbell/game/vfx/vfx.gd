@@ -115,7 +115,7 @@ static func dust(parent: Node, pos: Vector3, radius := 1.0, color := Color(0.55,
 	pm.scale_max = 1.8
 	var g := Gradient.new()
 	# (a particle's colour is taken as it is: told in linear light)
-	g.set_color(0, Color(color.srgb_to_linear(), 0.55))
+	g.set_color(0, Color(color.srgb_to_linear(), 0.36))
 	g.set_color(1, Color(color.lightened(0.15).srgb_to_linear(), 0.0))
 	var gt := GradientTexture1D.new()
 	gt.gradient = g

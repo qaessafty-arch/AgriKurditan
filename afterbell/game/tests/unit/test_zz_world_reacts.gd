@@ -121,3 +121,15 @@ func test_bushes_are_known_where_they_stand() -> void:
 	rj.queue_free()
 	await frames(2)
 	RojanSave.on = true
+
+
+func test_a_ring_on_the_water_dies_away_and_is_gone() -> void:
+	var at := Node3D.new()
+	add_child(at)
+	WaterFx.ring(at, Vector3.ZERO, 0.2, 0.3, 0.5)
+	var ring := at.get_child(0) as MeshInstance3D
+	await get_tree().create_timer(0.15).timeout
+	assert_true(float((ring.material_override as ShaderMaterial).get_shader_parameter("gone")) > 0.05, "fading")
+	await get_tree().create_timer(0.4).timeout
+	assert_eq(at.get_child_count(), 0, "gone")
+	at.queue_free()

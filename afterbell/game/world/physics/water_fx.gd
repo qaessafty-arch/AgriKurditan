@@ -53,6 +53,7 @@ static func ring(parent: Node, pos: Vector3, scale := 1.0, life := 1.4, alpha :=
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/water_ring.gdshader")
 	m.set_shader_parameter("strong", alpha)
+	m.set_shader_parameter("gone", 0.0)      # (a tween finds only what has been set)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
