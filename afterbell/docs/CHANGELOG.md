@@ -3,6 +3,22 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## The story, houses to live in, money, the owner's code (0.15.0zn, 2026-12-26, draft PR, not published)
+
+- **What Remains**: the story of Aras and Sherko from the title screen. Twelve chapters, four endings,
+  24 side stories, 12 legends, its own save. No fighting in it (`docs/SAGA.md`).
+- **Operation Mountain Echo**: six new co-op missions after the first three.
+- **Houses**: every house that is not a ruin (177 of them) has a wide open door. Sit cross-legged on
+  the rug, lie on the bed, sleep till morning. The new Sit button (comma key) sits you down anywhere.
+- **Money**: dinars, from missions, the race, game and goods. Spend them at the four stalls of the
+  Market Town: a hot meal, grenades, guns, animals, goods. A new game starts with the rifle and the
+  sidearm; the other guns are bought. An older save keeps every gun.
+- **The owner's code**: Settings > Play > Owner code opens Pause > Owner on that device. New there: give
+  and take (money, guns, goods, animals, friendship, missions), kill, summon groups, call every ride,
+  show all places. Alone only, never in co-op.
+- Militia cover no longer stands in a doorway.
+- Co-op needs this version on every device (protocol 12).
+
 ## A real map, a lake, a market town, a new look (0.15.0zm, 2026-12-26, draft PR, not published)
 
 - **The map** is the land itself in relief: lean it, turn it flat, or show heights. Drag, wheel, pinch,
