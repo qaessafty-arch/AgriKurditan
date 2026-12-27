@@ -9,6 +9,7 @@ uniform sampler2D arm_map : filter_linear_mipmap, hint_default_white;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic;
 uniform float detail = 1.0;
 uniform float dusty = 0.25;
+global uniform float wetness;
 varying vec3 at;
 varying vec3 facing;
 
@@ -57,6 +58,9 @@ void fragment() {
 	// dust lies in the corners and on what faces up
 	float dirt = dusty * smoothstep(0.35, 0.9, (1.0 - arm.r) * 1.3 + max(facing.y, 0.0) * 0.30 + noise(at * 85.0) * 0.45);
 	c = mix(c, vec3(0.30, 0.25, 0.18), dirt * 0.55);
+	// rain: the wood goes dark, the steel wears a film
+	c *= 1.0 - wetness * mix(0.26, 0.06, metal);
+	rough = mix(rough, mix(0.42, 0.20, metal), wetness * 0.75);
 	ALBEDO = c;
 	AO = arm.r;
 	AO_LIGHT_AFFECT = 0.25;

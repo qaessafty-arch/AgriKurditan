@@ -146,16 +146,25 @@ func test_the_scatter_is_seeded_and_inside_its_budget() -> void:
 	# nothing is placed on a road or in a place (the spots each cell keeps:
 	# a headless run cannot read MultiMesh transforms back)
 	var spots := 0
+	var beside := 0
+	var weeds := 0
 	for c: Vector2i in a.cells:
+		for m in (a.cells[c] as Node3D).get_children():
+			if m is MultiMeshInstance3D and m.name.begins_with("verge"):
+				weeds += (m as MultiMeshInstance3D).multimesh.instance_count
 		for p: Vector3 in (a.cells[c] as Node3D).get_meta("spots"):
 			var q := Vector2(p.x, p.z)
-			assert_true(t.road_distance(q) >= 9.0, "nothing on a road")
+			var off := t.road_distance(q)
+			assert_true(off >= RojanScatter.VERGE.x and RojanScatter.VERGE.x > RojanTerrain.ROAD_HALF, "nothing on a road")
+			beside += 1 if off < RojanScatter.VERGE.y else 0
 			assert_eq(t.place_at(q), "", "nothing in a place")
 			spots += 1
 		var lain := (a.cells[c] as Node3D).get_node_or_null("Stones") as MultiMeshInstance3D
 		if lain:   # the small stones, held to their own rules (test_zz_rojan_scenery)
 			n -= lain.multimesh.instance_count
 	assert_eq(spots, n, "a spot for every instance")
+	assert_true(weeds > 0, "weeds grow beside the roads")
+	assert_eq(beside, weeds, "and nothing but those weeds is that near one")
 	a.queue_free()
 	b.queue_free()
 

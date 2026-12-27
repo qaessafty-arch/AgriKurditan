@@ -186,6 +186,7 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	if not ruin:
 		for spot: Array in RojanRooms.places(w, d, door_x, door_w, two):
 			root.set_meta(spot[0], spot[1])
+		root.add_child(TeaSet.make(root.get_meta("tea"), float(posmod(seed_value, 7)) * 0.9))
 	if two:
 		root.set_meta("partition", Vector3(px, 0.0, 0.0))
 	if yard:

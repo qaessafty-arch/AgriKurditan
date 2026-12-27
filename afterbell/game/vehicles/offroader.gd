@@ -99,6 +99,9 @@ func _build_look(k: Dictionary) -> void:
 	_beam.light_energy = 9.0
 	_beam.light_color = Color(1.0, 0.94, 0.80)
 	_beam.visible = false
+	_beam.distance_fade_enabled = true      # far off only the lamps themselves are seen
+	_beam.distance_fade_begin = Settings.phone_value(70.0, 160.0)
+	_beam.distance_fade_length = 25.0
 	add_child(_beam)
 
 

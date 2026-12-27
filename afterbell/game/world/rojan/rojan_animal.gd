@@ -557,6 +557,7 @@ func _build_model() -> void:
 				m.albedo_color = colors[mn]
 			m.albedo_color *= tint
 			m.roughness = 0.9
+			m.metallic = 0.0         # the files give fur and noses 0.4 of metal
 			if mn == "Fur":
 				# the hare's fur cards: alpha-tested, both faces
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR

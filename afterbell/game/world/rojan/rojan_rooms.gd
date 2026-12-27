@@ -60,12 +60,13 @@ static func places(w: float, d: float, door_x: float, door_w: float, two: bool) 
 	var side := -1.0 if door_x + door_w * 0.5 > 0.0 else 1.0
 	var bed := Vector3(-side * (w * 0.5 - 1.3), 0.5, -d * 0.25 if two else -d * 0.5 + 1.0)
 	return [["rug", Vector3(side * 0.42, 0.075, d * 0.25 - 0.1 if two else 0.2)],
-		["bed", bed], ["bed_side", Vector3(bed.x, 0.08, bed.z + 0.95)], ["bed_yaw", PI * 0.5]]
+		["bed", bed], ["bed_side", Vector3(bed.x, 0.08, bed.z + 0.95)], ["bed_yaw", PI * 0.5],
+		["tea", Vector3(-side * 0.35, 0.078, (d * 0.25 - 0.1 if two else 0.2) + 0.2)]]     # laid on the rug (TeaSet)
 
 
 ## What stands and hangs along the walls, so a room is lived in and not a box
 ## with a rug: a chest, sacks of flour, firewood and a kettle by the hearth, a
-## plain woven cloth on the wall, tea on the floor. Plain household things, of no
+## plain woven cloth on the wall. Plain household things, of no
 ## region's pattern (docs/CULTURE_REVIEW.md: not reviewed).
 static func _things(b: RojanBuilder, home: RandomNumberGenerator, half: Vector2, h: float, side: float, door: float, two: bool, solids: Array) -> void:
 	var in_x := half.x - RojanHouse.WALL
@@ -73,7 +74,7 @@ static func _things(b: RojanBuilder, home: RandomNumberGenerator, half: Vector2,
 	var dyes: Array = RojanSurfaces.DYES
 	var hearth := Vector3(side * (half.x - 1.1), 0.44, half.y * 0.5 if two else -half.y + 1.3)
 	# the kettle on the stones, split wood beside them
-	b.pot(hearth + Vector3(0.12, 0, 0.1), 0.2, 0.2, Color(0.09, 0.085, 0.08))
+	b.pot(hearth + Vector3(0.12, 0, 0.1), 0.2, 0.2, Color(0.15, 0.14, 0.13))
 	for i in 7:
 		var row := 0 if i < 4 else 1
 		b.box("wood", Vector3(hearth.x - side * 0.68, 0.10 + row * 0.10, hearth.z - 0.2 + (i % 4) * 0.12 + row * 0.06),
@@ -99,12 +100,6 @@ static func _things(b: RojanBuilder, home: RandomNumberGenerator, half: Vector2,
 	for k: float in [-0.52, 0.52]:
 		b.soft(hung + Vector3(0.012, 0, k), Vector3(0.03, 1.05, 0.10), band)
 	b.box("wood", hung + Vector3(0.0, 0.55, 0), Vector3(0.05, 0.05, 1.55))
-	# tea on the rug: a tray, a pot and glasses
-	var tea := Vector3(-side * 0.35, 0.09, (half.y * 0.5 - 0.1 if two else 0.2) + 0.2)
-	b.pot(tea, 0.46, 0.03, Color(0.42, 0.40, 0.36))
-	b.pot(tea + Vector3(0.05, 0.02, -0.05), 0.13, 0.15, Color(0.33, 0.32, 0.30))
-	for i in 3:
-		b.pot(tea + Vector3(0.12 * cos(i * 1.1 + 1.2), 0.02, 0.13 * sin(i * 1.1 + 1.2)), 0.045, 0.07, Color(0.40, 0.17, 0.07))
 	if two:
 		# the back room: quilts put by on a shelf along the partition
 		var way := -1.0 if door > 0.0 else 1.0

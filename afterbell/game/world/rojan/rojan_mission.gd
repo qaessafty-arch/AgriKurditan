@@ -133,12 +133,12 @@ func _put_thing(id: String) -> void:
 	things[id] = node
 	if not THINGS[id].has("car"):
 		return
-	var stopped := Car.make("runabout", "8b8672")
+	var stopped := Car.make("pickup", "8b8672")
 	stopped.name = "StoppedCar"
 	stopped.wreck = true
 	stopped.freeze = true
 	var by := at + Vector2(3.4, 1.0)
-	stopped.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(35.0)), rojan.terrain.ground(by) + Vector3.UP * 0.42)
+	stopped.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(35.0)), rojan.terrain.ground(by) + Vector3.UP * (stopped as Offroader).ride)
 	rojan.add_child.call_deferred(stopped)
 
 

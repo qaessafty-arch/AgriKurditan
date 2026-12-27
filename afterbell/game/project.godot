@@ -90,3 +90,19 @@ snow_lying={
 "type": "float",
 "value": 0.0
 }
+puddles={
+"type": "float",
+"value": 0.0
+}
+rain_now={
+"type": "float",
+"value": 0.0
+}
+air_colour={
+"type": "vec4",
+"value": Vector4(0.2, 0.26, 0.38, 0.2)
+}
+water_detail={
+"type": "float",
+"value": 1.0
+}

@@ -54,6 +54,7 @@ static func cloth_material() -> StandardMaterial3D:
 	m.detail_albedo = load(DIR + TEXTURES[3])
 	m.detail_normal = load(DIR + TEXTURES[4])
 	_cloth = m
+	WetThings.add(m, 0.36, 0.72)
 	return m
 
 

@@ -5,6 +5,19 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Colour, light, rain, feet and logo (0.15.0zu, 0.15.0zv), 2026-12-27
+
+| Check | Result |
+|---|---|
+| Automated tests | 897 run in three parts on commit d37fcdb: 895 passed, 2 failed. Both failing tests did not know the new roadside weeds and nettles; corrected, and each then passes on its own. The full suite was not repeated |
+| Co-op smoke, two processes | Rojan, both sessions: passes, 0 failures |
+| Scripted playthrough | Passes, all parts |
+| Visual check | Container pictures: six places in six kinds of light and weather, boots on slopes, first screen of the packed game with the new logo |
+| Packages | Android (signed) and Windows build; the Windows pack opens on the first screen |
+| Frame time, phone preset, one round in a container (0.15.0zt to 54caab7, median ms) | forest 1099 to 967, edge 1083 to 1105, valley 576 to 511, village 1225 to 1287. Software drawing and a busy machine: a comparison only |
+| Frame time, PC preset, before and after; cost of the feet on the ground | NOT measured |
+| Android device, Windows PC, real gamepad, two devices | NOT RUN |
+
 ## Vehicles, guns and grips (0.15.0zt), 2026-12-27
 
 | Check | Result |
