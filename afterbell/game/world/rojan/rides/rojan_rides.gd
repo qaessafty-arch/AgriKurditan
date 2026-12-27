@@ -10,7 +10,7 @@ const CALL_NEAR := 14.0        ## closer than this you can walk to it
 const KEPT := {"horse_grey": "old_village", "horse_black": "pasture_hamlet", "horse_chestnut": "mill_hamlet"}
 ## Vehicles that wait in the player's own yard, in sight of where a game
 ## starts (metres from the middle of the base, nose to the gate): [place].
-const PARKED := {"pickup": Vector2(8.5, 4.0), "truck": Vector2(-6.0, 6.0)}
+const PARKED := {"pickup": Vector2(8.5, 4.0), "truck": Vector2(8.0, 12.0)}
 const YARD := "peshmerga_base"
 ## Where they stood before, at the roadside by a village a kilometre off: a
 ## save that still has them there finds them in the yard.

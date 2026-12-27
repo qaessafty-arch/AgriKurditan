@@ -26,7 +26,11 @@ are not merged yet.
   chest counted near misses and let rounds through the legs. A leg costs less than the body.
 - **Guns close up**: grain, brush lines, scratches and dust that stay sharp near the eye; screws, marks and
   chequering on the guns made for this game; fire and smoke at the muzzle.
-- **Fixed**: a loose cartridge hung under the bolt rifle.
+- **Hands close round every gun** (`combat/gun_grips.gd`, made by `tests/tools/grip_fit.tscn` from the guns' own
+  shapes): fingers wrap the grip and the fore-end, the first finger lies at the trigger, pistols are held in both
+  hands. Before, one fist was used for every gun and stood beside it. Shorter arms hold further back.
+- **Fixed**: a loose cartridge hung under the bolt rifle; the truck stood across the horse's way in the yard and sagged
+  on its springs; changing guns after a reload could stop a man's list of meshes with an error.
 
 ## Realistic men (0.15.0zs, 2026-12-27, draft PR, not published)
 

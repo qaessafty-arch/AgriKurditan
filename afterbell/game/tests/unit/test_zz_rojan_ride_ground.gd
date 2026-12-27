@@ -141,6 +141,11 @@ func test_the_pickup_and_the_truck_stand_in_the_yard_and_are_saved() -> void:
 		assert_true(c.global_position.distance_to(home) < 15.0, "%s is %.0f m from the middle" % [c.kind, c.global_position.distance_to(home)])
 		assert_eq(c.get_contact_count(), 0, "%s touches nothing" % c.kind)
 		assert_near(c.health, Offroader.HULL, 0.1)
+		# the truck once stood across the horse's way: a rider pushed the stick and went nowhere
+		for way: Vector3 in [rj.rides.horse.forward(), Vector3.FORWARD]:
+			for step in range(2, 13):
+				var on := c.to_local(rj.rides.horse.global_position + way * step)
+				assert_false(absf(on.x) < 1.9 and absf(on.z) < 3.8, "%s stands in the horse's way" % c.kind)
 	rj.atlas.refresh()
 	for id: String in RojanRides.PARKED:
 		assert_true(rj.atlas.marks.all.has("ride_" + id), "%s is on the map" % id)
