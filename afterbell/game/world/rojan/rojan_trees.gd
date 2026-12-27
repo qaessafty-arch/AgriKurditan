@@ -181,10 +181,10 @@ func _process(_delta: float) -> void:
 		if not cells.has(c) and mode != "":
 			var job := {"cell": c, "mode": mode, "result": {}}
 			_clear = _clear_near(c)
-			job.task = WorkerThreadPool.add_task(func() -> void: job.result = _compute(c, mode))
+			job.task = BackWork.add(func() -> void: job.result = _compute(c, mode))
 			_job = job
-	elif not _job.is_empty() and WorkerThreadPool.is_task_completed(_job.task):
-		WorkerThreadPool.wait_for_task_completion(_job.task)
+	elif not _job.is_empty() and BackWork.done(_job.task):
+		BackWork.finish(_job.task)
 		var c: Vector2i = _job.cell
 		if not cells.has(c) and _mode(c, _last) == _job.mode:
 			_apply(c, _job.mode, _job.result)
@@ -200,7 +200,7 @@ func _exit_tree() -> void:
 ## Waits for the worker's job, if any, and drops it.
 func _finish_job() -> void:
 	if not _job.is_empty():
-		WorkerThreadPool.wait_for_task_completion(_job.task)
+		BackWork.drop(_job.task)
 		if not cells.has(_job.cell):
 			_queue.push_front(_job.cell)
 		_job = {}

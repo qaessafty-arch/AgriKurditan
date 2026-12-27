@@ -88,7 +88,7 @@ void fragment() {
 ## wood's floor 8 fern, 9 shade plants, 10 fallen leaves, 11 seedlings.
 const TUFTS := """
 shader_type spatial;
-render_mode cull_disabled, diffuse_lambert, specular_disabled;
+render_mode cull_disabled, diffuse_lambert, specular_disabled, alpha_to_coverage;
 #include "res://shaders/bend.gdshaderinc"
 uniform sampler2D growth : source_color, filter_linear_mipmap, repeat_disable;
 uniform float radius = 45.0;
@@ -184,7 +184,11 @@ void fragment() {
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }   // the engine turns a back face's light upside down
 	vec4 tex = texture(growth, UV);
 	// the small mips lose thin blades: cut less there
-	if (tex.a < mix(0.42, 0.2, smoothstep(6.0, 40.0, length(VERTEX)))) { discard; }
+	float cut = mix(0.42, 0.2, smoothstep(6.0, 40.0, length(VERTEX)));
+	ALPHA = tex.a;       // edges smoothed by the multisampling, as the leaves'
+	ALPHA_SCISSOR_THRESHOLD = cut * 0.5;
+	ALPHA_ANTIALIASING_EDGE = cut * 0.5;
+	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(growth, 0));
 	vec3 c = tex.rgb;
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));
 	// petals keep their colour: they are the only strong ones in the picture
@@ -443,7 +447,7 @@ func _floor_at(p: Vector2, roll: float) -> float:
 ## on a worker thread, one at a time (a cell reads the ground's height some
 ## 2,000 times, 10 ms and more on the main thread); `now` grows all at once.
 func _refresh(at: Vector3, now := false) -> void:
-	if not _job.is_empty() and WorkerThreadPool.is_task_completed(_job.task):
+	if not _job.is_empty() and BackWork.done(_job.task):
 		_finish_job()
 	var c0 := Vector2i(floori(at.x / _cell), floori(at.z / _cell))
 	var reach := int(ceil(_radius / _cell)) + 1
@@ -477,14 +481,14 @@ func _refresh(at: Vector3, now := false) -> void:
 	var c: Vector2i = todo[0][1]
 	var away := sqrt(todo[0][0])
 	var job := {"cell": c, "result": {}}
-	job.task = WorkerThreadPool.add_task(func() -> void: job.result = _grow(c, away))
+	job.task = BackWork.add(func() -> void: job.result = _grow(c, away))
 	_job = job
 
 
 func _finish_job() -> void:
 	if _job.is_empty():
 		return
-	WorkerThreadPool.wait_for_task_completion(_job.task)
+	BackWork.finish(_job.task)
 	if not cells.has(_job.cell):
 		_show(_job.cell, _job.result)   # if it is far by now, the next pass drops it
 	_job = {}
@@ -492,7 +496,7 @@ func _finish_job() -> void:
 
 func _exit_tree() -> void:
 	if not _job.is_empty():
-		WorkerThreadPool.wait_for_task_completion(_job.task)
+		BackWork.drop(_job.task)
 		_job = {}
 
 

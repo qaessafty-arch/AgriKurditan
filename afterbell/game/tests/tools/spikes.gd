@@ -36,6 +36,9 @@ func _ready() -> void:
 	var leg := 1
 	rj.player.set_physics_process(false)
 	var ms := PackedFloat32Array()
+	var bare := 0                 # frames with no solid ground under the car
+	var waits := 0
+	var longest := 0              # frames in a row the ground ahead was still being made
 	var last := Time.get_ticks_usec()
 	for i in int(a.seconds) * 60:
 		at = at.move_toward(route[leg], float(a.speed) / 60.0)
@@ -48,10 +51,14 @@ func _ready() -> void:
 		var t := (now - last) * 0.001
 		last = now
 		ms.append(t)
+		bare += 0 if rj.chunks.is_solid(at.x, at.y) else 1
+		waits = 0 if rj.chunks.settled() else waits + 1
+		longest = maxi(longest, waits)
 		if t > float(a.over):
 			print("SPIKE %.0f ms at %d s (%d, %d) added %s" % [t, i / 60, at.x, at.y, _added])
 	ms.sort()
 	print("SPIKES without=%s middle %.1f ms, 99 of 100 within %.1f, longest %.0f, over 25 ms: %d, over 50 ms: %d of %d" % [a.without, ms[ms.size() / 2],
 		ms[int(ms.size() * 0.99)], ms[-1], Array(ms).filter(func(x: float) -> bool: return x > 25.0).size(),
 		Array(ms).filter(func(x: float) -> bool: return x > 50.0).size(), ms.size()])
+	print("SPIKES at %s m/s: %d frames without solid ground, the ground ready %.1f s after a border at the latest" % [a.speed, bare, longest / 60.0])
 	get_tree().quit()

@@ -85,8 +85,8 @@ func build_all_now(at: Vector3) -> void:
 		while not _pending.is_empty():
 			for k: Vector2i in _pending.keys():
 				var job: Dictionary = _pending[k]
-				if WorkerThreadPool.is_task_completed(job.task):
-					WorkerThreadPool.wait_for_task_completion(job.task)
+				if BackWork.done(job.task):
+					BackWork.finish(job.task)
 					_pending.erase(k)
 					_apply(k, job.step, job.result)
 					await LoadPacer.breathe()
@@ -118,8 +118,8 @@ func _process(_delta: float) -> void:
 	var applied := 0
 	for k: Vector2i in _pending.keys():
 		var job: Dictionary = _pending[k]
-		if WorkerThreadPool.is_task_completed(job.task):
-			WorkerThreadPool.wait_for_task_completion(job.task)
+		if BackWork.done(job.task):
+			BackWork.finish(job.task)
 			_pending.erase(k)
 			if is_equal_approx(step_for(_ring(k)), job.step):
 				_apply(k, job.step, job.result)
@@ -161,7 +161,7 @@ func _request(k: Vector2i) -> void:
 		return
 	var step := step_for(_ring(k))
 	var job := {"step": step, "result": []}
-	job.task = WorkerThreadPool.add_task(func() -> void: job.result = _compute(k, step), true)   # the ground before what grows on it
+	job.task = BackWork.add(func() -> void: job.result = _compute(k, step), true)   # the ground before what grows on it
 	_pending[k] = job
 
 
@@ -380,5 +380,5 @@ func ground_height(x: float, z: float) -> float:
 
 func _exit_tree() -> void:
 	for k: Vector2i in _pending:
-		WorkerThreadPool.wait_for_task_completion(_pending[k].task)
+		BackWork.drop(_pending[k].task)
 	_pending.clear()
