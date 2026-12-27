@@ -44,7 +44,7 @@ func with_icon(icon_id: String) -> UIButton:
 
 
 ## One of a set to choose from: the chosen one keeps the pressed look (a
-## blue ground); the others stay readable instead of looking disabled.
+## golden ground); the others stay readable instead of looking disabled.
 func set_chosen(on: bool) -> void:
 	toggle_mode = true
 	set_pressed_no_signal(on)

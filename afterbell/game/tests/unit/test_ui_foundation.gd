@@ -97,7 +97,7 @@ func test_high_contrast_makes_panels_opaque() -> void:
 
 func test_primary_button_is_the_only_filled_one() -> void:
 	var b := UIButton.new("Go", UIButton.Variant.PRIMARY)
-	assert_eq((b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color, UITheme.ACCENT_DEEP, "filled with the one blue")
+	assert_eq((b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color, UITheme.ACCENT_DEEP, "filled with the deep gold")
 	assert_eq(b.get_theme_color("font_color"), UITheme.TEXT, "white words on it")
 	b.free()
 	var o := UIButton.new("Other")
@@ -111,7 +111,7 @@ func _light(c: Color) -> float:
 
 
 func test_words_stand_out_from_their_ground() -> void:
-	for p: Array in [[UITheme.TEXT, UITheme.SURFACE], [UITheme.TEXT, UITheme.ACCENT_DEEP], [UITheme.MUTED, UITheme.PANEL_LIGHT], [UITheme.HEADING, UITheme.SURFACE], [UITheme.ACCENT, UITheme.SURFACE], [UITheme.WARN, UITheme.SURFACE], [UITheme.RED, UITheme.SURFACE]]:
+	for p: Array in [[UITheme.TEXT, UITheme.SURFACE], [UITheme.TEXT, UITheme.ACCENT_DEEP], [UITheme.MUTED, UITheme.PANEL_LIGHT], [UITheme.HEADING, UITheme.SURFACE], [UITheme.ACCENT, UITheme.SURFACE], [UITheme.WARN, UITheme.SURFACE], [UITheme.GOLD, UITheme.SURFACE], [UITheme.INFO, UITheme.SURFACE], [UITheme.TEXT, UITheme.PANEL_PRESSED], [UITheme.RED, UITheme.SURFACE]]:
 		var ratio := (_light(p[0]) + 0.05) / (_light(p[1]) + 0.05)
 		assert_true(ratio >= 4.5, "%s on %s reads at %.1f to 1" % [p[0], p[1], ratio])
 

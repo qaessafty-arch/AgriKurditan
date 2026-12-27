@@ -30,7 +30,7 @@ signal dragged(relative: Vector2)
 var icon_name := ""
 ## A short count shown in a chip on the rim (potions left); not a label.
 var badge := ""
-## 0..1 progress of a held press (the Titan's hold), a blue sweep.
+## 0..1 progress of a held press (the Titan's hold), a gold sweep.
 var progress := 0.0
 var active := false          # visual "on" state (e.g. sprint toggled)
 var enabled := true
@@ -140,7 +140,7 @@ func body_color() -> Color:
 	return fill
 
 
-## The rim colour and width: thin white; blue and thicker when toggled on.
+## The rim colour and width: thin white; gold and thicker when toggled on.
 func rim() -> Array:
 	var on_a := 0.75 if enabled and not dimmed else 0.3
 	if active:

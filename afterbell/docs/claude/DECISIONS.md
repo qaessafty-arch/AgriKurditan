@@ -96,6 +96,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F86 | The HUD has its own colours (`HudStyle`): charcoal, soft white, olive, gold. The menus keep the navy and blue they were given on 2026-12-26 | Owner's HUD brief, 2026-12-27, is about the HUD; the menus were restyled a day before at the owner's wish |
 | F87 | Voice radio is still left out of the HUD, and guns get no fire selector | The game has neither (Q13: "not yet"); a sign for something that is not there would be a fake. The gun's card names how it really fires |
 | F88 | Buttons are drawn 12 to 20% smaller with the same reach for the thumb | "Avoid oversized mobile buttons" without making them harder to hit |
+| F89 | The menus take the HUD's charcoal and gold; this ends the second half of F86. `UITheme` reads its shared colours from `HudStyle` | Owner, 2026-12-27: "make the menus charcoal and gold" |
 
 ## Questions for the owner
 

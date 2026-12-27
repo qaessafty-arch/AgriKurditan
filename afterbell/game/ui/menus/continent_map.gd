@@ -7,7 +7,7 @@ extends Control
 var region_id := ""
 var player_pos := Vector2.ZERO      # XZ in the current land's coordinates
 
-const SEA := Color(0.09, 0.12, 0.2, 1.0)
+const SEA := Color(0.10, 0.13, 0.13, 1.0)
 const LAND := Color(0.28, 0.33, 0.24, 1.0)
 const SEALED := Color(0.2, 0.21, 0.22, 1.0)
 

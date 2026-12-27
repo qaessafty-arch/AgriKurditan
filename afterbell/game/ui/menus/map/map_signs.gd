@@ -4,13 +4,13 @@ extends RefCounted
 ## A sign is known by its shape; colour only repeats it, so the map reads
 ## without telling colours apart.
 
-const DARK := Color("0b1018")
+const DARK := Color("12140f")
 
 
 ## The sign on its dark disc, ringed in `col`; `loud` is the one picked.
 static func badge(on: CanvasItem, sign: String, at: Vector2, r: float, col: Color, loud := false) -> void:
 	on.draw_circle(at, r + (3.0 if loud else 1.5), UITheme.ACCENT if loud else Color(col, 0.9), true, -1.0, true)
-	on.draw_circle(at, r, DARK if not loud else Color("12315f"), true, -1.0, true)
+	on.draw_circle(at, r, DARK if not loud else UITheme.ACCENT_DEEP, true, -1.0, true)
 	shape(on, sign, at, r * 0.62, Color.WHITE if loud else col)
 
 

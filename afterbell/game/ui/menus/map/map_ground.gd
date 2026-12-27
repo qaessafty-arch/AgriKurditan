@@ -28,7 +28,7 @@ func _init() -> void:
 	add_child(_view)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("070b12")
+	env.background_color = Color("0b0c0a")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color.WHITE
 	var we := WorldEnvironment.new()

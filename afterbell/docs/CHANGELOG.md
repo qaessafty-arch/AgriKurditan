@@ -3,6 +3,12 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Menus in charcoal and gold (0.15.0zp, 2026-12-27, draft PR, not published)
+
+- Every menu, the talking box and the map's frame take the HUD's colours: charcoal, soft white, gold for what is
+  chosen, olive for friends and notes. What is rare is a paler gold.
+- The map's mist and lines are grey and warm instead of navy. Water stays blue, and so does Peshmerga land.
+
 ## A HUD that shows what matters now (0.15.0zo, 2026-12-27, draft PR, not published)
 
 - **Eight presets**: Exploration, Combat, Stealth, Driving, Horseback, Cinematic, Multiplayer and Custom. By

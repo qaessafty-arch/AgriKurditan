@@ -3,43 +3,37 @@ class_name UITheme
 ## size and colours stay consistent everywhere and follow the text-size
 ## setting.
 
-## Look 6 (owner, 2026-12-26): obsidian ground, deep navy panels, white and
-## muted grey type, one electric blue for what is chosen or yours, and GOLD
-## only for what is rare or first. Red is danger, amber a warning, and
-## nothing else is coloured. A thin row of diamonds (Motif), the plainest
-## figure of woven work, closes the head of a page. Solid surfaces
+## Look 7 (owner, 2026-12-27): the menus wear the HUD's colours (HudStyle):
+## charcoal ground and panels, soft white and warm grey type, and gold for
+## what is chosen or yours. GOLD, paler, is for what is rare or first, and
+## muted olive for friends and quiet notes. Red is danger, amber a warning,
+## and nothing else is coloured. A thin row of diamonds (Motif), the
+## plainest figure of woven work, closes the head of a page. Solid surfaces
 ## with one-pixel edges; no glow, glass or gradient. SHADE is the darkest
-## (dims the game, HUD plates), then PANEL and SURFACE, then PANEL_LIGHT
-## (controls on them).
-const INK := Color("0a0d13")
-const SHADE := Color("05080d")
-const PANEL := Color("0d1420e0")
-const SURFACE := Color("0d1420fa")
-const PANEL_LIGHT := Color("1a2435f5")
-const PANEL_HOVER := Color("25334af8")
-## A chosen or pressed control: navy with more of the blue in it.
-const PANEL_PRESSED := Color("16345ffa")
-const FIELD := Color("080c14fa")
-const EDGE := Color(0.56, 0.70, 0.95, 0.17)
-const TEXT := Color("f2f4f6")
-const ACCENT := Color("4f9dff")
+## (dims the game), then PANEL and SURFACE, then PANEL_LIGHT (controls on
+## them).
+const INK := Color("0d0f0c")
+const SHADE := Color("090a08")
+const PANEL := Color("141613e6")
+const SURFACE := Color("141613fa")
+const PANEL_LIGHT := Color("252821f5")
+const PANEL_HOVER := Color("34382ef8")
+## A chosen or pressed control: charcoal with some of the gold in it.
+const PANEL_PRESSED := Color("41361efa")
+const FIELD := Color("0d0f0cfa")
+const EDGE := HudStyle.EDGE
+const TEXT := HudStyle.SOFT
+const ACCENT := HudStyle.GOLD
 ## For the rare and the first only: an old place, a record, a rank.
-const GOLD := Color("e0b662")
-## The same blue for a filled control, dark enough for white words on it.
-const ACCENT_DEEP := Color("1f5fc4")
-const INFO := Color("a9c8f5")
-const WARN := Color("eda640")
+const GOLD := Color("f2e0a8")
+## The same gold for a filled control, dark enough for white words on it.
+const ACCENT_DEEP := Color("76592a")
+const INFO := HudStyle.FRIEND
+const WARN := Color("e8953a")
 const RED := Color("e5574b")
-const HEALTH := Color("eceff2")
-const STAMINA := Color("98a2b0")
-const ENERGY := Color("4f9dff")
-const MUTED := Color("aab6c8")
+const MUTED := HudStyle.MUTED
 ## Small headings over a group of rows.
-const HEADING := Color("8fa0b8")
-## HUD round buttons: one flat dark body for every button and a single
-## filled colour for the one primary action. No per-button colours.
-const BUTTON := Color("0c1119")
-const PRIMARY := ACCENT_DEEP
+const HEADING := Color("a3a493")
 
 const FONT_BODY := 22
 const FONT_SMALL := 18
@@ -96,7 +90,7 @@ static func build(text_scale: float = 1.0) -> Theme:
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = PANEL_HOVER
 	hover.border_color = Color(1, 1, 1, 0.3)
-	# Chosen: blue ground and a blue foot. Focused (keyboard, gamepad): a
+	# Chosen: a golden ground and a gold foot. Focused (keyboard, gamepad): a
 	# white ring round the control. The two never look alike.
 	var pressed := normal.duplicate() as StyleBoxFlat
 	pressed.bg_color = PANEL_PRESSED
@@ -179,7 +173,7 @@ static func build(text_scale: float = 1.0) -> Theme:
 	return t
 
 
-## A 72x40 switch: blue track with the knob right when on, dim track with
+## A 72x40 switch: gold track with the knob right when on, dim track with
 ## the knob left when off.
 static func _switch(on: bool, alpha := 1.0) -> Texture2D:
 	var w := 72

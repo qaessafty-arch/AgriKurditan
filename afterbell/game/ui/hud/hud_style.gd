@@ -2,7 +2,7 @@ class_name HudStyle
 ## The colours of what lies over the game (owner's HUD brief, 2026-12-27):
 ## charcoal, soft white, muted olive, and gold held back for the one thing
 ## that matters now: the goal and what is switched on. Red is danger and
-## amber a warning. The menus keep UITheme's own colours.
+## amber a warning. The menus take their colours from here (UITheme).
 
 const CHARCOAL := Color("141613")
 const SOFT := Color("ece9df")
