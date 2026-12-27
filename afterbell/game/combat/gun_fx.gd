@@ -67,12 +67,12 @@ static func tracer(parent: Node, from: Vector3, to: Vector3) -> void:
 	tw.tween_callback(mi.queue_free)
 
 
-static func flash(parent: Node, at: Vector3, dir: Vector3) -> void:
+static func flash(parent: Node, at: Vector3, dir: Vector3, size := 1.0) -> void:
 	if _star == null:
 		_star = _star_mesh()
 	var mi := _place(parent, _star)
 	var up := Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT
-	mi.global_transform = Transform3D(Basis.looking_at(dir, up).rotated(dir, randf() * TAU).scaled(Vector3.ONE * randf_range(0.8, 1.2)), at)
+	mi.global_transform = Transform3D(Basis.looking_at(dir, up).rotated(dir, randf() * TAU).scaled(Vector3.ONE * randf_range(0.8, 1.2) * size), at)
 	var tw := mi.create_tween()
 	tw.tween_interval(0.045)
 	tw.tween_callback(mi.queue_free)

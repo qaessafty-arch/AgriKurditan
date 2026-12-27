@@ -3,6 +3,27 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Vehicles and guns that feel real (0.15.0zt, 2026-12-27, draft PR, not published)
+
+- **The truck and the pickup wait in your own base**, in sight of where a game starts, and are marked on the map.
+  They stood by hamlets a kilometre off. An older save that never drove them finds them in the yard too.
+- **Dust, mud, snow and water** (`vehicles/wheel_spray.gd`): a cloud rolls up off the back wheels, spreads, hangs
+  and drifts, lit by the sun; mud, stones, snow and water fly and fall. Wheels leave tread marks that fade
+  (`tyre_tracks.gd`, one draw). Rain lays the dust and makes mud. Snow packs on the bodywork as mud does.
+- **Driving** (`tyre_grip.gd`): each ground holds a tyre differently, to turn, to pull and to stop. Wheels spin, sink
+  in mud and snow when slow, and ride over when fast. Softer springs: the body leans and dips, and feels the bumps.
+  The loaded truck is slow and heavy; a low range comes in by itself on a steep slope.
+- **Vehicle sounds** (`car_voice.gd`): an engine that pulls and coasts, a diesel for the truck, starter and stopping,
+  the ground under the tyres (dirt, gravel, mud, snow, water), skids, gear changes.
+- **Gun sounds** (`combat/gun_voice.gd`): each gun its own report, made from real recordings (CC0), with the hills
+  answering. Far shots are dull and come late, as sound does; before, any shot beyond 45 m was silent. Loading is
+  heard part by part as the hands do it. Spent brass rings on stone.
+- **Accuracy** (`combat/body_shape.gd`): your rounds hit the body where they land, feet to head. Before, a ball round the
+  chest counted near misses and let rounds through the legs. A leg costs less than the body.
+- **Guns close up**: grain, brush lines, scratches and dust that stay sharp near the eye; screws, marks and
+  chequering on the guns made for this game; fire and smoke at the muzzle.
+- **Fixed**: a loose cartridge hung under the bolt rifle.
+
 ## Realistic men (0.15.0zs, 2026-12-27, draft PR, not published)
 
 - **New men** for the Peshmerga, the Varn Militia and the villages, built from the people of Microsoft's

@@ -37,7 +37,7 @@
 	],
 	"meshes":[
 		{
-			"name":"sl.001",
+			"name":"t.003",
 			"primitives":[
 				{
 					"attributes":{
@@ -87,7 +87,7 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":8121,
+			"count":10158,
 			"max":[
 				0.09889999777078629,
 				0.01640000008046627,
@@ -103,57 +103,57 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":8121,
+			"count":10158,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":8121,
+			"count":10158,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":8121,
+			"count":10158,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":24444,
+			"count":28608,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":97452,
+			"byteLength":121896,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":97452,
-			"byteOffset":97452,
+			"byteLength":121896,
+			"byteOffset":121896,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":64968,
-			"byteOffset":194904,
+			"byteLength":81264,
+			"byteOffset":243792,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":129936,
-			"byteOffset":259872,
+			"byteLength":162528,
+			"byteOffset":325056,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":48888,
-			"byteOffset":389808,
+			"byteLength":57216,
+			"byteOffset":487584,
 			"target":34963
 		}
 	],
@@ -165,7 +165,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":438696,
+			"byteLength":544800,
 			"uri":"compact_pistol_9mm_1k.bin"
 		}
 	]

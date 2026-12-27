@@ -52,6 +52,27 @@ def tube(name,pts,r,m,y=0,n=8,flat=None):
         for i in range(k): bm.faces.new((a[i],a[(i+1)%k],b[(i+1)%k],b[i]))
     bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
     me=bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); return obj(name,me,m,0.0005 if flat else 0,1)
+def words(text,x,z,w,h=.004,m='mark',side=-1,tilt=0.0):
+    """stamped letters on a side face `w` wide, read from outside; x, z their middle"""
+    cu=bpy.data.curves.new('t','FONT'); cu.body=text; cu.size=h*1.4; cu.extrude=.00012; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.resolution_u=2
+    o=bpy.data.objects.new('t',cu); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
+    me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o,do_unlink=True)
+    R=Matrix.Rotation(math.pi/2,4,'X')
+    if side>0: R=Matrix.Rotation(math.pi,4,'Z')@R
+    me.transform(Matrix.Translation((x,side*(w/2+.0001),z))@Matrix.Rotation(tilt,4,'Y')@R); return obj('t',me,m,0)
+def screw(x,z,y,r=.0036,m='steel',turn=.5,axis='Y'):
+    """a slotted screw head standing on the face at y (its sign is the side)"""
+    s=1 if y>0 else -1; h=cyl('sc',y-.0004*s if s>0 else y-.0012,y+.0012 if s>0 else y+.0004,r,m,z=x,y=z,axis='Y',n=18,bev=.0004)
+    c,q=math.cos(turn),math.sin(turn); P=[(x+a*r*1.2*c-b*.0005*q,z+a*r*1.2*q+b*.0005*c) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))]
+    cut(h,prof('q',P,.0011,'dark',0,y=y+.0012*s)); return h
+def checker(x0,x1,z0,z1,y,m,n=9,lean=.0,d=.0009):
+    """crossed lines cut for the hand: raised ribs both ways on a side face at y"""
+    for s in(-1,1):
+        for i in range(n):
+            t=(i+.5)/n; a=x0+(x1-x0)*t; L=(z1-z0)
+            p,q=(a-s*L*.35,z0),(a+s*L*.35,z1)
+            p=(min(max(p[0],x0),x1),p[1]); q=(min(max(q[0],x0),x1),q[1])
+            tube('ck',[(p[0],p[1]),((p[0]+q[0])/2,(p[1]+q[1])/2),(q[0],q[1])],0,m,y=y,flat=(d,d))
 def arc(cx,cz,r,a0,a1,n=10):
     return [(cx+r*math.cos(math.radians(a0+(a1-a0)*i/n)),cz+r*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
 def cut(o,c):
@@ -99,6 +120,7 @@ def surfaces():
     surface('wood',(.075,.028,.010),(.21,.088,.032),.46,0,(9,70,70),wear=(.30,.155,.07),wear_rough=.62,bump=.3,grain=True,wear_amt=.6)
     surface('walnut',(.035,.016,.008),(.115,.052,.022),.4,0,(8,75,75),wear=(.20,.10,.045),wear_rough=.6,bump=.28,grain=True,wear_amt=.55)
     surface('bakelite',(.10,.028,.012),(.15,.045,.018),.34,0,(35,35,35),wear=(.24,.10,.05),bump=.06,wear_amt=.5)
+    surface('mark',(.42,.41,.38),(.55,.54,.50),.7,.2,(200,200,200),bump=0)
     surface('rubber',(.012,.012,.012),(.022,.021,.02),.8,0,(200,200,200),bump=.4)
     surface('dark',(.004,.004,.004),(.007,.007,.007),.9,0,(50,50,50),bump=0)
 def finish(name,out,size=1024):

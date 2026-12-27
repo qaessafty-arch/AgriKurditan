@@ -399,8 +399,12 @@ func _feel(delta: float) -> void:
 	if _bolt_t < 1.0:
 		var was := _bolt_t
 		_bolt_t = minf(1.0, _bolt_t + delta / BOLT_TIME)
+		if was < 0.35 and _bolt_t >= 0.35 and _rifle and _rifle.is_inside_tree():
+			Sfx.play_at(&"bolt_back", _rifle.global_position, -11.0)
 		if was < 0.5 and _bolt_t >= 0.5:
 			eject()
+		if was < 0.72 and _bolt_t >= 0.72 and _rifle and _rifle.is_inside_tree():
+			Sfx.play_at(&"bolt_home", _rifle.global_position, -11.0)
 
 
 ## Where the loading hand is, `at` (0..1) through a reload (GunReload.WAYS).

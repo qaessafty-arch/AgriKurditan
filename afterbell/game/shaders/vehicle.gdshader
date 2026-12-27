@@ -12,6 +12,7 @@ uniform vec3 dust_colour : source_color = vec3(0.46, 0.38, 0.27);
 uniform vec3 mud_colour : source_color = vec3(0.20, 0.145, 0.095);
 uniform float dust = 0.55;
 uniform float mud = 0.0;
+uniform float snow = 0.0;          // driven in, it packs where dirt does and lies on what is level
 uniform vec3 glow : source_color = vec3(0.0);
 uniform float lit = 0.0;
 varying vec3 at;
@@ -42,10 +43,13 @@ void fragment() {
 	float d = clamp(place * 1.5 * dust * (0.35 + n * 1.3), 0.0, 0.85) * (1.0 - cabin * 0.8);
 	float m = smoothstep(0.95 - mud * 0.95, 1.15 - mud * 0.80, place * 0.85 + n * 0.5) * step(0.01, mud) * (1.0 - cabin);
 	m = max(m, drops * 0.7);
+	float w = snow * smoothstep(0.35, 0.75, place * 0.75 * snow + max(facing.y, 0.0) * 0.45 + n * 0.45) * (1.0 - cabin);
 	vec3 c = albedo * (0.94 + 0.12 * n);
 	c = mix(c, c * 1.9 + vec3(0.010), cabin * 0.7);      // cabin plastics are greyer than the bumpers
 	c = mix(c, dust_colour * (0.8 + 0.4 * n), d);
 	c = mix(c, mud_colour * (0.75 + 0.5 * n), m);
+	c = mix(c, vec3(0.80, 0.84, 0.90) * (0.88 + 0.12 * n), w);
+	d = max(d, w);
 	ALBEDO = c * mix(0.6, 1.0, ao);
 	AO = ao;
 	AO_LIGHT_AFFECT = 0.35;

@@ -42,6 +42,7 @@ var shots := 0
 var _kept := {}               # guns put away: kind -> Firearm
 var _shown := 0.0
 var _was_reloading := false
+var _loaded_to := 0.0          ## how far through the reload it has been heard
 var _sent_ammo := -1
 var _sent_frac := -1.0
 var _model: BoneAttachment3D
@@ -335,7 +336,7 @@ func shoot() -> Dictionary:
 		var tip := hold.muzzle() if hold and not scoped else muzzle + dir * 0.9 - Vector3.UP * 0.12
 		out = _loose_rounds(muzzle, dir, tip)
 		if GunFx._seen(fx_parent, tip):
-			GunFx.flash(fx_parent, tip, dir)
+			MuzzleFx.show(fx_parent, gun.id, tip, dir)
 		var rig := _rig()
 		if rig:
 			rig.recoil(VIEW_KICK * handling.times("kick") * (0.5 if scoped else 1.0) * clampf(float(gun.def().kick) / 4.0, 0.3, 1.2))
@@ -374,7 +375,7 @@ func _strike_at_once(muzzle: Vector3, dir: Vector3, ends: Array[Array]) -> Dicti
 		var stop := wall
 		if n > 1:
 			stop = _wall_distance(muzzle, way, reach)
-		var picked := Firearm.pick(muzzle, way, minf(reach, stop), nodes, 0.6 if n == 1 else 0.42)
+		var picked := Firearm.pick(muzzle, way, minf(reach, stop), nodes, 0.6 if n == 1 else 0.42, 1.1, BodyShape.wide())
 		ends.append([muzzle + way * minf(reach, stop) if picked.is_empty() else picked.point, not picked.is_empty() or stop < reach])
 		if picked.is_empty():
 			continue
@@ -404,6 +405,7 @@ func _loose_rounds(muzzle: Vector3, dir: Vector3, tip: Vector3) -> Dictionary:
 	var v := Bullets.Volley.new()
 	v.shooter = player
 	v.radius = 0.6 if n == 1 else 0.42
+	v.body = BodyShape.wide()
 	v.share = 1.0 / n
 	v.targets = func() -> Array:
 		return PlayerCombat.candidates_for(get_tree(), player.team).filter(
@@ -413,7 +415,7 @@ func _loose_rounds(muzzle: Vector3, dir: Vector3, tip: Vector3) -> Dictionary:
 		var flat := Vector3(way.x, 0.0, way.z).normalized()
 		for target: Node3D in blows:
 			var b: Array = blows[target]
-			b[0] = _damage(with, float(b[3]), bool(b[2])) * float(b[0])
+			b[0] = _damage(with, float(b[3]), bool(b[2])) * float(b[0]) * BodyShape.share(target, b[1])
 			_strike(target, b, flat, with)
 			landed = {"target": target, "damage": b[0], "distance": b[3]}
 			now["hit"] = landed
@@ -509,9 +511,14 @@ func _physics_process(delta: float) -> void:
 			for i in gun.magazine() - gun.ammo:
 				if kept:
 					kept.eject()
-		Sfx.play_at(&"gun_reload", player.global_position + Vector3.UP, -6.0)
+		_loaded_to = 0.0
 		if _shown > 0.0 and not gun_first:
 			player.animator.play_upper(&"Pistol_Reload", 1.0)
+	if gun.reloading > 0.0 or _was_reloading:   # each part as the hands do it
+		var share := gun.reload_share() if gun.reloading > 0.0 else 1.0
+		for id in GunVoice.loading(gun.id, _loaded_to, share):
+			Sfx.play_at(id, player.global_position + Vector3.UP * 1.2, -7.0, randf_range(0.96, 1.04))
+		_loaded_to = share
 	_was_reloading = gun.reloading > 0.0
 	var frac := gun.reloading / float(gun.def().reload) if gun.reloading > 0.0 else 0.0
 	var left := gun.reserve()

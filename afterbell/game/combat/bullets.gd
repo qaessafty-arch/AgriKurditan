@@ -26,6 +26,7 @@ class Volley:
 	var ended := Callable()
 	var radius := 0.6
 	var height := 1.1
+	var body := 0.0            ## above 0: people are hit on their own shape (BodyShape)
 	var share := 1.0           ## one round's part of the damage (pellets)
 
 
@@ -108,7 +109,7 @@ func _fly(some: Array, delta: float) -> void:
 		var way := r.pos.direction_to(to)
 		var span := minf(r.pos.distance_to(to), r.reach - r.gone)
 		var stop := _met(r, way, span)
-		var picked := Firearm.pick(r.pos, way, stop, targets[v], v.radius, v.height)
+		var picked := Firearm.pick(r.pos, way, stop, targets[v], v.radius, v.height, v.body)
 		if not picked.is_empty():
 			var n := picked.node as Node3D
 			var head: bool = n.has_method(&"head_point") \

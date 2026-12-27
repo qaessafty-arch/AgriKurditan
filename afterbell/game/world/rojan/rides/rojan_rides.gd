@@ -8,8 +8,13 @@ const CALL_NEAR := 14.0        ## closer than this you can walk to it
 ## Horses of other coats, kept in villages: anyone may ride one, and it is
 ## where it was left as long as the game is.
 const KEPT := {"horse_grey": "old_village", "horse_black": "pasture_hamlet", "horse_chestnut": "mill_hamlet"}
-## Vehicles left standing at the roadside nearest to a village.
-const PARKED := {"pickup": "pasture_hamlet", "truck": "mill_hamlet"}
+## Vehicles that wait in the player's own yard, in sight of where a game
+## starts (metres from the middle of the base, nose to the gate): [place].
+const PARKED := {"pickup": Vector2(8.5, 4.0), "truck": Vector2(-6.0, 6.0)}
+const YARD := "peshmerga_base"
+## Where they stood before, at the roadside by a village a kilometre off: a
+## save that still has them there finds them in the yard.
+const ONCE := {"pickup": "pasture_hamlet", "truck": "mill_hamlet"}
 const LOST := 60.0             ## metres under the ground: put back
 
 var rojan: Rojan
@@ -54,7 +59,7 @@ func bring(at: Vector3) -> void:
 		c.solid = rojan.chunks.is_solid
 		c.ground_height = rojan.chunks.ground_height
 		add_child(c)
-		var spot := roadside(PARKED[id])
+		var spot := yard(id)
 		_park(c, spot.origin, spot.basis.get_euler().y)
 		cars.append(c)
 	for j: Dictionary in RojanShore.jetties():
@@ -102,6 +107,18 @@ func _stand(m: RideMount, at: Vector3, yaw: float) -> void:
 	m.global_position = Vector3(at.x, m.ground_at(at.x, at.z, at.y + 2.0), at.z)
 	m.yaw = yaw
 	m.reset_physics_interpolation()
+
+
+## A vehicle's own place at the base; at a base without a yard for it, by
+## the road there, one behind the other.
+func yard(id: String) -> Transform3D:
+	if rojan.home() != YARD:
+		var by := roadside(rojan.home())
+		var back := by.basis.z * 9.0 * PARKED.keys().find(id)
+		return Transform3D(by.basis, rojan.terrain.ground(Vector2(by.origin.x + back.x, by.origin.z + back.z)))
+	var c := rojan.terrain.place_point(YARD)
+	var at: Vector2 = PARKED[id]
+	return Transform3D(Basis.looking_at(Vector3.RIGHT), rojan.terrain.ground(Vector2(c.x, c.z) + at))
 
 
 ## On the edge of the nearest road, along it.
@@ -202,8 +219,11 @@ func from_dict(d: Dictionary) -> void:
 	for c in cars:
 		if d.has(c.kind):
 			var h: Array = d[c.kind]
-			_park(c, Vector3(h[0], rojan.terrain.height(h[0], h[2]), h[2]), h[3])
 			c.health = maxf(0.2, h[4]) * Offroader.HULL
+			var once := roadside(ONCE[c.kind]).origin
+			if Vector2(h[0], h[2]).distance_to(Vector2(once.x, once.z)) < 4.0:
+				continue       # never driven: it is in the yard now
+			_park(c, Vector3(h[0], rojan.terrain.height(h[0], h[2]), h[2]), h[3])
 
 
 ## Checks the raw field of a save: clean, {} when it is not there, or null

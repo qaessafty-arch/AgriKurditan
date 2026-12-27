@@ -109,6 +109,10 @@ func refresh() -> void:
 		if is_instance_valid(r[2]) and r[2] != mover and r[2] != rojan.player.saddle.mount:
 			marks.put(r[0], r[1], flat.call(r[2]), r[3], open)
 			rides.append(r[0])
+	for c in rojan.rides.cars:
+		if c != mover:
+			marks.put("ride_" + c.kind, "car", flat.call(c), str(Car.KINDS[c.kind].name), open)
+			rides.append("ride_" + c.kind)
 	for i in rojan.rides.boats.size():
 		var b := rojan.rides.boats[i]
 		if seen.is_seen(flat.call(b)):

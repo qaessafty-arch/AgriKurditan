@@ -13,7 +13,7 @@ const SIZE := {"rifle": Vector2(0.006, 0.054), "automatic": Vector2(0.0055, 0.03
 const KEPT := ["shotgun", "revolver"]
 
 static var _meshes := {}
-var lying: Array = []          ## [node, velocity, spin, floor height, age]
+var lying: Array = []          ## [node, velocity, spin, floor height, age, on something hard, has rung]
 
 
 static func of(parent: Node) -> Casings:
@@ -44,13 +44,15 @@ func _throw(gun: String, at: Vector3, out: Vector3) -> void:
 	add_child(mi)
 	mi.global_position = at
 	var floor_y := at.y - 6.0
+	var hard := false
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 6.0, 1))
 	if not hit.is_empty():
 		floor_y = (hit.position as Vector3).y
+		hard = RojanSoldier.terrain == null or floor_y > RojanSoldier.terrain.height(at.x, at.z) + 0.08
 	elif RojanSoldier.terrain:
 		floor_y = RojanSoldier.terrain.height(at.x, at.z)
 	var v := out.normalized() * randf_range(1.6, 2.6) + Vector3.UP * randf_range(1.2, 2.2)
-	lying.append([mi, v, Vector3(randf_range(-20, 20), randf_range(-20, 20), randf_range(-20, 20)), floor_y + 0.006, 0.0])
+	lying.append([mi, v, Vector3(randf_range(-20, 20), randf_range(-20, 20), randf_range(-20, 20)), floor_y + 0.006, 0.0, hard, false])
 
 
 static func _mesh(gun: String) -> Mesh:
@@ -84,6 +86,9 @@ func _process(delta: float) -> void:
 		n.rotation += spin * delta
 		if n.global_position.y <= float(c[3]) and v.y < 0.0:
 			n.global_position.y = c[3]
+			if not c[6]:
+				c[6] = true
+				GunVoice.brass(n.global_position, c[5])
 			v = Vector3(v.x * 0.45, -v.y * 0.32, v.z * 0.45)
 			c[2] = spin * 0.45
 			if v.y < 0.35:

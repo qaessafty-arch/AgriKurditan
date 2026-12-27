@@ -187,11 +187,21 @@ static func spread_dir(dir: Vector3, spread_deg: float, rng: RandomNumberGenerat
 ## aim_point() if they have one, else global_position + aim_height, and a
 ## target's own hit_radius replaces `radius`. Returns {node, distance,
 ## point} or {}.
-static func pick(from: Vector3, dir: Vector3, max_d: float, targets: Array, radius := 0.6, aim_height := 1.1) -> Dictionary:
+static func pick(from: Vector3, dir: Vector3, max_d: float, targets: Array, radius := 0.6, aim_height := 1.1, body := 0.0) -> Dictionary:
 	var best := {}
 	var best_d := max_d
 	for n: Variant in targets:
 		if not is_instance_valid(n):
+			continue
+		# a person is hit where they are: feet to head, no wider (`body`)
+		var l: Array[Vector3] = []
+		if body > 0.0:
+			l = BodyShape.line(n)
+		if not l.is_empty():
+			var d := BodyShape.along(from, dir, best_d, l, body)
+			if d >= 0.0:
+				best_d = d
+				best = {"node": n, "distance": d, "point": from + dir * d}
 			continue
 		# a target may name its own centre and size (a hare is small)
 		var c: Vector3 = n.call(&"aim_point") if n.has_method(&"aim_point") \
