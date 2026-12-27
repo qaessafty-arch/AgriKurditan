@@ -5,12 +5,14 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
-## 0.15.0zy (2026-12-27): the body, the drive, the edges (commit 2626a3c)
+## 0.15.0zy (2026-12-27): the body, the drive, the edges (commit 5431ebc)
 
-- TESTED: 939 unit tests, 0 failed (282 + 341 + 316). Two-player smoke: passes. Scripted playthrough: passes.
+- TESTED: 940 unit tests, 0 failed (282 + 342 + 316). Two-player smoke: passes. Scripted playthrough: passes.
 - A first full run failed two tests. One held the old rule for multisampling at high, and was changed with the rule. The other
   (travel) found a fault of the new map queue: after a long jump the solid ground came late. The ground underfoot now goes first.
-- New: `test_zz_body_true` (7): clothes face outward; arms and elbows on the ground, level and on slopes; boots in a
+- Measuring memory found that the new queue never freed finished work (75 MB in a minute's drive). Fixed before any app was sent:
+  834 MB against 833 MB for the old version after the same 100 s.
+- New: `test_zz_body_true` (8): clothes face outward; arms and elbows on the ground, level and on slopes; boots in a
   crouch; the driver's boots over the car's floor; drawing between ticks; the map's queue.
 - Measured in the container: see `PERFORMANCE_REPORT.md`.
 - NOT RUN: Android device, Windows PC, gamepad, two devices, a picture-by-picture check on a 90 or 120 Hz screen.
