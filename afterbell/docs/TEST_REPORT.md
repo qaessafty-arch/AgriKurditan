@@ -5,6 +5,16 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Menus in charcoal and gold (0.15.0zp), 2026-12-27
+
+| Check | Result |
+|---|---|
+| Automated tests | 1,165 run, 0 failed, on the final game code |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures |
+| Scripted playthrough | Passes |
+| Visual check | Container pictures only |
+| Android device, Windows PC, real gamepad, two devices | NOT RUN |
+
 ## The HUD (0.15.0zo) and the story, houses, money (0.15.0zn), 2026-12-27
 
 Both were checked together, on the final game code.
