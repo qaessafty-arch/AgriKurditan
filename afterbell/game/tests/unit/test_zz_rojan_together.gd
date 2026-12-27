@@ -92,6 +92,7 @@ func test_the_host_checks_a_friends_work_on_its_land() -> void:
 	h._worked.clear()
 	assert_false(h.apply(7, 12, "reap", [5]), "not before it is ripe")
 	assert_false(h.apply(7, 13, "down", [5]), "only the host takes things down")
+	assert_false(h.apply(7, 14, "move", [5, HomesteadRules.AT.x, HomesteadRules.AT.y, 0.0]), "or moves them")
 	# wood: near them, a spot once a day
 	assert_false(h.apply(7, 14, "gather", ["wood", at.x + 40.0, at.y]), "a tree 40 m off")
 	assert_true(h.apply(7, 15, "gather", ["wood", at.x + 2.0, at.y]))

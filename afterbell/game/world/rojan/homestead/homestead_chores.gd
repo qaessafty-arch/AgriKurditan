@@ -17,6 +17,7 @@ var _what := {}                 ## {good, at} the source is now
 var _used := {}                 ## where wood or stone was taken -> the day
 var _t := 0.0
 var _tool: BoneAttachment3D
+var open := {}                  ## the gates that stand open here (their ids); each machine its own
 
 
 func setup(p_land: Homestead) -> HomesteadChores:
@@ -95,8 +96,12 @@ func prompt(t: Dictionary) -> String:
 			return "Tend the animals"
 		"well":
 			return "Drink"
-		"arbour":
+		"arbour", "bench", "table":
 			return "Sit down"
+		"gate":
+			return "Shut the gate" if open.has(int(t.seed)) else "Open the gate"
+		"fire":
+			return "Cook (%s)" % HomesteadRules.words(HomesteadRules.MEAL)
 		"field":
 			if t.crop == "":
 				return "Sow"
@@ -126,6 +131,18 @@ func use(i: int) -> void:
 				land.rojan.player.stats.health = minf(land.rojan.player.stats.max_health, land.rojan.player.stats.health + 15.0)
 		"arbour":
 			_sit(i)
+		"bench", "table":
+			var n := land.nodes[i]
+			var seat: Dictionary = n.get_meta("seat")
+			land.rojan.player.seat.take(n.transform * (seat.at as Vector3), n.rotation.y + float(seat.yaw), n.transform * (seat.out as Vector3))
+		"gate":
+			if not open.erase(int(t.seed)):
+				open[int(t.seed)] = true
+			HomesteadYard.swing(land.nodes[i], open.has(int(t.seed)))
+			Sfx.play_at(&"hammer_wood", land.nodes[i].global_position, -14.0, 0.6)
+			freshen()
+		"fire":
+			await _cook()
 		"field":
 			await _field(t)
 
@@ -133,8 +150,8 @@ func use(i: int) -> void:
 # --- the work itself -----------------------------------------------------------------------
 
 ## The player at work for `secs`, `tool` (a scanned prop, or "") in the right
-## hand, `sound` at each stroke. False when something broke it off.
-func work(tool: String, sound: String, secs := WORK) -> bool:
+## hand, `sound` and `each` at each stroke. False when something broke it off.
+func work(tool: String, sound: String, secs := WORK, each := Callable()) -> bool:
 	var p := land.rojan.player
 	if working or not p.is_on_floor():
 		return false
@@ -162,6 +179,8 @@ func work(tool: String, sound: String, secs := WORK) -> bool:
 				p.animator.play_action(&"Sword_Attack", 1.25)
 			if sound != "":
 				Sfx.play_at(StringName(sound), p.global_position + p.facing * 0.7 + Vector3.UP * 0.6, -9.0, randf_range(0.75, 0.95))
+			if each.is_valid():
+				each.call()
 		if land.rojan.is_down() or p.dead:
 			break
 	_hold("")
@@ -200,16 +219,28 @@ func _hold(tool: String) -> void:
 
 
 ## A turn's work for `deed`, if it may be done at all; then it is.
-func _work_on(deed: String, given: Array, tool: String, sound: String) -> bool:
+func _work_on(deed: String, given: Array, tool: String, sound: String, each := Callable()) -> bool:
 	var no := land.acts.refusal(deed, given)
 	if no != "":
 		land.rojan.hud.toast(no, 3.0)
 		return false
-	return await work(tool, sound) and land.act(deed, given)
+	return await work(tool, sound, WORK, each) and land.act(deed, given)
 
 
 func _build(t: Dictionary) -> void:
-	await _work_on("build", [int(t.seed)], "wooden_hammer_01", "gear_clunk")
+	# foundations and walls are stone, what goes on them is timber
+	var hand := ["wooden_hammer_01", "hammer_wood", Color(0.56, 0.44, 0.3)]
+	if t.kind in ["wall", "gate", "well", "fire"] or t.kind in HomesteadRules.HOUSES and int(t.done) < int(HomesteadRules.BUILDS[t.kind].work) - 1:
+		hand = ["wooden_hammer_01", "chisel_stone", Color(0.66, 0.63, 0.57)]
+	elif t.kind in ["field", "path"]:
+		hand = ["rusted_spade_01", "spade_earth", Color(0.42, 0.33, 0.23)]
+	await _work_on("build", [int(t.seed)], hand[0], hand[1], func() -> void: _chips(hand[2]))
+
+
+## What flies up at a stroke.
+func _chips(col: Color) -> void:
+	var p := land.rojan.player
+	VFX.dust(land, p.global_position + p.facing * 0.7, 0.28, col)
 
 
 ## Nobody is walled in: whoever stands where a wall now rises steps out in front.
@@ -217,7 +248,7 @@ func stand_clear(t: Dictionary) -> void:
 	var p := land.rojan.player
 	var size: Vector2 = HomesteadRules.BUILDS[t.kind].size
 	var q := (Vector2(p.global_position.x, p.global_position.z) - (t.at as Vector2)).rotated(float(t.turn))
-	if absf(q.x) > size.x * 0.5 + 0.6 or absf(q.y) > size.y * 0.5 + 0.6 or t.kind in ["field", "fold", "arbour"]:
+	if absf(q.x) > size.x * 0.5 + 0.6 or absf(q.y) > size.y * 0.5 + 0.6 or t.kind in ["field", "fold", "arbour", "path"]:
 		return
 	var out := (t.at as Vector2) + Vector2(0.0, size.y * 0.5 + 1.2).rotated(-float(t.turn))
 	p.teleport_to(land.rojan.terrain.ground(out) + Vector3.UP * 0.1)
@@ -232,7 +263,7 @@ func _field(t: Dictionary) -> void:
 		choices.append({"id": "no", "text": "Not now"})
 		var picked := await land.rojan.mission.say([{"speaker": "Field", "text": "What will you sow?", "choices": choices}])
 		if not picked.is_empty() and picked[0] != "no":
-			await _work_on("sow", [id, picked[0]], "rusted_spade_01", "step_2")
+			await _work_on("sow", [id, picked[0]], "rusted_spade_01", "spade_earth", func() -> void: _chips(Color(0.42, 0.33, 0.23)))
 	elif HomesteadRules.ripe(t):
 		await _work_on("reap", [id], "", "step_2")
 	else:
@@ -271,8 +302,12 @@ func _home() -> void:
 		land.pass_time()
 		land.keep()
 	elif picked.has("cook"):
-		if await _work_on("cook", [], "brass_pan_01", ""):
-			land.rojan.player.stats.health = land.rojan.player.stats.max_health
+		await _cook()
+
+
+func _cook() -> void:
+	if await _work_on("cook", [], "brass_pan_01", ""):
+		land.rojan.player.stats.health = land.rojan.player.stats.max_health
 
 
 func _sit(i: int) -> void:
@@ -332,7 +367,11 @@ func _gather() -> void:
 	var wood: bool = from.good == "wood"
 	var to: Vector3 = (from.at as Vector3) - land.rojan.player.global_position
 	land.rojan.player.facing = Vector3(to.x, 0.0, to.z).normalized()
-	if not await work("hatchet" if wood else "wooden_hammer_01", "hit_heavy" if wood else "gear_clunk"):
+	var stroke := func() -> void:
+		if wood:       # the tree feels it
+			GroundBend.blow(from.at, 3.5, 0.55)
+		_chips(Color(0.56, 0.44, 0.3) if wood else Color(0.66, 0.63, 0.57))
+	if not await work("hatchet" if wood else "wooden_hammer_01", "hammer_wood" if wood else "chisel_stone", WORK, stroke):
 		return
 	if _used.size() > SOURCES:
 		_used.clear()

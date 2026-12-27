@@ -5,7 +5,7 @@ extends Node
 ## the same rules as its own (HomesteadActs), and first through these: a
 ## living friend, on foot, standing by the thing, no faster than the work
 ## takes. Then it sends the land as it is to everybody. Only the host takes
-## buildings down. Kept in its own file, begun from the host's own land.
+## buildings down or moves them. Kept in its own file, begun from the host's own land.
 
 const EVERY := 6.0              ## seconds between words when nothing changes, for whoever just came
 const SOON := 0.25              ## and after a change
@@ -138,7 +138,7 @@ func apply(peer: int, number: int, deed: String, given: Array) -> bool:
 
 func _may(peer: int, deed: String, given: Array) -> bool:
 	var r: RemotePlayer = net.remotes.get(peer)
-	if r == null or not r.is_alive() or r.team != &"player" or r.ride.kind != "" or deed == "down":
+	if r == null or not r.is_alive() or r.team != &"player" or r.ride.kind != "" or deed in ["down", "move"]:
 		return false
 	if deed in HomesteadActs.WORKED and _now() - float(_worked.get(peer, -100.0)) < QUICKEST:
 		return false
@@ -160,7 +160,7 @@ func _may(peer: int, deed: String, given: Array) -> bool:
 		"tend":
 			return land.things.any(func(t: Dictionary) -> bool: return t.kind == "fold" and _by(p, t))
 		"cook":
-			return land.things.any(func(t: Dictionary) -> bool: return t.kind in HomesteadRules.HOUSES and _by(p, t))
+			return land.things.any(func(t: Dictionary) -> bool: return (t.kind in HomesteadRules.HOUSES or t.kind == "fire") and _by(p, t))
 		"gather":
 			# trees stand a little otherwise on a machine with other graphics
 			# settings, so not which tree but whether they are there, and each

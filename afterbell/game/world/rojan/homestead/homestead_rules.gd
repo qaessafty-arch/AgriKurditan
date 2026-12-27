@@ -7,7 +7,7 @@ extends RefCounted
 
 const AT := Vector2(-950.0, 750.0)      ## level, dry ground above Pasture Hamlet, found by a probe
 const RADIUS := 46.0
-const MOST := 40                        ## things on the land at once
+const MOST := 90                        ## things on the land at once
 const FLOCK := 6                        ## animals one fold holds
 
 ## What the player has: good -> [its name, what is there on the first day].
@@ -30,8 +30,23 @@ const BUILDS := {
 	"field": {"name": "Field", "about": "Turned earth for wheat or greens.", "cost": {"wood": 4}, "size": Vector2(10.0, 7.0), "fall": 2.2, "work": 1},
 	"arbour": {"name": "Shade", "about": "A cloth on poles, rugs and cushions under it.", "cost": {"wood": 10, "wool": 2}, "size": Vector2(5.4, 4.4), "fall": 1.0, "work": 1},
 	"wall": {"name": "Dry-stone wall", "about": "Four metres of wall.", "cost": {"stone": 8}, "size": Vector2(4.0, 0.7), "fall": 1.4, "work": 1},
+	"gate": {"name": "Gate", "about": "Two stone posts and a wooden gate that opens.", "cost": {"wood": 6, "stone": 6}, "size": Vector2(4.0, 0.7), "fall": 1.0, "work": 1},
+	"fence": {"name": "Woven fence", "about": "Four metres of woven withies.", "cost": {"wood": 5}, "size": Vector2(4.0, 0.4), "fall": 1.8, "work": 1},
+	"path": {"name": "Stone path", "about": "Three metres of flat stones.", "cost": {"stone": 4}, "size": Vector2(1.5, 3.0), "fall": 1.4, "work": 1},
+	"lamp": {"name": "Lamp post", "about": "An oil lamp that burns at night.", "cost": {"wood": 4}, "size": Vector2(0.6, 0.6), "fall": 0.8, "work": 1},
+	"fire": {"name": "Hearth", "about": "A fire in a ring of stones. Cook on it.", "cost": {"wood": 6, "stone": 6}, "size": Vector2(2.0, 2.0), "fall": 0.6, "work": 1},
+	"bench": {"name": "Bench", "about": "A seat with a view.", "cost": {"wood": 5}, "size": Vector2(1.9, 0.9), "fall": 0.5, "work": 1},
+	"table": {"name": "Table", "about": "A table and stools, with tea on it.", "cost": {"wood": 8}, "size": Vector2(2.4, 1.8), "fall": 0.5, "work": 1},
+	"woodpile": {"name": "Woodpile", "about": "Split logs under a lid of boards.", "cost": {"wood": 10}, "size": Vector2(2.6, 0.9), "fall": 0.7, "work": 1},
 }
-const ORDER := ["house", "clay_house", "family_house", "yard_house", "stable", "fold", "well", "field", "arbour", "wall"]
+const ORDER := ["house", "clay_house", "family_house", "yard_house", "stable", "fold", "well", "field", "wall", "gate", "fence", "path", "arbour", "fire", "table", "bench", "lamp", "woodpile"]
+## Laid piece after piece, each from the end of the last (snap).
+const LINES := ["wall", "gate", "fence"]
+const LAID := ["wall", "gate", "fence", "path"]
+const JOIN := 1.5                       ## m: ends this near each other come together
+const BEND := PI / 12.0                 ## pieces meet at these angles
+const SQUARE := 0.3                     ## rad: a building this near to square with its neighbour stands square
+const BESIDE := 16.0                    ## m: how far that neighbour may be
 const HOUSES := ["house", "clay_house", "family_house", "yard_house"]
 
 ## crop -> its name, hours to ripen when watered, what it gives.
@@ -148,13 +163,67 @@ static func refusal(kind: String, at: Vector2, turn: float, things: Array, heigh
 		var h: float = height.call(p.x, p.y)
 		lo = minf(lo, h)
 		hi = maxf(hi, h)
-	var wide := corners(kind, at, turn, 0.0 if kind == "wall" else 0.7)
+	var wide := corners(kind, at, turn, 0.0 if kind in LAID or kind in ["lamp", "woodpile", "bench"] else 0.7)
 	for t: Dictionary in things:
+		if _joins(kind, at, t):
+			continue
 		if overlap(wide, corners(t.kind, t.at, t.turn)):
 			return "Too close to the %s" % str(BUILDS[t.kind].name).to_lower()
 	if hi - lo > float(BUILDS[kind].fall):
 		return "The ground is too steep"
 	return ""
+
+
+## Whether a laid piece may touch this one: ends and corners of walls meet, a
+## path runs on and goes through a gate. Never one on top of another.
+static func _joins(kind: String, at: Vector2, t: Dictionary) -> bool:
+	var other := str(t.kind)
+	if (kind == "path" and other == "gate") or (kind == "gate" and other == "path"):
+		return true
+	var alike: bool = (kind in LINES and other in LINES) or (kind == "path" and other == "path")
+	return alike and at.distance_to(t.at) > (1.9 if kind in LINES else 1.4)
+
+
+## The two ends of a laid piece.
+static func ends(kind: String, at: Vector2, turn: float) -> PackedVector2Array:
+	var size: Vector2 = BUILDS[kind].size
+	var along := Vector2(sin(turn), cos(turn)) * size.y * 0.5 if kind == "path" else Vector2(cos(turn), -sin(turn)) * size.x * 0.5
+	return PackedVector2Array([at - along, at + along])
+
+
+## Where `kind` comes to stand when the player holds it about here: a laid
+## piece with its end at the nearest free end of another, a building square
+## with the one beside it. {at, turn, joined}
+static func snap(kind: String, at: Vector2, turn: float, things: Array) -> Dictionary:
+	var out := {"at": at, "turn": turn, "joined": false}
+	if kind in LAID:
+		var family: Array = LINES if kind in LINES else ["path"]
+		var least := JOIN
+		for t: Dictionary in things:
+			if not t.kind in family:
+				continue
+			var theirs := ends(t.kind, t.at, t.turn)
+			var bent := wrapf(float(t.turn) + snappedf(wrapf(turn - float(t.turn), -PI, PI), BEND), -PI, PI)
+			var mine := ends(kind, at, bent)
+			for a in theirs:
+				for b in mine:
+					var d := a.distance_to(b)
+					if d < least and (at + a - b).distance_to(t.at) > 1.9:
+						least = d
+						out = {"at": at + a - b, "turn": bent, "joined": true}
+		return out
+	var near := BESIDE
+	for t: Dictionary in things:
+		if t.kind in ["lamp", "bench", "table", "fire", "path"]:
+			continue
+		var d := at.distance_to(t.at)
+		if d < near:
+			var off := wrapf(turn - float(t.turn), -PI, PI)
+			var square := snappedf(off, PI * 0.5)
+			if absf(wrapf(off - square, -PI, PI)) < SQUARE:
+				near = d
+				out = {"at": at, "turn": wrapf(float(t.turn) + square, -PI, PI), "joined": true}
+	return out
 
 
 # --- the fields --------------------------------------------------------------------

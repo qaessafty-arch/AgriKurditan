@@ -3,7 +3,10 @@ extends CanvasLayer
 ## Where a new thing goes (F71): its shape stands ahead of the player, its
 ## door towards them, and turns with them; pale where it fits, red where it
 ## does not, with the reason. The action button sets it down; R or the
-## buttons on the screen turn it or put it away.
+## buttons on the screen turn it or put it away. Walls, fences and paths join
+## the end of the last and go on piece after piece; a building stands square
+## with its neighbour, unless the player wants it free (F104). A thing that
+## stands already is moved the same way.
 
 const STEP := PI / 12.0
 const FITS := Color(0.86, 0.83, 0.72, 0.5)
@@ -21,6 +24,10 @@ var _mat: StandardMaterial3D
 var _put: Interactable
 var _bar: PanelContainer
 var _word: Label
+var free := false               ## nothing pulls it into line
+var moving := -1                ## the id of what is being moved, or -1
+var joined := false
+var _row: Array[UIButton] = []
 
 
 func setup(p_land: Homestead) -> HomesteadPlanner:
@@ -56,12 +63,13 @@ func _ready() -> void:
 	_word.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(_word)
-	for b: Array in [["Turn", func() -> void: turn += STEP], ["Cancel", stop]]:
+	for b: Array in [["Turn left", func() -> void: turn -= STEP], ["Turn right", func() -> void: turn += STEP], ["Join", _free], ["Cancel", stop]]:
 		var button := UIButton.new(b[0])
 		button.custom_minimum_size = Vector2(116, 56)
 		button.focus_mode = Control.FOCUS_NONE     # Enter is the action button's
 		button.pressed.connect(b[1])
 		row.add_child(button)
+		_row.append(button)
 	visible = false
 
 
@@ -82,15 +90,37 @@ func start(p_kind: String) -> void:
 			(n as GeometryInstance3D).material_override = _mat
 			(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	land.add_child(_ghost)
+	_row[2].text = "Free" if free else "Join"
+	_row[3].text = "Cancel"
 	visible = true
 	_put.enabled = true
 	_follow()
+
+
+## Thing `id` in the hand, to be set down elsewhere.
+func move(id: int) -> void:
+	var i := land.index_of(id)
+	if i < 0:
+		return
+	start(land.things[i].kind)
+	moving = id
+	if land.nodes[i]:
+		land.nodes[i].visible = false
+
+
+func _free() -> void:
+	free = not free
+	_row[2].text = "Free" if free else "Join"
 
 
 func stop() -> void:
 	if not active():
 		return
 	kind = ""
+	var i := land.index_of(moving) if moving >= 0 else -1
+	if i >= 0 and land.nodes[i]:
+		land.nodes[i].visible = true
+	moving = -1
 	visible = false
 	_put.enabled = false
 	_ghost.queue_free()
@@ -108,8 +138,13 @@ func put() -> void:
 	var k := kind
 	var a := at
 	var t := _yaw
+	var was := moving
 	stop()
-	land.act("place", [k, a.x, a.y, t, land.fresh_id()])
+	if was >= 0:
+		land.act("move", [was, a.x, a.y, t])
+	elif land.act("place", [k, a.x, a.y, t, land.fresh_id()]) and k in HomesteadRules.LAID:
+		start(k)               # and the next piece
+		_row[3].text = "Done"
 
 
 var _yaw := 0.0
@@ -121,7 +156,16 @@ func _follow() -> void:
 	var front := size.y * 0.5 + (4.6 if kind == "yard_house" else 0.0)
 	at = Vector2(p.global_position.x, p.global_position.z) + f * (maxf(front, size.x * 0.35) + 2.6)
 	_yaw = wrapf(snappedf(atan2(-f.x, -f.y), STEP * 0.5) + turn, -PI, PI)
-	why = HomesteadRules.refusal(kind, at, _yaw, land.things, land.height)
+	var others := land.things
+	if moving >= 0:
+		others = land.things.filter(func(o: Dictionary) -> bool: return int(o.seed) != moving)
+	joined = false
+	if not free:
+		var to := HomesteadRules.snap(kind, at, _yaw, others)
+		at = to.at
+		_yaw = to.turn
+		joined = to.joined
+	why = HomesteadRules.refusal(kind, at, _yaw, others, land.height)
 	var y := land.height(at.x, at.y)
 	for c in HomesteadRules.corners(kind, at, _yaw):
 		y = maxf(y, land.height(c.x, c.y))
@@ -147,6 +191,12 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(InputActions.RELOAD):
 		turn += STEP
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(InputActions.SWAP_GUN):
+		turn -= STEP
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(InputActions.VIEW):
+		_free()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(InputActions.PAUSE):
 		stop()

@@ -119,7 +119,8 @@ func fill() -> void:
 		var t := land.things[i]
 		var work := int(HomesteadRules.BUILDS[t.kind].work)
 		_row(right, HomesteadRules.BUILDS[t.kind].name, "" if land.whole(t) else "%d of %d" % [int(t.done), work],
-			"%d m away" % roundi((t.at as Vector2).distance_to(_me())), "Take down", not land.mirror(), func() -> void: _down(i))
+			"%d m away" % roundi((t.at as Vector2).distance_to(_me())), "Take down", not land.mirror(), func() -> void: _down(i),
+			"Move it", func() -> void: _move(i))
 
 
 func _me() -> Vector2:
@@ -127,7 +128,7 @@ func _me() -> Vector2:
 	return Vector2(p.x, p.z)
 
 
-func _row(to: VBoxContainer, title: String, about: String, cost: String, word: String, can: bool, act: Callable) -> void:
+func _row(to: VBoxContainer, title: String, about: String, cost: String, word: String, can: bool, act: Callable, other := "", then := Callable()) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	var words := VBoxContainer.new()
@@ -140,12 +141,15 @@ func _row(to: VBoxContainer, title: String, about: String, cost: String, word: S
 			var l := UITheme.label(line[0], UITheme.FONT_SMALL, line[1])
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			words.add_child(l)
-	var b := UIButton.new(word)
-	b.custom_minimum_size = Vector2(150, 56)
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.disabled = not can
-	b.pressed.connect(act)
-	row.add_child(b)
+	for button: Array in [[other, then], [word, act]]:
+		if button[0] == "":
+			continue
+		var b := UIButton.new(button[0])
+		b.custom_minimum_size = Vector2(150 if other == "" else 120, 56)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.disabled = not can
+		b.pressed.connect(button[1])
+		row.add_child(b)
 	to.add_child(row)
 	to.add_child(HSeparator.new())
 
@@ -161,6 +165,12 @@ func _animal(s: String) -> void:
 
 func _trade(i: int) -> void:
 	_do("trade", [i])
+
+
+func _move(i: int) -> void:
+	var id := int(land.things[i].seed)
+	close()
+	land.planner.move(id)
 
 
 func _down(i: int) -> void:
