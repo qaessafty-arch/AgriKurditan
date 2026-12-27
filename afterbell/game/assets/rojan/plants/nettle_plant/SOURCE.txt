@@ -1,0 +1,13 @@
+Nettle Plant
+by Rob Tuytel, Rico Cilliers
+https://polyhaven.com/a/nettle_plant
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: undergrowth at the feet of the trees
+Resolution: 1k
+Files:
+  nettle_plant.bin  md5 975cb59d9f42871bb448de70aeecbc01  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/nettle_plant/nettle_plant.bin
+  nettle_plant_1k.gltf  md5 474e138cdee694335ca4270ac43f9d49  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/nettle_plant/nettle_plant_1k.gltf
+  textures/nettle_plant_arm_1k.jpg  md5 7244d9f04fdc0b53212c3d38f5a215b4  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/nettle_plant/nettle_plant_arm_1k.jpg
+  textures/nettle_plant_diff_1k.jpg  md5 efa546b37e9a8669b214b1fea1422892  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/nettle_plant/nettle_plant_diff_1k.jpg
+  textures/nettle_plant_nor_gl_1k.jpg  md5 471821200314d7eee64cbd35bf3e5bd0  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/nettle_plant/nettle_plant_nor_gl_1k.jpg
+  textures/nettle_plant_diff_1k.png  md5 89c11e5b4e05cde391bd003941ccdbb8  from https://dl.polyhaven.org/file/ph-assets/Models/png/1k/nettle_plant/nettle_plant_diff_1k.png (the colour map as PNG)
