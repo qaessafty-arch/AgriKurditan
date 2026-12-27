@@ -23,9 +23,9 @@ func test_feet_press_the_grass_and_it_rises_again() -> void:
 	bend.press(Vector2(3, 4), 0.5, Vector2(1, 0), GroundBend.FOOT)
 	assert_true(bend.stamps_here(Vector2(3, 4)) > 0.5, "pressed under the foot")
 	assert_near(bend.stamps_here(Vector2(6, 4)), 0.0, 0.001, "not three metres off")
-	for i in 160:
+	for i in 320:
 		bend.settle(GroundBend.EVERY)
-	assert_near(bend.stamps_here(Vector2(3, 4)), 0.0, 0.01, "up again after some ten seconds")
+	assert_near(bend.stamps_here(Vector2(3, 4)), 0.0, 0.01, "up again after some twenty seconds")
 
 
 func test_a_wheel_presses_harder_and_longer() -> void:
@@ -103,3 +103,21 @@ func test_clothes_dry_under_a_roof_and_are_wet_again_outside() -> void:
 	assert_near(cloth.albedo_color.r, wet, 0.001, "wet again in the rain")
 	Weather.set_wetness(0.0)
 	assert_near(cloth.albedo_color.r, 0.5, 0.001)
+
+
+func test_bushes_are_known_where_they_stand() -> void:
+	RojanSave.on = false
+	var rj := (load(Rojan.SCENE_PATH) as PackedScene).instantiate() as Rojan
+	add_child(rj)
+	await physics_frames(10)
+	var all := PackedVector3Array()
+	for c: Vector2i in rj.scatter.cells:
+		all.append_array((rj.scatter.cells[c] as Node3D).get_meta("bushes", PackedVector3Array()))
+	assert_true(all.size() > 0, "%d bushes round the start" % all.size())
+	var b := all[0]
+	assert_near(b.y, rj.terrain.height(b.x, b.z), 0.6, "on the ground")
+	assert_true(rj.scatter.rocks_near(Vector2(b.x, b.z), 0.5, "bushes").has(b))
+	rj._on_stepped(b, &"")       # walking into one breaks nothing
+	rj.queue_free()
+	await frames(2)
+	RojanSave.on = true

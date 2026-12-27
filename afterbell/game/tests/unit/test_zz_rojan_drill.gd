@@ -163,7 +163,7 @@ func test_half_the_outpost_down_breaks_the_rest() -> void:
 
 func test_rounds_show_what_they_struck() -> void:
 	var p := await _load()
-	var g := rj.terrain.ground(Vector2(p.x + 6, p.z))
+	var g := rj.terrain.ground(Vector2(p.x + 24, p.z))   # past the river
 	var eye := p + Vector3.UP * 1.4
 	assert_eq(GunImpact.struck(rj, eye, g).kind, "soil", "the ground")
 	var wall := StaticBody3D.new()

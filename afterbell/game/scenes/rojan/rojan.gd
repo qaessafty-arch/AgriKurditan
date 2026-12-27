@@ -1068,6 +1068,9 @@ func ground_surface(pos: Vector3) -> StringName:
 
 ## Dry summer ground puffs a little dust at every other step (S6).
 func _on_stepped(pos: Vector3, surface: StringName) -> void:
+	if not scatter.rocks_near(Vector2(pos.x, pos.z), 0.8, "bushes").is_empty():   # through a bush
+		Sfx.play_at(&"bush_push", pos + Vector3.UP * 0.6, -10.0, randf_range(0.88, 1.12))
+		GunImpact.leaves(self, pos + Vector3.DOWN * 1.3)
 	if surface != RojanGround.SURFACE_DUST:
 		return
 	_dust_step += 1

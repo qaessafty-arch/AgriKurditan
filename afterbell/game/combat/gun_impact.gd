@@ -49,7 +49,7 @@ static func leave(parent: Node, at: Vector3, s: Dictionary) -> void:
 		"wood":
 			if s.has("on") and (s.on as Node).has_meta(&"struck"):
 				GroundBend.blow(at, 3.5, 0.35)
-				_leaves(parent, at)
+				leaves(parent, at)
 	var on: Node = s.get("on")
 	if on is Car:
 		HitMarks.of(on, HitMarks.ON_CAR).pit(at, s.normal, "metal")
@@ -58,7 +58,7 @@ static func leave(parent: Node, at: Vector3, s: Dictionary) -> void:
 
 
 ## A few leaves let go of the crown above a trunk that was struck.
-static func _leaves(parent: Node, at: Vector3) -> void:
+static func leaves(parent: Node, at: Vector3) -> void:
 	if _falling == null:
 		_falling = _leaf_mesh()
 	for i in 2:

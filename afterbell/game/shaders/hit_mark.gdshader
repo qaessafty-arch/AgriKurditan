@@ -14,15 +14,24 @@ void vertex() {
 	ring = INSTANCE_CUSTOM.w;
 }
 
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
-	float a = atan(p.y, p.x);
-	float ragged = 0.80 + 0.12 * sin(a * 5.0 + own * 40.0) + 0.08 * sin(a * 11.0 + own * 90.0);
-	float r = length(p) / ragged;
-	float pit = 1.0 - smoothstep(0.24, 0.36, r);
-	float bruise = (1.0 - smoothstep(0.55, 1.0, r)) * ring;
-	vec3 rim = pow(COLOR.rgb, vec3(2.2)) * (0.86 + 0.28 * fract(own * 17.0 + floor(a * 3.0) * 0.37));
+	// chipped, not round: no two alike
+	vec2 seed = vec2(own * 91.0, own * 37.0);
+	float chip = vnoise(p * 2.6 + seed) * 0.62 + vnoise(p * 6.5 + seed) * 0.38;
+	float r = length(p) + (chip - 0.5) * 0.75;
+	float pit = 1.0 - smoothstep(0.14, 0.32, r);
+	float bruise = (1.0 - smoothstep(0.42, 0.62, r)) * ring;
+	vec3 rim = pow(COLOR.rgb, vec3(2.2)) * (0.65 + 0.6 * vnoise(p * 9.0 + seed));
 	ALBEDO = mix(rim, vec3(0.012, 0.010, 0.008), pit);
-	ALPHA = max(pit * 0.95, bruise * COLOR.a) * left;
+	ALPHA = max(pit * 0.95, bruise * COLOR.a) * left * (1.0 - smoothstep(0.85, 1.0, length(p)));
 	ROUGHNESS = 0.95;
 }

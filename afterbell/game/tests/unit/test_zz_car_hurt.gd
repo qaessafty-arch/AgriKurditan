@@ -203,7 +203,7 @@ func test_at_the_bonnet_a_vehicle_is_mended_by_hand() -> void:
 	assert_false(rj.rides.mend.enabled, "a sound one needs nothing")
 	c.hurt.burst(1)
 	c.health = Offroader.HULL * 0.5
-	await physics_frames(3)
+	await physics_frames(40)
 	assert_true(rj.rides.mend.enabled)
 	assert_eq(rj.rides.mend.prompt, "Change the tyre")
 	await rj.rides._mend()

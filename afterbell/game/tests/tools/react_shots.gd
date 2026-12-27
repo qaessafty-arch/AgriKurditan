@@ -39,6 +39,13 @@ func _frames(n: int) -> void:
 		await get_tree().process_frame
 
 
+## Time going by faster than it is drawn.
+func _pass(seconds: float) -> void:
+	Engine.time_scale = 6.0
+	await _frames(ceili(seconds * 5.0))
+	Engine.time_scale = 1.0
+
+
 func _ground(p: Vector2, up := 0.0) -> Vector3:
 	return rj.terrain.ground(p) + Vector3.UP * up
 
@@ -79,7 +86,7 @@ func _drive() -> void:
 	await _frames(4)
 	rj.player.global_position = c.global_position
 	rj.player.enter_vehicle(c)
-	for i in 150:
+	for i in 100:
 		rj.player.move_override = Vector2(0, -1)
 		await get_tree().process_frame
 	var to := _here()
@@ -91,8 +98,11 @@ func _drive() -> void:
 	rj.player.move_override = Vector2.ZERO
 	cam.global_position = _ground(to - way * 11.0 + way.orthogonal() * 1.2, 3.4)
 	cam.look_at(_ground(to - way * 4.0, 0.0))
-	await _frames(150)
+	for p in rj.find_children("*", "GPUParticles3D", true, false):    # (dust stands still while nothing is drawn)
+		(p as Node3D).visible = false
 	await _shot("drive", 4)
+	for p in rj.find_children("*", "GPUParticles3D", true, false):
+		(p as Node3D).visible = true
 	rj.player.move_override = Vector2.INF
 	rj.player.exit_vehicle()
 
@@ -104,7 +114,7 @@ func _blast() -> void:
 	RenderingServer.render_loop_enabled = true
 	await _frames(20)
 	Blast.show(rj, _ground(at, 0.1))
-	await _frames(150)
+	await _pass(6.0)
 	await _shot("blast", 2)
 
 
@@ -134,7 +144,7 @@ func _wall() -> void:
 	cam.global_position = on + out * 3.4 + Vector3.UP * 0.1
 	cam.look_at(on)
 	await _rounds(cam.global_position, on, 0.8, 22)
-	await _shot("wall", 30)
+	await _shot("wall", 6)
 
 
 func _car() -> void:
@@ -145,7 +155,7 @@ func _car() -> void:
 	cam.global_position = mid + c.global_basis.x * 4.2 + Vector3.UP * 0.5 - c.global_basis.z * 1.8
 	cam.look_at(mid)
 	await _rounds(cam.global_position, mid, 1.0, 22)
-	await _shot("car", 30)
+	await _shot("car", 6)
 	# after a hard drive: worn, struck ahead and on the side
 	c.health = Offroader.HULL * 0.22
 	c.drive.running = true
@@ -158,7 +168,7 @@ func _car() -> void:
 		h.call(&"dent", Vector3(0.5, 0, -0.9), 0.20)
 		h.call(&"dent", Vector3(1, 0, 0.1), 0.16)
 	RenderingServer.render_loop_enabled = true
-	for i in 100:
+	for i in 45:
 		c.drive.running = true
 		await get_tree().process_frame
 	await _shot("wreck", 1)
@@ -211,4 +221,4 @@ func _yard() -> void:
 	rj.shot_setup({"at": "%f,%f" % [mid.x, mid.y + 14.0], "weather": "clear", "day": "11", "hour": "19.6"})
 	cam.current = true
 	cam.look_at(_ground(mid + Vector2(-0.4, -3.0), 0.7))
-	await _shot("yard_dusk", 60)
+	await _shot("yard_dusk", 20)

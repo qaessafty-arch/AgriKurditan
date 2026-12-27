@@ -13,9 +13,9 @@ const SCORCH_LASTS := 180.0
 const LIFT := 0.012
 ## kind -> [the bruised ring's colour (alpha: how plain), size in metres]
 const LOOK := {
-	"stone": [Color(0.80, 0.77, 0.70, 0.75), 0.15],
-	"wood": [Color(0.74, 0.58, 0.38, 0.85), 0.10],
-	"metal": [Color(0.66, 0.67, 0.68, 0.95), 0.065],
+	"stone": [Color(0.50, 0.47, 0.43, 0.6), 0.14],
+	"wood": [Color(0.56, 0.43, 0.28, 0.75), 0.10],
+	"metal": [Color(0.52, 0.53, 0.54, 0.9), 0.07],
 	"soil": [Color(0.20, 0.15, 0.10, 0.65), 0.17],
 	"snow": [Color(0.60, 0.65, 0.72, 0.6), 0.20],
 }

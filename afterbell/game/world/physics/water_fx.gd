@@ -5,7 +5,7 @@ extends RefCounted
 ## and a swimmer's wake (small rings left behind and a spray at the bow).
 
 static var _spray_mat: StandardMaterial3D
-static var _ring_mesh: TorusMesh
+static var _ring_mesh: PlaneMesh
 ## Splashes made since start (tests).
 static var splashes := 0
 
@@ -47,25 +47,20 @@ static func ring(parent: Node, pos: Vector3, scale := 1.0, life := 1.4, alpha :=
 		return
 	var mi := MeshInstance3D.new()
 	if _ring_mesh == null:
-		_ring_mesh = TorusMesh.new()
-		_ring_mesh.inner_radius = 0.42
-		_ring_mesh.outer_radius = 0.5
-		_ring_mesh.rings = 24
-		_ring_mesh.ring_segments = 4
+		_ring_mesh = PlaneMesh.new()
+		_ring_mesh.size = Vector2.ONE
 	mi.mesh = _ring_mesh
-	mi.scale = Vector3(1, 0.05, 1)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(0.92, 0.97, 1.0, alpha)
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/water_ring.gdshader")
+	m.set_shader_parameter("strong", alpha)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 	mi.global_position = pos + Vector3.UP * 0.03
 	var tw := mi.create_tween().set_parallel(true)
 	var r := 3.0 * scale + 1.0
-	tw.tween_property(mi, "scale", Vector3(r, 0.05, r), life).set_ease(Tween.EASE_OUT)
-	tw.tween_property(m, "albedo_color:a", 0.0, life)
+	tw.tween_property(mi, "scale", Vector3(r, 1, r), life).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "shader_parameter/gone", 1.0, life)
 	tw.chain().tween_callback(mi.queue_free)
 
 
