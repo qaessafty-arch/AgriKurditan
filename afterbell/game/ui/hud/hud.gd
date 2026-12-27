@@ -698,6 +698,7 @@ func set_pack(p_heals: int) -> void:
 	if not has_pack:
 		has_pack = true
 		btn_item.icon_name = "firstaid"
+		equipment.drink_sign = "firstaid"
 		btn_item.text = "FIRST AID"
 		_layout()
 	_refresh_item()

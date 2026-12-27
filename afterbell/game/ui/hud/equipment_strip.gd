@@ -9,6 +9,7 @@ const TILE := Vector2(74, 40)
 const GAP := 6.0
 
 var grenades := -1
+var drink_sign := "potion"    ## "firstaid" with a backpack (Rojan)
 var drinks := 0
 var pad := false
 
@@ -36,7 +37,7 @@ func set_pad(on: bool) -> void:
 func tiles() -> Array:
 	var out: Array = []
 	if drinks > 0:
-		out.append(["potion", drinks, InputActions.ITEM])
+		out.append([drink_sign, drinks, InputActions.ITEM])
 	if grenades >= 0:
 		out.append(["grenade", grenades, InputActions.POWER2])
 	return out
