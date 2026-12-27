@@ -1,7 +1,7 @@
 # The backpack
 
 From the owner's concept picture and brief ("Interactive Backpack", 2026-12-27).
-TESTED by `test_backpack`, `test_zz_backpack` and `test_touch_scroll`; not
+TESTED by `test_backpack`, `test_zz_backpack`, `test_zz_pack_page` and `test_touch_scroll`; not
 VERIFIED: nobody has played it on a phone or a PC.
 
 ## What is there
@@ -23,6 +23,8 @@ VERIFIED: nobody has played it on a phone or a PC.
 **Touch**: tap chooses, a second tap uses, hold and drag moves or leaves on the
 ground, a quick push scrolls. **Mouse**: right click uses, Ctrl and click
 splits, Shift and click keeps, drag moves. Everything also has a button.
+On a gamepad healing is in the page (Back, then Healing); its quick button is on a
+back paddle, because every other button is taken.
 
 ## Co-op and the story
 
@@ -45,4 +47,4 @@ clan storage, saved loadouts, a model you can turn in the page, searching.
 - A save's backpack is checked whole; one bad value refuses the save. A save from
   before there was a backpack gets what everyone starts with.
 - The page keeps its places and fills them again; at most 24 things lie on the
-  ground, the oldest goes first.
+  ground, the oldest goes first. What lies there is gone once the game is closed.

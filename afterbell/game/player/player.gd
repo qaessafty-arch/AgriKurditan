@@ -586,8 +586,6 @@ func _gun_input(event: InputEvent) -> bool:
 			firearm.shoot()
 		firearm.trigger_held = pulled
 		return true
-	elif event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == JOY_BUTTON_BACK:
-		return true     # it opens the backpack (Rojan), and is not the old sidearm's
 	return false
 
 

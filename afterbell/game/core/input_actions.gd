@@ -61,9 +61,9 @@ static func register() -> void:
 	_add(GUARD, [KEY_K, KEY_V], [JOY_BUTTON_DPAD_DOWN], [], [MOUSE_BUTTON_RIGHT])
 	_add(LOCK, [KEY_F], [JOY_BUTTON_RIGHT_STICK], [], [MOUSE_BUTTON_MIDDLE])
 	_add(TITAN, [KEY_Y, KEY_X], [JOY_BUTTON_DPAD_UP])   # hold 0.4 s
-	_add(ITEM, [KEY_H], [JOY_BUTTON_DPAD_LEFT])
+	_add(ITEM, [KEY_H], [JOY_BUTTON_PADDLE4])   # first aid; the D-pad's left calls the ride
 	_add(CROUCH, [KEY_Z], [JOY_BUTTON_DPAD_RIGHT])   # toggles
-	_add(SHOOT, [KEY_L, KEY_B], [JOY_BUTTON_BACK])   # the sidearm, once owned
+	_add(SHOOT, [KEY_L, KEY_B], [])   # on a gamepad the right trigger (Player)
 	# Rojan's own share their gamepad buttons with what only the story has
 	_add(SWAP_GUN, [KEY_N], [JOY_BUTTON_RIGHT_SHOULDER], [], [MOUSE_BUTTON_WHEEL_DOWN])   # Rojan: the next gun
 	_add(WHISTLE, [KEY_U], [JOY_BUTTON_DPAD_LEFT])   # Rojan: calls the horse
