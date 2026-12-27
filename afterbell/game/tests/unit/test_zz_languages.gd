@@ -54,7 +54,7 @@ func test_texts_with_something_filled_in() -> void:
 	var place := Lang.words("Sniper Ridge")
 	assert_true(place != "Sniper Ridge")
 	assert_eq(Lang.words("Sniper Ridge is clear"), str(_rows()["%s is clear"][0]).format([place]))
-	assert_eq(Lang.words("Varn Militia left: 7"), str(_rows()["Varn Militia left: %d"][0]).format([7]))
+	assert_eq(Lang.words("Varn Militia left: 7"), str(_rows()["Varn Militia left: %d"][0]).format(["٧"]))
 	assert_eq(Lang.words("Settings\nno such row"), Lang.words("Settings") + "\nno such row", "each line its own")
 	assert_eq(Lang.words("no such row"), "no such row", "without a row it stays English")
 	Lang.use("kmr")
@@ -78,7 +78,7 @@ func test_pages_start_on_the_side_the_language_does() -> void:
 func test_the_fonts_have_every_letter() -> void:
 	var rows := _rows()
 	var missing := {}
-	for font: Font in [ThemeDB.fallback_font, UITheme.STRONG]:
+	for font: Font in [ThemeDB.fallback_font, UITheme.STRONG, UITheme.DISPLAY]:
 		for english: String in rows:
 			for words: String in rows[english]:
 				for i in words.length():
@@ -186,3 +186,54 @@ func test_the_storys_chapters_and_the_new_missions_are_in_every_language() -> vo
 			var shown := t % [1, 3] if t.count("%d") == 2 else t
 			return Lang.words(shown) == shown)
 		assert_eq(left, [], code)
+
+
+## F105: Sorani and Arabic have their own figures; what must be typed keeps
+## the ones on the keys.
+func test_figures_are_written_the_language_s_way() -> void:
+	for code: String in ["en", "kmr"]:
+		Lang.use(code)
+		assert_eq(Lang.figures("120"), "120", code)
+	Lang.use("ckb")
+	assert_eq(Lang.figures("120"), "١٢٠")
+	assert_eq(Lang.figures("46 km/h"), "٤٦ کم/ک")
+	assert_eq(Lang.figures("1.5\u00a0km"), "١.٥\u00a0کم")
+	assert_eq(Lang.figures(""), "")
+	assert_eq(Lang.words("Horse"), "ئەسپ", "words as before")
+	for typed: String in ["192.168.1.20", "v0.15.0", "B 6", "F1", "ABCDE-FGHI2"]:
+		assert_eq(Lang.figures(typed), typed, "stays as it is typed")
+	assert_eq(Lang.figures("Address 192.168.1.20, 3"), "Address 192.168.1.20, ٣")
+	var l := Label.new()
+	l.text = "75%"
+	add_child(l)
+	assert_eq(l.atr(l.text), "٧٥%", "a bare number on a label too")
+	l.queue_free()
+
+
+## Every word a ride can put on its panel, in all three languages.
+func test_nothing_on_the_ride_panel_is_left_in_english() -> void:
+	var said := ["km/h", "Gear", "Low gear", "Stamina", "Health", "Flat tyre", "Engine failing", "Engine hot", "Engine off", "Broken down", "Engine flooded",
+		"Road", "Firm ground", "Dry ground", "Mud", "Snow", "Rock", "Water", "Walk", "Trot", "Canter", "Gallop", "Standing", "Backing", "Jump",
+		"Flying", "Gliding", "Climbing", "Diving", "Walking", "Taking off", "Landing", "Rowing", "Drifting", "Aground"]
+	var rows := {}
+	for k: String in _rows():
+		rows[k.to_lower()] = _rows()[k]
+	for w: String in said:
+		assert_true(rows.has(w.to_lower()) and (rows[w.to_lower()] as Array).size() == 3, w)
+
+
+func test_the_keys_page_is_in_the_language() -> void:
+	Lang.use("ckb")
+	for a: StringName in KeyBinds.NAMES:
+		assert_true(Lang.words(KeyBinds.NAMES[a]) != KeyBinds.NAMES[a], KeyBinds.NAMES[a])
+
+
+## The engine draws its own plain switches and boxes where a page starts at
+## the right, unless the theme names them for that side as well.
+func test_the_theme_holds_on_pages_that_start_at_the_right() -> void:
+	var t := UITheme.build()
+	for icon: String in ["checked_mirrored", "unchecked_mirrored", "checked_disabled_mirrored", "unchecked_disabled_mirrored"]:
+		assert_true(t.has_icon(icon, "CheckButton"), icon)
+	for st: String in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
+		for type: String in ["Button", "OptionButton"]:
+			assert_eq(t.get_stylebox(st + "_mirrored", type), t.get_stylebox(st, type), type + " " + st)

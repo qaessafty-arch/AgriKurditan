@@ -93,12 +93,12 @@ func _draw() -> void:
 		ink = HudStyle.RED
 	elif is_low():
 		ink = HudStyle.WARN
-	var of := " / %d" % (magazine if reserve < 0 else reserve)
+	var of := Lang.figures(" / %d" % (magazine if reserve < 0 else reserve))
 	var w := _font.get_string_size(of, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	draw_string(_font, Vector2(SIZE.x - 12 - w, 57), of, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, HudStyle.RED if reserve == 0 else HudStyle.MUTED)
 	if reload_left > 0.0:
 		ink = HudStyle.MUTED
-	draw_string(UITheme.STRONG, Vector2(136, 57), str(ammo), HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 148 - w, 34, ink)
+	draw_string(UITheme.DISPLAY, Vector2(136, 57), Lang.figures(str(ammo)), HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 148 - w, 34, ink)
 	if reload_left > 0.0:
 		draw_rect(Rect2(0, SIZE.y - 3, SIZE.x * (1.0 - reload_left), 3), HudStyle.GOLD)
 

@@ -61,4 +61,4 @@ func _draw() -> void:
 		var h := 4.0 + i * 3.5
 		draw_rect(Rect2(i * 5.0, 16.0 - h, 3.0, h), ink if i < n else Color(HudStyle.SOFT, 0.2))
 	if ms >= 0:
-		draw_string(get_theme_default_font(), Vector2(25, 15), "%d ms" % ms, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, HudStyle.MUTED)
+		draw_string(get_theme_default_font(), Vector2(25, 15), Lang.figures("%d ms" % ms), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, HudStyle.MUTED)

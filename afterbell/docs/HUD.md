@@ -15,7 +15,7 @@ it on a phone or a PC.
 | Squad status | Working: `SquadList`, `PartyPanel` | Kept |
 | Voice radio | **Does not exist** (owner: "not yet") | Not shown. Needs the owner's yes: it opens the microphone |
 | Objectives, notifications | One message pushed the last one out | `NoticeCard`: mission notices take turns and wait for speech. The objective comes up when the goal changes |
-| Vehicle and horse | Working: `RideHud` | Kept, recoloured, names the horse |
+| Vehicle and horse | Working: `RideHud` | Kept, recoloured, names the horse; F105: two dials and a plate, see below |
 | Interaction prompts | Working, as words in brackets | `PromptChip`: a drawn key cap; key or gamepad by what was touched last |
 | Hit and damage | Working: `RojanAim`, `CombatOverlay` | Kept, recoloured |
 | Multiplayer status | Names, health, code | `NetStatus`: the real round trip, measured by ENet |
@@ -47,6 +47,17 @@ squad list stay at half strength at least, because they are also controls.
 The HUD decides nothing. Health, armour, rounds and rides come from `PlayerStats`, `PlayerCombat`, `PlayerFirearm`
 and `RideMount` through `Events`; friends' health and squad from the host's snapshots. No network message was added
 or changed for the HUD.
+
+## The driving panel (F105)
+
+`RideHud` draws everything itself: one filled outline, the dials as a single `DiscBatch`, and six texts. Left: speed, on
+a dial that ends at a round number above the vehicle's top speed (`top`). Right, by what the state holds: `gear` and
+`rev` (the engine, red from 90 %), `altitude` and `heading` (a compass that turns under its mark), else `stamina`, else
+health. Between them the ground or a warning, then the car from above (`flat`, `health`) with its signs, or a mount's
+paces, and the body as a line. Dials do not mirror in languages written from the right; words, units and figures follow
+the language through `Lang.figures`. A state from older code without the new keys still draws.
+
+Titles and large figures use `UITheme.DISPLAY`. Every plate takes `HudStyle.PLATE`.
 
 ## Still redrawn while something moves
 

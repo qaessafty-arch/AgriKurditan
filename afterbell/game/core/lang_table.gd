@@ -11,6 +11,11 @@ const REMEMBER := 600
 var _exact := {}          ## english, lower case -> words
 var _filled: Array = []   ## [RegEx, words with {0}, {1}…], the most particular first
 var _known := {}
+## Figures in the language's own hand ("" = as they are): ٠ to ٩.
+var figures := ""
+## For the tours and tests: a Dictionary here gathers the texts without words.
+static var missed: Variant = null
+static var _typed: RegEx
 
 
 func fill(rows: Dictionary, column: int) -> LangTable:
@@ -49,8 +54,35 @@ func find(text: String) -> String:
 	if not _known.has(text):
 		if _known.size() >= REMEMBER:
 			_known.clear()
-		_known[text] = _search(text)
+		var out := _search(text)
+		if missed is Dictionary and out == "" and _has_words(text):
+			missed[text] = true
+		_known[text] = in_figures(out if out != "" or _has_words(text) else text)
 	return _known[text]
+
+
+## Any letter in it? A bare number needs no row, only its figures.
+static func _has_words(text: String) -> bool:
+	return text.to_lower() != text.to_upper()
+
+
+## `text` with its figures in the language's own hand. An address or a
+## version (two points or more between figures) stays as it must be typed,
+## and so does what follows a Latin letter: a square of the map, a key.
+func in_figures(text: String) -> String:
+	if figures == "" or text == "":
+		return text
+	if _typed == null:
+		_typed = RegEx.create_from_string("(?s)[A-Za-z]+ ?\\d[\\d.]*|\\d+(?:\\.\\d+){2,}|\\d+|.")
+	var out := ""
+	for m in _typed.search_all(text):
+		var part := m.get_string()
+		if not part.is_valid_int() or part.begins_with("-") or part.begins_with("+"):
+			out += part
+			continue
+		for ch in part:
+			out += figures[ch.unicode_at(0) - 48]
+	return out
 
 
 func _search(text: String) -> String:

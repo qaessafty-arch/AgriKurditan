@@ -68,8 +68,8 @@ func _draw() -> void:
 	if text == "":
 		return
 	var font := get_theme_default_font()
-	var head := Lang.words(heading)
-	var line := Lang.words(text)
+	var head := Lang.figures(heading)
+	var line := Lang.figures(text)
 	var fs := int(21 * float(Settings.get_value("ui/text_scale")))
 	while fs > 13 and font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > size.x - 32.0:
 		fs -= 1
@@ -77,5 +77,5 @@ func _draw() -> void:
 	w = minf(w, size.x)
 	draw_style_box(HudStyle.plate(0.62), Rect2((size.x - w) * 0.5, 0, w, size.y))
 	draw_rect(Rect2(size.x * 0.5 - 18, 0, 36, 2), HudStyle.GOLD)
-	draw_string(font, Vector2(0, 23), head, HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, HudStyle.GOLD)
+	draw_string(UITheme.DISPLAY, Vector2(0, 23), head, HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, HudStyle.GOLD)
 	draw_string(font, Vector2(0, 50), line, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, HudStyle.SOFT)

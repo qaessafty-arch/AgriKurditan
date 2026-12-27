@@ -605,6 +605,7 @@ func _physics_process(delta: float) -> void:
 func hud_state() -> Dictionary:
 	var d := super.hud_state()
 	d.warn = refused
+	d.top = FAST * 3.6 * 1.5
 	d.tired = stamina < 15.0
 	d.altitude = maxf(0.0, height)
 	d.heading = rad_to_deg(atan2(forward().x, -forward().z))

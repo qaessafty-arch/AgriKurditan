@@ -246,7 +246,7 @@ func _draw_ruler() -> void:
 	var a := b - Vector2(m * k, 0)
 	for w: Array in [[4.0, UITheme.INK], [1.5, UITheme.TEXT]]:
 		_ruler.draw_polyline(PackedVector2Array([a + Vector2(0, -6), a, b, b + Vector2(0, -6)]), w[1], w[0])
-	map._text_on(_ruler, Rojan.distance_text(m), (a + b) * 0.5 + Vector2(0, -8))
+	map._text_on(_ruler, Lang.figures(Rojan.distance_text(m)), (a + b) * 0.5 + Vector2(0, -8))
 
 
 # --- what is shown -----------------------------------------------------------------------

@@ -45,6 +45,7 @@ const PATHS := {
 	"gas": "<path d=\"M8 3h7l2 15a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z\"/><path d=\"M10 8h4\"/><path d=\"M10 12h4.5\"/><path d=\"M10 16h5\"/>",
 	"brake": "<path d=\"M5 9h14v7H5z\"/><path d=\"M12 9V3\"/><path d=\"M9 12.5h6\"/><path d=\"M4 21h16\"/>",
 	"handbrake": "<circle cx=\"12\" cy=\"12\" r=\"6\"/><path d=\"M12 9v3.5\"/><path d=\"M12 15v.1\"/><path d=\"M4.5 6a10 10 0 0 0 0 12\"/><path d=\"M19.5 6a10 10 0 0 1 0 12\"/>",
+	"engine": "<path d=\"M7 9h7l3 3h2v-2h2v8h-2v-2h-2l-2 2H8l-2-2H4v-5h1z\"/><path d=\"M10 9V6\"/><path d=\"M7.500 6h5\"/>",
 	"lamp": "<path d=\"M10 6c-4 0-6 3-6 6s2 6 6 6c2 0 2-12 0-12z\"/><path d=\"M15 8h6\"/><path d=\"M15 12h6\"/><path d=\"M15 16h6\"/>",
 	"leap": "<path d=\"M4 18C6 9 15 6 19.5 13\"/><path d=\"M15.5 12.5l4 .5.5-4\"/><path d=\"M3 21h5\"/><path d=\"M16 21h5\"/>",
 	"talk": "<path d=\"M4 5h16v11H10l-5 4v-4H4z\"/><path d=\"M8 9.5h8\"/><path d=\"M8 12.5h5\"/>",

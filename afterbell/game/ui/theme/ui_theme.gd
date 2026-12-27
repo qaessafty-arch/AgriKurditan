@@ -44,6 +44,9 @@ const RADIUS_SMALL := 4
 ## Barlow, and Vazirmatn for Arabic script (Sorani); see assets/ui/fonts.
 ## The body weight is the project's default font (project.godot, gui/theme).
 const STRONG: Font = preload("res://ui/theme/font_strong.tres")
+## Titles and the large figures of the HUD: Barlow, and Noto Kufi Arabic, the
+## squarer hand of signs, for Kurdish and Arabic.
+const DISPLAY: Font = preload("res://ui/theme/font_title.tres")
 
 
 static func panel_box(color: Color = PANEL, radius: int = RADIUS, border: Color = EDGE) -> StyleBoxFlat:
@@ -113,6 +116,9 @@ static func build(text_scale: float = 1.0) -> Theme:
 		t.set_stylebox("focus", type, focus)
 		t.set_stylebox("disabled", type, off)
 		t.set_stylebox("hover_pressed", type, pressed)
+		# written from the right the engine asks for these by other names
+		for st: Array in [["normal", normal], ["hover", hover], ["pressed", pressed], ["disabled", off], ["hover_pressed", pressed]]:
+			t.set_stylebox(st[0] + "_mirrored", type, st[1])
 		t.set_font("font", type, STRONG)
 		t.set_color("font_color", type, TEXT)
 		t.set_color("font_hover_color", type, Color.WHITE)
@@ -125,6 +131,7 @@ static func build(text_scale: float = 1.0) -> Theme:
 	var bare := StyleBoxEmpty.new()
 	for st in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
 		t.set_stylebox(st, "CheckButton", bare)
+		t.set_stylebox(st + "_mirrored", "CheckButton", bare)
 	var ring := StyleBoxFlat.new()
 	ring.draw_center = false
 	ring.border_color = TEXT
@@ -135,6 +142,10 @@ static func build(text_scale: float = 1.0) -> Theme:
 	t.set_icon("unchecked", "CheckButton", _switch(false))
 	t.set_icon("checked_disabled", "CheckButton", _switch(true, 0.4))
 	t.set_icon("unchecked_disabled", "CheckButton", _switch(false, 0.4))
+	t.set_icon("checked_mirrored", "CheckButton", _switch(true, 1.0, true))
+	t.set_icon("unchecked_mirrored", "CheckButton", _switch(false, 1.0, true))
+	t.set_icon("checked_disabled_mirrored", "CheckButton", _switch(true, 0.4, true))
+	t.set_icon("unchecked_disabled_mirrored", "CheckButton", _switch(false, 0.4, true))
 
 	var field := panel_box(FIELD, RADIUS_SMALL)
 	t.set_stylebox("normal", "LineEdit", field)
@@ -174,14 +185,14 @@ static func build(text_scale: float = 1.0) -> Theme:
 
 
 ## A 72x40 switch: gold track with the knob right when on, dim track with
-## the knob left when off.
-static func _switch(on: bool, alpha := 1.0) -> Texture2D:
+## the knob left when off; the other way about where writing starts at the right.
+static func _switch(on: bool, alpha := 1.0, mirrored := false) -> Texture2D:
 	var w := 72
 	var h := 40
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var r := h / 2.0
 	var track := Color(ACCENT_DEEP, alpha) if on else Color(1, 1, 1, 0.18 * alpha)
-	var knob_c := Vector2(w - r, r) if on else Vector2(r, r)
+	var knob_c := Vector2(w - r, r) if on != mirrored else Vector2(r, r)
 	var knob := Color(TEXT, alpha)
 	for y in h:
 		for x in w:
@@ -226,5 +237,5 @@ static func label(text: String, size: int = FONT_BODY, color: Color = TEXT) -> L
 	l.add_theme_font_size_override("font_size", int(size * float(Settings.get_value("ui/text_scale"))))
 	l.add_theme_color_override("font_color", color)
 	if size >= FONT_TITLE:
-		l.add_theme_font_override("font", STRONG)
+		l.add_theme_font_override("font", DISPLAY)
 	return l

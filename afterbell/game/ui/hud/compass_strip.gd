@@ -130,7 +130,7 @@ func _draw() -> void:
 		var off := absf(x) * VIEW * 0.5
 		if off < nearest:
 			nearest = off
-			told = ("%s  " % s[2] if s[2] != "" else "") + Rojan.distance_text(d)
+			told = ("%s  " % s[2] if s[2] != "" else "") + Lang.figures(Rojan.distance_text(d))
 	if told != "":
 		_words(told, Vector2(half, line + 24.0), 15, HudStyle.SOFT)
 

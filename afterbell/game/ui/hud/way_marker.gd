@@ -53,7 +53,7 @@ func _draw() -> void:
 		RojanMap.flag(self, Vector2.ZERO, 8.0)
 	else:
 		RojanMap.diamond(self, Vector2.ZERO, 7.0, HudStyle.GOLD)
-	var text := Rojan.distance_text(far)
+	var text := Lang.figures(Rojan.distance_text(far))
 	var font := UITheme.STRONG
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	draw_string_outline(font, Vector2(-w * 0.5, 27), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(0, 0, 0, 0.75))

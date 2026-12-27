@@ -20,6 +20,7 @@ func _ready() -> void:
 	Settings.set_value("graphics/quality", str(args.get("quality", "medium")), false)
 	Settings.set_value("ui/touch_controls", str(args.get("touch", "off")), false)
 	if args.has("lang"):
+		LangTable.missed = {}
 		Settings.set_value("ui/language", str(args.lang), false)
 	RojanSave.on = false
 	RojanFilm.on = false
@@ -32,6 +33,8 @@ func _ready() -> void:
 	var only: PackedStringArray = str(args.only).split(",") if args.has("only") else PackedStringArray(ALL)
 	for v in only:
 		await _view(v)
+	if LangTable.missed is Dictionary:
+		print("MISSED ", JSON.stringify((LangTable.missed as Dictionary).keys()))
 	get_tree().quit()
 
 
@@ -76,9 +79,9 @@ func _view(v: String) -> void:
 			Events.crouch_changed.emit(false)
 			if v == "driving":
 				hud.set_ride({"words": {"shoot": "GO", "attack": "BRAKE"}})
-				Events.ride_changed.emit({"title": "Pickup", "mode": "Dirt road", "speed": 46.0, "health": 0.9, "gear": "3", "chips": [["Lamps", true], ["Handbrake", false]], "words": {"shoot": "GO", "attack": "BRAKE"}})
+				Events.ride_changed.emit({"title": "Pickup", "mode": "Road", "speed": 46.0, "top": 130.0, "rev": 0.56, "flat": [false, false, true, false], "health": 0.62, "gear": "3", "chips": [["Engine", true], ["Lights", true], ["Handbrake", false]], "words": {"shoot": "GO", "attack": "BRAKE"}})
 			else:
-				Events.ride_changed.emit({"title": "Horse", "mode": "Canter", "speed": 27.0, "health": 1.0, "stamina": 0.7, "words": {"jump": "LEAP", "sprint": "GAIT", "shoot": "SHOOT", "reload": "RELOAD"}})
+				Events.ride_changed.emit({"title": "Horse", "mode": "Canter", "speed": 27.0, "top": 48.0, "health": 1.0, "stamina": 0.7, "chips": [["Walk", false], ["Trot", false], ["Canter", true], ["Gallop", false]], "words": {"jump": "LEAP", "sprint": "GAIT", "shoot": "SHOOT", "reload": "RELOAD"}})
 			await _rest()
 		"cinematic":
 			Events.ride_changed.emit({})

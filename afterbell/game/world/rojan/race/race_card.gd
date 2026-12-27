@@ -45,9 +45,9 @@ func _draw() -> void:
 	var plate := Rect2(mid - 150.0, top, 300.0, 62.0)
 	draw_style_box(HudStyle.plate(), plate)
 	var place := race.place()
-	draw_string(_font, plate.position + Vector2(16, 42), "%d/%d" % [place, race.field()], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, HudStyle.GOLD if place == 1 else HudStyle.SOFT)
-	draw_string(_font, plate.position + Vector2(110, 26), "%s %d/%d" % [Lang.words("Gate"), posmod(race.next - 1, race.gates.size()) + 1, race.gates.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, HudStyle.MUTED)
-	draw_string(_font, plate.position + Vector2(110, 51), RaceRules.clock(race.seconds), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HudStyle.SOFT)
+	draw_string(UITheme.DISPLAY, plate.position + Vector2(16, 42), Lang.figures("%d/%d" % [place, race.field()]), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, HudStyle.GOLD if place == 1 else HudStyle.SOFT)
+	draw_string(_font, plate.position + Vector2(110, 26), "%s %s" % [Lang.words("Gate"), Lang.figures("%d/%d" % [posmod(race.next - 1, race.gates.size()) + 1, race.gates.size()])], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, HudStyle.MUTED)
+	draw_string(_font, plate.position + Vector2(110, 51), Lang.figures(RaceRules.clock(race.seconds)), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HudStyle.SOFT)
 	_pointer(sr)
 
 
@@ -66,7 +66,7 @@ func _pointer(sr: Rect2) -> void:
 	for d: Array in [[13.0, HudStyle.CHARCOAL], [10.0, HudStyle.SOFT]]:
 		var k: float = d[0]
 		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -k), p + Vector2(k, 0), p + Vector2(0, k), p + Vector2(-k, 0)]), d[1])
-	var far := "%d m" % roundi(Vector2(race._was).distance_to(g))
+	var far := Lang.figures("%d m" % roundi(Vector2(race._was).distance_to(g)))
 	draw_string_outline(_font, p + Vector2(-40, 30), far, HORIZONTAL_ALIGNMENT_CENTER, 80, 15, 5, HudStyle.CHARCOAL)
 	draw_string(_font, p + Vector2(-40, 30), far, HORIZONTAL_ALIGNMENT_CENTER, 80, 15, HudStyle.SOFT)
 

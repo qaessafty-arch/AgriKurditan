@@ -26,6 +26,7 @@ func _ready() -> void:
 		elif a.begins_with("--touch="):
 			Settings.set_value("ui/touch_controls", a.trim_prefix("--touch="), false)
 		elif a.begins_with("--lang="):
+			LangTable.missed = {}
 			Settings.set_value("ui/language", a.trim_prefix("--lang="), false)
 			Settings.apply()
 	Settings.set_value("graphics/quality", "medium", false)
@@ -33,6 +34,8 @@ func _ready() -> void:
 	for part: String in ["menus", "rojan", "map", "pack"]:
 		if only == "" or only == part:
 			await call("_" + part)
+	if LangTable.missed is Dictionary:
+		print("MISSED ", JSON.stringify((LangTable.missed as Dictionary).keys()))
 	get_tree().quit()
 
 

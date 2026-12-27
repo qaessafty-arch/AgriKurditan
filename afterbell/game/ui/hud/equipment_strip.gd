@@ -54,4 +54,4 @@ func _draw() -> void:
 		var tex := Icons.tex(all[i][0], 22)
 		if tex:
 			draw_texture_rect(tex, Rect2(at + Vector2(22, 10), Vector2(22, 22)), false, HudStyle.SOFT if some else Color(HudStyle.MUTED, 0.6))
-		draw_string(font, at + Vector2(48, 28), str(all[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, HudStyle.SOFT if some else HudStyle.RED)
+		draw_string(font, at + Vector2(48, 28), Lang.figures(str(all[i][1])), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, HudStyle.SOFT if some else HudStyle.RED)
