@@ -5,6 +5,14 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## 0.15.0zx (2026-12-27): driving dials, interface style, Kurdish script (commit 5542cff)
+
+- TESTED: 932 unit tests, 0 failed (329 + 331 + 272). Two-player smoke: passes. Scripted playthrough: passes.
+- New: `test_zz_ride_panel` (8) and five more in `test_zz_languages` (figures, words of the panel and the keys page, theme parts on pages written from the right).
+- Looked at in the container: driving and riding in English and Sorani, sideways and upright; settings, map, gear, pack and pause pages in Sorani.
+- Frame times were not measured for this change. The panel draws its dials in one call.
+- NOT RUN: Android device, Windows PC, gamepad, a fluent reader.
+
 ## Building, driving, reactions (0.15.0zw), 2026-12-27
 
 | Check | Result |
