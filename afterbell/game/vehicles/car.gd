@@ -31,7 +31,7 @@ const KINDS := {
 		"body": Vector3(1.84, 0.7, 4.6), "color": "aaa798", "ride": 0.62, "hang": 0.055, "roof_back": 0.3},
 	"truck": {"name": "Truck", "mass": 4100.0, "engine": 0.0, "brake": 105.0, "steer": 0.52,
 		"max_speed": 24.0, "reverse": 0.3, "travel": 0.32, "stiffness": 20.0, "damping": 2.4,
-		"rest": 0.40, "wheel_radius": 0.486, "track": 1.70, "base": 3.50, "friction": 1.0,
+		"rest": 0.46, "wheel_radius": 0.486, "track": 1.70, "base": 3.50, "friction": 1.0,
 		"body": Vector3(2.1, 0.7, 5.8), "color": "56604a", "ride": 0.80, "hang": -0.04, "lift": 0.42, "middle": 0.20,
 		"gears": {"ratios": [5.2, 2.9, 1.7, 1.0], "reverse": 5.0, "final": 5.6, "torque": 470.0, "redline": 3000.0, "idle": 650.0, "low": 1.9, "wheel_radius": 0.486},
 		"solid": [[Vector3(2.0, 0.40, 5.7), Vector3(0, 0.18, 0.36)], [Vector3(1.9, 0.45, 1.7), Vector3(0, 0.55, -1.55)],

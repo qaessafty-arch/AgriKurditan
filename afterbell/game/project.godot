@@ -3,7 +3,9 @@ config_version=5
 
 [application]
 
-config/name="null-mythology"
+config/name="Afsanay Chiakan"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/null-mythology"
 config/description="Open-world action in a Kurdish-inspired mountain country."
 config/version="0.15.0"
 run/main_scene="res://scenes/title/title.tscn"

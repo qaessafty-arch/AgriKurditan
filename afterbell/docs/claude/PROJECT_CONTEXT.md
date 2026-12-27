@@ -1,5 +1,7 @@
 # Project context for Claude sessions
 
+The game's name since 2026-12-27 is **Afsanay Chiakan (ئەفسانەی چیاکان)**; older documents call it NULL-METHOLOGY (F99).
+
 Read this first in any session that works on the game. It says what the
 project is, what is approved, what exists, and which documents to trust.
 

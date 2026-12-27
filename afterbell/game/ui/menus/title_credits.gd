@@ -4,7 +4,7 @@ extends PanelContainer
 
 const CREDITS := [
 	["Created by", "Q.brz / null-tech"],
-	["Game","NULL-METHOLOGY is an original game. Its peoples' names, places and the Varn Militia are invented. No characters, dialogue, maps or missions come from any other work."],
+	["Game","Afsanay Chiakan is an original game. Its peoples' names, places and the Varn Militia are invented. No characters, dialogue, maps or missions come from any other work."],
 	["Story", "What Remains: Aras and Sherko, from the story written by Q.brz."],
 	["Rojan villager (CC BY 4.0)", "\"Kurdish Man\" by AlaPasta. From Sketchfab, licensed under Creative Commons Attribution 4.0; scaled, simplified, given a simple skeleton, one patch on the chest painted over."],
 	["Fonts", "Barlow, by The Barlow Project Authors, and Vazirmatn, by The Vazirmatn Project Authors. SIL Open Font License 1.1."],

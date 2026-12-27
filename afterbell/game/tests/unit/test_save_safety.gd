@@ -45,3 +45,9 @@ func test_delete_removes_backup_too() -> void:
 	SafeFile.remove(PATH)
 	assert_false(SafeFile.exists(PATH), "save and backup gone")
 	assert_true(SafeFile.read_json(PATH, _parse).is_empty(), "nothing to load")
+
+
+## The game got a new name (F99); what players saved under the old one stays.
+func test_a_new_name_keeps_the_old_save_folder() -> void:
+	assert_eq(ProjectSettings.get_setting("application/config/name"), "Afsanay Chiakan")
+	assert_true(OS.get_user_data_dir().ends_with("/app_userdata/null-mythology"), OS.get_user_data_dir())

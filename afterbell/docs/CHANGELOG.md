@@ -5,6 +5,8 @@ are not merged yet.
 
 ## Vehicles and guns that feel real (0.15.0zt, 2026-12-27, draft PR, not published)
 
+- **The game is now called Afsanay Chiakan (ئەفسانەی چیاکان)**, by the owner's word: app name, window, first screen,
+  logo, icon and credits. Its app id and save folder keep the old name, so it installs over the old app and saves stay.
 - **The truck and the pickup wait in your own base**, in sight of where a game starts, and are marked on the map.
   They stood by hamlets a kilometre off. An older save that never drove them finds them in the yard too.
 - **Dust, mud, snow and water** (`vehicles/wheel_spray.gd`): a cloud rolls up off the back wheels, spreads, hangs
