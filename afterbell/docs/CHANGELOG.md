@@ -18,7 +18,10 @@ are not merged yet.
   roads and yards and mirror the sky, drops make rings, and it dries slowly afterwards. Cars, guns and clothes get wet too.
 - **Tea** is served on a steel tray with a pot, glasses, saucers and sugar, in place of four crude pots.
 - **Weeds grow along the roads** and nettles in the shade of the forest.
-- Fixed: black patches on the backpack's straps; wolves that shone like metal; plain rugs; walls and leaves that
+- **Feet that feel the ground** (`player/foot_ground.gd`): on a slope the boots went 3 to 8 cm into the hill or hung over it.
+  Each boot now finds the ground, tilts with it, and the toes press flat as the heel lifts. Near the camera only.
+- Fixed: bits of a bare foot under the boots of every man; toes that curled up;
+  black patches on the backpack's straps; wolves that shone like metal; plain rugs; walls and leaves that
   shimmered far off; the old flat car of the second mission is the pickup now (docs/MATERIALS.md).
 
 ## Vehicles and guns that feel real (0.15.0zt, 2026-12-27, draft PR, not published)

@@ -207,11 +207,11 @@ def skin(n, which, box):
 FACE = {'bearded': (.40, .60, .78, .85)}
 SKIN = {k: skin(n, 'head_color', FACE.get(k, (.42, .58, .76, .83))) for k, n in HEADS.items()}
 take('Jacket', 'cloth', GA, 0, 'body', JACKET, 'photo', shape=tucked, y=(.97 * K, 9), but=[FRONT])
-take('Coat', 'cloth', GA, 0, 'body', JACKET, 'photo', shape=to_the_wrist, but=[FRONT])
+take('Coat', 'cloth', GA, 0, 'body', JACKET, 'photo', shape=to_the_wrist, y=(.3, 9), but=[FRONT])
 take('Slacks', 'cloth', GA, 0, 'body', [(.0, .285, .565, .995), (.715, 1., .565, .995)], 'photo', y=(.05, 9))
 take('Shirt', 'cloth', GA, 0, 'body', [(.345, .655, .195, .27)])
 take('Shirt', 'cloth', GA, 0, 'body', [FRONT])
-take('Hands', 'cloth', SH, 0, 'body', [(.0, .23, .0, .168), (.77, 1., .0, .168)], tint=SKIN['hero'] / skin(SH, 'body_color', (.06, .18, .03, .10)))
+take('Hands', 'cloth', SH, 0, 'body', [(.0, .23, .0, .168), (.77, 1., .0, .168)], y=(.3, 9), tint=SKIN['hero'] / skin(SH, 'body_color', (.06, .18, .03, .10)))
 def on_the_ground(v, d):
     """The game's ankles are lower than theirs: the boot is as much less high under them."""
     ankle = d['head'][list(d['bones']).index('L Foot')][1] * K; low = v[:, 1].min(); q = v.copy(); q[:, 1] = np.where(v[:, 1] < ankle, ankle - (ankle - v[:, 1]) * (1 - .029 / (ankle - low)), v[:, 1]); print('ankle %.3f sole %.3f' % (ankle, low)); return q
