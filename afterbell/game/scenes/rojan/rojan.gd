@@ -352,6 +352,7 @@ func _ready() -> void:
 			film = RojanFilm.new().setup(self)
 			add_child(film)
 	Events.settings_changed.connect(func() -> void: _applied_h = -1.0)     # the air may have been changed
+	add_child(RojanLamps.new().setup(self))
 	indoors = RojanIndoors.new().setup(self)
 	add_child(indoors)
 	hud.show_sit_button()
@@ -473,6 +474,7 @@ func _process(delta: float) -> void:
 		Campaign.world.hour = t.hour
 		Campaign.world.day = t.day
 	snow.step(delta, Season.name_of(int(Campaign.world.day)), WorldSky.is_rainy(_weather))
+	Weather.step(WorldSky.is_rainy(_weather) and str(land_now.get("name", "")) != "winter", delta)
 	_apply_time(delta)
 	if player == null:
 		return
@@ -566,6 +568,7 @@ func _apply_time(delta := 0.0) -> void:
 	var touched := look.step(delta, h, w, eye, maxf(snow.lying, 0.0), _applied_h < 0.0)
 	if touched:
 		RojanSurfaces.set_night(look.light.dark)
+		RojanLamps.set_dark(look.light.dark)
 		RojanFire.set_air(look.light.dark, look.light.haze, WorldSky.is_rainy(w))
 		RojanRooms.set_day(get_tree(), look.light.day)
 	if w == _weather and absf(h - _applied_h) < 0.01:

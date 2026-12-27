@@ -960,6 +960,8 @@
 "Brightness": ["ڕووناکی", "Ronahî", "السطوع"],
 "Colour strength": ["هێزی ڕەنگ", "Hêza rengan", "قوة الألوان"],
 "Colours of each place": ["ڕەنگەکانی هەر شوێنێک", "Rengên her cihî", "ألوان كل مكان"],
+"Glow of lamps at night": ["درەوشانەوەی چراکان بە شەو", "Ronahiya çirayan bi şev", "توهج المصابيح ليلاً"],
+"Puddles and reflections": ["گۆڵاو و دانەوەی ڕووناکی", "Gol û vedana ronahiyê", "البرك والانعكاسات"],
 "Clear air at midday": ["هەوای ڕوون لە نیوەڕۆدا", "Hewaya zelal di nîvro de", "هواء صاف عند الظهر"],
 "You have a saved game on this map. Starting again erases it.": ["یارییەکی پاشەکەوتکراوت لەم نەخشەیەدا هەیە. دەستپێکردنەوە دەیسڕێتەوە.", "Li ser vê nexşeyê lîstikeke te ya tomarkirî heye. Destpêkirina ji nû ve wê jê dibe.", "لديك لعبة محفوظة على هذه الخريطة. البدء من جديد يمحوها."],
 "Two to four players on the Rojan map. What you have saved playing alone is not touched. Your clothes and face are chosen in the fitting room.": ["دوو بۆ چوار یاریزان لەسەر نەخشەی ڕۆژان. ئەوەی بە تەنیا پاشەکەوتت کردووە دەستی لێ نادرێت. جلوبەرگ و ڕوخسارت لە ژووری جلوبەرگ هەڵدەبژێریت.", "Du heta çar lîstikvan li ser nexşeya Rojan. Tiştê ku te bi tenê lîstiye û tomar kiriye nayê guhertin. Cil û rûyê te li odeya cilan têne hilbijartin.", "من لاعبين إلى أربعة على خريطة روجان. ما حفظته وأنت تلعب وحدك لا يُمس. ملابسك ووجهك تختارهما في غرفة الملابس."],

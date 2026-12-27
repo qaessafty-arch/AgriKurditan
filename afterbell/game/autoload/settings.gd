@@ -46,6 +46,8 @@ const SCHEMA := {
 	"graphics/window": ["window", ["window", "full"]],   # computers only
 	"graphics/resolution_scale": [0.8, 0.5, 1.0],
 	"graphics/fps_cap": [60, [30, 60, 120]],
+	"graphics/glow": ["auto", ["auto", "off", "soft", "strong"]],   # round lamps and fires at night
+	"graphics/water": ["auto", ["auto", "low", "balanced", "high"]],   # puddles, rings, reflections (RojanLook)
 	"graphics/clear_air": [false],  # Rojan: the thick valley air burns off at midday
 	"graphics/brightness": [1.0, 0.7, 1.4],     # bends the middle tones; the HUD is not touched
 	"graphics/colour": [1.0, 0.5, 1.3],         # how strong the world's colours are

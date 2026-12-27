@@ -12,6 +12,15 @@ are not merged yet.
 - **Morning mist** lies in the valleys until about ten; rain closes in grey; snow is white.
 - Forest, mountains, villages and military posts each have their own quiet colouring. Weather and places change it gradually.
 - Settings: brightness, colour strength, and colours of each place on or off.
+- **Lamps at night**: oil lamps by the village doors, electric lamps over the military huts and on posts in their yards,
+  searchlights at the posts. A soft glow round them can be chosen (docs/NIGHT_AND_RAIN.md).
+- **Rain wets the world again.** Since 0.15.0zr nothing got wet, by a fault. Now the ground goes dark, puddles fill in the
+  roads and yards and mirror the sky, drops make rings, and it dries slowly afterwards. Cars, guns and clothes get wet too.
+- **Tea** is served on a steel tray with a pot, glasses, saucers and sugar, in place of four crude pots.
+- **Weeds grow along the roads** and nettles in the shade of the forest.
+- Fixed: black patches on the backpack's straps; wolves that shone like metal; plain rugs; walls and leaves that
+  shimmered far off; the old flat car of the second mission is the pickup now (docs/MATERIALS.md).
+
 ## Vehicles and guns that feel real (0.15.0zt, 2026-12-27, draft PR, not published)
 
 - **The game is now called Afsanay Chiakan (ئەفسانەی چیاکان)**, by the owner's word: app name, window, first screen,

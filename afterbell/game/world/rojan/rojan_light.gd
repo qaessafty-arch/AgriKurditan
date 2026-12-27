@@ -17,7 +17,7 @@ extends RefCounted
 const DAY_HAZE := Color(0.47, 0.55, 0.65)
 const CLEAR_HAZE := Color(0.50, 0.60, 0.73)
 const WET_HAZE := Color(0.53, 0.555, 0.575)
-const LOW_HAZE := Color(0.565, 0.505, 0.455)
+const LOW_HAZE := Color(0.61, 0.51, 0.42)
 const MIST_HAZE := Color(0.56, 0.60, 0.64)
 const NIGHT_HAZE := Color(0.115, 0.150, 0.225)
 const DUSK_AMBIENT := Color(0.46, 0.52, 0.70)
@@ -70,7 +70,7 @@ static func at(hour: float, weather: String, clear_noon := false) -> Dictionary:
 	var rainy := WorldSky.is_rainy(weather)
 	var grey := 0.0 if weather == "clear" else (0.6 if weather == "cloudy" else 1.0)
 	var fog := mist(hour, weather)
-	var haze := DAY_HAZE.lerp(LOW_HAZE, low)
+	var haze := DAY_HAZE.lerp(LOW_HAZE, smoothstep(0.35, 1.0, low))      # blue holds until the sun is truly low, or the air goes grey between them
 	haze = haze.lerp(MIST_HAZE * lerpf(0.75, 1.0, day), fog * 0.8)
 	haze = haze.lerp(WET_HAZE * lerpf(0.55, 1.0, day), grey * 0.85).lerp(NIGHT_HAZE, dark)
 	var thin := smoothstep(8.0, 10.0, hour) * (1.0 - smoothstep(15.0, 17.0, hour)) if clear_noon and weather == "clear" else 0.0

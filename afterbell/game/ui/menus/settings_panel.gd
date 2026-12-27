@@ -47,6 +47,8 @@ const ROWS := [
 	["graphics/brightness", "Brightness", "slider"],
 	["graphics/colour", "Colour strength", "slider"],
 	["graphics/grading", "Colours of each place", "toggle"],
+	["graphics/glow", "Glow of lamps at night", "choice", ["auto", "off", "soft", "strong"]],
+	["graphics/water", "Puddles and reflections", "choice", ["auto", "low", "balanced", "high"]],
 	["graphics/clear_air", "Clear air at midday", "toggle"],
 	["Sound"],
 	["audio/master", "Master volume", "slider"],

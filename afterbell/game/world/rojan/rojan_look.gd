@@ -151,6 +151,9 @@ func _apply(hour: float) -> void:
 	env.background_energy_multiplier = l.sky
 	env.fog_light_color = l.haze
 	env.fog_density = l.haze_most
+	# what still water mirrors where the sky's photo is covered
+	var h: Color = (l.haze as Color).srgb_to_linear()
+	RenderingServer.global_shader_parameter_set(&"air_colour", Vector4(h.r, h.g, h.b, l.sky_cover))
 	env.fog_depth_end = l.haze_end
 	env.fog_sky_affect = l.sky_cover
 	env.fog_sun_scatter = l.glow_round_sun
@@ -161,3 +164,54 @@ func _apply(hour: float) -> void:
 	env.adjustment_saturation = float(l.colour) * g.saturation * float(Settings.get_value("graphics/colour"))
 	g.write(_tex, Settings.get_value("graphics/brightness"))
 	grade = g
+	_glow(float(l.dark))
+	_water()
+
+
+## A soft glow round what truly burns (flames, lamps, headlights), at night
+## only. It costs extra passes, so on "auto" a phone has it on high alone.
+const GLOW := {"off": 0.0, "soft": 1.0, "strong": 1.8}
+
+
+static func glow_level() -> float:
+	var v := str(Settings.get_value("graphics/glow"))
+	if v != "auto":
+		return GLOW[v]
+	return 1.0 if Settings.quality_at_least("high") else 0.0
+
+
+func _glow(dark: float) -> void:
+	var k := glow_level() * smoothstep(0.25, 0.7, dark)
+	env.glow_enabled = k > 0.01
+	if not env.glow_enabled:
+		return
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	env.glow_hdr_threshold = 1.0
+	env.glow_hdr_scale = 1.6
+	env.glow_bloom = 0.0           # nothing below the threshold: cloth and walls keep their detail
+	env.glow_strength = 0.9
+	env.glow_intensity = 0.55 * k
+	for i in 7:
+		env.set_glow_level(i, [0.0, 0.7, 0.6, 0.35, 0.15, 0.0, 0.0][i])
+
+
+## How much of the rain's water is drawn: 0 the ground only goes dark, 1
+## puddles that mirror the sky, 2 also rings from the drops and, on Forward+,
+## what stands round a puddle (screen-space reflections; the Mobile renderer
+## has none, so a phone's puddles mirror the sky and the air alone).
+static func water_level() -> int:
+	var v := str(Settings.get_value("graphics/water"))
+	if v != "auto":
+		return ["low", "balanced", "high"].find(v)
+	return int(Settings.quality_value(0, 1, 2, 2))
+
+
+func _water() -> void:
+	var level := water_level()
+	RenderingServer.global_shader_parameter_set(&"water_detail", float(level))
+	env.ssr_enabled = level >= 2 and AdvancedGraphics.on() and Weather.puddles > 0.12
+	if env.ssr_enabled:
+		env.ssr_max_steps = 48
+		env.ssr_fade_in = 0.1
+		env.ssr_fade_out = 1.6
+		env.ssr_depth_tolerance = 0.4

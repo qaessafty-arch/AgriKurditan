@@ -15,6 +15,9 @@ const VIEWS := {
 	"city": [Vector2(300, 790), Vector2(385, 762), 1.7, 0.0],
 	"valley": [Vector2(-1240, -420), Vector2(-1000, 300), 4.0, 0.0],
 	"base": [Vector2(-1262, 962), Vector2(-1300, 900), 1.7, 0.0],
+	"square": [Vector2(-1104, -551), Vector2(-1140, -572), 1.8, 0.3],
+	"huts": [Vector2(-1288, 922), Vector2(-1312, 886), 1.8, 0.4],
+	"wetroad": [Vector2(-1236, 862), Vector2(-1262, 874), 1.7, 0.0],     # a road of trodden earth, with a car and a man (--ride)
 	"lake": [Vector2(70, 846), Vector2(-90, 880), 1.7, 0.0],
 }
 ## name: [hour, weather, day of the year (Season)]
@@ -25,7 +28,13 @@ const MOODS := {
 	"night": [23.0, "clear", 3],
 	"rain": [14.0, "rain", 3],
 	"snow": [12.0, "rain", 24],
+	"dry": [15.0, "clear", 3],
+	"drizzle": [15.0, "rain", 3],
+	"downpour": [15.0, "rain", 3],
+	"after": [16.5, "clear", 3],
 }
+## moods that say themselves how wet it is: the ground, its puddles, the rain
+const WET := {"dry": [0.0, 0.0, 0.0], "drizzle": [0.45, 0.35, 0.4], "downpour": [1.0, 1.0, 1.0], "after": [0.55, 0.9, 0.0]}
 
 var rj: Rojan
 var _stands := ""        ## the view the land is built round
@@ -47,17 +56,23 @@ func _ready() -> void:
 			continue
 		for mood: String in MOODS:
 			if a.moods == "" or mood in str(a.moods).split(","):
-				await _shot(id, mood, str(a.out), a.has("chart"))
+				await _shot(id, mood, str(a.out), a.has("chart"), a.has("ride"))
 	print("GRADE_DONE")
 	get_tree().quit()
 
 
-func _shot(id: String, mood: String, out: String, with_chart: bool) -> void:
+func _shot(id: String, mood: String, out: String, with_chart: bool, with_ride := false) -> void:
 	var v: Array = VIEWS[id]
 	var m: Array = MOODS[mood]
 	var g := rj.terrain.ground(v[0])
 	var t := rj.terrain.ground(v[1])
 	Weather.set_wetness(1.0 if WorldSky.is_rainy(m[1]) and mood != "snow" else 0.0)
+	if WET.has(mood):
+		Weather.wetness = WET[mood][0]
+		Weather.puddles = WET[mood][1]
+		Weather.falling = WET[mood][2]
+		Weather.publish()
+	rj.set_process(true)
 	# the land round the camera is built once for a view; a mood is only light and shader values
 	if id != _stands:
 		_stands = id
@@ -69,8 +84,10 @@ func _shot(id: String, mood: String, out: String, with_chart: bool) -> void:
 	rj.weather_override = str(m[1])
 	rj.snow.lying = 1.0 if mood == "snow" else 0.0      # all of the fall lies
 	rj._applied_h = -1.0
+	if with_ride:
+		_park(g, t)
 	var chart := _chart() if with_chart else null
-	for i in 5:
+	for i in (16 if mood == "night" else 5):      # the lamps come up one after another
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
@@ -78,6 +95,23 @@ func _shot(id: String, mood: String, out: String, with_chart: bool) -> void:
 	print("GRADE %s %s %s" % [id, mood, read(img)])
 	if chart:
 		chart.queue_free()
+
+
+## The off-roader across the way, the player's fighter beside it.
+func _park(g: Vector3, t: Vector3) -> void:
+	var way := Vector3(t.x - g.x, 0, t.z - g.z).normalized()
+	var side := Vector3(-way.z, 0, way.x)
+	var c := rj.car
+	c.freeze = true
+	var p := g + way * 8.0 + side * 1.0
+	p.y = rj.terrain.height(p.x, p.z) + c.ride + 0.02
+	c.global_transform = Transform3D(Basis(Vector3.UP, atan2(way.x, way.z) + 0.7), p)
+	var h := g + way * 4.6 - side * 1.25
+	h.y = rj.terrain.height(h.x, h.z)
+	rj.player.global_position = h
+	rj.player.velocity = Vector3.ZERO
+	rj.player.visible = true
+	rj.player.model.rotation.y = atan2(-way.x, -way.z) + 0.5
 
 
 ## What the numbers of a picture say: how light it is, how much of it is

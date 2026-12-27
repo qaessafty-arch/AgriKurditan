@@ -63,6 +63,7 @@ static func cloth_material() -> StandardMaterial3D:
 		_cloth.albedo_color = Color(up.r, up.g, up.b)
 		_cloth.normal_scale = 1.2
 		_cloth.metallic_specular = 0.3
+		WetThings.add(_cloth, 0.36, 0.72)
 	return _cloth
 
 
@@ -70,6 +71,7 @@ static func face_material(who: String) -> StandardMaterial3D:
 	if not _faces.has(who):
 		var m := _material("T_Head_" + who)
 		m.metallic_specular = 0.4
+		WetThings.add(m, 0.05, 0.62)
 		_faces[who] = m
 	return _faces[who]
 

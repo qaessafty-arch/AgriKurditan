@@ -66,6 +66,15 @@ uniform float relief_on = 0.0;
 // passing clouds darken the far land, 0..1
 uniform float clouds = 0.0;
 
+// rain (Weather): the ground's wetness, how full its hollows are, how hard it
+// rains; what the covered sky looks like; and how much of this is drawn:
+// 0 the ground only darkens, 1 puddles, 2 puddles with rings from the drops
+global uniform float wetness;
+global uniform float puddles;
+global uniform float rain_now;
+global uniform vec4 air_colour;
+global uniform float water_detail;
+
 varying vec3 wpos;
 varying vec3 wnor;
 varying float lit;
@@ -76,6 +85,19 @@ float vnoise(vec2 p) {
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+
+// Rings where drops fall, as a slope of the surface: one drop to a square of
+// ground at a time, each square on its own clock.
+vec2 rings(vec2 p, float size) {
+	vec2 q = p / size;
+	vec2 id = floor(q);
+	float r = hash(id);
+	float t = fract(TIME * 1.1 + r * 7.0);
+	vec2 at = fract(q) - 0.5 - (vec2(hash(id + 3.1), hash(id + 9.7)) - 0.5) * 0.45;
+	float d = length(at);
+	float ring = sin((d - t * 0.42) * 62.0) * smoothstep(0.09, 0.0, abs(d - t * 0.42)) * (1.0 - t);
+	return at / max(d, 0.001) * ring;
 }
 
 // The layer's mean colour, from the smallest mip.
@@ -284,11 +306,48 @@ void fragment() {
 	}
 	alb *= mix(mix(0.82, 1.06, macro), mix(0.62, 1.08, blotch * 0.6 + macro * 0.4), vfar * (1.0 - w_snow));
 
+	float spec = 0.25;
+	float deep = 1.0 - flat_here * 0.6;
+	float damp = wetness * (1.0 - w_snow);
+	if (damp > 0.003) {
+		// earth and dust drink the rain and go dark; rock less, and it shines
+		float drinks = mix(0.50, 0.28, w_cliff);
+		alb *= 1.0 - drinks * damp;
+		rough = mix(rough, mix(0.72, 0.42, max(w_cliff, max(w_road, w_yard) * 0.5)), damp);
+	}
+	float trodden = max(max(w_road, w_yard * 0.9), w_trail * 0.8) * (1.0 - w_bed);
+	if (water_detail > 0.5 && puddles > 0.01 && trodden > 0.05 && slope < 0.09 && dist < 140.0) {
+		// water stands in the hollows of trodden ground: broad ones and the
+		// small ones wheels and feet have worn, more of them as they fill
+		float hollow = vnoise(wpos.xz / 3.4 + 11.0) * 0.56 + vnoise(wpos.xz / 1.15) * 0.30 + vnoise(wpos.xz * 2.9) * 0.14;
+		float level = mix(0.92, 0.53, puddles) + slope * 1.2 + (1.0 - trodden) * 0.3;
+		float water = smoothstep(level, level + 0.045, hollow);
+		float rim = smoothstep(level - 0.10, level, hollow);
+		alb *= mix(1.0, 0.62, rim * puddles);
+		rough = mix(rough, 0.35, rim * puddles * 0.7);
+		water *= 1.0 - smoothstep(95.0, 140.0, dist);
+		if (water > 0.01) {
+			vec2 tilt = vec2(0.0);
+			if (water_detail > 1.5 && rain_now > 0.01 && dist < 22.0) {
+				tilt = (rings(wpos.xz, 0.34) + rings(wpos.xz + 5.3, 0.21) * 0.7) * rain_now * (1.0 - smoothstep(9.0, 22.0, dist));
+			}
+			// lying level whatever the ground does, tilted a little by the rings
+			vec3 flat_up = normalize(vec3(tilt.x * 0.22, 1.0, tilt.y * 0.22));
+			NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4(flat_up, 0.0)).xyz), water));
+			nrm = mix(nrm, vec3(0.5, 0.5, 1.0), water);
+			alb = mix(alb, alb * 0.45, water);
+			rough = mix(rough, 0.05, water);
+			// at a low look it mirrors the air the haze has put before the sky
+			float low = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+			spec = mix(spec, mix(0.5, 0.12, air_colour.a), water);
+			EMISSION = air_colour.rgb * air_colour.a * (0.03 + low * 0.85) * water;
+		}
+	}
 	ALBEDO = alb;
 	NORMAL_MAP = nrm;
-	NORMAL_MAP_DEPTH = 1.0 - flat_here * 0.6;
+	NORMAL_MAP_DEPTH = deep;
 	ROUGHNESS = rough;
-	SPECULAR = 0.25;
+	SPECULAR = spec;
 	AO = mix(0.35, 1.0, smoothstep(0.35, 0.95, open));
 	AO_LIGHT_AFFECT = 0.25;
 }
