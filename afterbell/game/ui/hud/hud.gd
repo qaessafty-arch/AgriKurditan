@@ -513,7 +513,7 @@ var _card_y := 0.0
 ## Under the compass, and under the objective where that reaches in between;
 ## a passing message then stands under the notice.
 func _clear_notices() -> void:
-	var y := Screen.safe_rect().position.y + (330.0 if Screen.is_portrait() else 84.0)
+	var y := Screen.safe_rect().position.y + (384.0 if Screen.is_portrait() else 84.0)
 	var o := Rect2(objective_label.position, objective_label.size * objective_label.scale)
 	if objective_label.visible and objective_label.text != "" and o.end.x > notices.position.x and o.end.y > y:
 		y = o.end.y + 8.0

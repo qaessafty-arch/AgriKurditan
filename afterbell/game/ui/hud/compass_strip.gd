@@ -34,23 +34,33 @@ func _ready() -> void:
 ## Between the player's card and the corner map; under both on an upright phone.
 func place() -> void:
 	visible = Settings.get_value("ui/compass")
-	var r := room(Screen.is_portrait(), Screen.safe_rect(), HudLayout.map_scale())
+	var r := room(Screen.is_portrait(), Screen.safe_rect(), HudLayout.map_scale(), Settings.touch_controls_visible())
 	position = r.position
 	size = r.size
 	_drawn_at = INF
 
 
-static func room(portrait: bool, sr: Rect2, map_scale: float) -> Rect2:
+static func room(portrait: bool, sr: Rect2, map_scale: float, touch := false) -> Rect2:
 	var cards := HudPlaces.panels(portrait, sr, map_scale, true)
 	if portrait:
 		var under := maxf((cards.minimap as Rect2).end.y, (cards.objective as Rect2).end.y) + 8.0
 		return Rect2(sr.get_center().x - minf(180.0, sr.size.x * 0.4), under, minf(360.0, sr.size.x * 0.8), 50.0)
 	var left := (cards.vitals as Rect2).end.x + 16.0
 	var right := (cards.minimap as Rect2).position.x - 16.0
+	if touch:      # the small buttons stand beside the corner map there
+		right -= HudPlaces.R_UTILITY * 4.0 + 28.0
 	# in the middle of the screen where that fits, else in the middle of the gap
 	var half := minf(210.0, (right - left) * 0.5)
 	var mid := clampf(sr.get_center().x, left + half, right - half)
 	return Rect2(mid - half, sr.position.y + 10.0, half * 2.0, 50.0)
+
+
+## Upright the strip runs across the screen: what hangs under the objective
+## on the left begins below it. 0 when there is no strip in the way.
+static func under() -> float:
+	if not Screen.is_portrait() or not Settings.get_value("ui/compass"):
+		return 0.0
+	return room(true, Screen.safe_rect(), HudLayout.map_scale()).end.y + 6.0
 
 
 ## The bearing from a to b, degrees clockwise from north (-Z).

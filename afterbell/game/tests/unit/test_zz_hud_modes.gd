@@ -188,6 +188,20 @@ func test_words_stand_out_on_the_hud_s_ground() -> void:
 		assert_true(maxf(a, b) / minf(a, b) >= 4.5, "%s on %s" % p)
 
 
+func test_nothing_upright_or_beside_the_map_is_covered() -> void:
+	for scr: Array in [[false, Rect2(0, 0, 1280, 720)], [false, Rect2(0, 0, 1560, 720)], [false, Rect2(40, 0, 1480, 700)], [true, Rect2(0, 0, 720, 1280)], [true, Rect2(0, 60, 720, 1440)]]:
+		var strip := CompassStrip.room(scr[0], scr[1], 1.0, true)
+		var map: Rect2 = HudPlaces.panels(scr[0], scr[1], 1.0, true).minimap
+		assert_true((scr[1] as Rect2).encloses(strip) and strip.size.x > 200.0, "the strip fits %s" % [scr])
+		assert_false(strip.intersects(map), "clear of the map %s" % [scr])
+		if scr[0]:
+			var none: Array[Rect2] = []
+			assert_false(Rect2(WeaponCard.spot(true, scr[1], true, none), WeaponCard.SIZE).intersects(strip), "the gun's card under it")
+			assert_true(RideHud.spot(true, scr[1]).y >= strip.end.y)
+		else:
+			assert_true(strip.end.x <= map.position.x - 30.0 - HudPlaces.R_UTILITY * 4.0, "room for the small buttons %s" % [scr])
+
+
 func test_notices_and_equipment_stay_on_every_screen() -> void:
 	var sr := Screen.safe_rect()
 	assert_true(sr.encloses(_hud.notices.get_rect()))

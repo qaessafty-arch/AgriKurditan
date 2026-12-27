@@ -69,7 +69,7 @@ static func spot(portrait: bool, sr: Rect2, touch: bool, taken: Array[Rect2], wi
 			free = free and not r.grow(6.0).intersects(at)
 		if free:
 			return at.position
-	return sr.position + Vector2(18, 188 if portrait else 166)
+	return sr.position + Vector2(18, 252 if portrait else 166)     # upright: under the compass
 
 
 func _draw() -> void:

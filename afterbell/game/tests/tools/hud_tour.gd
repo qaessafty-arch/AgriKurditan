@@ -88,15 +88,19 @@ func _view(v: String) -> void:
 			Settings.set_value("ui/hud_mode", "multiplayer", false)
 			await _rest()
 		"notice":
+			Events.ride_changed.emit({})
 			await _rest()
 			Events.mission_notice.emit("Mission", MissionBook.title_done(QuestsRojan.ROAD))
 		"settings":
 			var s := SettingsPanel.new()
 			SettingsPanel.last_tab = SettingsPanel.sections().map(func(x: Array) -> String: return x[0]).find("HUD")
+			s.theme = UITheme.build(1.0)
 			s.custom_minimum_size = Vector2(900, 640)
 			s.position = Vector2(190, 40)
 			hud.add_child(s)
 	await get_tree().create_timer(0.5).timeout
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, v])
-	print("TOUR %s %s" % [v, d.mode])
+	print("TOUR %s %s: %d drawn over the game" % [v, d.mode, get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)])
+	if v == "settings":
+		hud.get_child(-1).queue_free()

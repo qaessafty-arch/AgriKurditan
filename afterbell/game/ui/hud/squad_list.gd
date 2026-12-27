@@ -68,6 +68,7 @@ func _process(delta: float) -> void:
 	var o := hud.objective_label
 	size = Vector2(WIDE, 0.0)
 	position = o.position + Vector2(0.0, (o.size.y * o.scale.y + 8.0) if o.text != "" else 0.0)
+	position.y = maxf(position.y, CompassStrip.under())
 	var gun := hud.weapon_card.get_rect()
 	if gun.intersects(get_rect()):     # upright, the gun's card stands there
 		position.y = gun.end.y + 8.0

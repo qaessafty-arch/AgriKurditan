@@ -84,6 +84,9 @@ func _process(_delta: float) -> void:
 	if panel and hud:
 		var o := hud.objective_label
 		panel.position = o.position + Vector2(0, (o.size.y + 10.0) if o.visible and o.text != "" else 0.0)
+		panel.position.y = maxf(panel.position.y, CompassStrip.under()) if hud.armed else panel.position.y
+		if hud.weapon_card.visible and hud.weapon_card.get_rect().intersects(panel.get_rect()):
+			panel.position.y = hud.weapon_card.get_rect().end.y + 8.0
 
 
 func _physics_process(delta: float) -> void:

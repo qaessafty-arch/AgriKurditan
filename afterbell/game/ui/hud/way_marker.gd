@@ -45,6 +45,9 @@ func _draw() -> void:
 	draw_set_transform(at, 0.0, Vector2.ONE)
 	if rojan.hud.toast_label.modulate.a > 0.05 and rojan.hud.toast_label.get_global_rect().grow(20.0).has_point(at):
 		quiet = 0.0      # a message is being read there
+	var note := rojan.hud.notices
+	if note.modulate.a > 0.05 and note.get_global_rect().grow(20.0).has_point(at):
+		quiet = 0.0
 	modulate.a = quiet * rojan.hud.director.strength("way")
 	if rojan.minimap.own != Vector2.INF:
 		RojanMap.flag(self, Vector2.ZERO, 8.0)
