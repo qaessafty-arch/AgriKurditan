@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The backpack; old superpowers and story retired (0.15.0zq), 2026-12-27
+
+| Check | Result |
+|---|---|
+| Automated tests | 1,188 run, 2 failed: the four new scans' textures were not stored compressed, and one test still wanted a tap of Q to Blink. Both corrected, and the PC display's potion sign became the first-aid sign. The chapters touching those changes ran again: 68 tests, 0 failed. The full suite was NOT run again after that |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures, before those last corrections |
+| Scripted playthrough | Passes, before those last corrections. It does not open the backpack |
+| Visual check | Container pictures: 1560 x 720 touch, 1920 x 1080 keyboard, 720 x 1280 upright in Sorani |
+| Dragging and scrolling with a real finger, Android device, Windows PC, real gamepad, two devices, frame rate | NOT RUN |
+| New Kurdish and Arabic texts read by a fluent speaker | NOT RUN |
+
 ## Menus in charcoal and gold (0.15.0zp), 2026-12-27
 
 | Check | Result |
