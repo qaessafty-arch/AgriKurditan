@@ -28,6 +28,8 @@ const SCHEMA := {
 	"ui/map_style": ["land", ["land", "heights"]],
 	"ui/map_off": [{}],            # layers of signs put away (MapMarks.LAYERS)
 	"ui/way_marker": [true],       # the goal's sign in the world, with its distance
+	"ui/hud_mode": ["auto", ["auto", "exploration", "combat", "stealth", "driving", "horseback", "cinematic", "multiplayer", "custom"]],   # HudModes
+	"ui/hud_custom": [{}],         # the player's own: part -> always, when, off
 	"ui/action_names": [false],    # names under the HUD icons (Stage 2: off)
 	"ui/layout_landscape": [{}],
 	"ui/layout_portrait": [{}],

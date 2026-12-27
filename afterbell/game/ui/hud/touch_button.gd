@@ -8,9 +8,14 @@ extends TouchControl
 ##
 ## Stage 2 look: every button is the same flat dark disc with a thin white
 ## rim and a white line icon; only the primary button is filled, with
-## UITheme.PRIMARY. `text` is the action's name (FLY, DIVE, TALK...): it is
+## HudStyle.OLIVE_DEEP. `text` is the action's name (FLY, DIVE, TALK...): it is
 ## kept for tests and accessibility, and drawn only when the player turns on
 ## Settings > Accessibility > Action names on buttons. No highlights, glows or gradients.
+
+## The disc is drawn smaller than what the thumb may hit (TouchControl.hit),
+## so the screen is freer and nothing is harder to press.
+const DRAWN := 0.88
+const DRAWN_FIRST := 0.8
 
 signal pressed
 signal released
@@ -125,7 +130,7 @@ func _notification(what: int) -> void:
 ## The body colour for the current state (public for tests).
 func body_color() -> Color:
 	var held := _finger != -1
-	var fill := Color(UITheme.PRIMARY, 0.88) if primary else Color(UITheme.BUTTON, 0.55)
+	var fill := Color(HudStyle.OLIVE_DEEP, 0.88) if primary else Color(HudStyle.CHARCOAL, 0.5)
 	if held:
 		fill = Color(fill.lightened(0.18), minf(1.0, fill.a + 0.2))
 	if not enabled:
@@ -139,24 +144,24 @@ func body_color() -> Color:
 func rim() -> Array:
 	var on_a := 0.75 if enabled and not dimmed else 0.3
 	if active:
-		return [Color(UITheme.ACCENT, on_a + 0.15), 3.0]
+		return [Color(HudStyle.GOLD, on_a + 0.15), 3.0]
 	if primary:
-		return [Color(UITheme.TEXT, on_a * 0.35), 2.0]
-	return [Color(UITheme.TEXT, on_a * 0.6), 2.0]
+		return [Color(HudStyle.SOFT, on_a * 0.35), 2.0]
+	return [Color(HudStyle.SOFT, on_a * 0.6), 2.0]
 
 
 func _draw() -> void:
 	var c := size / 2.0
 	var held := _finger != -1
 	# pressed buttons sink a little; the hit area does not change
-	var r := radius * (0.94 if held else 1.0)
+	var r := radius * (DRAWN_FIRST if primary else DRAWN) * (0.94 if held else 1.0)
 	# a flat offset shadow keeps the disc readable over snow and sand
 	var shape := DiscBatch.new()
 	shape.disc(c + Vector2(0, 2), r, Color(0, 0, 0, 0.16)).disc(c, r, body_color())
 	if cooldown > 0.0:
-		shape.disc(c, r, Color(0, 0, 0, 0.35)).ring(c, r - 3.5, 4.0, Color(UITheme.TEXT, 0.85), -PI * 0.5, TAU * cooldown)
+		shape.disc(c, r, Color(0, 0, 0, 0.35)).ring(c, r - 3.5, 4.0, Color(HudStyle.SOFT, 0.85), -PI * 0.5, TAU * cooldown)
 	if progress > 0.0:
-		shape.ring(c, r - 3.5, 4.0, UITheme.ACCENT, -PI * 0.5, TAU * clampf(progress, 0.0, 1.0))
+		shape.ring(c, r - 3.5, 4.0, HudStyle.GOLD, -PI * 0.5, TAU * clampf(progress, 0.0, 1.0))
 	var rm := rim()
 	shape.ring(c, r - 1.0, rm[1], rm[0]).flush(self)
 	var alpha := (1.0 if enabled else 0.4) * (0.55 if (cooldown > 0.0 or dimmed) else 1.0)
@@ -165,7 +170,7 @@ func _draw() -> void:
 		tex = Icons.tex(icon_name, int(radius * 1.2))
 	# Icon only; the action's name is drawn only when the player asks for it.
 	var show_text := text != "" and (tex == null or bool(Settings.get_value("ui/action_names")))
-	var ink := Color(UITheme.TEXT, alpha)
+	var ink := Color(HudStyle.SOFT, alpha)
 	if tex:
 		var isz := r * (0.9 if not show_text else 0.62)
 		if primary and not show_text:
@@ -192,8 +197,8 @@ func _draw_badge(c: Vector2, r: float) -> void:
 	var at := c + Vector2(cos(-PI * 0.25), sin(-PI * 0.25)) * r
 	var box := Rect2(at - Vector2(w, h) * 0.5, Vector2(w, h))
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(UITheme.TEXT, 0.95)
+	sb.bg_color = Color(HudStyle.SOFT, 0.95)
 	sb.set_corner_radius_all(int(h * 0.5))
 	sb.anti_aliasing = true
 	draw_style_box(sb, box)
-	draw_string(_font, Vector2(box.get_center().x - tw * 0.5, box.get_center().y + fs * 0.36), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.INK)
+	draw_string(_font, Vector2(box.get_center().x - tw * 0.5, box.get_center().y + fs * 0.36), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HudStyle.CHARCOAL)

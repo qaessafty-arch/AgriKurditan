@@ -25,7 +25,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | First-run preset from the device (Android low/mid/high, PC low/mid/high/ultra) | WORKING (TESTED 2026-12-21; not on devices) | `core/device_profile.gd`, `Settings.apply_device_profile`; `test_device_profile.gd`; F14 |
 | Save: campaign (atomic write, backup, migration) | WORKING | `autoload/campaign.gd` `save_to_disk`; `test_save_game.gd`, `test_save_safety.gd` |
 | Save: co-op profile and separate co-op save | WORKING | `net/net.gd` `COOP_SAVE`; `test_zz_net.gd` |
-| Touch controls, HUD, HUD editor | PARTIALLY WORKING | `ui/hud/hud.gd`; `test_hud_layout.gd`, `test_zz_hud_stage2.gd`, `test_zz_hud_editor.gd`. Safe area unverified on a notched device (B8) |
+| Touch controls, HUD, HUD editor | PARTIALLY WORKING | `ui/hud/hud.gd`, presets and parts in `docs/HUD.md`; `test_zz_hud_modes.gd`, `test_hud_layout.gd`, `test_zz_hud_stage2.gd`, `test_zz_hud_editor.gd`. Safe area unverified on a notched device (B8) |
 | Android export | PARTIALLY WORKING | 0.15.0 test APK built 2026-12-21 (throwaway key, `apksigner` passes, min SDK 24, `docs/DISTRIBUTION.md`). Not run on a phone; no release key (D23) |
 | Windows export | PARTIALLY WORKING | 0.15.0 zip built 2026-12-21; the pack boots headless on Linux with no script errors (`docs/DISTRIBUTION.md`). Not run on a Windows PC |
 | Download page | PARTIALLY WORKING | `distribution/index.html` (template), `distribution/README-windows.txt`; nothing published (F17) |

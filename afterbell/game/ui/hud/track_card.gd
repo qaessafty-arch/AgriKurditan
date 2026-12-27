@@ -61,7 +61,7 @@ func _ready() -> void:
 	_arrow.custom_minimum_size = Vector2(26, 26)
 	_arrow.draw.connect(_draw_arrow)
 	row.add_child(_arrow)
-	_wind = UITheme.label("", UITheme.FONT_SMALL, UITheme.INFO)
+	_wind = UITheme.label("", UITheme.FONT_SMALL, HudStyle.FRIEND)
 	row.add_child(_wind)
 	tracks.view_changed.connect(func(on: bool) -> void: visible = on)
 
@@ -95,8 +95,8 @@ func _process(_delta: float) -> void:
 func _draw_arrow() -> void:
 	var c := _arrow.size * 0.5
 	var f := Vector2.UP.rotated(_turn)
-	_arrow.draw_line(c - f * 11.0, c + f * 5.0, UITheme.INFO, 2.5, true)
-	_arrow.draw_colored_polygon(PackedVector2Array([c + f * 12.0, c + f.rotated(2.4) * 7.0, c + f.rotated(-2.4) * 7.0]), UITheme.INFO)
+	_arrow.draw_line(c - f * 11.0, c + f * 5.0, HudStyle.FRIEND, 2.5, true)
+	_arrow.draw_colored_polygon(PackedVector2Array([c + f * 12.0, c + f.rotated(2.4) * 7.0, c + f.rotated(-2.4) * 7.0]), HudStyle.FRIEND)
 
 
 ## The words on the card now (tests).

@@ -3,6 +3,22 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## A HUD that shows what matters now (0.15.0zo, 2026-12-27, draft PR, not published)
+
+- **Eight presets**: Exploration, Combat, Stealth, Driving, Horseback, Cinematic, Multiplayer and Custom. By
+  itself the HUD takes the one that fits what you are doing; Settings > HUD chooses one for good. In Custom
+  each part is always there, there when it matters, or off.
+- **Quiet**: with nothing wrong, health, gun and equipment fade away. They come back at once with a wound, a
+  shot, a new goal, or after a pause. Low health and an almost empty magazine always show, unless you
+  switched that part off yourself in Custom.
+- **New look over the game**: charcoal, soft white, muted olive, gold for the goal. Buttons are drawn smaller;
+  the area a thumb can hit is as large as before.
+- **New**: how much the vest keeps off, how each gun fires, grenades and drinks with their keys, key or gamepad
+  caps that follow what you hold, mission notices that wait their turn, and in co-op the real delay in
+  milliseconds.
+- Fixed: the sit button over the compass's end, and the gun's card over the compass on an upright phone.
+- There is no voice radio, and the HUD shows none.
+
 ## The story, houses to live in, money, the owner's code (0.15.0zn, 2026-12-26, draft PR, not published)
 
 - **What Remains**: the story of Aras and Sherko from the title screen. Twelve chapters, four endings,

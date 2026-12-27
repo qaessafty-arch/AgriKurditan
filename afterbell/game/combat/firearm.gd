@@ -46,6 +46,16 @@ const MAX_RANGE := 450.0
 ## The shortest interval of any firearm (the co-op host's rate check).
 const MIN_INTERVAL := 0.11
 
+
+## How a gun fires, in a word, read from its own numbers: every one of them
+## goes on firing while the trigger is held, each at its own pace.
+static func action_word(p_id: String) -> String:
+	var k: Dictionary = KINDS.get(p_id, KINDS.sidearm)
+	if int(k.magazine) == 2:
+		return "Two barrels"
+	return "Automatic" if float(k.interval) < 0.15 else "Bolt action" if float(k.interval) > 1.0 else "Single shots"
+
+
 var id := "sidearm"
 var ammo := 0
 var reloading := 0.0     # seconds left; 0 = not reloading

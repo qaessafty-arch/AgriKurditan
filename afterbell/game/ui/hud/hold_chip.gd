@@ -32,6 +32,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var card := hud.weapon_card
 	visible = card.is_visible_in_tree()
+	modulate.a = card.modulate.a      # it belongs to the card, and goes with it
 	if not visible:
 		return
 	var r := Rect2(card.position, WeaponCard.SIZE * card.scale)
@@ -44,9 +45,9 @@ func word() -> String:
 
 
 func _draw() -> void:
-	draw_style_box(UITheme.plate(), Rect2(Vector2.ZERO, SIZE))
+	draw_style_box(HudStyle.plate(), Rect2(Vector2.ZERO, SIZE))
 	var own := firearm.handling.chosen != Handling.NATURAL
-	draw_string(_font, Vector2(0, 26), Lang.words(word()), HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, 16, UITheme.TEXT if own else UITheme.MUTED)
+	draw_string(_font, Vector2(0, 26), Lang.words(word()), HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, 16, HudStyle.SOFT if own else HudStyle.MUTED)
 
 
 func _input(event: InputEvent) -> void:

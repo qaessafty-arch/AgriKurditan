@@ -93,6 +93,9 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F83 | There is money on the Rojan map (F33 said there was none): dinars, alone only, prices made up for the game. The land still works by barter as well | Owner, 2026-12-26: "currency should matter" |
 | F84 | A new game has two guns and buys the rest; a save from before keeps all seven (F39) | Money has to buy something that matters, and nothing is taken from a player who has it |
 | F85 | The owner's code opens the owner's page in any build, alone only. The game holds its fingerprint, not the code; it is short, so it can be guessed | Owner asked for the code. In co-op it would spoil other players' games |
+| F86 | The HUD has its own colours (`HudStyle`): charcoal, soft white, olive, gold. The menus keep the navy and blue they were given on 2026-12-26 | Owner's HUD brief, 2026-12-27, is about the HUD; the menus were restyled a day before at the owner's wish |
+| F87 | Voice radio is still left out of the HUD, and guns get no fire selector | The game has neither (Q13: "not yet"); a sign for something that is not there would be a fake. The gun's card names how it really fires |
+| F88 | Buttons are drawn 12 to 20% smaller with the same reach for the thumb | "Avoid oversized mobile buttons" without making them harder to hit |
 
 ## Questions for the owner
 

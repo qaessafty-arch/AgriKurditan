@@ -967,3 +967,26 @@ player chooses a language.
 | 944 | Tune the radio | ڕادیۆکە ڕێک بخە | Radyoyê eyar bike | اضبط الراديو | |
 | 945 | You have begun this story. Starting again erases how far you are and what you chose. | ئەم چیرۆکەت دەست پێ کردووە. دەستپێکردنەوە پێشکەوتن و هەڵبژاردنەکانت دەسڕێتەوە. | Te dest bi vê çîrokê kiriye. Destpêkirina ji nû ve pêşketin û hilbijartinên te jê dibe. | لقد بدأت هذه القصة. البدء من جديد يمحو تقدمك وما اخترته. | |
 | 946 | Neighbour | دراوسێ | Cîran | الجار | |
+| 947 | What the HUD shows | چی لەسەر شاشە پیشان بدرێت | Çi li ser ekranê tê nîşandan | ما تعرضه الشاشة | |
+| 948 | Your own preset (Custom): | ڕێکخستنی خۆت (تایبەت): | Sazkirina te bi xwe (Taybet): | إعدادك الخاص (مخصص): | |
+| 949 | Automatic | خۆکار | Xweber | تلقائي | |
+| 950 | Exploration | گەڕان | Gerîn | استكشاف | |
+| 951 | Combat | شەڕ | Şer | قتال | |
+| 952 | Stealth | خۆشاردنەوە | Veşartî | تسلل | |
+| 953 | Driving | لێخوڕین | Ajotin | قيادة | |
+| 954 | Horseback | لەسەر ئەسپ | Li ser hespê | على ظهر الخيل | |
+| 955 | Cinematic | سینەمایی | Sînemayî | سينمائي | |
+| 956 | Multiplayer | لەگەڵ هاوڕێیان | Bi hevalan re | مع الأصدقاء | |
+| 957 | Custom | تایبەت | Taybet | مخصص | |
+| 958 | Compass | قیبلەنما | Qiblename | البوصلة | |
+| 959 | Corner map | نەخشەی گۆشە | Nexşeya goşeyê | خريطة الزاوية | |
+| 960 | Health, armour, stamina | تەندروستی، زرێ، توانا | Tenduristî, zirx, hêz | الصحة والدرع والتحمل | |
+| 961 | Weapon and rounds | چەک و فیشەک | Çek û fîşek | السلاح والطلقات | |
+| 962 | Horse and vehicle | ئەسپ و ئۆتۆمبێل | Hesp û wesayît | الحصان والمركبة | |
+| 963 | Friends and connection | هاوڕێیان و پەیوەندی | Heval û girêdan | الأصدقاء والاتصال | |
+| 964 | Objective | ئامانج | Armanc | الهدف | |
+| 965 | Always | هەمیشە | Her tim | دائماً | |
+| 966 | When it matters | کاتێک گرنگە | Dema girîng be | عند الحاجة | |
+| 967 | Bolt action | دەستی | Destan | يدوي | |
+| 968 | Single shots | تاک تاک | Yek bi yek | طلقة طلقة | |
+| 969 | Two barrels | دوو لوولە | Du lûle | سبطانتان | |

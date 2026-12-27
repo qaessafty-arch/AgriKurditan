@@ -5,6 +5,19 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The HUD (0.15.0zo) and the story, houses, money (0.15.0zn), 2026-12-27
+
+Both were checked together, on the final game code.
+
+| Check | Result |
+|---|---|
+| Automated tests | 1,165 run, 0 failed. The run before it, on the story alone, had 7 failures: three tests that did not know the new title entry, one count of summoned soldiers, and three real faults, all fixed: the ford of Mountain Echo lay in the river, sitting had no gamepad button, and changing keys could leave an action with none |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures. Operation Mountain Echo has its own unit tests; the smoke does NOT play it |
+| Scripted playthrough | Passes. It does not play the twelve chapters; `test_zz_saga` checks them by rule |
+| HUD pictures | Container: 1280 x 720 with keyboard and with touch, 1560 x 720 in Sorani, 720 x 1280 upright. Four overlaps found and fixed (`HUD.md`) |
+| Phone or PC frame rate, real notch, real gamepad, two devices | NOT RUN |
+| Kurdish and Arabic texts, and the Kurdish life in the story, read by a fluent person from the region | NOT RUN |
+
 ## A real map, a lake, a market town, a new look (0.15.0zm, 2026-12-26)
 
 | Check | Result |
