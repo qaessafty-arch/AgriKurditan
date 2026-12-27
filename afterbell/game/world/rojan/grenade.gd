@@ -129,6 +129,8 @@ func _go_off() -> void:
 	var at := global_position
 	if foes.is_valid():
 		_hurt(at)
+	for c: Node in get_tree().get_nodes_in_group(Offroader.GROUP):
+		(c as Offroader).hurt.blast(at)
 	Blast.show(get_parent(), at)
 	for s: Node in get_tree().get_nodes_in_group(&"rojan_ears"):
 		if thrower and is_instance_valid(thrower) and foes.is_valid():

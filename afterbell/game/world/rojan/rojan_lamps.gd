@@ -28,12 +28,14 @@ const LIT_FROM := 0.3          ## how dark it is when they are lit (RojanLight.d
 
 static var _mats := {}          ## kind -> the emissive materials
 static var dark := 0.0
+static var _oil: Mesh
 
 var spots: Array[Dictionary] = []      ## {at, kind}
 var pool: Array[OmniLight3D] = []
 var floods: Array[SpotLight3D] = []
 var _held: Array[int] = []             ## which spot each light of the pool stands at
 var _wait := 0.0
+var _own := 0                          ## how many of the last spots are the player's
 
 
 ## How many lamps throw light at once. A phone's renderer counts every light
@@ -187,6 +189,27 @@ static func burning(kind: String, scan: Mesh) -> Mesh:
 	return m
 
 
+## An oil lamp that burns with the rest, for one the player puts up.
+static func oil_mesh() -> Mesh:
+	if _oil == null:
+		_oil = burning("oil", load(LAMP % [KINDS.oil.asset, KINDS.oil.asset]))
+		set_dark(dark)
+	return _oil
+
+
+## The lamps on the player's own land, in place of those told before: `at`s
+## in the world. They take their turn at the pool's lights like any other.
+func mine(at: Array) -> void:
+	spots.resize(spots.size() - _own)
+	for i in _held.size():
+		if _held[i] >= spots.size():
+			_held[i] = -1
+			pool[i].set_meta("near", 0.0)
+	_own = at.size()
+	for p: Vector3 in at:
+		spots.append({"at": p, "kind": "oil", "turn": 0.0})
+
+
 ## Sawn timber: [middle, size, tilt] a piece. A lamp's bracket, a yard's post.
 static func _timber(parts: Array) -> Mesh:
 	var st := SurfaceTool.new()
@@ -287,3 +310,4 @@ func _choose() -> void:
 
 func _exit_tree() -> void:
 	_mats.clear()
+	_oil = null

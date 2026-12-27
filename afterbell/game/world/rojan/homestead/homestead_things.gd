@@ -47,6 +47,7 @@ static func make(t: Dictionary, height: Callable) -> Node3D:
 			"field": node = HomesteadField.new().lay(size, g, rng)
 			"arbour": node = _arbour(size, g, rng)
 			"wall": node = _wall(size, g, rng)
+			"gate", "fence", "path", "lamp", "fire", "bench", "table", "woodpile": node = HomesteadYard.make(t.kind, size, g, rng)
 			_: node = _house(t.kind, size, g, rng, int(t.seed))
 	node.name = str(t.kind).to_pascal_case()
 	node.transform = xf

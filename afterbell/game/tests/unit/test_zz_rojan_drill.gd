@@ -163,7 +163,7 @@ func test_half_the_outpost_down_breaks_the_rest() -> void:
 
 func test_rounds_show_what_they_struck() -> void:
 	var p := await _load()
-	var g := rj.terrain.ground(Vector2(p.x + 6, p.z))
+	var g := rj.terrain.ground(Vector2(p.x + 24, p.z))   # past the river
 	var eye := p + Vector3.UP * 1.4
 	assert_eq(GunImpact.struck(rj, eye, g).kind, "soil", "the ground")
 	var wall := StaticBody3D.new()
@@ -182,6 +182,12 @@ func test_rounds_show_what_they_struck() -> void:
 	wall.set_meta(&"struck", "wood")
 	assert_eq(GunImpact.struck(rj, face + Vector3(-5, 0, 0), face).kind, "wood", "a trunk")
 	assert_eq(GunImpact.struck(rj, eye, eye + Vector3(0, 0, 8)).kind, "body", "in mid air it was somebody")
+	var lake := rj.terrain.lake_at
+	var top := rj.terrain.water_level(lake, RojanRiver.WIDTH * 0.5)
+	var bed := Vector3(lake.x, rj.terrain.height(lake.x, lake.y), lake.y)
+	var wet := GunImpact.struck(rj, bed + Vector3(-20, 20, 0), bed)
+	assert_eq(wet.kind, "water", "the lake")
+	assert_near((wet.at as Vector3).y, top, 0.01, "at its face, not its bed")
 	for k: String in GunImpact.KINDS:
 		assert_true(Sfx.stream(GunImpact.KINDS[k].sound) != null, "%s has its sound" % k)
 	var n := rj.get_child_count()

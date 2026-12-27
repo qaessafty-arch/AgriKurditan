@@ -6,7 +6,7 @@ extends RefCounted
 
 ## deed -> what it takes, each of a known kind (clean).
 const TAKES := {
-	"claim": [], "place": ["kind", "x", "z", "turn", "id"], "build": ["id"], "down": ["id"],
+	"claim": [], "place": ["kind", "x", "z", "turn", "id"], "build": ["id"], "down": ["id"], "move": ["id", "x", "z", "turn"],
 	"sow": ["id", "crop"], "reap": ["id"], "water": ["id"], "tend": [], "cook": [],
 	"gather": ["good", "x", "z"], "animal": ["stock"], "trade": ["trade"], "fish": [],
 }
@@ -75,6 +75,11 @@ func refusal(deed: String, given: Array) -> String:
 		"down":
 			if t.kind == "fold" and land.whole(t) and land.stock.sheep + land.stock.goat > (land.count("fold") - 1) * HomesteadRules.FLOCK:
 				return "The animals have nowhere else to go"
+		"move":
+			if t.kind == "field" and t.crop != "":
+				return "Something grows here already"
+			var others := land.things.filter(func(o: Dictionary) -> bool: return not is_same(o, t))
+			return HomesteadRules.refusal(t.kind, Vector2(given[1], given[2]), given[3], others, land.height)
 		"sow", "reap", "water":
 			if t.kind != "field" or not land.whole(t):
 				return "It is not a field yet"
@@ -88,8 +93,8 @@ func refusal(deed: String, given: Array) -> String:
 			if not HomesteadRules.affords(land.goods, feed):
 				return "They need %s" % HomesteadRules.words(feed)
 		"cook":
-			if not land.things.any(func(o: Dictionary) -> bool: return o.kind in HomesteadRules.HOUSES and land.whole(o)):
-				return "Build a house first"
+			if not land.things.any(func(o: Dictionary) -> bool: return (o.kind in HomesteadRules.HOUSES or o.kind == "fire") and land.whole(o)):
+				return "Build a house or a hearth first"
 			if not HomesteadRules.affords(land.goods, HomesteadRules.MEAL):
 				return "You need %s" % HomesteadRules.words(HomesteadRules.MEAL)
 		"animal":
@@ -140,6 +145,8 @@ func carry_out(deed: String, given: Array) -> Dictionary:
 			said = "Marked out. Now build it, one turn at a time"
 		"down":
 			land.take_away(i)
+		"move":
+			land.shift(i, Vector2(given[1], given[2]), given[3])
 		"build":
 			var t := land.things[i]
 			HomesteadRules.pay(land.goods, HomesteadRules.share(t.kind, t.done))

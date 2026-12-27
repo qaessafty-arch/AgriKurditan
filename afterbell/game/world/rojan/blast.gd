@@ -29,6 +29,8 @@ static func show(parent: Node, at: Vector3) -> void:
 	var kind: Dictionary = GunImpact.KINDS.soil
 	if Reactions.ground_at(at) == &"snow":
 		kind = GunImpact.KINDS.snow
+	GroundBend.blow(at, 14.0)
+	HitMarks.scorch(parent, at)
 	_flash(parent, at)
 	_earth(parent, at, kind.chip)
 	_smoke(parent, at, (kind.puff as Color).lerp(Color(0.25, 0.2, 0.15), 0.75))

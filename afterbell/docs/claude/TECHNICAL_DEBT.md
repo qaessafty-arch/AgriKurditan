@@ -21,8 +21,8 @@ before anyone fixes it. Paths relative to `afterbell/game/`.
 | TD12 | Placeholder art in Rojan: retinted soldier bodies, low-poly deer and hares, no trees, story hero used as Rojan player | Medium (quality) | `docs/ROJAN.md`, `docs/ROJAN_SLICE.md` §1 | Licensed realistic assets, recorded in `ASSETS.md` |
 | TD13 | No relay for internet play | Medium (product) | `docs/MULTIPLAYER.md` | Owner decision on hosting costs |
 | TD14 | Screenshot harness hangs on quit in region scenes | Low | `docs/BUGS.md` 2026-12-16 | Wrap in `timeout`, as documented |
-| TD15 | Reconnection not covered by a test | Low | `net/net.gd` lines 54–63 | Add a smoke-test phase that drops and rejoins a client |
-| TD16 | README and `project.godot` description still describe the fantasy school game and iOS | Low | `afterbell/README.md`, `project.godot` | Update after the owner confirms identity (C1, C2) |
+| TD15 | **Closed 2026-12-27.** Reconnection not covered by a test | Was Low | `tests/tools/rojan_net_smoke.gd` | The friends session of `tools/rojan_net_smoke.sh` cuts the line once; the friend must be back by themselves, with the land and the missions as they were |
+| TD16 | **Closed 2026-12-27.** README and `project.godot` description described the fantasy school game and iOS | Was Low | `afterbell/README.md`, `project.godot` | Update after the owner confirms identity (C1, C2) |
 | TD17 | Clan and world servers: closed 2026-12-25 (encrypted, certificate remembered, sign-in bound to it). Left over: the first visit is trusted unless the player compares the characters shown | Low | `service/service_seal.gd` | A certificate from a known authority once there is a public address |
 | TD18 | A player key cannot be recovered or moved to another device | Medium | `service/service_client.gd` | A platform login, or an export the player keeps |
 | TD19 | World prototype: no collision with houses or walls, no riding, no sight across a border | Expected of a prototype | `worldserver/world_server.gd` | `WORLD_CLANS_PLAN.md` section 5 |

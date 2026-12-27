@@ -22,6 +22,7 @@ const MAX_HEIGHT := 470.0
 const SHADER := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
+#include "res://shaders/bend.gdshaderinc"
 uniform vec3 base_color : source_color = vec3(0.17, 0.23, 0.08);
 uniform vec3 tip_color : source_color = vec3(0.33, 0.39, 0.17);
 uniform vec3 dry_color : source_color = vec3(0.37, 0.34, 0.2);
@@ -54,6 +55,7 @@ void vertex() {
 	float sway = (sin(t) * 0.6 + sin(t * 2.3 + 1.7) * 0.25) * up * up * 0.09;
 	VERTEX.x += sway;
 	VERTEX.z += sway * 0.6;
+	VERTEX = pressed(VERTEX, MODEL_MATRIX, up);
 	// soft light: the blades are thin, so light them as the ground
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.85));
 	tint = INSTANCE_CUSTOM.r;
@@ -87,6 +89,7 @@ void fragment() {
 const TUFTS := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
+#include "res://shaders/bend.gdshaderinc"
 uniform sampler2D growth : source_color, filter_linear_mipmap, repeat_disable;
 uniform float radius = 45.0;
 uniform float season_dry = 0.0;
@@ -163,6 +166,7 @@ void vertex() {
 	float sway = (sin(t) * 0.6 + sin(t * 2.7 + tint * 6.0) * 0.3) * up * up * (0.03 + gust * 0.07);
 	VERTEX.x += sway;
 	VERTEX.z += sway * 0.6;
+	VERTEX = pressed(VERTEX, MODEL_MATRIX, up);
 	// lit as the ground it stands on
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), mix(0.88, 0.3, mound)));
 	// fallen leaves are drawn from above: they lie, every card in the same place

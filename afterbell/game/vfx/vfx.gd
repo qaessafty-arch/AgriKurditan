@@ -85,6 +85,9 @@ static func burst(parent: Node, pos: Vector3, color: Color, amount := 40, speed 
 	return p
 
 
+static var _dust: ShaderMaterial
+
+
 ## A low ring of dust kicked out along the ground (giant footfalls,
 ## landings). Alpha-blended, lit-looking brown puffs that rise a little
 ## and fade.
@@ -111,8 +114,9 @@ static func dust(parent: Node, pos: Vector3, radius := 1.0, color := Color(0.55,
 	pm.scale_min = 1.0
 	pm.scale_max = 1.8
 	var g := Gradient.new()
-	g.set_color(0, Color(color, 0.55))
-	g.set_color(1, Color(color.lightened(0.15), 0.0))
+	# (a particle's colour is taken as it is: told in linear light)
+	g.set_color(0, Color(color.srgb_to_linear(), 0.36))
+	g.set_color(1, Color(color.lightened(0.15).srgb_to_linear(), 0.0))
 	var gt := GradientTexture1D.new()
 	gt.gradient = g
 	pm.color_ramp = gt
@@ -125,13 +129,13 @@ static func dust(parent: Node, pos: Vector3, radius := 1.0, color := Color(0.55,
 	p.process_material = pm
 	var q := QuadMesh.new()
 	q.size = Vector2.ONE * maxf(0.5, radius * 0.9)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.vertex_color_use_as_albedo = true
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.albedo_texture = soft_dot()
-	q.material = m
+	# lit like the ground it comes from: never white of itself, dark at night
+	if _dust == null:
+		_dust = ShaderMaterial.new()
+		_dust.shader = preload("res://shaders/wheel_dust.gdshader")
+		_dust.set_shader_parameter("puff", soft_dot())
+		_dust.set_shader_parameter("lift", 0.2)
+	q.material = _dust
 	p.draw_pass_1 = q
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(p)

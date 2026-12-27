@@ -109,8 +109,8 @@ func setup(p_terrain: RojanTerrain) -> RojanScatter:
 			if RojanLite.is_desert(path):
 				RojanLite.grey_rock(m)
 			if kind in ["tussock", "straw"]:
-				if Settings.phone_value(true, false):
-					m = RojanTussock.sparse(m)
+				# stalks, not leaves: narrow
+				m = RojanTussock.sparse(m) if Settings.phone_value(true, false) else RojanTussock.blades(m, 1, 0.55)
 				m.surface_set_material(0, RojanTussock.material(kind))
 			if kind == "branch":
 				# weathered wood in one colour, not the photo's orange
@@ -410,6 +410,11 @@ func _apply(c: Vector2i, tier: Tier, data: Dictionary) -> void:
 	node.set_meta("tier", tier)
 	node.set_meta("spots", data.spots)
 	node.set_meta("rocks", data.rocks)
+	var bushes := PackedVector3Array()
+	for mi: int in data.per.get("shrub", {}):
+		for x: Transform3D in data.per.shrub[mi]:
+			bushes.append(x.origin + node.position)
+	node.set_meta("bushes", bushes)
 	var swapped := []                    # the nodes the merged copy stands in for
 	for kind: String in data.per:
 		for mi: int in data.per[kind]:
@@ -484,20 +489,20 @@ static func _cut_out(m: Mesh) -> bool:
 	return true
 
 
-## Instances drawn in total (tests and the profiler).
-## Every boulder's foot within `r` of p.
-func rocks_near(p: Vector2, r: float) -> PackedVector3Array:
+## Every boulder's foot (or bush's: "bushes") within `r` of p.
+func rocks_near(p: Vector2, r: float, what := "rocks") -> PackedVector3Array:
 	var out := PackedVector3Array()
 	for c: Vector2i in cells:
 		var m := _centre(c)
 		if Vector2(m.x, m.z).distance_to(p) > CELL * 0.71 + r:
 			continue
-		for s: Vector3 in (cells[c] as Node3D).get_meta("rocks", PackedVector3Array()):
+		for s: Vector3 in (cells[c] as Node3D).get_meta(what, PackedVector3Array()):
 			if Vector2(s.x, s.z).distance_to(p) <= r:
 				out.append(s)
 	return out
 
 
+## Instances drawn in total (tests and the profiler).
 func instance_count() -> int:
 	var n := 0
 	for c: Vector2i in cells:

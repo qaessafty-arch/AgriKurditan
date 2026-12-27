@@ -1,4 +1,4 @@
-# null-mythology (formerly AFTERBELL)
+# Afsanay Chiakan (ئەفسانەی چیاکان)
 
 Realistic Kurdish-inspired open-world action RPG for Android and Windows PC, built with Godot 4.
 

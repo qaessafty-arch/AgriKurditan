@@ -13,6 +13,7 @@ static var _near: ShaderMaterial
 const LEAF_SHADER := """
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque, specular_disabled;
+#include "res://shaders/bend.gdshaderinc"
 // R shade, G the leaf's own number, B twig, A cut-out (tools/assets/build_growth.py)
 uniform sampler2D leaf_tex : filter_linear_mipmap_anisotropic;
 uniform float leaf_amount = 1.0;   // 0 bare .. 1 full
@@ -38,6 +39,9 @@ void vertex() {
 	v_lit = mix(0.5, 1.0, rel.b) * mix(0.62, 1.0, rel.a);
 	float t = TIME * 1.3 + v_seed * 6.28;
 	float k = max(VERTEX.y - 1.5, 0.0) * 0.012 * sway;
+	float hit = jolt_of(MODEL_MATRIX[3].xz) * min(VERTEX.y, 4.0) * 0.028 * step(0.01, sway);
+	VERTEX.x += sin(TIME * 27.0 + VERTEX.y * 2.1 + v_seed * 6.0) * hit;
+	VERTEX.z += cos(TIME * 23.0 + VERTEX.x * 1.7) * hit;
 	VERTEX.x += sin(t + VERTEX.y * 0.4) * k;
 	VERTEX.z += cos(t * 0.8 + VERTEX.x * 0.3) * k;
 	if (near_r > 0.0 && distance(MODEL_MATRIX[3].xz, near_at) < near_r) { VERTEX = vec3(0.0); }

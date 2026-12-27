@@ -5,6 +5,21 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Building, driving, reactions (0.15.0zw), 2026-12-27
+
+| Check | Result |
+|---|---|
+| Automated tests | 921 run, 0 failed, in three parts, on commit 140bec7 (the one the apps were built from) |
+| Co-op smoke, two processes | Rojan, both sessions: 0 failures, same commit. The second now drops the friend's line once and sees them back |
+| Scripted playthrough | Passes, same commit |
+| Visual check | Container pictures from the same cameras before and after: walking, driving, grenade, bullets on stone, car and water, a worn car, a built yard by day and night |
+| Draw calls and triangles, before and after | The same in four places: phone 114/128/216/207 draws, up to 404k triangles; PC 557/731/749/821, up to 2,148k |
+| Frame time in a container, software drawing, before and after (median ms) | Phone: forest 1089 to 1156, edge 1100 to 1053, valley 639 to 642, village 1479 to 1279. PC: forest 2232 to 2201, edge 1755 to 2003, valley 939 to 984, village 1877 to 2215; edge and village once more in the other order: 1960 to 1779, 2123 to 2091. The rounds disagree with each other more than the versions do: no difference that can be measured. Standing views only; the cost of many marks, dust and bent grass at once is NOT measured |
+| Packages | Android (signed, test key) and Windows build; the Windows pack starts |
+| Sounds heard by a person, feel of the wheel and camera in a hand | NOT RUN |
+| Android device, Windows PC, real gamepad, two devices | NOT RUN |
+| New Kurdish and Arabic words read by a fluent speaker | NOT RUN |
+
 ## Colour, light, rain, feet and logo (0.15.0zu, 0.15.0zv), 2026-12-27
 
 | Check | Result |
@@ -14,8 +29,7 @@ nothing was played by a person.
 | Scripted playthrough | Passes, all parts |
 | Visual check | Container pictures: six places in six kinds of light and weather, boots on slopes, first screen of the packed game with the new logo |
 | Packages | Android (signed) and Windows build; the Windows pack opens on the first screen |
-| Frame time, phone preset, one round in a container (0.15.0zt to 54caab7, median ms) | forest 1099 to 967, edge 1083 to 1105, valley 576 to 511, village 1225 to 1287. Software drawing and a busy machine: a comparison only |
-| Frame time, PC preset, before and after; cost of the feet on the ground | NOT measured |
+| Frame time in a container, software drawing (0.15.0zt to 0.15.0zv, median ms) | Phone: forest 1029 to 1015, edge 1063 to 1141, valley 592 to 599, village 1556 to 1430. PC: 2176 to 2302, 2057 to 1915, 1098 to 1074, 2249 to 2090. Rounds differ by up to 27%, so: no difference that can be measured |
 | Android device, Windows PC, real gamepad, two devices | NOT RUN |
 
 ## Vehicles, guns and grips (0.15.0zt), 2026-12-27

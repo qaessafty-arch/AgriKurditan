@@ -33,6 +33,8 @@ var herd: HomesteadHerd
 var nodes: Array[Node3D] = []   ## what stands there, one for each of `things`
 var _t := 0.0
 var _told := false
+var _laid: MeshInstance3D       ## the finished walls, fences and paths drawn as one
+var _due := false               ## something was put up or taken away since they were drawn
 
 
 func setup(p_rojan: Rojan) -> Homestead:
@@ -184,12 +186,54 @@ func _drop(i: int) -> void:
 	if nodes[i]:
 		nodes[i].queue_free()
 	nodes.remove_at(i)
+	_let_grow(t)
+	_settle()
+	chores.refresh()
+	herd.refresh()
+
+
+func _let_grow(t: Dictionary) -> void:
 	for k: Array in rojan.settlements.clear.duplicate():
 		if k.size() > 4 and is_same(k[4], t):
 			rojan.settlements.clear.erase(k)
 	_grow_round(t.at, _room(t.kind))
-	chores.refresh()
-	herd.refresh()
+
+
+## Thing `i` as it is, taken to another spot (F104).
+func shift(i: int, at: Vector2, turn: float) -> void:
+	var t := things[i]
+	_let_grow(t)
+	t.at = at
+	t.turn = turn
+	_clear_for(t)
+	_grow_round(at, _room(t.kind))
+	raise(i)
+	if t.kind == "fold":
+		herd.refresh()
+
+
+## The lamps that burn here and the laid pieces, put together at the end of
+## the frame however many things changed in it.
+func _settle() -> void:
+	if not _due:
+		_due = true
+		_gather_up.call_deferred()
+
+
+func _gather_up() -> void:
+	_due = false
+	var flames := []
+	for n in nodes:
+		if n and n.has_meta("flame"):
+			flames.append(n.transform * (n.get_meta("flame") as Vector3))
+	var lamps := rojan.get_node_or_null("Lamps") as RojanLamps
+	if lamps:
+		lamps.mine(flames)
+	if is_instance_valid(_laid):
+		_laid.queue_free()
+	_laid = HomesteadYard.together(nodes)
+	if _laid:
+		add_child(_laid)
 
 
 ## Thing `i` has had another turn of work: nobody stays walled in, and it is
@@ -197,6 +241,9 @@ func _drop(i: int) -> void:
 func raise(i: int) -> void:
 	chores.stand_clear(things[i])
 	show_thing(i)
+	var size: Vector2 = HomesteadRules.BUILDS[things[i].kind].size
+	if nodes[i].global_position.distance_to(rojan.player.global_position) < 60.0:
+		VFX.dust(self, nodes[i].global_position, clampf(size.length() * 0.4, 0.7, 3.0), Color(0.6, 0.53, 0.42))
 
 
 func whole(t: Dictionary) -> bool:
@@ -223,10 +270,14 @@ func show_thing(i: int) -> void:
 		nodes[i].queue_free()
 	var n := HomesteadThings.make(things[i], height)
 	n.name = "%s_%d" % [n.name, i]
+	n.set_meta("thing", str(things[i].kind))
 	nodes[i] = n
 	add_child(n)
 	if n is HomesteadField:
 		show_crop(i)
+	elif things[i].kind == "gate":
+		HomesteadYard.swing(n, chores.open.has(int(things[i].seed)), true)
+	_settle()
 	chores.refresh()
 	if things[i].kind == "fold":
 		herd.refresh()

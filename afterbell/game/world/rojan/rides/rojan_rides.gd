@@ -23,6 +23,8 @@ var eagle: RojanEagle
 var kept: Array[RojanHorse] = []
 var boats: Array[RowBoat] = []
 var cars: Array[Offroader] = []
+var mend: Interactable          ## at the bonnet of the nearest vehicle that needs it
+var _mending: Offroader
 var _t := 0.0
 
 
@@ -193,7 +195,47 @@ func _physics_process(delta: float) -> void:
 			_stand(m, rojan.terrain.place_point(rojan.home()) + Vector3(-7.0, 0.0, 12.0), 0.0)
 		var d := at.distance_to(p.global_position)
 		calls = calls or (not KEPT.has(m.kind) and not m is RowBoat and m.is_alive() and not m.coming and d > CALL_NEAR and d < (RojanEagle.CALL_FAR if m == eagle else RojanHorse.CALL_FAR))
+	_offer_mending()
 	rojan.hud.show_call(calls and not p.saddle.on and p.vehicle == null and not p.dead and not p.seat.on)
+
+
+# --- mending a vehicle ----------------------------------------------------------
+
+## At the bonnet of one that has suffered, on foot, tools can be got out.
+func _offer_mending() -> void:
+	if mend == null:
+		mend = Interactable.create("Mend", 1.1)
+		mend.name = "Mend"
+		mend.interact_priority = 1
+		mend.interacted.connect(func(_p: Player) -> void: _mend())
+		add_child(mend)
+	_mending = null
+	var p := rojan.player
+	if p.vehicle == null and not p.saddle.on and not p.seat.on:
+		var least := 7.0
+		for c in cars + ([rojan.car] if rojan.car is Offroader and rojan.car not in cars else []):
+			if is_instance_valid(c) and c.is_inside_tree() and c.driver == null and c.hurt.needs_mending():
+				var d: float = c.global_position.distance_to(p.global_position)
+				if d < least:
+					least = d
+					_mending = c
+	mend.enabled = _mending != null
+	if _mending:
+		mend.global_position = _mending.global_transform * Vector3(0.0, -_mending.ride, -(_mending.def().body as Vector3).z * 0.5 - 0.75)
+		mend.prompt = "Change the tyre" if _mending.hurt.flat.has(true) else "Mend (%d%%)" % roundi(_mending.hurt.share() * 100.0)
+
+
+func _mend() -> void:
+	var c := _mending
+	if c == null or rojan.land != null and rojan.land.busy():
+		return
+	var to := c.global_position - rojan.player.global_position
+	rojan.player.facing = Vector3(to.x, 0.0, to.z).normalized()
+	if rojan.land and not await rojan.land.chores.work("wooden_hammer_01", "impact_metal", 3.0):
+		return
+	if is_instance_valid(c) and c.driver == null:
+		rojan.hud.toast(c.hurt.mend(), 2.4)
+		_offer_mending()
 
 
 # --- the save -----------------------------------------------------------------
