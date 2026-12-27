@@ -72,7 +72,7 @@ A look wears a head by name. The six in `men_heads.glb` share one texture;
    `Head` alone, or it slides when he nods.
 4. **The texture:** the hands are in it too; `hands` in `OWN` says where.
    Tone them to the cheek.
-5. **In the game:** an entry in `RojanMen.OWN`, then the name in
+5. **In the game:** a man: an entry in `RealMen.TONES` and `HEADS` in `build_real_men.py`; then the name in
    `FieldClothes.HEADS`, or `CharacterModel.head` for one person.
    `test_zz_rojan_face` and `test_zz_rojan_men` check every entry.
 
