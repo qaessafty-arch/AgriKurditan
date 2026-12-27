@@ -258,7 +258,7 @@ func _clothes() -> void:
 	_swatches("JACKET", "jacket", _with_own(own[0], FaceKit.DYES))
 	_swatches("TROUSERS", "trousers", _with_own(own[1], FaceKit.DYES))
 	_swatches("SASH", "sash", _with_own(own[2], FaceKit.DYES))
-	if person.bare == 0:
+	if person.bare == 0 and person.face > 0:
 		_swatches("HEADSCARF", "scarf", _with_own(own[3], FaceKit.SCARVES.map(func(s: Array) -> String: return s[0] if s else "")))
 	_note("On the Varn side you wear that side's own colours, so everyone can tell the sides apart.")
 
@@ -420,10 +420,7 @@ func pick_sex(i: int) -> void:
 
 func pick_face(i: int) -> void:
 	var was := person.woman
-	var bare := person.bare
 	person.take_face(_sex == 1, i)
-	if i > 0:
-		person.bare = bare
 	_keep_step()
 	if i == 0 or was != person.woman or stage.person.face == 0:
 		_show_all()
@@ -445,10 +442,9 @@ func _choose(field: String, v: int, shape: bool) -> void:
 
 ## A look made up by chance, in the same clothes.
 func random() -> void:
-	var bare := person.bare
-	person.woman = _sex
+	if person.woman != _sex:
+		person.take_face(_sex == 1, 1)
 	person.shuffle(_rng)
-	person.bare = bare
 	_keep_step()
 	_show_all()
 

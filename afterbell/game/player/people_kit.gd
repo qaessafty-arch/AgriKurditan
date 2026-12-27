@@ -92,7 +92,7 @@ static func put(sk: Skeleton3D, part: String, dye := Color.WHITE, second := Colo
 		if sleeve.a > 0.0 and absf(v[i].x) > 0.178 + (0.0 if part.begins_with("W_") else RojanMen.moved("upperarm_l").x):
 			col = sleeve
 		var shade := c[i].r
-		col = _worn(v[i], col) if kind == 0 else col
+		col = worn(v[i], col) if kind == 0 else col
 		out[i] = Color(col.r * shade, col.g * shade, col.b * shade, 1.0)
 	a[Mesh.ARRAY_COLOR] = out
 	if cut_at > 0.0:
@@ -106,7 +106,7 @@ static func put(sk: Skeleton3D, part: String, dye := Color.WHITE, second := Colo
 	if not RojanMen.is_man(sk) and not part.begins_with("W_"):
 		_lower(a, skin)      # a scarf or a cap both wear, made for a man's height
 		skin = _parts["W_Jacket"][1]
-	return _hang(sk, part, a, skin, cloth_material())
+	return hang(sk, part, a, skin, cloth_material())
 
 
 ## A man's part brought to where the library's own joints, a woman's, are.
@@ -122,7 +122,7 @@ static func _lower(a: Array, skin: Skin) -> void:
 	a[Mesh.ARRAY_VERTEX] = v
 
 
-static func _hang(sk: Skeleton3D, part: String, a: Array, skin: Skin, mat: Material) -> MeshInstance3D:
+static func hang(sk: Skeleton3D, part: String, a: Array, skin: Skin, mat: Material) -> MeshInstance3D:
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	m.surface_set_material(0, mat)
@@ -136,7 +136,7 @@ static func _hang(sk: Skeleton3D, part: String, a: Array, skin: Skin, mat: Mater
 
 
 ## Dust from the road at the hem, and dye that has faded unevenly.
-static func _worn(p: Vector3, col: Color) -> Color:
+static func worn(p: Vector3, col: Color) -> Color:
 	var c := col * (0.95 + 0.07 * sin(p.x * 17.0 + p.y * 11.0) * sin(p.z * 19.0 - p.y * 9.0))
 	# bleached by the sun on the shoulders, darker with sweat down the back
 	var up := smoothstep(1.36, 1.5, p.y)
@@ -168,4 +168,4 @@ static func hands(sk: Skeleton3D, from: Rect2, at: Rect2, woman: bool, skin_mate
 	a[Mesh.ARRAY_TEX_UV] = uv
 	a[Mesh.ARRAY_TEX_UV2] = null
 	a[Mesh.ARRAY_COLOR] = null
-	return _hang(sk, "Hands", a, _parts[part][1], skin_material)
+	return hang(sk, "Hands", a, _parts[part][1], skin_material)

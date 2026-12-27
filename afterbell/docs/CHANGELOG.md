@@ -3,6 +3,18 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Realistic men (0.15.0zs, 2026-12-27, draft PR, not published)
+
+- **New men** for the Peshmerga, the Varn Militia and the villages, built from the people of Microsoft's
+  Rocketbox library (MIT, F94): five real-looking faces with skin, stubble, brown eyes and their own hair; real
+  hands; a jacket with collar, pockets and creases; laced boots.
+- **Kurdish cut**: jacket and full gathered trousers in one colour, and a wide wound sash. The militia wear a loose
+  jacket, straight trousers and a cap, so the sides can be told apart.
+- **No jamana** on men (F95). A made-up face in the fitting room can still take one.
+- Men blink, talk and look aside as before. Women keep their figures and clothes for now, and so do the faces made
+  in the fitting room.
+- 4 MB in all, in place of the old hero's head.
+
 ## The old mythology story is deleted (0.15.0zr, 2026-12-27, draft PR, not published)
 
 - The old story's lands, creatures, bosses, powers, Titans, quests, sounds, shaders, models and tests are out of the

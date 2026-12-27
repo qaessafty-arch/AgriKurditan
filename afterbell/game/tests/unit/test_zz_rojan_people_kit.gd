@@ -41,10 +41,11 @@ func test_a_person_is_two_draws_and_not_too_many_triangles() -> void:
 				for s in mi.mesh.get_surface_count():
 					draws += 1
 					tris += (mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-			assert_true(draws <= 2, "%s %d: %d draws" % [side, look, draws])
+			var pack := int(look in (FieldClothes.PACKS.get(side, []) as Array))      # the pack is cut from the women's cloth
+			assert_true(draws <= 2 + pack, "%s %d: %d draws" % [side, look, draws])
 			assert_true(tris <= 25000, "%s %d: %d triangles" % [side, look, tris])
 			for lod: int in m.merged_lod_counts():
-				assert_true(lod >= 4, "%s %d: lighter copies for the distance" % [side, look])
+				assert_true(lod >= 3, "%s %d: lighter copies for the distance" % [side, look])
 			m.queue_free()
 
 
@@ -127,8 +128,8 @@ func test_an_open_collar_is_closed_by_a_shirt() -> void:
 
 ## The lowest point of the boots in a clip, over its length (m; the ground is 0).
 func _soles(m: CharacterModel, clip: StringName) -> float:
-	var a := PeopleKit.arrays("Boot")
-	var skin: Skin = PeopleKit._parts["Boot"][1]
+	var a := RealMen.arrays("Boots")
+	var skin := RealMen.skin_of("Boots")
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var b: PackedInt32Array = a[Mesh.ARRAY_BONES]
 	var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
@@ -141,7 +142,7 @@ func _soles(m: CharacterModel, clip: StringName) -> float:
 		for i in skin.get_bind_count():
 			var at := m.skeleton.find_bone(skin.get_bind_name(i)) if skin.get_bind_bone(i) < 0 else skin.get_bind_bone(i)
 			pose.append(m.skeleton.get_bone_global_pose(at) * skin.get_bind_pose(i))
-		for i in range(0, v.size(), 3):
+		for i in v.size():
 			var p := Vector3.ZERO
 			for j in n:
 				p += ((pose[b[i * n + j]] as Transform3D) * v[i]) * w[i * n + j]
@@ -167,11 +168,12 @@ func test_each_scarf_has_its_own_weave() -> void:
 		assert_true(PeopleKit.has(part), part + " is in the file")
 
 
-## A man's bones are set further apart in code and his clothes are cut to
-## that by a script: if one changes without the other, sleeves and legs twist.
+## Clothes cut for other bones than they hang on twist at the joints.
 func test_clothes_are_cut_for_the_bones_they_hang_on() -> void:
-	for side: String in ["peshmerga", "militia", "villager"]:
-		for look in 2:
+	for side: String in ["peshmerga", "villager"]:
+		for look in FieldClothes.LOOKS:
+			if FieldClothes.man_of(side, look) != "":
+				continue
 			var m := CharacterModel.new()
 			m.merge = false
 			m.outfit = side

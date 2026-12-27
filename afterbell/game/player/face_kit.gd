@@ -36,8 +36,8 @@ const PICTURE := Vector2(768, 1472)
 const BEARD_AT := Rect2(40, 332, 728, 1036)
 const BROW_AT := Rect2(344, 488, 96, 492)
 const MARK_AT := Rect2(352, 484, 216, 484)
-## A ready hand's own tone in RojanMen.SKIN (linear): a man's, a woman's.
-const HAND := [Color(0.546, 0.25, 0.136), Color(0.546, 0.25, 0.147)]
+## A ready woman's hand's own tone in RojanMen.SKIN (linear).
+const HAND := Color(0.546, 0.25, 0.147)
 ## Short hair is this many thin layers of its strands, one over the other.
 const LAYERS := 7
 const KEPT := 6      ## heads kept made; more are only made in the fitting room
@@ -468,8 +468,7 @@ static func skin(p: PersonLook, m: ShaderMaterial = null) -> ShaderMaterial:
 static func hands_skin(p: PersonLook) -> StandardMaterial3D:
 	var m := RojanMen.skin_material().duplicate() as StandardMaterial3D
 	var t := Color(str(TONES[p.tone])).srgb_to_linear()
-	var h: Color = HAND[p.woman]
-	m.albedo_color = Color(t.r / h.r, t.g / h.g, t.b / h.b).linear_to_srgb() * Color(0.97, 0.97, 0.97)
+	m.albedo_color = Color(t.r / HAND.r, t.g / HAND.g, t.b / HAND.b).linear_to_srgb() * Color(0.97, 0.97, 0.97)
 	return m
 
 
@@ -492,11 +491,24 @@ static func wear(sk: Skeleton3D, p: PersonLook) -> void:
 		if own:
 			sk.remove_child(own)
 			own.free()
-	var cell := 1.0 / RojanMen.NAMES.size()
-	var own_hands := Rect2(0.0, RojanMen.HEADS_SHARE, cell, 1.0 - RojanMen.HEADS_SHARE)
-	PeopleKit.hands(sk, own_hands, Rect2((4 if p.woman else 0) * cell, own_hands.position.y, cell, own_hands.size.y), p.woman == 1, hands_skin(p))
+	wear_hands(sk, p)
 	add_head(sk, p)
 	add_hair(sk, p)
+
+
+## Their hands, in the tone of the face.
+static func wear_hands(sk: Skeleton3D, p: PersonLook) -> void:
+	var had := sk.get_node_or_null("Hands")
+	if had:
+		sk.remove_child(had)
+		had.free()
+	if p.woman == 0:
+		var t := Color(str(TONES[p.tone])).srgb_to_linear()
+		RealMen.hands(sk, Vector3(t.r, t.g, t.b) / RealMen.SKIN)
+	else:
+		var cell := 1.0 / RojanMen.NAMES.size()
+		var own := Rect2(0.0, RojanMen.HEADS_SHARE, cell, 1.0 - RojanMen.HEADS_SHARE)
+		PeopleKit.hands(sk, own, Rect2(4 * cell, own.position.y, cell, own.size.y), true, hands_skin(p))
 
 
 static func add_head(sk: Skeleton3D, p: PersonLook, with: Material = null) -> MeshInstance3D:

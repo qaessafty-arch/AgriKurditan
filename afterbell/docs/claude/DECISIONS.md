@@ -102,6 +102,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F92 | Lists scroll by touch through one watcher (`TouchScroll`), not page by page | The fault was in every list made of buttons |
 | F93 | The old mythology story's files are deleted: its lands, creatures, bosses, powers, Titans, quests, tests, sounds, shaders and the third-party models only it used. Co-op protocol 13. Players' old story saves on their devices are not touched | Owner, 2026-12-27: "yes, delete the old mythology story's files". The last version with them is commit 923d593 |
 | F94 | The realistic people come from Microsoft's Rocketbox Avatar Library (MIT): bodies, faces and clothes, dressed anew. Extends F-rule "movements only" | Owner, 2026-12-27: "yes, use the Rocketbox people and upload them to GitHub" |
+| F95 | Men are bare-headed: no jamana unless a player picks a scarf in the fitting room. Nobody is dressed as an Arab man. The militia keep a plain field cap | Owner, 2026-12-27: "I don't want arab people", "Renove the jamana" |
 
 ## Questions for the owner
 
