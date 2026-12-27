@@ -157,7 +157,7 @@ func test_every_power_has_its_own_icon() -> void:
 		var p: Dictionary = Arsenal.power(id)
 		if not p.has("energy"):
 			continue   # weapons, not powers
-		var icon := HUD.power_icon(id)
+		var icon := HudSigns.power_icon(id)
 		assert_true(Icons.has(icon) and icon != "spark", "%s has its own icon" % id)
 		assert_false(seen.has(icon), "%s's icon is not shared" % id)
 		seen[icon] = true

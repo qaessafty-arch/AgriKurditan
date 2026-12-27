@@ -268,14 +268,16 @@ func _ready() -> void:
 	hud.bind_titan(player.titan)
 	# the corner map: Rojan's own in the story minimap's slot
 	var story_map := hud.minimap
-	minimap = RojanMinimap.new().setup(terrain)
-	minimap.name = "RojanMinimap"
+	minimap = (HudParts.make("corner_map") as RojanMinimap).setup(terrain)
 	story_map.get_parent().add_child(minimap)
 	story_map.queue_free()
 	hud.minimap = minimap
+	hud.director.adopt("map", minimap)
 	hud.show_minimap("rojan")
 	minimap.asked.connect(open_map)
-	minimap.get_parent().add_child(CompassStrip.new().setup(self))
+	var compass := (HudParts.make("compass") as CompassStrip).setup(self)
+	minimap.get_parent().add_child(compass)
+	hud.director.adopt("compass", compass)
 	_update_objective()
 	player.respawned.connect(func() -> void: rig.snap())
 	player.stepped.connect(_on_stepped)
@@ -360,7 +362,7 @@ func _ready() -> void:
 	hud.show_sit_button()
 	atlas = RojanAtlas.new().setup(self)
 	add_child(atlas)
-	minimap.get_parent().add_child(WayMarker.new().setup(self))
+	minimap.get_parent().add_child((HudParts.make("way") as WayMarker).setup(self))
 	if saver:
 		_start_saving(saved)
 	if not told.is_empty():
@@ -792,6 +794,7 @@ func _update_objective() -> void:
 	var text := "\n".join(lines)
 	if hud.objective_label.text != text:
 		hud.objective_label.text = text
+		hud.director.note_goal(text)
 
 
 ## Metres near by, kilometres far off, in steps that do not flicker.

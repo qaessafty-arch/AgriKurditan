@@ -381,8 +381,8 @@ static func ruler_for(k: float, room: float) -> float:
 
 
 ## The mission's mark, as on the corner map.
-static func diamond(on: CanvasItem, at: Vector2, s: float) -> void:
-	for d: Array in [[s + 3.0, UITheme.SURFACE], [s, UITheme.ACCENT]]:
+static func diamond(on: CanvasItem, at: Vector2, s: float, col := UITheme.ACCENT) -> void:
+	for d: Array in [[s + 3.0, UITheme.SURFACE], [s, col]]:
 		var k: float = d[0]
 		on.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -k), at + Vector2(k, 0), at + Vector2(0, k), at + Vector2(-k, 0)]), d[1])
 

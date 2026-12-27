@@ -32,6 +32,11 @@ const ROWS := [
 	["controls/joystick_mode", "Joystick", "choice", ["floating", "fixed"]],
 	["controls/joystick_deadzone", "Stick dead zone", "slider"],
 	["controls/haptics", "Vibration", "toggle"],
+	["HUD"],
+	["ui/hud_mode", "What the HUD shows", "choice", ["auto", "exploration", "combat", "stealth", "driving", "horseback", "cinematic", "multiplayer", "custom"]],
+	["ui/compass", "Compass (Rojan)", "toggle"],
+	["ui/way_marker", "The goal's sign in the world", "toggle"],
+	["ui/hud_custom", "Your own preset", "hud"],
 	["Keys"],
 	["controls/bindings", "Keys and gamepad", "keys"],
 	["Graphics"],
@@ -48,13 +53,11 @@ const ROWS := [
 	["audio/sfx", "Effects", "slider"],
 	["Accessibility"],
 	["ui/text_scale", "Text size", "slider"],
-	["ui/compass", "Compass (Rojan)", "toggle"],
-	["ui/way_marker", "The goal's sign in the world", "toggle"],
 	["ui/high_contrast", "High-contrast panels", "toggle"],
 	["ui/reduced_motion", "Reduced motion", "toggle"],
 ]
 ## What a stored value is called where its own word will not do.
-const WORDS := {"window": "In a window", "full": "Full screen"}
+const WORDS := {"auto": "Automatic", "window": "In a window", "full": "Full screen"}
 
 var allow_layout_edit := false
 
@@ -195,6 +198,9 @@ func _build_rows() -> void:
 			continue
 		if str(row[2]) == "keys":
 			_list.add_child(KeyList.new())
+			continue
+		if str(row[2]) == "hud":
+			_list.add_child(HudOwnList.new())
 			continue
 		if str(row[2]) == "code":
 			_list.add_child(_code_row(str(row[1])))

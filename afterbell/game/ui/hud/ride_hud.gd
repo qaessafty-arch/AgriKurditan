@@ -11,9 +11,9 @@ extends Control
 ## stamina 0..1, tired, altitude (m), heading (degrees), gear, chips
 ## [[word, on]...], warn (a line in amber), keys (the keyboard's line).
 
-const LINE := UITheme.EDGE
-const ACCENT := UITheme.ACCENT
-const WARN := UITheme.WARN
+const LINE := HudStyle.EDGE
+const ACCENT := HudStyle.OLIVE
+const WARN := HudStyle.WARN
 const SIZE := Vector2(460, 100)
 
 var state := {}
@@ -62,9 +62,9 @@ func _bar(at: Vector2, w: float, frac: float, c: Color) -> void:
 func _draw() -> void:
 	if state.is_empty() or _font == null:
 		return
-	draw_style_box(UITheme.plate(), Rect2(Vector2.ZERO, SIZE))
-	var white := UITheme.TEXT
-	var grey := UITheme.MUTED
+	draw_style_box(HudStyle.plate(), Rect2(Vector2.ZERO, SIZE))
+	var white := HudStyle.SOFT
+	var grey := HudStyle.MUTED
 	# speed, large, at the left
 	_text(Vector2(14, 50), str(roundi(_speed)), 40, white, HORIZONTAL_ALIGNMENT_RIGHT, 74)
 	_text(Vector2(14, 74), "km/h", 16, grey, HORIZONTAL_ALIGNMENT_RIGHT, 74)
@@ -77,11 +77,13 @@ func _draw() -> void:
 		right = "Gear %s" % state.gear
 	elif state.has("altitude"):
 		right = "%d m  %s" % [roundi(state.altitude), compass(float(state.get("heading", 0.0)))]
+	else:
+		right = str(state.get("title", ""))
 	if right != "":
 		_text(Vector2(230, 32), right, 19, white, HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 246)
 	var w := 150.0
 	_text(Vector2(120, 56), "Health" if not state.has("gear") else "Body", 16, grey)
-	_bar(Vector2(120, 63), w, float(state.get("health", 1.0)), UITheme.RED if float(state.get("health", 1.0)) < 0.35 else UITheme.HEALTH)
+	_bar(Vector2(120, 63), w, float(state.get("health", 1.0)), HudStyle.RED if float(state.get("health", 1.0)) < 0.35 else HudStyle.SOFT)
 	if state.has("stamina"):
 		_text(Vector2(294, 56), "Stamina", 16, grey)
 		_bar(Vector2(294, 63), w, float(state.stamina), WARN if state.get("tired", false) else ACCENT)

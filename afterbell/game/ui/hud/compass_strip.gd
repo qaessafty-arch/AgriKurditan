@@ -86,9 +86,9 @@ func _draw() -> void:
 	var h := heading()
 	var half := size.x * 0.5
 	var line := 24.0
-	draw_style_box(UITheme.plate(0.5), Rect2(-10, 0, size.x + 20, line + 4.0))
-	draw_colored_polygon(PackedVector2Array([Vector2(half - 5, -1), Vector2(half + 5, -1), Vector2(half, 6)]), UITheme.ACCENT)
-	draw_line(Vector2(0, line), Vector2(size.x, line), Color(UITheme.TEXT, 0.3), 1.0)
+	draw_style_box(HudStyle.plate(0.5), Rect2(-10, 0, size.x + 20, line + 4.0))
+	draw_colored_polygon(PackedVector2Array([Vector2(half - 5, -1), Vector2(half + 5, -1), Vector2(half, 6)]), HudStyle.SOFT)
+	draw_line(Vector2(0, line), Vector2(size.x, line), Color(HudStyle.SOFT, 0.3), 1.0)
 	for deg in range(0, 360, 15):
 		var x := along(deg, h)
 		if absf(x) > 1.0:
@@ -96,9 +96,9 @@ func _draw() -> void:
 		var fade := clampf((1.0 - absf(x)) * 5.0, 0.0, 1.0)
 		var p := Vector2(half + x * half, line)
 		if LETTERS.has(deg):
-			_words(LETTERS[deg], p + Vector2(0, -6), 18 if deg % 90 == 0 else 14, Color(UITheme.TEXT, fade * (1.0 if deg % 90 == 0 else 0.8)))
+			_words(LETTERS[deg], p + Vector2(0, -6), 18 if deg % 90 == 0 else 14, Color(HudStyle.SOFT, fade * (1.0 if deg % 90 == 0 else 0.8)))
 		else:
-			draw_line(p + Vector2(0, -6), p, Color(UITheme.TEXT, 0.6 * fade), 1.5)
+			draw_line(p + Vector2(0, -6), p, Color(HudStyle.SOFT, 0.6 * fade), 1.5)
 	var me := Vector2(rojan.player.global_position.x, rojan.player.global_position.z)
 	var told := ""
 	var nearest := AHEAD
@@ -111,18 +111,18 @@ func _draw() -> void:
 		# out of view it waits at the end it would come in from
 		var at := Vector2(half + clampf(x, -1.0, 1.0) * half, line)
 		match str(s[0]):
-			"mission": RojanMap.diamond(self, at, 6.0)
+			"mission": RojanMap.diamond(self, at, 6.0, HudStyle.GOLD)
 			"mark": RojanMap.flag(self, at, 7.0)
-			"their mark": RojanMap.flag(self, at, 7.0, UITheme.INFO)
+			"their mark": RojanMap.flag(self, at, 7.0, HudStyle.FRIEND)
 			"friend":
-				draw_circle(at, 7.0, UITheme.SURFACE)
-				draw_circle(at, 5.0, UITheme.INFO)
+				draw_circle(at, 7.0, HudStyle.CHARCOAL)
+				draw_circle(at, 5.0, HudStyle.FRIEND)
 		var off := absf(x) * VIEW * 0.5
 		if off < nearest:
 			nearest = off
 			told = ("%s  " % s[2] if s[2] != "" else "") + Rojan.distance_text(d)
 	if told != "":
-		_words(told, Vector2(half, line + 24.0), 15, UITheme.TEXT)
+		_words(told, Vector2(half, line + 24.0), 15, HudStyle.SOFT)
 
 
 ## [kind, where, name]: only what the maps show as well.
@@ -146,5 +146,5 @@ func _signs() -> Array:
 func _words(text: String, at: Vector2, fs: int, col: Color) -> void:
 	var said := text      # the letters are the same in every language, as on the maps
 	var p := at - Vector2(_font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x * 0.5, 0)
-	draw_string_outline(_font, p, said, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(UITheme.INK, 0.75 * col.a))
+	draw_string_outline(_font, p, said, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(HudStyle.CHARCOAL, 0.75 * col.a))
 	draw_string(_font, p, said, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

@@ -62,11 +62,12 @@ func _ready() -> void:
 		markers = TeammateMarkers.new()
 		markers.world = self
 		hud.get_child(0).add_child(markers)
-		panel = PartyPanel.new()
-		panel.name = "PartyPanel"
+		panel = HudParts.make("party") as PartyPanel
 		var parent := hud.objective_label.get_parent()
 		parent.add_child(panel)
 		parent.move_child(panel, hud.objective_label.get_index() + 1)
+		hud.director.adopt("party", panel)
+		panel.changed.connect(hud.director.tell.bind("party"))
 
 
 func _exit_tree() -> void:

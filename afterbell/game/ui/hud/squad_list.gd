@@ -21,12 +21,12 @@ func setup(p_squad: RojanSquad) -> SquadList:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE     # touches: _input, like the minimap
-	add_theme_stylebox_override("panel", UITheme.panel_box(Color(UITheme.SHADE, 0.55), 8))
+	add_theme_stylebox_override("panel", HudStyle.card())
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 2)
 	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_rows)
-	_head = UITheme.label("", UITheme.FONT_SMALL - 2, UITheme.HEADING)
+	_head = UITheme.label("", UITheme.FONT_SMALL - 2, HudStyle.MUTED)
 	_rows.add_child(_head)
 	squad.changed.connect(_fill)
 	_fill()
@@ -50,7 +50,7 @@ func _fill() -> void:
 		bar.custom_minimum_size = Vector2(44, 8)
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var full := StyleBoxFlat.new()
-		full.bg_color = UITheme.TEXT
+		full.bg_color = HudStyle.SOFT
 		full.set_corner_radius_all(3)
 		bar.add_theme_stylebox_override("fill", full)
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
