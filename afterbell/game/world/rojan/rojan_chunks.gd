@@ -113,7 +113,10 @@ func _process(_delta: float) -> void:
 		var fk := key_of(focus.global_position)
 		if fk != _focus_key:
 			_focus_key = fk
+			BackWork.hurry = not is_solid(focus.global_position.x, focus.global_position.z)
 			_request_changes()
+		elif BackWork.hurry and is_solid(focus.global_position.x, focus.global_position.z):
+			BackWork.hurry = false
 	# collect finished work, a few a frame
 	var applied := 0
 	for k: Vector2i in _pending.keys():
@@ -147,13 +150,18 @@ func _physics_process(_delta: float) -> void:
 
 
 func _request_changes() -> void:
+	var due: Array[Vector2i] = []
 	for x in COUNT:
 		for z in COUNT:
 			var k := Vector2i(x, z)
 			var want := step_for(_ring(k))
 			var have: float = chunks[k].step if chunks.has(k) else -1.0
 			if not is_equal_approx(want, have):
-				_request(k)
+				due.append(k)
+	# the ground underfoot first
+	due.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _ring(a) < _ring(b))
+	for k in due:
+		_request(k)
 
 
 func _request(k: Vector2i) -> void:
@@ -382,3 +390,4 @@ func _exit_tree() -> void:
 	for k: Vector2i in _pending:
 		BackWork.drop(_pending[k].task)
 	_pending.clear()
+	BackWork.hurry = false

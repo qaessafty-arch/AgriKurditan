@@ -11,13 +11,14 @@ extends RefCounted
 
 const MOST := 3                ## jobs at once while playing, however many cores
 
+static var hurry := false      ## no solid ground under the player yet (RojanChunks): every core
 static var _waiting: Array[Dictionary] = []
 static var _running: Array[Dictionary] = []
 
 
 static func room() -> int:
 	var cores := maxi(OS.get_processor_count(), 1)
-	return cores if LoadPacer.on else clampi(cores - 2, 1, MOST)
+	return cores if LoadPacer.on or hurry else clampi(cores - 2, 1, MOST)
 
 
 ## Queues `run`; `first` goes before the others (the ground, before what
