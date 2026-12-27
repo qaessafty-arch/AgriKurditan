@@ -1,0 +1,12 @@
+Signal Flashlight
+by Jiří Ptáček
+https://polyhaven.com/a/signal_flashlight
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: the torch in the backpack
+Resolution: 1k
+Files:
+  signal_flashlight.bin  md5 8229e86c24b25e55076022b3906222ab  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/signal_flashlight/signal_flashlight.bin
+  signal_flashlight_1k.gltf  md5 c94b6972401523dbcd072e7ddb675e5d  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/signal_flashlight/signal_flashlight_1k.gltf
+  textures/signal_flashlight_arm_1k.jpg  md5 15f86d780974bbbb2e97bfabd6ed3e4e  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/signal_flashlight/signal_flashlight_arm_1k.jpg
+  textures/signal_flashlight_diff_1k.jpg  md5 50aff163ecee821c22e0f9225c16f8b3  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/signal_flashlight/signal_flashlight_diff_1k.jpg
+  textures/signal_flashlight_nor_gl_1k.jpg  md5 8c89b0dd3180e02b376aba18dded548f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/signal_flashlight/signal_flashlight_nor_gl_1k.jpg

@@ -124,7 +124,7 @@ func test_a_trail_leads_to_its_animal_and_is_read_on_the_way() -> void:
 	assert_true(far.seen, "from three metres it is")
 
 
-func test_the_view_is_held_on_q_and_a_short_press_is_still_blink() -> void:
+func test_the_view_is_held_on_q_and_a_short_press_does_nothing() -> void:
 	await _load()
 	var t := rj.tracks
 	var p := RojanTracks._flat(rj.player.global_position) + Vector2(2, 0)
@@ -153,7 +153,7 @@ func test_the_view_is_held_on_q_and_a_short_press_is_still_blink() -> void:
 	await frames(3)
 	assert_false(t.view or card.visible, "let go: gone")
 	# the short press
-	# tried is enough: whether there is room to land is Blink's own matter
+	# even a refused try would count
 	var blinks := [0]
 	rj.player.blink.blinked.connect(func(_f: Vector3, _t: Vector3) -> void: blinks[0] += 1)
 	rj.player.blink.failed.connect(func(_why: String) -> void: blinks[0] += 1)
@@ -164,7 +164,7 @@ func test_the_view_is_held_on_q_and_a_short_press_is_still_blink() -> void:
 	var b := InputEventKey.new()
 	b.physical_keycode = KEY_Q
 	rj.player._unhandled_input(b)
-	assert_eq(blinks[0], 1, "a tap of Q is the Blink it was")
+	assert_eq(blinks[0], 0, "a tap of Q no longer blinks (owner, 2026-12-27)")
 
 
 func test_the_track_button_on_a_phone() -> void:

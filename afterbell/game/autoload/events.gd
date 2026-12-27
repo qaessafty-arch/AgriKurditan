@@ -31,4 +31,6 @@ signal mount_changed(phase: String, stamina: float, medium: String)   # "" = on 
 signal crouch_changed(on: bool)
 ## The sidearm: rounds left, magazine size, reload progress left (1 to 0).
 signal firearm_changed(ammo: int, magazine: int, reload_frac: float)
+signal player_armor_changed(fraction: float)      # how much of a wound is kept off, 0 to 1
+signal mission_notice(heading: String, text: String)   # what a mission must not say unheard (NoticeCard)
 signal land_entered(region: String)   # walked over a border into another land (no reload)

@@ -1,0 +1,12 @@
+Medical Tape
+by Miroslav Turura
+https://polyhaven.com/a/medical_tape
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: the dressing in the backpack
+Resolution: 1k
+Files:
+  medical_tape.bin  md5 aa7db00177e14fdae5cb7b0b5d24db4c  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/medical_tape/medical_tape.bin
+  medical_tape_1k.gltf  md5 2bb3ba04280b2e927582b0a67e8e1ab3  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/medical_tape/medical_tape_1k.gltf
+  textures/medical_tape_arm_1k.jpg  md5 a2803603e7881f3a8296e805386e8948  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_tape/medical_tape_arm_1k.jpg
+  textures/medical_tape_diff_1k.jpg  md5 3f95a4cb1e421c8f21b927b81c6f8c56  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_tape/medical_tape_diff_1k.jpg
+  textures/medical_tape_nor_gl_1k.jpg  md5 bd8072f032708114a45b1c4a90697c34  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_tape/medical_tape_nor_gl_1k.jpg

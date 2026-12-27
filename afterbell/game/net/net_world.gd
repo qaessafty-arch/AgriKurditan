@@ -62,11 +62,12 @@ func _ready() -> void:
 		markers = TeammateMarkers.new()
 		markers.world = self
 		hud.get_child(0).add_child(markers)
-		panel = PartyPanel.new()
-		panel.name = "PartyPanel"
+		panel = HudParts.make("party") as PartyPanel
 		var parent := hud.objective_label.get_parent()
 		parent.add_child(panel)
 		parent.move_child(panel, hud.objective_label.get_index() + 1)
+		hud.director.adopt("party", panel)
+		panel.changed.connect(hud.director.tell.bind("party"))
 
 
 func _exit_tree() -> void:
@@ -83,6 +84,9 @@ func _process(_delta: float) -> void:
 	if panel and hud:
 		var o := hud.objective_label
 		panel.position = o.position + Vector2(0, (o.size.y + 10.0) if o.visible and o.text != "" else 0.0)
+		panel.position.y = maxf(panel.position.y, CompassStrip.under()) if hud.armed else panel.position.y
+		if hud.weapon_card.visible and hud.weapon_card.get_rect().intersects(panel.get_rect()):
+			panel.position.y = hud.weapon_card.get_rect().end.y + 8.0
 
 
 func _physics_process(delta: float) -> void:

@@ -46,10 +46,23 @@ const MAX_RANGE := 450.0
 ## The shortest interval of any firearm (the co-op host's rate check).
 const MIN_INTERVAL := 0.11
 
+
+## How a gun fires, in a word, read from its own numbers: every one of them
+## goes on firing while the trigger is held, each at its own pace.
+static func action_word(p_id: String) -> String:
+	var k: Dictionary = KINDS.get(p_id, KINDS.sidearm)
+	if int(k.magazine) == 2:
+		return "Two barrels"
+	return "Automatic" if float(k.interval) < 0.15 else "Bolt action" if float(k.interval) > 1.0 else "Single shots"
+
+
 var id := "sidearm"
 var ammo := 0
 var reloading := 0.0     # seconds left; 0 = not reloading
 var cooldown := 0.0      # seconds until the next shot may leave
+## Where a reload's rounds come from (Backpack: rounds_for, draw_rounds);
+## null for a gun that never runs out.
+var pouch: RefCounted
 var kick := 0.0          # extra spread, degrees, from recent shots
 
 
@@ -103,7 +116,7 @@ func step(delta: float) -> void:
 		reloading -= delta
 		if reloading <= 0.0:
 			reloading = 0.0
-			ammo = magazine()
+			ammo += pouch.draw_rounds(id, magazine() - ammo) if pouch else magazine() - ammo
 
 
 ## Fires if it can: spends a round and returns the spread for this shot in
@@ -123,8 +136,13 @@ func trigger(scoped := false) -> float:
 	return spread
 
 
+## Rounds left besides those in it; -1 for no end of them.
+func reserve() -> int:
+	return pouch.rounds_for(id) if pouch else -1
+
+
 func start_reload() -> bool:
-	if reloading > 0.0 or ammo >= magazine():
+	if reloading > 0.0 or ammo >= magazine() or reserve() == 0:
 		return false
 	reloading = float(def().reload)
 	return true

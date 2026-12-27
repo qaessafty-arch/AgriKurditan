@@ -42,23 +42,12 @@ func test_accent_falls_back_to_global_for_unknown_id() -> void:
 	assert_eq(ThemeRegistry.accent(&"nowhere"), Color(ThemeRegistry.GLOBAL.accent), "fallback accent")
 
 
-func test_title_hides_unbuilt_sections() -> void:
-	var items := TitleScreen.menu_items(false)
-	assert_eq(items, ["rojan", "saga", "new", "coop", "clans", "settings", "credits"], "no save: no Continue")
-	for banned in ["chapters", "dimensions", "character", "weapons", "skills", "collection"]:
-		assert_false(items.has(banned), "%s must not appear before it is built" % banned)
-
-
-func test_chapters_appear_once_unlocked() -> void:
-	assert_true(TitleScreen.menu_items(true, true).has("chapters"), "chapter select after chapter 1")
-	assert_false(TitleScreen.menu_items(true, false).has("chapters"), "hidden before")
-
-
-func test_rojan_leads_and_the_story_goes_on_after() -> void:
-	var items := TitleScreen.menu_items(true)
-	# the owner approved Rojan in front, 2026-12-23 (UI_AUDIT, phase C)
-	assert_eq(items.slice(0, 3), ["rojan", "saga", "continue"], "Rojan and its story, then the saved one")
-	assert_eq(items.size(), 8, "continue, new, rojan, what remains, coop, clans, settings, credits")
+## The old mythology story left the first screen (owner, 2026-12-27).
+func test_the_title_offers_rojan_and_its_story_only() -> void:
+	var items := TitleScreen.menu_items()
+	assert_eq(items, ["rojan", "saga", "coop", "clans", "settings", "credits"])
+	for banned in ["continue", "new", "chapters", "dimensions", "powers", "skills"]:
+		assert_false(items.has(banned), "%s is gone" % banned)
 
 
 func test_reduced_motion_is_a_boolean() -> void:
@@ -97,7 +86,7 @@ func test_high_contrast_makes_panels_opaque() -> void:
 
 func test_primary_button_is_the_only_filled_one() -> void:
 	var b := UIButton.new("Go", UIButton.Variant.PRIMARY)
-	assert_eq((b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color, UITheme.ACCENT_DEEP, "filled with the one blue")
+	assert_eq((b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color, UITheme.ACCENT_DEEP, "filled with the deep gold")
 	assert_eq(b.get_theme_color("font_color"), UITheme.TEXT, "white words on it")
 	b.free()
 	var o := UIButton.new("Other")
@@ -111,7 +100,7 @@ func _light(c: Color) -> float:
 
 
 func test_words_stand_out_from_their_ground() -> void:
-	for p: Array in [[UITheme.TEXT, UITheme.SURFACE], [UITheme.TEXT, UITheme.ACCENT_DEEP], [UITheme.MUTED, UITheme.PANEL_LIGHT], [UITheme.HEADING, UITheme.SURFACE], [UITheme.ACCENT, UITheme.SURFACE], [UITheme.WARN, UITheme.SURFACE], [UITheme.RED, UITheme.SURFACE]]:
+	for p: Array in [[UITheme.TEXT, UITheme.SURFACE], [UITheme.TEXT, UITheme.ACCENT_DEEP], [UITheme.MUTED, UITheme.PANEL_LIGHT], [UITheme.HEADING, UITheme.SURFACE], [UITheme.ACCENT, UITheme.SURFACE], [UITheme.WARN, UITheme.SURFACE], [UITheme.GOLD, UITheme.SURFACE], [UITheme.INFO, UITheme.SURFACE], [UITheme.TEXT, UITheme.PANEL_PRESSED], [UITheme.RED, UITheme.SURFACE]]:
 		var ratio := (_light(p[0]) + 0.05) / (_light(p[1]) + 0.05)
 		assert_true(ratio >= 4.5, "%s on %s reads at %.1f to 1" % [p[0], p[1], ratio])
 

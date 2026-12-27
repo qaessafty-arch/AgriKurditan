@@ -1,0 +1,7 @@
+Pictures of what lies in the backpack, drawn by tests/tools/pack_pictures.tscn:
+  dressing, first_aid, tea, torch: from the Poly Haven scans medical_tape,
+    medical_box, plastic_thermos and signal_flashlight (CC0 1.0; each has its
+    SOURCE.txt in assets/rojan/props)
+  pack_0 to pack_3: from this project's own PackModel
+  rounds_rifle, rounds_pistol, shells, painkillers, grenade: from shapes made
+    in this project's code

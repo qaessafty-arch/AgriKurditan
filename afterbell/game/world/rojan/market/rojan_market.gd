@@ -60,9 +60,15 @@ func price(what: String, id := "") -> int:
 		"meal": return Purse.MEAL
 		"grenades": return Purse.GRENADE * (RojanGrenades.CARRIED - rojan.grenades.left) if rojan.grenades.left < RojanGrenades.CARRIED else -1
 		"gun": return -1 if id in purse.guns or not id in GunModels.ORDER else Purse.gun_price(id)
+		"pack": return int(PackItems.PACKS[rojan.pack.pack.level + 1][2]) if _packs() and rojan.pack.pack.level + 1 < PackItems.PACKS.size() else -1
+		"supply": return int(PackItems.ALL[id].price) if _packs() and PackItems.has(id) and rojan.pack.pack.fits(id) >= int(PackItems.ALL[id].lot) else -1
 		"goods": return Purse.GOODS[id][1] * Purse.LOT if Purse.GOODS.has(id) and _land() and int(rojan.land.goods.get(id, 0)) + Purse.LOT <= HomesteadRules.MOST_GOODS else -1
 		"stock": return Purse.STOCK[id] if Purse.STOCK.has(id) and _land() and _room() else -1
 	return -1
+
+
+func _packs() -> bool:
+	return rojan.pack != null and rojan.pack.stores
 
 
 func _land() -> bool:
@@ -93,6 +99,14 @@ func buy(what: String, id := "") -> String:
 			purse.guns.append(id)
 			rojan.player.firearm.take_out(id)
 			said = "%s: yours" % Firearm.KINDS[id].name
+		"pack":
+			rojan.pack.pack.level += 1
+			rojan.pack.changed.emit()
+			said = "%s: yours" % PackItems.PACKS[rojan.pack.pack.level][0]
+		"supply":
+			rojan.pack.pack.add(id, int(PackItems.ALL[id].lot))
+			rojan.pack.changed.emit()
+			said = "%s: in the backpack" % PackItems.get_name_of(id)
 		"goods":
 			HomesteadRules.gain(rojan.land.goods, {id: Purse.LOT})
 			said = "+%s" % HomesteadRules.words({id: Purse.LOT})

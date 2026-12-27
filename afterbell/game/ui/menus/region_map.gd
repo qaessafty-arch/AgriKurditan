@@ -13,7 +13,7 @@ var fog := false                    # hide areas not yet discovered (Discovery)
 
 var _font: Font
 
-const SEA := Color(0.09, 0.12, 0.2, 1.0)
+const SEA := Color(0.10, 0.13, 0.13, 1.0)
 const LAND := Color(0.28, 0.33, 0.24, 1.0)
 
 

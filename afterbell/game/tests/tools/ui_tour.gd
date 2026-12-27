@@ -31,7 +31,7 @@ func _ready() -> void:
 			Settings.apply()
 	Settings.set_value("graphics/quality", "medium", false)
 	get_viewport().scaling_3d_scale = 0.6
-	for part: String in ["menus", "loadout", "rojan", "map"]:
+	for part: String in ["menus", "loadout", "rojan", "map", "pack"]:
 		if only == "" or only == part:
 			await call("_" + part)
 	get_tree().quit()
@@ -150,6 +150,55 @@ func _loadout() -> void:
 	layer.queue_free()
 	await _wait(5)
 	Campaign.new_campaign()
+
+
+## The backpack: on the back, its button, its page full, light and by kind,
+## what lies on the ground, treating a wound, and the owner's long list.
+func _pack() -> void:
+	Campaign.world.hour = 10.0
+	var rj: Rojan = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rj)
+	while rj.building or rj.hud == null:
+		await _wait(1)
+	var k := rj.pack
+	k.pack.level = 2
+	k.changed.emit()
+	rj.player.firearm.pouch = k.pack
+	await _ticks(60)
+	rj.hud.toast("", 0.0)
+	rj.hud.toast_label.modulate.a = 0.0
+	await _ticks(20)
+	await _shot("pack_hud", rj.hud)
+	k.pack.add("painkillers", 4)
+	k.pack.add("rounds_rifle", 95)
+	k.pack.set_keep(3, true)
+	rj.wildlife.carried = {"doe": 1, "hare": 2}
+	if rj.market:
+		rj.market.purse.dinars = 640
+	k._lay({"rounds_rifle": 14, "dressing": 1}, rj.player.global_position + rj.player.facing * 1.4)
+	rj.player.stats.health = rj.player.stats.max_health * 0.4
+	await _ticks(10)
+	await _shot("pack_ground", rj.hud)
+	var p := BackpackPanel.open(rj)
+	await _wait(40)
+	await _shot("pack_page", p)
+	p.choose(p.rows[p.rows.size() - 4])
+	p.show_kind("heal")
+	await _shot("pack_heal", p)
+	p.show_kind("")
+	p.close()
+	await _wait(30)
+	k.use("first_aid")
+	await _ticks(120)
+	await _shot("pack_using", rj.hud)
+	k.give_up()
+	rj._toggle_pause()
+	rj.pause_menu._open_page(RojanOwnerPanel.new().setup(rj))
+	await _wait(10)
+	await _shot("owner", rj.pause_menu)
+	rj._toggle_pause()
+	rj.queue_free()
+	await _wait(5)
 
 
 func _rojan() -> void:

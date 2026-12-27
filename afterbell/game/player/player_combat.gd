@@ -65,7 +65,12 @@ var _aim := Vector3.FORWARD
 ## Power-driven modifiers (Warbrand).
 var brand_time := 0.0
 ## Fraction of incoming damage ignored (Stone Skin).
-var armor := 0.0
+var armor := 0.0:
+	set(v):
+		if not is_equal_approx(v, armor):
+			armor = v
+			if player and not player.is_queued_for_deletion():
+				Events.player_armor_changed.emit(clampf(armor, 0.0, 0.6))
 var iframe_bonus := 0.0
 ## The move being played (a chain step, charged, air or plunge strike).
 var _move := {}

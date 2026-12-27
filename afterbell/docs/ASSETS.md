@@ -45,6 +45,8 @@ text is stored next to the files.
 | Grenade (shape in code, three sounds) | Made for this game | Original | `world/rojan/grenade.gd`, `assets/audio/grenade_*.wav` |
 | Barlow (body, strong), Latin | The Barlow Project Authors, from npm `@fontsource/barlow` 5.3.1 | OFL 1.1, `Barlow-OFL.txt` | `assets/ui/fonts` |
 | Vazirmatn (body, strong), Arabic script | The Vazirmatn Project Authors, from npm `@fontsource/vazirmatn` 5.3.1 | OFL 1.1, `Vazirmatn-OFL.txt` | `assets/ui/fonts` |
+| Pictures of what lies in the backpack | Drawn by `tests/tools/pack_pictures.tscn` from the Poly Haven scans medical_box, medical_tape, plastic_thermos, signal_flashlight and from this project's own models | CC0 1.0 (scans); original | `assets/ui/pack` |
+| Backpack sounds (zip, cloth, buckle) | Synthesised by `tools/audiogen/build_pack.py` | original | `assets/audio/pack_*.wav` |
 | Gun shapes for the weapon card | Drawn from the game's own gun models by `tests/tools/gun_pictures.tscn` | as the models | `assets/ui/guns` |
 | First screen's valley (208 KB) | Taken in this game's own Rojan map; sky by Poly Haven (CC0) | as the map's assets, `SOURCE.txt` | `assets/ui/title_valley.jpg` |
 | Rojan's map picture and heights (1.2 MB), pictures of its places | Baked from this game's own ground and views (`tools/assets/dump_heights.gd`, `dump_map.gd`, `build_map.py`, `game/tests/tools/look_tour.gd`) | own work, CC0; `SOURCE.txt` | `assets/rojan/map` |
@@ -163,7 +165,7 @@ folder's `SOURCE.txt` has the URL and hash of every file:
 |---|---|---|
 | Textures (1k, PBR) | stacked_stone_wall, clay_plaster, brown_mud_dry, weathered_planks, concrete_block_wall, stony_dirt_path (CC0, Poly Haven) | house walls, roofs, doors and shutters, and the house floors and yards (`RojanHouse`) |
 | Structures | modular_fort_01 (baked per piece), large_iron_gate, concrete_road_barrier_02, modular_electricity_poles (baked per preset), stone_fire_pit | the stronghold, the base gate, barriers, the power line, camps |
-| Props | Barrel_01, Barrel_02, ammo_box, old_military_crate, wooden_military_crate, metal_jerrycan_green, plastic_jerrycan, portable_generator, propane_tank, old_tyre, wooden_ladder, painted_wooden_bench, ceramic_pot, planter_pot_clay, brass_pot_01, wooden_bucket_01, plastic_monobloc_chair_01, portable_searchlight, wooden_crate_01, tree_stump_02 | village life, base and checkpoint dressing, camps |
+| Props | medical_box, medical_tape, plastic_thermos, signal_flashlight (the backpack), Barrel_01, Barrel_02, ammo_box, old_military_crate, wooden_military_crate, metal_jerrycan_green, plastic_jerrycan, portable_generator, propane_tank, old_tyre, wooden_ladder, painted_wooden_bench, ceramic_pot, planter_pot_clay, brass_pot_01, wooden_bucket_01, plastic_monobloc_chair_01, portable_searchlight, wooden_crate_01, tree_stump_02 | village life, base and checkpoint dressing, camps |
 | Homestead and yard props (0.15.0zk, CC0, Poly Haven, 1k) | brass_pan_01, food_pomegranate_01, handsaw_wood, hatchet, jug_01, rusted_spade_01, spinning_wheel_01, vintage_oil_lamp, watering_can_metal_01, wicker_basket_01, wicker_basket_02, wooden_broom, wooden_bucket_02, wooden_hammer_01, wooden_stool_01, wooden_table_02, yellow_onion | the player's own land (F71): in the houses, at the well, the fields and the stable, and in the hand while working |
 
 Triangle counts after baking: props 600 to 6,400; the barrier 11,910;

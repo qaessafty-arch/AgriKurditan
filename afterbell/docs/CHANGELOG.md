@@ -3,6 +3,43 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## The backpack; the old superpowers and old story are gone (0.15.0zq, 2026-12-27, draft PR, not published)
+
+- **A backpack** (`docs/BACKPACK.md`): on your back, with its own button, Tab and gamepad Back. It shows money,
+  guns, rounds, medicine, grenades, game, goods, weight, and buttons to every page. Four sizes, sold at the market.
+- **Rounds are counted** when you play alone: guns load from the backpack. Fallen militia leave some, the market
+  sells them, and a crate at the base fills you up for free.
+- **Healing takes seconds**: dressings, painkillers, a first-aid kit, tea. A torch for the night.
+- **SPYEYE**: short advice about what you carry.
+- **Gone from the game you see**: Blink, Pulse, Toll, Titan and their buttons, keys and settings, and the old
+  mythology story with its Continue, New story and Chapters. Co-op opens Rojan only. The files stay in the
+  project; Rojan and "What Remains" are what the game is.
+- **Fixed: lists that could not be scrolled by touch**, such as the Owner page. A finger that came down on a button
+  could not push the list. Fixed for every list in the game.
+- F is now the scope on a keyboard (it was Tab).
+
+## Menus in charcoal and gold (0.15.0zp, 2026-12-27, draft PR, not published)
+
+- Every menu, the talking box and the map's frame take the HUD's colours: charcoal, soft white, gold for what is
+  chosen, olive for friends and notes. What is rare is a paler gold.
+- The map's mist and lines are grey and warm instead of navy. Water stays blue, and so does Peshmerga land.
+
+## A HUD that shows what matters now (0.15.0zo, 2026-12-27, draft PR, not published)
+
+- **Eight presets**: Exploration, Combat, Stealth, Driving, Horseback, Cinematic, Multiplayer and Custom. By
+  itself the HUD takes the one that fits what you are doing; Settings > HUD chooses one for good. In Custom
+  each part is always there, there when it matters, or off.
+- **Quiet**: with nothing wrong, health, gun and equipment fade away. They come back at once with a wound, a
+  shot, a new goal, or after a pause. Low health and an almost empty magazine always show, unless you
+  switched that part off yourself in Custom.
+- **New look over the game**: charcoal, soft white, muted olive, gold for the goal. Buttons are drawn smaller;
+  the area a thumb can hit is as large as before.
+- **New**: how much the vest keeps off, how each gun fires, grenades and drinks with their keys, key or gamepad
+  caps that follow what you hold, mission notices that wait their turn, and in co-op the real delay in
+  milliseconds.
+- Fixed: the sit button over the compass's end, and the gun's card over the compass on an upright phone.
+- There is no voice radio, and the HUD shows none.
+
 ## The story, houses to live in, money, the owner's code (0.15.0zn, 2026-12-26, draft PR, not published)
 
 - **What Remains**: the story of Aras and Sherko from the title screen. Twelve chapters, four endings,

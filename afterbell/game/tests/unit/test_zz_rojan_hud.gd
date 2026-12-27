@@ -10,7 +10,6 @@ var _hud: HUD
 func before_each() -> void:
 	Campaign.new_campaign()
 	Settings.set_value("ui/touch_controls", "on", false)
-	Settings.set_value("ui/rojan_powers", false, false)
 	_hud = HUD.new()
 	add_child(_hud)
 	await frames(2)
@@ -21,7 +20,6 @@ func before_each() -> void:
 func after_each() -> void:
 	_hud.queue_free()
 	Settings.set_value("ui/touch_controls", "auto", false)
-	Settings.set_value("ui/rojan_powers", false, false)
 
 
 func test_the_card_names_the_gun_and_counts_its_rounds() -> void:
@@ -50,15 +48,14 @@ func test_touch_can_reload() -> void:
 	assert_false(_hud.weapon_card.visible, "nor the card")
 
 
-func test_story_powers_wait_to_be_asked_for() -> void:
-	assert_false(_hud.btn_blink.visible or _hud.btn_power.visible, "away on Rojan")
-	Settings.set_value("ui/rojan_powers", true, false)
-	_hud._on_settings()
-	assert_true(_hud.btn_blink.visible and _hud.btn_power.visible, "back when asked for")
-	assert_true(_hud.btn_reload.visible, "and reload has another place")
-	Settings.set_value("ui/rojan_powers", false, false)
-	_hud.set_armed(false, false)
-	assert_true(_hud.btn_blink.visible and _hud.btn_power.visible, "the story keeps them")
+func test_the_old_powers_are_gone() -> void:
+	assert_false(_hud.btn_blink.visible or _hud.btn_power.visible or _hud.btn_ult.visible or _hud.btn_titan.visible, "away on Rojan")
+	_hud.old_powers = false
+	_hud.set_editing(true)
+	assert_false(_hud.btn_blink.visible or _hud.btn_power.visible or _hud.btn_ult.visible or _hud.btn_titan.visible, "nor in the layout editor")
+	assert_true(_hud.btn_power2.visible, "the grenade's button is")
+	_hud.set_editing(false)
+	_hud.old_powers = true
 
 
 func test_the_card_is_under_nothing() -> void:

@@ -1,0 +1,1 @@
+signal_flashlight_game.res: 4872 triangles (from 9730 in the scan), 11 surfaces, size (0.070992, 0.149928, 0.044538) m

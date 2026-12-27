@@ -43,11 +43,11 @@ func _draw() -> void:
 		return
 	var top := sr.position.y + (150.0 if Screen.is_portrait() else 66.0)
 	var plate := Rect2(mid - 150.0, top, 300.0, 62.0)
-	draw_style_box(UITheme.plate(), plate)
+	draw_style_box(HudStyle.plate(), plate)
 	var place := race.place()
-	draw_string(_font, plate.position + Vector2(16, 42), "%d/%d" % [place, race.field()], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, UITheme.ACCENT if place == 1 else UITheme.TEXT)
-	draw_string(_font, plate.position + Vector2(110, 26), "%s %d/%d" % [Lang.words("Gate"), posmod(race.next - 1, race.gates.size()) + 1, race.gates.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, UITheme.MUTED)
-	draw_string(_font, plate.position + Vector2(110, 51), RaceRules.clock(race.seconds), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UITheme.TEXT)
+	draw_string(_font, plate.position + Vector2(16, 42), "%d/%d" % [place, race.field()], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, HudStyle.GOLD if place == 1 else HudStyle.SOFT)
+	draw_string(_font, plate.position + Vector2(110, 26), "%s %d/%d" % [Lang.words("Gate"), posmod(race.next - 1, race.gates.size()) + 1, race.gates.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, HudStyle.MUTED)
+	draw_string(_font, plate.position + Vector2(110, 51), RaceRules.clock(race.seconds), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, HudStyle.SOFT)
 	_pointer(sr)
 
 
@@ -63,14 +63,14 @@ func _pointer(sr: Rect2) -> void:
 	if cam.is_position_behind(at):
 		p = Vector2(room.end.x if p.x < room.get_center().x else room.position.x, room.get_center().y)
 	p = p.clamp(room.position, room.end)
-	for d: Array in [[13.0, UITheme.INK], [10.0, UITheme.TEXT]]:
+	for d: Array in [[13.0, HudStyle.CHARCOAL], [10.0, HudStyle.SOFT]]:
 		var k: float = d[0]
 		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -k), p + Vector2(k, 0), p + Vector2(0, k), p + Vector2(-k, 0)]), d[1])
 	var far := "%d m" % roundi(Vector2(race._was).distance_to(g))
-	draw_string_outline(_font, p + Vector2(-40, 30), far, HORIZONTAL_ALIGNMENT_CENTER, 80, 15, 5, UITheme.INK)
-	draw_string(_font, p + Vector2(-40, 30), far, HORIZONTAL_ALIGNMENT_CENTER, 80, 15, UITheme.TEXT)
+	draw_string_outline(_font, p + Vector2(-40, 30), far, HORIZONTAL_ALIGNMENT_CENTER, 80, 15, 5, HudStyle.CHARCOAL)
+	draw_string(_font, p + Vector2(-40, 30), far, HORIZONTAL_ALIGNMENT_CENTER, 80, 15, HudStyle.SOFT)
 
 
 func _big(text: String, at: Vector2) -> void:
-	draw_string_outline(_font, at - Vector2(100, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 200, 96, 12, UITheme.INK)
-	draw_string(_font, at - Vector2(100, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 200, 96, UITheme.TEXT)
+	draw_string_outline(_font, at - Vector2(100, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 200, 96, 12, HudStyle.CHARCOAL)
+	draw_string(_font, at - Vector2(100, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 200, 96, HudStyle.SOFT)

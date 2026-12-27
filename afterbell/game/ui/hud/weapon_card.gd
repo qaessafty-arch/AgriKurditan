@@ -1,7 +1,7 @@
 class_name WeaponCard
 extends Control
-## The gun in hand (Rojan): its name, its own side view, rounds left of the
-## magazine and the grenades carried. While it reloads, a line fills along
+## The gun in hand (Rojan): its name, how it fires, its own side view and the
+## rounds left of the magazine. While it reloads, a line fills along
 ## the foot. Values only from the player's firearm; it decides nothing.
 ## Redrawn only when something it shows has changed.
 
@@ -13,9 +13,11 @@ const LOW := 0.25
 var gun_name := ""
 var ammo := 0
 var magazine := 0
+var reserve := -1           ## rounds left in the backpack; -1 = no end of them
 var reload_left := 0.0      ## 1..0 through a reload, 0 = not
 var grenades := -1          ## -1 = this mode has none
 var picture: Texture2D
+var action := ""             ## how it fires (Firearm.action_word)
 var _font: Font
 
 
@@ -31,6 +33,7 @@ func _ready() -> void:
 
 func set_gun(id: String) -> void:
 	gun_name = str((Firearm.KINDS[id] as Dictionary).name)
+	action = Firearm.action_word(id)
 	picture = load(DIR % id) as Texture2D if ResourceLoader.exists(DIR % id) else null
 	queue_redraw()
 
@@ -42,6 +45,12 @@ func set_rounds(left: int, of: int, reloading: float) -> void:
 	magazine = of
 	reload_left = reloading
 	queue_redraw()
+
+
+func set_reserve(left: int) -> void:
+	if left != reserve:
+		reserve = left
+		queue_redraw()
 
 
 func set_grenades(left: int) -> void:
@@ -67,35 +76,31 @@ static func spot(portrait: bool, sr: Rect2, touch: bool, taken: Array[Rect2], wi
 			free = free and not r.grow(6.0).intersects(at)
 		if free:
 			return at.position
-	return sr.position + Vector2(18, 188 if portrait else 166)
+	return sr.position + Vector2(18, 252 if portrait else 166)     # upright: under the compass
 
 
 func _draw() -> void:
 	if _font == null or gun_name == "":
 		return
-	draw_style_box(UITheme.plate(), Rect2(Vector2.ZERO, SIZE))
-	draw_string(_font, Vector2(12, 21), Lang.words(gun_name), HORIZONTAL_ALIGNMENT_LEFT, 180, 16, UITheme.MUTED)
-	draw_rect(Rect2(0, 8, 3, SIZE.y - 16), UITheme.ACCENT)
+	draw_style_box(HudStyle.plate(), Rect2(Vector2.ZERO, SIZE))
+	draw_string(_font, Vector2(12, 21), Lang.words(gun_name), HORIZONTAL_ALIGNMENT_LEFT, 142, 15, HudStyle.MUTED)
+	draw_string(_font, Vector2(SIZE.x - 112, 21), Lang.words(action), HORIZONTAL_ALIGNMENT_RIGHT, 100, 13, HudStyle.OLIVE)
 	_rounds()
 	if picture:
-		draw_texture_rect(picture, Rect2(10, 23, 126, 42), false, Color(UITheme.TEXT, 0.92))
-	var ink := UITheme.TEXT
+		draw_texture_rect(picture, Rect2(10, 23, 126, 42), false, Color(HudStyle.SOFT, 0.92))
+	var ink := HudStyle.SOFT
 	if ammo <= 0:
-		ink = UITheme.RED
+		ink = HudStyle.RED
 	elif is_low():
-		ink = UITheme.WARN
-	var of := " / %d" % magazine
+		ink = HudStyle.WARN
+	var of := " / %d" % (magazine if reserve < 0 else reserve)
 	var w := _font.get_string_size(of, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-	draw_string(_font, Vector2(SIZE.x - 12 - w, 57), of, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UITheme.MUTED)
+	draw_string(_font, Vector2(SIZE.x - 12 - w, 57), of, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, HudStyle.RED if reserve == 0 else HudStyle.MUTED)
 	if reload_left > 0.0:
-		ink = UITheme.MUTED
+		ink = HudStyle.MUTED
 	draw_string(UITheme.STRONG, Vector2(136, 57), str(ammo), HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 148 - w, 34, ink)
-	if grenades >= 0:
-		var tex := Icons.tex("grenade", 18)
-		draw_texture_rect(tex, Rect2(SIZE.x - 46, 7, 18, 18), false, UITheme.TEXT if grenades > 0 else UITheme.MUTED)
-		draw_string(_font, Vector2(SIZE.x - 24, 22), str(grenades), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, UITheme.TEXT if grenades > 0 else UITheme.MUTED)
 	if reload_left > 0.0:
-		draw_rect(Rect2(0, SIZE.y - 3, SIZE.x * (1.0 - reload_left), 3), UITheme.ACCENT)
+		draw_rect(Rect2(0, SIZE.y - 3, SIZE.x * (1.0 - reload_left), 3), HudStyle.GOLD)
 
 
 ## The magazine along the foot: a stroke a round, spent ones dim.
@@ -106,4 +111,4 @@ func _rounds() -> void:
 	var step := (SIZE.x - 24.0) / n
 	for i in n:
 		var full := i < ceili(float(ammo) * n / magazine)
-		draw_rect(Rect2(12.0 + i * step, SIZE.y - 9.0, maxf(1.5, step - 2.0), 4.0), Color(UITheme.WARN if is_low() else UITheme.TEXT, 0.95) if full else Color(UITheme.TEXT, 0.16))
+		draw_rect(Rect2(12.0 + i * step, SIZE.y - 9.0, maxf(1.5, step - 2.0), 4.0), Color(HudStyle.WARN if is_low() else HudStyle.SOFT, 0.95) if full else Color(HudStyle.SOFT, 0.16))

@@ -25,7 +25,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | First-run preset from the device (Android low/mid/high, PC low/mid/high/ultra) | WORKING (TESTED 2026-12-21; not on devices) | `core/device_profile.gd`, `Settings.apply_device_profile`; `test_device_profile.gd`; F14 |
 | Save: campaign (atomic write, backup, migration) | WORKING | `autoload/campaign.gd` `save_to_disk`; `test_save_game.gd`, `test_save_safety.gd` |
 | Save: co-op profile and separate co-op save | WORKING | `net/net.gd` `COOP_SAVE`; `test_zz_net.gd` |
-| Touch controls, HUD, HUD editor | PARTIALLY WORKING | `ui/hud/hud.gd`; `test_hud_layout.gd`, `test_zz_hud_stage2.gd`, `test_zz_hud_editor.gd`. Safe area unverified on a notched device (B8) |
+| Touch controls, HUD, HUD editor | PARTIALLY WORKING | `ui/hud/hud.gd`, presets and parts in `docs/HUD.md`; `test_zz_hud_modes.gd`, `test_hud_layout.gd`, `test_zz_hud_stage2.gd`, `test_zz_hud_editor.gd`. Safe area unverified on a notched device (B8) |
 | Android export | PARTIALLY WORKING | 0.15.0 test APK built 2026-12-21 (throwaway key, `apksigner` passes, min SDK 24, `docs/DISTRIBUTION.md`). Not run on a phone; no release key (D23) |
 | Windows export | PARTIALLY WORKING | 0.15.0 zip built 2026-12-21; the pack boots headless on Linux with no script errors (`docs/DISTRIBUTION.md`). Not run on a Windows PC |
 | Download page | PARTIALLY WORKING | `distribution/index.html` (template), `distribution/README-windows.txt`; nothing published (F17) |
@@ -116,6 +116,8 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | RPG stats, levels, skill tree | WORKING | `rpg/`; `test_rpg.gd`, `test_player_stats.gd` |
 | Factions and standing | WORKING (story) | `test_zz_gear_factions.gd` |
 | Rojan missions, story, progression | WORKING (TESTED 2026-12-23, not played by a person; texts not reviewed) | Three missions, alone or shared by two Peshmerga players with the host deciding: `quests/quests_rojan.gd`, `world/rojan/rojan_mission.gd`; rewards a vest, a field kit, a sling; `test_zz_rojan_mission.gd`, `test_zz_rojan_coop.gd`, `tools/rojan_playthrough.sh` |
+| Backpack (Rojan, alone) | WORKING (TESTED 2026-12-27, not played by a person) | `docs/BACKPACK.md`; `world/rojan/pack/`, `ui/pack/`; `test_backpack.gd`, `test_zz_backpack.gd`. Not in co-op; attachments, loadouts, storage and gear animations NOT built |
+| Mythology story and superpowers | RETIRED 2026-12-27 (F90) | No way in from the title, co-op, settings or keys. Rows below that say "(story)" are about this code, which still passes its tests |
 | Story "What Remains" | WORKING (TESTED 2026-12-26, not played by a person; text not reviewed) | `docs/SAGA.md`; `quests/saga/`, `world/rojan/saga/`; `test_saga_data.gd`, `test_zz_saga.gd`, `test_zz_echo.gd` |
 | Living indoors, money, owner's code | WORKING (TESTED 2026-12-26, not played by a person) | `rojan_indoors.gd`, `player/rest_pose.gd`, `world/rojan/market/`, `owner_code.gd`; `test_zz_rojan_living.gd`, `test_purse.gd` |
 | Rojan communities and hosts | WORKING (TESTED 2026-12-22, not played by a person; culture not reviewed) | `world/rojan/rojan_regions.gd` (which place keeps which tradition), `player/regional_dress.gd`, `world/rojan/rojan_hosts.gd`, `quests/hosts_rojan.gd`; hosts alone only; `test_zz_rojan_regions.gd`; `docs/CULTURE_SOURCES.md` |

@@ -55,7 +55,7 @@ func test_puppet_forwards_blows_and_keeps_health() -> void:
 
 
 func test_title_offers_coop() -> void:
-	assert_true(TitleScreen.menu_items(false).has("coop"), "Online Co-op on the title screen")
+	assert_true(TitleScreen.menu_items().has("coop"), "Online Co-op on the title screen")
 
 
 func test_teammate_markers_only_for_friends_out_of_view() -> void:
@@ -108,7 +108,7 @@ func test_coop_panel_builds_every_part() -> void:
 	var panel := CoopPanel.new()
 	add_child(panel)
 	await frames(2)
-	assert_true(panel._start != null and panel._start_rojan != null, "enter buttons made")
+	assert_true(panel._start_rojan != null, "the enter button made")
 	assert_true(panel._host_info != null, "the host's code label made")
 	assert_true(panel._code != null, "the join row made")
 	assert_true(panel._status != null, "the status line made")

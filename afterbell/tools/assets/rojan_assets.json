@@ -238,6 +238,30 @@
     },
     {
       "repo": "polyhaven",
+      "asset": "medical_box",
+      "kind": "props",
+      "use": "the first-aid kit in the backpack"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "medical_tape",
+      "kind": "props",
+      "use": "the dressing in the backpack"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "plastic_thermos",
+      "kind": "props",
+      "use": "the flask of tea in the backpack"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "signal_flashlight",
+      "kind": "props",
+      "use": "the torch in the backpack"
+    },
+    {
+      "repo": "polyhaven",
       "asset": "ammo_box",
       "kind": "props",
       "use": "ammunition boxes (Stage 5)"

@@ -93,6 +93,13 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F83 | There is money on the Rojan map (F33 said there was none): dinars, alone only, prices made up for the game. The land still works by barter as well | Owner, 2026-12-26: "currency should matter" |
 | F84 | A new game has two guns and buys the rest; a save from before keeps all seven (F39) | Money has to buy something that matters, and nothing is taken from a player who has it |
 | F85 | The owner's code opens the owner's page in any build, alone only. The game holds its fingerprint, not the code; it is short, so it can be guessed | Owner asked for the code. In co-op it would spoil other players' games |
+| F86 | The HUD has its own colours (`HudStyle`): charcoal, soft white, olive, gold. The menus keep the navy and blue they were given on 2026-12-26 | Owner's HUD brief, 2026-12-27, is about the HUD; the menus were restyled a day before at the owner's wish |
+| F87 | Voice radio is still left out of the HUD, and guns get no fire selector | The game has neither (Q13: "not yet"); a sign for something that is not there would be a fake. The gun's card names how it really fires |
+| F88 | Buttons are drawn 12 to 20% smaller with the same reach for the thumb | "Avoid oversized mobile buttons" without making them harder to hit |
+| F89 | The menus take the HUD's charcoal and gold; this ends the second half of F86. `UITheme` reads its shared colours from `HudStyle` | Owner, 2026-12-27: "make the menus charcoal and gold" |
+| F90 | The mythology story and its superpowers are out of everything the player sees; code and assets stay in the project, unused, with their credits. This ends "Story mode is kept" and answers Q3 | Owner, 2026-12-27: "I don't want old strange super powers to be in the game ... fix everything that isn't asking that route". Files are kept because nothing may be deleted without asking |
+| F91 | A backpack with weight, rounds and medicine (`docs/BACKPACK.md`), alone only for now. Guns no longer have endless rounds in a saved game; the base refills for free | Owner's brief, 2026-12-27. Co-op needs the host to check what each carries (the brief's step 4) |
+| F92 | Lists scroll by touch through one watcher (`TouchScroll`), not page by page | The fault was in every list made of buttons |
 
 ## Questions for the owner
 
@@ -100,7 +107,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 |---|---|---|
 | Q1 | Allow a small root `.claude/` (or a root `CLAUDE.md` of a few lines) that points to `afterbell/`? Without it, `/audit` and the specialist agents do not auto-load on Claude Code mobile | Work as `afterbell/CLAUDE.md` describes: skills load on demand; agents run by hand |
 | Q2 | Is `docs/MASTER_GAME_DESIGN.md` now approved (it still says PROPOSED)? | Treat the 2026-12-20 brief as approved direction; do not edit that file |
-| Q3 | Future of the mythology mode: keep as its own mode, convert, or retire? | Keep; change nothing in it |
+| Q3 | Future of the mythology mode: keep as its own mode, convert, or retire? | ANSWERED 2026-12-27: retired from the game (F90). Open: may its files be deleted to make the app smaller? Not without a yes |
 | Q4 | One product name (AFTERBELL / null-mythology / NULL-METHOLOGY)? | Use NULL-METHOLOGY in new framework docs; leave the code's name alone |
 | Q5 | iOS: dropped for good? | Android + Windows only |
 | Q6 | ~~Forward+ renderer on Windows?~~ | Decided: yes, F37 |

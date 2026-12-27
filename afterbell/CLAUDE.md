@@ -16,10 +16,11 @@ and GitHub, one PR per stage.
 
 - Approved direction (owner, 2026-12-20): cinematic, realistic Kurdish-inspired
   open-world action RPG, **Android and Windows PC**, single-player and multiplayer.
-- Built today: two modes in one Godot project. **Rojan** (4 x 4 km Kurdish-inspired
+- Built today: **Rojan** (4 x 4 km Kurdish-inspired
   map, Peshmerga and the fictional Varn Militia, firearms, wildlife, co-op PvP/PvE)
-  is closest to the direction. **Story** (mythology) mode is kept; its future is
-  the owner's call. Shared code (player, combat, net, save, UI) serves both.
+  and its story **What Remains**. The older mythology story and its superpowers are
+  retired (owner, 2026-12-27, F90): nothing in the game leads to them; their code,
+  assets and tests stay until the owner says delete. Do not add to them.
 - Never report a planned feature as existing.
 
 ## Layout and engine

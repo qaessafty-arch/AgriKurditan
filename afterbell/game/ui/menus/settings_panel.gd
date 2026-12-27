@@ -12,13 +12,13 @@ const ROWS := [
 	["ui/language", "Language (Kurdish and Arabic are drafts)", "choice", ["en", "ckb", "kmr", "ar"]],
 	["gameplay/difficulty", "Difficulty", "choice", ["easy", "normal", "hard"]],
 	["gameplay/aim_assist", "Aim assist strength", "slider"],
-	["gameplay/damage_numbers", "Damage numbers (Rojan)", "toggle"],
+	["gameplay/damage_numbers", "Damage numbers", "toggle"],
 	["owner/code", "Owner code", "code"],
 	["Camera"],
 	["controls/camera_sensitivity", "Camera sensitivity", "slider"],
 	["controls/scope_sensitivity", "Sensitivity through a scope", "slider"],
 	["controls/invert_y", "Invert vertical look", "toggle"],
-	["gameplay/first_person", "First person (Rojan)", "toggle"],
+	["gameplay/first_person", "First person", "toggle"],
 	["controls/camera_distance", "Camera distance", "slider"],
 	["gameplay/camera_shake", "Camera shake", "slider"],
 	["Touch"],
@@ -27,11 +27,15 @@ const ROWS := [
 	["ui/hud_opacity", "Button opacity", "slider"],
 	["ui/left_handed", "Left-handed layout", "toggle"],
 	["ui/action_names", "Action names on buttons", "toggle"],
-	["ui/left_fire", "Second fire button, left hand (Rojan)", "toggle"],
-	["ui/rojan_powers", "Blink and Pulse buttons on Rojan", "toggle"],
+	["ui/left_fire", "Second fire button, left hand", "toggle"],
 	["controls/joystick_mode", "Joystick", "choice", ["floating", "fixed"]],
 	["controls/joystick_deadzone", "Stick dead zone", "slider"],
 	["controls/haptics", "Vibration", "toggle"],
+	["HUD"],
+	["ui/hud_mode", "What the HUD shows", "choice", ["auto", "exploration", "combat", "stealth", "driving", "horseback", "cinematic", "multiplayer", "custom"]],
+	["ui/compass", "Compass", "toggle"],
+	["ui/way_marker", "The goal's sign in the world", "toggle"],
+	["ui/hud_custom", "Your own preset", "hud"],
 	["Keys"],
 	["controls/bindings", "Keys and gamepad", "keys"],
 	["Graphics"],
@@ -40,21 +44,18 @@ const ROWS := [
 	["graphics/mode", "Graphics mode (after a restart)", "choice", ["advanced", "standard"]],
 	["graphics/resolution_scale", "Render scale", "slider"],
 	["graphics/fps_cap", "Frame rate", "choice", [30, 60, 120]],
-	["graphics/clear_air", "Clear air at midday (Rojan)", "toggle"],
-	["graphics/chapter_styles", "Bold chapter styles (story)", "toggle"],
+	["graphics/clear_air", "Clear air at midday", "toggle"],
 	["Sound"],
 	["audio/master", "Master volume", "slider"],
 	["audio/music", "Ambience", "slider"],
 	["audio/sfx", "Effects", "slider"],
 	["Accessibility"],
 	["ui/text_scale", "Text size", "slider"],
-	["ui/compass", "Compass (Rojan)", "toggle"],
-	["ui/way_marker", "The goal's sign in the world", "toggle"],
 	["ui/high_contrast", "High-contrast panels", "toggle"],
 	["ui/reduced_motion", "Reduced motion", "toggle"],
 ]
 ## What a stored value is called where its own word will not do.
-const WORDS := {"window": "In a window", "full": "Full screen"}
+const WORDS := {"auto": "Automatic", "window": "In a window", "full": "Full screen"}
 
 var allow_layout_edit := false
 
@@ -195,6 +196,9 @@ func _build_rows() -> void:
 			continue
 		if str(row[2]) == "keys":
 			_list.add_child(KeyList.new())
+			continue
+		if str(row[2]) == "hud":
+			_list.add_child(HudOwnList.new())
 			continue
 		if str(row[2]) == "code":
 			_list.add_child(_code_row(str(row[1])))

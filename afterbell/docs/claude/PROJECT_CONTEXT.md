@@ -23,7 +23,7 @@ project is, what is approved, what exists, and which documents to trust.
 | Mode | What it is | Entry | Docs |
 |---|---|---|---|
 | Rojan | 4 x 4 km Kurdish-inspired map: Peshmerga and the fictional Varn Militia, soldiers, snipers, rifle and sidearm, wildlife and hunting, villages with first interiors, co-op PvP and PvE. Closest to the approved direction | Title screen, **Rojan** | `docs/ROJAN.md`, `docs/ROJAN_SLICE.md` |
-| Story (mythology) | Fantasy action-adventure across ten mythological lands, 12 chapters, powers, Titans, mounts. Kept as a separate mode by the owner's earlier choice; future undecided | Title screen | `docs/STORY.md`, `docs/CHAPTERS.md` |
+| Story (mythology), RETIRED 2026-12-27 (F90) | Fantasy action-adventure across ten mythological lands, 12 chapters, powers, Titans, mounts. Nothing in the game leads to it any more; code and assets are kept, unused | None | `docs/STORY.md`, `docs/CHAPTERS.md` |
 
 Both modes share the engine code: player, combat, net, settings, save, UI.
 A change to shared code can break either mode.

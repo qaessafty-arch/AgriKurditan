@@ -56,7 +56,7 @@ void fragment() {
 	if (lines > 0.0) {
 		float thin = stripe(high, 25.0, 1.0) * smoothstep(9.0, 3.0, pixel) * 0.34;
 		float thick = stripe(high, 100.0, 1.3) * 0.5;
-		vec3 ink = topographic > 0.5 ? vec3(0.62, 0.78, 1.0) * 0.55 : vec3(0.02, 0.02, 0.015);
+		vec3 ink = topographic > 0.5 ? vec3(0.90, 0.84, 0.68) * 0.55 : vec3(0.02, 0.02, 0.015);
 		col = mix(col, ink, max(thin, thick) * lines);
 	}
 	if (control > 0.0) {
@@ -74,7 +74,7 @@ void fragment() {
 	}
 	if (grid > 0.0) {
 		vec2 q = p + size * 0.5;
-		col = mix(col, vec3(0.75, 0.85, 1.0), grid * 0.24 * max(stripe(q.x, 500.0, 0.8), stripe(q.y, 500.0, 0.8)));
+		col = mix(col, vec3(0.93, 0.90, 0.80), grid * 0.24 * max(stripe(q.x, 500.0, 0.8), stripe(q.y, 500.0, 0.8)));
 	}
 	// mist: over the unseen, and round the country's edge
 	float puff = cloud(p / 330.0);
@@ -84,9 +84,9 @@ void fragment() {
 	float veil = 1.0 - smoothstep(0.28, 0.62, known + (puff - 0.5) * 0.55);
 	vec2 e = min(UV, 1.0 - UV) * size;
 	float rim = 1.0 - smoothstep(10.0, 210.0, min(e.x, e.y) + (puff - 0.5) * 260.0);
-	vec3 grey = mix(vec3(0.020, 0.032, 0.058), vec3(0.17, 0.205, 0.27), smoothstep(0.22, 0.72, puff) * 0.55 + lit * 0.45);
-	grey = mix(grey, vec3(0.42, 0.47, 0.55), smoothstep(0.62, 1.0, lit) * smoothstep(0.42, 0.75, puff) * 0.5);
-	vec3 dim = vec3(dot(col, vec3(0.3, 0.55, 0.15))) * vec3(0.50, 0.62, 0.86);
+	vec3 grey = mix(vec3(0.030, 0.033, 0.027), vec3(0.205, 0.207, 0.185), smoothstep(0.22, 0.72, puff) * 0.55 + lit * 0.45);
+	grey = mix(grey, vec3(0.47, 0.465, 0.43), smoothstep(0.62, 1.0, lit) * smoothstep(0.42, 0.75, puff) * 0.5);
+	vec3 dim = vec3(dot(col, vec3(0.3, 0.55, 0.15))) * vec3(0.66, 0.65, 0.58);
 	col = mix(col, mix(dim * 0.7, grey, 0.72), veil * mist);
 	col = mix(col, grey, rim * 0.94);
 	ALBEDO = col;

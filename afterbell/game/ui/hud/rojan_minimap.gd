@@ -100,8 +100,8 @@ func _draw() -> void:
 			pts2.append(RojanTerrain.PLACES[q].at if q is String else q)
 		_chain(pts2, Color(0.80, 0.72, 0.56, 0.7), 1.5, c, r)
 	if way.size() > 1:
-		_chain(Array(way), Color(UITheme.INK, 0.8), 5.0, c, r)
-		_chain(Array(way), UITheme.ACCENT, 2.5, c, r)
+		_chain(Array(way), Color(HudStyle.CHARCOAL, 0.8), 5.0, c, r)
+		_chain(Array(way), HudStyle.GOLD, 2.5, c, r)
 	# the places
 	var font := get_theme_default_font()
 	var marks := DiscBatch.new()
@@ -122,28 +122,28 @@ func _draw() -> void:
 		marks.ring(c + to_land.limit_length(r - 5.0), 8.0 if to_land.length() < r - 9.0 else 3.0, 2.0, SIDE_COLOURS.peshmerga.lightened(0.2))
 	for p in told:
 		if to_map(p).distance_to(c) < r - 8.0:
-			marks.disc(to_map(p), 5.0, UITheme.INK).disc(to_map(p), 3.5, UITheme.RED)
-	marks.ring(c, r, 5.0, Color(UITheme.INK, 0.85)).ring(c, r + 1.0, 1.5, Color(UITheme.TEXT, 0.6)).flush(self)
+			marks.disc(to_map(p), 5.0, HudStyle.CHARCOAL).disc(to_map(p), 3.5, HudStyle.RED)
+	marks.ring(c, r, 5.0, Color(HudStyle.CHARCOAL, 0.85)).ring(c, r + 1.0, 1.5, Color(HudStyle.SOFT, 0.6)).flush(self)
 	for i in 12:
 		var d := Vector2.from_angle(TAU * i / 12.0)
-		draw_line(c + d * (r - (5.0 if i % 3 == 0 else 2.5)), c + d * r, Color(UITheme.TEXT, 0.75), 1.5, true)
+		draw_line(c + d * (r - (5.0 if i % 3 == 0 else 2.5)), c + d * r, Color(HudStyle.SOFT, 0.75), 1.5, true)
 	_draw_marker(c, r)
 	for m: Array in theirs:
-		RojanMap.flag(self, c + (to_map(m[1]) - c).limit_length(r - 9.0), 6.0, UITheme.INFO)
+		RojanMap.flag(self, c + (to_map(m[1]) - c).limit_length(r - 9.0), 6.0, HudStyle.FRIEND)
 	if own != Vector2.INF:
 		var to_own := to_map(own) - c
 		RojanMap.flag(self, c + to_own.limit_length(r - 9.0), 6.0)
 	# the player
 	var f := player_facing.normalized() if player_facing.length() > 0.01 else Vector2(0, -1)
-	draw_colored_polygon(PackedVector2Array([c + f * 8.0, c + f.rotated(2.5) * 6.0, c + f.rotated(-2.5) * 6.0]), UITheme.TEXT)
+	draw_colored_polygon(PackedVector2Array([c + f * 8.0, c + f.rotated(2.5) * 6.0, c + f.rotated(-2.5) * 6.0]), HudStyle.SOFT)
 	var fs := 13
 	draw_string_outline(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.8))
-	draw_string(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UITheme.TEXT)
+	draw_string(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HudStyle.SOFT)
 	# where that is: the part of the land and its square on the whole map
 	var here := "%s  %s" % [Lang.words(MapSpace.part_of(player_pos)), RojanMap.square_of(player_pos)]
 	var w := font.get_string_size(here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	draw_string_outline(font, Vector2(c.x - w * 0.5, c.y + r + 17.0), here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(UITheme.INK, 0.8))
-	draw_string(font, Vector2(c.x - w * 0.5, c.y + r + 17.0), here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(UITheme.TEXT, 0.9))
+	draw_string_outline(font, Vector2(c.x - w * 0.5, c.y + r + 17.0), here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(HudStyle.CHARCOAL, 0.8))
+	draw_string(font, Vector2(c.x - w * 0.5, c.y + r + 17.0), here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(HudStyle.SOFT, 0.9))
 
 
 ## The mission's mark: a cream diamond at the place, or on the rim pointing
@@ -154,7 +154,7 @@ func _draw_marker(c: Vector2, r: float) -> void:
 		return
 	var dv := to_map(goal) - c
 	var at := c + dv if dv.length() <= r - 9.0 else c + dv.normalized() * (r - 9.0)
-	for d: Array in [[9.0, UITheme.SURFACE], [6.0, UITheme.ACCENT]]:
+	for d: Array in [[9.0, HudStyle.CHARCOAL], [6.0, HudStyle.GOLD]]:
 		var k: float = d[0]
 		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -k), at + Vector2(k, 0), at + Vector2(0, k), at + Vector2(-k, 0)]), d[1])
 

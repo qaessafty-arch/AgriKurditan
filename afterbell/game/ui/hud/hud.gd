@@ -16,22 +16,7 @@ signal pause_pressed
 signal sprint_toggled(on: bool)
 
 const ROTATION_INPUT_BLOCK_MS := 350
-## Layout id -> Icons name. The buttons carry no text (Stage 2): the icon
-## names the action, and changes with it (WORD_ICONS, PROMPT_ICONS).
-const ICONS := {"sprint": "sprint", "crouch": "crouch", "dodge": "dodge", "blink": "blink", "jump": "jump",
-	"attack": "strike", "power": "pulse", "guard": "guard", "lock": "lock", "power2": "spark",
-	"ult": "toll", "titan": "titan", "pause": "pause", "item": "potion", "interact": "interact", "shoot": "shoot", "swap": "swap", "reload": "reload"}
-## A button's action word (its accessible name) -> the icon that shows it.
-const WORD_ICONS := {"JUMP": "jump", "FLY": "fly", "RISE": "rise", "DIVE": "dive", "LEAP": "leap",
-	"BREACH": "breach", "DODGE": "dodge", "STRIKE": "strike", "PUNCH": "punch", "STOMP": "stomp",
-	"BOULDER": "boulder", "TITAN": "titan", "HOLD": "titan", "REVERT": "revert", "GAIT": "ride", "GALLOP": "sprint", "BRAKE": "brake",
-	"LIGHTS": "lamp", "HANDBRAKE": "handbrake", "GO": "gas", "FLAP": "rise", "GLIDE": "fly", "BOOST": "sprint", "LAND": "leap",
-	"CLIMB": "rise", "RUN": "sprint", "GO ROUND": "rise"}
-## The first word of an interaction prompt -> its icon (the hand otherwise).
-const PROMPT_ICONS := {"talk": "talk", "speak": "talk", "listen": "talk", "ask": "talk",
-	"open": "open", "enter": "open", "read": "read", "examine": "read", "study": "read",
-	"ride": "ride", "mount": "ride", "offer": "offer", "feed": "offer", "give": "offer",
-	"travel": "waystone", "return": "waystone", "leave": "waystone"}
+const ICONS := HudSigns.ICONS
 const R_PRIMARY := HudPlaces.R_PRIMARY
 const R_MAIN := HudPlaces.R_MAIN
 const R_SECONDARY := HudPlaces.R_SECONDARY
@@ -42,6 +27,10 @@ var look: TouchLookArea
 var btn_jump: TouchButton
 var btn_dodge: TouchButton
 var btn_blink: TouchButton
+var btn_pack: TouchButton
+## The old story's power buttons. Off on Rojan (owner, 2026-12-27).
+var old_powers := true
+var has_pack := false
 var btn_interact: TouchButton
 var btn_sprint: TouchButton
 var btn_crouch: TouchButton
@@ -76,10 +65,14 @@ var vitals: VitalsBar
 var objective_label: Label
 var minimap: Minimap               # open regions only (region sets region_id)
 var shard_label: Label
-var prompt_label: Label
+var prompt_label: PromptChip
+var notices: NoticeCard
+var equipment: EquipmentStrip
+var director: HudDirector        ## which preset, and how strongly each part stands
 const TOAST_LEAST := 380.0       ## the narrowest a message beside the task card gets
 const TOAST_UNDER := 470.0       ## as wide as one under it gets
 var _toast_top := 0.0
+var _toast_y := 0.0
 
 var toast_label: Label
 var edit_overlay: Control
@@ -107,11 +100,13 @@ func set_cinematic(on: bool) -> void:
 	if on and _hidden_for_cine.is_empty():
 		release_all()
 		_hide_for_cine()
+		notices.hold(true)
 	elif not on and not _hidden_for_cine.is_empty():
 		for c in _hidden_for_cine:
 			if is_instance_valid(c):
 				c.visible = true
 		_hidden_for_cine.clear()
+		notices.hold(false)
 		_layout()
 
 
@@ -151,26 +146,26 @@ func _ready() -> void:
 	_root.layout_direction = Control.LAYOUT_DIRECTION_LTR   # thumbs stay where they are in every language
 	add_child(_root)
 
-	combat_overlay = CombatOverlay.new()
+	combat_overlay = HudParts.make("damage") as CombatOverlay
 	_root.add_child(combat_overlay)
 
 	look = TouchLookArea.new()
 	look.look_drag.connect(func(d: Vector2) -> void: look_drag.emit(d))
 	_root.add_child(look)
 
-	vitals = VitalsBar.new()
+	vitals = HudParts.make("vitals") as VitalsBar
 	vitals.outfit = face_outfit
 	vitals.look = face_look
 	vitals.person = face_person
 	_root.add_child(vitals)
-	objective_label = _make_label(20, UITheme.TEXT)
+	objective_label = _make_label(20, HudStyle.SOFT)
 	Lang.page(objective_label)
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	shard_label = _make_label(20, UITheme.INFO)
+	shard_label = _make_label(20, HudStyle.FRIEND)
 	shard_label.visible = false
-	prompt_label = _make_label(22, UITheme.TEXT)
-	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast_label = _make_label(22, UITheme.TEXT)
+	prompt_label = HudParts.make("prompt") as PromptChip
+	_root.add_child(prompt_label)
+	toast_label = _make_label(22, HudStyle.SOFT)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.modulate.a = 0.0
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -199,6 +194,7 @@ func _ready() -> void:
 	btn_ult = _button("ult", InputActions.ULT, "tap", "TOLL")
 	# Titan: hold to rise (the press/release reach TitanController through
 	# the input action, which times the hold).
+	btn_pack = _button("pack", InputActions.BACKPACK, "tap", "BACKPACK")
 	btn_titan = _button("titan", InputActions.TITAN, "tap", "TITAN")
 	btn_item = _button("item", InputActions.ITEM, "tap", "QUICK ITEM")
 	btn_shoot = _button("shoot", InputActions.SHOOT, "tap", "SHOOT")
@@ -210,7 +206,7 @@ func _ready() -> void:
 	btn_pause = _button("pause", &"", "tap", "PAUSE")
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_shoot, btn_swap, btn_reload, btn_fire2, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_shoot, btn_swap, btn_reload, btn_fire2, btn_pack, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
@@ -246,11 +242,17 @@ func _ready() -> void:
 	Events.player_vitals_changed.connect(_on_vitals)
 	Events.mount_changed.connect(set_riding)
 	Events.ride_changed.connect(set_ride)
-	weapon_card = WeaponCard.new()
+	weapon_card = HudParts.make("weapon") as WeaponCard
 	weapon_card.visible = false
 	_root.add_child(weapon_card)
 	dialogue.visibility_changed.connect(_place_card)
-	ride_hud = RideHud.new()
+	equipment = HudParts.make("equipment") as EquipmentStrip
+	_root.add_child(equipment)
+	notices = HudParts.make("notice") as NoticeCard
+	_root.add_child(notices)
+	Events.mission_notice.connect(notices.say)
+	Events.player_armor_changed.connect(vitals.set_armor)
+	ride_hud = HudParts.make("ride") as RideHud
 	_root.add_child(ride_hud)
 	ride_hud.visibility_changed.connect(_layout)
 	Events.crouch_changed.connect(set_crouching)
@@ -262,6 +264,11 @@ func _ready() -> void:
 	Events.settings_changed.connect(_on_settings)
 	get_viewport().size_changed.connect(_layout)
 	objective_label.text = GameState.objective_text()
+	director = HudDirector.new(self)
+	add_child(director)
+	for pair: Array in [["vitals", vitals], ["weapon", weapon_card], ["equipment", equipment], ["objective", objective_label], ["ride", ride_hud], ["map", minimap]]:
+		director.adopt(pair[0], pair[1])
+	director.note_goal(objective_label.text)
 	_on_prompt("")
 	_on_slots()
 	Campaign.emit_state()
@@ -272,10 +279,10 @@ func _ready() -> void:
 ## shows its own icon; all share the one button look.
 func _on_slots() -> void:
 	btn_power.text = Arsenal.power(Campaign.slot_a).get("label", "PULSE") if Campaign.slot_a != "" else "PULSE"
-	btn_power.icon_name = power_icon(Campaign.slot_a if Campaign.slot_a != "" else "pulse")
+	btn_power.icon_name = HudSigns.power_icon(Campaign.slot_a if Campaign.slot_a != "" else "pulse")
 	if not armed:    # there it throws grenades (set_grenades)
 		btn_power2.text = Arsenal.power(Campaign.slot_b).get("label", "")
-		btn_power2.icon_name = power_icon(Campaign.slot_b)
+		btn_power2.icon_name = HudSigns.power_icon(Campaign.slot_b)
 	for b in [btn_power, btn_power2, btn_ult]:
 		b.queue_redraw()
 	if is_inside_tree():
@@ -285,19 +292,13 @@ func _on_slots() -> void:
 ## A dark, soft-edged plate behind HUD text so it stays readable over
 ## bright sky, sea glare or snow.
 static func backing_plate() -> StyleBoxFlat:
-	var sb := UITheme.plate(0.56)
-	sb.content_margin_left = 12
-	sb.content_margin_right = 12
-	sb.content_margin_top = 4
-	sb.content_margin_bottom = 5
-	sb.anti_aliasing = true
-	return sb
+	return HudStyle.card()
 
 
-## The current-objective card: the dark plate with a blue edge.
+## The current-objective card: the dark plate with a gold edge.
 static func quest_card() -> StyleBoxFlat:
 	var sb := backing_plate()
-	sb.border_color = UITheme.ACCENT
+	sb.border_color = HudStyle.GOLD
 	sb.set_border_width_all(0)
 	sb.border_width_left = 4
 	sb.set_corner_radius_all(UITheme.RADIUS_SMALL)
@@ -358,25 +359,10 @@ func _button(id: String, action: StringName, mode: String, text: String) -> Touc
 	return b
 
 
-## The Icons name for a power id (the spark for an unknown or empty one).
-static func power_icon(power_id: String) -> String:
-	if power_id == "pulse":
-		return "pulse"
-	if power_id == "afterbell_toll":
-		return "toll"
-	return power_id if Icons.has(power_id) else "spark"
-
-
-## The icon for an interaction prompt, from its first word.
-static func prompt_icon(prompt: String) -> String:
-	var first := prompt.strip_edges().get_slice(" ", 0).to_lower()
-	return PROMPT_ICONS.get(first, "interact")
-
-
 ## Sets a button's action word and the icon that shows it, together.
 func set_word(b: TouchButton, word: String) -> void:
 	b.text = word
-	b.icon_name = WORD_ICONS.get(word, b.icon_name)
+	b.icon_name = HudSigns.WORD_ICONS.get(word, b.icon_name)
 	b.queue_redraw()
 
 
@@ -436,9 +422,10 @@ func _layout() -> void:
 	btn_swap.visible = touch and (armed or editing)
 	btn_reload.visible = touch and armed and (_powers_away() or not btn_ult.visible)
 	btn_fire2.visible = touch and armed and Settings.get_value("ui/left_fire")
+	btn_pack.visible = touch and has_pack
 	if _powers_away():
-		btn_blink.visible = false
-		btn_power.visible = false
+		for c: Control in [btn_blink, btn_power, btn_ult, btn_titan]:
+			c.visible = false
 	if not editing:
 		for c in _touch_controls:
 			# a mode's own gun keeps its buttons even where the player hid them
@@ -450,7 +437,7 @@ func _layout() -> void:
 			c.visible = c.visible and ride_words.has(_id_of(c))
 	if not ride_words.is_empty() and not editing:
 		for c in _touch_controls:
-			if not ride_words.has(_id_of(c)) and c not in [btn_pause, btn_interact, joystick, btn_item]:
+			if not ride_words.has(_id_of(c)) and c not in [btn_pause, btn_pack, btn_interact, joystick, btn_item]:
 				c.visible = false
 	ride_hud.position = RideHud.spot(portrait, sr)
 	_refresh_item()
@@ -500,7 +487,8 @@ func _layout() -> void:
 	dialogue.place(sr, portrait)
 	_place_call()
 	_place_card()
-	prompt_label.size = Vector2(sr.size.x, 40)
+	prompt_label.size = Vector2(sr.size.x, PromptChip.TALL)
+	vitals.powers = not _powers_away()
 	toast_label.size = Vector2(sr.size.x - 80, 90)
 	toast_label.position.x = sr.position.x + 40
 	prompt_label.visible = not touch and _prompt != ""
@@ -521,11 +509,24 @@ func _layout() -> void:
 ## Rojan's touch screen leaves the story's Blink and Pulse out (owner,
 ## 2026-12-23); Settings > Controls brings them back. The keys still work.
 func _powers_away() -> bool:
-	return armed and not Settings.get_value("ui/rojan_powers")
+	return armed or not old_powers
 
 
 ## Where the card would stand if the objective above it were short.
 var _card_y := 0.0
+
+
+## Under the compass, and under the objective where that reaches in between;
+## a passing message then stands under the notice.
+func _clear_notices() -> void:
+	var y := Screen.safe_rect().position.y + (384.0 if Screen.is_portrait() else 84.0)
+	var o := Rect2(objective_label.position, objective_label.size * objective_label.scale)
+	if objective_label.visible and objective_label.text != "" and o.end.x > notices.position.x and o.end.y > y:
+		y = o.end.y + 8.0
+	if notices.position.y != y:
+		notices.position.y = y
+	if toast_label.modulate.a > 0.0:
+		toast_label.position.y = maxf(_toast_y, y + notices.size.y + 8.0) if notices.modulate.a > 0.0 else _toast_y
 
 
 ## Under the objective, the gun's card gives way when that grows a line.
@@ -539,7 +540,7 @@ func _clear_card() -> void:
 ## The gun's card: only with a gun of the mode's own, on foot, and never
 ## under someone's words.
 func _place_card() -> void:
-	weapon_card.visible = armed and not editing and not dialogue.visible and ride_words.is_empty() and not ride_hud.visible
+	weapon_card.visible = armed and not peaceful and not editing and not dialogue.visible and ride_words.is_empty() and not ride_hud.visible
 	var sr := Screen.safe_rect()
 	var touch := Settings.touch_controls_visible() or editing
 	var taken: Array[Rect2] = []
@@ -550,6 +551,13 @@ func _place_card() -> void:
 	weapon_card.scale = Vector2(k, k)
 	weapon_card.position = WeaponCard.spot(Screen.is_portrait(), sr, touch, taken, WeaponCard.SIZE * k)
 	_card_y = weapon_card.position.y
+	# over the gun's card; where the buttons are, they carry the counts
+	equipment.visible = weapon_card.visible and not touch
+	equipment.position = weapon_card.position + Vector2(WeaponCard.SIZE.x * k - equipment.size.x, -EquipmentStrip.TILE.y - 6.0)
+	var wide := minf(NoticeCard.WIDE, sr.size.x - 40.0)
+	notices.size = Vector2(wide, NoticeCard.TALL)
+	notices.position = Vector2(sr.get_center().x - wide * 0.5, 0.0)
+	_clear_notices()
 
 
 func _on_orientation(_portrait: bool) -> void:
@@ -578,16 +586,28 @@ func _on_settings() -> void:
 	_layout()
 
 
+## The hands that play now: the signs for keys or for the gamepad's buttons
+## follow whichever was used last.
+var on_pad := false
+
+
+func _input(event: InputEvent) -> void:
+	var pad := event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5)
+	if pad != on_pad and (pad or event is InputEventKey or event is InputEventMouseButton):
+		on_pad = pad
+		equipment.set_pad(pad)
+		_on_prompt(_prompt)
+
+
 # --------------------------------------------------------------------------
 # state from gameplay
 
 func _on_prompt(text: String) -> void:
 	_prompt = text
 	btn_interact.text = text.to_upper() if text.length() <= 10 else "USE"
-	btn_interact.icon_name = prompt_icon(text)
+	btn_interact.icon_name = HudSigns.prompt_icon(text)
 	btn_interact.queue_redraw()
-	var key := KeyBinds.word(InputActions.INTERACT, "key" if Input.get_connected_joypads().is_empty() else "pad")
-	prompt_label.text = "[%s] %s" % [key, text] if text != "" else ""
+	prompt_label.say(KeyBinds.word(InputActions.INTERACT, "pad" if on_pad else "key"), text)
 	_layout()
 
 
@@ -660,10 +680,28 @@ func _on_dimension(dim: StringName) -> void:
 func _refresh_item() -> void:
 	if btn_item == null:
 		return
-	var n := Campaign.satchel.count("salve") + Campaign.satchel.count("draught")
+	var n := heals if has_pack else Campaign.satchel.count("salve") + Campaign.satchel.count("draught")
 	btn_item.visible = Settings.touch_controls_visible() and (n > 0 or editing)
 	btn_item.badge = str(n) if n > 0 else ""
 	btn_item.queue_redraw()
+	if equipment:
+		equipment.set_counts(equipment.grenades, n)
+
+
+## A mode with a backpack (RojanPack): its button, and how many dressings
+## and the like the quick button has to use.
+var heals := 0
+
+
+func set_pack(p_heals: int) -> void:
+	heals = p_heals
+	if not has_pack:
+		has_pack = true
+		btn_item.icon_name = "firstaid"
+		equipment.drink_sign = "firstaid"
+		btn_item.text = "FIRST AID"
+		_layout()
+	_refresh_item()
 
 
 ## A mode that hands the player its own gun (Rojan): show its buttons.
@@ -701,7 +739,6 @@ func set_peaceful() -> void:
 ## Sitting or lying down (RojanIndoors): the fight's buttons are put away.
 func set_resting(on: bool) -> void:
 	peaceful = on
-	weapon_card.modulate.a = 0.0 if on else 1.0
 	_layout()
 
 
@@ -711,6 +748,8 @@ func set_grenades(left: int) -> void:
 	set_word(btn_power2, "GRENADE")
 	btn_power2.badge = str(left)
 	weapon_card.set_grenades(left)
+	equipment.set_counts(left, equipment.drinks)
+	director.tell("equipment")
 	btn_power2.dimmed = left <= 0
 	btn_power2.queue_redraw()
 
@@ -785,6 +824,7 @@ func _process(delta: float) -> void:
 		var c := combat_near()
 		if c != in_combat:
 			in_combat = c
+			director.fight(c)
 			_layout()
 	for l: Label in _plate_max:
 		if _plate_text.get(l, null) != l.text:
@@ -792,7 +832,9 @@ func _process(delta: float) -> void:
 			fit_plate(l, room[0], room[1])
 			if l == toast_label:
 				l.position.y = room[2]
+				_toast_y = room[2]
 	_clear_card()
+	_clear_notices()
 	if _toast_t > 0.0:
 		_toast_t -= delta
 		if _toast_t < 0.4:
@@ -1044,7 +1086,7 @@ func _select_control(c: TouchControl) -> void:
 
 func _draw_guides() -> void:
 	var vp := _guides.size
-	var col := Color(UITheme.INFO, 0.8)
+	var col := Color(HudStyle.FRIEND, 0.8)
 	if not is_nan(_guide.x):
 		_guides.draw_dashed_line(Vector2(_guide.x, 0), Vector2(_guide.x, vp.y), col, 2.0, 10.0)
 	if not is_nan(_guide.y):
@@ -1063,6 +1105,7 @@ func set_editing(v: bool) -> void:
 	editor_bar.select("")
 	btn_pause.visible = not v
 	_layout()
+	director.refresh()
 
 
 ## Lights the crouch button while the player keeps low (Events.crouch_changed).

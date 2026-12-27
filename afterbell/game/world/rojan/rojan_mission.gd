@@ -395,7 +395,7 @@ func say(lines: Array) -> Array[String]:
 func _advanced(message: String) -> void:
 	_wear()
 	if message != "":
-		rojan.hud.toast(message, 4.0)
+		Events.mission_notice.emit("Mission", message)
 	changed.emit()
 
 
@@ -470,9 +470,9 @@ func on_host(d: Dictionary) -> void:
 	if not from_dict(d) or not playing():
 		return
 	if was != "" and quests.is_done(was):
-		rojan.hud.toast(MissionBook.title_done(was), 4.0)
+		Events.mission_notice.emit("Mission", MissionBook.title_done(was))
 	elif objective() != "":
-		rojan.hud.toast(objective(), 4.0)
+		Events.mission_notice.emit("Mission", objective())
 
 
 ## Checks the co-op file (untrusted): the missions that are done, in

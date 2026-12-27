@@ -15,6 +15,10 @@ static func offers(rj: Rojan, what: String) -> Dictionary:
 		out["money"] = "%d dinars" % MONEY if give else "All the money"
 		out["guns"] = "Every gun" if give else "All but the first two guns"
 	out["grenades"] = "Grenades"
+	if rj.pack and rj.pack.stores:
+		out["largest_pack"] = "The largest backpack" if give else "All but the smallest backpack"
+		for id: String in PackItems.ORDER:
+			out["pack:" + id] = PackItems.get_name_of(id)
 	if rj.land:
 		if give and not rj.land.claimed:
 			out["land"] = "Land of my own"
@@ -48,6 +52,13 @@ static func use(rj: Rojan, what: String, id: String) -> String:
 			rj.grenades.left = RojanGrenades.CARRIED if give else 0
 			rj.grenades.changed.emit(rj.grenades.left)
 			return "Grenades: %d" % rj.grenades.left
+		"largest_pack":
+			rj.pack.pack.level = PackItems.PACKS.size() - 1 if give else 0
+			while rj.pack.pack.weight() > rj.pack.pack.room():     # what no longer fits lies at their feet
+				rj.pack.pack.places.back().keep = false
+				rj.pack.drop(rj.pack.pack.places.size() - 1, int(rj.pack.pack.places.back().n))
+			rj.pack.changed.emit()
+			return "%s: yours" % PackItems.PACKS[rj.pack.pack.level][0]
 		"land":
 			rj.land.act("claim")
 			return "The land above Pasture Hamlet is yours"
@@ -66,6 +77,13 @@ static func use(rj: Rojan, what: String, id: String) -> String:
 			return "Done: %s" % QuestDB.quest(now).title if rj.mission.from_dict(d) else ""
 	var kind := id.get_slice(":", 0)
 	var which := id.get_slice(":", 1)
+	if kind == "pack":
+		if give:
+			rj.pack.pack.add(which, int(PackItems.ALL[which].stack))
+		else:
+			rj.pack.pack.take(which, 100000)
+		rj.pack.changed.emit()
+		return "%s: %d" % [PackItems.get_name_of(which), rj.pack.pack.count(which)]
 	if kind == "goods":
 		rj.land.goods[which] = clampi(int(rj.land.goods.get(which, 0)) + GOODS, 0, HomesteadRules.MOST_GOODS) if give else 0
 	else:

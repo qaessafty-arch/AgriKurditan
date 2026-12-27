@@ -7,14 +7,10 @@ extends PanelContainer
 
 signal closed
 
-const START_REGION := "ash"
-
 var _name: LineEdit
 var _code: LineEdit
 var _status: Label
 var _host_info: Label
-var _looks: Array[UIButton] = []
-var _start: UIButton
 var _start_rojan: UIButton
 var _sides: Array[UIButton] = []
 var _columns: BoxContainer
@@ -33,7 +29,7 @@ func _ready() -> void:
 	var header := PanelHeader.new("Online Co-op", _on_back)
 	box.add_child(header)
 
-	var note := UITheme.label("Two to four players. Co-op uses its own character and save; your story save is untouched.",
+	var note := UITheme.label("Two to four players on the Rojan map. What you have saved playing alone is not touched. Your clothes and face are chosen in the fitting room.",
 		UITheme.FONT_SMALL, UITheme.MUTED)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(note)
@@ -72,11 +68,6 @@ func _ready() -> void:
 	host.custom_minimum_size = Vector2(220, 64)
 	host.pressed.connect(_on_host)
 	host_row.add_child(host)
-	_start = UIButton.new("Enter World")
-	_start.custom_minimum_size = Vector2(220, 64)
-	_start.visible = false
-	_start.pressed.connect(_enter_hosted)
-	host_row.add_child(_start)
 	_start_rojan = UIButton.new("Enter Rojan")
 	_start_rojan.custom_minimum_size = Vector2(220, 64)
 	_start_rojan.visible = false
@@ -101,24 +92,8 @@ func _ready() -> void:
 	_name.focus_exited.connect(_save_name)
 	you.add_child(_name)
 
-	you.add_child(UITheme.heading("YOUR LOOK IN THE STORY"))
-	var looks := HBoxContainer.new()
-	looks.add_theme_constant_override("separation", 8)
-	you.add_child(looks)
-	for i in RemotePlayer.LOOKS.size():
-		var b := UIButton.new(str(RemotePlayer.LOOKS[i][0]).capitalize())
-		b.custom_minimum_size = Vector2(120, 56)
-		b.pressed.connect(_pick_look.bind(i))
-		looks.add_child(b)
-		_looks.append(b)
-	_pick_look(int(Net.profile.outfit))
-	var look_note := UITheme.label("On Rojan the same choice picks one of four sets of clothes. Pick those, and your face, in the fitting room on the first screen.",
-		UITheme.FONT_SMALL, UITheme.MUTED)
-	look_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	you.add_child(look_note)
-
 	# Rojan (docs/ROJAN.md, Stage 4): the side taken on the Rojan map
-	you.add_child(UITheme.heading("YOUR SIDE ON ROJAN"))
+	you.add_child(UITheme.heading("YOUR SIDE"))
 	var sides := HBoxContainer.new()
 	sides.add_theme_constant_override("separation", 8)
 	you.add_child(sides)
@@ -158,12 +133,6 @@ func _save_name() -> void:
 	_name.text = str(Net.profile.name)
 
 
-func _pick_look(i: int) -> void:
-	Net.set_person(i, str(Net.profile.person))
-	for j in _looks.size():
-		_looks[j].set_chosen(j == i)
-
-
 func _pick_side(side: String) -> void:
 	Net.set_side(side)
 	for j in _sides.size():
@@ -179,19 +148,12 @@ func _on_host() -> void:
 	_save_name()
 	if Net.host() != OK:
 		return
-	_host_info.text = "Your code: %s\nLocal address: %s:%d\nShare the code, then enter your world. Friends can join any time." % [
+	Net.region_id = Net.ROJAN     # a friend who is quick arrives there too
+	_host_info.text = "Your code: %s\nLocal address: %s:%d\nShare the code, then enter Rojan. Friends can join any time." % [
 		Net.join_code(), Net.local_address(), Net.PORT]
 	_host_info.visible = true
-	_start.visible = true
 	_start_rojan.visible = true
-	_start.grab_focus()
-
-
-func _enter_hosted() -> void:
-	var rid := START_REGION
-	Net.region_id = rid
-	Region.region_override = rid
-	SceneLoader.go(Region.SCENE_PATH)
+	_start_rojan.grab_focus()
 
 
 ## Host: the session goes to the Rojan map; friends follow (RojanNet).
@@ -214,5 +176,5 @@ func _on_back() -> void:
 		Net.leave("")
 	_host_info.text = ""
 	_host_info.visible = false
-	_start.visible = false
+	_start_rojan.visible = false
 	closed.emit()

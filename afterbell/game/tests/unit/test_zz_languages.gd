@@ -179,6 +179,7 @@ func test_the_storys_chapters_and_the_new_missions_are_in_every_language() -> vo
 		texts.append_array([q.title, q.summary])
 		for st: Dictionary in q.steps:
 			texts.append(st.text)
+	texts.append_array(HudModes.PARTS.values() + HudModes.NAMES.values() + HudModes.CHOICE_NAMES.values())
 	for code: String in ["ckb", "kmr", "ar"]:
 		Lang.use(code)
 		var left := texts.filter(func(t: String) -> bool:

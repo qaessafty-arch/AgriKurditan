@@ -1,0 +1,12 @@
+Medical Box
+by Ulan Cabanilla
+https://polyhaven.com/a/medical_box
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: the first-aid kit in the backpack
+Resolution: 1k
+Files:
+  medical_box.bin  md5 22d04371779d87a0e65ee97c4ad7389c  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/medical_box/medical_box.bin
+  medical_box_1k.gltf  md5 8ffb8e133bdddb8d7647f3349ffe296f  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/medical_box/medical_box_1k.gltf
+  textures/medical_box_arm_1k.jpg  md5 2eda0debe31e7bfc8dfd1066be399154  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_box/medical_box_arm_1k.jpg
+  textures/medical_box_diff_1k.jpg  md5 671ae67229ffd836b6a5dc259cdae74f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_box/medical_box_diff_1k.jpg
+  textures/medical_box_nor_gl_1k.jpg  md5 494d022a087d7b97be59b7d5c7138195  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_box/medical_box_nor_gl_1k.jpg

@@ -67,7 +67,7 @@ func _ready() -> void:
 	if rojan and rojan.land and rojan.land.claimed and rojan.land.here():
 		_add_button("Your land", _open_land, UIButton.Variant.SECONDARY, "map")
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
-	if cheats_allowed():
+	if cheats_allowed() and rojan == null:     # there the Owner page does it all
 		_add_button("Cheats", _open_cheats, UIButton.Variant.SECONDARY, "spark")
 	if rojan and rojan.commander and RojanOwner.allowed():
 		_add_button("Owner", func() -> void: _open_page(RojanOwnerPanel.new().setup(rojan)), UIButton.Variant.SECONDARY, "guard")

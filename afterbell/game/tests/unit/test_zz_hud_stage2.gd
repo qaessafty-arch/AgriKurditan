@@ -3,7 +3,7 @@ extends TestCase
 ## sizes, a portrait with a level badge, and safe spacing on every aspect
 ## ratio and button size the settings allow.
 
-const IDS := ["joystick", "attack", "guard", "jump", "blink", "dodge", "power", "power2", "ult", "interact", "lock", "sprint", "titan", "item", "pause"]
+const IDS := ["joystick", "attack", "guard", "jump", "blink", "dodge", "power", "power2", "ult", "interact", "lock", "sprint", "titan", "item", "pause", "pack"]
 ## Minimum clear space between two buttons, and between a button and the
 ## edge of the safe area (canvas units; the short side is 720).
 const GAP := 10.0
@@ -157,7 +157,7 @@ func test_every_power_has_its_own_icon() -> void:
 		var p: Dictionary = Arsenal.power(id)
 		if not p.has("energy"):
 			continue   # weapons, not powers
-		var icon := HUD.power_icon(id)
+		var icon := HudSigns.power_icon(id)
 		assert_true(Icons.has(icon) and icon != "spark", "%s has its own icon" % id)
 		assert_false(seen.has(icon), "%s's icon is not shared" % id)
 		seen[icon] = true

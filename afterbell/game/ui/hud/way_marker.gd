@@ -45,13 +45,16 @@ func _draw() -> void:
 	draw_set_transform(at, 0.0, Vector2.ONE)
 	if rojan.hud.toast_label.modulate.a > 0.05 and rojan.hud.toast_label.get_global_rect().grow(20.0).has_point(at):
 		quiet = 0.0      # a message is being read there
-	modulate.a = quiet
+	var note := rojan.hud.notices
+	if note.modulate.a > 0.05 and note.get_global_rect().grow(20.0).has_point(at):
+		quiet = 0.0
+	modulate.a = quiet * rojan.hud.director.strength("way")
 	if rojan.minimap.own != Vector2.INF:
 		RojanMap.flag(self, Vector2.ZERO, 8.0)
 	else:
-		RojanMap.diamond(self, Vector2.ZERO, 7.0)
+		RojanMap.diamond(self, Vector2.ZERO, 7.0, HudStyle.GOLD)
 	var text := Rojan.distance_text(far)
 	var font := UITheme.STRONG
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	draw_string_outline(font, Vector2(-w * 0.5, 27), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(0, 0, 0, 0.75))
-	draw_string(font, Vector2(-w * 0.5, 27), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UITheme.TEXT)
+	draw_string(font, Vector2(-w * 0.5, 27), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, HudStyle.SOFT)

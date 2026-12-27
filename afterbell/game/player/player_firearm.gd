@@ -29,6 +29,9 @@ var gun := Firearm.new("sidearm")
 var granted := false
 ## The guns there are to take out; empty for all of them (Rojan: Purse.guns).
 var carried: Array[String] = []
+## What every gun is loaded from (Rojan: the backpack); null for no end.
+var pouch: RefCounted: set = load_from
+var _sent_left := -2
 ## The last hit of a round that flew: {target, damage, distance}.
 var landed := {}
 var sight := GunSight.new(self)
@@ -85,6 +88,7 @@ func swap_to(id: String) -> void:
 		handling.last_gun = gun.id
 	_kept[gun.id] = gun
 	gun = _kept[id] if _kept.has(id) else Firearm.new(id)
+	gun.pouch = pouch
 	gun.cooldown = maxf(gun.cooldown, Handling.swap_time(gun.id) if gun_first else SWAP_TIME)
 	_sent_ammo = -1
 	_was_reloading = false
@@ -173,7 +177,15 @@ func set_rounds(d: Dictionary) -> void:
 		if Firearm.KINDS.has(id):
 			var g: Firearm = gun if id == gun.id else _kept.get(id, Firearm.new(id))
 			g.ammo = clampi(int(d[id]), 0, g.magazine())
+			g.pouch = pouch
 			_kept[id] = g
+
+
+func load_from(from: RefCounted) -> void:
+	pouch = from
+	gun.pouch = from
+	for g: Firearm in _kept.values():
+		g.pouch = from
 
 
 func has_scope() -> bool:
@@ -512,7 +524,9 @@ func _physics_process(delta: float) -> void:
 			player.animator.play_upper(&"Pistol_Reload", 1.0)
 	_was_reloading = gun.reloading > 0.0
 	var frac := gun.reloading / float(gun.def().reload) if gun.reloading > 0.0 else 0.0
-	if gun.ammo != _sent_ammo or not is_equal_approx(frac, _sent_frac):
+	var left := gun.reserve()
+	if gun.ammo != _sent_ammo or not is_equal_approx(frac, _sent_frac) or left != _sent_left:
+		_sent_left = left
 		_sent_ammo = gun.ammo
 		_sent_frac = frac
 		Events.firearm_changed.emit(gun.ammo, gun.magazine(), frac)

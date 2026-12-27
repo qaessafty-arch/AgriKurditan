@@ -91,8 +91,8 @@ func _draw() -> void:
 		c = _origin - global_position
 	var base_alpha := 0.55 if _finger != -1 else 0.32
 	var shape := DiscBatch.new()
-	shape.disc(c, radius, Color(UITheme.BUTTON, base_alpha)).ring(c, radius, 3.0, Color(1, 1, 1, 0.35))
+	shape.disc(c, radius, Color(HudStyle.CHARCOAL, base_alpha)).ring(c, radius, 3.0, Color(1, 1, 1, 0.35))
 	var knob := c + output * radius * 0.62
-	shape.disc(knob, radius * 0.42, Color(UITheme.TEXT, 0.85 if _finger != -1 else 0.55))
-	shape.ring(knob, radius * 0.42, 2.0, Color(UITheme.INK, 0.6)).flush(self)
+	shape.disc(knob, radius * 0.42, Color(HudStyle.SOFT, 0.85 if _finger != -1 else 0.55))
+	shape.ring(knob, radius * 0.42, 2.0, Color(HudStyle.CHARCOAL, 0.6)).flush(self)
 	_draw_edit_frame()

@@ -15,16 +15,16 @@ const NAMES := {
 	&"move_forward": "Move forward", &"move_back": "Move back", &"move_left": "Move left", &"move_right": "Move right",
 	&"sprint": "Sprint, hold breath", &"jump": "Jump", &"crouch": "Crouch, lie down", &"dodge": "Dodge",
 	&"interact": "Talk, use, get in", &"shoot": "Shoot", &"reload": "Reload", &"swap_gun": "Next gun", &"last_gun": "The gun before", &"hold": "Hold the gun another way",
-	&"power2": "Grenade (story: second power)", &"lock_on": "Scope (story: lock on)", &"attack": "Strike",
-	&"guard": "Guard", &"whistle": "Call the ride", &"map": "Map", &"view": "First person and back", &"track": "Read tracks (hold)", &"order": "Your people: come or hold", &"sit": "Sit down on the ground, get up", &"blink": "Blink", &"power": "First power",
-	&"ultimate": "Toll (story)", &"titan": "Titan (story)", &"use_item": "Quick item (story)",
+	&"power2": "Grenade", &"lock_on": "Scope", &"attack": "Strike",
+	&"guard": "Guard", &"whistle": "Call the ride", &"map": "Map", &"view": "First person and back", &"track": "Read tracks (hold)", &"order": "Your people: come or hold", &"sit": "Sit down on the ground, get up",
+	&"backpack": "Backpack", &"use_item": "Bandage, first aid",
 }
 ## On a gamepad these are the sticks and triggers, which stay.
 const FIXED_PAD := {&"move_forward": "Left stick", &"move_back": "Left stick", &"move_left": "Left stick", &"move_right": "Left stick",
-	&"shoot": "Right trigger", &"power2": "Left trigger", &"ultimate": "Right trigger"}
+	&"shoot": "Right trigger", &"power2": "Left trigger"}
 ## Never given away: leaving a menu, and the keys that take out a gun.
 const KEPT_KEYS := [KEY_ESCAPE, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7]
-const KEPT_PADS := [JOY_BUTTON_START, JOY_BUTTON_BACK, JOY_BUTTON_GUIDE]
+const KEPT_PADS := [JOY_BUTTON_START, JOY_BUTTON_GUIDE]
 
 static var _defaults := {}      ## action -> {"key": [codes], "pad": [buttons]}
 static var _applied := {}
@@ -158,7 +158,7 @@ static func word(action: StringName, kind := "key") -> String:
 static func code_name(kind: String, code: int) -> String:
 	if kind == "pad":
 		return str({JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
-			JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB",
+			JOY_BUTTON_BACK: "Back", JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB",
 			JOY_BUTTON_LEFT_STICK: "Left stick", JOY_BUTTON_RIGHT_STICK: "Right stick",
 			JOY_BUTTON_DPAD_UP: "Pad up", JOY_BUTTON_DPAD_DOWN: "Pad down",
 			JOY_BUTTON_DPAD_LEFT: "Pad left", JOY_BUTTON_DPAD_RIGHT: "Pad right"}.get(code, "Button %d" % code))
