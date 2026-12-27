@@ -31,7 +31,7 @@ class Driver extends Node:
 		get_tree().create_timer(1100.0).timeout.connect(func() -> void:
 			_check(false, "timed out")
 			_finish())
-		Campaign.save_path = "user://rojan_net_smoke_%s.json" % role
+		Campaign.coop_path = "user://rojan_net_smoke_clock_%s.json" % role
 		Net.profile.name = "Smoke " + role.capitalize()   # not stored
 		Net.profile.side = "peshmerga" if role == "host" or friends else "militia"
 		Net.profile.person = LOOKS[role]
@@ -244,9 +244,10 @@ class Driver extends Node:
 		Net.request_gun_shot(-1, "rifle", 20.0, host.global_position + Vector3(800.0, 0.0, 0.0))
 		_mark("user://rojan_net_smoke_far.json")
 		await get_tree().create_timer(6.0).timeout
-		_check(Campaign.save_path == Net.COOP_SAVE, "co-op uses its own save")
+		Campaign.world.hour = 21.5
 		Net.leave("")
-		_check(Campaign.save_path == "user://rojan_net_smoke_client.json", "leaving restores the story save path")
+		_check(is_equal_approx(Campaign.world.hour, float(Campaign.default_world().hour)), "leaving puts one's own clock back")
+		_check(is_equal_approx(float(SafeFile.read_json(Campaign.coop_path, Campaign.parse_clock, "clock").get("hour", 0.0)), 21.5), "and keeps the shared one for next time")
 
 	# --- the missions, two Peshmerga together ------------------------------
 
@@ -293,7 +294,7 @@ class Driver extends Node:
 				s.take_hit(Hit.make(999.0, Hit.Kind.LIGHT, rj.player, Vector3.FORWARD))
 		_check(await _wait(func() -> bool: return str(m.step().get("target")) == "elder", 20.0), "the outpost falls on the host")
 		_check(await _wait(func() -> bool: return m.quests.is_done(QuestsRojan.ROAD), 90.0), "the friend told the elder: done")
-		_check(is_equal_approx(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR), "the host wears the vest too")
+		_check(is_equal_approx(rj.player.combat.armor, RojanMission.VEST_ARMOR), "the host wears the vest too")
 		await _together_host(rj, rp)
 		await _wait(func() -> bool: return Net.peers.is_empty(), 60.0)
 		_check(int((SafeFile.read_json(RojanMission.coop_path, RojanMission.parse_coop, "smoke") as Dictionary).size()) == 1, "the co-op progress is kept")
@@ -426,6 +427,6 @@ class Driver extends Node:
 		await get_tree().create_timer(2.0).timeout
 		m.ask("talk", "elder")
 		_check(await _wait(func() -> bool: return m.quests.is_done(QuestsRojan.ROAD), 30.0), "done here too")
-		_check(is_equal_approx(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR), "and the vest is worn")
+		_check(is_equal_approx(rj.player.combat.armor, RojanMission.VEST_ARMOR), "and the vest is worn")
 		await _together_client(rj)
 		Net.leave("")

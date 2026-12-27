@@ -5,6 +5,15 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The old mythology story deleted (0.15.0zr), 2026-12-27
+
+| Check | Result |
+|---|---|
+| Automated tests | One full run, 851 tests, 10 failed. Two were real faults of the deletion, both fixed: sitting beside a driver called code that was gone, and the Android and Windows packages would have left out the boulders' pictures. The other failures were tests that still asked for deleted things. Every file with a failure was run again: 0 failed. The whole suite was NOT run again on this branch |
+| Co-op smoke, two processes | Rojan, both sessions: 102 checks, 0 failures. Its script still used the old story's save and hung; corrected. The old story's own smoke is gone with it |
+| Scripted playthrough | Passes |
+| Android device, Windows PC, two devices | NOT RUN |
+
 ## The backpack; old superpowers and story retired (0.15.0zq), 2026-12-27
 
 | Check | Result |
