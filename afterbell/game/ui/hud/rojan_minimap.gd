@@ -149,10 +149,17 @@ func _draw() -> void:
 	draw_string_outline(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.8))
 	draw_string(font, Vector2(c.x - 4.0, c.y - r + 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HudStyle.SOFT)
 	# where that is: the part of the land and its square on the whole map
-	var here := "%s  %s" % [Lang.words(MapSpace.part_of(player_pos)), RojanMap.square_of(player_pos)]
+	var here := "%s  %s" % [Lang.words(MapSpace.part_of(player_pos)), Lang.figures(RojanMap.square_of(player_pos))]
 	var w := font.get_string_size(here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	draw_string_outline(font, Vector2(c.x - w * 0.5, c.y + r + 17.0), here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(HudStyle.CHARCOAL, 0.8))
-	draw_string(font, Vector2(c.x - w * 0.5, c.y + r + 17.0), here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(HudStyle.SOFT, 0.9))
+	var left := name_left(c.x, w, global_position.x, get_viewport_rect().size.x)
+	draw_string_outline(font, Vector2(left, c.y + r + 17.0), here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(HudStyle.CHARCOAL, 0.8))
+	draw_string(font, Vector2(left, c.y + r + 17.0), here, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(HudStyle.SOFT, 0.9))
+
+
+## Where the name `w` wide begins: under the map's middle, but never past the
+## edge of a screen `wide` wide when the map stands `at` its side.
+static func name_left(mid: float, w: float, at: float, wide: float) -> float:
+	return maxf(minf(mid - w * 0.5, wide - at - w - 6.0), 6.0 - at)
 
 
 ## The mission's mark: a cream diamond at the place, or on the rim pointing

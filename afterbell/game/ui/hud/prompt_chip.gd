@@ -25,7 +25,7 @@ func _draw() -> void:
 	if text == "":
 		return
 	var font := get_theme_default_font()
-	var line := Lang.words(text)
+	var line := Lang.figures(text)
 	var fs := int(20 * float(Settings.get_value("ui/text_scale")))
 	var words := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var cap := maxf(30.0, UITheme.STRONG.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 16.0)

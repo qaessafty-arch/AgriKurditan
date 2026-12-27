@@ -4,6 +4,21 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## 0.15.0zx (2026-12-27): driving dials, one interface style, Kurdish script
+
+- **A new driving panel**: a speed dial and an engine dial with the gear in it, joined by a plate with the ground under
+  the wheels, warnings, signs for engine, lamps and handbrake, and the car from above. A flat tyre turns red on it, a
+  battered body amber, then red. The needles move smoothly; still with reduced motion.
+- **The same panel for the others**: the horse's breath and paces, the eagle's height and compass, the boat.
+- **Kurdish and Arabic headings and HUD figures** are set in Noto Kufi Arabic, a square, sign-like hand; longer text keeps Vazirmatn.
+- **Sorani and Arabic use their own figures** (٤٦ کم/ک) in the HUD, map and menus. Addresses, key names and map
+  squares stay as they are typed.
+- **Over a hundred texts that were still English** in Kurdish now have words: the driving panel, the keys page, playing
+  with friends, clans, warnings from cars and horses. All are drafts for a fluent reader.
+- **Fixed**: in Kurdish and Arabic, switches, lists and buttons in the settings fell back to the engine's plain grey
+  ones, and a switch that was on looked off.
+- Plates over the game are a little darker with a clearer edge, the same everywhere.
+
 ## 0.15.0zw (2026-12-27): building, driving, and a world that answers
 
 - **Grass lies down** under feet, hooves and wheels, and rises again: soon after a person, in about a minute after

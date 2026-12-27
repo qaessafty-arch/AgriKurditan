@@ -156,6 +156,13 @@ func test_the_pickup_drives_and_looks_as_it_should() -> void:
 	c.global_position = Vector3(0, 0.75, 0)
 	await physics_frames(40)
 	assert_eq(c.hud_state(0.0).title, "Pickup")
+	c.hurt.flat[2] = true
+	c.drive.rpm = c.drive.redline * 0.5
+	var told := c.hud_state(10.0)
+	assert_near(told.rev, 0.5, 0.01, "the engine's dial")
+	assert_true(told.flat[2] and not told.flat[0], "which tyre is flat")
+	assert_true(RideHud.dial_end(told.top) >= told.speed)
+	c.hurt.flat[2] = false
 	assert_true(c._steer != null and c._door[0] != null and c._door[1] != null, "its wheel and door are its own")
 	var tris := 0
 	for mi: MeshInstance3D in c.find_children("*", "MeshInstance3D", true, false):

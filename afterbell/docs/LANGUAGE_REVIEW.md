@@ -979,77 +979,260 @@ player chooses a language.
 | 956 | Damage numbers | ژمارەی زیان | Hejmarên zirarê | أرقام الضرر | |
 | 957 | First person | لە چاوی کەسەکەوە | Ji çavê kesî | منظور الشخص الأول | |
 | 958 | Second fire button, left hand | دوگمەی دووەمی تەقە، دەستی چەپ | Bişkoka duyem a teqandinê, destê çepê | زر إطلاق ثانٍ لليد اليسرى | |
-| 959 | Clear air at midday | هەوای ڕوون لە نیوەڕۆدا | Hewaya zelal di nîvro de | هواء صاف عند الظهر | |
-| 960 | You have a saved game on this map. Starting again erases it. | یارییەکی پاشەکەوتکراوت لەم نەخشەیەدا هەیە. دەستپێکردنەوە دەیسڕێتەوە. | Li ser vê nexşeyê lîstikeke te ya tomarkirî heye. Destpêkirina ji nû ve wê jê dibe. | لديك لعبة محفوظة على هذه الخريطة. البدء من جديد يمحوها. | |
-| 961 | Two to four players on the Rojan map. What you have saved playing alone is not touched. Your clothes and face are chosen in the fitting room. | دوو بۆ چوار یاریزان لەسەر نەخشەی ڕۆژان. ئەوەی بە تەنیا پاشەکەوتت کردووە دەستی لێ نادرێت. جلوبەرگ و ڕوخسارت لە ژووری جلوبەرگ هەڵدەبژێریت. | Du heta çar lîstikvan li ser nexşeya Rojan. Tiştê ku te bi tenê lîstiye û tomar kiriye nayê guhertin. Cil û rûyê te li odeya cilan têne hilbijartin. | من لاعبين إلى أربعة على خريطة روجان. ما حفظته وأنت تلعب وحدك لا يُمس. ملابسك ووجهك تختارهما في غرفة الملابس. | |
-| 962 | YOUR SIDE | لایەنی تۆ | ALIYÊ TE | جانبك | |
-| 963 | Backpack | جانتای پشت | Çenteyê piştê | حقيبة الظهر | |
-| 964 | BACKPACK | جانتا | ÇENTE | الحقيبة | |
-| 965 | First aid | فریاگوزاری | Alîkariya destpêkê | إسعاف أولي | |
-| 966 | FIRST AID | فریاگوزاری | ALÎKARÎ | إسعاف | |
-| 967 | Bandage, first aid | پێچان، فریاگوزاری | Pêçan, alîkariya destpêkê | ضماد، إسعاف أولي | |
-| 968 | Rifle rounds | فیشەکی تفەنگ | Fîşekên tivingê | طلقات بندقية | |
-| 969 | Pistol rounds | فیشەکی دەمانچە | Fîşekên demançeyê | طلقات مسدس | |
-| 970 | Shotgun shells | فیشەکی ساچمە | Fîşekên saçmeyê | خراطيش صيد | |
-| 971 | Dressing | پێچەر | Pêçek | ضماد | |
-| 972 | Painkillers | ئازارشکێن | Êşbir | مسكّن | |
-| 973 | First-aid kit | سندووقی فریاگوزاری | Qutiya alîkariyê | حقيبة إسعاف | |
-| 974 | Flask of tea | تێرمۆسی چا | Termosa çayê | ترمس شاي | |
-| 975 | Torch | لایت | Fener | مصباح يدوي | |
-| 976 | For the rifle, the automatic rifle and the carbine. | بۆ تفەنگ، تفەنگی ئۆتۆماتیک و کاربین. | Ji bo tiving, tivinga otomatîk û karabînê. | للبندقية والبندقية الآلية والكاربين. | |
-| 977 | For the pistols and the revolver. | بۆ دەمانچەکان و ڕیڤۆڵڤەر. | Ji bo demançe û revolverê. | للمسدسات والمسدس الدوّار. | |
-| 978 | For the double-barrel shotgun. | بۆ تفەنگی ساچمەی دوولوولە. | Ji bo tivinga saçmeyê ya dulûle. | لبندقية الصيد مزدوجة الماسورة. | |
-| 979 | Gives back 20 health. | ٢٠ تەندروستی دەگەڕێنێتەوە. | 20 tenduristî vedigerîne. | يعيد 20 من الصحة. | |
-| 980 | Gives back 35 health, slowly. | بە هێواشی ٣٥ تەندروستی دەگەڕێنێتەوە. | Hêdî hêdî 35 tenduristî vedigerîne. | يعيد 35 من الصحة ببطء. | |
-| 981 | Heals to three quarters of your health. | تا سێ چارەکی تەندروستیت چاکت دەکاتەوە. | Heta sê çaryekên tenduristiya te sax dike. | يعالجك حتى ثلاثة أرباع صحتك. | |
-| 982 | You run without tiring for half a minute. | نیو خولەک بەبێ ماندووبوون ڕادەکەیت. | Nîv deqeyê bêyî westînê direvî. | تركض نصف دقيقة دون تعب. | |
-| 983 | Light in your hand. Use it to turn it on and off. | ڕووناکی لە دەستتدا. بەکاری بهێنە بۆ هەڵکردن و کوژاندنەوە. | Ronahî di destê te de. Bi kar bîne da ku vêxî û vemirînî. | ضوء في يدك. استعمله لتشغيله وإطفائه. | |
-| 984 | Small field pack | جانتای بچووکی کێڵگە | Çenteyê biçûk | حقيبة ميدان صغيرة | |
-| 985 | Mountain pack | جانتای شاخ | Çenteyê çiyê | حقيبة جبلية | |
-| 986 | Expedition pack | جانتای گەشت | Çenteyê geştê | حقيبة رحلات | |
-| 987 | Long-road pack | جانتای ڕێگەی دوور | Çenteyê rêya dûr | حقيبة الطريق الطويل | |
-| 988 | holds | جێی دەبێتەوە | hildigire | تتسع لـ | |
-| 989 | %s: in the backpack | {0}: لە جانتاکەدایە | {0}: di çenteyê de ye | {0}: في الحقيبة | |
-| 990 | Guns | چەکەکان | Çek | الأسلحة | |
-| 991 | Rounds | فیشەک | Fîşek | الذخيرة | |
-| 992 | Healing | چارەسەر | Derman | العلاج | |
-| 993 | Tools | ئامراز | Amûr | الأدوات | |
-| 994 | Other | هی تر | Yên din | أخرى | |
-| 995 | Sort | ڕێکخستن | Rêz bike | رتّب | |
-| 996 | Take out | دەرهێنان | Derxe | أخرج | |
-| 997 | Drop | دانان | Deyne | أسقط | |
-| 998 | Split | دابەشکردن | Parve bike | قسّم | |
-| 999 | Keep | هێشتنەوە | Bihêle | احتفظ | |
-| 1000 | On the ground | لەسەر زەوی | Li ser erdê | على الأرض | |
-| 1001 | Take everything | هەمووی هەڵبگرە | Hemûyî hilde | خذ كل شيء | |
-| 1002 | Take supplies | کەرەستە هەڵبگرە | Pêdiviyan hilde | خذ المؤن | |
-| 1003 | Take: %s | هەڵگرتن: {0} | Hilde: {0} | خذ: {0} | |
-| 1004 | Weight | کێش | Giranî | الوزن | |
-| 1005 | Rounds left for it | فیشەکی ماوە بۆی | Fîşekên mayî jê re | الطلقات الباقية له | |
-| 1006 | On a sling, not in the pack. | بە قایش هەڵواسراوە، لە جانتاکەدا نییە. | Bi qayîşê ve ye, ne di çenteyê de. | معلّق بحمالة، ليس في الحقيبة. | |
-| 1007 | Thrown with their own key or button. | بە کلیل یان دوگمەی خۆیان دەهاوێژرێن. | Bi bişkoka xwe têne avêtin. | تُرمى بمفتاحها أو زرها. | |
-| 1008 | Game you carry. Hand it in at the lodge, or sell it at the market. | نێچیری هەڵگیراو. لە خانووی ڕاوچیان بیدە، یان لە بازاڕ بیفرۆشە. | Nêçîra ku hildigirî. Li mala nêçîrvanan bide, an li bazarê bifroşe. | صيد تحمله. سلّمه في نُزُل الصيد أو بعه في السوق. | |
-| 1009 | Kept at home, on your land. | لە ماڵەوەیە، لەسەر زەویی خۆت. | Li malê ye, li ser axa te. | محفوظ في البيت، على أرضك. | |
-| 1010 | Nothing here yet. | هێشتا هیچ لێرە نییە. | Hîn tiştek li vir tune. | لا شيء هنا بعد. | |
-| 1011 | Supplies are carried only when you play alone. Here your guns do not run out. | کەرەستە تەنیا کاتێک هەڵدەگیرێت کە بە تەنیا یاری دەکەیت. لێرە فیشەکت تەواو نابێت. | Pêdivî tenê dema bi tenê dilîzî têne hilgirtin. Li vir fîşekên te naqedin. | المؤن تُحمل فقط حين تلعب وحدك. هنا لا تنفد ذخيرتك. | |
-| 1012 | The gun in your hands is empty and there are no rounds for it | چەکی دەستت بەتاڵە و فیشەکی بۆ نەماوە | Çeka destê te vala ye û fîşekên wê nemane | السلاح في يدك فارغ ولا طلقات له | |
-| 1013 | No rounds left for the gun in your hands | فیشەک بۆ چەکی دەستت نەماوە | Ji bo çeka destê te fîşek nemane | لم تبق طلقات للسلاح الذي في يدك | |
-| 1014 | Not enough rounds left to fill the gun in your hands | فیشەکی پێویست نەماوە بۆ پڕکردنی چەکی دەستت | Têra dagirtina çeka destê te fîşek nemane | لا تكفي الطلقات لملء السلاح الذي في يدك | |
-| 1015 | You are hurt. %s would help | برینداریت. {0} یارمەتیت دەدات | Tu birîndar î. {0} dê alî te bike | أنت مصاب. {0} سيساعدك | |
-| 1016 | Nothing left to treat a wound | هیچ نەماوە بۆ چارەسەری برین | Ji bo dermankirina birînê tiştek nemaye | لم يبق شيء لعلاج جرح | |
-| 1017 | The pack is heavy, so you tire sooner | جانتاکە قورسە، بۆیە زووتر ماندوو دەبیت | Çente giran e, loma zûtir diwestî | الحقيبة ثقيلة، فتتعب أسرع | |
-| 1018 | The pack is heavy. Leave this first: %s | جانتاکە قورسە. یەکەم جار ئەمە دابنێ: {0} | Çente giran e. Pêşî vê deyne: {0} | الحقيبة ثقيلة. اترك هذا أولًا: {0} | |
-| 1019 | Within reach: %s | لەبەر دەستە: {0} | Li ber dest e: {0} | في متناول يدك: {0} | |
-| 1020 | You have none | هیچت نییە | Te tune | ليس لديك منه | |
-| 1021 | One thing at a time | یەک شت لە یەک کاتدا | Her carê tiştek | شيء واحد في كل مرة | |
-| 1022 | You are not hurt | بریندار نیت | Tu ne birîndar î | لست مصابًا | |
-| 1023 | It would not help more: use a dressing | زیاتر یارمەتی نادات: پێچەر بەکار بهێنە | Zêdetir alîkarî nake: pêçekê bi kar bîne | لن يفيد أكثر: استعمل ضمادًا | |
-| 1024 | Your guns load it themselves | چەکەکانت خۆیان پڕی دەکەن | Çekên te bi xwe tije dikin | أسلحتك تُعبّأ به من نفسها | |
-| 1025 | Nothing to treat a wound with | هیچت نییە برینی پێ چارەسەر بکەیت | Tiştek tune ku birînê pê derman bikî | لا شيء تعالج به جرحًا | |
-| 1026 | Stopped | وەستا | Rawestiya | توقّف | |
-| 1027 | The backpack is full | جانتاکە پڕە | Çente tije ye | الحقيبة ممتلئة | |
-| 1028 | No rounds left. Take out another gun, or look in the backpack | فیشەک نەماوە. چەکێکی تر دەربهێنە، یان سەیری جانتاکە بکە | Fîşek neman. Çekeke din derxe, an li çenteyê binêre | لم تبق طلقات. أخرج سلاحًا آخر أو انظر في الحقيبة | |
-| 1029 | Rounds and dressings: ready to go | فیشەک و پێچەر: ئامادەیت بۆ ڕۆیشتن | Fîşek û pêçek: amade yî | طلقات وضمادات: أنت جاهز للانطلاق | |
-| 1030 | You have all you can take from here | هەرچی لێرە بتوانیت هەڵیبگریت هەتە | Her tiştê ku ji vir dikarî hildî li cem te ye | لديك كل ما يمكنك أخذه من هنا | |
-| 1031 | The largest backpack | گەورەترین جانتا | Çenteyê herî mezin | أكبر حقيبة | |
-| 1032 | All but the smallest backpack | هەموو جانتاکان بێجگە لە بچووکترین | Hemû çente ji bilî yê herî biçûk | كل الحقائب إلا الأصغر | |
+| 959 | Brightness | ڕووناکی | Ronahî | السطوع | |
+| 960 | Colour strength | هێزی ڕەنگ | Hêza rengan | قوة الألوان | |
+| 961 | Colours of each place | ڕەنگەکانی هەر شوێنێک | Rengên her cihî | ألوان كل مكان | |
+| 962 | Glow of lamps at night | درەوشانەوەی چراکان بە شەو | Ronahiya çirayan bi şev | توهج المصابيح ليلاً | |
+| 963 | Puddles and reflections | گۆڵاو و دانەوەی ڕووناکی | Gol û vedana ronahiyê | البرك والانعكاسات | |
+| 964 | Clear air at midday | هەوای ڕوون لە نیوەڕۆدا | Hewaya zelal di nîvro de | هواء صاف عند الظهر | |
+| 965 | You have a saved game on this map. Starting again erases it. | یارییەکی پاشەکەوتکراوت لەم نەخشەیەدا هەیە. دەستپێکردنەوە دەیسڕێتەوە. | Li ser vê nexşeyê lîstikeke te ya tomarkirî heye. Destpêkirina ji nû ve wê jê dibe. | لديك لعبة محفوظة على هذه الخريطة. البدء من جديد يمحوها. | |
+| 966 | Two to four players on the Rojan map. What you have saved playing alone is not touched. Your clothes and face are chosen in the fitting room. | دوو بۆ چوار یاریزان لەسەر نەخشەی ڕۆژان. ئەوەی بە تەنیا پاشەکەوتت کردووە دەستی لێ نادرێت. جلوبەرگ و ڕوخسارت لە ژووری جلوبەرگ هەڵدەبژێریت. | Du heta çar lîstikvan li ser nexşeya Rojan. Tiştê ku te bi tenê lîstiye û tomar kiriye nayê guhertin. Cil û rûyê te li odeya cilan têne hilbijartin. | من لاعبين إلى أربعة على خريطة روجان. ما حفظته وأنت تلعب وحدك لا يُمس. ملابسك ووجهك تختارهما في غرفة الملابس. | |
+| 967 | YOUR SIDE | لایەنی تۆ | ALIYÊ TE | جانبك | |
+| 968 | Backpack | جانتای پشت | Çenteyê piştê | حقيبة الظهر | |
+| 969 | BACKPACK | جانتا | ÇENTE | الحقيبة | |
+| 970 | First aid | فریاگوزاری | Alîkariya destpêkê | إسعاف أولي | |
+| 971 | FIRST AID | فریاگوزاری | ALÎKARÎ | إسعاف | |
+| 972 | Bandage, first aid | پێچان، فریاگوزاری | Pêçan, alîkariya destpêkê | ضماد، إسعاف أولي | |
+| 973 | Rifle rounds | فیشەکی تفەنگ | Fîşekên tivingê | طلقات بندقية | |
+| 974 | Pistol rounds | فیشەکی دەمانچە | Fîşekên demançeyê | طلقات مسدس | |
+| 975 | Shotgun shells | فیشەکی ساچمە | Fîşekên saçmeyê | خراطيش صيد | |
+| 976 | Dressing | پێچەر | Pêçek | ضماد | |
+| 977 | Painkillers | ئازارشکێن | Êşbir | مسكّن | |
+| 978 | First-aid kit | سندووقی فریاگوزاری | Qutiya alîkariyê | حقيبة إسعاف | |
+| 979 | Flask of tea | تێرمۆسی چا | Termosa çayê | ترمس شاي | |
+| 980 | Torch | لایت | Fener | مصباح يدوي | |
+| 981 | For the rifle, the automatic rifle and the carbine. | بۆ تفەنگ، تفەنگی ئۆتۆماتیک و کاربین. | Ji bo tiving, tivinga otomatîk û karabînê. | للبندقية والبندقية الآلية والكاربين. | |
+| 982 | For the pistols and the revolver. | بۆ دەمانچەکان و ڕیڤۆڵڤەر. | Ji bo demançe û revolverê. | للمسدسات والمسدس الدوّار. | |
+| 983 | For the double-barrel shotgun. | بۆ تفەنگی ساچمەی دوولوولە. | Ji bo tivinga saçmeyê ya dulûle. | لبندقية الصيد مزدوجة الماسورة. | |
+| 984 | Gives back 20 health. | ٢٠ تەندروستی دەگەڕێنێتەوە. | 20 tenduristî vedigerîne. | يعيد 20 من الصحة. | |
+| 985 | Gives back 35 health, slowly. | بە هێواشی ٣٥ تەندروستی دەگەڕێنێتەوە. | Hêdî hêdî 35 tenduristî vedigerîne. | يعيد 35 من الصحة ببطء. | |
+| 986 | Heals to three quarters of your health. | تا سێ چارەکی تەندروستیت چاکت دەکاتەوە. | Heta sê çaryekên tenduristiya te sax dike. | يعالجك حتى ثلاثة أرباع صحتك. | |
+| 987 | You run without tiring for half a minute. | نیو خولەک بەبێ ماندووبوون ڕادەکەیت. | Nîv deqeyê bêyî westînê direvî. | تركض نصف دقيقة دون تعب. | |
+| 988 | Light in your hand. Use it to turn it on and off. | ڕووناکی لە دەستتدا. بەکاری بهێنە بۆ هەڵکردن و کوژاندنەوە. | Ronahî di destê te de. Bi kar bîne da ku vêxî û vemirînî. | ضوء في يدك. استعمله لتشغيله وإطفائه. | |
+| 989 | Small field pack | جانتای بچووکی کێڵگە | Çenteyê biçûk | حقيبة ميدان صغيرة | |
+| 990 | Mountain pack | جانتای شاخ | Çenteyê çiyê | حقيبة جبلية | |
+| 991 | Expedition pack | جانتای گەشت | Çenteyê geştê | حقيبة رحلات | |
+| 992 | Long-road pack | جانتای ڕێگەی دوور | Çenteyê rêya dûr | حقيبة الطريق الطويل | |
+| 993 | holds | جێی دەبێتەوە | hildigire | تتسع لـ | |
+| 994 | %s: in the backpack | {0}: لە جانتاکەدایە | {0}: di çenteyê de ye | {0}: في الحقيبة | |
+| 995 | Guns | چەکەکان | Çek | الأسلحة | |
+| 996 | Rounds | فیشەک | Fîşek | الذخيرة | |
+| 997 | Healing | چارەسەر | Derman | العلاج | |
+| 998 | Tools | ئامراز | Amûr | الأدوات | |
+| 999 | Other | هی تر | Yên din | أخرى | |
+| 1000 | Sort | ڕێکخستن | Rêz bike | رتّب | |
+| 1001 | Take out | دەرهێنان | Derxe | أخرج | |
+| 1002 | Drop | دانان | Deyne | أسقط | |
+| 1003 | Split | دابەشکردن | Parve bike | قسّم | |
+| 1004 | Keep | هێشتنەوە | Bihêle | احتفظ | |
+| 1005 | On the ground | لەسەر زەوی | Li ser erdê | على الأرض | |
+| 1006 | Take everything | هەمووی هەڵبگرە | Hemûyî hilde | خذ كل شيء | |
+| 1007 | Take supplies | کەرەستە هەڵبگرە | Pêdiviyan hilde | خذ المؤن | |
+| 1008 | Take: %s | هەڵگرتن: {0} | Hilde: {0} | خذ: {0} | |
+| 1009 | Weight | کێش | Giranî | الوزن | |
+| 1010 | Rounds left for it | فیشەکی ماوە بۆی | Fîşekên mayî jê re | الطلقات الباقية له | |
+| 1011 | On a sling, not in the pack. | بە قایش هەڵواسراوە، لە جانتاکەدا نییە. | Bi qayîşê ve ye, ne di çenteyê de. | معلّق بحمالة، ليس في الحقيبة. | |
+| 1012 | Thrown with their own key or button. | بە کلیل یان دوگمەی خۆیان دەهاوێژرێن. | Bi bişkoka xwe têne avêtin. | تُرمى بمفتاحها أو زرها. | |
+| 1013 | Game you carry. Hand it in at the lodge, or sell it at the market. | نێچیری هەڵگیراو. لە خانووی ڕاوچیان بیدە، یان لە بازاڕ بیفرۆشە. | Nêçîra ku hildigirî. Li mala nêçîrvanan bide, an li bazarê bifroşe. | صيد تحمله. سلّمه في نُزُل الصيد أو بعه في السوق. | |
+| 1014 | Kept at home, on your land. | لە ماڵەوەیە، لەسەر زەویی خۆت. | Li malê ye, li ser axa te. | محفوظ في البيت، على أرضك. | |
+| 1015 | Nothing here yet. | هێشتا هیچ لێرە نییە. | Hîn tiştek li vir tune. | لا شيء هنا بعد. | |
+| 1016 | Supplies are carried only when you play alone. Here your guns do not run out. | کەرەستە تەنیا کاتێک هەڵدەگیرێت کە بە تەنیا یاری دەکەیت. لێرە فیشەکت تەواو نابێت. | Pêdivî tenê dema bi tenê dilîzî têne hilgirtin. Li vir fîşekên te naqedin. | المؤن تُحمل فقط حين تلعب وحدك. هنا لا تنفد ذخيرتك. | |
+| 1017 | The gun in your hands is empty and there are no rounds for it | چەکی دەستت بەتاڵە و فیشەکی بۆ نەماوە | Çeka destê te vala ye û fîşekên wê nemane | السلاح في يدك فارغ ولا طلقات له | |
+| 1018 | No rounds left for the gun in your hands | فیشەک بۆ چەکی دەستت نەماوە | Ji bo çeka destê te fîşek nemane | لم تبق طلقات للسلاح الذي في يدك | |
+| 1019 | Not enough rounds left to fill the gun in your hands | فیشەکی پێویست نەماوە بۆ پڕکردنی چەکی دەستت | Têra dagirtina çeka destê te fîşek nemane | لا تكفي الطلقات لملء السلاح الذي في يدك | |
+| 1020 | You are hurt. %s would help | برینداریت. {0} یارمەتیت دەدات | Tu birîndar î. {0} dê alî te bike | أنت مصاب. {0} سيساعدك | |
+| 1021 | Nothing left to treat a wound | هیچ نەماوە بۆ چارەسەری برین | Ji bo dermankirina birînê tiştek nemaye | لم يبق شيء لعلاج جرح | |
+| 1022 | The pack is heavy, so you tire sooner | جانتاکە قورسە، بۆیە زووتر ماندوو دەبیت | Çente giran e, loma zûtir diwestî | الحقيبة ثقيلة، فتتعب أسرع | |
+| 1023 | The pack is heavy. Leave this first: %s | جانتاکە قورسە. یەکەم جار ئەمە دابنێ: {0} | Çente giran e. Pêşî vê deyne: {0} | الحقيبة ثقيلة. اترك هذا أولًا: {0} | |
+| 1024 | Within reach: %s | لەبەر دەستە: {0} | Li ber dest e: {0} | في متناول يدك: {0} | |
+| 1025 | You have none | هیچت نییە | Te tune | ليس لديك منه | |
+| 1026 | One thing at a time | یەک شت لە یەک کاتدا | Her carê tiştek | شيء واحد في كل مرة | |
+| 1027 | You are not hurt | بریندار نیت | Tu ne birîndar î | لست مصابًا | |
+| 1028 | It would not help more: use a dressing | زیاتر یارمەتی نادات: پێچەر بەکار بهێنە | Zêdetir alîkarî nake: pêçekê bi kar bîne | لن يفيد أكثر: استعمل ضمادًا | |
+| 1029 | Your guns load it themselves | چەکەکانت خۆیان پڕی دەکەن | Çekên te bi xwe tije dikin | أسلحتك تُعبّأ به من نفسها | |
+| 1030 | Nothing to treat a wound with | هیچت نییە برینی پێ چارەسەر بکەیت | Tiştek tune ku birînê pê derman bikî | لا شيء تعالج به جرحًا | |
+| 1031 | Stopped | وەستا | Rawestiya | توقّف | |
+| 1032 | The backpack is full | جانتاکە پڕە | Çente tije ye | الحقيبة ممتلئة | |
+| 1033 | No rounds left. Take out another gun, or look in the backpack | فیشەک نەماوە. چەکێکی تر دەربهێنە، یان سەیری جانتاکە بکە | Fîşek neman. Çekeke din derxe, an li çenteyê binêre | لم تبق طلقات. أخرج سلاحًا آخر أو انظر في الحقيبة | |
+| 1034 | Rounds and dressings: ready to go | فیشەک و پێچەر: ئامادەیت بۆ ڕۆیشتن | Fîşek û pêçek: amade yî | طلقات وضمادات: أنت جاهز للانطلاق | |
+| 1035 | You have all you can take from here | هەرچی لێرە بتوانیت هەڵیبگریت هەتە | Her tiştê ku ji vir dikarî hildî li cem te ye | لديك كل ما يمكنك أخذه من هنا | |
+| 1036 | The largest backpack | گەورەترین جانتا | Çenteyê herî mezin | أكبر حقيبة | |
+| 1037 | All but the smallest backpack | هەموو جانتاکان بێجگە لە بچووکترین | Hemû çente ji bilî yê herî biçûk | كل الحقائب إلا الأصغر | |
+| 1038 | Move it | بیگوازەوە | Cihê wê biguherîne | انقله | |
+| 1039 | Turn left | بۆ چەپ بیسووڕێنە | Ber bi çepê ve bizivirîne | أدر يساراً | |
+| 1040 | Turn right | بۆ ڕاست بیسووڕێنە | Ber bi rastê ve bizivirîne | أدر يميناً | |
+| 1041 | Join | پێکەوەی ببەستە | Bi hev ve girê bide | صِل | |
+| 1042 | Free | ئازاد | Azad | حر | |
+| 1043 | Two stone posts and a wooden gate that opens. | دوو کۆڵەکەی بەرد و دەروازەیەکی دار کە دەکرێتەوە. | Du stûnên kevirî û dergehekî darîn ku vedibe. | عمودان من حجر وبوابة خشبية تُفتح. | |
+| 1044 | Woven fence | پەرژینی چنراو | Çepera hûnandî | سياج مجدول | |
+| 1045 | Four metres of woven withies. | چوار مەتر لقی چنراو. | Çar metre şivên hûnandî. | أربعة أمتار من الأغصان المجدولة. | |
+| 1046 | Stone path | ڕێگای بەرد | Rêya kevirî | ممر حجري | |
+| 1047 | Three metres of flat stones. | سێ مەتر بەردی تەخت. | Sê metre kevirên pehn. | ثلاثة أمتار من الحجارة المسطحة. | |
+| 1048 | Lamp post | کۆڵەکەی چرا | Stûna çirayê | عمود مصباح | |
+| 1049 | An oil lamp that burns at night. | چرایەکی نەوت کە شەوان دەسووتێت. | Çirayeke neftê ku bi şev dişewite. | مصباح زيت يشتعل ليلاً. | |
+| 1050 | Hearth | ئاگردان | Agirdan | موقد | |
+| 1051 | A fire in a ring of stones. Cook on it. | ئاگرێک لە نێو بازنەیەکی بەرددا. چێشتی لەسەر لێبنێ. | Agirek di nav xeleka keviran de. Li ser wê xwarinê çêke. | نار وسط حلقة من الحجارة. اطبخ عليها. | |
+| 1052 | Bench | کورسی درێژ | Kursiya dirêj | مقعد طويل | |
+| 1053 | A seat with a view. | دانیشتنێک بە دیمەنەوە. | Cihê rûniştinê bi dîmen. | مقعد بإطلالة. | |
+| 1054 | Table | مێز | Mase | طاولة | |
+| 1055 | A table and stools, with tea on it. | مێز و کورسی بچووک، چای لەسەرە. | Mase û kursiyên biçûk, çay li ser e. | طاولة ومقاعد صغيرة وعليها شاي. | |
+| 1056 | Woodpile | کۆمەڵە دار | Koma êzingan | كومة حطب | |
+| 1057 | Split logs under a lid of boards. | داری شکێنراو لەژێر تەختەدا. | Êzingên şikandî di bin depan de. | حطب مشقوق تحت ألواح. | |
+| 1058 | Open the gate | دەروازەکە بکەرەوە | Dergeh veke | افتح البوابة | |
+| 1059 | Shut the gate | دەروازەکە دابخە | Dergeh bigire | أغلق البوابة | |
+| 1060 | Cook (%s) | چێشت لێبنێ ({0}) | Xwarinê çêke ({0}) | اطبخ ({0}) | |
+| 1061 | Build a house or a hearth first | سەرەتا خانوویەک یان ئاگردانێک دروست بکە | Pêşî xaniyekî an agirdanekê ava bike | ابنِ بيتاً أو موقداً أولاً | |
+| 1062 | Mend (%d%%) | چاکی بکەرەوە ({0}%) | Sererast bike ({0}%) | أصلح ({0}%) | |
+| 1063 | Change the tyre | تایەکە بگۆڕە | Teker biguherîne | غيّر الإطار | |
+| 1064 | The front right tyre is flat | تایەی پێشەوەی ڕاست پەنچەر بوو | Tekera pêş a rastê peqiya | ثُقب الإطار الأمامي الأيمن | |
+| 1065 | The front left tyre is flat | تایەی پێشەوەی چەپ پەنچەر بوو | Tekera pêş a çepê peqiya | ثُقب الإطار الأمامي الأيسر | |
+| 1066 | The back right tyre is flat | تایەی دواوەی ڕاست پەنچەر بوو | Tekera paş a rastê peqiya | ثُقب الإطار الخلفي الأيمن | |
+| 1067 | The back left tyre is flat | تایەی دواوەی چەپ پەنچەر بوو | Tekera paş a çepê peqiya | ثُقب الإطار الخلفي الأيسر | |
+| 1068 | As good as new | وەک نوێ وایە | Wekî nû ye | كأنه جديد | |
+| 1069 | km/h | کم/ک | km/d | كم/س | |
+| 1070 | %d km/h | {0} کم/ک | {0} km/d | {0} كم/س | |
+| 1071 | m | م | m | م | |
+| 1072 | %d m | {0} م | {0} m | {0} م | |
+| 1073 | %d m | {0} م | {0} m | {0} م | |
+| 1074 | %d km | {0} کم | {0} km | {0} كم | |
+| 1075 | %d km | {0} کم | {0} km | {0} كم | |
+| 1076 | %d ms | {0} م.چ | {0} ms | {0} م.ث | |
+| 1077 | Gear | گێڕ | Vîtes | الغيار | |
+| 1078 | Low gear | گێڕی کورت | Vîtesa kurt | غيار منخفض | |
+| 1079 | Body | لەش | Laş | الهيكل | |
+| 1080 | Engine | بزوێنەر | Motor | المحرّك | |
+| 1081 | Flat tyre | تایە پەنچەر بووە | Teker teqiya | إطار مثقوب | |
+| 1082 | Engine hot | بزوێنەر گەرمە | Motor germ e | المحرّك ساخن | |
+| 1083 | Engine failing | بزوێنەر تێکدەچێت | Motor xira dibe | المحرّك يتعطّل | |
+| 1084 | Engine off | بزوێنەر کوژاوەتەوە | Motor vemirî ye | المحرّك متوقّف | |
+| 1085 | Broken down | لەکارکەوتووە | Ji kar ketiye | معطّلة | |
+| 1086 | Engine flooded | ئاو چووەتە بزوێنەر | Av ketiye motorê | المحرّك مغمور | |
+| 1087 | Road | ڕێگا | Rê | طريق | |
+| 1088 | Firm ground | زەوی ڕەق | Erda hişk | أرض صلبة | |
+| 1089 | Dry ground | زەوی وشک | Erda ziwa | أرض جافّة | |
+| 1090 | Mud | قوڕ | Herî | طين | |
+| 1091 | Snow | بەفر | Berf | ثلج | |
+| 1092 | Rock | بەرد | Kevir | صخر | |
+| 1093 | Pickup | پیکاب | Pîkap | شاحنة صغيرة | |
+| 1094 | Off-roader | جێب | Cîp | سيّارة دفع رباعي | |
+| 1095 | Truck | بارهەڵگر | Kamyon | شاحنة | |
+| 1096 | Walk | ڕۆیشتن | Meş | مشي | |
+| 1097 | Trot | لۆقە | Lîng | خبب | |
+| 1098 | Canter | چوارناڵ | Çarnal | هرولة | |
+| 1099 | Standing | وەستاوە | Rawestayî | واقف | |
+| 1100 | Backing | بۆ دواوە | Ber bi paş | إلى الخلف | |
+| 1101 | Flying | دەفڕێت | Difire | طيران | |
+| 1102 | Gliding | لەنگەرگرتن | Li ser bayê | انزلاق | |
+| 1103 | Climbing | بەرزدەبێتەوە | Bilind dibe | صعود | |
+| 1104 | Diving | بەرەو خوارەوە | Ber bi jêr | انقضاض | |
+| 1105 | Walking | دەڕوات | Dimeşe | مشي | |
+| 1106 | Taking off | هەڵدەفڕێت | Radibe | إقلاع | |
+| 1107 | Landing | دەنیشێتەوە | Dadikeve erdê | هبوط | |
+| 1108 | Search | گەڕان | Lêgerîn | بحث | |
+| 1109 | Panels | تەختەکان | Panel | اللوحات | |
+| 1110 | Default | بنەڕەت | Standard | افتراضي | |
+| 1111 | Minimal | کەمترین | Herî kêm | الحدّ الأدنى | |
+| 1112 | Created by | دروستکراوە لەلایەن | Çêker | من إنشاء | |
+| 1113 | Game | یاری | Lîstik | اللعبة | |
+| 1114 | Fonts | فۆنتەکان | Tîpên nivîsê | الخطوط | |
+| 1115 | Characters and animation | کەسایەتی و جووڵە | Kesayet û tevger | الشخصيات والحركة | |
+| 1116 | Environment | ژینگە | Jîngeh | البيئة | |
+| 1117 | Wildlife | ئاژەڵی کێوی | Ajalên kovî | الحياة البرية | |
+| 1118 | Join friend | بچۆ لای هاوڕێ | Tevlî hevalekî bibe | انضم إلى صديق | |
+| 1119 | Code (ABCDE-FGHIJ) or address | کۆد (ABCDE-FGHIJ) یان ناونیشان | Kod (ABCDE-FGHIJ) an navnîşan | رمز (ABCDE-FGHIJ) أو عنوان | |
+| 1120 | Host world | کردنەوەی جیهان | Cîhanê veke | استضافة عالم | |
+| 1121 | Enter Rojan | بڕۆ ناو ڕۆژان | Têkeve Rojanê | ادخل روجان | |
+| 1122 | Your name | ناوت | Navê te | اسمك | |
+| 1123 | Join a clan server | بچۆ ناو سێرڤەری هۆز | Tevlî servera êlekê bibe | انضم إلى خادم عشيرة | |
+| 1124 | Address or code | ناونیشان یان کۆد | Navnîşan an kod | عنوان أو رمز | |
+| 1125 | Connect | بەستنەوە | Girê bide | اتصال | |
+| 1126 | Keep clans on this device | هۆزەکان لەم ئامێرە هەڵبگرە | Êlan li vê amûrê biparêze | احفظ العشائر على هذا الجهاز | |
+| 1127 | Start here | لێرەوە دەست پێ بکە | Li vir dest pê bike | ابدأ هنا | |
+| 1128 | Stick dead zone | ناوچەی بێدەنگی دەسک | Qada bêliv a destikî | المنطقة الميتة للعصا | |
+| 1129 | Left stick | دەسکی چەپ | Destikê çepê | العصا اليسرى | |
+| 1130 | Right stick | دەسکی ڕاست | Destikê rastê | العصا اليمنى | |
+| 1131 | Right trigger | پەلەپیتکەی ڕاست | Tetika rastê | الزناد الأيمن | |
+| 1132 | Left trigger | پەلەپیتکەی چەپ | Tetika çepê | الزناد الأيسر | |
+| 1133 | Pad up | پاد سەرەوە | Pad jor | اللوحة أعلى | |
+| 1134 | Pad down | پاد خوارەوە | Pad jêr | اللوحة أسفل | |
+| 1135 | Pad left | پاد چەپ | Pad çep | اللوحة يسار | |
+| 1136 | Pad right | پاد ڕاست | Pad rast | اللوحة يمين | |
+| 1137 | Button %d | دوگمەی {0} | Bişkoka {0} | زر {0} | |
+| 1138 | None | هیچ | Tune | لا شيء | |
+| 1139 | Move forward | بڕۆ پێشەوە | Here pêş | إلى الأمام | |
+| 1140 | Move back | بڕۆ دواوە | Here paş | إلى الخلف | |
+| 1141 | Move left | بڕۆ چەپ | Here çepê | إلى اليسار | |
+| 1142 | Move right | بڕۆ ڕاست | Here rastê | إلى اليمين | |
+| 1143 | Sprint, hold breath | ڕاکردنی خێرا، ڕاگرتنی هەناسە | Baz bide, bêhna xwe bigire | عدو سريع، حبس النفس | |
+| 1144 | Crouch, lie down | دانەوین، ڕاکشان | Xwe xwar bike, dirêj bibe | انحناء، انبطاح | |
+| 1145 | Dodge | خۆلادان | Xwe bide alî | مراوغة | |
+| 1146 | Talk, use, get in | قسەکردن، بەکارهێنان، سواربوون | Biaxive, bi kar bîne, siwar bibe | تحدّث، استخدم، اركب | |
+| 1147 | The gun before | چەکی پێشوو | Çeka berê | السلاح السابق | |
+| 1148 | Strike | لێدان | Lêxistin | ضربة | |
+| 1149 | Guard | بەرگری | Parastin | صدّ | |
+| 1150 | Call the ride | بانگی سواری بکە | Siwariyê bang bike | نادِ المركوب | |
+| 1151 | First person and back | لە چاوی کەسەکەوە و گەڕانەوە | Ji çavê kesî û vegere | منظور الشخص الأول والعودة | |
+| 1152 | Read tracks (hold) | خوێندنەوەی شوێنپێ (دایبگرە) | Şopan bixwîne (bigire) | قراءة الآثار (اضغط مطوّلًا) | |
+| 1153 | Your people: come or hold | هاوڕێکانت: وەرن یان بوەستن | Hevalên te: werin an rawestin | رجالك: تعالوا أو اثبتوا | |
+| 1154 | Soft | نەرم | Nerm | ناعم | |
+| 1155 | Strong | بەهێز | Bihêz | قوي | |
+| 1156 | Balanced | هاوسەنگ | Hevseng | متوازن | |
+| 1157 | The left mouse button fires, the right one aims and the wheel changes gun. On a gamepad the right trigger fires and the left one throws. | دوگمەی چەپی ماوس تەقە دەکات، ڕاست نیشان دەگرێت و پێچکەکە چەک دەگۆڕێت. لەسەر دەسکی یاری پەلەپیتکەی ڕاست تەقە دەکات و چەپ دەهاوێت. | Bişkoka çepê ya mişkê gule berdide, ya rastê nîşan digire û çerx çekê diguherîne. Li ser destika lîstikê tetika rastê gule berdide û ya çepê davêje. | زر الفأرة الأيسر يطلق النار، والأيمن يصوّب، والعجلة تبدّل السلاح. على يد التحكّم يطلق الزناد الأيمن النار ويرمي الأيسر. | |
+| 1158 | Same Wi-Fi: works as is. Over the internet: the host forwards UDP port %d on their router, or both join the same VPN (for example Tailscale or ZeroTier). There is no matchmaking server. | لەسەر هەمان وایفای: ڕاستەوخۆ کار دەکات. لە ڕێگەی ئینتەرنێتەوە: خانەخوێ پۆرتی UDP {0} لە ڕاوتەرەکەی دەکاتەوە، یان هەردووکیان دەچنە ناو هەمان VPN (بۆ نموونە Tailscale یان ZeroTier). هیچ سێرڤەرێک بۆ دۆزینەوەی یاریزان نییە. | Li ser heman Wi-Fi: rasterast dixebite. Bi înternetê: mêvandar porta UDP {0} li routerê xwe vedike, an herdu dikevin heman VPN (wek Tailscale an ZeroTier). Servera lihevanînê tune. | على شبكة Wi-Fi نفسها: يعمل مباشرة. عبر الإنترنت: يفتح المضيف منفذ UDP {0} في جهاز التوجيه، أو ينضم الاثنان إلى شبكة VPN نفسها (مثل Tailscale أو ZeroTier). لا يوجد خادم لجمع اللاعبين. | |
+| 1159 | Peshmerga and Varn players fight each other there, and each side's soldiers fight the other side. No friendly fire. | لەوێ یاریزانانی پێشمەرگە و ڤارن شەڕی یەکتر دەکەن، و سەربازانی هەر لایەک شەڕی لایەکەی تر دەکەن. تەقە لە هاوڕێ زیانی نییە. | Li wir lîstikvanên Pêşmerge û Varn li dijî hev şer dikin, û leşkerên her aliyî li dijî aliyê din şer dikin. Gule zirarê nade hevalan. | هناك يتقاتل لاعبو البيشمركة وفارن، ويقاتل جنود كل طرف الطرف الآخر. لا ضرر من نيران الأصدقاء. | |
+| 1160 | A clan lives on one server: a friend's device or computer that keeps it, or this one. There is no company server, so everyone in a clan uses the same address. | هۆزێک لەسەر یەک سێرڤەر دەژی: ئامێر یان کۆمپیوتەری هاوڕێیەک کە هەڵیدەگرێت، یان ئەمە. سێرڤەری کۆمپانیا نییە، بۆیە هەموو هۆزەکە هەمان ناونیشان بەکاردەهێنن. | Êlek li ser yek serverê dijî: amûr an kompûtera hevalekî ku wê diparêze, an ev. Servera pargîdaniyê tune, loma her kes di êlê de heman navnîşanê bi kar tîne. | تعيش العشيرة على خادم واحد: جهاز صديق أو حاسوبه الذي يحفظها، أو هذا الجهاز. لا يوجد خادم للشركة، لذلك يستخدم كل من في العشيرة العنوان نفسه. | |
+| 1161 | Friends on the same Wi-Fi or VPN can join while your game is open. The clans are saved here and are there again next time. | هاوڕێیان لەسەر هەمان وایفای یان VPN دەتوانن بێنە ناوەوە کاتێک یارییەکەت کراوەیە. هۆزەکان لێرە هەڵدەگیرێن و جاری داهاتوو دیسان لێرەن. | Hevalên li ser heman Wi-Fi an VPN dikarin tevlî bibin dema lîstika te vekirî be. Êl li vir tên parastin û cara din dîsa li vir in. | يمكن للأصدقاء على شبكة Wi-Fi أو VPN نفسها الانضمام ما دامت لعبتك مفتوحة. تُحفظ العشائر هنا وتبقى موجودة في المرة القادمة. | |
+| 1162 | Performance test (3 min) | تاقیکردنەوەی خێرایی (٣ خولەک) | Ceribandina performansê (3 deq) | اختبار الأداء (٣ دقائق) | |
+| 1163 | Vest: softens every hit by a fifth | جلیقە: هەر لێدانێک پێنج یەک سووک دەکات | Êlek: her lêdanê pêncyek sivik dike | سترة: تخفّف كل إصابة بمقدار الخُمس | |
+| 1164 | Nurse's kit: wounds close sooner | کەلوپەلی پەرستار: برین زووتر دادەخرێت | Çenteyê hemşîreyê: birîn zûtir digihîjin hev | عدّة الممرّضة: تلتئم الجروح أسرع | |
+| 1165 | Commander's sling: steadies every gun | قایشی فەرماندە: هەر چەکێک جێگیر دەکات | Qayîşa fermandar: her çekê aram dike | حمّالة القائد: تثبّت كل سلاح | |
+| 1166 | %.1f s | {0} چ | {0} çrk | {0} ث | |
+| 1167 | Hosting  ·  %d/%d  ·  code %s | خانەخوێ  ·  {0}/{1}  ·  کۆد {2} | Mêvandar  ·  {0}/{1}  ·  kod {2} | مستضيف  ·  {0}/{1}  ·  الرمز {2} | |
+| 1168 | Reconnecting | پەیوەندی دەبەسترێتەوە | Ji nû ve girê dide | إعادة الاتصال | |
+| 1169 | Your people hold | هاوڕێکانت دەوەستن | Hevalên te disekinin | رجالك ثابتون | |
+| 1170 | Your people come along | هاوڕێکانت لەگەڵت دێن | Hevalên te bi te re tên | رجالك يرافقونك | |
+| 1171 | Press | دابگرە | Bitikîne | اضغط | |
+| 1172 | Your code: %s / Local address: %s:%d / Share the code, then enter Rojan. Friends can join any time. | کۆدەکەت: {0} / ناونیشانی ناوخۆیی: {1}:{2} / کۆدەکە بنێرە، پاشان بڕۆ ناو ڕۆژان. هاوڕێیان هەر کاتێک دەتوانن بێن. | Koda te: {0} / Navnîşana herêmî: {1}:{2} / Kodê parve bike, paşê têkeve Rojanê. Heval her gav dikarin tevlî bibin. | رمزك: {0} / العنوان المحلي: {1}:{2} / شارك الرمز ثم ادخل روجان. يمكن للأصدقاء الانضمام في أي وقت. | |
+| 1173 | Copied | کۆپی کرا | Hat kopîkirin | تم النسخ | |
+| 1174 | Alone only. Every use is logged on this device | تەنها بە تەنیا. هەر بەکارهێنانێک لەم ئامێرە تۆمار دەکرێت | Tenê bi tenê. Her bikaranîn li vê amûrê tê tomarkirin | للعب المنفرد فقط. كل استخدام يُسجَّل على هذا الجهاز | |
+| 1175 | Tap a button | دەست لە دوگمەیەک بدە | Li bişkokekê bixe | المس زرًّا | |
+| 1176 | No damage: on | بێ زیان: چالاک | Bê zirar: vekirî | بلا ضرر: مفعّل | |
+| 1177 | No damage | بێ زیان | Bê zirar | بلا ضرر | |
+| 1178 | Nobody within %d m | کەس لە ناو {0} م نییە | Di nav {0} m de kes tune | لا أحد ضمن {0} م | |
+| 1179 | %s: choose one | {0}: یەکێک هەڵبژێرە | {0}: yekê hilbijêre | {0}: اختر واحدًا | |
+| 1180 | Go to: tap the map | بڕۆ بۆ: دەست لە نەخشە بدە | Here: li nexşeyê bixe | اذهب إلى: المس الخريطة | |
+| 1181 | Gone already | پێشتر ڕۆیشتووە | Jixwe çûye | لم يعد موجودًا | |
+| 1182 | Not while your hands are full: get off, stand up or finish first. | دەستت گیراوە: سەرەتا دابەزە، هەستە یان تەواوی بکە. | Destên te tijî ne: pêşî peya bibe, rabe an biqedîne. | يداك مشغولتان: انزل أو انهض أو أنهِ ما تفعله أولًا. | |
+| 1183 | Outfit's / own | هی / جلەکە | Ya / cilan | من / الزيّ | |
+| 1184 | Keep this look | ئەم ڕووخسارە بهێڵەوە | Vê xuyangê biparêze | احتفظ بهذا المظهر | |
+| 1185 | Show the faces | ڕووخسارەکان پیشان بدە | Rûyan nîşan bide | أظهر الوجوه | |
+| 1186 | Change server | سێرڤەر بگۆڕە | Serverê biguherîne | غيّر الخادم | |
+| 1187 | Anyone may join without asking | هەر کەسێک بێ پرسیار دەتوانێت بێت | Her kes dikare bêyî pirsê tevlî bibe | يمكن لأي شخص الانضمام دون طلب | |
+| 1188 | Rojan's opinion of you: %s | ڕای ڕۆژان لەسەرت: {0} | Nêrîna Rojanê li ser te: {0} | رأي روجان فيك: {0} | |
+| 1189 | What you are remembered for | بەچی یادت دەکرێتەوە | Tu bi çi têyî bîranîn | ما تُذكَر به | |
+| 1190 | Your people (%d of %d come along) | هاوڕێکانت ({0} لە {1} لەگەڵت دێن) | Hevalên te ({0} ji {1} bi te re tên) | رجالك ({0} من {1} يرافقونك) | |
+| 1191 | %d of %d  %s / Walk and look around. %d fps | {0} لە {1}  {2} / بڕۆ و چاو بگێڕە. {3} fps | {0} ji {1}  {2} / Bimeşe û li dora xwe binêre. {3} fps | {0} من {1}  {2} / تجوّل وانظر حولك. {3} fps | |
+| 1192 | Copy results | ئەنجامەکان کۆپی بکە | Encaman kopî bike | انسخ النتائج | |
+| 1193 | Full test (15 min) | تاقیکردنەوەی تەواو (١٥ خولەک) | Ceribandina tam (15 deq) | اختبار كامل (١٥ دقيقة) | |
+| 1194 | Chapter %d | بەشی {0} | Beşa {0} | الفصل {0} | |
+| 1195 | Home | ماڵ | Mal | البيت | |
+| 1196 | Through every gate, once round the hamlet, home between these two poles. %s | بە هەموو دەروازەکاندا، جارێک بە دەوری گوندەکەدا، پاشان لە نێوان ئەم دوو ستوونەوە بگەڕێوە. {0} | Ji her dergehî re, carekê li dora gundik, paşê di navbera van her du stûnan re vegere. {0} | عبر كل البوابات، دورة واحدة حول القرية، ثم العودة بين هذين العمودين. {0} | |
+| 1197 | The horse is too tired to jump | ئەسپەکە زۆر ماندووە بۆ بازدان | Hesp ji bo bazdanê pir westiyayî ye | الحصان متعب جدًّا ولا يستطيع القفز | |
+| 1198 | Held to a %s | لەسەر {0} ڕاگیرا | Li ser {0} hat girtin | ثُبّت على {0} | |
+| 1199 | Keep holding to lie down | دایبگرە تا ڕاکشێیت | Bigire heta dirêj bibî | استمر بالضغط للانبطاح | |
+| 1200 | No room to get out | جێگا نییە بۆ دابەزین | Cih tune ku derkevî | لا مكان للخروج | |
+| 1201 | No room to get down | جێگا نییە بۆ دابەزین | Cih tune ku dakevî | لا مكان للنزول | |
+| 1202 | Your grip gives out | دەستت هێزی نەما | Destê te hêz nema | خارت قبضتك | |
+| 1203 | A cold current turns you back | تەوژمێکی سارد دەتگێڕێتەوە | Herikîneke sar te vedigerîne | تيار بارد يعيدك | |
+| 1204 | Land first | سەرەتا بنیشەوە | Pêşî dakeve erdê | اهبط أولًا | |
+| 1205 | Nothing hears you | هیچ شتێک گوێی لێت نییە | Tiştek te nabihîse | لا أحد يسمعك | |
+| 1206 | No target in view | هیچ ئامانجێک دیار نییە | Tu armanc xuya nake | لا هدف في مجال النظر | |
+| 1207 | The engine has stopped | بزوێنەر وەستا | Motor sekinî | توقّف المحرّك | |
+| 1208 | Too deep: the engine is out | زۆر قووڵە: بزوێنەر کوژایەوە | Pir kûr e: motor vemirî | عميق جدًّا: انطفأ المحرّك | |
+| 1209 | The %s tyre is flat | تایەی {0} پەنچەر بووە | Tekera {0} teqiya | الإطار {0} مثقوب | |
+| 1210 | Front right | پێشەوەی ڕاست | pêş a rastê | الأمامي الأيمن | |
+| 1211 | Front left | پێشەوەی چەپ | pêş a çepê | الأمامي الأيسر | |
+| 1212 | Back right | دواوەی ڕاست | paş a rastê | الخلفي الأيمن | |
+| 1213 | Back left | دواوەی چەپ | paş a çepê | الخلفي الأيسر | |
+| 1214 | reconnecting… | پەیوەندی دەبەسترێتەوە… | ji nû ve girê dide… | إعادة الاتصال… | |
+| 1215 | connected | بەستراوە | girêdayî | متصل | |

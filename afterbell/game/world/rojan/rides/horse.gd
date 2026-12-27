@@ -353,6 +353,7 @@ func ride_input(event: InputEvent) -> void:
 func hud_state() -> Dictionary:
 	var d := super.hud_state()
 	d.warn = refused
+	d.top = GALLOP * 3.6
 	d.mode = GAIT_NAMES[HorsePose.gait_for(absf(speed))] if absf(speed) > 0.3 else "Standing"
 	if phase == "leap":
 		d.mode = "Jump"

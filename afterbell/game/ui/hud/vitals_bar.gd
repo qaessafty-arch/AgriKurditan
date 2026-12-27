@@ -100,7 +100,7 @@ func _draw() -> void:
 		var tex := Icons.tex("guard", 22)
 		if tex:
 			draw_texture_rect(tex, Rect2(at, Vector2(20, 20)), false, HudStyle.OLIVE)
-		draw_string(_font, at + Vector2(22, 16), "%d%%" % roundi(armor * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, HudStyle.SOFT)
+		draw_string(_font, at + Vector2(22, 16), Lang.figures("%d%%" % roundi(armor * 100.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, HudStyle.SOFT)
 	for i in 2:
 		var v: float = rows[i][0]
 		var col: Color = rows[i][1]

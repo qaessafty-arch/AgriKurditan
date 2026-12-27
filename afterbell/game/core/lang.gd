@@ -20,6 +20,10 @@ const ALL := {
 	"ar": ["العربية", 2, true],
 }
 
+## Sorani and Arabic are written here with their own figures. A draft like the
+## words: Latin ones are common too, and the reader says which (LANGUAGE_REVIEW).
+const FIGURES := {"ckb": "٠١٢٣٤٥٦٧٨٩", "ar": "٠١٢٣٤٥٦٧٨٩"}
+
 const PAGES := &"lang_pages"
 ## Nodes told `language_changed()` after a change.
 const FOLLOW := &"lang_follow"
@@ -39,6 +43,7 @@ static func use(code: String) -> void:
 	if int(ALL[to][1]) >= 0:
 		_table = LangTable.new().fill((load(WORDS) as JSON).data, int(ALL[to][1]))
 		_table.locale = to
+		_table.figures = str(FIGURES.get(to, ""))
 		TranslationServer.add_translation(_table)
 	TranslationServer.set_locale(to)
 	var tree := Engine.get_main_loop() as SceneTree
@@ -72,3 +77,16 @@ static func direction() -> Control.LayoutDirection:
 ## A text's words in the chosen language, for text that is drawn, not set.
 static func words(text: String) -> String:
 	return text if now == "en" or text == "" else String(TranslationServer.translate(text))
+
+
+## A number, or a text with numbers, for text that is drawn: the words if it
+## has any, and the language's own figures either way.
+static func figures(text: String) -> String:
+	if _table == null or text == "":
+		return text
+	var out := _table.find(text)
+	return _table.in_figures(out if out != "" else text)
+
+
+static func from_right() -> bool:
+	return ALL[now][2]

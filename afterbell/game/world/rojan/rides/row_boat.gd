@@ -248,5 +248,6 @@ func hud_state() -> Dictionary:
 	var d := super.hud_state()
 	d.mode = "Aground" if aground else "Rowing" if maxf(absf(_pulls[0]), absf(_pulls[1])) > 0.1 else "Drifting"
 	d.warn = ""
+	d.top = 18.0
 	d.keys = "Stick to row, sprint to pull harder"
 	return d

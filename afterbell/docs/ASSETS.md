@@ -39,6 +39,7 @@ text is stored next to the files.
 | Grey, black and chestnut horse coats | Recoloured from our bay by `tools/assets/build_horse_coats.py` | Original | `assets/mounts/horse` |
 | Grenade (shape in code, three sounds) | Made for this game | Original | `world/rojan/grenade.gd`, `assets/audio/grenade_*.wav` |
 | Barlow (body, strong), Latin | The Barlow Project Authors, from npm `@fontsource/barlow` 5.3.1 | OFL 1.1, `Barlow-OFL.txt` | `assets/ui/fonts` |
+| Noto Kufi Arabic (titles, HUD figures), Arabic script | The Noto Project Authors, from npm `@fontsource/noto-kufi-arabic` 6.0.0 | OFL 1.1, `NotoKufiArabic-OFL.txt` | `assets/ui/fonts` |
 | Vazirmatn (body, strong), Arabic script | The Vazirmatn Project Authors, from npm `@fontsource/vazirmatn` 5.3.1 | OFL 1.1, `Vazirmatn-OFL.txt` | `assets/ui/fonts` |
 | Pictures of what lies in the backpack | Drawn by `tests/tools/pack_pictures.tscn` from the Poly Haven scans medical_box, medical_tape, plastic_thermos, signal_flashlight and from this project's own models | CC0 1.0 (scans); original | `assets/ui/pack` |
 | Backpack sounds (zip, cloth, buckle) | Synthesised by `tools/audiogen/build_pack.py` | original | `assets/audio/pack_*.wav` |

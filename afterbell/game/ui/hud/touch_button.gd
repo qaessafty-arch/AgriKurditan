@@ -191,7 +191,8 @@ func _draw() -> void:
 ## A small count chip on the upper right of the rim.
 func _draw_badge(c: Vector2, r: float) -> void:
 	var fs := int(clampf(r * 0.42, 13, 18))
-	var tw := _font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var said := Lang.figures(badge)
+	var tw := _font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var h := fs + 6.0
 	var w := maxf(h, tw + 10.0)
 	var at := c + Vector2(cos(-PI * 0.25), sin(-PI * 0.25)) * r
@@ -201,4 +202,4 @@ func _draw_badge(c: Vector2, r: float) -> void:
 	sb.set_corner_radius_all(int(h * 0.5))
 	sb.anti_aliasing = true
 	draw_style_box(sb, box)
-	draw_string(_font, Vector2(box.get_center().x - tw * 0.5, box.get_center().y + fs * 0.36), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HudStyle.CHARCOAL)
+	draw_string(_font, Vector2(box.get_center().x - tw * 0.5, box.get_center().y + fs * 0.36), said, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HudStyle.CHARCOAL)

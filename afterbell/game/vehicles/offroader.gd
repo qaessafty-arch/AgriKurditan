@@ -450,6 +450,7 @@ func _shown(delta: float, v: float) -> void:
 func hud_state(v: float) -> Dictionary:
 	var names := {"road": "Road", "": "Firm ground", "dust": "Dry ground", "mud": "Mud", "snow": "Snow", "rock": "Rock", "water": "Water"}
 	return {"title": str(def().name), "speed": absf(v) * 3.6, "gear": drive.gear_name() if drive.running else "-", "health": health / HULL,
+		"top": float(def().max_speed) * 3.6, "rev": drive.rpm / drive.redline, "low": drive.in_low(), "flat": hurt.flat,
 		"mode": str(names.get(on, "")), "warn": hurt.word() if drive.running or _starting > 0.0 else ("Broken down" if dead else ("Engine flooded" if drowned > 0.0 else "Engine off")),
 		"chips": [["Engine", drive.running], ["Lights", lamps], ["Handbrake", handbrake]],
 		"words": {"jump": "HANDBRAKE", "dodge": "LIGHTS", "reload": "HORN", "shoot": "GO", "attack": "BRAKE"}}
