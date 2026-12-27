@@ -6,7 +6,7 @@ are not merged yet.
 
 ## 0.15.0zw (2026-12-27): building, driving, and a world that answers
 
-- **Grass lies down** under feet, hooves and wheels, and rises again: in some seconds after a person, in about a minute after
+- **Grass lies down** under feet, hooves and wheels, and rises again: soon after a person, in about a minute after
   a wheel. A blast lays it outward and shakes the leaves round it (`world/physics/ground_bend.gd`).
 - **Rounds leave marks** in stone, plaster, wood, earth and metal, each its own; leaves fall from a struck tree, water rings
   and splashes. Grenades scorch the ground.
@@ -25,7 +25,9 @@ are not merged yet.
 - **Turn both ways**, and **move** what stands already; the work in it is kept. 90 things on the land instead of 40.
 - **Work is seen and heard**: hammer on wood, chisel on stone, spade in earth, chips and dust at each stroke; a tree shakes
   when it is cut.
-- Straw stalks are narrow, not broad pale leaves.
+- **Bushes rustle** and drop leaves when you push through them. Ripples spread softly on water instead of a white hoop.
+- Dust from feet and work is lit like the ground: no more white puffs. Dry grass is thin and straw-brown, not broad pale leaves.
+- Grass rises again some twenty seconds after a person.
 - A friend whose line drops comes back by themselves: now checked by the co-op test (TD15).
 - Co-op protocol 14: everybody needs this version to play together.
 
