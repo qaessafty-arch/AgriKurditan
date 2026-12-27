@@ -4,7 +4,7 @@ extends Node3D
 ## shots: snow, dust (the pickup), horse, tea, valley, village, rifle
 
 const WHERE := {"snow": ["25", "rain", "-930,850", "10"], "dust": ["11", "clear", "-930,850", "17.2"], "horse": ["4", "clear", "-930,850", "9"],
-	"tea": ["4", "clear", "-1120,-560", "11"], "valley": ["4", "clear", "-1290,-300", "17.6"], "village": ["4", "clear", "-1120,-560", "8"], "rifle": ["11", "clear", "-930,850", "16.5"]}
+	"tea": ["4", "clear", "-1120,-560", "11"], "valley": ["4", "clear", "-1180,-470", "16.4"], "village": ["4", "clear", "-1120,-560", "8"], "rifle": ["11", "clear", "-930,850", "16.5"]}
 var rj: Rojan
 var cam: Camera3D
 var args := {}
@@ -162,17 +162,18 @@ func _rifle() -> void:
 		if i < 30:
 			continue
 		var t := (i - 30) / 100.0
-		var f := Vector3(-sin(yaw), 0, -cos(yaw))
+		# before the man as he stands, not as the camera looks: he may have turned
+		var f := rj.player.model.global_basis.z.normalized() * (1.0 if rj.player.model.global_basis.z.dot(rj.player.facing) > 0.0 else -1.0)
 		await _keep(rj.player.global_position + f * lerpf(1.9, 1.2, t) + f.cross(Vector3.UP) * lerpf(1.5, 1.9, t) + Vector3.UP * 1.5, rj.player.global_position + f * 0.4 + Vector3.UP * 1.35)
 
 
-## A slow flight over the country or a village.
+## A slow flight towards the Old Village, the mountains behind it.
 func _pan(shot: String) -> void:
-	var c: Vector2 = RojanTerrain.PLACES["hill_citadel" if shot == "valley" else "old_village"].at
-	var high := 14.0 if shot == "valley" else 9.0
-	var far := 60.0 if shot == "valley" else 46.0
+	var c: Vector2 = RojanTerrain.PLACES.old_village.at
+	var from := Vector2(-1222, -418) if shot == "valley" else Vector2(-1060, -500)
+	var to := from.lerp(c, 0.32)
 	for i in 110:
-		var a := float(args.get("from", "0.6")) + i * 0.0045
-		var p := c + Vector2(cos(a), sin(a)) * far
+		var t := i / 110.0
+		var p := from.lerp(to, t)
 		await get_tree().process_frame
-		await _keep(Vector3(p.x, rj.terrain.height(p.x, p.y) + high, p.y), rj.terrain.ground(c) + Vector3.UP * 3.0)
+		await _keep(Vector3(p.x, rj.terrain.height(p.x, p.y) + lerpf(11.0, 7.0, t), p.y), rj.terrain.ground(c) + Vector3.UP * lerpf(16.0, 9.0, t))

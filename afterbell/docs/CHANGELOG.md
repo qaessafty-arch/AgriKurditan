@@ -3,6 +3,15 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+
+## 0.15.0zu (2026-12-27): colour, light and air
+
+- **The sky is seen by day**, with blue distance over the mountains; the mauve air is gone (docs/GRADING.md).
+- **Sunrise and sunset**: the sun sinks and goes round, shadows grow long, the haze glows round it.
+- **Nights can be read**: the sky is dark blue instead of black.
+- **Morning mist** lies in the valleys until about ten; rain closes in grey; snow is white.
+- Forest, mountains, villages and military posts each have their own quiet colouring. Weather and places change it gradually.
+- Settings: brightness, colour strength, and colours of each place on or off.
 ## Vehicles and guns that feel real (0.15.0zt, 2026-12-27, draft PR, not published)
 
 - **The game is now called Afsanay Chiakan (ئەفسانەی چیاکان)**, by the owner's word: app name, window, first screen,

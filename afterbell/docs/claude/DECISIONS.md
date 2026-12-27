@@ -106,6 +106,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F97 | Recorded sounds may be used when they are CC0: the gun reports, loading, brass and skid come from the npm package `game-sound-effects` | Follows the rule that CC0 needs no asking; owner, 2026-12-27: "sounds better" |
 | F98 | Falling winter snow settles on the whole valley (about 45 s) and melts over 7 minutes of clear weather; each machine reckons it from the shared weather, nothing new is sent in co-op | Owner, 2026-12-27: "improve it ... dust, snow, mud"; the times are the developer's choice |
 | F99 | 2026-12-27 | The game's name is **Afsanay Chiakan (ئەفسانەی چیاکان)** (owner: "The name isn't correct change it to afsanay chiakan"). The app id `com.nulltech.nullmythology` and the save folder `null-mythology` stay, or updates would install as a second app and lose saves. The map keeps the name Rojan. Older documents keep NULL-METHOLOGY where they record the past. |
+| F100 | 2026-12-27 | Rojan's air is blue-grey by day, gold at a low sun and dark blue at night, and the sky is seen; it replaces F66's mauve air. The sun sinks and goes round toward evening (owner's colour brief: "cooler shadows and subtle blue atmospheric depth", "warm sunlight during sunrise and sunset", "preserve bright sky detail"). |
 | F95 | Men are bare-headed: no jamana unless a player picks a scarf in the fitting room. Nobody is dressed as an Arab man. The militia keep a plain field cap | Owner, 2026-12-27: "I don't want arab people", "Renove the jamana" |
 
 ## Questions for the owner

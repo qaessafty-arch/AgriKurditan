@@ -68,6 +68,7 @@ var _held := false               ## the pause menu took the controls (co-op)
 var perf_test: RojanPerfTest
 var _sun: DirectionalLight3D
 var _env: Environment
+var look: RojanLook
 var _rain: GPUParticles3D
 var _snow: GPUParticles3D
 var snow := RojanSnow.new()   # what lies of it on the land
@@ -472,7 +473,7 @@ func _process(delta: float) -> void:
 		Campaign.world.hour = t.hour
 		Campaign.world.day = t.day
 	snow.step(delta, Season.name_of(int(Campaign.world.day)), WorldSky.is_rainy(_weather))
-	_apply_time()
+	_apply_time(delta)
 	if player == null:
 		return
 	# rain falls round whatever camera is looking (the player's, a car's, a shot's)
@@ -552,14 +553,21 @@ func _make_rain() -> void:
 	add_child(_snow)
 
 
-## The clock's light on the map: the sun's strength and colour, the ambient
-## light, the exposure, the fog and the rain. Applied only when the hour or
-## the weather changes.
-func _apply_time() -> void:
-	if _env == null or _sun == null:
+## The clock's light and the place's colour on the map (RojanLook), and what
+## else follows the hour: lamps, fires, rain, the season. Those change only
+## when the hour or the weather does.
+func _apply_time(delta := 0.0) -> void:
+	if look == null:
 		return
 	var h := float(Campaign.world.hour)
 	var w := WorldSky.weather_for(int(Campaign.world.day), h, CLOCK_SEED, false, weather_override)
+	var cam := get_viewport().get_camera_3d()
+	var eye := cam.global_position if cam else Vector3.ZERO
+	var touched := look.step(delta, h, w, eye, maxf(snow.lying, 0.0), _applied_h < 0.0)
+	if touched:
+		RojanSurfaces.set_night(look.light.dark)
+		RojanFire.set_air(look.light.dark, look.light.haze, WorldSky.is_rainy(w))
+		RojanRooms.set_day(get_tree(), look.light.day)
 	if w == _weather and absf(h - _applied_h) < 0.01:
 		return
 	var was := _phase
@@ -568,25 +576,6 @@ func _apply_time() -> void:
 	if ambience:
 		ambience.rainy = WorldSky.is_rainy(w)
 		ambience.hour = h
-	var l := RojanLight.at(h, w, Settings.get_value("graphics/clear_air"))
-	RojanSurfaces.set_night(l.dark)
-	RojanFire.set_air(l.dark, l.haze, WorldSky.is_rainy(w))
-	RojanRooms.set_day(get_tree(), l.day)
-	_sun.light_color = l.sun_color
-	_sun.light_energy = l.sun_energy
-	_sun.shadow_opacity = WorldSky.shadow_opacity(w)
-	_env.ambient_light_energy = l.ambient
-	_env.ambient_light_color = l.ambient_color
-	_env.ambient_light_sky_contribution = l.sky_share
-	_env.tonemap_exposure = l.exposure
-	_env.adjustment_saturation = l.colour
-	_env.background_energy_multiplier = l.sky
-	_env.fog_light_color = l.haze
-	_env.fog_density = l.haze_most
-	_env.fog_depth_end = l.haze_end
-	_env.fog_sky_affect = l.sky_cover
-	_env.fog_height = Weather.FOG_HEIGHT
-	_env.fog_height_density = Weather.height_fog(h, w)
 	_rain.amount_ratio = WorldSky.rain_amount(w)
 	(_rain.process_material as ParticleProcessMaterial).gravity = WorldSky.rain_gravity(w)
 	_apply_season(h)
@@ -637,10 +626,6 @@ func _make_sky() -> void:
 	env.fog_depth_begin = 18.0
 	env.fog_depth_curve = 0.62
 	env.fog_aerial_perspective = 0.0
-	env.fog_sun_scatter = 0.08
-	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.0
-	env.adjustment_contrast = 1.14
 	_env = env
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -662,6 +647,8 @@ func _make_sky() -> void:
 	_sun.shadow_normal_bias = 2.0
 	add_child(_sun)
 	AdvancedGraphics.dress(_env, Settings.get_value("graphics/quality"))
+	look = RojanLook.new(_env, _sun)
+	look.terrain = terrain
 
 
 ## Coming into a village or hamlet: its name, whose tradition it keeps and
@@ -694,9 +681,10 @@ static func make_sky() -> Sky:
 
 ## Unit vector toward the sun in the sky photo. Godot reads a panorama at
 ## u = (atan2(x, z) + PI) / TAU, v = acos(y) / PI.
-static func sun_direction() -> Vector3:
-	var a := SKY_SUN_U * TAU - PI
-	var e := deg_to_rad(SKY_SUN_ELEVATION)
+## `round` turns it on from there, in degrees (RojanLight.where).
+static func sun_direction(round := 0.0, up := SKY_SUN_ELEVATION) -> Vector3:
+	var a := SKY_SUN_U * TAU - PI + deg_to_rad(round)
+	var e := deg_to_rad(up)
 	return Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e)).normalized()
 
 

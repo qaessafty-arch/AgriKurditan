@@ -30,10 +30,15 @@ func test_night_ground_has_its_own_light() -> void:
 	assert_true(c.b > c.r, "moonlight is cool")
 
 
-func test_the_sky_is_veiled_by_day_and_covered_at_night() -> void:
-	assert_between(float(RojanLight.at(12.0, "clear").sky_cover), 0.85, 0.96, "midday is veiled, with a little of the photo's cloud (F66)")
+func test_the_sky_shows_by_day_and_is_covered_at_night() -> void:
+	# F100: the photo's sky and cloud are seen by day (F66 veiled them)
+	assert_between(float(RojanLight.at(12.0, "clear").sky_cover), 0.1, 0.4, "midday")
+	assert_true(float(RojanLight.at(12.0, "storm").sky_cover) > 0.9, "a storm closes it")
 	assert_true(float(RojanLight.at(0.0, "clear").sky_cover) > 0.9, "night hides it")
 	assert_true(float(RojanLight.at(18.2, "clear").sky_cover) > 0.5, "so does dusk")
+	var noon: Color = RojanLight.at(12.0, "clear").haze
+	var evening: Color = RojanLight.at(17.7, "clear").haze
+	assert_true(noon.b > noon.r and evening.r > evening.b, "blue distance by day, gold in the evening")
 
 
 func test_the_light_changes_smoothly_through_the_day() -> void:
