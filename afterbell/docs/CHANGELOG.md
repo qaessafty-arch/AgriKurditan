@@ -4,6 +4,31 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## 0.15.0zw (2026-12-27): building, driving, and a world that answers
+
+- **Grass lies down** under feet, hooves and wheels, and rises again: in some seconds after a person, in about a minute after
+  a wheel. A blast lays it outward and shakes the leaves round it (`world/physics/ground_bend.gd`).
+- **Rounds leave marks** in stone, plaster, wood, earth and metal, each its own; leaves fall from a struck tree, water rings
+  and splashes. Grenades scorch the ground.
+- **Clothes dry under a roof** and are wet again in the rain.
+- **Cars suffer**: they dent where they strike, lamps break, tyres go flat and pull the car aside, the engine steams, then
+  smokes and coughs. The screen says what is wrong. Rounds and grenades do it too (`vehicles/car_hurt.gd`).
+- **Mend it by hand** at the bonnet: change the tyre, then the engine and body.
+- **Horn** (the reload button at the wheel): sheep and game run from it. A car knocks down militia and animals it strikes;
+  never friends.
+- **The driving camera** falls back and widens with speed, leans into a bend and shivers on rough ground; still with
+  reduced motion.
+- **Eight more things to build** on your land: gate that opens, woven fence, stone path, lamp post that burns at night,
+  hearth to cook on, table with stools, bench, woodpile.
+- **Walls, fences, gates and paths join** end to end and round corners, piece after piece. Buildings stand square with their
+  neighbour. "Join" or "Free" switches it.
+- **Turn both ways**, and **move** what stands already; the work in it is kept. 90 things on the land instead of 40.
+- **Work is seen and heard**: hammer on wood, chisel on stone, spade in earth, chips and dust at each stroke; a tree shakes
+  when it is cut.
+- Straw stalks are narrow, not broad pale leaves.
+- A friend whose line drops comes back by themselves: now checked by the co-op test (TD15).
+- Co-op protocol 14: everybody needs this version to play together.
+
 ## 0.15.0zv (2026-12-27): feet and the logo
 
 - **Feet that feel the ground** (`player/foot_ground.gd`): on a slope the boots went 3 to 8 cm into the hill or hung over it.
