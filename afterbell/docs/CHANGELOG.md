@@ -4,6 +4,20 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## 0.15.0zy (2026-12-27): the body, the drive, the edges
+
+Only repairs; no new features.
+
+- **Smooth driving and running** at 45, 90 and 120 pictures a second: the car, the rider and the player are drawn between
+  the physics ticks. They jumped 7 to 12 pixels in every picture before (B40).
+- **No more freezes on the road**: the map ahead is made a little at a time. Longest picture on the same drive 106 to 176 ms
+  before, 22 to 31 ms after (B41).
+- **Trousers** were inside out since they were made, with holes. They are whole, and lit from the right side (B39).
+- **Lying down**: the forearms lie on the ground, or the elbows with a rifle, and the body follows the slope.
+- **Crouching**: both boots on the floor, the back straighter, the rifle out of the face.
+- **Drivers and passengers** in a cab sit with their boots on its floor, knees up (B42).
+- **Smoother edges** on leaves and grass, and on everything on a computer at high.
+
 ## 0.15.0zx (2026-12-27): driving dials, one interface style, Kurdish script
 
 - **A new driving panel**: a speed dial and an engine dial with the gear in it, joined by a plate with the ground under
