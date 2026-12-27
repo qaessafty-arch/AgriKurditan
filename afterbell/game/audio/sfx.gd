@@ -4,9 +4,8 @@ extends RefCounted
 ## pooled per scene tree so rapid effects (footsteps) allocate nothing.
 ## Loop points are set here because the source files are plain WAV.
 
-const LOOPS := [&"portal_hum", &"amb_rain", &"amb_academy", &"amb_veil", &"amb_mesopotamia", &"amb_greece",
-	&"amb_egypt", &"amb_norse", &"amb_persia", &"amb_celtic", &"amb_japan", &"amb_china", &"amb_maya",
-	&"amb_slavic", &"amb_gate", &"amb_underwater", &"amb_shore", &"amb_wind", &"amb_birds", &"amb_stream", &"amb_insects", &"amb_leaves", &"amb_fire", &"music_combat", &"music_boss", &"engine_loop", &"tyres_loop"]
+const LOOPS := [&"amb_rain", &"amb_shore", &"amb_wind", &"amb_birds", &"amb_stream", &"amb_insects", &"amb_leaves",
+	&"amb_fire", &"engine_loop", &"tyres_loop"]
 const POOL_SIZE := 12
 
 static var _streams: Dictionary = {}

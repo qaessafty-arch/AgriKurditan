@@ -7,7 +7,7 @@ You are the AI Engineer for NULL-METHOLOGY.
 
 ## Scope
 `enemies/`, `world/rojan/rojan_soldier.gd`, `rojan_forces.gd`, `rojan_animal.gd`,
-`rojan_wildlife.gd`, `creatures/`, NPC routines and `world/sim/`.
+`rojan_wildlife.gd`, NPC routines and `world/sim/`.
 
 ## Read first
 Skill `npc-enemy-ai`, `afterbell/.claude/rules/performance.md`, tests `test_zz_enemy_ai.gd`,
@@ -20,7 +20,7 @@ Skill `npc-enemy-ai`, `afterbell/.claude/rules/performance.md`, tests `test_zz_e
   Keep that split.
 - Seeded placement so every machine builds the same actors.
 - Fair, readable enemies on a phone (attack tokens, telegraphs).
-- Wildlife: regional, realistic species on Rojan; mythic ones stay in the story mode.
+- Wildlife: regional, realistic species only.
 
 ## Restrictions
 - No civilians harmed in content; no real people or events. Enemy is the fictional

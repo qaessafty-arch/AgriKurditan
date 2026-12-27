@@ -1,7 +1,6 @@
 class_name RojanSave
 extends Node
-## Rojan's own save (owner's answer V2): one file beside the story's, which
-## it never reads or writes. Written whole and safely (SafeFile: the last
+## Rojan's own save (owner's answer V2): one file. Written whole and safely (SafeFile: the last
 ## good save is kept as a backup), and read as untrusted: every field is
 ## checked, and a file that fails is refused, not half used.
 ##
@@ -26,20 +25,23 @@ var rojan: Rojan
 var hold := false            ## nothing is written while set (RojanPerfTest)
 var saves := 0               ## written this visit (tests)
 var _t := EVERY
-var _story_clock := []
+var _clock_before := []
 
 
 func setup(p_rojan: Rojan) -> RojanSave:
 	rojan = p_rojan
 	name = "Save"
-	# the clock is shared with the story: hand it back on leaving
-	_story_clock = [Campaign.world.hour, Campaign.world.day]
+	# the clock goes back to where it was on leaving, for the next visit;
+	# a co-op world keeps its own (Campaign.leave_coop)
+	if not Net.active():
+		_clock_before = [Campaign.world.hour, Campaign.world.day]
 	return self
 
 
 func _exit_tree() -> void:
-	Campaign.world.hour = _story_clock[0]
-	Campaign.world.day = _story_clock[1]
+	if _clock_before:
+		Campaign.world.hour = _clock_before[0]
+		Campaign.world.day = _clock_before[1]
 
 
 func _process(delta: float) -> void:

@@ -127,7 +127,7 @@ func take(id: String) -> void:
 func learn(model: CharacterModel) -> void:
 	var sk := model.skeleton
 	for n: String in ["spine_02", "spine_03", "Head", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "foot_l", "foot_r"]:
-		_b[n] = sk.find_bone(model.bone(n))
+		_b[n] = sk.find_bone(n)
 	for s: String in ["l", "r"]:
 		var a0 := sk.get_bone_global_rest(_b["upperarm_" + s]).origin
 		var a1 := sk.get_bone_global_rest(_b["lowerarm_" + s]).origin

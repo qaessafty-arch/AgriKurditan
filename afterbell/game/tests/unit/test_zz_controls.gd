@@ -161,17 +161,3 @@ func test_everything_rojan_needs_is_on_a_gamepad() -> void:
 	for a: StringName in KeyBinds.NAMES:
 		if a != &"map":   # in the pause menu
 			assert_true(KeyBinds.FIXED_PAD.has(a) or not KeyBinds.codes(a, "pad", {}).is_empty(), "%s can be done on a gamepad" % a)
-
-
-func test_a_shared_button_does_rojans_part_with_a_gun() -> void:
-	var p := Player.new()
-	add_child(p)
-	await physics_frames(3)
-	p.firearm.gun_first = true
-	p._unhandled_input(_pad(JOY_BUTTON_DPAD_UP))
-	assert_true(p.titan._hold < 0.0, "the view's button starts no giant")
-	p.firearm.gun_first = false
-	p._unhandled_input(_pad(JOY_BUTTON_DPAD_UP))
-	assert_true(p.titan._hold >= 0.0, "in the story it still does")
-	p.queue_free()
-	await frames(2)

@@ -2,7 +2,7 @@ class_name RojanMission
 extends Node
 ## Rojan's missions as played: the people who give them, what they say,
 ## where the map marker points, failing and trying again. The progress is a
-## QuestLog of Rojan's own, never the story's (Campaign.quests).
+## QuestLog of its own.
 ##
 ## In co-op the host keeps the missions, for the Peshmerga players: a client
 ## shows the same people and words, asks the host for each step (`act`,
@@ -86,8 +86,6 @@ func _ready() -> void:
 	for id: String in THINGS:
 		_put_thing(id)
 	rojan.forces.place_cleared.connect(func(place: String) -> void: act("clear", place))
-	# a new loadout works out the armour afresh: put the vest back on top
-	Campaign.loadout_changed.connect(_wear)
 	changed.connect(_show)
 	if Net.is_host() and playing():
 		quests.from_dict(SafeFile.read_json(coop_path, parse_coop, "Rojan co-op missions"))
@@ -98,11 +96,6 @@ func _ready() -> void:
 				SafeFile.write_json(coop_path, to_dict(), "Rojan co-op missions"))
 		_wear.call_deferred()
 	_show()
-
-
-func _exit_tree() -> void:
-	if Campaign.loadout_changed.is_connected(_wear):
-		Campaign.loadout_changed.disconnect(_wear)
 
 
 func _process(delta: float) -> void:
@@ -441,7 +434,7 @@ func wake_at() -> Vector2:
 # --- reward and save --------------------------------------------------------
 
 func _wear() -> void:
-	rojan.player.combat.armor = Campaign.stat("armor") + (VEST_ARMOR if quests.is_done(QuestsRojan.ROAD) else 0.0)
+	rojan.player.combat.armor = VEST_ARMOR if quests.is_done(QuestsRojan.ROAD) else 0.0
 	rojan.player.firearm.steady = SLING_STEADY if quests.is_done(QuestsRojan.FORT) else 1.0
 	if rojan.recover:
 		var kit := quests.is_done(QuestsRojan.MEDICINE)

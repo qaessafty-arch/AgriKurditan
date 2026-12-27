@@ -1,7 +1,7 @@
 class_name HeroPortrait
 extends SubViewport
-## The hero's face for the HUD's player card (Stage 2), rendered once from
-## the game's own hero model in a small world of its own: a head-and-
+## The player's face for the HUD's player card (Stage 2), rendered once from
+## their own fighter in a small world of its own: a head-and-
 ## shoulders shot under a warm key light, on a transparent background. No
 ## painted portrait exists in the assets, so this is it.
 ##
@@ -15,10 +15,10 @@ const CAMERA_AT := Vector3(0.1, 1.55, 1.2)
 const FOV := 21.0
 
 var rendered := false
-## Whose face: the story's winged hero, or a side's field clothes (Rojan).
-var outfit := "huntress"
-var look := "hero"
-var person := ""      ## a PersonLook code, with field clothes
+## Whose face: a side's field clothes and the look's number in them.
+var outfit := "peshmerga"
+var look := "0"
+var person := ""      ## a PersonLook code
 var _frames := 0
 
 
@@ -36,10 +36,7 @@ func _ready() -> void:
 	# kind makes the engine prepare every material on the map again (B19)
 	if get_tree().root.scaling_3d_scale != 1.0:
 		scaling_3d_scale = 1.5
-	if FieldClothes.is_field(outfit):
-		_add_fighter()
-	elif not _add_hero():
-		return
+	_add_fighter()
 	var cam := Camera3D.new()
 	cam.fov = FOV
 	add_child(cam)
@@ -72,27 +69,6 @@ func _add_fighter() -> void:
 	model.anim_player.play("Idle")
 	model.anim_player.seek(0.0, true)
 	model.anim_player.pause()
-
-
-func _add_hero() -> bool:
-	var path := CharacterModel.HERO
-	if not ResourceLoader.exists(path):
-		return false
-	var model := (load(path) as PackedScene).instantiate() as Node3D
-	add_child(model)
-	# The hero's own pose library: stand at ease rather than in the T-pose.
-	for ap: AnimationPlayer in model.find_children("*", "AnimationPlayer", true, false):
-		for anim in ap.get_animation_list():
-			if String(anim).to_lower().contains("idle"):
-				ap.play(anim)
-				ap.seek(0.0, true)
-				ap.pause()
-				break
-	# Weapons are drawn by the game elsewhere; not in a portrait.
-	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		if String(m.name).to_lower().contains("weapon"):
-			m.visible = false
-	return true
 
 
 func _process(_delta: float) -> void:

@@ -18,17 +18,17 @@ and GitHub, one PR per stage.
   open-world action RPG, **Android and Windows PC**, single-player and multiplayer.
 - Built today: **Rojan** (4 x 4 km Kurdish-inspired
   map, Peshmerga and the fictional Varn Militia, firearms, wildlife, co-op PvP/PvE)
-  and its story **What Remains**. The older mythology story and its superpowers are
-  retired (owner, 2026-12-27, F90): nothing in the game leads to them; their code,
-  assets and tests stay until the owner says delete. Do not add to them.
+  and its story **What Remains**. The older mythology story and its superpowers were
+  deleted (owner, 2026-12-27, F93); they are in the git history before 0.15.0zr. Do not
+  bring them back.
 - Never report a planned feature as existing.
 
 ## Layout and engine
 
 - Godot project: `afterbell/game/` (Godot **4.7**, GDScript, Mobile renderer on Android and Forward+ on Windows, Jolt).
 - Tests: `afterbell/game/tests/unit/test_*.gd`, custom runner (no addons).
-- Tools: `afterbell/tools/` (`run_tests.sh`, `net_smoke.sh`, `rojan_net_smoke.sh`,
-  `screenshot.sh`, `profile.sh`).
+- Tools: `afterbell/tools/` (`run_tests.sh`, `rojan_net_smoke.sh`,
+  `rojan_playthrough.sh`, `screenshot.sh`, `profile.sh`).
 - Docs: `afterbell/docs/` (game), `afterbell/docs/claude/` (this framework).
 
 ## Boundaries

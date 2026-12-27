@@ -57,23 +57,28 @@ func test_boots_reach_the_ground_and_stay_out_of_it() -> void:
 
 
 func test_standing_people_keep_their_feet_under_them() -> void:
+	var raw := CharacterModel.animation_library().get_animation(&"Idle")
 	var spread := {}
-	for side: String in ["", "villager"]:
+	for own in [false, true]:
 		var m := CharacterModel.new()
-		if side != "":
-			m.outfit = side
-			m.outfit_variant = "0"
+		m.outfit = "villager"
+		m.outfit_variant = "0"
 		add_child(m)
+		if not own:      # the clip as it came, a fighter's wide stance
+			var lib := AnimationLibrary.new()
+			lib.add_animation(&"Idle", raw)
+			m.anim_player.remove_animation_library(&"")
+			m.anim_player.add_animation_library(&"", lib)
 		m.anim_player.play(&"Idle")
 		m.anim_player.seek(0.5, true)
 		var sk := m.skeleton
-		var l := sk.get_bone_global_pose(sk.find_bone(m.bone("foot_l"))).origin
-		var r := sk.get_bone_global_pose(sk.find_bone(m.bone("foot_r"))).origin
-		spread[side] = Vector2(l.x - r.x, l.z - r.z).length()
-		if side != "":
+		var l := sk.get_bone_global_pose(sk.find_bone("foot_l")).origin
+		var r := sk.get_bone_global_pose(sk.find_bone("foot_r")).origin
+		spread[own] = Vector2(l.x - r.x, l.z - r.z).length()
+		if own:
 			assert_true(minf(l.y, r.y) > 0.04 and maxf(l.y, r.y) < 0.2, "both feet on the ground (%.2f, %.2f)" % [l.y, r.y])
 		m.queue_free()
-	assert_true(spread.villager < spread[""] * 0.75, "closer than the fighter's stance (%.2f, %.2f)" % [spread.villager, spread[""]])
+	assert_true(spread[true] < spread[false] * 0.75, "closer than the fighter's stance (%.2f, %.2f)" % [spread[true], spread[false]])
 
 
 func test_a_reload_goes_to_the_magazine_then_the_belt_and_back() -> void:

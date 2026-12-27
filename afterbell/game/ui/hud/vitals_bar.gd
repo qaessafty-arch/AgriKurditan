@@ -1,32 +1,22 @@
 class_name VitalsBar
 extends Control
-## The player card: the hero's portrait ringed by XP progress, with a level
-## badge on its edge (Stage 2), then health, stamina and energy as rounded
-## bars with a trailing "recent loss" segment, so damage and spending read at
-## a glance on a phone. Flat colours only.
+## The player card: the portrait, then health and stamina as rounded bars
+## with a trailing "recent loss" segment, so damage and spending read at a
+## glance on a phone. Flat colours only.
 ## Values are fractions 0..1 (as sent by Events.player_vitals_changed).
 
 const MAX := 1.0
 
 var health := MAX
 var stamina := MAX
-var energy := MAX
-var _trail := [MAX, MAX, MAX]
-var level := 1
-var xp_fraction := 0.0
+var _trail := [MAX, MAX]
 ## How much of a wound the vest and gear keep off (0 to 0.6), told by a shield.
 var armor := 0.0
-## The third bar is for the story's powers; on Rojan it is away with them.
-var powers := true:
-	set(v):
-		if v != powers:
-			powers = v
-			queue_redraw()
 var _font: Font
 const MEDAL_R := 28.0
 ## Whose face it is: a CharacterModel outfit and look (set before _ready).
-var outfit := "huntress"
-var look := "hero"
+var outfit := "peshmerga"
+var look := "0"
 var person := ""
 ## The rendered face (null until built; `portrait.rendered` once it shows).
 var portrait: HeroPortrait
@@ -47,24 +37,6 @@ func portrait_center() -> Vector2:
 	return Vector2(MEDAL_R + 3.0, size.y * 0.5)
 
 
-## The level badge's box, in the card's own coordinates: a chip on the lower
-## right of the portrait. Public for the layout tests.
-func badge_rect() -> Rect2:
-	var t := str(level)
-	var fs := 15
-	var tw := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if _font else 9.0 * t.length()
-	var h := 20.0
-	var w := maxf(h, tw + 10.0)
-	var at := portrait_center() + Vector2(MEDAL_R * 0.62, MEDAL_R * 0.62)
-	return Rect2(at - Vector2(w, h) * 0.5, Vector2(w, h))
-
-
-func set_xp(_xp: int, p_level: int, into: int, span: int) -> void:
-	level = p_level
-	xp_fraction = clampf(float(into) / maxf(1.0, float(span)), 0.0, 1.0)
-	queue_redraw()
-
-
 func set_armor(part: float) -> void:
 	if not is_equal_approx(part, armor):
 		armor = part
@@ -75,25 +47,23 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func set_values(h: float, s: float, e: float) -> void:
+func set_values(h: float, s: float) -> void:
 	h = clampf(h, 0.0, MAX)
 	s = clampf(s, 0.0, MAX)
-	e = clampf(e, 0.0, MAX)
-	for i in 3:
-		var v: float = [h, s, e][i]
+	for i in 2:
+		var v: float = [h, s][i]
 		if v > _trail[i]:
 			_trail[i] = v
 	health = h
 	stamina = s
-	energy = e
 	set_process(true)
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
-	var vals := [health, stamina, energy]
+	var vals := [health, stamina]
 	var changed := false
-	for i in 3:
+	for i in 2:
 		if _trail[i] > vals[i]:
 			_trail[i] = maxf(vals[i], _trail[i] - 0.6 * delta)
 			changed = true
@@ -104,7 +74,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# the portrait, ringed by XP progress
+	# the portrait
 	var mc := portrait_center()
 	var shape := DiscBatch.new()
 	shape.disc(mc + Vector2(0, 2), MEDAL_R + 1.0, Color(0, 0, 0, 0.18)).disc(mc, MEDAL_R, Color(HudStyle.CHARCOAL, 0.85)).flush(self)
@@ -117,27 +87,13 @@ func _draw() -> void:
 			var sz := face_r * 1.45
 			draw_texture_rect(sil, Rect2(mc - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false, Color(HudStyle.SOFT, 0.7))
 	shape.ring(mc, MEDAL_R - 2.0, 3.0, Color(1, 1, 1, 0.14))
-	if xp_fraction > 0.0:
-		shape.ring(mc, MEDAL_R - 2.0, 3.0, HudStyle.GOLD, -PI * 0.5, TAU * xp_fraction)
 	shape.flush(self)
-	if _font:
-		var b := badge_rect()
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(int(b.size.y * 0.5))
-		sb.bg_color = HudStyle.CHARCOAL
-		sb.border_color = HudStyle.GOLD
-		sb.set_border_width_all(1)
-		sb.anti_aliasing = true
-		draw_style_box(sb, b)
-		var t := str(level)
-		var tw := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		draw_string(_font, Vector2(b.get_center().x - tw * 0.5, b.get_center().y + 5.5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, HudStyle.GOLD)
 	# bars on a soft plate to the right of the medallion
 	var x0 := MEDAL_R * 2.0 + 12.0
 	var w := size.x - x0 - 6.0
 	draw_style_box(HudStyle.plate(0.6), Rect2(x0 - 6.0, 6.0, w + 12.0, size.y - 12.0))
-	var rows := [[health, HudStyle.SOFT, 13.0], [stamina, HudStyle.OLIVE, 7.0], [energy, HudStyle.MUTED, 7.0]]
-	var y := 12.0 if powers else 18.0
+	var rows := [[health, HudStyle.SOFT, 13.0], [stamina, HudStyle.OLIVE, 7.0]]
+	var y := 18.0
 	if armor > 0.0 and _font:
 		w -= 58.0
 		var at := Vector2(x0 + w + 10.0, size.y * 0.5 - 11.0)
@@ -145,7 +101,7 @@ func _draw() -> void:
 		if tex:
 			draw_texture_rect(tex, Rect2(at, Vector2(20, 20)), false, HudStyle.OLIVE)
 		draw_string(_font, at + Vector2(22, 16), "%d%%" % roundi(armor * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, HudStyle.SOFT)
-	for i in 3 if powers else 2:
+	for i in 2:
 		var v: float = rows[i][0]
 		var col: Color = rows[i][1]
 		var h: float = rows[i][2]

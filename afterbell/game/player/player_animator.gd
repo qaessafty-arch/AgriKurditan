@@ -19,20 +19,20 @@ var _action_anim: AnimationNodeAnimation
 var _upper_anim: AnimationNodeAnimation
 var _grounded := true
 var current_action: StringName = &""
-## Pins planted feet (the detailed hero only: its retargeted stride skates).
+## Pins planted feet, for those set up with `plant`.
 var foot_lock: FootLock
 var side_step: SideStep        ## made when first needed
 var feet_rest: FeetRest
 var _fresh := false            ## not shown yet
 var _own := 1.0                ## how fast this one breathes: no two in step
 var _shown := 0.0              ## the speed the body shows, a little behind the real one
-var gaits: Array = []          ## recorded gaits (Gaits.MEN), empty for the story's people
+var gaits: Array = []          ## recorded gaits (Gaits.MEN), empty for those without them
 ## Set by the player each frame its feet may be planted (ordinary running
 ## on the ground); traversal, villagers and enemies leave it off.
 var plant_feet := false
 
 
-## `plant`: give the feet a FootLock (the detailed hero always has one).
+## `plant`: give the feet a FootLock.
 func setup(m: CharacterModel, plant := false) -> void:
 	model = m
 	tree = AnimationTree.new()
@@ -88,7 +88,7 @@ func setup(m: CharacterModel, plant := false) -> void:
 	upper.fadeout_time = 0.18
 	upper.filter_enabled = true
 	var skel_path := String(m.get_node("Rig").get_path_to(m.skeleton))
-	var top := m.skeleton.find_bone(m.bone(UPPER_ROOT))
+	var top := m.skeleton.find_bone(UPPER_ROOT)
 	for i in m.skeleton.get_bone_count():
 		var b := i
 		while b >= 0 and b != top:
@@ -127,7 +127,7 @@ func setup(m: CharacterModel, plant := false) -> void:
 
 	tree.tree_root = root
 	tree.active = true
-	if m.hero or plant:
+	if plant:
 		foot_lock = FootLock.new()
 		foot_lock.name = "FootLock"
 		m.skeleton.add_child(foot_lock)
@@ -243,9 +243,6 @@ func ease_idle(anim: StringName) -> void:
 ## walk, jog and sprint speeds (1.8, 4.6, 7.2), so the walk must play
 ## faster and the jog and sprint slower for the planted foot to hold.
 const CLIP_SPEED := [[0.0, 0.0], [1.8, 1.0], [4.6, 6.1], [7.2, 9.2], [8.0, 10.2]]
-## The same clips retargeted onto the detailed hero, whose legs and stride
-## differ: Walk 1.07, Jog_Fwd 5.74, Sprint 8.67 (measured the same way).
-const HERO_CLIP_SPEED := [[0.0, 0.0], [1.8, 1.07], [4.6, 5.74], [7.2, 8.67], [8.0, 9.6]]
 ## A walk played much faster than this reads as scurrying; below walking
 ## pace a little slide is kept instead.
 const MAX_RATE := 1.6
@@ -259,14 +256,14 @@ static var stride_fit := true
 
 ## Playback rate that makes the planted foot keep pace with the ground at
 ## `speed`, so the feet neither skate nor moonwalk.
-static func stride_rate(speed: float, clips: Array = CLIP_SPEED) -> float:
+static func stride_rate(speed: float) -> float:
 	if speed < 0.15:
 		return 1.0
 	var nat := 0.0
-	for i in range(1, clips.size()):
-		var a: Array = clips[i - 1]
-		var b: Array = clips[i]
-		if speed <= float(b[0]) or i == clips.size() - 1:
+	for i in range(1, CLIP_SPEED.size()):
+		var a: Array = CLIP_SPEED[i - 1]
+		var b: Array = CLIP_SPEED[i]
+		if speed <= float(b[0]) or i == CLIP_SPEED.size() - 1:
 			var t := clampf((speed - float(a[0])) / (float(b[0]) - float(a[0])), 0.0, 1.5)
 			nat = lerpf(float(a[1]), float(b[1]), t)
 			break
@@ -280,8 +277,7 @@ func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> v
 	_shown = lerpf(_shown, speed, 1.0 - exp(-GET_GOING * get_process_delta_time())) if gaits else speed
 	for id in LOCO:
 		tree.set("parameters/%s/blend_position" % id, _shown)
-	var clips: Array = HERO_CLIP_SPEED if model and model.hero else CLIP_SPEED
-	var rate := stride_rate(speed, clips) if stride_fit else 1.0
+	var rate := stride_rate(speed) if stride_fit else 1.0
 	if gaits and mode == "ground" and stride_fit:
 		rate = Gaits.rate(speed, Gaits.HURT if hurt else gaits, _shown) if speed > 0.15 else _own
 	if mode == "crouch":

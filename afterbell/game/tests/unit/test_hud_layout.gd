@@ -2,7 +2,7 @@ extends TestCase
 ## Touch layouts in both orientations: inside the safe area, no overlap,
 ## big enough to hit, mirrored for left-handed play.
 
-const IDS := ["joystick", "attack", "guard", "jump", "blink", "dodge", "power", "power2", "ult", "interact", "lock", "sprint", "crouch", "shoot", "titan", "swap", "pause", "pack"]
+const IDS := ["joystick", "attack", "jump", "dodge", "reload", "power2", "interact", "lock", "sprint", "crouch", "shoot", "item", "swap", "pause", "pack"]
 var hud: HUD
 
 
@@ -65,41 +65,8 @@ func test_rotation_releases_touches_and_blocks_input() -> void:
 
 
 func test_vitals_use_fractions() -> void:
-	Events.player_vitals_changed.emit(0.5, 1.0, 1.0)
+	Events.player_vitals_changed.emit(0.5, 1.0)
 	assert_near(hud.vitals.health, 0.5, 0.001, "health fraction")
 	assert_false(hud.btn_dodge.dimmed, "full stamina: dodge usable")
-	assert_false(hud.btn_blink.dimmed, "full energy: blink usable")
-	Events.player_vitals_changed.emit(0.5, 0.1, 0.1)
+	Events.player_vitals_changed.emit(0.5, 0.1)
 	assert_true(hud.btn_dodge.dimmed, "low stamina dims dodge")
-	assert_true(hud.btn_blink.dimmed, "low energy dims blink")
-
-
-func test_boss_bar_clears_the_vitals() -> void:
-	hud._layout()
-	Events.boss_changed.emit("Test", "A title", 0.7, true)
-	assert_true(hud.boss_bar.visible, "boss bar shows")
-	var vit := Rect2(hud.vitals.position, hud.vitals.size + Vector2(0, 14))
-	var bar := Rect2(hud.boss_bar.position, hud.boss_bar.size)
-	assert_false(vit.intersects(bar), "boss bar does not cover the vitals")
-	Events.boss_changed.emit("", "", 0.0, false)
-	assert_false(hud.boss_bar.visible, "boss bar hides")
-
-
-func test_guard_and_lock_only_in_combat() -> void:
-	assert_false(hud.combat_near(), "no player, no enemies: not in combat")
-	hud.in_combat = false
-	hud._layout()
-	assert_false(hud.btn_guard.visible, "guard hidden while exploring")
-	assert_false(hud.btn_lock.visible, "lock hidden while exploring")
-	hud.in_combat = true
-	hud._layout()
-	var touch := Settings.touch_controls_visible()
-	assert_eq(hud.btn_guard.visible, touch, "guard shows in combat")
-	assert_eq(hud.btn_lock.visible, touch, "lock shows in combat")
-	assert_true(hud.btn_attack.primary, "strike is the primary button")
-
-
-func test_level_lives_on_the_vitals_medallion() -> void:
-	hud.vitals.set_xp(120, 3, 20, 80)
-	assert_eq(hud.vitals.level, 3, "level shown")
-	assert_near(hud.vitals.xp_fraction, 0.25, 0.001, "xp ring fraction")

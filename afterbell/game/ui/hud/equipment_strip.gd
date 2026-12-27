@@ -1,7 +1,7 @@
 class_name EquipmentStrip
 extends Control
 ## What is carried besides the gun, with the key or button that uses it:
-## grenades (Rojan) and healing drinks (the satchel). For keyboard and
+## grenades and dressings. For keyboard and
 ## gamepad, over the gun's card; on a touch screen the buttons themselves
 ## carry these counts. Values only from what the game tells.
 
@@ -39,7 +39,7 @@ func tiles() -> Array:
 	if drinks > 0:
 		out.append([drink_sign, drinks, InputActions.ITEM])
 	if grenades >= 0:
-		out.append(["grenade", grenades, InputActions.POWER2])
+		out.append(["grenade", grenades, InputActions.GRENADE])
 	return out
 
 

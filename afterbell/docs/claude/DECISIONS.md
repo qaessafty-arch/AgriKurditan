@@ -100,6 +100,8 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F90 | The mythology story and its superpowers are out of everything the player sees; code and assets stay in the project, unused, with their credits. This ends "Story mode is kept" and answers Q3 | Owner, 2026-12-27: "I don't want old strange super powers to be in the game ... fix everything that isn't asking that route". Files are kept because nothing may be deleted without asking |
 | F91 | A backpack with weight, rounds and medicine (`docs/BACKPACK.md`), alone only for now. Guns no longer have endless rounds in a saved game; the base refills for free | Owner's brief, 2026-12-27. Co-op needs the host to check what each carries (the brief's step 4) |
 | F92 | Lists scroll by touch through one watcher (`TouchScroll`), not page by page | The fault was in every list made of buttons |
+| F93 | The old mythology story's files are deleted: its lands, creatures, bosses, powers, Titans, quests, tests, sounds, shaders and the third-party models only it used. Co-op protocol 13. Players' old story saves on their devices are not touched | Owner, 2026-12-27: "yes, delete the old mythology story's files". The last version with them is commit 923d593 |
+| F94 | The realistic people come from Microsoft's Rocketbox Avatar Library (MIT): bodies, faces and clothes, dressed anew. Extends F-rule "movements only" | Owner, 2026-12-27: "yes, use the Rocketbox people and upload them to GitHub" |
 
 ## Questions for the owner
 
@@ -107,7 +109,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 |---|---|---|
 | Q1 | Allow a small root `.claude/` (or a root `CLAUDE.md` of a few lines) that points to `afterbell/`? Without it, `/audit` and the specialist agents do not auto-load on Claude Code mobile | Work as `afterbell/CLAUDE.md` describes: skills load on demand; agents run by hand |
 | Q2 | Is `docs/MASTER_GAME_DESIGN.md` now approved (it still says PROPOSED)? | Treat the 2026-12-20 brief as approved direction; do not edit that file |
-| Q3 | Future of the mythology mode: keep as its own mode, convert, or retire? | ANSWERED 2026-12-27: retired from the game (F90). Open: may its files be deleted to make the app smaller? Not without a yes |
+| Q3 | Future of the mythology mode: keep as its own mode, convert, or retire? | ANSWERED 2026-12-27: retired from the game (F90). Its files were deleted the same day (F93) |
 | Q4 | One product name (AFTERBELL / null-mythology / NULL-METHOLOGY)? | Use NULL-METHOLOGY in new framework docs; leave the code's name alone |
 | Q5 | iOS: dropped for good? | Android + Windows only |
 | Q6 | ~~Forward+ renderer on Windows?~~ | Decided: yes, F37 |

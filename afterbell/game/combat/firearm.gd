@@ -8,8 +8,8 @@ extends RefCounted
 ## presentation, as the directive asks: these numbers, not the scene,
 ## decide what a shot does.
 
-## `speed` (m/s, averaged over the reach) counts in Rojan, where rounds fly
-## (Bullets); the story's pistol still strikes at once.
+## `speed` (m/s, averaged over the reach) counts on the map, where rounds fly
+## (Bullets).
 const KINDS := {
 	"sidearm": {"name": "Sidearm", "damage": 24.0, "speed": 300.0, "interval": 0.3, "magazine": 8, "reload": 1.6,
 		"range": 45.0, "falloff": 18.0, "min_damage": 0.45, "spread": 0.8, "kick": 2.5,

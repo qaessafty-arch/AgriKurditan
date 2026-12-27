@@ -55,13 +55,6 @@ func test_steps_come_as_often_as_a_persons() -> void:
 		was = r
 
 
-func test_the_storys_people_keep_their_own_clips() -> void:
-	var p := _person("ranger")
-	assert_true((p[1] as PlayerAnimator).gaits.is_empty() and (p[1] as PlayerAnimator).feet_rest == null, "nothing changed for them")
-	(p[0] as Node).queue_free()
-	(p[1] as Node).queue_free()
-
-
 func test_feet_do_not_skate_at_any_pace() -> void:
 	var p := _person("militia")
 	var m: CharacterModel = p[0]

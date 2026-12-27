@@ -6,12 +6,9 @@ extends CanvasLayer
 signal resume_requested
 signal quit_requested
 signal edit_layout_requested
-signal loadout_requested
 signal perf_requested
 
-## Shows "Loadout" (skills, powers, blades, journal) when true.
-var show_loadout := false
-## On Rojan: whose map and missions "Map and missions" shows.
+## Whose map and missions "Map and missions" shows.
 var rojan: Rojan
 ## The performance test's button: "" for none.
 var perf_text := ""
@@ -51,24 +48,16 @@ func _ready() -> void:
 	_list.add_theme_constant_override("v_separation", 14)
 	_main.add_child(_list)
 	root.resized.connect(_turn)
-	if show_loadout:
-		_add_button("Loadout · Quests · Map", func(): loadout_requested.emit(), UIButton.Variant.SECONDARY, "loadout")
 	if rojan:
 		_add_button("Map", open_map, UIButton.Variant.SECONDARY, "map")
 		_add_button("Missions", open_missions, UIButton.Variant.SECONDARY, "journal")
 		_add_button("Equipment", open_gear, UIButton.Variant.SECONDARY, "shoot")
 		if rojan.commander:
 			_add_button("Commander", open_profile, UIButton.Variant.SECONDARY, "character")
-	else:   # potions and the story's creatures: Rojan has neither
-		_add_button("Satchel", _open_satchel, UIButton.Variant.SECONDARY, "potion")
-		_add_button("Bestiary", _open_bestiary, UIButton.Variant.SECONDARY, "bestiary")
-	if rojan:
 		_add_button("Clan", open_clan, UIButton.Variant.SECONDARY, "guard")
 	if rojan and rojan.land and rojan.land.claimed and rojan.land.here():
 		_add_button("Your land", _open_land, UIButton.Variant.SECONDARY, "map")
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
-	if cheats_allowed() and rojan == null:     # there the Owner page does it all
-		_add_button("Cheats", _open_cheats, UIButton.Variant.SECONDARY, "spark")
 	if rojan and rojan.commander and RojanOwner.allowed():
 		_add_button("Owner", func() -> void: _open_page(RojanOwnerPanel.new().setup(rojan)), UIButton.Variant.SECONDARY, "guard")
 	if perf_text != "":
@@ -107,9 +96,6 @@ func _add_button(text: String, cb: Callable, kind := UIButton.Variant.SECONDARY,
 	(_list if _list else _main).add_child(b)
 
 
-var bestiary: BestiaryPanel
-var satchel: SatchelPanel
-var cheats: CheatsPanel
 var map: RojanMapPanel
 var gear: RojanGearPanel
 var profile: RojanProfilePanel
@@ -142,9 +128,6 @@ func _open_page(page: Control, tab := "") -> void:
 			hub = null
 		_sub = null
 		missions = null
-		bestiary = null
-		satchel = null
-		cheats = null
 		map = null
 		gear = null
 		profile = null
@@ -221,10 +204,6 @@ func open_clan() -> void:
 	_open_page(ClansPanel.new(), "clan")
 
 
-func _player() -> Player:
-	return get_tree().get_first_node_in_group(&"player") as Player
-
-
 func open_map() -> void:
 	map = RojanMapPanel.new().setup(rojan)
 	map.resume_asked.connect(func() -> void: resume_requested.emit())
@@ -241,33 +220,10 @@ func open_profile() -> void:
 	_open_page(profile, "commander")
 
 
-func _open_bestiary() -> void:
-	bestiary = BestiaryPanel.new()
-	_open_page(bestiary)
-
-
-func _open_satchel() -> void:
-	satchel = SatchelPanel.new()
-	satchel.player = _player()
-	_open_page(satchel)
-
-
-## The cheats panel is a development tool (TD3): offered in debug builds
-## only, and never in a co-op session, where it would let one player win.
-static func cheats_allowed() -> bool:
-	return OS.is_debug_build() and not Net.active()
-
-
 ## The performance test (RojanPerfTest) is for the owner's test packages: they
 ## are exported with the feature "testing", a build for players without it.
 static func perf_allowed() -> bool:
 	return (OS.is_debug_build() or OS.has_feature("testing")) and not Net.active()
-
-
-func _open_cheats() -> void:
-	cheats = CheatsPanel.new()
-	cheats.player = _player()
-	_open_page(cheats)
 
 
 func _open_land() -> void:

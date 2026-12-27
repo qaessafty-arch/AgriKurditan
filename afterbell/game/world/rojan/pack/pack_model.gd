@@ -29,7 +29,7 @@ static func wear(model: CharacterModel, level: int) -> Node3D:
 	for c in sk.get_children():      # a look that has a small pack of its own
 		if c is MeshInstance3D and str(c.name).begins_with("Pack"):
 			(c as MeshInstance3D).visible = false
-	var chest := model.bone("spine_03")
+	var chest := "spine_03"
 	var at := BoneAttachment3D.new()
 	at.name = "Backpack"
 	at.bone_name = chest

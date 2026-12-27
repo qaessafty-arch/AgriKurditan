@@ -128,7 +128,6 @@ func test_the_gun_before_comes_back_and_takes_its_time() -> void:
 	x.pressed = true
 	rj.player._unhandled_input(x)
 	assert_eq(f.gun.id, second, "on X")
-	assert_false(rj.player.titan.is_giant())
 
 
 func test_the_chip_and_the_card_on_a_touch_screen() -> void:

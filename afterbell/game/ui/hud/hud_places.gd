@@ -70,17 +70,13 @@ static func _at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 			"attack": [a, R_PRIMARY * s],
 			"jump": [a + Vector2(-160, 50) * s, R_MAIN * s],
 			"dodge": [a + Vector2(-158, -90) * s, R_MAIN * s],
-			"blink": [a + Vector2(-60, -172) * s, R_MAIN * s],
-			"power": [a + Vector2(40, -265) * s, R_SECONDARY * s],
+			"reload": [a + Vector2(-60, -172) * s, R_MAIN * s],
 			"interact": [a + Vector2(-205, -225) * s, R_MAIN * s],
 			"lock": [a + Vector2(40, -372) * s, R_UTILITY * s],
-			"guard": [a + Vector2(-270, 110) * s, R_SECONDARY * s],
 			"power2": [a + Vector2(-60, -300) * s, R_SECONDARY * s],
-			"ult": [a + Vector2(-150, -370) * s, R_SECONDARY * s],
-			"titan": [a + Vector2(-255, -335) * s, R_SECONDARY * s],
 			"sprint": [j + Vector2(-20, -185) * s, R_SECONDARY * s],
 			"crouch": [j + Vector2(-80, -280) * s, R_UTILITY * s],
-			"shoot": [a + Vector2(40, -135) * s, R_SECONDARY * s],
+			"shoot": [a + Vector2(43, -135) * s, R_SECONDARY * s],
 			"item": [j + Vector2(100, -215) * s, R_UTILITY * s],
 			"swap": [a + Vector2(-380, -350) * s, R_UTILITY * s],
 			"pause": [Vector2(sr.end.x - 16 - R_UTILITY, sr.position.y + 16 + R_UTILITY), R_UTILITY],
@@ -89,8 +85,8 @@ static func _at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 		}
 	else:
 		# Two rings around STRIKE: the inner ring holds movement and the
-		# main power (always shown), the outer ring holds the contextual
-		# buttons (talk, guard and lock in combat, second power, toll).
+		# reload (always shown), the outer ring holds the contextual
+		# buttons (talk, scope, grenade).
 		var j := Vector2(sr.position.x + 190 * s, sr.end.y - 170 * s)
 		var a := Vector2(sr.end.x - 125 * s, sr.end.y - 120 * s)
 		L = {
@@ -98,14 +94,10 @@ static func _at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 			"attack": [a, R_PRIMARY * s],
 			"jump": [a + _ring(160, 200) * s, R_MAIN * s],
 			"dodge": [a + _ring(160, 158) * s, R_MAIN * s],
-			"blink": [a + _ring(160, 116) * s, R_MAIN * s],
-			"power": [a + _ring(160, 74) * s, R_SECONDARY * s],
-			"guard": [a + _ring(270, 186) * s, R_SECONDARY * s],
+			"reload": [a + _ring(160, 116) * s, R_MAIN * s],
 			"lock": [a + _ring(270, 160) * s, R_UTILITY * s],
 			"interact": [a + _ring(270, 134) * s, R_MAIN * s],
 			"power2": [a + _ring(270, 108) * s, R_SECONDARY * s],
-			"ult": [a + _ring(270, 82) * s, R_SECONDARY * s],
-			"titan": [a + _ring(370, 150) * s, R_SECONDARY * s],
 			"sprint": [j + Vector2(130, -140) * s, R_SECONDARY * s],
 			"crouch": [j + Vector2(230, -40) * s, R_UTILITY * s],
 			"shoot": [a + Vector2(-180, -305) * s, R_SECONDARY * s],

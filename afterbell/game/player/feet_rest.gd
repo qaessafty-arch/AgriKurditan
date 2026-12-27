@@ -25,7 +25,7 @@ func setup(m: CharacterModel) -> void:
 	for names: Array in FootLock.LEGS:
 		var b: Array[int] = []
 		for n: String in names:
-			b.append(m.skeleton.find_bone(m.bone(n)))
+			b.append(m.skeleton.find_bone(n))
 		if not b.has(-1):
 			_legs.append({"b": b, "at": Vector3.ZERO, "yaw": 0.0, "from": Vector3.ZERO, "from_yaw": 0.0, "t": 1.0, "off": Vector3.ZERO, "turn": 0.0})
 

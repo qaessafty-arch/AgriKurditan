@@ -23,7 +23,7 @@ static func give(model: CharacterModel) -> RiderPose:
 	var sk := model.skeleton
 	for n: String in ["pelvis", "spine_01", "spine_02", "spine_03", "Head", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r",
 			"upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r"]:
-		r._b[n] = sk.find_bone(model.bone(n))
+		r._b[n] = sk.find_bone(n)
 	for c: Array in [["thigh_l", "calf_l", "foot_l"], ["thigh_r", "calf_r", "foot_r"], ["upperarm_l", "lowerarm_l", "hand_l"], ["upperarm_r", "lowerarm_r", "hand_r"]]:
 		var a := sk.get_bone_global_rest(r._b[c[0]]).origin
 		var b := sk.get_bone_global_rest(r._b[c[1]]).origin

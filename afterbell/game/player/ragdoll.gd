@@ -6,9 +6,7 @@ extends RefCounted
 ## moment the body falls, pushed by the killing blow, and freed again when
 ## the body is revived or removed.
 ##
-## Both rigs work: the library skeleton (pelvis, spine_02, thigh_l...) and
-## the hero's humanoid one, through CharacterModel.bone(). A rig missing any
-## of the bones gets no ragdoll and keeps the death clip. Off on the low
+## A rig missing any of the bones gets no ragdoll and keeps the death clip. Off on the low
 ## quality preset, and at most MAX_ACTIVE bodies fall this way at once (the
 ## rest play the death clip), so a cleared camp costs a bounded amount of
 ## physics on a phone.
@@ -68,7 +66,7 @@ func _build(m: CharacterModel) -> bool:
 		for n: String in [seg[0], seg[1]]:
 			if n == "" or idx.has(n):
 				continue
-			var i := sk.find_bone(m.bone(n))
+			var i := sk.find_bone(n)
 			if i < 0:
 				return false
 			idx[n] = i

@@ -26,45 +26,31 @@ var joystick: TouchJoystick
 var look: TouchLookArea
 var btn_jump: TouchButton
 var btn_dodge: TouchButton
-var btn_blink: TouchButton
 var btn_pack: TouchButton
-## The old story's power buttons. Off on Rojan (owner, 2026-12-27).
-var old_powers := true
 var has_pack := false
 var btn_interact: TouchButton
 var btn_sprint: TouchButton
 var btn_crouch: TouchButton
 var btn_pause: TouchButton
 var btn_attack: TouchButton
-var btn_power: TouchButton
 var btn_lock: TouchButton
-var btn_guard: TouchButton
-var btn_power2: TouchButton
-var btn_ult: TouchButton
-var btn_titan: TouchButton
+var btn_grenade: TouchButton             # layout id "power2", as players' saved layouts have it
 var btn_shoot: TouchButton
 var btn_swap: TouchButton
 var btn_reload: TouchButton
 var weapon_card: WeaponCard
-## A mode that hands the player a gun of its own, outside the campaign's
-## gear (Rojan), shows the shoot button; `scope_ready` shows the lock button,
+## Once the player is handed a gun the shoot button shows; `scope_ready` shows the lock button,
 ## which then works the rifle's scope.
 var peaceful := false        ## the story: nothing to fight with, so none of its buttons
 var armed := false
 var scope_ready := false
 var btn_item: TouchButton
 var btn_fire2: TouchButton             # the left hand's, on Rojan when asked for
-var titan_bar: TitanBar
-var titan: TitanController           # bound by the scene (bind_titan)
-var _giant_shown := false
-var boss_bar: BossBar
-var xp_bar: XPBar
 var dialogue: DialogueBox
 var combat_overlay: CombatOverlay
 var vitals: VitalsBar
 var objective_label: Label
-var minimap: Minimap               # open regions only (region sets region_id)
-var shard_label: Label
+var minimap: RojanMinimap
 var prompt_label: PromptChip
 var notices: NoticeCard
 var equipment: EquipmentStrip
@@ -84,15 +70,7 @@ var _plate_text := {}            # plated Label -> text it was last fitted to
 var _plate_max := {}             # plated Label -> its maximum width
 var editing := false
 var sprint_on := false
-## Art-style HUD opacity (Minimalism thins the HUD). 1 = normal.
-var style_alpha := 1.0:
-	set(v):
-		style_alpha = v
-		if _root:
-			_root.modulate.a = v
-
-
-## Cinematic mode hides everything but the dialogue box (boss intros).
+## Cinematic mode hides everything but the dialogue box (films).
 var _hidden_for_cine: Array[CanvasItem] = []
 
 
@@ -120,10 +98,9 @@ func _hide_for_cine() -> void:
 				_hidden_for_cine.append(c)
 
 
-## Shows the corner minimap for an open region.
-func show_minimap(region_id: String) -> void:
-	minimap.region_id = region_id
-	minimap.visible = region_id != ""
+## Shows the corner map, once it has land to show (RojanMinimap.setup).
+func show_minimap() -> void:
+	minimap.visible = true
 	_layout()
 
 
@@ -132,8 +109,8 @@ func is_cinematic() -> bool:
 
 
 ## Whose face the player card shows (set before the HUD enters the tree).
-var face_outfit := "huntress"
-var face_look := "hero"
+var face_outfit := "peshmerga"
+var face_look := "0"
 var face_person := ""
 
 
@@ -161,18 +138,14 @@ func _ready() -> void:
 	objective_label = _make_label(20, HudStyle.SOFT)
 	Lang.page(objective_label)
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	shard_label = _make_label(20, HudStyle.FRIEND)
-	shard_label.visible = false
 	prompt_label = HudParts.make("prompt") as PromptChip
 	_root.add_child(prompt_label)
 	toast_label = _make_label(22, HudStyle.SOFT)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.modulate.a = 0.0
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for l: Label in [shard_label, toast_label]:
-		l.add_theme_stylebox_override("normal", backing_plate())
+	toast_label.add_theme_stylebox_override("normal", backing_plate())
 	objective_label.add_theme_stylebox_override("normal", quest_card())
-	shard_label.add_theme_font_size_override("font_size", 16)
 
 	joystick = TouchJoystick.new()
 	joystick.layout_id = "joystick"
@@ -182,20 +155,14 @@ func _ready() -> void:
 	btn_sprint.pressed.connect(func() -> void: set_sprint(not sprint_on))
 	btn_crouch = _button("crouch", InputActions.CROUCH, "tap", "CROUCH")
 	btn_dodge = _button("dodge", InputActions.DODGE, "tap", "DODGE")
-	btn_blink = _button("blink", InputActions.BLINK, "tap", "BLINK")
 	btn_jump = _button("jump", InputActions.JUMP, "tap", "JUMP")
 	btn_interact = _button("interact", InputActions.INTERACT, "tap", "")
 	btn_attack = _button("attack", InputActions.ATTACK, "tap", "STRIKE")
 	btn_attack.primary = true
-	btn_power = _button("power", InputActions.POWER, "tap", "PULSE")
-	btn_guard = _button("guard", InputActions.GUARD, "tap", "GUARD")
 	btn_lock = _button("lock", InputActions.LOCK, "tap", "LOCK")
-	btn_power2 = _button("power2", InputActions.POWER2, "tap", "")
-	btn_ult = _button("ult", InputActions.ULT, "tap", "TOLL")
-	# Titan: hold to rise (the press/release reach TitanController through
-	# the input action, which times the hold).
+	btn_grenade = _button("power2", InputActions.GRENADE, "tap", "GRENADE")
+	btn_grenade.icon_name = "grenade"
 	btn_pack = _button("pack", InputActions.BACKPACK, "tap", "BACKPACK")
-	btn_titan = _button("titan", InputActions.TITAN, "tap", "TITAN")
 	btn_item = _button("item", InputActions.ITEM, "tap", "QUICK ITEM")
 	btn_shoot = _button("shoot", InputActions.SHOOT, "tap", "SHOOT")
 	btn_swap = _button("swap", InputActions.SWAP_GUN, "tap", "NEXT GUN")
@@ -206,41 +173,23 @@ func _ready() -> void:
 	btn_pause = _button("pause", &"", "tap", "PAUSE")
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_shoot, btn_swap, btn_reload, btn_fire2, btn_pack, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_jump, btn_interact, btn_attack, btn_lock, btn_grenade, btn_item, btn_shoot, btn_swap, btn_reload, btn_fire2, btn_pack, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
 		c.layout_moved.connect(_layout)
 
-	boss_bar = BossBar.new()
-	_root.add_child(boss_bar)
-	minimap = Minimap.new()
+	minimap = HudParts.make("corner_map") as RojanMinimap
 	minimap.visible = false
 	_root.add_child(minimap)
-	xp_bar = XPBar.new()
-	_root.add_child(xp_bar)
 	dialogue = DialogueBox.new()
 	_root.add_child(dialogue)
 	Lang.page(dialogue)
-	titan_bar = TitanBar.new()
-	_root.add_child(titan_bar)
 	_build_edit_overlay()
-	Events.boss_changed.connect(boss_bar.show_boss)
-	Events.power_slots_changed.connect(_on_slots)
-	Events.toll_changed.connect(func(f: float) -> void:
-		btn_ult.cooldown = 1.0 - f
-		btn_ult.active = f >= 1.0
-		btn_ult.queue_redraw())
-	Campaign.xp_changed.connect(xp_bar.set_xp)
-	Campaign.xp_changed.connect(vitals.set_xp)
-	xp_bar.visible = false       # level and XP now live on the vitals medallion
 	Events.interaction_prompt_changed.connect(_on_prompt)
-	Events.satchel_changed.connect(_refresh_item)
 	Events.toast_requested.connect(toast)
 	Events.objective_changed.connect(func(t: String) -> void: objective_label.text = t)
-	Events.shards_changed.connect(_on_shards)
 	Events.player_vitals_changed.connect(_on_vitals)
-	Events.mount_changed.connect(set_riding)
 	Events.ride_changed.connect(set_ride)
 	weapon_card = HudParts.make("weapon") as WeaponCard
 	weapon_card.visible = false
@@ -257,36 +206,16 @@ func _ready() -> void:
 	ride_hud.visibility_changed.connect(_layout)
 	Events.crouch_changed.connect(set_crouching)
 	Events.firearm_changed.connect(set_firearm)
-	Events.ability_state_changed.connect(_on_ability)
-	Events.ability_failed.connect(_on_ability_failed)
-	Events.dimension_changed.connect(_on_dimension)
 	Events.orientation_changed.connect(_on_orientation)
 	Events.settings_changed.connect(_on_settings)
 	get_viewport().size_changed.connect(_layout)
-	objective_label.text = GameState.objective_text()
 	director = HudDirector.new(self)
 	add_child(director)
 	for pair: Array in [["vitals", vitals], ["weapon", weapon_card], ["equipment", equipment], ["objective", objective_label], ["ride", ride_hud], ["map", minimap]]:
 		director.adopt(pair[0], pair[1])
 	director.note_goal(objective_label.text)
 	_on_prompt("")
-	_on_slots()
-	Campaign.emit_state()
 	_layout()
-
-
-## Power buttons follow the campaign loadout; empty slots hide. Each power
-## shows its own icon; all share the one button look.
-func _on_slots() -> void:
-	btn_power.text = Arsenal.power(Campaign.slot_a).get("label", "PULSE") if Campaign.slot_a != "" else "PULSE"
-	btn_power.icon_name = HudSigns.power_icon(Campaign.slot_a if Campaign.slot_a != "" else "pulse")
-	if not armed:    # there it throws grenades (set_grenades)
-		btn_power2.text = Arsenal.power(Campaign.slot_b).get("label", "")
-		btn_power2.icon_name = HudSigns.power_icon(Campaign.slot_b)
-	for b in [btn_power, btn_power2, btn_ult]:
-		b.queue_redraw()
-	if is_inside_tree():
-		_layout()
 
 
 ## A dark, soft-edged plate behind HUD text so it stays readable over
@@ -378,32 +307,10 @@ func panel_rects(portrait: bool, sr: Rect2, map_scale: float, map_shown: bool) -
 	return HudPlaces.panels(portrait, sr, map_scale, map_shown)
 
 
-## GUARD and LOCK only matter in a fight: they show while a living enemy is
-## near, a boss is up, or the player is locked on, so exploring stays clean.
-const COMBAT_RANGE := 22.0
-var in_combat := false
-var _combat_check := 0.0
-
-
-func combat_near() -> bool:
-	if boss_bar and boss_bar.visible:
-		return true
-	var p := get_tree().get_first_node_in_group(&"player") as Node3D
-	if p == null:
-		return false
-	for e in get_tree().get_nodes_in_group(&"enemy"):
-		if e is Node3D and e.has_method("is_alive") and e.is_alive() \
-				and (e as Node3D).global_position.distance_squared_to(p.global_position) < COMBAT_RANGE * COMBAT_RANGE:
-			return true
-	return false
-
-
 func _layout() -> void:
 	var portrait := Screen.is_portrait()
 	var sr := Screen.safe_rect()
 	var L := compute_layout(portrait, sr, Settings.get_value("ui/button_scale"), Settings.get_value("ui/left_handed"))
-	# on Rojan the reload button has Blink's place, unless that is shown
-	L["reload"] = L["blink"] if _powers_away() else L["ult"]
 	L["fire2"] = HudPlaces.left_fire(portrait, sr, L["fit_scale"], Settings.get_value("ui/left_handed"))
 	for c in _touch_controls:
 		var e: Array = L[c.layout_id]
@@ -413,27 +320,21 @@ func _layout() -> void:
 	for c in _touch_controls:
 		c.visible = touch or c == btn_pause
 	btn_interact.visible = touch and _prompt != "" or editing
-	btn_guard.visible = touch and (in_combat or editing)
-	btn_lock.visible = touch and (in_combat or editing or scope_ready)
-	btn_power2.visible = touch and (Campaign.slot_b != "" or editing or _giant_shown or armed)
-	btn_ult.visible = touch and (Campaign.ultimate != "" or editing)
-	btn_titan.visible = touch and (not Campaign.titans.is_empty() or editing)
-	btn_shoot.visible = touch and (armed or Equipment.owns(Campaign.world.flags, "sidearm") or editing)
+	btn_lock.visible = touch and (editing or scope_ready)
+	btn_grenade.visible = touch and (armed or editing)
+	btn_shoot.visible = touch and (armed or editing)
 	btn_swap.visible = touch and (armed or editing)
-	btn_reload.visible = touch and armed and (_powers_away() or not btn_ult.visible)
+	btn_reload.visible = touch and (armed or editing)
 	btn_fire2.visible = touch and armed and Settings.get_value("ui/left_fire")
 	btn_pack.visible = touch and has_pack
-	if _powers_away():
-		for c: Control in [btn_blink, btn_power, btn_ult, btn_titan]:
-			c.visible = false
 	if not editing:
 		for c in _touch_controls:
 			# a mode's own gun keeps its buttons even where the player hid them
-			var kept := ((c == btn_shoot or c == btn_swap or c == btn_power2 or c == btn_reload) and armed) or (c == btn_lock and scope_ready)
+			var kept := ((c == btn_shoot or c == btn_swap or c == btn_grenade or c == btn_reload) and armed) or (c == btn_lock and scope_ready)
 			if HudLayout.is_hidden(c.layout_id) and not kept:
 				c.visible = false
 	if peaceful and not editing:
-		for c: Control in [btn_attack, btn_power, btn_power2, btn_guard, btn_lock, btn_ult, btn_titan, btn_blink, btn_shoot, btn_fire2, btn_swap, btn_reload]:
+		for c: Control in [btn_attack, btn_grenade, btn_lock, btn_shoot, btn_fire2, btn_swap, btn_reload]:
 			c.visible = c.visible and ride_words.has(_id_of(c))
 	if not ride_words.is_empty() and not editing:
 		for c in _touch_controls:
@@ -441,59 +342,34 @@ func _layout() -> void:
 				c.visible = false
 	ride_hud.position = RideHud.spot(portrait, sr)
 	_refresh_item()
-	boss_bar.position = Vector2(sr.get_center().x - 300, sr.position.y + (110 if portrait else 18))
-	boss_bar.size = Vector2(600, 54)
 	look.visible = touch
 	# text panels
-	var m := 18.0
 	var P := panel_rects(portrait, sr, HudLayout.map_scale(), minimap.visible)
 	for pair in [[vitals, "vitals"], [objective_label, "objective"], [minimap, "minimap"]]:
 		var rect: Rect2 = P[pair[1]]
 		(pair[0] as Control).position = rect.position
 		(pair[0] as Control).size = rect.size
 	if portrait:
-		shard_label.position = sr.position + Vector2(m, m + 150)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 520)
 		toast_label.position = Vector2(sr.position.x, sr.position.y + sr.size.y * 0.34)
 	else:
-		shard_label.position = sr.position + Vector2(m, m + 140)
-		var ml := minimap.size.x
-		if minimap.visible:
-			# the day, clock and weather sit small under the map
-			shard_label.position = minimap.position + Vector2(-40, ml + 8)
 		prompt_label.position = Vector2(sr.position.x, sr.end.y - 90)
 		if ride_hud.visible:
 			prompt_label.position.y = ride_hud.position.y - 52.0   # clear of the plate
 		toast_label.position = Vector2(sr.position.x, sr.position.y + (86.0 if armed else sr.size.y * 0.22))   # with a gun: clear of the aim
 	# text panel scale (HUD editor): the cards keep their corner, grow down
 	var ps := HudLayout.panel_scale()
-	for p: Control in [vitals, objective_label, xp_bar, titan_bar]:
+	for p: Control in [vitals, objective_label]:
 		p.scale = Vector2(ps, ps)
 	objective_label.position.y = vitals.position.y + (objective_label.position.y - vitals.position.y) * ps
-	xp_bar.position = vitals.position + Vector2(0, 58.0 * ps)
-	xp_bar.size = Vector2(vitals.size.x, 10)
-	# below the clock line (and below the portrait boss bar)
-	titan_bar.position = Vector2(vitals.position.x, sr.position.y + (262.0 if portrait else 200.0))
-	titan_bar.size = Vector2(vitals.size.x, 62)
-	if portrait:
-		boss_bar.position = Vector2(sr.position.x + 20, sr.position.y + 190)
-		boss_bar.size = Vector2(sr.size.x - 40, 54)
-	else:
-		# centred, but never under the vitals or the pause button
-		var left := maxf(sr.get_center().x - 300, vitals.position.x + vitals.size.x + 24)
-		var right := minf(sr.get_center().x + 300, sr.end.x - (262 if minimap.visible else 96))
-		boss_bar.position = Vector2(left, sr.position.y + 18)
-		boss_bar.size = Vector2(maxf(240, right - left), 54)
 	dialogue.place(sr, portrait)
 	_place_call()
 	_place_card()
 	prompt_label.size = Vector2(sr.size.x, PromptChip.TALL)
-	vitals.powers = not _powers_away()
 	toast_label.size = Vector2(sr.size.x - 80, 90)
 	toast_label.position.x = sr.position.x + 40
 	prompt_label.visible = not touch and _prompt != ""
 	_plate_max[objective_label] = objective_label.size.x
-	_plate_max[shard_label] = 220.0 if (minimap.visible and not portrait) else minf(560.0, sr.size.x - 40.0)
 	_plate_max[toast_label] = toast_label.size.x
 	_toast_top = toast_label.position.y
 	_plate_text.clear()
@@ -504,12 +380,6 @@ func _layout() -> void:
 		editor_bar.refresh()
 	if not _hidden_for_cine.is_empty():
 		_hide_for_cine()
-
-
-## Rojan's touch screen leaves the story's Blink and Pulse out (owner,
-## 2026-12-23); Settings > Controls brings them back. The keys still work.
-func _powers_away() -> bool:
-	return armed or not old_powers
 
 
 ## Where the card would stand if the objective above it were short.
@@ -611,76 +481,25 @@ func _on_prompt(text: String) -> void:
 	_layout()
 
 
-func _on_vitals(h: float, s: float, e: float) -> void:
-	if ride_mode != "":
-		s = mount_stamina   # in the saddle the bar is the mount's stamina
+func _on_vitals(h: float, s: float) -> void:
 	var was := vitals.health
-	vitals.set_values(h, s, e)
+	vitals.set_values(h, s)
 	if h < was - 0.001:
 		combat_overlay.flash_hurt()
 	# fractions 0..1
 	btn_dodge.dimmed = s < Player.DODGE_STAMINA / PlayerStats.MAX_STAMINA
 	btn_sprint.dimmed = s < 0.1
-	btn_blink.dimmed = e < Blink.ENERGY_COST / PlayerStats.MAX_ENERGY
-	btn_power.dimmed = e < float(Arsenal.power(Campaign.slot_a).get("energy", Pulse.ENERGY_COST)) / PlayerStats.MAX_ENERGY
-	if not armed:
-		btn_power2.dimmed = e < float(Arsenal.power(Campaign.slot_b).get("energy", 0.0)) / PlayerStats.MAX_ENERGY
-	for b in [btn_dodge, btn_sprint, btn_blink]:
+	for b in [btn_dodge, btn_sprint]:
 		b.queue_redraw()
 	if s <= 0.0:
 		set_sprint(false)
 
 
-func _on_ability(id: StringName, left: float, total: float, _usable: bool) -> void:
-	var b: TouchButton = {&"blink": btn_blink}.get(id)
-	if String(id) == Campaign.slot_a:
-		b = btn_power
-	elif String(id) == Campaign.slot_b:
-		b = btn_power2
-	if b:
-		b.cooldown = left / total if total > 0.0 else 0.0
-		b.queue_redraw()
-
-
-func _on_ability_failed(id: StringName, reason: String) -> void:
-	if id == &"lock":
-		toast("No target in view")
-		return
-	if id != &"blink":
-		if id == &"titan":
-			toast(reason)
-			Sfx.play_ui(&"fail", -8.0)
-			return
-		var why := {"energy": "Not enough energy", "no_target": "No enemy in reach", "charging": "The Toll is still charging",
-			"blocked": "Something is in the way", "no_blade": "Needs a blade", "empty": "No power in that slot", "air": "Needs solid ground", "busy": "Not while swimming or climbing"}
-		if why.has(reason):
-			toast(why[reason])
-			Sfx.play_ui(&"fail", -8.0)
-		return
-	if id != &"blink":
-		return
-	var msg := {"energy": "Not enough energy", "no_ground": "Nowhere safe to land", "blocked": "Something is in the way",
-		"no_room": "No room there", "no_sight": "Something is in the way", "bounds": "Can't go that far", "air": "Blink recharges on landing",
-		"steep": "Too steep to land"}
-	if reason != "cooldown":
-		toast(msg.get(reason, "Can't blink there"))
-		Sfx.play_ui(&"fail", -8.0)
-
-
-func _on_shards(n: int, total: int) -> void:
-	shard_label.text = "Echo shards  %d / %d" % [n, total]
-
-
-func _on_dimension(dim: StringName) -> void:
-	shard_label.visible = dim == &"veil" or not GameState.shards.is_empty()
-	_on_shards(GameState.shards.size(), GameState.SHARDS_TOTAL)
-
-
-## The quick-use potion button shows how many potions are left.
+## The first-aid button shows how much of it is left.
 func _refresh_item() -> void:
 	if btn_item == null:
 		return
-	var n := heals if has_pack else Campaign.satchel.count("salve") + Campaign.satchel.count("draught")
+	var n := heals
 	btn_item.visible = Settings.touch_controls_visible() and (n > 0 or editing)
 	btn_item.badge = str(n) if n > 0 else ""
 	btn_item.queue_redraw()
@@ -742,16 +561,14 @@ func set_resting(on: bool) -> void:
 	_layout()
 
 
-## A mode with grenades (Rojan): the second power's button throws them.
+## How many grenades there are to throw.
 func set_grenades(left: int) -> void:
-	btn_power2.icon_name = "grenade"
-	set_word(btn_power2, "GRENADE")
-	btn_power2.badge = str(left)
+	btn_grenade.badge = str(left)
 	weapon_card.set_grenades(left)
 	equipment.set_counts(left, equipment.drinks)
 	director.tell("equipment")
-	btn_power2.dimmed = left <= 0
-	btn_power2.queue_redraw()
+	btn_grenade.dimmed = left <= 0
+	btn_grenade.queue_redraw()
 
 
 func toast(text: String, seconds := 1.6) -> void:
@@ -760,72 +577,7 @@ func toast(text: String, seconds := 1.6) -> void:
 	toast_label.modulate.a = 1.0
 
 
-## Connects the Titan button and bar to the player's TitanController.
-func bind_titan(t: TitanController) -> void:
-	titan = t
-	t.reverted.connect(_on_titan_reverted)
-	_layout()
-
-
-func _on_titan_reverted(reason: String) -> void:
-	toast({"broken": "Stability broken", "time": "The stone falls away", "manual": "Titan released"}.get(reason, ""))
-
-
-## Button and bar state, refreshed every frame while a Titan is bound.
-func _update_titan() -> void:
-	if titan == null or not is_instance_valid(titan):
-		titan_bar.visible = false
-		return
-	var giant := titan.is_giant()
-	titan_bar.visible = giant
-	if giant != _giant_shown:
-		_show_titan_controls(giant)
-	if giant:
-		var f := titan.form
-		titan_bar.set_values(String(f.name).to_upper(), titan.time_left / float(f.duration),
-			titan.stability / maxf(1.0, titan.max_stability))
-	var err := titan.activation_error() if not giant else ""
-	var full_cd := float(titan.form.get("cooldown", 90.0))
-	var cd := titan.cooldown_left / full_cd if full_cd > 0.0 else 0.0
-	var txt := "REVERT" if titan.is_titan() else ("HOLD" if titan.hold_fraction() > 0.0 else "TITAN")
-	var dim := err != "" and not giant
-	var hold := titan.hold_fraction() if not giant else 0.0
-	if btn_titan.text != txt or not is_equal_approx(btn_titan.cooldown, cd) or btn_titan.dimmed != dim \
-			or btn_titan.active != giant or not is_equal_approx(btn_titan.progress, hold):
-		set_word(btn_titan, txt)
-		btn_titan.progress = hold
-		btn_titan.cooldown = cd
-		btn_titan.dimmed = dim
-		btn_titan.active = giant
-		btn_titan.queue_redraw()
-
-
-## While giant the right thumb's buttons become the Titan's moves; the
-## ones a Titan can't use fade out.
-func _show_titan_controls(giant: bool) -> void:
-	_giant_shown = giant
-	for b: TouchButton in [btn_jump, btn_dodge, btn_blink, btn_guard, btn_ult]:
-		b.modulate.a = 0.3 if giant else 1.0
-	if giant:
-		set_word(btn_attack, "PUNCH")
-		set_word(btn_power, "STOMP")
-		set_word(btn_power2, "BOULDER")
-		btn_power2.visible = Settings.touch_controls_visible()
-	else:
-		set_word(btn_attack, "STRIKE")
-		_on_slots()
-
-
 func _process(delta: float) -> void:
-	_update_titan()
-	_combat_check -= delta
-	if _combat_check <= 0.0:
-		_combat_check = 0.4
-		var c := combat_near()
-		if c != in_combat:
-			in_combat = c
-			director.fight(c)
-			_layout()
 	for l: Label in _plate_max:
 		if _plate_text.get(l, null) != l.text:
 			var room: Array = _toast_room() if l == toast_label else [_plate_max[l], NAN]
@@ -855,49 +607,9 @@ func set_swim(mode: String, breath: float) -> void:
 	set_word(btn_dodge, "DIVE" if mode == "surface" else "DODGE")
 	set_word(btn_jump, "RISE" if mode == "dive" else "JUMP")
 	btn_dodge.modulate.a = 0.3 if mode == "dive" else 1.0
-	for b: TouchButton in [btn_attack, btn_blink, btn_power]:
-		b.modulate.a = 0.3 if mode != "" else 1.0
+	btn_attack.modulate.a = 0.3 if mode != "" else 1.0
 	btn_dodge.queue_redraw()
 	btn_jump.queue_redraw()
-
-
-## In the saddle (Events.mount_changed): JUMP becomes FLY on the ground
-## and RISE in the air, DODGE becomes DIVE in the air; on a land mount JUMP
-## is LEAP; at sea JUMP is BREACH at the surface and RISE under it, DODGE
-## is DIVE. The stamina bar shows the mount's. Powers and Blink rest;
-## STRIKE kicks, bites or buffets.
-var ride_mode := ""
-var ride_medium := ""
-var mount_stamina := 1.0
-
-
-func set_riding(phase: String, stamina: float, medium := "air") -> void:
-	mount_stamina = stamina
-	if ride_mode != "" or phase != "":
-		vitals.set_values(vitals.health, stamina if phase != "" else vitals.stamina, vitals.energy)
-	if phase == ride_mode and medium == ride_medium:
-		return
-	ride_mode = phase
-	ride_medium = medium
-	swim_mode = "?"   # the swim labels are set again once off in the water
-	var air := phase in ["takeoff", "air", "landing"]
-	var sea := medium == "water"
-	if phase == "":
-		set_word(btn_jump, "JUMP")
-	elif sea:
-		set_word(btn_jump, "RISE" if phase == "deep" else "BREACH")
-	elif medium == "air":
-		set_word(btn_jump, "RISE" if air else "FLY")
-	else:
-		set_word(btn_jump, "LEAP")   # a land mount
-	set_word(btn_dodge, "DIVE" if air or (sea and phase != "") else "DODGE")
-	btn_dodge.modulate.a = 0.3 if phase == "ground" or (sea and phase == "breach") else 1.0
-	for b: TouchButton in [btn_blink, btn_power, btn_power2, btn_guard, btn_crouch]:
-		if b:
-			b.modulate.a = 0.3 if phase != "" else 1.0
-	for b: TouchButton in [btn_dodge, btn_jump, btn_blink, btn_power, btn_power2, btn_guard, btn_crouch]:
-		if b:
-			b.queue_redraw()
 
 
 ## On one of Rojan's rides or in its car (Events.ride_changed): the plate,
@@ -995,7 +707,7 @@ func _place_call() -> void:
 		var by := Rect2(minimap.position, minimap.size)
 		# beside the ride's call, over the track button
 		btn_sit.place(Vector2(by.get_center().x - R_UTILITY * 2.0 - 14.0, by.end.y + 16.0 + R_UTILITY) if Screen.is_portrait() else Vector2(by.position.x - 30.0 - R_UTILITY * 3.0, by.position.y + R_UTILITY), R_UTILITY)
-		btn_sit.visible = Settings.touch_controls_visible() and not editing and not dialogue.visible and not in_combat and ride_words.is_empty() and not ride_hud.visible
+		btn_sit.visible = Settings.touch_controls_visible() and not editing and not dialogue.visible and ride_words.is_empty() and not ride_hud.visible
 	if btn_track:
 		var by := Rect2(minimap.position, minimap.size)
 		# beside the view's button, towards the middle: the row below is the gun's
@@ -1013,7 +725,6 @@ func _place_call() -> void:
 	btn_call.visible = _call_on and Settings.touch_controls_visible() and not editing
 
 
-## The breath meter alone (riding a sea mount under the water).
 func set_breath(frac: float) -> void:
 	if breath_meter == null:
 		breath_meter = BreathMeter.new()
@@ -1108,7 +819,6 @@ func set_editing(v: bool) -> void:
 	director.refresh()
 
 
-## Lights the crouch button while the player keeps low (Events.crouch_changed).
 ## The sidearm's state: reloading shows as the button's cooldown sweep,
 ## an empty magazine dims it.
 func set_firearm(ammo: int, magazine: int, reload_frac: float) -> void:

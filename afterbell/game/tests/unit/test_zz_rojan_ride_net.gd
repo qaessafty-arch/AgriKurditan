@@ -30,7 +30,7 @@ func test_only_words_that_make_sense_are_believed() -> void:
 func test_a_friend_is_carried_and_set_down() -> void:
 	for k: Array in [["horse", "ground", 0.4, 1.0], ["eagle", "ground", 1.0, 2.2], ["offroader", "drive", -0.6, 0.6]]:
 		for i in 25:
-			r.set_mount(k[0], k[1], Vector3(i * 0.2, 0.58 if k[0] == "offroader" else 0.0, 0.0), PI * 0.5, 0.0, 0.0, "")
+			r.set_mount(k[0], k[1], Vector3(i * 0.2, 0.58 if k[0] == "offroader" else 0.0, 0.0), PI * 0.5, 0.0, 0.0)
 			await frames(2)
 		assert_eq(r.ride.kind, k[0])
 		assert_true(r.ride.node.global_position.x > 2.0, "%s follows (%.1f)" % [k[0], r.ride.node.global_position.x])
@@ -39,13 +39,13 @@ func test_a_friend_is_carried_and_set_down() -> void:
 			assert_false((r.ride.node as RideMount).can_mount(null), "it is not ours to ride")
 		else:
 			assert_false((r.ride.node as Offroader).can_enter(), "nor to drive")
-		r.set_mount("", "", Vector3.ZERO, 0.0, 0.0, 0.0, "")
+		r.set_mount("", "", Vector3.ZERO, 0.0, 0.0, 0.0)
 		assert_false(r.ride.on(), "and they are down when they say so")
 		var left: Node3D = r.ride.parked.get(k[0])
 		assert_true(is_instance_valid(left) and left.is_inside_tree(), "the %s stands where they left it" % k[0])
-		r.set_mount(k[0], k[1], left.global_position, PI * 0.5, 0.0, 0.0, "")
+		r.set_mount(k[0], k[1], left.global_position, PI * 0.5, 0.0, 0.0)
 		assert_eq(r.ride.node, left, "and is the one they ride again")
-		r.set_mount("", "", Vector3.ZERO, 0.0, 0.0, 0.0, "")
+		r.set_mount("", "", Vector3.ZERO, 0.0, 0.0, 0.0)
 	assert_eq(r.ride.parked.size(), 3)
 	var all := r.ride.parked.values()
 	r.queue_free()
@@ -57,14 +57,14 @@ func test_a_friend_is_carried_and_set_down() -> void:
 func test_a_friends_horse_has_its_coat() -> void:
 	for k: String in ["horse", "horse_grey", "horse_black", "horse_chestnut"]:
 		assert_true(RemoteRide.fits(k, "leap"), k)
-		r.set_mount(k, "ground", Vector3.ZERO, 0.0, 0.0, 0.0, "")
+		r.set_mount(k, "ground", Vector3.ZERO, 0.0, 0.0, 0.0)
 		assert_eq((r.ride.node as RojanHorse).coat, k.trim_prefix("horse").trim_prefix("_").capitalize(), k)
-		r.set_mount("", "", Vector3.ZERO, 0.0, 0.0, 0.0, "")
+		r.set_mount("", "", Vector3.ZERO, 0.0, 0.0, 0.0)
 	assert_false(RemoteRide.fits("horse_zebra", "ground"), "no other coat")
 
 
 func test_hands_on_the_wheel() -> void:
-	r.set_mount("offroader", "drive", Vector3(0, 0.58, 0), 0.0, 0.0, 0.0, "")
+	r.set_mount("offroader", "drive", Vector3(0, 0.58, 0), 0.0, 0.0, 0.0)
 	var sk := r.model.skeleton
 	var seen := {}
 	sk.skeleton_updated.connect(func() -> void:

@@ -1,5 +1,7 @@
 # AFTERBELL: story
 
+> History. This game was deleted on 2026-12-27 (F93); nothing here is in the app.
+
 Every line of dialogue lives in `game/campaign/chapter_data.gd`. This page
 summarises the story; when the two disagree, the data file wins.
 

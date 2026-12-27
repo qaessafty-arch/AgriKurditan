@@ -90,7 +90,6 @@ func test_no_combat_while_swimming() -> void:
 	p.combat.request_attack()
 	await physics_frames(2)
 	assert_false(p.combat.is_attacking(), "no attack in water")
-	assert_false(p.blink.try_activate(), "no Blink in water")
 
 
 func test_shallow_water_is_walked() -> void:

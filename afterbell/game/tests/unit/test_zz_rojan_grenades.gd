@@ -86,13 +86,13 @@ func test_the_blast_fades_and_stops_at_a_wall() -> void:
 
 func test_the_grenade_button_throws_and_they_run_out() -> void:
 	var p := await _load()
-	assert_true(rj.hud.btn_power2.icon_name == "grenade" and rj.hud.btn_power2.badge == str(RojanGrenades.CARRIED), "the button shows a grenade and how many")
+	assert_true(rj.hud.btn_grenade.icon_name == "grenade" and rj.hud.btn_grenade.badge == str(RojanGrenades.CARRIED), "the button shows a grenade and how many")
 	var s := _soldier(Vector2(p.x, p.z - 17.0), p + Vector3.BACK * 400.0)
 	s.set_physics_process(false)
 	rj.player.facing = Vector3.FORWARD
 	rj.rig.camera.look_at(s.global_position + Vector3.UP * 0.4)
 	var press := InputEventAction.new()
-	press.action = InputActions.POWER2
+	press.action = InputActions.GRENADE
 	press.pressed = true
 	Input.parse_input_event(press)
 	await physics_frames(6)

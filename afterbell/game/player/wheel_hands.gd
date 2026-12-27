@@ -21,7 +21,7 @@ static func of(m: CharacterModel) -> WheelHands:
 	w = WheelHands.new()
 	w.name = "WheelHands"
 	for s: String in ["l", "r"]:
-		var i := [m.skeleton.find_bone(m.bone("upperarm_" + s)), m.skeleton.find_bone(m.bone("lowerarm_" + s)), m.skeleton.find_bone(m.bone("hand_" + s))]
+		var i := [m.skeleton.find_bone("upperarm_" + s), m.skeleton.find_bone("lowerarm_" + s), m.skeleton.find_bone("hand_" + s)]
 		w._b[s] = i
 		var p := i.map(func(b: int) -> Vector3: return m.skeleton.get_bone_global_rest(b).origin)
 		w._len[s] = [p[0].distance_to(p[1]), p[1].distance_to(p[2])]

@@ -36,7 +36,7 @@ func _init(player: Player) -> void:
 ## the back on a "bed".
 func take(at: Vector3, yaw: float, p_out: Vector3, how := "chair") -> bool:
 	if on or _p.dead or _p.stats.is_down() or _p.vehicle or _p.hold_mode != "" \
-			or _p.mount_rider.riding() or _p.traversal.busy() or _p.titan.is_giant() or not _p.is_on_floor():
+			or _p.traversal.busy() or not _p.is_on_floor():
 		return false
 	_p._drop_crouch()
 	_p.combat.cancel_attack()
@@ -67,7 +67,6 @@ func ride(c: Offroader, n: int) -> bool:
 	prompt = "Get out"
 	_p.animator.ease_idle(&"Idle")
 	_p.animator.set_mode("ride")
-	_p._fold_wings(true)
 	Sfx.play_at(&"car_door", c.global_position, -8.0, 1.25)
 	return true
 
@@ -126,5 +125,4 @@ func _step_out() -> void:
 	carrier = null
 	carried = false
 	_p.animator.set_mode("ground")
-	_p._fold_wings(false)
 	_p.model.rotation = Vector3(0.0, _p.model.rotation.y, 0.0)

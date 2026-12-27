@@ -74,7 +74,7 @@ static func prewarm(sides: Array) -> void:
 	for side: String in sides:
 		for look in LOOKS:
 			for head: String in ["", others_head(side, look)] if others_head(side, look) != "" else [""]:
-				CharacterModel.prewarm(side, str(look), "", CharacterModel.HAIR_COLOR, false, head)
+				CharacterModel.prewarm(side, str(look), head)
 				await LoadPacer.breathe()
 
 

@@ -169,7 +169,6 @@ func test_game_is_taken_and_handed_in_at_the_lodge() -> void:
 	assert_eq(rj.wildlife.carried_count(), 0, "nothing carried after handing in")
 	assert_eq(int(rj.wildlife.delivered.get("stag", 0)), 1, "the stag is at the lodge")
 	assert_true(rj.hud.objective_label.text.contains("1 handed in"), "and the HUD counts it")
-	assert_true(Campaign.world.flags.is_empty() or not Campaign.world.flags.has("rojan_hunt"), "the story save is untouched")
 	for n in ["wooden_picnic_table", "wooden_barrels_01", "wooden_crate_02", "wooden_lantern_01", "wooden_axe"]:
 		assert_true(rj.wildlife.lodge_props.find_child(n, false, false) != null, "the lodge has its %s" % n)
 

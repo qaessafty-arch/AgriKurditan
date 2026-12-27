@@ -7,14 +7,14 @@ extends Node
 ## forward PORT (UDP) to the host, or both players use a VPN such as a
 ## tailnet. There is no relay or matchmaking service.
 ##
-## Authority: the host runs the only real enemies and decides every hit,
-## kill and reward. Clients send what they did ("I struck enemy 12 with a
-## heavy blow") and the host checks the range, the rate and a damage ceiling
-## before applying it; XP for kills comes back from the host. Clients never
-## grant themselves rewards from the network.
+## Authority: the host runs the only real soldiers and decides every hit and
+## what the missions, the land and the race come to. Clients send what they
+## did ("my rifle hit soldier 12") and the host checks the range, the rate
+## and a damage ceiling before applying it.
 ##
 ## Every RPC lives on this node (/root/Net, the same path on every peer).
-## The region side (positions, puppets, snapshots) is net/net_world.gd.
+## The map's side (positions, puppets, snapshots) is net/net_world.gd and
+## world/rojan/rojan_net.gd.
 
 signal status_changed(text: String)
 signal session_started(as_host: bool)
@@ -23,13 +23,8 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 12                # bump when any message changes
-const COOP_SAVE := "user://afterbell_coop.json"
+const PROTOCOL := 13                # bump when any message changes
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
-const HIT_RANGE := 14.0             # how far a client may be from what it hits
-const HITS_PER_SECOND := 10
-const IGNITE_RANGE := 30.0         # how far from itself a client may light a fire (lightning reaches)
-const IGNITES_PER_SECOND := 8
 const NAME_MAX := 16
 ## Rojan (docs/ROJAN.md, Stage 4): the session's land id for the Rojan map,
 ## and the sides a player can take there.
@@ -40,7 +35,7 @@ enum Mode { OFFLINE, HOST, CLIENT }
 
 var mode := Mode.OFFLINE
 var status := ""
-## peer id -> {name, level, outfit, pos, yaw, health, region, hits: Array[int]}
+## peer id -> {name, outfit, side, person, pos, yaw, health, region}
 var peers := {}
 ## Phase 7: the host checks every friend's reported moves (MoveGuard).
 var move_guard := MoveGuard.new()
@@ -59,7 +54,6 @@ var _address := ""
 var _port := PORT
 var _closing := false
 var _reconnecting := false
-var _story_path := Campaign.SAVE_PATH   # the save to return to after co-op
 
 
 func _ready() -> void:
@@ -104,7 +98,7 @@ func _set_status(t: String) -> void:
 # --------------------------------------------------------------------------
 # sessions
 
-## Opens this player's world to friends. The co-op world has its own save.
+## Opens this player's world to friends. The co-op world has its own clock.
 func host(port := PORT) -> Error:
 	if active():
 		leave("")
@@ -122,8 +116,7 @@ func host(port := PORT) -> Error:
 	shot_guard = ShotGuard.new()
 	health_ledger = HealthLedger.new()
 	_health_fix_at.clear()
-	elements_wanted.clear()
-	_use_coop_save()
+	Campaign.enter_coop()
 	_set_status("Hosting  ·  code %s" % join_code())
 	session_started.emit(true)
 	return OK
@@ -140,7 +133,7 @@ func join(code: String) -> Error:
 		return ERR_INVALID_PARAMETER
 	_address = target.address
 	_port = int(target.port)
-	_use_coop_save()
+	Campaign.enter_coop()
 	return _connect()
 
 
@@ -157,13 +150,11 @@ func _connect() -> Error:
 	return OK
 
 
-## Ends the session (both sides). Saves the co-op character and puts the
-## single-player save back.
+## Ends the session (both sides), and with it the co-op world's clock.
 func leave(reason := "You left the session") -> void:
 	if not active():
 		return
 	_closing = true
-	Campaign.save_to_disk()
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -173,26 +164,14 @@ func leave(reason := "You left the session") -> void:
 	shot_guard = ShotGuard.new()
 	health_ledger = HealthLedger.new()
 	_health_fix_at.clear()
-	elements_wanted.clear()
 	world = null
 	region_id = ""
 	_closing = false
 	_reconnecting = false
-	Campaign.save_path = _story_path
-	if not Campaign.load_from_disk():
-		Campaign.new_campaign()
+	Campaign.leave_coop()
 	_set_status(reason)
 	peers_changed.emit()
 	session_ended.emit(reason)
-
-
-func _use_coop_save() -> void:
-	Campaign.save_to_disk()
-	if Campaign.save_path != COOP_SAVE:
-		_story_path = Campaign.save_path
-	Campaign.save_path = COOP_SAVE
-	if not Campaign.load_from_disk():
-		Campaign.new_campaign()
 
 
 ## Host only: removes a player from the session.
@@ -303,7 +282,7 @@ func set_player_name(n: String) -> void:
 
 
 func profile_public() -> Dictionary:
-	return {"name": profile.name, "level": Campaign.level, "outfit": int(profile.outfit), "side": clean_side(profile.side),
+	return {"name": profile.name, "outfit": int(profile.outfit), "side": clean_side(profile.side),
 		"person": PersonLook.clean(profile.person)}
 
 
@@ -352,16 +331,16 @@ func side_of(id: int) -> String:
 
 static func _sanitize(p: Variant) -> Dictionary:
 	var d: Dictionary = p if p is Dictionary else {}
-	return {"name": clean_name(str(d.get("name", ""))), "level": clampi(int(d.get("level", 1)), 1, 99),
+	return {"name": clean_name(str(d.get("name", ""))),
 		"outfit": clampi(int(d.get("outfit", 0)), 0, 3), "side": clean_side(d.get("side", "")),
 		"person": PersonLook.clean(d.get("person", "")), "pos": Vector3.ZERO, "yaw": 0.0, "health": 1.0,
-		"region": "", "hits": [], "ignites": []}
+		"region": ""}
 
 
 func public_roster() -> Dictionary:
 	var r := {1: profile_public()} if is_host() else {}
 	for id: int in peers:
-		r[id] = {"name": peers[id].name, "level": peers[id].level, "outfit": peers[id].outfit, "side": peers[id].get("side", "peshmerga"),
+		r[id] = {"name": peers[id].name, "outfit": peers[id].outfit, "side": peers[id].get("side", "peshmerga"),
 			"person": peers[id].get("person", "")}
 	return r
 
@@ -461,8 +440,6 @@ func _welcome(region: String, hour: float, day: int, roster: Dictionary) -> void
 	Campaign.world.day = day
 	_set_status("In %s's world" % str(roster.get(1, {}).get("name", "the host")))
 	if world and str(world.get(&"region_id")) == region:
-		if PropSync.current:
-			PropSync.current.resync()   # the host's props may have moved meanwhile
 		return   # a reconnect into the region we are already in
 	session_started.emit(false)
 	_load_land(region)
@@ -492,7 +469,6 @@ func _apply_roster(roster: Dictionary) -> void:
 		var keep: Dictionary = peers.get(id, _sanitize({}))
 		var r: Dictionary = roster[id]
 		keep.name = clean_name(str(r.get("name", "")))
-		keep.level = clampi(int(r.get("level", 1)), 1, 99)
 		keep.outfit = clampi(int(r.get("outfit", 0)), 0, 3)
 		keep.side = clean_side(r.get("side", ""))
 		keep.person = PersonLook.clean(r.get("person", ""))
@@ -501,33 +477,24 @@ func _apply_roster(roster: Dictionary) -> void:
 
 
 # --------------------------------------------------------------------------
-# the host's region and clock
+# the host's map and clock
 
-## The host moves the session to another land: by waystone (`at` INF,
-## the others step out of the same waystone) or over a border (`at` is
-## where the host crossed, on the continent; the others arrive beside it).
-func go_region(id: String, at := Vector3.INF) -> void:
+## The host has opened its map: the others follow.
+func go_region(id: String) -> void:
 	region_id = id
 	if is_host():
-		_go_region.rpc(id, at)
+		_go_region.rpc(id)
 
 
 @rpc("authority", "reliable")
-func _go_region(id: String, at: Vector3) -> void:
-	Region.arrive_from = region_id if not at.is_finite() else ""
-	if at.is_finite():
-		Region.arrive_at = at + Vector3(1.5, 0, 1.5)
+func _go_region(id: String) -> void:
 	region_id = id
 	_load_land(id)
 
 
-## Opens the scene for a land: the Rojan map, or a region of the story.
 func _load_land(id: String) -> void:
 	if id == ROJAN:
 		SceneLoader.go(Rojan.SCENE_PATH)
-		return
-	Region.region_override = id
-	SceneLoader.go(Region.SCENE_PATH)
 
 
 @rpc("authority", "reliable")
@@ -583,41 +550,32 @@ func _state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, h
 		world.call(&"on_state", id, pos, yaw, speed, grounded, vy, p.health, region)
 
 
-## Our bonded mount, as our own device moves it (like our position): what
-## it is, where, its pose and clip, and the saddle phase ("" = not riding).
-## An empty species: no mount with us.
-func send_mount(species: String, ride_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float, key: String) -> void:
-	_mount.rpc(species, ride_phase, pos, yaw, pitch, roll, key)
+## What we ride, as our own device moves it (like our position): what it is,
+## where, its pose, and the ride's phase. An empty kind: on foot.
+func send_mount(kind: String, ride_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float) -> void:
+	_mount.rpc(kind, ride_phase, pos, yaw, pitch, roll)
 
 
-const MOUNT_PHASES := ["", "ground", "takeoff", "air", "landing", "leap", "sea", "deep", "breach", "drive"]
-const MOUNT_KEYS := ["", "idle", "idle_b", "move", "run", "glide", "walk", "leap", "attack", "eat"]
 const MOUNT_REACH := 80.0   # from the sender's own reported position
 
 
 @rpc("any_peer", "unreliable_ordered")
-func _mount(species: String, ride_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float, key: String) -> void:
+func _mount(kind: String, ride_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not peers.has(id) and id != 1:
 		return
-	# on the Rojan map its own rides (F47); in the story a bonded creature
-	if species != "" and region_id == ROJAN:
-		if not RemoteRide.fits(species, ride_phase):
-			return
-	elif species != "" and (not Creature.SPECIES.has(species) or not Creature.SPECIES[species].has("ride") or ride_phase == "drive"):
-		return
-	if not MOUNT_PHASES.has(ride_phase) or not MOUNT_KEYS.has(key):
+	if kind != "" and not RemoteRide.fits(kind, ride_phase):
 		return
 	if not (is_finite(pos.x) and is_finite(pos.y) and is_finite(pos.z)):
 		return
 	var known: Variant = peers.get(id, {}).get("pos")
-	if species != "" and known is Vector3 and (known as Vector3).distance_to(pos) > MOUNT_REACH:
+	if kind != "" and known is Vector3 and (known as Vector3).distance_to(pos) > MOUNT_REACH:
 		return   # nowhere near its rider: not believed
 	if peers.has(id):
-		peers[id].ride_phase = ride_phase if species != "" else ""
+		peers[id].ride_phase = ride_phase if kind != "" else ""
 	if world:
-		world.call(&"on_mount", id, species, ride_phase, pos, wrapf(yaw, -PI, PI),
-			clampf(pitch, -1.2, 1.2), clampf(roll, -1.0, 1.0), key)
+		world.call(&"on_mount", id, kind, ride_phase, pos, wrapf(yaw, -PI, PI),
+			clampf(pitch, -1.2, 1.2), clampf(roll, -1.0, 1.0))
 
 
 func send_action(anim: StringName, speed: float) -> void:
@@ -632,117 +590,11 @@ func _action(anim: StringName, speed: float) -> void:
 		world.call(&"on_action", multiplayer.get_remote_sender_id(), anim, clampf(speed, 0.1, 4.0))
 
 
-# --------------------------------------------------------------------------
-# enemies (host authoritative)
-
-func send_enemies(snap: Array) -> void:
-	_enemies.rpc(snap)
-
-
-@rpc("authority", "unreliable_ordered")
-func _enemies(snap: Array) -> void:
-	if world:
-		world.call(&"on_enemies", snap)
-
-
-func send_enemy_action(id: int, anim: StringName, speed: float) -> void:
-	_enemy_action.rpc(id, anim, speed)
-
-
-@rpc("authority", "reliable")
-func _enemy_action(id: int, anim: StringName, speed: float) -> void:
-	if world:
-		world.call(&"on_enemy_action", id, anim, speed)
-
-
-func send_bolt(from: Vector3, vel: Vector3, color: Color) -> void:
-	_bolt.rpc(from, vel, color)
-
-
-@rpc("authority", "unreliable")
-func _bolt(from: Vector3, vel: Vector3, color: Color) -> void:
-	if world:
-		world.call(&"on_bolt", from, vel, color)
-
-
-## Client: asks the host to apply one of this player's blows.
-func request_hit(enemy_id: int, amount: float, kind: int, point: Vector3) -> void:
-	_request_hit.rpc_id(1, enemy_id, amount, kind, point)
-
-
-## Client: asks the host to apply one of this player's shots (Phase 4).
-func request_shot(enemy_id: int, amount: float, point: Vector3) -> void:
-	_request_shot.rpc_id(1, enemy_id, amount, point)
-
-
-## Guns that can reach the story's co-op. Rojan's are checked one by one,
-## each by its own numbers (gun_cap, gun_rate).
-const STORY_GUNS := ["sidearm", "rifle"]
-
-
-## Shots a second the host accepts from one peer in the story: its fastest
-## gun's rate, with room for timing.
-static func shots_per_second() -> int:
-	var fastest := 1.0
-	for k: String in STORY_GUNS:
-		fastest = minf(fastest, float(Firearm.KINDS[k].interval))
-	return ceili(1.0 / fastest) + 1
-
-
-@rpc("any_peer", "reliable")
-func _request_shot(enemy_id: int, amount: float, point: Vector3) -> void:
-	if not is_host() or world == null:
-		return
-	var id := multiplayer.get_remote_sender_id()
-	if not peers.has(id):
-		return
-	var p: Dictionary = peers[id]
-	var now := Time.get_ticks_msec()
-	if not p.has("shots"):
-		p.shots = []
-	var shots: Array = p.shots
-	while not shots.is_empty() and now - int(shots[0]) > 1000:
-		shots.pop_front()
-	if shots.size() >= shots_per_second():
-		return
-	shots.append(now)
-	var cap := 0.0
-	for k: String in STORY_GUNS:
-		cap = maxf(cap, float(Firearm.KINDS[k].damage))
-	world.call(&"apply_remote_shot", id, enemy_id, clampf(amount, 0.0, cap * 2.0), point)
-
-
-## The damage ceiling for one blow from a player of this level: generous
-## enough for crits, charged heavies and gear, far below a cheat's 1e9.
-static func hit_cap(level: int, kind: int) -> float:
-	return (40.0 + 14.0 * clampi(level, 1, 99)) * (2.2 if kind == Hit.Kind.HEAVY else 1.4)
-
-
-@rpc("any_peer", "reliable")
-func _request_hit(enemy_id: int, amount: float, kind: int, point: Vector3) -> void:
-	if not is_host() or world == null:
-		return
-	var id := multiplayer.get_remote_sender_id()
-	if not peers.has(id):
-		return
-	var p: Dictionary = peers[id]
-	# rate limit: at most HITS_PER_SECOND blows in any second
-	var now := Time.get_ticks_msec()
-	var hits: Array = p.hits
-	while not hits.is_empty() and now - int(hits[0]) > 1000:
-		hits.pop_front()
-	if hits.size() >= HITS_PER_SECOND:
-		return
-	hits.append(now)
-	world.call(&"apply_remote_hit", id, enemy_id, clampf(amount, 0.0, hit_cap(int(p.level), kind)),
-		clampi(kind, 0, Hit.Kind.size() - 1), point, HIT_RANGE)
-
-
-## Host: an enemy struck a remote player; the owner applies it (so its own
+## Host: a remote player was struck; the owner applies it (so its own
 ## dodge frames and guard still count).
 func send_damage(id: int, amount: float, kind: int, knock: Vector3, point: Vector3) -> void:
 	if is_host() and peers.has(id):
-		health_ledger.sent(id, amount, int(peers[id].get("level", 1)), Time.get_ticks_msec() / 1000.0)
+		health_ledger.sent(id, amount, Time.get_ticks_msec() / 1000.0)
 	_damage.rpc_id(id, amount, kind, knock, point)
 
 
@@ -766,191 +618,6 @@ func _health_fix(frac: float) -> void:
 func _damage(amount: float, kind: int, knock: Vector3, point: Vector3) -> void:
 	if world:
 		world.call(&"on_damage", amount, kind, knock, point)
-
-
-func send_kill_reward(id: int, archetype: String, xp: int, area: String) -> void:
-	_kill_reward.rpc_id(id, archetype, xp, area)
-
-
-@rpc("authority", "reliable")
-func _kill_reward(archetype: String, xp: int, area: String) -> void:
-	if world:
-		world.call(&"on_kill_reward", archetype, clampi(xp, 0, 5000), area)
-
-
-# --------------------------------------------------------------------------
-# shared props (PropSync): the host owns them, clients ask
-
-## Client → host: the whole prop set of `land`, please. Asked again until
-## it comes (PropSync._ask_roster).
-func request_props(land: String) -> void:
-	_request_props.rpc_id(1, land)
-
-
-@rpc("any_peer", "reliable")
-func _request_props(land: String) -> void:
-	if not is_host() or PropSync.current == null:
-		return
-	var ps := PropSync.current
-	# only the land the host is in, and only once all of it is placed
-	if land != ps.land or not ps.placed:
-		return
-	var id := multiplayer.get_remote_sender_id()
-	if peers.has(id):
-		_prop_roster.rpc_id(id, ps.land, ps.roster())
-
-
-@rpc("authority", "reliable")
-func _prop_roster(land: String, list: Array) -> void:
-	if PropSync.current and is_client():
-		PropSync.current.on_roster(land, list)
-
-
-## Client → host: use / drop / throw / push / hit a prop. The host checks
-## it (PropSync.apply_request).
-func request_prop(id: int, action: StringName, v: Vector3, f: float) -> void:
-	_request_prop.rpc_id(1, id, action, v, f)
-
-
-@rpc("any_peer", "reliable")
-func _request_prop(id: int, action: StringName, v: Vector3, f: float) -> void:
-	if not is_host() or PropSync.current == null:
-		return
-	var peer := multiplayer.get_remote_sender_id()
-	if not peers.has(peer) or not (action in [&"use", &"drop", &"throw", &"push", &"hit"]):
-		return
-	if not (is_finite(f) and is_finite(v.x) and is_finite(v.y) and is_finite(v.z)):
-		return
-	PropSync.current.apply_request(peer, id, action, v, f)
-
-
-## Host → everyone: props that moved since the last snapshot.
-func send_props(land: String, list: Array) -> void:
-	_props.rpc(land, list)
-
-
-@rpc("authority", "unreliable_ordered")
-func _props(land: String, list: Array) -> void:
-	if PropSync.current and is_client():
-		PropSync.current.on_snapshot(land, list)
-
-
-## Host → everyone: a prop broke or a cache opened.
-func send_prop_event(land: String, id: int, ev: StringName, v: Vector3) -> void:
-	_prop_event.rpc(land, id, ev, v)
-
-
-@rpc("authority", "reliable")
-func _prop_event(land: String, id: int, ev: StringName, v: Vector3) -> void:
-	if PropSync.current and is_client():
-		PropSync.current.on_event(land, id, ev, v)
-
-
-## Host → the one player who opened a cache: what was in it.
-func send_prop_loot(id: int, item: Dictionary) -> void:
-	_prop_loot.rpc_id(id, item)
-
-
-@rpc("authority", "reliable")
-func _prop_loot(item: Dictionary) -> void:
-	if PropSync.current and is_client():
-		PropSync.current.grant_loot(item)
-
-
-
-# --------------------------------------------------------------------------
-# creatures (NetWorld): the host runs them, clients draw puppets
-
-func send_creatures(snap: Array) -> void:
-	_creatures.rpc(snap)
-
-
-@rpc("authority", "unreliable_ordered")
-func _creatures(snap: Array) -> void:
-	if world and is_client():
-		world.call(&"on_creatures", snap)
-
-
-func request_creature_hit(id: int, amount: float, kind: int, point: Vector3) -> void:
-	_request_creature_hit.rpc_id(1, id, amount, kind, point)
-
-
-## Same checks as an enemy blow: rate, size, range.
-@rpc("any_peer", "reliable")
-func _request_creature_hit(id: int, amount: float, kind: int, point: Vector3) -> void:
-	if not is_host() or world == null:
-		return
-	var peer := multiplayer.get_remote_sender_id()
-	if not peers.has(peer):
-		return
-	var p: Dictionary = peers[peer]
-	var now := Time.get_ticks_msec()
-	var hits: Array = p.hits
-	while not hits.is_empty() and now - int(hits[0]) > 1000:
-		hits.pop_front()
-	if hits.size() >= HITS_PER_SECOND:
-		return
-	hits.append(now)
-	world.call(&"apply_creature_hit", peer, id, clampf(amount, 0.0, hit_cap(int(p.level), kind)),
-		clampi(kind, 0, Hit.Kind.size() - 1), point, HIT_RANGE)
-
-
-# --------------------------------------------------------------------------
-# fire and the elements (Elements): the host runs them, clients draw them
-
-## Peers that asked for the whole fire state before the host's was ready.
-var elements_wanted := {}
-
-
-## Client → host: light the ground at `p` (land XZ) with `power`.
-func request_ignite(p: Vector2, power: float) -> void:
-	_request_ignite.rpc_id(1, p, power)
-
-
-## Rate limited, power clamped, and only near the one asking.
-@rpc("any_peer", "reliable")
-func _request_ignite(p: Vector2, power: float) -> void:
-	if not is_host() or world == null:
-		return
-	var id := multiplayer.get_remote_sender_id()
-	if not peers.has(id) or not (is_finite(p.x) and is_finite(p.y) and is_finite(power)):
-		return
-	var now := Time.get_ticks_msec()
-	var ig: Array = peers[id].ignites
-	while not ig.is_empty() and now - int(ig[0]) > 1000:
-		ig.pop_front()
-	if ig.size() >= IGNITES_PER_SECOND:
-		return
-	ig.append(now)
-	world.call(&"apply_remote_ignite", id, p, clampf(power, 0.0, 3.0), IGNITE_RANGE)
-
-
-## Client → host: the whole fire state, please (on arrival).
-func request_elements() -> void:
-	_request_elements.rpc_id(1)
-
-
-@rpc("any_peer", "reliable")
-func _request_elements() -> void:
-	if not is_host():
-		return
-	var id := multiplayer.get_remote_sender_id()
-	if peers.has(id):
-		elements_wanted[id] = true    # NetWorld sends it once the host's grid is ready
-
-
-## Host → one peer (`to` > 0) or everyone: the fire grid (Elements.net_delta / net_full).
-func send_elements(to: int, land: String, pk: Array) -> void:
-	if to > 0:
-		_elements.rpc_id(to, land, pk[0], pk[1], pk[2])
-	else:
-		_elements.rpc(land, pk[0], pk[1], pk[2])
-
-
-@rpc("authority", "reliable")
-func _elements(land: String, rows: PackedByteArray, raw: int, fires: PackedByteArray) -> void:
-	if is_client() and Elements.current and is_instance_valid(Elements.current):
-		Elements.current.net_apply(land, rows, raw, fires)
 
 
 # --------------------------------------------------------------------------

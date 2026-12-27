@@ -1,6 +1,6 @@
 class_name SafeFile
 extends RefCounted
-## Atomic JSON saves shared by every save file (Campaign, GameState).
+## Atomic JSON saves shared by every save file.
 ##
 ## A save is written beside the old one (.tmp) and renamed over it only once
 ## complete; the previous good save is kept as .bak. A crash or a full disk

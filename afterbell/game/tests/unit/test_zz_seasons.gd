@@ -56,11 +56,9 @@ func test_rain_falls_as_snow_in_winter_and_up_high() -> void:
 
 
 func test_the_season_follows_the_saved_day() -> void:
-	# the calendar is the campaign's day, which is saved: a loaded game has its season
-	Campaign.world.day = Season.DAYS * 3 + 2
-	var saved: Dictionary = Campaign.to_dict()
-	var day: int = int((saved.world as Dictionary).day)
-	assert_eq(Season.name_of(day), "winter", "the saved day is in winter")
+	# the calendar is the world's day, which is saved: a loaded game has its season
+	var saved := Campaign.parse_clock({"hour": 9.0, "day": Season.DAYS * 3 + 2})
+	assert_eq(Season.name_of(int(saved.day)), "winter", "the saved day is in winter")
 
 
 func test_rojan_shows_the_season_on_its_land() -> void:

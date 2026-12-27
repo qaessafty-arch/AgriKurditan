@@ -18,15 +18,17 @@ project is, what is approved, what exists, and which documents to trust.
   missions, progression.
 - Approved is not built. `SYSTEM_INVENTORY.md` says what exists.
 
-## The two modes in the one Godot project
+## What is in the Godot project
 
-| Mode | What it is | Entry | Docs |
-|---|---|---|---|
-| Rojan | 4 x 4 km Kurdish-inspired map: Peshmerga and the fictional Varn Militia, soldiers, snipers, rifle and sidearm, wildlife and hunting, villages with first interiors, co-op PvP and PvE. Closest to the approved direction | Title screen, **Rojan** | `docs/ROJAN.md`, `docs/ROJAN_SLICE.md` |
-| Story (mythology), RETIRED 2026-12-27 (F90) | Fantasy action-adventure across ten mythological lands, 12 chapters, powers, Titans, mounts. Nothing in the game leads to it any more; code and assets are kept, unused | None | `docs/STORY.md`, `docs/CHAPTERS.md` |
+One game: **Rojan**, a 4 x 4 km fictional Kurdish-inspired map with Peshmerga and
+the fictional Varn Militia, firearms, wildlife and hunting, villages with rooms,
+own land, co-op PvP and PvE, and the story **What Remains** (`docs/ROJAN.md`,
+`docs/ROJAN_SLICE.md`, `docs/SAGA.md`).
 
-Both modes share the engine code: player, combat, net, settings, save, UI.
-A change to shared code can break either mode.
+The first game in this folder, a mythology adventure with superpowers and ten
+lands, was deleted on 2026-12-27 at the owner's word (F93). Its last version is
+commit 923d593. Older documents that speak of the "story mode", lands, Titans or
+creatures describe that game.
 
 ## Which documents are current
 
@@ -46,7 +48,7 @@ A change to shared code can break either mode.
 History only (do not plan from these): `docs/ROADMAP.md`,
 `docs/IMPLEMENTATION_ROADMAP.md` phases already done, `docs/ascension/`,
 `docs/quality/`, `docs/master/`, `docs/AUDIT_RPG_EXPANSION.md`,
-`docs/SLICE_3D.md`, `docs/TRANSFORMATION.md`.
+`docs/SLICE_3D.md`, `docs/TRANSFORMATION.md`, `docs/STORY.md`, `docs/CHAPTERS.md`.
 
 ## Standing rules the project already uses
 

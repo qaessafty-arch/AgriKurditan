@@ -2,11 +2,9 @@ extends TestCase
 ## Test the open sea (P1 ocean): DODGE at the surface dives, the head goes
 ## under and the breath meter runs, an empty breath drowns, air comes back
 ## at the surface, JUMP kicks back up to the surface, a current turns a
-## swimmer back far out, the swell's CPU height matches its shape, and a
-## region builds one sea volume the player swims in off the beach.
+## swimmer back far out, and the swell's CPU height matches its shape.
 
 var _root: Node3D
-var rg: Region
 
 
 func before_each() -> void:
@@ -18,10 +16,6 @@ func before_each() -> void:
 func after_each() -> void:
 	if is_instance_valid(_root):
 		_root.queue_free()
-	if is_instance_valid(rg):
-		rg.queue_free()
-	rg = null
-	Region.region_override = ""
 	Campaign.new_campaign()
 	await frames(2)
 
@@ -110,17 +104,3 @@ func test_swell_height_is_bounded_and_flat_in_shallows() -> void:
 	assert_true(hmax <= amp + 0.001, "never above its amplitude")
 	assert_eq(SeaWaves.amplitude(0.2, 1.0), 0.0, "flat on the beach")
 	assert_true(SeaWaves.amplitude(6.0, 1.0) > amp, "higher swell in rain")
-
-
-func test_region_sea_is_swimmable() -> void:
-	Region.region_override = "ash"
-	rg = (load(Region.SCENE_PATH) as PackedScene).instantiate()
-	add_child(rg)
-	await frames(3)
-	assert_true(rg.ocean != null, "the region has an ocean")
-	assert_near(rg.ocean.sea.surface, RegionBuilder.SEA_LEVEL, 0.01, "sea surface at sea level")
-	assert_true(rg.player.traversal.sea_limit > 80.0)
-	rg.player.global_position = Vector3(0, -1.2, 76)
-	await physics_frames(8)
-	assert_true(rg.player.traversal.swimming, "off the beach the player swims")
-	assert_eq(rg.hud.swim_mode, "surface", "the HUD offers DIVE")

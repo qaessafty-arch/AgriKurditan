@@ -1,7 +1,7 @@
 class_name QuestLog
 extends RefCounted
-## Quest progress. Pure rules: events come in through notify(); the region
-## scene turns the returned updates into dialogue, toasts and rewards.
+## Quest progress. Pure rules: events come in through notify(); the mission
+## code turns the returned updates into dialogue, toasts and rewards.
 
 ## id -> {step: int, count: int, done: bool, [outcome: String], [failed: bool]}
 ## outcome: the choice that decided the quest (dialogue choices); failed:
@@ -30,16 +30,7 @@ func can_start(id: String) -> bool:
 	if q.is_empty() or states.has(id):
 		return false
 	var req: String = q.get("requires", "")
-	if req != "" and not is_done(req):
-		return false
-	# Phase 4: a quest may ask for standing with a faction
-	# ("min_standing": {faction: value}).
-	var ms: Dictionary = q.get("min_standing", {})
-	if not ms.is_empty():
-		var c: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null(^"Campaign")
-		var flags: Dictionary = c.get(&"world").flags if c else {}
-		return Factions.meets(flags, ms)
-	return true
+	return req == "" or is_done(req)
 
 
 func start(id: String) -> bool:

@@ -18,7 +18,6 @@ boot_splash/show_image=false
 Events="*res://autoload/events.gd"
 Settings="*res://autoload/settings.gd"
 Screen="*res://autoload/screen.gd"
-GameState="*res://autoload/game_state.gd"
 Campaign="*res://autoload/campaign.gd"
 SceneLoader="*res://autoload/scene_loader.gd"
 Net="*res://net/net.gd"
@@ -84,52 +83,4 @@ environment/defaults/default_clear_color=Color(0.05, 0.058, 0.047, 1)
 wetness={
 "type": "float",
 "value": 0.0
-}
-snow_cover={
-"type": "float",
-"value": 0.0
-}
-sea_time={
-"type": "float",
-"value": 0.0
-}
-bend_p0={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p1={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p2={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p3={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p4={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p5={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p6={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p7={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_s0={
-"type": "vec4",
-"value": Vector4(0, 0, 0, 0)
-}
-bend_s1={
-"type": "vec4",
-"value": Vector4(0, 0, 0, 0)
 }

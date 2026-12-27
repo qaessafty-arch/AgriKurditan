@@ -90,9 +90,8 @@ func _clear(place: String, but := 0) -> void:
 
 # --- the rules -------------------------------------------------------------
 
-func test_the_mission_is_rojans_not_the_storys() -> void:
+func test_the_missions_are_whole() -> void:
 	assert_false(QuestDB.quest(ROAD).is_empty(), "found by its id")
-	assert_false(QuestDB.all_ids().has(ROAD), "and in no story list")
 	for id in QuestsRojan.ORDER:
 		var steps: Array = QuestDB.quest(id).steps
 		for s: Dictionary in steps:
@@ -172,7 +171,6 @@ func test_the_mission_from_request_to_reward_with_a_save_half_way() -> void:
 	rj.player.stats.health = 40.0
 	var stood := rj.player.global_position
 	assert_true(rj.saver.save(), "saved half way")
-	var story := Campaign.quests.to_dict()
 	await _close()
 
 	await _load(true, true)
@@ -188,14 +186,13 @@ func test_the_mission_from_request_to_reward_with_a_save_half_way() -> void:
 	await _talk("elder")
 	assert_true(m.quests.is_done(ROAD), "done")
 	await _debrief()
-	assert_near(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR, 0.001, "the vest is worn")
+	assert_near(rj.player.combat.armor, RojanMission.VEST_ARMOR, 0.001, "the vest is worn")
 	assert_eq(rj.minimap.marker, m.where("nurse"), "the map now points at who asks next")
-	assert_eq(Campaign.quests.to_dict(), story, "the story's quests are untouched")
 	await _close()
 
 	await _load(true, true)
 	assert_true(rj.mission.quests.is_done(ROAD), "still done after another load")
-	assert_near(rj.player.combat.armor, Campaign.stat("armor") + RojanMission.VEST_ARMOR, 0.001, "and still worn")
+	assert_near(rj.player.combat.armor, RojanMission.VEST_ARMOR, 0.001, "and still worn")
 
 
 ## Mission two, without a shot: past the ridge on foot, up to the hamlet.

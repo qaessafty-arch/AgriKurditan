@@ -14,7 +14,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	Cheats.set_toggle("god", false)
+	PlayerStats.unhurt = false
 	if is_instance_valid(rj):
 		rj.queue_free()
 	rj = null
@@ -55,8 +55,8 @@ func test_heal_ammo_god_weather_and_time() -> void:
 	assert_true(o.use("ammo") != "")
 	assert_eq(rj.player.firearm.gun.ammo, rj.player.firearm.gun.magazine())
 	assert_eq(rj.grenades.left, RojanGrenades.CARRIED)
-	assert_true(o.use("god") != "" and Cheats.get_toggle("god"))
-	assert_true(o.use("god") != "" and not Cheats.get_toggle("god"))
+	assert_true(o.use("god") != "" and PlayerStats.unhurt)
+	assert_true(o.use("god") != "" and not PlayerStats.unhurt)
 	assert_true(o.use("weather", "storm") != "")
 	assert_eq(rj.weather_override, "storm")
 	assert_eq(o.use("weather", "lava"), "")

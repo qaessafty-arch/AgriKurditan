@@ -20,7 +20,7 @@ const SANDBAG := Color(0.36, 0.31, 0.22)
 ## so it is the same on the hero's skeleton and the soldiers'.
 static func rifle_attachment(model: CharacterModel, gun := "rifle") -> BoneAttachment3D:
 	var sk := model.skeleton
-	var chest := model.bone("spine_03")
+	var chest := "spine_03"
 	var i := sk.find_bone(chest)
 	var at := BoneAttachment3D.new()
 	at.name = "RifleModel"

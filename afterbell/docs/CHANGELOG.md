@@ -3,6 +3,15 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## The old mythology story is deleted (0.15.0zr, 2026-12-27, draft PR, not published)
+
+- The old story's lands, creatures, bosses, powers, Titans, quests, sounds, shaders, models and tests are out of the
+  project (F93). Rojan, "What Remains", co-op, own land, rides, the backpack and the Owner page stay as they were,
+  and so do players' Rojan games. Old story saves on a device are left alone.
+- **Fixed on the way**: the co-op list no longer shows a level nobody has; the reload and shoot buttons are a
+  little further apart on an upright phone.
+- Co-op protocol 13: everybody needs this version to play together.
+
 ## The backpack; the old superpowers and old story are gone (0.15.0zq, 2026-12-27, draft PR, not published)
 
 - **A backpack** (`docs/BACKPACK.md`): on your back, with its own button, Tab and gamepad Back. It shows money,

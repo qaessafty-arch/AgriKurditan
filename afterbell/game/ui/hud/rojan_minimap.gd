@@ -1,8 +1,7 @@
 class_name RojanMinimap
-extends Minimap
-## The HUD's corner map on the Rojan map (docs/ROJAN.md, Stage 5b). It
-## takes the story minimap's place in the HUD (same slot, same layout) and
-## shows the whole map's own picture of the land (MapSpace.PICTURE), the
+extends Control
+## The HUD's corner map (docs/ROJAN.md, Stage 5b), north up. It shows the
+## whole map's own picture of the land (MapSpace.PICTURE), the
 ## places coloured by who holds them, the way to the goal, and under it
 ## where one is. Soldiers and animals are not shown.
 
@@ -25,6 +24,8 @@ static var ours := {}
 ## The player's own ground, or what could be (Homestead); INF for none.
 static var land_at := Vector2.INF
 
+var player_pos := Vector2.ZERO     ## world XZ
+var player_facing := Vector2(0, -1)
 var terrain: RojanTerrain
 var land: Texture2D
 ## The way to the goal along the roads, set by RojanAtlas.
@@ -45,6 +46,10 @@ var _tap_at := Vector2.ZERO
 var _tap_ms := 0
 
 
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
 func setup(t: RojanTerrain) -> RojanMinimap:
 	terrain = t
 	land = load(MapSpace.PICTURE)
@@ -52,7 +57,10 @@ func setup(t: RojanTerrain) -> RojanMinimap:
 
 
 func update_player(pos: Vector2, facing: Vector2) -> void:
-	super(pos, facing)
+	if pos.distance_to(player_pos) > 0.25 or facing.angle_to(player_facing) > 0.05:
+		player_pos = pos
+		player_facing = facing
+		queue_redraw()
 	if own != Vector2.INF and own.distance_to(pos) < REACHED:
 		own = Vector2.INF
 
@@ -74,6 +82,7 @@ func _input(event: InputEvent) -> void:
 			asked.emit()
 
 
+## World XZ -> local pixels, centred on the player.
 func to_map(p: Vector2) -> Vector2:
 	var r := minf(size.x, size.y) * 0.5
 	return size * 0.5 + (p - player_pos) / MAP_RANGE * r

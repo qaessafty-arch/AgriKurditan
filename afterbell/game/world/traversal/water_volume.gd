@@ -48,7 +48,7 @@ static func make(center: Vector3, size: Vector3, visible_surface := true, color 
 
 func _init() -> void:
 	collision_layer = 0
-	collision_mask = 2 | 4 | PhysicsProp.PROP_LAYER   # the player, creatures, loose props
+	collision_mask = 2 | 4   # the player, animals
 	monitoring = true
 	monitorable = false
 
@@ -67,11 +67,11 @@ func _ready() -> void:
 func _on_body_entered(b: Node3D) -> void:
 	if not b is Player:
 		if b.has_method(&"enter_water"):
-			b.call(&"enter_water", self)   # props and creatures splash for themselves
+			b.call(&"enter_water", self)   # it splashes for itself
 		return
 	var p := b as Player
 	p.traversal.enter_water(self)
 	# Still water splashes here; the sea makes its own (RegionOcean), with
 	# the swell's height.
 	if not waves and absf(p.velocity.y) + Vector2(p.velocity.x, p.velocity.z).length() > 1.5:
-		WaterFx.splash(get_parent(), Vector3(p.global_position.x, surface, p.global_position.z), p.bulk())
+		WaterFx.splash(get_parent(), Vector3(p.global_position.x, surface, p.global_position.z))

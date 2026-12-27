@@ -1,6 +1,6 @@
 extends TestCase
-## M3 co-op: the pieces that need no second process. The live two-process
-## session is tools/net_smoke.sh.
+## Co-op: the pieces that need no second process. The live two-process
+## session is tools/rojan_net_smoke.sh.
 
 
 func test_join_code_round_trip() -> void:
@@ -19,12 +19,6 @@ func test_codes_forgive_case_and_take_plain_addresses() -> void:
 	assert_true(Net.decode_code("nonsense!").is_empty(), "junk is refused")
 
 
-func test_hit_cap_stops_forged_damage() -> void:
-	assert_true(Net.hit_cap(1, Hit.Kind.LIGHT) < 100.0, "a level 1 light blow is small")
-	assert_true(Net.hit_cap(30, Hit.Kind.HEAVY) > Net.hit_cap(30, Hit.Kind.LIGHT), "heavies may hit harder")
-	assert_true(Net.hit_cap(99, Hit.Kind.HEAVY) < 5000.0, "never a cheat's 1e9")
-
-
 func test_names_are_cleaned() -> void:
 	assert_eq(Net.clean_name("  Ari<script>  "), "Ariscript", "markup stripped")
 	assert_eq(Net.clean_name(""), "Wanderer", "empty gets a default")
@@ -33,25 +27,6 @@ func test_names_are_cleaned() -> void:
 
 func test_offline_by_default() -> void:
 	assert_false(Net.active(), "no session unless asked")
-	assert_true(Campaign.save_path != Net.COOP_SAVE, "story save in use")
-
-
-func test_puppet_forwards_blows_and_keeps_health() -> void:
-	var got := []
-	Enemy.net_hit_hook = func(e: Enemy, h: Hit) -> void: got.append(h.amount)
-	var e := Enemy.new().setup("grunt", 1.0, Color.RED)
-	e.puppet = true
-	add_child(e)
-	var h0 := e.health
-	e.take_hit(Hit.make(25.0, Hit.Kind.LIGHT, null))
-	assert_eq(got, [25.0], "the blow goes to the host")
-	assert_eq(e.health, h0, "only the host lowers health")
-	e.net_update(Vector3(1, 0, 1), 0.0, 0.5, false)
-	assert_near(e.health, h0 * 0.5, 0.01, "health follows the host")
-	e.net_update(Vector3(1, 0, 1), 0.0, 0.0, true)
-	assert_false(e.is_alive(), "dies when the host says so")
-	Enemy.net_hit_hook = Callable()
-	e.queue_free()
 
 
 func test_title_offers_coop() -> void:
@@ -86,19 +61,6 @@ func test_party_goal_line() -> void:
 	assert_eq(p._goal.text, "Host: Find the crown", "the host's objective is shown")
 	assert_false(p._goal.visible, "only to clients (offline here)")
 	p.queue_free()
-
-
-## A puppet enemy freed by the region (a land unloading) stays in the
-## table until the next snapshot; looking it up gives null, not an error.
-func test_freed_puppet_enemy_reads_as_none() -> void:
-	var nw := NetWorld.new()
-	var e := Enemy.new()
-	nw._enemies[7] = e
-	assert_eq(nw._enemy(7), e, "a live one is found")
-	e.free()
-	assert_true(nw._enemy(7) == null, "a freed one reads as none")
-	assert_true(nw._enemy(99) == null, "and so does an unknown id")
-	nw.free()
 
 
 ## B16: the co-op panel set a button's visibility before making it, so

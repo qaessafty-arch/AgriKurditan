@@ -397,7 +397,7 @@ func _chase(_delta: float) -> Vector3:
 			var hit := Hit.make(float(def.damage) * Difficulty.value("damage"), Hit.Kind.LIGHT, self, to.normalized() * 3.0, 0.3)
 			hit.point = threat.global_position + Vector3.UP
 			threat.call(&"take_hit", hit)
-			Sfx.play_at(&"hollow_windup", global_position, -6.0, rng.randf_range(0.9, 1.1))
+			Sfx.play_at(&"growl", global_position, -6.0, rng.randf_range(0.9, 1.1))
 		return Vector3.ZERO
 	return to.normalized() * float(def.run)
 

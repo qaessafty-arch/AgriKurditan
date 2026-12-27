@@ -22,11 +22,11 @@ var _pelvis := -1
 func setup(m: CharacterModel) -> void:
 	_model = m
 	name = "SideStep"
-	_pelvis = m.skeleton.find_bone(m.bone("pelvis"))
+	_pelvis = m.skeleton.find_bone("pelvis")
 	for names: Array in FootLock.LEGS:
 		var b: Array[int] = []
 		for n: String in names:
-			b.append(m.skeleton.find_bone(m.bone(n)))
+			b.append(m.skeleton.find_bone(n))
 		if not b.has(-1):
 			_legs.append(b)
 

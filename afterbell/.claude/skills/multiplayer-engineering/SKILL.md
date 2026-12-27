@@ -19,7 +19,7 @@ weather. Each player owns their own movement (host-guarded by `MoveGuard`), heal
 4. Late join: the host sends full state on request; the client retries until it has it.
 5. Leave/rejoin: state survives a peer dropping; puppets are freed.
 6. Tests: unit tests on validation (hostile values), `test_zz_net.gd`-style scene
-   test, then `afterbell/tools/net_smoke.sh` / `rojan_net_smoke.sh` (several minutes).
+   test, then `afterbell/tools/rojan_net_smoke.sh` (several minutes).
 7. Measure bytes/second per peer.
 
 ## Checklist

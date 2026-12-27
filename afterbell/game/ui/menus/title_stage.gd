@@ -163,7 +163,6 @@ func wear(i: int, who: PersonLook = null) -> void:
 	fighter.outfit = "peshmerga"
 	fighter.outfit_variant = str(look)
 	fighter.person = person
-	fighter.hair = ""
 	fighter.merge = not fitting      # in parts, so a head can be changed by itself
 	_view.add_child(fighter)
 	RojanKit.rifle_attachment(fighter, gun)

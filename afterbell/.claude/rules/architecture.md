@@ -13,26 +13,25 @@ Applies to all code under `afterbell/game/`.
   never by reaching into its children (`get_parent().get_parent()` chains are debt).
 - Pure rules go in pure classes with no scene dependencies, so they are unit
   tested and can run on a multiplayer host: follow `CombatResolver`,
-  `BlinkSolver`, `WorldClock`, `MoveGuard`, `Firearm`.
+  `WorldClock`, `MoveGuard`, `Firearm`.
 - Gameplay state lives in logic classes; nodes that draw it (meshes, HUD, VFX)
   read it and never own it.
 
 ## Autoloads
-- Current autoloads (8): `Events`, `Settings`, `Screen`, `GameState`, `Campaign`,
+- Current autoloads (7): `Events`, `Settings`, `Screen`, `Campaign`,
   `SceneLoader`, `Net`, `Reactions`. Do not add one without a written reason in
   `docs/claude/DECISIONS.md` and the owner's approval.
 - Do not create duplicate managers (no `WeatherManager` beside `WorldClock`;
   `docs/ROJAN_SLICE.md` §1 says the same).
 
 ## Shared code
-- Player, combat, net, settings, save and UI serve **both** the Rojan and the
-  story mode. A change there needs tests from both modes to pass.
-- Mode-specific code stays in its own folder (`world/rojan/`, `scenes/region/`…).
+- Player, combat, net, settings, save and UI are shared by free play, the story
+  *What Remains* and co-op. A change there needs the tests of all three to pass.
+- The map's own code stays in `world/rojan/`.
 
 ## Size
-- New scripts: aim under 500 lines. Do not grow the known large files
-  (`scenes/region/region.gd`, `creatures/creature.gd`,
-  `world/regions/region_builder.gd`) without extracting what you add.
+- New scripts: aim under 500 lines. Do not grow a file that is already
+  longer without extracting what you add.
 - Split a large file only as part of an approved task, with tests in place first.
 
 ## Dependencies

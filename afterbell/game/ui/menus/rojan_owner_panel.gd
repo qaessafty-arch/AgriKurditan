@@ -92,7 +92,7 @@ func _turn() -> void:
 
 
 func _mark() -> void:
-	(_buttons.god as Button).text = "No damage: on" if Cheats.get_toggle("god") else "No damage"
+	(_buttons.god as Button).text = "No damage: on" if PlayerStats.unhurt else "No damage"
 
 
 func _press(id: String) -> void:

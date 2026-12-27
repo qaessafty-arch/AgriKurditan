@@ -33,7 +33,7 @@ static func shadow_opacity(weather: String) -> float:
 
 
 static func wind_for(weather: String) -> float:
-	return {"rain": 2.2, "storm": Storm.WIND, "snow": 2.0, "clear": 0.8}.get(weather, 1.3)
+	return {"rain": 2.2, "storm": 3.0, "snow": 2.0, "clear": 0.8}.get(weather, 1.3)
 
 
 ## The sky's zenith and horizon for the sun's brightness k (0 to 1) and the
@@ -79,7 +79,7 @@ static func make_rain() -> GPUParticles3D:
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = Vector3(18, 4, 18)
-	# Slanted with the wind that bends the trees (Foliage wind direction).
+	# Slanted with the wind that bends the smoke (Weather.WIND_DIR).
 	pm.direction = Vector3(0.22, -1.0, 0.16).normalized()
 	pm.spread = 4.0
 	pm.gravity = rain_gravity("rain")

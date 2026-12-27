@@ -28,14 +28,13 @@ var _dim: ColorRect
 var _version: Label
 
 
-## Which entries the title screen shows. The old story and its powers are
-## retired (owner, 2026-12-27): nothing here leads to them. Pure, for tests.
+## Which entries the title screen shows. Pure, for tests.
 static func menu_items() -> Array[String]:
 	return ["rojan", "saga", "coop", "clans", "settings", "credits"]
 
 
 func _ready() -> void:
-	# back at the title: any co-op session is over, the story save returns
+	# back at the title: any co-op session is over
 	Net.leave("")
 	var layer := CanvasLayer.new()
 	layer.layer = 5

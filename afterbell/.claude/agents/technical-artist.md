@@ -18,7 +18,7 @@ Skill `visual-quality`, `afterbell/.claude/rules/assets.md`, `afterbell/.claude/
   must hold up on Mobile (no SSAO, SSR, SDFGI, volumetric fog). Forward+ on
   PC is an open owner decision (`afterbell/docs/claude/DECISIONS.md` Q6).
 - Scale cost with `Settings.quality_at_least()`; check low and ultra both work.
-- Use the global shader values (`wetness`, `snow_cover`, `sea_time`, `bend_*`)
+- Use the global shader values (`wetness`)
   rather than rebuilding meshes.
 - Vet assets: licence file, triangles, texture sizes, VRAM compression, LODs.
 - Flat, solid, natural looks; realistic over stylised for Rojan.

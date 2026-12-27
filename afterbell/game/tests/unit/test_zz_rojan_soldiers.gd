@@ -134,8 +134,6 @@ func test_the_rifle_scope_zooms_and_hits_far() -> void:
 	var p := await _open_ground()
 	var fw := rj.player.firearm
 	assert_eq(fw.gun.id, "rifle", "Rojan hands over the rifle")
-	assert_true(fw.owned(), "without touching the campaign's gear")
-	assert_false(Equipment.owns(Campaign.world.flags, "rifle"), "the story save is untouched")
 	var s := _soldier("militia", "rifleman", "regular", Vector2(p.x, p.z - 200.0), p + Vector3.BACK * 400.0)
 	s.set_physics_process(false)   # a still, unaware target
 	fw.set_scoped(true)
@@ -232,10 +230,7 @@ func test_the_touch_hud_shows_the_rifle_buttons() -> void:
 	assert_eq(rj.hud.btn_lock.visible, touch, "the scope button")
 
 
-func test_the_rifle_is_a_record_like_any_gear() -> void:
-	var d := Equipment.get_def("rifle")
-	assert_eq(d.behaviour, "firearm")
-	assert_eq(d.slot, "long", "a long gun, not a sidearm")
+func test_only_the_rifle_has_a_scope() -> void:
 	for k: String in Firearm.KINDS:
 		assert_true(Firearm.MAX_RANGE >= float(Firearm.KINDS[k].range), "MAX_RANGE covers %s" % k)
 	assert_true(Firearm.new("rifle").scope_zoom() > 1.0 and Firearm.new("sidearm").scope_zoom() == 1.0, "only the rifle has a scope")

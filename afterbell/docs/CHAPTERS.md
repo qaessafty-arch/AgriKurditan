@@ -1,5 +1,7 @@
 # AFTERBELL: the 12-chapter campaign
 
+> History. This game was deleted on 2026-12-27 (F93); nothing here is in the app.
+
 How the full game is put together: which files hold what, how a chapter
 plays, and how to add or rebalance content. The story is in `STORY.md`.
 

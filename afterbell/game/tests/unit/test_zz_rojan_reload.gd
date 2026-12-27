@@ -92,7 +92,7 @@ func test_the_badly_hurt_limp_until_they_mend() -> void:
 		assert_eq(Gaits.HURT[i][0], Gaits.WOMEN[i][0], "for women too")
 
 
-func test_a_limp_bends_the_back_and_the_story_does_not_limp() -> void:
+func test_a_limp_bends_the_back() -> void:
 	var m := _fighter()
 	var a := PlayerAnimator.new()
 	add_child(a)
@@ -106,7 +106,7 @@ func test_a_limp_bends_the_back_and_the_story_does_not_limp() -> void:
 			await get_tree().process_frame
 			if i >= 30:
 				var sk := m.skeleton
-				var up := sk.get_bone_global_pose(sk.find_bone(m.bone("Head"))).origin - sk.get_bone_global_pose(sk.find_bone(m.bone("pelvis"))).origin
+				var up := sk.get_bone_global_pose(sk.find_bone("Head")).origin - sk.get_bone_global_pose(sk.find_bone("pelvis")).origin
 				sum += up.normalized().z / 60.0
 		lean.append(sum)
 	assert_true(lean[1] > lean[0] + 0.1, "bent over it (%.2f, %.2f)" % lean)
@@ -114,16 +114,6 @@ func test_a_limp_bends_the_back_and_the_story_does_not_limp() -> void:
 		assert_true(Gaits.rate(r, Gaits.HURT) < 1.6, "%.1f m/s does not patter (%.2f)" % [r, Gaits.rate(r, Gaits.HURT)])
 	m.queue_free()
 	a.queue_free()
-	var s := CharacterModel.new()
-	s.outfit = "ranger"
-	add_child(s)
-	var b := PlayerAnimator.new()
-	add_child(b)
-	b.setup(s)
-	b.set_health(0.1)
-	assert_false(b.hurt, "the story's people keep their own walk")
-	s.queue_free()
-	b.queue_free()
 
 
 ## Files left out of the packages (export_presets.cfg) are named by nothing
@@ -137,7 +127,7 @@ func test_what_the_packages_leave_out_is_not_used() -> void:
 			var p := f.strip_edges()
 			if p.begins_with("assets/") and p not in out:
 				out.append(p)
-	assert_true(out.size() >= 6, "some are left out")
+	assert_true(out.size() >= 5, "some are left out")
 	var files: Array[String] = []
 	_walk("res://", files)
 	for p in files:

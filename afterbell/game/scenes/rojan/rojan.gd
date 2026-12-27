@@ -129,8 +129,6 @@ func _ready() -> void:
 	# read meshes and models on worker threads while the terrain builds (S7)
 	RojanPreload.start(FieldClothes.files() + FaceKit.files(PersonLook.read(Net.profile.person)) + GunModels.files() + RojanSettlements.PRELOAD + RojanDoorstep.paths() + RojanLandmarks.paths() + RojanBystander.files() + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + HerdBody.files() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
-	ArtStyle.clear()
-	Weather.set_snow(0.0)
 	terrain = RojanTerrain.new()
 	_make_sky()
 	await LoadPacer.breathe()
@@ -162,7 +160,7 @@ func _ready() -> void:
 	await FieldClothes.prewarm(["peshmerga", "militia", "villager"])
 	var me := PersonLook.read(Net.profile.person)
 	if not me.plain():
-		CharacterModel.prewarm(my_side, str(Net.profile.outfit), "", CharacterModel.HAIR_COLOR, false, "", me)
+		CharacterModel.prewarm(my_side, str(Net.profile.outfit), "", me)
 	forces = RojanForces.new()
 	forces.name = "Forces"
 	add_child(forces)
@@ -258,7 +256,6 @@ func _ready() -> void:
 	rig.camera.far = CAMERA_FAR
 
 	hud = HUD.new()
-	hud.old_powers = false
 	hud.face_outfit = player.outfit
 	hud.face_look = player.outfit_look
 	hud.face_person = player.person
@@ -267,15 +264,8 @@ func _ready() -> void:
 	hud.pause_pressed.connect(_toggle_pause)
 	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
 	hud.combat_overlay.camera = rig.camera
-	hud.bind_titan(player.titan)
-	# the corner map: Rojan's own in the story minimap's slot
-	var story_map := hud.minimap
-	minimap = (HudParts.make("corner_map") as RojanMinimap).setup(terrain)
-	story_map.get_parent().add_child(minimap)
-	story_map.queue_free()
-	hud.minimap = minimap
-	hud.director.adopt("map", minimap)
-	hud.show_minimap("rojan")
+	minimap = hud.minimap.setup(terrain)
+	hud.show_minimap()
 	minimap.asked.connect(open_map)
 	var compass := (HudParts.make("compass") as CompassStrip).setup(self)
 	minimap.get_parent().add_child(compass)
@@ -283,8 +273,6 @@ func _ready() -> void:
 	_update_objective()
 	player.respawned.connect(func() -> void: rig.snap())
 	player.stepped.connect(_on_stepped)
-	# the rifle is Rojan's own: it is handed over here, not through the
-	# campaign's gear flags, so the story save is untouched
 	if told.is_empty():
 		player.firearm.equip("rifle")
 		player.firearm.granted = true
@@ -380,7 +368,7 @@ func _ready() -> void:
 	# the scope's tip is said once here, not kept on the objective card
 	var how := "Hold FIRE to shoot, the target button is the scope, the arrows change gun" if Settings.touch_controls_visible() \
 			else "Left mouse fires, right mouse scopes, %s reloads, %s throws a grenade, 1 to 7 or the wheel change gun" \
-			% [KeyBinds.word(InputActions.RELOAD), KeyBinds.word(InputActions.POWER2)]
+			% [KeyBinds.word(InputActions.RELOAD), KeyBinds.word(InputActions.GRENADE)]
 	if saga:
 		pass                    # its chapter card says hello
 	elif RojanSave.on and RojanSave.resume and saved.is_empty() and not Net.active():

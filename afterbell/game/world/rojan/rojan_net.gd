@@ -1,6 +1,6 @@
 class_name RojanNet
 extends NetWorld
-## Co-op on the Rojan map (docs/ROJAN.md, Stage 4). The story's NetWorld
+## Co-op on the Rojan map (docs/ROJAN.md, Stage 4). NetWorld
 ## already carries the players (state, puppets, the party panel, damage
 ## from the host); this adds Rojan's own share:
 ##
@@ -26,7 +26,7 @@ extends NetWorld
 ## - The land above Pasture Hamlet is the host's, and friends work on it
 ##   (HomesteadNet); the horse race is ridden together (RaceParty). Both the
 ##   Peshmerga's, like the missions.
-## - Wild animals are each player's own, as gathering is in story co-op: they
+## - Wild animals are each player's own: they
 ##   are not sent over the network.
 
 const SOLDIER_HZ := 10.0
@@ -102,11 +102,11 @@ func _send_mount(player: Player) -> void:
 	var m := player.saddle.mount if player.saddle.on else null
 	if m:
 		_mount_quiet_t = 0.0
-		Net.send_mount(m.kind, m.phase, m.global_position, m.yaw, m.pitch, m.roll, "")
+		Net.send_mount(m.kind, m.phase, m.global_position, m.yaw, m.pitch, m.roll)
 	elif player.vehicle is Offroader:
 		_mount_quiet_t = 0.0
 		var e := player.vehicle.global_basis.orthonormalized().get_euler()
-		Net.send_mount(player.vehicle.kind, "drive", player.vehicle.global_position, e.y, e.x, e.z, "")
+		Net.send_mount(player.vehicle.kind, "drive", player.vehicle.global_position, e.y, e.x, e.z)
 	else:
 		super._send_mount(player)
 
@@ -208,7 +208,7 @@ func on_grenade(who: int, from: Vector3, vel: Vector3) -> void:
 ## and how many they carry. It flies here, and here it hurts.
 func apply_grenade(peer: int, from: Vector3, vel: Vector3) -> bool:
 	var r: RemotePlayer = remotes.get(peer)
-	if r == null or not r.is_alive() or r.ride_phase != "" or r.ride.kind != "":
+	if r == null or not r.is_alive() or r.ride.kind != "":
 		return false
 	r.team = RojanSoldier.TEAMS[Net.side_of(peer)]
 	Grenade.launch(rojan, from, vel, r, RojanGrenades.foes_of.bind(r))
@@ -473,4 +473,3 @@ func _clear_from(space: PhysicsDirectSpaceState3D, from: Vector3, target_at: Vec
 			if space.intersect_ray(q).is_empty():
 				return true
 	return false
-

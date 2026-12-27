@@ -100,15 +100,15 @@ func test_a_prepared_look_is_the_one_worn() -> void:
 		await frames(1)
 
 
-func test_a_friend_wears_their_side_in_rojan_only() -> void:
+func test_a_friend_wears_their_side() -> void:
 	var there := RemotePlayer.new().setup(7, "Friend", 2, "militia")
-	var story := RemotePlayer.new().setup(8, "Friend", 2)
-	made.append_array([there, story])
+	var none := RemotePlayer.new().setup(8, "Friend", 2)
+	made.append_array([there, none])
 	add_child(there)
-	add_child(story)
-	assert_eq(there.model.outfit, "militia", "in Rojan: the side's clothes")
+	add_child(none)
+	assert_eq(there.model.outfit, "militia", "the side's clothes")
 	assert_eq(there.model.outfit_variant, "2", "and the look they picked")
-	assert_eq(story.model.outfit, "huntress", "elsewhere: the hero, as before")
+	assert_eq(none.model.outfit, "peshmerga", "no side yet: the default")
 
 
 func test_house_lamps_light_people() -> void:

@@ -51,7 +51,7 @@ func test_drag_moves_snaps_and_saves() -> void:
 	var c := b.center()
 	var on_grid := is_equal_approx(fmod(c.x, HudLayout.GRID), 0.0) or is_equal_approx(fmod(c.y, HudLayout.GRID), 0.0)
 	var aligned := false
-	for o in [hud.btn_attack, hud.btn_dodge, hud.btn_blink, hud.joystick, hud.btn_guard]:
+	for o in [hud.btn_attack, hud.btn_dodge, hud.btn_reload, hud.joystick]:
 		if absf(o.center().x - c.x) < 0.5 or absf(o.center().y - c.y) < 0.5:
 			aligned = true
 	assert_true(on_grid or aligned, "snapped to the grid or another control (%s)" % c)
@@ -94,10 +94,10 @@ func test_presets_and_reset() -> void:
 	hud._layout()
 	assert_eq(HudLayout.preset(), "exploration", "preset recorded")
 	assert_near(HudLayout.map_scale(), 1.4, 0.001, "bigger map")
-	assert_true(HudLayout.is_hidden("guard"), "combat extras hidden")
+	assert_true(HudLayout.is_hidden("power2"), "combat extras hidden")
 	assert_true(hud.minimap.size.x > 150.0 or Screen.is_portrait(), "the map grew on screen")
 	HudLayout.apply_preset("combat")
-	assert_false(HudLayout.is_hidden("guard"), "a preset replaces the last one")
+	assert_false(HudLayout.is_hidden("power2"), "a preset replaces the last one")
 	assert_near(HudLayout.size_of("attack"), 1.2, 0.001, "combat strike is bigger")
 	HudLayout.reset()
 	assert_eq(HudLayout.preset(), "default", "reset goes back to default")

@@ -168,7 +168,7 @@ func _go_back(p: Node3D, delta: float) -> void:
 ## here, so that nobody waits for clothes on arrival.
 func _dress_next() -> void:
 	var need := mini(_count, FieldClothes.LOOKS)
-	CharacterModel.prewarm(dress, str(_cut), "", CharacterModel.HAIR_COLOR)
+	CharacterModel.prewarm(dress, str(_cut))
 	_cut += 1
 	_dressed = _cut >= need
 

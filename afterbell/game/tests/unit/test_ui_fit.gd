@@ -13,11 +13,6 @@ var _vp: SubViewport
 
 func before_each() -> void:
 	Campaign.new_campaign()
-	Campaign.titans.assign(["stone"])
-	Campaign.quests.start("q_talos_gate")
-	Campaign.quests.start("q_lost_flock")
-	for id: String in ["grunt", "brute", "talos"]:
-		Campaign.record_kill(id)
 	_old_scale = Settings.get_value("ui/text_scale")
 
 
@@ -87,21 +82,6 @@ func _check(label: String, root: Control) -> void:
 	assert_true(bad.is_empty(), "%s: %d off screen, e.g. %s" % [label, bad.size(), bad.slice(0, 3)])
 
 
-func test_loadout_every_tab_fits() -> void:
-	for sz: Vector2i in SIZES:
-		for s: float in SCALES:
-			var root := _host(sz, s)
-			var lo := LoadoutPanel.new()
-			lo.map_region = "greece"
-			_panel_in(root, lo)
-			await frames(2)
-			for i in lo._tabs.get_tab_count():
-				lo._tabs.current_tab = i
-				await _check("loadout %s %s @%.2f" % [lo._tabs.get_child(i).name, sz, s], root)
-			_vp.queue_free()
-			_vp = null
-
-
 func test_settings_every_section_fits() -> void:
 	for sz: Vector2i in SIZES:
 		for s: float in SCALES:
@@ -117,27 +97,11 @@ func test_settings_every_section_fits() -> void:
 			_vp = null
 
 
-func test_bestiary_and_chapters_fit() -> void:
-	for sz: Vector2i in SIZES:
-		for s: float in SCALES:
-			var root := _host(sz, s)
-			var b := BestiaryPanel.new()
-			_panel_in(root, b)
-			await _check("bestiary %s @%.2f" % [sz, s], root)
-			b.queue_free()
-			var cs := ChapterSelect.new()
-			_panel_in(root, cs)
-			await _check("chapters %s @%.2f" % [sz, s], root)
-			_vp.queue_free()
-			_vp = null
-
-
 func test_pause_menu_fits() -> void:
 	for sz: Vector2i in SIZES:
 		for s: float in SCALES:
 			var root := _host(sz, s)
 			var pm := PauseMenu.new()
-			pm.show_loadout = true
 			root.add_child(pm)
 			# The menu is a CanvasLayer: its root fills the SubViewport.
 			await _check("pause %s @%.2f" % [sz, s], root)
@@ -154,34 +118,13 @@ func test_icons_rasterise() -> void:
 	assert_true(Icons.tex("nope") == null, "unknown icon is null")
 
 
-func test_gamepad_focus_and_shoulder_tabs() -> void:
+func test_gamepad_focus() -> void:
 	var root := _host(Vector2i(1280, 720), 1.0)
 	var pm := PauseMenu.new()
-	pm.show_loadout = true
 	root.add_child(pm)
 	await frames(2)
 	var f := _vp.gui_get_focus_owner()
 	assert_true(f is Button and (f as Button).text == "Resume", "pause menu focuses Resume for the D-pad")
-	pm.queue_free()
-	var lo := LoadoutPanel.new()
-	lo.map_region = "greece"
-	_panel_in(root, lo)
-	await frames(2)
-	assert_true(_vp.gui_get_focus_owner() is Button, "loadout focuses a button")
-	var start := lo._tabs.current_tab
-	var ev := InputEventJoypadButton.new()
-	ev.button_index = JOY_BUTTON_RIGHT_SHOULDER
-	ev.pressed = true
-	_vp.push_input(ev)
-	await frames(1)
-	assert_eq(lo._tabs.current_tab, start + 1, "RB moves one tab right")
-	var lb := InputEventJoypadButton.new()
-	lb.button_index = JOY_BUTTON_LEFT_SHOULDER
-	lb.pressed = true
-	_vp.push_input(lb)
-	_vp.push_input(lb)
-	await frames(1)
-	assert_eq(lo._tabs.current_tab, lo._tabs.get_tab_count() - 1, "LB wraps to the last tab")
 
 
 func test_hud_opacity_setting() -> void:
@@ -213,8 +156,6 @@ func test_settings_takes_focus_when_shown() -> void:
 ## Look 4: the title's one panel holds the name, every entry it can have and
 ## the version, at the largest text, on a landscape and a tall phone.
 func test_title_panel_holds_every_entry() -> void:
-	Campaign.unlocked_chapter = 3
-	Campaign.chapter = 3
 	Settings.set_value("ui/text_scale", 1.3, false)
 	for tall in [false, true]:
 		Screen.force("portrait" if tall else "landscape")

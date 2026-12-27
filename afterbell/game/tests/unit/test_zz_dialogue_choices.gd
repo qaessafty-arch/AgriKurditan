@@ -1,7 +1,6 @@
 extends TestCase
 ## Test dialogue choices: the box waits for a pick, inserts the option's
-## reply, and the choice's effects branch quests, set flags and change
-## rewards; outcomes survive a save.
+## reply, and what was chosen is kept with the quest and in its save.
 
 var _box: DialogueBox
 
@@ -23,7 +22,7 @@ func _choice_lines() -> Array:
 	return [["Kleon", "Hello."],
 		{"speaker": "Kleon", "text": "Take it?", "choices": [
 			{"id": "take", "text": "Take", "then": [["Kleon", "Good."]]},
-			{"id": "refuse", "text": "Refuse", "effects": {"flag": "test_flag"},
+			{"id": "refuse", "text": "Refuse",
 				"then": [["Kleon", "Fair."], ["", "I left it."]]}]},
 		["Kleon", "Bye."]]
 
@@ -53,58 +52,25 @@ func test_pick_inserts_reply_and_blocks_advance() -> void:
 	assert_eq((lines[1].choices[1].then as Array).size(), 2, "source lines not changed")
 
 
-func test_choose_step_ends_quest_with_outcome_rewards() -> void:
-	var ql := Campaign.quests
-	ql.states["q_hollow_hound"] = {"step": 1, "count": 0, "done": false}
-	assert_eq(String(ql.current_step("q_hollow_hound").type), "choose")
-	assert_eq(ql.notify("talk", "maren"), [], "talking does not skip the choice")
-	var ev := DialogueEffects.apply({"effects": {"decide": ["q_hollow_hound", "keep"], "flag": "hound_bell"}})
-	assert_eq(ev, [{"id": "q_hollow_hound", "event": "done"}])
-	assert_true(ql.is_done("q_hollow_hound"))
-	assert_false(ql.is_failed("q_hollow_hound"))
-	assert_eq(ql.outcome("q_hollow_hound"), "keep")
-	assert_true(bool(Campaign.world.flags.get("hound_bell", false)), "flag set")
-	var r := QuestDB.rewards("q_hollow_hound", "keep")
-	assert_eq(int(r.xp), 360)
-	assert_eq(String(r.item), "", "keeping the bell gives no item")
-	assert_eq(String(QuestDB.rewards("q_hollow_hound").item), "epic", "base reward unchanged")
-
-
-func test_unknown_option_and_record_only() -> void:
-	var ql := Campaign.quests
-	ql.states["q_hollow_hound"] = {"step": 1, "count": 0, "done": false}
-	assert_eq(ql.choose("q_hollow_hound", "nonsense"), [], "unknown option does nothing")
-	assert_true(ql.is_active("q_hollow_hound"))
-	ql.start("q_talos_gate")
-	assert_eq(ql.choose("q_talos_gate", "kind"), [], "no choose step: only recorded")
-	assert_eq(ql.outcome("q_talos_gate"), "kind")
-	assert_true(ql.is_active("q_talos_gate"))
-	assert_eq(ql.choose("q_missing", "x"), [], "unstarted quest ignored")
-
-
-func test_fail_start_and_clear_flag_effects() -> void:
-	var ql := Campaign.quests
-	Campaign.world.flags["old"] = true
-	var ev := DialogueEffects.apply({"effects": {"start": "q_talos_gate", "clear_flag": "old"}})
-	assert_eq(ev, [{"id": "q_talos_gate", "event": "started"}])
-	assert_false(Campaign.world.flags.has("old"))
-	ev = DialogueEffects.apply({"effects": {"fail": "q_talos_gate"}})
-	assert_eq(ev, [{"id": "q_talos_gate", "event": "failed"}])
-	assert_true(ql.is_failed("q_talos_gate"))
-	assert_false(ql.is_active("q_talos_gate"), "a failed quest leaves the log")
-	assert_eq(DialogueEffects.apply({}), [], "no effects")
+func test_a_choice_is_kept_with_its_quest() -> void:
+	var q := QuestsRojan.ROAD
+	var ql := QuestLog.new()
+	assert_eq(ql.choose(q, RojanChapter.SPARE), [], "not before the quest has begun")
+	ql.start(q)
+	assert_eq(ql.choose(q, RojanChapter.SPARE), [], "it only records: the step stays")
+	assert_true(ql.is_active(q))
+	assert_eq(ql.outcome(q), RojanChapter.SPARE)
 
 
 func test_outcome_and_failure_survive_save() -> void:
-	var ql := Campaign.quests
-	ql.start("q_talos_gate")
-	ql.fail("q_talos_gate")
-	ql.states["q_hollow_hound"] = {"step": 1, "count": 0, "done": false}
-	ql.choose("q_hollow_hound", "rest")
+	var ql := QuestLog.new()
+	ql.start(QuestsRojan.ROAD)
+	ql.choose(QuestsRojan.ROAD, "rest")
+	ql.fail(QuestsRojan.FORT)
 	var d := ql.to_dict()
 	var back := QuestLog.new()
 	assert_true(back.from_dict(d))
-	assert_true(back.is_failed("q_talos_gate"))
-	assert_eq(back.outcome("q_hollow_hound"), "rest")
-	d["q_hollow_hound"]["outcome"] = 5
+	assert_true(back.is_failed(QuestsRojan.FORT))
+	assert_eq(back.outcome(QuestsRojan.ROAD), "rest")
+	d[QuestsRojan.ROAD]["outcome"] = 5
 	assert_false(QuestLog.new().from_dict(d), "bad outcome type rejected")

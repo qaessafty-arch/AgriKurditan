@@ -45,7 +45,6 @@ func _ready() -> void:
 			var model := CharacterModel.new()
 			model.outfit = side
 			model.outfit_variant = who.get_slice(":", 1)
-			model.hair = ""
 			add_child(model)
 			var hold: RifleHold = null
 			if not side.begins_with("villager") and not _args.has("neutral"):
