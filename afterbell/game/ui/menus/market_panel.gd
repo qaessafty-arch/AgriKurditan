@@ -103,6 +103,13 @@ func fill() -> void:
 	_buy.add_child(UITheme.label("Buy", UITheme.FONT_BODY, UITheme.ACCENT))
 	_offer("A hot meal: whole again", "meal")
 	_offer("Grenades", "grenades")
+	var bigger := market.price("pack")
+	if bigger >= 0:
+		var next: Array = PackItems.PACKS[market.rojan.pack.pack.level + 1]
+		_offer("%s: %s %d" % [Lang.words(next[0]), Lang.words("holds"), next[1]], "pack")
+	for id: String in PackItems.ORDER:
+		var lot := int(PackItems.ALL[id].lot)
+		_offer(PackItems.get_name_of(id) if lot == 1 else "%d x %s" % [lot, Lang.words(PackItems.get_name_of(id))], "supply", id)
 	for id: String in GunModels.ORDER:
 		if market.price("gun", id) >= 0:
 			_offer(str(Firearm.KINDS[id].name), "gun", id)

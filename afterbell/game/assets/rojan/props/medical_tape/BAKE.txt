@@ -1,0 +1,1 @@
+medical_tape_game.res: 1408 triangles (from 1408 in the scan), 1 surfaces, size (0.0453, 0.025039, 0.045171) m

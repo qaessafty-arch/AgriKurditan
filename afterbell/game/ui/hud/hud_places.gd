@@ -38,7 +38,7 @@ static func fits(L: Dictionary, portrait: bool, sr: Rect2) -> bool:
 	var cards := panels(portrait, sr, 1.0, true).values()
 	var ids: Array = []
 	for k: String in L:
-		if L[k] is Array and k != "pause":
+		if L[k] is Array and k != "pause" and k != "pack":
 			ids.append(k)
 	for id: String in ids:
 		var c: Vector2 = L[id][0]
@@ -84,6 +84,7 @@ static func _at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 			"item": [j + Vector2(100, -215) * s, R_UTILITY * s],
 			"swap": [a + Vector2(-380, -350) * s, R_UTILITY * s],
 			"pause": [Vector2(sr.end.x - 16 - R_UTILITY, sr.position.y + 16 + R_UTILITY), R_UTILITY],
+			"pack": [Vector2(sr.end.x - 30 - R_UTILITY * 3.0, sr.position.y + 16 + R_UTILITY), R_UTILITY],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.55, sr.size.x * 0.5, sr.size.y * 0.45),
 		}
 	else:
@@ -111,12 +112,13 @@ static func _at(portrait: bool, sr: Rect2, s: float, left_handed: bool) -> Dicti
 			"item": [j + Vector2(10, -215) * s, R_UTILITY * s],
 			"swap": [j + Vector2(100, -240) * s, R_UTILITY * s],
 			"pause": [Vector2(sr.end.x - 14 - R_UTILITY, sr.position.y + 14 + R_UTILITY), R_UTILITY],
+			"pack": [Vector2(sr.end.x - 14 - R_UTILITY, sr.position.y + 28 + R_UTILITY * 3.0), R_UTILITY],
 			"zone": Rect2(sr.position.x, sr.position.y + sr.size.y * 0.3, sr.size.x * 0.42, sr.size.y * 0.7),
 		}
 	if left_handed:
 		var mx := sr.position.x + sr.end.x
 		for k in L:
-			if k == "pause":
+			if k == "pause" or k == "pack":
 				continue
 			if k == "zone":
 				var z: Rect2 = L[k]

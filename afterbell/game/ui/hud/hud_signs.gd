@@ -5,7 +5,7 @@ class_name HudSigns
 ## names the action, and changes with it (WORD_ICONS, PROMPT_ICONS).
 const ICONS := {"sprint": "sprint", "crouch": "crouch", "dodge": "dodge", "blink": "blink", "jump": "jump",
 	"attack": "strike", "power": "pulse", "guard": "guard", "lock": "lock", "power2": "spark",
-	"ult": "toll", "titan": "titan", "pause": "pause", "item": "potion", "interact": "interact", "shoot": "shoot", "swap": "swap", "reload": "reload"}
+	"ult": "toll", "titan": "titan", "pause": "pause", "pack": "pack", "item": "potion", "interact": "interact", "shoot": "shoot", "swap": "swap", "reload": "reload"}
 ## A button's action word (its accessible name) -> the icon that shows it.
 const WORD_ICONS := {"JUMP": "jump", "FLY": "fly", "RISE": "rise", "DIVE": "dive", "LEAP": "leap",
 	"BREACH": "breach", "DODGE": "dodge", "STRIKE": "strike", "PUNCH": "punch", "STOMP": "stomp",

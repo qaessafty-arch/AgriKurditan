@@ -26,8 +26,8 @@ const SNAP := 14.0
 const OPTIONAL := ["sprint", "crouch", "shoot", "blink", "power", "power2", "guard", "lock", "ult", "titan", "item", "swap", "reload", "fire2"]
 const NAMES := {"joystick": "Move stick", "sprint": "Sprint", "crouch": "Crouch", "shoot": "Shoot", "dodge": "Dodge", "blink": "Blink",
 	"jump": "Jump", "interact": "Interact", "attack": "Strike", "guard": "Guard", "power": "Power 1",
-	"lock": "Lock on", "power2": "Power 2", "ult": "Toll (ultimate)", "titan": "Titan", "item": "Quick item", "swap": "Next gun", "reload": "Reload", "fire2": "Left fire",
-	"pause": "Pause"}
+	"lock": "Scope", "power2": "Grenade", "ult": "Toll (ultimate)", "titan": "Titan", "item": "First aid", "swap": "Next gun", "reload": "Reload", "fire2": "Left fire",
+	"pause": "Pause", "pack": "Backpack"}
 
 ## Presets are whole layouts over the default positions.
 const PRESETS := {
@@ -48,7 +48,7 @@ const PRESETS := {
 		"jump": {"s": 0.9}, "dodge": {"s": 0.9}, "shoot": {"s": 0.85}},
 }
 const PRESET_NAMES := {"default": "Default", "minimal": "Minimal", "combat": "Combat",
-	"exploration": "Exploration", "rifle": "Rifle (Rojan)", "custom": "Custom"}
+	"exploration": "Exploration", "rifle": "Rifle", "custom": "Custom"}
 
 
 static func _key() -> String:

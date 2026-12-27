@@ -147,7 +147,7 @@ func _next() -> void:
 		var l: Array = lines[index]
 		speaker = String(l[0])
 		text = String(l[1])
-	_speaker.text = speaker if speaker != "" else "Wren"
+	_speaker.text = speaker
 	_speaker.add_theme_color_override("font_color", Color(SPEAKER_COLORS[_speaker.text]) if SPEAKER_COLORS.has(_speaker.text) else HudStyle.GOLD)
 	_text.text = text
 	_text.visible_characters = 0

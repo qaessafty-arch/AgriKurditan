@@ -13,6 +13,7 @@ const LOW := 0.25
 var gun_name := ""
 var ammo := 0
 var magazine := 0
+var reserve := -1           ## rounds left in the backpack; -1 = no end of them
 var reload_left := 0.0      ## 1..0 through a reload, 0 = not
 var grenades := -1          ## -1 = this mode has none
 var picture: Texture2D
@@ -44,6 +45,12 @@ func set_rounds(left: int, of: int, reloading: float) -> void:
 	magazine = of
 	reload_left = reloading
 	queue_redraw()
+
+
+func set_reserve(left: int) -> void:
+	if left != reserve:
+		reserve = left
+		queue_redraw()
 
 
 func set_grenades(left: int) -> void:
@@ -86,9 +93,9 @@ func _draw() -> void:
 		ink = HudStyle.RED
 	elif is_low():
 		ink = HudStyle.WARN
-	var of := " / %d" % magazine
+	var of := " / %d" % (magazine if reserve < 0 else reserve)
 	var w := _font.get_string_size(of, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-	draw_string(_font, Vector2(SIZE.x - 12 - w, 57), of, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, HudStyle.MUTED)
+	draw_string(_font, Vector2(SIZE.x - 12 - w, 57), of, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, HudStyle.RED if reserve == 0 else HudStyle.MUTED)
 	if reload_left > 0.0:
 		ink = HudStyle.MUTED
 	draw_string(UITheme.STRONG, Vector2(136, 57), str(ammo), HORIZONTAL_ALIGNMENT_RIGHT, SIZE.x - 148 - w, 34, ink)

@@ -17,7 +17,6 @@ const SCHEMA := {
 	"ui/touch_controls": ["auto", ["auto", "on", "off"]],
 	"ui/left_handed": [false],
 	"ui/hud_opacity": [0.9, 0.3, 1.0],
-	"ui/rojan_powers": [false],    # Blink and Pulse on Rojan's touch screen (owner, 2026-12-23: off)
 	"ui/left_fire": [false],       # Rojan: a second fire button, for the left hand
 	"ui/compass": [true],          # Rojan: the compass along the top
 	"ui/map_lines": [false],       # Rojan's whole map: height lines, grid, names

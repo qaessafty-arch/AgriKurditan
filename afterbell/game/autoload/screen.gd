@@ -16,6 +16,7 @@ var _forced := ""   # tests: "portrait" / "landscape"
 
 func _ready() -> void:
 	get_tree().root.size_changed.connect(_update)
+	TouchScroll.watch(get_tree())
 	_update()
 
 

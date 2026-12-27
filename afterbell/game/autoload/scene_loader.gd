@@ -28,14 +28,14 @@ func _ready() -> void:
 	_layer.visible = false
 	add_child(_layer)
 	_shade = ColorRect.new()
-	_shade.color = Color("0b0a10")
+	_shade.color = UITheme.INK
 	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_layer.add_child(_shade)
 	_label = Label.new()
 	_label.text = "Loading"
 	_label.add_theme_font_size_override("font_size", 26)
-	_label.add_theme_color_override("font_color", Color("d9c9ff"))
+	_label.add_theme_color_override("font_color", UITheme.TEXT)
 	_label.set_anchors_preset(Control.PRESET_CENTER)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.position = Vector2(-160, -50)
@@ -49,7 +49,7 @@ func _ready() -> void:
 	_bar.position = Vector2(-160, 4)
 	_bar.size = Vector2(320, 10)
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color("a98bff")
+	fill.bg_color = UITheme.ACCENT
 	fill.set_corner_radius_all(5)
 	_bar.add_theme_stylebox_override("fill", fill)
 	var bg := StyleBoxFlat.new()

@@ -3,6 +3,21 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## The backpack; the old superpowers and old story are gone (0.15.0zq, 2026-12-27, draft PR, not published)
+
+- **A backpack** (`docs/BACKPACK.md`): on your back, with its own button, Tab and gamepad Back. It shows money,
+  guns, rounds, medicine, grenades, game, goods, weight, and buttons to every page. Four sizes, sold at the market.
+- **Rounds are counted** when you play alone: guns load from the backpack. Fallen militia leave some, the market
+  sells them, and a crate at the base fills you up for free.
+- **Healing takes seconds**: dressings, painkillers, a first-aid kit, tea. A torch for the night.
+- **SPYEYE**: short advice about what you carry.
+- **Gone from the game you see**: Blink, Pulse, Toll, Titan and their buttons, keys and settings, and the old
+  mythology story with its Continue, New story and Chapters. Co-op opens Rojan only. The files stay in the
+  project; Rojan and "What Remains" are what the game is.
+- **Fixed: lists that could not be scrolled by touch**, such as the Owner page. A finger that came down on a button
+  could not push the list. Fixed for every list in the game.
+- F is now the scope on a keyboard (it was Tab).
+
 ## Menus in charcoal and gold (0.15.0zp, 2026-12-27, draft PR, not published)
 
 - Every menu, the talking box and the map's frame take the HUD's colours: charcoal, soft white, gold for what is

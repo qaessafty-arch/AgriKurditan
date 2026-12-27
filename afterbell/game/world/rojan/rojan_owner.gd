@@ -246,4 +246,9 @@ func _ammo() -> String:
 	rojan.player.firearm.set_rounds(all)
 	rojan.grenades.left = RojanGrenades.CARRIED
 	rojan.grenades.changed.emit(rojan.grenades.left)
+	if rojan.pack.stores:
+		for id: String in PackItems.ORDER:
+			if PackItems.ALL[id].kind == "ammo":
+				rojan.pack.pack.add(id, int(PackItems.ALL[id].stack) - rojan.pack.pack.count(id))
+		rojan.pack.changed.emit()
 	return "Every magazine is full"

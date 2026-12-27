@@ -1,0 +1,12 @@
+Plastic Thermos
+by PierreB3D
+https://polyhaven.com/a/plastic_thermos
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: the flask of tea in the backpack
+Resolution: 1k
+Files:
+  plastic_thermos.bin  md5 e029b48bce8d29621776fb9c7aa13459  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/plastic_thermos/plastic_thermos.bin
+  plastic_thermos_1k.gltf  md5 94289ff7c3057cce9a526ff66919e4e1  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_thermos/plastic_thermos_1k.gltf
+  textures/plastic_thermos_arm_1k.jpg  md5 5783b060d6640955982a0e47f31774bf  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_thermos/plastic_thermos_arm_1k.jpg
+  textures/plastic_thermos_diff_1k.jpg  md5 a7609b0cb49b723b9c395fbc8c421b72  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_thermos/plastic_thermos_diff_1k.jpg
+  textures/plastic_thermos_nor_gl_1k.jpg  md5 1f60440a80168aa1a53067024207db96  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_thermos/plastic_thermos_nor_gl_1k.jpg

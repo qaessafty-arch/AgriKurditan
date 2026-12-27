@@ -6,8 +6,6 @@ extends Node
 ## Skills, powers and blades live in the in-game Loadout (pause menu).
 
 const SCENE_PATH := "res://scenes/title/title.tscn"
-const MAIN_SCENE := "res://scenes/main/main.tscn"
-const CHAPTER_SCENE := "res://scenes/chapter/chapter.tscn"
 
 ## [section heading, body]
 
@@ -24,26 +22,16 @@ var _settings: SettingsPanel
 var _credits: PanelContainer
 var _coop: CoopPanel
 var _clans: ClansPanel
-var _confirm: ConfirmDialog
 var _rojan_ask: ConfirmDialog
 var _saga_ask: ConfirmDialog
 var _dim: ColorRect
 var _version: Label
 
 
-## Which entries the title screen shows. Pure, so tests can check it.
-static func menu_items(has_save: bool, has_chapters := false) -> Array[String]:
-	var items: Array[String] = ["rojan", "saga"]      # the Rojan map and its story (docs/ROJAN.md, docs/SAGA.md)
-	if has_save:
-		items.append("continue")
-	items.append("new")
-	if has_chapters:
-		items.append("chapters")
-	items.append("coop")
-	items.append("clans")
-	items.append("settings")
-	items.append("credits")
-	return items
+## Which entries the title screen shows. The old story and its powers are
+## retired (owner, 2026-12-27): nothing here leads to them. Pure, for tests.
+static func menu_items() -> Array[String]:
+	return ["rojan", "saga", "coop", "clans", "settings", "credits"]
 
 
 func _ready() -> void:
@@ -133,28 +121,16 @@ func _ready() -> void:
 	_clans.closed.connect(_show_menu)
 	_root.add_child(_clans)
 
-	_confirm = ConfirmDialog.new()
-	_confirm.setup("Start a new story?",
-		"Your saved story progress will be erased. This cannot be undone.",
-		"Erase and start", "Keep my save", true)
-	_confirm.set_anchors_preset(Control.PRESET_CENTER)
-	_confirm.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_confirm.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_confirm.visible = false
-	_confirm.confirmed.connect(_start_new)
-	_confirm.cancelled.connect(_hide_confirm)
-	_root.add_child(_confirm)
-
 	# Rojan has its own save: go on from it, or start that map again
 	RojanSave.on = false
 	RojanSave.resume = false
 	SagaSave.on = false
 	SagaSave.begin = {}
-	_rojan_ask = _ask("Rojan", "You have a saved game on this map. Starting again erases it; the story save is not touched.", _enter_rojan)
+	_rojan_ask = _ask("Rojan", "You have a saved game on this map. Starting again erases it.", _enter_rojan)
 	_saga_ask = _ask("What Remains", "You have begun this story. Starting again erases how far you are and what you chose.", _enter_saga)
 
 	_root.layout_direction = Control.LAYOUT_DIRECTION_LTR   # the menu stays clear of the fighter
-	for p: Control in [_side, _card, _settings, _credits, _coop, _clans, _confirm, _rojan_ask, _saga_ask]:
+	for p: Control in [_side, _card, _settings, _credits, _coop, _clans, _rojan_ask, _saga_ask]:
 		Lang.page(p)
 	_show_menu()
 	_animate_in()
@@ -167,7 +143,9 @@ func _ready() -> void:
 func _fit_panels() -> void:
 	var m := 20.0 if Screen.is_portrait() else 60.0
 	# too many rows for a phone held sideways: two columns, as when paused
-	_menu.columns = 1 if Screen.is_portrait() or _menu.get_child_count() < 8 else 2
+	_menu.columns = 1
+	if not Screen.is_portrait() and _side.get_combined_minimum_size().y > minf(Screen.safe_rect().size.y, 720.0):
+		_menu.columns = 2
 	# the menu's panel: down the left side, or across the foot of a tall phone
 	if Screen.is_portrait():
 		_side.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -300,21 +278,11 @@ func shot_setup(args: Dictionary) -> void:
 		"rojan":
 			_dim.visible = true
 			_rojan_ask.visible = true
-		"confirm":
-			_open_confirm()
-			_confirm.focus_default()
 
 
 func _build_menu() -> void:
-	var has_save := GameState.has_save() or Campaign.has_progress()
-	for item in menu_items(has_save, Campaign.unlocked_chapter > 1):
+	for item in menu_items():
 		match item:
-			"continue":
-				_add(UIButton.new("Continue story"), "resume", _on_continue)
-			"new":
-				_add(UIButton.new("New story"), "open", _on_new)
-			"chapters":
-				_add(UIButton.new("Chapters"), "read", _open_chapters)
 			"rojan":
 				_add(UIButton.new("Rojan", UIButton.Variant.PRIMARY), "map", _on_rojan)
 			"saga":
@@ -364,7 +332,9 @@ func _open_hud_editor() -> void:
 	_settings.visible = false
 	var hud := HUD.new()
 	hud.name = "HudPreview"
+	hud.old_powers = false
 	add_child(hud)
+	hud.set_armed(true, true)
 	hud.set_editing(true)
 	hud.editing_finished.connect(func() -> void:
 		hud.queue_free()
@@ -384,53 +354,6 @@ func _show_menu() -> void:
 	var first := _menu.get_child(0) as Control
 	if first:
 		first.grab_focus.call_deferred()
-
-
-func _on_continue() -> void:
-	GameState.resume_requested = true
-	if Campaign.chapter >= ChapterData.FIRST_GENERATED:
-		SceneLoader.go(CHAPTER_SCENE)
-		return
-	_enter_game()
-
-
-func _open_chapters() -> void:
-	var sel := ChapterSelect.new()
-	sel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var m := 20.0 if Screen.is_portrait() else 60.0
-	sel.offset_left = m
-	sel.offset_right = -m
-	sel.offset_top = 30
-	sel.offset_bottom = -30
-	_side.visible = false
-	_card.visible = false
-	_root.add_child(sel)
-	sel.closed.connect(func() -> void:
-		sel.queue_free()
-		_show_menu())
-	sel.chosen.connect(_play_chapter)
-	sel.region_chosen.connect(func(rid: String) -> void:
-		Region.region_override = rid
-		SceneLoader.go(Region.SCENE_PATH))
-
-
-func _play_chapter(n: int) -> void:
-	Campaign.chapter = n
-	if n == 1:
-		GameState.delete_save()
-		GameState.resume_requested = false
-		_enter_game()
-	else:
-		Campaign.ensure_rewards_before(n)
-		SceneLoader.go(CHAPTER_SCENE)
-
-
-func _on_new() -> void:
-	if GameState.has_save() or Campaign.has_progress():
-		_open_confirm()
-		_confirm.focus_default()
-	else:
-		_start_new()
 
 
 ## Go on from the save, or start again.
@@ -489,33 +412,8 @@ func _enter_rojan(resume: bool) -> void:
 	SceneLoader.go(Rojan.SCENE_PATH, "Rojan")
 
 
-## While the dialog is open the menu behind it cannot take focus, so a
-## controller or keyboard cannot wander off the question.
-func _open_confirm() -> void:
-	_dim.visible = true
-	_confirm.visible = true
-	_set_menu_focusable(false)
-
-
-func _hide_confirm() -> void:
-	_dim.visible = false
-	_confirm.visible = false
-	_set_menu_focusable(true)
-	_show_menu()
-
-
+## While a question is open the menu behind it cannot take focus, so a
+## controller or keyboard cannot wander off it.
 func _set_menu_focusable(on: bool) -> void:
 	for b in _menu.get_children():
 		(b as Control).focus_mode = Control.FOCUS_ALL if on else Control.FOCUS_NONE
-
-
-func _start_new() -> void:
-	GameState.delete_save()
-	Campaign.new_campaign()
-	Campaign.delete_save()
-	GameState.resume_requested = false
-	_enter_game()
-
-
-func _enter_game() -> void:
-	SceneLoader.go(MAIN_SCENE)

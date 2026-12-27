@@ -27,6 +27,10 @@ var look: TouchLookArea
 var btn_jump: TouchButton
 var btn_dodge: TouchButton
 var btn_blink: TouchButton
+var btn_pack: TouchButton
+## The old story's power buttons. Off on Rojan (owner, 2026-12-27).
+var old_powers := true
+var has_pack := false
 var btn_interact: TouchButton
 var btn_sprint: TouchButton
 var btn_crouch: TouchButton
@@ -190,6 +194,7 @@ func _ready() -> void:
 	btn_ult = _button("ult", InputActions.ULT, "tap", "TOLL")
 	# Titan: hold to rise (the press/release reach TitanController through
 	# the input action, which times the hold).
+	btn_pack = _button("pack", InputActions.BACKPACK, "tap", "BACKPACK")
 	btn_titan = _button("titan", InputActions.TITAN, "tap", "TITAN")
 	btn_item = _button("item", InputActions.ITEM, "tap", "QUICK ITEM")
 	btn_shoot = _button("shoot", InputActions.SHOOT, "tap", "SHOOT")
@@ -201,7 +206,7 @@ func _ready() -> void:
 	btn_pause = _button("pause", &"", "tap", "PAUSE")
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
-	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_shoot, btn_swap, btn_reload, btn_fire2, btn_pause]
+	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_blink, btn_jump, btn_interact, btn_attack, btn_guard, btn_power, btn_lock, btn_power2, btn_ult, btn_titan, btn_item, btn_shoot, btn_swap, btn_reload, btn_fire2, btn_pack, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
 			_root.add_child(c)
@@ -417,9 +422,10 @@ func _layout() -> void:
 	btn_swap.visible = touch and (armed or editing)
 	btn_reload.visible = touch and armed and (_powers_away() or not btn_ult.visible)
 	btn_fire2.visible = touch and armed and Settings.get_value("ui/left_fire")
+	btn_pack.visible = touch and has_pack
 	if _powers_away():
-		btn_blink.visible = false
-		btn_power.visible = false
+		for c: Control in [btn_blink, btn_power, btn_ult, btn_titan]:
+			c.visible = false
 	if not editing:
 		for c in _touch_controls:
 			# a mode's own gun keeps its buttons even where the player hid them
@@ -431,7 +437,7 @@ func _layout() -> void:
 			c.visible = c.visible and ride_words.has(_id_of(c))
 	if not ride_words.is_empty() and not editing:
 		for c in _touch_controls:
-			if not ride_words.has(_id_of(c)) and c not in [btn_pause, btn_interact, joystick, btn_item]:
+			if not ride_words.has(_id_of(c)) and c not in [btn_pause, btn_pack, btn_interact, joystick, btn_item]:
 				c.visible = false
 	ride_hud.position = RideHud.spot(portrait, sr)
 	_refresh_item()
@@ -503,7 +509,7 @@ func _layout() -> void:
 ## Rojan's touch screen leaves the story's Blink and Pulse out (owner,
 ## 2026-12-23); Settings > Controls brings them back. The keys still work.
 func _powers_away() -> bool:
-	return armed and not Settings.get_value("ui/rojan_powers")
+	return armed or not old_powers
 
 
 ## Where the card would stand if the objective above it were short.
@@ -674,12 +680,27 @@ func _on_dimension(dim: StringName) -> void:
 func _refresh_item() -> void:
 	if btn_item == null:
 		return
-	var n := Campaign.satchel.count("salve") + Campaign.satchel.count("draught")
+	var n := heals if has_pack else Campaign.satchel.count("salve") + Campaign.satchel.count("draught")
 	btn_item.visible = Settings.touch_controls_visible() and (n > 0 or editing)
 	btn_item.badge = str(n) if n > 0 else ""
 	btn_item.queue_redraw()
 	if equipment:
 		equipment.set_counts(equipment.grenades, n)
+
+
+## A mode with a backpack (RojanPack): its button, and how many dressings
+## and the like the quick button has to use.
+var heals := 0
+
+
+func set_pack(p_heals: int) -> void:
+	heals = p_heals
+	if not has_pack:
+		has_pack = true
+		btn_item.icon_name = "firstaid"
+		btn_item.text = "FIRST AID"
+		_layout()
+	_refresh_item()
 
 
 ## A mode that hands the player its own gun (Rojan): show its buttons.

@@ -37,6 +37,7 @@ const ORDER := &"order"
 const LAST_GUN := &"last_gun"
 const HOLD := &"hold"
 const SIT := &"sit"
+const BACKPACK := &"backpack"
 
 
 static func register() -> void:
@@ -51,14 +52,14 @@ static func register() -> void:
 	_add(JUMP, [KEY_SPACE], [JOY_BUTTON_A])
 	_add(SPRINT, [KEY_SHIFT], [JOY_BUTTON_LEFT_STICK])
 	_add(DODGE, [KEY_CTRL, KEY_C], [JOY_BUTTON_B])
-	_add(BLINK, [KEY_Q, KEY_F], [JOY_BUTTON_RIGHT_SHOULDER])
+	_add(BLINK, [KEY_Q], [JOY_BUTTON_RIGHT_SHOULDER])
 	_add(INTERACT, [KEY_E, KEY_ENTER], [JOY_BUTTON_Y])
 	_add(ATTACK, [KEY_J], [JOY_BUTTON_X])   # real mouse clicks: PlayerCombat
 	_add(POWER, [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])
 	_add(POWER2, [KEY_T], [], [[JOY_AXIS_TRIGGER_LEFT, 1.0]])
 	_add(ULT, [KEY_G], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]])
 	_add(GUARD, [KEY_K, KEY_V], [JOY_BUTTON_DPAD_DOWN], [], [MOUSE_BUTTON_RIGHT])
-	_add(LOCK, [KEY_TAB], [JOY_BUTTON_RIGHT_STICK], [], [MOUSE_BUTTON_MIDDLE])
+	_add(LOCK, [KEY_F], [JOY_BUTTON_RIGHT_STICK], [], [MOUSE_BUTTON_MIDDLE])
 	_add(TITAN, [KEY_Y, KEY_X], [JOY_BUTTON_DPAD_UP])   # hold 0.4 s
 	_add(ITEM, [KEY_H], [JOY_BUTTON_DPAD_LEFT])
 	_add(CROUCH, [KEY_Z], [JOY_BUTTON_DPAD_RIGHT])   # toggles
@@ -74,6 +75,7 @@ static func register() -> void:
 	_add(LAST_GUN, [KEY_X], [JOY_BUTTON_PADDLE1])   # Rojan: the gun before this one (X is the Titan's in the story)
 	_add(HOLD, [KEY_V], [JOY_BUTTON_PADDLE2])   # Rojan: another way to hold the gun (K still guards)
 	_add(SIT, [KEY_COMMA], [JOY_BUTTON_PADDLE3])   # Rojan: down on the ground, legs crossed, and up again
+	_add(BACKPACK, [KEY_TAB], [JOY_BUTTON_BACK])   # Rojan: what is carried
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 

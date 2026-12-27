@@ -112,6 +112,7 @@ static func capture(rj: Rojan) -> Dictionary:
 		"land": rj.land.to_dict() if rj.land else {},
 		"race": rj.race.to_dict() if rj.race else {},
 		"purse": rj.market.purse.to_dict() if rj.market else {},
+		"pack": rj.pack.pack.to_dict() if rj.pack and rj.pack.stores else {},
 		"atlas": rj.atlas.seen.to_dict() if rj.atlas else {},
 		"mark": [] if rj.minimap.own == Vector2.INF else [rj.minimap.own.x, rj.minimap.own.y]}
 
@@ -127,6 +128,9 @@ static func apply(rj: Rojan, d: Dictionary) -> void:
 	if rj.market:
 		rj.market.purse.from_dict(d.purse)
 		p.firearm.carried = rj.market.purse.guns
+	if rj.pack and rj.pack.stores:
+		rj.pack.pack.from_dict(d.pack)
+		rj.pack.changed.emit()
 	p.firearm.set_rounds(d.rounds)
 	p.firearm.swap_to(d.gun if p.firearm.has(d.gun) else "rifle")
 	p.firearm.gun.ammo = mini(int(d.ammo), p.firearm.gun.magazine())
@@ -224,6 +228,10 @@ static func parse(v: Variant) -> Dictionary:
 	var purse: Variant = Purse.parse(d.get("purse", {}))
 	if purse == null:
 		return {}
+	# nor saves from before the backpack
+	var pack: Variant = Backpack.parse(d.get("pack", {}))
+	if pack == null:
+		return {}
 	# saves from before there was more than the rifle have neither
 	var gun: Variant = d.get("gun", "rifle")
 	var rounds: Variant = d.get("rounds", {})
@@ -248,7 +256,7 @@ static func parse(v: Variant) -> Dictionary:
 	return {"version": VERSION, "gun": gun, "rounds": left, "hour": minf(float(d.hour), 23.99), "day": int(d.day), "yaw": float(d.yaw),
 		"health": float(d.health), "ammo": int(d.ammo), "at": _floats(d.at), "car": _floats(d.car),
 		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone},
-		"mission": mission, "friends": friends, "rides": rides, "commander": commander, "land": land, "race": race, "purse": purse,
+		"mission": mission, "friends": friends, "rides": rides, "commander": commander, "land": land, "race": race, "purse": purse, "pack": pack,
 		"mark": _floats(mark), "atlas": atlas}
 
 

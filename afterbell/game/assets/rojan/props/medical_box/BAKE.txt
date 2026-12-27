@@ -1,0 +1,1 @@
+medical_box_game.res: 3718 triangles (from 3718 in the scan), 5 surfaces, size (0.525481, 0.097512, 0.350169) m

@@ -3,7 +3,7 @@ extends TestCase
 ## sizes, a portrait with a level badge, and safe spacing on every aspect
 ## ratio and button size the settings allow.
 
-const IDS := ["joystick", "attack", "guard", "jump", "blink", "dodge", "power", "power2", "ult", "interact", "lock", "sprint", "titan", "item", "pause"]
+const IDS := ["joystick", "attack", "guard", "jump", "blink", "dodge", "power", "power2", "ult", "interact", "lock", "sprint", "titan", "item", "pause", "pack"]
 ## Minimum clear space between two buttons, and between a button and the
 ## edge of the safe area (canvas units; the short side is 720).
 const GAP := 10.0

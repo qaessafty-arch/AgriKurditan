@@ -1,0 +1,1 @@
+plastic_thermos_game.res: 5514 triangles (from 5514 in the scan), 1 surfaces, size (0.140566, 0.320415, 0.109295) m

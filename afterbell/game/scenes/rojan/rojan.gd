@@ -15,7 +15,7 @@ extends Node3D
 ## levels; the player carries a scoped bolt-action rifle. Animals, hunting
 ## and PvP come in later stages.
 ##
-## The old mythology game is untouched and stays its own mode.
+## The old mythology game is retired (owner, 2026-12-27): nothing leads to it.
 
 ## How far the loading bar is once each part stands.
 const STEPS := {"terrain": 0.3, "forces": 0.35, "settlements": 0.8, "river": 0.81, "scatter": 0.86,
@@ -101,6 +101,7 @@ var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
 var commander: RojanCommander    ## alone only: what people think of the player
 var tracks: RojanTracks      ## alone only: signs on the ground, and the wind
+var pack: RojanPack          ## what is carried; empty of supplies in co-op and in the story
 var market: RojanMarket     ## alone, not in the story: money, buying and selling
 var indoors: RojanIndoors    ## sitting and lying down, in any house and on the ground
 var saga: RojanSaga          ## the owner's story is played (SagaSave.on); most of the rest is not there then
@@ -257,6 +258,7 @@ func _ready() -> void:
 	rig.camera.far = CAMERA_FAR
 
 	hud = HUD.new()
+	hud.old_powers = false
 	hud.face_outfit = player.outfit
 	hud.face_look = player.outfit_look
 	hud.face_person = player.person
@@ -332,6 +334,8 @@ func _ready() -> void:
 	if not Net.active():
 		recover = RojanRecover.new().setup(player)
 		add_child(recover)
+	pack = RojanPack.new().setup(self)
+	add_child(pack)
 	mission = RojanMission.new().setup(self)
 	add_child(mission)
 	mission.changed.connect(_update_objective)
@@ -924,9 +928,17 @@ func open_map() -> void:
 		pause_menu.open_map()
 
 
+func open_pack() -> void:
+	if pause_menu == null and not building and not (mission and mission.talking) and not (film and film.playing) and not _down:
+		BackpackPanel.open(self)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.MAP):
 		open_map()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(InputActions.BACKPACK) and not event.is_echo():
+		open_pack()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(InputActions.VIEW) and not event.is_echo():
 		FirstPerson.toggle()

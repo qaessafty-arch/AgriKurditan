@@ -42,23 +42,12 @@ func test_accent_falls_back_to_global_for_unknown_id() -> void:
 	assert_eq(ThemeRegistry.accent(&"nowhere"), Color(ThemeRegistry.GLOBAL.accent), "fallback accent")
 
 
-func test_title_hides_unbuilt_sections() -> void:
-	var items := TitleScreen.menu_items(false)
-	assert_eq(items, ["rojan", "saga", "new", "coop", "clans", "settings", "credits"], "no save: no Continue")
-	for banned in ["chapters", "dimensions", "character", "weapons", "skills", "collection"]:
-		assert_false(items.has(banned), "%s must not appear before it is built" % banned)
-
-
-func test_chapters_appear_once_unlocked() -> void:
-	assert_true(TitleScreen.menu_items(true, true).has("chapters"), "chapter select after chapter 1")
-	assert_false(TitleScreen.menu_items(true, false).has("chapters"), "hidden before")
-
-
-func test_rojan_leads_and_the_story_goes_on_after() -> void:
-	var items := TitleScreen.menu_items(true)
-	# the owner approved Rojan in front, 2026-12-23 (UI_AUDIT, phase C)
-	assert_eq(items.slice(0, 3), ["rojan", "saga", "continue"], "Rojan and its story, then the saved one")
-	assert_eq(items.size(), 8, "continue, new, rojan, what remains, coop, clans, settings, credits")
+## The old mythology story left the first screen (owner, 2026-12-27).
+func test_the_title_offers_rojan_and_its_story_only() -> void:
+	var items := TitleScreen.menu_items()
+	assert_eq(items, ["rojan", "saga", "coop", "clans", "settings", "credits"])
+	for banned in ["continue", "new", "chapters", "dimensions", "powers", "skills"]:
+		assert_false(items.has(banned), "%s is gone" % banned)
 
 
 func test_reduced_motion_is_a_boolean() -> void:

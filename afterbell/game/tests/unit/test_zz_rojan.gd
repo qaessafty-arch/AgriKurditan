@@ -170,7 +170,7 @@ func test_leaves_without_an_alpha_map_are_left_out() -> void:
 
 
 func test_the_title_menu_opens_rojan() -> void:
-	var items := TitleScreen.menu_items(false)
+	var items := TitleScreen.menu_items()
 	assert_true(items.has("rojan"), "Rojan is on the title screen")
 	assert_true(ResourceLoader.exists(Rojan.SCENE_PATH), "its scene exists")
 

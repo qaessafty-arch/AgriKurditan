@@ -60,6 +60,9 @@ var id := "sidearm"
 var ammo := 0
 var reloading := 0.0     # seconds left; 0 = not reloading
 var cooldown := 0.0      # seconds until the next shot may leave
+## Where a reload's rounds come from (Backpack: rounds_for, draw_rounds);
+## null for a gun that never runs out.
+var pouch: RefCounted
 var kick := 0.0          # extra spread, degrees, from recent shots
 
 
@@ -113,7 +116,7 @@ func step(delta: float) -> void:
 		reloading -= delta
 		if reloading <= 0.0:
 			reloading = 0.0
-			ammo = magazine()
+			ammo += pouch.draw_rounds(id, magazine() - ammo) if pouch else magazine() - ammo
 
 
 ## Fires if it can: spends a round and returns the spread for this shot in
@@ -133,8 +136,13 @@ func trigger(scoped := false) -> float:
 	return spread
 
 
+## Rounds left besides those in it; -1 for no end of them.
+func reserve() -> int:
+	return pouch.rounds_for(id) if pouch else -1
+
+
 func start_reload() -> bool:
-	if reloading > 0.0 or ammo >= magazine():
+	if reloading > 0.0 or ammo >= magazine() or reserve() == 0:
 		return false
 	reloading = float(def().reload)
 	return true

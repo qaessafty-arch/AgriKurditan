@@ -84,6 +84,10 @@ var _enter_from := Vector3.ZERO
 var animator: PlayerAnimator
 var stats: PlayerStats
 var blink: Blink
+## The old story's supernatural powers. Off on Rojan (owner, 2026-12-27).
+var powers := true
+## What the quick-item key does where there is a backpack (RojanPack); else a potion.
+var quick_item := Callable()
 var pulse: Pulse
 var combat: PlayerCombat
 var sword: Sword
@@ -353,7 +357,14 @@ func _drive_step() -> void:
 	animator.update_locomotion(0.0, true, 0.0)
 
 
+func _blink() -> void:
+	if powers:
+		blink.try_activate()
+
+
 func use_power(slot: String) -> void:
+	if not powers:
+		return
 	var a: Ability = {"a": power_a, "b": power_b, "ult": power_ult}.get(slot)
 	if a == null:
 		Events.ability_failed.emit(StringName(slot), "empty")
@@ -365,6 +376,8 @@ func use_power(slot: String) -> void:
 ## to the camera yaw.
 ## Drinks the potion the moment calls for (Satchel.quick_pick).
 func use_quick_item() -> String:
+	if quick_item.is_valid():
+		return quick_item.call()
 	var id := Campaign.satchel.quick_pick(stats)
 	var msg := Campaign.satchel.use(id, stats) if id != "" else ""
 	if msg != "":
@@ -432,7 +445,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.WHISTLE) and hold_mode == "" and (firearm.gun_first or not pad):
 		saddle.whistle()
 		return
-	if event.is_action_pressed(InputActions.TITAN) and not (firearm.gun_first and ((pad and event.is_action(InputActions.VIEW)) or event.is_action(InputActions.LAST_GUN))):
+	if powers and event.is_action_pressed(InputActions.TITAN) and not (firearm.gun_first and ((pad and event.is_action(InputActions.VIEW)) or event.is_action(InputActions.LAST_GUN))):
 		_drop_crouch()   # the giant form sizes the standing capsule
 		titan.press()
 		return
@@ -470,7 +483,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.DODGE):
 		request_dodge()
 	elif event.is_action_pressed(InputActions.BLINK):
-		blink.try_activate()
+		_blink()
 	elif event.is_action_pressed(InputActions.INTERACT):
 		if hold_mode != "" and PropSync.current:
 			PropSync.current.release_local(false)   # set it down / let go
@@ -527,9 +540,8 @@ func tracking_held() -> bool:
 
 
 ## Where the rifle is the main weapon (Rojan): left mouse fires, right mouse
-## scopes while held, R reloads (F uses the first power instead); on a pad
-## the right trigger fires and BACK works the ultimate it displaced. True
-## when the event was used up.
+## scopes while held, R reloads; on a pad the right trigger fires. True when
+## the event was used up.
 func _gun_input(event: InputEvent) -> bool:
 	if event.is_action(InputActions.TRACK):
 		if event.is_action_pressed(InputActions.TRACK):
@@ -537,7 +549,7 @@ func _gun_input(event: InputEvent) -> bool:
 		elif event.is_action_released(InputActions.TRACK):
 			# a short press of a key both have is the power it always was
 			if event.is_action(InputActions.BLINK) and Time.get_ticks_msec() - _track_ms < TRACK_HOLD:
-				blink.try_activate()
+				_blink()
 			_track_ms = -1
 		return true
 	if event.is_action_pressed(InputActions.LAST_GUN) and not event.is_echo():
@@ -568,11 +580,6 @@ func _gun_input(event: InputEvent) -> bool:
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			firearm.set_scoped(mb.pressed)
 			return true
-	elif event is InputEventKey and event.is_pressed() and not event.is_echo() and not KeyBinds.taken(KEY_F):
-		match (event as InputEventKey).physical_keycode:
-			KEY_F:
-				use_power("a")
-				return true
 	elif event is InputEventJoypadMotion and (event as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_RIGHT:
 		var pulled := (event as InputEventJoypadMotion).axis_value > 0.4
 		if pulled and not firearm.trigger_held:
@@ -580,9 +587,7 @@ func _gun_input(event: InputEvent) -> bool:
 		firearm.trigger_held = pulled
 		return true
 	elif event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == JOY_BUTTON_BACK:
-		if event.is_pressed():
-			use_power("ult")
-		return true
+		return true     # it opens the backpack (Rojan), and is not the old sidearm's
 	return false
 
 
