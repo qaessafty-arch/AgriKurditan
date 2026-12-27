@@ -5,6 +5,18 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Vehicles, guns and grips (0.15.0zt), 2026-12-27
+
+| Check | Result |
+|---|---|
+| Automated tests | 874 run, 0 failed, in three parts, on commit e25cb39. The load fix after it: its own file, 6 run, 0 failed; the full suite was not repeated |
+| Co-op smoke, two processes | On e25cb39 the second session failed: under heavy load the friend dropped out while the map was loading and the game crashed. Fixed in `LoadPacer`; both sessions then pass, 0 failures |
+| Scripted playthrough | Passes, all nine parts, on e25cb39 |
+| Visual check | Container pictures: both hands on all seven guns raised and at the ready, reloading, a woman's and a militia man's hands; first screen with the new name; driving |
+| Packages | Android and Windows build; the Windows pack starts headless |
+| Sounds heard by a person, cost of dust and new men on a phone | NOT RUN |
+| Android device, Windows PC, real gamepad, two devices | NOT RUN |
+
 ## Realistic men (0.15.0zs), 2026-12-27
 
 | Check | Result |

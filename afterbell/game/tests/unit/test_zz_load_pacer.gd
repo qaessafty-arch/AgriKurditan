@@ -6,6 +6,7 @@ extends TestCase
 
 func after_each() -> void:
 	LoadPacer.end()
+	LoadPacer.slice = LoadPacer.SLICE_MS
 
 
 func test_it_only_waits_during_a_paced_load() -> void:
@@ -59,6 +60,35 @@ func test_rojan_in_slices_is_the_same_map() -> void:
 	assert_true(_facts(rj) == want, "the same map")
 	rj.queue_free()
 	await frames(2)
+
+
+## The host went away, or the player left, while the map was still going up:
+## its builders went on in a map that was gone, and the game crashed.
+func test_leaving_while_it_loads_stops_the_builders() -> void:
+	Campaign.new_campaign()
+	var ps: PackedScene = load(Rojan.SCENE_PATH)
+	LoadPacer.slice = 0
+	# in the village, and in the market town: its builder belongs to no one on the map
+	for place: String in ["old_village", RojanTown.ID]:
+		var c: Vector2 = RojanTerrain.PLACES[place].at
+		var there := func(rj: Rojan) -> bool:
+			var b: Array = rj.settlements.buildings if rj.settlements else []
+			return not b.is_empty() and Vector2(b[-1].position.x, b[-1].position.z).distance_to(c) < 40.0
+		LoadPacer.begin()
+		var rj: Rojan = ps.instantiate()
+		add_child(rj)
+		var until := Time.get_ticks_msec() + 60000
+		while rj.building and not there.call(rj) and Time.get_ticks_msec() < until:
+			await get_tree().process_frame
+		var none: Array[Node3D] = []
+		var stood := rj.settlements.buildings if rj.settlements else none
+		var n := stood.size()
+		assert_true(rj.building, "left at %s, half built" % place)
+		rj.queue_free()
+		await frames(40)            # a script error here fails the test
+		assert_eq(stood.size(), n, "no house was added after it")
+		LoadPacer.end()
+	assert_false(get_tree().root.disable_3d, "the picture is on again")
 
 
 func _facts(rj: Rojan) -> Array:

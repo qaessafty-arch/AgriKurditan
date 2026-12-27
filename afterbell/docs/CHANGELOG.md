@@ -30,7 +30,8 @@ are not merged yet.
   shapes): fingers wrap the grip and the fore-end, the first finger lies at the trigger, pistols are held in both
   hands. Before, one fist was used for every gun and stood beside it. Shorter arms hold further back.
 - **Fixed**: a loose cartridge hung under the bolt rifle; the truck stood across the horse's way in the yard and sagged
-  on its springs; changing guns after a reload could stop a man's list of meshes with an error.
+  on its springs; changing guns after a reload could stop a man's list of meshes with an error;
+  **leaving, or losing the host, while the map was still loading could crash the game** (it went on building the market town).
 
 ## Realistic men (0.15.0zs, 2026-12-27, draft PR, not published)
 

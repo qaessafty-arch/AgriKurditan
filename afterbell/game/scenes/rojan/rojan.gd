@@ -123,6 +123,7 @@ var _lap_at := 0
 
 func _ready() -> void:
 	building = true
+	LoadPacer.build_for(self)
 	if LoadPacer.on:
 		# nothing moves on a half-built map
 		process_mode = Node.PROCESS_MODE_DISABLED
