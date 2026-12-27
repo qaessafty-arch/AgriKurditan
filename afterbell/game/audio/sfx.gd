@@ -5,7 +5,7 @@ extends RefCounted
 ## Loop points are set here because the source files are plain WAV.
 
 const LOOPS := [&"amb_rain", &"amb_shore", &"amb_wind", &"amb_birds", &"amb_stream", &"amb_insects", &"amb_leaves",
-	&"amb_fire", &"engine_loop", &"tyres_loop"]
+	&"amb_fire"]
 const POOL_SIZE := 12
 
 static var _streams: Dictionary = {}
@@ -18,7 +18,7 @@ static func stream(id: StringName) -> AudioStream:
 	if _streams.has(id):
 		return _streams[id]
 	var s: AudioStream = load("res://assets/audio/%s.wav" % id)
-	if s is AudioStreamWAV and id in LOOPS:
+	if s is AudioStreamWAV and (id in LOOPS or String(id).ends_with("_loop")):
 		var w := (s as AudioStreamWAV).duplicate() as AudioStreamWAV
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_begin = 0

@@ -32,7 +32,12 @@ const KINDS := {
 	"branch": ["plants", ["dry_branches_medium_01"], 16, Vector2(0.8, 1.5), 45.0, 60.0],
 	# and fallen trunks, in the glades those left
 	"log": ["plants", ["dead_tree_trunk"], 2, Vector2(1.2, 1.9), 120.0, 150.0],
+	# rough weeds in the band beside a road that the rest keeps clear of,
+	# and nettles in the shade at the feet of the trees
+	"verge": ["plants", ["weed_plant_02"], 70, Vector2(0.7, 1.5), 60.0, 80.0],
+	"nettle": ["plants", ["nettle_plant"], 60, Vector2(0.9, 1.7), 45.0, 60.0],
 }
+const VERGE := Vector2(3.9, 9.0)       ## metres from the road's middle: past the wheels, up to the open ground
 ## How much of itself a cell holds, by its distance: everything and solid,
 ## what can be seen from there, or the big rocks alone.
 enum Tier { NONE, FAR, MIDDLE, NEAR }
@@ -41,9 +46,9 @@ const SOLID_RADIUS := 90.0
 const STANDING := 1.9           ## how much taller a standing boulder is
 const GLADE := 0.35              ## logs lie where a glade leaves fewer trees than this
 ## kinds drawn only when their leaves are cut out by a real alpha map
-const LEAFY := ["herb", "shrub"]
+const LEAFY := ["herb", "shrub", "verge", "nettle"]
 ## small growth: thinned with the preset (density)
-const SMALL := ["tussock", "straw", "herb"]
+const SMALL := ["tussock", "straw", "herb", "verge", "nettle"]
 
 var terrain: RojanTerrain
 ## Footprints kept free of scatter: [Vector2 centre, radius] (the
@@ -309,18 +314,24 @@ func _compute(c: Vector2i, tier: Tier) -> Dictionary:
 		match kind:
 			"deadwood":
 				count = 1 if rng.randf() < 0.35 else 0
-			"branch", "log":
+			"verge":
+				# only where a road runs through or beside the cell
+				if terrain.road_distance(Vector2(centre.x, centre.z)) > CELL * 0.71 + VERGE.y:
+					count = 0
+			"branch", "log", "nettle":
 				if not RojanForest.touches(Vector2(x0, z0), CELL):
 					count = 0
 		var per_mesh := {}   # mesh index -> Array[Transform3D]
 		var placed := 0
-		for t in count * 3:
+		for t in count * (14 if kind == "verge" else 3):     # its band is a small part of the cell
 			if placed >= count:
 				break
 			var px := x0 + rng.randf() * CELL
 			var pz := z0 + rng.randf() * CELL
 			var p2 := Vector2(px, pz)
-			if not terrain.inside(p2, 40.0) or terrain.road_distance(p2) < 9.0 or RojanTrails.distance(p2, 12.0) < 2.2 or terrain.place_at(p2) != "":
+			if not terrain.inside(p2, 40.0) or (terrain.road_distance(p2) < 9.0) != (kind == "verge") or RojanTrails.distance(p2, 12.0) < 2.2 or terrain.place_at(p2) != "":
+				continue
+			if kind == "verge" and (terrain.road_distance(p2) < VERGE.x or rng.randf() > smoothstep(VERGE.y, VERGE.x + 1.0, terrain.road_distance(p2)) + 0.25):
 				continue
 			if _kept_clear(p2):
 				continue
@@ -329,7 +340,7 @@ func _compute(c: Vector2i, tier: Tier) -> Dictionary:
 			var h := terrain.height(px, pz)
 			if kind in ["tussock", "straw"] and RojanForest.weight(p2) > 0.55:
 				continue   # little grass under a closed canopy
-			if kind == "branch" and rng.randf() > RojanForest.weight(p2):
+			if kind in ["branch", "nettle"] and rng.randf() > RojanForest.weight(p2):
 				continue
 			if kind == "log" and (RojanForest.weight(p2) < 0.5 or RojanForest.glade_keep(p2) > GLADE):
 				continue
@@ -340,7 +351,7 @@ func _compute(c: Vector2i, tier: Tier) -> Dictionary:
 			if kind == "log" and _crowded(heavy, Vector3(px, h, pz), 4.0):
 				continue
 			var mi := rng.randi() % (meshes[kind] as Array).size()
-			if lean and kind in ["shrub", "herb"]:
+			if lean and kind in LEAFY:
 				var few: Array = RojanLite.light_ones(kind, meshes[kind])
 				mi = few[posmod(c.x * 7 + c.y * 13, few.size())]
 			var s := rng.randf_range(k[3].x, k[3].y)
@@ -434,7 +445,7 @@ func _batch(kind: String, mi: int, list: Array) -> MultiMeshInstance3D:
 	mmi.multimesh = mm
 	# a MultiMesh's range is measured from its cell's centre, which
 	# can be half a diagonal (45 m) from the nearest instance
-	var reach := float(KINDS[kind][4]) * (float(Settings.phone_value(0.48, 0.6)) if lean and kind in ["shrub", "herb"] else 1.0)
+	var reach := float(KINDS[kind][4]) * (float(Settings.phone_value(0.48, 0.6)) if lean and kind in LEAFY else 1.0)
 	mmi.visibility_range_end = reach + CELL * 0.71
 	mmi.visibility_range_end_margin = 12.0
 	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
@@ -448,7 +459,7 @@ func _fits(kind: String, slope: float, h: float, river: float, rng: RandomNumber
 	match kind:
 		"tussock", "straw":
 			return slope < 0.27 and not snow and river > 7.0
-		"herb":
+		"herb", "verge", "nettle":
 			return slope < 0.28 and not snow and h < 420.0
 		"shrub":
 			return slope < 0.34 and not snow and h < 480.0

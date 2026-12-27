@@ -17,7 +17,7 @@ text is stored next to the files.
 | Faces, skins, hair, brows and beards of the fitting room (20 men, 14 women) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier), from the npm package `ara3d-data` 1.4.0; brows, beards and marks made in code by `tools/assets/build_faces.py` | CC0 1.0 | `assets/characters/faces` (+ `SOURCE.txt`, licence file) |
 | Light copies of the Rojan scans (`*_lite.res`) | Baked from the Poly Haven scans below by `game/tools/bake_rojan_lite.gd` | CC0 1.0 (source) | beside each scan in `assets/rojan` |
 | Bodies, hands, clothes, boots and gear of Rojan's people | Made for this game by `tools/assets/build_people.py` from MakeHuman's CC0 body (`ara3d-data` 1.4.0) and Poly Haven's *Rough Linen* and *Brown Leather* | CC0 1.0 | `assets/characters/people` (+ `SOURCE.txt`) |
-| Game logo and app icon (flag, Peshmerga figure, mountain and castle, "NULL-METHOLOGY" wordmark) | Supplied by the owner in chat, 2026-12-24, resized to 1024 px (logo), 512 px and 256 px (icon) and a Windows .ico | **Origin and licence not stated: owner to confirm before any release** | `game/ui/brand/` (logo.png, icon_256.png, app.ico), `game/icon.png` |
+| Game logo and app icon (flag, Peshmerga figure, mountain and castle, "Afsanay Chiakan ئەفسانەی چیاکان" wordmark) | Supplied by the owner in chat, 2026-12-24, resized to 1024 px (logo), 512 px and 256 px (icon) and a Windows .ico; the wordmark redrawn 2026-12-27 at the owner's request with Russo One (SIL OFL 1.1, Jovanny Lemonad) and Vazirmatn (SIL OFL 1.1); the scarf painted over with plain cloth, 2026-12-27, at the owner's request | **Origin and licence not stated: owner to confirm before any release** | `game/ui/brand/` (logo.png, icon_256.png, app.ico), `game/icon.png` |
 | 43 animations | Quaternius, *Universal Animation Library* (Standard) | CC0 1.0 | `assets/characters/anim` |
 | Clover, grass tufts and rocks that Rojan's painted ground is baked from | Quaternius, *Stylized Nature MegaKit* (free version) | CC0 1.0 | `assets/nature` |
 | Rojan's painted ground: clover, grass tufts, straw, boulders, stones (rocks darkened in `rojan_lite.gd`); grass atlas `rojan/leaves/growth_painted.png` | Quaternius, *Stylized Nature MegaKit* (Standard, free version), the owner's own download, baked by `game/tools/bake_kit_nature.gd` and drawn by `tools/assets/build_painted_growth.py` | CC0 1.0 | `assets/rojan/painted`, `assets/rojan/leaves` |
@@ -25,6 +25,8 @@ text is stored next to the files.
 | Creatures: wolf (12 clips), eagle | Quaternius, *Ultimate Animated Animals* (wolf) and *Animal Pack Vol.2* (eagle) | CC0 1.0 | `assets/creatures` (+ `SOURCE.txt`) |
 | Sound effects and ambience | Synthesised by `tools/audiogen/build.py` | Original | `assets/audio` |
 | Rojan ambience: birdsong, stream, summer insects (S6) | Synthesised by `tools/audiogen/build_rojan.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/amb_birds.wav`, `amb_stream.wav`, `amb_insects.wav` |
+| Gun reports near and far, loading, spent brass, skidding tyre (F97) | Real recordings from the npm package `game-sound-effects` 0.2.6 (sounds from OpenGameArt and Freesound authors), cut, pitched and layered by `tools/audiogen/build_guns.py` and `build_cars.py` | CC0 1.0 (the sounds; stated in the package's README) | `assets/audio/shot_*.wav`, `mag_*`, `bolt_*`, `slide_rack`, `cylinder`, `round_in`, `break_*`, `gun_dry`, `casing_*`, `skid_loop`; `assets/audio/SOURCE_recordings.txt` |
+| Engines, diesel, tyres on each ground | Reckoned by `tools/audiogen/build_cars.py` (firing pulses down a modelled exhaust; no samples) | Original | `assets/audio/engine_*`, `diesel_*`, `tyres_*_loop.wav` |
 | Rojan's wood fire, crackling (F73) | Synthesised by `tools/audiogen/build_fire.py` (noise and envelopes, seeded; no samples) | Original | `assets/audio/amb_fire.wav` |
 | Horse's short hair (F73) | Drawn by `tools/assets/build_coat_strands.py` (seeded; no photographs) | Original | `assets/mounts/horse/T_Horse_Strands.png` |
 | Rojan's giant eagle (F47) | Made for this game by `tools/assets/build_eagle.py`; proportions of a golden eagle, saddle a plain one of our own | Original | `assets/mounts/eagle` (+ `SOURCE.txt`), 36k triangles, one 1024 px texture |
@@ -110,11 +112,11 @@ Made for this game (2026-12-22), no outside source:
 
 | Asset | Made with | Triangles, textures | Used for |
 |---|---|---|---|
-| `automatic_rifle_7_62` | Blender, by script (`tools/gun_models`) | 10,124; 1k | the automatic rifle |
-| `wooden_carbine_7_62` | the same | 5,764; 1k | the carbine |
-| `double_barrel_shotgun` | the same | 4,412; 1k | the shotgun |
-| `field_revolver` | the same | 4,016; 1k | the revolver |
-| `compact_pistol_9mm` | the same | 8,148; 1k | the compact pistol |
+| `automatic_rifle_7_62` | Blender, by script (`tools/gun_models`) | 13,008; 1k | the automatic rifle |
+| `wooden_carbine_7_62` | the same | 9,304; 1k | the carbine |
+| `double_barrel_shotgun` | the same | 13,908; 1k | the shotgun |
+| `field_revolver` | the same | 5,712; 1k | the revolver |
+| `compact_pistol_9mm` | the same | 9,536; 1k | the compact pistol |
 
 Cut and put together from Poly Haven photos, all CC0 (2026-12-22; sources in
 `leaves/SOURCE.txt`):
@@ -159,6 +161,7 @@ folder's `SOURCE.txt` has the URL and hash of every file:
 | Structures | modular_fort_01 (baked per piece), large_iron_gate, concrete_road_barrier_02, modular_electricity_poles (baked per preset), stone_fire_pit | the stronghold, the base gate, barriers, the power line, camps |
 | Props | medical_box, medical_tape, plastic_thermos, signal_flashlight (the backpack), Barrel_01, Barrel_02, ammo_box, old_military_crate, wooden_military_crate, metal_jerrycan_green, plastic_jerrycan, portable_generator, propane_tank, old_tyre, wooden_ladder, painted_wooden_bench, ceramic_pot, planter_pot_clay, brass_pot_01, wooden_bucket_01, plastic_monobloc_chair_01, portable_searchlight, wooden_crate_01, tree_stump_02 | village life, base and checkpoint dressing, camps |
 | Homestead and yard props (0.15.0zk, CC0, Poly Haven, 1k) | brass_pan_01, food_pomegranate_01, handsaw_wood, hatchet, jug_01, rusted_spade_01, spinning_wheel_01, vintage_oil_lamp, watering_can_metal_01, wicker_basket_01, wicker_basket_02, wooden_broom, wooden_bucket_02, wooden_hammer_01, wooden_stool_01, wooden_table_02, yellow_onion | the player's own land (F71): in the houses, at the well, the fields and the stable, and in the hand while working |
+| Night lamp and roadside plants (0.15.0zu, CC0, Poly Haven, 1k) | industrial_wall_lamp (Kuutti Siitonen), weed_plant_02 and nettle_plant (Rob Tuytel, Rico Cilliers) | lamps over the doors of military huts and on posts in their yards; weeds along the roads; nettles in the shade of the forest |
 
 Triangle counts after baking: props 600 to 6,400; the barrier 11,910;
 the iron gate 9,534; each pole 7k to 9k; fort pieces up to about 4,800.

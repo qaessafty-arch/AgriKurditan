@@ -67,7 +67,7 @@ func _ready() -> void:
 	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	wordmark.custom_minimum_size = Vector2(300, 200)
 	wordmark.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	wordmark.tooltip_text = "NULL-METHOLOGY"
+	wordmark.tooltip_text = "Afsanay Chiakan"
 	column.add_child(wordmark)
 	_wordmark = wordmark
 	column.add_child(_spacer(8))

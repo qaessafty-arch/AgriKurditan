@@ -21,6 +21,7 @@ var _grounded := true
 var current_action: StringName = &""
 ## Pins planted feet, for those set up with `plant`.
 var foot_lock: FootLock
+var foot_ground: FootGround
 var side_step: SideStep        ## made when first needed
 var feet_rest: FeetRest
 var _fresh := false            ## not shown yet
@@ -136,6 +137,9 @@ func setup(m: CharacterModel, plant := false) -> void:
 		feet_rest = FeetRest.new()
 		m.skeleton.add_child(feet_rest)
 		feet_rest.setup(m)
+		foot_ground = FootGround.new()
+		m.skeleton.add_child(foot_ground)
+		foot_ground.setup(m)
 	# The ground/air Transition outputs nothing until it gets a first
 	# request; without this, anything that starts on the ground and never
 	# leaves it (villagers) stays in its bind pose.
@@ -285,6 +289,8 @@ func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> v
 	tree.set("parameters/loco_speed/scale", -rate if backwards and speed > 0.15 else rate)
 	if feet_rest:
 		feet_rest.standing = grounded and speed < 0.3 and mode in ["ground", "crouch"] and not is_action_playing() and not is_dead()
+	if foot_ground:
+		foot_ground.on = grounded and mode in ["ground", "crouch"] and not is_action_playing() and not is_dead()
 	if foot_lock:
 		foot_lock.planting = plant_feet and stride_fit and grounded and speed > 0.3 \
 				and mode in ["ground", "crouch"] and not is_action_playing() and not is_dead()

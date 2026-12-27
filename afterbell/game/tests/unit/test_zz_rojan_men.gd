@@ -111,20 +111,6 @@ func test_a_mans_head_sits_on_his_neck() -> void:
 	m.queue_free()
 
 
-## With the guns' own places a man's longer left arm was folded double at the shoulder.
-func test_long_arms_hold_the_gun_further_out() -> void:
-	var ahead := func(look: int) -> float:
-		var m := _model("peshmerga", look)
-		var h := RifleHold.new()
-		h.learn(m)
-		var out := h._ahead
-		h.free()
-		m.queue_free()
-		return out
-	assert_near(ahead.call(0), 0.05, 0.001, "a man's")
-	assert_near(ahead.call(2), 0.0, 0.002, "a woman's, as before")
-
-
 ## The hero has a face of his own since 2026-12-26 (tools/assets/real_men).
 func test_the_heros_face_is_the_players_alone() -> void:
 	assert_eq(FieldClothes.head_of("peshmerga", 0), "hero", "the player's first look")

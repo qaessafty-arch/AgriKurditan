@@ -1,0 +1,1 @@
+industrial_wall_lamp_game.res: 4446 triangles (from 4446 in the scan), 2 surfaces, size (0.273461, 0.429907, 0.140378) m

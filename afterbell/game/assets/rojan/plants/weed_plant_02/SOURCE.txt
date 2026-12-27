@@ -1,0 +1,13 @@
+Weed Plant 02
+by Rob Tuytel, Rico Cilliers
+https://polyhaven.com/a/weed_plant_02
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: along the edges of the roads
+Resolution: 1k
+Files:
+  textures/weed_plant_02_arm_1k.jpg  md5 ef589b514bd7515ded97f81466e27dd8  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/weed_plant_02/weed_plant_02_arm_1k.jpg
+  textures/weed_plant_02_diff_1k.jpg  md5 147c346358cf123ca50473cf05df7b86  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/weed_plant_02/weed_plant_02_diff_1k.jpg
+  textures/weed_plant_02_nor_gl_1k.jpg  md5 1f58acb112882c7d0eb7b7d8e58d65c0  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/weed_plant_02/weed_plant_02_nor_gl_1k.jpg
+  weed_plant_02.bin  md5 31440e5d2ad17eff90fcf83f3dbe989e  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/weed_plant_02/weed_plant_02.bin
+  weed_plant_02_1k.gltf  md5 7716ffcf325cbec5c433085a0c0e5f1f  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/weed_plant_02/weed_plant_02_1k.gltf
+  textures/weed_plant_02_diff_1k.png  md5 86f3f19c694ceb92be437e0c93696d03  from https://dl.polyhaven.org/file/ph-assets/Models/png/1k/weed_plant_02/weed_plant_02_diff_1k.png (the colour map as PNG)

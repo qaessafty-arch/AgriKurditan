@@ -49,6 +49,8 @@ const PRELOAD := [
 	"res://assets/rojan/props/plastic_monobloc_chair_01/plastic_monobloc_chair_01_game.res",
 	"res://assets/rojan/props/portable_searchlight/portable_searchlight_game.res",
 	"res://assets/rojan/props/wooden_crate_01/wooden_crate_01_game.res",
+	"res://assets/rojan/props/vintage_oil_lamp/vintage_oil_lamp_game.res",
+	"res://assets/rojan/props/industrial_wall_lamp/industrial_wall_lamp_game.res",
 	"res://assets/rojan/structures/concrete_road_barrier_02/concrete_road_barrier_02_game.res",
 	"res://assets/rojan/props/brass_pot_01/brass_pot_01_game.res",
 	"res://assets/rojan/props/old_tyre/old_tyre_game.res",
@@ -182,6 +184,7 @@ func prop(asset: String, p: Vector2, yaw := 0.0, solid := false, lift := 0.0, ki
 	var mesh := _mesh(path)
 	var mi := MeshInstance3D.new()
 	mi.name = asset
+	mi.set_meta("asset", asset)      # a second one of a kind gets another name
 	mi.mesh = mesh
 	var a := mesh.get_aabb()
 	if asset == "stone_fire_pit":

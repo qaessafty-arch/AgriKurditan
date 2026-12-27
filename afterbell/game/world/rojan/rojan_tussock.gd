@@ -11,6 +11,7 @@ render_mode cull_disabled, diffuse_lambert, specular_disabled;
 uniform vec3 foot = vec3(0.034, 0.042, 0.015);
 uniform vec3 tip = vec3(0.165, 0.176, 0.068);
 uniform vec3 dry = vec3(0.42, 0.315, 0.165);
+global uniform float snow_lying;
 uniform float season_dry = 0.0;
 uniform float dormant = 0.0;
 varying flat float own;
@@ -32,6 +33,7 @@ void fragment() {
 	vec3 straw = mix(foot * 1.6, dry, smoothstep(0.0, 0.8, COLOR.r)) * (0.8 + own * 0.3);
 	c = mix(c, straw, clamp(season_dry * (0.55 + own * 0.6), 0.0, 1.0));
 	ALBEDO = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(1.15, 0.98, 0.78), dormant * 0.8);
+	ALBEDO = mix(ALBEDO, vec3(0.62, 0.66, 0.72), snow_lying * (0.45 + own * 0.35));
 	ROUGHNESS = 0.95;
 	BACKLIGHT = vec3(0.05, 0.05, 0.015) * COLOR.r;
 }

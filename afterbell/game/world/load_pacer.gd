@@ -15,19 +15,28 @@ const SLICE_MS := 70
 
 ## Set by SceneLoader while it brings a scene up.
 static var on := false
+static var slice := SLICE_MS     ## a test sets 0: a frame back at every breath
 static var longest_ms := 0       ## the longest slice of this load (tests)
 static var _since := 0
 static var _watching := false
+static var _land := 0            ## the scene being built (its instance id)
 
 
 static func begin() -> void:
 	on = true
 	longest_ms = 0
+	_land = 0
 	_since = Time.get_ticks_msec()
+
+
+## `land` is what the builders work on from here: once it is gone, they stop.
+static func build_for(land: Node) -> void:
+	_land = land.get_instance_id() if on else 0
 
 
 static func end() -> void:
 	on = false
+	_land = 0
 	unwatch()
 
 
@@ -57,7 +66,7 @@ static func look() -> void:
 
 
 static func breathe() -> void:
-	if not on or Time.get_ticks_msec() - _since < SLICE_MS:
+	if not on or Time.get_ticks_msec() - _since < slice:
 		return
 	await rest()
 
@@ -65,5 +74,12 @@ static func breathe() -> void:
 ## Gives a frame back now.
 static func rest() -> void:
 	longest_ms = maxi(longest_ms, Time.get_ticks_msec() - _since)
+	var land := _land
 	await (Engine.get_main_loop() as SceneTree).process_frame
+	if land != 0 and not is_instance_id_valid(land):
+		# the player left, or the host did. Waiting for something that is freed
+		# without ever speaking ends this call and all that wait for it
+		var gone := Node.new()
+		gone.queue_free()
+		await gone.tree_entered
 	_since = Time.get_ticks_msec()

@@ -31,6 +31,7 @@ uniform vec3 far_color : source_color = vec3(0.36, 0.35, 0.18);
 varying float away;
 // the season (S2)
 uniform float season_dry = 0.0;
+global uniform float snow_lying;
 uniform float height_scale = 1.0;
 uniform float bloom = 0.0;
 uniform float dormant = 0.0;
@@ -74,6 +75,7 @@ void fragment() {
 	c = mix(c, ground, smoothstep(0.15, 0.85, away) * 0.8);
 	// down among the blades little light gets in
 	ALBEDO = c * (0.75 + tint * 0.5) * mix(mix(0.45, 1.0, smoothstep(0.0, 0.55, UV.y)), 1.0, smoothstep(0.2, 0.8, away));
+	ALBEDO = mix(ALBEDO, vec3(0.62, 0.66, 0.72), snow_lying * mix(0.35, 0.8, UV.y));
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.08, 0.09, 0.03);
 }
@@ -88,6 +90,7 @@ render_mode cull_disabled, diffuse_lambert, specular_disabled;
 uniform sampler2D growth : source_color, filter_linear_mipmap, repeat_disable;
 uniform float radius = 45.0;
 uniform float season_dry = 0.0;
+global uniform float snow_lying;
 // the turf is olive all year: the least of the gold in any season (crops keep their green)
 const float GOLD_LEAST = 0.3;
 uniform float height_scale = 1.0;
@@ -211,6 +214,7 @@ void fragment() {
 	ground = mix(ground, vec3(dot(far_green, vec3(0.3, 0.59, 0.11))) * vec3(0.95, 0.85, 0.72), dormant * 0.75);
 	g = mix(g, ground * mix(1.0, l, 0.35), smoothstep(0.15, 0.85, away) * (tile > 7.5 ? 0.25 : 0.8));
 	ALBEDO = mix(g, c * 0.72, petal);
+	ALBEDO = mix(ALBEDO, vec3(0.62, 0.66, 0.72), snow_lying * mix(0.35, 0.8, UV2.y));
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.03, 0.04, 0.008) * UV2.y * (1.0 - petal) * (1.0 - dormant);
 }

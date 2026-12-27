@@ -1,0 +1,16 @@
+Industrial Wall Lamp
+by Kuutti Siitonen
+https://polyhaven.com/a/industrial_wall_lamp
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: over the doors of the military huts
+Resolution: 1k
+Files:
+  industrial_wall_lamp.bin  md5 86407c4250e46ad39c5a86e1dc1034f9  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/industrial_wall_lamp/industrial_wall_lamp.bin
+  industrial_wall_lamp_1k.gltf  md5 3e6245e63698d5b7aef862280ec77d74  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_wall_lamp/industrial_wall_lamp_1k.gltf
+  textures/industrial_wall_lamp_arm_1k.jpg  md5 10de18cfac3070f42bc4fcd79d3993f4  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_arm_1k.jpg
+  textures/industrial_wall_lamp_diff_1k.jpg  md5 fec1b0755dccb02b19b6a386169460cc  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_diff_1k.jpg
+  textures/industrial_wall_lamp_emissive_1k.jpg  md5 32a123a424debe690c0bde4dc0ddeab0  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_emissive_1k.jpg
+  textures/industrial_wall_lamp_glass_arm_1k.jpg  md5 8e7922054b07fcf58beb8009f88db049  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_glass_arm_1k.jpg
+  textures/industrial_wall_lamp_glass_diff_1k.jpg  md5 3b92d16c0f316b2648e2c4dbd0ed4776  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_glass_diff_1k.jpg
+  textures/industrial_wall_lamp_glass_nor_gl_1k.jpg  md5 05d60c2d147a240b347023e01df7129f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_glass_nor_gl_1k.jpg
+  textures/industrial_wall_lamp_nor_gl_1k.jpg  md5 e1b1f9f223e26c4631418a338f1fe08f  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_nor_gl_1k.jpg

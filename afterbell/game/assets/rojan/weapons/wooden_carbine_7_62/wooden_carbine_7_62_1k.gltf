@@ -37,7 +37,7 @@
 	],
 	"meshes":[
 		{
-			"name":"stk.001",
+			"name":"t.003",
 			"primitives":[
 				{
 					"attributes":{
@@ -87,73 +87,73 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":5499,
+			"count":10115,
 			"max":[
 				0.6603999733924866,
 				0.04600000008940697,
 				0.03999999910593033
 			],
 			"min":[
-				-0.3490000069141388,
+				-0.3506999909877777,
 				-0.12993808090686798,
-				-0.02237148955464363
+				-0.023400001227855682
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":5499,
+			"count":10115,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":5499,
+			"count":10115,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":5499,
+			"count":10115,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":17292,
+			"count":27912,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":65988,
+			"byteLength":121380,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":65988,
-			"byteOffset":65988,
+			"byteLength":121380,
+			"byteOffset":121380,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":43992,
-			"byteOffset":131976,
+			"byteLength":80920,
+			"byteOffset":242760,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":87984,
-			"byteOffset":175968,
+			"byteLength":161840,
+			"byteOffset":323680,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":34584,
-			"byteOffset":263952,
+			"byteLength":55824,
+			"byteOffset":485520,
 			"target":34963
 		}
 	],
@@ -165,7 +165,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":298536,
+			"byteLength":541344,
 			"uri":"wooden_carbine_7_62_1k.bin"
 		}
 	]

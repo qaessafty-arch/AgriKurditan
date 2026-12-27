@@ -4,7 +4,7 @@ extends PanelContainer
 
 const CREDITS := [
 	["Created by", "Q.brz / null-tech"],
-	["Game","NULL-METHOLOGY is an original game. Its peoples' names, places and the Varn Militia are invented. No characters, dialogue, maps or missions come from any other work."],
+	["Game","Afsanay Chiakan is an original game. Its peoples' names, places and the Varn Militia are invented. No characters, dialogue, maps or missions come from any other work."],
 	["Story", "What Remains: Aras and Sherko, from the story written by Q.brz."],
 	["Rojan villager (CC BY 4.0)", "\"Kurdish Man\" by AlaPasta. From Sketchfab, licensed under Creative Commons Attribution 4.0; scaled, simplified, given a simple skeleton, one patch on the chest painted over."],
 	["Fonts", "Barlow, by The Barlow Project Authors, and Vazirmatn, by The Vazirmatn Project Authors. SIL Open Font License 1.1."],
@@ -12,7 +12,7 @@ const CREDITS := [
 	["Rojan's men, walks, runs and gestures (MIT)", "Microsoft Rocketbox Avatar Library: heads, hands, clothes and animations, changed and fitted to this game's people. Copyright (c) 2020 Microsoft. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."],
 	["Environment", "Quaternius: Stylized Nature MegaKit (rocks and grass). CC0 1.0."],
 	["Wildlife", "Quaternius: Ultimate Animated Animals, Animal Pack Vol.2 (wolf, eagle). CC0 1.0."],
-	["Sound", "All sound effects are synthesised for this project."],
+	["Sound", "Made for this project, but for the guns, brass and skidding tyres: CC0 recordings by OpenGameArt and Freesound authors, from the package game-sound-effects."],
 	["Engine", "Godot Engine, MIT licence."],
 ]
 

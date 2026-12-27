@@ -649,7 +649,7 @@ func _shot_fx(muzzle: Vector3, end: Vector3, flown := false) -> void:
 	var far := float(_rl.range) * 1.2 - 1.0
 	if flown:              # the round itself is drawn by Bullets
 		if GunFx._seen(get_parent(), muzzle):
-			GunFx.flash(get_parent(), hold.muzzle() if hold else muzzle, (end - muzzle).normalized())
+			MuzzleFx.show(get_parent(), hold.gun if hold else "rifle", hold.muzzle() if hold else muzzle, (end - muzzle).normalized())
 	else:
 		GunFx.shot(get_parent(), hold.muzzle() if hold else muzzle, end, muzzle.distance_to(end) < far)
 	_sound_near_miss(muzzle, end)

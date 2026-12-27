@@ -1,0 +1,1 @@
+nettle_plant: 7826 triangles (from 31304 in the scan) split into 6 plants (nettle_plant_game_<n>.res)

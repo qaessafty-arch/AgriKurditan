@@ -187,9 +187,20 @@ static func rug(id: String, cols: Array) -> String:
 
 static func _carpet_material(cols: Array) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = ImageTexture.create_from_image(carpet_image(cols))
+	var img := carpet_image(cols)
+	img.generate_mipmaps()
+	m.albedo_texture = ImageTexture.create_from_image(img)
 	m.albedo_color = Color(0.80, 0.78, 0.74)      # years of feet and sun on the dye
 	m.metallic_specular = 0.2
 	m.roughness = 1.0
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# the wool's own threads, laid over every rug alike (24 cm a repeat)
+	m.normal_enabled = true
+	m.detail_enabled = true
+	m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	m.detail_albedo = load("res://assets/characters/people/T_Weave.png")
+	m.detail_normal = load("res://assets/characters/people/T_Weave_Normal.png")
+	m.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+	m.uv2_triplanar = true
+	m.uv2_scale = Vector3.ONE * 4.0
 	return m
