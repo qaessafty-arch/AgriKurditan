@@ -51,6 +51,7 @@ func _process(delta: float) -> void:
 		return
 	_t = LOOK_EVERY
 	var p := rojan.player.global_position
+	WetThings.shelter(Weather.wetness > 0.0 and _roof_over(p), LOOK_EVERY)
 	house = null
 	var best := NEAR
 	for h: Node3D in rojan.settlements.buildings + _own():
@@ -65,6 +66,12 @@ func _process(delta: float) -> void:
 	if house:
 		rug.global_position = house.to_global(house.get_meta("rug"))
 		bed.global_position = house.to_global(house.get_meta("bed_side"))
+
+
+## Whether something solid keeps the rain off.
+func _roof_over(p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.0, p + Vector3.UP * 7.0, 1, [rojan.player.get_rid()])
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 ## The houses on the player's own land.

@@ -296,6 +296,13 @@ class Driver extends Node:
 		_check(await _wait(func() -> bool: return m.quests.is_done(QuestsRojan.ROAD), 90.0), "the friend told the elder: done")
 		_check(is_equal_approx(rj.player.combat.armor, RojanMission.VEST_ARMOR), "the host wears the vest too")
 		await _together_host(rj, rp)
+		# the line to the friend is cut once; they are back by themselves (TD15)
+		await _wait(func() -> bool: return FileAccess.file_exists("user://rojan_net_smoke_drop.json"), 60.0)
+		DirAccess.remove_absolute("user://rojan_net_smoke_drop.json")
+		var gone := rp.peer_id
+		(multiplayer.multiplayer_peer as ENetMultiplayerPeer).disconnect_peer(gone)
+		_check(await _wait(func() -> bool: return not Net.peers.has(gone), 20.0), "the friend's line drops")
+		_check(await _wait(func() -> bool: return Net.peers.size() == 1 and rj.net.remotes.size() == 1 and not rj.net.remotes.has(gone), 90.0), "and they are back, once")
 		await _wait(func() -> bool: return Net.peers.is_empty(), 60.0)
 		_check(int((SafeFile.read_json(RojanMission.coop_path, RojanMission.parse_coop, "smoke") as Dictionary).size()) == 1, "the co-op progress is kept")
 		SafeFile.remove(RojanMission.coop_path)
@@ -377,6 +384,7 @@ class Driver extends Node:
 		await get_tree().create_timer(3.0).timeout
 
 	func _friend_client() -> void:
+		DirAccess.remove_absolute("user://rojan_net_smoke_drop.json")
 		await get_tree().create_timer(6.0).timeout
 		_check(Net.join("127.0.0.1:%d" % PORT) == OK, "client socket opened")
 		_check(await _wait(func() -> bool: return _rojan() != null and _rojan().net != null, 90.0), "on the Rojan map")
@@ -429,4 +437,14 @@ class Driver extends Node:
 		_check(await _wait(func() -> bool: return m.quests.is_done(QuestsRojan.ROAD), 30.0), "done here too")
 		_check(is_equal_approx(rj.player.combat.armor, RojanMission.VEST_ARMOR), "and the vest is worn")
 		await _together_client(rj)
+		# the line drops: we come back by ourselves (TD15)
+		var was_id := multiplayer.get_unique_id()
+		_mark("user://rojan_net_smoke_drop.json")
+		_check(await _wait(func() -> bool: return Net._reconnecting, 40.0), "the line to the host is lost")
+		_check(await _wait(func() -> bool: return not Net._reconnecting and Net.is_client() and multiplayer.get_unique_id() != was_id, 60.0), "and found again without a hand laid on it")
+		_check(await _wait(func() -> bool: return _rojan() != null and _rojan().net != null and _rojan().net.remotes.has(1), 90.0), "the host's character is there again")
+		if _rojan() and _rojan().land:
+			_check(await _wait(func() -> bool: return _rojan().land.party.heard and _rojan().land.claimed, 30.0), "and so is the land")
+			_check(_rojan().mission.quests.is_done(QuestsRojan.ROAD), "and what was done stays done")
+		await get_tree().create_timer(4.0).timeout
 		Net.leave("")

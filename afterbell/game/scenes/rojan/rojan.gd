@@ -369,6 +369,7 @@ func _ready() -> void:
 	chunks.focus = player
 	scatter.focus = player
 	grass.focus = player
+	add_child(GroundBend.new().setup(player))
 	# the scope's tip is said once here, not kept on the objective card
 	var how := "Hold FIRE to shoot, the target button is the scope, the arrows change gun" if Settings.touch_controls_visible() \
 			else "Left mouse fires, right mouse scopes, %s reloads, %s throws a grenade, 1 to 7 or the wheel change gun" \
@@ -1071,4 +1072,4 @@ func _on_stepped(pos: Vector3, surface: StringName) -> void:
 		return
 	_dust_step += 1
 	if _dust_step % 2 == 0:
-		VFX.dust(self, pos + Vector3.UP * 0.05, 0.45, Color(0.62, 0.54, 0.4))
+		VFX.dust(self, pos + Vector3.UP * 0.05, 0.35, Color(0.62, 0.54, 0.4))

@@ -8,9 +8,10 @@ extends RefCounted
 const SHADER := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
+#include "res://shaders/bend.gdshaderinc"
 uniform vec3 foot = vec3(0.034, 0.042, 0.015);
 uniform vec3 tip = vec3(0.165, 0.176, 0.068);
-uniform vec3 dry = vec3(0.42, 0.315, 0.165);
+uniform vec3 dry = vec3(0.285, 0.222, 0.118);
 global uniform float snow_lying;
 uniform float season_dry = 0.0;
 uniform float dormant = 0.0;
@@ -24,6 +25,8 @@ void vertex() {
 	float sway = (sin(t) * 0.6 + sin(t * 2.4 + own * 6.0) * 0.3) * up * up * 0.06;
 	VERTEX.x += sway;
 	VERTEX.z += sway * 0.6;
+	VERTEX = pressed(VERTEX, MODEL_MATRIX, up);
+	VERTEX.x += sin(TIME * 31.0 + own * 6.0) * jolt_of(at) * up * 0.10;
 	// right by the camera it does not fill the picture
 	VERTEX.y *= smoothstep(0.7, 2.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
 }
@@ -52,7 +55,7 @@ static func material(kind: String) -> ShaderMaterial:
 		m.shader = _shader
 		if kind == "straw":
 			# dead stalks: straw in every season
-			m.set_shader_parameter("tip", Vector3(0.40, 0.29, 0.155))
+			m.set_shader_parameter("tip", Vector3(0.30, 0.225, 0.125))
 			m.set_shader_parameter("foot", Vector3(0.10, 0.075, 0.035))
 		_mats[kind] = m
 	return _mats[kind]
@@ -64,10 +67,13 @@ static func set_season(dryness: float, dormant: float) -> void:
 		material(kind).set_shader_parameter("dormant", dormant if kind == "tussock" else 0.0)
 
 
-## A tuft for a phone: every second blade, each a little wider, so it covers
-## as much ground with half the triangles.
+## A tuft for a phone: every second blade, half the triangles.
 static func sparse(m: ArrayMesh) -> ArrayMesh:
-	const WIDER := 1.55
+	return blades(m, 2, 1.0)
+
+
+## The plant with every `one_in`th blade kept, each `wide` times as wide.
+static func blades(m: ArrayMesh, one_in: int, wide: float) -> ArrayMesh:
 	var arr := m.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
@@ -86,18 +92,18 @@ static func sparse(m: ArrayMesh) -> ArrayMesh:
 		var a: int = find.call(idx[t])
 		for k in [1, 2]:
 			root[find.call(idx[t + k])] = a
-	var blades := {}
+	var each := {}
 	for t in range(0, idx.size(), 3):
-		(blades.get_or_add(find.call(idx[t]), []) as Array).append(t)
+		(each.get_or_add(find.call(idx[t]), []) as Array).append(t)
 	var kept := PackedInt32Array()
 	var n := 0
-	for b: int in blades:
+	for b: int in each:
 		n += 1
-		if n % 2 == 0:
+		if (n - 1) % one_in != 0:
 			continue
 		var mid := Vector3.ZERO
 		var mine := {}
-		for t: int in blades[b]:
+		for t: int in each[b]:
 			for k in 3:
 				kept.append(idx[t + k])
 				mine[idx[t + k]] = true
@@ -107,7 +113,7 @@ static func sparse(m: ArrayMesh) -> ArrayMesh:
 		var out := Vector3(mid.x, 0.0, mid.z).normalized()
 		var side := Vector3(-out.z, 0.0, out.x)      # a blade leans outward: this is across it
 		for i: int in mine:
-			v[i] += side * (v[i] - mid).dot(side) * (WIDER - 1.0)
+			v[i] += side * (v[i] - mid).dot(side) * (wide - 1.0)
 	arr[Mesh.ARRAY_VERTEX] = v
 	arr[Mesh.ARRAY_INDEX] = kept
 	var mesh := ArrayMesh.new()
