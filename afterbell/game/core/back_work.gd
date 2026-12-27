@@ -51,6 +51,7 @@ static func finish(job: Dictionary) -> void:
 	else:
 		WorkerThreadPool.wait_for_task_completion(job.id)
 		_forget(_running, job)
+	_let_go(job)
 	_go_on()
 
 
@@ -59,6 +60,7 @@ static func finish(job: Dictionary) -> void:
 static func drop(job: Dictionary) -> void:
 	if job.id < 0:
 		_forget(_waiting, job)
+		_let_go(job)
 	else:
 		finish(job)
 
@@ -80,3 +82,9 @@ static func _forget(list: Array[Dictionary], job: Dictionary) -> void:
 		if is_same(list[i], job):
 			list.remove_at(i)
 			return
+
+
+## The work holds whoever asked for it, who holds this job: without letting go
+## neither is ever freed, nor the piece of map they made (75 MB a minute's drive).
+static func _let_go(job: Dictionary) -> void:
+	job.run = Callable()

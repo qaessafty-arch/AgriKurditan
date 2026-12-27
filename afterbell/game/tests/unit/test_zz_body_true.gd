@@ -146,3 +146,26 @@ func test_the_map_is_made_without_holding_the_picture() -> void:
 	var last := BackWork.add(func() -> void: order.append(99))
 	BackWork.finish(last)
 	assert_true(order.has(99), "one that is waited for is done")
+
+
+func test_finished_map_work_is_freed() -> void:
+	var gone: Array[WeakRef] = []
+	for how in 3:
+		var mine := {"result": RefCounted.new()}
+		gone.append(weakref(mine.result))
+		mine.task = BackWork.add(func() -> void: mine.done = true)
+		if how == 0:
+			BackWork.finish(mine.task)
+		elif how == 1:
+			BackWork.drop(mine.task)
+		else:
+			BackWork.hurry = false
+			var busy: Array[Dictionary] = []
+			for i in BackWork.room():
+				busy.append(BackWork.add(func() -> void: OS.delay_msec(20), true))
+			BackWork.drop(mine.task)
+			for b in busy:
+				BackWork.finish(b)
+		mine = {}
+	for g in gone:
+		assert_true(g.get_ref() == null, "what it made is freed with it")
