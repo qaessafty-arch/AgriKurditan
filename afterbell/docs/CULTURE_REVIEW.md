@@ -536,3 +536,14 @@ Players may choose a bare head, any of 13 plain dyes for jacket, trousers and sa
 seven for the headscarf, and women may wear any of the four outfits. The clothes
 themselves are unchanged. No colour or style is claimed for any region or group. A
 reviewer should say which of them do not belong.
+
+## The story "What Remains" and living indoors, added 2026-12-26 (not reviewed)
+
+The story's text is in `game/quests/saga/` and its map in `docs/SAGA.md`. It comes from
+the owner's document; the lines were written for the game. Names of people and of the
+empty village are the document's. Please read above all: the clan elders, the evacuation,
+Newroz, the dengbêj, and the twelve legends (shown as told tales, not history).
+
+Also new: the player sits cross-legged on the rug and lies on the bed, keeps their shoes
+on indoors (they cannot be taken off), and pays in "dinars" with made-up prices. A
+reviewer should say how a guest would sit, and where, in each region.

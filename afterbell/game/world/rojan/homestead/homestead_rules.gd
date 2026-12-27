@@ -2,8 +2,8 @@ class_name HomesteadRules
 extends RefCounted
 ## The rules of the player's own land (F71): what can be built there and what
 ## it takes, where it fits, how crops grow and what animals give. Numbers in,
-## numbers out; nothing here knows the scene. Money is RojanMarket's; the land itself deals in
-## everything is worked for or bartered.
+## numbers out; nothing here knows the scene. On the land everything is worked
+## for or bartered; money is the market's (Purse).
 
 const AT := Vector2(-950.0, 750.0)      ## level, dry ground above Pasture Hamlet, found by a probe
 const RADIUS := 46.0
