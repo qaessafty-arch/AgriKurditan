@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Realistic men (0.15.0zs), 2026-12-27
+
+| Check | Result |
+|---|---|
+| Automated tests | 854 run, 0 failed, in three parts, on commit 74be54f |
+| Co-op smoke, two processes | Rojan, both sessions: passes, same commit |
+| Scripted playthrough | Passes, same commit |
+| Visual check | Container pictures: first screen, on foot, first person, sitting, running, the fitting room with and without the scarf |
+| Draw calls and triangles of a crowd with the new men | NOT measured |
+| Android device, Windows PC, real gamepad, two devices | NOT RUN |
+
 ## The old mythology story deleted (0.15.0zr), 2026-12-27
 
 | Check | Result |
