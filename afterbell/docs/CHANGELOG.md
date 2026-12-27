@@ -10,7 +10,7 @@ Only repairs; no new features.
 
 - **Smooth driving and running** at 45, 90 and 120 pictures a second: the car, the rider and the player are drawn between
   the physics ticks. They jumped 7 to 12 pixels in every picture before (B40).
-- **No more freezes on the road**: the map ahead is made a little at a time. Longest picture on the same drive 106 to 176 ms
+- **No more freezes on the road**: the map ahead is made a little at a time. Longest picture on the same drive 63 to 176 ms
   before, 22 to 31 ms after (B41).
 - **Trousers** were inside out since they were made, with holes. They are whole, and lit from the right side (B39).
 - **Lying down**: the forearms lie on the ground, or the elbows with a rifle, and the body follows the slope.

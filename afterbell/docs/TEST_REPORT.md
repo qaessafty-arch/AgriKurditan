@@ -5,6 +5,16 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## 0.15.0zy (2026-12-27): the body, the drive, the edges (commit 2626a3c)
+
+- TESTED: 939 unit tests, 0 failed (282 + 341 + 316). Two-player smoke: passes. Scripted playthrough: passes.
+- A first full run failed two tests. One held the old rule for multisampling at high, and was changed with the rule. The other
+  (travel) found a fault of the new map queue: after a long jump the solid ground came late. The ground underfoot now goes first.
+- New: `test_zz_body_true` (7): clothes face outward; arms and elbows on the ground, level and on slopes; boots in a
+  crouch; the driver's boots over the car's floor; drawing between ticks; the map's queue.
+- Measured in the container: see `PERFORMANCE_REPORT.md`.
+- NOT RUN: Android device, Windows PC, gamepad, two devices, a picture-by-picture check on a 90 or 120 Hz screen.
+
 ## 0.15.0zx (2026-12-27): driving dials, interface style, Kurdish script (commit 5542cff)
 
 - TESTED: 932 unit tests, 0 failed (329 + 331 + 272). Two-player smoke: passes. Scripted playthrough: passes.

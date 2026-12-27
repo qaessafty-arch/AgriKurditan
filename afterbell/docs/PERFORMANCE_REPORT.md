@@ -3,6 +3,24 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Lag while driving, 2026-12-27 (0.15.0zy)
+
+Cloud container, 4 cores, no picture drawn (processor time only), medium, the same 26 s of road (`tests/tools/spikes.gd`).
+
+| | Before | After |
+|---|---|---|
+| Longest frame, 16 m/s | 63 to 176 ms (five runs) | 22 to 31 ms (three runs) |
+| Frames over 25 ms, 16 m/s | 10 to 18 | 0 or 1 |
+| Longest frame, 32 m/s | 114 ms | 27 and 28 ms |
+| Frames without solid ground | 0 | 0 |
+| Middle frame | 5.2 to 5.5 ms | 5.2 to 5.5 ms |
+
+Jump of the car against the camera's own path (`tests/tools/judder.gd`), pixels a picture: 7.0 at 45, 7.4 at 90 and 10.7
+at 120 pictures a second before; 0.01 or less after. At 60 it was 0 already.
+
+4x multisampling at high on a computer and the smoothed leaf edges cost the graphics card something: NOT MEASURED, no
+graphics card here. Phones keep 2x.
+
 ## Graphics and character overhaul, 2026-12-26
 
 `tools/env_benchmark.sh OUT android-high`, 960 x 540, cloud container. Draw calls /
