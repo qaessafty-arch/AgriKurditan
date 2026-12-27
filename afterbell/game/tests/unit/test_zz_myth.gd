@@ -178,7 +178,7 @@ func test_every_realm_has_its_myths() -> void:
 
 func test_every_artist_is_credited() -> void:
 	var txt := FileAccess.get_file_as_string("res://assets/creatures/myth/CREDITS.txt")
-	var screen := str(TitleScreen.CREDITS)
+	var screen := str(TitleCredits.CREDITS)
 	for who: String in ["Yury Misiyuk", "Mateus Schwaab", "Batuhan13", "DM-913"]:
 		assert_true(txt.contains(who), "CREDITS.txt names %s" % who)
 		assert_true(screen.contains(who), "the Credits screen names %s" % who)

@@ -38,7 +38,7 @@ func test_summoned_things_are_there_and_not_counted() -> void:
 	for id: String in RojanOwner.SUMMON:
 		assert_true(o.use("summon", id) != "", "%s summoned" % id)
 	assert_eq(rj.forces.alive("militia"), foes, "the map's own count stays")
-	assert_eq(get_tree().get_nodes_in_group(&"owner_made").size(), 3)
+	assert_eq(get_tree().get_nodes_in_group(&"owner_made").size(), 15, "three soldiers and two groups of six")
 	assert_eq(o.use("summon", "tank"), "", "nothing it does not know")
 	assert_eq(o.use("summon", 7), "")
 	assert_false(RojanSave.parse(JSON.parse_string(JSON.stringify(RojanSave.capture(rj)))).is_empty(), "the save is still good")

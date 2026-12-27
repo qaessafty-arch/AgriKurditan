@@ -166,3 +166,22 @@ func test_the_hunt_is_told_in_every_language() -> void:
 		for line: String in ["Hunt: carrying nothing; 0 handed in at the lodge.", "Hunt: carrying 2 hares; 3 handed in at the lodge."]:
 			var said := tr(line)
 			assert_true(said != line and not said.contains("Hunt") and not said.contains("carrying"), "%s: %s" % [code, said])
+
+
+func test_the_storys_chapters_and_the_new_missions_are_in_every_language() -> void:
+	var texts: Array = ["What Remains", "Buy", "Sell", "Lie down", "Owner code", "dinars"]
+	for c: Dictionary in SagaRules.chapters():
+		texts.append(c.title)
+		for b: Dictionary in c.beats:
+			texts.append(b.text)
+	for id in QuestsEcho.ORDER:
+		var q: Dictionary = QuestsEcho.QUESTS[id]
+		texts.append_array([q.title, q.summary])
+		for st: Dictionary in q.steps:
+			texts.append(st.text)
+	for code: String in ["ckb", "kmr", "ar"]:
+		Lang.use(code)
+		var left := texts.filter(func(t: String) -> bool:
+			var shown := t % [1, 3] if t.count("%d") == 2 else t
+			return Lang.words(shown) == shown)
+		assert_eq(left, [], code)

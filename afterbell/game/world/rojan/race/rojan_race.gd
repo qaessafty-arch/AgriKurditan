@@ -388,6 +388,8 @@ func written(came: int, secs: float) -> bool:
 		best = secs
 	if came == 1:
 		won += 1
+		if rojan.market:
+			rojan.market.earn(Purse.EARNED.race, "The race")
 	if rojan.land:
 		HomesteadRules.gain(rojan.land.goods, RaceRules.prize(came))
 		rojan.land.changed.emit()

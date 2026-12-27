@@ -71,6 +71,8 @@ const POWER_SCRIPTS := {
 ## a side's field clothes in Rojan. Set before adding to the tree.
 var outfit := "huntress"
 var outfit_look := "hero"
+var outfit_head := ""        ## another head than the outfit's own (FieldClothes)
+var peaceful := false        ## carries nothing to fight with and strikes nobody (the story)
 var person := ""             ## Rojan: a PersonLook code from the fitting room
 var model: CharacterModel
 ## The sidearm (Phase 4): inert until Equipment says it is owned.
@@ -172,6 +174,7 @@ func _ready() -> void:
 	# hero apart from the villagers (who wear the forest and scholar looks)
 	model.outfit = outfit
 	model.outfit_variant = outfit_look
+	model.head = outfit_head
 	model.person = PersonLook.read(person)
 	add_child(model)
 	stats = PlayerStats.new()
@@ -442,6 +445,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if titan.is_giant():
 		_titan_input(event)
 		return
+	if peaceful and FIGHTING.any(func(a: StringName) -> bool: return event.is_action(a)):
+		return
 	if firearm.gun_first and _gun_input(event):
 		return
 	if firearm.gun_first and event.is_action(InputActions.CROUCH) and not event.is_echo():
@@ -507,6 +512,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				combat.release_attack()
 
+
+## What a peaceful player's hands do not do.
+const FIGHTING: Array[StringName] = [InputActions.ATTACK, InputActions.SHOOT, InputActions.SWAP_GUN, InputActions.LAST_GUN, InputActions.RELOAD, InputActions.HOLD,
+	InputActions.GUARD, InputActions.POWER, InputActions.POWER2, InputActions.ULT, InputActions.LOCK, InputActions.BLINK]
 
 ## Rojan's tracking view is held, and long enough to be meant.
 const TRACK_HOLD := 220

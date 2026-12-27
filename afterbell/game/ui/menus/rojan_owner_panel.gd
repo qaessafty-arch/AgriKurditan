@@ -10,6 +10,7 @@ signal closed
 const BUTTONS := {
 	"summon": ["Summon", "spark"], "call": ["Call", "talk"], "bring": ["Bring", "swap"],
 	"go": ["Go to", "map"], "remove": ["Remove", "strike"], "collect": ["Collect all", "open"],
+	"give": ["Give me", "potion"], "take": ["Take away", "open"], "kill": ["Kill", "strike"], "reveal": ["Show all places", "map"],
 	"heal": ["Heal", "potion"], "ammo": ["Full ammo", "reload"], "god": ["No damage", "guard"],
 	"weather": ["Weather", "blink"], "time": ["Time", "lamp"],
 }
@@ -38,7 +39,7 @@ func _ready() -> void:
 	all.add_theme_constant_override("separation", 12)
 	panel.add_child(all)
 	var head := PanelHeader.new("Owner", func() -> void: closed.emit())
-	head.note().text = "Test builds only. Every use is logged on this device"
+	head.note().text = "Alone only. Every use is logged on this device"
 	all.add_child(head)
 	said = UITheme.label("Tap a button", UITheme.FONT_SMALL, UITheme.INFO)
 	all.add_child(said)
@@ -100,7 +101,9 @@ func _press(id: String) -> void:
 	map = null
 	match id:
 		"summon": _offer(id, RojanOwner.SUMMON)
-		"call": _offer(id, {"squad": "Your people", "ride": "The horse", "car": "The car"})
+		"call": _offer(id, RojanOwner.CALL)
+		"give", "take": _offer(id, RojanOwnerGifts.offers(owner_tools.rojan, id))
+		"kill": _offer(id, RojanOwner.KILL)
 		"weather": _offer(id, RojanOwner.WEATHER)
 		"time":
 			var hours := {}

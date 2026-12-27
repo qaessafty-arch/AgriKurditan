@@ -16,7 +16,7 @@ const NAMES := {
 	&"sprint": "Sprint, hold breath", &"jump": "Jump", &"crouch": "Crouch, lie down", &"dodge": "Dodge",
 	&"interact": "Talk, use, get in", &"shoot": "Shoot", &"reload": "Reload", &"swap_gun": "Next gun", &"last_gun": "The gun before", &"hold": "Hold the gun another way",
 	&"power2": "Grenade (story: second power)", &"lock_on": "Scope (story: lock on)", &"attack": "Strike",
-	&"guard": "Guard", &"whistle": "Call the ride", &"map": "Map", &"view": "First person and back", &"track": "Read tracks (hold)", &"order": "Your people: come or hold", &"blink": "Blink", &"power": "First power",
+	&"guard": "Guard", &"whistle": "Call the ride", &"map": "Map", &"view": "First person and back", &"track": "Read tracks (hold)", &"order": "Your people: come or hold", &"sit": "Sit down on the ground, get up", &"blink": "Blink", &"power": "First power",
 	&"ultimate": "Toll (story)", &"titan": "Titan (story)", &"use_item": "Quick item (story)",
 }
 ## On a gamepad these are the sticks and triggers, which stay.
@@ -92,7 +92,24 @@ static func assign(binds: Dictionary, action: StringName, kind: String, code: in
 		elif (out.get(String(other), {}) as Dictionary).has(kind):
 			(out[String(other)] as Dictionary).erase(kind)
 	_put(out, action, kind, code)
+	# the key given up may be one that two actions shared: whoever is left
+	# with none by that gets the first letter nobody has
+	if kind == "key":
+		for other: StringName in NAMES:
+			if codes(other, kind, out).is_empty() and not codes(other, kind, binds).is_empty():
+				_put(out, other, kind, _free_key(out))
 	return out
+
+
+static func _free_key(binds: Dictionary) -> int:
+	var taken := {}
+	for a: StringName in NAMES:
+		for c: int in codes(a, "key", binds):
+			taken[c] = true
+	for c: int in range(KEY_A, KEY_Z + 1) + [KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL, KEY_COMMA, KEY_PERIOD, KEY_SLASH] + range(KEY_F1, KEY_F12 + 1):
+		if not taken.has(c):
+			return c
+	return -1
 
 
 static func _put(d: Dictionary, action: StringName, kind: String, code: int) -> void:

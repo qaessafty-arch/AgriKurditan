@@ -189,12 +189,32 @@ func go(tab: String) -> void:
 
 
 func open_missions() -> void:
+	if rojan.saga:
+		_open_story()
+		return
 	missions = RojanMissionsPanel.new().setup(rojan)
 	_open_page(missions, "missions")
 	missions.show_place.connect(func(at: Vector2) -> void:
 		_sub.emit_signal(&"closed")
 		open_map()
 		map.show_place(at))
+
+
+## While the story is played: its page stands in the missions' place.
+func _open_story() -> void:
+	var page := SagaPanel.new().setup(rojan)
+	_open_page(page, "missions")
+	page.show_place.connect(func(at: Vector2) -> void:
+		_sub.emit_signal(&"closed")
+		open_map()
+		map.show_place(at))
+	page.wants.connect(func(id: String) -> void:
+		_sub.emit_signal(&"closed")
+		resume_requested.emit()
+		if id == "":
+			rojan.saga.set_aside()
+		else:
+			rojan.saga.begin(id))
 
 
 func open_clan() -> void:

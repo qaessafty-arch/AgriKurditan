@@ -146,7 +146,7 @@ const LINES_ECHO := {
 
 
 static func quest(id: String) -> Dictionary:
-	return QUESTS.get(id, QuestsAsh.QUESTS.get(id, QuestsRojan.QUESTS.get(id, {})))
+	return QUESTS.get(id, QuestsAsh.QUESTS.get(id, QuestsRojan.QUESTS.get(id, QuestsEcho.QUESTS.get(id, {}))))
 
 
 ## Rewards for quest `id`, with the outcome's overrides (quest "outcomes":

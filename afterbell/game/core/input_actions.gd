@@ -36,6 +36,7 @@ const TRACK := &"track"
 const ORDER := &"order"
 const LAST_GUN := &"last_gun"
 const HOLD := &"hold"
+const SIT := &"sit"
 
 
 static func register() -> void:
@@ -72,6 +73,7 @@ static func register() -> void:
 	_add(ORDER, [KEY_O], [JOY_BUTTON_MISC1])   # Rojan: the squad comes along, or holds here
 	_add(LAST_GUN, [KEY_X], [JOY_BUTTON_PADDLE1])   # Rojan: the gun before this one (X is the Titan's in the story)
 	_add(HOLD, [KEY_V], [JOY_BUTTON_PADDLE2])   # Rojan: another way to hold the gun (K still guards)
+	_add(SIT, [KEY_COMMA], [JOY_BUTTON_PADDLE3])   # Rojan: down on the ground, legs crossed, and up again
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 

@@ -47,6 +47,7 @@ var focus: Node3D
 var animals: Array[RojanAnimal] = []
 var eagles: Array[Node3D] = []
 var carried := {}               ## species -> count on the hunter now
+var worth := 0                   ## what the game last handed in was worth (RojanMarket pays it)
 var delivered := {}             ## species -> count handed in at the lodge
 var taken: Array[int] = []       ## animals taken, by the order they were built (the save)
 var lodge: Interactable
@@ -229,7 +230,9 @@ func delivered_count() -> int:
 ## Hands everything carried in at the lodge; returns how many.
 func hand_in() -> int:
 	var n := carried_count()
+	worth = 0
 	for k: String in carried:
+		worth += int(carried[k]) * int(Purse.GAME.get(k, 0))
 		delivered[k] = int(delivered.get(k, 0)) + int(carried[k])
 	carried.clear()
 	tally_changed.emit()

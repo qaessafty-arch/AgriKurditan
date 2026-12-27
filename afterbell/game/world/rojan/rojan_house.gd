@@ -22,6 +22,7 @@ extends RefCounted
 ## plinth that meets sloping ground.
 
 const WALL := 0.5           ## wall thickness
+const DOOR_W := 1.3         ## every doorway: wide enough to walk through without aiming (owner, 2026-12-26)
 const PLINTH := 2.0         ## walls run this far below the sill
 const BEAM_EVERY := 0.65
 const WIN_W := 0.6          ## a front window's opening
@@ -58,8 +59,8 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	var two := plan == "two_room" and not ruin and d >= 5.5
 	var yard := plan == "yard" and not ruin
 	var px := 0.0
-	var door_w := 1.0 if kind != "block" else 1.2
-	var door_h := minf(2.0, h - 0.4)
+	var door_w := DOOR_W
+	var door_h := minf(2.1, h - 0.3)
 	var door_x := rng.randf_range(-hw + 1.2, hw - 1.2 - door_w) if w > 3.6 else -door_w * 0.5
 	var ch := h if not ruin else h * 0.55    # collision height
 	var solids: Array = []                   # [centre, size] per collision box
@@ -108,7 +109,9 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 			holes.append([wx - WIN_W * ws * 0.5, wx + WIN_W * ws * 0.5, win_y - WIN_H * ws * 0.5, win_y + WIN_H * ws * 0.5])
 	_wall_with_holes(b, wall_key, -hw, hw, bottom, h, fz, WALL, holes)
 	if ruin:
-		solids.append([Vector3(0, ch * 0.5, fz), Vector3(w, ch, WALL)])
+		# a ruin is walked into as well: what is left of the front, either side of the gap
+		solids.append([Vector3((-hw + door_x) * 0.5, ch * 0.5, fz), Vector3(door_x + hw, ch, WALL)])
+		solids.append([Vector3((right + hw) * 0.5, ch * 0.5, fz), Vector3(hw - right, ch, WALL)])
 	else:
 		solids.append([Vector3((-hw + door_x) * 0.5, ch * 0.5, fz), Vector3(door_x + hw, ch, WALL)])
 		solids.append([Vector3((right + hw) * 0.5, ch * 0.5, fz), Vector3(hw - right, ch, WALL)])
@@ -180,6 +183,9 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	for wx: float in win_at:
 		windows.append(Vector3(wx, win_y, hd - WALL * 0.5))   # the shutter's centre
 	root.set_meta("windows", windows)
+	if not ruin:
+		for spot: Array in RojanRooms.places(w, d, door_x, door_w, two):
+			root.set_meta(spot[0], spot[1])
 	if two:
 		root.set_meta("partition", Vector3(px, 0.0, 0.0))
 	if yard:

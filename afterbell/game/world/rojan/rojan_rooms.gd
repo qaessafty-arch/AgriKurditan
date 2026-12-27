@@ -54,6 +54,15 @@ static func fittings(b: RojanBuilder, rng: RandomNumberGenerator, w: float, d: f
 	_things(b, home, Vector2(hw, hd), h, side, door_x + door_w * 0.5, two, solids)
 
 
+## Where one sits on the rug and lies on the bed (RojanIndoors), in the
+## house's own space, as `fittings` lays them out: [[meta, value], ...].
+static func places(w: float, d: float, door_x: float, door_w: float, two: bool) -> Array:
+	var side := -1.0 if door_x + door_w * 0.5 > 0.0 else 1.0
+	var bed := Vector3(-side * (w * 0.5 - 1.3), 0.5, -d * 0.25 if two else -d * 0.5 + 1.0)
+	return [["rug", Vector3(side * 0.42, 0.075, d * 0.25 - 0.1 if two else 0.2)],
+		["bed", bed], ["bed_side", Vector3(bed.x, 0.08, bed.z + 0.95)], ["bed_yaw", PI * 0.5]]
+
+
 ## What stands and hangs along the walls, so a room is lived in and not a box
 ## with a rug: a chest, sacks of flour, firewood and a kettle by the hearth, a
 ## plain woven cloth on the wall, tea on the floor. Plain household things, of no

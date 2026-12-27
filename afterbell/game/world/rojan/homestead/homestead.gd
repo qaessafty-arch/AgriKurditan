@@ -208,6 +208,15 @@ func count(kind: String) -> int:
 	return things.filter(func(t: Dictionary) -> bool: return t.kind == kind and whole(t)).size()
 
 
+## The finished houses that stand here (RojanIndoors).
+func homes() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for i in things.size():
+		if things[i].kind in HomesteadRules.HOUSES and whole(things[i]) and nodes[i]:
+			out.append(nodes[i])
+	return out
+
+
 ## Draws thing `i` as it is now.
 func show_thing(i: int) -> void:
 	if nodes[i]:

@@ -137,6 +137,8 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	_landings()
 	_part_done()
 	await LoadPacer.breathe()
+	if SagaSave.on:
+		SagaVillage.build(self)
 	# camps last: they keep clear of every building and post before them
 	RojanCamp.base(self)
 	RojanCamp.post(self, "militia_outpost", 3, RojanForces.FRONT)

@@ -111,6 +111,7 @@ static func capture(rj: Rojan) -> Dictionary:
 		"commander": rj.commander.to_dict() if rj.commander else {},
 		"land": rj.land.to_dict() if rj.land else {},
 		"race": rj.race.to_dict() if rj.race else {},
+		"purse": rj.market.purse.to_dict() if rj.market else {},
 		"atlas": rj.atlas.seen.to_dict() if rj.atlas else {},
 		"mark": [] if rj.minimap.own == Vector2.INF else [rj.minimap.own.x, rj.minimap.own.y]}
 
@@ -123,8 +124,11 @@ static func apply(rj: Rojan, d: Dictionary) -> void:
 	var p := rj.player
 	rj.minimap.own = Vector2(d.mark[0], d.mark[1]) if d.mark.size() == 2 else Vector2.INF
 	p.stats.health = maxf(1.0, float(d.health) * p.stats.max_health)
+	if rj.market:
+		rj.market.purse.from_dict(d.purse)
+		p.firearm.carried = rj.market.purse.guns
 	p.firearm.set_rounds(d.rounds)
-	p.firearm.swap_to(d.gun)
+	p.firearm.swap_to(d.gun if p.firearm.has(d.gun) else "rifle")
 	p.firearm.gun.ammo = mini(int(d.ammo), p.firearm.gun.magazine())
 	rj.rig.yaw = d.yaw
 	p.facing = Vector3(-sin(d.yaw), 0.0, -cos(d.yaw))
@@ -216,6 +220,10 @@ static func parse(v: Variant) -> Dictionary:
 	var race: Variant = RaceRules.parse(d.get("race", {}))
 	if race == null:
 		return {}
+	# saves from before there was money: every gun is theirs (Purse.parse)
+	var purse: Variant = Purse.parse(d.get("purse", {}))
+	if purse == null:
+		return {}
 	# saves from before there was more than the rifle have neither
 	var gun: Variant = d.get("gun", "rifle")
 	var rounds: Variant = d.get("rounds", {})
@@ -240,7 +248,7 @@ static func parse(v: Variant) -> Dictionary:
 	return {"version": VERSION, "gun": gun, "rounds": left, "hour": minf(float(d.hour), 23.99), "day": int(d.day), "yaw": float(d.yaw),
 		"health": float(d.health), "ammo": int(d.ammo), "at": _floats(d.at), "car": _floats(d.car),
 		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone},
-		"mission": mission, "friends": friends, "rides": rides, "commander": commander, "land": land, "race": race,
+		"mission": mission, "friends": friends, "rides": rides, "commander": commander, "land": land, "race": race, "purse": purse,
 		"mark": _floats(mark), "atlas": atlas}
 
 

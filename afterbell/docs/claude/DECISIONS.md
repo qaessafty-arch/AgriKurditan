@@ -88,6 +88,11 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F78 | The map's data (marks, mist, routes) is apart from its screen and is read by the map, corner map, compass and world sign. The picture is baked from the game's own ground and a test holds its heights to it | Owner's map brief: one shared waypoint, separated services, an authored picture |
 | F79 | Travel only alone, to places one has been, on foot and out of danger; time passes | It must not break co-op or be a way out of a fight |
 | F80 | Clan territories and voice radio are not built and are shown nowhere as if they were | A territory needs a server that is always on (owner's decision); radio: "not yet" |
+| F81 | The owner's story is told on the Rojan map with its own save, alone, with nobody armed; the citadel, the hamlets and one new empty village stand in for the document's places | Owner's document, "then do this". The differences are written in `docs/SAGA.md` |
+| F82 | Mountain Echo's six missions follow the three Peshmerga missions, in co-op only | The document calls them the co-op campaign. The same host-checked steps carry them |
+| F83 | There is money on the Rojan map (F33 said there was none): dinars, alone only, prices made up for the game. The land still works by barter as well | Owner, 2026-12-26: "currency should matter" |
+| F84 | A new game has two guns and buys the rest; a save from before keeps all seven (F39) | Money has to buy something that matters, and nothing is taken from a player who has it |
+| F85 | The owner's code opens the owner's page in any build, alone only. The game holds its fingerprint, not the code; it is short, so it can be guessed | Owner asked for the code. In co-op it would spoil other players' games |
 
 ## Questions for the owner
 

@@ -101,6 +101,9 @@ var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
 var commander: RojanCommander    ## alone only: what people think of the player
 var tracks: RojanTracks      ## alone only: signs on the ground, and the wind
+var market: RojanMarket     ## alone, not in the story: money, buying and selling
+var indoors: RojanIndoors    ## sitting and lying down, in any house and on the ground
+var saga: RojanSaga          ## the owner's story is played (SagaSave.on); most of the rest is not there then
 var film: RojanFilm          ## alone only: a chapter's opening and closing
 var land: Homestead          ## the Peshmerga's own ground; in co-op the host's
 var race: RojanRace
@@ -141,6 +144,9 @@ func _ready() -> void:
 		Campaign.world.hour = saved.hour
 		Campaign.world.day = saved.day
 		start = RojanSave.standing(saved, terrain)
+	var told := SagaSave.opening() if SagaSave.on else {}
+	if not told.is_empty():
+		start = terrain.ground(told.at if told.at != Vector2.INF else SagaRules.spot(RojanSaga.HOME))
 	_terrain_mat = terrain_material(terrain)
 	chunks = RojanChunks.new().setup(terrain, _terrain_mat)
 	add_child(chunks)
@@ -171,6 +177,7 @@ func _ready() -> void:
 	add_child(settlements)
 	settlements.progressed.connect(func(part: float) -> void: _within("forces", 0.2 + 0.8 * part))
 	await settlements.build(terrain, forces)
+	forces.open_doors(settlements.buildings)
 	await _step("settlements")
 
 	river = RojanRiver.new()
@@ -227,6 +234,8 @@ func _ready() -> void:
 	player.outfit = my_side
 	player.outfit_look = str(Net.profile.outfit)   # the look picked in the fitting room
 	player.person = str(Net.profile.person)
+	if not told.is_empty():
+		SagaRules.dress(player, told.state)
 	player.add_to_group("player")
 	player.team = RojanSoldier.TEAMS[my_side]
 	player.add_to_group(RojanSoldier.FIGHTERS)
@@ -234,7 +243,7 @@ func _ready() -> void:
 	RojanHouse.light_people(player.model)
 	var at := start + Vector3(0, 0.3, 18.0)
 	at.y = terrain.height(at.x, at.z) + 0.3
-	if not saved.is_empty():
+	if not saved.is_empty() or not told.is_empty():
 		at = start
 	player.global_position = at
 	player.facing = Vector3(0, 0, -1)
@@ -272,15 +281,17 @@ func _ready() -> void:
 	player.stepped.connect(_on_stepped)
 	# the rifle is Rojan's own: it is handed over here, not through the
 	# campaign's gear flags, so the story save is untouched
-	player.firearm.equip("rifle")
-	player.firearm.granted = true
+	if told.is_empty():
+		player.firearm.equip("rifle")
+		player.firearm.granted = true
 	player.firearm.gun_first = true
 	rig.shoulder = 0.55
 	rig.walk_near = 0.72
 	rig.walk_lift = 0.12
 	rig.may_be_first = true
 	hud.show_view_button()
-	minimap.get_parent().add_child(HoldChip.new().setup(hud, player.firearm))
+	if told.is_empty():
+		minimap.get_parent().add_child(HoldChip.new().setup(hud, player.firearm))
 	hud.set_armed(true, true)
 	hud.weapon_card.set_gun(player.firearm.gun.id)
 	Events.camera_shake_requested.connect(rig.add_shake)
@@ -331,6 +342,10 @@ func _ready() -> void:
 		race = RojanRace.new().setup(self)
 		add_child(race)
 		if not Net.active():
+			market = RojanMarket.new().setup(self)
+			add_child(market)
+			if RojanSave.on:     # a visit that is not saved (pictures, tests) carries every gun
+				player.firearm.carried = market.purse.guns
 			commander = RojanCommander.new().setup(self)
 			add_child(commander)
 			tracks = RojanTracks.new().setup(self)
@@ -340,11 +355,18 @@ func _ready() -> void:
 			film = RojanFilm.new().setup(self)
 			add_child(film)
 	Events.settings_changed.connect(func() -> void: _applied_h = -1.0)     # the air may have been changed
+	indoors = RojanIndoors.new().setup(self)
+	add_child(indoors)
+	hud.show_sit_button()
 	atlas = RojanAtlas.new().setup(self)
 	add_child(atlas)
 	minimap.get_parent().add_child(WayMarker.new().setup(self))
 	if saver:
 		_start_saving(saved)
+	if not told.is_empty():
+		saga = RojanSaga.new().setup(self)
+		add_child(saga)
+		saga.changed.connect(_update_objective)
 	_update_objective()
 	chunks.focus = player
 	scatter.focus = player
@@ -353,7 +375,9 @@ func _ready() -> void:
 	var how := "Hold FIRE to shoot, the target button is the scope, the arrows change gun" if Settings.touch_controls_visible() \
 			else "Left mouse fires, right mouse scopes, %s reloads, %s throws a grenade, 1 to 7 or the wheel change gun" \
 			% [KeyBinds.word(InputActions.RELOAD), KeyBinds.word(InputActions.POWER2)]
-	if RojanSave.on and RojanSave.resume and saved.is_empty() and not Net.active():
+	if saga:
+		pass                    # its chapter card says hello
+	elif RojanSave.on and RojanSave.resume and saved.is_empty() and not Net.active():
 		hud.toast("The saved game could not be read. Starting fresh; the file is kept aside", 6.0)
 	else:
 		var hello := "%s\n%s" % ["Welcome back" if not saved.is_empty() else str(RojanTerrain.PLACES[home()].name), how]
@@ -375,7 +399,9 @@ func _ready() -> void:
 	progress = 1.0
 	building = false
 	process_mode = Node.PROCESS_MODE_INHERIT
-	if film and RojanFilm.on and saved.is_empty():
+	if saga:
+		saga.go_on(told)
+	elif film and RojanFilm.on and saved.is_empty():
 		film.play(RojanChapter.OPENING)
 
 
@@ -751,7 +777,13 @@ func _update_objective() -> void:
 		to = hosts.target(here)
 	if commander and commander.base.word() != "":
 		lines.push_front(commander.base.word())
-	if goal != "":
+	if saga:
+		lines.clear()           # no war, no hunt: the story's step alone
+		goal = saga.objective()
+		to = saga.target()
+	if goal != "" and to == Vector2.INF:
+		lines.push_front(goal)
+	elif goal != "":
 		var far := to.distance_to(here)
 		lines.push_front(goal + ("" if far < 15.0 else " (%s)" % distance_text(far)))
 	minimap.marker = to
@@ -793,17 +825,18 @@ func _on_player_downed() -> void:
 	player.firearm.set_scoped(false)
 	hud.release_all()
 	var retry := mission != null and mission.attack_lost()
-	if not retry:
+	if saga:
+		hud.toast("You come to yourself not far from there", 2.5)
+	elif not retry:
 		hud.toast("You are carried back to the %s" % RojanTerrain.PLACES[home()].name.trim_prefix("Peshmerga "), 2.5)
 	await get_tree().create_timer(2.2, true, false, true).timeout
 	var at := terrain.place_point(home()) + Vector3(0, 0, 18.0)
 	if retry:
 		at = terrain.ground(await mission.wake_at())
+	if saga:
+		at = terrain.ground(saga.wake_at())
 	at.y = terrain.height(at.x, at.z) + 0.3
-	chunks.build_all_now(at)
-	scatter.build_all_now(at)
-	grass.build_all_now(at)
-	trees.build_all_now(at)
+	build_round(at)
 	# a long jump: announced, so a co-op host takes it at once (MoveGuard)
 	player.teleport_to(at)
 	player.velocity = Vector3.ZERO
@@ -815,6 +848,14 @@ func _on_player_downed() -> void:
 	_down = false
 	if saver:
 		saver.save()
+
+
+## The land round `at`, there and solid before anyone is put down on it.
+func build_round(at: Vector3) -> void:
+	await chunks.build_all_now(at)
+	scatter.build_all_now(at)
+	grass.build_all_now(at)
+	trees.build_all_now(at)
 
 
 ## On a PC the mouse is held by the window and aims; menus let it go.
@@ -843,6 +884,8 @@ func _toggle_pause() -> void:
 	hud.release_all()
 	if saver:
 		saver.save()
+	if saga:
+		saga.save()
 	pause_menu = PauseMenu.new()
 	pause_menu.rojan = self
 	if PauseMenu.perf_allowed():
@@ -854,6 +897,8 @@ func _toggle_pause() -> void:
 		get_tree().paused = false
 		if saver:
 			saver.save()
+		if saga:
+			saga.save()
 		SceneLoader.go(TitleScreen.SCENE_PATH))
 	_hold_still()
 

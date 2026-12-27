@@ -10,23 +10,6 @@ const MAIN_SCENE := "res://scenes/main/main.tscn"
 const CHAPTER_SCENE := "res://scenes/chapter/chapter.tscn"
 
 ## [section heading, body]
-const CREDITS := [
-	["Created by", "Q.brz / null-tech"],
-	["Game","null-mythology is an original game. No characters, dialogue, maps or missions come from any other work."],
-	["Story", "Twelve chapters from Wexmoor Academy through ten mythological worlds to the First Gate: Wren Halloway, Professor Odile Marsh, Teo, and the Curator who froze the old stories in 1807."],
-	["Hero (CC BY 4.0)", "\"The Winged Huntress\" by Marcus Rain Skoog (mistrain), from an original concept by Colombe Fretel. From Sketchfab, licensed under Creative Commons Attribution 4.0; re-rigged to the humanoid skeleton, rifle and knife removed, the game's sword in hand."],
-	["Rojan villager (CC BY 4.0)", "\"Kurdish Man\" by AlaPasta. From Sketchfab, licensed under Creative Commons Attribution 4.0; scaled, simplified, given a simple skeleton, one patch on the chest painted over."],
-	["Fonts", "Barlow, by The Barlow Project Authors, and Vazirmatn, by The Vazirmatn Project Authors. SIL Open Font License 1.1."],
-	["Characters and animation", "Quaternius: Universal Base Characters, Universal Animation Library, Modular Character Outfits. CC0 1.0."],
-	["Walks, runs and gestures (MIT)", "Microsoft Rocketbox Avatar Library, animations, fitted to this game's people. Copyright (c) 2020 Microsoft. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."],
-	["Environment", "Quaternius: Stylized Nature MegaKit. ambientCG: brick, stone, wood, plaster and ground materials. CC0 1.0."],
-	["Wildlife", "Quaternius: Ultimate Animated Animals, Animal Pack Vol.2 (wolf, eagle, piranha). CC0 1.0."],
-	["Mythic creatures (CC BY 4.0)", "\"Infernal Magma Hound\" and \"Minotaur Berserker\" by Yury Misiyuk (Tim0). \"Hell Hound\" by Mateus Schwaab (Mehrus), also the Rime Hound. \"Pegasus\" by Batuhan13. \"Prowler Dragon Variant Rig\" by DM-913 (SuperKapoo913). \"Orca (Killer-Whale)\" by planeta-elefante. From Sketchfab, licensed under Creative Commons Attribution 4.0; re-scaled, re-tinted, with auras and motion added."],
-	["Set pieces (CC BY 4.0)", "\"Roman Greco Temple Aged\" by mdsz13. \"Doric Order Columns\" by Samuel Francis Johnson (Oneironauticus). \"Old Ruined Temple\" by Muhammet Gündel. \"Pack of old towers in ruins\" by JB3D. \"Cliff\", \"Rockcliff\" and \"Stone Entrance\" by DJMaesen. \"Free_cliff_rock\" by Kwinto. \"lighthouse\" by Lora. From Sketchfab, licensed under Creative Commons Attribution 4.0; scaled and set into the lands."],
-	["Houses and deadwood", "The Aegean stone houses, fallen trunks and stumps are modelled for this project with Sculta, an open-source modelling engine (GPL-3.0-or-later)."],
-	["Sound", "All sound effects are synthesised for this project."],
-	["Engine", "Godot Engine, MIT licence."],
-]
 
 var stage: TitleStage
 var fitting: FittingRoom              ## while it is open
@@ -43,13 +26,14 @@ var _coop: CoopPanel
 var _clans: ClansPanel
 var _confirm: ConfirmDialog
 var _rojan_ask: ConfirmDialog
+var _saga_ask: ConfirmDialog
 var _dim: ColorRect
 var _version: Label
 
 
 ## Which entries the title screen shows. Pure, so tests can check it.
 static func menu_items(has_save: bool, has_chapters := false) -> Array[String]:
-	var items: Array[String] = ["rojan"]      # the Rojan map, its own mode (docs/ROJAN.md)
+	var items: Array[String] = ["rojan", "saga"]      # the Rojan map and its story (docs/ROJAN.md, docs/SAGA.md)
 	if has_save:
 		items.append("continue")
 	items.append("new")
@@ -128,7 +112,7 @@ func _ready() -> void:
 	_settings.edit_layout_requested.connect(_open_hud_editor)
 	_root.add_child(_settings)
 
-	_credits = _build_credits()
+	_credits = TitleCredits.new().setup(_show_menu)
 	_root.add_child(_credits)
 
 	_coop = CoopPanel.new()
@@ -164,19 +148,13 @@ func _ready() -> void:
 	# Rojan has its own save: go on from it, or start that map again
 	RojanSave.on = false
 	RojanSave.resume = false
-	_rojan_ask = ConfirmDialog.new()
-	_rojan_ask.setup("Rojan", "You have a saved game on this map. Starting again erases it; the story save is not touched.",
-		"Start again", "Continue", true)
-	_rojan_ask.set_anchors_preset(Control.PRESET_CENTER)
-	_rojan_ask.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_rojan_ask.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_rojan_ask.visible = false
-	_rojan_ask.cancelled.connect(_enter_rojan.bind(true))
-	_rojan_ask.confirmed.connect(_enter_rojan.bind(false))
-	_root.add_child(_rojan_ask)
+	SagaSave.on = false
+	SagaSave.begin = {}
+	_rojan_ask = _ask("Rojan", "You have a saved game on this map. Starting again erases it; the story save is not touched.", _enter_rojan)
+	_saga_ask = _ask("What Remains", "You have begun this story. Starting again erases how far you are and what you chose.", _enter_saga)
 
 	_root.layout_direction = Control.LAYOUT_DIRECTION_LTR   # the menu stays clear of the fighter
-	for p: Control in [_side, _card, _settings, _credits, _coop, _clans, _confirm, _rojan_ask]:
+	for p: Control in [_side, _card, _settings, _credits, _coop, _clans, _confirm, _rojan_ask, _saga_ask]:
 		Lang.page(p)
 	_show_menu()
 	_animate_in()
@@ -339,6 +317,8 @@ func _build_menu() -> void:
 				_add(UIButton.new("Chapters"), "read", _open_chapters)
 			"rojan":
 				_add(UIButton.new("Rojan", UIButton.Variant.PRIMARY), "map", _on_rojan)
+			"saga":
+				_add(UIButton.new("What Remains"), "journal", _on_saga)
 			"coop":
 				_add(UIButton.new("Online Co-op"), "talk", func() -> void: _show(_coop))
 			"clans":
@@ -361,39 +341,6 @@ func _spacer(h: int) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(0, h)
 	return c
-
-
-func _build_credits() -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.SURFACE))
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	panel.offset_left = 60
-	panel.offset_right = -60
-	panel.offset_top = 30
-	panel.offset_bottom = -30
-	panel.visible = false
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	panel.add_child(box)
-	var header := PanelHeader.new("Credits", _show_menu)
-	box.add_child(header)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	box.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 6)
-	scroll.add_child(list)
-	for entry: Array in CREDITS:
-		var head := UITheme.heading(str(entry[0]))
-		list.add_child(head)
-		var body := UITheme.label(str(entry[1]), UITheme.FONT_BODY, UITheme.TEXT)
-		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		list.add_child(body)
-		list.add_child(_spacer(14))
-	return panel
 
 
 ## Shows one full-screen view (settings or credits) in place of the menu.
@@ -486,14 +433,50 @@ func _on_new() -> void:
 		_start_new()
 
 
-func _on_rojan() -> void:
-	if not RojanSave.exists():
-		_enter_rojan(false)
-		return
+## Go on from the save, or start again.
+func _ask(title: String, text: String, enter: Callable) -> ConfirmDialog:
+	var d := ConfirmDialog.new()
+	d.setup(title, text, "Start again", "Continue", true)
+	d.set_anchors_preset(Control.PRESET_CENTER)
+	d.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	d.grow_vertical = Control.GROW_DIRECTION_BOTH
+	d.visible = false
+	d.cancelled.connect(enter.bind(true))
+	d.confirmed.connect(enter.bind(false))
+	_root.add_child(d)
+	return d
+
+
+func _open_ask(d: ConfirmDialog) -> void:
 	_dim.visible = true
-	_rojan_ask.visible = true
+	d.visible = true
 	_set_menu_focusable(false)
-	_rojan_ask.focus_default()
+	d.focus_default()
+
+
+func _on_rojan() -> void:
+	if RojanSave.exists():
+		_open_ask(_rojan_ask)
+	else:
+		_enter_rojan(false)
+
+
+func _on_saga() -> void:
+	if SagaSave.exists():
+		_open_ask(_saga_ask)
+	else:
+		_enter_saga(false)
+
+
+## Into the story of Aras and Sherko, told on the Rojan map.
+func _enter_saga(resume: bool) -> void:
+	if not resume:
+		SagaSave.remove()
+	RojanSave.on = false
+	SagaSave.on = true
+	SagaSave.keeps = true
+	RojanFilm.on = true
+	SceneLoader.go(Rojan.SCENE_PATH, "What Remains")
 
 
 ## Onto the Rojan map, from its save or from the start.

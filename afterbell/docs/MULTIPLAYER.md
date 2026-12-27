@@ -58,8 +58,8 @@ chapter scenes. NPC dialogue, gathering and loot are per player.
 ## The Rojan map (Stage 4, `docs/ROJAN.md`)
 
 The host can take the session to the Rojan map (**Enter Rojan**). Two
-Peshmerga players share its three missions; the host decides every step
-(protocol 11: older builds cannot join). Each
+Peshmerga players share its three missions and then the six of Operation Mountain Echo;
+the host decides every step (protocol 12: older builds cannot join). Each
 player picks a side in the co-op menu (Peshmerga or Varn Militia).
 
 | Thing | Who decides | How it travels |

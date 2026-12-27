@@ -27,6 +27,8 @@ var gun := Firearm.new("sidearm")
 ## Set by a mode that hands the player its own gun (Rojan) without touching
 ## the campaign's gear flags or the save.
 var granted := false
+## The guns there are to take out; empty for all of them (Rojan: Purse.guns).
+var carried: Array[String] = []
 ## The last hit of a round that flew: {target, damage, distance}.
 var landed := {}
 var sight := GunSight.new(self)
@@ -110,10 +112,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			swap_next(n - GunModels.ORDER.find(gun.id))
 
 
-## The next gun the player carries (Rojan: all of them).
+## The next gun the player carries.
 func swap_next(step := 1) -> void:
-	if can_shoot():
+	if not can_shoot():
+		return
+	if absi(step) > 1:       # a number key: that gun, if it is carried
 		take_out(GunModels.next(gun.id, step))
+		return
+	var id := GunModels.next(gun.id, step)
+	while not has(id) and id != gun.id:
+		id = GunModels.next(id, step)
+	take_out(id)
+
+
+func has(id: String) -> bool:
+	return carried.is_empty() or id in carried
 
 
 ## The gun before this one, or the next when there was none.
@@ -140,7 +153,7 @@ func is_up() -> bool:
 
 ## Takes out one of the guns carried, with the move for it.
 func take_out(id: String) -> void:
-	if gun_first and id != gun.id and hands_free():
+	if gun_first and id != gun.id and has(id) and hands_free():
 		swap_to(id)
 		if player.animator:
 			player.animator.action_played.emit(StringName(SWAP_WORD + gun.id), 1.0)
@@ -515,6 +528,8 @@ func _physics_process(delta: float) -> void:
 		_model.visible = _shown > 0.0 or gun.reloading > 0.0 or gun_first
 		if player.vehicle:
 			_model.visible = false   # laid down in the car, not across the wheel
+		elif player.seat.on and player.seat.lying:
+			_model.visible = false   # stood by the bed
 
 
 ## The scope's drift; Shift holds the breath. On a touch screen, with no

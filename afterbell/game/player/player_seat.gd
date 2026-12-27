@@ -15,6 +15,7 @@ const HOLD := "sit"           ## Player.hold_mode while seated: no gun, no car
 
 var on := false
 var prompt := ""
+var lying := false             ## on a bed
 var carrier: Offroader        ## what carries the seat, or null
 var out := Vector3.ZERO       ## where to stand again
 var _p: Player
@@ -31,14 +32,16 @@ func _init(player: Player) -> void:
 
 
 ## Sits at `at`, facing `yaw`; gets up to `p_out`. False when the player
-## cannot sit now.
-func take(at: Vector3, yaw: float, p_out: Vector3) -> bool:
+## cannot sit now. `how`: on a "chair", cross-legged on the "floor", or on
+## the back on a "bed".
+func take(at: Vector3, yaw: float, p_out: Vector3, how := "chair") -> bool:
 	if on or _p.dead or _p.stats.is_down() or _p.vehicle or _p.hold_mode != "" \
 			or _p.mount_rider.riding() or _p.traversal.busy() or _p.titan.is_giant() or not _p.is_on_floor():
 		return false
 	_p._drop_crouch()
 	_p.combat.cancel_attack()
 	on = true
+	lying = how == "bed"
 	prompt = ""
 	out = p_out
 	_from = _p.global_position
@@ -48,7 +51,9 @@ func take(at: Vector3, yaw: float, p_out: Vector3) -> bool:
 	_p.velocity = Vector3.ZERO
 	_p.hold_mode = HOLD
 	_p._body_shape.disabled = true
-	_p.animator.ease_idle(&"Sitting_Idle")
+	_p.animator.ease_idle(&"Sitting_Idle" if how == "chair" else &"Idle")
+	if how != "chair" and _p.model.skeleton:
+		RestPose.of(_p.model).how = how
 	return true
 
 
@@ -101,6 +106,9 @@ func leave() -> void:
 	if carried:
 		_step_out()
 	_p.hold_mode = ""
+	var rest := _p.model.skeleton.get_node_or_null(^"RestPose") as RestPose if _p.model and _p.model.skeleton else null
+	if rest:
+		rest.how = ""
 	_p._body_shape.disabled = false
 	_p._jump_buffer = 0.0
 	_p.animator.ease_idle(&"Idle")
