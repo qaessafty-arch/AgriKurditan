@@ -67,12 +67,13 @@ func eye(delta: float, yaw: float) -> Vector3:
 	var seated := _p.vehicle != null or _p.seat.on or _p.saddle.on
 	var b := Basis(Vector3.UP, _p.model.global_rotation.y)
 	# where the last pose left the head, moved along with the body since
-	var sk := get_skeleton().global_transform
-	var now := b.inverse() * (sk * _head_at - _p.global_position)
+	var sk := SmoothStep.at(get_skeleton())
+	var here := SmoothStep.at(_p).origin       # where he is drawn, not where the last tick left him
+	var now := b.inverse() * (sk * _head_at - here)
 	# a crouch or a run bends the neck; the eyes stay above the gun's sights
-	now.y = maxf(now.y, (sk * _arm_at).y - _p.global_position.y + OVER_SHOULDER)
+	now.y = maxf(now.y, (sk * _arm_at).y - here.y + OVER_SHOULDER)
 	_off = now if _off == Vector3.INF else _off.lerp(now, 1.0 - exp(-(24.0 if seated else STEADY) * delta))
-	return _p.global_position + b * _off + Vector3.UP * UP + Vector3(-sin(yaw), 0.0, -cos(yaw)) * AHEAD
+	return here + b * _off + Vector3.UP * UP + Vector3(-sin(yaw), 0.0, -cos(yaw)) * AHEAD
 
 
 func _process_modification() -> void:

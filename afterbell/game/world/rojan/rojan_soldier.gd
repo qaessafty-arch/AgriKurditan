@@ -68,6 +68,7 @@ static var net_hit_hook: Callable
 ## The group of players (this machine's and the others') on the map.
 const FIGHTERS := &"rojan_fighter"
 
+var _was_at := Vector3.INF
 var side := "militia"
 var role := "rifleman"
 var level := "regular"
@@ -142,6 +143,7 @@ func setup(p_side: String, p_role: String, p_level: String, at: Vector3, look: V
 
 
 func _ready() -> void:
+	SmoothStep.on(self)
 	if _lv.is_empty():
 		setup(side, role, level, global_position, facing, 1)
 	add_to_group(&"rojan_soldier")
@@ -364,6 +366,7 @@ func _point_of(who: Node3D) -> Vector3:
 # --- thinking ---------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	_was_at = SmoothStep.moved(self, _was_at)
 	if state == State.DEAD:
 		return
 	if puppet:

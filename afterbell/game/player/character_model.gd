@@ -153,6 +153,7 @@ func build() -> void:
 		return
 	_body_root = (load(BODY) as PackedScene).instantiate()
 	_body_root.name = "Rig"
+	SmoothStep.off(_body_root)      # its bones move every frame, also in a body the physics moves
 	add_child(_body_root)
 	skeleton = _body_root.get_node("Armature/Skeleton3D")
 	if FieldClothes.is_field(outfit):

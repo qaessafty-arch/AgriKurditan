@@ -56,6 +56,7 @@ const HIPS_BACK := 0.35   # the seated model's hips sit this far behind its orig
 const TRIM := 1.3             ## parts shorter than this, corner to corner (m)
 const TRIM_SEEN := 220.0       ## are drawn from this near only
 
+var _was_at := Vector3.INF
 var kind := "runabout"
 var paint := ""
 var wreck := false            ## stands where it was left: nobody drives it
@@ -321,7 +322,12 @@ func drive_input(p_throttle: float, p_steer: float, p_handbrake: bool) -> void:
 		sleeping = false   # a parked car falls asleep; the engine wakes it
 
 
+func _enter_tree() -> void:
+	SmoothStep.on(self)
+
+
 func _physics_process(delta: float) -> void:
+	_was_at = SmoothStep.moved(self, _was_at)
 	if wreck:
 		freeze = true
 		door.enabled = false

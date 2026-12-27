@@ -104,7 +104,7 @@ func set_target(t: Node3D) -> void:
 func snap() -> void:
 	if target == null:
 		return
-	_follow = target.global_position
+	_follow = SmoothStep.at(target).origin
 	global_position = _follow + Vector3.UP * _height
 	_update_transform()
 
@@ -127,7 +127,7 @@ func _look_out(delta: float) -> bool:
 				pitch = clampf(pitch, PITCH_MIN, PITCH_MAX)
 	if not on:
 		return false
-	_follow = p.global_position
+	_follow = SmoothStep.at(p).origin
 	_distance = 0.0
 	_fov = FirstPerson.FOV
 	global_position = _first.eye(delta, yaw)
@@ -261,7 +261,7 @@ func _process(delta: float) -> void:
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 30.0)
 	_trauma = maxf(0.0, _trauma - delta * 2.2)
 	# follow: tight horizontally, softer vertically (jumps don't bob the view)
-	var tp := target.global_position
+	var tp := SmoothStep.at(target).origin
 	_follow.x = lerpf(_follow.x, tp.x, clampf(delta * 18.0, 0.0, 1.0))
 	_follow.z = lerpf(_follow.z, tp.z, clampf(delta * 18.0, 0.0, 1.0))
 	_follow.y = lerpf(_follow.y, tp.y, clampf(delta * (14.0 if target is Player and (target as Player).saddle.on else 7.0), 0.0, 1.0))

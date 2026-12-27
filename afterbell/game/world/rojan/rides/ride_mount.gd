@@ -19,6 +19,7 @@ static var terrain: RojanTerrain
 ## The ground's surface at a place (Rojan.ground_surface), for speed and sound.
 static var surface_of := Callable()
 
+var _was_at := Vector3.INF     ## see SmoothStep
 var kind := "horse"
 var title := "Horse"
 var medium := "land"           ## "land" or "air": what the JUMP button says

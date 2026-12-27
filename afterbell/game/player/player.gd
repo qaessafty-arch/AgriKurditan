@@ -89,6 +89,7 @@ const ICE_GRIP := 0.14
 ## read a few times a second while on the floor.
 var footing := &""
 var _footing_t := 0.0
+var _was_at := Vector3.INF
 var move_override := Vector2.INF      # tests: forced stick vector
 var facing := Vector3.FORWARD
 var last_safe_position := Vector3.ZERO
@@ -120,6 +121,7 @@ var steps := 0
 
 
 func _ready() -> void:
+	SmoothStep.on(self)
 	collision_layer = 2
 	collision_mask = 1 | 4   # world, enemies
 	add_to_group(PlayerCombat.COMBATANT_GROUP)
@@ -525,6 +527,7 @@ func request_dodge() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_was_at = SmoothStep.moved(self, _was_at)
 	low.step(delta)
 	if dead:
 		velocity.x = move_toward(velocity.x, 0.0, DECEL * delta)
@@ -739,6 +742,7 @@ func teleport_to(pos: Vector3) -> void:
 	saddle.throw_off()
 	var far := global_position.distance_to(pos) > MoveGuard.SLACK
 	global_position = pos
+	reset_physics_interpolation()
 	if far:
 		warped.emit(pos)
 	velocity = Vector3(velocity.x, 0, velocity.z) * 0.4
