@@ -12,7 +12,7 @@ static var _near: ShaderMaterial
 
 const LEAF_SHADER := """
 shader_type spatial;
-render_mode cull_disabled, depth_draw_opaque, specular_disabled;
+render_mode cull_disabled, depth_draw_opaque, specular_disabled, alpha_to_coverage;
 #include "res://shaders/bend.gdshaderinc"
 // R shade, G the leaf's own number, B twig, A cut-out (tools/assets/build_growth.py)
 uniform sampler2D leaf_tex : filter_linear_mipmap_anisotropic;
@@ -60,7 +60,13 @@ void fragment() {
 	// far off a card's leaves thin out in the small mips: cut out less there,
 	// so a crown stays a crown and does not break into specks
 	float cut = mix(mix(0.46, 0.35, smoothstep(3.0, 16.0, dist)), 0.12, smoothstep(16.0, 200.0, dist));
-	if (tex.a < cut || (n > leaf_amount && twig < 0.5)) { discard; }
+	if (n > leaf_amount && twig < 0.5) { discard; }
+	// the edge is smoothed by the multisampling (a plain cut never is): half
+	// covered where the cut lies, so a crown keeps its size
+	ALPHA = tex.a;
+	ALPHA_SCISSOR_THRESHOLD = IN_SHADOW_PASS ? cut : cut * 0.5;
+	ALPHA_ANTIALIASING_EDGE = cut * 0.5;
+	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(leaf_tex, 0));
 	// a card seen on edge is a streak, not leaves: leave it out
 	vec3 flat_n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
 	if (flat_cards > 0.5 && dist < 90.0 && abs(dot(flat_n, VIEW)) < mix(0.46, 0.27, smoothstep(5.0, 28.0, dist))) { discard; }
