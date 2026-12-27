@@ -9,9 +9,9 @@ nothing was played by a person.
 
 | Check | Result |
 |---|---|
-| Automated tests | 1,188 run, 2 failed: the four new scans' textures were not stored compressed, and one test still wanted a tap of Q to Blink. Both corrected, and the PC display's potion sign became the first-aid sign. The chapters touching those changes ran again: 68 tests, 0 failed. The full suite was NOT run again after that |
-| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures, before those last corrections |
-| Scripted playthrough | Passes, before those last corrections. It does not open the backpack |
+| Automated tests | 1,188 run, 0 failed, on commit 6142f30 (the one the apps were built from). An earlier run had 2 failures (four textures not stored compressed; a test that still wanted a tap of Q to Blink), both corrected before it |
+| Co-op smokes, two processes | Rojan (both sessions) and story: 0 failures, same commit |
+| Scripted playthrough | Passes, same commit. It does not open the backpack |
 | Visual check | Container pictures: 1560 x 720 touch, 1920 x 1080 keyboard, 720 x 1280 upright in Sorani |
 | Dragging and scrolling with a real finger, Android device, Windows PC, real gamepad, two devices, frame rate | NOT RUN |
 | New Kurdish and Arabic texts read by a fluent speaker | NOT RUN |
