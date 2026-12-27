@@ -1,7 +1,7 @@
 class_name GunSight
 extends RefCounted
-## Where the player's gun is pointed: the lock-on or a narrow soft aim in the
-## story, what the camera looks at in Rojan, with the hold for a round's fall
+## Where the player's gun is pointed: what the camera looks at on the map
+## (`gun_first`), else the lock-on or a narrow soft aim, with the hold for a round's fall
 ## and a running target's lead made over the sights. Kept by PlayerFirearm.
 
 const AIM_RANGE := 30.0       # soft aim reaches this far

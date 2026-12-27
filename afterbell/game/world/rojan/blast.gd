@@ -20,7 +20,6 @@ static func show(parent: Node, at: Vector3) -> void:
 	var cam := parent.get_viewport().get_camera_3d()
 	var far := cam.global_position.distance_to(at) if cam else 0.0
 	_sound(parent, at, far)
-	Reactions.blast(at, 4.5, 0.0, 0.8)
 	if far < 45.0:
 		Events.camera_shake_requested.emit(clampf(1.1 - far / 40.0, 0.05, 0.9))
 		if far < 18.0:
@@ -108,7 +107,7 @@ static func _smoke(parent: Node, at: Vector3, colour: Color) -> void:
 	pm.initial_velocity_max = 7.5
 	pm.damping_min = 3.2
 	pm.damping_max = 5.0
-	var wind := Foliage.wind_dir() * Foliage.wind()
+	var wind := Weather.WIND_DIR * Weather.WIND
 	pm.gravity = Vector3(wind.x * 0.5, 0.35, wind.y * 0.5)
 	pm.angle_min = -180.0
 	pm.angle_max = 180.0

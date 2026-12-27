@@ -6,8 +6,11 @@ extends RefCounted
 ## one is free to use), in the clothes' own cloth and material. The largest
 ## carries a small row of woven diamonds along the lid.
 
-const CANVAS := [Color("5d5a43"), Color("4c4f3b"), Color("544a3a"), Color("3f4238")]
-const WEB := Color("2f2c25")
+## The cloth's shade map takes about a third of the light: these are lighter
+## than the canvas looks (they were near black beside the clothes).
+const CANVAS := [Color("8a8563"), Color("747958"), Color("807157"), Color("666b59")]
+const WEB := Color("57513f")
+const STRAP := Color("9a8e6c")
 const METAL := Color("8d8772")
 const LEATHER := Color("5a3f2a")
 const WOVEN := [Color("8a3a2c"), Color("cda75e")]
@@ -29,7 +32,7 @@ static func wear(model: CharacterModel, level: int) -> Node3D:
 	for c in sk.get_children():      # a look that has a small pack of its own
 		if c is MeshInstance3D and str(c.name).begins_with("Pack"):
 			(c as MeshInstance3D).visible = false
-	var chest := model.bone("spine_03")
+	var chest := "spine_03"
 	var at := BoneAttachment3D.new()
 	at.name = "Backpack"
 	at.bone_name = chest
@@ -92,7 +95,7 @@ func _build(level: int) -> ArrayMesh:
 	# shoulder straps: from the top of the pack over the shoulder and down
 	for x: float in [-1.0, 1.0]:
 		_band([Vector3(x * 0.075, top - 0.03, -0.01), Vector3(x * 0.092, 0.178, 0.02), Vector3(x * 0.105, 0.196, 0.085), Vector3(x * 0.11, 0.165, 0.165),
-			Vector3(x * 0.115, 0.08, 0.222), Vector3(x * 0.128, -0.03, 0.225), Vector3(x * 0.16, -0.12, 0.165), Vector3(x * 0.172, -0.17, 0.05), Vector3(x * 0.13, -0.19, -0.02)], 0.042, WEB.lerp(cloth, 0.35))
+			Vector3(x * 0.115, 0.08, 0.222), Vector3(x * 0.128, -0.03, 0.225), Vector3(x * 0.16, -0.12, 0.165), Vector3(x * 0.172, -0.17, 0.05), Vector3(x * 0.13, -0.19, -0.02)], 0.036, STRAP)
 	if level >= 2:       # a blanket roll under it, held by two bands
 		_roll(Vector3(0, mid.y - s.y * 0.5 - 0.052, mid.z), s.x * 0.62, 0.055, Color("6d5b45"))
 		for x: float in [-0.13, 0.13]:
@@ -174,10 +177,10 @@ func _band(pts: Array, wide: float, col: Color) -> void:
 		var al2 := nxt.normalized() if nxt.length() > 0.0001 else along
 		var out2 := (b - mid).slide(al2).normalized()
 		var side2 := al2.cross(out2).normalized() * wide * 0.5
-		var lift := 0.008
+		var lift := 0.019            # over the webbing a fighter wears, not half sunk in it
 		var q := [a - side + out * lift, a + side + out * lift, b + side2 + out2 * lift, b - side2 + out2 * lift]
 		for flip in 2:
-			for k: int in ([0, 1, 2, 0, 2, 3] if flip == 0 else [0, 2, 1, 0, 3, 2]):
+			for k: int in ([0, 2, 1, 0, 3, 2] if flip == 0 else [0, 1, 2, 0, 2, 3]):
 				var nor := out if k < 2 else out2
 				_v(q[k] - nor * lift * flip, nor * (1.0 if flip == 0 else -1.0), col, Vector2(i * 0.12, 0.25 * float(k == 1 or k == 2)))
 
@@ -191,7 +194,7 @@ func _roll(mid: Vector3, half: float, r: float, col: Color) -> void:
 		var na := Vector3(0, cos(a), sin(a))
 		var nb := Vector3(0, cos(b), sin(b))
 		var q := [mid + na * r - Vector3(half, 0, 0), mid + na * r + Vector3(half, 0, 0), mid + nb * r + Vector3(half, 0, 0), mid + nb * r - Vector3(half, 0, 0)]
-		for i: int in [0, 2, 1, 0, 3, 2]:
+		for i: int in [0, 1, 2, 0, 2, 3]:
 			_v(q[i], na if i < 2 else nb, col, Vector2((-half if i in [0, 3] else half) * 6.0, (k if i < 2 else k + 1) * 0.12))
 		for x: float in [-1.0, 1.0]:
 			var end := mid + Vector3(half * x, 0, 0)
@@ -202,5 +205,5 @@ func _roll(mid: Vector3, half: float, r: float, col: Color) -> void:
 
 func _diamond(at: Vector3, r: float, col: Color) -> void:
 	var q := [at + Vector3(0, r, 0), at + Vector3(r * 0.8, 0, 0), at - Vector3(0, r, 0), at - Vector3(r * 0.8, 0, 0)]
-	for i: int in [0, 1, 2, 0, 2, 3]:
+	for i: int in [0, 2, 1, 0, 3, 2]:
 		_v(q[i], Vector3(0, 0, -1), col, Vector2(q[i].x, q[i].y) * 6.0)

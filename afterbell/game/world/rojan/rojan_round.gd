@@ -37,7 +37,7 @@ static func stop(at: Vector2, yaw: float, clip := &"Idle", act := &"", wait := 6
 func start(folk: RojanFolk, p: Node3D, model: CharacterModel) -> void:
 	if load_mesh:
 		_hand = BoneAttachment3D.new()
-		_hand.bone_name = model.bone("hand_r")
+		_hand.bone_name = "hand_r"
 		model.skeleton.add_child(_hand)
 		_load = MeshInstance3D.new()
 		_load.mesh = load_mesh

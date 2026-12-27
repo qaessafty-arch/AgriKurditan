@@ -23,10 +23,10 @@ const SNAP := 14.0
 
 ## Controls the player may hide. Moving, striking, jumping, dodging,
 ## talking and pausing always stay.
-const OPTIONAL := ["sprint", "crouch", "shoot", "blink", "power", "power2", "guard", "lock", "ult", "titan", "item", "swap", "reload", "fire2"]
-const NAMES := {"joystick": "Move stick", "sprint": "Sprint", "crouch": "Crouch", "shoot": "Shoot", "dodge": "Dodge", "blink": "Blink",
-	"jump": "Jump", "interact": "Interact", "attack": "Strike", "guard": "Guard", "power": "Power 1",
-	"lock": "Scope", "power2": "Grenade", "ult": "Toll (ultimate)", "titan": "Titan", "item": "First aid", "swap": "Next gun", "reload": "Reload", "fire2": "Left fire",
+const OPTIONAL := ["sprint", "crouch", "shoot", "power2", "lock", "item", "swap", "reload", "fire2"]
+const NAMES := {"joystick": "Move stick", "sprint": "Sprint", "crouch": "Crouch", "shoot": "Shoot", "dodge": "Dodge",
+	"jump": "Jump", "interact": "Interact", "attack": "Strike",
+	"lock": "Scope", "power2": "Grenade", "item": "First aid", "swap": "Next gun", "reload": "Reload", "fire2": "Left fire",
 	"pause": "Pause", "pack": "Backpack"}
 
 ## Presets are whole layouts over the default positions.
@@ -35,13 +35,13 @@ const PRESETS := {
 	"minimal": {"_map": 0.8, "_panels": 0.9,
 		"sprint": {"h": true}, "crouch": {"h": true}, "shoot": {"h": true}, "lock": {"h": true}, "item": {"h": true}, "power2": {"h": true},
 		"joystick": {"a": 0.55}, "attack": {"a": 0.7}, "jump": {"a": 0.6, "s": 0.9},
-		"dodge": {"a": 0.6, "s": 0.9}, "blink": {"a": 0.6, "s": 0.9}, "power": {"a": 0.6, "s": 0.9}},
+		"dodge": {"a": 0.6, "s": 0.9}, "reload": {"a": 0.6, "s": 0.9}},
 	"combat": {"_map": 0.8,
-		"attack": {"s": 1.2}, "dodge": {"s": 1.15}, "guard": {"s": 1.15}, "lock": {"s": 1.1},
+		"attack": {"s": 1.2}, "dodge": {"s": 1.15}, "lock": {"s": 1.1},
 		"jump": {"s": 0.9}, "sprint": {"s": 0.85}, "item": {"s": 0.9}},
 	"exploration": {"_map": 1.4, "_panels": 1.1,
 		"jump": {"s": 1.15}, "sprint": {"s": 1.15}, "attack": {"s": 0.9},
-		"lock": {"h": true}, "guard": {"h": true}, "power2": {"h": true}},
+		"lock": {"h": true}, "power2": {"h": true}},
 	# Rojan: fire has the strike's place there, and the lock is the scope
 	"rifle": {"_map": 1.1,
 		"attack": {"s": 1.15}, "lock": {"s": 1.25}, "crouch": {"s": 1.2}, "reload": {"s": 1.1},

@@ -32,8 +32,8 @@ static func of(p: Player) -> FirstPerson:
 		f = FirstPerson.new()
 		f.name = "FirstPerson"
 		f._p = p
-		f._head = p.model.skeleton.find_bone(p.model.bone("Head"))
-		f._arm = p.model.skeleton.find_bone(p.model.bone("upperarm_r"))
+		f._head = p.model.skeleton.find_bone("Head")
+		f._arm = p.model.skeleton.find_bone("upperarm_r")
 		f._head_at = p.model.skeleton.get_bone_global_pose(f._head).origin
 		f._arm_at = p.model.skeleton.get_bone_global_pose(f._arm).origin
 		f.active = false
@@ -44,7 +44,7 @@ static func of(p: Player) -> FirstPerson:
 ## Whether the view can be from the eyes now: not down, under a scope (which
 ## has its own), swimming or in a giant's body.
 static func fits(p: Player, scope: float) -> bool:
-	return not p.dead and not p.stats.is_down() and scope <= 1.0 and not p.titan.is_giant() and not p.traversal.swimming
+	return not p.dead and not p.stats.is_down() and scope <= 1.0 and not p.traversal.swimming
 
 
 static func toggle() -> void:

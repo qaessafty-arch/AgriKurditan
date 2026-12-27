@@ -50,7 +50,9 @@ const KITS := {"modular_fort_01": "each", "modular_electricity_poles": "preset"}
 
 
 ## A scan laid out as a display set, of which the game uses only these.
-const PARTS := {"service_pistol": ["pistol_a", "slide_a", "hammer_a", "trigger_a"]}
+## (The rifle's scan has a loose cartridge lying under it.)
+const PARTS := {"service_pistol": ["pistol_a", "slide_a", "hammer_a", "trigger_a"],
+	"bolt_action_rifle_7_62": ["scope", "wrap", "bolt_action_rifle_7_62", "bolt_a", "bolt_b", "trigger"]}
 
 
 func _bake(kind: String, dir: String, file: String) -> void:

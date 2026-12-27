@@ -370,6 +370,18 @@
     },
     {
       "repo": "polyhaven",
+      "asset": "weed_plant_02",
+      "kind": "plants",
+      "use": "along the edges of the roads"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "nettle_plant",
+      "kind": "plants",
+      "use": "undergrowth at the feet of the trees"
+    },
+    {
+      "repo": "polyhaven",
       "asset": "dry_branches_medium_01",
       "kind": "plants",
       "use": "fallen branches on the floor of the woods"
@@ -439,6 +451,12 @@
       "asset": "spinning_wheel_01",
       "kind": "props",
       "use": "in the wool corner of the stable"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "industrial_wall_lamp",
+      "kind": "props",
+      "use": "over the doors of the military huts"
     },
     {
       "repo": "polyhaven",

@@ -1,7 +1,7 @@
 extends Node
 ## Every screen of the interface, photographed and measured, for the
 ## before and after of UI work:
-##   tests/tools/ui_tour.tscn -- --out=DIR --touch=on|off [--part=menus|rojan|loadout] [--lang=ckb]
+##   tests/tools/ui_tour.tscn -- --out=DIR --touch=on|off [--part=menus|rojan|map|pack] [--lang=ckb]
 ## Beside each picture it prints what a ruler says: buttons that lie over
 ## each other or over words, anything outside the safe area, targets under
 ## the size a thumb needs (MIN_TARGET), and letters under MIN_TEXT.
@@ -16,8 +16,7 @@ var _n := 0
 
 func _ready() -> void:
 	RojanSave.on = false
-	Campaign.autosave_enabled = false
-	Campaign.save_path = "user://ui_tour_campaign.json"
+	Campaign.coop_path = "user://ui_tour_coop_clock.json"
 	Campaign.new_campaign()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
@@ -31,7 +30,7 @@ func _ready() -> void:
 			Settings.apply()
 	Settings.set_value("graphics/quality", "medium", false)
 	get_viewport().scaling_3d_scale = 0.6
-	for part: String in ["menus", "loadout", "rojan", "map", "pack"]:
+	for part: String in ["menus", "rojan", "map", "pack"]:
 		if only == "" or only == part:
 			await call("_" + part)
 	get_tree().quit()
@@ -129,27 +128,6 @@ func _menus() -> void:
 	await _shot("ask", t._rojan_ask)
 	t.queue_free()
 	await _wait(5)
-
-
-func _loadout() -> void:
-	Campaign.add_xp(Campaign.xp_to_reach(14))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 2026
-	for i in 14:
-		Campaign.loot(ItemDB.roll(rng, 3 + i % 8, i % 4 == 0))
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var p := LoadoutPanel.new()
-	p.theme = UITheme.build(Settings.get_value("ui/text_scale"))
-	p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 30)
-	layer.add_child(p)
-	await _wait(5)
-	for i in p._tabs.get_tab_count():
-		p._tabs.current_tab = i
-		await _shot("loadout_" + p._tabs.get_tab_title(i).to_lower().validate_node_name().replace(" ", "_"), p)
-	layer.queue_free()
-	await _wait(5)
-	Campaign.new_campaign()
 
 
 ## The backpack: on the back, its button, its page full, light and by kind,
@@ -274,12 +252,6 @@ func _rojan() -> void:
 	rj._toggle_pause()
 	await _wait(6)
 	await _shot("pause", rj.pause_menu)
-	rj.pause_menu._open_satchel()
-	await _shot("satchel", rj.pause_menu)
-	rj.pause_menu.satchel.closed.emit()
-	rj.pause_menu._open_bestiary()
-	await _shot("bestiary", rj.pause_menu)
-	rj.pause_menu.bestiary.closed.emit()
 	rj._toggle_pause()
 	rj.hud.set_editing(true)
 	await _shot("edit_hud", rj.hud)

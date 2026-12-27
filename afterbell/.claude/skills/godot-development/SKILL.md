@@ -35,7 +35,7 @@ Rules that apply throughout: `afterbell/.claude/rules/architecture.md`,
 else changed, the PR describes it honestly.
 
 ## C. Debug
-1. Reproduce: exact steps, scene, mode (Rojan/story), solo or co-op, seed. Prefer a
+1. Reproduce: exact steps, scene, mode (free play/story), solo or co-op, seed. Prefer a
    failing test that shows it.
 2. Read `afterbell/docs/BUGS.md` for the same symptom.
 3. Narrow: logs, `print_debug`, a probe (`tests/tools/probe.gd`), bisect with

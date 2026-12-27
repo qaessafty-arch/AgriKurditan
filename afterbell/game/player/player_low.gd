@@ -55,7 +55,7 @@ func lie() -> bool:
 	if prone:
 		return true
 	if _p.dead or not _p.is_on_floor() or _p.traversal.busy() or _p.hold_mode != "" or _p.vehicle or _p.saddle.on or _p.seat.on \
-			or _p.mount_rider.riding() or _p.is_dodging() or not _p.set_crouch(true):
+			or _p.is_dodging() or not _p.set_crouch(true):
 		return false
 	prone = true
 	_shape(HEIGHT)

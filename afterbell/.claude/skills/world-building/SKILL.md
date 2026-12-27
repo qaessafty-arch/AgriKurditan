@@ -1,6 +1,6 @@
 ---
 name: world-building
-description: Workflow for terrain, regions, settlements, architecture, vegetation and streaming in afterbell/game (Rojan map and story lands), with placement tests, performance cost and cultural rules. Use for world stages such as ROJAN_SLICE S1–S5.
+description: Workflow for terrain, regions, settlements, architecture, vegetation and streaming in afterbell/game (the Rojan map), with placement tests, performance cost and cultural rules. Use for world stages such as ROJAN_SLICE S1–S5.
 ---
 # World building
 

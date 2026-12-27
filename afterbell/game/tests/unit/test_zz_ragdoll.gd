@@ -28,8 +28,8 @@ func _model(outfit: String, at: Vector3) -> CharacterModel:
 
 
 func test_both_rigs_fall_and_come_to_rest_on_the_ground() -> void:
-	for outfit in ["forest", "huntress"]:
-		var m := _model(outfit, Vector3(0 if outfit == "forest" else 6, 0, 0))
+	for outfit in ["peshmerga", "militia"]:
+		var m := _model(outfit, Vector3(0 if outfit == "peshmerga" else 6, 0, 0))
 		await physics_frames(3)
 		var r := Ragdoll.fall(m, Vector3(2, 1, 0))
 		assert_true(r != null, "%s: a ragdoll" % outfit)
@@ -70,22 +70,6 @@ func test_at_most_four_fall_at_once() -> void:
 		r.model.get_parent().queue_free()
 	await physics_frames(2)
 	assert_eq(Ragdoll.active, 0)
-
-
-func test_an_enemy_dies_as_a_ragdoll() -> void:
-	var e := Enemy.new()
-	e.archetype = "grunt"
-	add_child(e)
-	e.global_position = Vector3(0, 0, -10)
-	await physics_frames(4)
-	var hit := Hit.new()
-	hit.amount = 9999.0
-	hit.knockback = Vector3(0, 0, -4)
-	e.take_hit(hit)
-	await physics_frames(2)
-	assert_true(e.ragdoll != null, "the grunt falls as a ragdoll")
-	await physics_frames(60)
-	assert_true(e.ragdoll.hips().z < -10.2, "knocked back along the blow")
 
 
 func test_the_hero_gets_up_where_the_body_lies() -> void:

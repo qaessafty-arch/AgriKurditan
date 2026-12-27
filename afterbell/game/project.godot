@@ -3,7 +3,9 @@ config_version=5
 
 [application]
 
-config/name="null-mythology"
+config/name="Afsanay Chiakan"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/null-mythology"
 config/description="Open-world action in a Kurdish-inspired mountain country."
 config/version="0.15.0"
 run/main_scene="res://scenes/title/title.tscn"
@@ -18,7 +20,6 @@ boot_splash/show_image=false
 Events="*res://autoload/events.gd"
 Settings="*res://autoload/settings.gd"
 Screen="*res://autoload/screen.gd"
-GameState="*res://autoload/game_state.gd"
 Campaign="*res://autoload/campaign.gd"
 SceneLoader="*res://autoload/scene_loader.gd"
 Net="*res://net/net.gd"
@@ -85,51 +86,23 @@ wetness={
 "type": "float",
 "value": 0.0
 }
-snow_cover={
+snow_lying={
 "type": "float",
 "value": 0.0
 }
-sea_time={
+puddles={
 "type": "float",
 "value": 0.0
 }
-bend_p0={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
+rain_now={
+"type": "float",
+"value": 0.0
 }
-bend_p1={
+air_colour={
 "type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
+"value": Vector4(0.2, 0.26, 0.38, 0.2)
 }
-bend_p2={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p3={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p4={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p5={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p6={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_p7={
-"type": "vec4",
-"value": Vector4(0, -1000, 0, 0.1)
-}
-bend_s0={
-"type": "vec4",
-"value": Vector4(0, 0, 0, 0)
-}
-bend_s1={
-"type": "vec4",
-"value": Vector4(0, 0, 0, 0)
+water_detail={
+"type": "float",
+"value": 1.0
 }

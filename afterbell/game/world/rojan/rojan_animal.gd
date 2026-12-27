@@ -397,7 +397,7 @@ func _chase(_delta: float) -> Vector3:
 			var hit := Hit.make(float(def.damage) * Difficulty.value("damage"), Hit.Kind.LIGHT, self, to.normalized() * 3.0, 0.3)
 			hit.point = threat.global_position + Vector3.UP
 			threat.call(&"take_hit", hit)
-			Sfx.play_at(&"hollow_windup", global_position, -6.0, rng.randf_range(0.9, 1.1))
+			Sfx.play_at(&"growl", global_position, -6.0, rng.randf_range(0.9, 1.1))
 		return Vector3.ZERO
 	return to.normalized() * float(def.run)
 
@@ -557,6 +557,7 @@ func _build_model() -> void:
 				m.albedo_color = colors[mn]
 			m.albedo_color *= tint
 			m.roughness = 0.9
+			m.metallic = 0.0         # the files give fur and noses 0.4 of metal
 			if mn == "Fur":
 				# the hare's fur cards: alpha-tested, both faces
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR

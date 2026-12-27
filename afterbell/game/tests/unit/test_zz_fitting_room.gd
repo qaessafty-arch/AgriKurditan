@@ -170,11 +170,7 @@ func test_a_friend_wears_what_they_chose() -> void:
 	var r := RemotePlayer.new().setup(5, "Friend", 1, "peshmerga", p.code())
 	add_child(r)
 	assert_eq(r.model.person.code(), p.code(), "as sent")
-	var s := RemotePlayer.new().setup(6, "Friend", 1, "", p.code())
-	add_child(s)
-	assert_true(s.model.person == null or s.model.person.plain(), "the story has its own clothes and faces")
 	r.queue_free()
-	s.queue_free()
 	await frames(1)
 
 

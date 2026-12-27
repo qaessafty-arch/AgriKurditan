@@ -68,8 +68,10 @@ var _held := false               ## the pause menu took the controls (co-op)
 var perf_test: RojanPerfTest
 var _sun: DirectionalLight3D
 var _env: Environment
+var look: RojanLook
 var _rain: GPUParticles3D
 var _snow: GPUParticles3D
+var snow := RojanSnow.new()   # what lies of it on the land
 var _terrain_mat: ShaderMaterial
 ## The season's values on the land now (S2, Season.land), for tests too.
 var land_now := {}
@@ -122,6 +124,7 @@ var _lap_at := 0
 
 func _ready() -> void:
 	building = true
+	LoadPacer.build_for(self)
 	if LoadPacer.on:
 		# nothing moves on a half-built map
 		process_mode = Node.PROCESS_MODE_DISABLED
@@ -129,8 +132,6 @@ func _ready() -> void:
 	# read meshes and models on worker threads while the terrain builds (S7)
 	RojanPreload.start(FieldClothes.files() + FaceKit.files(PersonLook.read(Net.profile.person)) + GunModels.files() + RojanSettlements.PRELOAD + RojanDoorstep.paths() + RojanLandmarks.paths() + RojanBystander.files() + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + HerdBody.files() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
-	ArtStyle.clear()
-	Weather.set_snow(0.0)
 	terrain = RojanTerrain.new()
 	_make_sky()
 	await LoadPacer.breathe()
@@ -162,7 +163,7 @@ func _ready() -> void:
 	await FieldClothes.prewarm(["peshmerga", "militia", "villager"])
 	var me := PersonLook.read(Net.profile.person)
 	if not me.plain():
-		CharacterModel.prewarm(my_side, str(Net.profile.outfit), "", CharacterModel.HAIR_COLOR, false, "", me)
+		CharacterModel.prewarm(my_side, str(Net.profile.outfit), "", me)
 	forces = RojanForces.new()
 	forces.name = "Forces"
 	add_child(forces)
@@ -258,7 +259,6 @@ func _ready() -> void:
 	rig.camera.far = CAMERA_FAR
 
 	hud = HUD.new()
-	hud.old_powers = false
 	hud.face_outfit = player.outfit
 	hud.face_look = player.outfit_look
 	hud.face_person = player.person
@@ -267,15 +267,8 @@ func _ready() -> void:
 	hud.pause_pressed.connect(_toggle_pause)
 	hud.sprint_toggled.connect(func(on: bool) -> void: player.sprint_toggled = on)
 	hud.combat_overlay.camera = rig.camera
-	hud.bind_titan(player.titan)
-	# the corner map: Rojan's own in the story minimap's slot
-	var story_map := hud.minimap
-	minimap = (HudParts.make("corner_map") as RojanMinimap).setup(terrain)
-	story_map.get_parent().add_child(minimap)
-	story_map.queue_free()
-	hud.minimap = minimap
-	hud.director.adopt("map", minimap)
-	hud.show_minimap("rojan")
+	minimap = hud.minimap.setup(terrain)
+	hud.show_minimap()
 	minimap.asked.connect(open_map)
 	var compass := (HudParts.make("compass") as CompassStrip).setup(self)
 	minimap.get_parent().add_child(compass)
@@ -283,8 +276,6 @@ func _ready() -> void:
 	_update_objective()
 	player.respawned.connect(func() -> void: rig.snap())
 	player.stepped.connect(_on_stepped)
-	# the rifle is Rojan's own: it is handed over here, not through the
-	# campaign's gear flags, so the story save is untouched
 	if told.is_empty():
 		player.firearm.equip("rifle")
 		player.firearm.granted = true
@@ -361,6 +352,7 @@ func _ready() -> void:
 			film = RojanFilm.new().setup(self)
 			add_child(film)
 	Events.settings_changed.connect(func() -> void: _applied_h = -1.0)     # the air may have been changed
+	add_child(RojanLamps.new().setup(self))
 	indoors = RojanIndoors.new().setup(self)
 	add_child(indoors)
 	hud.show_sit_button()
@@ -380,7 +372,7 @@ func _ready() -> void:
 	# the scope's tip is said once here, not kept on the objective card
 	var how := "Hold FIRE to shoot, the target button is the scope, the arrows change gun" if Settings.touch_controls_visible() \
 			else "Left mouse fires, right mouse scopes, %s reloads, %s throws a grenade, 1 to 7 or the wheel change gun" \
-			% [KeyBinds.word(InputActions.RELOAD), KeyBinds.word(InputActions.POWER2)]
+			% [KeyBinds.word(InputActions.RELOAD), KeyBinds.word(InputActions.GRENADE)]
 	if saga:
 		pass                    # its chapter card says hello
 	elif RojanSave.on and RojanSave.resume and saved.is_empty() and not Net.active():
@@ -481,7 +473,9 @@ func _process(delta: float) -> void:
 		var t := WorldClock.advance(float(Campaign.world.hour), int(Campaign.world.day), delta)
 		Campaign.world.hour = t.hour
 		Campaign.world.day = t.day
-	_apply_time()
+	snow.step(delta, Season.name_of(int(Campaign.world.day)), WorldSky.is_rainy(_weather))
+	Weather.step(WorldSky.is_rainy(_weather) and str(land_now.get("name", "")) != "winter", delta)
+	_apply_time(delta)
 	if player == null:
 		return
 	# rain falls round whatever camera is looking (the player's, a car's, a shot's)
@@ -561,14 +555,22 @@ func _make_rain() -> void:
 	add_child(_snow)
 
 
-## The clock's light on the map: the sun's strength and colour, the ambient
-## light, the exposure, the fog and the rain. Applied only when the hour or
-## the weather changes.
-func _apply_time() -> void:
-	if _env == null or _sun == null:
+## The clock's light and the place's colour on the map (RojanLook), and what
+## else follows the hour: lamps, fires, rain, the season. Those change only
+## when the hour or the weather does.
+func _apply_time(delta := 0.0) -> void:
+	if look == null:
 		return
 	var h := float(Campaign.world.hour)
 	var w := WorldSky.weather_for(int(Campaign.world.day), h, CLOCK_SEED, false, weather_override)
+	var cam := get_viewport().get_camera_3d()
+	var eye := cam.global_position if cam else Vector3.ZERO
+	var touched := look.step(delta, h, w, eye, maxf(snow.lying, 0.0), _applied_h < 0.0)
+	if touched:
+		RojanSurfaces.set_night(look.light.dark)
+		RojanLamps.set_dark(look.light.dark)
+		RojanFire.set_air(look.light.dark, look.light.haze, WorldSky.is_rainy(w))
+		RojanRooms.set_day(get_tree(), look.light.day)
 	if w == _weather and absf(h - _applied_h) < 0.01:
 		return
 	var was := _phase
@@ -577,25 +579,6 @@ func _apply_time() -> void:
 	if ambience:
 		ambience.rainy = WorldSky.is_rainy(w)
 		ambience.hour = h
-	var l := RojanLight.at(h, w, Settings.get_value("graphics/clear_air"))
-	RojanSurfaces.set_night(l.dark)
-	RojanFire.set_air(l.dark, l.haze, WorldSky.is_rainy(w))
-	RojanRooms.set_day(get_tree(), l.day)
-	_sun.light_color = l.sun_color
-	_sun.light_energy = l.sun_energy
-	_sun.shadow_opacity = WorldSky.shadow_opacity(w)
-	_env.ambient_light_energy = l.ambient
-	_env.ambient_light_color = l.ambient_color
-	_env.ambient_light_sky_contribution = l.sky_share
-	_env.tonemap_exposure = l.exposure
-	_env.adjustment_saturation = l.colour
-	_env.background_energy_multiplier = l.sky
-	_env.fog_light_color = l.haze
-	_env.fog_density = l.haze_most
-	_env.fog_depth_end = l.haze_end
-	_env.fog_sky_affect = l.sky_cover
-	_env.fog_height = Weather.FOG_HEIGHT
-	_env.fog_height_density = Weather.height_fog(h, w)
 	_rain.amount_ratio = WorldSky.rain_amount(w)
 	(_rain.process_material as ParticleProcessMaterial).gravity = WorldSky.rain_gravity(w)
 	_apply_season(h)
@@ -611,7 +594,7 @@ func _apply_time() -> void:
 ## rebuilt. A new season is announced.
 func _apply_season(h: float) -> void:
 	var was := str(land_now.get("name", ""))
-	land_now = Season.land(int(Campaign.world.day), h)
+	land_now = snow.on_land(Season.land(int(Campaign.world.day), h))
 	if _terrain_mat:
 		_terrain_mat.set_shader_parameter("dryness", land_now.dryness)
 		_terrain_mat.set_shader_parameter("snow_line", land_now.snow_line)
@@ -646,10 +629,6 @@ func _make_sky() -> void:
 	env.fog_depth_begin = 18.0
 	env.fog_depth_curve = 0.62
 	env.fog_aerial_perspective = 0.0
-	env.fog_sun_scatter = 0.08
-	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.0
-	env.adjustment_contrast = 1.14
 	_env = env
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -671,6 +650,8 @@ func _make_sky() -> void:
 	_sun.shadow_normal_bias = 2.0
 	add_child(_sun)
 	AdvancedGraphics.dress(_env, Settings.get_value("graphics/quality"))
+	look = RojanLook.new(_env, _sun)
+	look.terrain = terrain
 
 
 ## Coming into a village or hamlet: its name, whose tradition it keeps and
@@ -703,9 +684,10 @@ static func make_sky() -> Sky:
 
 ## Unit vector toward the sun in the sky photo. Godot reads a panorama at
 ## u = (atan2(x, z) + PI) / TAU, v = acos(y) / PI.
-static func sun_direction() -> Vector3:
-	var a := SKY_SUN_U * TAU - PI
-	var e := deg_to_rad(SKY_SUN_ELEVATION)
+## `round` turns it on from there, in degrees (RojanLight.where).
+static func sun_direction(round := 0.0, up := SKY_SUN_ELEVATION) -> Vector3:
+	var a := SKY_SUN_U * TAU - PI + deg_to_rad(round)
+	var e := deg_to_rad(up)
 	return Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e)).normalized()
 
 

@@ -1,6 +1,6 @@
 extends TestCase
-## Stage 3 rules without a scene: clock, weather, schedules, quests and the
-## save keys for quests and world state.
+## Rules without a scene: the clock, the weather, quests and the co-op
+## world's clock.
 
 func before_each() -> void:
 	Campaign.new_campaign()
@@ -42,116 +42,64 @@ func test_weather_is_deterministic_per_slot() -> void:
 			assert_true(w in WorldClock.KINDS)
 			seen[w] = true
 	for k in ["clear", "cloudy", "rain"]:
-		assert_true(seen.has(k), "%s occurs" % k)   # (storms, a third of the rain, are tested in test_zz_storm)
+		assert_true(seen.has(k), "%s occurs" % k)   # (storms, a third of the rain, below)
 
 
-func test_schedule_picks_the_latest_entry_and_wraps() -> void:
-	var s := [[6.0, Vector2(1, 0)], [12.0, Vector2(2, 0)], [21.0, Vector2(3, 0)]]
-	assert_eq(NPC.schedule_spot(s, 6.0), Vector2(1, 0))
-	assert_eq(NPC.schedule_spot(s, 13.0), Vector2(2, 0))
-	assert_eq(NPC.schedule_spot(s, 23.0), Vector2(3, 0))
-	assert_eq(NPC.schedule_spot(s, 2.0), Vector2(3, 0), "before the first entry: last night's spot")
-	for id: String in RegionData.region("greece").npcs:
-		var sch: Array = RegionData.region("greece").npcs[id].schedule
-		assert_true(sch.size() >= 2, "%s has a daily routine" % id)
+func test_storms_come_from_rainy_slots() -> void:
+	var seen := {}
+	for d in range(2, 200):
+		for h in [1.0, 7.0, 13.0, 19.0]:
+			seen[WorldClock.weather_at(d, h)] = int(seen.get(WorldClock.weather_at(d, h), 0)) + 1
+	assert_true(int(seen.get("storm", 0)) > 0, "storms occur")
+	assert_true(int(seen.get("storm", 0)) < int(seen.get("rain", 0)), "rarer than plain rain (%s)" % seen)
+	assert_eq(WorldClock.weather_at(1, 13.0), "clear", "the first day is still clear")
 
 
 func test_quest_steps_progress_in_order() -> void:
 	var q := QuestLog.new()
-	assert_false(q.can_start("q_night_watch"), "needs the grove cleared first")
-	assert_true(q.start("q_lost_flock"))
-	assert_false(q.start("q_lost_flock"), "no double start")
-	assert_eq(q.objective_text("q_lost_flock"), "Drive the hollows from the olive grove (0/4)")
-	assert_true(q.notify("kill", "grunt", {"area": "ruins"}).is_empty(), "kills elsewhere do not count")
-	assert_true(q.notify("talk", "kleon").is_empty(), "talking early does nothing")
-	for i in 3:
-		assert_eq(q.notify("kill", "grunt", {"area": "olive_grove"})[0].event, "progress")
-	assert_eq(q.notify("kill", "grunt", {"area": "olive_grove"})[0].event, "step")
-	assert_eq(q.objective_text("q_lost_flock"), "Tell Kleon the grove is clear")
-	assert_eq(q.notify("talk", "kleon")[0].event, "done")
-	assert_true(q.is_done("q_lost_flock"))
-	assert_true(q.can_start("q_night_watch"))
-	q.start("q_night_watch")
-	assert_true(q.notify("reach", "watchtower", {"night": false}).is_empty(), "the watch is a night step")
-	assert_eq(q.notify("reach", "watchtower", {"night": true})[0].event, "step")
+	assert_false(q.can_start(QuestsRojan.MEDICINE), "needs the road opened first")
+	assert_true(q.start(QuestsRojan.ROAD))
+	assert_false(q.start(QuestsRojan.ROAD), "no double start")
+	assert_true(q.notify("clear", "militia_outpost").is_empty(), "a later step does not count early")
+	assert_eq(q.notify("talk", "commander")[0].event, "step")
+	assert_eq(q.objective_text(QuestsRojan.ROAD), "Clear the Militia Outpost")
+	assert_true(q.notify("clear", "militia_stronghold").is_empty(), "nor another place")
+	assert_eq(q.notify("clear", "militia_outpost")[0].event, "step")
+	assert_eq(q.notify("talk", "elder")[0].event, "done")
+	assert_true(q.is_done(QuestsRojan.ROAD))
+	assert_true(q.can_start(QuestsRojan.MEDICINE), "and opens the next")
 
 
 func test_quest_log_rejects_bad_saves() -> void:
+	var road := QuestsRojan.ROAD
 	var q := QuestLog.new()
-	q.start("q_bronze")
-	q.notify("collect", "old_bronze")
-	var d := q.to_dict()
+	q.start(road)
+	q.notify("talk", "commander")
 	var q2 := QuestLog.new()
-	assert_true(q2.from_dict(JSON.parse_string(JSON.stringify(d))), "JSON round trip")
-	assert_eq(q2.objective_text("q_bronze"), "Break urns in the ruins for old bronze (1/3)")
+	assert_true(q2.from_dict(JSON.parse_string(JSON.stringify(q.to_dict()))), "JSON round trip")
+	assert_eq(q2.objective_text(road), q.objective_text(road))
 	assert_false(q2.from_dict({"q_fake": {"step": 0, "count": 0, "done": false}}), "unknown quest")
-	assert_false(q2.from_dict({"q_bronze": {"step": 5, "count": 0, "done": false}}), "step out of range")
-	assert_false(q2.from_dict({"q_bronze": {"step": 0, "count": 3, "done": false}}), "count past the step")
-	assert_false(q2.from_dict({"q_bronze": {"step": 0, "count": 0, "done": true}}), "done must be at the end")
-	assert_true(q2.from_dict({"q_bronze": {"step": 2, "count": 0, "done": true}}))
-	assert_true(q2.is_done("q_bronze"))
+	assert_false(q2.from_dict({road: {"step": 9, "count": 0, "done": false}}), "step out of range")
+	assert_false(q2.from_dict({road: {"step": 0, "count": 1, "done": false}}), "count past the step")
+	assert_false(q2.from_dict({road: {"step": 0, "count": 0, "done": true}}), "done must be at the end")
+	assert_true(q2.from_dict({road: {"step": 3, "count": 0, "done": true}}))
+	assert_true(q2.is_done(road))
 
 
-func test_world_and_quests_survive_a_save_round_trip() -> void:
-	Campaign.quests.start("q_bronze")
-	Campaign.quests.notify("collect", "old_bronze")
+func test_a_co_op_world_keeps_its_own_clock() -> void:
+	var was: String = Campaign.coop_path
+	Campaign.coop_path = "user://test_coop_clock.json"
+	SafeFile.remove(Campaign.coop_path)
+	Campaign.enter_coop()
+	assert_eq(Campaign.world, Campaign.default_world(), "a new one starts on the first morning")
 	Campaign.world.hour = 21.25
 	Campaign.world.day = 4
-	Campaign.destroy_prop("greece_urn_2")
-	Campaign.world.flags["camp_0_cleared"] = 70.0
-	assert_true(Campaign.save_to_disk())
-	Campaign.new_campaign()
-	assert_false(Campaign.is_destroyed("greece_urn_2"))
-	assert_true(Campaign.load_from_disk())
-	assert_near(float(Campaign.world.hour), 21.25, 0.0001)
+	Campaign.leave_coop()
+	assert_eq(int(Campaign.world.day), 1, "and is not carried out of it")
+	Campaign.enter_coop()
+	assert_near(float(Campaign.world.hour), 21.25, 0.0001, "the next session goes on from there")
 	assert_eq(int(Campaign.world.day), 4)
-	assert_true(Campaign.is_destroyed("greece_urn_2"), "broken props stay broken")
-	assert_near(float(Campaign.world.flags.camp_0_cleared), 70.0, 0.0001)
-	assert_eq(int(Campaign.quests.states.q_bronze.count), 1)
-
-
-func test_saves_without_world_keys_still_load() -> void:
-	var d := Campaign.to_dict()
-	d.erase("quests")
-	d.erase("world")
-	var v := Campaign.parse_save(d)
-	assert_false(v.is_empty(), "older version 2 saves stay valid")
-	assert_eq(int(v.world.day), 1)
-	d = Campaign.to_dict()
-	d.world = {"hour": 30.0, "day": 1}
-	assert_true(Campaign.parse_save(d).is_empty(), "hour out of range")
-	d.world = {"hour": 3.0, "day": 0}
-	assert_true(Campaign.parse_save(d).is_empty(), "day must start at 1")
-
-
-func test_terrain_height_matches_layout() -> void:
-	var b := RegionBuilder.new(RegionData.region("greece"))
-	assert_near(b.height_at(0, 0), RegionBuilder.SETTLE_HEIGHT, 0.05, "settlement is level")
-	assert_true(b.height_at(140, 140) < RegionBuilder.SEA_LEVEL, "corners are sea")
-	for id: String in RegionData.region("greece").areas:
-		var c := b.area_center(id)
-		assert_true(c.y > RegionBuilder.SEA_LEVEL + 0.5, "%s is above the sea" % id)
-		assert_eq(b.area_at(c), id)
-	assert_eq(b.area_at(Vector3(0, 0, 0)), "")
-
-
-func test_chapter_select_offers_the_region_once_unlocked() -> void:
-	Campaign.unlocked_chapter = 2
-	var sel := ChapterSelect.new()
-	add_child(sel)
-	await frames(1)
-	var b := sel.find_child("Region_greece", true, false) as Button
-	assert_true(b != null, "the region has an entry")
-	assert_true(b.disabled, "locked before Chapter Three")
-	sel.queue_free()
-	Campaign.unlocked_chapter = 3
-	sel = ChapterSelect.new()
-	add_child(sel)
-	await frames(1)
-	b = sel.find_child("Region_greece", true, false) as Button
-	assert_false(b.disabled, "open from Chapter Three")
-	var picked := [""]
-	sel.region_chosen.connect(func(id: String) -> void: picked[0] = id)
-	b.pressed.emit()
-	assert_eq(picked[0], "greece")
-	sel.queue_free()
+	SafeFile.remove(Campaign.coop_path)
+	Campaign.coop_path = was
+	for bad: Variant in [null, [], {}, {"hour": 30.0, "day": 1}, {"hour": 3.0, "day": 0}, {"hour": "9", "day": 1}, {"hour": NAN, "day": 1}]:
+		assert_true(Campaign.parse_clock(bad).is_empty(), "refused: %s" % [bad])

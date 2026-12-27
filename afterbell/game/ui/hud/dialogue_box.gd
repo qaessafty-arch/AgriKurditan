@@ -6,9 +6,9 @@ extends Control
 ##
 ## A line is [speaker, text], or a choice:
 ##   {"speaker": s, "text": t, "choices": [{"id": "spare", "text": "...",
-##    "then": [lines...], "effects": {...}}, ...]}
+##    "then": [lines...]}, ...]}
 ## The player picks one; its `then` lines play next and `chose` fires with
-## the option (DialogueEffects applies its effects). `picked` keeps every
+## the option (whoever opened the box applies its effects). `picked` keeps every
 ## choice id made in this conversation, in order.
 
 signal finished

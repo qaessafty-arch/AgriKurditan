@@ -12,27 +12,27 @@ const DIR := "res://assets/rojan/weapons/"
 const ORDER: Array[String] = ["rifle", "automatic", "carbine", "shotgun", "sidearm", "compact", "revolver"]
 
 ## mesh; by_hand: the bolt is worked after every shot; short: a pistol, held out in both hands rather than shouldered;
-## pitch / loud: its report. Hand places are points on the mesh: `grip` the
+## loud: its report (GunVoice). Hand places are points on the mesh: `grip` the
 ## trigger hand, `fore` the other, `bolt` where it is worked, `butt` the end
 ## that goes to the shoulder, `tip` the muzzle, `feed` a
 ## magazine the other hand changes (without it the trigger hand loads at the bolt). A gun without them (the
 ## scanned rifle) uses shares of its length, measured on the scan.
 const MODELS := {
-	"rifle": {"mesh": "bolt_action_rifle_7_62", "by_hand": true, "pitch": 0.82, "loud": 0.0},
-	"automatic": {"mesh": "automatic_rifle_7_62", "pitch": 1.0, "loud": -1.0,
+	"rifle": {"mesh": "bolt_action_rifle_7_62", "by_hand": true, "loud": 0.0},
+	"automatic": {"mesh": "automatic_rifle_7_62", "loud": -1.0,
 		"grip": Vector3(-0.055, -0.07, 0.0), "fore": Vector3(0.27, -0.028, 0.0), "bolt": Vector3(0.11, 0.01, 0.04),
 		"feed": Vector3(0.09, -0.13, 0.0), "butt": Vector3(-0.343, -0.045, 0.0), "tip": Vector3(0.54, 0.0, 0.0)},
-	"carbine": {"mesh": "wooden_carbine_7_62", "pitch": 0.93, "loud": -0.5,
+	"carbine": {"mesh": "wooden_carbine_7_62", "loud": -0.5,
 		"grip": Vector3(-0.095, -0.05, 0.0), "fore": Vector3(0.25, -0.03, 0.0), "bolt": Vector3(0.08, 0.012, 0.04),
 		"butt": Vector3(-0.348, -0.045, 0.0), "tip": Vector3(0.66, 0.0, 0.0)},
-	"shotgun": {"mesh": "double_barrel_shotgun", "pitch": 0.66, "loud": 1.0,
+	"shotgun": {"mesh": "double_barrel_shotgun", "loud": 1.0,
 		"grip": Vector3(-0.115, -0.045, 0.0), "fore": Vector3(0.2, -0.035, 0.0), "bolt": Vector3(0.03, 0.02, 0.03),
 		"butt": Vector3(-0.42, -0.05, 0.0), "tip": Vector3(0.7, 0.0, 0.0)},
-	"sidearm": {"mesh": "service_pistol", "short": true, "pitch": 1.22, "loud": -3.0,
+	"sidearm": {"mesh": "service_pistol", "short": true, "loud": -3.0,
 		"grip": Vector3(-0.018, 0.0, 0.0), "tip": Vector3(0.174, 0.064, 0.0)},
-	"compact": {"mesh": "compact_pistol_9mm", "short": true, "pitch": 1.36, "loud": -4.0,
+	"compact": {"mesh": "compact_pistol_9mm", "short": true, "loud": -4.0,
 		"grip": Vector3(-0.055, -0.052, 0.0), "tip": Vector3(0.099, 0.001, 0.0)},
-	"revolver": {"mesh": "field_revolver", "short": true, "pitch": 1.02, "loud": -1.5,
+	"revolver": {"mesh": "field_revolver", "short": true, "loud": -1.5,
 		"grip": Vector3(-0.06, -0.06, 0.0), "tip": Vector3(0.158, 0.0, 0.0)},
 }
 
@@ -54,8 +54,24 @@ static func files() -> Array[String]:
 
 static func mesh(id: String) -> Mesh:
 	if not _meshes.has(id):
-		_meshes[id] = load(path(id)) as Mesh if ResourceLoader.exists(path(id)) else null
+		_meshes[id] = _finished(load(path(id)) as Mesh) if ResourceLoader.exists(path(id)) else null
 	return _meshes[id]
+
+
+## The gun's pictures under the shader that adds what they are too coarse
+## for: grain, brush lines, scratches, dust.
+static func _finished(m: Mesh) -> Mesh:
+	for s in m.get_surface_count():
+		var from := m.surface_get_material(s) as BaseMaterial3D
+		if from == null or from.albedo_texture == null:
+			continue
+		var to := ShaderMaterial.new()
+		to.shader = preload("res://shaders/gun.gdshader")
+		to.set_shader_parameter("colour_map", from.albedo_texture)
+		to.set_shader_parameter("arm_map", from.roughness_texture)
+		to.set_shader_parameter("normal_map", from.normal_texture)
+		m.surface_set_material(s, to)
+	return m
 
 
 static func is_short(id: String) -> bool:
@@ -70,4 +86,4 @@ static func next(id: String, step := 1) -> String:
 ## The gun's report, heard from `at`.
 static func report(id: String, at: Vector3, softer := 0.0) -> void:
 	var m: Dictionary = MODELS[id if MODELS.has(id) else "rifle"]
-	Sfx.play_at(&"gun_shot", at, float(m.loud) - softer, float(m.pitch) * randf_range(0.97, 1.03))
+	GunVoice.shot(id if MODELS.has(id) else "rifle", at, float(m.loud) - softer)

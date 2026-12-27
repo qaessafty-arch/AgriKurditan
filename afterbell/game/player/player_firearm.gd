@@ -2,11 +2,9 @@ class_name PlayerFirearm
 extends Node
 ## The player's guns: aims (lock-on, else a narrow soft aim, else
 ## straight ahead), fires a ray, applies a Firearm's damage at that range,
-## and draws the shot, recoil and gun. Phase 4. In Rojan the rounds are
-## Bullets, which fly and fall.
-##
-## Owned through Equipment ("gear_sidearm" world flag). A gunshot is loud:
-## enemies within GUNSHOT_HEARD metres learn where the shooter is.
+## and draws the shot, recoil and gun. On the map (`gun_first`) the rounds
+## are Bullets, which fly and fall. A gunshot is loud: soldiers within
+## GUNSHOT_HEARD metres learn where the shooter is.
 
 signal fired(target: Node3D, damage: float)
 signal dry_fired
@@ -24,8 +22,7 @@ const HEAD_RADIUS := 0.17     # a shot this close to a target's head_point is a 
 var steady := 1.0             # shots stray this share as far (Rojan: a sling)
 var player: Player
 var gun := Firearm.new("sidearm")
-## Set by a mode that hands the player its own gun (Rojan) without touching
-## the campaign's gear flags or the save.
+## Set by the map that hands the player its guns.
 var granted := false
 ## The guns there are to take out; empty for all of them (Rojan: Purse.guns).
 var carried: Array[String] = []
@@ -45,6 +42,7 @@ var shots := 0
 var _kept := {}               # guns put away: kind -> Firearm
 var _shown := 0.0
 var _was_reloading := false
+var _loaded_to := 0.0          ## how far through the reload it has been heard
 var _sent_ammo := -1
 var _sent_frac := -1.0
 var _model: BoneAttachment3D
@@ -68,7 +66,7 @@ func setup(p: Player) -> void:
 
 
 func owned() -> bool:
-	return granted or Equipment.owns(Campaign.world.flags, gun.id)
+	return granted
 
 
 ## Swaps the gun in hand for a fresh one of kind `id` (full magazine).
@@ -223,8 +221,8 @@ func can_shoot() -> bool:
 ## Nothing else in hand or under way: a gun could be taken out.
 func hands_free() -> bool:
 	return owned() and not player.stats.is_down() and player.vehicle == null \
-		and not player.mount_rider.riding() and not player.traversal.busy() \
-		and not player.titan.is_giant() and (player.hold_mode == "" or player.saddle.armed()) \
+		and not player.traversal.busy() \
+		and (player.hold_mode == "" or player.saddle.armed()) \
 		and not player.combat.is_attacking() and not player.is_dodging()
 
 
@@ -338,7 +336,7 @@ func shoot() -> Dictionary:
 		var tip := hold.muzzle() if hold and not scoped else muzzle + dir * 0.9 - Vector3.UP * 0.12
 		out = _loose_rounds(muzzle, dir, tip)
 		if GunFx._seen(fx_parent, tip):
-			GunFx.flash(fx_parent, tip, dir)
+			MuzzleFx.show(fx_parent, gun.id, tip, dir)
 		var rig := _rig()
 		if rig:
 			rig.recoil(VIEW_KICK * handling.times("kick") * (0.5 if scoped else 1.0) * clampf(float(gun.def().kick) / 4.0, 0.3, 1.2))
@@ -354,14 +352,13 @@ func shoot() -> Dictionary:
 		player.animator.action_played.emit(SHOT_WORD, 1.0)
 	else:
 		player.animator.play_upper(&"Pistol_Shoot", 1.6)
-	_alert_enemies(player.global_position)
 	for s: Node in get_tree().get_nodes_in_group(&"rojan_ears"):
 		s.call(&"heard_shot", player, muzzle, float(gun.def().get("heard", GUNSHOT_HEARD)))
 	fired.emit(out.get("target"), float(out.get("damage", 0.0)))
 	return out
 
 
-## The story's pistol: a ray that strikes at once. Fills `ends` with where
+## A gun that is not the main weapon: a ray that strikes at once. Fills `ends` with where
 ## the rounds went.
 func _strike_at_once(muzzle: Vector3, dir: Vector3, ends: Array[Array]) -> Dictionary:
 	var flat := Vector3(dir.x, 0.0, dir.z)
@@ -378,12 +375,12 @@ func _strike_at_once(muzzle: Vector3, dir: Vector3, ends: Array[Array]) -> Dicti
 		var stop := wall
 		if n > 1:
 			stop = _wall_distance(muzzle, way, reach)
-		var picked := Firearm.pick(muzzle, way, minf(reach, stop), nodes, 0.6 if n == 1 else 0.42)
+		var picked := Firearm.pick(muzzle, way, minf(reach, stop), nodes, 0.6 if n == 1 else 0.42, 1.1, BodyShape.wide())
 		ends.append([muzzle + way * minf(reach, stop) if picked.is_empty() else picked.point, not picked.is_empty() or stop < reach])
 		if picked.is_empty():
 			continue
 		var target := picked.node as Node3D
-		var dmg := gun.damage_at(float(picked.distance)) / n * float(ArtStyle.rule("damage_out")) * player.stats.buff_value("damage")
+		var dmg := gun.damage_at(float(picked.distance)) / n
 		var head := target.has_method(&"head_point") and gun.def().has("head") \
 				and Firearm.ray_distance(muzzle, way, target.call(&"head_point")) <= HEAD_RADIUS
 		if head:
@@ -408,6 +405,7 @@ func _loose_rounds(muzzle: Vector3, dir: Vector3, tip: Vector3) -> Dictionary:
 	var v := Bullets.Volley.new()
 	v.shooter = player
 	v.radius = 0.6 if n == 1 else 0.42
+	v.body = BodyShape.wide()
 	v.share = 1.0 / n
 	v.targets = func() -> Array:
 		return PlayerCombat.candidates_for(get_tree(), player.team).filter(
@@ -417,7 +415,7 @@ func _loose_rounds(muzzle: Vector3, dir: Vector3, tip: Vector3) -> Dictionary:
 		var flat := Vector3(way.x, 0.0, way.z).normalized()
 		for target: Node3D in blows:
 			var b: Array = blows[target]
-			b[0] = _damage(with, float(b[3]), bool(b[2])) * float(b[0])
+			b[0] = _damage(with, float(b[3]), bool(b[2])) * float(b[0]) * BodyShape.share(target, b[1])
 			_strike(target, b, flat, with)
 			landed = {"target": target, "damage": b[0], "distance": b[3]}
 			now["hit"] = landed
@@ -436,7 +434,7 @@ func _fx_parent() -> Node:
 
 
 func _damage(with: Firearm, distance: float, head: bool) -> float:
-	return with.damage_at(distance) * float(ArtStyle.rule("damage_out")) * player.stats.buff_value("damage") \
+	return with.damage_at(distance) \
 			* (float(with.def().get("head", 1.0)) if head else 1.0)
 
 
@@ -471,12 +469,6 @@ func _wall_distance(from: Vector3, dir: Vector3, reach: float) -> float:
 	return from.distance_to(r.position) if not r.is_empty() else reach
 
 
-func _alert_enemies(at: Vector3) -> void:
-	for e: Node in get_tree().get_nodes_in_group(&"enemy"):
-		if e is Enemy and (e as Enemy).is_alive() and (e as Enemy).global_position.distance_to(at) <= GUNSHOT_HEARD:
-			(e as Enemy).senses.alert(at)
-
-
 ## The rifle at the shoulder for a while after a shot and through the scope,
 ## pointing where the camera looks; the arms are the clip's own while the
 ## body is busy with something else.
@@ -488,7 +480,7 @@ func _hold_rifle(delta: float) -> void:
 	var riding := player.saddle.armed() and in_use()
 	hold.turn = RifleHold.SADDLE_TURN if riding else RifleHold.TURN
 	hold.held = not player.stats.is_down() and player.animator.hands_free() and (player.hold_mode == "" or riding) \
-			and not player.mount_rider.riding() and not player.traversal.busy() and player.vehicle == null
+			and not player.traversal.busy() and player.vehicle == null
 	hold.style = handling.style
 	hold.raised = ((_shown > 0.0 or handling.keeps_up() or (_first_person() and not player.saddle.on)) and (riding or not (player.is_sprinting() and player.velocity.length() > 5.5))) or scoped or player.prone
 	hold.reloading = gun.reload_share()
@@ -519,9 +511,14 @@ func _physics_process(delta: float) -> void:
 			for i in gun.magazine() - gun.ammo:
 				if kept:
 					kept.eject()
-		Sfx.play_at(&"gun_reload", player.global_position + Vector3.UP, -6.0)
+		_loaded_to = 0.0
 		if _shown > 0.0 and not gun_first:
 			player.animator.play_upper(&"Pistol_Reload", 1.0)
+	if gun.reloading > 0.0 or _was_reloading:   # each part as the hands do it
+		var share := gun.reload_share() if gun.reloading > 0.0 else 1.0
+		for id in GunVoice.loading(gun.id, _loaded_to, share):
+			Sfx.play_at(id, player.global_position + Vector3.UP * 1.2, -7.0, randf_range(0.96, 1.04))
+		_loaded_to = share
 	_was_reloading = gun.reloading > 0.0
 	var frac := gun.reloading / float(gun.def().reload) if gun.reloading > 0.0 else 0.0
 	var left := gun.reserve()
@@ -578,7 +575,7 @@ func _ensure_model() -> void:
 		return
 	_model = BoneAttachment3D.new()
 	_model.name = "GunModel"
-	_model.bone_name = player.model.bone("hand_l")
+	_model.bone_name = "hand_l"
 	player.model.skeleton.add_child(_model)
 	var m := MeshInstance3D.new()
 	m.name = "Gun"

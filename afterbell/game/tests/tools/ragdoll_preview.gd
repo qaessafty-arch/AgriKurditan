@@ -26,7 +26,7 @@ func shot_setup(args: Dictionary) -> void:
 	var models: Array[CharacterModel] = []
 	for i in 2:
 		var m := CharacterModel.new()
-		m.outfit = ["forest", "huntress"][i]
+		m.outfit = ["peshmerga", "militia"][i]
 		add_child(m)
 		m.position = Vector3(-0.9 + i * 1.8, 0, 0)
 		models.append(m)

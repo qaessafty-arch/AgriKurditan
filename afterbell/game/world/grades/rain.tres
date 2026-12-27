@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="LookGrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/look_grade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+darks = Vector3(0, 0.002, 0.005)
+lights = Vector3(0.98, 1.0, 1.02)
+saturation = 0.88
+contrast = 0.98

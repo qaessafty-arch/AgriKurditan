@@ -2,12 +2,10 @@ class_name RemotePlayer
 extends Node3D
 ## Another player in a co-op session, as this device sees them: their
 ## character, name and health, moved smoothly toward the positions they
-## send. On the host they are also something enemies can fight: a blow
+## send. On the host they are also someone soldiers can fight: a blow
 ## that lands on them is sent to that player's device, which applies it
 ## (so their own dodge frames and guard still count).
 
-const LOOKS := [["hero", Color(0.55, 0.16, 0.08)], ["shadow", Color(0.12, 0.1, 0.1)],
-	["forest", Color(0.85, 0.66, 0.32)], ["scholar", Color(0.3, 0.18, 0.1)]]
 const FOLLOW := 12.0
 
 var peer_id := 0
@@ -34,16 +32,13 @@ var _step_accum := 0.0
 var _step_i := 0
 var _last := Vector3.INF
 var steps := 0                # footfalls worked out here (tests)
-## Their bonded mount, drawn here as a puppet from what their device sends.
-var mount: Creature
-var ride_phase := ""
 var carrier: Offroader           ## the vehicle they ride along in (RojanSeats)
 var carried_at := 0
 var _sat := false
 var ride := RemoteRide.new(self)   ## Rojan: their horse, eagle or vehicle
 
 
-## `side`: in Rojan, whose field clothes they wear; "" in the story. `person`:
+## `side`: whose field clothes they wear. `person`:
 ## the PersonLook code they chose for Rojan.
 func setup(id: int, p_name: String, look: int, side := "", person := "") -> RemotePlayer:
 	peer_id = id
@@ -51,14 +46,9 @@ func setup(id: int, p_name: String, look: int, side := "", person := "") -> Remo
 	name = "Remote_%d" % id
 	model = CharacterModel.new()
 	model.name = "Model"
-	model.outfit = "huntress"   # every player is the hero
-	var l: Array = LOOKS[clampi(look, 0, LOOKS.size() - 1)]
-	model.outfit_variant = l[0]
-	model.hair_color = l[1]
-	if FieldClothes.is_field(side):
-		model.outfit = side
-		model.outfit_variant = str(clampi(look, 0, FieldClothes.LOOKS - 1))
-		model.person = PersonLook.read(person)
+	model.outfit = side if FieldClothes.is_field(side) else "peshmerga"
+	model.outfit_variant = str(clampi(look, 0, FieldClothes.LOOKS - 1))
+	model.person = PersonLook.read(person)
 	return self
 
 
@@ -66,7 +56,6 @@ func _ready() -> void:
 	add_to_group(&"net_player")
 	# Grass bends around friends too: each device bends its own blades from
 	# this replicated position; no blade state crosses the network.
-	add_to_group(Reactions.GROUP)
 	if Net.is_host():
 		add_to_group(PlayerCombat.COMBATANT_GROUP)
 	add_child(model)
@@ -113,33 +102,12 @@ func set_state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float
 		_placed = true
 
 
-## Their mount's word (species "" = none). A puppet that cannot be struck,
-## fed or ridden here; their device moves it.
-func set_mount(species: String, p_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float, key: String) -> void:
-	if species == "" or RemoteRide.KINDS.has(species):
-		_drop_mount()
-		_set_ride_phase("")
-		if species == "":
-			ride.drop()
-		else:
-			ride.word(species, p_phase, pos, yaw, pitch, roll)
-		return
-	if mount and is_instance_valid(mount) and mount.species != species:
-		_drop_mount()
-	if mount == null or not is_instance_valid(mount):
-		var parent := get_parent()
-		if parent == null:
-			return
-		mount = Creature.make(species)
-		mount.puppet = true
-		mount.name = "MountOf%d" % peer_id
-		parent.add_child(mount)
-		mount.bonded = true   # take_hit refuses, as for our own
-		mount.team = &"ally"
-		mount.remove_from_group(PlayerCombat.COMBATANT_GROUP)
-		mount.global_position = pos
-	mount.net_update(pos, yaw, pitch, roll, key, 1.0, false)
-	_set_ride_phase(p_phase)
+## What they ride ("" = nothing): a puppet; their device moves it.
+func set_mount(kind: String, p_phase: String, pos: Vector3, yaw: float, pitch: float, roll: float) -> void:
+	if kind == "":
+		ride.drop()
+	else:
+		ride.word(kind, p_phase, pos, yaw, pitch, roll)
 
 
 ## Standing, crouched or flat, as they say they are: how they are drawn,
@@ -147,31 +115,14 @@ func set_mount(species: String, p_phase: String, pos: Vector3, yaw: float, pitch
 func _set_low(level: int) -> void:
 	crouching = level >= 1
 	prone = level == 2
-	if animator and ride_phase == "" and ride.kind == "":
+	if animator and ride.kind == "":
 		animator.set_mode("crouch" if level == 1 else "ground")
 	if prone and model and model.skeleton:
 		PronePose.of(model)
 
 
-func _set_ride_phase(p_phase: String) -> void:
-	if p_phase == ride_phase:
-		return
-	ride_phase = p_phase
-	if animator:
-		animator.set_mode("ride" if p_phase != "" else "ground")
-	if p_phase == "" and model:
-		model.rotation = Vector3.ZERO
-
-
-func _drop_mount() -> void:
-	if mount and is_instance_valid(mount):
-		mount.queue_free()
-	mount = null
-
-
 func _exit_tree() -> void:
 	ride.clear()
-	_drop_mount()
 
 
 func play(anim: StringName, speed: float) -> void:
@@ -256,14 +207,6 @@ func _process(delta: float) -> void:
 	var step := (_to - global_position) * k
 	global_position += step
 	rotation.y = lerp_angle(rotation.y, _yaw, k)
-	if ride_phase != "":
-		# in their saddle: seated on the puppet, tilted with it
-		if mount and is_instance_valid(mount) and model:
-			model.rotation = Vector3(mount._pitch, 0.0, mount._roll)
-		if animator:
-			animator.update_locomotion(0.0, true, 0.0)
-		_last = global_position
-		return
 	if animator:
 		# a friend backing away from their aim walks backwards here too
 		# and one stepping aside steps aside
@@ -318,12 +261,7 @@ func _footfalls() -> void:
 	Sfx.play_at(&"step_%d" % (_step_i % 4), here, -16.0 if surf == &"" else -19.0, randf_range(0.92, 1.08))
 
 
-## How far round it the grass bends (m): a person.
-func bend_radius() -> float:
-	return 1.0
-
-
-# --- what enemies on the host see -----------------------------------------
+# --- what soldiers on the host see -----------------------------------------
 
 func is_alive() -> bool:
 	return health > 0.0

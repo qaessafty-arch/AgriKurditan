@@ -52,7 +52,7 @@ func _slip(p: Player, stick: Vector2, sprint := false) -> float:
 	p.sprint_toggled = sprint
 	await physics_frames(35)
 	var sk := p.model.skeleton
-	var bones := [sk.find_bone(p.model.bone("ball_l")), sk.find_bone(p.model.bone("ball_r"))]
+	var bones := [sk.find_bone("ball_l"), sk.find_bone("ball_r")]
 	var shown := [Vector3.ZERO, Vector3.ZERO]
 	var grab := func() -> void:
 		for i in 2:
@@ -142,7 +142,7 @@ func test_legs_follow_and_the_chest_aims() -> void:
 func test_crouching_fades_and_landing_keeps_the_rifle() -> void:
 	var p := await _open()
 	var sk := p.model.skeleton
-	var head := sk.find_bone(p.model.bone("Head"))
+	var head := sk.find_bone("Head")
 	var h := func() -> float: return (sk.global_transform * sk.get_bone_global_pose(head)).origin.y - p.global_position.y
 	await physics_frames(30)
 	var last: float = h.call()

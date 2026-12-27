@@ -5,8 +5,6 @@ description: Workflow for NPC, enemy, soldier and wildlife behaviour and world s
 # NPC and enemy AI
 
 ## Map
-- Story enemies: `enemies/enemy.gd` (senses, patrol, search, guard, retreat),
-  `combat/combat_director.gd` (tokens, max 2 attackers, D26).
 - Rojan: `world/rojan/rojan_soldier.gd`, `rojan_forces.gd`, `rojan_animal.gd`,
   `rojan_wildlife.gd`; co-op puppets in `rojan_net.gd`.
 - Simulation: `world/sim/` (clock, routines).

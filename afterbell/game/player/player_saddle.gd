@@ -3,8 +3,7 @@ extends RefCounted
 ## The player on one of Rojan's rides (RideMount): walking up beside it,
 ## swinging into the saddle, riding, and getting down again. The mount moves
 ## itself (ride_step); this keeps the player on it, hands the controls over
-## and tells the panel (Events.ride_changed). The story's bonded mounts keep
-## their own rider (MountRider).
+## and tells the panel (Events.ride_changed).
 
 const HOLD := "ride"           ## Player.hold_mode in the saddle: no gun, no car
 const UP_TIME := 1.45
@@ -49,7 +48,7 @@ func reaches(dir: Vector3) -> bool:
 func get_on(m: RideMount) -> bool:
 	var afloat := m is RowBoat        # it can be climbed into from the water
 	if on or m == null or not m.can_mount(_p) or _p.dead or _p.stats.is_down() or _p.vehicle or _p.seat.on \
-			or _p.hold_mode != "" or _p.mount_rider.riding() or (_p.traversal.busy() and not (afloat and _p.traversal.swimming)) or _p.titan.is_giant() \
+			or _p.hold_mode != "" or (_p.traversal.busy() and not (afloat and _p.traversal.swimming)) \
 			or _p.global_position.distance_to(m.global_position) > REACH:
 		return false
 	_p._drop_crouch()

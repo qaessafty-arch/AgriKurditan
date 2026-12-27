@@ -42,9 +42,7 @@ func _ready() -> void:
 	Events.firearm_changed.connect(_on_rounds)
 	Events.objective_changed.connect(note_goal)
 	Events.ride_changed.connect(func(state: Dictionary) -> void: _state("ride", HudModes.ride_kind(state)))
-	Events.mount_changed.connect(func(phase: String, _s: float, _m: String) -> void: _state("ride", "horse" if phase != "" else ""))
 	Events.crouch_changed.connect(func(on: bool) -> void: _state("low", on))
-	Events.satchel_changed.connect(func() -> void: tell("equipment"))
 	Events.pause_state_changed.connect(func(paused: bool) -> void:
 		if not paused:
 			show_all())
@@ -90,23 +88,13 @@ func press(part: String, on: bool) -> void:
 		refresh()
 
 
-## An enemy is near, or there was a shot or a wound.
-func fight(near: bool) -> void:
-	_near = near
-	_fight_until = Time.get_ticks_msec() + int(HudModes.FIGHT * 1000.0)     # it lingers after the last one
-	refresh()
-
-
-var _near := false
-
-
 func _state(what: String, value: Variant) -> void:
 	if _now[what] != value:
 		_now[what] = value
 		refresh()
 
 
-func _on_vitals(h: float, s: float, _e: float) -> void:
+func _on_vitals(h: float, s: float) -> void:
 	if h < _health - 0.001:
 		_fight_until = Time.get_ticks_msec() + int(HudModes.FIGHT * 1000.0)
 		tell("vitals")
@@ -141,14 +129,14 @@ func refresh() -> void:
 	if not is_inside_tree():
 		return
 	var ms := Time.get_ticks_msec()
-	_now.fight = _near or ms < _fight_until
+	_now.fight = ms < _fight_until
 	var to := HudModes.fitting(_now, str(Settings.get_value("ui/hud_mode")))
 	if to != mode:
 		mode = to
 		mode_changed.emit(mode)
 	var touch := Settings.touch_controls_visible()
 	var own: Dictionary = Settings.get_value("ui/hud_custom")
-	var next := _fight_until if ms < _fight_until and not _near else 0
+	var next := _fight_until if ms < _fight_until else 0
 	for part: String in HudModes.PARTS:
 		var until := int(_news.get(part, 0))
 		if until > ms:

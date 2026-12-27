@@ -2,8 +2,7 @@ class_name QuestsRojan
 extends RefCounted
 ## Missions of the Rojan map, in QuestDB's shape so QuestLog runs them.
 ## They live in Rojan's own QuestLog (RojanMission) and own save file
-## (RojanSave): QuestDB.quest() finds them by id, but the story's lists
-## (all_ids, in_region) leave them out.
+## (RojanSave): QuestDB.quest() finds them by id.
 ## Step types beyond QuestDB's:
 ##   clear: no fighter of the militia is left at the place `target`
 ##   take:  the thing `target` (RojanMission.THINGS) is picked up

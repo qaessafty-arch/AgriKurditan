@@ -1,0 +1,11 @@
+Recordings used in shot_*.wav, mag_*.wav, bolt_*.wav, slide_rack.wav,
+cylinder.wav, round_in.wav, break_*.wav, gun_dry.wav, casing_*.wav and
+skid_loop.wav.
+
+Source:  npm package "game-sound-effects" 0.2.6 (registry.npmjs.org),
+         folders opengameart/ and freesound/: gunshot-1..4, reload-1..4,
+         lever-1, lever-2, casing-1, tire_skid-4.
+Licence: the sounds are CC0 1.0 (public domain); the package's code is MIT.
+Fetched: 2026-12-27.
+Changed: cut, pitched, layered and given an echo by
+         tools/audiogen/build_guns.py and build_cars.py.

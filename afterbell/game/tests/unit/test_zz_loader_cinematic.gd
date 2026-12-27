@@ -3,7 +3,7 @@ extends TestCase
 ## failure) and the cinematic camera (takes the view, hands it back,
 ## stops early).
 
-const SCENE := "res://scenes/region/region.tscn"
+const SCENE := "res://scenes/rojan/rojan.tscn"
 
 
 func test_fetch_loads_on_a_thread() -> void:
@@ -30,20 +30,17 @@ func test_cinematic_takes_and_returns_view() -> void:
 	boss.global_position = Vector3(0, 0, -10)
 	var cine := CinematicCamera.new()
 	root.add_child(cine)
-	var shots := CinematicCamera.boss_shots(Vector3.ZERO, boss)
-	assert_eq(shots.size(), 2)
-	for s: Dictionary in shots:
-		assert_true((s.from as Vector3).distance_to(s.to) < 4.0, "short moves")
+	var shot := {"from": Vector3(0, 2, 4), "to": Vector3(0, 2, 3), "look": boss, "time": 0.2}
 	var ended := [false]
 	cine.done.connect(func() -> void: ended[0] = true)
-	cine.play([{"from": Vector3(0, 2, 4), "to": Vector3(0, 2, 3), "look": boss, "time": 0.2}], game_cam)
+	cine.play([shot], game_cam)
 	await frames(2)
 	assert_true(cine.camera.current, "cinematic camera has the view")
 	assert_true(cine.playing)
 	await get_tree().create_timer(0.8).timeout
 	assert_true(ended[0], "track ended")
 	assert_true(game_cam.current, "view handed back")
-	cine.play(shots, game_cam)
+	cine.play([shot, shot], game_cam)
 	await frames(2)
 	cine.stop()
 	assert_false(cine.playing, "stopped early")
@@ -68,17 +65,4 @@ func test_hud_cinematic_keeps_only_dialogue() -> void:
 	assert_false(hud.is_cinematic())
 	assert_true(hud.objective_label.visible, "restored")
 	hud.queue_free()
-	await frames(1)
-
-
-func test_hold_keeps_animation_running() -> void:
-	var e := Enemy.new().setup("brute", 1.0, Color.RED)
-	add_child(e)
-	await frames(1)
-	e.hold(true)
-	assert_eq(e.process_mode, Node.PROCESS_MODE_DISABLED)
-	assert_true(e.model == null or e.model.can_process(), "model still animates")
-	e.hold(false)
-	assert_eq(e.process_mode, Node.PROCESS_MODE_INHERIT)
-	e.queue_free()
 	await frames(1)

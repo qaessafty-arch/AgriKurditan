@@ -182,7 +182,7 @@ func _hold(tool: String) -> void:
 	var m := land.rojan.player.model
 	_tool = BoneAttachment3D.new()
 	_tool.name = "Tool"
-	_tool.bone_name = m.bone("hand_r")
+	_tool.bone_name = "hand_r"
 	m.skeleton.add_child(_tool)
 	var mi := MeshInstance3D.new()
 	mi.mesh = RojanPreload.fetch(HomesteadThings.SCAN % [tool, tool])

@@ -132,7 +132,6 @@ Time per frame on a real phone: NOT RUN.
 - `game/ui/hud/ride_hud.gd`
 - `game/ui/hud/rojan_minimap.gd`
 - `game/ui/hud/squad_list.gd`
-- `game/ui/hud/titan_bar.gd`
 - `game/ui/hud/touch_button.gd`
 - `game/ui/hud/touch_control.gd`
 - `game/ui/hud/touch_joystick.gd`

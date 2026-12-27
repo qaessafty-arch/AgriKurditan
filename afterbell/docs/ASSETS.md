@@ -2,37 +2,31 @@
 
 ## 3D slice assets (current, 2026-12-14)
 
-Every third-party file in `game/assets/` is CC0 1.0 (public domain). Licence
+Third-party files in `game/assets/` are CC0 1.0 (public domain) unless their row says otherwise. Licence
 text is stored next to the files.
 
 | Asset | Source | Licence | In repo |
 |---|---|---|---|
-| Body, hair styles | Quaternius, *Universal Base Characters* (Standard) | CC0 1.0 | `assets/characters/body`, `hair` (+ `LICENSE_Quaternius_UBC.txt`) |
-| Walks, runs, idle and talk of the people of Rojan (`moves.glb`, 1 MB) | Microsoft, *Rocketbox Avatar Library* animations; clips and changes in `SOURCE.txt`. No Rocketbox body or texture | **MIT**, Copyright (c) 2020 Microsoft (notice kept: `LICENSE.txt`, in-game Credits) | `assets/characters/moves` |
-| Player hero: "The Winged Huntress" | Sketchfab, Marcus Rain Skoog (mistrain), from a concept by Colombe Fretel; link and changes in `CREDITS.txt` | **CC-BY 4.0** (credit required: in-game Credits screen and `CREDITS.txt`) | `assets/characters/hero` (+ the UAL clips re-imported for the humanoid skeleton) |
+| Body | Quaternius, *Universal Base Characters* (Standard) | CC0 1.0 | `assets/characters/body` (+ `LICENSE_Quaternius_UBC.txt`) |
+| Walks, runs, idle and talk of the people of Rojan (`moves.glb`, 1 MB) | Microsoft, *Rocketbox Avatar Library* animations; clips and changes in `SOURCE.txt`. Bodies: next row | **MIT**, Copyright (c) 2020 Microsoft (notice kept: `LICENSE.txt`, in-game Credits) | `assets/characters/moves` |
+| Rojan's men: five heads, hands, jacket, shirt, trousers, boots, pouches, cap (`real_men.glb`, `T_*.webp`; 4 MB) | Microsoft, *Rocketbox Avatar Library*; people used and changes in `SOURCE.txt`. Approved by the owner (F94). Full trousers, sash and straps made for this game. `tools/assets/real_men/` | **MIT**, Copyright (c) 2020 Microsoft (notice kept: `LICENSE.txt`, in-game Credits) | `assets/characters/real` |
 | A villager on Rojan's Old Village square: "Kurdish Man" | Sketchfab, AlaPasta, `sketchfab.com/3d-models/kurdish-man-6a5526bdc3c24917a44e9e15ce963f63`; supplied and approved by the owner (2026-12-23). Looks made by an AI image-to-3D tool; the file does not say. Changes in `CREDITS.txt` (`tools/assets/build_kurdish_man.py`) | **CC-BY 4.0** (credit required: in-game Credits screen and `CREDITS.txt`) | `assets/characters/kurdish_man` (1.7 MB) |
-| Ranger outfit (3 texture variants, villagers and enemies) | Quaternius, *Modular Character Outfits - Fantasy* (Standard) | CC0 1.0 | `assets/characters/outfit_ranger` |
-| Rojan field clothes (8 looks) | Cut in code (`player/field_clothes.gd`) from the ranger outfit above; sash, pouches, headscarf and cap are this project's own geometry | CC0 1.0 (source) | no new files |
+| Rojan field clothes (8 looks) | Cut in code (`player/field_clothes.gd`) from the ranger outfit of Quaternius' *Modular Character Outfits* (no longer in the game); sash, pouches, headscarf and cap are this project's own geometry | CC0 1.0 (source) | no new files |
 | Heads for Rojan (6: four men, two women) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier), from the npm package `ara3d-data` 1.4.0; changes in `SOURCE.txt`, made by `tools/assets/build_heads.py` | CC0 1.0 | `assets/characters/men` (+ licence file) |
-| The hero's head for Rojan | Quaternius, *Universal Base Characters*: the male face, eyes, brows and beard, sent by the owner; changes in `SOURCE.txt`, made by `tools/assets/build_hero_head.py` | CC0 1.0 | `assets/characters/men` (`hero_head.glb`, `T_Hero*.png`) |
+| The hero's head for Rojan until 0.15.0zr (not used now, left out of the apps) | Quaternius, *Universal Base Characters*: the male face, eyes, brows and beard, sent by the owner; changes in `SOURCE.txt`, made by `tools/assets/build_hero_head.py` | CC0 1.0 | `assets/characters/men` (`hero_head.glb`, `T_Hero*.png`) |
 | Faces, skins, hair, brows and beards of the fitting room (20 men, 14 women) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier), from the npm package `ara3d-data` 1.4.0; brows, beards and marks made in code by `tools/assets/build_faces.py` | CC0 1.0 | `assets/characters/faces` (+ `SOURCE.txt`, licence file) |
 | Light copies of the Rojan scans (`*_lite.res`) | Baked from the Poly Haven scans below by `game/tools/bake_rojan_lite.gd` | CC0 1.0 (source) | beside each scan in `assets/rojan` |
 | Bodies, hands, clothes, boots and gear of Rojan's people | Made for this game by `tools/assets/build_people.py` from MakeHuman's CC0 body (`ara3d-data` 1.4.0) and Poly Haven's *Rough Linen* and *Brown Leather* | CC0 1.0 | `assets/characters/people` (+ `SOURCE.txt`) |
-| Game logo and app icon (flag, Peshmerga figure, mountain and castle, "NULL-METHOLOGY" wordmark) | Supplied by the owner in chat, 2026-12-24, resized to 1024 px (logo), 512 px and 256 px (icon) and a Windows .ico | **Origin and licence not stated: owner to confirm before any release** | `game/ui/brand/` (logo.png, icon_256.png, app.ico), `game/icon.png` |
+| Game logo and app icon (flag, Peshmerga figure, mountain and castle, "Afsanay Chiakan ئەفسانەی چیاکان" wordmark) | Supplied by the owner in chat, 2026-12-24, resized to 1024 px (logo), 512 px and 256 px (icon) and a Windows .ico; the wordmark redrawn 2026-12-27 at the owner's request with Russo One (SIL OFL 1.1, Jovanny Lemonad) and Vazirmatn (SIL OFL 1.1); the scarf painted over with plain cloth, 2026-12-27, at the owner's request | **Origin and licence not stated: owner to confirm before any release** | `game/ui/brand/` (logo.png, icon_256.png, app.ico), `game/icon.png` |
 | 43 animations | Quaternius, *Universal Animation Library* (Standard) | CC0 1.0 | `assets/characters/anim` |
-| Trees, bushes, grass, flowers, rocks | Quaternius, *Stylized Nature MegaKit* (free version) | CC0 1.0 | `assets/nature` |
-| Pines (`Pine_1`, `Pine_3`, `Pine_5`, leaf texture `Leaf_Pine_C` downscaled to 512 px like the rest of the kit) | Quaternius, *Stylized Nature MegaKit* (Standard), the same kit as above; fetched from a university course repository that vendors the kit unchanged (eae-git.eng.utah.edu), checked against the kit's file names and materials | CC0 1.0 | `assets/nature` |
+| Clover, grass tufts and rocks that Rojan's painted ground is baked from | Quaternius, *Stylized Nature MegaKit* (free version) | CC0 1.0 | `assets/nature` |
 | Rojan's painted ground: clover, grass tufts, straw, boulders, stones (rocks darkened in `rojan_lite.gd`); grass atlas `rojan/leaves/growth_painted.png` | Quaternius, *Stylized Nature MegaKit* (Standard, free version), the owner's own download, baked by `game/tools/bake_kit_nature.gd` and drawn by `tools/assets/build_painted_growth.py` | CC0 1.0 | `assets/rojan/painted`, `assets/rojan/leaves` |
 | Rojan's short turf `rojan/textures/turf/turf.png` and the two feathery tufts in `growth_painted.png` | This project's own drawing (`tools/assets/build_turf.py`, `build_fans.py`) | The project's own | `assets/rojan/textures/turf`, `assets/rojan/leaves` |
-| Creatures: wolf (12 clips), eagle, piranha | Quaternius, *Ultimate Animated Animals* (wolf) and *Animal Pack Vol.2* (eagle, piranha) | CC0 1.0 | `assets/creatures` (+ `SOURCE.txt`) |
-| Mythic creatures: Magma Hound, Shade/Rime Hound, Minotaur, Pegasus, Ember Drake, Tide Orca | Sketchfab artists Yury Misiyuk (Tim0), Mateus Schwaab (Mehrus), Batuhan13, DM-913 (SuperKapoo913), planeta-elefante; titles and links in `CREDITS.txt` | **CC-BY 4.0** (credit required: in-game Credits screen and `CREDITS.txt`) | `assets/creatures/myth` |
-| Set pieces: Greek temple, Doric columns, ruined shrine, ruined towers, cliffs, stone arch, lighthouse | Sketchfab artists mdsz13, Samuel Francis Johnson (Oneironauticus), Muhammet Gündel, JB3D, DJMaesen, Kwinto, Lora; titles and links in `CREDITS.txt`. Vetted for licence, look next to the PBR materials, triangle count (2.9k to 41k each) and textures (capped 512 px, the temple 1024 px, VRAM-compressed). Rejected: a castle-ruins diorama (ground and trees baked in, 40 textures), a hand-painted tholos and rock pack (clash with the PBR look) | **CC-BY 4.0** (credit required: in-game Credits screen and `CREDITS.txt`) | `assets/environment` (placed by `world/regions/env_props.gd`) |
-| Village buildings and props (incl. the loose crate, `Prop_Crate`) | Quaternius, *Medieval Village* kit | CC0 1.0 | `assets/village` (+ `LICENSE_Quaternius_MedievalVillage.txt`) |
-| Brick, limestone, slate, cobble, grass, rock, wood, plaster PBR sets | ambientCG (Bricks085, Bricks113A, RoofingTiles013A, PavingStones138, Grass004, Rock030, WoodFloor051, Plaster001), downscaled to 1024 px | CC0 1.0 | `assets/materials/*/SOURCE.txt` |
-| Aegean stone houses (cottage, two-storey with balcony, long house with pergola), Greece and the Echo Realm | Modelled for this project as scripts in Sculta 0.4.7 (open-source modelling engine, npm `sculta-3d`, GPL-3.0-or-later; used as a build tool only, not shipped). Scripts written by `tools/models/greek_houses.py`, rebuilt with `--build`. 1.6k to 2.5k triangles each, material names are roles mapped onto each land's own materials | Original | `assets/village/greek` (placed by `world/regions/greek_house.gd`) |
-| Deadwood: fallen trunk, stump | Modelled for this project in Sculta 0.4.7 (same tool as the houses; `tools/models/fallen_log.sculta`, `stump.sculta`). Untextured models; the kit's bark texture is wrapped round them in `Foliage.bark_wrapped` | Original (bark texture CC0, Quaternius) | `assets/nature/FallenLog_1.glb`, `Stump_1.glb` |
+| Creatures: wolf (12 clips), eagle | Quaternius, *Ultimate Animated Animals* (wolf) and *Animal Pack Vol.2* (eagle) | CC0 1.0 | `assets/creatures` (+ `SOURCE.txt`) |
 | Sound effects and ambience | Synthesised by `tools/audiogen/build.py` | Original | `assets/audio` |
 | Rojan ambience: birdsong, stream, summer insects (S6) | Synthesised by `tools/audiogen/build_rojan.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/amb_birds.wav`, `amb_stream.wav`, `amb_insects.wav` |
+| Gun reports near and far, loading, spent brass, skidding tyre (F97) | Real recordings from the npm package `game-sound-effects` 0.2.6 (sounds from OpenGameArt and Freesound authors), cut, pitched and layered by `tools/audiogen/build_guns.py` and `build_cars.py` | CC0 1.0 (the sounds; stated in the package's README) | `assets/audio/shot_*.wav`, `mag_*`, `bolt_*`, `slide_rack`, `cylinder`, `round_in`, `break_*`, `gun_dry`, `casing_*`, `skid_loop`; `assets/audio/SOURCE_recordings.txt` |
+| Engines, diesel, tyres on each ground | Reckoned by `tools/audiogen/build_cars.py` (firing pulses down a modelled exhaust; no samples) | Original | `assets/audio/engine_*`, `diesel_*`, `tyres_*_loop.wav` |
 | Rojan's wood fire, crackling (F73) | Synthesised by `tools/audiogen/build_fire.py` (noise and envelopes, seeded; no samples) | Original | `assets/audio/amb_fire.wav` |
 | Horse's short hair (F73) | Drawn by `tools/assets/build_coat_strands.py` (seeded; no photographs) | Original | `assets/mounts/horse/T_Horse_Strands.png` |
 | Rojan's giant eagle (F47) | Made for this game by `tools/assets/build_eagle.py`; proportions of a golden eagle, saddle a plain one of our own | Original | `assets/mounts/eagle` (+ `SOURCE.txt`), 36k triangles, one 1024 px texture |
@@ -118,11 +112,11 @@ Made for this game (2026-12-22), no outside source:
 
 | Asset | Made with | Triangles, textures | Used for |
 |---|---|---|---|
-| `automatic_rifle_7_62` | Blender, by script (`tools/gun_models`) | 10,124; 1k | the automatic rifle |
-| `wooden_carbine_7_62` | the same | 5,764; 1k | the carbine |
-| `double_barrel_shotgun` | the same | 4,412; 1k | the shotgun |
-| `field_revolver` | the same | 4,016; 1k | the revolver |
-| `compact_pistol_9mm` | the same | 8,148; 1k | the compact pistol |
+| `automatic_rifle_7_62` | Blender, by script (`tools/gun_models`) | 13,008; 1k | the automatic rifle |
+| `wooden_carbine_7_62` | the same | 9,304; 1k | the carbine |
+| `double_barrel_shotgun` | the same | 13,908; 1k | the shotgun |
+| `field_revolver` | the same | 5,712; 1k | the revolver |
+| `compact_pistol_9mm` | the same | 9,536; 1k | the compact pistol |
 
 Cut and put together from Poly Haven photos, all CC0 (2026-12-22; sources in
 `leaves/SOURCE.txt`):
@@ -167,6 +161,7 @@ folder's `SOURCE.txt` has the URL and hash of every file:
 | Structures | modular_fort_01 (baked per piece), large_iron_gate, concrete_road_barrier_02, modular_electricity_poles (baked per preset), stone_fire_pit | the stronghold, the base gate, barriers, the power line, camps |
 | Props | medical_box, medical_tape, plastic_thermos, signal_flashlight (the backpack), Barrel_01, Barrel_02, ammo_box, old_military_crate, wooden_military_crate, metal_jerrycan_green, plastic_jerrycan, portable_generator, propane_tank, old_tyre, wooden_ladder, painted_wooden_bench, ceramic_pot, planter_pot_clay, brass_pot_01, wooden_bucket_01, plastic_monobloc_chair_01, portable_searchlight, wooden_crate_01, tree_stump_02 | village life, base and checkpoint dressing, camps |
 | Homestead and yard props (0.15.0zk, CC0, Poly Haven, 1k) | brass_pan_01, food_pomegranate_01, handsaw_wood, hatchet, jug_01, rusted_spade_01, spinning_wheel_01, vintage_oil_lamp, watering_can_metal_01, wicker_basket_01, wicker_basket_02, wooden_broom, wooden_bucket_02, wooden_hammer_01, wooden_stool_01, wooden_table_02, yellow_onion | the player's own land (F71): in the houses, at the well, the fields and the stable, and in the hand while working |
+| Night lamp and roadside plants (0.15.0zu, CC0, Poly Haven, 1k) | industrial_wall_lamp (Kuutti Siitonen), weed_plant_02 and nettle_plant (Rob Tuytel, Rico Cilliers) | lamps over the doors of military huts and on posts in their yards; weeds along the roads; nettles in the shade of the forest |
 
 Triangle counts after baking: props 600 to 6,400; the barrier 11,910;
 the iron gate 9,534; each pole 7k to 9k; fort pieces up to about 4,800.

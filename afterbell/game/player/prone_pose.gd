@@ -25,12 +25,12 @@ func setup(m: CharacterModel) -> void:
 	_model = m
 	name = "PronePose"
 	for e: Array in BACK:
-		_b[e[0]] = m.skeleton.find_bone(m.bone(e[0]))
-	_b["pelvis"] = m.skeleton.find_bone(m.bone("pelvis"))
+		_b[e[0]] = m.skeleton.find_bone(e[0])
+	_b["pelvis"] = m.skeleton.find_bone("pelvis")
 	for names: Array in FootLock.LEGS:
 		var b: Array[int] = []
 		for n: String in names:
-			b.append(m.skeleton.find_bone(m.bone(n)))
+			b.append(m.skeleton.find_bone(n))
 		_legs.append(b)
 
 

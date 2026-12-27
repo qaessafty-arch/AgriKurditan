@@ -141,7 +141,7 @@ func test_the_story_begins_and_nobody_is_at_war() -> void:
 	assert_true(rj.hosts == null, "no war")
 	assert_eq(rj.forces.soldiers.filter(func(m: Variant) -> bool: return is_instance_valid(m) and m.side == "militia").size(), 0, "no militia")
 	assert_true(rj.hud.objective_label.text != "", "rj.hud.objective_label.text != ''")
-	for b: Control in [rj.hud.btn_attack, rj.hud.btn_shoot, rj.hud.btn_guard, rj.hud.btn_power]:
+	for b: Control in [rj.hud.btn_attack, rj.hud.btn_shoot, rj.hud.btn_grenade]:
 		assert_false(b.visible)
 
 

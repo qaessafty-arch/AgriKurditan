@@ -28,10 +28,25 @@ uniform sampler2D ripples : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform vec3 far_off : source_color = vec3(0.584, 0.627, 0.627);   // what it looks like seen low and far away
 uniform float mirror = 1.0;                      // how much of the sky lies in it
 uniform float flow = 0.9;
+global uniform float rain_now;
+global uniform float water_detail;
+global uniform vec4 air_colour;
+varying vec3 wpos;
 varying float depth;
 varying float steep;
 varying float still;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// rings where drops fall (as on the ground's puddles)
+vec2 rings(vec2 p, float size) {
+	vec2 q = p / size;
+	vec2 id = floor(q);
+	float t = fract(TIME * 1.1 + hash(id) * 7.0);
+	vec2 at = fract(q) - 0.5 - (vec2(hash(id + 3.1), hash(id + 9.7)) - 0.5) * 0.45;
+	float d = length(at);
+	return at / max(d, 0.001) * sin((d - t * 0.42) * 62.0) * smoothstep(0.09, 0.0, abs(d - t * 0.42)) * (1.0 - t);
+}
 void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	depth = COLOR.r * 2.5;
 	steep = COLOR.g;
 	still = 1.0 - COLOR.b * 0.75;   // a lake barely runs
@@ -44,7 +59,11 @@ void fragment() {
 	vec2 n3 = texture(ripples, vec2(UV.x * 0.04 + t * 0.004, UV.y * 0.03 - t * 0.012)).xy * 2.0 - 1.0;
 	float far = smoothstep(12.0, 110.0, length(VERTEX));
 	vec2 n = n1 * 0.55 + n2 * mix(0.6, 0.1, far) + n3 * 0.5;
-	NORMAL_MAP = vec3(n * 0.5 + 0.5, 1.0);
+	float eye = length(VERTEX);
+	if (rain_now > 0.01 && water_detail > 1.5 && eye < 26.0) {
+		n += (rings(wpos.xz, 0.45) + rings(wpos.xz + 5.3, 0.28)) * 0.55 * rain_now * (1.0 - smoothstep(10.0, 26.0, eye));
+	}
+	NORMAL_MAP = vec3(clamp(n * 0.5 + 0.5, 0.0, 1.0), 1.0);
 	NORMAL_MAP_DEPTH = mix(0.55, 0.3, far) + steep * 0.5;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	vec3 body = mix(shallow, deep, smoothstep(0.1, 1.0, depth));
@@ -54,7 +73,7 @@ void fragment() {
 	foam = max(foam, smoothstep(0.6, 1.0, grain) * smoothstep(0.2, 0.06, depth) * (0.12 + steep));
 	// far rapids are white threads in dark water, not one white sheet
 	foam *= mix(1.0, 0.4, far);
-	ALBEDO = mix(mix(body, far_off, fres * far), froth, foam);
+	ALBEDO = mix(mix(body, mix(far_off, air_colour.rgb * 1.6, air_colour.a), fres * far), froth, foam);
 	ROUGHNESS = mix(mix(0.07, 0.4, far), 0.6, foam);
 	// seen low, the valley's dark sides lie in it, not the pale sky at the
 	// horizon the engine would mirror there: that made it look like tarmac

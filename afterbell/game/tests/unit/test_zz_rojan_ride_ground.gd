@@ -129,16 +129,29 @@ func test_nothing_grows_in_the_lake() -> void:
 	assert_true(is_nan(t.water_level(mid + Vector2(0.0, -140.0), 8.0)) or t.river_distance(mid + Vector2(0.0, -140.0)) < 8.0, "none beyond the shore")
 
 
-func test_the_parked_pickup_stands_by_the_road_and_is_saved() -> void:
+## The truck and the pickup stood by hamlets a kilometre off, and nobody
+## found them: they wait in the yard a game starts in, and are on the map.
+func test_the_pickup_and_the_truck_stand_in_the_yard_and_are_saved() -> void:
 	await _load()
-	var id: String = RojanRides.PARKED.keys()[0]
-	var spot := rj.rides.roadside(RojanRides.PARKED[id])
-	var at := Vector2(spot.origin.x, spot.origin.z)
-	var d := rj.terrain.road_distance(at)
-	assert_true(d >= 2.0 and d <= 2.8, "on the road's edge (%.1f m)" % d)
-	assert_near(rj.terrain.road_distance(at + Vector2(-spot.basis.z.x, -spot.basis.z.z) * 3.0), d, 1.2, "along it")
+	var home := rj.terrain.place_point(rj.home())
+	assert_eq(rj.rides.cars.size(), 2)
+	for c in rj.rides.cars:
+		var spot := rj.rides.yard(c.kind)
+		assert_true(Vector2(c.global_position.x, c.global_position.z).distance_to(Vector2(spot.origin.x, spot.origin.z)) < 1.5, "%s is in its place" % c.kind)
+		assert_true(c.global_position.distance_to(home) < 15.0, "%s is %.0f m from the middle" % [c.kind, c.global_position.distance_to(home)])
+		assert_eq(c.get_contact_count(), 0, "%s touches nothing" % c.kind)
+		assert_near(c.health, Offroader.HULL, 0.1)
+		# the truck once stood across the horse's way: a rider pushed the stick and went nowhere
+		for way: Vector3 in [rj.rides.horse.forward(), Vector3.FORWARD]:
+			for step in range(2, 13):
+				var on := c.to_local(rj.rides.horse.global_position + way * step)
+				assert_false(absf(on.x) < 1.9 and absf(on.z) < 3.8, "%s stands in the horse's way" % c.kind)
+	rj.atlas.refresh()
+	for id: String in RojanRides.PARKED:
+		assert_true(rj.atlas.marks.all.has("ride_" + id), "%s is on the map" % id)
 	var c: Offroader = rj.rides.cars[0]
-	assert_true(Vector2(c.global_position.x, c.global_position.z).distance_to(at) < 1.5, "and it is there")
+	var id := c.kind
+	var at := Vector2(c.global_position.x, c.global_position.z)
 	c.health = Offroader.HULL * 0.5
 	c.global_position += Vector3(6.0, 0.0, 0.0)
 	var kept: Variant = RojanRides.parse(JSON.parse_string(JSON.stringify(rj.rides.to_dict())))
@@ -148,6 +161,11 @@ func test_the_parked_pickup_stands_by_the_road_and_is_saved() -> void:
 	rj.rides.from_dict(kept)
 	assert_near(c.health, Offroader.HULL * 0.5, 0.5, "its damage")
 	assert_true(Vector2(c.global_position.x, c.global_position.z).distance_to(at + Vector2(6.0, 0.0)) < 1.5, "and its place")
+	# an older save has it by the hamlet, where nobody drove it from
+	var once := rj.rides.roadside(RojanRides.ONCE[id]).origin
+	rj.rides._park(c, rj.rides.yard(id).origin, 0.0)
+	rj.rides.from_dict({id: [once.x, once.y, once.z, 0.0, 1.0]})
+	assert_true(c.global_position.distance_to(home) < 15.0, "it is in the yard all the same")
 
 
 ## The commander stood in the middle of the road through the checkpoint.

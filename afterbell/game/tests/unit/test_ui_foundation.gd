@@ -1,5 +1,5 @@
 extends TestCase
-## Theme registry, title-screen contents, accessibility settings and the
+## Title-screen contents, accessibility settings and the
 ## reusable components.
 
 
@@ -9,37 +9,6 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Settings.reset_to_defaults(false)
-
-
-func test_registry_has_every_world() -> void:
-	assert_eq(ThemeRegistry.dimension_ids().size(), 13, "academy, echo realm, ten mythologies, first gate")
-	for n in range(2, ChapterData.COUNT + 1):
-		assert_true(ThemeRegistry.is_built(ChapterData.dimension_of(n)), "chapter %d world is in the registry" % n)
-		assert_true(DimensionStyles.has(ChapterData.dimension_of(n)), "chapter %d world has a style" % n)
-
-
-func test_every_dimension_documents_its_identity() -> void:
-	var keys := ["name", "status", "direction", "identity", "primary", "secondary", "accent", "background", "materials", "lighting", "vfx"]
-	for id in ThemeRegistry.dimension_ids():
-		var d := ThemeRegistry.dimension(id)
-		for k in keys:
-			assert_true(d.has(k), "%s is missing %s" % [id, k])
-		assert_true(d.status in [ThemeRegistry.STATUS_BUILT, ThemeRegistry.STATUS_PLANNED], "%s has bad status" % id)
-
-
-func test_every_dimension_is_built() -> void:
-	for id in ThemeRegistry.dimension_ids():
-		assert_true(ThemeRegistry.is_built(id), "%s built flag" % id)
-
-
-func test_global_identity_is_complete() -> void:
-	var g := ThemeRegistry.global_theme()
-	for k in ["name", "identity", "primary", "secondary", "accent", "background", "typography", "icon_style", "ui_rules", "animation"]:
-		assert_true(g.has(k), "global theme missing %s" % k)
-
-
-func test_accent_falls_back_to_global_for_unknown_id() -> void:
-	assert_eq(ThemeRegistry.accent(&"nowhere"), Color(ThemeRegistry.GLOBAL.accent), "fallback accent")
 
 
 ## The old mythology story left the first screen (owner, 2026-12-27).
@@ -179,15 +148,15 @@ func test_selecting_a_tab_highlights_it() -> void:
 	SettingsPanel.last_tab = 0
 
 
-func test_camera_pulls_back_in_combat() -> void:
+func test_camera_pulls_back_when_locked_on() -> void:
 	var rig := CameraRig.new()
 	add_child(rig)
 	var t := Node3D.new()
 	add_child(t)
 	rig.set_target(t)
-	assert_false(rig.enemies_near(), "no enemies: explore framing")
+	assert_false(rig.locked_on(), "nobody locked on: explore framing")
 	rig.lock_target = t
-	assert_true(rig.enemies_near(), "lock-on counts as combat")
+	assert_true(rig.locked_on(), "locked on")
 	for i in 120:
 		rig._process(1.0 / 30.0)
 	assert_true(rig.combat > 0.99, "combat weight blends in")

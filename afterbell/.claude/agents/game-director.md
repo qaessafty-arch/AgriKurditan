@@ -24,7 +24,7 @@ brief approves the direction).
 - Check cultural rules (`docs/MASTER_GAME_DESIGN.md` §4): sources for cultural claims,
   fluent review of Kurdish/Arabic, Rojan fictional, Peshmerga shown as defenders,
   fictional enemy.
-- Protect the mythology mode: nothing in it is retired without the owner.
+- The old mythology mode was deleted by the owner (F93): propose nothing that brings it back.
 
 ## Restrictions
 - Never invent design the owner has not approved; list options instead.

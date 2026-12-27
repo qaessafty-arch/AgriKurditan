@@ -23,7 +23,7 @@ const LOOKS := 4
 ## Written as seen (sRGB); worn, dyed cloth: nothing bright.
 const DYES := {
 	"peshmerga": [
-		["6b6a4c", "5d5341", "a08a63", "cdc4ae", "2b2a28", ""],
+		["75694f", "75694f", "5a4a3a", "cdc4ae", "2b2a28", ""],
 		["7c7052", "655a45", "57463a", "c9bfa8", "7a2a24", ""],
 		["5a5e47", "4d4a3a", "94805c", "3b3a36", "8d8574", "8a7c62"],
 		["736a58", "564f3d", "6b4738", "cbc1ab", "34322e", "4d4f3d"],
@@ -45,7 +45,7 @@ const DYES := {
 ## Whose head each look wears: a man's (RojanMen), or "" for the women.
 const HEADS := {
 	"peshmerga": ["hero", "bearded", "", "elder"],
-	"militia": ["bearded", "young", "adult", "bearded"],
+	"militia": ["bearded", "young", "adult", "elder"],
 	"villager": ["elder", "", "adult", ""],
 }
 ## The hero's face is the player's: everybody else in that look has this one.
@@ -74,7 +74,7 @@ static func prewarm(sides: Array) -> void:
 	for side: String in sides:
 		for look in LOOKS:
 			for head: String in ["", others_head(side, look)] if others_head(side, look) != "" else [""]:
-				CharacterModel.prewarm(side, str(look), "", CharacterModel.HAIR_COLOR, false, head)
+				CharacterModel.prewarm(side, str(look), head)
 				await LoadPacer.breathe()
 
 
@@ -103,44 +103,48 @@ static func wear(sk: Skeleton3D, side: String, look: int, head := "", person: Pe
 	var sash := side != "militia"
 	var woman := not person.is_man(side, look) if person else man_of(side, look) == ""
 	var c := func(i: int) -> Color: return Color(str(dye[i]))
-	var add := func(part: String, dyed := Color.WHITE, second := Color.WHITE, sleeve := Color.TRANSPARENT, cut_at := 0.0) -> void:
-		PeopleKit.put(sk, PeopleKit.womans(part) if woman else part, dyed, second, sleeve, cut_at)
-	add.call("Jacket", c.call(0), Color.WHITE, Color(str(cut.sleeve)) if cut.has("sleeve") and not woman else Color.TRANSPARENT,
-			TUCKED if sash and not (woman and not fighter) else 0.0)
-	add.call("Collar", c.call(0))
-	if woman and not fighter:
-		add.call("Dress", c.call(1))      # long, in every region (docs/CULTURE_SOURCES.md)
+	if woman:
+		_dress_woman(sk, dye, fighter, cut)
 	else:
-		add.call("TrousersFitted" if cut.has("fitted") else "TrousersFull" if sash else "TrousersStraight", c.call(1))
-	add.call("Boot")
-	add.call("Sash" if sash else "Belt", c.call(2))
-	if fighter:
-		for part in ["Band", "Strap0", "Strap1", "Pouch"]:
-			add.call(part)
-		if look in (PACKS.get(side, []) as Array):
-			add.call("Pack")
-	if str(dye[5]) != "":
-		add.call("NeckScarf", c.call(5))
-	else:
-		add.call("Shirt", SHIRT)      # closes the gap between collar and throat
-	var hat := str(cut.get("women", "scarf")) if woman else "scarf"
-	if person and person.bare == 1:
-		pass      # their own hair (FaceKit)
-	elif not sash:
-		add.call("Cap", c.call(3))
-		add.call("Peak", c.call(3))
-	elif hat == "scarf":
-		add.call(scarf_part(c.call(3), c.call(4), cut.has("check")), c.call(3), c.call(4))
-		add.call("Crown", c.call(3))
-		add.call("Tail", c.call(3))
-	else:
-		var made := _Made.new(sk)
-		RegionalDress.hat(made, 0.062 if hat == "hat" else 0.105, c.call(3), c.call(4))
-		sk.add_child(made.finish())
+		RealMen.dress(sk, dye, fighter, not sash, cut)
+	if fighter and look in (PACKS.get(side, []) as Array):
+		PeopleKit.put(sk, "Pack")
+	# a man wears his own hair, unless a scarf was picked for him in the fitting room
+	var scarf := person.bare == 0 and (woman or person.face > 0) if person else woman
+	if scarf and sash:
+		var hat := str(cut.get("women", "scarf")) if woman else "scarf"
+		if hat == "scarf":
+			PeopleKit.put(sk, scarf_part(c.call(3), c.call(4), cut.has("check")), c.call(3), c.call(4))
+			PeopleKit.put(sk, "Crown", c.call(3))
+			PeopleKit.put(sk, "Tail", c.call(3))
+		else:
+			var made := _Made.new(sk)
+			RegionalDress.hat(made, 0.062 if hat == "hat" else 0.105, c.call(3), c.call(4))
+			sk.add_child(made.finish())
 	if person and person.face > 0:
 		FaceKit.wear(sk, person)
 	else:
 		RojanMen.wear_head(sk, head if head != "" else head_of(side, look))
+
+
+static func _dress_woman(sk: Skeleton3D, dye: Array, fighter: bool, cut: Dictionary) -> void:
+	var add := func(part: String, dyed := Color.WHITE, cut_at := 0.0) -> void:
+		PeopleKit.put(sk, PeopleKit.womans(part), dyed, Color.WHITE, Color.TRANSPARENT, cut_at)
+	var c := func(i: int) -> Color: return Color(str(dye[i]))
+	add.call("Jacket", c.call(0), TUCKED if fighter else 0.0)
+	add.call("Collar", c.call(0))
+	if fighter:
+		add.call("TrousersFitted" if cut.has("fitted") else "TrousersFull", c.call(1))
+		for part in ["Band", "Strap0", "Strap1", "Pouch"]:
+			add.call(part)
+	else:
+		add.call("Dress", c.call(1))      # long, in every region (docs/CULTURE_SOURCES.md)
+	add.call("Boot")
+	add.call("Sash", c.call(2))
+	if str(dye[5]) != "":
+		add.call("NeckScarf", c.call(5))
+	else:
+		add.call("Shirt", SHIRT)      # closes the gap between collar and throat
 
 
 ## The wound headscarf in these colours: black or red on light cloth is

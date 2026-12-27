@@ -23,7 +23,13 @@ def lp(x, cutoff, order=2): return _shape(x, lambda f: 1 / np.sqrt(1 + (f / cuto
 def hp(x, cutoff, order=2): return _shape(x, lambda f: 1 / np.sqrt(1 + (cutoff / np.maximum(f, 1e-3)) ** (2 * order)))
 
 
+# no longer in the game; still worked out, so the others keep their noise
+RETIRED = set("""thunder""".split())
+
+
 def save(name, x, gain=0.7):
+    if name in RETIRED:
+        return
     x = x / (np.max(np.abs(x)) + 1e-9) * gain
     d = (np.clip(x, -1, 1) * 32767).astype(np.int16)
     with wave.open(os.path.join(OUT, name + '.wav'), 'wb') as w:

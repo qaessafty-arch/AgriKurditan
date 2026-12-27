@@ -44,7 +44,7 @@ func setup(m: CharacterModel) -> void:
 	for names: Array in LEGS:
 		var b: Array[int] = []
 		for n: String in names:
-			b.append(sk.find_bone(m.bone(n)))
+			b.append(sk.find_bone(n))
 		if b.has(-1):
 			continue
 		_legs.append({

@@ -2,7 +2,7 @@ class_name HealthLedger
 extends RefCounted
 ## The co-op host's own record of each friend's health (TD1), as a
 ## fraction of their maximum. Clients still resolve the hits they take
-## (dodge, guard, ward, armour run on their machine, so combat feels the
+## (dodge, guard, armour run on their machine, so combat feels the
 ## same), but the host's number is the one everyone else sees and the only
 ## judge of who is down:
 ## - a lower report is always taken (the client took damage);
@@ -10,7 +10,7 @@ extends RefCounted
 ##   full heal at most, earned back over HEAL_REFILL_TIME), so health cannot
 ##   be topped up at will;
 ## - after being down, a return to health is taken only once DOWN_MIN has
-##   passed (the wake-up at the shrine or base takes longer);
+##   passed (the wake-up at the base takes longer);
 ## - a hit the host sends must show as a drop within GRACE; whatever is not
 ##   paid by then is charged at the unavoidable share (what armour cannot
 ##   remove). A hit is forgiven when the host saw why it could miss: inside
@@ -19,23 +19,17 @@ extends RefCounted
 ##   allows).
 ## Pure rules: Net feeds it reports, sent hits and rolls.
 
-const REGEN := 0.025             # fraction a second: the best food buff (Hearty, 2.5 of 100)
-const HEAL_BURST := 1.0          # potions, pickups, powers: a full heal at most at once
+const REGEN := 0.025             # fraction a second, for rounding and timing
+const HEAL_BURST := 1.0          # first aid: a full heal at most at once
 const HEAL_REFILL_TIME := 60.0   # seconds to earn that budget back
 const DOWN_MIN := 1.5            # seconds down before a respawn's full health is taken
 const GRACE := 1.5               # seconds for a sent hit to show as a drop
 const MERCY := 0.5               # PlayerCombat.HURT_IFRAMES
-const ROLL_IFRAMES := 0.45       # PlayerCombat.IFRAME_TIME with a bonus's margin
+const ROLL_IFRAMES := 0.45       # PlayerCombat.IFRAME_TIME with some margin
 const ROLL_EVERY := 0.9          # a roll's stamina allows about one a second
 const ARMOR_CAP := 0.6           # PlayerCombat: armour removes at most this share
 
 var _s := {}   # peer -> state Dictionary
-
-
-## A friend's maximum health the host assumes for a level: generous (gear
-## and skills add health), so the unavoidable share is never overcharged.
-static func max_health_for(level: int) -> float:
-	return PlayerStats.MAX_HEALTH + 12.0 * float(clampi(level, 1, 99))
 
 
 ## A health report from `peer` (fraction). Returns the health the host
@@ -83,7 +77,7 @@ func report(peer: int, reported: float, now: float) -> float:
 
 
 ## The host sent `peer` a hit of `amount` health points.
-func sent(peer: int, amount: float, level: int, now: float) -> void:
+func sent(peer: int, amount: float, now: float) -> void:
 	if not _s.has(peer) or not is_finite(amount) or amount <= 0.0:
 		return
 	var s: Dictionary = _s[peer]
@@ -91,7 +85,7 @@ func sent(peer: int, amount: float, level: int, now: float) -> void:
 		return
 	if now - float(s.last_hit) < MERCY or now - float(s.last_roll) < ROLL_IFRAMES:
 		return   # a hit the client could rightly ignore
-	var share := amount * (1.0 - ARMOR_CAP) / max_health_for(level)
+	var share := amount * (1.0 - ARMOR_CAP) / PlayerStats.MAX_HEALTH
 	(s.owed as Array).append({"due": now + GRACE, "left": share})
 
 

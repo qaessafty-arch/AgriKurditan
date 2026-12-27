@@ -55,7 +55,7 @@ func rebuild() -> void:
 		var p: Dictionary = Net.peers[id]
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
-		var nm := UITheme.label("%s  Lv %d" % [p.name, int(p.level)], UITheme.FONT_SMALL - 2, HudStyle.SOFT)
+		var nm := UITheme.label(str(p.name), UITheme.FONT_SMALL - 2, HudStyle.SOFT)
 		nm.custom_minimum_size.x = 150
 		row.add_child(nm)
 		var bar := ProgressBar.new()

@@ -22,7 +22,13 @@ def lp(x, cutoff):
     return y
 def hp(x, cutoff): return x - lp(x, cutoff)
 def noise(sec): return rng.uniform(-1, 1, int(SR * sec))
+# no longer in the game; still worked out, so the others keep their noise
+RETIRED = set("""blink portal_open portal_hum dimension_shift shard rumble amb_academy amb_veil hit_light hit_heavy pulse hollow_hurt hollow_die""".split())
+
+
 def save(name, x, gain=0.9):
+    if name in RETIRED:
+        return
     x = x / (np.max(np.abs(x)) + 1e-9) * gain
     d = (np.clip(x, -1, 1) * 32767).astype(np.int16)
     with wave.open(os.path.join(OUT, name + '.wav'), 'wb') as w:
@@ -119,7 +125,7 @@ glass = sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt * (2 + k)) for k, f in enume
 save('hollow_die', fall + glass + lp(noise(d), 500) * np.exp(-tt * 2) * 0.5, 0.75)
 # Hollow wind-up telegraph: a short rising hiss everyone learns to read
 d = 0.45; tt = t(d)
-save('hollow_windup', hp(noise(d), 2500) * (tt / d) ** 2 + np.sin(2 * np.pi * (180 + 300 * tt) * tt) * (tt / d) * 0.4, 0.55)
+save('growl', hp(noise(d), 2500) * (tt / d) ** 2 + np.sin(2 * np.pi * (180 + 300 * tt) * tt) * (tt / d) * 0.4, 0.55)
 # player hurt and the lock-on click
 d = 0.25; tt = t(d)
 save('player_hurt', lp(noise(d), 700) * env(len(tt), 0.001, 0.06) + np.sin(2 * np.pi * 70 * tt) * env(len(tt), 0.001, 0.1), 0.8)

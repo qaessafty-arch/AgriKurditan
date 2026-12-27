@@ -1,9 +1,9 @@
 extends TestCase
 ## Stage 2 HUD: icon-only buttons in one family, one primary button, four
-## sizes, a portrait with a level badge, and safe spacing on every aspect
+## sizes, a portrait, and safe spacing on every aspect
 ## ratio and button size the settings allow.
 
-const IDS := ["joystick", "attack", "guard", "jump", "blink", "dodge", "power", "power2", "ult", "interact", "lock", "sprint", "titan", "item", "pause", "pack"]
+const IDS := ["joystick", "attack", "jump", "dodge", "reload", "power2", "interact", "lock", "sprint", "crouch", "shoot", "item", "swap", "pause", "pack"]
 ## Minimum clear space between two buttons, and between a button and the
 ## edge of the safe area (canvas units; the short side is 720).
 const GAP := 10.0
@@ -111,7 +111,7 @@ func test_four_button_sizes_one_primary() -> void:
 	assert_true(hud.btn_attack.primary, "STRIKE is primary")
 	# one body colour for every other button; the primary alone is filled
 	var body := hud.btn_jump.body_color()
-	for b: TouchButton in [hud.btn_dodge, hud.btn_blink, hud.btn_sprint, hud.btn_guard, hud.btn_lock, hud.btn_power, hud.btn_ult]:
+	for b: TouchButton in [hud.btn_dodge, hud.btn_sprint, hud.btn_crouch, hud.btn_lock, hud.btn_grenade]:
 		assert_true(b.body_color().is_equal_approx(body), "%s shares the button body" % b.layout_id)
 	assert_false(hud.btn_attack.body_color().is_equal_approx(body), "the primary is filled differently")
 
@@ -131,55 +131,24 @@ func test_buttons_are_icons_from_one_family_without_text() -> void:
 
 
 func test_context_changes_the_icon_not_a_label() -> void:
-	hud.set_riding("ground", 1.0, "air")
-	assert_eq([hud.btn_jump.text, hud.btn_jump.icon_name], ["FLY", "fly"], "on a flyer JUMP shows wings")
-	hud.set_riding("air", 1.0, "air")
-	assert_eq([hud.btn_jump.icon_name, hud.btn_dodge.icon_name], ["rise", "dive"], "in the air RISE and DIVE")
-	hud.set_riding("ground", 1.0, "land")
-	assert_eq(hud.btn_jump.icon_name, "leap", "on a land mount LEAP")
-	hud.set_riding("sea", 1.0, "water")
-	assert_eq(hud.btn_jump.icon_name, "breach", "at sea BREACH")
-	hud.set_riding("", 1.0, "air")
+	hud.set_ride({"words": {"jump": "FLY"}})
+	assert_eq([hud.btn_jump.text, hud.btn_jump.icon_name], ["FLY", "fly"], "on the eagle JUMP shows wings")
+	hud.set_ride({})
 	assert_eq([hud.btn_jump.text, hud.btn_jump.icon_name, hud.btn_dodge.icon_name], ["JUMP", "jump", "dodge"], "back on foot")
 	hud.set_swim("surface", 1.0)
 	assert_eq(hud.btn_dodge.icon_name, "dive", "swimming: DODGE dives")
 	hud.set_swim("", 1.0)
 	for pair in [["Talk to Mira", "talk"], ["Open the gate", "open"], ["Read", "read"], ["Ride", "ride"],
-			["Offer grain 0/3", "offer"], ["Travel to Greece", "waystone"], ["Pull the lever", "interact"]]:
+			["Pull the lever", "interact"]]:
 		Events.interaction_prompt_changed.emit(pair[0])
 		assert_eq(hud.btn_interact.icon_name, pair[1], "prompt '%s' shows %s" % pair)
 	Events.interaction_prompt_changed.emit("")
 
 
-func test_every_power_has_its_own_icon() -> void:
-	var seen := {}
-	for id: String in Arsenal.POWERS:
-		var p: Dictionary = Arsenal.power(id)
-		if not p.has("energy"):
-			continue   # weapons, not powers
-		var icon := HudSigns.power_icon(id)
-		assert_true(Icons.has(icon) and icon != "spark", "%s has its own icon" % id)
-		assert_false(seen.has(icon), "%s's icon is not shared" % id)
-		seen[icon] = true
-
-
-func test_potion_count_is_a_chip_not_a_label() -> void:
-	Campaign.satchel.add("salve", 2)
-	hud._refresh_item()
-	assert_eq(hud.btn_item.badge, str(Campaign.satchel.count("salve") + Campaign.satchel.count("draught")), "count in the chip")
-	assert_eq(hud.btn_item.icon_name, "potion", "the button itself is the potion icon")
-	Campaign.satchel.take("salve", 2)
-
-
-func test_portrait_and_level_badge_on_the_player_card() -> void:
+func test_the_players_portrait_is_on_their_card() -> void:
 	hud.vitals.size = Vector2(340, 62)
-	hud.vitals.set_xp(500, 12, 30, 60)
-	assert_eq(hud.vitals.level, 12, "the badge shows the level")
 	assert_true(hud.vitals.portrait != null, "the card has a portrait viewport")
-	var card := Rect2(Vector2.ZERO, hud.vitals.size)
-	assert_true(card.encloses(hud.vitals.badge_rect()), "the badge sits within the card")
-	var c := hud.vitals.portrait_center()
-	assert_true(hud.vitals.badge_rect().has_point(c + Vector2(VitalsBar.MEDAL_R, VitalsBar.MEDAL_R) * 0.62), "the badge sits on the portrait's edge")
+	assert_true(Rect2(Vector2.ZERO, hud.vitals.size).has_point(hud.vitals.portrait_center()), "within the card")
 	await frames(5)
 	# headless has no renderer: the card falls back to a drawn silhouette
 	assert_true(hud.vitals.portrait._frames >= 3, "the portrait checked its one frame")

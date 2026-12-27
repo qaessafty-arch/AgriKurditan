@@ -1,6 +1,6 @@
 extends TestCase
 ## The backpack's page and keys on Rojan (BackpackPanel), and that the old
-## superpowers cannot be used there.
+## superpowers are gone.
 
 var rj: Rojan
 
@@ -40,17 +40,11 @@ func _page() -> BackpackPanel:
 	return rj.get_node_or_null("BackpackPage") as BackpackPanel
 
 
-func test_the_old_superpowers_do_nothing_here() -> void:
-	var p := rj.player
-	assert_false(p.powers, "off on Rojan")
-	assert_false(rj.hud.old_powers)
-	var at := p.global_position
-	var energy := p.stats.energy
-	for a: StringName in [InputActions.BLINK, InputActions.POWER, InputActions.ULT, InputActions.TITAN]:
-		await _press(a)
-	assert_near(Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length(), 0.0, 0.3, "nobody blinks away")
-	assert_true(p.stats.energy >= energy, "and no energy is spent")
-	assert_true(p.titan.state == TitanController.State.HUMAN, "nor becomes a giant")
+func test_the_old_superpowers_are_gone() -> void:
+	for a: String in ["blink", "power", "titan"]:
+		assert_false(InputMap.has_action(a), "no key for %s" % a)
+	for part: String in ["blink", "pulse", "ult", "titan"]:
+		assert_false(part in rj.player, "the player has no %s" % part)
 
 
 func test_the_key_opens_and_closes_the_page_and_a_page_leads_on() -> void:

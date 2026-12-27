@@ -46,7 +46,6 @@ func setup(rj: Rojan) -> RojanPack:
 
 func _ready() -> void:
 	var p := rojan.player
-	p.powers = false
 	p.quick_item = quick_heal
 	changed.connect(_tell)
 	var line := UseLine.new()

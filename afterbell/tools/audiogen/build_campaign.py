@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Synthesises the campaign's sounds: sword and power effects, enemy and
-boss cues, UI stingers, one ambience loop per dimension and two music
-loops (combat, boss).
+"""Synthesises sword, blow and interface sounds. Those in RETIRED were the old
+story's and are no longer written.
 
 Like build.py, everything comes from noise and oscillators (no samples),
 seeded so the output is reproducible; numpy only. Filters run in the
-frequency domain so the long loops stay fast.
+frequency domain so long sounds stay fast.
 Usage: python3 tools/audiogen/build_campaign.py
 """
 import numpy as np, wave, os
@@ -63,7 +62,13 @@ def reverb(x, sec=1.2, mix=0.35):
     return out
 
 
+# no longer in the game; still worked out, so the others keep their noise
+RETIRED = set("""sword_swing_0 sword_swing_1 sword_swing_2 bolt_fire bolt_hit boss_roar spawn crescent root dash ward flare stillness mirror glass_shatter lightning toll gate level_up chapter_fanfare""".split())
+
+
 def save(name, x, gain=0.9):
+    if name in RETIRED:
+        return
     x = np.asarray(x, dtype=float)
     x = x / (np.max(np.abs(x)) + 1e-9) * gain
     d = (np.clip(x, -1, 1) * 32767).astype(np.int16)
@@ -175,209 +180,3 @@ brass = sum(np.sin(2 * np.pi * f * tt) * (1 / (i + 1)) for i, f in enumerate([98
 save('chapter_fanfare', reverb(fan + brass, 1.6, 0.4), 0.85)
 d = 0.06; tt = t(d)
 save('dialogue_blip', np.sin(2 * np.pi * 640 * tt) * env(len(tt), 0.003, 0.02) + np.sin(2 * np.pi * 1280 * tt) * env(len(tt), 0.002, 0.012) * 0.3, 0.45)
-
-# ---------------------------------------------------------------- ambience (one per dimension)
-L = 12.0
-N = int(SR * L)
-tt = np.arange(N) / SR
-
-
-def wind(cut=500, amt=1.0, rate=0.12):
-    w = lp(noise(L), cut) * (0.6 + 0.4 * np.sin(2 * np.pi * rate * tt + 1.3)) * amt
-    return w
-
-
-def chirps(n, lo, hi, amp=0.25):
-    buf = np.zeros(N)
-    for _ in range(n):
-        f = rng.uniform(lo, hi); d = rng.uniform(0.05, 0.16)
-        c = sweep(f, f * rng.uniform(1.1, 1.5), d) * np.sin(np.pi * t(d) / d)
-        for r in range(rng.integers(1, 4)):
-            place(buf, c * amp, rng.uniform(0, L) + r * 0.12)
-    return buf
-
-
-def drips(n, lo=900, hi=1800, amp=0.3):
-    buf = np.zeros(N)
-    for _ in range(n):
-        d = 0.15; f = rng.uniform(lo, hi)
-        place(buf, sweep(f, f * 1.8, d) * np.exp(-t(d) * 40) * amp, rng.uniform(0, L))
-    return buf
-
-
-def drone(freqs, amp=0.3, wobble=0.2):
-    # whole-cycle frequencies keep the loop seamless
-    return sum(np.sin(2 * np.pi * round(f * L) / L * tt + wobble * np.sin(2 * np.pi * (k + 1) / L * tt)) for k, f in enumerate(freqs)) / len(freqs) * amp
-
-
-def rain(amt=1.0):
-    r = bp(noise(L), 800, 7000) * 0.5 + hp(noise(L), 3000) * (rng.random(N) > 0.97) * 1.5
-    return r * amt
-
-
-def ambience(name, x, gain=0.55):
-    save(name, loopify(np.concatenate([x, x[:int(SR * 0.5)]]), 0.5), gain)
-
-
-def swell(period):
-    # 0..1 envelope with whole cycles over the loop
-    return 0.5 + 0.5 * np.sin(2 * np.pi * round(L / period) / L * tt)
-
-
-def waves(amt=1.0):
-    return lp(noise(L), 700) * swell(4.0) ** 2 * amt + lp(noise(L), 200) * 0.4 * amt
-
-
-def cicadas(amt=1.0):
-    pulse = (np.sin(2 * np.pi * 48 * tt) > 0.2).astype(float)
-    return bp(noise(L), 4200, 6500) * pulse * swell(6.0) * amt
-
-
-def insects(n=40, amt=0.12):
-    buf = np.zeros(N)
-    for _ in range(n):
-        f = rng.uniform(3500, 6000)
-        d = 0.03
-        c = np.sin(2 * np.pi * f * t(d)) * np.sin(np.pi * t(d) / d)
-        at = rng.uniform(0, L - 1)
-        for r in range(rng.integers(3, 7)):
-            place(buf, c * amt, at + r * 0.07)
-    return buf
-
-
-def frogs(n=10, amt=0.25):
-    buf = np.zeros(N)
-    for _ in range(n):
-        d = 0.18
-        f = rng.uniform(260, 420)
-        c = sweep(f, f * 0.8, d) * np.sin(np.pi * t(d) / d) * (1 + 0.6 * np.sin(2 * np.pi * 30 * t(d)))
-        at = rng.uniform(0, L - 1)
-        for r in range(2):
-            place(buf, c * amt, at + r * 0.3)
-    return buf
-
-
-def chimes(freqs, n=6, amt=0.12):
-    buf = np.zeros(N)
-    for _ in range(n):
-        place(buf, bell(freqs[rng.integers(len(freqs))], 2.5, 1.2) * amt, rng.uniform(0, L - 2.5))
-    return buf
-
-
-def stream(amt=1.0):
-    return bp(noise(L), 600, 3000) * (0.7 + 0.3 * swell(1.7)) * 0.25 * amt + drips(40, 1200, 2600, 0.12) * amt
-
-
-def caws(n=3, amt=0.3):
-    buf = np.zeros(N)
-    for _ in range(n):
-        d = 0.32
-        c = bp(noise(d), 700, 1600) * np.sin(np.pi * t(d) / d) * (1 + np.sign(np.sin(2 * np.pi * 70 * t(d)))) * 0.5
-        at = rng.uniform(0, L - 1.2)
-        for r in range(rng.integers(1, 4)):
-            place(buf, c * amt, at + r * 0.42)
-    return buf
-
-
-# one loop per mythological world
-ambience('amb_mesopotamia', wind(900, 0.6, 0.15) + lp(noise(L), 300) * 0.35 + cicadas(0.12) + drone([110, 165], 0.05))
-ambience('amb_greece', waves(1.0) + cicadas(0.22) + wind(1500, 0.2, 0.2))
-ambience('amb_egypt', wind(1800, 0.7, 0.1) * swell(6.0) + hp(noise(L), 5000) * 0.05 + drone([73.4, 110], 0.12, 0.4))
-howl = sum(bp(noise(L), f * 0.92, f * 1.08) * swell(L / (k + 1)) for k, f in enumerate([320, 540]))
-ambience('amb_norse', wind(600, 1.2, 0.25) + howl * 1.1 + drone([55, 82.4], 0.08))
-ambience('amb_persia', stream(0.8) + chirps(14, 2600, 4800, 0.15) + drone([146.8, 220, 293.7], 0.06, 0.5))
-ambience('amb_celtic', wind(900, 0.6, 0.2) + chirps(16, 2200, 4200, 0.18) + rain(0.25) + drone([98, 147], 0.06))
-ambience('amb_japan', stream(0.6) + chimes([1046.5, 1174.7, 1318.5, 1568, 1760], 7, 0.1) + chirps(10, 3000, 5000, 0.12) + wind(800, 0.3))
-gong = np.zeros(N)
-place(gong, bell(82.4, 7.0, 3.0) * 0.4, 1.0)
-ambience('amb_china', wind(500, 0.6, 0.1) + stream(0.4) + reverb(gong, 2.5, 0.5)[:N] + drone([196, 293.7], 0.04))
-thunder = np.zeros(N)
-for at in [3.0, 9.0]:
-    place(thunder, lp(noise(2.5), 110) * env(int(SR * 2.5), 0.2, 1.0) * 1.6, at)
-ambience('amb_maya', insects(60, 0.1) + frogs(12, 0.22) + lp(noise(L), 250) * 0.25 + thunder)
-ambience('amb_slavic', wind(1100, 0.8, 0.18) * swell(4.0) + caws(3, 0.28) + lp(noise(L), 180) * 0.3 + drone([65.4, 98], 0.06))
-arch = drone([55, 82.4, 110], 0.22, 0.3) + lp(noise(L), 400) * 0.18
-tick = np.zeros(N)
-for k in range(int(L)):   # a slow clock, one tick a second
-    place(tick, hp(noise(0.03), 2500) * env(int(SR * 0.03), 0.001, 0.006) * (0.35 if k % 2 else 0.25), k)
-rustle = np.zeros(N)
-for _ in range(7):         # pages turning somewhere in the stacks
-    d = rng.uniform(0.25, 0.5)
-    place(rustle, bp(noise(d), 1500, 6000) * np.sin(np.pi * t(d) / d) * (rng.random(int(SR * d)) > 0.5) * 0.35, rng.uniform(0, L))
-for at in [0.5, 6.5]:
-    place(arch, bell(110, 5.5, 2.0) * 0.3, at)
-ambience('amb_gate', arch + tick + reverb(rustle, 1.2, 0.5)[:N])
-
-# ---------------------------------------------------------------- music loops
-
-
-def kick(d=0.35):
-    return sweep(150, 40, d, 0.4) * env(int(SR * d), 0.001, 0.12)
-
-
-def snare(d=0.25):
-    return bp(noise(d), 900, 6000) * env(int(SR * d), 0.001, 0.08) + np.sin(2 * np.pi * 190 * t(d)) * env(int(SR * d), 0.001, 0.05) * 0.5
-
-
-def hat(d=0.06):
-    return hp(noise(d), 7000) * env(int(SR * d), 0.001, 0.015)
-
-
-def pluck(f, d, bright=3000):
-    x = sum(np.sin(2 * np.pi * f * (h + 1) * t(d)) / (h + 1) for h in range(5))
-    return lp(x, bright) * env(int(SR * d), 0.003, d * 0.35)
-
-
-def song(bpm, bars, fn):
-    beat = 60 / bpm
-    total = beat * 4 * bars
-    buf = np.zeros(int(SR * total))
-    fn(buf, beat)
-    return buf
-
-
-A = 110.0
-def note(semis): return A * 2 ** (semis / 12)
-
-
-def combat(buf, b):
-    prog = [0, 0, -4, -2]          # A minor: i i VI VII
-    for bar in range(8):
-        root = prog[bar % 4]
-        for s in range(16):        # sixteenths
-            at = bar * 4 * b + s * b / 4
-            if s % 4 == 0 or s in (6, 10):
-                place(buf, kick() * 0.9, at)
-            if s in (4, 12):
-                place(buf, snare() * 0.6, at)
-            place(buf, hat() * (0.25 if s % 2 else 0.15), at)
-            place(buf, pluck(note(root - 12), b / 4 * 0.9, 900) * 0.5, at)
-            if s % 2 == 0:
-                arp = [0, 3, 7, 12, 7, 3, 10, 7][(s // 2) % 8]
-                place(buf, pluck(note(root + arp + 12), b / 2, 2400) * 0.22, at)
-        pad = sum(np.sin(2 * np.pi * note(root + i) * t(4 * b)) for i in (0, 3, 7)) / 3
-        place(buf, pad * np.sin(np.pi * t(4 * b) / (4 * b)) * 0.18, bar * 4 * b)
-
-
-def boss(buf, b):
-    prog = [0, 1, -4, -5]          # A phrygian dread
-    for bar in range(8):
-        root = prog[bar % 4]
-        for q in range(8):         # eighths
-            at = bar * 4 * b + q * b / 2
-            if q in (0, 3, 6):
-                place(buf, kick(0.5) * 1.0, at)
-                place(buf, lp(noise(0.4), 200) * env(int(SR * 0.4), 0.002, 0.15) * 0.8, at)
-            if q in (2, 6):
-                place(buf, snare(0.3) * 0.5, at)
-            place(buf, hat(0.05) * 0.18, at)
-            place(buf, pluck(note(root - 24), b / 2 * 0.95, 500) * 0.7, at)
-        choir = sum(np.sin(2 * np.pi * note(root + i) * t(4 * b) + 0.4 * np.sin(2 * np.pi * 5 * t(4 * b))) for i in (0, 3, 7, 12)) / 4
-        place(buf, choir * np.sin(np.pi * t(4 * b) / (4 * b)) * 0.28, bar * 4 * b)
-        if bar % 2 == 0:
-            place(buf, bell(note(root + 12), 4 * b, 1.0) * 0.25, bar * 4 * b)
-
-
-save('music_combat', song(132, 8, combat), 0.7)
-save('music_boss', song(112, 8, boss), 0.75)
-print('campaign audio written to', os.path.abspath(OUT))

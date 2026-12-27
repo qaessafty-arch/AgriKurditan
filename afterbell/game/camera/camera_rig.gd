@@ -57,7 +57,6 @@ const MOUSE_AIM := 0.45               # share of the drag speed
 var _recoil := 0.0                    # degrees still to fall back
 ## Combat framing: with enemies close the camera eases back and widens so
 ## the player sees who is around them; exploring keeps the closer shot.
-const COMBAT_RANGE := 14.0
 const COMBAT_DISTANCE := 1.22
 const COMBAT_FOV := 5.0
 var combat := 0.0                     # 0 explore .. 1 combat (blended)
@@ -236,13 +235,8 @@ func _process(delta: float) -> void:
 			yaw = lerp_angle(yaw, behind, clampf(RECENTER_SPEED * delta * (hv.length() / 7.0), 0.0, 1.0))
 	# framing blends (orientation changes, settings)
 	var k := clampf(delta * 4.0, 0.0, 1.0)
-	# A Titan pulls the camera out and up with its size.
+	# in the saddle: further out to frame the mount
 	var size := 1.0
-	if target is Player and (target as Player).titan:
-		size = (target as Player).titan.camera_scale()
-	# in the saddle: further out to frame the mount; further still in flight
-	if target is Player and (target as Player).mount_rider.riding():
-		size = maxf(size, 1.9 if (target as Player).mount_rider.phase in ["takeoff", "air", "landing"] else 1.55)
 	if target is Player and (target as Player).saddle.on:
 		size = maxf(size, (target as Player).saddle.camera_size())
 	var in_car := target is Player and ((target as Player).vehicle is Offroader or (target as Player).seat.carried)
@@ -251,7 +245,7 @@ func _process(delta: float) -> void:
 	_combat_check -= delta
 	if _combat_check <= 0.0:
 		_combat_check = 0.35
-		_combat_want = 1.0 if enemies_near() else 0.0
+		_combat_want = 1.0 if locked_on() else 0.0
 	combat = move_toward(combat, _combat_want, delta * (1.5 if _combat_want > combat else 0.6))
 	var cs := smoothstep(0.0, 1.0, combat)
 	_scope_blend = move_toward(_scope_blend, scope, delta * maxf(scope, 2.0) * 4.0)
@@ -280,20 +274,12 @@ func _process(delta: float) -> void:
 ## On their own feet, upright: the closer framing may be used.
 func afoot() -> bool:
 	var p := target as Player
-	return p != null and not p.prone and p.vehicle == null and not p.saddle.on and not p.mount_rider.riding()
+	return p != null and not p.prone and p.vehicle == null and not p.saddle.on
 
 
-## A living enemy within COMBAT_RANGE of the target, or a lock-on.
-func enemies_near() -> bool:
-	if lock_target and is_instance_valid(lock_target):
-		return true
-	if target == null or not is_inside_tree():
-		return false
-	for e in get_tree().get_nodes_in_group(&"enemy"):
-		if e is Node3D and e.has_method("is_alive") and e.is_alive() \
-				and (e as Node3D).global_position.distance_squared_to(target.global_position) < COMBAT_RANGE * COMBAT_RANGE:
-			return true
-	return false
+## Whether a target is held.
+func locked_on() -> bool:
+	return lock_target != null and is_instance_valid(lock_target)
 
 
 func _update_transform() -> void:

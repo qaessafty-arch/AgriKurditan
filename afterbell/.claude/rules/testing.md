@@ -4,7 +4,7 @@
 - Whole suite: `afterbell/tools/run_tests.sh` (Godot 4.7 on PATH as `godot`;
   fixed 1/60 s frames, exit 0 = pass). One file: `--filter=test_zz_rojan`.
   Another seed: `--seed=2`. Wall clock: `REALTIME=1`.
-- Co-op: `afterbell/tools/net_smoke.sh`, `afterbell/tools/rojan_net_smoke.sh`
+- Co-op: `afterbell/tools/rojan_net_smoke.sh`
   (two Godot processes, several minutes each).
 - Before running, check `command -v godot`. If missing, every engine-dependent
   check is **NOT RUN**; say so and do not guess the result.

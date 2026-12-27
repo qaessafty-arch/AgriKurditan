@@ -27,11 +27,8 @@ func test_exhaustion_blocks_until_recovered() -> void:
 	assert_false(stats.exhausted, "recovers at threshold")
 
 
-func test_energy_and_damage() -> void:
-	assert_true(stats.can_spend_energy(20.0))
-	stats.spend_energy(95.0)
-	assert_false(stats.can_spend_energy(20.0), "cannot afford")
+func test_damage_and_healing() -> void:
 	stats.damage(500.0)
-	assert_true(stats.health >= 1.0, "slice never kills the player outright")
+	assert_true(stats.health >= 1.0, "a fall or a fire never kills outright")
 	stats.heal_full()
 	assert_near(stats.health, 100.0, 0.01)

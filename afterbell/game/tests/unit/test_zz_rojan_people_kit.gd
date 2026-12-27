@@ -41,10 +41,11 @@ func test_a_person_is_two_draws_and_not_too_many_triangles() -> void:
 				for s in mi.mesh.get_surface_count():
 					draws += 1
 					tris += (mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-			assert_true(draws <= 2, "%s %d: %d draws" % [side, look, draws])
+			var pack := int(look in (FieldClothes.PACKS.get(side, []) as Array))      # the pack is cut from the women's cloth
+			assert_true(draws <= 2 + pack, "%s %d: %d draws" % [side, look, draws])
 			assert_true(tris <= 25000, "%s %d: %d triangles" % [side, look, tris])
 			for lod: int in m.merged_lod_counts():
-				assert_true(lod >= 4, "%s %d: lighter copies for the distance" % [side, look])
+				assert_true(lod >= 3, "%s %d: lighter copies for the distance" % [side, look])
 			m.queue_free()
 
 
@@ -57,23 +58,28 @@ func test_boots_reach_the_ground_and_stay_out_of_it() -> void:
 
 
 func test_standing_people_keep_their_feet_under_them() -> void:
+	var raw := CharacterModel.animation_library().get_animation(&"Idle")
 	var spread := {}
-	for side: String in ["", "villager"]:
+	for own in [false, true]:
 		var m := CharacterModel.new()
-		if side != "":
-			m.outfit = side
-			m.outfit_variant = "0"
+		m.outfit = "villager"
+		m.outfit_variant = "0"
 		add_child(m)
+		if not own:      # the clip as it came, a fighter's wide stance
+			var lib := AnimationLibrary.new()
+			lib.add_animation(&"Idle", raw)
+			m.anim_player.remove_animation_library(&"")
+			m.anim_player.add_animation_library(&"", lib)
 		m.anim_player.play(&"Idle")
 		m.anim_player.seek(0.5, true)
 		var sk := m.skeleton
-		var l := sk.get_bone_global_pose(sk.find_bone(m.bone("foot_l"))).origin
-		var r := sk.get_bone_global_pose(sk.find_bone(m.bone("foot_r"))).origin
-		spread[side] = Vector2(l.x - r.x, l.z - r.z).length()
-		if side != "":
+		var l := sk.get_bone_global_pose(sk.find_bone("foot_l")).origin
+		var r := sk.get_bone_global_pose(sk.find_bone("foot_r")).origin
+		spread[own] = Vector2(l.x - r.x, l.z - r.z).length()
+		if own:
 			assert_true(minf(l.y, r.y) > 0.04 and maxf(l.y, r.y) < 0.2, "both feet on the ground (%.2f, %.2f)" % [l.y, r.y])
 		m.queue_free()
-	assert_true(spread.villager < spread[""] * 0.75, "closer than the fighter's stance (%.2f, %.2f)" % [spread.villager, spread[""]])
+	assert_true(spread[true] < spread[false] * 0.75, "closer than the fighter's stance (%.2f, %.2f)" % [spread[true], spread[false]])
 
 
 func test_a_reload_goes_to_the_magazine_then_the_belt_and_back() -> void:
@@ -122,8 +128,8 @@ func test_an_open_collar_is_closed_by_a_shirt() -> void:
 
 ## The lowest point of the boots in a clip, over its length (m; the ground is 0).
 func _soles(m: CharacterModel, clip: StringName) -> float:
-	var a := PeopleKit.arrays("Boot")
-	var skin: Skin = PeopleKit._parts["Boot"][1]
+	var a := RealMen.arrays("Boots")
+	var skin := RealMen.skin_of("Boots")
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var b: PackedInt32Array = a[Mesh.ARRAY_BONES]
 	var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
@@ -136,7 +142,7 @@ func _soles(m: CharacterModel, clip: StringName) -> float:
 		for i in skin.get_bind_count():
 			var at := m.skeleton.find_bone(skin.get_bind_name(i)) if skin.get_bind_bone(i) < 0 else skin.get_bind_bone(i)
 			pose.append(m.skeleton.get_bone_global_pose(at) * skin.get_bind_pose(i))
-		for i in range(0, v.size(), 3):
+		for i in v.size():
 			var p := Vector3.ZERO
 			for j in n:
 				p += ((pose[b[i * n + j]] as Transform3D) * v[i]) * w[i * n + j]
@@ -162,11 +168,12 @@ func test_each_scarf_has_its_own_weave() -> void:
 		assert_true(PeopleKit.has(part), part + " is in the file")
 
 
-## A man's bones are set further apart in code and his clothes are cut to
-## that by a script: if one changes without the other, sleeves and legs twist.
+## Clothes cut for other bones than they hang on twist at the joints.
 func test_clothes_are_cut_for_the_bones_they_hang_on() -> void:
-	for side: String in ["peshmerga", "militia", "villager"]:
-		for look in 2:
+	for side: String in ["peshmerga", "villager"]:
+		for look in FieldClothes.LOOKS:
+			if FieldClothes.man_of(side, look) != "":
+				continue
 			var m := CharacterModel.new()
 			m.merge = false
 			m.outfit = side

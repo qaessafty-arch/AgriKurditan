@@ -54,7 +54,7 @@ static func set_air(p_dark: float, haze: Color, rainy: bool) -> void:
 	_flame.set_shader_parameter("strength", 0.35 if rainy else 1.0)
 	_smoke.set_shader_parameter("strength", 1.25 if rainy else 1.0)
 	_smoke.set_shader_parameter("lit", haze.lerp(Color(0.72, 0.72, 0.74), 0.35) * lerpf(1.0, 0.45, p_dark))
-	var w := Foliage.wind_dir() * (0.8 + Foliage.wind() * 5.0)
+	var w := Weather.WIND_DIR * (0.8 + Weather.WIND * 5.0)
 	_smoke.set_shader_parameter("blow", w)
 	_smoke.set_shader_parameter("reach", seen())
 

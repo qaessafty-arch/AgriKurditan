@@ -17,11 +17,8 @@ const WHEEL_TURN := 7.0        ## turns of the steering wheel to one of the road
 const OPEN := 1.05             ## radians the door swings
 const WADE := 0.85             ## water over this drowns the engine
 const HULL := 1000.0           ## what it can take
-## grip of the tread, and what the ground takes off its way (N a kg)
-const GROUND := {
-	&"road": [1.0, 0.12], &"": [0.86, 0.32], &"dust": [0.80, 0.30], &"mud": [0.56, 1.05], &"snow": [0.42, 0.75],
-	&"rock": [0.92, 0.45],
-}
+const ROLL := 0.80             ## how much of a corner's push leans the body (0..1)
+const ROUGH := 7.0             ## m/s at which the ground's bumps are felt most
 const LOOK := {
 	"paint": {"r": 0.42, "coat": 0.55}, "plastic": {"r": 0.72, "g": 0.6}, "black": {"r": 0.6, "g": 0.4}, "steel": {"r": 0.5, "g": 0.4},
 	"chrome": {"r": 0.14, "m": 1.0}, "rubber": {"r": 0.9, "g": 0.8}, "amber": {"r": 0.2, "glow": "ff8a1e"}, "taillamp": {"r": 0.18, "glow": "ff1a0c"},
@@ -36,18 +33,22 @@ var health := HULL
 var on := ""                   ## what most wheels stand on
 var knocks := 0
 var mud := 0.0
+var snowed := 0.0
 var model: Node3D
 var drowned := 0.0
 var dead := false              ## too broken to run
 
+var bench_ground := &"-"       ## what the wheels stand on, whatever the map says (tests)
 var puppet := false            ## a friend's, moved by their word
 var _mats := {}                ## material name -> ShaderMaterial
 var _door: Array[Node3D] = []
 var _steer: Node3D
 var _beam: SpotLight3D
 var _axles: Array[Node3D] = []
-var _engine: AudioStreamPlayer3D
-var _tyres: AudioStreamPlayer3D
+var voice: CarVoice
+var spray: WheelSpray
+var slip := 0.0                ## how much the wheels spin or slide, 0..1
+var wading := 0.0              ## metres of water over the ground here
 var _swing := 0.0
 var _swing_to := 0.0
 var _starting := 0.0
@@ -56,7 +57,6 @@ var _look_t := 0.0
 var _on_side := 0.0
 var _load := 0.0
 var _hud_t := 0.0
-var _slip_t := 0.0
 var _braking := false
 var _grace := 0.6
 
@@ -99,6 +99,9 @@ func _build_look(k: Dictionary) -> void:
 	_beam.light_energy = 9.0
 	_beam.light_color = Color(1.0, 0.94, 0.80)
 	_beam.visible = false
+	_beam.distance_fade_enabled = true      # far off only the lamps themselves are seen
+	_beam.distance_fade_begin = Settings.phone_value(70.0, 160.0)
+	_beam.distance_fade_length = 25.0
 	add_child(_beam)
 
 
@@ -133,6 +136,7 @@ func _build() -> void:
 	var axle := model.find_child("Axle", true, false) as Node3D
 	for w in wheels:
 		w.use_as_traction = true
+		w.wheel_roll_influence = ROLL
 		for c in w.get_children():
 			c.free()
 		var look := wheel.duplicate() as Node3D
@@ -159,19 +163,14 @@ func _drop_trim_far_off() -> void:
 func _ready() -> void:
 	entered.connect(_on_entered)
 	exited.connect(_on_exited)
-	_engine = _voice(&"engine_loop")
-	_tyres = _voice(&"tyres_loop")
+	voice = CarVoice.new().setup(kind)
+	add_child(voice)
+	var spots: Array[Vector3] = []
+	for w in wheels.slice(2):
+		spots.append(Vector3(w.position.x, -ride + 0.04, w.position.z))
+	spray = WheelSpray.new().setup(spots, 1.35 if kind == "truck" else 1.0)
+	add_child(spray)
 	_was = linear_velocity
-
-
-func _voice(id: StringName) -> AudioStreamPlayer3D:
-	var a := AudioStreamPlayer3D.new()
-	a.stream = Sfx.stream(id)
-	a.max_distance = 140.0
-	a.unit_size = 7.0
-	a.volume_db = -80.0
-	add_child(a)
-	return a
 
 
 # --- getting in and out ---------------------------------------------------
@@ -188,7 +187,7 @@ func _on_exited(_p: Player) -> void:
 	_swing_to = 0.0
 	Sfx.play_at(&"car_door", global_position, -6.0)
 	if drive.running:
-		Sfx.play_at(&"engine_stop", global_position, -6.0)
+		Sfx.play_at(voice.word("stop"), global_position, -6.0)
 	drive.running = false
 	_starting = 0.0
 	set_lamps(false)
@@ -219,11 +218,14 @@ func puppet_step(delta: float, v: float) -> void:
 	for w in wheels:
 		(w.get_child(0) as Node3D).rotate_object_local(Vector3.RIGHT, (1.0 if w.position.x > 0.0 else -1.0) * v * delta / float(def().wheel_radius))
 	drive.running = v >= 0.0
-	if v < 0.0:
-		_heard(delta, 0.0, 4)   # left standing
+	var s := _under(wheels[2])
+	if v < 0.0:            # left standing
+		voice.step(delta, drive, 0.0, 0.0, 0.0, s, false)
+		spray.step(delta, 0.0, 0.0, s, false)
 		return
 	drive.rpm = lerpf(drive.rpm, 900.0 + fmod(v, 8.0) * 300.0, 1.0 - exp(-4.0 * delta))
-	_heard(delta, v, 4)
+	voice.step(delta, drive, v, 0.5, 0.0, s, true)
+	spray.step(delta, v, 0.0, s, true, global_basis.y, WheelSpray.under(wheels, ride))
 
 
 func drive_event(event: InputEvent) -> void:
@@ -236,29 +238,33 @@ func drive_event(event: InputEvent) -> void:
 
 ## What a wheel stands on.
 func _under(w: VehicleWheel3D) -> StringName:
+	if bench_ground != &"-":
+		return bench_ground
 	var p := w.global_position
 	var t := RideMount.terrain
 	if t == null or not RideMount.surface_of.is_valid():
 		return &"road"
-	if t.road_distance(Vector2(p.x, p.z)) < 3.5:
+	if wading > 0.05:
+		return &"water"
+	var s: StringName = TyreGrip.wetted(RideMount.surface_of.call(p), Weather.wetness)
+	if s != &"snow" and t.road_distance(Vector2(p.x, p.z)) < 3.5:
 		return &"road"
-	var s: StringName = RideMount.surface_of.call(p)
 	if s == &"" and w.is_in_contact() and w.get_contact_normal().y < 0.80:
 		return &"rock"
 	return s
 
 
 static func grip_of(s: StringName) -> float:
-	return (GROUND.get(s, GROUND[&""]) as Array)[0]
+	return TyreGrip.hold(s)
 
 
 static func drag_of(s: StringName) -> float:
-	return (GROUND.get(s, GROUND[&""]) as Array)[1]
+	return TyreGrip.drag(s)
 
 
 ## How far the wheels turn at a speed: all the way when slow, a little when fast.
 static func steer_limit(v: float) -> float:
-	return lerpf(0.58, 0.075, clampf(absf(v) / 28.0, 0.0, 1.0) ** 0.6)
+	return lerpf(0.62, 0.085, clampf(absf(v) / 28.0, 0.0, 1.0) ** 0.6)
 
 
 func _physics_process(delta: float) -> void:
@@ -281,20 +287,44 @@ func _physics_process(delta: float) -> void:
 			force *= 0.8          # slower, but still up every road there is
 	else:
 		drive.step(delta, 0.0, v, false)
-	# each wheel by its own ground
+	# each wheel by its own ground: its hold, its drag, how far it sinks and
+	# the bumps under it
 	var drag := 0.0
 	var worst := &"road"
 	var held := 0
+	var loose := 0.0
+	var bite := 0.0            # what the tyres can push with, N
+	var up := Vector3.ZERO
+	var touch: Array[Vector3] = []
+	var k := def()
 	for w in wheels:
 		var s := _under(w)
 		if grip_of(s) < grip_of(worst):
 			worst = s
-		var g := grip_of(s) * float(def().friction)
+		var g := TyreGrip.hold_in(s, Weather.wetness) * float(k.friction)
 		if handbrake and not w.use_as_steering:
-			g *= 0.45            # the back steps out
+			g *= 0.5            # the back steps out
 		w.wheel_friction_slip = g
-		drag += drag_of(s) * mass * 0.25
-		held += int(w.is_in_contact())
+		bite += g * mass * 9.8 * 0.25
+		var pace := clampf(absf(v) / ROUGH, 0.0, 1.0)
+		var at := Vector2(w.global_position.x, w.global_position.z)
+		var lift := TyreGrip.bump(at) * float(TyreGrip.of(s).rough) * pace - TyreGrip.sink(s, v, slip)
+		w.wheel_rest_length = move_toward(w.wheel_rest_length, float(k.rest) + lift, 0.9 * delta)
+		drag += drag_of(s) * mass * 0.25 * (1.0 + 0.7 * TyreGrip.sink(s, v, slip) / 0.1)
+		if w.is_in_contact():
+			held += 1
+			if not w.use_as_steering:
+				touch.append(w.get_contact_point())
+			up += w.get_contact_normal()
+			loose = maxf(loose, 1.0 - w.get_skidinfo())
+	# a tyre pushes no harder than it holds: the rest of the pull spins it.
+	# Dug into soft ground, a deep tread pulls better than it slides
+	bite *= clampf(global_basis.y.y, 0.2, 1.0)
+	var pull := bite * (1.0 + 4.0 * float(TyreGrip.of(worst).sink))
+	if absf(force) > pull:
+		loose = maxf(loose, minf(0.6, absf(force) / maxf(pull, 1.0) - 0.95))
+		force = signf(force) * pull
+	slip = lerpf(slip, clampf(loose * 1.6, 0.0, 1.0) if absf(v) > 0.8 or absf(throttle) > 0.3 else 0.0, 1.0 - exp(-9.0 * delta))
 	on = String(worst)
 	var stopping := 0.0
 	if driver == null:
@@ -303,8 +333,12 @@ func _physics_process(delta: float) -> void:
 		stopping = back * float(def().brake)
 	elif gas > 0.0 and v < -0.6:
 		stopping = gas * float(def().brake)
+	# and stops no shorter than it holds (a brake is counted by the step)
+	var most := bite * 0.25 * delta
+	if stopping > most and absf(v) > 2.0:
+		slip = maxf(slip, 0.45)
 	for w in wheels:
-		w.brake = stopping
+		w.brake = minf(stopping, most) if driver else stopping
 		if handbrake and not w.use_as_steering:
 			w.brake = float(def().brake) * 1.4
 		# VehicleBody3D drives towards +Z, and forgets a brake while it drives
@@ -319,9 +353,10 @@ func _physics_process(delta: float) -> void:
 	_tail()
 	_knock(delta)
 	_upright(delta)
-	_wash(delta, v, held)
+	_wash(delta, v)
+	spray.step(delta, v, slip, worst, held > 1, up.normalized(), touch)
 	_shown(delta, v)
-	_heard(delta, v, held)
+	voice.step(delta, drive, v, _load, slip, worst, held > 0, _braking)
 
 
 ## Starts the engine once the driver sits; deep water and wounds stop it.
@@ -331,10 +366,11 @@ func _run(delta: float) -> void:
 	if RideMount.terrain:
 		var p := global_position
 		deep = maxf(0.0, RideMount.terrain.water_level(Vector2(p.x, p.z), RojanRiver.WIDTH) - (p.y - ride)) if RideMount.terrain.river_distance(Vector2(p.x, p.z)) < RojanRiver.WIDTH * 0.5 else 0.0
+	wading = deep
 	drowned = 1.0 if deep > WADE else maxf(0.0, drowned - delta)
 	if drive.running and (dead or deep > WADE):
 		drive.running = false
-		Sfx.play_at(&"engine_stop", global_position, -2.0)
+		Sfx.play_at(voice.word("stop"), global_position, -2.0)
 		Events.toast_requested.emit("The engine has stopped" if dead else "Too deep: the engine is out")
 	if driver == null or drive.running or dead or drowned > 0.0:
 		return
@@ -343,10 +379,10 @@ func _run(delta: float) -> void:
 		_starting -= delta
 		if was > 0.95 and _starting <= 0.95:
 			_swing_to = 0.0
-			Sfx.play_at(&"engine_start", global_position, -3.0)
+			Sfx.play_at(voice.word("start"), global_position, -3.0)
 		if _starting <= 0.0:
 			drive.running = true
-			drive.rpm = Drivetrain.IDLE
+			drive.rpm = drive.idle
 			drive.gear = 1
 	elif throttle != 0.0:
 		_starting = 0.96
@@ -392,22 +428,13 @@ func _upright(delta: float) -> void:
 		reset_physics_interpolation()
 
 
-## Mud gathers off the road and dries off slowly; dust and mud fly behind.
-func _wash(delta: float, v: float, held: int) -> void:
-	var fast := clampf(absf(v) / 14.0, 0.0, 1.0)
-	mud = clampf(mud + delta * (fast * 0.05 if on == "mud" else -0.0015), 0.0, 0.85)
-	_slip_t -= delta
-	if held == 0 or fast < 0.25 or _slip_t > 0.0 or not is_inside_tree():
-		return
-	_slip_t = lerpf(0.22, 0.09, fast)
-	var cam := get_viewport().get_camera_3d()
-	if cam == null or cam.global_position.distance_to(global_position) > 90.0:
-		return
-	var c: Color = {"mud": Color(0.24, 0.18, 0.12), "snow": Color(0.92, 0.94, 0.97)}.get(on, Color(0.60, 0.52, 0.40))
-	if on == "":
-		return
-	for x: float in [-0.75, 0.75]:
-		VFX.dust(get_parent(), global_transform * Vector3(x, -ride + 0.1, 0.5 + float(def().base) * 0.5), 0.5 + fast * 0.7, c)
+## Mud gathers off the road and dries off slowly; deep water washes it off.
+func _wash(delta: float, v: float) -> void:
+	_load = lerpf(_load, absf(throttle), 1.0 - exp(-6.0 * delta))
+	var fast := clampf(maxf(absf(v) / 14.0, slip), 0.0, 1.0)
+	var by := {"mud": 0.06, "water": -0.10, "snow": -0.004}.get(on, -0.0015) as float
+	mud = clampf(mud + delta * by * (fast if by > 0.0 or on == "water" else 1.0), 0.0, 0.9)
+	snowed = clampf(snowed + delta * (0.05 * fast if on == "snow" else (-0.2 if on == "water" else -0.012)), 0.0, 1.0)
 
 
 func _shown(delta: float, v: float) -> void:
@@ -427,6 +454,7 @@ func _shown(delta: float, v: float) -> void:
 		_look_t = 0.5
 		for id: String in _mats:
 			_mats[id].set_shader_parameter("mud", mud)
+			_mats[id].set_shader_parameter("snow", snowed)
 	if driver == null:
 		return
 	_hud_t -= delta
@@ -436,38 +464,11 @@ func _shown(delta: float, v: float) -> void:
 
 
 func hud_state(v: float) -> Dictionary:
-	var names := {"road": "Road", "": "Firm ground", "dust": "Dry ground", "mud": "Mud", "snow": "Snow", "rock": "Rock"}
+	var names := {"road": "Road", "": "Firm ground", "dust": "Dry ground", "mud": "Mud", "snow": "Snow", "rock": "Rock", "water": "Water"}
 	return {"title": str(def().name), "speed": absf(v) * 3.6, "gear": drive.gear_name() if drive.running else "-", "health": health / HULL,
 		"mode": str(names.get(on, "")), "warn": "" if drive.running or _starting > 0.0 else ("Broken down" if dead else ("Engine flooded" if drowned > 0.0 else "Engine off")),
 		"chips": [["Engine", drive.running], ["Lights", lamps], ["Handbrake", handbrake]],
 		"words": {"jump": "HANDBRAKE", "dodge": "LIGHTS", "shoot": "GO", "attack": "BRAKE"}}
-
-
-func _heard(delta: float, v: float, held: int) -> void:
-	var cam := get_viewport().get_camera_3d()
-	var near := cam != null and cam.global_position.distance_to(global_position) < 140.0
-	_load = lerpf(_load, absf(throttle), 1.0 - exp(-6.0 * delta))
-	var run := near and drive.rpm > 200.0
-	if run != _engine.playing:
-		_engine.playing = run
-	if run:
-		_engine.pitch_scale = clampf(drive.rpm / 1500.0, 0.3, 3.0)
-		_engine.volume_db = lerpf(-15.0, -6.0, _load) + clampf((drive.rpm - 1500.0) / 900.0, -2.0, 3.0) if drive.running else -26.0
-	var roll := near and held > 0 and absf(v) > 1.0
-	if roll != _tyres.playing:
-		_tyres.playing = roll
-	if roll:
-		_tyres.pitch_scale = clampf(0.55 + absf(v) / 26.0, 0.5, 1.7) * (0.75 if on == "mud" else 1.0)
-		_tyres.volume_db = lerpf(-30.0, -10.0, clampf(absf(v) / 18.0, 0.0, 1.0))
-	if _braking and absf(v) > 9.0 and held > 2 and _grace <= 0.0 and randf() < delta * 1.2:
-		Sfx.play_at(&"brake_squeal", global_position, -16.0, randf_range(0.9, 1.1))
-	if drive.shifts != _heard_shifts:
-		_heard_shifts = drive.shifts
-		if near and drive.running:
-			Sfx.play_at(&"gear_clunk", global_position, -15.0)
-
-
-var _heard_shifts := 0
 
 
 ## The steering wheel's plane, not turned: x to the driver's right, y up its

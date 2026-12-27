@@ -37,7 +37,7 @@
 	],
 	"meshes":[
 		{
-			"name":"rec.001",
+			"name":"t.004",
 			"primitives":[
 				{
 					"attributes":{
@@ -87,73 +87,73 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":10163,
+			"count":13950,
 			"max":[
 				0.5479999780654907,
 				0.05289873480796814,
 				0.04399999976158142
 			],
 			"min":[
-				-0.3434999883174896,
+				-0.34519997239112854,
 				-0.21648867428302765,
-				-0.023365776985883713
+				-0.023600000888109207
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":10163,
+			"count":13950,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":10163,
+			"count":13950,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":10163,
+			"count":13950,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5123,
-			"count":30372,
+			"count":39024,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":121956,
+			"byteLength":167400,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":121956,
-			"byteOffset":121956,
+			"byteLength":167400,
+			"byteOffset":167400,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":81304,
-			"byteOffset":243912,
+			"byteLength":111600,
+			"byteOffset":334800,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":162608,
-			"byteOffset":325216,
+			"byteLength":223200,
+			"byteOffset":446400,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":60744,
-			"byteOffset":487824,
+			"byteLength":78048,
+			"byteOffset":669600,
 			"target":34963
 		}
 	],
@@ -165,7 +165,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":548568,
+			"byteLength":747648,
 			"uri":"automatic_rifle_7_62_1k.bin"
 		}
 	]

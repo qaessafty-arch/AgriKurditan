@@ -71,7 +71,7 @@ func test_sitting_on_the_rug_lying_on_the_bed_and_sleeping() -> void:
 	for n: String in ["pelvis", "Head"]:      # what the pose leaves is only seen through these
 		var a := BoneAttachment3D.new()
 		a.name = "At" + n
-		a.bone_name = rj.player.model.bone(n)
+		a.bone_name = n
 		rj.player.model.skeleton.add_child(a)
 	assert_true(rj.indoors.sit_down())
 	await physics_frames(90)

@@ -52,16 +52,13 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | System | Status | Evidence |
 |---|---|---|
 | Melee (blades, lance, staff), lock-on, combat resolver | WORKING | `player/player_combat.gd`, `combat/combat_resolver.gd`; `test_combat*.gd`, `test_zz_combat_feel.gd` |
-| Firearms: seven guns in Rojan, the service pistol in the story (magazine, reload, falloff, spread, pellets, swapping) | WORKING | `combat/firearm.gd`, `combat/gun_models.gd`, `player/rifle_hold.gd`; `test_zz_rojan_guns.gd`, `test_arsenal_combat.gd`, `test_zz_rojan_soldiers.gd` |
-| Powers, abilities, Titans (story) | WORKING | `abilities/`, `titans/`; `test_zz_titan*.gd`, `test_titan_rules.gd` |
+| Firearms: seven guns (magazine, reload, falloff, spread, pellets, swapping) | WORKING | `combat/firearm.gd`, `combat/gun_models.gd`, `player/rifle_hold.gd`; `test_zz_rojan_guns.gd`, `test_arsenal_combat.gd`, `test_zz_rojan_soldiers.gd` |
 
 ## AI and simulation
 
 | System | Status | Evidence |
 |---|---|---|
-| Story enemies: senses, patrol, search, guard, attack tokens | WORKING | `enemies/enemy.gd` (975 lines), `combat/combat_director.gd`; `test_zz_enemy_ai.gd`, `test_enemy_guard.gd` |
 | Rojan soldiers and snipers (Peshmerga allies, Varn Militia) | WORKING | `world/rojan/rojan_soldier.gd`, `rojan_forces.gd`; `test_zz_rojan_soldiers.gd`. Dressed by `field_clothes.gd` |
-| Story NPCs with daily routines | WORKING | `test_zz_village_life.gd`, `test_world_sim.gd` |
 | Rojan militia drill (search, fall back, give up) and impacts by surface | WORKING (TESTED 2026-12-22, not played by a person) | `world/rojan/rojan_drill.gd`, `combat/gun_impact.gd`; `test_zz_rojan_drill.gd` |
 | Rojan movement (planted feet, fades, backing off) | WORKING (TESTED 2026-12-22, not played by a person) | `player/footwork.gd`, `player/foot_lock.gd`, `player/player_animator.gd`; `test_zz_rojan_gait.gd`. No strafe, turn or rifle-walk clips |
 | Rojan physical rounds, scope drift and range marks, damage counter, dropped guns, brass, hit and run body motion | WORKING (TESTED 2026-12-23, not played by a person) | `combat/bullets.gd`, `combat/gun_drop.gd`, `combat/casings.gd`, `player/gun_sight.gd`, `player/scope_sway.gd`, `player/momentum.gd`, `scenes/rojan/damage_counter.gd`; `test_zz_rojan_bullets.gd`, `test_zz_rojan_body.gd` |
@@ -75,13 +72,11 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Holding a gun: eight styles, swap by weight, last gun | WORKING (TESTED 2026-12-25, not played by a person) | `combat/handling.gd`, `player/player_handling.gd`, `player/rifle_hold.gd`, `ui/hud/hold_chip.gd`; `test_zz_rojan_handling.gd` |
 | Owner's panel | WORKING (TESTED 2026-12-25, not played by a person; alone, test builds only; no server check) | `world/rojan/rojan_owner.gd`, `ui/menus/rojan_owner_panel.gd`; `test_zz_rojan_owner.gd` |
 | Rojan wildlife and hunting (deer, hares, wolves, eagles) | WORKING | `world/rojan/rojan_animal.gd`, `rojan_wildlife.gd`; `test_zz_rojan_animals.gd`. Deer and hare are the project's own models; the wolf is still the story's |
-| Mythic creatures and mounts (story) | WORKING | `creatures/creature.gd`; `test_zz_mount*.gd`. One known intermittent test (`docs/BUGS.md`, 2026-12-17) |
 
 ## World
 
 | System | Status | Evidence |
 |---|---|---|
-| Story continent, regions, streaming, borders | WORKING | `world/regions/`, `scenes/region/region.gd`; `test_zz_continent.gd`, `test_zz_region.gd` |
 | Rojan terrain, chunk streaming with LOD rings | PARTIALLY WORKING | `world/rojan/rojan_terrain.gd`, `rojan_chunks.gd`; `test_zz_rojan.gd`. Load holds the main thread 7–9 s (B9) |
 | Rojan ground look, scatter, stones, dense grass | WORKING | `rojan_scatter.gd`, `rojan_stones.gd` (`test_zz_rojan_scenery.gd`), `rojan_grass.gd`, `rojan_terrain.gdshader`; `test_zz_rojan_grass.gd` |
 | Rojan villages, villagers, camps | WORKING (TESTED 2026-12-22, look awaits the owner) | `rojan_village.gd`, `rojan_folk.gd` (scenery only), `rojan_camp.gd`; `test_zz_rojan_village.gd` |
@@ -97,11 +92,12 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Time of day and weather | PARTIALLY WORKING | Both modes through `world/world_sky.gd` (S1) with `world/sim/world_clock.gd`, `world/weather.gd`, `world/storm.gd`. Rojan: host-owned clock, day and night, cloud, rain, storm; sun direction fixed to the sky photo; no rain sound on Rojan. Tests: `test_zz_world_sky.gd`, `test_zz_storm.gd`, `test_zz_weather_world.gd`. Not played on a device |
 | Seasons | PARTIALLY WORKING | Rojan only: `world/sim/season.gd` (S2) from the saved campaign day; terrain dry gold and snow line, grass dryness, height and spring flowers, rain falls as snow in winter and near the snow line. Story regions do not use it yet; no flowers mesh, no snow cover on buildings. Tests: `test_zz_seasons.gd`. Not played on a device |
 | Fire and elements | WORKING | `world/elements/elements.gd`; `test_zz_elements.gd` |
-| Vehicles: the story's plain car | WORKING | `vehicles/car.gd`; `test_zz_vehicle_mastery.gd`, `test_zz_gear_in_land.gd` |
 | Rojan's off-roader (F47): gears, surfaces, damage, lamps, water; no fuel | WORKING | `vehicles/offroader.gd`, `drivetrain.gd`; `test_zz_rojan_offroader.gd` |
 | Rojan's horse and giant eagle (F47); guns fire from the horse, not from the eagle | WORKING | `world/rojan/rides/`, `player/player_saddle.gd`, `rider_pose.gd`; `test_zz_rojan_horse.gd`, `test_zz_rojan_eagle.gd` |
 | Rojan grenades, lying down, sidestep (F48) | WORKING | `world/rojan/rojan_grenades.gd`, `player/player_low.gd`, `side_step.gd`; `test_zz_rojan_grenades.gd`, `test_zz_rojan_low.gd` |
 | Talking to any villager (F49) | WORKING | `world/rojan/rojan_chat.gd`; `test_zz_rojan_chat.gd` |
+| Ground under vehicles: grip, sinking, dust, clods, snow, tracks; engine and tyre sounds; truck and pickup in the base (F96) | WORKING | `vehicles/tyre_grip.gd`, `wheel_spray.gd`, `tyre_tracks.gd`, `car_voice.gd`; `test_zz_rojan_wheels.gd`, `tests/tools/drive_bench.tscn` |
+| Gun sounds near and far, body-shaped hits, muzzle smoke, close-up gun detail (F96, F97) | WORKING | `combat/gun_voice.gd`, `body_shape.gd`, `muzzle_fx.gd`, `shaders/gun.gdshader`; `test_gun_feel.gd` |
 | Pickup; three passengers a vehicle in co-op, seats given by the host | WORKING | `vehicles/offroader.gd`, `net/seat_table.gd`, `world/rojan/rojan_seats.gd`; `test_zz_rojan_seats`, `rojan_net_smoke` |
 | First-person view on Rojan (off by default) | WORKING | `camera/first_person.gd`; `test_zz_rojan_first` |
 | Larger transport vehicle | MISSING | - |
@@ -112,12 +108,10 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 
 | System | Status | Evidence |
 |---|---|---|
-| Story quests, branching dialogue, discovery | WORKING | `quests/`, `campaign/`; `test_zz_dialogue_choices.gd`, `test_zz_discovery.gd`, `test_zz_chapter.gd` |
 | RPG stats, levels, skill tree | WORKING | `rpg/`; `test_rpg.gd`, `test_player_stats.gd` |
-| Factions and standing | WORKING (story) | `test_zz_gear_factions.gd` |
 | Rojan missions, story, progression | WORKING (TESTED 2026-12-23, not played by a person; texts not reviewed) | Three missions, alone or shared by two Peshmerga players with the host deciding: `quests/quests_rojan.gd`, `world/rojan/rojan_mission.gd`; rewards a vest, a field kit, a sling; `test_zz_rojan_mission.gd`, `test_zz_rojan_coop.gd`, `tools/rojan_playthrough.sh` |
 | Backpack (Rojan, alone) | WORKING (TESTED 2026-12-27, not played by a person) | `docs/BACKPACK.md`; `world/rojan/pack/`, `ui/pack/`; `test_backpack.gd`, `test_zz_backpack.gd`. Not in co-op; attachments, loadouts, storage and gear animations NOT built |
-| Mythology story and superpowers | RETIRED 2026-12-27 (F90) | No way in from the title, co-op, settings or keys. Rows below that say "(story)" are about this code, which still passes its tests |
+| Mythology story and superpowers | DELETED 2026-12-27 (F93) | Last in commit 923d593 |
 | Story "What Remains" | WORKING (TESTED 2026-12-26, not played by a person; text not reviewed) | `docs/SAGA.md`; `quests/saga/`, `world/rojan/saga/`; `test_saga_data.gd`, `test_zz_saga.gd`, `test_zz_echo.gd` |
 | Living indoors, money, owner's code | WORKING (TESTED 2026-12-26, not played by a person) | `rojan_indoors.gd`, `player/rest_pose.gd`, `world/rojan/market/`, `owner_code.gd`; `test_zz_rojan_living.gd`, `test_purse.gd` |
 | Rojan communities and hosts | WORKING (TESTED 2026-12-22, not played by a person; culture not reviewed) | `world/rojan/rojan_regions.gd` (which place keeps which tradition), `player/regional_dress.gd`, `world/rojan/rojan_hosts.gd`, `quests/hosts_rojan.gd`; hosts alone only; `test_zz_rojan_regions.gd`; `docs/CULTURE_SOURCES.md` |
@@ -132,13 +126,12 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Fires, wells, camps, tall stones | WORKING (TESTED 2026-12-26, not played by a person) | `world/rojan/rojan_fire.gd`, `rojan_landmarks.gd`; `test_zz_rojan_landmarks.gd` |
 | Rojan save and load | WORKING (TESTED 2026-12-22, not played by a person) | `world/rojan/rojan_save.gd`, own file `user://rojan_save.json`, alone only; `test_zz_rojan_mission.gd` |
 | Historical discovery (manuscripts, oral histories) | MISSING | `MASTER_GAME_DESIGN.md` §2 |
-| Mythology content (10 lands, 12 chapters, Titans, CC-BY assets) | WORKING | `docs/CHAPTERS.md`, `docs/STORY.md`. Future undecided (owner) |
 
 ## Multiplayer
 
 | System | Status | Evidence |
 |---|---|---|
-| Co-op 2–4 players, peer-to-peer ENet, one player hosts | WORKING | `net/net.gd`, `net/net_world.gd`; `test_zz_net.gd`; two-process `tools/net_smoke.sh` (6 clean runs in a row, 2026-12-21, after B14/B15) |
+| Co-op 2–4 players, peer-to-peer ENet, one player hosts | WORKING | `net/net.gd`, `net/net_world.gd`; `test_zz_net.gd`; two-process `tools/rojan_net_smoke.sh` |
 | Co-op menu (host, join, enter) | WORKING (TESTED 2026-12-21) | `ui/menus/coop_panel.gd`; was broken from Rojan Stage 4 until B16; `test_zz_net.gd:test_coop_panel_builds_every_part`. Not used by a person since the fix |
 | Rojan co-op, sides, PvP, PvE | WORKING | `world/rojan/rojan_net.gd`; `test_zz_rojan_coop.gd`; `tools/rojan_net_smoke.sh`. Not tested on devices |
 | Host-checked movement | PARTIALLY WORKING | `net/move_guard.gd`; `test_zz_move_guard.gd`. A patient cheat within limits passes (its own comment, line 25) |

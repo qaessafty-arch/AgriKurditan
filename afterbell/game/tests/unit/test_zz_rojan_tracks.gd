@@ -152,19 +152,16 @@ func test_the_view_is_held_on_q_and_a_short_press_does_nothing() -> void:
 	Input.flush_buffered_events()
 	await frames(3)
 	assert_false(t.view or card.visible, "let go: gone")
-	# the short press
-	# even a refused try would count
-	var blinks := [0]
-	rj.player.blink.blinked.connect(func(_f: Vector3, _t: Vector3) -> void: blinks[0] += 1)
-	rj.player.blink.failed.connect(func(_why: String) -> void: blinks[0] += 1)
-	var a := InputEventKey.new()
-	a.physical_keycode = KEY_Q
-	a.pressed = true
-	rj.player._unhandled_input(a)
-	var b := InputEventKey.new()
-	b.physical_keycode = KEY_Q
-	rj.player._unhandled_input(b)
-	assert_eq(blinks[0], 0, "a tap of Q no longer blinks (owner, 2026-12-27)")
+	# a short press
+	for down in [true, false]:
+		var a := InputEventKey.new()
+		a.physical_keycode = KEY_Q
+		a.pressed = down
+		Input.parse_input_event(a)
+		Input.flush_buffered_events()
+		await frames(2)
+	await frames(20)
+	assert_false(t.view, "a tap reads nothing")
 
 
 func test_the_track_button_on_a_phone() -> void:

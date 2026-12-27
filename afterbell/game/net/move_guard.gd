@@ -3,15 +3,15 @@ extends RefCounted
 ## Phase 7: the host checks each friend's reported position before using it.
 ##
 ## A client moves its own body and tells the others where it is, so a
-## modified client could claim to be anywhere: next to a boss to land a
-## blow (the host checks reach from this position), or across the island.
+## modified client could claim to be anywhere: next to a soldier to land a
+## shot (the host checks reach from this position), or across the map.
 ## The host now accepts a move only as far as the fastest legal movement
 ## allows since the last accepted one: FOOT_MAX on foot, RIDE_MAX in the
 ## saddle (with a quarter more for uneven packet timing, and JITTER per
-## report), plus a Blink budget of SLACK that refills over SLACK_REFILL
-## seconds, so one Blink passes but repeated jumps do not. A longer move is cut
+## report), plus a budget of SLACK that refills over SLACK_REFILL
+## seconds, so one short jump passes but repeated ones do not. A longer move is cut
 ## short along its line. A friend who stays out of reach for RESYNC
-## seconds is taken at their word once (a respawn or a portal moves the
+## seconds is taken at their word once (a respawn moves the
 ## body legally); each such jump is counted. Positions that are not
 ## finite, or lie outside the world, are refused outright.
 ##
@@ -24,10 +24,10 @@ extends RefCounted
 ## it does not make movement host-authoritative (the client still moves
 ## itself), and a slow, patient cheat within the speed limits passes.
 
-const FOOT_MAX := 14.0      # sprint 7.2 with every buff, dodges and falls
+const FOOT_MAX := 14.0      # sprint 7.2, dodges and falls
 const RIDE_MAX := 40.0      # a flyer's boost (20 m/s) and its dive
-const SLACK := 9.0          # one Blink (7.5 m) and some margin
-const SLACK_REFILL := 1.5   # seconds to earn the Blink budget back
+const SLACK := 9.0          # one short jump: over a wall, off a ledge
+const SLACK_REFILL := 1.5   # seconds to earn that budget back
 const JITTER := 0.5         # metres per report for timing noise
 const TIMING := 1.25        # allowance on speed x time for packet timing
 const RESYNC := 3.0         # seconds out of reach before a jump is taken
@@ -41,7 +41,7 @@ var _last := {}     # peer -> Vector3 accepted
 var _region := {}   # peer -> region id at that position
 var _away := {}     # peer -> seconds the reports have been out of reach
 var _t := {}        # peer -> time (s) of the last accepted report
-var _budget := {}   # peer -> Blink budget left (m)
+var _budget := {}   # peer -> budget left (m)
 var _warp := {}     # peer -> [warps held, time they were counted]
 var _warp_next := {}   # peer -> true: take the next report as it is
 ## Counts per peer (tests and the host's log): "cut" moves shortened,

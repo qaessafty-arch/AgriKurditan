@@ -100,6 +100,15 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 | F90 | The mythology story and its superpowers are out of everything the player sees; code and assets stay in the project, unused, with their credits. This ends "Story mode is kept" and answers Q3 | Owner, 2026-12-27: "I don't want old strange super powers to be in the game ... fix everything that isn't asking that route". Files are kept because nothing may be deleted without asking |
 | F91 | A backpack with weight, rounds and medicine (`docs/BACKPACK.md`), alone only for now. Guns no longer have endless rounds in a saved game; the base refills for free | Owner's brief, 2026-12-27. Co-op needs the host to check what each carries (the brief's step 4) |
 | F92 | Lists scroll by touch through one watcher (`TouchScroll`), not page by page | The fault was in every list made of buttons |
+| F93 | The old mythology story's files are deleted: its lands, creatures, bosses, powers, Titans, quests, tests, sounds, shaders and the third-party models only it used. Co-op protocol 13. Players' old story saves on their devices are not touched | Owner, 2026-12-27: "yes, delete the old mythology story's files". The last version with them is commit 923d593 |
+| F94 | The realistic people come from Microsoft's Rocketbox Avatar Library (MIT): bodies, faces and clothes, dressed anew. Extends F-rule "movements only" | Owner, 2026-12-27: "yes, use the Rocketbox people and upload them to GitHub" |
+| F96 | The truck and the pickup are parked in the player's base. The player's rounds hit the shape of the body instead of a 0.6 m ball round the chest, and a leg takes 75% of the damage; soldiers' rounds are reckoned as before | Owner, 2026-12-27: "where is the truck we build?", "fix weapons ... more accurate"; the leg's share is the developer's choice |
+| F97 | Recorded sounds may be used when they are CC0: the gun reports, loading, brass and skid come from the npm package `game-sound-effects` | Follows the rule that CC0 needs no asking; owner, 2026-12-27: "sounds better" |
+| F98 | Falling winter snow settles on the whole valley (about 45 s) and melts over 7 minutes of clear weather; each machine reckons it from the shared weather, nothing new is sent in co-op | Owner, 2026-12-27: "improve it ... dust, snow, mud"; the times are the developer's choice |
+| F99 | 2026-12-27 | The game's name is **Afsanay Chiakan (ئەفسانەی چیاکان)** (owner: "The name isn't correct change it to afsanay chiakan"). The app id `com.nulltech.nullmythology` and the save folder `null-mythology` stay, or updates would install as a second app and lose saves. The map keeps the name Rojan. Older documents keep NULL-METHOLOGY where they record the past. |
+| F100 | 2026-12-27 | Rojan's air is blue-grey by day, gold at a low sun and dark blue at night, and the sky is seen; it replaces F66's mauve air. The sun sinks and goes round toward evening (owner's colour brief: "cooler shadows and subtle blue atmospheric depth", "warm sunlight during sunrise and sunset", "preserve bright sky detail"). |
+| F101 | 2026-12-27 | Lamps burn at the villages' doors, on the military huts and at the posts; only the nearest few throw light. A soft glow round what burns, from dusk, is a setting: automatic means on at high quality, off below (owner's night brief: "restrained glow"; F66 and the visual rules: no neon). Rain leaves puddles; screen-space reflections only on Forward+ at high (owner's water brief). |
+| F95 | Men are bare-headed: no jamana unless a player picks a scarf in the fitting room. Nobody is dressed as an Arab man. The militia keep a plain field cap | Owner, 2026-12-27: "I don't want arab people", "Renove the jamana" |
 
 ## Questions for the owner
 
@@ -107,7 +116,7 @@ questions that need the owner. Game decisions stay in `docs/DECISIONS.md`
 |---|---|---|
 | Q1 | Allow a small root `.claude/` (or a root `CLAUDE.md` of a few lines) that points to `afterbell/`? Without it, `/audit` and the specialist agents do not auto-load on Claude Code mobile | Work as `afterbell/CLAUDE.md` describes: skills load on demand; agents run by hand |
 | Q2 | Is `docs/MASTER_GAME_DESIGN.md` now approved (it still says PROPOSED)? | Treat the 2026-12-20 brief as approved direction; do not edit that file |
-| Q3 | Future of the mythology mode: keep as its own mode, convert, or retire? | ANSWERED 2026-12-27: retired from the game (F90). Open: may its files be deleted to make the app smaller? Not without a yes |
+| Q3 | Future of the mythology mode: keep as its own mode, convert, or retire? | ANSWERED 2026-12-27: retired from the game (F90). Its files were deleted the same day (F93) |
 | Q4 | One product name (AFTERBELL / null-mythology / NULL-METHOLOGY)? | Use NULL-METHOLOGY in new framework docs; leave the code's name alone |
 | Q5 | iOS: dropped for good? | Android + Windows only |
 | Q6 | ~~Forward+ renderer on Windows?~~ | Decided: yes, F37 |

@@ -52,8 +52,8 @@ func use(what: String, with: Variant = null) -> String:
 		"kill": said = _kill(str(with))
 		"reveal": said = _reveal()
 		"god":
-			Cheats.set_toggle("god", not Cheats.get_toggle("god"))
-			said = "Nothing hurts you now" if Cheats.get_toggle("god") else "You can be hurt again"
+			PlayerStats.unhurt = not PlayerStats.unhurt
+			said = "Nothing hurts you now" if PlayerStats.unhurt else "You can be hurt again"
 		"weather":
 			if WEATHER.has(with):
 				rojan.weather_override = str(with)

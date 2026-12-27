@@ -5,6 +5,51 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Colour, light, rain, feet and logo (0.15.0zu, 0.15.0zv), 2026-12-27
+
+| Check | Result |
+|---|---|
+| Automated tests | 897 run in three parts on commit d37fcdb: 895 passed, 2 failed. Both failing tests did not know the new roadside weeds and nettles; corrected, and each then passes on its own. The full suite was not repeated |
+| Co-op smoke, two processes | Rojan, both sessions: passes, 0 failures |
+| Scripted playthrough | Passes, all parts |
+| Visual check | Container pictures: six places in six kinds of light and weather, boots on slopes, first screen of the packed game with the new logo |
+| Packages | Android (signed) and Windows build; the Windows pack opens on the first screen |
+| Frame time, phone preset, one round in a container (0.15.0zt to 54caab7, median ms) | forest 1099 to 967, edge 1083 to 1105, valley 576 to 511, village 1225 to 1287. Software drawing and a busy machine: a comparison only |
+| Frame time, PC preset, before and after; cost of the feet on the ground | NOT measured |
+| Android device, Windows PC, real gamepad, two devices | NOT RUN |
+
+## Vehicles, guns and grips (0.15.0zt), 2026-12-27
+
+| Check | Result |
+|---|---|
+| Automated tests | 874 run, 0 failed, in three parts, on commit e25cb39. The load fix after it: its own file, 6 run, 0 failed; the full suite was not repeated |
+| Co-op smoke, two processes | On e25cb39 the second session failed: under heavy load the friend dropped out while the map was loading and the game crashed. Fixed in `LoadPacer`; both sessions then pass, 0 failures |
+| Scripted playthrough | Passes, all nine parts, on e25cb39 |
+| Visual check | Container pictures: both hands on all seven guns raised and at the ready, reloading, a woman's and a militia man's hands; first screen with the new name; driving |
+| Packages | Android and Windows build; the Windows pack starts headless |
+| Sounds heard by a person, cost of dust and new men on a phone | NOT RUN |
+| Android device, Windows PC, real gamepad, two devices | NOT RUN |
+
+## Realistic men (0.15.0zs), 2026-12-27
+
+| Check | Result |
+|---|---|
+| Automated tests | 854 run, 0 failed, in three parts, on commit 74be54f |
+| Co-op smoke, two processes | Rojan, both sessions: passes, same commit |
+| Scripted playthrough | Passes, same commit |
+| Visual check | Container pictures: first screen, on foot, first person, sitting, running, the fitting room with and without the scarf |
+| Draw calls and triangles of a crowd with the new men | NOT measured |
+| Android device, Windows PC, real gamepad, two devices | NOT RUN |
+
+## The old mythology story deleted (0.15.0zr), 2026-12-27
+
+| Check | Result |
+|---|---|
+| Automated tests | One full run, 851 tests, 10 failed. Two were real faults of the deletion, both fixed: sitting beside a driver called code that was gone, and the Android and Windows packages would have left out the boulders' pictures. The other failures were tests that still asked for deleted things. Every file with a failure was run again: 0 failed. The whole suite was NOT run again on this branch |
+| Co-op smoke, two processes | Rojan, both sessions: 102 checks, 0 failures. Its script still used the old story's save and hung; corrected. The old story's own smoke is gone with it |
+| Scripted playthrough | Passes |
+| Android device, Windows PC, two devices | NOT RUN |
+
 ## The backpack; old superpowers and story retired (0.15.0zq), 2026-12-27
 
 | Check | Result |

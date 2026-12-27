@@ -48,21 +48,11 @@ func test_touch_can_reload() -> void:
 	assert_false(_hud.weapon_card.visible, "nor the card")
 
 
-func test_the_old_powers_are_gone() -> void:
-	assert_false(_hud.btn_blink.visible or _hud.btn_power.visible or _hud.btn_ult.visible or _hud.btn_titan.visible, "away on Rojan")
-	_hud.old_powers = false
-	_hud.set_editing(true)
-	assert_false(_hud.btn_blink.visible or _hud.btn_power.visible or _hud.btn_ult.visible or _hud.btn_titan.visible, "nor in the layout editor")
-	assert_true(_hud.btn_power2.visible, "the grenade's button is")
-	_hud.set_editing(false)
-	_hud.old_powers = true
-
-
 func test_the_card_is_under_nothing() -> void:
 	for scr: Array in SCREENS:
 		var L := _hud.compute_layout(scr[0], scr[1], 1.0, false)
 		var taken: Array[Rect2] = []
-		for k: String in ["joystick", "attack", "jump", "dodge", "blink", "guard", "interact", "crouch", "sprint", "swap", "lock"]:
+		for k: String in ["joystick", "attack", "jump", "dodge", "interact", "crouch", "sprint", "swap", "lock"]:
 			var r: float = L[k][1]
 			taken.append(Rect2(L[k][0] - Vector2(r, r), Vector2(r, r) * 2.0))
 		for touch: bool in [true, false]:

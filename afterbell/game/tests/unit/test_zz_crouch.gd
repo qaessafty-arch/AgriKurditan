@@ -1,7 +1,6 @@
 extends TestCase
-## Phase 2: crouch. A shorter capsule, a slower walk, the crouch clips, no
-## standing up under a low ceiling, and enemies that see and hear a
-## crouching player from closer.
+## Crouch. A shorter capsule, a slower walk, the crouch clips and no
+## standing up under a low ceiling.
 
 var p: Player
 
@@ -97,42 +96,6 @@ func test_crouch_refused_while_down() -> void:
 	p._on_downed()
 	assert_false(p.crouching, "falling down stands the body (for the death clip)")
 	assert_near(_capsule().height, Player.STAND_HEIGHT, 0.001)
-
-
-func test_enemies_see_and_hear_a_crouching_player_from_closer() -> void:
-	var e := Node3D.new()
-	add_child(e)
-	e.global_position = Vector3(40, 0, 0)
-	await physics_frames(2)
-	var s := EnemySenses.new()
-	var ahead := Vector3(40, 0, 9)
-	assert_true(s.perceives(e, Vector3(0, 0, 1), ahead, 12.0, false), "standing: seen at 9 m")
-	assert_false(s.perceives(e, Vector3(0, 0, 1), ahead, 12.0, true), "crouched: 9 m is past 12 x 0.55")
-	var behind := Vector3(40, 0, -4)
-	assert_true(s.perceives(e, Vector3(0, 0, 1), behind, 12.0, false), "standing: heard 4 m behind")
-	assert_false(s.perceives(e, Vector3(0, 0, 1), behind, 12.0, true), "crouched: not heard 4 m behind")
-	p.set_crouch(true)
-	assert_true(EnemySenses.is_low(p), "a crouching player keeps low")
-	p.set_crouch(false)
-	assert_false(EnemySenses.is_low(p))
-	var other := Node3D.new()
-	assert_false(EnemySenses.is_low(other), "a target with no crouch is never low (no error)")
-	other.free()
-	e.queue_free()
-
-
-func test_a_low_wall_hides_a_crouching_player() -> void:
-	var e := Node3D.new()
-	add_child(e)
-	e.global_position = Vector3(-40, 0, 0)
-	# a chest-high wall (1.2 m) between the enemy and a target 6 m ahead
-	TestWorld.box(self, Vector3(-40, 0.6, 3), Vector3(4, 1.2, 0.4))
-	await physics_frames(3)
-	var s := EnemySenses.new()
-	var at := Vector3(-40, 0, 6)
-	assert_true(s.perceives(e, Vector3(0, 0, 1), at, 20.0, false), "standing: seen over the wall")
-	assert_false(s.perceives(e, Vector3(0, 0, 1), at, 20.0, true), "crouched: hidden behind it")
-	e.queue_free()
 
 
 func test_hud_has_a_crouch_toggle() -> void:

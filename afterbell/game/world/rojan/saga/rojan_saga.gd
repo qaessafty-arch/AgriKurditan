@@ -21,7 +21,7 @@ var stage: SagaStage            ## who and what stands on the map for it
 var tuner: RadioTuner
 var busy := false              ## a film, a talk or the radio is on
 var caught := 0
-var _story_clock := []
+var _clock_before := []
 var _from := Vector3.INF       ## where the player was before a legend
 var _t := 0.0
 
@@ -29,7 +29,7 @@ var _t := 0.0
 func setup(p_rojan: Rojan) -> RojanSaga:
 	rojan = p_rojan
 	name = "Saga"
-	_story_clock = [Campaign.world.hour, Campaign.world.day]
+	_clock_before = [Campaign.world.hour, Campaign.world.day]
 	stage = SagaStage.new().setup(rojan)
 	add_child(stage)
 	stage.talked.connect(_talked)
@@ -52,8 +52,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	Campaign.world.hour = _story_clock[0]
-	Campaign.world.day = _story_clock[1]
+	Campaign.world.hour = _clock_before[0]
+	Campaign.world.day = _clock_before[1]
 
 
 func _notification(what: int) -> void:

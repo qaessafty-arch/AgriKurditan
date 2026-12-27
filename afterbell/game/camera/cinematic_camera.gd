@@ -94,24 +94,3 @@ func stop() -> void:
 	if _back and is_instance_valid(_back):
 		_back.current = true
 	done.emit()
-
-
-## The usual boss intro: a low wide shot past the player onto the boss,
-## then a slow push in on the boss.
-## `size` is the boss's scale against a 1.8 m person.
-static func boss_shots(player_pos: Vector3, boss: Node3D, size := 2.0) -> Array:
-	var bp := boss.global_position
-	var dir := bp - player_pos
-	dir.y = 0.0
-	dir = dir.normalized() if dir.length() > 0.1 else Vector3.FORWARD
-	var side := dir.cross(Vector3.UP)
-	var chest := bp + Vector3.UP * 1.25 * size
-	var head := bp + Vector3.UP * 1.6 * size
-	return [
-		{"from": player_pos - dir * 3.0 + side * 2.2 + Vector3.UP * 1.2,
-			"to": player_pos - dir * 1.5 + side * 1.4 + Vector3.UP * 1.6,
-			"look": chest, "time": 2.0, "fov": 50.0},
-		{"from": bp - dir * (2.6 + 2.2 * size) + side * 1.2 * size + Vector3.UP * 0.5 * size,
-			"to": bp - dir * (1.8 + 1.7 * size) + side * 0.6 * size + Vector3.UP * 0.8 * size,
-			"look": head, "time": 2.4, "fov": 44.0},
-	]

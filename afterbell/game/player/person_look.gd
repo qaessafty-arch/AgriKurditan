@@ -111,6 +111,8 @@ func is_man(outfit: String, i: int) -> bool:
 ## Takes a ready face: its shape, and the colours, hair and brows that suit it.
 ## The clothes stay as they are.
 func take_face(is_woman: bool, i: int) -> PersonLook:
+	if face == 0 or woman != int(is_woman):
+		bare = 1 - int(is_woman)      # a man starts bare-headed, a woman with her scarf
 	woman = int(is_woman)
 	face = clampi(i, 0, FaceRecipes.count(is_woman))
 	shaped.fill(0)

@@ -4,10 +4,9 @@ extends TestCase
 ## shadow and animate at a third of the rate.
 
 
-func _model(merge := true, hood := false) -> CharacterModel:
+func _model(merge := true) -> CharacterModel:
 	var c := CharacterModel.new()
 	c.merge = merge
-	c.hood_up = hood
 	c.distance_lod = false
 	add_child(c)
 	return c
@@ -58,8 +57,8 @@ func test_binds_point_at_real_bones() -> void:
 
 
 func test_same_look_shares_the_mesh_and_has_lods() -> void:
-	var a := _model(true, true)
-	var b := _model(true, true)
+	var a := _model(true)
+	var b := _model(true)
 	await frames(1)
 	var ma: MeshInstance3D = _meshes(a)[0]
 	var mb: MeshInstance3D = _meshes(b)[0]

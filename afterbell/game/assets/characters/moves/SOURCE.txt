@@ -10,5 +10,5 @@ m_idle_look_around_01, m_gestic_talk_neutral_01.
 Changed: laid onto this game's skeleton (UAL, Quaternius, CC0), gaits made one
 cycle long and one second each, sprint lengthened, the injured run
 shortened for a limping walk, legs solved to the ground.
-No Rocketbox body, face or texture is in the game.
+Bodies and faces from the same library: ../real/SOURCE.txt.
 Made by: tools/assets/dump_moves.py, then tools/assets/build_moves.py.

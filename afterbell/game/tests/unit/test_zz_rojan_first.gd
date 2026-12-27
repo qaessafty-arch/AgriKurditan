@@ -60,7 +60,7 @@ func test_in_and_out() -> void:
 	assert_true(rig.camera.global_position.distance_to(p.global_position) > 2.5, "back behind")
 	assert_false(hold.raised, "and the gun down again")
 	var sk := p.model.skeleton
-	assert_true(sk.get_bone_pose_scale(sk.find_bone(p.model.bone("Head"))).x > 0.9, "the head is back on")
+	assert_true(sk.get_bone_pose_scale(sk.find_bone("Head")).x > 0.9, "the head is back on")
 
 
 func test_what_stays_in_third_person() -> void:

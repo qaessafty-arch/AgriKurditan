@@ -200,7 +200,7 @@ func vault_path(dir: Vector3) -> Dictionary:
 ## Starts a vault along `dir` if there is a clear one (Player.request_jump
 ## while running). True if the body is now vaulting.
 func try_vault(dir: Vector3) -> bool:
-	if vaulting or busy() or p.titan.is_giant() or p.hold_mode != "" or p.dead:
+	if vaulting or busy() or p.hold_mode != "" or p.dead:
 		return false
 	var path := vault_path(dir)
 	if path.is_empty():
@@ -264,7 +264,7 @@ func _room(space: PhysicsDirectSpaceState3D, base: Vector3, radius: float, heigh
 
 
 func _grab_candidate(wish: Vector3) -> ClimbSurface:
-	if _regrab > 0.0 or wish.length() < 0.5 or p.titan.is_giant() or p.stats.exhausted:
+	if _regrab > 0.0 or wish.length() < 0.5 or p.stats.exhausted:
 		return null
 	for c in climbs:
 		if wish.normalized().dot(-c.normal) > CLIMB_GRAB_DOT and p.global_position.y < c.top - 0.3:

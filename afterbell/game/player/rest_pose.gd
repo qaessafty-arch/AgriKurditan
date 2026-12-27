@@ -23,13 +23,13 @@ var _hips := -1
 func setup(m: CharacterModel) -> void:
 	_model = m
 	name = "RestPose"
-	_hips = m.skeleton.find_bone(m.bone("pelvis"))
+	_hips = m.skeleton.find_bone("pelvis")
 	for names: Array in FootLock.LEGS:
-		_legs.append(names.map(func(n: String) -> int: return m.skeleton.find_bone(m.bone(n))))
+		_legs.append(names.map(func(n: String) -> int: return m.skeleton.find_bone(n)))
 	for names: Array in ARMS:
-		_arms.append(names.map(func(n: String) -> int: return m.skeleton.find_bone(m.bone(n))))
+		_arms.append(names.map(func(n: String) -> int: return m.skeleton.find_bone(n)))
 	for n: String in BACK:
-		_back.append(m.skeleton.find_bone(m.bone(n)))
+		_back.append(m.skeleton.find_bone(n))
 
 
 static func of(m: CharacterModel) -> RestPose:

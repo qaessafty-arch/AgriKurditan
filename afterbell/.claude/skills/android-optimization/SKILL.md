@@ -5,7 +5,7 @@ description: Measure-first workflow for frame time, draw calls, memory, load tim
 # Android optimisation
 
 ## Workflow
-1. **Pick the scene and preset** (Rojan meadow, village, story land; low/medium/high).
+1. **Pick the scene and preset** (Rojan meadow, forest, village; low/medium/high).
 2. **Measure** with `afterbell/tools/profile.sh` or the profiler: frame ms, draw calls,
    triangles, nodes, VRAM, load time. Note machine (container, PC, device model).
    No Godot: stop, report NOT RUN, and give only a static analysis.

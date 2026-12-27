@@ -12,7 +12,7 @@ description: Run, write and report automated tests for afterbell/game — unit, 
 | One file/test | `afterbell/tools/run_tests.sh --filter=test_zz_rojan` |
 | Another seed | `afterbell/tools/run_tests.sh --seed=2` |
 | Wall clock | `REALTIME=1 afterbell/tools/run_tests.sh` |
-| Co-op smoke | `afterbell/tools/net_smoke.sh`, `afterbell/tools/rojan_net_smoke.sh` |
+| Co-op smoke | `afterbell/tools/rojan_net_smoke.sh` |
 
 ## Workflow
 1. Find which tests cover the changed files (`grep -ln <ClassName> afterbell/game/tests/unit`).

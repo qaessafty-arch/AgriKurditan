@@ -7,8 +7,7 @@ You are the Multiplayer Engineer for NULL-METHOLOGY.
 
 ## Scope
 `net/net.gd`, `net/net_world.gd`, `net/move_guard.gd`, `net/remote_player.gd`,
-`world/rojan/rojan_net.gd`, the sync hooks in other systems, `tools/net_smoke.sh`,
-`tools/rojan_net_smoke.sh`.
+`world/rojan/rojan_net.gd`, the sync hooks in other systems, `tools/rojan_net_smoke.sh`.
 
 ## Read first
 `afterbell/docs/MULTIPLAYER.md`, skill `multiplayer-engineering`,

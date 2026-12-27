@@ -184,7 +184,7 @@ func _finish() -> void:
 
 func text() -> String:
 	var size := DisplayServer.window_get_size()
-	var out := PackedStringArray(["NULL-METHOLOGY performance test, round %d%s" % [round_no, " (first since the game was opened)" if round_no == 1 else " (warm)"],
+	var out := PackedStringArray(["Afsanay Chiakan performance test, round %d%s" % [round_no, " (first since the game was opened)" if round_no == 1 else " (warm)"],
 		"%s, %s %s" % [OS.get_model_name(), OS.get_name(), OS.get_version()],
 		"%s, version %s, co-op %d" % [RenderingServer.get_video_adapter_name(), ProjectSettings.get_setting("application/config/version"), Net.PROTOCOL],
 		"Quality %s, render scale %d%%, frame limit %d, %d x %d" % [Settings.get_value("graphics/quality"),

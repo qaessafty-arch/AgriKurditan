@@ -3,6 +3,82 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+
+## 0.15.0zv (2026-12-27): feet and the logo
+
+- **Feet that feel the ground** (`player/foot_ground.gd`): on a slope the boots went 3 to 8 cm into the hill or hung over it.
+  Each boot now finds the ground, tilts with it, and the toes press flat as the heel lifts. Near the camera only.
+- Fixed: bits of a bare foot under the boots of every man; toes that curled up.
+- **The logo and the app icon** no longer show a black and white scarf: the man wears plain cloth, by the owner's word.
+
+## 0.15.0zu (2026-12-27): colour, light and air
+
+- **The sky is seen by day**, with blue distance over the mountains; the mauve air is gone (docs/GRADING.md).
+- **Sunrise and sunset**: the sun sinks and goes round, shadows grow long, the haze glows round it.
+- **Nights can be read**: the sky is dark blue instead of black.
+- **Morning mist** lies in the valleys until about ten; rain closes in grey; snow is white.
+- Forest, mountains, villages and military posts each have their own quiet colouring. Weather and places change it gradually.
+- Settings: brightness, colour strength, and colours of each place on or off.
+- **Lamps at night**: oil lamps by the village doors, electric lamps over the military huts and on posts in their yards,
+  searchlights at the posts. A soft glow round them can be chosen (docs/NIGHT_AND_RAIN.md).
+- **Rain wets the world again.** Since 0.15.0zr nothing got wet, by a fault. Now the ground goes dark, puddles fill in the
+  roads and yards and mirror the sky, drops make rings, and it dries slowly afterwards. Cars, guns and clothes get wet too.
+- **Tea** is served on a steel tray with a pot, glasses, saucers and sugar, in place of four crude pots.
+- **Weeds grow along the roads** and nettles in the shade of the forest.
+- Fixed: black patches on the backpack's straps; wolves that shone like metal; plain rugs; walls and leaves that
+  shimmered far off; the old flat car of the second mission is the pickup now (docs/MATERIALS.md).
+
+## Vehicles and guns that feel real (0.15.0zt, 2026-12-27, draft PR, not published)
+
+- **The game is now called Afsanay Chiakan (ئەفسانەی چیاکان)**, by the owner's word: app name, window, first screen,
+  logo, icon and credits. Its app id and save folder keep the old name, so it installs over the old app and saves stay.
+- **The truck and the pickup wait in your own base**, in sight of where a game starts, and are marked on the map.
+  They stood by hamlets a kilometre off. An older save that never drove them finds them in the yard too.
+- **Dust, mud, snow and water** (`vehicles/wheel_spray.gd`): a cloud rolls up off the back wheels, spreads, hangs
+  and drifts, lit by the sun; mud, stones, snow and water fly and fall. Wheels leave tread marks that fade
+  (`tyre_tracks.gd`, one draw). Rain lays the dust and makes mud. Snow packs on the bodywork as mud does.
+- **Winter snow lies in the valley** (`rojan_snow.gd`): it whitens the hills, then the valley, and melts slowly when
+  it stops. Before, snow fell but lay only above 300 m. Roads under it are slippery.
+- **Driving** (`tyre_grip.gd`): each ground holds a tyre differently, to turn, to pull and to stop. Wheels spin, sink
+  in mud and snow when slow, and ride over when fast. Softer springs: the body leans and dips, and feels the bumps.
+  The loaded truck is slow and heavy; a low range comes in by itself on a steep slope.
+- **Vehicle sounds** (`car_voice.gd`): an engine that pulls and coasts, a diesel for the truck, starter and stopping,
+  the ground under the tyres (dirt, gravel, mud, snow, water), skids, gear changes.
+- **Gun sounds** (`combat/gun_voice.gd`): each gun its own report, made from real recordings (CC0), with the hills
+  answering. Far shots are dull and come late, as sound does; before, any shot beyond 45 m was silent. Loading is
+  heard part by part as the hands do it. Spent brass rings on stone.
+- **Accuracy** (`combat/body_shape.gd`): your rounds hit the body where they land, feet to head. Before, a ball round the
+  chest counted near misses and let rounds through the legs. A leg costs less than the body.
+- **Guns close up**: grain, brush lines, scratches and dust that stay sharp near the eye; screws, marks and
+  chequering on the guns made for this game; fire and smoke at the muzzle.
+- **Hands close round every gun** (`combat/gun_grips.gd`, made by `tests/tools/grip_fit.tscn` from the guns' own
+  shapes): fingers wrap the grip and the fore-end, the first finger lies at the trigger, pistols are held in both
+  hands. Before, one fist was used for every gun and stood beside it. Shorter arms hold further back.
+- **Fixed**: a loose cartridge hung under the bolt rifle; the truck stood across the horse's way in the yard and sagged
+  on its springs; changing guns after a reload could stop a man's list of meshes with an error;
+  **leaving, or losing the host, while the map was still loading could crash the game** (it went on building the market town).
+
+## Realistic men (0.15.0zs, 2026-12-27, draft PR, not published)
+
+- **New men** for the Peshmerga, the Varn Militia and the villages, built from the people of Microsoft's
+  Rocketbox library (MIT, F94): five real-looking faces with skin, stubble, brown eyes and their own hair; real
+  hands; a jacket with collar, pockets and creases; laced boots.
+- **Kurdish cut**: jacket and full gathered trousers in one colour, and a wide wound sash. The militia wear a loose
+  jacket, straight trousers and a cap, so the sides can be told apart.
+- **No jamana** on men (F95). A made-up face in the fitting room can still take one.
+- Men blink, talk and look aside as before. Women keep their figures and clothes for now, and so do the faces made
+  in the fitting room.
+- 4 MB in all, in place of the old hero's head.
+
+## The old mythology story is deleted (0.15.0zr, 2026-12-27, draft PR, not published)
+
+- The old story's lands, creatures, bosses, powers, Titans, quests, sounds, shaders, models and tests are out of the
+  project (F93). Rojan, "What Remains", co-op, own land, rides, the backpack and the Owner page stay as they were,
+  and so do players' Rojan games. Old story saves on a device are left alone.
+- **Fixed on the way**: the co-op list no longer shows a level nobody has; the reload and shoot buttons are a
+  little further apart on an upright phone.
+- Co-op protocol 13: everybody needs this version to play together.
+
 ## The backpack; the old superpowers and old story are gone (0.15.0zq, 2026-12-27, draft PR, not published)
 
 - **A backpack** (`docs/BACKPACK.md`): on your back, with its own button, Tab and gamepad Back. It shows money,

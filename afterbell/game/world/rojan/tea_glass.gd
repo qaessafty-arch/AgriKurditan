@@ -52,7 +52,7 @@ static func lay(model: CharacterModel, spot: Vector3) -> TeaGlass:
 	g.add_child(dish)
 	dish.global_position = spot
 	for n: String in ["spine_01"] + FINGERS:
-		g._b[n] = model.skeleton.find_bone(model.bone(n))
+		g._b[n] = model.skeleton.find_bone(n)
 	return g
 
 

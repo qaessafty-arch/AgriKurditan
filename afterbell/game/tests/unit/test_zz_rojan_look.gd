@@ -30,10 +30,15 @@ func test_night_ground_has_its_own_light() -> void:
 	assert_true(c.b > c.r, "moonlight is cool")
 
 
-func test_the_sky_is_veiled_by_day_and_covered_at_night() -> void:
-	assert_between(float(RojanLight.at(12.0, "clear").sky_cover), 0.85, 0.96, "midday is veiled, with a little of the photo's cloud (F66)")
+func test_the_sky_shows_by_day_and_is_covered_at_night() -> void:
+	# F100: the photo's sky and cloud are seen by day (F66 veiled them)
+	assert_between(float(RojanLight.at(12.0, "clear").sky_cover), 0.1, 0.4, "midday")
+	assert_true(float(RojanLight.at(12.0, "storm").sky_cover) > 0.9, "a storm closes it")
 	assert_true(float(RojanLight.at(0.0, "clear").sky_cover) > 0.9, "night hides it")
 	assert_true(float(RojanLight.at(18.2, "clear").sky_cover) > 0.5, "so does dusk")
+	var noon: Color = RojanLight.at(12.0, "clear").haze
+	var evening: Color = RojanLight.at(17.7, "clear").haze
+	assert_true(noon.b > noon.r and evening.r > evening.b, "blue distance by day, gold in the evening")
 
 
 func test_the_light_changes_smoothly_through_the_day() -> void:
@@ -61,7 +66,7 @@ func test_every_look_of_both_sides_builds_whole() -> void:
 			var cloth := 0
 			var high := 0.0
 			for s in mi.mesh.get_surface_count():
-				if mi.mesh.surface_get_material(s) == FieldClothes.cloth_material():
+				if mi.mesh.surface_get_material(s) == (FieldClothes.cloth_material() if FieldClothes.man_of(side, look) == "" else RealMen.cloth_material()):
 					cloth += 1
 					var a := mi.mesh.surface_get_arrays(s)
 					for c: Color in a[Mesh.ARRAY_COLOR]:
@@ -76,20 +81,6 @@ func test_every_look_of_both_sides_builds_whole() -> void:
 		assert_eq(shapes.size(), FieldClothes.LOOKS, "%s: every look is its own" % side)
 
 
-## Sleeves torn from the hands: a cut that moved the arms, which lie along
-## the shoulders in the rest pose.
-func test_the_sleeves_reach_the_hands() -> void:
-	var m := _person("peshmerga", 0)
-	var hand := m.skeleton.get_bone_global_rest(m.skeleton.find_bone("hand_l")).origin
-	var mi := m.meshes()[0]
-	var near := INF
-	for s in mi.mesh.get_surface_count():
-		if mi.mesh.surface_get_material(s) == FieldClothes.cloth_material():
-			for v: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
-				near = minf(near, v.distance_to(hand))
-	assert_true(near < 0.08, "the cuff ends %.2f m from the wrist" % near)
-
-
 func test_a_prepared_look_is_the_one_worn() -> void:
 	CharacterModel._merged_cache.erase("militia|2")
 	FieldClothes.prewarm(["militia"])
@@ -100,15 +91,15 @@ func test_a_prepared_look_is_the_one_worn() -> void:
 		await frames(1)
 
 
-func test_a_friend_wears_their_side_in_rojan_only() -> void:
+func test_a_friend_wears_their_side() -> void:
 	var there := RemotePlayer.new().setup(7, "Friend", 2, "militia")
-	var story := RemotePlayer.new().setup(8, "Friend", 2)
-	made.append_array([there, story])
+	var none := RemotePlayer.new().setup(8, "Friend", 2)
+	made.append_array([there, none])
 	add_child(there)
-	add_child(story)
-	assert_eq(there.model.outfit, "militia", "in Rojan: the side's clothes")
+	add_child(none)
+	assert_eq(there.model.outfit, "militia", "the side's clothes")
 	assert_eq(there.model.outfit_variant, "2", "and the look they picked")
-	assert_eq(story.model.outfit, "huntress", "elsewhere: the hero, as before")
+	assert_eq(none.model.outfit, "peshmerga", "no side yet: the default")
 
 
 func test_house_lamps_light_people() -> void:

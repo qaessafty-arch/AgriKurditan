@@ -50,16 +50,3 @@ func test_damage_rules() -> void:
 	assert_eq(CombatResolver.apply_damage(50.0, 20.0, false).health, 30.0)
 	assert_eq(CombatResolver.apply_damage(10.0, 20.0, false).applied, 10.0, "never below zero")
 	assert_eq(CombatResolver.apply_damage(50.0, 20.0, true).health, 50.0, "invulnerable")
-
-
-func test_director_limits_attackers() -> void:
-	var d := CombatDirector.new()
-	add_child(d)
-	var a := Node.new(); var b := Node.new(); var c := Node.new()
-	for n in [a, b, c]:
-		add_child(n)
-	assert_true(d.request_token(a))
-	assert_true(d.request_token(b))
-	assert_false(d.request_token(c), "third attacker waits")
-	d.release_token(a)
-	assert_true(d.request_token(c), "token freed")

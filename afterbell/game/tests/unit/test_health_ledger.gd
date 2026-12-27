@@ -2,20 +2,19 @@ extends TestCase
 ## TD1: the co-op host's record of each friend's health (HealthLedger).
 
 
-
-func _hit_share(amount: float, level: int) -> float:
-	return amount * (1.0 - HealthLedger.ARMOR_CAP) / HealthLedger.max_health_for(level)
+func _hit_share(amount: float) -> float:
+	return amount * (1.0 - HealthLedger.ARMOR_CAP) / PlayerStats.MAX_HEALTH
 
 
 func test_a_client_that_ignores_hits_still_goes_down() -> void:
 	var g := HealthLedger.new()
 	var t := 0.0
 	g.report(2, 1.0, t)
-	var share := _hit_share(60.0, 1)
+	var share := _hit_share(60.0)
 	var hits := 0
 	while g.health(2) > 0.0 and hits < 100:
 		t += 1.0   # one blow a second, past the mercy window
-		g.sent(2, 60.0, 1, t)
+		g.sent(2, 60.0, t)
 		g.report(2, 1.0, t + HealthLedger.GRACE + 0.01)   # the cheat: always full
 		t += HealthLedger.GRACE + 0.01
 		hits += 1
@@ -32,12 +31,12 @@ func test_a_client_that_ignores_hits_still_goes_down() -> void:
 func test_an_honest_client_pays_its_own_damage() -> void:
 	var g := HealthLedger.new()
 	g.report(3, 1.0, 0.0)
-	g.sent(3, 30.0, 1, 1.0)
+	g.sent(3, 30.0, 1.0)
 	assert_near(g.report(3, 0.85, 1.2), 0.85, 0.0001, "its own drop is taken")
 	assert_near(g.report(3, 0.85, 3.0), 0.85, 0.0001, "and nothing more is charged later")
 	# armour at its cap: the drop is the unavoidable share, no more
-	g.sent(3, 50.0, 1, 4.0)
-	var after := 0.85 - _hit_share(50.0, 1)
+	g.sent(3, 50.0, 4.0)
+	var after := 0.85 - _hit_share(50.0)
 	assert_near(g.report(3, after, 4.3), after, 0.0001)
 	assert_near(g.report(3, after, 6.0), after, 0.0001, "fully paid")
 
@@ -46,15 +45,15 @@ func test_dodges_and_the_mercy_window_are_forgiven() -> void:
 	var g := HealthLedger.new()
 	g.report(4, 1.0, 0.0)
 	g.rolled(4, 1.0)
-	g.sent(4, 60.0, 1, 1.2)   # inside the roll's invulnerable start
+	g.sent(4, 60.0, 1.2)   # inside the roll's invulnerable start
 	assert_near(g.report(4, 1.0, 3.0), 1.0, 0.0001, "a rolled-through hit costs nothing")
 	g.report(4, 0.7, 5.0)     # a real hit at 5 s
-	g.sent(4, 60.0, 1, 5.2)   # inside the mercy window after it
+	g.sent(4, 60.0, 5.2)   # inside the mercy window after it
 	assert_near(g.report(4, 0.7, 7.0), 0.7, 0.0001, "a hit in the mercy window costs nothing")
 	# a roll spammer gets one roll counted a ROLL_EVERY, not more
 	g.rolled(4, 10.0)
 	g.rolled(4, 10.5)   # too soon: not counted
-	g.sent(4, 60.0, 1, 10.5 + 0.2)
+	g.sent(4, 60.0, 10.5 + 0.2)
 	assert_true(g.report(4, 0.7, 13.0) < 0.7, "a roll the stamina could not pay for is not a dodge")
 
 
@@ -85,11 +84,11 @@ func test_hostile_reports_are_refused() -> void:
 	assert_near(g.report(7, INF, 0.2), 0.5, 0.0001, "so does infinity")
 	assert_true(g.report(7, 1e9, 0.3) <= 1.0, "never above full")
 	assert_near(g.report(7, -5.0, 0.4), 0.0, 0.0001, "a negative report is a down, nothing stranger")
-	g.sent(8, 1e9, 1, 0.0)   # an unknown peer: nothing happens
+	g.sent(8, 1e9, 0.0)   # an unknown peer: nothing happens
 	assert_eq(g.health(8), 1.0)
 	g.report(9, 1.0, 0.0)
-	g.sent(9, NAN, 1, 1.0)
-	g.sent(9, -50.0, 1, 1.0)
+	g.sent(9, NAN, 1.0)
+	g.sent(9, -50.0, 1.0)
 	assert_near(g.report(9, 1.0, 5.0), 1.0, 0.0001, "nonsense hits charge nothing")
 	g.forget(9)
 	assert_eq(g.health(9), 1.0, "a peer that left is forgotten")

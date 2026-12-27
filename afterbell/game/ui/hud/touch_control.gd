@@ -45,7 +45,7 @@ func _apply_layout() -> void:
 
 
 ## Settings > Controls > Button opacity. self_modulate, so the HUD's own
-## modulate fades (Titan form) still multiply on top. Full while editing.
+## modulate fades still multiply on top. Full while editing.
 func apply_opacity() -> void:
 	if editing:
 		self_modulate.a = 0.35 if HudLayout.is_hidden(layout_id) else 1.0

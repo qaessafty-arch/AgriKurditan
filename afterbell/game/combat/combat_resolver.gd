@@ -94,7 +94,7 @@ static func apply_damage(health: float, amount: float, invulnerable: bool) -> Di
 
 ## A hit against a raised guard. to_attacker: from the defender to the
 ## attacker. since_guard: seconds since the guard went up. cost_mult scales
-## the stamina cost (Warden Stance).
+## the stamina cost.
 ## Returns {result: "parry" | "block" | "break" | "open", damage, stamina}.
 ##  * open: the hit comes from outside the guard's front arc.
 ##  * parry: the guard went up within parry_window: no damage.
