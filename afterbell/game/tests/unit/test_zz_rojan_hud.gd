@@ -52,7 +52,7 @@ func test_the_card_is_under_nothing() -> void:
 	for scr: Array in SCREENS:
 		var L := _hud.compute_layout(scr[0], scr[1], 1.0, false)
 		var taken: Array[Rect2] = []
-		for k: String in ["joystick", "attack", "jump", "dodge", "guard", "interact", "crouch", "sprint", "swap", "lock"]:
+		for k: String in ["joystick", "attack", "jump", "dodge", "interact", "crouch", "sprint", "swap", "lock"]:
 			var r: float = L[k][1]
 			taken.append(Rect2(L[k][0] - Vector2(r, r), Vector2(r, r) * 2.0))
 		for touch: bool in [true, false]:

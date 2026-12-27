@@ -182,9 +182,7 @@ func wear_head(who: PersonLook, shape_too := true) -> void:
 		wear(look, who)
 		return
 	FaceKit.skin(who, skin)
-	var hands := sk.get_node_or_null("Hands") as MeshInstance3D
-	if hands:
-		hands.set_surface_override_material(0, FaceKit.hands_skin(who))
+	FaceKit.wear_hands(sk, who)
 	var hair := sk.get_node_or_null("Hair") as MeshInstance3D
 	if not shape_too:
 		if hair:

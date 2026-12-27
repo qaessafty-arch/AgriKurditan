@@ -2,17 +2,18 @@
 
 ## 3D slice assets (current, 2026-12-14)
 
-Every third-party file in `game/assets/` is CC0 1.0 (public domain). Licence
+Third-party files in `game/assets/` are CC0 1.0 (public domain) unless their row says otherwise. Licence
 text is stored next to the files.
 
 | Asset | Source | Licence | In repo |
 |---|---|---|---|
 | Body | Quaternius, *Universal Base Characters* (Standard) | CC0 1.0 | `assets/characters/body` (+ `LICENSE_Quaternius_UBC.txt`) |
-| Walks, runs, idle and talk of the people of Rojan (`moves.glb`, 1 MB) | Microsoft, *Rocketbox Avatar Library* animations; clips and changes in `SOURCE.txt`. No Rocketbox body or texture | **MIT**, Copyright (c) 2020 Microsoft (notice kept: `LICENSE.txt`, in-game Credits) | `assets/characters/moves` |
+| Walks, runs, idle and talk of the people of Rojan (`moves.glb`, 1 MB) | Microsoft, *Rocketbox Avatar Library* animations; clips and changes in `SOURCE.txt`. Bodies: next row | **MIT**, Copyright (c) 2020 Microsoft (notice kept: `LICENSE.txt`, in-game Credits) | `assets/characters/moves` |
+| Rojan's men: five heads, hands, jacket, shirt, trousers, boots, pouches, cap (`real_men.glb`, `T_*.webp`; 4 MB) | Microsoft, *Rocketbox Avatar Library*; people used and changes in `SOURCE.txt`. Approved by the owner (F94). Full trousers, sash and straps made for this game. `tools/assets/real_men/` | **MIT**, Copyright (c) 2020 Microsoft (notice kept: `LICENSE.txt`, in-game Credits) | `assets/characters/real` |
 | A villager on Rojan's Old Village square: "Kurdish Man" | Sketchfab, AlaPasta, `sketchfab.com/3d-models/kurdish-man-6a5526bdc3c24917a44e9e15ce963f63`; supplied and approved by the owner (2026-12-23). Looks made by an AI image-to-3D tool; the file does not say. Changes in `CREDITS.txt` (`tools/assets/build_kurdish_man.py`) | **CC-BY 4.0** (credit required: in-game Credits screen and `CREDITS.txt`) | `assets/characters/kurdish_man` (1.7 MB) |
 | Rojan field clothes (8 looks) | Cut in code (`player/field_clothes.gd`) from the ranger outfit of Quaternius' *Modular Character Outfits* (no longer in the game); sash, pouches, headscarf and cap are this project's own geometry | CC0 1.0 (source) | no new files |
 | Heads for Rojan (6: four men, two women) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier), from the npm package `ara3d-data` 1.4.0; changes in `SOURCE.txt`, made by `tools/assets/build_heads.py` | CC0 1.0 | `assets/characters/men` (+ licence file) |
-| The hero's head for Rojan | Quaternius, *Universal Base Characters*: the male face, eyes, brows and beard, sent by the owner; changes in `SOURCE.txt`, made by `tools/assets/build_hero_head.py` | CC0 1.0 | `assets/characters/men` (`hero_head.glb`, `T_Hero*.png`) |
+| The hero's head for Rojan until 0.15.0zr (not used now, left out of the apps) | Quaternius, *Universal Base Characters*: the male face, eyes, brows and beard, sent by the owner; changes in `SOURCE.txt`, made by `tools/assets/build_hero_head.py` | CC0 1.0 | `assets/characters/men` (`hero_head.glb`, `T_Hero*.png`) |
 | Faces, skins, hair, brows and beards of the fitting room (20 men, 14 women) | MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier), from the npm package `ara3d-data` 1.4.0; brows, beards and marks made in code by `tools/assets/build_faces.py` | CC0 1.0 | `assets/characters/faces` (+ `SOURCE.txt`, licence file) |
 | Light copies of the Rojan scans (`*_lite.res`) | Baked from the Poly Haven scans below by `game/tools/bake_rojan_lite.gd` | CC0 1.0 (source) | beside each scan in `assets/rojan` |
 | Bodies, hands, clothes, boots and gear of Rojan's people | Made for this game by `tools/assets/build_people.py` from MakeHuman's CC0 body (`ara3d-data` 1.4.0) and Poly Haven's *Rough Linen* and *Brown Leather* | CC0 1.0 | `assets/characters/people` (+ `SOURCE.txt`) |

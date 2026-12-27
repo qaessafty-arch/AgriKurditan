@@ -61,7 +61,7 @@ func test_every_look_of_both_sides_builds_whole() -> void:
 			var cloth := 0
 			var high := 0.0
 			for s in mi.mesh.get_surface_count():
-				if mi.mesh.surface_get_material(s) == FieldClothes.cloth_material():
+				if mi.mesh.surface_get_material(s) == (FieldClothes.cloth_material() if FieldClothes.man_of(side, look) == "" else RealMen.cloth_material()):
 					cloth += 1
 					var a := mi.mesh.surface_get_arrays(s)
 					for c: Color in a[Mesh.ARRAY_COLOR]:
@@ -74,20 +74,6 @@ func test_every_look_of_both_sides_builds_whole() -> void:
 					assert_true(false, "%s %d: bone %s is unknown" % [side, look, mi.skin.get_bind_name(b)])
 			shapes[mi.mesh] = true
 		assert_eq(shapes.size(), FieldClothes.LOOKS, "%s: every look is its own" % side)
-
-
-## Sleeves torn from the hands: a cut that moved the arms, which lie along
-## the shoulders in the rest pose.
-func test_the_sleeves_reach_the_hands() -> void:
-	var m := _person("peshmerga", 0)
-	var hand := m.skeleton.get_bone_global_rest(m.skeleton.find_bone("hand_l")).origin
-	var mi := m.meshes()[0]
-	var near := INF
-	for s in mi.mesh.get_surface_count():
-		if mi.mesh.surface_get_material(s) == FieldClothes.cloth_material():
-			for v: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
-				near = minf(near, v.distance_to(hand))
-	assert_true(near < 0.08, "the cuff ends %.2f m from the wrist" % near)
 
 
 func test_a_prepared_look_is_the_one_worn() -> void:

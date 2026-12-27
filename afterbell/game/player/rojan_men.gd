@@ -1,10 +1,9 @@
 class_name RojanMen
 extends RefCounted
-## Men for Rojan: the project's only full CC0 body is a woman's, so a man is
-## that rig with a man's head and neck (assets/characters/men, made from
-## MakeHuman's CC0 data by tools/assets/build_heads.py), and
-## PeopleKit's clothes and hands, which are cut for a man. Skin, eyes, brows
-## and beard share one texture, so a man is two draws: cloth and skin.
+## A person's head on the game's skeleton, and the skeleton's own lengths for a
+## man (the library's is a woman's). Men's heads are RealMen's; women's are made
+## from MakeHuman's CC0 data by tools/assets/build_heads.py. Skin, eyes and brows
+## share one texture, so a person is two draws: cloth and skin.
 
 const HEADS := "res://assets/characters/men/men_heads.glb"
 ## The heads' skins with the hands' below them (tools/assets/build_people.py).
@@ -14,19 +13,6 @@ const ROUGH := "res://assets/characters/people/T_Men_Rough.png"
 const HEADS_SHARE := 2.0 / 3.0      ## of the texture's height; the hands have the rest
 const NAMES := ["adult", "young", "bearded", "elder", "woman", "matron"]
 const WOMEN := ["woman", "matron"]
-## Heads with a texture of their own, which holds that person's hands too
-## (`hands`: where in it, as a part of its size). The hero's is Quaternius' male
-## face and beard with the game's neck and expressions, made by
-## tools/assets/build_hero_head.py.
-const OWN := {
-	"hero": {
-		"scene": "res://assets/characters/men/hero_head.glb",
-		"skin": "res://assets/characters/men/T_Hero.png",
-		"relief": "res://assets/characters/men/T_Hero_Normal.png",
-		"rough": "res://assets/characters/men/T_Hero_Rough.png",
-		"hands": Rect2(2.0 / 3.0, 0.5, 1.0 / 3.0, 0.5),
-	},
-}
 const BONES := ["Head", "neck_01", "spine_03"]
 ## The library's skeleton is a woman's. How far each joint of a grown man is
 ## from hers, in the rest pose (m, his left side: +X; the right mirrors it):
@@ -50,31 +36,24 @@ const FRAME := {
 }
 
 static var _meshes := {}
-static var _skins := {}
+static var _skin: StandardMaterial3D
 
 
 static func files() -> Array:
-	var out := [HEADS, SKIN, RELIEF, ROUGH]
-	for who: String in OWN:
-		for part in ["scene", "skin", "relief", "rough"]:
-			out.append(OWN[who][part])
-	return out
+	return [HEADS, SKIN, RELIEF, ROUGH] + RealMen.files()
 
 
-## The skin of `who`, head and hands; most share one.
-static func skin_material(who := "") -> StandardMaterial3D:
-	var own: Dictionary = OWN.get(who, {})
-	var key := who if OWN.has(who) else ""
-	if not _skins.has(key):
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = load(own.get("skin", SKIN))
-		m.normal_enabled = true
-		m.normal_texture = load(own.get("relief", RELIEF))
-		m.roughness = 1.0
-		m.roughness_texture = load(own.get("rough", ROUGH))
-		m.metallic_specular = 0.4
-		_skins[key] = m
-	return _skins[key]
+## The skin the women share, head and hands.
+static func skin_material() -> StandardMaterial3D:
+	if _skin == null:
+		_skin = StandardMaterial3D.new()
+		_skin.albedo_texture = load(SKIN)
+		_skin.normal_enabled = true
+		_skin.normal_texture = load(RELIEF)
+		_skin.roughness = 1.0
+		_skin.roughness_texture = load(ROUGH)
+		_skin.metallic_specular = 0.4
+	return _skin
 
 
 ## How far a man's `bone` is from the library's (skeleton space).
@@ -127,9 +106,11 @@ static func wear_head(sk: Skeleton3D, who: String) -> void:
 	if body:
 		sk.remove_child(body)
 		body.free()
-	var cell := 1.0 / NAMES.size()
-	var at: Rect2 = OWN[who].hands if OWN.has(who) else Rect2(NAMES.find(who) * cell, HEADS_SHARE, cell, 1.0 - HEADS_SHARE)
-	PeopleKit.hands(sk, Rect2(0.0, HEADS_SHARE, cell, 1.0 - HEADS_SHARE), at, WOMEN.has(who), skin_material(who))
+	if RealMen.has(who):
+		RealMen.hands(sk, RealMen.TONES[who])
+	else:
+		var cell := 1.0 / NAMES.size()
+		PeopleKit.hands(sk, Rect2(0.0, HEADS_SHARE, cell, 1.0 - HEADS_SHARE), Rect2(NAMES.find(who) * cell, HEADS_SHARE, cell, 1.0 - HEADS_SHARE), true, skin_material())
 	add_head(sk, who)
 
 
@@ -138,8 +119,8 @@ static func add_head(sk: Skeleton3D, who: String) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "Man"
 	mi.mesh = _head(who)
-	var skin := Skin.new()
-	for b: String in BONES:
+	var skin := RealMen.skin_of("Head_" + who) if RealMen.has(who) else Skin.new()
+	for b: String in BONES if not RealMen.has(who) else []:
 		skin.add_named_bind(b, sk.get_bone_global_rest(sk.find_bone(b)).affine_inverse())
 	mi.skin = skin
 	sk.add_child(mi)
@@ -153,9 +134,11 @@ static func _lift(w: Vector2) -> Vector3:
 
 ## The head's mesh with its bone weights read back from UV2.
 static func _head(who: String) -> ArrayMesh:
+	if RealMen.has(who):
+		return RealMen.head(who)
 	if _meshes.has(who):
 		return _meshes[who]
-	var root := (load(OWN[who].scene if OWN.has(who) else HEADS) as PackedScene).instantiate()
+	var root := (load(HEADS) as PackedScene).instantiate()
 	var src := (root.get_node(who) as MeshInstance3D).mesh
 	var a := src.surface_get_arrays(0)
 	var shapes := src.surface_get_blend_shape_arrays(0)
@@ -166,24 +149,13 @@ static func _head(who: String) -> ArrayMesh:
 	for p in w:
 		bones.append_array([0, 1, 2, 0])
 		weights.append_array([p.x, p.y, maxf(0.0, 1.0 - p.x - p.y), 0.0])
-	if not WOMEN.has(who):      # the heads are made at the library's height
-		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		for i in v.size():
-			v[i] += _lift(w[i])
-		a[Mesh.ARRAY_VERTEX] = v
-		for s in shapes if src.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED else []:      # whole shapes, not steps
-			var to_v: PackedVector3Array = s[Mesh.ARRAY_VERTEX]
-			for i in to_v.size():
-				to_v[i] += _lift(w[i])
-			s[Mesh.ARRAY_VERTEX] = to_v
 	var out := []
 	out.resize(Mesh.ARRAY_MAX)
 	for ch in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_INDEX]:
 		out[ch] = a[ch]
 	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
-	if not OWN.has(who):
-		for i in uv.size():
-			uv[i].y *= HEADS_SHARE
+	for i in uv.size():
+		uv[i].y *= HEADS_SHARE
 	out[Mesh.ARRAY_TEX_UV] = uv
 	out[Mesh.ARRAY_BONES] = bones
 	out[Mesh.ARRAY_WEIGHTS] = weights
@@ -198,9 +170,8 @@ static func _head(who: String) -> ArrayMesh:
 		for ch in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]:
 			to[ch] = shapes[i][ch]
 		moves.append(to)
-	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, out, moves, {}, skin_material(who))
-	if not OWN.has(who):      # a lighter copy would drop the points that only a blink needs
-		im.generate_lods(60.0, 25.0, [])
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, out, moves, {}, skin_material())
+	im.generate_lods(60.0, 25.0, [])
 	var m := im.get_mesh()
 	_meshes[who] = m
 	return m

@@ -9,6 +9,7 @@ maker's computer only; the game does not need it.
 | Step | Command (`tools/assets/`) | Makes |
 |---|---|---|
 | Skeleton | `dump_skeleton.gd` | The game's 65 bones as `skel.json` |
+| Men (0.15.0zs) | `real_men/dump_rocketbox.py`, then `real_men/build_real_men.py RAW TEX UAL OUT` | `assets/characters/real`: heads, clothes and hands of all men (`RealMen`). The rows below now serve women and the fitting room |
 | Heads | `build_heads.py ASSETS OUT` | Six heads and `T_Men_Heads.png` |
 | Necks | `fit_necks.py men_heads.glb` | Brings the foot of the men's necks inside their collars. Run after `build_heads.py`; a second run changes nothing |
 | The hero's head | `build_hero_head.py BODIES HAIR game` | `hero_head.glb` and `T_Hero*.png` from Quaternius' male face and beard. Needs `men_heads.glb` and `T_Men*.png` |

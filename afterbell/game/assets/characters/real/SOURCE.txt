@@ -1,0 +1,19 @@
+real_men.glb, T_Cloth*.webp, T_Head_*.webp: Rojan's men.
+
+From the Microsoft Rocketbox Avatar Library
+(https://github.com/microsoft/Microsoft-Rocketbox), Copyright (c) 2020
+Microsoft, MIT licence: see LICENSE.txt, which must stay with these files.
+Heads: Police_Male_07 (hero), Gardener_Male_01 (bearded), Male_Adult_20 (young),
+Business_Male_06 (adult), Medical_Male_03 (elder). Jacket, shirt and work
+trousers: Gardener_Male_01. Hands: Wood_Male_01. Boots and magazine pouches:
+Military_Male_01. Cap: Military_Male_02.
+
+Changed: hung on this game's skeleton (UAL, Quaternius, CC0); the jacket tucked
+in, its sleeves longer; cloth made grey, to be dyed in the game; camouflage,
+badges, flags, the name tape and logos removed; boots brown and lower; brown
+eyes; necks fitted to the collar; blinking, talking and looking aside made from
+the library's face bones; pictures packed and made smaller.
+Made for this game (wound_cloth.py, build_real_men.py): the gathered trousers,
+the sash, the straps.
+Made by: tools/assets/real_men/dump_rocketbox.py, then build_real_men.py.
+The game's figures are nobody in particular; no real unit's dress is meant.
