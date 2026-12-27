@@ -480,5 +480,10 @@ func place(n: int) -> Transform3D:
 	return global_transform * Transform3D(Basis(Vector3.UP, p[1]), (p[0] as Vector3) + Vector3.DOWN * ride)
 
 
+## Whether place `n` is a seat in the cab, not a bench in the back.
+func in_cab(n: int) -> bool:
+	return n < 2 or kind == "offroader"
+
+
 func seat_transform() -> Transform3D:
 	return place(0)

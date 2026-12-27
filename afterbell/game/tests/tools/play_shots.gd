@@ -1,0 +1,74 @@
+extends Node
+## The game as it is played: the real map, the real camera behind the player
+## and the screen's own HUD, one picture after another (Rojan loads once):
+##   xvfb-run godot --fixed-fps 30 --path game res://tests/tools/play_shots.tscn -- --out=DIR [--quality=high] [--only=run,drive]
+## name: [x,z, yaw, pose, seconds until the picture]
+const SHOTS := {
+	"village": ["-9,150", "200", "stand", 1.5], "run": ["-930,850", "20", "run", 2.2], "crouch": ["-930,850", "20", "crouch", 1.5],
+	"prone": ["-930,850", "20", "prone", 2.0], "drive": ["-1230,882", "-70", "drive", 5.0], "drive_fast": ["-1230,882", "-70", "drive", 8.0]}
+var rj: Rojan
+var args := {}
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		var kv := a.trim_prefix("--").split("=", true, 1)
+		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	Settings.set_value("graphics/quality", str(args.get("quality", "high")), false)
+	Settings.set_value("graphics/resolution_scale", float(args.get("scale", "0.9")), false)     # a strong phone's
+	RojanSave.on = false
+	RojanFilm.on = false
+	RenderingServer.render_loop_enabled = false
+	rj = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rj)
+	await get_tree().process_frame
+	for shot: String in str(args.get("only", ",".join(SHOTS.keys()))).split(","):
+		await _shoot(shot)
+	print("PLAY done")
+	get_tree().quit()
+
+
+func _shoot(shot: String) -> void:
+	var w: Array = SHOTS[shot]
+	var at := str(args.get("at", w[0]))
+	rj.shot_setup({"at": at, "yaw": str(args.get("yaw", w[1])), "weather": "clear", "day": "11", "hour": str(args.get("hour", "10"))})
+	for c in rj.get_children():
+		if c is Camera3D:
+			(c as Camera3D).current = false
+	rj.rig.camera.current = true
+	rj.hud.visible = true
+	var p := rj.player
+	var yaw := deg_to_rad(float(args.get("yaw", w[1])))
+	p.facing = Vector3(-sin(yaw), 0, -cos(yaw))
+	p.model.rotation.y = atan2(p.facing.x, p.facing.z)
+	rj.rig.yaw = yaw + (0.5 if w[2] in ["crouch", "prone"] else 0.0)
+	rj.rig.pitch = -14.0
+	rj.rig.snap()
+	match str(w[2]):
+		"run": p.move_override = Vector2(0, -1)
+		"crouch": p.set_crouch(true)
+		"prone": p.low.lie()
+		"drive":
+			var c: Offroader = rj.car
+			for o in rj.rides.cars:
+				if o.kind == str(args.get("ride", "pickup")):
+					c = o
+			rj.rides._park(c, p.global_position, yaw)
+			await get_tree().physics_frame
+			p.global_position = c.global_position
+			p.enter_vehicle(c)
+			p.move_override = Vector2(0, -1)
+	var until := float(w[3])
+	for i in int(until * 30.0):
+		RenderingServer.render_loop_enabled = i > int(until * 30.0) - int(args.get("drawn", "8"))
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [args.get("out", "."), shot])
+	print("PLAY %s: %s, %d draws, %d k triangles" % [shot, p.global_position.round(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
+	RenderingServer.render_loop_enabled = false
+	p.move_override = Vector2.INF
+	if p.vehicle:
+		p.vehicle.linear_velocity = Vector3.ZERO
+		p.exit_vehicle(true)
+	p.set_crouch(false)
+	await get_tree().physics_frame

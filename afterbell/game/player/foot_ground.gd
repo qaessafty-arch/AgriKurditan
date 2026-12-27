@@ -24,6 +24,7 @@ const TOE_CURL := 0.06         ## and when nothing presses them, radians
 
 ## Set each frame by the animator: on the ground, on their own feet.
 var on := false
+var crouched := false          ## low, but still on their feet
 var _model: CharacterModel
 var _legs: Array = []          ## {b: [thigh, calf, foot, ball], up, n (skeleton space)}
 var _hips := -1
@@ -56,7 +57,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	if sk == null or _hips < 0:
 		return
 	var hips := sk.get_bone_global_pose(_hips)
-	var want := 1.0 if on and not _model.far and hips.origin.y > _hip_rest * SEATED and not _held(sk) else 0.0
+	var want := 1.0 if on and not _model.far and (crouched or hips.origin.y > _hip_rest * SEATED) and not _held(sk) else 0.0
 	if want > 0.0 and _w <= 0.0:
 		_drop = 0.0
 	_w = move_toward(_w, want, delta * 6.0)
@@ -66,7 +67,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			l.up = 0.0
 			l.n = Vector3.UP
 		return
-	var xf := sk.global_transform
+	var xf := SmoothStep.at(sk)
 	var inv := xf.affine_inverse()
 	var quick := 1.0 - exp(-QUICK * delta)
 	var low := 0.0

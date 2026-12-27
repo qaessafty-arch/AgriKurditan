@@ -31,6 +31,7 @@ static func of(m: CharacterModel) -> WheelHands:
 
 ## Takes hold of `c`'s wheel, or lets go (null).
 static func take(m: CharacterModel, c: Car) -> void:
+	SeatFeet.put(m, c is Offroader)
 	if m == null or m.skeleton == null or (c == null and m.skeleton.get_node_or_null(^"WheelHands") == null):
 		return
 	var w := of(m)
