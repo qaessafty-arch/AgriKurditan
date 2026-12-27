@@ -39,7 +39,7 @@ func setup(spots: Array[Vector3], size := 1.0) -> WheelSpray:
 func _emitter(at: Vector3, way: ParticleProcessMaterial, n: int, life: float, mesh: Mesh) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.position = at
-	p.amount = maxi(8, int(n * Settings.quality_value(0.4, 0.8, 1.4)))
+	p.amount = maxi(8, int(n * Settings.quality_value(0.5, 1.0, 1.4)))
 	p.lifetime = life
 	p.local_coords = false
 	p.emitting = false
@@ -104,10 +104,10 @@ static func _dust_way(size: float) -> ParticleProcessMaterial:
 	m.angle_max = 180.0
 	m.angular_velocity_min = -14.0
 	m.angular_velocity_max = 14.0
-	m.scale_min = 0.75 * size
-	m.scale_max = 1.35 * size
+	m.scale_min = 0.9 * size
+	m.scale_max = 1.9 * size
 	m.scale_curve = _grow([[0.0, 0.6], [0.10, 1.35], [0.45, 2.5], [1.0, 3.6]])
-	m.color_ramp = _ramp([[0.0, 0.25], [0.03, 0.50], [0.25, 0.34], [0.60, 0.13], [1.0, 0.0]])
+	m.color_ramp = _ramp([[0.0, 0.25], [0.03, 0.62], [0.25, 0.40], [0.60, 0.15], [1.0, 0.0]])
 	return m
 
 
@@ -189,8 +189,26 @@ func _tracks(v: float, slip: float, s: StringName, held: bool, up: Vector3, on_g
 ## bright each part is.
 static func cloud() -> Texture2D:
 	if _puff == null:
-		_puff = _draw(64, 46, 0.27, 0.19, 41)
+		_puff = _billow(96)
 	return _puff
+
+
+## Ragged at the rim and uneven within, so that many of them make one cloud.
+static func _billow(size: int) -> Texture2D:
+	var n := FastNoiseLite.new()
+	n.seed = 5
+	n.frequency = 0.034
+	n.fractal_octaves = 4
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for y in size:
+		for x in size:
+			var p := Vector2(x + 0.5, y + 0.5) / size - Vector2(0.5, 0.5)
+			var k := n.get_noise_2d(x, y)
+			var rim := 1.0 - p.length() / 0.5
+			var a := smoothstep(0.0, 0.62, rim + k * 0.75 * smoothstep(0.0, 0.35, rim) - 0.12) * smoothstep(0.0, 0.18, rim)
+			img.set_pixel(x, y, Color(clampf(0.5 + k * 1.1 - p.y * 0.7, 0.0, 1.0), 0, 0, clampf(a * (0.75 + k * 0.6), 0.0, 1.0)))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 
 static func lump() -> Texture2D:

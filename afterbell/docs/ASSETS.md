@@ -112,11 +112,11 @@ Made for this game (2026-12-22), no outside source:
 
 | Asset | Made with | Triangles, textures | Used for |
 |---|---|---|---|
-| `automatic_rifle_7_62` | Blender, by script (`tools/gun_models`) | 10,124; 1k | the automatic rifle |
-| `wooden_carbine_7_62` | the same | 5,764; 1k | the carbine |
-| `double_barrel_shotgun` | the same | 4,412; 1k | the shotgun |
-| `field_revolver` | the same | 4,016; 1k | the revolver |
-| `compact_pistol_9mm` | the same | 8,148; 1k | the compact pistol |
+| `automatic_rifle_7_62` | Blender, by script (`tools/gun_models`) | 13,008; 1k | the automatic rifle |
+| `wooden_carbine_7_62` | the same | 9,304; 1k | the carbine |
+| `double_barrel_shotgun` | the same | 13,908; 1k | the shotgun |
+| `field_revolver` | the same | 5,712; 1k | the revolver |
+| `compact_pistol_9mm` | the same | 9,536; 1k | the compact pistol |
 
 Cut and put together from Poly Haven photos, all CC0 (2026-12-22; sources in
 `leaves/SOURCE.txt`):

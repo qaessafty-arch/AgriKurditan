@@ -19,7 +19,7 @@ const GROUND := {
 	&"water": {"hold": 0.55, "drag": 1.60, "sink": 0.0, "rough": 0.030, "dust": 0.0, "clods": 1.0},
 }
 ## (mud's is the spray of dirty water)
-const DUST := {&"mud": Color(0.21, 0.18, 0.15), &"water": Color(0.75, 0.82, 0.86), &"road": Color(0.60, 0.51, 0.39), &"": Color(0.53, 0.47, 0.36), &"dust": Color(0.66, 0.57, 0.43),
+const DUST := {&"mud": Color(0.21, 0.18, 0.15), &"water": Color(0.75, 0.82, 0.86), &"road": Color(0.55, 0.49, 0.39), &"": Color(0.49, 0.44, 0.35), &"dust": Color(0.58, 0.52, 0.41),
 	&"snow": Color(0.90, 0.93, 0.97), &"rock": Color(0.58, 0.55, 0.50)}
 const CLOD := {&"mud": Color(0.17, 0.12, 0.08), &"snow": Color(0.88, 0.91, 0.96), &"water": Color(0.72, 0.80, 0.84),
 	&"": Color(0.27, 0.21, 0.14), &"rock": Color(0.42, 0.40, 0.37)}
