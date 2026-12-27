@@ -182,6 +182,7 @@ func _tracks(v: float, slip: float, s: StringName, held: bool, up: Vector3, on_g
 			_last[i] = p
 		elif p.distance_to(_last[i]) >= TyreTracks.STEP:
 			TyreTracks.of(get_parent().get_parent()).lay(_last[i], p, up, TyreGrip.wetted(s, Weather.wetness), maxf(slip, 0.3 if absf(v) < 3.0 else 0.0), _wide)
+			GroundBend.roll(p, p - _last[i], 0.3 * _wide)
 			_last[i] = p
 
 

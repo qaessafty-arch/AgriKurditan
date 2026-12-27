@@ -66,6 +66,7 @@ var _combat_check := 0.0
 var may_be_first := false
 var _first_wanted := false
 var _first: FirstPerson
+var drive := DriveView.new()
 
 
 func _ready() -> void:
@@ -242,6 +243,8 @@ func _process(delta: float) -> void:
 	var in_car := target is Player and ((target as Player).vehicle is Offroader or (target as Player).seat.carried)
 	if in_car:
 		size = maxf(size, 1.75)
+	drive.step(target as Player if in_car else null, delta)
+	size *= 1.0 + drive.back
 	_combat_check -= delta
 	if _combat_check <= 0.0:
 		_combat_check = 0.35
@@ -254,7 +257,7 @@ func _process(delta: float) -> void:
 	_distance = lerpf(_distance, lerpf(float(_frame["distance"]) * lerpf(1.0, walk_near, walk) * size * lerpf(1.0, COMBAT_DISTANCE, cs), SCOPE_DISTANCE, scoped), maxf(k, scoped))
 	var lowered := 0.42 if target is Player and (target as Player).prone else 1.0
 	_height = lerpf(_height, float(_frame["height"]) * lowered * (1.0 + (size - 1.0) * (0.1 if target is Player and ((target as Player).saddle.on or in_car) else 1.6)) + walk_lift * walk, k)
-	_fov = lerpf(_fov, float(_frame["fov"]) + COMBAT_FOV * cs, k)
+	_fov = lerpf(_fov, float(_frame["fov"]) + COMBAT_FOV * cs + drive.wide, k)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 30.0)
 	_trauma = maxf(0.0, _trauma - delta * 2.2)
 	# follow: tight horizontally, softer vertically (jumps don't bob the view)
@@ -287,7 +290,7 @@ func _update_transform() -> void:
 	var lean := 0.0
 	if target is Player and (target as Player).saddle.on and (target as Player).saddle.mount.medium == "air":
 		lean = (target as Player).saddle.mount.roll * 0.22 * (1.0 if float(Settings.get_value("gameplay/camera_shake")) > 0.0 else 0.0)
-	rotation = Vector3(deg_to_rad(pitch + (0.0 if first_person() else float(_frame.get("pitch_bias", 0.0))) + sway.y), yaw - deg_to_rad(sway.x), lean)
+	rotation = Vector3(deg_to_rad(pitch + (0.0 if first_person() else float(_frame.get("pitch_bias", 0.0))) + sway.y), yaw - deg_to_rad(sway.x) + (0.0 if first_person() else drive.into), lean + drive.lean)
 	arm.spring_length = _distance
 	if camera:
 		camera.fov = (_fov + _fov_kick) / _scope_blend
@@ -296,5 +299,5 @@ func _update_transform() -> void:
 		if first_person():
 			camera.position.x = 0.0
 		var shake := _trauma * _trauma
-		camera.h_offset = (randf() * 2.0 - 1.0) * 0.18 * shake
-		camera.v_offset = (randf() * 2.0 - 1.0) * 0.14 * shake
+		camera.h_offset = (randf() * 2.0 - 1.0) * 0.18 * shake + drive.shiver.x
+		camera.v_offset = (randf() * 2.0 - 1.0) * 0.14 * shake + drive.shiver.y

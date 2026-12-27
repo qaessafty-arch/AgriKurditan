@@ -12,6 +12,7 @@ extends Car
 ## handbrake, DODGE the lamps.
 
 const MADE := ["offroader", "pickup", "truck"]   ## the kinds with a made model
+const GROUP := &"rojan_car"
 const DIR := "res://assets/vehicles/%s/%s.glb"
 const WHEEL_TURN := 7.0        ## turns of the steering wheel to one of the road wheels
 const OPEN := 1.05             ## radians the door swings
@@ -47,18 +48,17 @@ var _beam: SpotLight3D
 var _axles: Array[Node3D] = []
 var voice: CarVoice
 var spray: WheelSpray
+var hurt: CarHurt              ## knocks, holes, flat tyres, smoke
 var slip := 0.0                ## how much the wheels spin or slide, 0..1
 var wading := 0.0              ## metres of water over the ground here
 var _swing := 0.0
 var _swing_to := 0.0
 var _starting := 0.0
-var _was := Vector3.ZERO
 var _look_t := 0.0
 var _on_side := 0.0
 var _load := 0.0
 var _hud_t := 0.0
 var _braking := false
-var _grace := 0.6
 
 
 static func files() -> Array:
@@ -161,6 +161,7 @@ func _drop_trim_far_off() -> void:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	entered.connect(_on_entered)
 	exited.connect(_on_exited)
 	voice = CarVoice.new().setup(kind)
@@ -170,7 +171,8 @@ func _ready() -> void:
 		spots.append(Vector3(w.position.x, -ride + 0.04, w.position.z))
 	spray = WheelSpray.new().setup(spots, 1.35 if kind == "truck" else 1.0)
 	add_child(spray)
-	_was = linear_velocity
+	hurt = CarHurt.new().setup(self)
+	add_child(hurt)
 
 
 # --- getting in and out ---------------------------------------------------
@@ -196,9 +198,9 @@ func _on_exited(_p: Player) -> void:
 
 func set_lamps(v: bool) -> void:
 	lamps = v
-	_beam.visible = v
+	_beam.visible = v and not hurt.dark
 	for id: String in ["headlamp", "gauge"]:
-		_mats[id].set_shader_parameter("lit", (2.4 if id == "headlamp" else 0.5) if v else 0.0)
+		_mats[id].set_shader_parameter("lit", (2.4 if id == "headlamp" else 0.5) if v and not (hurt.dark and id == "headlamp") else 0.0)
 	_tail()
 
 
@@ -232,6 +234,8 @@ func drive_event(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.DODGE):
 		set_lamps(not lamps)
 		Sfx.play_at(&"gear_clunk", global_position, -16.0, 1.9)
+	elif event.is_action_pressed(InputActions.RELOAD):
+		hurt.horn()
 
 
 # --- driving ------------------------------------------------------------------
@@ -283,8 +287,7 @@ func _physics_process(delta: float) -> void:
 	var force := 0.0
 	if driver:
 		force = drive.step(delta, back if reversing else gas, v, reversing)
-		if health < HULL * 0.3:
-			force *= 0.8          # slower, but still up every road there is
+		force *= hurt.pull()
 	else:
 		drive.step(delta, 0.0, v, false)
 	# each wheel by its own ground: its hold, its drag, how far it sinks and
@@ -297,20 +300,21 @@ func _physics_process(delta: float) -> void:
 	var up := Vector3.ZERO
 	var touch: Array[Vector3] = []
 	var k := def()
-	for w in wheels:
+	for i in wheels.size():
+		var w := wheels[i]
 		var s := _under(w)
 		if grip_of(s) < grip_of(worst):
 			worst = s
-		var g := TyreGrip.hold_in(s, Weather.wetness) * float(k.friction)
+		var g := TyreGrip.hold_in(s, Weather.wetness) * float(k.friction) * hurt.hold_of(i)
 		if handbrake and not w.use_as_steering:
 			g *= 0.5            # the back steps out
 		w.wheel_friction_slip = g
 		bite += g * mass * 9.8 * 0.25
 		var pace := clampf(absf(v) / ROUGH, 0.0, 1.0)
 		var at := Vector2(w.global_position.x, w.global_position.z)
-		var lift := TyreGrip.bump(at) * float(TyreGrip.of(s).rough) * pace - TyreGrip.sink(s, v, slip)
+		var lift := TyreGrip.bump(at) * float(TyreGrip.of(s).rough) * pace - TyreGrip.sink(s, v, slip) - hurt.sag(i)
 		w.wheel_rest_length = move_toward(w.wheel_rest_length, float(k.rest) + lift, 0.9 * delta)
-		drag += drag_of(s) * mass * 0.25 * (1.0 + 0.7 * TyreGrip.sink(s, v, slip) / 0.1)
+		drag += drag_of(s) * mass * 0.25 * (1.0 + 0.7 * TyreGrip.sink(s, v, slip) / 0.1 + 2.0 * hurt.sag(i) / CarHurt.SAG)
 		if w.is_in_contact():
 			held += 1
 			if not w.use_as_steering:
@@ -351,7 +355,7 @@ func _physics_process(delta: float) -> void:
 	if b != _braking:
 		_braking = b
 	_tail()
-	_knock(delta)
+	hurt.step(delta, v)
 	_upright(delta)
 	_wash(delta, v)
 	spray.step(delta, v, slip, worst, held > 1, up.normalized(), touch)
@@ -388,25 +392,6 @@ func _run(delta: float) -> void:
 		_starting = 0.96
 
 
-## A sudden stop of the body is a blow: it costs the hull and shakes the
-## driver, by how hard it was.
-func _knock(delta: float) -> void:
-	var jolt := (linear_velocity - _was).length()
-	_was = linear_velocity
-	_grace = maxf(0.0, _grace - delta)
-	if _grace > 0.0 or jolt < 3.4 or get_contact_count() == 0:
-		return
-	_grace = 0.35
-	knocks += 1
-	damage((jolt - 2.4) * 34.0)
-	Sfx.play_at(&"car_crash" if jolt > 6.0 else &"car_thump", global_position, clampf(-10.0 + jolt, -8.0, 3.0))
-	if driver:
-		Events.camera_shake_requested.emit(clampf(jolt * 0.05, 0.1, 0.6))
-		Events.haptic_requested.emit("heavy")
-		if jolt > 9.0:
-			driver.stats.damage((jolt - 9.0) * 4.0, true)
-
-
 func damage(amount: float) -> void:
 	health = clampf(health - maxf(0.0, amount), 0.0, HULL)
 
@@ -423,8 +408,7 @@ func _upright(delta: float) -> void:
 		global_transform = Transform3D(Basis(Vector3.UP, y), global_position + Vector3.UP * 1.0)
 		linear_velocity = Vector3.ZERO
 		angular_velocity = Vector3.ZERO
-		_was = Vector3.ZERO
-		_grace = 1.0
+		hurt.spare(1.0)
 		reset_physics_interpolation()
 
 
@@ -466,9 +450,9 @@ func _shown(delta: float, v: float) -> void:
 func hud_state(v: float) -> Dictionary:
 	var names := {"road": "Road", "": "Firm ground", "dust": "Dry ground", "mud": "Mud", "snow": "Snow", "rock": "Rock", "water": "Water"}
 	return {"title": str(def().name), "speed": absf(v) * 3.6, "gear": drive.gear_name() if drive.running else "-", "health": health / HULL,
-		"mode": str(names.get(on, "")), "warn": "" if drive.running or _starting > 0.0 else ("Broken down" if dead else ("Engine flooded" if drowned > 0.0 else "Engine off")),
+		"mode": str(names.get(on, "")), "warn": hurt.word() if drive.running or _starting > 0.0 else ("Broken down" if dead else ("Engine flooded" if drowned > 0.0 else "Engine off")),
 		"chips": [["Engine", drive.running], ["Lights", lamps], ["Handbrake", handbrake]],
-		"words": {"jump": "HANDBRAKE", "dodge": "LIGHTS", "shoot": "GO", "attack": "BRAKE"}}
+		"words": {"jump": "HANDBRAKE", "dodge": "LIGHTS", "reload": "HORN", "shoot": "GO", "attack": "BRAKE"}}
 
 
 ## The steering wheel's plane, not turned: x to the driver's right, y up its

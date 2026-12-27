@@ -17,6 +17,10 @@ uniform float mud = 0.0;
 uniform float snow = 0.0;          // driven in, it packs where dirt does and lies on what is level
 uniform vec3 glow : source_color = vec3(0.0);
 uniform float lit = 0.0;
+// where the body was struck: the model's own space, and how deep it went in
+uniform vec4 dents[8];
+uniform int dented = 0;
+instance uniform vec3 part = vec3(0.0);      // where this part hangs in the model
 global uniform float wetness;
 global uniform float rain_now;
 varying vec3 at;
@@ -32,6 +36,18 @@ float noise(vec3 x) {
 
 void vertex() {
 	at = VERTEX;
+	if (dented > 0) {
+		vec3 p = VERTEX + part;
+		for (int i = 0; i < min(dented, 8); i++) {
+			float k = 1.0 - smoothstep(0.05, 0.34 + dents[i].w * 2.2, distance(p, dents[i].xyz));
+			if (k > 0.0) {
+				vec3 in_way = normalize(vec3(0.0, 0.75, dents[i].z * 0.35) - dents[i].xyz);
+				float crease = 0.62 + 0.76 * noise(p * 7.0 + dents[i].xyz * 3.0);
+				VERTEX += in_way * dents[i].w * k * crease;
+				NORMAL = normalize(NORMAL + (vec3(noise(p * 9.0), noise(p * 9.0 + 7.0), noise(p * 9.0 + 13.0)) - 0.5) * 1.5 * k);
+			}
+		}
+	}
 	facing = NORMAL;
 	up = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y;
 }

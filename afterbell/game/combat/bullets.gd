@@ -40,6 +40,7 @@ class Round:
 	var reach := 0.0
 	var drawn := Vector3.ZERO  ## where the muzzle was seen, less where it is reckoned
 	var tracer: MeshInstance3D
+	var on: Node3D             ## the body it met last, if any
 
 
 var rounds: Array[Round] = []
@@ -126,6 +127,8 @@ func _fly(some: Array, delta: float) -> void:
 			_land(r, picked.point)
 			continue
 		if stop < span - 0.001:
+			if r.on is Offroader:
+				(r.on as Offroader).hurt.shot(r.pos + way * stop)
 			_land(r, r.pos + way * stop)
 			continue
 		r.gone += span
@@ -148,7 +151,9 @@ func _met(r: Round, way: Vector3, span: float) -> float:
 		q.exclude = [(r.volley.shooter as CollisionObject3D).get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	var stop := span
+	r.on = null
 	if not hit.is_empty():
+		r.on = hit.collider
 		stop = r.pos.distance_to(hit.position)
 		if hit.collider is RigidBody3D:   # crates and the like are knocked
 			var body := hit.collider as RigidBody3D
@@ -159,6 +164,7 @@ func _met(r: Round, way: Vector3, span: float) -> float:
 		for share: float in [0.5, 1.0]:
 			var p := r.pos + way * stop * share
 			if p.y < t.height(p.x, p.z):
+				r.on = null
 				var lo := stop * (share - 0.5)
 				var hi := stop * share
 				for i in 6:
