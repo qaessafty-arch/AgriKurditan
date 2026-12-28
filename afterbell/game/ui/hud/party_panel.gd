@@ -41,7 +41,7 @@ func _ready() -> void:
 func _refresh_status() -> void:
 	var n := Net.party_size()
 	if Net.is_host():
-		_status.text = "Hosting  ·  %d/%d  ·  code %s" % [n, Net.MAX_PLAYERS, Net.join_code()]
+		_status.text = "Hosting  ·  %d/%d  ·  code %s" % [n, Net.MAX_PLAYERS, Net.far_code() if Net.far_code() != "" else Net.join_code()]
 	elif Net.is_client():
 		_status.text = "Co-op  ·  %d/%d  ·  %s" % [n, Net.MAX_PLAYERS, "reconnecting…" if Net.status.begins_with("Reconnecting") else "connected"]
 

@@ -2,8 +2,8 @@ class_name CoopPanel
 extends PanelContainer
 ## Online co-op from the title screen (M3): your name and look, Host World
 ## (opens your co-op world and shows the join code) and Join Friend (by code).
-## Real ENet sessions over LAN; over the internet the host's router must
-## forward UDP port Net.PORT, or both players share a VPN. No relay exists.
+## Real ENet sessions over LAN, and over the internet where the host's router
+## opens for it (NetDoor). No relay exists.
 
 signal closed
 
@@ -78,7 +78,7 @@ func _ready() -> void:
 	_host_info.visible = false
 	play.add_child(_host_info)
 
-	var help := UITheme.label("Same Wi-Fi: works as is. Over the internet: the host forwards UDP port %d on their router, or both join the same VPN (for example Tailscale or ZeroTier). There is no matchmaking server." % Net.PORT,
+	var help := UITheme.label("Same Wi-Fi: always works. Far away: the host should be on home Wi-Fi, not mobile data. The game asks the router to let friends in and shows a second code. Friends may join over mobile data. It does not work with every router or internet company.",
 		UITheme.FONT_SMALL, Color(UITheme.TEXT, 0.55))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	play.add_child(help)
@@ -113,6 +113,7 @@ func _ready() -> void:
 	_turn()
 	Net.status_changed.connect(_on_status)
 	_on_status(Net.status)
+	Net.door.changed.connect(_tell_codes)
 
 
 func _column() -> VBoxContainer:
@@ -149,11 +150,19 @@ func _on_host() -> void:
 	if Net.host() != OK:
 		return
 	Net.region_id = Net.ROJAN     # a friend who is quick arrives there too
-	_host_info.text = "Your code: %s\nLocal address: %s:%d\nShare the code, then enter Rojan. Friends can join any time." % [
-		Net.join_code(), Net.local_address(), Net.PORT]
+	_tell_codes()
 	_host_info.visible = true
 	_start_rojan.visible = true
 	_start_rojan.grab_focus()
+
+
+func _tell_codes() -> void:
+	if not Net.is_host():
+		return
+	var far := Net.far_code()
+	_host_info.text = Lang.words("Code for the same Wi-Fi: %s" % Net.join_code()) + "\n" \
+			+ (Lang.words("Code for friends far away: %s" % far) if far != "" else Net.door.says()) + "\n" \
+			+ Lang.words("Share the code, then enter Rojan. Friends can join any time.")
 
 
 ## Host: the session goes to the Rojan map; friends follow (RojanNet).

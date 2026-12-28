@@ -53,6 +53,7 @@ var last_error := ""
 var _address := ""
 var _port := PORT
 var _closing := false
+var door := NetDoor.new()          ## the host's router, for friends far away (F110)
 var _reconnecting := false
 
 
@@ -117,6 +118,8 @@ func host(port := PORT) -> Error:
 	health_ledger = HealthLedger.new()
 	_health_fix_at.clear()
 	Campaign.enter_coop()
+	if OS.has_feature("template"):       # not while the tests run: there is no router to ask
+		door.open(port)
 	_set_status("Hosting  ·  code %s" % join_code())
 	session_started.emit(true)
 	return OK
@@ -155,6 +158,7 @@ func leave(reason := "You left the session") -> void:
 	if not active():
 		return
 	_closing = true
+	door.shut()
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -407,6 +411,15 @@ static func local_address() -> String:
 
 func join_code() -> String:
 	return encode_code(local_address(), _port)
+
+
+## The code for friends anywhere, once the router has let them in; or "".
+func far_code() -> String:
+	return encode_code(door.address, _port) if door.state == NetDoor.State.OPEN else ""
+
+
+func _exit_tree() -> void:
+	door.finish()
 
 
 # --------------------------------------------------------------------------
