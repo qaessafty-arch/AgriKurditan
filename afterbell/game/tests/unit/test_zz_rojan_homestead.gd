@@ -169,14 +169,33 @@ func test_a_field_from_seed_to_harvest_and_animals_in_the_fold() -> void:
 	for b in land.herd.beasts:
 		var q := (Vector2(b.body.position.x, b.body.position.z) - (land.things[p].at as Vector2)).rotated(float(land.things[p].turn))
 		assert_true(absf(q.x) < half.x and absf(q.y) < half.y, "%s stays in the fold" % b.body.kind)
-	await land.chores.use(p)
+	await _tend(p)
 	assert_eq([int(land.goods.wool), int(land.goods.milk)], [3, 2], "wool and milk")
-	await land.chores.use(p)
+	await _tend(p)
 	assert_eq(int(land.goods.wool), 3, "once a day")
 	assert_true(land.take_down(p) != "", "not while the animals need it")
 	assert_eq(land.take_down(w), "")
 	assert_eq(land.things.size(), 2)
 	assert_eq(land.chores.spots.size(), 2)
+
+
+## At the fold one is asked first: milk and shear, take them out, or neither.
+func _tend(fold: int) -> void:
+	var done := [false]
+	var go := func() -> void:
+		await land.chores.use(fold)
+		done[0] = true
+	go.call()
+	for i in 900:
+		if done[0]:
+			return
+		if rj.hud.dialogue.is_open():
+			if rj.hud.dialogue.has_choices():
+				rj.hud.dialogue.pick(0)
+			else:
+				rj.hud.dialogue.advance()
+		await physics_frames(1)
+	assert_true(done[0], "the work at the fold comes to an end")
 
 
 func test_the_land_comes_back_from_the_save_and_page_opens() -> void:

@@ -136,7 +136,8 @@ func _lay_mist(eye: Vector3, k: float) -> void:
 				var q := Vector2(eye.x, eye.z) + Vector2.from_angle(TAU * i / 8.0 + r) * r
 				_floor = minf(_floor, terrain.height(q.x, q.y))
 	var top := minf(_floor + 9.0 + 16.0 * float(light.get("mist", 0.0)), eye.y - 8.0)
-	env.fog_height = top if k >= 1.0 else lerpf(env.fog_height, top, k)
+	# never over the eye on its way down: after a jump from high ground to low the picture was all mist (B46)
+	env.fog_height = top if k >= 1.0 else minf(lerpf(env.fog_height, top, k), eye.y - 8.0)
 
 
 func _apply(hour: float) -> void:

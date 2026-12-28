@@ -260,5 +260,5 @@ static func shade(part: String, p: Vector3) -> float:
 		# the side under the arm, and the arm's own underside
 		s *= lerpf(0.72, 1.0, clampf(absf(absf(p.x) - 0.185) / 0.06, 0.0, 1.0)) if p.y < 1.42 and p.y > 1.1 else 1.0
 	if part != "Boots":
-		s *= clampf(1.0 + fold(part, p) * (34.0 if part in ["Sash", "Jacket", "Coat"] else 17.0), 0.70, 1.12)
+		s *= clampf(1.0 + fold(part, p) * (34.0 if part in ["Sash", "Jacket", "Coat"] else 25.0), 0.62, 1.12)
 	return s

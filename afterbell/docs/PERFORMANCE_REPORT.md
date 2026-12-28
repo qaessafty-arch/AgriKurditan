@@ -621,3 +621,17 @@ lighter now).
 Moving faces (same day, same tool): village 199 to 213 draws, forest unchanged at 133.
 Giving everybody the moving head all the time cost 34 draws, so only people within 6 m
 have it; everybody else stays at two draws.
+
+### The larger land on a phone's settings (2026-12-28, 0.15.0zzb)
+
+`play_shots.tscn --phone=1 --quality=medium`, the same two places as in 0.15.0zza, a software renderer:
+counts only, **no phone was used**. `--parts` hides one part of the world after another and tells what each costs.
+
+| Place | Draws before | after | Triangles before | after |
+|---|---|---|---|---|
+| River valley, looking far | 312 | 319 | 498k | 564k |
+
+The first try had 339 draws there; 22 of the 27 added were far ground, which is now drawn sixteen squares at a time
+(`RojanChunks._join_wide`). The triangles added are mostly trees that stand elsewhere since the map's size
+changed. The budget of 300 and 500k is passed a little here, as it was before. Peak memory with Rojan open: 5,890 to 6,183 MB
+in the container (it holds the graphics memory too); opening it 67 to 77 s there with software drawing.

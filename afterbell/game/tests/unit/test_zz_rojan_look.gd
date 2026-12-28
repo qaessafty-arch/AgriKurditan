@@ -148,3 +148,17 @@ func test_the_rojan_card_shows_the_player_and_stays_short() -> void:
 		assert_eq(s.model.outfit, s.side, "every soldier wears their side")
 		looks[s.model.outfit_variant] = true
 	assert_true(looks.size() >= 3, "and they are not all alike")
+
+
+## B46: down from a mountain at once, the mist must not take the picture.
+func test_the_mist_never_stands_over_the_eye() -> void:
+	var sun := DirectionalLight3D.new()
+	var look := RojanLook.new(Environment.new(), sun)
+	look.terrain = RojanTerrain.new()
+	for at: Vector2 in [Vector2(2290, -330), Vector2(-300, 2090), Vector2(-2352, 700)]:
+		for i in 3:
+			var eye := Vector3(at.x, look.terrain.height(at.x, at.y) + 3.0, at.y)
+			look._looked = -INF
+			look._lay_mist(eye, 1.0 if at.x > 2000.0 and i == 0 else 0.05)
+			assert_true(look.env.fog_height <= eye.y - 7.99, "%s: mist at %.0f, eye at %.0f" % [at, look.env.fog_height, eye.y])
+	sun.free()
