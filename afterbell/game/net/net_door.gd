@@ -100,8 +100,11 @@ func _ask(turn: int, p_port: int, upnp: Object) -> void:
 
 func _answer(turn: int, to: State, ip: String, upnp: Object) -> void:
 	if turn != _turn:
-		if to == State.OPEN and state == State.SHUT and not _over:   # nobody hosts any more
-			_begin(_close.bind(upnp, port))
+		if to == State.OPEN and state == State.SHUT:   # nobody hosts any more
+			if _over:                   # it answered in the very moment the game was closing
+				_close(upnp, port)
+			else:
+				_begin(_close.bind(upnp, port))
 		return
 	_upnp = upnp
 	address = ip if to == State.OPEN else ""

@@ -11,6 +11,7 @@ class Router:
 	var leases := true
 	var opens := true
 	var open := {}
+	var shuts := 0
 	func discover(_ms: int, _ttl: int, _kind: String) -> int:
 		return UPNP.UPNP_RESULT_SUCCESS if found else UPNP.UPNP_RESULT_NO_DEVICES
 	func get_gateway() -> Object: return Gate.new() if found else null
@@ -22,6 +23,7 @@ class Router:
 		return UPNP.UPNP_RESULT_SUCCESS
 	func delete_port_mapping(port: int, _proto: String) -> int:
 		open.erase(port)
+		shuts += 1
 		return UPNP.UPNP_RESULT_SUCCESS
 
 
@@ -77,11 +79,28 @@ func test_a_late_answer_is_let_go() -> void:
 	d.maker = func() -> Object: return r
 	d.open(24711)
 	d.shut()
-	await frames(10)
+	var until := Time.get_ticks_msec() + 5000
+	while r.shuts == 0 and Time.get_ticks_msec() < until:
+		OS.delay_msec(1)
+		await frames(1)
 	assert_eq(d.state, NetDoor.State.SHUT)
 	assert_eq(r.open, {}, "and what it opened is shut")
 	assert_eq(d.address, "")
 	d.finish()
+
+
+func test_an_answer_in_the_moment_of_closing_leaves_nothing_open() -> void:
+	var r := Router.new()
+	var d := NetDoor.new()
+	d.maker = func() -> Object: return r
+	d.open(24711)
+	var until := Time.get_ticks_msec() + 5000
+	while r.open.is_empty() and Time.get_ticks_msec() < until:
+		OS.delay_msec(1)              # no frame passes: the answer is on its way, not here
+	assert_false(r.open.is_empty(), "the router has opened")
+	d.finish()
+	await frames(2)
+	assert_eq(r.open, {}, "and is shut although the game was closing")
 
 
 func test_addresses_the_world_can_reach() -> void:

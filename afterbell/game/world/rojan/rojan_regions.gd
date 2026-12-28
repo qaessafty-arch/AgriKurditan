@@ -74,7 +74,7 @@ const PLACES := {
 		"rug": [Color(0.48, 0.12, 0.12), Color(0.12, 0.16, 0.28), Color(0.8, 0.72, 0.55), Color(0.62, 0.46, 0.18)]},
 	# the settled land (F115): each builds and dresses like a place already
 	# here (`like`), so no new tradition is claimed for it
-	"valley_town": {"like": "long_valley_hamlet", "clay": Color(1.24, 1.27, 1.46), "wall": Color(1.26, 1.2, 1.1), "upper": 0.8, "stair": 0.45, "yards": false},
+	"valley_town": {"like": "long_valley_hamlet", "clay": Color(1.2, 1.16, 1.12), "wall": Color(1.26, 1.2, 1.1), "upper": 0.8, "stair": 0.45, "yards": false},
 	"hills_town": {"like": "far_hills_hamlet", "upper": 0.95, "stair": 0.55, "stone": 0.75},
 	"gate_hamlet": {"like": "long_valley_hamlet", "fruit": "pear"},
 	"lower_hills_hamlet": {"like": "far_hills_hamlet", "fruit": "walnut"},

@@ -200,7 +200,7 @@ static func _tower(s: RojanSettlements, id: String, v: RojanVillage) -> Vector2:
 	# own surface is laid on flat walls: round a tower it smears)
 	if _pale == null:
 		_pale = RojanSurfaces.material("stone").duplicate()
-		_pale.albedo_color = Color(1.75, 1.78, 1.8)
+		_pale.albedo_color = Color(1.3, 1.52, 1.85)
 	var mesh := (node.get_node("Mesh") as MeshInstance3D).mesh as ArrayMesh
 	for i in mesh.get_surface_count():
 		if mesh.surface_get_material(i) == RojanSurfaces.material("stone"):
