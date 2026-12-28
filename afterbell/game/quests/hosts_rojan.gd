@@ -1,6 +1,6 @@
 class_name HostsRojan
 extends RefCounted
-## What the hosts of Rojan's ten hamlets say (RojanHosts). The two words
+## What the hosts of Rojan's hamlets and villages say (RojanHosts). The two words
 ## of welcome are the pair every source agreed on, one for the Kurmanji
 ## places and one for the Sorani ones; Hawrami has no source yet, so its
 ## host greets in English. Everything waits for a fluent reviewer
@@ -22,6 +22,22 @@ const GREET := {
 	"riverside_hamlet": [KURMANJI, "Earth from the field, straw, water and the sun. When a wall is tired we make it again."],
 	"long_valley_hamlet": [KURMANJI, "You came through the mountains? Then sit. From here the valley runs flat for an hour, and all of it is wheat."],
 	"far_hills_hamlet": [SORANI, "Not many come this far south. The road is long, and the men in the camp to the east do not make it shorter."],
+	# the settled land (F115): plain words about the place, no claim about custom
+	"gate_hamlet": [KURMANJI, "Everyone who comes through the mountains sees our lamps first. We keep them filled."],
+	"lower_hills_hamlet": [SORANI, "These hills look small from the road. Try carrying water up one."],
+	"reed_hamlet": [SORANI, "At night you can hear the lake. By day you can only hear us."],
+	"poplar_hamlet": [KURMANJI, "My father planted that row of poplars. I only sweep up after them."],
+	"shepherd_hamlet": [KURMANJI, "We know the sheep by their faces. Visitors take us a little longer."],
+	"threshing_hamlet": [KURMANJI, "When the wind is right we work, whatever the hour. The wind does not wait for tea."],
+	"pass_hamlet": [KURMANJI, "Two roads out and one of them is snow half the year. You learn to keep a full store."],
+	"ford_hamlet": [KURMANJI, "The river is why we are here, and why we built a little way up."],
+	"walnut_hamlet": [SORANI, "One of these trees is older than anybody's story about it."],
+	"ridge_hamlet": [KURMANJI, "We heard you before we saw you. Up here that is how we greet everyone."],
+	"bend_hamlet": [KURMANJI, "The river turns here and so does the road. Most people stop to see which way to go."],
+	"wheat_village": [KURMANJI, "Count the roofs, then count the fields. There is a field for every roof, and one over for guests."],
+	"orchard_village": ["Welcome", "The trees were here before the houses. We built round them, and nobody was sorry."],
+	"meadow_village": [SORANI, "The meadow is wet until summer. The animals like it, and our boots do not."],
+	"scarp_village": [KURMANJI, "The cliff keeps the wind off our backs. All it asks is that we look up now and then."],
 }
 
 
@@ -39,6 +55,21 @@ const MEAL := {
 	"riverside_hamlet": "Our own bulgur. We boil the wheat, dry it in the sun and grind it by hand.",
 	"long_valley_hamlet": "Bread from this field, and tea. Eat; there is more field than there is of us.",
 	"far_hills_hamlet": "Bread, tea, and walnuts from the tree behind you.",
+	"gate_hamlet": "There is always a pot on for whoever comes down the road. Tonight that is you.",
+	"lower_hills_hamlet": "Eggs from the yard, bread and tea. It is not much, and it is all for you.",
+	"reed_hamlet": "Fish, if the nets were kind. They were kind today.",
+	"poplar_hamlet": "Beans in the pot, onions on the side. Nobody has left this table hungry yet.",
+	"shepherd_hamlet": "Cheese, bread, and milk still warm. The flock came home early for you.",
+	"threshing_hamlet": "Boiled wheat with butter. It was standing in the field not long ago.",
+	"pass_hamlet": "Rice, and something from the store to go over it. The store is full this year.",
+	"ford_hamlet": "Greens from the bank, cooked with eggs. The river gives those for nothing.",
+	"walnut_hamlet": "Dried fruit first, then the pot. The walnuts are for your pocket.",
+	"ridge_hamlet": "Hot tea first, for the climb. Then there is lentil soup.",
+	"bend_hamlet": "Tomatoes, onions and bread, and salt if you ask. It is better outside, by the water.",
+	"wheat_village": "Bread, and more bread. We would be ashamed to run out of it here.",
+	"orchard_village": "Walnuts, honey and warm bread. Start with whichever is nearest to you.",
+	"meadow_village": "Yogurt from this morning and bread from this hour. Sit down before it cools.",
+	"scarp_village": "Soup, hot, and bread to go with it. The evenings are cold under the cliff.",
 }
 
 

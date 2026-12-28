@@ -13,7 +13,7 @@ const HIGH_SIGHT := 380.0       ## and from the eagle, or a height
 const THERE := 25.0             ## metres from the goal: there
 const DANGER := 130.0           ## no leaving while soldiers who hunt you are this near
 const PACE := 9.0               ## kilometres an hour, which travelling takes
-const KIND := {"peshmerga_base": "base", "militia_stronghold": "base", "old_village": "town", "market_town": "town", "hunting_lodge": "lodge",
+const KIND := {"peshmerga_base": "base", "militia_stronghold": "base", "old_village": "town", "market_town": "town", "valley_town": "town", "hills_town": "town", "hunting_lodge": "lodge",
 	"hill_citadel": "citadel", "valley_checkpoint": "post", "river_crossing": "post", "militia_outpost": "post", "sniper_ridge": "post", "high_pass": "post", "lake_landing": "fishing",
 	"southern_camp": "post", "gorge_camp": "post", "cliff_post": "post", "snow_camp": "post", "high_shelf": "post", "herders_rest": "lodge"}
 const ABOUT := {
@@ -22,7 +22,8 @@ const ABOUT := {
 	"militia_outpost": "The Varn Militia's eyes on the pass road.", "sniper_ridge": "A bare ridge with a long view.",
 	"militia_stronghold": "The heart of the Varn Militia's ground.", "high_pass": "The way through the snow.",
 	"hunting_lodge": "Hand in what you have hunted.", "hill_citadel": "Old walls on the hill above the village.",
-	"market_town": "Nearly forty roofs round a covered market, where every village's goods come.", "lake_landing": "Nets, boats, and fish at dawn and dusk.",
+	"market_town": "More than eighty roofs round a covered market, where every village's goods come.",
+	"valley_town": "The town of the Long Valley, built along its road, with a market on the square.", "hills_town": "Tall stone houses in the Far Hills, and the last market before the southern road.", "lake_landing": "Nets, boats, and fish at dawn and dusk.",
 	"herders_rest": "Two stone huts, a fold, and the biggest flock in the valley.", "southern_camp": "Militia on the road through the broken hills.",
 	"gorge_camp": "Militia on the lip of the dry gorge.", "cliff_post": "A few men with a long view over the cliff country.",
 	"snow_camp": "Militia dug in behind the High Pass.", "high_shelf": "The furthest camp, among the northern peaks.",

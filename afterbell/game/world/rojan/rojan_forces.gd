@@ -45,7 +45,7 @@ const BEATS := {
 	"beat_ridge_road": {"at": Vector2(1120, -720), "radius": 70.0, "name": "Ridge Patrol"},
 	"beat_north_wood": {"at": Vector2(-260, -900), "radius": 90.0, "name": "North Wood Patrol"},
 	"beat_lodge_wood": {"at": Vector2(1250, 1400), "radius": 70.0, "name": "Lodge Wood Patrol"},
-	"beat_south_road": {"at": Vector2(680, 1480), "radius": 80.0, "name": "South Road Patrol"},
+	"beat_south_road": {"at": Vector2(690, 1504), "radius": 80.0, "name": "South Road Patrol"},
 	"beat_far_hills": {"at": Vector2(-560, 2120), "radius": 90.0, "name": "Far Hills Patrol"},
 	"beat_valley_head": {"at": Vector2(-1800, -380), "radius": 60.0, "name": "Valley Patrol"},
 	"beat_cliff_road": {"at": Vector2(1550, -30), "radius": 60.0, "name": "Cliff Road Patrol"},

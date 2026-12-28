@@ -10,7 +10,10 @@ extends RefCounted
 
 const ID := "market_town"
 const SQUARE := 25.0
-const HOUSES := 36
+const FIRST := 36              ## the old houses, each its own shape
+const HOUSES := 86
+## Where the story stands in the streets (quests/saga): no house is built there.
+const KEEP := [[Vector2(-70, 40), 7.0], [Vector2(60, -70), 7.0]]
 const BAY := 4.2               ## metres from pier to pier
 const BAYS := 6
 const HALL := 6.4              ## half the hall's width, to the piers
@@ -26,10 +29,14 @@ static func build(s: RojanSettlements) -> void:
 	var v := RojanVillage.new(s, c, SQUARE)
 	v.style = RojanRegions.style(ID).duplicate()
 	v.style.rug_key = RojanSurfaces.rug(ID, v.style.rug)
+	v.like = ID
+	v.share_from = FIRST
+	for k: Array in KEEP:
+		v.keep.append([c + (k[0] as Vector2), k[1]])
 	v.lane_to(RojanTerrain.PLACES.lake_landing.at)
 	s.clear.append([c, SQUARE - 1.0])
 	await v.houses(HOUSES, Vector2(5.6, 8.8), Vector2(5.0, 7.0), Vector2(3.0, 3.6), 0.85)
-	# three dozen houses round one square: a phone takes their light copies sooner
+	# so many houses round one square: a phone takes their light copies sooner
 	if Settings.phone_value(true, false):
 		for h: Node3D in s.buildings.slice(first):
 			(h.get_node("Mesh") as MeshInstance3D).lod_bias = 0.2
@@ -46,7 +53,7 @@ static func build(s: RojanSettlements) -> void:
 	s._well(well)
 	s.set_meta("town_well", well)      # for whoever carries water (RojanDaily)
 	await LoadPacer.breathe()
-	s._people(ID, v, first, int(Settings.phone_value(6, 13)))
+	s._people(ID, v, first, int(Settings.phone_value(9, 40)))
 
 
 ## Before the `i`th stall, for whoever buys (RojanMarket).

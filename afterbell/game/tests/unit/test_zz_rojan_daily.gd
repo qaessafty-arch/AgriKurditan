@@ -165,6 +165,9 @@ func test_the_market_is_by_the_road_and_closes_at_night() -> void:
 	for stall: Array in RojanDaily.STALLS + RojanTown.STALLS:
 		for id: String in stall:
 			sold[id] = true
+	for town: String in RojanTowns.GOODS:
+		for id: String in RojanTowns.GOODS[town]:
+			sold[id] = true
 	assert_eq(sold.size(), RojanSettlements.HAMLET_IDS.size(), "every hamlet's goods are there")
 	await _arrive(f)
 	assert_true(f.goods.visible and f.people.size() >= 3, "sellers and buyers by day")

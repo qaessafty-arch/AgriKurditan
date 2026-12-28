@@ -12,10 +12,11 @@ const EVERY := 0.1              ## seconds between touches of the environment wh
 const CONTRAST := 1.10
 const DIR := "res://world/grades/%s.tres"
 const PRESETS := ["day", "sunset", "night", "rain", "fog", "snow", "forest", "mountain", "village", "city"]
-const TOWNS := ["market_town"]
+const TOWNS := ["market_town", "valley_town", "hills_town"]
 const VILLAGES := ["old_village", "hill_citadel", "west_terrace", "spring_hamlet", "mill_hamlet", "pasture_hamlet",
 		"riverside_hamlet", "south_hamlet", "lodge_hamlet", "north_hamlet", "hunting_lodge", "lake_landing",
-		"long_valley_hamlet", "far_hills_hamlet", "herders_rest"]
+		"long_valley_hamlet", "far_hills_hamlet", "herders_rest",
+		"gate_hamlet", "lower_hills_hamlet", "reed_hamlet", "poplar_hamlet", "shepherd_hamlet", "threshing_hamlet", "pass_hamlet", "ford_hamlet", "walnut_hamlet", "ridge_hamlet", "bend_hamlet", "wheat_village", "orchard_village", "meadow_village", "scarp_village"]
 ## Concrete, sheet iron and sandbags: the only modern built ground here.
 const CONCRETE := ["peshmerga_base", "militia_stronghold", "militia_outpost", "valley_checkpoint"]
 

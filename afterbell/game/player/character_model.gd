@@ -25,6 +25,9 @@ const LOOPING := [&"Idle", &"Walk", &"Jog_Fwd", &"Sprint", &"Jump", &"Crouch_Idl
 	&"Spell_Simple_Idle", &"Idle_Talking", &"Sitting_Idle", &"Swim_Fwd", &"Swim_Idle", &"Sword_Idle", &"Push",
 	&"Fixing_Kneeling", &"Idle_Torch", &"Sitting_Talking"]
 
+const FAR_EVERY := 3            # beyond throttle_range the body moves every so many frames,
+const FAR_STEP := 45.0          # beyond this every other one of those
+const UNSEEN_EVERY := 10        # and one of a crowd behind the camera hardly at all
 const NEAR_FADE_START := 1.35   # camera this close to the body starts the fade
 const NEAR_FADE_END := 0.6      # and this close hides the body
 
@@ -67,6 +70,8 @@ var _faded := 0.0
 var own_eyes := false          ## looked out of (FirstPerson): never faded
 var _anim_acc := 0.0
 var _anim_frame := 0
+var _every := FAR_EVERY
+var crowd := false              # a villager: nobody minds how it moves out of sight
 var _tree: AnimationMixer
 
 
@@ -77,6 +82,12 @@ func _ready() -> void:
 	_lod_t = randf() * 0.25
 
 
+## Whether any of the body can be on the screen; a little early, for a quick turn.
+func _in_view(cam: Camera3D) -> bool:
+	var to := global_position + Vector3.UP - cam.global_position
+	return to.normalized().dot(-cam.global_basis.z) > 0.2
+
+
 func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	_lod_t -= delta
@@ -84,7 +95,7 @@ func _process(delta: float) -> void:
 		_lod_t = 0.25
 		_cam_d = cam.global_position.distance_to(global_position)
 		if distance_lod:
-			apply_distance(_cam_d)
+			apply_distance(_cam_d, crowd and _cam_d > 7.0 and not _in_view(cam))
 	# Near-camera fade: a camera pushed into someone by a wall would fill
 	# the screen with the inside of their head. Checked every frame only
 	# when the camera is already close.
@@ -99,7 +110,7 @@ func _process(delta: float) -> void:
 	if far and _tree:
 		_anim_acc += delta
 		_anim_frame += 1
-		if _anim_frame >= 3:
+		if _anim_frame >= _every:
 			_tree.advance(_anim_acc)
 			_anim_acc = 0.0
 			_anim_frame = 0
@@ -125,14 +136,15 @@ func set_near_fade(f: float) -> void:
 
 
 ## Sets shadow casting and animation rate for a camera distance.
-func apply_distance(d: float) -> void:
+func apply_distance(d: float, unseen := false) -> void:
 	var want_shadow := d < shadow_range
 	if want_shadow != shadowed:
 		shadowed = want_shadow
 		for m in meshes():
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadowed \
 					else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var want_far := d > throttle_range
+	var want_far := d > throttle_range or unseen
+	_every = UNSEEN_EVERY if unseen else (FAR_EVERY if d < FAR_STEP else FAR_EVERY * 2)
 	if want_far == far:
 		return
 	if _tree == null:
@@ -143,7 +155,7 @@ func apply_distance(d: float) -> void:
 			_tree = anim_player
 	far = want_far
 	_anim_acc = 0.0
-	_anim_frame = 0
+	_anim_frame = randi() % _every      # a crowd does not all move in one frame
 	_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if far \
 			else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 

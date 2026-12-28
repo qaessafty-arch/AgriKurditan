@@ -178,6 +178,7 @@ func _add(i: int) -> void:
 	p.name = "Villager_%d" % i
 	var model := CharacterModel.new()
 	model.outfit = dress
+	model.crowd = true
 	model.outfit_variant = str(i % FieldClothes.LOOKS)
 	p.add_child(model)
 	add_child(p)
@@ -196,7 +197,10 @@ func _add(i: int) -> void:
 		p.set_meta("leg", 1 + i % (walk.size() - 1))
 		p.set_meta("dir", 1)
 		p.set_meta("rest", 0.0)
-		place(p, walk[i % (walk.size() - 1)])
+		if i >= 16:
+			# a crowd: nobody treads the very same line, all keep in the lane
+			p.set_meta("beside", Vector2.from_angle(i * 2.399963) * 0.85)
+		place(p, walk[i % (walk.size() - 1)] + (p.get_meta("beside", Vector2.ZERO) as Vector2))
 	elif not _spots.is_empty():
 		var spot: Array = _spots[(i / 2) % _spots.size()]
 		var stay := RojanRound.new("", [RojanRound.stop(spot[0], spot[1], spot[2])])
@@ -253,7 +257,7 @@ func _step(p: Node3D, delta: float) -> void:
 			var walk: PackedVector2Array = p.get_meta("walk")
 			var leg: int = p.get_meta("leg")
 			var q := at(p)
-			var to := walk[leg] - q
+			var to := walk[leg] + (p.get_meta("beside", Vector2.ZERO) as Vector2) - q
 			if to.length() < 0.3:
 				var dir: int = p.get_meta("dir")
 				if leg + dir < 0 or leg + dir >= walk.size():

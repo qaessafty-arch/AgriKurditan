@@ -44,6 +44,8 @@ func _init(settlements: RojanSettlements, village: RojanVillage, place: String, 
 	taken = [[well, 1.0], [fire, 0.8], [host, 0.9], [v.at + Vector2.from_angle(v.lanes[1] + 0.7) * v.square * 0.62, 0.5]]
 	if old:
 		taken.append([v.at + Vector2(-3.0, 9.0), 1.2])     # where the elder looks to
+	if id in RojanTowns.IDS:
+		taken.append_array(s.get_meta("stalls_" + id))
 	if id == RojanTown.ID:
 		# the covered market stands in the middle, with its own work in it
 		well = s.get_meta("town_well")
@@ -292,18 +294,7 @@ static func market(s: RojanSettlements) -> void:
 	for i in 3:
 		var p := at + right * (i - 1) * STALL_EVERY
 		var y := s.terrain.height(p.x, p.y)
-		var c := Vector3(p.x, y, p.y)
-		_bench_like(stand, p, y, Vector3(STALL.x, 0.78, STALL.y), turn)
-		solids.append([c + Vector3.UP * 0.39, Vector3(STALL.x, 0.78, STALL.y), turn])
-		var tops: Array[Vector3] = []
-		for k: Vector3 in [Vector3(-1.35, 2.35, 0.85), Vector3(1.35, 2.35, 0.85), Vector3(1.35, 1.95, -1.15), Vector3(-1.35, 1.95, -1.15)]:
-			var top := c + b * k
-			tops.append(top)
-			var foot := s.terrain.height(top.x, top.z) - 0.2
-			stand.wood.box("wood", Vector3(top.x, (foot + top.y) * 0.5, top.z), Vector3(0.07, top.y - foot, 0.07), turn)
-		stand.awning(tops[0], tops[1], tops[2], tops[3], Color(AWNINGS[i]))
-		for k in 3:
-			wares.tray(STALLS[i][k], c + b * Vector3((k - 1) * 0.84, 0.78, 0.05), Vector2(0.78, 0.8), turn)
+		stall(s, stand, wares, solids, Vector3(p.x, y, p.y), turn, STALLS[i], Color(AWNINGS[i]))
 		var behind := p - front * 0.95
 		jobs.append(RojanRound.new("seller", [RojanRound.stop(behind, turn, &"Idle_Talking" if i == 1 else &"Idle", &"" if i == 1 else &"PickUp_Table")]))
 		var buyer := p + front * 1.05 + right * 0.5
@@ -324,6 +315,22 @@ static func market(s: RojanSettlements) -> void:
 	folk.add_child(talk)
 	var ask := front * 1.1
 	talk.position = Vector3(ask.x, s.terrain.height(at.x + ask.x, at.y + ask.y), ask.y)
+
+
+## One stall at c facing `turn`: a table with three trays under an awning.
+static func stall(s: RojanSettlements, stand: RojanWares, wares: RojanWares, solids: Array, c: Vector3, turn: float, goods: Array, awning: Color) -> void:
+	var b := Basis(Vector3.UP, turn)
+	_bench_like(stand, Vector2(c.x, c.z), c.y, Vector3(STALL.x, 0.78, STALL.y), turn)
+	solids.append([c + Vector3.UP * 0.39, Vector3(STALL.x, 0.78, STALL.y), turn])
+	var tops: Array[Vector3] = []
+	for k: Vector3 in [Vector3(-1.35, 2.35, 0.85), Vector3(1.35, 2.35, 0.85), Vector3(1.35, 1.95, -1.15), Vector3(-1.35, 1.95, -1.15)]:
+		var top := c + b * k
+		tops.append(top)
+		var foot := s.terrain.height(top.x, top.z) - 0.2
+		stand.wood.box("wood", Vector3(top.x, (foot + top.y) * 0.5, top.z), Vector3(0.07, top.y - foot, 0.07), turn)
+	stand.awning(tops[0], tops[1], tops[2], tops[3], awning)
+	for k in 3:
+		wares.tray(goods[k], c + b * Vector3((k - 1) * 0.84, 0.78, 0.05), Vector2(0.78, 0.8), turn)
 
 
 static func _market_fits(s: RojanSettlements, p: Vector2, along: Vector2) -> bool:

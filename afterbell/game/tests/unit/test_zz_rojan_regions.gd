@@ -41,6 +41,10 @@ func test_all_four_parts_are_there_and_no_place_repeats_another() -> void:
 		parts[p.part] = true
 		assert_true(RojanRegions.PARTS.has(p.part), "%s is of one part" % id)
 		assert_true(FieldClothes.is_field(RojanRegions.dress(id)), "%s has its clothes" % id)
+		if RojanRegions.root(id) != id:
+			# a place of the settled land follows one of the first ten (F115)
+			assert_true(RojanRegions.root(id) in RojanSettlements.HAMLET_IDS.slice(0, RojanSettlements.OLD_HAMLETS), "%s follows a known place" % id)
+			continue
 		assert_ne_key(seen, str([p.get("stone"), p.get("wall"), p.get("clay"), p.get("yards"), p.get("fruit")]), id)
 	assert_eq(parts.size(), 4, "south, north, east and west")
 	assert_true(RojanRegions.style("old_village").is_empty(), "the Old Village is built as it was")

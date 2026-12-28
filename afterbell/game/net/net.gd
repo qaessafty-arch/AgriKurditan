@@ -23,7 +23,7 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 15                # bump when any message changes
+const PROTOCOL := 16                # bump when any message changes
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
 const NAME_MAX := 16
 ## Rojan (docs/ROJAN.md, Stage 4): the session's land id for the Rojan map,

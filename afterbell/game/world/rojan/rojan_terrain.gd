@@ -67,6 +67,26 @@ const PLACES := {
 	"cliff_post": {"at": Vector2(2212, 772), "radius": 26.0, "side": "militia", "name": "Cliff Post"},
 	"snow_camp": {"at": Vector2(-68, -2124), "radius": 28.0, "side": "militia", "name": "Snow Camp"},
 	"high_shelf": {"at": Vector2(1180, -2284), "radius": 28.0, "side": "militia", "name": "High Shelf Camp"},
+	# the settled land (F115): two towns, four large villages and eleven
+	# hamlets, on flat dry ground near a road, found by a probe that kept
+	# clear of every camp, patrol, wood, story place and field
+	"valley_town": {"at": Vector2(-2184, 180), "radius": 92.0, "side": "wild", "name": "Valley Town"},
+	"hills_town": {"at": Vector2(-1240, 2360), "radius": 92.0, "side": "wild", "name": "Hill Town"},
+	"wheat_village": {"at": Vector2(-2280, 1440), "radius": 64.0, "side": "wild", "name": "Wheat Village"},
+	"orchard_village": {"at": Vector2(620, 1180), "radius": 64.0, "side": "wild", "name": "Orchard Village"},
+	"meadow_village": {"at": Vector2(-860, 380), "radius": 64.0, "side": "contested", "name": "Meadow Village"},
+	"scarp_village": {"at": Vector2(-2260, -680), "radius": 64.0, "side": "wild", "name": "Scarp Village"},
+	"gate_hamlet": {"at": Vector2(-2200, 840), "radius": 48.0, "side": "wild", "name": "Gate Hamlet"},
+	"lower_hills_hamlet": {"at": Vector2(-40, 2080), "radius": 48.0, "side": "wild", "name": "Lower Hills Hamlet"},
+	"reed_hamlet": {"at": Vector2(-20, 630), "radius": 48.0, "side": "wild", "name": "Reed Hamlet"},
+	"poplar_hamlet": {"at": Vector2(-2280, 540), "radius": 48.0, "side": "wild", "name": "Poplar Hamlet"},
+	"shepherd_hamlet": {"at": Vector2(-2280, -240), "radius": 48.0, "side": "wild", "name": "Shepherd Hamlet"},
+	"threshing_hamlet": {"at": Vector2(-2260, 1160), "radius": 48.0, "side": "wild", "name": "Threshing Hamlet"},
+	"pass_hamlet": {"at": Vector2(-1700, 1060), "radius": 48.0, "side": "peshmerga", "name": "Pass Hamlet"},
+	"ford_hamlet": {"at": Vector2(-940, -180), "radius": 48.0, "side": "peshmerga", "name": "Ford Hamlet"},
+	"walnut_hamlet": {"at": Vector2(-1700, 2260), "radius": 48.0, "side": "wild", "name": "Walnut Hamlet"},
+	"ridge_hamlet": {"at": Vector2(320, -320), "radius": 48.0, "side": "contested", "name": "Ridge Hamlet"},
+	"bend_hamlet": {"at": Vector2(180, 460), "radius": 48.0, "side": "contested", "name": "Bend Hamlet"},
 }
 
 ## Roads as chains of place ids (and bends), each 7 m wide. East of the
@@ -104,6 +124,24 @@ const ROADS := [
 	["gorge_camp", Vector2(1956, -350), Vector2(1884, -228), Vector2(1815, -170), Vector2(1812, -108), Vector2(1764, 12), Vector2(1836, 252), Vector2(1764, 396), Vector2(1775, 490), Vector2(1865, 595), Vector2(1925, 665), Vector2(2052, 690), "cliff_post"],
 	["high_pass", Vector2(-120, -1545), Vector2(-240, -1620), Vector2(-180, -1764), Vector2(-84, -1812), Vector2(-12, -1908), Vector2(-12, -1980), "snow_camp"],
 	["snow_camp", Vector2(228, -2268), Vector2(300, -2268), Vector2(420, -2220), Vector2(516, -2292), Vector2(570, -2400), Vector2(620, -2450), Vector2(700, -2430), Vector2(738, -2380), Vector2(828, -2316), "high_shelf"],
+	# the new places' own ways to the nearest road (F115); Valley Town stands on one
+	["hills_town", Vector2(-1233, 2252)],
+	["wheat_village", Vector2(-2218, 1409)],
+	["orchard_village", Vector2(576, 1201)],
+	["meadow_village", Vector2(-862, 332)],
+	["scarp_village", Vector2(-2196, -680)],
+	["gate_hamlet", Vector2(-2211, 861)],
+	["lower_hills_hamlet", Vector2(-84, 2172), Vector2(-49, 2233)],
+	["reed_hamlet", Vector2(84, 780), "lake_landing"],
+	["reed_hamlet", Vector2(-12, 468), Vector2(-36, 420), Vector2(-132, 372), Vector2(-172, 300)],
+	["poplar_hamlet", Vector2(-2306, 530)],
+	["shepherd_hamlet", Vector2(-2220, -252), Vector2(-2196, -240)],
+	["threshing_hamlet", Vector2(-2220, 1160)],
+	["pass_hamlet", Vector2(-1695, 1021)],
+	["ford_hamlet", Vector2(-918, -133)],
+	["walnut_hamlet", Vector2(-1668, 2196), Vector2(-1620, 2172), Vector2(-1604, 2130)],
+	["ridge_hamlet", Vector2(276, -300), Vector2(252, -228), Vector2(300, -200)],
+	["bend_hamlet", Vector2(248, 395)],
 ]
 const ROAD_HALF := 3.5
 ## The steepest a road climbs (rise over run). Where the ground does more,
@@ -127,6 +165,8 @@ var _road_segments: Array = []   # [a: Vector2, b: Vector2]
 var _road_near := {}             ## FAR_CELL square -> the segments that can be nearest in it
 var _near_lock := Mutex.new()    ## chunks and scatter ask from worker threads
 const FAR_CELL := 128.0
+const PLACE_CELL := 128.0
+var _place_near := {}            ## PLACE_CELL square -> the places whose ground, or the slope to it, reaches into it
 var _road_grid := {}             ## cell -> PackedInt32Array of segments near it
 ## Per segment, every ROAD_STEP or so along it: the road's height, and how
 ## far the ground was cut or raised for it.
@@ -218,6 +258,14 @@ func _init(p_seed := 4096) -> void:
 	_detail.seed = seed + 2
 	_detail.fractal_octaves = 3
 	_detail.frequency = 1.0 / 70.0
+	for id: String in PLACES:
+		var at: Vector2 = PLACES[id].at
+		var reach := Vector2.ONE * float(PLACES[id].radius) * 1.8
+		var lo := Vector2i(((at - reach) / PLACE_CELL).floor())
+		var hi := Vector2i(((at + reach) / PLACE_CELL).floor())
+		for x in range(lo.x, hi.x + 1):
+			for y in range(lo.y, hi.y + 1):
+				_place_near.get_or_add(Vector2i(x, y), []).append(id)
 	lake2_level = RojanLake.level_in(_natural)
 	for id: String in PLACES:
 		var c: Vector2 = PLACES[id].at
@@ -513,7 +561,7 @@ func height(x: float, z: float) -> float:
 		if dl < LAKE_RADIUS + 40.0 and h > lake_floor:
 			h = minf(h, lerpf(lake_floor, h, smoothstep(LAKE_RADIUS * 0.7, LAKE_RADIUS + 40.0, dl)))
 	# places: level ground, eased into the land around it
-	for id: String in PLACES:
+	for id: String in _place_near.get(Vector2i((p / PLACE_CELL).floor()), []):
 		var pl: Dictionary = PLACES[id]
 		var d := p.distance_to(pl.at)
 		var r: float = pl.radius
@@ -600,7 +648,7 @@ func _to_river(p: Vector2) -> float:
 
 ## The place whose levelled ground holds p, or "".
 func place_at(p: Vector2) -> String:
-	for id: String in PLACES:
+	for id: String in _place_near.get(Vector2i((p / PLACE_CELL).floor()), []):
 		if p.distance_to(PLACES[id].at) <= float(PLACES[id].radius):
 			return id
 	return ""
@@ -612,8 +660,10 @@ static func trodden(id: String) -> float:
 	var r: float = PLACES[id].radius
 	if id == "old_village":
 		return 52.0
-	if id == "market_town":
-		return 58.0
+	if id.ends_with("_town"):
+		return r * 0.86
+	if id.ends_with("_village"):
+		return r * 0.8
 	return r * 0.72 if id.ends_with("_hamlet") or id == "west_terrace" else r
 
 

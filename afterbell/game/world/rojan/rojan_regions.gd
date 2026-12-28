@@ -72,11 +72,36 @@ const PLACES := {
 		"dress": "villager", "stone": 0.45, "wall": Color(1.16, 1.1, 1.0), "clay": Color(1.08, 1.12, 1.28), "upper": 0.85, "stair": 0.45, "parapet": 0.5,
 		"window": 1.05, "yards": false, "fruit": "pear",
 		"rug": [Color(0.48, 0.12, 0.12), Color(0.12, 0.16, 0.28), Color(0.8, 0.72, 0.55), Color(0.62, 0.46, 0.18)]},
+	# the settled land (F115): each builds and dresses like a place already
+	# here (`like`), so no new tradition is claimed for it
+	"valley_town": {"like": "long_valley_hamlet", "clay": Color(1.24, 1.27, 1.46), "wall": Color(1.26, 1.2, 1.1), "upper": 0.8, "stair": 0.45, "yards": false},
+	"hills_town": {"like": "far_hills_hamlet", "upper": 0.95, "stair": 0.55, "stone": 0.75},
+	"gate_hamlet": {"like": "long_valley_hamlet", "fruit": "pear"},
+	"lower_hills_hamlet": {"like": "far_hills_hamlet", "fruit": "walnut"},
+	"reed_hamlet": {"like": "mill_hamlet", "fruit": "pear"},
+	"poplar_hamlet": {"like": "long_valley_hamlet", "fruit": "pear"},
+	"shepherd_hamlet": {"like": "north_hamlet", "fruit": "pear"},
+	"threshing_hamlet": {"like": "riverside_hamlet", "fruit": "pear"},
+	"pass_hamlet": {"like": "west_terrace", "fruit": "pear"},
+	"ford_hamlet": {"like": "spring_hamlet", "fruit": "walnut"},
+	"walnut_hamlet": {"like": "far_hills_hamlet", "fruit": "walnut"},
+	"ridge_hamlet": {"like": "spring_hamlet", "fruit": "walnut"},
+	"bend_hamlet": {"like": "riverside_hamlet", "fruit": "pear"},
+	"wheat_village": {"like": "riverside_hamlet", "fruit": "pear"},
+	"orchard_village": {"like": "lodge_hamlet", "fruit": "walnut"},
+	"meadow_village": {"like": "mill_hamlet", "fruit": "pear"},
+	"scarp_village": {"like": "west_terrace", "fruit": "pear"},
 }
 
 
 static func of(id: String) -> Dictionary:
-	return PLACES.get(id, {})
+	var p: Dictionary = PLACES.get(id, {})
+	return (PLACES[p.like] as Dictionary).merged(p, true) if p.has("like") else p
+
+
+## Whose tradition `id` follows: itself, or the place it is like.
+static func root(id: String) -> String:
+	return str((PLACES.get(id, {}) as Dictionary).get("like", id))
 
 
 ## How a place's houses are built, for RojanHouse.build; empty leaves the
