@@ -4,7 +4,7 @@ extends Node
 ##   xvfb-run godot --fixed-fps 30 --path game res://tests/tools/outland_shots.tscn -- --out=DIR [--quality=high] [--only=valley,gorge]
 ## name: where the camera stands, how high over the ground, what it looks at, how high that is
 const VIEWS := {
-	"valley": [Vector2(-1990, 380), 14.0, Vector2(-2420, 800), 4.0],
+	"valley": [Vector2(-2110, 1200), 12.0, Vector2(-2400, 640), 0.0],
 	"hamlet": [Vector2(-2352, 700), 5.0, Vector2(-2415, 758), 2.0],
 	"gorge": [Vector2(2290, -330), 10.0, Vector2(2250, 60), -30.0],
 	"cliffs": [Vector2(2060, 690), 6.0, Vector2(2330, 980), 30.0],
