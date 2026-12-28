@@ -5,6 +5,15 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## 0.15.0zza (2026-12-28): the ground on a phone (commit 1db6266)
+
+- TESTED: 964 unit tests, 1 failed (319 + 360 + 285). The failure was the rule that pictures on things are packed and have smaller
+  copies: `noise.png` is a table read exactly, not a picture, and is now named as an exception beside the others; the test then passes.
+  The game itself was not changed after that run.
+- Two-player smoke: passes. Scripted playthrough: passes, all nine parts.
+- Looked at in the container, drawn as a phone draws it: a valley and a drive.
+- NOT RUN: any phone. The fault (B44) was only ever seen on the owner's, and only there can the fix be confirmed.
+
 ## 0.15.0zz (2026-12-28): steering by touch, tyres, turf (commit 9f11f56)
 
 - TESTED: 959 unit tests, 0 failed (326 + 328 + 305). Two-player smoke: passes.
