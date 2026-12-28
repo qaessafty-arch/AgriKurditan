@@ -12,9 +12,9 @@ nothing was played by a person.
   pass on the final code (trees 5, wheels 7).
 - Changed after that run, with their own tests run again: far trees (5), far houses (4), windows (6), new places (5), co-op players (10),
   co-op rules (10), seats (6). All pass. The whole suite was not run again.
-- Two-player smoke: @SMOKE@ The run before it, on a machine busy with pictures, failed one check, which was a real fault: after
+- Two-player smoke: 109 checks across both games and both rounds, 0 failed, on the final code. The run before it, on a machine busy with pictures, failed one check, which was a real fault: after
   a lost connection a friend was drawn before the list of players came, and kept the name "Friend" and a stand-in's face. Fixed, two tests.
-- Scripted playthrough, nine parts: @PLAY@
+- Scripted playthrough, nine parts: all pass on the final code.
 - New tests: `test_zz_civilization` (5), far houses merged, far trees on the drawn ground, the router shut while the game closes, and the two above.
 - Counts and people's processor time: `PERFORMANCE_REPORT.md`.
 - Looked at in the container: both towns from above and from the square, a street, Market Town, a large village, the valley and running
