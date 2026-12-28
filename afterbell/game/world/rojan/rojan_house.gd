@@ -133,6 +133,9 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 		rng.randf()      # (once a shutter's place; the draw keeps every later detail where it was)
 		b.indoors = false
 		b.shell(wall_key, Vector3(0, (h + bottom) * 0.5, 0), Vector3(w, h - bottom, d))
+		b.shell_opening(Vector3(door_x + door_w * 0.5, door_h * 0.5, hd), Vector3(door_w, door_h, 0.08))
+		for wx: float in win_at:
+			b.shell_opening(Vector3(wx, win_y, hd), Vector3(WIN_W * ws, WIN_H * ws, 0.08))
 		_roof(b, kind, w, d, h, rng, float(style.get("parapet", 0.24 if kind != "block" else 0.5)))
 		b.indoors = true
 		# beaten earth, a little proud of the land so no grass comes through
@@ -163,6 +166,9 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh"
 	mi.mesh = b.mesh()
+	var plain := RojanFarHouses.copy(b)
+	if plain:
+		mi.mesh.set_meta(RojanFarHouses.META, plain)
 	mi.visibility_range_end = 900.0
 	if not ruin:
 		mi.set_instance_shader_parameter("house", Vector4(hw, hd, h, RojanBuilder.ROUND if kind != "block" else 0.0))
@@ -461,6 +467,8 @@ static func _parapet(b: RojanBuilder, kind: String, hw: float, hd: float, base: 
 	for spec: Array in [[Vector3(0, 0, -hd), Vector3(w + 0.2, ph, 0.25)], [Vector3(0, 0, hd), Vector3(w + 0.2, ph, 0.25)],
 			[Vector3(-hw, 0, 0), Vector3(0.25, ph, d)], [Vector3(hw, 0, 0), Vector3(0.25, ph, d)]]:
 		b.box(par_key, spec[0] + Vector3(0, base + ph * 0.5, 0), spec[1])
+		if ph < MeshGather.FAR_SIDE:         # low, but it is the house's outline: kept from afar
+			b.shell(par_key, spec[0] + Vector3(0, base + ph * 0.5 + 0.04, 0), spec[1] + Vector3(0.05, 0.08, 0.05))
 	# a rendered coping along the top of the parapet, a little proud of it
 	var cy := base + ph + 0.04
 	b.box(par_key, Vector3(0, cy, -hd), Vector3(w + 0.3, 0.08, 0.3))

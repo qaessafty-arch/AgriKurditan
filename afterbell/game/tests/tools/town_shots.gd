@@ -107,15 +107,45 @@ func _save(named: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, named])
 	print("SHOT ", named, " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " people ", _out())
-	if "--parts" in OS.get_cmdline_user_args():   # what the people of this view cost
-		var were := {}
-		for f: RojanFolk in rj.settlements.find_children("*", "RojanFolk", true, false):
-			were[f] = f.visible
-			f.visible = false
-		for i in 3:
-			await get_tree().process_frame
-		await RenderingServer.frame_post_draw
-		print("  without its people: draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
-		for f: RojanFolk in were:
-			f.visible = were[f]
+	if "--parts" in OS.get_cmdline_user_args():
+		await _parts()
 	RenderingServer.render_loop_enabled = false
+
+
+## What each part of this view costs, by hiding it alone.
+func _parts() -> void:
+	var s := rj.settlements
+	var all := func(n: Node) -> bool: return n is GeometryInstance3D and (n as Node3D).is_visible_in_tree()
+	var kinds := {
+		"people": s.find_children("*", "RojanFolk", true, false),
+		"houses": s.buildings.map(func(b: Node3D) -> Node: return b.get_node_or_null("Mesh")).filter(func(n: Node) -> bool: return n != null),
+		"things in and by the houses": s.buildings.reduce(func(sum: Array, b: Node3D) -> Array: return sum + b.get_children().filter(func(n: Node) -> bool: return n.name != "Mesh" and n is GeometryInstance3D), []),
+		"props": s.props,
+		"the rest of the settlements": s.get_children().filter(func(n: Node) -> bool: return all.call(n) and not n in s.props and not n in s.buildings),
+	}
+	var was := _count()
+	for k: String in kinds:
+		var hid: Array = (kinds[k] as Array).filter(func(n: Node) -> bool: return n is Node3D and (n as Node3D).visible)
+		for n: Node3D in hid:
+			n.visible = false
+		var now := await _drawn()
+		for n: Node3D in hid:
+			n.visible = true
+		print("  %s: draws %d tris %d" % [k, was.x - now.x, was.y - now.y])
+	for l: Light3D in rj.find_children("*", "DirectionalLight3D", true, false):
+		l.shadow_enabled = false
+	var bare := await _drawn()
+	print("  shadows: draws %d tris %d" % [was.x - bare.x, was.y - bare.y])
+	for l: Light3D in rj.find_children("*", "DirectionalLight3D", true, false):
+		l.shadow_enabled = true
+
+
+func _count() -> Vector2i:
+	return Vector2i(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+
+
+func _drawn() -> Vector2i:
+	for i in 2:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	return _count()

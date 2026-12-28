@@ -58,3 +58,24 @@ func test_a_phones_tuft_keeps_its_shape_with_half_the_blades() -> void:
 		var b := few.get_aabb().size
 		assert_true(b.y > a.y * 0.8 and b.y <= a.y * 1.01, "as high")
 		assert_between(b.x / a.x, 0.7, 1.4, "as wide")
+
+
+func test_far_houses_of_a_patch_are_one_mesh() -> void:
+	var root := Node3D.new()
+	get_tree().root.add_child(root)
+	var houses := []
+	for i in 5:
+		var h := RojanHouse.build("stone" if i % 2 else "plaster", 6.2, 5.4, 2.8, 30 + i, "hall")
+		h.position = Vector3(10.0 + i * 11.0, 0.0, 12.0) if i < 4 else Vector3(400, 0, 0)
+		root.add_child(h)
+		houses.append(h)
+	var far := RojanFarHouses.merge(root, houses)
+	assert_eq(far.size(), 2, "one for the street, one for the house far from it")
+	var box := far[0].mesh.get_aabb()
+	assert_true(box.size.x > 36.0 and box.size.y > 2.8, "all four stand in it (%s)" % box)
+	assert_true(far[0].mesh.get_faces().size() / 3 < 4 * 380, "and it is light (%d)" % (far[0].mesh.get_faces().size() / 3))
+	for i in 4:
+		var mi := houses[i].get_node("Mesh") as MeshInstance3D
+		assert_true(mi.get_node(mi.visibility_parent) == far[0], "never both at once")
+		assert_true(mi.visibility_range_end > far[0].visibility_range_begin, "and never neither")
+	root.free()

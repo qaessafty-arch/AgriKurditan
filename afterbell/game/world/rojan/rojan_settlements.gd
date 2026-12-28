@@ -178,6 +178,7 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 	_part_done()
 	await LoadPacer.breathe()
 	RojanLite.patch_props(self, props)
+	RojanFarHouses.merge(self, buildings)
 
 
 ## One more part of `build` stands.

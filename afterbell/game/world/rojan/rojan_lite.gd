@@ -9,6 +9,7 @@ extends RefCounted
 ## Metres from a patch's centre at which it turns light (low .. ultra).
 const SWITCH := [75.0, 115.0, 180.0, 260.0]
 const SWITCH_PHONE := 34.0             ## a phone at medium
+const PROPS_NEAR := 80.0              ## a jar or a ladder is a few pixels tall beyond this: a town has hundreds (F115)
 const PATCH := 48.0                   ## props: one merged mesh per this many metres
 
 static var _meshes := {}              # path -> Mesh or null
@@ -204,7 +205,7 @@ static func patch_props(root: Node3D, props: Array) -> Array[MeshInstance3D]:
 			end = maxf(end, mi.visibility_range_end)
 		var far := merge(items)
 		root.add_child(far)
-		swap(patches[k], far, switch_distance(), end, PATCH * 0.75)
+		swap(patches[k], far, minf(switch_distance(), PROPS_NEAR) if k.z == 1 else switch_distance(), end, PATCH * 0.75)
 		out.append(far)
 	return out
 
