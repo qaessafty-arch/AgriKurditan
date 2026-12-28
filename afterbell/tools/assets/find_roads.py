@@ -1,4 +1,11 @@
-# finds the gentlest way for each new road over the dumped land
+"""Finds the gentlest way for each new road over the dumped land (0.15.0zzb, F113).
+
+  find_roads.py DUMPS PLACES ROADS
+DUMPS: the folder with h.f32 (768 x 768 heights over 6,144 m, as dump_heights.gd writes);
+PLACES: a Python list of (name, (x, z), radius): the flattest spot near each is printed;
+ROADS: a Python list of ((x, z), (x, z)): each road's points are printed.
+"""
+import ast
 import numpy as np,heapq,math,sys
 S=sys.argv[1]; n=256; half=3072; m=2*half/n
 h=np.fromfile(S+'/h.f32','f4').reshape(768,768)[1::3,1::3]
@@ -51,8 +58,8 @@ def spot(near,r,rad):
             k=int(r*1.5/m); a=h[z-k:z+k+1,x-k:x+k+1]; s=a.std()+abs(math.hypot(*(np.array(w((z,x)))-near)))*.004
             if best is None or s<best[0]: best=(s,w((z,x)),float(h[z,x]),float(a.max()-a.min()))
     return best
-for name,near,r in eval(sys.argv[2]): print(name,spot(near,r,220))
-for a,b in eval(sys.argv[3]):
+for name,near,r in ast.literal_eval(sys.argv[2]): print(name,spot(near,r,220))
+for a,b in ast.literal_eval(sys.argv[3]):
     o=route(a,b); s=simp(o,13); H=[h[q] for q in o]
     g=[abs(H[i+1]-H[i])/(math.hypot(o[i+1][0]-o[i][0],o[i+1][1]-o[i][1])*m) for i in range(len(o)-1)]
     print(a,b,'len',round(len(o)*m),'bends',len(s),'maxgrade',round(max(g),2),'over.45',sum(x>.45 for x in g),'|',", ".join(f"Vector2({x:.0f}, {z:.0f})" for x,z in s[1:-1]))

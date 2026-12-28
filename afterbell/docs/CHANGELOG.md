@@ -19,6 +19,12 @@ are not merged yet.
 - **Building**: the camera keeps what you place in view, a thing steps aside to where it fits, and the land is nearly twice as wide.
 - **The herd goes out to graze**: open the fold, walk, and they follow you to fresh grass, bells ringing. Fed there they need no
   fodder that day and give twice as much; after three such days a young one is born.
+- **The people**: shoulders, heads and boots are round, not cut from flats; the sash is wound in uneven turns; the trousers hang
+  in folds and fall over the boot; cloth is darker where it lies deep.
+- **The grass**: clumps of fine blades in place of large yellow tufts with leaves as wide as a finger; the turf no longer looks like
+  dark scales.
+- **A clearer picture on the phone**: nine buttons used now and then fade to a trace while nothing happens, and come back when you
+  shoot, are hit, run low on rounds or health, or touch one. Settings > HUD: "Buttons used less often".
 - The map on paper covers the new land; what you had discovered stays discovered.
 
 ## 0.15.0zza (2026-12-28): the ground on a phone

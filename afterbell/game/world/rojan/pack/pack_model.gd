@@ -8,9 +8,9 @@ extends RefCounted
 
 ## The cloth's shade map takes about a third of the light: these are lighter
 ## than the canvas looks (they were near black beside the clothes).
-const CANVAS := [Color("8a8563"), Color("747958"), Color("807157"), Color("666b59")]
-const WEB := Color("57513f")
-const STRAP := Color("9a8e6c")
+const CANVAS := [Color("7b7857"), Color("6a714f"), Color("776849"), Color("5c6250")]
+const WEB := Color("3d382a")
+const STRAP := Color("6b6146")
 const METAL := Color("8d8772")
 const LEATHER := Color("5a3f2a")
 const WOVEN := [Color("8a3a2c"), Color("cda75e")]
@@ -22,6 +22,7 @@ const BACK := Vector3(0.0, -0.02, -0.135)
 static var _made := {}
 
 var _st: SurfaceTool
+var _shadows: Array[Rect2] = []     ## on the pack's back: what stands over the canvas there
 
 
 ## Puts the pack of this level on a model, on its chest bone.
@@ -69,14 +70,18 @@ func _build(level: int) -> ArrayMesh:
 	var cloth: Color = CANVAS[level]
 	var mid := Vector3(0.0, 0.06 - s.y * 0.5 + 0.12, -s.z * 0.5)
 	var top := mid.y + s.y * 0.5
-	_box(mid, s, 0.045, cloth, 0.022)
+	var pock := Vector3(s.x * 0.72, s.y * 0.36, 0.05 + level * 0.008)
+	var low := mid.y - s.y * 0.5 + pock.y * 0.5 + 0.03
+	_shadows = [Rect2(-s.x * 0.43, top - 0.105, s.x * 0.86, 0.13), Rect2(-pock.x * 0.5, low - pock.y * 0.5, pock.x, pock.y)]
+	_box(mid, s, 0.045, cloth, 0.026)
+	_shadows = []
 	# the lid, a little wider, and its lip coming down over the back
 	_box(Vector3(0, top + 0.005, mid.z - 0.004), Vector3(s.x + 0.018, 0.075, s.z + 0.022), 0.03, cloth.darkened(0.12), 0.01)
 	_box(Vector3(0, top - 0.055, -s.z - 0.008), Vector3(s.x * 0.86, 0.1, 0.016), 0.007, cloth.darkened(0.12), 0.003)
 	# the big pocket and its flap
-	var pock := Vector3(s.x * 0.72, s.y * 0.36, 0.05 + level * 0.008)
-	var low := mid.y - s.y * 0.5 + pock.y * 0.5 + 0.03
-	_box(Vector3(0, low, -s.z - pock.z * 0.4), pock, 0.02, cloth.lightened(0.05), 0.012)
+	_shadows = [Rect2(-pock.x * 0.49, low + pock.y * 0.19, pock.x * 0.98, pock.y * 0.34)]
+	_box(Vector3(0, low, -s.z - pock.z * 0.4), pock, 0.02, cloth.lightened(0.04), 0.016)
+	_shadows = []
 	_box(Vector3(0, low + pock.y * 0.36, -s.z - pock.z * 0.92), Vector3(pock.x * 0.98, pock.y * 0.34, 0.014), 0.006, cloth.darkened(0.08), 0.003)
 	# side pockets, from the second size on
 	if level >= 1:
@@ -89,7 +94,7 @@ func _build(level: int) -> ArrayMesh:
 		_box(Vector3(sx, top - 0.07, -s.z - 0.022), Vector3(0.024, 0.19, 0.006), 0.0025, WEB)
 		_box(Vector3(sx, top - 0.115, -s.z - 0.028), Vector3(0.034, 0.026, 0.009), 0.003, METAL)
 	# webbing round the body
-	_box(Vector3(0, mid.y + s.y * 0.1, mid.z), Vector3(s.x + 0.012, 0.02, s.z + 0.012), 0.008, WEB, 0.012)
+	_box(Vector3(0, mid.y + s.y * 0.1, mid.z), Vector3(s.x + 0.012, 0.02, s.z + 0.012), 0.008, WEB, 0.027)
 	# the carrying loop
 	_box(Vector3(0, top + 0.055, -0.012), Vector3(0.09, 0.016, 0.012), 0.005, LEATHER)
 	# shoulder straps: from the top of the pack over the shoulder and down
@@ -126,7 +131,7 @@ func _v(p: Vector3, normal: Vector3, col: Color, uv: Vector2) -> void:
 func _box(mid: Vector3, size: Vector3, r: float, col: Color, stuffed := 0.0) -> void:
 	r = minf(r, minf(size.x, minf(size.y, size.z)) * 0.49)
 	var inner := size * 0.5 - Vector3(r, r, r)
-	var n := 6 if stuffed > 0.004 else 3
+	var n := (6 if Settings.phone_value(true, false) else 11) if stuffed > 0.009 else 3
 	for axis in 3:
 		for side: float in [-1.0, 1.0]:
 			var pts := []
@@ -143,10 +148,16 @@ func _box(mid: Vector3, size: Vector3, r: float, col: Color, stuffed := 0.0) -> 
 					var bulge := stuffed * (1.0 - pow(absf(c[(axis + 1) % 3]), 2.0)) * (1.0 - pow(absf(c[(axis + 2) % 3]), 2.0))
 					var p := core + nor * r
 					p[axis] += side * bulge
+					if stuffed > 0.009:
+						# canvas over things that are not all one shape: it sags, and pulls from its corners
+						p += nor * _crease(mid + p)
+						nor = (nor - _slope(mid + p, nor) * 0.9).normalized()
 					if bulge > 0.0:
 						nor = (nor + Vector3(c.x, c.y, c.z) * Vector3(0.35, 0.35, 0.35) * Vector3(float(axis != 0), float(axis != 1), float(axis != 2))).normalized()
 					# worn at the edges, darker low down
 					var shade := col.lightened(0.05 * clampf(1.0 - bulge / maxf(stuffed, 0.001), 0.0, 1.0)).darkened(0.12 * clampf(0.5 - on.y / size.y, 0.0, 1.0))
+					if stuffed > 0.004:
+						shade = _aged(mid + p, shade, clampf(0.5 - on.y / size.y, 0.0, 1.0), axis == 2 and side < 0.0)
 					pts.append([mid + p, nor, shade, Vector2(p[(axis + 1) % 3], p[(axis + 2) % 3]) * 6.0])
 			for a in n:
 				for b in n:
@@ -155,6 +166,33 @@ func _box(mid: Vector3, size: Vector3, r: float, col: Color, stuffed := 0.0) -> 
 					for k: int in order:
 						var v: Array = pts[q[k]]
 						_v(v[0], v[1], v[2], v[3])
+
+
+## How far the canvas stands out at p, metres.
+static func _crease(p: Vector3) -> float:
+	var a := sin(p.x * 31.0 + sin(p.y * 17.0) * 1.6 + p.z * 23.0) * sin(p.y * 27.0 + p.x * 9.0)
+	var b := 1.0 - absf(sin(p.y * 39.0 + sin(p.x * 14.0 + p.z * 11.0) * 2.1))
+	return a * 0.0036 + (b * b - 0.4) * 0.0046
+
+
+static func _slope(p: Vector3, nor: Vector3) -> Vector3:
+	var here := _crease(p)
+	var g := Vector3(_crease(p + Vector3(0.004, 0, 0)) - here, _crease(p + Vector3(0, 0.004, 0)) - here, _crease(p + Vector3(0, 0, 0.004)) - here) / 0.004
+	return g.slide(nor)
+
+
+## The canvas's colour where it has been carried: darker in its folds and
+## under what lies over it, bleached on top, dusty where it is set down.
+func _aged(p: Vector3, col: Color, down: float, behind: bool) -> Color:
+	var k := clampf(1.0 + _crease(p) * 42.0, 0.68, 1.16)
+	k *= 0.94 + 0.10 * sin(p.x * 47.0 + p.y * 13.0) * sin(p.y * 38.0 - p.x * 21.0)
+	if behind:
+		for r in _shadows:
+			var q := Vector2(p.x, p.y)
+			var off := q.distance_to(q.clamp(r.position, r.end))
+			k *= lerpf(0.50, 1.0, smoothstep(0.0, 0.030, off))
+	var c := Color(col.r * k, col.g * k, col.b * k)
+	return c.lerp(Color("8b7a60"), 0.42 * smoothstep(0.72, 1.0, down)).lightened(0.05 * smoothstep(0.35, 0.0, down))
 
 
 ## A flat strap along points, seen from both sides.

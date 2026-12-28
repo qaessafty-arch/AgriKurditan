@@ -244,7 +244,7 @@ func test_a_car_fits_through_the_checkpoint() -> void:
 ## Hunting Lodge's other road, at that road's own height.
 func test_the_lodge_hamlet_road_reaches_the_lodge() -> void:
 	var t := RojanTerrain.new()
-	var road: Array = RojanTerrain.ROADS.filter(func(r: Array) -> bool: return r[0] == "lodge_hamlet" and r[1] is Vector2)[0]
+	var road: Array = RojanTerrain.ROADS.filter(func(r: Array) -> bool: return str(r[0]) == "lodge_hamlet" and r[1] is Vector2)[0]
 	var end: Vector2 = road[-1]
 	assert_true(t.river_distance(end) > RojanRiver.WIDTH, "it ends on dry ground")
 	var other := INF
