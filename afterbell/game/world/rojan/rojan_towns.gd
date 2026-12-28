@@ -9,6 +9,7 @@ extends RefCounted
 ## RojanTown's. All are invented: no real town is copied.
 
 const IDS := ["valley_town", "hills_town"]
+static var _pale: StandardMaterial3D
 const SQUARE := 21.0
 const HOUSES := 74
 const STALLS := 9
@@ -195,11 +196,15 @@ static func _tower(s: RojanSettlements, id: String, v: RojanVillage) -> Vector2:
 	b.box("wood", Transform3D(door, door * Vector3(TOWER.x + 0.12, 1.05, 0)), Vector3(0.2, 2.1, 1.1), false)
 	b.box("stone", Transform3D(door, door * Vector3(TOWER.x + 0.12, 2.25, 0)), Vector3(0.4, 0.3, 1.6), false)
 	var node := b.finish("Tower_" + id)
-	# in the light stone of the houses round it, not the citadel's grey
+	# in the light stone of the houses round it, not the citadel's grey (their
+	# own surface is laid on flat walls: round a tower it smears)
+	if _pale == null:
+		_pale = RojanSurfaces.material("stone").duplicate()
+		_pale.albedo_color = Color(1.75, 1.78, 1.8)
 	var mesh := (node.get_node("Mesh") as MeshInstance3D).mesh as ArrayMesh
 	for i in mesh.get_surface_count():
 		if mesh.surface_get_material(i) == RojanSurfaces.material("stone"):
-			mesh.surface_set_material(i, RojanSurfaces.surface("stone", Color(1.5, 1.42, 1.28)))
+			mesh.surface_set_material(i, _pale)
 	node.position = s.terrain.ground(p)
 	s.add_child(node)
 	s.clear.append([p, TOWER.x + 1.2])

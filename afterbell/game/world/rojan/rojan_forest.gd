@@ -52,7 +52,17 @@ const TINT := {
 static var _far: ShaderMaterial
 static var _far_card: ArrayMesh
 ## every stand and meadow, [centre, radius]: the slice's until plan() runs
+## How far beyond a newer place its wood is thinned, metres.
+const CLEARED := 30.0
+## The places of the settled land (F115).
+const NEWER := [
+	"valley_town", "hills_town", "wheat_village", "orchard_village", "meadow_village", "scarp_village", "gate_hamlet",
+	"lower_hills_hamlet", "reed_hamlet", "poplar_hamlet", "shepherd_hamlet", "threshing_hamlet", "pass_hamlet", "ford_hamlet",
+	"walnut_hamlet", "ridge_hamlet", "bend_hamlet",
+]
 static var stands: Array = STANDS.duplicate(true)
+## The newer places a wood reaches: [middle, radius]. People cut the trees round them (F115).
+static var clearings: Array = []
 static var meadows: Array = MEADOWS.duplicate(true)
 static var _planned := -1
 static var _buckets := {}        ## Vector2i -> Array of indices in stands
@@ -160,6 +170,12 @@ static func _meadow_beside(t: RojanTerrain, c: Vector2, r: float, turn: float) -
 ## 1.3 times the radius out).
 static func _index() -> void:
 	_buckets.clear()
+	clearings.clear()
+	for id: String in NEWER:
+		var pl: Dictionary = RojanTerrain.PLACES[id]
+		if stands.any(func(s: Array) -> bool:
+				return (s[0] as Vector2).distance_to(pl.at) < float(s[1]) * 1.3 + float(pl.radius) + CLEARED):
+			clearings.append([pl.at, float(pl.radius)])
 	for i in stands.size():
 		var c: Vector2 = stands[i][0]
 		var reach := float(stands[i][1]) * 1.3
@@ -196,6 +212,9 @@ static func weight(p: Vector2) -> float:
 		var d := p - (s[0] as Vector2)
 		var r := _ragged(float(s[1]), d.angle(), i)
 		best = maxf(best, 1.0 - smoothstep(r - EDGE, r, d.length()))
+	if best > 0.0:
+		for c: Array in clearings:
+			best *= smoothstep(float(c[1]), float(c[1]) + CLEARED, p.distance_to(c[0]))
 	return best
 
 

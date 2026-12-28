@@ -418,6 +418,9 @@ none is a mixture and none is a copy of a real town. The table is
 `game/world/rojan/rojan_regions.gd`; what has a source and what was filled in
 is in `CULTURE_SOURCES.md`; what needs a reader is in `CULTURE_REVIEW.md`.
 
+The fifteen places of the settled land and the two towns (F115) each follow one
+of those named here (`like` in `rojan_regions.gd`).
+
 | Part | Hamlets |
 |---|---|
 | Southern | West Terrace (after Badinan), Mill (after the Erbil plain); the Old Village as it was |

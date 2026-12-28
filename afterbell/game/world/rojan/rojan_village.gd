@@ -75,8 +75,8 @@ func off_lane(p: Vector2) -> float:
 func houses(count: int, wide: Vector2, deep: Vector2, high: Vector2, life: float) -> void:
 	var made := 0
 	for ring in 5:
-		if made >= count:
-			break
+		if made >= count or (share_from == 0 and ring > 1 and count - made < 3):
+			break                # nobody builds alone beyond the last houses
 		var r := square + 6.5 + ring * RING
 		var a := lanes[0] + (LANE * 0.5) / r
 		var end := lanes[0] + TAU - (LANE * 0.5) / r
@@ -130,6 +130,11 @@ func houses(count: int, wide: Vector2, deep: Vector2, high: Vector2, life: float
 ## more outward, so that the lanes between the rings stay open.
 func _bulge(ring: int) -> float:
 	return 0.8 + ring * 1.7 if share_from == 0 else 0.0
+
+
+## Whether some of its houses share shapes (RojanHousePool): the places of F115.
+func shares() -> bool:
+	return share_from < 100000
 
 
 ## How far to turn on when a house from angle a (half-width `half`) would

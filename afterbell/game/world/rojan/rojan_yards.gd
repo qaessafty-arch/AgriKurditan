@@ -32,6 +32,10 @@ func _init(village: RojanVillage, name: String) -> void:
 
 ## Finds the walls with room beside them and puts things there.
 func lay(solids: Array) -> void:
+	# a village's yards are drawn in one go: a big place has things by fewer
+	# of its walls, not more to draw (F115)
+	var many := v.s.buildings.filter(func(b: Node3D) -> bool: return Vector2(b.position.x, b.position.z).distance_to(v.at) <= v.edge).size()
+	var chance := 0.72 if many < 27 or not v.shares() else 0.72 * 25.0 / many
 	for hs in v.s.buildings:
 		if Vector2(hs.position.x, hs.position.z).distance_to(v.at) > v.edge or not hs.has_meta("size") \
 				or hs.get_meta("kind", "") == "ruin":
@@ -43,7 +47,7 @@ func lay(solids: Array) -> void:
 			walls.append([Vector3(-size.x * 0.5, 0, 0), Vector3.LEFT, size.y])
 		var kinds := ["stack", "trough", "sacks", "tools"]
 		for w: Array in walls:
-			if _rng.randf() > 0.72:
+			if _rng.randf() > chance:
 				continue
 			var kind: String = kinds[_rng.randi() % kinds.size()]
 			if kind != "stack" and not things.any(func(t: Array) -> bool: return t[0] == "stack"):

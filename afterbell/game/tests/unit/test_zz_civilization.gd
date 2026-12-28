@@ -123,3 +123,16 @@ func _box(hs: Node3D) -> PackedVector2Array:
 		var w := hs.transform * Vector3(k.x * size.x * 0.5, 0, k.y * size.y * 0.5)
 		out.append(Vector2(w.x, w.z))
 	return out
+
+
+func test_woods_are_cleared_round_the_new_places_only() -> void:
+	var newer: Array = RojanTerrain.PLACES.keys().filter(func(id: String) -> bool: return RojanRegions.root(id) != id)
+	newer.sort()
+	var cleared: Array = RojanForest.NEWER.duplicate()
+	cleared.sort()
+	assert_eq(cleared, newer, "every newer place has its clearing")
+	var t := RojanTerrain.new()
+	RojanForest.plan(t)
+	for id: String in newer:
+		assert_eq(RojanForest.weight(RojanTerrain.PLACES[id].at), 0.0, "%s stands in the open" % id)
+	assert_true(t.turf_share(RojanTerrain.PLACES.valley_town.at + Vector2(50, 0)) < 0.05, "a town's streets are bare")

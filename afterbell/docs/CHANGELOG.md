@@ -4,6 +4,19 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## 0.15.0zzc (2026-12-28): a far larger civilization
+
+- **Two new towns**: Valley Town along the Long Valley's road, and Hill Town of tall stone houses under the southern mountains. Each has
+  more than seventy houses round a square with a market, a well, a fire, a watch-tower you see from far off, orchards and crops.
+- **Market Town more than doubled**: from 36 houses to 86.
+- **Fifteen new villages**: four large ones (Wheat, Orchard, Meadow, Scarp) of about thirty houses, and eleven hamlets. Each has a host with
+  their own words, a table for guests, tea, goods, and some a flock.
+- **Six times the people**: more than 600 villagers on a PC and about 300 on a phone, where there were about 100. They stand and talk on the
+  squares, buy at the three rows of stalls and walk the lanes; others are on the roads between the places, by day.
+- **Farmland** beside the new towns and the farming villages: wheat, greens and ploughed earth between walls and hedges.
+- **Seventeen new roads** join them to the old ones; the map, its names, search, travel and routes know them all.
+- Under the hood: the 480 new houses share about 110 shapes, to spare a phone's memory; people far away or behind the camera move less often.
+
 ## 0.15.0zzb (2026-12-28): a larger land, a boat, friends from far away
 
 - **Rojan is more than twice as large**: 6 x 6 km in place of 4 x 4. The old mountains round it are ranges with passes now. Beyond

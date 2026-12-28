@@ -30,10 +30,11 @@ func _asked(r: Router) -> NetDoor:
 	d.maker = func() -> Object: return r
 	d.open(24711)
 	assert_eq(d.state, NetDoor.State.ASKING, "the game does not wait for it")
-	for i in 120:
+	# by the clock: without a screen 120 frames are over before a busy machine starts a thread
+	var until := Time.get_ticks_msec() + 5000
+	while d.state == NetDoor.State.ASKING and Time.get_ticks_msec() < until:
+		OS.delay_msec(1)
 		await frames(1)
-		if d.state != NetDoor.State.ASKING:
-			break
 	return d
 
 

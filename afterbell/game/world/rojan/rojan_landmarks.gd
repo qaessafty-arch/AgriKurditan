@@ -31,10 +31,10 @@ static func build(s: RojanSettlements, camps: Array) -> RojanLandmarks:
 
 
 ## Looks for a place `fits` likes, away from its own kind.
-func _find(kind: String, tries: int, r: float, fits: Callable) -> Vector2:
+func _find(kind: String, tries: int, r: float, fits: Callable, reach := 1720.0, apart := 150.0) -> Vector2:
 	for i in tries:
-		var p := Vector2(_rng.randf_range(-1720, 1720), _rng.randf_range(-1720, 1720))
-		if (kind == "well" and _s.terrain.road_distance(p) > 26.0) or not _s._wild_ok(p, r) or RojanForest.weight(p) > 0.05:
+		var p := Vector2(_rng.randf_range(-reach, reach), _rng.randf_range(-reach, reach))
+		if (kind == "well" and _s.terrain.road_distance(p) > 26.0) or not _s._wild_ok(p, r, reach - 20.0, apart) or RojanForest.weight(p) > 0.05:
 			continue
 		if spots.any(func(o: Array) -> bool: return (o[1] as Vector2).distance_to(p) < (APART if o[0] == kind else 90.0)):
 			continue
@@ -65,8 +65,10 @@ func _camp(hut: Vector2, fire: Vector2) -> void:
 ## By a road, some steps off it: where people and flocks pass.
 func _wells() -> void:
 	for i in WELLS:
-		var p := _find("well", 6000, 5.0, func(q: Vector2) -> bool:
-			return _s.terrain.road_distance(q) < 26.0 and _s._slope(q) < 0.02)
+		var by_road := func(q: Vector2) -> bool: return _s.terrain.road_distance(q) < 26.0 and _s._slope(q) < 0.02
+		var p := _find("well", 6000, 5.0, by_road)
+		if p == Vector2.INF:   # the first country's roads are settled now (F115): out on the new ones
+			p = _find("well", 9000, 5.0, by_road, 2720.0, 70.0)
 		if p == Vector2.INF:
 			return
 		_thing("well", p, _rng.randf() * TAU)

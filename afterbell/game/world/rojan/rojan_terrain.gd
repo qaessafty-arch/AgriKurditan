@@ -677,7 +677,16 @@ func is_trodden(p: Vector2) -> bool:
 ## toward its edge, where the ground is drawn green in patches (road_mask).
 func turf_share(p: Vector2) -> float:
 	var id := place_at(p)
-	return 1.0 if id == "" else smoothstep(0.46, 0.86, p.distance_to(PLACES[id].at) / trodden(id))
+	if id == "":
+		return 1.0
+	var town := id.ends_with("_town")
+	return smoothstep(0.81 if town else 0.46, 0.98 if town else 0.86, p.distance_to(PLACES[id].at) / trodden(id))
+
+
+## The share of a place's trodden ground that is bare all through: hundreds
+## of feet a day keep a town's streets open nearly to its last houses.
+static func _beaten(id: String) -> float:
+	return 0.5 if id.ends_with("_town") else 0.15
 
 
 ## Who holds the ground at p: peshmerga, militia, contested or wild.
@@ -725,12 +734,13 @@ func road_mask(metres := 4.0) -> ImageTexture:
 		var pl: Dictionary = PLACES[id]
 		var c: Vector2 = (pl.at + Vector2.ONE * HALF) / metres
 		var r: float = trodden(id) / metres
+		var beaten := _beaten(id)
 		for py in range(maxi(0, int(c.y - r)), mini(n, int(c.y + r) + 1)):
 			for px in range(maxi(0, int(c.x - r)), mini(n, int(c.x + r) + 1)):
 				var d := Vector2(px + 0.5, py + 0.5).distance_to(c) / r
 				# trodden most at the middle, thinning out to grass at the
 				# edge (the shader breaks it into patches)
-				var v := 1.0 - smoothstep(0.15, 1.0, d)
+				var v := 1.0 - smoothstep(beaten, 1.0, d)
 				var was := img.get_pixel(px, py)
 				if v > was.g:
 					img.set_pixel(px, py, Color(was.r, v, was.b))

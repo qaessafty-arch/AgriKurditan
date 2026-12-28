@@ -800,11 +800,11 @@ func _wild() -> void:
 		made += 1
 
 
-func _wild_ok(p: Vector2, r: float) -> bool:
-	if p.length() > 1700.0 or _slope(p) > 0.22 or terrain.river_distance(p) < 30.0:
+func _wild_ok(p: Vector2, r: float, far := 1700.0, apart := 150.0) -> bool:
+	if p.length() > far or _slope(p) > 0.22 or terrain.river_distance(p) < 30.0:
 		return false
 	for id: String in RojanTerrain.PLACES:
-		if p.distance_to(RojanTerrain.PLACES[id].at) < float(RojanTerrain.PLACES[id].radius) + 150.0:
+		if p.distance_to(RojanTerrain.PLACES[id].at) < float(RojanTerrain.PLACES[id].radius) + apart:
 			return false
 	return is_free(p, r)
 
