@@ -48,7 +48,7 @@ uniform float bloom = 0.0;
 // far crowns end): the ground under a stand takes the canopy's colour, so a
 // distant wood reads as a wood, not as bare brown ground
 uniform float canopy_from = 1000.0;
-uniform float map_size = 4096.0;
+uniform float map_size = 6144.0;
 // how far the photos are flattened to painted colour, 0..1 (F63)
 uniform float painted = 0.34;
 // what is left of that right by the player, where the turf's blades must show

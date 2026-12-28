@@ -11,7 +11,8 @@ extends Node3D
 ## own.
 
 ## Which hamlets keep what: [sheep, goats].
-const KEEP := {"pasture_hamlet": [6, 2], "west_terrace": [0, 7], "north_hamlet": [6, 2], "south_hamlet": [7, 0], "lodge_hamlet": [3, 4]}
+const KEEP := {"pasture_hamlet": [6, 2], "west_terrace": [0, 7], "north_hamlet": [6, 2], "south_hamlet": [7, 0], "lodge_hamlet": [3, 4],
+		"long_valley_hamlet": [8, 2], "far_hills_hamlet": [2, 6], "herders_rest": [9, 7]}
 const ACTIVE := 260.0             ## m from the player: past this a flock sleeps, hidden
 const ROOM := 9.0                 ## how far from its middle a flock spreads
 const DRIFT := 16.0               ## how far from its pasture the middle strays

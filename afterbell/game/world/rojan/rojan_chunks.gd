@@ -1,6 +1,6 @@
 class_name RojanChunks
 extends Node3D
-## Streams the Rojan map's ground in CHUNK-metre squares (16 x 16 of them)
+## Streams the Rojan map's ground in CHUNK-metre squares (24 x 24 of them)
 ## around a focus (the player, or the car they drive). Every chunk is
 ## always drawn, so the far mountains stay on the horizon, but at a
 ## spacing chosen by its distance in chunks from the focus:
@@ -29,7 +29,7 @@ extends Node3D
 signal chunk_ready(key: Vector2i, step: float)
 
 const CHUNK := 256.0
-const COUNT := 16                     # chunks along a side
+const COUNT := 24                     # chunks along a side
 const NEAR_STEP := 4.0
 const JOIN_FROM := 16.0               # chunks this coarse are drawn by fours
 const SKIRT := 12.0

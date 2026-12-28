@@ -1,6 +1,6 @@
 class_name RojanTerrain
 extends RefCounted
-## The Rojan map: one 4096 m square of mountain country (x east, z south;
+## The Rojan map: one 6144 m square of mountain country (x east, z south;
 ## the centre at 0,0). The shape of the land is a function, so any point
 ## can be asked for its height without building anything:
 ##
@@ -18,9 +18,9 @@ extends RefCounted
 ## Place names are plain English descriptions for now: Kurdish names wait
 ## for a fluent reviewer (docs/MASTER_GAME_DESIGN.md, section 4).
 
-const SIZE := 4096.0
+const SIZE := 6144.0
 const HALF := SIZE * 0.5
-const EDGE := 700.0          # the walling mountains rise over this band
+const EDGE := 430.0          # the walling mountains rise over this band
 const BASE_HEIGHT := 60.0
 
 const SIDES := {
@@ -58,6 +58,15 @@ const PLACES := {
 	# the plain in the south-east (F77): a town at a crossing of ways
 	"market_town": {"at": Vector2(385, 762), "radius": 92.0, "side": "wild", "name": "Market Town"},
 	"lake_landing": {"at": Vector2(66, 868), "radius": 17.0, "side": "wild", "name": "Lake Landing"},
+	# the land beyond the old mountains (F113)
+	"long_valley_hamlet": {"at": Vector2(-2412, 756), "radius": 46.0, "side": "wild", "name": "Long Valley Hamlet"},
+	"far_hills_hamlet": {"at": Vector2(-1470, 2235), "radius": 46.0, "side": "wild", "name": "Far Hills Hamlet"},
+	"herders_rest": {"at": Vector2(-2276, -908), "radius": 28.0, "side": "wild", "name": "Herders' Rest"},
+	"southern_camp": {"at": Vector2(308, 2292), "radius": 32.0, "side": "militia", "name": "Southern Camp"},
+	"gorge_camp": {"at": Vector2(2060, -400), "radius": 30.0, "side": "militia", "name": "Gorge Camp"},
+	"cliff_post": {"at": Vector2(2212, 772), "radius": 26.0, "side": "militia", "name": "Cliff Post"},
+	"snow_camp": {"at": Vector2(-68, -2124), "radius": 28.0, "side": "militia", "name": "Snow Camp"},
+	"high_shelf": {"at": Vector2(1180, -2284), "radius": 28.0, "side": "militia", "name": "High Shelf Camp"},
 }
 
 ## Roads as chains of place ids (and bends), each 7 m wide. East of the
@@ -81,6 +90,20 @@ const ROADS := [
 	["market_town", Vector2(452, 690), Vector2(480, 640)],
 	["market_town", Vector2(250, 800), Vector2(150, 838), "lake_landing"],
 	["lodge_hamlet", Vector2(982, 990), Vector2(977, 1003), Vector2(962, 1004), Vector2(945, 1012)],
+	# out through the old mountains and round beyond them, by the gentlest way
+	# (tools/assets/find_roads.py)
+	[Vector2(-1375, 900), Vector2(-1405, 930), Vector2(-1415, 1000), Vector2(-1530, 1125), Vector2(-1600, 1100), Vector2(-1630, 1030), Vector2(-1740, 1015), Vector2(-1810, 970), Vector2(-2004, 972), Vector2(-2370, 775)],
+	# (from the herders back to the Old Village's road, which it meets at its height)
+	[Vector2(-2262, -888), Vector2(-2196, -756), Vector2(-2196, -444), Vector2(-2148, -348), Vector2(-2028, -300), Vector2(-1956, -324), Vector2(-1812, -430), Vector2(-1716, -396),
+		Vector2(-1625, -405), Vector2(-1560, -345), Vector2(-1490, -325), Vector2(-1400, -205), Vector2(-1332, -156), Vector2(-1260, -146), Vector2(-1150, -95), Vector2(-1000, -95), Vector2(-860, -160)],
+	[Vector2(-2196, -730), Vector2(-2196, 180), Vector2(-2268, 324), Vector2(-2292, 492), Vector2(-2380, 728)],
+	[Vector2(-2380, 780), Vector2(-2220, 880), Vector2(-2220, 1404), Vector2(-1980, 1884), Vector2(-1932, 1932), Vector2(-1716, 2028), Vector2(-1644, 2100), Vector2(-1506, 2202)],
+	[Vector2(500, 1040), Vector2(660, 1380), Vector2(660, 1445), Vector2(770, 1520), Vector2(860, 1610), Vector2(804, 1740), Vector2(660, 1812), Vector2(560, 1865), Vector2(468, 1908), Vector2(468, 2004), Vector2(444, 2052), Vector2(372, 2100), "southern_camp"],
+	["southern_camp", Vector2(228, 2292), Vector2(132, 2244), Vector2(-276, 2220), Vector2(-372, 2172), Vector2(-444, 2172), Vector2(-564, 2124), Vector2(-612, 2148), Vector2(-828, 2148), Vector2(-1068, 2262), Vector2(-1430, 2240)],
+	[Vector2(1340, -1050), Vector2(1345, -996), Vector2(1390, -900), Vector2(1390, -708), Vector2(1452, -580), Vector2(1596, -612), Vector2(1644, -588), Vector2(1716, -468), Vector2(1836, -396), Vector2(1956, -372), "gorge_camp"],
+	["gorge_camp", Vector2(1956, -350), Vector2(1884, -228), Vector2(1815, -170), Vector2(1812, -108), Vector2(1764, 12), Vector2(1836, 252), Vector2(1764, 396), Vector2(1775, 490), Vector2(1865, 595), Vector2(1925, 665), Vector2(2052, 690), "cliff_post"],
+	["high_pass", Vector2(-120, -1545), Vector2(-240, -1620), Vector2(-180, -1764), Vector2(-84, -1812), Vector2(-12, -1908), Vector2(-12, -1980), "snow_camp"],
+	["snow_camp", Vector2(228, -2268), Vector2(300, -2268), Vector2(420, -2220), Vector2(516, -2292), Vector2(570, -2400), Vector2(620, -2450), Vector2(700, -2430), Vector2(738, -2380), Vector2(828, -2316), "high_shelf"],
 ]
 const ROAD_HALF := 3.5
 ## The steepest a road climbs (rise over run). Where the ground does more,
@@ -101,6 +124,9 @@ var _ridges := FastNoiseLite.new()
 var _hills := FastNoiseLite.new()
 var _detail := FastNoiseLite.new()
 var _road_segments: Array = []   # [a: Vector2, b: Vector2]
+var _road_near := {}             ## FAR_CELL square -> the segments that can be nearest in it
+var _near_lock := Mutex.new()    ## chunks and scatter ask from worker threads
+const FAR_CELL := 128.0
 var _road_grid := {}             ## cell -> PackedInt32Array of segments near it
 ## Per segment, every ROAD_STEP or so along it: the road's height, and how
 ## far the ground was cut or raised for it.
@@ -403,15 +429,22 @@ func _natural(x: float, z: float) -> float:
 	var rd := _dist_to_chain(p, RIVER)
 	h -= (1.0 - smoothstep(0.0, 260.0, rd)) * 45.0 * (1.0 - range_w)
 	h = maxf(h, 4.0)
-	# the walling mountains at the edge of the map
-	var edge := minf(HALF - absf(x), HALF - absf(z))
-	if edge < EDGE:
-		# a range of peaks, not a wall: the ridges decide how high each
-		# stretch of the border climbs
-		var t := 1.0 - edge / EDGE
-		t = t * t * (3.0 - 2.0 * t)
-		var shape := ridge * 0.55 + (_hills.get_noise_2d(z, x) * 0.5 + 0.5) * 0.45
-		h += t * (220.0 + 420.0 * shape)
+	# the first map's own mountains, which are ranges with passes now
+	# (RojanOutland), and the peaks that wall the land in at its edge
+	var m := maxf(absf(x), absf(z))
+	if m > RojanOutland.OLD_HALF - RojanOutland.OLD_EDGE:
+		var slow := _hills.get_noise_2d(z, x) * 0.5 + 0.5
+		var tops := ridge * 0.55 + slow * 0.45
+		var a := _hills.get_noise_2d(x * 0.42 - 5200.0, z * 0.42)
+		var b := _hills.get_noise_2d(x * 0.45 + 900.0, z * 0.45 + 7700.0)
+		var q := p + Vector2(a, b) * RojanOutland.WARP * 1.6 * smoothstep(RojanOutland.CORE, RojanOutland.OLD_HALF, m) * smoothstep(300.0, 900.0, RojanOutland.spring(p))
+		var ring := RojanOutland.ring(maxf(absf(q.x), absf(q.y)))
+		if ring > 0.0:
+			h += ring * (220.0 + 420.0 * tops) * RojanOutland.keep(p, m, _hills.get_noise_2d(x * 0.6 + 3100.0, z * 0.6) * 0.8 + 0.5)
+		h = RojanOutland.shape(p, q, h, a * 0.8 + 0.5, slow, _detail.get_noise_2d(x * 2.0, z * 2.0))
+		var t := clampf(1.0 - (HALF - RojanOutland.out(q)) / EDGE, 0.0, 1.0)
+		t = maxf(t, smoothstep(HALF - 260.0, HALF - 20.0, m))
+		h += t * t * (3.0 - 2.0 * t) * (260.0 + 460.0 * tops)
 	return h
 
 
@@ -455,6 +488,9 @@ func height(x: float, z: float) -> float:
 		var hit := _river_hit(p)
 		var depth := h - hit.y
 		var bank := BED_HALF + 6.0 + maxf(depth, 0.0) * 1.6
+		if bank > 190.0:
+			# no wider than _river_hit looks, or a gorge in the outland ends at a wall
+			bank = lerpf(bank, 190.0, smoothstep(RojanOutland.CORE, 1800.0, maxf(absf(x), absf(z))))
 		if hit.x < bank and depth > 0.0:
 			# a road through it is a ford, shallow enough for an engine
 			var floor_y := hit.y + 0.5 * (1.0 - smoothstep(ROAD_HALF, ROAD_HALF + 5.0, off_road))
@@ -512,9 +548,39 @@ func inside(p: Vector2, margin := 0.0) -> bool:
 ## Distance to the nearest road's centre line.
 func road_distance(p: Vector2) -> float:
 	var best := INF
-	for s: Array in _road_segments:
+	for i in _roads_near(p):
+		var s: Array = _road_segments[i]
 		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, s[0], s[1])))
 	return best
+
+
+## The segments one of which is nearest to p, whatever p is in its
+## FAR_CELL square: those no further from the square's middle than the
+## nearest is, and the square's own width more.
+func _roads_near(p: Vector2) -> PackedInt32Array:
+	var c := Vector2i(floori(p.x / FAR_CELL) + 64, floori(p.y / FAR_CELL) + 64)
+	var k := c.y * 128 + c.x
+	_near_lock.lock()
+	var had: Variant = _road_near.get(k)
+	_near_lock.unlock()
+	if had != null:
+		return had
+	var mid := (Vector2(c) - Vector2.ONE * 63.5) * FAR_CELL
+	var far := PackedFloat32Array()
+	var least := INF
+	for s: Array in _road_segments:
+		var d := mid.distance_to(Geometry2D.get_closest_point_to_segment(mid, s[0], s[1]))
+		far.append(d)
+		least = minf(least, d)
+	var out := PackedInt32Array()
+	for i in far.size():
+		if far[i] <= least + FAR_CELL * 1.4143:
+			out.append(i)
+	if not _road_grid.is_empty():        # all the roads are laid
+		_near_lock.lock()
+		_road_near[k] = out
+		_near_lock.unlock()
+	return out
 
 
 ## Metres to the nearest water, the river or a lake; 0 in a lake.

@@ -7,7 +7,8 @@ extends RefCounted
 signal found(id: String)
 
 const HEARD := "?"           ## before the id of a place only heard of, in the save
-const N := 64
+const N := 96
+const OLD := 64                 ## a side of it before the country grew (F113): the middle of this one
 const CELL := RojanTerrain.SIZE / N
 const FOUND_AT := 60.0          ## metres past a place's edge
 const IDS := 200
@@ -105,9 +106,12 @@ func from_dict(d: Dictionary) -> void:
 	for id: String in d.get("places", []):
 		places[id.trim_prefix(HEARD)] = not id.begins_with(HEARD)
 	var bits := str(d.get("seen", "")).hex_decode()
-	for i in _seen.size() if bits.size() == N * N / 8 else 0:
-		_seen[i] = (bits[i >> 3] >> (i & 7)) & 1
-		_count += _seen[i]
+	var side := N if bits.size() == N * N / 8 else OLD if bits.size() == OLD * OLD / 8 else 0
+	var off := (N - side) / 2
+	for i in side * side:
+		var one := (bits[i >> 3] >> (i & 7)) & 1
+		_seen[(i / side + off) * N + i % side + off] = one
+		_count += one
 
 
 ## The save's field, checked: {} from before there was one, null when wrong.
@@ -118,7 +122,7 @@ static func parse(v: Variant) -> Variant:
 		return {}
 	var s: Variant = v.get("seen")
 	var p: Variant = v.get("places")
-	if typeof(s) != TYPE_STRING or (s as String).length() != N * N / 4 or not (s as String).is_valid_hex_number() or typeof(p) != TYPE_ARRAY or (p as Array).size() > IDS:
+	if typeof(s) != TYPE_STRING or not (s as String).length() in [N * N / 4, OLD * OLD / 4] or not (s as String).is_valid_hex_number() or typeof(p) != TYPE_ARRAY or (p as Array).size() > IDS:
 		return null
 	for id: Variant in p:
 		if typeof(id) != TYPE_STRING or (id as String).length() > 40:

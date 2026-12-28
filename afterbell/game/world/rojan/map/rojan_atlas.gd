@@ -14,7 +14,8 @@ const THERE := 25.0             ## metres from the goal: there
 const DANGER := 130.0           ## no leaving while soldiers who hunt you are this near
 const PACE := 9.0               ## kilometres an hour, which travelling takes
 const KIND := {"peshmerga_base": "base", "militia_stronghold": "base", "old_village": "town", "market_town": "town", "hunting_lodge": "lodge",
-	"hill_citadel": "citadel", "valley_checkpoint": "post", "river_crossing": "post", "militia_outpost": "post", "sniper_ridge": "post", "high_pass": "post", "lake_landing": "fishing"}
+	"hill_citadel": "citadel", "valley_checkpoint": "post", "river_crossing": "post", "militia_outpost": "post", "sniper_ridge": "post", "high_pass": "post", "lake_landing": "fishing",
+	"southern_camp": "post", "gorge_camp": "post", "cliff_post": "post", "snow_camp": "post", "high_shelf": "post", "herders_rest": "lodge"}
 const ABOUT := {
 	"peshmerga_base": "The Peshmerga's own ground. Missions begin here.", "valley_checkpoint": "Watches the road where three ways meet.",
 	"old_village": "Terraced houses, a market by the road, and the citadel above.", "river_crossing": "Where the road meets the river. Whoever holds it holds the road.",
@@ -22,9 +23,12 @@ const ABOUT := {
 	"militia_stronghold": "The heart of the Varn Militia's ground.", "high_pass": "The way through the snow.",
 	"hunting_lodge": "Hand in what you have hunted.", "hill_citadel": "Old walls on the hill above the village.",
 	"market_town": "Nearly forty roofs round a covered market, where every village's goods come.", "lake_landing": "Nets, boats, and fish at dawn and dusk.",
+	"herders_rest": "Two stone huts, a fold, and the biggest flock in the valley.", "southern_camp": "Militia on the road through the broken hills.",
+	"gorge_camp": "Militia on the lip of the dry gorge.", "cliff_post": "A few men with a long view over the cliff country.",
+	"snow_camp": "Militia dug in behind the High Pass.", "high_shelf": "The furthest camp, among the northern peaks.",
 }
 const WOODS := [["wood_north", Vector2(-1100, -1450), "Northern Oakwood"], ["wood_middle", Vector2(-300, -650), "Middle Forest"], ["wood_west", Vector2(-1700, 350), "Western Oakwood"],
-	["wood_east", Vector2(1330, 720), "Lodge Forest"], ["wood_south", Vector2(-1000, 1750), "Southern Oakwood"]]
+	["wood_east", Vector2(1330, 720), "Lodge Forest"], ["wood_south", Vector2(-1000, 1750), "Southern Oakwood"], ["wood_gorge", Vector2(2200, -100), "Gorge Oakwood"], ["wood_far", Vector2(-700, 2580), "Far Oakwood"]]
 const PEAKS := [["peak_north", Vector2(500, -1900), "The White Peaks"], ["peak_east", Vector2(1900, 300), "The Snow Wall"]]
 
 var rojan: Rojan

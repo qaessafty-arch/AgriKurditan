@@ -65,10 +65,10 @@ const HAMLETS := 12
 const CAMPS := 10
 const POLE_EVERY := 48.0
 ## The parts of `build` the loading bar counts, besides the hamlets.
-const PARTS := 14
+const PARTS := 15
 ## The power line runs along the first road from the base to the checkpoint.
 const HAMLET_IDS := ["west_terrace", "spring_hamlet", "mill_hamlet", "pasture_hamlet",
-	"riverside_hamlet", "south_hamlet", "lodge_hamlet", "north_hamlet"]
+	"riverside_hamlet", "south_hamlet", "lodge_hamlet", "north_hamlet", "long_valley_hamlet", "far_hills_hamlet"]
 const HAMLET_HOUSES := 11
 const POWER_FROM := "peshmerga_base"
 const POWER_TO := "valley_checkpoint"
@@ -127,6 +127,9 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 		await _hamlet(id)
 		_part_done()
 		await LoadPacer.breathe()
+	RojanOutposts.build(self)
+	_part_done()
+	await LoadPacer.breathe()
 	await RojanTown.build(self)
 	_part_done()
 	await LoadPacer.breathe()

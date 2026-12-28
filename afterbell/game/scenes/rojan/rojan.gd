@@ -305,7 +305,7 @@ func _ready() -> void:
 	add_child(RojanAim.new().setup(player, rig.camera, grenades))
 	player.combat.downed.connect(_on_player_downed)
 	forces.place_cleared.connect(func(id: String) -> void:
-		hud.toast("%s cleared" % RojanTerrain.PLACES[id].name, 3.0)
+		hud.toast("%s cleared" % RojanForces.place_of(id).name, 3.0)
 		_update_objective())
 	forces.soldier_fell.connect(func(_s: RojanSoldier) -> void: _update_objective())
 	wildlife.tally_changed.connect(_update_objective)
@@ -754,7 +754,7 @@ func _update_objective() -> void:
 	else:
 		var left := forces.alive("militia")
 		war = "Rojan is quiet. The Varn Militia are gone." if left == 0 else \
-				"Varn Militia to the north-east: %d fighters left." % left
+				"Varn Militia in the country: %d fighters left." % left
 	var hunt := wildlife.summary() if wildlife else ""
 	var lines: Array[String] = [war]
 	if wildlife and wildlife.carried_count() + wildlife.delivered_count() > 0:

@@ -14,7 +14,8 @@ const DIR := "res://world/grades/%s.tres"
 const PRESETS := ["day", "sunset", "night", "rain", "fog", "snow", "forest", "mountain", "village", "city"]
 const TOWNS := ["market_town"]
 const VILLAGES := ["old_village", "hill_citadel", "west_terrace", "spring_hamlet", "mill_hamlet", "pasture_hamlet",
-		"riverside_hamlet", "south_hamlet", "lodge_hamlet", "north_hamlet", "hunting_lodge", "lake_landing"]
+		"riverside_hamlet", "south_hamlet", "lodge_hamlet", "north_hamlet", "hunting_lodge", "lake_landing",
+		"long_valley_hamlet", "far_hills_hamlet", "herders_rest"]
 ## Concrete, sheet iron and sandbags: the only modern built ground here.
 const CONCRETE := ["peshmerga_base", "militia_stronghold", "militia_outpost", "valley_checkpoint"]
 

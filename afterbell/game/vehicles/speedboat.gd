@@ -13,6 +13,7 @@ const HUMP := 5.0              ## m/s at which it climbs over its own bow wave
 const SIDE := 1.5              ## how soon a slide sideways dies, 1/s
 const TURN := 0.95             ## radians a second at its best
 const DRAUGHT := 0.50          ## it needs this much water
+const LOW := 0.13              ## how deep it lies at rest under its marks, m
 const OUT := 1.15              ## m beside it one steps out to
 
 var throw := 0.0               ## how hard the water flies, 0..1
@@ -21,6 +22,7 @@ var _motor: Node3D
 var _prop: Node3D
 var _wash_t := 0.0
 var _wave := 0.0
+var wake: BoatWake
 var _foam: Array[GPUParticles3D] = []
 
 
@@ -114,27 +116,30 @@ func _ready() -> void:
 	way.spread = 20.0
 	way.angle_min = -180.0
 	way.angle_max = 180.0
-	way.scale_min = 0.5
-	way.scale_max = 1.5
-	way.scale_curve = WheelSpray._grow([[0.0, 0.5], [0.4, 1.4], [1.0, 2.4]])
-	way.color_ramp = WheelSpray._ramp([[0.0, 0.35], [0.15, 0.6], [0.6, 0.25], [1.0, 0.0]])
+	way.scale_min = 0.35
+	way.scale_max = 0.9
+	way.scale_curve = WheelSpray._grow([[0.0, 0.5], [0.4, 1.1], [1.0, 1.5]])
+	way.color_ramp = WheelSpray._ramp([[0.0, 0.25], [0.15, 0.4], [0.5, 0.16], [1.0, 0.0]])
 	way.color = Color(0.86, 0.91, 0.94)
 	for s: float in [1.0, -1.0, 0.0]:
 		var p := GPUParticles3D.new()
 		var w := way.duplicate() as ParticleProcessMaterial
-		w.direction = Vector3(s, 0.75, 0.2) if s != 0.0 else Vector3(0, 0.8, 1.0)
+		w.direction = Vector3(s, 0.45, 0.2) if s != 0.0 else Vector3(0, 0.7, 1.0)
 		p.position = Vector3(s * 0.85, 0.0, -0.4 if s != 0.0 else 3.35)
 		p.amount = maxi(10, int(46 * Settings.quality_value(0.5, 1.0, 1.4)))
-		p.lifetime = 0.85
+		p.lifetime = 0.5
 		p.local_coords = false
 		p.emitting = false
 		p.process_material = w
-		p.draw_pass_1 = WheelSpray._quad(WheelSpray._dust_mat(WheelSpray.cloud(), 0.36), 0.42)
+		p.draw_pass_1 = WheelSpray._quad(WheelSpray._dust_mat(WheelSpray.cloud(), 0.36), 0.34)
 		p.fixed_fps = 30
 		p.visibility_aabb = AABB(Vector3(-20, -4, -20), Vector3(40, 14, 40))
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(p)
 		_foam.append(p)
+	wake = BoatWake.new()
+	wake.name = "Wake"
+	add_child(wake)
 
 
 func _on_entered(p: Player) -> void:
@@ -261,7 +266,7 @@ func _swim(delta: float, v: float, push: float) -> void:
 	_wave += delta
 	var pace := clampf(absf(v) / TOP, 0.0, 1.0)
 	var rough := 0.02 + 0.035 * pace
-	var to_y := top + 0.10 * smoothstep(HUMP, TOP, v) + rough * sin(_wave * (1.4 + 7.0 * pace))
+	var to_y := top - LOW + 0.09 * smoothstep(HUMP, TOP, v) + rough * sin(_wave * (1.4 + 7.0 * pace))
 	pull.y = (to_y - global_position.y) * 26.0 - linear_velocity.y * 8.5
 	apply_central_force((pull + Vector3.UP * 9.8 * gravity_scale) * mass)
 	# its attitude: up at the bow, leaning into the turn
@@ -312,13 +317,15 @@ func _seen(delta: float, v: float) -> void:
 		var way := _foam[i].process_material as ParticleProcessMaterial
 		way.initial_velocity_min = 0.8 + 1.6 * pace
 		way.initial_velocity_max = 1.6 + 4.2 * pace
+	var top := surface_at(Vector2(global_position.x, global_position.z))
+	if is_nan(top):
+		return
+	var stern := global_position + global_basis.z * 2.8
+	wake.step(delta, Vector3(stern.x, top + 0.035, stern.z), -global_basis.z, smoothstep(1.2, 8.0, v) if near else 0.0)
 	_wash_t -= delta
-	if near and absf(v) > 1.0 and _wash_t <= 0.0:
-		_wash_t = lerpf(0.42, 0.13, pace)
-		var top := surface_at(Vector2(global_position.x, global_position.z))
-		if not is_nan(top):
-			var stern := global_position + global_basis.z * 2.9
-			WaterFx.ring(get_parent(), Vector3(stern.x, top + 0.02, stern.z), 0.5 + 0.9 * pace, 1.6 + 1.6 * pace, 0.16 + 0.22 * pace)
+	if near and absf(v) > 0.6 and absf(v) < 5.0 and _wash_t <= 0.0:      # slow, it only rings the water
+		_wash_t = 0.4
+		WaterFx.ring(get_parent(), Vector3(stern.x, top + 0.02, stern.z), 0.5 + 0.9 * pace, 1.6 + 1.6 * pace, 0.16)
 
 
 ## Beside it, on the side they are.

@@ -12,7 +12,9 @@ const N := 257                  ## heights to a side of map_heights.png
 ## it. Made up for this map: no real region is meant by any of them.
 const PARTS := [["The White Peaks", Vector2(700, -1900)], ["Varn Heights", Vector2(1150, -950)], ["The High Woods", Vector2(-300, -1250)],
 	["The Old Valley", Vector2(-1250, -350)], ["The River Country", Vector2(-150, 150)], ["Forward Hills", Vector2(-1350, 850)],
-	["The Lake Plain", Vector2(150, 850)], ["Lodge Woods", Vector2(1150, 750)], ["The Southern Rim", Vector2(0, 1750)], ["The Snow Wall", Vector2(1850, 200)]]
+	["The Lake Plain", Vector2(150, 850)], ["Lodge Woods", Vector2(1150, 750)], ["The Southern Rim", Vector2(0, 1750)], ["The Snow Wall", Vector2(1850, 200)],
+	["The Long Valley", Vector2(-2350, 700)], ["The Herding Grounds", Vector2(-2250, -1100)], ["The Far Hills", Vector2(-1150, 2350)], ["The Broken Hills", Vector2(450, 2250)],
+	["The Dry Gorge", Vector2(2330, -500)], ["The Cliff Country", Vector2(2300, 900)], ["The High Shelf", Vector2(1200, -2350)], ["The Cold Saddle", Vector2(-200, -2250)]]
 
 static var _h: PackedByteArray
 

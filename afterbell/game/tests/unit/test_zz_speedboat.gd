@@ -46,7 +46,7 @@ func _sit() -> void:
 func test_it_lies_still_on_the_water_beside_the_jetty() -> void:
 	var at := c.global_position
 	await physics_frames(120)
-	assert_near(c.global_position.y, t.lake2_level, 0.12, "afloat")
+	assert_near(c.global_position.y, t.lake2_level - Speedboat.LOW, 0.06, "afloat")
 	assert_true(Vector2(c.global_position.x - at.x, c.global_position.z - at.z).length() < 0.15, "where it was moored")
 	assert_true(c.global_basis.y.y > 0.99, "level")
 	assert_false(c.aground)
@@ -67,7 +67,7 @@ func test_it_lifts_its_bow_and_then_planes() -> void:
 	assert_true(bow > 0.07, "the bow comes up (%.2f)" % bow)
 	assert_between(c.forward_speed(), 9.0, 16.0, "at speed")
 	assert_true(-c.global_basis.z.y < bow * 0.75, "and settles (%.2f)" % -c.global_basis.z.y)
-	assert_true(c.global_position.y > t.lake2_level, "it rides higher")
+	assert_true(c.global_position.y > t.lake2_level - Speedboat.LOW + 0.03, "it rides higher than at rest")
 	var v := c.forward_speed()
 	await _go(0.0, 0.0, 150)
 	assert_true(c.forward_speed() < v * 0.6, "the water slows it when the lever is back")

@@ -1,6 +1,6 @@
 class_name RojanHosts
 extends Node
-## A host in each of the eight hamlets (HostsRojan), and how the player
+## A host in each of the ten hamlets (HostsRojan), and how the player
 ## stands with each community: a stranger, met, or a friend once game from
 ## a hunt has been shared there. A friend can rest until morning, which
 ## heals, and is warned and helped by everyone there (RojanChat). Nothing is asked for it: a guest does not pay.

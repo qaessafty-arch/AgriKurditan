@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Step 2 of the relief bake: what the distant ground's coarse mesh and the
-short shadow range leave out, in one 1024 x 1024 texture (4 m a pixel).
+short shadow range leave out, in one 1536 x 1536 texture (4 m a pixel).
 
   R, G  the ground's slope east and south (normal.x, normal.z), 0.5 = level
   B     the sun: 1 lit, 0 in a mountain's shadow (soft edge)
@@ -16,7 +16,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-N, M = 1024, 4.0
+N, M = 1536, 4.0
 ELEVATION, U = np.radians(38.0), 0.6
 
 

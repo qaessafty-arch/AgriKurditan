@@ -10,7 +10,7 @@ func _init() -> void:
 	var t: RefCounted = load("res://world/rojan/rojan_terrain.gd").new()
 	var forest: GDScript = load("res://world/rojan/rojan_forest.gd")
 	forest.plan(t)
-	var n := 1024
+	var n := 1536
 	var wood := PackedFloat32Array()
 	var road := PackedFloat32Array()
 	var water := PackedFloat32Array()
@@ -24,7 +24,7 @@ func _init() -> void:
 	var places: Dictionary = t.PLACES
 	for z in n:
 		for x in n:
-			var p := Vector2((x + 0.5) * 4.0 - 2048.0, (z + 0.5) * 4.0 - 2048.0)
+			var p := Vector2((x + 0.5) * 4.0 - 3072.0, (z + 0.5) * 4.0 - 3072.0)
 			var i := z * n + x
 			wood[i] = forest.weight(p)
 			road[i] = minf(t.road_distance(p), 99.0)

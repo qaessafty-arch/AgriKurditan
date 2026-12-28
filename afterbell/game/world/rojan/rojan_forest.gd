@@ -30,7 +30,7 @@ const MEADOWS := [[Vector2(-1180.0, 380.0), 170.0], [Vector2(-1312.0, -440.0), 5
 const GRID := 360.0
 const STAND_R := Vector2(140.0, 230.0)
 const MEADOW_R := Vector2(100.0, 140.0)
-const MAX_MEADOWS := 8
+const MAX_MEADOWS := 16
 ## weight() looks only at the stands that reach its BUCKET-metre square
 const BUCKET := 256.0
 ## metres over which the stand thins out into open ground
@@ -72,16 +72,28 @@ static func plan(t: RojanTerrain) -> void:
 	meadows = MEADOWS.duplicate(true)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([t.seed, "forest-plan"])
+	# the first country's woods are where they were (RojanWoods), but for the
+	# new roads through them; then a try per square of the land beyond (F113)
+	for s: Array in RojanWoods.STANDS:
+		if t.road_distance(s[0]) > 45.0:
+			stands.append(s)
+	meadows.append_array(RojanWoods.MEADOWS)
+	var squares: Array[Vector2] = []
 	var n := int(RojanTerrain.SIZE / GRID)
 	for gx in n:
 		for gz in n:
-			var c := (Vector2(gx, gz) + Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.2, 0.8))) * GRID - Vector2.ONE * RojanTerrain.HALF
-			var r := rng.randf_range(STAND_R.x, STAND_R.y)
-			var side := rng.randf()
-			if stand_fits(t, c, r):
-				stands.append([c, r])
-				if side < 0.5 and meadows.size() < MAX_MEADOWS:
-					_meadow_beside(t, c, r, rng.randf())
+			var o := Vector2(gx, gz) - Vector2.ONE * RojanTerrain.HALF / GRID
+			var m := o + Vector2.ONE * 0.5
+			if maxf(absf(m.x), absf(m.y)) * GRID > RojanOutland.OLD_HALF:
+				squares.append(o)
+	for o in squares:
+		var c := (o + Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.2, 0.8))) * GRID
+		var r := rng.randf_range(STAND_R.x, STAND_R.y)
+		var side := rng.randf()
+		if stand_fits(t, c, r):
+			stands.append([c, r])
+			if side < 0.5 and meadows.size() < MAX_MEADOWS:
+				_meadow_beside(t, c, r, rng.randf())
 	_index()
 
 

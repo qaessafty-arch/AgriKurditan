@@ -28,6 +28,8 @@ const GOODS := {
 	"lodge_hamlet": {"name": "dried yogurt", "col": Color("d9d0ba"), "col2": Color("c9bea4"), "size": Vector3(0.028, 0.025, 0.028)},
 	"pasture_hamlet": {"name": "olives", "col": Color("4f5529"), "col2": Color("2f2b2a"), "size": Vector3(0.017, 0.014, 0.014)},
 	"riverside_hamlet": {"name": "bulgur", "col": Color("7f684a"), "col2": Color("8f7757"), "size": Vector3.ZERO, "spread": true},
+	"long_valley_hamlet": {"name": "wheat", "col": Color("9a8558"), "col2": Color("a89565"), "size": Vector3.ZERO, "spread": true},
+	"far_hills_hamlet": {"name": "walnuts", "col": Color("6b5338"), "col2": Color("7d6345"), "size": Vector3(0.03, 0.03, 0.032)},
 }
 
 var wood := RojanBuilder.new()

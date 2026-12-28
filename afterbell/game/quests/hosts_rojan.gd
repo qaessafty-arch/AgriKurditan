@@ -1,6 +1,6 @@
 class_name HostsRojan
 extends RefCounted
-## What the hosts of Rojan's eight hamlets say (RojanHosts). The two words
+## What the hosts of Rojan's ten hamlets say (RojanHosts). The two words
 ## of welcome are the pair every source agreed on, one for the Kurmanji
 ## places and one for the Sorani ones; Hawrami has no source yet, so its
 ## host greets in English. Everything waits for a fluent reviewer
@@ -20,6 +20,8 @@ const GREET := {
 	"lodge_hamlet": ["Welcome", "No mortar in these walls, only the right stone in the right place. The fields up there are held the same way."],
 	"pasture_hamlet": [KURMANJI, "You see the grey trees? Olives. My family counts its years by them."],
 	"riverside_hamlet": [KURMANJI, "Earth from the field, straw, water and the sun. When a wall is tired we make it again."],
+	"long_valley_hamlet": [KURMANJI, "You came through the mountains? Then sit. From here the valley runs flat for an hour, and all of it is wheat."],
+	"far_hills_hamlet": [SORANI, "Not many come this far south. The road is long, and the men in the camp to the east do not make it shorter."],
 }
 
 
@@ -35,6 +37,8 @@ const MEAL := {
 	"lodge_hamlet": "In winter the whole village cooks one pot here: meat, wheat and dried yogurt. You will come back for that.",
 	"pasture_hamlet": "Lentils, bulgur, what the garden gives, and all of it in our own oil.",
 	"riverside_hamlet": "Our own bulgur. We boil the wheat, dry it in the sun and grind it by hand.",
+	"long_valley_hamlet": "Bread from this field, and tea. Eat; there is more field than there is of us.",
+	"far_hills_hamlet": "Bread, tea, and walnuts from the tree behind you.",
 }
 
 
