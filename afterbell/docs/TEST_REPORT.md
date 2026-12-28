@@ -5,6 +5,22 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## 0.15.0zzb (2026-12-28): a larger land, a boat, friends from far away (commit 5a78dce)
+
+- TESTED: 996 unit tests, 0 failed (309 + 338 + 349), in three parts. Parts 2 and 3 ran on c32df81, part 1 on 5a78dce. What changed
+  between them (the mist's height, the shade of cloth folds, one test) had its own tests run again: look 10, cloth 3, homestead 4, all pass.
+- Part 1 first hung: a test tended the herd, and the fold now asks what to do. The test answers it now; the game was right.
+- Two-player smoke: passes, no failures on either side.
+- Scripted playthrough: eight of nine parts passed at once. The ninth (the road up to the fort) was shot by the new Ridge Patrol,
+  which it walked through without fighting. It fights the patrol first now: 6 rounds, 13 s, then 628 m to the gate in 104 s, as before the change. Run again by itself, not the whole playthrough.
+- New: 32 test functions, among them `test_zz_outland` (6), `test_zz_speedboat` (11), `test_net_door`, `test_zz_grazing`, `test_zz_cloth_shape` (3).
+- Drawn as a phone draws it: 319 draws and 564k triangles in the valley (budget 300 / 500k; 0.15.0zza: 312 / 498k), 285 / 498k running.
+  See `PERFORMANCE_REPORT.md`.
+- Looked at in the container: the new land from ten places, the boat, the people, the pack, the herd, running and the village.
+- The apps: the Android signature verifies; the Windows package opens without errors under Linux.
+- NOT RUN: any phone, Windows PC, gamepad, two devices, 90 or 120 Hz, a fluent reader. Opening a home router was tried only against a
+  stand-in router written for the test, never a real one.
+
 ## 0.15.0zza (2026-12-28): the ground on a phone (commit 1db6266)
 
 - TESTED: 964 unit tests, 1 failed (319 + 360 + 285). The failure was the rule that pictures on things are packed and have smaller

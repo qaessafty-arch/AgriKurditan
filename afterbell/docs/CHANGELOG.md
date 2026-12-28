@@ -25,6 +25,8 @@ are not merged yet.
   dark scales.
 - **A clearer picture on the phone**: nine buttons used now and then fade to a trace while nothing happens, and come back when you
   shoot, are hit, run low on rounds or health, or touch one. Settings > HUD: "Buttons used less often".
+- **The pack** is darker canvas with creases, worn edges and shadows under its straps. The boat throws real spray.
+- **Fixed (B46)**: after a jump from high ground to low, everything was plain mist for some seconds.
 - The map on paper covers the new land; what you had discovered stays discovered.
 
 ## 0.15.0zza (2026-12-28): the ground on a phone
