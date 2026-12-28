@@ -17,7 +17,7 @@ const STALL := Vector2(2.6, 1.0)
 const STALL_EVERY := 3.7
 const AWNINGS := ["9a8a6a", "6e4a3a", "7a7660"]
 ## what lies on each stall's three trays
-const STALLS := [["west_terrace", "mill_hamlet", "spring_hamlet"], ["pasture_hamlet", "south_hamlet", "lodge_hamlet"], ["north_hamlet", "riverside_hamlet", "west_terrace"]]
+const STALLS := [["west_terrace", "mill_hamlet", "spring_hamlet"], ["pasture_hamlet", "south_hamlet", "lodge_hamlet"], ["north_hamlet", "riverside_hamlet", "long_valley_hamlet"]]
 
 static var _kettle: Mesh
 static var _bucket: Mesh

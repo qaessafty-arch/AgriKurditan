@@ -28,7 +28,7 @@ const ABOUT := {
 	"snow_camp": "Militia dug in behind the High Pass.", "high_shelf": "The furthest camp, among the northern peaks.",
 }
 const WOODS := [["wood_north", Vector2(-1100, -1450), "Northern Oakwood"], ["wood_middle", Vector2(-300, -650), "Middle Forest"], ["wood_west", Vector2(-1700, 350), "Western Oakwood"],
-	["wood_east", Vector2(1330, 720), "Lodge Forest"], ["wood_south", Vector2(-1000, 1750), "Southern Oakwood"], ["wood_gorge", Vector2(2200, -100), "Gorge Oakwood"], ["wood_far", Vector2(-700, 2580), "Far Oakwood"]]
+	["wood_east", Vector2(1330, 720), "Lodge Forest"], ["wood_south", Vector2(-1000, 1750), "Southern Oakwood"], ["wood_gorge", Vector2(2067, 67), "Gorge Oakwood"], ["wood_far", Vector2(-643, 2601), "Far Oakwood"]]
 const PEAKS := [["peak_north", Vector2(500, -1900), "The White Peaks"], ["peak_east", Vector2(1900, 300), "The Snow Wall"]]
 
 var rojan: Rojan

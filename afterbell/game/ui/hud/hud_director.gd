@@ -25,6 +25,8 @@ var _health := 1.0
 var _stamina := 1.0
 var _rounds := -1
 var _goal := ""
+var _wounded := false
+var _empty := false
 
 
 func _init(p_hud: HUD) -> void:
@@ -61,6 +63,8 @@ func adopt(part: String, item: CanvasItem) -> void:
 		_parts[part] = []
 	(_parts[part] as Array).append(item)
 	item.modulate.a = strength(part)
+	if item is TouchButton:
+		(item as TouchButton).pressed.connect(tell.bind(part))
 
 
 ## How strongly a part stands now (or will in a moment).
@@ -105,6 +109,8 @@ func _on_vitals(h: float, s: float) -> void:
 	_health = h
 	_stamina = s
 	press("vitals", h < 0.35 or s < 0.15)
+	_wounded = h < 0.35
+	press("buttons", _wounded or _empty)
 
 
 func _on_rounds(ammo: int, magazine: int, reload_left: float) -> void:
@@ -114,7 +120,9 @@ func _on_rounds(ammo: int, magazine: int, reload_left: float) -> void:
 	elif ammo != _rounds:
 		tell("weapon", 2.5)
 	_rounds = ammo
-	press("weapon", hud.armed and (reload_left > 0.0 or (magazine > 0 and ammo <= magazine * WeaponCard.LOW)))
+	_empty = hud.armed and (reload_left > 0.0 or (magazine > 0 and ammo <= magazine * WeaponCard.LOW))
+	press("weapon", _empty)
+	press("buttons", _wounded or _empty)      # the one that reloads, the one that heals
 
 
 ## A new goal is news; the metres to it are not.

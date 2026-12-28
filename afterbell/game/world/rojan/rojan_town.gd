@@ -15,7 +15,7 @@ const BAY := 4.2               ## metres from pier to pier
 const BAYS := 6
 const HALL := 6.4              ## half the hall's width, to the piers
 const EAVES := 3.5
-const STALLS := [["west_terrace", "mill_hamlet", "spring_hamlet"], ["north_hamlet", "lodge_hamlet", "west_terrace"], ["pasture_hamlet", "south_hamlet", "riverside_hamlet"], ["spring_hamlet", "west_terrace", "pasture_hamlet"]]
+const STALLS := [["west_terrace", "mill_hamlet", "spring_hamlet"], ["north_hamlet", "lodge_hamlet", "far_hills_hamlet"], ["pasture_hamlet", "south_hamlet", "riverside_hamlet"], ["long_valley_hamlet", "west_terrace", "pasture_hamlet"]]
 const CLOTHS := ["5a2f2a", "333f4c", "7d6638", "4d5540", "5e4650", "a39a84", "384a4c"]
 
 

@@ -9,3 +9,11 @@ Licence: the sounds are CC0 1.0 (public domain); the package's code is MIT.
 Fetched: 2026-12-27.
 Changed: cut, pitched, layered and given an echo by
          tools/audiogen/build_guns.py and build_cars.py.
+
+goat_bell_1.wav, goat_bell_2.wav, bleat_1.wav and bleat_2.wav:
+
+Source:  the same package, folder opengameart/: bell-4, bell-3, sheep-1,
+         sheep-2.
+Licence: CC0 1.0 (public domain).
+Fetched: 2026-12-28.
+Changed: cut and pitched by tools/audiogen/build_herd.py.

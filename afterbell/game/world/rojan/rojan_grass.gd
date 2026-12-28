@@ -209,10 +209,10 @@ void fragment() {
 	vec3 g = mix(fresh, vec3(0.165, 0.132, 0.06), clamp(dry * 0.45 * tint + max(season_dry, GOLD_LEAST) * (0.7 + tint * 0.35), 0.0, 1.0));
 	g = mix(g, vec3(0.105, 0.088, 0.066), dormant * 0.8) * l * (0.50 + tint * 0.22) * mix(0.72, 1.08, UV2.y);
 	if (mound > 0.5 && tile < 4.5) {
-		// a cushion: near black at its foot, soft pale moss at the crown
+		// a cushion: shaded at its foot (not black, or the turf lies in scales), pale at the crown
 		vec3 crown = mix(vec3(0.098, 0.122, 0.052), vec3(0.165, 0.138, 0.068), clamp(dry * 0.4 * tint + max(season_dry, GOLD_LEAST) * (0.7 + tint * 0.35), 0.0, 1.0));
 		crown = mix(crown, vec3(0.150, 0.126, 0.094), dormant * 0.8) * (0.8 + tint * 0.4);
-		g = mix(vec3(0.032, 0.041, 0.018), crown, smoothstep(0.05, 1.0, UV2.y)) * mix(1.0, l, 0.2) * (tile > 3.5 ? 0.6 : 1.0);
+		g = mix(crown * vec3(0.52, 0.55, 0.50), crown, smoothstep(0.02, 0.8, UV2.y)) * mix(1.0, l, 0.2) * (tile > 3.5 ? 0.6 : 1.0);
 	}
 	if (crop >= 0.0) {
 		// the photo's light on the crop's own colour, the ears palest

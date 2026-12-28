@@ -204,3 +204,10 @@ func test_the_hull_faces_outward() -> void:
 				else:
 					back += 1
 	assert_true(out > 20 and out > back, "the sides look outward (%d, %d)" % [out, back])
+
+
+func test_no_lake_is_seen_inside_the_hull() -> void:
+	var box := SpeedboatShape.lid().get_aabb()
+	assert_true(SpeedboatShape.LID > Speedboat.LOW + 0.1 and SpeedboatShape.LID > SpeedboatShape.FLOOR, "the lid is over the lake and the floor")
+	assert_true(SpeedboatShape.LID < SpeedboatShape.rail(0.3), "and under the sides")
+	assert_true(box.size.x > 1.7 and box.size.z > 3.0, "it covers the inside (%s)" % box.size)

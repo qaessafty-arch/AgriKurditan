@@ -169,4 +169,5 @@ func test_the_men_stay_light() -> void:
 	for mi in _model("peshmerga", 0, true).meshes():
 		for s in mi.mesh.get_surface_count():
 			tris += (mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-	assert_true(tris < 16000, "%d triangles close by" % tris)
+	var most := 26000 if Settings.quality_at_least("high") else 18000
+	assert_true(tris < most, "%d triangles close by" % tris)

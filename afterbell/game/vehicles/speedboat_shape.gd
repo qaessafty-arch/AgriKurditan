@@ -194,6 +194,19 @@ static func pane() -> Array:
 	return out
 
 
+## Across the hull's inside, a little over the lake: never seen, it only
+## keeps the lake from being drawn over the floor (Speedboat._dry).
+const LID := 0.27
+
+
+static func lid() -> ArrayMesh:
+	var m := {}
+	_strip(m, "deck", func(t: float, u: float) -> Vector3:
+		var w := maxf(0.0, half(t) - RIM * 0.5)
+		return Vector3(lerpf(w, -w, u), LID, along(t)), 0.0, 1.0, 2, 1.0, 0.03, DECK_FROM + 0.02)
+	return _commit(m)
+
+
 static func glass() -> ArrayMesh:
 	var m := {}
 	var g := pane()

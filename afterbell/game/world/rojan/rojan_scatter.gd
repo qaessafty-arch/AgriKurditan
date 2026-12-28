@@ -109,8 +109,7 @@ func setup(p_terrain: RojanTerrain) -> RojanScatter:
 			if RojanLite.is_desert(path):
 				RojanLite.grey_rock(m)
 			if kind in ["tussock", "straw"]:
-				# stalks, not leaves: narrow
-				m = RojanTussock.sparse(m) if Settings.phone_value(true, false) else RojanTussock.blades(m, 1, 0.55)
+				m = RojanTussock.grown(kind, list.size(), Settings.phone_value(true, false))
 				m.surface_set_material(0, RojanTussock.material(kind))
 			if kind == "branch":
 				# weathered wood in one colour, not the photo's orange

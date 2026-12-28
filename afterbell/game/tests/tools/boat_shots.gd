@@ -1,10 +1,11 @@
 extends Node
 ## Pictures of the motor boat on the Long Lake, moored and under way:
-##   xvfb-run godot --fixed-fps 30 --path game res://tests/tools/boat_shots.tscn -- --out=DIR [--quality=high]
+##   xvfb-run godot --fixed-fps 30 --path game res://tests/tools/boat_shots.tscn -- --out=DIR [--quality=high] [--only=wake,side]
 var rj: Rojan
 var cam: Camera3D
 var out := ""
 var b: Speedboat
+var only := PackedStringArray()
 
 
 func _ready() -> void:
@@ -14,6 +15,8 @@ func _ready() -> void:
 			out = a.trim_prefix("--out=")
 		if a.begins_with("--quality="):
 			quality = a.trim_prefix("--quality=")
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=").split(",")
 	Settings.set_value("graphics/quality", quality, false)
 	RojanSave.on = false
 	RojanFilm.on = false
@@ -66,6 +69,8 @@ func _shot(named: String, from: Vector3, to: Vector3) -> void:
 
 
 func _save(named: String) -> void:
+	if not only.is_empty() and not named in only:
+		return
 	RenderingServer.render_loop_enabled = true
 	for i in 3:
 		await get_tree().process_frame

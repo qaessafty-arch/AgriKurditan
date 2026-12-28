@@ -25,19 +25,62 @@ func _ready() -> void:
 
 
 static var _noise: ImageTexture
+static var _drops: ImageTexture
 
 
-## A tiling cloudy grain, made once.
+## A tiling picture of foam, made once: red the cloudy patches it gathers
+## in, green its bubbles' web (bright along the walls between the cells).
 static func noise() -> ImageTexture:
 	if _noise == null:
 		var n := FastNoiseLite.new()
 		n.seed = 111
-		n.frequency = 0.045
+		n.frequency = 0.022
 		n.fractal_octaves = 4
-		var img := n.get_seamless_image(128, 128)
+		var web := FastNoiseLite.new()
+		web.seed = 112
+		web.noise_type = FastNoiseLite.TYPE_CELLULAR
+		web.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+		web.frequency = 0.055
+		web.fractal_octaves = 2
+		web.domain_warp_enabled = true
+		web.domain_warp_amplitude = 14.0
+		web.domain_warp_frequency = 0.03
+		var a := n.get_seamless_image(256, 256)
+		var b := web.get_seamless_image(256, 256)
+		var img := Image.create(256, 256, false, Image.FORMAT_RGB8)
+		for y in 256:
+			for x in 256:
+				img.set_pixel(x, y, Color(a.get_pixel(x, y).r, 1.0 - b.get_pixel(x, y).r, 0.0))
 		img.generate_mipmaps()
 		_noise = ImageTexture.create_from_image(img)
 	return _noise
+
+
+## Thrown water: many small drops in a thin mist, thickest in the middle.
+static func drops() -> ImageTexture:
+	if _drops == null:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 41
+		var size := 128
+		var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+		for y in size:
+			for x in size:
+				var d := Vector2(x + 0.5 - size * 0.5, y + 0.5 - size * 0.5).length() / (size * 0.5)
+				img.set_pixel(x, y, Color(0.75, 0, 0, 0.10 * pow(maxf(0.0, 1.0 - d), 1.4)))
+		for i in 190:
+			var out := pow(rng.randf(), 0.75) * size * 0.44
+			var turn := rng.randf() * TAU
+			var c := Vector2(cos(turn), sin(turn)) * out + Vector2.ONE * size * 0.5
+			var r := rng.randf_range(0.7, 1.4) + 1.6 * pow(rng.randf(), 4.0)
+			var much := rng.randf_range(0.45, 1.0)
+			for y in range(maxi(0, int(c.y - r - 1)), mini(size, int(c.y + r + 2))):
+				for x in range(maxi(0, int(c.x - r - 1)), mini(size, int(c.x + r + 2))):
+					var a := much * clampf(r + 0.5 - Vector2(x + 0.5, y + 0.5).distance_to(c), 0.0, 1.0)
+					var was := img.get_pixel(x, y)
+					img.set_pixel(x, y, Color(1.0, 0, 0, maxf(was.a, a)))
+		img.generate_mipmaps()
+		_drops = ImageTexture.create_from_image(img)
+	return _drops
 
 
 ## The stern is at `at` (on the water), the boat points along `ahead`;
@@ -64,7 +107,7 @@ func step(delta: float, at: Vector3, ahead: Vector3, much: float) -> void:
 
 
 func _pair(at: Vector3, side: Vector3, t: float, much: float) -> void:
-	var half := 0.85 + 3.4 * pow(t / LIFE, 0.7) * much
+	var half := 1.15 + 3.6 * pow(t / LIFE, 0.7) * much
 	for s: float in [-1.0, 1.0]:
 		_im.surface_set_normal(Vector3.UP)
 		_im.surface_set_color(Color(much, 0, 0))

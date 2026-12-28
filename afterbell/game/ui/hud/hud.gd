@@ -215,6 +215,9 @@ func _ready() -> void:
 	add_child(director)
 	for pair: Array in [["vitals", vitals], ["weapon", weapon_card], ["equipment", equipment], ["objective", objective_label], ["ride", ride_hud], ["map", minimap]]:
 		director.adopt(pair[0], pair[1])
+	for b: TouchButton in [btn_lock, btn_grenade, btn_item, btn_swap, btn_reload, btn_fire2]:
+		director.adopt("buttons", b)
+	btn_shoot.pressed.connect(director.tell.bind("buttons"))      # the gun is up: what goes with it too
 	director.note_goal(objective_label.text)
 	_on_prompt("")
 	_layout()
@@ -686,6 +689,7 @@ func show_call(on: bool) -> void:
 		btn_call = _button("call", InputActions.WHISTLE, "tap", "CALL")
 		btn_call.icon_name = "ride"
 		_root.add_child(btn_call)
+		director.adopt("buttons", btn_call)
 	_place_call()
 
 
@@ -697,6 +701,7 @@ func show_view_button() -> void:
 	btn_view = _button("view", InputActions.VIEW, "tap", "VIEW")
 	btn_view.icon_name = "view"
 	_root.add_child(btn_view)
+	director.adopt("buttons", btn_view)
 	_layout()
 
 
@@ -708,6 +713,7 @@ func show_track_button() -> TouchButton:
 	btn_track = _button("track", &"", "tap", "TRACK")
 	btn_track.icon_name = "track"
 	_root.add_child(btn_track)
+	director.adopt("buttons", btn_track)
 	_layout()
 	return btn_track
 
@@ -720,6 +726,7 @@ func show_sit_button() -> void:
 	btn_sit = _button("sit", InputActions.SIT, "tap", "SIT")
 	btn_sit.icon_name = "sit"
 	_root.add_child(btn_sit)
+	director.adopt("buttons", btn_sit)
 	_layout()
 
 

@@ -162,7 +162,7 @@ func test_the_market_is_by_the_road_and_closes_at_night() -> void:
 	var c := Vector2(f.position.x, f.position.z)
 	assert_true(rj.terrain.road_distance(c) < 16.0, "by the road")
 	var sold := {}
-	for stall: Array in RojanDaily.STALLS:
+	for stall: Array in RojanDaily.STALLS + RojanTown.STALLS:
 		for id: String in stall:
 			sold[id] = true
 	assert_eq(sold.size(), RojanSettlements.HAMLET_IDS.size(), "every hamlet's goods are there")
@@ -206,5 +206,5 @@ func test_far_ground_is_joined_and_none_is_lost_or_drawn_twice() -> void:
 				drawn += 1
 				tris += (mi as MeshInstance3D).mesh.get_faces().size()
 		assert_eq(tris, own, "the same triangles")
-		assert_true(drawn < 130, "%d draws for 256 chunks" % drawn)
+		assert_true(drawn < 230, "%d draws for 576 chunks" % drawn)
 	ch.queue_free()

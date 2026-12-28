@@ -19,6 +19,7 @@ const BEHIND := 720.0           ## the old mountains fall away over this much
 ## where the river rises and where it leaves the first map: they stay in the hills
 const SOURCES := [Vector2(-1800, -1300), Vector2(1800, 1700)]
 const WEST_VALLEY := [Vector2(-2150, -2150), Vector2(-2420, -1650), Vector2(-2260, -1050), Vector2(-2480, -500), Vector2(-2270, 80), Vector2(-2400, 700), Vector2(-2230, 1250), Vector2(-2420, 1800), Vector2(-2100, 2320), Vector2(-1500, 2440)]
+const LOW := 52.0
 const VALLEY_FLOOR := 78.0
 const GORGE := [Vector2(2150, -1350), Vector2(2380, -950), Vector2(2210, -520), Vector2(2420, -60), Vector2(2250, 380), Vector2(2430, 850), Vector2(2300, 1200)]
 const GORGE_DEEP := 92.0
@@ -63,7 +64,7 @@ static func ring(m: float) -> float:
 static func keep(p: Vector2, m: float, rough: float) -> float:
 	if m <= CORE:
 		return 1.0
-	var k := smoothstep(0.46, 0.76, rough) * 0.96 + 0.04
+	var k := smoothstep(0.22, 0.98, rough) * 0.86 + 0.04
 	if p.y < -1500.0:
 		k = maxf(k, 0.45)        # the north is mountain country
 	for chain: Array in PASSES:
@@ -72,6 +73,18 @@ static func keep(p: Vector2, m: float, rough: float) -> float:
 			k *= smoothstep(PASS.x, PASS.y, d) * 0.92 + 0.08
 	k = lerpf(1.0, k, smoothstep(300.0, 1000.0, spring(p)))
 	return lerpf(1.0, k, smoothstep(CORE, 1980.0, m))
+
+
+## The mountains that wall the land in: spurs run down from them with gullies
+## between, and their crests are broken. `t`: 0 at their foot, 1 at the
+## land's edge; `tops`: how high here, 0..1; `spur`, `rough`: noises, -1..1.
+static func rim(t: float, tops: float, spur: float, rough: float) -> float:
+	var foot := t + spur * 0.20 + rough * 0.15
+	foot = maxf(foot, (t - 0.80) * 3.2)           # and no gully goes out of the land
+	# an even climb of about forty degrees, eased only at the foot and the top
+	var e := clampf(foot / 1.2, 0.0, 1.0)
+	var up := lerpf(e, e * e * (3.0 - 2.0 * e), 0.35)
+	return up * (180.0 + 270.0 * tops) + sin(up * PI) * (spur * 30.0 + rough * 34.0)
 
 
 ## The land beyond, from what it would be (h): the valley, the cliffs and the
@@ -84,7 +97,10 @@ static func shape(p: Vector2, q: Vector2, h: float, a: float, b: float, fine: fl
 		return h
 	var was := h
 	# the south is broken up into higher hills
-	h += (b - 0.42) * 170.0 * smoothstep(1300.0, 2100.0, p.y)
+	h += (b - 0.30) * 150.0 * smoothstep(1300.0, 2100.0, p.y)
+	# no hollow lies deeper than the valleys, where the mist would drown it
+	if h < LOW + 40.0:
+		h = LOW + 40.0 * exp((h - LOW - 40.0) / 40.0)
 	# the farming valley: a wide floor between long slopes, wider here and narrower there
 	var dv := INF
 	if p.x < -900.0:

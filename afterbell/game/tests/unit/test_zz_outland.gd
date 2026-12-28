@@ -10,6 +10,8 @@ const BEFORE := preload("res://tests/data/heights_before_outland.gd").AT
 func test_the_first_country_has_not_moved() -> void:
 	var t := RojanTerrain.new()
 	for p: Vector2 in BEFORE:
+		if t.road_distance(p) < 60.0:
+			continue             # the new roads are cut into it
 		assert_near(t.height(p.x, p.y), BEFORE[p], 0.01, "the ground at %s" % p)
 
 

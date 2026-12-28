@@ -14,6 +14,9 @@ Title screen → **Online Co-op**:
 * **Host World**: opens UDP port 24711 and shows a 10-character join code
   (`XXXXX-XXXXX`, which encodes the host's LAN address and port) and the
   plain address. **Enter World** loads the Kingdom of Ash.
+  Meanwhile the game asks the home router to open that port (UPnP,
+  `net/net_door.gd`, F110). If it does, a second code appears for friends who
+  are not on the same network; it carries the address the internet sees.
 * **Join Friend**: type the code (any case) or an `address[:port]`. The host's
   welcome message moves you into the host's region.
 * **Back** ends any session.
@@ -27,6 +30,7 @@ session ends. Returning to the title screen always ends the session.
 | Setup | Works? |
 |---|---|
 | Same Wi-Fi / LAN | Yes, as is. |
+| Over the internet, the host's router has UPnP on (most home routers) | Yes, by itself: friends type the second code. TESTED against a stand-in router only; no real one yet. |
 | Over the internet, host forwards UDP 24711 on their router | Yes. Friends type `public-ip:24711`. The join code only carries the LAN address. |
 | Over the internet through a shared VPN (Tailscale, ZeroTier, …) | Yes. Use the VPN address or the code shown on the VPN interface. |
 | Over the internet with no port forward or VPN (carrier NAT, most mobile data) | **No.** That needs a relay or NAT punch-through server, which does not exist. |
@@ -59,12 +63,12 @@ chapter scenes. NPC dialogue, gathering and loot are per player.
 
 The host can take the session to the Rojan map (**Enter Rojan**). Two
 Peshmerga players share its three missions and then the six of Operation Mountain Echo;
-the host decides every step (protocol 14: older builds cannot join). Each
+the host decides every step (protocol 15: older builds cannot join). Each
 player picks a side in the co-op menu (Peshmerga or Varn Militia).
 
 | Thing | Who decides | How it travels |
 |---|---|---|
-| Soldiers | **host only** | 10 Hz snapshot: six floats per soldier in build order (position, yaw, health share, flags) |
+| Soldiers | **host only** | 10 Hz snapshot: seven numbers per soldier (index, position, yaw, health share, flags). Those within 560 m of a player go every time, a tenth of the others in turn, so each of them once a second |
 | A soldier's shot | host | unreliable: index, muzzle, end; clients draw it |
 | A client's round | **host** applies it | `request_gun_shot(target, gun, amount, point)`: target is a soldier index or minus a peer id; checked per gun for rate, reach (gun range + 6 m) and damage (gun damage × head factor × 1.5), then sides (no friendly fire). Sent when the round lands, up to about a second after it was fired, so the line of fire is also tried from where the host saw the shooter in that second. Dropped guns and cases are drawn by each machine for itself |
 | PvP damage | host routes it | to itself, or `send_damage` to the player hit |
@@ -96,7 +100,7 @@ rifle's reach refused.
   Rojan rounds by a line-of-fire check and a magazine count (`ShotGuard`, TD2).
 * Names are sanitised on receipt as well as on send. Rosters are rebuilt by
   the host.
-* Protocol version (`Net.PROTOCOL`, now 14) is checked on join; a mismatch is
+* Protocol version (`Net.PROTOCOL`, now 15) is checked on join; a mismatch is
   rejected with a message. The host can kick players (`Net.kick`).
 * No accounts, passwords or tokens exist, so none are stored.
 

@@ -54,6 +54,7 @@ func _build_look(_k: Dictionary) -> void:
 	glass.visibility_range_end = 160.0
 	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	model.add_child(glass)
+	_dry()
 	_beam = SpotLight3D.new()
 	_beam.position = Vector3(0, 1.05, -1.9)
 	_beam.rotation.x = -0.07
@@ -63,6 +64,25 @@ func _build_look(_k: Dictionary) -> void:
 	_beam.light_color = Color(1.0, 0.95, 0.84)
 	_beam.visible = false
 	add_child(_beam)
+
+
+## The floor lies lower than the lake's face, as a boat's does. A clear lid
+## that only marks its depth is drawn before any water, so none is seen inside.
+func _dry() -> void:
+	var lid := MeshInstance3D.new()
+	lid.name = "Lid"
+	lid.mesh = SpeedboatShape.lid()
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(0, 0, 0, 0)
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.render_priority = -20
+	lid.material_override = m
+	lid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lid.visibility_range_end = 700.0
+	model.add_child(lid)
 
 
 func _piece(to: Node3D, named: String, mesh: Mesh, seen: float) -> MeshInstance3D:
@@ -116,10 +136,10 @@ func _ready() -> void:
 	way.spread = 20.0
 	way.angle_min = -180.0
 	way.angle_max = 180.0
-	way.scale_min = 0.35
-	way.scale_max = 0.9
+	way.scale_min = 0.45
+	way.scale_max = 1.25
 	way.scale_curve = WheelSpray._grow([[0.0, 0.5], [0.4, 1.1], [1.0, 1.5]])
-	way.color_ramp = WheelSpray._ramp([[0.0, 0.25], [0.15, 0.4], [0.5, 0.16], [1.0, 0.0]])
+	way.color_ramp = WheelSpray._ramp([[0.0, 0.5], [0.12, 0.85], [0.6, 0.45], [1.0, 0.0]])
 	way.color = Color(0.86, 0.91, 0.94)
 	for s: float in [1.0, -1.0, 0.0]:
 		var p := GPUParticles3D.new()
@@ -131,7 +151,7 @@ func _ready() -> void:
 		p.local_coords = false
 		p.emitting = false
 		p.process_material = w
-		p.draw_pass_1 = WheelSpray._quad(WheelSpray._dust_mat(WheelSpray.cloud(), 0.36), 0.34)
+		p.draw_pass_1 = WheelSpray._quad(WheelSpray._dust_mat(BoatWake.drops(), 0.25), 0.62)
 		p.fixed_fps = 30
 		p.visibility_aabb = AABB(Vector3(-20, -4, -20), Vector3(40, 14, 40))
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -16,7 +16,7 @@ and GitHub, one PR per stage.
 
 - Approved direction (owner, 2026-12-20): cinematic, realistic Kurdish-inspired
   open-world action RPG, **Android and Windows PC**, single-player and multiplayer.
-- Built today: **Rojan** (4 x 4 km Kurdish-inspired
+- Built today: **Rojan** (6 x 6 km Kurdish-inspired
   map, Peshmerga and the fictional Varn Militia, firearms, wildlife, co-op PvP/PvE)
   and its story **What Remains**. The older mythology story and its superpowers were
   deleted (owner, 2026-12-27, F93); they are in the git history before 0.15.0zr. Do not

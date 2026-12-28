@@ -600,7 +600,8 @@ func _checkpoint(id: String) -> void:
 
 
 ## A militia camp: stone huts, barriers, a fire pit, tyres and supplies.
-func _outpost(id: String, huts: int) -> void:
+## `road`: where its road comes in from; without one it watches the base.
+func _outpost(id: String, huts: int, road := Vector2(-1300.0, 900.0)) -> void:
 	var c: Vector2 = RojanTerrain.PLACES[id].at
 	var r: float = RojanTerrain.PLACES[id].radius
 	var n := 0
@@ -622,11 +623,11 @@ func _outpost(id: String, huts: int) -> void:
 		if is_free(p, 3.0):
 			_supply(p, _rng.randf_range(-1, 1), true)
 			break
-	var toward := (Vector2(-1300.0, 900.0) - c).normalized()
+	var toward := (road - c).normalized()
 	for i in 3:
 		var p := c + toward * (r * 0.95) + Vector2(toward.y, -toward.x) * (i * 4.5 - 4.5)
 		if is_free(p, 1.0):
-			prop("concrete_road_barrier_02", p, atan2(toward.x, toward.y) + PI * 0.5, true, 0.0, "structures")
+			prop("concrete_road_barrier_02", p, atan2(toward.x, toward.y), true, 0.0, "structures")
 	prop("portable_generator", c + Vector2(4.0, -4.0), 1.2, true)
 
 

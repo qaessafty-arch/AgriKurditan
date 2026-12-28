@@ -47,9 +47,11 @@ func test_the_shell_is_not_drawn_near() -> void:
 
 
 func test_a_phones_tuft_keeps_its_shape_with_half_the_blades() -> void:
-	for path: String in RojanScatter.kind_paths("tussock") + RojanScatter.kind_paths("straw"):
-		var m := load(path) as ArrayMesh
-		var few := RojanTussock.sparse(m)
+	for of: Array in [["tussock", 0], ["tussock", 1], ["straw", 0]]:
+		var path := "%s %d" % of
+		var m := RojanTussock.grown(of[0], of[1])
+		var few := RojanTussock.grown(of[0], of[1], true)
+		assert_true(m.surface_get_array_index_len(0) / 3 <= 300, "%s is cheap" % path)
 		var share := float(few.surface_get_array_index_len(0)) / m.surface_get_array_index_len(0)
 		assert_between(share, 0.35, 0.65, "%s keeps %.2f" % [path.get_file(), share])
 		var a := m.get_aabb().size

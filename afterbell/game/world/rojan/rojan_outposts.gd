@@ -14,10 +14,18 @@ static func build(s: RojanSettlements) -> void:
 	var was := s._rng.state
 	for id: String in CAMPS:
 		s._rng.seed = hash([id, "camp"])
-		s._outpost(id, CAMPS[id])
+		s._outpost(id, CAMPS[id], _road_in(id))
 	_herders(s)
 	_open_land(s)
 	s._rng.state = was
+
+
+## The last bend of the road that comes to this place.
+static func _road_in(id: String) -> Vector2:
+	for chain: Array in RojanTerrain.ROADS:
+		if chain[-1] is String and chain[-1] == id:
+			return RojanTerrain.PLACES[chain[-2]].at if chain[-2] is String else chain[-2]
+	return Vector2(-1300.0, 900.0)
 
 
 static func _herders(s: RojanSettlements) -> void:

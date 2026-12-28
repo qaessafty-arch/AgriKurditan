@@ -4,6 +4,23 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## 0.15.0zzb (2026-12-28): a larger land, a boat, friends from far away
+
+- **Rojan is more than twice as large**: 6 x 6 km in place of 4 x 4. The old mountains round it are ranges with passes now. Beyond
+  them: the Long Valley in the west, a dry gorge 90 m deep and cliff country in the east, broken hills in the south, the high range
+  and its cold saddles in the north. New roads go there. Everything that stood before stands where it stood.
+- **Two new hamlets** (Long Valley, Far Hills) with their own hosts, wares and flocks, a herders' rest, ruins and huts.
+- **More enemies**: five new militia camps and eight patrols that walk the roads and woods: 78 fighters in the country.
+- **More wildlife** out there: deer, hares, wolves; new woods.
+- **Mountains look like mountains**: folded layers of rock, spurs and gullies, in place of smooth walls with ruled stripes.
+- **A motor boat** at the lake's jetty: wheel, pedals, dials, seats for friends. It lifts its bow, planes, leans into a turn, slides
+  wide, leaves a wake and runs aground in the shallows.
+- **Playing with friends far away**: hosting asks the home router to let them in and shows a second code for them. No server, no cost.
+- **Building**: the camera keeps what you place in view, a thing steps aside to where it fits, and the land is nearly twice as wide.
+- **The herd goes out to graze**: open the fold, walk, and they follow you to fresh grass, bells ringing. Fed there they need no
+  fodder that day and give twice as much; after three such days a young one is born.
+- The map on paper covers the new land; what you had discovered stays discovered.
+
 ## 0.15.0zza (2026-12-28): the ground on a phone
 
 - **The ground was squares of random colours on a real phone** (B44). Its shader was too heavy for the phone's driver, as far as can

@@ -20,7 +20,7 @@ extends RefCounted
 
 const SIZE := 6144.0
 const HALF := SIZE * 0.5
-const EDGE := 430.0          # the walling mountains rise over this band
+const EDGE := 520.0          # the walling mountains rise over this band
 const BASE_HEIGHT := 60.0
 
 const SIDES := {
@@ -440,11 +440,12 @@ func _natural(x: float, z: float) -> float:
 		var q := p + Vector2(a, b) * RojanOutland.WARP * 1.6 * smoothstep(RojanOutland.CORE, RojanOutland.OLD_HALF, m) * smoothstep(300.0, 900.0, RojanOutland.spring(p))
 		var ring := RojanOutland.ring(maxf(absf(q.x), absf(q.y)))
 		if ring > 0.0:
-			h += ring * (220.0 + 420.0 * tops) * RojanOutland.keep(p, m, _hills.get_noise_2d(x * 0.6 + 3100.0, z * 0.6) * 0.8 + 0.5)
+			var spurs := (_ridges.get_noise_2d(x * 1.7 + 400.0, z * 1.7) * 0.35 + _hills.get_noise_2d(x * 1.3, z * 1.3 + 300.0) * 0.4) * smoothstep(RojanOutland.OLD_HALF - 330.0, RojanOutland.OLD_HALF, m)
+			h += ring * (220.0 + 420.0 * tops) * (1.0 + spurs) * RojanOutland.keep(p, m, _hills.get_noise_2d(x * 0.6 + 3100.0, z * 0.6) * 0.8 + 0.5)
 		h = RojanOutland.shape(p, q, h, a * 0.8 + 0.5, slow, _detail.get_noise_2d(x * 2.0, z * 2.0))
-		var t := clampf(1.0 - (HALF - RojanOutland.out(q)) / EDGE, 0.0, 1.0)
-		t = maxf(t, smoothstep(HALF - 260.0, HALF - 20.0, m))
-		h += t * t * (3.0 - 2.0 * t) * (260.0 + 460.0 * tops)
+		var t := maxf(1.0 - (HALF - RojanOutland.out(q)) / EDGE, 1.0 - (HALF - m) / 300.0)
+		if t > -0.6:
+			h += RojanOutland.rim(t, tops, _ridges.get_noise_2d(x * 1.7 + 400.0, z * 1.7), _hills.get_noise_2d(x * 1.3, z * 1.3 + 300.0))
 	return h
 
 

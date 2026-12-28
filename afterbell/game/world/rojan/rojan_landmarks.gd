@@ -50,7 +50,8 @@ func _thing(kind: String, p: Vector2, turn: float) -> void:
 ## A fold for the flock and a cloth on poles for its shepherd, where the ground by
 ## the camp's hut allows them.
 func _camp(hut: Vector2, fire: Vector2) -> void:
-	spots.append(["camp", hut])
+	if not RojanTerrain.PLACES.values().any(func(pl: Dictionary) -> bool: return hut.distance_to(pl.at) < float(pl.radius)):
+		spots.append(["camp", hut])      # (a named place has its own mark)
 	for part: Array in [["fold", 14.0, 7.5], ["arbour", 8.5, 3.6]]:
 		for i in 16:
 			var p := hut + Vector2.from_angle(TAU * i / 16.0 + _rng.randf() * 0.2) * float(part[1])
