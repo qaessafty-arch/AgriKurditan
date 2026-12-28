@@ -5,7 +5,8 @@ extends Node
 ## name: [x,z, yaw, pose, seconds until the picture]
 const SHOTS := {
 	"village": ["-9,150", "200", "stand", 1.5], "run": ["-930,850", "20", "run", 2.2], "crouch": ["-930,850", "20", "crouch", 1.5],
-	"prone": ["-930,850", "20", "prone", 2.0], "drive": ["-1230,882", "-70", "drive", 5.0], "drive_fast": ["-1230,882", "-70", "drive", 8.0]}
+	"prone": ["-930,850", "20", "prone", 2.0], "drive": ["-1230,882", "-70", "drive", 5.0], "drive_fast": ["-1230,882", "-70", "drive", 8.0],
+	"steer": ["-1230,882", "-70", "steer", 5.0]}
 var rj: Rojan
 var args := {}
 
@@ -48,7 +49,7 @@ func _shoot(shot: String) -> void:
 		"run": p.move_override = Vector2(0, -1)
 		"crouch": p.set_crouch(true)
 		"prone": p.low.lie()
-		"drive":
+		"drive", "steer":
 			var c: Offroader = rj.car
 			for o in rj.rides.cars:
 				if o.kind == str(args.get("ride", "pickup")):
@@ -62,13 +63,36 @@ func _shoot(shot: String) -> void:
 	for i in int(until * 30.0):
 		RenderingServer.render_loop_enabled = i > int(until * 30.0) - int(args.get("drawn", "8"))
 		await get_tree().process_frame
+		if str(w[2]) == "steer" and i == int(until * 30.0) - 25:
+			_thumbs(true)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [args.get("out", "."), shot])
 	print("PLAY %s: %s, %d draws, %d k triangles" % [shot, p.global_position.round(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
 	RenderingServer.render_loop_enabled = false
+	if str(w[2]) == "steer":
+		_thumbs(false)
 	p.move_override = Vector2.INF
 	if p.vehicle:
 		p.vehicle.linear_velocity = Vector3.ZERO
 		p.exit_vehicle(true)
 	p.set_crouch(false)
 	await get_tree().physics_frame
+
+
+## A thumb that turns the wheel half round, and one on the gas.
+func _thumbs(down: bool) -> void:
+	var pad: DrivePad = rj.hud.drive_pad
+	rj.player.move_override = Vector2.INF
+	var mid := pad.wheel.get_global_rect().get_center()
+	var g := pad.gas.get_global_rect()
+	for a: Array in [[pad.wheel, mid + Vector2(0, -90), 0], [pad.gas, g.get_center(), 1]]:
+		var t := InputEventScreenTouch.new()
+		t.index = a[2]
+		t.position = a[1]
+		t.pressed = down
+		(a[0] as TouchControl)._touch_input(t)
+	if down and pad.wheel.visible:
+		var d := InputEventScreenDrag.new()
+		d.position = mid + Vector2(60, -60)
+		d.relative = Vector2(60, 30)
+		pad.wheel._touch_input(d)

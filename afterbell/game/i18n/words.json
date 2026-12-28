@@ -1213,5 +1213,12 @@
 "Back right": ["دواوەی ڕاست", "paş a rastê", "الخلفي الأيمن"],
 "Back left": ["دواوەی چەپ", "paş a çepê", "الخلفي الأيسر"],
 "reconnecting…": ["پەیوەندی دەبەسترێتەوە…", "ji nû ve girê dide…", "إعادة الاتصال…"],
-"connected": ["بەستراوە", "girêdayî", "متصل"]
+"connected": ["بەستراوە", "girêdayî", "متصل"],
+"Steering on the touch screen": ["سوکان لەسەر شاشەی دەستلێدان", "Ajotin li ser ekrana destlêdanê", "التوجيه على شاشة اللمس"],
+"Steering sensitivity": ["هەستیاریی سوکان", "Hestiyariya direksiyonê", "حساسية المقود"],
+"Driving help": ["یارمەتیی لێخوڕین", "Alîkariya ajotinê", "مساعدة القيادة"],
+"Wheel": ["سوکان", "Direksiyon", "مقود"],
+"Arrows": ["تیرەکان", "Tîr", "أسهم"],
+"Tilt the phone": ["لارکردنەوەی مۆبایل", "Xwarkirina telefonê", "إمالة الهاتف"],
+"Stick": ["دەسک", "Destik", "عصا"]
 }

@@ -95,11 +95,11 @@ func test_the_go_button_drives_with_the_stick_left_to_steer() -> void:
 func test_it_steers_less_when_fast_and_grips_by_the_ground() -> void:
 	assert_true(Offroader.steer_limit(0.0) > 0.5)
 	assert_true(Offroader.steer_limit(28.0) < 0.1)
-	assert_true(Offroader.grip_of(&"road") > Offroader.grip_of(&"dust"))
-	assert_true(Offroader.grip_of(&"dust") > Offroader.grip_of(&"mud"))
-	assert_true(Offroader.grip_of(&"mud") > Offroader.grip_of(&"snow"))
-	assert_true(Offroader.drag_of(&"mud") > Offroader.drag_of(&"road") * 3.0)
-	assert_eq(Offroader.grip_of(&"lava"), Offroader.grip_of(&""), "an unknown ground is firm")
+	assert_true(TyreGrip.hold(&"road") > TyreGrip.hold(&"dust"))
+	assert_true(TyreGrip.hold(&"dust") > TyreGrip.hold(&"mud"))
+	assert_true(TyreGrip.hold(&"mud") > TyreGrip.hold(&"snow"))
+	assert_true(TyreGrip.drag(&"mud") > TyreGrip.drag(&"road") * 3.0)
+	assert_eq(TyreGrip.hold(&"lava"), TyreGrip.hold(&""), "an unknown ground is firm")
 
 
 func test_a_crash_costs_it_and_a_wreck_will_not_start() -> void:

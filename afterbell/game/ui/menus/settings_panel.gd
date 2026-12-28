@@ -31,6 +31,10 @@ const ROWS := [
 	["controls/joystick_mode", "Joystick", "choice", ["floating", "fixed"]],
 	["controls/joystick_deadzone", "Stick dead zone", "slider"],
 	["controls/haptics", "Vibration", "toggle"],
+	["Driving"],
+	["controls/drive_steer", "Steering on the touch screen", "choice", ["wheel", "arrows", "tilt", "stick"]],
+	["controls/steer_sensitivity", "Steering sensitivity", "slider"],
+	["controls/drive_help", "Driving help", "toggle"],
 	["HUD"],
 	["ui/hud_mode", "What the HUD shows", "choice", ["auto", "exploration", "combat", "stealth", "driving", "horseback", "cinematic", "multiplayer", "custom"]],
 	["ui/compass", "Compass", "toggle"],
@@ -60,7 +64,7 @@ const ROWS := [
 	["ui/reduced_motion", "Reduced motion", "toggle"],
 ]
 ## What a stored value is called where its own word will not do.
-const WORDS := {"auto": "Automatic", "window": "In a window", "full": "Full screen"}
+const WORDS := {"auto": "Automatic", "window": "In a window", "full": "Full screen", "wheel": "Wheel", "arrows": "Arrows", "tilt": "Tilt the phone", "stick": "Stick"}
 
 var allow_layout_edit := false
 

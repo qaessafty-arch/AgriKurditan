@@ -43,6 +43,7 @@ const PATHS := {
 	"rise": "<path d=\"M6 12l6-6 6 6\"/><path d=\"M6 19l6-6 6 6\"/>",
 	"dive": "<path d=\"M12 3v10\"/><path d=\"M7.5 9l4.5 4.5L16.5 9\"/><path d=\"M3 19c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0\"/>",
 	"gas": "<path d=\"M8 3h7l2 15a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z\"/><path d=\"M10 8h4\"/><path d=\"M10 12h4.5\"/><path d=\"M10 16h5\"/>",
+	"horn": "<path d=\"M3 10h3l9-5v14l-9-5H3z\"/><path d=\"M18 9a4 4 0 0 1 0 6\"/><path d=\"M20.5 6.5a8 8 0 0 1 0 11\"/>",
 	"brake": "<path d=\"M5 9h14v7H5z\"/><path d=\"M12 9V3\"/><path d=\"M9 12.5h6\"/><path d=\"M4 21h16\"/>",
 	"handbrake": "<circle cx=\"12\" cy=\"12\" r=\"6\"/><path d=\"M12 9v3.5\"/><path d=\"M12 15v.1\"/><path d=\"M4.5 6a10 10 0 0 0 0 12\"/><path d=\"M19.5 6a10 10 0 0 1 0 12\"/>",
 	"engine": "<path d=\"M7 9h7l3 3h2v-2h2v8h-2v-2h-2l-2 2H8l-2-2H4v-5h1z\"/><path d=\"M10 9V6\"/><path d=\"M7.500 6h5\"/>",

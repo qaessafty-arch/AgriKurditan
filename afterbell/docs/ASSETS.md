@@ -21,7 +21,7 @@ text is stored next to the files.
 | 43 animations | Quaternius, *Universal Animation Library* (Standard) | CC0 1.0 | `assets/characters/anim` |
 | Clover, grass tufts and rocks that Rojan's painted ground is baked from | Quaternius, *Stylized Nature MegaKit* (free version) | CC0 1.0 | `assets/nature` |
 | Rojan's painted ground: clover, grass tufts, straw, boulders, stones (rocks darkened in `rojan_lite.gd`); grass atlas `rojan/leaves/growth_painted.png` | Quaternius, *Stylized Nature MegaKit* (Standard, free version), the owner's own download, baked by `game/tools/bake_kit_nature.gd` and drawn by `tools/assets/build_painted_growth.py` | CC0 1.0 | `assets/rojan/painted`, `assets/rojan/leaves` |
-| Rojan's short turf `rojan/textures/turf/turf.png` and the two feathery tufts in `growth_painted.png` | This project's own drawing (`tools/assets/build_turf.py`, `build_fans.py`) | The project's own | `assets/rojan/textures/turf`, `assets/rojan/leaves` |
+| Rojan's short turf `rojan/textures/turf/turf.png` and the three grass tufts in `growth_painted.png` | This project's own drawing (`tools/assets/build_turf.py`, `build_blades.py`) | The project's own | `assets/rojan/textures/turf`, `assets/rojan/leaves` |
 | Creatures: wolf (12 clips), eagle | Quaternius, *Ultimate Animated Animals* (wolf) and *Animal Pack Vol.2* (eagle) | CC0 1.0 | `assets/creatures` (+ `SOURCE.txt`) |
 | Sound effects and ambience | Synthesised by `tools/audiogen/build.py` | Original | `assets/audio` |
 | Rojan ambience: birdsong, stream, summer insects (S6) | Synthesised by `tools/audiogen/build_rojan.py` (noise and oscillators, seeded; no samples) | Original | `assets/audio/amb_birds.wav`, `amb_stream.wav`, `amb_insects.wav` |

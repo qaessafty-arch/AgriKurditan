@@ -70,12 +70,11 @@ static func spot(portrait: bool, sr: Rect2, touch: bool, taken: Array[Rect2], wi
 	if not touch:
 		return sr.end - wide - Vector2(18, 18)
 	if not portrait:
-		var at := Rect2(Vector2(sr.get_center().x - wide.x * 0.5, sr.end.y - wide.y - 10.0), wide)
-		var free := true
-		for r: Rect2 in taken:
-			free = free and not r.grow(6.0).intersects(at)
-		if free:
-			return at.position
+		# right of the middle: the player's own feet are left of it (F107)
+		for x: float in [sr.get_center().x + 60.0, sr.get_center().x - wide.x * 0.5]:
+			var at := Rect2(Vector2(x, sr.end.y - wide.y - 10.0), wide)
+			if not taken.any(func(r: Rect2) -> bool: return r.grow(6.0).intersects(at)):
+				return at.position
 	return sr.position + Vector2(18, 252 if portrait else 166)     # upright: under the compass
 
 

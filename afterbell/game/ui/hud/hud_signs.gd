@@ -10,7 +10,7 @@ const ICONS := {"sprint": "sprint", "crouch": "crouch", "dodge": "dodge", "jump"
 const WORD_ICONS := {"JUMP": "jump", "FLY": "fly", "RISE": "rise", "DIVE": "dive", "LEAP": "leap",
 	"DODGE": "dodge", "STRIKE": "strike", 
 	"GAIT": "ride", "GALLOP": "sprint", "BRAKE": "brake",
-	"LIGHTS": "lamp", "HANDBRAKE": "handbrake", "GO": "gas", "FLAP": "rise", "GLIDE": "fly", "BOOST": "sprint", "LAND": "leap",
+	"LIGHTS": "lamp", "HANDBRAKE": "handbrake", "HORN": "horn", "GO": "gas", "FLAP": "rise", "GLIDE": "fly", "BOOST": "sprint", "LAND": "leap",
 	"CLIMB": "rise", "RUN": "sprint", "GO ROUND": "rise"}
 ## The first word of an interaction prompt -> its icon (the hand otherwise).
 const PROMPT_ICONS := {"talk": "talk", "speak": "talk", "listen": "talk", "ask": "talk",

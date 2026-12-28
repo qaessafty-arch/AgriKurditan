@@ -184,7 +184,7 @@ void fragment() {
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }   // the engine turns a back face's light upside down
 	vec4 tex = texture(growth, UV);
 	// the small mips lose thin blades: cut less there
-	float cut = mix(0.42, 0.2, smoothstep(6.0, 40.0, length(VERTEX)));
+	float cut = mix(0.78, 0.2, smoothstep(3.0, 26.0, length(VERTEX)));
 	ALPHA = tex.a;       // edges smoothed by the multisampling, as the leaves'
 	ALPHA_SCISSOR_THRESHOLD = cut * 0.5;
 	ALPHA_ANTIALIASING_EDGE = cut * 0.5;
@@ -261,7 +261,7 @@ func setup(t: RojanTerrain) -> RojanGrass:
 	else:
 		_radius = Settings.quality_value(RADIUS, RADIUS, 60.0, 75.0)
 		_density = Settings.quality_value(1.0, 1.0, 1.5, 2.0)
-	_mesh = mound_mesh(int(Settings.phone_value(6, 8)), int(Settings.phone_value(1, 2)))
+	_mesh = sod_mesh(int(Settings.phone_value(6, 8)), int(Settings.phone_value(1, 2)))
 	_mat = tuft_material(_radius)
 	_mat.set_shader_parameter("mound", 1.0)
 	meadow = RojanMeadow.new().setup_meadow(t)
@@ -313,6 +313,37 @@ static func mound_mesh(cards: int, rows: int) -> ArrayMesh:
 			for f: float in [float(k) / rows, float(k + 1) / rows]:
 				var at := foot + out * reach * f * f + Vector3.UP * tall * (f if inner else sin(f * PI * 0.5) if rows > 1 else f)
 				var n := (at * Vector3(1.0, 0.9, 1.0) + Vector3.UP * 0.12).normalized()
+				q.append([at - side, n, 0.0, f])
+				q.append([at + side, n, 1.0, f])
+			for i: int in [0, 2, 3, 0, 3, 1]:
+				st.set_normal(q[i][1])
+				st.set_uv(Vector2(q[i][2], q[i][3]))
+				st.add_vertex(q[i][0])
+	return st.commit()
+
+
+## One sod: small fans of blades standing every way over half a metre of
+## ground, none from the same root, so that from above it is turf and not a
+## star (F107). As many triangles as a mound of the same `cards` and `rows`.
+static func sod_mesh(cards: int, rows: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for c in cards:
+		var ang := TAU * (c * 0.382 + rng.randf() * 0.08)          # round by the golden cut: no two the same way
+		var foot := Vector3(cos(ang), 0.0, sin(ang)) * 0.40 * sqrt((c + 0.5) / cards)
+		var face := ang + rng.randf_range(0.5, 2.6)
+		var side := Vector3(cos(face), 0.0, sin(face)) * rng.randf_range(0.27, 0.40)
+		var lean := Vector3(-sin(face), 0.0, cos(face)) * rng.randf_range(0.10, 0.24)
+		if lean.dot(foot) < 0.0:
+			lean = -lean
+		var tall := rng.randf_range(0.24, 0.40)
+		for k in rows:
+			var q: Array = []
+			for f: float in [float(k) / rows, float(k + 1) / rows]:
+				var at := foot + lean * f * f + Vector3.UP * tall * f
+				var n := (Vector3(at.x, 0.0, at.z) * 0.9 + Vector3.UP * 0.75).normalized()
 				q.append([at - side, n, 0.0, f])
 				q.append([at + side, n, 1.0, f])
 			for i: int in [0, 2, 3, 0, 3, 1]:

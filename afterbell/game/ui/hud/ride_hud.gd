@@ -11,7 +11,8 @@ extends Control
 ##
 ## Keys of the state: title, mode, speed (km/h), health 0..1; optional top
 ## (km/h, the dial's end), rev 0..1, gear, low, flat [4 bools], stamina 0..1,
-## tired, altitude (m), heading (degrees), chips [[word, on]...], warn (a
+## tired, steer -1 (left) .. 1, hold (it stands by itself on a hill),
+## altitude (m), heading (degrees), chips [[word, on]...], warn (a
 ## line in amber).
 
 const SIZE := Vector2(460, 124)
@@ -34,6 +35,7 @@ var state := {}
 var _speed := 0.0
 var _rev := 0.0
 var _heading := 0.0
+var _steer := 0.0
 var _drawn := Vector3.INF
 var _fresh := true
 var _shape := PackedVector2Array()
@@ -65,6 +67,7 @@ func set_state(d: Dictionary) -> void:
 		_speed = float(d.get("speed", 0.0))
 		_rev = float(d.get("rev", 0.0))
 		_heading = float(d.get("heading", 0.0))
+		_steer = float(d.get("steer", 0.0))
 	queue_redraw()
 
 
@@ -76,7 +79,8 @@ func _process(delta: float) -> void:
 	_speed = lerpf(_speed, float(state.get("speed", 0.0)), k)
 	_rev = lerpf(_rev, clampf(float(state.get("rev", 0.0)), 0.0, 1.0), k)
 	_heading += wrapf(float(state.get("heading", 0.0)) - _heading, -180.0, 180.0) * k
-	var now := Vector3(_speed, _rev * 100.0, _heading)
+	_steer = lerpf(_steer, clampf(float(state.get("steer", 0.0)), -1.0, 1.0), k)
+	var now := Vector3(_speed, _rev * 100.0, _heading + _steer * 25.0)
 	if _apart(now, _drawn) > 0.35:
 		_drawn = now
 		queue_redraw()
@@ -182,12 +186,23 @@ func _middle() -> void:
 	_centred(Vector2(mid, SHOULDER + 24.0), warn if warn != "" else str(state.get("mode", "")), 19, HudStyle.WARN if warn != "" else HudStyle.SOFT, wide, UITheme.DISPLAY)
 	var health := clampf(float(state.get("health", 1.0)), 0.0, 1.0)
 	if state.has("gear"):
+		_wheel_mark(mid, wide)
 		_car(Vector2(mid, SHOULDER + 51.0), health)
 	else:
 		_paces(Vector2(mid, SHOULDER + 49.0))
 	var bar := Rect2(from + 4.0, SIZE.y - 12.0, wide - 8.0, 4.0)
 	draw_rect(bar, Color(HudStyle.SOFT, 0.16))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * health, bar.size.y)), HudStyle.RED if health < LOW_HEALTH else HudStyle.SOFT)
+
+
+## How far over the wheel is: a line from the middle along the plate's edge.
+func _wheel_mark(mid: float, wide: float) -> void:
+	var y := SHOULDER + 4.0
+	var half := wide * 0.36
+	draw_line(Vector2(mid - half, y), Vector2(mid + half, y), Color(HudStyle.SOFT, 0.2), 3.0)
+	if absf(_steer) > 0.02:
+		draw_line(Vector2(mid, y), Vector2(mid + half * _steer, y), HudStyle.GOLD, 3.0)
+	draw_line(Vector2(mid, y - 3.0), Vector2(mid, y + 3.0), Color(HudStyle.SOFT, 0.7), 2.0)
 
 
 ## The car from above between its signs: a flat tyre is red, a battered body
@@ -198,7 +213,9 @@ func _car(at: Vector2, health: float) -> void:
 	for i in 4:
 		var bad: bool = i < flat.size() and flat[i]
 		var c := at + (TYRE_AT[i] as Vector2) * Vector2(10.5, 9.5)
-		draw_rect(Rect2(c - Vector2(2.5, 4.5), Vector2(5, 9)), HudStyle.RED if bad else Color(HudStyle.SOFT, 0.85))
+		draw_set_transform(c, _steer * 0.6 if i < 2 else 0.0)       # the front ones as they are turned
+		draw_rect(Rect2(Vector2(-2.5, -4.5), Vector2(5, 9)), HudStyle.RED if bad else Color(HudStyle.SOFT, 0.85))
+	draw_set_transform(Vector2.ZERO)
 	draw_colored_polygon(_moved(CAR, at), body)
 	draw_colored_polygon(_moved(GLASS, at), HudStyle.CHARCOAL)
 	draw_colored_polygon(_moved(REAR, at), HudStyle.CHARCOAL)
@@ -211,6 +228,8 @@ func _car(at: Vector2, health: float) -> void:
 		var col := Color(HudStyle.SOFT, 0.34)
 		if c[1]:
 			col = HudStyle.WARN if c[0] == "Handbrake" else HudStyle.FRIEND
+		elif c[0] == "Handbrake" and state.get("hold", false):
+			col = Color(HudStyle.SOFT, 0.8)      # held by itself, on a hill
 		elif c[0] == "Engine":
 			col = HudStyle.WARN      # an engine that stands still is news
 		draw_texture_rect(Icons.tex(str(SIGNS.get(c[0], "gear")), 48), Rect2(at + Vector2(x[n] - 12.0, -12.0), Vector2(24, 24)), false, col)

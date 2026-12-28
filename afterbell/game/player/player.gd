@@ -223,11 +223,17 @@ func _drive_step() -> void:
 	var v := move_input()
 	var hb := move_override == Vector2.INF and input_enabled and Input.is_action_pressed(InputActions.JUMP)
 	var gas := -v.y
+	var steer := v.x
 	if vehicle is Offroader and input_enabled:
+		if move_override == Vector2.INF:
+			# each way by itself: two keys at once are both all the way down
+			gas = Input.get_axis(InputActions.MOVE_BACK, InputActions.MOVE_FORWARD)
+			gas = clampf(gas * 1.25, -1.0, 1.0) if absf(gas) > 0.2 else 0.0
+			steer = SteerFeel.curve(Input.get_axis(InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT))
 		# GO and BRAKE, or a pad's triggers, with the stick left to steer
 		gas = clampf(gas + maxf(Input.get_action_strength(InputActions.SHOOT), Input.get_action_strength(InputActions.GAS))
 			- maxf(Input.get_action_strength(InputActions.ATTACK), Input.get_action_strength(InputActions.GRENADE)), -1.0, 1.0)
-	vehicle.drive_input(gas, -v.x, hb)
+	vehicle.drive_input(gas, -steer, hb)
 	var seat := vehicle.seat_transform()
 	global_position = seat.origin
 	if vehicle is Offroader and _enter_t < 1.0:

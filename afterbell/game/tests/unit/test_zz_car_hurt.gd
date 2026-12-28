@@ -68,6 +68,8 @@ func test_flat_tyres_slow_it() -> void:
 	await physics_frames(300)
 	var whole := c.forward_speed()
 	c.linear_velocity = Vector3.ZERO
+	c._gas = 0.0                 # both runs from the same start: no foot down yet, first gear
+	c.drive.gear = 1
 	c.hurt.spare(1.0)
 	c.global_transform = Transform3D(Basis.IDENTITY, Vector3(0, c.ride + 0.1, 0))
 	for i in 4:
@@ -171,7 +173,7 @@ func test_the_view_falls_back_with_speed_and_comes_home() -> void:
 	c.driver.vehicle = c
 	var v := DriveView.new()
 	c.linear_velocity = -c.global_basis.z * 25.0
-	c.steering = 0.1
+	c.feel.share = 0.8
 	for i in 120:
 		v.step(c.driver, 1.0 / 60.0)
 	assert_between(v.back, 0.1, 0.3, "further off")

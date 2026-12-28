@@ -45,7 +45,7 @@ uniform float bloom = 0.0;
 uniform float canopy_from = 1000.0;
 uniform float map_size = 4096.0;
 // how far the photos are flattened to painted colour, 0..1 (F63)
-uniform float painted = 0.6;
+uniform float painted = 0.34;
 // what is left of that right by the player, where the turf's blades must show
 uniform float near_grain = 0.15;
 uniform float tile = 0.25;          // texture repeats per metre, near
@@ -203,6 +203,20 @@ void fragment() {
 	// fading out where they would shimmer
 	float tuft = vnoise(wpos.xz * 1.9) * 0.55 + vnoise(wpos.xz * 0.6) * 0.45;
 	alb *= mix(1.0, 0.55 + tuft * 0.9, (1.0 - smoothstep(60.0, 260.0, dist)) * (1.0 - w_lit));
+
+	// from where the drawn blades end to the far ridges a hillside has its
+	// low scrub and its worn, dry places: dark cushions in drifts, pale
+	// scrapes between them (F107)
+	float mid = smoothstep(28.0, 80.0, dist) * (1.0 - smoothstep(500.0, 1100.0, dist)) * (1.0 - w_lit);
+	if (mid > 0.01) {
+		float drifts = vnoise(wpos.xz / 34.0 + 5.0) * 0.6 + vnoise(wpos.xz / 12.5) * 0.4;
+		float cushion = smoothstep(0.56, 0.74, vnoise(wpos.xz / 2.7 + 17.0) * 0.72 + vnoise(wpos.xz / 7.3) * 0.28 + (drifts - 0.5) * 0.55);
+		float scrape = smoothstep(0.60, 0.78, vnoise(wpos.xz / 21.0 + 41.0) * 0.6 + vnoise(wpos.xz / 5.1 + 3.0) * 0.4 - (drifts - 0.5) * 0.4);
+		// a cushion too small to be told apart melts into its drift
+		cushion = mix(cushion, smoothstep(0.45, 0.72, drifts) * 0.5, smoothstep(200.0, 480.0, dist));
+		alb = mix(alb, alb * vec3(0.50, 0.58, 0.50), cushion * mid * 0.85);
+		alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.75, 1.50, 1.08), scrape * mid * 0.55 * (1.0 - cushion));
+	}
 
 	// right by the player the turf is made of blades, read at two sizes so
 	// that the repeat does not show
