@@ -10,19 +10,23 @@
 //   yard    beaten earth on the levelled places, stonier in patches
 // Far away each layer is also read at a quarter of its scale and a broad
 // tint varies it, so the repeat of a texture does not show across a valley.
-shader_type spatial;
-render_mode world_vertex_coords;
 
 uniform sampler2D meadow_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D meadow_nor : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D dry_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#ifndef PHONE
 uniform sampler2D dry_nor : hint_normal, filter_linear_mipmap, repeat_enable;
+#endif
+#ifndef PHONE
 uniform sampler2D high_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D bare_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bare_nor : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D cliff_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cliff_nor : hint_normal, filter_linear_mipmap, repeat_enable;
+#ifndef PHONE
 uniform sampler2D snow_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
 uniform sampler2D road_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D road_nor : hint_normal, filter_linear_mipmap, repeat_enable;
 // beaten earth: the levelled places' trodden ground
@@ -89,6 +93,13 @@ float vnoise(vec2 p) {
 	vec2 f = p - i;
 	return textureLod(noise_map, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0, 0.0).r;
 }
+// P(place, shared): a patch of its own on a computer; on a phone the nearest in
+// size of the six that are read once a pixel.
+#ifdef PHONE
+#define P(at, shared) (shared)
+#else
+#define P(at, shared) vnoise(at)
+#endif
 
 #ifndef PHONE
 // Rings where drops fall, as a slope of the surface: one drop to a square of
@@ -105,18 +116,28 @@ vec2 rings(vec2 p, float size) {
 }
 #endif
 
-// The layer's mean colour, from the smallest mip.
-vec3 mean_of(sampler2D t) {
-	return textureLod(t, vec2(0.5), 12.0).rgb;
-}
+// Each photo's mean colour, linear (tests/unit/test_zz_phone_ground.gd holds
+// them to the pictures): what a layer is seen as from far off.
+const vec3 meadow_mean = vec3(0.0829, 0.0783, 0.0137);
+const vec3 dry_mean = vec3(0.0816, 0.0491, 0.0087);
+const vec3 high_mean = vec3(0.4256, 0.3040, 0.2016);
+const vec3 bare_mean = vec3(0.3128, 0.1829, 0.0843);
+const vec3 cliff_mean = vec3(0.2127, 0.0917, 0.0341);
+const vec3 snow_mean = vec3(0.3790, 0.3786, 0.3886);
+const vec3 road_mean = vec3(0.0797, 0.0484, 0.0270);
+const vec3 litter_mean = vec3(0.1733, 0.0766, 0.0355);
+const vec3 yard_mean = vec3(0.1941, 0.1206, 0.0576);
 
 // A layer read near and far, blended by distance; very far it is its mean
 // colour, so a texture's grain does not shimmer on a ridge 2 km off.
 // Near too most of the photo's grain is taken out (`painted`), so the ground
 // lies quiet under the painted plants; right by the player it stays.
-vec3 layer(sampler2D t, vec2 uv, float far, float quiet) {
-	vec3 c = mix(texture(t, uv).rgb, texture(t, uv * 0.25).rgb, far);
-	return mix(c, mean_of(t), quiet);
+vec3 layer(sampler2D t, vec3 mean, vec2 uv, float far, float quiet) {
+#ifdef PHONE
+	return mix(texture(t, uv).rgb, mean, max(quiet, far * 0.75));
+#else
+	return mix(mix(texture(t, uv).rgb, texture(t, uv * 0.25).rgb, far), mean, quiet);
+#endif
 }
 
 void vertex() {
@@ -140,7 +161,11 @@ void fragment() {
 	lit = rel.b;
 	if (clouds > 0.01) {
 		vec2 drift = wpos.xz + vec2(TIME * 7.0, TIME * 3.0);
+#ifdef PHONE
+		float cl = vnoise(drift / 480.0);
+#else
 		float cl = vnoise(drift / 620.0) * 0.65 + vnoise(drift / 210.0 + 7.3) * 0.35;
+#endif
 		lit *= 1.0 - clouds * smoothstep(0.52, 0.68, cl) * smoothstep(150.0, 500.0, dist);
 	}
 	// gullies see less sky than ridges
@@ -149,6 +174,11 @@ void fragment() {
 	float n1 = vnoise(wpos.xz / 110.0);
 	float n2 = vnoise(wpos.xz / 27.0);
 	float macro = vnoise(wpos.xz / 420.0);
+#ifdef PHONE
+	float mid_p = vnoise(wpos.xz / 8.0);
+	float small_p = vnoise(wpos.xz / 2.6);
+	float fine_p = vnoise(wpos.xz * 1.5);
+#endif
 
 	// weights
 	float w_dry = smoothstep(0.45, 0.8, n1 * 0.75 + n2 * 0.3 + smoothstep(120.0, 360.0, wpos.y) * 0.25);
@@ -159,19 +189,27 @@ void fragment() {
 	float w_snow = smoothstep(snow_line - 40.0, snow_line + 40.0, wpos.y + (n1 - 0.5) * 140.0) * (1.0 - smoothstep(0.32, 0.5, slope));
 	vec3 mask = texture(road_mask, wpos.xz / map_size + 0.5).rgb;
 	// a place's trodden ground breaks into patches of grass toward its edge
-	float trod = smoothstep(0.42, 0.62, mask.g + (vnoise(wpos.xz / 9.0) - 0.5) * 0.55 + (vnoise(wpos.xz / 3.0) - 0.5) * 0.3) * 0.9;
+	float trod = smoothstep(0.42, 0.62, mask.g + (P(wpos.xz / 9.0, mid_p) - 0.5) * 0.55 + (P(wpos.xz / 3.0, small_p) - 0.5) * 0.3) * 0.9;
 	float w_bed = mask.b;
 
-	vec3 alb = mix(layer(meadow_alb, uv, far, quiet), layer(dry_alb, uv * 0.9, far, quiet), w_dry);
+	vec3 alb = mix(layer(meadow_alb, meadow_mean, uv, far, quiet), layer(dry_alb, dry_mean, uv * 0.9, far, quiet), w_dry);
+#ifdef PHONE
+	vec3 nrm = texture(meadow_nor, uv).rgb;
+#else
 	vec3 nrm = mix(texture(meadow_nor, uv).rgb, texture(dry_nor, uv * 0.9).rgb, w_dry);
-	alb = mix(alb, layer(high_alb, uv * 0.8, far, quiet), w_high * 0.85);
+#endif
+#ifdef PHONE
+	alb = mix(alb, high_mean * mix(0.8, 1.2, small_p), w_high * 0.85);
+#else
+	alb = mix(alb, layer(high_alb, high_mean, uv * 0.8, far, quiet), w_high * 0.85);
+#endif
 	// summer: the grass turns gold, the valleys most (the high pastures are
 	// already withered)
 	// the two grass photos are of yellow-green turf: a little greyer
 	alb = mix(vec3(dot(alb, vec3(0.3, 0.59, 0.11))), alb, 0.6) * vec3(0.95, 1.02, 0.84);
 	// one dark olive, moss-dark in soft patches: the tufts stand out on it
 	float gl = dot(alb, vec3(0.3, 0.59, 0.11));
-	float moss_at = smoothstep(0.35, 0.7, vnoise(wpos.xz / 8.0) * 0.6 + vnoise(wpos.xz / 2.6) * 0.4);
+	float moss_at = smoothstep(0.35, 0.7, P(wpos.xz / 8.0, mid_p) * 0.6 + P(wpos.xz / 2.6, small_p) * 0.4);
 	vec3 olive = mix(vec3(0.066, 0.098, 0.036), vec3(0.041, 0.063, 0.025), moss_at * (1.0 - far * 0.6));
 	alb = mix(alb, olive * (0.45 + gl * 5.0), 0.72);
 	vec3 straw = vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86);
@@ -187,9 +225,9 @@ void fragment() {
 	float w_lit = smoothstep(0.25, 0.75, fm.r + (n2 - 0.5) * 0.35);
 	// the photo is of bright orange fresh leaves, 2 m across: greyed to a
 	// weathered brown, with grass and moss coming through in patches
-	vec3 litter = layer(litter_alb, uv * 2.0, far, quiet);
+	vec3 litter = layer(litter_alb, litter_mean, uv * 2.0, far, quiet);
 	litter = mix(vec3(dot(litter, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 0.97, 0.76), litter, 0.14) * 0.86;
-	float moss = smoothstep(0.36, 0.66, vnoise(wpos.xz / 5.5) * 0.65 + vnoise(wpos.xz / 1.7) * 0.35);
+	float moss = smoothstep(0.36, 0.66, P(wpos.xz / 5.5, mid_p) * 0.65 + P(wpos.xz / 1.7, small_p) * 0.35);
 	litter = mix(litter, alb * vec3(0.78, 0.95, 0.72), moss * 0.85);
 	alb = mix(alb, litter * mix(1.0, 0.85, dormant), w_lit);
 	alb *= mix(1.0, 1.15, smoothstep(0.5, 1.0, fm.r));
@@ -201,12 +239,12 @@ void fragment() {
 	// cast where its tall grass flowers (the flowers themselves are the
 	// grass tips, RojanMeadow; dots on the ground read as squares up close)
 	alb = mix(alb, alb * vec3(0.92, 1.08, 0.8), fm.g * 0.5 * (1.0 - dormant) * (1.0 - dryness * 0.5));
-	float patch = smoothstep(0.5, 0.8, vnoise(wpos.xz / 14.0)) * fm.g * bloom;
+	float patch = smoothstep(0.5, 0.8, P(wpos.xz / 14.0, n2)) * fm.g * bloom;
 	alb = mix(alb, alb * vec3(1.0, 0.9, 1.15), patch * smoothstep(60.0, 200.0, dist) * 0.6);
 
 	// tufts: past the drawn blades the turf keeps its dark and light clumps,
 	// fading out where they would shimmer
-	float tuft = vnoise(wpos.xz * 1.9) * 0.55 + vnoise(wpos.xz * 0.6) * 0.45;
+	float tuft = P(wpos.xz * 1.9, fine_p) * 0.55 + P(wpos.xz * 0.6, small_p) * 0.45;
 	alb *= mix(1.0, 0.55 + tuft * 0.9, (1.0 - smoothstep(60.0, 260.0, dist)) * (1.0 - w_lit));
 
 #ifndef PHONE
@@ -215,9 +253,9 @@ void fragment() {
 	// scrapes between them (F107)
 	float mid = smoothstep(28.0, 80.0, dist) * (1.0 - smoothstep(500.0, 1100.0, dist)) * (1.0 - w_lit);
 	if (mid > 0.01) {
-		float drifts = vnoise(wpos.xz / 34.0 + 5.0) * 0.6 + vnoise(wpos.xz / 12.5) * 0.4;
-		float cushion = smoothstep(0.56, 0.74, vnoise(wpos.xz / 2.7 + 17.0) * 0.72 + vnoise(wpos.xz / 7.3) * 0.28 + (drifts - 0.5) * 0.55);
-		float scrape = smoothstep(0.60, 0.78, vnoise(wpos.xz / 21.0 + 41.0) * 0.6 + vnoise(wpos.xz / 5.1 + 3.0) * 0.4 - (drifts - 0.5) * 0.4);
+		float drifts = P(wpos.xz / 34.0 + 5.0, n2) * 0.6 + P(wpos.xz / 12.5, mid_p) * 0.4;
+		float cushion = smoothstep(0.56, 0.74, P(wpos.xz / 2.7 + 17.0, small_p) * 0.72 + P(wpos.xz / 7.3, mid_p) * 0.28 + (drifts - 0.5) * 0.55);
+		float scrape = smoothstep(0.60, 0.78, P(wpos.xz / 21.0 + 41.0, n2) * 0.6 + P(wpos.xz / 5.1 + 3.0, mid_p) * 0.4 - (drifts - 0.5) * 0.4);
 		// a cushion too small to be told apart melts into its drift
 		cushion = mix(cushion, smoothstep(0.45, 0.72, drifts) * 0.5, smoothstep(200.0, 480.0, dist));
 		alb = mix(alb, alb * vec3(0.50, 0.58, 0.50), cushion * mid * 0.85);
@@ -235,13 +273,17 @@ void fragment() {
 	vec2 buv = uv * 0.8;
 	// the photo is of sunlit sand-coloured ground: greyed and darkened a
 	// little toward weathered limestone
-	vec3 bare = layer(bare_alb, buv, far, quiet);
+	vec3 bare = layer(bare_alb, bare_mean, buv, far, quiet);
 	// far off, the photo again at the size of gullies and scree fans, so a
 	// mountainside keeps its grain instead of going smooth
 	if (vfar > 0.01) {
+#ifdef PHONE
+		vec3 big = texture(bare_alb, wpos.xz * 0.0042).rgb / bare_mean;
+#else
 		// laid on from the side where the ground is steep, or it smears downhill
 		vec2 side = abs(n.x) > abs(n.z) ? wpos.zy : wpos.xy;
-		vec3 big = mix(texture(bare_alb, wpos.xz * 0.0042).rgb, texture(bare_alb, side * 0.0042).rgb, smoothstep(0.2, 0.45, slope)) / max(mean_of(bare_alb), vec3(0.02));
+		vec3 big = mix(texture(bare_alb, wpos.xz * 0.0042).rgb, texture(bare_alb, side * 0.0042).rgb, smoothstep(0.2, 0.45, slope)) / max(bare_mean, vec3(0.02));
+#endif
 		bare *= mix(1.0, clamp(dot(big, vec3(0.33)), 0.45, 1.6), vfar * 0.85);
 	}
 	// limestone country: grey-buff, not the photo's orange
@@ -251,12 +293,16 @@ void fragment() {
 	// (worked out only where bare ground shows: five noises a pixel)
 	if (w_bare > 0.01) {
 		// ledges: the turf lies along the slope, not in round spots
+#ifdef PHONE
+		float ledge = vnoise(vec2(wpos.y / 7.0, (wpos.x + wpos.z) / 90.0));
+#else
 		float ledge = vnoise(vec2(wpos.y / 7.0 + vnoise(wpos.xz / 60.0) * 3.0, (wpos.x + wpos.z) / 90.0));
-		float hold = mix(vnoise(wpos.xz / 38.0), ledge, 0.6) * 0.45 + vnoise(wpos.xz / 11.0) * 0.35 + vnoise(wpos.xz / 3.7) * 0.2;
+#endif
+		float hold = mix(P(wpos.xz / 38.0, n2), ledge, 0.6) * 0.45 + P(wpos.xz / 11.0, mid_p) * 0.35 + P(wpos.xz / 3.7, small_p) * 0.2;
 		float turf = smoothstep(0.33, 0.5, hold + (0.75 - open) * 0.5 - max(0.0, slope - 0.28) * 0.9) * (1.0 - w_high * 0.4);
 		bare = mix(bare, alb * vec3(0.92, 0.95, 0.88), turf * 0.8);
 		// darker crumbs of rock and shade, so a slope is never one flat colour
-		bare *= mix(0.78, 1.08, smoothstep(0.3, 0.7, vnoise(wpos.xz / 6.3) * 0.6 + vnoise(wpos.xz / 2.1) * 0.4) + vfar * 0.3);
+		bare *= mix(0.78, 1.08, smoothstep(0.3, 0.7, P(wpos.xz / 6.3, mid_p) * 0.6 + P(wpos.xz / 2.1, small_p) * 0.4) + vfar * 0.3);
 	}
 	bare *= mix(1.0, 0.8, far);      // pale spots on a far hillside read as snow
 	alb = mix(alb, bare, w_bare);
@@ -266,31 +312,35 @@ void fragment() {
 	// at a large scale so the layered rock reads as strata, not a pattern
 	vec2 wxz = normalize(abs(n.xz) + 0.001);
 	float bx = smoothstep(0.3, 0.7, wxz.x);
-	float wob = vnoise(wpos.xz / 70.0) * 9.0;   // strata that wander, not ruled lines
+	float wob = P(wpos.xz / 70.0, n1) * 9.0;   // strata that wander, not ruled lines
 	vec2 cuv_x = vec2(wpos.z, wpos.y + wob) * 0.04;
 	vec2 cuv_z = vec2(wpos.x, wpos.y + wob) * 0.04;
 	vec3 calb = mix(texture(cliff_alb, cuv_z).rgb, texture(cliff_alb, cuv_x).rgb, bx);
 	// the photo is of red sandstone strata: greyed toward the region's
 	// limestone, and read far away at the size of whole beds
 	if (vfar > 0.01) {
+#ifdef PHONE
+		calb = mix(calb, cliff_mean, vfar * 0.7);
+#else
 		vec3 strata = mix(texture(cliff_alb, cuv_z * 0.13).rgb, texture(cliff_alb, cuv_x * 0.13).rgb, bx);
-		calb = mix(calb, mix(mean_of(cliff_alb), strata, 0.8), vfar);
+		calb = mix(calb, mix(cliff_mean, strata, 0.8), vfar);
+#endif
 	}
 	calb = mix(vec3(dot(calb, vec3(0.3, 0.59, 0.11))) * vec3(1.03, 1.0, 0.92), calb, 0.22) * 0.76;
 	vec3 cnor = mix(texture(cliff_nor, cuv_z).rgb, texture(cliff_nor, cuv_x).rgb, bx);
-	calb *= mix(0.75, 1.0, vnoise(wpos.xz / 18.0 + wpos.y / 31.0));   // weathering
+	calb *= mix(0.75, 1.0, P(wpos.xz / 18.0 + wpos.y / 31.0, n2));   // weathering
 	alb = mix(alb, calb, w_cliff);
 	nrm = mix(nrm, cnor, w_cliff);
 
 	// height blending: the pale stones of a photo keep to the top, so a
 	// border is broken by stones and tufts, not a soft smear
-	vec3 road = layer(road_alb, uv * 1.1, far, quiet);
+	vec3 road = layer(road_alb, road_mean, uv * 1.1, far, quiet);
 	// the photo is of red gravel: greyed toward the limestone round it
 	road = mix(vec3(dot(road, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.9), road, 0.5);
-	vec3 yard = layer(yard_alb, uv * 0.75, far, quiet);
+	vec3 yard = layer(yard_alb, yard_mean, uv * 0.75, far, quiet);
 	yard = mix(vec3(dot(yard, vec3(0.3, 0.59, 0.11))), yard, 0.8) * mix(0.82, 1.08, n2);
 	float under = dot(alb, vec3(0.33)) * 1.6;
-	float stones = smoothstep(0.5, 0.85, vnoise(wpos.xz / 6.0) * 0.7 + n2 * 0.4) * 0.75;
+	float stones = smoothstep(0.5, 0.85, P(wpos.xz / 6.0, mid_p) * 0.7 + n2 * 0.4) * 0.75;
 	vec3 ground = mix(yard, road * 1.35, stones);
 	float w_yard = smoothstep(0.3, 0.7, trod + (dot(yard, vec3(0.33)) - under) * 0.8 * (1.0 - vfar));
 	alb = mix(alb, ground, w_yard);
@@ -301,28 +351,36 @@ void fragment() {
 	nrm = mix(nrm, texture(road_nor, uv * 1.1).rgb, w_road);
 
 	// a footpath: beaten earth about two metres wide, its edge worn unevenly
-	float trail_d = texture(trail_mask, (wpos.xz - trail_rect.xy) / trail_rect.zw).r * 12.0 + (vnoise(wpos.xz * 1.3) - 0.5) * 0.9;
+	float trail_d = texture(trail_mask, (wpos.xz - trail_rect.xy) / trail_rect.zw).r * 12.0 + (P(wpos.xz * 1.3, fine_p) - 0.5) * 0.9;
 	float w_trail = (1.0 - smoothstep(0.7, 1.7, trail_d)) * 0.9;
-	alb = mix(alb, mix(mix(yard, road, stones * 0.6) * 1.15, vec3(0.36, 0.29, 0.2) * (0.8 + 0.4 * vnoise(wpos.xz * 5.0)), 0.55), w_trail);
+	alb = mix(alb, mix(mix(yard, road, stones * 0.6) * 1.15, vec3(0.36, 0.29, 0.2) * (0.8 + 0.4 * P(wpos.xz * 5.0, fine_p)), 0.55), w_trail);
 
 	// the river's bed: the gravel, darkened where it is wet
-	vec3 gravel = mix(texture(bare_alb, uv * 1.6).rgb, mean_of(bare_alb) * mix(0.82, 1.14, vnoise(wpos.xz / 7.0) * 0.6 + vnoise(wpos.xz / 2.3) * 0.4), max(vfar, smoothstep(18.0, 75.0, dist) * 0.92)) * mix(0.55, 0.9, smoothstep(0.12, 0.3, slope));
+	vec3 gravel = mix(texture(bare_alb, uv * 1.6).rgb, bare_mean * mix(0.82, 1.14, P(wpos.xz / 7.0, mid_p) * 0.6 + P(wpos.xz / 2.3, small_p) * 0.4), max(vfar, smoothstep(18.0, 75.0, dist) * 0.92)) * mix(0.55, 0.9, smoothstep(0.12, 0.3, slope));
 	gravel = mix(vec3(dot(gravel, vec3(0.3, 0.59, 0.11))) * vec3(1.05, 1.0, 0.92), gravel, 0.3);
 	alb = mix(alb, gravel, w_bed);
 	nrm = mix(nrm, mix(texture(bare_nor, uv * 1.6).rgb, vec3(0.5, 0.5, 1.0), smoothstep(18.0, 75.0, dist) * 0.9), w_bed);
 
-	alb = mix(alb, mix(texture(snow_alb, uv * 0.8).rgb, mean_of(snow_alb), max(far, vfar)) * 0.92, w_snow);
+#ifdef PHONE
+	alb = mix(alb, snow_mean * mix(0.9, 0.96, small_p), w_snow);
+#else
+	alb = mix(alb, mix(texture(snow_alb, uv * 0.8).rgb, snow_mean, max(far, vfar)) * 0.92, w_snow);
+#endif
 	nrm = mix(nrm, vec3(0.5, 0.5, 1.0), max(max(w_snow * 0.6, far * 0.5), vfar));
 	float rough = mix(mix(0.95, 0.72, w_snow), 0.45, w_bed);
 
 	// broad variation, so the tiling does not show from afar; far off it
 	// is stronger, standing in for the scrub, scree and shadowed gullies a
 	// texture cannot show at that distance
-	float blotch = vnoise(wpos.xz / 60.0) * 0.6 + vnoise(wpos.xz / 17.0) * 0.4;
+	float blotch = P(wpos.xz / 60.0, n1) * 0.6 + P(wpos.xz / 17.0, n2) * 0.4;
 	if (vfar > 0.01 && slope > 0.12) {
 		// on a mountainside the light and dark lie in beds of rock
-		float bed = wpos.y + vnoise(wpos.xz / 150.0) * 46.0;
+#ifdef PHONE
+		float beds = vnoise(vec2((wpos.y + macro * 46.0) / 12.0, (wpos.x - wpos.z) / 300.0));
+#else
+		float bed = wpos.y + P(wpos.xz / 150.0, macro) * 46.0;
 		float beds = vnoise(vec2(bed / 17.0, (wpos.x - wpos.z) / 420.0)) * 0.62 + vnoise(vec2(bed / 5.5, (wpos.x + wpos.z) / 160.0)) * 0.38;
+#endif
 		blotch = mix(blotch, beds, smoothstep(0.12, 0.34, slope) * 0.8);
 	}
 	alb *= mix(mix(0.82, 1.06, macro), mix(0.62, 1.08, blotch * 0.6 + macro * 0.4), vfar * (1.0 - w_snow));
@@ -340,7 +398,7 @@ void fragment() {
 	if (water_detail > 0.5 && puddles > 0.01 && trodden > 0.05 && slope < 0.09 && dist < 140.0) {
 		// water stands in the hollows of trodden ground: broad ones and the
 		// small ones wheels and feet have worn, more of them as they fill
-		float hollow = vnoise(wpos.xz / 3.4 + 11.0) * 0.56 + vnoise(wpos.xz / 1.15) * 0.30 + vnoise(wpos.xz * 2.9) * 0.14;
+		float hollow = P(wpos.xz / 3.4 + 11.0, small_p) * 0.56 + P(wpos.xz / 1.15, fine_p) * 0.30 + P(wpos.xz * 2.9, fine_p) * 0.14;
 		float level = mix(0.92, 0.53, puddles) + slope * 1.2 + (1.0 - trodden) * 0.3;
 		float water = smoothstep(level, level + 0.045, hollow);
 		float rim = smoothstep(level - 0.10, level, hollow);
