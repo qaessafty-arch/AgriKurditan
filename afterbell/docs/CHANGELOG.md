@@ -15,7 +15,13 @@ are not merged yet.
   squares, buy at the three rows of stalls and walk the lanes; others are on the roads between the places, by day.
 - **Farmland** beside the new towns and the farming villages: wheat, greens and ploughed earth between walls and hedges.
 - **Seventeen new roads** join them to the old ones; the map, its names, search, travel and routes know them all.
-- Under the hood: the 480 new houses share about 110 shapes, to spare a phone's memory; people far away or behind the camera move less often.
+- **People are cheaper to draw and move**: the 480 new houses share about 110 shapes, to spare a phone's memory. People far away or
+  behind the camera move less often, at the same walking speed.
+- **Houses a long way off** are drawn as one shape per patch of ground, with their doors and windows. They no longer look like round
+  tubs from afar, a fault that was in earlier versions too.
+- **Small things** (jars, ladders, buckets) turn to their light copies at 80 m on a PC.
+- **Trees on far mountain tops** no longer hang in the air above the rock.
+- **Fixed**: a game closed at the wrong moment could leave the home router's door open for friends. It shuts it now.
 
 ## 0.15.0zzb (2026-12-28): a larger land, a boat, friends from far away
 

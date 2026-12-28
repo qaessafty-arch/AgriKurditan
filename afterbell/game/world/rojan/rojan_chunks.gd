@@ -73,6 +73,16 @@ static func step_for(ring: int) -> float:
 	return WIDEST
 
 
+## The height of the ground's mesh at that point when its corners are `step` m apart.
+static func drawn_height(t: RojanTerrain, x: float, z: float, step: float) -> float:
+	var g := (Vector2(x, z) + Vector2.ONE * RojanTerrain.HALF) / step
+	var a := g.floor()
+	var f := g - a
+	var o := a * step - Vector2.ONE * RojanTerrain.HALF
+	return lerpf(lerpf(t.height(o.x, o.y), t.height(o.x + step, o.y), f.x),
+		lerpf(t.height(o.x, o.y + step), t.height(o.x + step, o.y + step), f.x), f.y)
+
+
 ## Starts working out every chunk round `at` on the worker threads.
 func ask_for_all(at: Vector3) -> void:
 	_focus_key = key_of(at)

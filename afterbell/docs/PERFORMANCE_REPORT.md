@@ -3,6 +3,36 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Towns and crowds, 2026-12-28 (0.15.0zzc)
+
+Cloud container. Draws and triangles are counts of what is drawn, from the same cameras. Graphics card time and any phone: NOT MEASURED.
+
+| View | 0.15.0zzb | 0.15.0zzc | Limit |
+|---|---|---|---|
+| Phone settings, valley from the base | 319 draws, 564k | @V@ | 300, 500k |
+| Phone settings, running | 285, 498k | @R@ | 300, 500k |
+| Phone settings, over Valley Town | open land | @O@ | 300, 500k |
+| Phone settings, Valley Town's square, 19 people | open land | 231, 564k | 300, 500k |
+| Phone settings, Market Town's street, 14 people | not measured | 273, 561k (before the far houses were merged) | 300, 500k |
+| PC high, over Market Town (36 houses, now 86) | 507, 1.98M | 459, 1.86M | 1,500, 3M |
+| PC high, Market Town's street, 44 people | not measured | 685, 2.95M | 1,500, 3M |
+| PC high, over Valley Town | open land, 313, 1.26M | 411, 1.64M | 1,500, 3M |
+
+What brought it down, each measured by itself: far houses merged per patch (415 to 335 draws in the valley), props to their light
+copies at 80 m on a PC (Market Town's street 3.50M to 2.95M). The triangle count on a phone is still over the limit, as it was.
+
+People, processor time a frame, no picture drawn:
+
+| | Before | After |
+|---|---|---|
+| PC, Market Town | 23 people, 3.2 ms | 50 people, 2.4 ms |
+| PC, Valley Town | none | 59 people, 5.1 ms |
+| Phone settings, Old Village | 12 people, 1.46 ms | 12 people, 0.83 ms |
+| Phone settings, Market Town | 11 people, 1.76 ms | 14 people, 1.98 ms |
+| Phone settings, Valley Town | none | 19 people, 1.47 ms |
+
+A phone's processor is slower than this one, so these compare builds and do not predict a phone.
+
 ## After the new grass and steering, 2026-12-28 (0.15.0zz)
 
 Same drive and container as below: longest frame 25 and 29 ms at 16 m/s, 33 ms at 32 m/s; 0 or 1 frames over 25 ms; middle
