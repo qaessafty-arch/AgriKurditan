@@ -115,3 +115,19 @@ func test_a_save_comes_back_as_it_was_and_a_wrong_one_is_refused() -> void:
 		bad[wrong[0]] = wrong[1]
 		assert_true(R.parse(bad) == null, "refused: %s" % [wrong])
 	assert_true(R.parse([]) == null, "not even a dictionary")
+
+
+func test_a_house_steps_aside_to_where_it_fits() -> void:
+	var well := [{"kind": "well", "at": R.AT + Vector2(3.6, 0), "turn": 0.0}]
+	assert_true(R.refusal("house", R.AT, 0.0, well, _level) != "", "the well is in its way")
+	var to := R.settle("house", R.AT, 0.0, well, _level)
+	assert_eq(to.why, "")
+	assert_true((to.at as Vector2).distance_to(R.AT) <= R.NEAR[-1] + 0.01, "no further than it must")
+	assert_eq(R.refusal("house", to.at, to.turn, well, _level), "")
+	# and says why where nothing near fits
+	assert_eq(R.settle("house", R.AT + Vector2(R.RADIUS + 20.0, 0), 0.0, [], _level).why, "Off your land")
+	assert_eq(R.refusal("house", R.AT, 0.0, [], _level, func(_x: float, _z: float) -> float: return 2.0), "The road runs here")
+
+
+func _level(_x: float, _z: float) -> float:
+	return 0.0

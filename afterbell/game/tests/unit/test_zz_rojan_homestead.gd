@@ -58,7 +58,7 @@ func test_taking_the_land_and_building_a_house_by_hand() -> void:
 	# marked out ahead of the player through the planner
 	land.planner.start("house")
 	for i in 16:      # turning round until the slope suits
-		rj.player.facing = Vector3(0, 0, -1).rotated(Vector3.UP, i * TAU / 16.0)
+		rj.rig.yaw = i * TAU / 16.0
 		await physics_frames(2)
 		if land.planner.why == "":
 			break

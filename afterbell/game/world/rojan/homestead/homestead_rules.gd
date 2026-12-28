@@ -6,8 +6,9 @@ extends RefCounted
 ## for or bartered; money is the market's (Purse).
 
 const AT := Vector2(-950.0, 750.0)      ## level, dry ground above Pasture Hamlet, found by a probe
-const RADIUS := 46.0
-const MOST := 90                        ## things on the land at once
+const RADIUS := 88.0
+const MOST := 140                       ## things on the land at once
+const ROAD := 5.0                       ## m from a road's middle that stay free
 const FLOCK := 6                        ## animals one fold holds
 
 ## What the player has: good -> [its name, what is there on the first day].
@@ -20,23 +21,23 @@ const MOST_GOODS := 999
 ## name, what it is for, cost, footprint (x along the front, y deep), how much
 ## fall its ground may have, and how many turns of work it takes.
 const BUILDS := {
-	"house": {"name": "Stone house", "about": "One room and a hearth. Sleep and cook here.", "cost": {"wood": 24, "stone": 36}, "size": Vector2(6.4, 5.4), "fall": 1.7, "work": 3},
-	"clay_house": {"name": "Clay house", "about": "Plastered walls: clay and straw over stone.", "cost": {"wood": 24, "stone": 24, "wheat": 8}, "size": Vector2(6.8, 5.6), "fall": 1.7, "work": 3},
-	"family_house": {"name": "Two-room house", "about": "A room to live in and a room for guests.", "cost": {"wood": 40, "stone": 60, "wool": 4}, "size": Vector2(8.2, 6.6), "fall": 1.8, "work": 4},
-	"yard_house": {"name": "House with a courtyard", "about": "A walled yard in front, with a gate.", "cost": {"wood": 44, "stone": 84, "wool": 6}, "size": Vector2(8.0, 6.4), "fall": 1.5, "work": 4},
-	"stable": {"name": "Stable", "about": "A roof for horses. Your horse rests here and is whole again.", "cost": {"wood": 36, "stone": 16}, "size": Vector2(8.0, 4.6), "fall": 1.2, "work": 3},
-	"fold": {"name": "Fold", "about": "A fenced yard for up to six sheep and goats.", "cost": {"wood": 20}, "size": Vector2(11.0, 9.0), "fall": 2.6, "work": 2},
-	"well": {"name": "Well", "about": "Water for the fields: watered crops grow twice as fast.", "cost": {"wood": 8, "stone": 22}, "size": Vector2(2.6, 2.6), "fall": 0.8, "work": 2},
-	"field": {"name": "Field", "about": "Turned earth for wheat or greens.", "cost": {"wood": 4}, "size": Vector2(10.0, 7.0), "fall": 2.2, "work": 1},
-	"arbour": {"name": "Shade", "about": "A cloth on poles, rugs and cushions under it.", "cost": {"wood": 10, "wool": 2}, "size": Vector2(5.4, 4.4), "fall": 1.0, "work": 1},
-	"wall": {"name": "Dry-stone wall", "about": "Four metres of wall.", "cost": {"stone": 8}, "size": Vector2(4.0, 0.7), "fall": 1.4, "work": 1},
-	"gate": {"name": "Gate", "about": "Two stone posts and a wooden gate that opens.", "cost": {"wood": 6, "stone": 6}, "size": Vector2(4.0, 0.7), "fall": 1.0, "work": 1},
+	"house": {"name": "Stone house", "about": "One room and a hearth. Sleep and cook here.", "cost": {"wood": 24, "stone": 36}, "size": Vector2(6.4, 5.4), "fall": 1.95, "work": 3},
+	"clay_house": {"name": "Clay house", "about": "Plastered walls: clay and straw over stone.", "cost": {"wood": 24, "stone": 24, "wheat": 8}, "size": Vector2(6.8, 5.6), "fall": 1.95, "work": 3},
+	"family_house": {"name": "Two-room house", "about": "A room to live in and a room for guests.", "cost": {"wood": 40, "stone": 60, "wool": 4}, "size": Vector2(8.2, 6.6), "fall": 1.95, "work": 4},
+	"yard_house": {"name": "House with a courtyard", "about": "A walled yard in front, with a gate.", "cost": {"wood": 44, "stone": 84, "wool": 6}, "size": Vector2(8.0, 6.4), "fall": 1.95, "work": 4},
+	"stable": {"name": "Stable", "about": "A roof for horses. Your horse rests here and is whole again.", "cost": {"wood": 36, "stone": 16}, "size": Vector2(8.0, 4.6), "fall": 1.6, "work": 3},
+	"fold": {"name": "Fold", "about": "A fenced yard for up to six sheep and goats.", "cost": {"wood": 20}, "size": Vector2(11.0, 9.0), "fall": 3.6, "work": 2},
+	"well": {"name": "Well", "about": "Water for the fields: watered crops grow twice as fast.", "cost": {"wood": 8, "stone": 22}, "size": Vector2(2.6, 2.6), "fall": 1.1, "work": 2},
+	"field": {"name": "Field", "about": "Turned earth for wheat or greens.", "cost": {"wood": 4}, "size": Vector2(10.0, 7.0), "fall": 3.2, "work": 1},
+	"arbour": {"name": "Shade", "about": "A cloth on poles, rugs and cushions under it.", "cost": {"wood": 10, "wool": 2}, "size": Vector2(5.4, 4.4), "fall": 1.5, "work": 1},
+	"wall": {"name": "Dry-stone wall", "about": "Four metres of wall.", "cost": {"stone": 8}, "size": Vector2(4.0, 0.7), "fall": 1.8, "work": 1},
+	"gate": {"name": "Gate", "about": "Two stone posts and a wooden gate that opens.", "cost": {"wood": 6, "stone": 6}, "size": Vector2(4.0, 0.7), "fall": 1.3, "work": 1},
 	"fence": {"name": "Woven fence", "about": "Four metres of woven withies.", "cost": {"wood": 5}, "size": Vector2(4.0, 0.4), "fall": 1.8, "work": 1},
-	"path": {"name": "Stone path", "about": "Three metres of flat stones.", "cost": {"stone": 4}, "size": Vector2(1.5, 3.0), "fall": 1.4, "work": 1},
+	"path": {"name": "Stone path", "about": "Three metres of flat stones.", "cost": {"stone": 4}, "size": Vector2(1.5, 3.0), "fall": 1.8, "work": 1},
 	"lamp": {"name": "Lamp post", "about": "An oil lamp that burns at night.", "cost": {"wood": 4}, "size": Vector2(0.6, 0.6), "fall": 0.8, "work": 1},
-	"fire": {"name": "Hearth", "about": "A fire in a ring of stones. Cook on it.", "cost": {"wood": 6, "stone": 6}, "size": Vector2(2.0, 2.0), "fall": 0.6, "work": 1},
-	"bench": {"name": "Bench", "about": "A seat with a view.", "cost": {"wood": 5}, "size": Vector2(1.9, 0.9), "fall": 0.5, "work": 1},
-	"table": {"name": "Table", "about": "A table and stools, with tea on it.", "cost": {"wood": 8}, "size": Vector2(2.4, 1.8), "fall": 0.5, "work": 1},
+	"fire": {"name": "Hearth", "about": "A fire in a ring of stones. Cook on it.", "cost": {"wood": 6, "stone": 6}, "size": Vector2(2.0, 2.0), "fall": 0.8, "work": 1},
+	"bench": {"name": "Bench", "about": "A seat with a view.", "cost": {"wood": 5}, "size": Vector2(1.9, 0.9), "fall": 0.7, "work": 1},
+	"table": {"name": "Table", "about": "A table and stools, with tea on it.", "cost": {"wood": 8}, "size": Vector2(2.4, 1.8), "fall": 0.7, "work": 1},
 	"woodpile": {"name": "Woodpile", "about": "Split logs under a lid of boards.", "cost": {"wood": 10}, "size": Vector2(2.6, 0.9), "fall": 0.7, "work": 1},
 }
 const ORDER := ["house", "clay_house", "family_house", "yard_house", "stable", "fold", "well", "field", "wall", "gate", "fence", "path", "arbour", "fire", "table", "bench", "lamp", "woodpile"]
@@ -47,6 +48,7 @@ const JOIN := 1.5                       ## m: ends this near each other come tog
 const BEND := PI / 12.0                 ## pieces meet at these angles
 const SQUARE := 0.3                     ## rad: a building this near to square with its neighbour stands square
 const BESIDE := 16.0                    ## m: how far that neighbour may be
+const NEAR: Array[float] = [0.8, 1.6, 2.6, 4.0]   ## m a thing steps aside to fit
 const HOUSES := ["house", "clay_house", "family_house", "yard_house"]
 
 ## crop -> its name, hours to ripen when watered, what it gives.
@@ -150,8 +152,9 @@ static func overlap(a: PackedVector2Array, b: PackedVector2Array) -> bool:
 
 
 ## "" when `kind` may stand at `at` turned `turn` among `things`
-## ([{kind, at, turn}]), or the reason it may not. `height` gives the ground.
-static func refusal(kind: String, at: Vector2, turn: float, things: Array, height: Callable) -> String:
+## ([{kind, at, turn}]), or the reason it may not. `height` gives the ground,
+## `road` how far the nearest road is.
+static func refusal(kind: String, at: Vector2, turn: float, things: Array, height: Callable, road := Callable()) -> String:
 	if things.size() >= MOST:
 		return "There is no room left on your land"
 	var shape := corners(kind, at, turn)
@@ -163,6 +166,8 @@ static func refusal(kind: String, at: Vector2, turn: float, things: Array, heigh
 		var h: float = height.call(p.x, p.y)
 		lo = minf(lo, h)
 		hi = maxf(hi, h)
+		if road.is_valid() and float(road.call(p.x, p.y)) < ROAD:
+			return "The road runs here"
 	var wide := corners(kind, at, turn, 0.0 if kind in LAID or kind in ["lamp", "woodpile", "bench"] else 0.7)
 	for t: Dictionary in things:
 		if _joins(kind, at, t):
@@ -172,6 +177,20 @@ static func refusal(kind: String, at: Vector2, turn: float, things: Array, heigh
 	if hi - lo > float(BUILDS[kind].fall):
 		return "The ground is too steep"
 	return ""
+
+
+## The nearest way `kind` fits about `at`: a step aside, or a turn with it.
+## {at, turn, why}; `why` is "" when it fits, else why it does not at `at`.
+static func settle(kind: String, at: Vector2, turn: float, things: Array, height: Callable, road := Callable()) -> Dictionary:
+	var out := {"at": at, "turn": turn, "why": refusal(kind, at, turn, things, height, road)}
+	if out.why == "" or kind in LAID:
+		return out
+	for r in NEAR:
+		for i in 8:
+			var p := at + Vector2.from_angle(i * TAU / 8.0) * r
+			if refusal(kind, p, turn, things, height, road) == "":
+				return {"at": p, "turn": turn, "why": ""}
+	return out
 
 
 ## Whether a laid piece may touch this one: ends and corners of walls meet, a

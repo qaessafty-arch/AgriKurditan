@@ -65,7 +65,7 @@ func refusal(deed: String, given: Array) -> String:
 		"place":
 			if land.index_of(given[4]) >= 0:
 				return "It is there already"
-			return HomesteadRules.refusal(given[0], Vector2(given[1], given[2]), given[3], land.things, land.height)
+			return HomesteadRules.refusal(given[0], Vector2(given[1], given[2]), given[3], land.things, land.height, land.road)
 		"build":
 			if land.whole(t):
 				return "It is finished"
@@ -79,7 +79,7 @@ func refusal(deed: String, given: Array) -> String:
 			if t.kind == "field" and t.crop != "":
 				return "Something grows here already"
 			var others := land.things.filter(func(o: Dictionary) -> bool: return not is_same(o, t))
-			return HomesteadRules.refusal(t.kind, Vector2(given[1], given[2]), given[3], others, land.height)
+			return HomesteadRules.refusal(t.kind, Vector2(given[1], given[2]), given[3], others, land.height, land.road)
 		"sow", "reap", "water":
 			if t.kind != "field" or not land.whole(t):
 				return "It is not a field yet"

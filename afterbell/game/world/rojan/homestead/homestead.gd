@@ -92,6 +92,10 @@ func height(x: float, z: float) -> float:
 	return rojan.terrain.height(x, z)
 
 
+func road(x: float, z: float) -> float:
+	return rojan.terrain.road_distance(Vector2(x, z))
+
+
 func claim() -> void:
 	if claimed:
 		return
@@ -136,7 +140,7 @@ func index_of(id: int) -> int:
 
 ## Marks out `kind` at `at`; the reason it cannot be, or "".
 func place(kind: String, at: Vector2, turn: float) -> String:
-	var no := HomesteadRules.refusal(kind, at, turn, things, height)
+	var no := HomesteadRules.refusal(kind, at, turn, things, height, road)
 	if no == "":
 		put_down(kind, at, turn, fresh_id())
 		keep()
