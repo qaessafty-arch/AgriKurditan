@@ -91,8 +91,6 @@ func lie_down() -> bool:
 	if house == null:
 		return false
 	var at := house.to_global(house.get_meta("bed"))
-	# the head on the pillow
-	at += house.global_basis * Vector3(0.12, 0.0, 0.0)
 	return _rest("bed", at, house.global_rotation.y + float(house.get_meta("bed_yaw")), house.to_global(house.get_meta("bed_side")))
 
 

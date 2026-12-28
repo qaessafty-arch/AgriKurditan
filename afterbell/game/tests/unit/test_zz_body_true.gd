@@ -169,3 +169,17 @@ func test_finished_map_work_is_freed() -> void:
 		mine = {}
 	for g in gone:
 		assert_true(g.get_ref() == null, "what it made is freed with it")
+
+
+## The bed stands against a wall, on the left or on the right: from the crown
+## to the soles a man lies on it and not in the wall (0.15.0zz).
+func test_who_lies_on_a_bed_is_not_in_the_wall() -> void:
+	for door_x: float in [-2.0, 1.0]:
+		for w: float in [5.0, 7.0]:
+			var spots := {}
+			for s: Array in RojanRooms.places(w, 6.0, door_x, 1.0, false):
+				spots[s[0]] = s[1]
+			var hips: float = spots.bed.x
+			var wall := w * 0.5 - RojanHouse.WALL
+			assert_true(hips - 0.82 >= -wall, "head clear of the wall: %.2f, wall %.2f" % [hips - 0.82, -wall])
+			assert_true(hips + 0.95 <= wall, "feet clear of the wall: %.2f, wall %.2f" % [hips + 0.95, wall])

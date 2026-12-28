@@ -22,6 +22,7 @@ are not merged yet.
 - **Grass**: blades standing every way like turf, in place of stars of broad leaves (`build_blades.py`, `sod_mesh`).
 - **Hillsides** have low scrub and dry scrapes between the near grass and the far ridges.
 - A maths error in how feet meet the ground filled the log in every frame; gone.
+- **Lying on a bed**: the boots went into the wall and the pillow lay along the back. The head is on the pillow now.
 - The gun's card stands right of the player's feet, not on them.
 
 ## 0.15.0zy (2026-12-27): the body, the drive, the edges
