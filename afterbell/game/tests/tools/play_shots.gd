@@ -69,6 +69,8 @@ func _shoot(shot: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [args.get("out", "."), shot])
 	print("PLAY %s: %s, %d draws, %d k triangles" % [shot, p.global_position.round(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
+	if args.has("parts"):
+		await _parts(rj, 2 if args.parts == "1" else int(args.parts))
 	RenderingServer.render_loop_enabled = false
 	if str(w[2]) == "steer":
 		_thumbs(false)
@@ -78,6 +80,26 @@ func _shoot(shot: String) -> void:
 		p.exit_vehicle(true)
 	p.set_crouch(false)
 	await get_tree().physics_frame
+
+
+func _cost() -> Vector2i:
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	return Vector2i(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+
+
+## What each part of the world costs in this view (--parts[=least draws told]).
+func _parts(of: Node, least: int) -> void:
+	get_tree().paused = true
+	var all := await _cost()
+	for c in of.get_children():
+		if c is Node3D and (c as Node3D).visible:
+			(c as Node3D).visible = false
+			var less := all - await _cost()
+			(c as Node3D).visible = true
+			if less.x >= least or less.y > 4000:
+				print("PART %s: %d draws, %d k" % [c.name, less.x, less.y / 1000])
+	get_tree().paused = false
 
 
 ## A thumb that turns the wheel half round, and one on the gas.

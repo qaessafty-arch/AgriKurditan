@@ -16,7 +16,8 @@ extends Node3D
 ## two spacings meet.
 ##
 ## Four neighbours all at 16 m, or all at 32 m, are drawn as one mesh of the same
-## triangles: the horizon was most of the ground's draw calls.
+## triangles: the horizon was most of the ground's draw calls. Four such at 32 m
+## are drawn as one again.
 ##
 ## Collision is ONE height map over the 3 x 3 chunks round the focus, on
 ## the same 4 m grid as the near mesh, so the feet stand on what is drawn.
@@ -32,6 +33,7 @@ const CHUNK := 256.0
 const COUNT := 24                     # chunks along a side
 const NEAR_STEP := 4.0
 const JOIN_FROM := 16.0               # chunks this coarse are drawn by fours
+const WIDEST := 32.0
 const SKIRT := 12.0
 const APPLY_PER_FRAME := 2
 
@@ -41,6 +43,8 @@ var focus: Node3D
 var held: CharacterBody3D          # who may never sink below the ground (the player on foot)
 var chunks := {}         # Vector2i -> {mesh: MeshInstance3D, step: float, heights: 4 m grid when near}
 var blocks := {}         # Vector2i (chunk / 2) -> {MeshInstance3D by step}, four far chunks as one
+var wide := {}           # Vector2i (chunk / 4) -> MeshInstance3D, sixteen of the farthest as one
+var _now := {}           # Vector2i (chunk / 2) -> the spacing it is drawn at as one, -1 when it is not
 var _pending := {}       # Vector2i -> {task: int, step: float, result: Array}
 var _focus_key := Vector2i(-99, -99)
 var ground: StaticBody3D                 # the one collision height map
@@ -66,7 +70,7 @@ static func step_for(ring: int) -> float:
 		return 8.0
 	if ring <= 4:
 		return 16.0
-	return 32.0
+	return WIDEST
 
 
 ## Starts working out every chunk round `at` on the worker threads.
@@ -304,6 +308,33 @@ func _join(b: Vector2i) -> void:
 		made[step] = one
 	for s: float in made:
 		(made[s] as MeshInstance3D).visible = far and s == step
+	for mi in four:
+		mi.visible = not far
+	_now[b] = step if far else -1.0
+	_join_wide(b / 2)
+
+
+## The same once more for the farthest ground: four blocks at the widest
+## spacing are one mesh a kilometre wide (the land grew to 6 km a side, F113).
+func _join_wide(w: Vector2i) -> void:
+	var four: Array[MeshInstance3D] = []
+	for d: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+		if is_equal_approx(float(_now.get(w * 2 + d, -1.0)), WIDEST):
+			four.append(blocks[w * 2 + d][WIDEST])
+	var far := four.size() == 4
+	if far and not wide.has(w):
+		var g := MeshGather.new()
+		for i in 16:
+			g.add(chunks[w * 4 + Vector2i(i % 4, i >> 2)].far, Transform3D.IDENTITY)
+		var one := MeshInstance3D.new()
+		one.name = "Wide_%d_%d" % [w.x, w.y]
+		one.mesh = g.plain()
+		one.material_override = material
+		one.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(one)
+		wide[w] = one
+	if wide.has(w):
+		(wide[w] as MeshInstance3D).visible = far
 	for mi in four:
 		mi.visible = not far
 

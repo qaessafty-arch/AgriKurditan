@@ -79,8 +79,8 @@ static func at(hour: float, weather: String, clear_noon := false) -> Dictionary:
 	var up := smoothstep(0.0, 0.07, absf(e + 0.08))
 	return {
 		"sun_color": MOON if night else HIGH_SUN.lerp(LOW_SUN, low * (1.0 - grey * 0.7) * (1.0 - fog * 0.35)),
-		"sun_energy": (0.78 if night else lerpf(1.0, 1.85, smoothstep(0.0, 0.7, e))) * WorldSky.sun_scale(weather) * up,
-		"ambient": lerpf(lerpf(1.6, 0.85, dark), 2.5, day) * (1.25 if rainy else 1.0),
+		"sun_energy": (0.78 if night else lerpf(1.0, 2.05, smoothstep(0.0, 0.7, e))) * WorldSky.sun_scale(weather) * up,
+		"ambient": lerpf(lerpf(1.6, 0.85, dark), 2.2, day) * (1.25 if rainy else 1.0),
 		"ambient_color": DUSK_AMBIENT.lerp(GREY_AMBIENT, grey).lerp(NIGHT_AMBIENT, dark),
 		# by day a part of it stays a plain sky blue: the photo's own light left
 		# the shade under the trees nearly black

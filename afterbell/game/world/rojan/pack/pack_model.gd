@@ -131,7 +131,7 @@ func _v(p: Vector3, normal: Vector3, col: Color, uv: Vector2) -> void:
 func _box(mid: Vector3, size: Vector3, r: float, col: Color, stuffed := 0.0) -> void:
 	r = minf(r, minf(size.x, minf(size.y, size.z)) * 0.49)
 	var inner := size * 0.5 - Vector3(r, r, r)
-	var n := (6 if Settings.phone_value(true, false) else 11) if stuffed > 0.009 else 3
+	var n := (6 if Settings.phone_value(true, false) else 9) if stuffed > 0.009 else 3
 	for axis in 3:
 		for side: float in [-1.0, 1.0]:
 			var pts := []
