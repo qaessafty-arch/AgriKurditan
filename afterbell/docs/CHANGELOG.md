@@ -20,6 +20,7 @@ are not merged yet.
 - **Houses a long way off** are drawn as one shape per patch of ground, with their doors and windows. They no longer look like round
   tubs from afar, a fault that was in earlier versions too.
 - **Small things** (jars, ladders, buckets) turn to their light copies at 80 m on a PC.
+- **Playing with friends**: after a lost connection a friend could come back with the name "Friend" and a wrong face. Not any more.
 - **Trees on far mountain tops** no longer hang in the air above the rock.
 - **Fixed**: a game closed at the wrong moment could leave the home router's door open for friends. It shuts it now.
 

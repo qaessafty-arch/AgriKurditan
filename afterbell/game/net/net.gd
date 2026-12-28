@@ -83,8 +83,22 @@ func is_client() -> bool:
 	return mode == Mode.CLIENT
 
 
+## Playing with others, and the line to them is open now (it is not while
+## a lost host is being looked for).
+func linked() -> bool:
+	var p := multiplayer.multiplayer_peer
+	return active() and p != null and p.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+var _my_id := 1      # the last one we had: kept while the line is down
+
+
 func my_id() -> int:
-	return multiplayer.get_unique_id() if active() else 1
+	if not active():
+		return 1
+	if linked():
+		_my_id = multiplayer.get_unique_id()
+	return _my_id
 
 
 func party_size() -> int:

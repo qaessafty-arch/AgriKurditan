@@ -9,9 +9,9 @@ Cloud container. Draws and triangles are counts of what is drawn, from the same 
 
 | View | 0.15.0zzb | 0.15.0zzc | Limit |
 |---|---|---|---|
-| Phone settings, valley from the base | 319 draws, 564k | @V@ | 300, 500k |
-| Phone settings, running | 285, 498k | @R@ | 300, 500k |
-| Phone settings, over Valley Town | open land | @O@ | 300, 500k |
+| Phone settings, valley from the base | 319 draws, 564k | 324, 579k | 300, 500k |
+| Phone settings, running | 285, 498k | 296, 543k | 300, 500k |
+| Phone settings, over Valley Town | open land | 150, 281k | 300, 500k |
 | Phone settings, Valley Town's square, 19 people | open land | 231, 564k | 300, 500k |
 | Phone settings, Market Town's street, 14 people | not measured | 273, 561k (before the far houses were merged) | 300, 500k |
 | PC high, over Market Town (36 houses, now 86) | 507, 1.98M | 459, 1.86M | 1,500, 3M |
