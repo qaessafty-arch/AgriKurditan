@@ -5,6 +5,29 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## 0.15.0zz (2026-12-28): steering by touch, tyres, turf (commit 9f11f56)
+
+- TESTED: 959 unit tests, 0 failed (326 + 328 + 305). Two-player smoke: passes.
+- Scripted playthrough: eight of nine parts passed at once. The ninth (rides) pressed the old GO button, which the gas pedal
+  has replaced; the script now drives with the pedals and the wheel through touch events, and passes. The whole playthrough
+  was not run again after that change to the script.
+- New: `test_zz_drive_pad` (11), `test_zz_steer_feel` (6), one more each in `test_zz_rojan_grass` and `test_zz_body_true`.
+- Looked at in the container: driving, running, a valley; the four ways of steering, sideways and upright, English and Sorani;
+  walking, running, sprinting and lying in bed from the side and above.
+- NOT RUN: Android device (so the tilt sensor too), Windows PC, gamepad, two devices, a fluent reader.
+
+## 0.15.0zy (2026-12-27): the body, the drive, the edges (commit 5431ebc)
+
+- TESTED: 940 unit tests, 0 failed (282 + 342 + 316). Two-player smoke: passes. Scripted playthrough: passes.
+- A first full run failed two tests. One held the old rule for multisampling at high, and was changed with the rule. The other
+  (travel) found a fault of the new map queue: after a long jump the solid ground came late. The ground underfoot now goes first.
+- Measuring memory found that the new queue never freed finished work (75 MB in a minute's drive). Fixed before any app was sent:
+  834 MB against 833 MB for the old version after the same 100 s.
+- New: `test_zz_body_true` (8): clothes face outward; arms and elbows on the ground, level and on slopes; boots in a
+  crouch; the driver's boots over the car's floor; drawing between ticks; the map's queue.
+- Measured in the container: see `PERFORMANCE_REPORT.md`.
+- NOT RUN: Android device, Windows PC, gamepad, two devices, a picture-by-picture check on a 90 or 120 Hz screen.
+
 ## 0.15.0zx (2026-12-27): driving dials, interface style, Kurdish script (commit 5542cff)
 
 - TESTED: 932 unit tests, 0 failed (329 + 331 + 272). Two-player smoke: passes. Scripted playthrough: passes.

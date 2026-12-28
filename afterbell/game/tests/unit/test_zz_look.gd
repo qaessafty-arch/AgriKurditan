@@ -34,4 +34,8 @@ func test_ultra_msaa() -> void:
 	assert_eq(get_viewport().msaa_3d, Viewport.MSAA_4X, "ultra: 4x msaa")
 	Settings.set_value("graphics/quality", "high", false)
 	Settings.apply()
-	assert_true(get_viewport().msaa_3d != Viewport.MSAA_4X, "high keeps the project msaa")
+	assert_eq(get_viewport().msaa_3d, Viewport.MSAA_4X, "high on a computer: 4x too")
+	Settings.as_phone = true
+	Settings.apply()
+	assert_eq(get_viewport().msaa_3d, Viewport.MSAA_2X, "high on a phone keeps the project's 2x")
+	Settings.as_phone = false

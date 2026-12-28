@@ -11,5 +11,5 @@ Licences and sources, one row each: `../ASSETS.md`. Sizes are of the source file
 | `assets/village`, `nature`, `materials`, `vehicles`, `mounts` | 43 MB | Shared sets | No |
 
 New in milestone 1, both drawn by this project's own scripts: the two feathery tufts in
-`growth_painted.png` (`tools/assets/build_fans.py`) and `turf.png` (`build_turf.py`, 233 KB).
+`growth_painted.png` (`tools/assets/build_blades.py`) and `turf.png` (`build_turf.py`, 233 KB).
 Nothing was downloaded.

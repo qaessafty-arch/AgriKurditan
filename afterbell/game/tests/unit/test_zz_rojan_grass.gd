@@ -198,3 +198,26 @@ func test_fallen_leaves_lie_on_the_ground() -> void:
 	var lie := code.find("VERTEX = vec3(UV.x * 0.62 - 0.31, 0.03,")
 	assert_true(lie > code.find("VERTEX.x += sway"), "laid flat after everything that lifts or bends a card")
 	assert_true(code.rfind("tile > 9.5 && tile < 10.5", lie) > 0, "only the litter")
+
+
+## From above a sod is turf, not a star (F107): its cards stand apart, no two
+## the same way, at the cost of the mound it took the place of.
+func test_a_sod_has_no_middle_all_its_blades_come_from() -> void:
+	var m := RojanGrass.sod_mesh(6, 1)
+	var v: PackedVector3Array = m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	assert_eq(v.size(), (RojanGrass.mound_mesh(6, 1).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), "as many triangles")
+	var feet: Array[Vector3] = []
+	var ways: Array[float] = []
+	for c in 6:
+		var a := v[c * 6]
+		var b := v[c * 6 + 5]
+		feet.append((a + b) * 0.5)
+		ways.append(fposmod(atan2(b.z - a.z, b.x - a.x), PI))
+	var apart := 0
+	for i in 6:
+		for j in range(i + 1, 6):
+			if feet[i].distance_to(feet[j]) > 0.15:
+				apart += 1
+	assert_true(apart >= 12, "%d of 15 pairs stand apart" % apart)
+	ways.sort()
+	assert_true(ways[5] - ways[0] > 1.0, "turned every way")

@@ -24,6 +24,7 @@ var foot_lock: FootLock
 var foot_ground: FootGround
 var side_step: SideStep        ## made when first needed
 var feet_rest: FeetRest
+var crouch_pose: CrouchPose
 var _fresh := false            ## not shown yet
 var _own := 1.0                ## how fast this one breathes: no two in step
 var _shown := 0.0              ## the speed the body shows, a little behind the real one
@@ -134,6 +135,10 @@ func setup(m: CharacterModel, plant := false) -> void:
 		m.skeleton.add_child(foot_lock)
 		foot_lock.setup(m)
 	if gaits:
+		crouch_pose = CrouchPose.new()
+		m.skeleton.add_child(crouch_pose)
+		m.skeleton.move_child(crouch_pose, 0)
+		crouch_pose.setup(m)
 		feet_rest = FeetRest.new()
 		m.skeleton.add_child(feet_rest)
 		feet_rest.setup(m)
@@ -289,7 +294,11 @@ func update_locomotion(speed: float, grounded: bool, vertical_speed: float) -> v
 	tree.set("parameters/loco_speed/scale", -rate if backwards and speed > 0.15 else rate)
 	if feet_rest:
 		feet_rest.standing = grounded and speed < 0.3 and mode in ["ground", "crouch"] and not is_action_playing() and not is_dead()
+	if crouch_pose:
+		crouch_pose.on = mode == "crouch" and grounded and not is_action_playing() and not is_dead()
+		crouch_pose.still = speed < 0.3
 	if foot_ground:
+		foot_ground.crouched = mode == "crouch"
 		foot_ground.on = grounded and mode in ["ground", "crouch"] and not is_action_playing() and not is_dead()
 	if foot_lock:
 		foot_lock.planting = plant_feet and stride_fit and grounded and speed > 0.3 \

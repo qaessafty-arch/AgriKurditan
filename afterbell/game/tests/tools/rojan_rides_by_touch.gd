@@ -114,9 +114,28 @@ func play() -> void:
 	await _wait(1.2)
 	_say("touch: in the off-roader", pl.vehicle == c)
 	from = c.global_position
-	await _press(hud.btn_shoot, 3.0)
-	_say("touch: GO held", c.global_position.distance_to(from) > 4.0, "%.0f m" % c.global_position.distance_to(from))
-	await _press(hud.btn_attack, 2.0)
+	await _press(hud.drive_pad.gas, 3.0)
+	_say("touch: gas pedal held", c.global_position.distance_to(from) > 4.0, "%.0f m" % c.global_position.distance_to(from))
+	# the wheel's rim dragged a quarter round with one finger, gas with another
+	var gas := hud.drive_pad.gas.get_global_rect()
+	var rim := hud.drive_pad.wheel.get_global_rect()
+	var out := Vector2.UP * rim.size.x * 0.42
+	_finger(gas.get_center(), true, 5)
+	_finger(rim.get_center() + out, true, 6)
+	for i in 6:
+		var d := InputEventScreenDrag.new()
+		d.index = 6
+		d.position = rim.get_center() + out.rotated(0.26 * (i + 1))
+		d.relative = d.position - (rim.get_center() + out.rotated(0.26 * i))
+		_t.get_viewport().push_input(d, true)
+		await _wait(0.1)
+	_say("touch: the wheel turned right", hud.drive_pad.wheel.output > 0.2 and absf(c.steering) > 0.02, "%.2f, wheels %.2f" % [hud.drive_pad.wheel.output, c.steering])
+	_finger(rim.get_center(), false, 6)
+	_finger(gas.get_center(), false, 5)
+	var fast := c.linear_velocity.length()
+	await _press(hud.drive_pad.brake, 1.0)
+	_say("touch: brake pedal held", c.linear_velocity.length() < fast * 0.6, "%.1f to %.1f m/s" % [fast, c.linear_velocity.length()])
+	await _wait(1.0)
 	await _press(hud.btn_interact)
 	await _wait(1.0)
 	_say("touch: out of it", pl.vehicle == null)

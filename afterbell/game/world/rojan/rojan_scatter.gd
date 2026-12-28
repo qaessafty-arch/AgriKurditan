@@ -188,8 +188,8 @@ func _process(_delta: float) -> void:
 	# main one) and put in the scene when it is done; one at a time, nearest
 	# first. The cell it replaces stands until then.
 	if not _job.is_empty():
-		if WorkerThreadPool.is_task_completed(_job.task):
-			WorkerThreadPool.wait_for_task_completion(_job.task)
+		if BackWork.done(_job.task):
+			BackWork.finish(_job.task)
 			if _tier(_job.cell, _last_focus, _built(_job.cell)) == _job.tier:
 				_apply(_job.cell, _job.tier, _job.result)
 			_job = {}
@@ -200,7 +200,7 @@ func _process(_delta: float) -> void:
 		if job.tier == Tier.NONE:
 			return
 		_clear = _clear_near(c)
-		job.task = WorkerThreadPool.add_task(func() -> void: job.result = _compute(c, job.tier))
+		job.task = BackWork.add(func() -> void: job.result = _compute(c, job.tier))
 		_job = job
 
 
@@ -211,7 +211,7 @@ func _exit_tree() -> void:
 ## Waits for the worker's cell, if any, and drops it.
 func _finish_job() -> void:
 	if not _job.is_empty():
-		WorkerThreadPool.wait_for_task_completion(_job.task)
+		BackWork.drop(_job.task)
 		_job = {}
 
 

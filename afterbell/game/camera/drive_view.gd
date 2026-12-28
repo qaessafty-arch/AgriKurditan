@@ -43,7 +43,7 @@ func step(p: Player, delta: float) -> void:
 	var amount := float(Settings.get_value("gameplay/camera_shake"))
 	back = lerpf(back, BACK * pace + PULL * _pull, 1.0 - exp(-3.0 * delta))
 	wide = lerpf(wide, WIDE * pace * pace, 1.0 - exp(-2.5 * delta))
-	var turn := car.steering / maxf(Offroader.steer_limit(v), 0.01)
+	var turn := car.feel.share
 	into = lerpf(into, INTO * turn * smoothstep(1.0, 8.0, absf(v)) * signf(v), 1.0 - exp(-2.2 * delta))
 	var push := clampf(car.angular_velocity.y * v / 7.0, -1.0, 1.0)      # how hard it is thrown outward
 	lean = lerpf(lean, LEAN * push * amount, 1.0 - exp(-3.5 * delta))

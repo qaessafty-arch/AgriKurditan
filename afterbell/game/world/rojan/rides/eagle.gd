@@ -76,6 +76,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	SmoothStep.on(self)
 	_rng.seed = hash(name)
 	add_to_group(&"rojan_ride")
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
@@ -581,6 +582,7 @@ func _off_duty(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_was_at = SmoothStep.moved(self, _was_at)
 	if down_t > 0.0:
 		down_t -= delta
 		if down_t <= 0.0:

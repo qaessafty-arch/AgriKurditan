@@ -14,6 +14,7 @@ badges, flags, the name tape and logos removed; boots brown and lower; brown
 eyes; necks fitted to the collar; blinking, talking and looking aside made from
 the library's face bones; pictures packed and made smaller.
 Made for this game (wound_cloth.py, build_real_men.py): the gathered trousers,
-the sash, the straps.
+the sash, the straps. The trousers were turned right way out on 2026-12-27
+(turn_trousers.py).
 Made by: tools/assets/real_men/dump_rocketbox.py, then build_real_men.py.
 The game's figures are nobody in particular; no real unit's dress is meant.

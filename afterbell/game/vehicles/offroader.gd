@@ -20,6 +20,8 @@ const WADE := 0.85             ## water over this drowns the engine
 const HULL := 1000.0           ## what it can take
 const ROLL := 0.80             ## how much of a corner's push leans the body (0..1)
 const ROUGH := 7.0             ## m/s at which the ground's bumps are felt most
+const AIR := 0.90              ## N for each (m/s)²: with it the top speed is the one on its dial
+const RIM_DRAG := 1.3          ## N a kg on a wheel that runs flat
 const LOOK := {
 	"paint": {"r": 0.42, "coat": 0.55}, "plastic": {"r": 0.72, "g": 0.6}, "black": {"r": 0.6, "g": 0.4}, "steel": {"r": 0.5, "g": 0.4},
 	"chrome": {"r": 0.14, "m": 1.0}, "rubber": {"r": 0.9, "g": 0.8}, "amber": {"r": 0.2, "glow": "ff8a1e"}, "taillamp": {"r": 0.18, "glow": "ff1a0c"},
@@ -49,6 +51,10 @@ var _axles: Array[Node3D] = []
 var voice: CarVoice
 var spray: WheelSpray
 var hurt: CarHurt              ## knocks, holes, flat tyres, smoke
+var feel := SteerFeel.new()    ## the hands on the wheel
+var held_still := false        ## it holds itself on a hill
+var spin := 0.0                ## how much more it is given than its tyres hold, 0..1
+var _gas := 0.0
 var slip := 0.0                ## how much the wheels spin or slide, 0..1
 var wading := 0.0              ## metres of water over the ground here
 var _swing := 0.0
@@ -258,17 +264,9 @@ func _under(w: VehicleWheel3D) -> StringName:
 	return s
 
 
-static func grip_of(s: StringName) -> float:
-	return TyreGrip.hold(s)
-
-
-static func drag_of(s: StringName) -> float:
-	return TyreGrip.drag(s)
-
-
 ## How far the wheels turn at a speed: all the way when slow, a little when fast.
 static func steer_limit(v: float) -> float:
-	return lerpf(0.62, 0.085, clampf(absf(v) / 28.0, 0.0, 1.0) ** 0.6)
+	return SteerFeel.lock(v)
 
 
 func _physics_process(delta: float) -> void:
@@ -281,7 +279,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var v := forward_speed()
 	_run(delta)
-	var gas := maxf(0.0, throttle)
+	# a button is all or nothing; a foot is not
+	_gas = move_toward(_gas, maxf(0.0, throttle), (4.0 if throttle > _gas else 10.0) * delta)
+	var gas := _gas
 	var back := maxf(0.0, -throttle)
 	var reversing := back > 0.0 and v < 0.6
 	var force := 0.0
@@ -296,6 +296,7 @@ func _physics_process(delta: float) -> void:
 	var worst := &"road"
 	var held := 0
 	var loose := 0.0
+	var front := 0.0           # the hold of the two that steer
 	var bite := 0.0            # what the tyres can push with, N
 	var up := Vector3.ZERO
 	var touch: Array[Vector3] = []
@@ -303,18 +304,22 @@ func _physics_process(delta: float) -> void:
 	for i in wheels.size():
 		var w := wheels[i]
 		var s := _under(w)
-		if grip_of(s) < grip_of(worst):
+		if TyreGrip.hold(s) < TyreGrip.hold(worst):
 			worst = s
 		var g := TyreGrip.hold_in(s, Weather.wetness) * float(k.friction) * hurt.hold_of(i)
 		if handbrake and not w.use_as_steering:
-			g *= 0.5            # the back steps out
+			g *= 0.42           # the back steps out
+		elif not w.use_as_steering:
+			g *= 1.0 - (0.18 if SteerFeel.helped() else 0.38) * spin      # so it does with too much gas
+		else:
+			front += g * 0.5
 		w.wheel_friction_slip = g
 		bite += g * mass * 9.8 * 0.25
 		var pace := clampf(absf(v) / ROUGH, 0.0, 1.0)
 		var at := Vector2(w.global_position.x, w.global_position.z)
 		var lift := TyreGrip.bump(at) * float(TyreGrip.of(s).rough) * pace - TyreGrip.sink(s, v, slip) - hurt.sag(i)
 		w.wheel_rest_length = move_toward(w.wheel_rest_length, float(k.rest) + lift, 0.9 * delta)
-		drag += drag_of(s) * mass * 0.25 * (1.0 + 0.7 * TyreGrip.sink(s, v, slip) / 0.1 + 2.0 * hurt.sag(i) / CarHurt.SAG)
+		drag += TyreGrip.drag(s) * mass * 0.25 * (1.0 + 0.7 * TyreGrip.sink(s, v, slip) / 0.1 + 2.0 * hurt.sag(i) / CarHurt.SAG) + RIM_DRAG * mass * 0.25 * hurt.sag(i) / CarHurt.SAG
 		if w.is_in_contact():
 			held += 1
 			if not w.use_as_steering:
@@ -325,9 +330,12 @@ func _physics_process(delta: float) -> void:
 	# Dug into soft ground, a deep tread pulls better than it slides
 	bite *= clampf(global_basis.y.y, 0.2, 1.0)
 	var pull := bite * (1.0 + 4.0 * float(TyreGrip.of(worst).sink))
+	var spun := 0.0
 	if absf(force) > pull:
 		loose = maxf(loose, minf(0.6, absf(force) / maxf(pull, 1.0) - 0.95))
 		force = signf(force) * pull
+		spun = clampf(loose * 1.8, 0.0, 1.0)
+	spin = lerpf(spin, spun, 1.0 - exp(-7.0 * delta))
 	slip = lerpf(slip, clampf(loose * 1.6, 0.0, 1.0) if absf(v) > 0.8 or absf(throttle) > 0.3 else 0.0, 1.0 - exp(-9.0 * delta))
 	on = String(worst)
 	var stopping := 0.0
@@ -337,6 +345,10 @@ func _physics_process(delta: float) -> void:
 		stopping = back * float(def().brake)
 	elif gas > 0.0 and v < -0.6:
 		stopping = gas * float(def().brake)
+	# left standing with nobody on a pedal it stays where it is, hill or not
+	held_still = driver != null and gas < 0.05 and back < 0.05 and absf(v) < (0.7 if held_still else 0.45) and held > 1
+	if held_still:
+		stopping = float(def().brake)
 	# and stops no shorter than it holds (a brake is counted by the step)
 	var most := bite * 0.25 * delta
 	if stopping > most and absf(v) > 2.0:
@@ -348,10 +360,11 @@ func _physics_process(delta: float) -> void:
 		# VehicleBody3D drives towards +Z, and forgets a brake while it drives
 		w.engine_force = 0.0 if w.brake > 0.0 else -force * 0.25
 	if held > 0 and absf(v) > 0.3:
-		apply_central_force(-linear_velocity.normalized() * (drag * clampf(absf(v) / 2.0, 0.0, 1.0) + 0.55 * v * v))
-	var lim := steer_limit(v)
-	steering = move_toward(steering, clampf(steer_input, -1.0, 1.0) * lim, (1.6 if absf(steer_input) > 0.05 else 2.6) * delta * (1.0 - 0.55 * clampf(absf(v) / 28.0, 0.0, 1.0)))
-	var b := driver != null and (stopping > 0.0 or handbrake)
+		apply_central_force(-linear_velocity.normalized() * (drag * clampf(absf(v) / 2.0, 0.0, 1.0) + AIR * v * v))
+	var flat := linear_velocity - global_basis.y * linear_velocity.dot(global_basis.y)
+	var out := (-global_basis.z).signed_angle_to(flat, global_basis.y) if v > 1.0 else 0.0
+	steering = feel.step(delta, steer_input, v, out, SteerFeel.lock(v, float(k.base), front, float(k.steer), handbrake), SteerFeel.helped() and not handbrake)
+	var b := driver != null and (stopping > 0.0 or handbrake) and not held_still
 	if b != _braking:
 		_braking = b
 	_tail()
@@ -448,12 +461,7 @@ func _shown(delta: float, v: float) -> void:
 
 
 func hud_state(v: float) -> Dictionary:
-	var names := {"road": "Road", "": "Firm ground", "dust": "Dry ground", "mud": "Mud", "snow": "Snow", "rock": "Rock", "water": "Water"}
-	return {"title": str(def().name), "speed": absf(v) * 3.6, "gear": drive.gear_name() if drive.running else "-", "health": health / HULL,
-		"top": float(def().max_speed) * 3.6, "rev": drive.rpm / drive.redline, "low": drive.in_low(), "flat": hurt.flat,
-		"mode": str(names.get(on, "")), "warn": hurt.word() if drive.running or _starting > 0.0 else ("Broken down" if dead else ("Engine flooded" if drowned > 0.0 else "Engine off")),
-		"chips": [["Engine", drive.running], ["Lights", lamps], ["Handbrake", handbrake]],
-		"words": {"jump": "HANDBRAKE", "dodge": "LIGHTS", "reload": "HORN", "shoot": "GO", "attack": "BRAKE"}}
+	return CarPanel.state(self, v)
 
 
 ## The steering wheel's plane, not turned: x to the driver's right, y up its
@@ -478,6 +486,11 @@ const PLACES := {
 func place(n: int) -> Transform3D:
 	var p: Array = PLACES[kind][clampi(n, 0, 3)]
 	return global_transform * Transform3D(Basis(Vector3.UP, p[1]), (p[0] as Vector3) + Vector3.DOWN * ride)
+
+
+## Whether place `n` is a seat in the cab, not a bench in the back.
+func in_cab(n: int) -> bool:
+	return n < 2 or kind == "offroader"
 
 
 func seat_transform() -> Transform3D:

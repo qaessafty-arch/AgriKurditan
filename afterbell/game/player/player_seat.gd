@@ -67,6 +67,7 @@ func ride(c: Offroader, n: int) -> bool:
 	prompt = "Get out"
 	_p.animator.ease_idle(&"Idle")
 	_p.animator.set_mode("ride")
+	SeatFeet.put(_p.model, c.in_cab(n))
 	Sfx.play_at(&"car_door", c.global_position, -8.0, 1.25)
 	return true
 
@@ -124,5 +125,6 @@ func _step_out() -> void:
 		Sfx.play_at(&"car_door", carrier.global_position, -6.0)
 	carrier = null
 	carried = false
+	SeatFeet.put(_p.model, false)
 	_p.animator.set_mode("ground")
 	_p.model.rotation = Vector3(0.0, _p.model.rotation.y, 0.0)

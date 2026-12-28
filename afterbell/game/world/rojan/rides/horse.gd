@@ -84,6 +84,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	SmoothStep.on(self)
 	_rng.seed = hash(name)
 	add_to_group(&"rojan_ride")
 	if not puppet:
@@ -427,6 +428,7 @@ func _off_duty(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_was_at = SmoothStep.moved(self, _was_at)
 	if puppet:
 		_follow_word(delta)
 	else:

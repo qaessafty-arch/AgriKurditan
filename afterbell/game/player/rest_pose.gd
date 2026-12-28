@@ -74,8 +74,8 @@ func _process_modification_with_delta(delta: float) -> void:
 			_reach(sk, _arms[n], Vector3(sh.x + side * 0.16, 0.07, sh.z + 0.6), Vector3(side, 0.1, 0.0), k, 0.97)
 		else:
 			# one shin in front of the other, the knees low and wide
-			_reach(sk, _legs[n], Vector3(-side * 0.15, 0.085 + 0.03 * n, 0.24 + 0.13 * n), Vector3(side, 0.05, 0.75), k, 1.0)
-			_toe(sk, _legs[n], Vector3(-side, -0.12, 0.35), k)
+			_reach(sk, _legs[n], Vector3(-side * 0.15, 0.085 + 0.03 * n, 0.22 + 0.10 * n), Vector3(side, 0.05, 0.75), k, 1.0)
+			_toe(sk, _legs[n], Vector3(-side, -0.2, -0.05 if n == 1 else 0.3), k)
 			var knee := sk.get_bone_global_pose(_legs[n][1]).origin
 			_reach(sk, _arms[n], knee + Vector3(-side * 0.05, 0.11, -0.04), Vector3(side * 0.7, -0.5, -0.5), k, 0.98)
 

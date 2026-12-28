@@ -173,6 +173,8 @@ func _ready() -> void:
 	btn_pause = _button("pause", &"", "tap", "PAUSE")
 	btn_pause.pressed.connect(func() -> void: pause_pressed.emit())
 	_root.add_child(joystick)
+	drive_pad = DrivePad.new().setup(_root)
+	add_child(drive_pad)
 	_touch_controls = [joystick, btn_sprint, btn_crouch, btn_dodge, btn_jump, btn_interact, btn_attack, btn_lock, btn_grenade, btn_item, btn_shoot, btn_swap, btn_reload, btn_fire2, btn_pack, btn_pause]
 	for c in _touch_controls:
 		if c != joystick:
@@ -325,6 +327,9 @@ func _layout() -> void:
 	btn_shoot.visible = touch and (armed or editing)
 	btn_swap.visible = touch and (armed or editing)
 	btn_reload.visible = touch and (armed or editing)
+	if pedals():
+		btn_shoot.visible = touch      # with or without a gun of their own
+		btn_reload.visible = touch
 	btn_fire2.visible = touch and armed and Settings.get_value("ui/left_fire")
 	btn_pack.visible = touch and has_pack
 	if not editing:
@@ -333,13 +338,14 @@ func _layout() -> void:
 			var kept := ((c == btn_shoot or c == btn_swap or c == btn_grenade or c == btn_reload) and armed) or (c == btn_lock and scope_ready)
 			if HudLayout.is_hidden(c.layout_id) and not kept:
 				c.visible = false
-	if peaceful and not editing:
+	if peaceful and not editing and not pedals():
 		for c: Control in [btn_attack, btn_grenade, btn_lock, btn_shoot, btn_fire2, btn_swap, btn_reload]:
 			c.visible = c.visible and ride_words.has(_id_of(c))
 	if not ride_words.is_empty() and not editing:
 		for c in _touch_controls:
 			if not ride_words.has(_id_of(c)) and c not in [btn_pause, btn_pack, btn_interact, joystick, btn_item]:
 				c.visible = false
+	drive_pad.place(self, touch, portrait, sr)
 	ride_hud.position = RideHud.spot(portrait, sr)
 	_refresh_item()
 	look.visible = touch
@@ -445,6 +451,7 @@ func _on_orientation(_portrait: bool) -> void:
 ## Lets go of every held touch control (rotation, pause, focus loss).
 func release_all() -> void:
 	joystick.release()
+	drive_pad.release()
 	look.release()
 	for c in _touch_controls:
 		if c is TouchButton:
@@ -612,6 +619,10 @@ func set_swim(mode: String, breath: float) -> void:
 	btn_jump.queue_redraw()
 
 
+## The wheel and pedals of a touch screen (F107).
+var drive_pad: DrivePad
+
+
 ## On one of Rojan's rides or in its car (Events.ride_changed): the plate,
 ## and the buttons that mean something there under their own words
 ## (state.words: button id -> word); the rest are put away until it is over.
@@ -619,9 +630,15 @@ var ride_hud: RideHud
 var ride_words := {}
 
 
-## The fire button still fires (on a horse); in a car it is the pedal.
+## The fire button still fires (on a horse); in a car it is the pedal, and
+## the reload button the horn (B43).
 func _gun_shown() -> bool:
-	return ride_words.is_empty() or ride_words.has("reload")
+	return ride_words.is_empty() or str(ride_words.get("reload", "HORN")) != "HORN"
+
+
+## In something with a gas pedal and a brake.
+func pedals() -> bool:
+	return ride_words.has("shoot") and not _gun_shown()
 
 
 func set_ride(state: Dictionary) -> void:
@@ -629,13 +646,13 @@ func set_ride(state: Dictionary) -> void:
 	if words == ride_words:
 		return
 	ride_words = words
-	for b: TouchButton in [btn_jump, btn_dodge, btn_sprint, btn_crouch, btn_shoot, btn_attack]:
-		var was := {btn_jump: "JUMP", btn_dodge: "DODGE", btn_sprint: "SPRINT", btn_crouch: "CROUCH", btn_shoot: "SHOOT", btn_attack: "STRIKE"}[b] as String
+	for b: TouchButton in [btn_jump, btn_dodge, btn_sprint, btn_crouch, btn_shoot, btn_attack, btn_reload]:
+		var was := {btn_jump: "JUMP", btn_dodge: "DODGE", btn_sprint: "SPRINT", btn_crouch: "CROUCH", btn_shoot: "SHOOT", btn_attack: "STRIKE", btn_reload: "RELOAD"}[b] as String
 		b.icon_name = {btn_shoot: "fire" if armed else "shoot", btn_attack: "strike"}.get(b, ICONS[b.layout_id])
 		set_word(b, words.get(_id_of(b), was))
 		b.queue_redraw()
 	# pedals and the handbrake are held; let go, they are off
-	var pedals := words.has("shoot") and not _gun_shown()
+	var pedals := pedals()
 	btn_shoot.mode = "hold" if armed or pedals else "tap"
 	btn_attack.mode = "hold" if pedals else "tap"
 	btn_jump.mode = "hold" if pedals or str(words.get("jump", "")) in ["FLY", "CLIMB"] else "tap"
@@ -644,6 +661,10 @@ func set_ride(state: Dictionary) -> void:
 		btn_shoot.badge = ""
 		btn_shoot.cooldown = 0.0
 		btn_shoot.dimmed = false
+		btn_reload.dimmed = false      # it is the horn
+		btn_reload.cooldown = 0.0
+	elif not _rounds.is_empty():
+		set_firearm(_rounds[0], _rounds[1], _rounds[2])
 	_layout()
 
 
@@ -819,14 +840,18 @@ func set_editing(v: bool) -> void:
 	director.refresh()
 
 
+var _rounds: Array = []        ## as last told, to show again after a drive
+
+
 ## The sidearm's state: reloading shows as the button's cooldown sweep,
 ## an empty magazine dims it.
 func set_firearm(ammo: int, magazine: int, reload_frac: float) -> void:
 	if btn_shoot == null:
 		return
+	_rounds = [ammo, magazine, reload_frac]
 	weapon_card.set_rounds(ammo, magazine, reload_frac)
-	btn_reload.dimmed = ammo >= magazine or reload_frac > 0.0
-	btn_reload.cooldown = reload_frac
+	btn_reload.dimmed = _gun_shown() and (ammo >= magazine or reload_frac > 0.0)
+	btn_reload.cooldown = reload_frac if _gun_shown() else 0.0
 	btn_reload.queue_redraw()
 	btn_shoot.cooldown = reload_frac if _gun_shown() else 0.0   # not on a pedal
 	btn_fire2.cooldown = reload_frac

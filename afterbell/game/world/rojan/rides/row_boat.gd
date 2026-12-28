@@ -38,6 +38,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	SmoothStep.on(self)
 	collision_layer = 1
 	collision_mask = 1
 	var cs := CollisionShape3D.new()
@@ -225,6 +226,7 @@ func _dip() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_was_at = SmoothStep.moved(self, _was_at)
 	_measure_far()
 	if puppet:
 		_follow_word(delta)

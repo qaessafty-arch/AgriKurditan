@@ -58,7 +58,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	var xf := sk.global_transform
+	var xf := SmoothStep.at(sk)
 	var inv := xf.affine_inverse()
 	var s := maxf(xf.basis.get_scale().y, 0.001)
 	if not planting:

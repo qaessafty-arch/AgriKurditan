@@ -41,6 +41,8 @@ theme/custom_font="res://ui/theme/font_body.tres"
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true
+sensors/enable_accelerometer=true
+sensors/enable_gravity=true
 
 [internationalization]
 
@@ -59,6 +61,7 @@ locale/fallback="en"
 
 3d/physics_engine="Jolt Physics"
 common/physics_ticks_per_second=60
+common/physics_interpolation=true
 
 [threading]
 

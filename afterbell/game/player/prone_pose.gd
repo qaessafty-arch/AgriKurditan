@@ -8,7 +8,7 @@ extends SkeletonModifier3D
 
 const DOWN_TIME := 0.75
 const HIPS_UP := 0.13          ## the hips' height above the ground, metres
-const BACK := [["spine_01", 0.16], ["spine_02", 0.2], ["spine_03", 0.12], ["neck_01", 0.32], ["Head", 0.42]]
+const BACK := [["spine_01", 0.1], ["spine_02", 0.13], ["spine_03", 0.1], ["neck_01", 0.36], ["Head", 0.5]]
 const STRIDE := 0.62           ## metres crawled in one drawing-up of a knee
 
 var on := false
@@ -18,7 +18,10 @@ var _went := 0.0
 var _model: CharacterModel
 var _b := {}
 var _legs: Array = []
+var _arms: Array = []
 var _lean := 0.0
+var _up := Vector3.UP          ## the ground's, in the skeleton's space
+var _query := PhysicsRayQueryParameters3D.new()
 
 
 func setup(m: CharacterModel) -> void:
@@ -26,6 +29,9 @@ func setup(m: CharacterModel) -> void:
 	name = "PronePose"
 	for e: Array in BACK:
 		_b[e[0]] = m.skeleton.find_bone(e[0])
+	_query.collision_mask = 1
+	for names: Array in GroundArms.WRISTS:
+		_arms.append(names.map(func(n: String) -> int: return m.skeleton.find_bone(n)))
 	_b["pelvis"] = m.skeleton.find_bone("pelvis")
 	for names: Array in FootLock.LEGS:
 		var b: Array[int] = []
@@ -50,6 +56,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var hold := RojanKit.hold_of(_model)
 	if hold:
 		hold.lying = down
+		hold.floor_up = _up
 	if down <= 0.0:
 		return
 	var k := smoothstep(0.0, 1.0, down)
@@ -78,6 +85,28 @@ func _process_modification_with_delta(delta: float) -> void:
 	for n in _legs.size():
 		var side := 1.0 if n == 0 else -1.0     # left is +X
 		_leg(sk, _legs[n], side, tip, maxf(0.0, _lean * side) * tip)
+	# the whole of him along the ground, not level over a slope
+	_feel(sk, delta)
+	var hips := sk.get_bone_global_pose(_b["pelvis"])
+	sk.set_bone_global_pose(_b["pelvis"], Transform3D(Basis.IDENTITY.slerp(FootLock._turn(Vector3.UP, _up), tip), Vector3.ZERO) * hips)
+	GroundArms.rest(sk, _arms, _up, _lean, smoothstep(0.35, 1.0, down))
+
+
+## Which way the ground under him looks: his length and his width of it.
+func _feel(sk: Skeleton3D, delta: float) -> void:
+	var xf := SmoothStep.at(sk)
+	var at: Array[Vector3] = []
+	for v: Vector3 in [Vector3(0.0, 0.0, 0.45), Vector3(0.0, 0.0, -1.1), Vector3(0.3, 0.0, 0.0), Vector3(-0.3, 0.0, 0.0)]:
+		var p := xf * v
+		_query.from = p + Vector3.UP * 0.7
+		_query.to = p + Vector3.DOWN * 0.9
+		var body := _model.get_parent() as CollisionObject3D
+		_query.exclude = [body.get_rid()] if body else []
+		var hit := get_world_3d().direct_space_state.intersect_ray(_query)
+		at.append(xf.affine_inverse() * (hit.position as Vector3) if not hit.is_empty() else v)
+	var n := (at[0] - at[1]).cross(at[2] - at[3]).normalized()
+	n = Vector3.UP.slerp(n, minf(1.0, 0.6 / maxf(Vector3.UP.angle_to(n), 0.001)))
+	_up = _up.slerp(n, 1.0 - exp(-12.0 * delta)).normalized()
 
 
 ## One leg, out straight behind and a little apart; `up` draws the knee up

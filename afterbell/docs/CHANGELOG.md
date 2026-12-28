@@ -4,6 +4,41 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## 0.15.0zz (2026-12-28): the drive in your hands, and real turf
+
+- **Steering by touch, new**: a steering wheel under the left thumb that turns with the finger and runs back, with a gas
+  pedal and a brake pedal under the right one; further up a pedal presses harder. Its middle is the horn. Settings > Driving:
+  wheel, arrows, tilting the phone, or the stick as before; how sensitive it is; driving help on or off.
+- **The car obeys a touch**: a short press at 80 km/h moves it 6 m aside, not 36. The wheels turn as far as the tyres can
+  use at that speed on that ground, and come back faster than they went.
+- **Slides are caught**: the driver's hands steer into one. Too much gas on loose ground lets the back go; the handbrake
+  throws the nose in. Driving help off gives more of it.
+- **It stands on a hill by itself** when nobody is on a pedal, and drives off up it.
+- **The gas goes down like a foot**, not like a switch. The top speed is the one on the dial (141 km/h; it was 155).
+- **Four flat tyres** now really slow a car; they hardly did.
+- **The panel shows the steering**: a gold line, and the front wheels of the little car turn.
+- **Fixed (B43)**: on a touch screen BRAKE and HANDBRAKE did nothing in a car, and a driver without a gun had no GO.
+- **Fixed**: two keys at once (gas and a turn) each gave only 70 %.
+- **Grass**: blades standing every way like turf, in place of stars of broad leaves (`build_blades.py`, `sod_mesh`).
+- **Hillsides** have low scrub and dry scrapes between the near grass and the far ridges.
+- A maths error in how feet meet the ground filled the log in every frame; gone.
+- **Lying on a bed**: the boots went into the wall and the pillow lay along the back. The head is on the pillow now.
+- The gun's card stands right of the player's feet, not on them.
+
+## 0.15.0zy (2026-12-27): the body, the drive, the edges
+
+Only repairs; no new features.
+
+- **Smooth driving and running** at 45, 90 and 120 pictures a second: the car, the rider and the player are drawn between
+  the physics ticks. They jumped 7 to 12 pixels in every picture before (B40).
+- **No more freezes on the road**: the map ahead is made a little at a time. Longest picture on the same drive 63 to 176 ms
+  before, 22 to 31 ms after (B41).
+- **Trousers** were inside out since they were made, with holes. They are whole, and lit from the right side (B39).
+- **Lying down**: the forearms lie on the ground, or the elbows with a rifle, and the body follows the slope.
+- **Crouching**: both boots on the floor, the back straighter, the rifle out of the face.
+- **Drivers and passengers** in a cab sit with their boots on its floor, knees up (B42).
+- **Smoother edges** on leaves and grass, and on everything on a computer at high.
+
 ## 0.15.0zx (2026-12-27): driving dials, one interface style, Kurdish script
 
 - **A new driving panel**: a speed dial and an engine dial with the gear in it, joined by a plate with the ground under

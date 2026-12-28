@@ -36,6 +36,9 @@ const SCHEMA := {
 	"controls/joystick_deadzone": [0.12, 0.05, 0.4],
 	"controls/camera_sensitivity": [1.0, 0.3, 2.5],
 	"controls/scope_sensitivity": [1.0, 0.3, 2.0],   # times the camera's, through a scope
+	"controls/drive_steer": ["wheel", ["wheel", "arrows", "tilt", "stick"]],   # on a touch screen (DrivePad)
+	"controls/steer_sensitivity": [1.0, 0.5, 2.0],   # how little the wheel, or the phone, has to turn
+	"controls/drive_help": [true],   # steers into a slide, minds the gas (Offroader)
 	"controls/bindings": [{}],     # the player's own keys (KeyBinds)
 	"controls/invert_y": [false],
 	"controls/camera_distance": [1.0, 0.7, 1.4],
@@ -76,6 +79,7 @@ var _quality_saved := false
 
 
 func _ready() -> void:
+	SmoothStep.off(get_tree().root)
 	InputActions.register()
 	KeyBinds.remember()
 	reset_to_defaults(false)
@@ -239,8 +243,8 @@ func apply() -> void:
 	var vp := get_viewport()
 	if vp:
 		vp.scaling_3d_scale = get_value("graphics/resolution_scale")
-		# Ultra: 4x multisampling (the project's default is 2x)
-		vp.msaa_3d = Viewport.MSAA_4X if get_value("graphics/quality") == "ultra" \
+		# 4x multisampling on ultra, and on high for a computer; else the project's 2x
+		vp.msaa_3d = Viewport.MSAA_4X if get_value("graphics/quality") in (["ultra"] if as_phone else ["high", "ultra"]) \
 				else ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d", Viewport.MSAA_2X)
 	Engine.max_fps = get_value("graphics/fps_cap")
 	KeyBinds.apply(get_value("controls/bindings"))

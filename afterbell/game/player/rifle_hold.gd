@@ -59,7 +59,8 @@ var _twist := 0.0
 var _twist_t := 1.0
 var _bolt_t := 1.0                 ## 0..1 through working the bolt after a shot
 var _clock := randf() * 10.0       ## so that a squad does not breathe as one
-var lying := 0.0                   ## flat on the ground, 0..1 (PronePose): elbows out
+var lying := 0.0                   ## flat on the ground, 0..1 (PronePose): the elbows rest on it
+var floor_up := Vector3.UP         ## which way that ground looks, in the skeleton's space
 var _toss := 1.0                   ## 0..1 through throwing a grenade
 var _held: MeshInstance3D          ## the grenade in the hand
 var _tip := Vector3.ZERO           ## the muzzle, on the mesh
@@ -264,7 +265,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			_rounds.visible = false
 		_rifle.transform = _carry
 		return
-	up = move_toward(up, 1.0 if raised and reloading <= 0.0 and _toss >= 0.9 else 0.0, delta * RAISE_RATE * (1.0 if _toss >= 0.9 else 1.6))
+	up = move_toward(up, 1.0 if (raised or lying > 0.5) and reloading <= 0.0 and _toss >= 0.9 else 0.0, delta * RAISE_RATE * (1.0 if _toss >= 0.9 else 1.6))
 	_kick = move_toward(_kick, 0.0, delta * 7.0)
 	_feel(delta)
 	_clock += delta
@@ -306,7 +307,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	d = d.rotated(d.cross(Vector3.UP).normalized(), breath * 0.012)
 	var side := d.cross(Vector3.UP).normalized()     # the shooter's right
 	var top := side.cross(d).normalized()
-	var butt := shoulder + Vector3(0.035, 0.075, 0.03)
+	var butt := shoulder + Vector3(0.035, 0.075 - 0.065 * lying, 0.03)
 	var at_aim := butt + aim * (_length * 0.5 - 0.05 * _kick)
 	var at_ready := chest.origin + Vector3(-0.01, (-0.13 if reloading <= 0.0 else -0.02) + breath * 0.004, 0.25)
 	if short:
@@ -356,6 +357,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	var l_lie := rifle * _wrist("l")
 	if not short:
 		l_lie.origin -= d * _too_far(l_lie.origin - sk.get_bone_global_pose(_b["upperarm_l"]).origin, d, (_reach["l"][0] + _reach["l"][1]) * 0.985)
+	if lying > 0.0 and not short:
+		l_lie.origin -= d * lying * GroundArms.slide(sk.get_bone_global_pose(_b["upperarm_l"]).origin, l_lie.origin, d, _reach["l"][0], _reach["l"][1], floor_up)
 	var l_home := l_lie.origin + l_lie.basis.y * 0.085
 	var l_at := l_home
 	if reloading > 0.0 and _way.hand == "l":
@@ -458,33 +461,18 @@ static func _fetch(own: Vector3, feed: Vector3, belt: Vector3, f: float) -> Vect
 
 ## Turns bone `i` by `by`, given in the skeleton's axes.
 func _turn(sk: Skeleton3D, i: int, by: Basis) -> void:
-	_set_global_basis(sk, i, by * sk.get_bone_global_pose(i).basis)
-
-
-func _set_global_basis(sk: Skeleton3D, i: int, b: Basis) -> void:
-	var parent := sk.get_bone_parent(i)
-	var pb := sk.get_bone_global_pose(parent).basis if parent >= 0 else Basis.IDENTITY
-	sk.set_bone_pose_rotation(i, (pb.orthonormalized().inverse() * b.orthonormalized()).get_rotation_quaternion())
+	GroundArms.set_basis(sk, i, by * sk.get_bone_global_pose(i).basis)
 
 
 ## Bends one arm so its wrist is at `wrist`, the elbow towards `pole`, the
 ## fingers along `fingers`. `out` is where the back of the right hand (the
 ## palm of the left) looks: both hands' local X in this rig.
 func _arm(sk: Skeleton3D, s: String, wrist: Vector3, fingers: Vector3, out: Vector3, pole: Vector3) -> void:
-	var ua: int = _b["upperarm_" + s]
-	var la: int = _b["lowerarm_" + s]
-	var a := sk.get_bone_global_pose(ua)
-	var elbow := elbow_at(a.origin, wrist, _reach[s][0], _reach[s][1], pole)
-	_point(sk, ua, elbow - a.origin)
-	_point(sk, la, wrist - elbow)
-	# every bone of the arm runs along its own +Y
-	var x := (out - fingers * out.dot(fingers)).normalized()
-	_set_global_basis(sk, _b["hand_" + s], Basis(x, fingers, x.cross(fingers)))
-
-
-func _point(sk: Skeleton3D, i: int, to: Vector3) -> void:
-	var b := sk.get_bone_global_pose(i).basis.orthonormalized()
-	_set_global_basis(sk, i, Basis(Quaternion(b.y, to.normalized())) * b)
+	var a := sk.get_bone_global_pose(_b["upperarm_" + s]).origin
+	var elbow := elbow_at(a, wrist, _reach[s][0], _reach[s][1], pole)
+	if lying > 0.0:
+		elbow = elbow.lerp(GroundArms.elbow_down(a, wrist, _reach[s][0], _reach[s][1], elbow, floor_up), lying)
+	GroundArms.bend(sk, [_b["upperarm_" + s], _b["lowerarm_" + s], _b["hand_" + s]], elbow, wrist, fingers, out)
 
 
 ## The elbow of an arm from `a` to `w` with bones l1, l2, bent to `pole`.

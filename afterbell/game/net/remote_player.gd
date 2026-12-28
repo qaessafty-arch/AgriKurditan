@@ -170,6 +170,7 @@ func _carried() -> bool:
 	if on != _sat:
 		_sat = on
 		animator.set_mode("ride" if on else "ground")
+		SeatFeet.put(model, on and carrier.in_cab(carried_at))
 		model.rotation = Vector3.ZERO
 	if not on:
 		return false

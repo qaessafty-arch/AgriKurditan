@@ -36,6 +36,16 @@ func place(center: Vector2, r: float) -> void:
 	_apply_layout()
 
 
+## Stands it exactly here, whatever the player moved: a ride's own places.
+func stand(center: Vector2, r: float) -> void:
+	default_center = center
+	radius = r
+	size = Vector2(r, r) * 2.0
+	position = center - Vector2(r, r)
+	apply_opacity()
+	queue_redraw()
+
+
 func _apply_layout() -> void:
 	var c := default_center + HudLayout.offset(layout_id)
 	size = Vector2(radius, radius) * 2.0

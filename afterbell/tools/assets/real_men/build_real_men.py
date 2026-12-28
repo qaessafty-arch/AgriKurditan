@@ -274,6 +274,8 @@ for name, close in (('Trousers', 0.), ('Fitted', 1.)):      # full to the ankle,
         H, at = leg(0, close); at = [at, lambda U, V, h, f=at: f(U, V, h) * [-1, 1, 1]][side]; first = not side and not close; got = wrap_part(name + 'LR'[side], at, H, 40, 34, (9, 5), lambda sh: np.clip(.62 * sh ** .42, 0, 1), leg_w(side), (1024, 1024) if first else (4, 4))
         if first: made.append(got)
         if side: p = parts[name + 'R']; p['t'][0] = p['t'][0][:, ::-1]; p['n'][0] = -p['n'][0]
+        p = parts[name + 'LR'[side]]; p['t'][0] = p['t'][0][:, ::-1]; p['n'][0] = -p['n'][0]      # wound from the waist down, so bake's outside is the inside
+        if first: made[-1] = (got[0], got[1] * [-1, -1, 1], *got[2:])
 
 
 # --- the straps and band the pouches hang from: laid over the jacket

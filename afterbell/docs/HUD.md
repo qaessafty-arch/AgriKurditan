@@ -59,6 +59,15 @@ the language through `Lang.figures`. A state from older code without the new key
 
 Titles and large figures use `UITheme.DISPLAY`. Every plate takes `HudStyle.PLATE`.
 
+## Steering on a touch screen (F107)
+
+`DrivePad` stands its controls in place of the stick, GO and BRAKE while the ride's words name a gas pedal (`HUD.pedals()`):
+`TouchWheel` (the wheel, or two arrows) and two `TouchPedal`s; with "tilt" the wheel is away and the phone's lean steers.
+All write the same move, SHOOT and ATTACK actions as before, with a strength, so the car reads one input whatever the hand
+is on. `DrivePad.places` shrinks the lot until nothing touches the edges, the cards, the panel or each other; on a narrow
+screen the round buttons stand over the pedals. They are not in the layout editor; size, opacity and left hand follow the
+settings. `RideHud` shows how far the wheel is over (`steer`).
+
 ## Still redrawn while something moves
 
 The corner map, compass and the goal's sign follow the player and the view, so they are redrawn as those move;

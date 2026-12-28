@@ -5,13 +5,16 @@ extends Node3D
 
 const KINDS := ["offroader", "pickup", "truck"]
 var ground := &"road"
+var kinds := KINDS.duplicate()      ## --kind= for one: three can then run side by side
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--ground="):
 			ground = StringName(a.trim_prefix("--ground="))
-	for k: String in KINDS:
+		elif a.begins_with("--kind="):
+			kinds = [a.trim_prefix("--kind=")]
+	for k: String in kinds:
 		await _bench(k)
 	get_tree().quit()
 

@@ -89,6 +89,7 @@ const ICE_GRIP := 0.14
 ## read a few times a second while on the floor.
 var footing := &""
 var _footing_t := 0.0
+var _was_at := Vector3.INF
 var move_override := Vector2.INF      # tests: forced stick vector
 var facing := Vector3.FORWARD
 var last_safe_position := Vector3.ZERO
@@ -120,6 +121,7 @@ var steps := 0
 
 
 func _ready() -> void:
+	SmoothStep.on(self)
 	collision_layer = 2
 	collision_mask = 1 | 4   # world, enemies
 	add_to_group(PlayerCombat.COMBATANT_GROUP)
@@ -221,11 +223,17 @@ func _drive_step() -> void:
 	var v := move_input()
 	var hb := move_override == Vector2.INF and input_enabled and Input.is_action_pressed(InputActions.JUMP)
 	var gas := -v.y
+	var steer := v.x
 	if vehicle is Offroader and input_enabled:
+		if move_override == Vector2.INF:
+			# each way by itself: two keys at once are both all the way down
+			gas = Input.get_axis(InputActions.MOVE_BACK, InputActions.MOVE_FORWARD)
+			gas = clampf(gas * 1.25, -1.0, 1.0) if absf(gas) > 0.2 else 0.0
+			steer = SteerFeel.curve(Input.get_axis(InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT))
 		# GO and BRAKE, or a pad's triggers, with the stick left to steer
 		gas = clampf(gas + maxf(Input.get_action_strength(InputActions.SHOOT), Input.get_action_strength(InputActions.GAS))
 			- maxf(Input.get_action_strength(InputActions.ATTACK), Input.get_action_strength(InputActions.GRENADE)), -1.0, 1.0)
-	vehicle.drive_input(gas, -v.x, hb)
+	vehicle.drive_input(gas, -steer, hb)
 	var seat := vehicle.seat_transform()
 	global_position = seat.origin
 	if vehicle is Offroader and _enter_t < 1.0:
@@ -525,6 +533,7 @@ func request_dodge() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_was_at = SmoothStep.moved(self, _was_at)
 	low.step(delta)
 	if dead:
 		velocity.x = move_toward(velocity.x, 0.0, DECEL * delta)
@@ -739,6 +748,7 @@ func teleport_to(pos: Vector3) -> void:
 	saddle.throw_off()
 	var far := global_position.distance_to(pos) > MoveGuard.SLACK
 	global_position = pos
+	reset_physics_interpolation()
 	if far:
 		warped.emit(pos)
 	velocity = Vector3(velocity.x, 0, velocity.z) * 0.4

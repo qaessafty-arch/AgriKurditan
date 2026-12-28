@@ -19,7 +19,7 @@ var reach := 0.0             ## how far fine trees go; 0 turns them off
 var shown := 0               ## fine trees drawn now (tests, the performance test)
 var _batches := {}           ## "oak_0" -> MultiMeshInstance3D
 var _arrays := {}            ## "oak_0" -> [twig arrays, leaf arrays]
-var _task := -1
+var _task := {}
 var _last := Vector3(INF, 0, INF)
 var _sources := 0
 
@@ -29,7 +29,7 @@ func setup() -> RojanNearTrees:
 	reach = reach_for_preset()
 	near(Vector3.ZERO, 0.0)
 	if reach > 0.0:
-		_task = WorkerThreadPool.add_task(_shape_all)
+		_task = BackWork.add(_shape_all)
 	return self
 
 
@@ -64,16 +64,16 @@ func _exit_tree() -> void:
 
 
 func _wait() -> void:
-	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
-		_task = -1
+	if not _task.is_empty():
+		BackWork.drop(_task)
+		_task = {}
 
 
 func _process(_delta: float) -> void:
 	if reach <= 0.0 or focus == null or not is_instance_valid(focus):
 		return
-	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+	if not _task.is_empty():
+		if not BackWork.done(_task):
 			return
 		_wait()
 	var p := focus.global_position

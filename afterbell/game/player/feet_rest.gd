@@ -38,7 +38,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	var xf := sk.global_transform
+	var xf := SmoothStep.at(sk)
 	var hold := standing and not _model.far
 	if not hold:
 		_on = false
