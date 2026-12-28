@@ -3,6 +3,12 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## After the new grass and steering, 2026-12-28 (0.15.0zz)
+
+Same drive and container as below: longest frame 25 and 29 ms at 16 m/s, 33 ms at 32 m/s; 0 or 1 frames over 25 ms; middle
+frame 5.4 to 5.5 ms; no frame without solid ground. The turf has the triangles of the mounds it replaced: 493 to 507 draws and
+2.08 to 2.11 million triangles at high in the running view, 506 and 2.09 before. Graphics card time: NOT MEASURED.
+
 ## Lag while driving, 2026-12-27 (0.15.0zy)
 
 Cloud container, 4 cores, no picture drawn (processor time only), medium, the same 26 s of road (`tests/tools/spikes.gd`).

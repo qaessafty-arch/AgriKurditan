@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## 0.15.0zz (2026-12-28): steering by touch, tyres, turf (commit 9f11f56)
+
+- TESTED: 959 unit tests, 0 failed (326 + 328 + 305). Two-player smoke: passes.
+- Scripted playthrough: eight of nine parts passed at once. The ninth (rides) pressed the old GO button, which the gas pedal
+  has replaced; the script now drives with the pedals and the wheel through touch events, and passes. The whole playthrough
+  was not run again after that change to the script.
+- New: `test_zz_drive_pad` (11), `test_zz_steer_feel` (6), one more each in `test_zz_rojan_grass` and `test_zz_body_true`.
+- Looked at in the container: driving, running, a valley; the four ways of steering, sideways and upright, English and Sorani;
+  walking, running, sprinting and lying in bed from the side and above.
+- NOT RUN: Android device (so the tilt sensor too), Windows PC, gamepad, two devices, a fluent reader.
+
 ## 0.15.0zy (2026-12-27): the body, the drive, the edges (commit 5431ebc)
 
 - TESTED: 940 unit tests, 0 failed (282 + 342 + 316). Two-player smoke: passes. Scripted playthrough: passes.
