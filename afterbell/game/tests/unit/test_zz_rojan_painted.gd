@@ -47,7 +47,7 @@ func test_the_haze_lets_the_mountains_show() -> void:
 ## The game begins in spring: its land must be the reference's olive too, not
 ## the plain green it was while only the dry summer was looked at (F70).
 func test_spring_turf_keeps_some_gold_and_less_than_summer() -> void:
-	var land := (load("res://world/rojan/rojan_terrain.gdshader") as Shader).code
+	var land := FileAccess.get_file_as_string("res://world/rojan/rojan_terrain.gdshaderinc")
 	var least := RegEx.create_from_string("uniform float gold_least = ([0-9.]+);").search(land)
 	assert_true(least != null and land.contains("max(dryness, gold_least)"), "the ground has a least gold")
 	if least:
