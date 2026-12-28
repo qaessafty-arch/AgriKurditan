@@ -133,7 +133,7 @@ static func build(kind: String, w: float, d: float, h: float, seed_value: int, p
 		rng.randf()      # (once a shutter's place; the draw keeps every later detail where it was)
 		b.indoors = false
 		b.shell(wall_key, Vector3(0, (h + bottom) * 0.5, 0), Vector3(w, h - bottom, d))
-		b.shell_opening(Vector3(door_x + door_w * 0.5, door_h * 0.5, hd), Vector3(door_w, door_h, 0.08))
+		b.shell(RojanBuilder.TIMBER, Vector3(door_x + door_w * 0.5, door_h * 0.5, hd), Vector3(door_w, door_h, 0.08))
 		for wx: float in win_at:
 			b.shell_opening(Vector3(wx, win_y, hd), Vector3(WIN_W * ws, WIN_H * ws, 0.08))
 		_roof(b, kind, w, d, h, rng, float(style.get("parapet", 0.24 if kind != "block" else 0.5)))

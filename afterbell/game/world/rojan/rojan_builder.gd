@@ -37,7 +37,7 @@ func shell(key: String, at: Vector3, size: Vector3) -> void:
 	g.shell = false
 
 
-## A dark opening on that box: a doorway or a window, as it looks from afar.
+## A window on that box, as it looks from afar.
 func shell_opening(at: Vector3, size: Vector3) -> void:
 	if not tools.has(TIMBER):
 		tools[TIMBER] = _gather()

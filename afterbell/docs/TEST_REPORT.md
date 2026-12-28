@@ -5,6 +5,23 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## 0.15.0zzc (2026-12-28): a far larger civilization
+
+- TESTED: 999 unit tests in three parts (342 + 341 + 316) on bf3e01c. 997 passed. The two failures came from adding a tree test while the
+  run was going: that file did not load against the older code, and its load error was counted against the next test as well. Both files
+  pass on the final code (trees 5, wheels 7).
+- Changed after that run, with their own tests run again: far trees (5), far houses (4), windows (6), new places (5), co-op players (10),
+  co-op rules (10), seats (6). All pass. The whole suite was not run again.
+- Two-player smoke: @SMOKE@ The run before it, on a machine busy with pictures, failed one check, which was a real fault: after
+  a lost connection a friend was drawn before the list of players came, and kept the name "Friend" and a stand-in's face. Fixed, two tests.
+- Scripted playthrough, nine parts: @PLAY@
+- New tests: `test_zz_civilization` (5), far houses merged, far trees on the drawn ground, the router shut while the game closes, and the two above.
+- Counts and people's processor time: `PERFORMANCE_REPORT.md`.
+- Looked at in the container: both towns from above and from the square, a street, Market Town, a large village, the valley and running
+  with a phone's settings.
+- The apps: the Android signature verifies; the Windows package opens without errors under Linux.
+- NOT RUN: any phone, Windows PC, gamepad, two devices, a real home router, a fluent reader.
+
 ## 0.15.0zzb (2026-12-28): a larger land, a boat, friends from far away (commit 5a78dce)
 
 - TESTED: 996 unit tests, 0 failed (309 + 338 + 349), in three parts. Parts 2 and 3 ran on c32df81, part 1 on 5a78dce. What changed
