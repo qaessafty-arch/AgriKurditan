@@ -25,6 +25,7 @@ const LOOPING := [&"Idle", &"Walk", &"Jog_Fwd", &"Sprint", &"Jump", &"Crouch_Idl
 	&"Spell_Simple_Idle", &"Idle_Talking", &"Sitting_Idle", &"Swim_Fwd", &"Swim_Idle", &"Sword_Idle", &"Push",
 	&"Fixing_Kneeling", &"Idle_Torch", &"Sitting_Talking"]
 
+const CROWD_NEAR := 10.0        # a villager in a crowd farther than this moves every other frame
 const FAR_EVERY := 3            # beyond throttle_range the body moves every so many frames,
 const FAR_STEP := 45.0          # beyond this every other one of those
 const UNSEEN_EVERY := 10        # and one of a crowd behind the camera hardly at all
@@ -112,6 +113,8 @@ func _process(delta: float) -> void:
 		_anim_frame += 1
 		if _anim_frame >= _every:
 			_tree.advance(_anim_acc)
+			if crowd:
+				skeleton.advance(_anim_acc)
 			_anim_acc = 0.0
 			_anim_frame = 0
 
@@ -135,6 +138,11 @@ func set_near_fade(f: float) -> void:
 			(m as Node3D).visible = f < 0.5
 
 
+## How many frames apart this body moves: 1 when near.
+func every() -> int:
+	return _every if far else 1
+
+
 ## Sets shadow casting and animation rate for a camera distance.
 func apply_distance(d: float, unseen := false) -> void:
 	var want_shadow := d < shadow_range
@@ -143,8 +151,13 @@ func apply_distance(d: float, unseen := false) -> void:
 		for m in meshes():
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadowed \
 					else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var want_far := d > throttle_range or unseen
-	_every = UNSEEN_EVERY if unseen else (FAR_EVERY if d < FAR_STEP else FAR_EVERY * 2)
+	var want_far := d > (minf(CROWD_NEAR, throttle_range) if crowd else throttle_range) or unseen
+	if unseen:
+		_every = UNSEEN_EVERY
+	elif d < throttle_range:
+		_every = 2
+	else:
+		_every = FAR_EVERY if d < FAR_STEP else FAR_EVERY * 2
 	if want_far == far:
 		return
 	if _tree == null:
@@ -158,6 +171,9 @@ func apply_distance(d: float, unseen := false) -> void:
 	_anim_frame = randi() % _every      # a crowd does not all move in one frame
 	_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if far \
 			else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	if crowd:             # feet on the slope and the like: only when the body moves
+		skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL if far \
+				else Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_IDLE
 
 
 func build() -> void:

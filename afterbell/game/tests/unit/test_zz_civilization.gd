@@ -136,3 +136,27 @@ func test_woods_are_cleared_round_the_new_places_only() -> void:
 	for id: String in newer:
 		assert_eq(RojanForest.weight(RojanTerrain.PLACES[id].at), 0.0, "%s stands in the open" % id)
 	assert_true(t.turf_share(RojanTerrain.PLACES.valley_town.at + Vector2(50, 0)) < 0.05, "a town's streets are bare")
+
+
+func test_who_is_far_off_walks_as_far_as_who_is_near() -> void:
+	var t := RojanTerrain.new()
+	var c: Vector2 = RojanTerrain.PLACES.valley_town.at
+	var went := []
+	for d: float in [5.0, 15.0, 60.0]:
+		var f := RojanFolk.new().setup(t, c, 1, [PackedVector2Array([c, c + Vector2(40, 0)])], [], PackedVector2Array())
+		add_child(f)
+		f._add(0)
+		f.visible = true
+		f._t = 999.0
+		var model := f._models[0]
+		model.set_process(false)
+		model.apply_distance(d)
+		var from := f.at(f.people[0])
+		for i in 120:
+			f._process(1.0 / 60.0)
+		went.append(from.distance_to(f.at(f.people[0])))
+		assert_eq(model.skeleton.modifier_callback_mode_process == Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL, d > CharacterModel.CROWD_NEAR, "the feet are set when the body moves, at %d m" % d)
+		f.free()
+	assert_true(went[0] > 1.0, "it walks: %.2f m" % went[0])
+	for w: float in went:
+		assert_near(w, went[0], RojanFolk.SPEED * 0.12, "the same way in the same time")

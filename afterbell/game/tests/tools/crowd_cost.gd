@@ -22,6 +22,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	while rj.forces == null or rj.settlements == null:
 		await get_tree().process_frame
+	Engine.max_fps = 0          # the game's own limit came with its settings
+	OS.low_processor_usage_mode_sleep_usec = 1     # with no window every frame sleeps this long
 	for p in at:
 		rj.player.teleport_to(rj.terrain.ground(p) + Vector3.UP * 0.2)
 		for i in 240:
@@ -31,6 +33,8 @@ func _ready() -> void:
 		for f: RojanFolk in folk:
 			n += f.people.size()
 		var with_them := await _mean()
+		if "--parts" in OS.get_cmdline_user_args():
+			await _parts(folk, with_them)
 		for f: RojanFolk in folk:
 			f.process_mode = Node.PROCESS_MODE_DISABLED
 		var without := await _mean()
@@ -38,6 +42,35 @@ func _ready() -> void:
 			f.process_mode = Node.PROCESS_MODE_INHERIT
 		print("CROWD at %s: %d people, %.2f ms a frame, %.2f without them" % [p, n, with_them, without])
 	get_tree().quit()
+
+
+## What each kind of thing in the people costs, by stopping it alone.
+func _parts(folk: Array, all: float) -> void:
+	var kinds := {"RojanFolk": folk, "models": [], "trees": [], "modifiers": [], "bodies": [], "sight": []}
+	for f: RojanFolk in folk:
+		for n in f.find_children("*", "Node", true, false):
+			if n is CharacterModel:
+				kinds.models.append(n)
+			elif n is AnimationMixer:
+				kinds.trees.append(n)
+			elif n is SkeletonModifier3D:
+				kinds.modifiers.append(n)
+			elif n is CollisionObject3D:
+				kinds.bodies.append(n)
+	for k: String in kinds:
+		var list: Array = kinds[k]
+		var were := list.map(func(n: Node) -> Variant: return n.active if n is SkeletonModifier3D or n is AnimationMixer else n.is_processing())
+		for n: Node in list:
+			if n is SkeletonModifier3D or n is AnimationMixer:
+				n.active = false
+			else:
+				n.set_process(false)
+		print("  without %s (%d): %.2f ms less" % [k, list.size(), all - await _mean()])
+		for i in list.size():
+			if list[i] is SkeletonModifier3D or list[i] is AnimationMixer:
+				list[i].active = were[i]
+			else:
+				list[i].set_process(were[i])
 
 
 func _mean() -> float:

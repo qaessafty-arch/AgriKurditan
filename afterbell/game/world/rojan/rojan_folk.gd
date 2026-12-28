@@ -15,7 +15,11 @@ const FRIGHT := 190.0         ## metres from the village at which a shot frighte
 const QUIET := 22.0           ## seconds without a shot before they come out
 const RUN := 4.4
 
+const STEP_MOST := 6            ## frames between two steps of someone out of sight, at most
 var people: Array[Node3D] = []
+var _models: Array[CharacterModel] = []
+var _owed := PackedFloat32Array()   ## seconds each has yet to live through
+var _turn := 0
 var doors := PackedVector2Array()   ## where they can run inside
 var terrain: RojanTerrain
 var dress := "villager"      ## whose clothes they wear (RegionalDress)
@@ -136,15 +140,24 @@ func _process(delta: float) -> void:
 		_alarm -= delta
 		if _alarm <= 0.0:
 			_calm()
-	for p in people:
+	_owed.resize(people.size())
+	_turn += 1
+	for i in people.size():
+		var p := people[i]
+		# whoever is far off or out of sight takes several steps' time at once
+		_owed[i] += delta
+		if (_turn + i) % mini(_models[i].every(), STEP_MOST) != 0 and _alarm <= 0.0:
+			continue
+		var dt := _owed[i]
+		_owed[i] = 0.0
 		if p.has_meta("shelter"):
-			_hide(p, delta)
+			_hide(p, dt)
 			_carry(p)
 		elif p.has_meta("back"):
-			_go_back(p, delta)
+			_go_back(p, dt)
 			_carry(p)
 		else:
-			_step(p, delta)
+			_step(p, dt)
 
 
 ## Walks back to where the shot found them.
@@ -210,6 +223,7 @@ func _add(i: int) -> void:
 		for mi: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	people.append(p)
+	_models.append(model)
 
 
 ## Puts `p` at q (x, z), `lift` above the ground there.
