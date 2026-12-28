@@ -1236,3 +1236,10 @@ player chooses a language.
 | 1213 | Back left | دواوەی چەپ | paş a çepê | الخلفي الأيسر | |
 | 1214 | reconnecting… | پەیوەندی دەبەسترێتەوە… | ji nû ve girê dide… | إعادة الاتصال… | |
 | 1215 | connected | بەستراوە | girêdayî | متصل | |
+| 1216 | Steering on the touch screen | سوکان لەسەر شاشەی دەستلێدان | Ajotin li ser ekrana destlêdanê | التوجيه على شاشة اللمس | |
+| 1217 | Steering sensitivity | هەستیاریی سوکان | Hestiyariya direksiyonê | حساسية المقود | |
+| 1218 | Driving help | یارمەتیی لێخوڕین | Alîkariya ajotinê | مساعدة القيادة | |
+| 1219 | Wheel | سوکان | Direksiyon | مقود | |
+| 1220 | Arrows | تیرەکان | Tîr | أسهم | |
+| 1221 | Tilt the phone | لارکردنەوەی مۆبایل | Xwarkirina telefonê | إمالة الهاتف | |
+| 1222 | Stick | دەسک | Destik | عصا | |
