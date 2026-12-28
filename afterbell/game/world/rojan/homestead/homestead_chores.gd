@@ -93,7 +93,7 @@ func prompt(t: Dictionary) -> String:
 		"stable":
 			return "Tend the horse"
 		"fold":
-			return "Tend the animals"
+			return "Bring them in" if land.herd.grazing.out else "Tend the animals"
 		"well":
 			return "Drink"
 		"arbour", "bench", "table":
@@ -124,7 +124,7 @@ func use(i: int) -> void:
 		"stable":
 			await _stable(t)
 		"fold":
-			await _tend()
+			await _fold(t)
 		"well":
 			if await work("", "", 1.6):
 				Sfx.play_at(&"splash", land.rojan.player.global_position, -14.0, 1.4)
@@ -268,6 +268,29 @@ func _field(t: Dictionary) -> void:
 		await _work_on("reap", [id], "", "step_2")
 	else:
 		await _work_on("water", [id], "watering_can_metal_01", "splash")
+
+
+## Milk and shear them, or take them out; when they are out, bring them in.
+func _fold(t: Dictionary) -> void:
+	var g := land.herd.grazing
+	if g.out:
+		if g.led:
+			g.go_in()
+		else:
+			land.rojan.hud.toast("Call the herd first", 2.4)
+		return
+	if land.stock.sheep + land.stock.goat == 0:
+		await _tend()          # which says what is missing
+		return
+	var feed := "" if land.grazed == int(Campaign.world.day) else " (%s)" % HomesteadRules.words(HomesteadRules.fodder(land.stock))
+	var choices := [{"id": "tend", "text": "Milk and shear them%s" % feed}, {"id": "out", "text": "Take them out to graze"}, {"id": "no", "text": "Not now"}]
+	var picked := await land.rojan.mission.say([{"speaker": "Fold", "text": "They come to the hurdles when they see you.", "choices": choices}])
+	if picked.has("tend"):
+		await _tend()
+	elif picked.has("out"):
+		var no := g.lead_out(t)
+		land.rojan.hud.toast(no if no != "" else "Walk, and they come after you. Find grass away from the fold", 3.6)
+		freshen()
 
 
 func _tend() -> void:

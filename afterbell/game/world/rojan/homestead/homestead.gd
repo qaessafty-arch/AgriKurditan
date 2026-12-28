@@ -24,6 +24,8 @@ var goods := HomesteadRules.first_goods()
 var things: Array[Dictionary] = []   ## {kind, at, turn, done, seed} and for a field crop, grown, wet
 var stock := {"sheep": 0, "goat": 0}
 var tended := 0                 ## the day the animals were last seen to
+var grazed := 0                 ## the day the animals last ate their fill outside
+var days := 0                   ## how many such days since a young one was born
 var clock := -1.0               ## hours since the first day, up to which the fields have grown
 var acts: HomesteadActs
 var party: HomesteadNet         ## co-op only
@@ -51,6 +53,7 @@ func _ready() -> void:
 	add_child(planner)
 	herd = HomesteadHerd.new().setup(self)
 	add_child(herd)
+	add_child(herd.grazing)
 	_post()
 	RojanMinimap.land_at = HomesteadRules.AT
 
@@ -360,7 +363,7 @@ func _process(delta: float) -> void:
 # --- the save ------------------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"claimed": claimed, "goods": goods.duplicate(), "things": things.map(HomesteadRules.written), "stock": stock.duplicate(), "tended": tended, "clock": clock}
+	return {"claimed": claimed, "goods": goods.duplicate(), "things": things.map(HomesteadRules.written), "stock": stock.duplicate(), "tended": tended, "clock": clock, "grazed": grazed, "days": days}
 
 
 ## A friend's machine: the land as the host has it. Only what differs is
@@ -369,6 +372,8 @@ func follow(d: Dictionary) -> void:
 	claimed = d.claimed
 	goods = (d.goods as Dictionary).duplicate()
 	tended = d.tended
+	grazed = d.get("grazed", 0)
+	days = d.get("days", 0)
 	clock = d.clock
 	var moved: bool = stock != d.stock
 	stock = (d.stock as Dictionary).duplicate()
@@ -402,6 +407,8 @@ func from_dict(d: Dictionary) -> void:
 	goods = (d.goods as Dictionary).duplicate()
 	stock = (d.stock as Dictionary).duplicate()
 	tended = d.tended
+	grazed = d.get("grazed", 0)
+	days = d.get("days", 0)
 	clock = d.clock
 	for t: Dictionary in d.things:
 		things.append(t)

@@ -27,6 +27,8 @@ const LOW_HEALTH := 0.35
 const SIGNS := {"Engine": "engine", "Lights": "lamp", "Handbrake": "handbrake"}
 ## The car from above: its body, the windscreen and the rear window.
 const CAR := [Vector2(-5, -17), Vector2(5, -17), Vector2(8, -13), Vector2(8, 14), Vector2(6, 17), Vector2(-6, 17), Vector2(-8, 14), Vector2(-8, -13)]
+const BOAT := [Vector2(0, -20), Vector2(5, -13), Vector2(8, -4), Vector2(8, 16), Vector2(-8, 16), Vector2(-8, -4), Vector2(-5, -13)]
+const COCKPIT := [Vector2(-5, -3), Vector2(5, -3), Vector2(5, 11), Vector2(-5, 11)]
 const GLASS := [Vector2(-6.5, -6), Vector2(6.5, -6), Vector2(5, -1), Vector2(-5, -1)]
 const REAR := [Vector2(-5, 10), Vector2(5, 10), Vector2(6, 13), Vector2(-6, 13)]
 const TYRE_AT := [Vector2(1, -1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]   ## as CarHurt.flat counts them
@@ -210,15 +212,24 @@ func _wheel_mark(mid: float, wide: float) -> void:
 func _car(at: Vector2, health: float) -> void:
 	var body := HudStyle.RED if health < LOW_HEALTH else (HudStyle.WARN if health < 0.7 else HudStyle.SOFT)
 	var flat: Array = state.get("flat", [])
-	for i in 4:
+	for i in (0 if state.get("boat", false) else 4):
 		var bad: bool = i < flat.size() and flat[i]
 		var c := at + (TYRE_AT[i] as Vector2) * Vector2(10.5, 9.5)
 		draw_set_transform(c, _steer * 0.6 if i < 2 else 0.0)       # the front ones as they are turned
 		draw_rect(Rect2(Vector2(-2.5, -4.5), Vector2(5, 9)), HudStyle.RED if bad else Color(HudStyle.SOFT, 0.85))
 	draw_set_transform(Vector2.ZERO)
+	if state.get("boat", false):
+		draw_colored_polygon(_moved(BOAT, at), body)
+		draw_colored_polygon(_moved(COCKPIT, at), HudStyle.CHARCOAL)
+		_health_word(at, health, body)
+		return
 	draw_colored_polygon(_moved(CAR, at), body)
 	draw_colored_polygon(_moved(GLASS, at), HudStyle.CHARCOAL)
 	draw_colored_polygon(_moved(REAR, at), HudStyle.CHARCOAL)
+	_health_word(at, health, body)
+
+
+func _health_word(at: Vector2, health: float, body: Color) -> void:
 	_centred(at + Vector2(74, 6), "%d%%" % roundi(health * 100.0), 16, body, 44.0, UITheme.DISPLAY)
 	var x := [-74.0, -38.0, 38.0]
 	var n := 0

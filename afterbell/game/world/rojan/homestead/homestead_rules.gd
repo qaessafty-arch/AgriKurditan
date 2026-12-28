@@ -60,6 +60,7 @@ const DRY := 0.5                        ## how fast it grows on dry ground
 ## animal -> its price in the pasture's barter, and what it gives a day.
 const STOCK := {"sheep": {"name": "Sheep", "price": {"wheat": 8}, "gives": "wool"}, "goat": {"name": "Goat", "price": {"wheat": 6}, "gives": "milk"}}
 ## What the hamlet takes and gives for it.
+const RAISE := 3                       ## days out on the grass before a young one is born
 const TRADES := [[{"greens": 4}, {"wood": 12}], [{"wheat": 5}, {"stone": 18}], [{"milk": 2}, {"wheat": 5}], [{"wool": 2}, {"wood": 14, "stone": 10}], [{"stone": 10}, {"wheat": 2}],
 	[{"fish": 2}, {"wheat": 5}], [{"fish": 4}, {"wood": 16, "stone": 8}]]
 const MEAL := {"wheat": 2, "greens": 1}
@@ -277,18 +278,33 @@ static func fodder(stock: Dictionary) -> Dictionary:
 	return {"greens": ceili(n / 3.0)} if n > 0 else {}
 
 
-static func tended(stock: Dictionary) -> Dictionary:
+## After a day on fresh grass they give twice as much.
+static func tended(stock: Dictionary, grazed := false) -> Dictionary:
 	var out := {}
 	for s: String in STOCK:
 		if int(stock.get(s, 0)) > 0:
-			out[STOCK[s].gives] = int(stock[s])
+			out[STOCK[s].gives] = int(stock[s]) * (2 if grazed else 1)
 	return out
+
+
+## Which kind has a young one now: there are two of it, room in the folds, and
+## they have grazed RAISE days. "" when none has.
+static func young(stock: Dictionary, days: int, room: int) -> String:
+	if days < RAISE or int(stock.get("sheep", 0)) + int(stock.get("goat", 0)) >= room:
+		return ""
+	for s: String in ["goat", "sheep"]:
+		if int(stock.get(s, 0)) >= 2 and int(stock[s]) <= int(stock.get("sheep" if s == "goat" else "goat", 0)):
+			return s
+	for s: String in ["goat", "sheep"]:
+		if int(stock.get(s, 0)) >= 2:
+			return s
+	return ""
 
 
 # --- the save -------------------------------------------------------------------------
 
 static func empty() -> Dictionary:
-	return {"claimed": false, "goods": first_goods(), "things": [], "stock": {"sheep": 0, "goat": 0}, "tended": 0, "clock": -1.0}
+	return {"claimed": false, "goods": first_goods(), "things": [], "stock": {"sheep": 0, "goat": 0}, "tended": 0, "clock": -1.0, "grazed": 0, "days": 0}
 
 
 ## Checks the raw field of a save: clean, a fresh land when it is not there,
@@ -301,8 +317,11 @@ static func parse(v: Variant) -> Variant:
 	if d.is_empty():
 		return out
 	if typeof(d.get("claimed")) != TYPE_BOOL or typeof(d.get("goods")) != TYPE_DICTIONARY or typeof(d.get("things")) != TYPE_ARRAY \
-			or typeof(d.get("stock")) != TYPE_DICTIONARY or not _num(d.get("tended"), 0, 1000000) or not _num(d.get("clock"), -1.0, 24000024.0):
+			or typeof(d.get("stock")) != TYPE_DICTIONARY or not _num(d.get("tended"), 0, 1000000) or not _num(d.get("clock"), -1.0, 24000024.0) \
+			or not _num(d.get("grazed", 0), 0, 1000000) or not _num(d.get("days", 0), 0, RAISE):
 		return null
+	out.grazed = int(d.get("grazed", 0))       # a save from before there was grazing has neither
+	out.days = int(d.get("days", 0))
 	out.claimed = d.claimed
 	out.tended = int(d.tended)
 	out.clock = float(d.clock)

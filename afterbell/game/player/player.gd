@@ -169,8 +169,9 @@ func _ready() -> void:
 ## something, in a traversal, or down.
 func enter_vehicle(car: Car) -> bool:
 	if vehicle or saddle.on or car == null or not car.can_enter() or dead or stats.is_down() \
-			or traversal.busy() or hold_mode != "":
+			or (traversal.busy() and not (car is Speedboat and traversal.swimming)) or hold_mode != "":
 		return false
+	traversal.swimming = false
 	_drop_crouch()
 	combat.cancel_attack()
 	vehicle = car

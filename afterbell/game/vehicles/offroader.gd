@@ -11,7 +11,7 @@ extends Car
 ## pad's triggers, do the same with the stick left to steer. JUMP is the
 ## handbrake, DODGE the lamps.
 
-const MADE := ["offroader", "pickup", "truck"]   ## the kinds with a made model
+const MADE := ["offroader", "pickup", "truck", "speedboat"]   ## what a rider drives, and friends see
 const GROUP := &"rojan_car"
 const DIR := "res://assets/vehicles/%s/%s.glb"
 const WHEEL_TURN := 7.0        ## turns of the steering wheel to one of the road wheels
@@ -68,7 +68,7 @@ var _braking := false
 
 
 static func files() -> Array:
-	return MADE.map(func(k: String) -> String: return DIR % [k, k])
+	return MADE.filter(func(k: String) -> bool: return k != "speedboat").map(func(k: String) -> String: return DIR % [k, k])
 
 
 func _build_look(k: Dictionary) -> void:
@@ -219,6 +219,11 @@ func _tail() -> void:
 ## In co-op each player has their own, so it can be driven there too.
 func can_enter() -> bool:
 	return driver == null and not wreck and not puppet
+
+
+## Where somebody at `from` stands to mend it: before the bonnet.
+func mending_spot(_from: Vector3) -> Vector3:
+	return global_transform * Vector3(0.0, -ride, -(def().body as Vector3).z * 0.5 - 0.75)
 
 
 ## A friend's: its wheels turn and its engine is heard, nothing is reckoned.

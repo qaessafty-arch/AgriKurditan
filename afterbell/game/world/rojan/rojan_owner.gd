@@ -18,7 +18,7 @@ const SUMMON := {
 	"militia": "Militia rifleman", "marksman": "Militia marksman", "friend": "Peshmerga rifleman",
 	"wolf*3": "Three wolves", "doe*4": "Four does", "militia*6": "Six militia", "friend*6": "Six Peshmerga",
 }
-const CALL := {"squad": "Your people", "ride": "The horse", "eagle": "The giant eagle", "car": "The car", "pickup": "The pickup", "truck": "The truck", "horse_grey": "The grey horse", "horse_black": "The black horse", "horse_chestnut": "The chestnut horse"}
+const CALL := {"squad": "Your people", "ride": "The horse", "eagle": "The giant eagle", "car": "The car", "pickup": "The pickup", "truck": "The truck", "speedboat": "The motor boat", "horse_grey": "The grey horse", "horse_black": "The black horse", "horse_chestnut": "The chestnut horse"}
 const WEATHER := {"": "As it comes", "clear": "Clear", "cloudy": "Cloudy", "rain": "Rain", "storm": "Storm", "snow": "Snow"}
 const HOURS := {"Dawn": 5.5, "Morning": 8.0, "Noon": 12.0, "Evening": 18.5, "Night": 23.0}
 

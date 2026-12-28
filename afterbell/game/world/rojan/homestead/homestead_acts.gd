@@ -7,7 +7,7 @@ extends RefCounted
 ## deed -> what it takes, each of a known kind (clean).
 const TAKES := {
 	"claim": [], "place": ["kind", "x", "z", "turn", "id"], "build": ["id"], "down": ["id"], "move": ["id", "x", "z", "turn"],
-	"sow": ["id", "crop"], "reap": ["id"], "water": ["id"], "tend": [], "cook": [],
+	"sow": ["id", "crop"], "reap": ["id"], "water": ["id"], "tend": [], "graze": [], "cook": [],
 	"gather": ["good", "x", "z"], "animal": ["stock"], "trade": ["trade"], "fish": [],
 }
 ## Those that take the hands a while.
@@ -89,9 +89,14 @@ func refusal(deed: String, given: Array) -> String:
 				return "The fold is empty. Barter for sheep and goats on your land's page"
 			if land.tended == int(Campaign.world.day):
 				return "They have been seen to today"
-			var feed := HomesteadRules.fodder(land.stock)
+			var feed := {} if land.grazed == int(Campaign.world.day) else HomesteadRules.fodder(land.stock)
 			if not HomesteadRules.affords(land.goods, feed):
 				return "They need %s" % HomesteadRules.words(feed)
+		"graze":
+			if land.stock.sheep + land.stock.goat == 0:
+				return "The fold is empty. Barter for sheep and goats on your land's page"
+			if land.grazed == int(Campaign.world.day):
+				return "They have grazed today"
 		"cook":
 			if not land.things.any(func(o: Dictionary) -> bool: return (o.kind in HomesteadRules.HOUSES or o.kind == "fire") and land.whole(o)):
 				return "Build a house or a hearth first"
@@ -171,11 +176,24 @@ func carry_out(deed: String, given: Array) -> Dictionary:
 		"water":
 			land.things[i].wet = HomesteadRules.WATERED
 		"tend":
-			HomesteadRules.pay(land.goods, HomesteadRules.fodder(land.stock))
-			var got := HomesteadRules.tended(land.stock)
+			var out: bool = land.grazed == int(Campaign.world.day)
+			if not out:
+				HomesteadRules.pay(land.goods, HomesteadRules.fodder(land.stock))
+			var got := HomesteadRules.tended(land.stock, out)
 			HomesteadRules.gain(land.goods, got)
 			land.tended = int(Campaign.world.day)
 			said = "+%s" % HomesteadRules.words(got)
+		"graze":
+			land.grazed = int(Campaign.world.day)
+			land.days = mini(land.days + 1, HomesteadRules.RAISE)
+			said = "Fed on fresh grass: they need no fodder today, and give twice as much"
+			var born := HomesteadRules.young(land.stock, land.days, land.count("fold") * HomesteadRules.FLOCK)
+			if born != "":
+				land.days = 0
+				land.stock[born] = int(land.stock[born]) + 1
+				land.herd.refresh()
+				sound = &"unlock"
+				said = "A kid was born in your fold" if born == "goat" else "A lamb was born in your fold"
 		"cook":
 			HomesteadRules.pay(land.goods, HomesteadRules.MEAL)
 			said = "A hot meal from your own fields"

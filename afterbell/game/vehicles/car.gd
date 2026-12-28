@@ -38,6 +38,11 @@ const KINDS := {
 			[Vector3(1.74, 1.15, 1.2), Vector3(0, 0.93, -0.05)], [Vector3(0.10, 0.80, 2.5), Vector3(1.05, 0.72, 1.94)],
 			[Vector3(0.10, 0.80, 2.5), Vector3(-1.05, 0.72, 1.94)], [Vector3(2.1, 0.80, 0.10), Vector3(0, 0.72, 0.68)],
 			[Vector3(2.1, 0.80, 0.10), Vector3(0, 0.72, 3.20)]]},
+	"speedboat": {"name": "Motor boat", "mass": 950.0, "engine": 0.0, "brake": 0.0, "steer": 0.5, "max_speed": 15.0,
+		"wheel_radius": 0.4, "base": 2.0, "friction": 1.0, "body": Vector3(2.14, 0.9, 5.8), "color": "e4e0d6",
+		"solid": [[Vector3(1.90, 0.34, 4.4), Vector3(0, -0.08, 0.6)], [Vector3(1.0, 0.7, 1.5), Vector3(0, 0.45, -2.1)],
+			[Vector3(0.12, 0.6, 4.3), Vector3(1.0, 0.35, 0.7)], [Vector3(0.12, 0.6, 4.3), Vector3(-1.0, 0.35, 0.7)],
+			[Vector3(1.9, 0.5, 0.2), Vector3(0, 0.3, 2.8)]]},
 }
 const STEER_RATE := 2.5       # radians a second the wheels turn
 const DOOR_RANGE := 1.4
@@ -75,7 +80,7 @@ var wheels: Array[VehicleWheel3D] = []
 
 ## `p_paint`: another colour for the body, as "rrggbb".
 static func make(p_kind := "runabout", p_paint := "") -> Car:
-	var c: Car = load("res://vehicles/offroader.gd").new() if p_kind in Offroader.MADE else Car.new()
+	var c: Car = load("res://vehicles/speedboat.gd").new() if p_kind == "speedboat" else load("res://vehicles/offroader.gd").new() if p_kind in Offroader.MADE else Car.new()
 	c.kind = p_kind if KINDS.has(p_kind) else "runabout"
 	c.paint = p_paint
 	c._build()
