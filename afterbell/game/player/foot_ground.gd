@@ -87,7 +87,8 @@ func _process_modification_with_delta(delta: float) -> void:
 			elif lean > TILT:
 				n = Vector3.UP.slerp(n, TILT / lean)
 		l.up = lerpf(l.up, up, quick)
-		l.n = (l.n as Vector3).slerp((inv.basis * n).normalized(), quick).normalized()
+		# (not slerp: two normals almost the same have no axis between them, and it says so each frame)
+		l.n = (l.n as Vector3).lerp((inv.basis * n).normalized(), quick).normalized()
 		low = minf(low, l.up)
 	_drop = lerpf(_drop, maxf(low, -DROP), 1.0 - exp(-HIPS * delta))
 	hips.origin.y += _drop * _w
