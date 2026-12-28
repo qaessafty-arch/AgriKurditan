@@ -71,7 +71,7 @@ static func spot(portrait: bool, sr: Rect2, touch: bool, taken: Array[Rect2], wi
 		return sr.end - wide - Vector2(18, 18)
 	if not portrait:
 		# right of the middle: the player's own feet are left of it (F107)
-		for x: float in [sr.get_center().x + 60.0, sr.get_center().x - wide.x * 0.5]:
+		for x: float in [sr.get_center().x + 50.0, sr.get_center().x - wide.x * 0.5]:
 			var at := Rect2(Vector2(x, sr.end.y - wide.y - 10.0), wide)
 			if not taken.any(func(r: Rect2) -> bool: return r.grow(6.0).intersects(at)):
 				return at.position

@@ -663,6 +663,8 @@ func set_ride(state: Dictionary) -> void:
 		btn_shoot.dimmed = false
 		btn_reload.dimmed = false      # it is the horn
 		btn_reload.cooldown = 0.0
+	elif not _rounds.is_empty():
+		set_firearm(_rounds[0], _rounds[1], _rounds[2])
 	_layout()
 
 
@@ -838,11 +840,15 @@ func set_editing(v: bool) -> void:
 	director.refresh()
 
 
+var _rounds: Array = []        ## as last told, to show again after a drive
+
+
 ## The sidearm's state: reloading shows as the button's cooldown sweep,
 ## an empty magazine dims it.
 func set_firearm(ammo: int, magazine: int, reload_frac: float) -> void:
 	if btn_shoot == null:
 		return
+	_rounds = [ammo, magazine, reload_frac]
 	weapon_card.set_rounds(ammo, magazine, reload_frac)
 	btn_reload.dimmed = _gun_shown() and (ammo >= magazine or reload_frac > 0.0)
 	btn_reload.cooldown = reload_frac if _gun_shown() else 0.0

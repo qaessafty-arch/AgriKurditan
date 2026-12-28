@@ -182,3 +182,26 @@ class _Ear extends Node:
 	func _unhandled_input(e: InputEvent) -> void:
 		if e.is_action_pressed(InputActions.RELOAD):
 			heard.n += 1
+
+
+func test_after_a_drive_the_gun_s_buttons_say_what_they_said() -> void:
+	hud.set_armed(true, false)
+	hud.set_firearm(5, 5, 0.0)
+	assert_eq(hud.btn_shoot.badge, "5")
+	await _in_the_car()
+	assert_eq(hud.btn_shoot.badge, "", "a pedal has no rounds")
+	assert_false(hud.btn_reload.dimmed, "nor is a horn empty")
+	hud.set_ride({})
+	assert_eq(hud.btn_shoot.badge, "5", "and back on foot")
+	assert_true(hud.btn_reload.dimmed, "a full magazine")
+
+
+func test_the_gun_s_card_leaves_the_feet_free() -> void:
+	for wide: float in [1280.0, 1600.0]:
+		var sr := Rect2(0, 0, wide, 720)
+		var L := HudPlaces.compute(false, sr, 1.0, false)
+		var taken: Array[Rect2] = []
+		for id: String in L:
+			if L[id] is Array:
+				taken.append(Rect2(L[id][0] - Vector2.ONE * L[id][1], Vector2.ONE * L[id][1] * 2.0))
+		assert_true(WeaponCard.spot(false, sr, true, taken).x > sr.get_center().x + 20.0, "on %.0f" % wide)
