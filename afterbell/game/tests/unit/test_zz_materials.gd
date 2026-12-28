@@ -5,7 +5,7 @@ extends TestCase
 
 const FOLDERS := ["res://assets/rojan", "res://assets/characters/people", "res://assets/characters/men", "res://assets/nature"]
 ## pictures for the map screen and menus, the sky, and data read as numbers
-const NOT_ON_THINGS := ["/map/", "/sky/", "T_Men_Heads"]
+const NOT_ON_THINGS := ["turf/noise.png", "/map/", "/sky/", "T_Men_Heads"]
 const LOSSLESS := ["relief.png", "wall_wear.png"]       ## masks: packing would smear their edges
 
 

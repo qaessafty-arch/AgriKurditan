@@ -526,7 +526,8 @@ func _process(delta: float) -> void:
 ## The ground's material: the six Poly Haven layers and the road mask.
 static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load("res://world/rojan/rojan_terrain.gdshader")
+	m.shader = load("res://world/rojan/rojan_terrain%s.gdshader" % ("_phone" if Settings.as_phone else ""))
+	m.set_shader_parameter("noise_map", load(RojanGrass.NOISE))
 	m.set_shader_parameter("turf_map", load("res://assets/rojan/textures/turf/turf.png"))
 	for layer: String in LAYERS:
 		var asset: String = LAYERS[layer]

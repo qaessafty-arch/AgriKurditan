@@ -15,6 +15,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	Settings.as_phone = args.has("phone")          # as a phone draws it
 	Settings.set_value("graphics/quality", str(args.get("quality", "high")), false)
 	Settings.set_value("graphics/resolution_scale", float(args.get("scale", "0.9")), false)     # a strong phone's
 	RojanSave.on = false

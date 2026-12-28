@@ -4,6 +4,14 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## 0.15.0zza (2026-12-28): the ground on a phone
+
+- **The ground was squares of random colours on a real phone** (B44). Its shader was too heavy for the phone's driver, as far as can
+  be told from the owner's picture. A phone now has a lighter ground of its own, which takes half the time to draw.
+- What a phone leaves out: scrub on far hillsides, rings of raindrops in puddles, the photo grain of snow, high pastures and far
+  cliffs, one of the two turf reliefs. A computer keeps them all.
+- Dry and mossy patches of ground lie in other places than before.
+
 ## 0.15.0zz (2026-12-28): the drive in your hands, and real turf
 
 - **Steering by touch, new**: a steering wheel under the left thumb that turns with the finger and runs back, with a gas

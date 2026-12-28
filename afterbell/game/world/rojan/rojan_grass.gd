@@ -11,6 +11,8 @@ extends Node3D
 ## ground. Placement is seeded per cell, so the same ground grows the same
 ## grass every time.
 
+## The table the ground and its grass read their patches from (build_noise.py).
+const NOISE := "res://assets/rojan/textures/turf/noise.png"
 const CELL := 16.0
 const RADIUS := 45.0                ## metres of grass round the focus
 const CLUMPS := 330                 ## mounds a cell tries to place
@@ -104,6 +106,7 @@ uniform float tall_share = 0.12;
 uniform float flower_rate = 0.3;
 // a field of one crop: its tuft (2 or 3), green and ripe; -1 for wild ground
 uniform float crop = -1.0;
+uniform sampler2D noise_map : filter_linear, repeat_enable;
 uniform vec3 crop_green = vec3(0.09, 0.12, 0.03);
 uniform vec3 crop_ripe = vec3(0.235, 0.150, 0.052);
 // the ground's own grass (rojan_terrain.gdshader), which far tufts take
@@ -120,6 +123,12 @@ float vnoise(vec2 p) {
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+// the ground's own, read from the same table (vnoise in rojan_terrain.gdshaderinc)
+float land(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	return textureLod(noise_map, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0, 0.0).r;
 }
 void vertex() {
 	vec2 at = MODEL_MATRIX[3].xz;
@@ -151,8 +160,8 @@ void vertex() {
 	VERTEX *= mound > 0.5 && (tile > 8.5 || (tile > 3.5 && tile < 7.5)) ? 0.62 : 1.0;   // small plants stay small
 	VERTEX.y *= tile > 1.5 && tile < 3.5 ? 1.75 : (tile > 4.5 && tile < 7.5 ? 1.25 : 1.0);
 	// the ground's dry patches (the terrain shader's own noise) are the grass's
-	float n1 = vnoise(at / 110.0);
-	float n2 = vnoise(at / 27.0);
+	float n1 = land(at / 110.0);
+	float n2 = land(at / 27.0);
 	dry = clamp(INSTANCE_CUSTOM.g * 0.7 + smoothstep(0.45, 0.85, n1 * 0.75 + n2 * 0.3) * 0.45, 0.0, 1.0);
 	float d = distance(at, CAMERA_POSITION_WORLD.xz);
 	away = d / radius;
@@ -360,6 +369,7 @@ static func tuft_material(reach: float) -> ShaderMaterial:
 		_tufts.code = TUFTS
 	var m := ShaderMaterial.new()
 	m.shader = _tufts
+	m.set_shader_parameter("noise_map", load(NOISE))
 	m.set_shader_parameter("growth", load(GROWTH))
 	m.set_shader_parameter("radius", reach)
 	return m

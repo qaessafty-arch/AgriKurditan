@@ -2,3 +2,6 @@ turf.png: short grass from above, light and dark only.
 Drawn by this project's own script, tools/assets/build_turf.py
 (thousands of small blades; no photograph).
 Own work, released as CC0 1.0. No outside source.
+
+noise.png: 256 x 256 random greys, for the ground's shader.
+Drawn by this project's own script, tools/assets/build_noise.py. CC0 1.0.
