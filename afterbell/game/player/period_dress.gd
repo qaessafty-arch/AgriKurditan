@@ -1,0 +1,232 @@
+class_name PeriodDress
+extends RefCounted
+## What people of the history chapters wear, each set for one time and place,
+## cut from FieldClothes' parts and a few pieces made here: a robe's skirt, a
+## wound turban, the Safavid soldiers' red baton cap.
+##
+##   dimdim          Kurds of the Baradost country, about 1609: a robe to the
+##                   knee over full trousers, a wide sash, a wound turban; the
+##                   women a long dress, a sash and a headscarf
+##   dimdim_guard    the fortress's own archers and matchlock men: the same,
+##                   with a quilted waistcoat's dark colours and a cap under the turban
+##   safavid         the Shah's soldiers: a longer robe, a sash, and a turban
+##                   wound round the red cap with its upright baton (taj)
+##   lords           two men seen from afar: the castle's lord (0) in a long
+##                   edged robe and a full white turban, the shah's vizier (1)
+##                   in a scholar's plain one, without the soldiers' red cap
+##
+## No picture of the people of Dimdim is known to us. The cut follows Persian
+## and Ottoman miniatures and travellers of the time for the region at large,
+## and is marked as reconstruction (docs/HISTORY.md, docs/CULTURE_REVIEW.md).
+
+## As FieldClothes.DYES: robe, trousers, sash, headwear, its second colour, "".
+const DYES := {
+	"dimdim": [
+		["6f6550", "7d745f", "6b3a30", "c6bca4", "8f866f", ""],
+		["6a3a38", "4b4038", "8d7646", "cbc1ab", "7a5148", ""],
+		["4e5a5c", "6a624f", "7a6238", "b3a98f", "5d574a", ""],
+		["46505c", "4b433a", "7d3b30", "c4b99f", "46505c", ""],
+	],
+	"dimdim_guard": [
+		["5b4a3a", "6a614f", "7a2f28", "b9ae95", "4a4238", ""],
+		["47503f", "5b5342", "8a6d3c", "c1b69d", "6a3a30", ""],
+		["5a3a34", "5f5747", "3f4752", "aaa088", "3c3833", ""],
+		["4a4a46", "6a6250", "7d5a34", "bdb299", "57483a", ""],
+	],
+	"safavid": [
+		["7a6a3c", "5a5244", "5c2a26", "c9c0ad", "8a2a22", ""],
+		["3f5148", "544c3f", "8a6d3c", "cfc6b2", "8a2a22", ""],
+		["5a3d4a", "5a5244", "9a8250", "c4bba6", "8a2a22", ""],
+		["44546a", "4f4a42", "7a4a30", "c9c0ad", "8a2a22", ""],
+	],
+	"lords": [
+		["5a2723", "4b4038", "a5803f", "d6cebb", "5a2723", ""],
+		["3a463c", "4f4a42", "6b5a3a", "d2cab7", "5a5a50", ""],
+		["5a2723", "4b4038", "a5803f", "d6cebb", "5a2723", ""],
+		["3a463c", "4f4a42", "6b5a3a", "d2cab7", "5a5a50", ""],
+	],
+}
+## Whose head: a man's, or "" for the women.
+const HEADS := {
+	"dimdim": ["elder", "", "young", ""],
+	"dimdim_guard": ["bearded", "adult", "elder", "bearded"],
+	"safavid": ["bearded", "adult", "bearded", "elder"],
+	"lords": ["bearded", "elder", "bearded", "elder"],
+}
+const HEM := {"dimdim": 0.47, "dimdim_guard": 0.50, "safavid": 0.30, "lords": 0.20}
+const WAIST := 1.03
+
+
+static func wear(sk: Skeleton3D, side: String, look: int, head: String) -> void:
+	var dye: Array = DYES[side][look]
+	var c := func(i: int) -> Color: return Color(str(dye[i]))
+	var who := head if head != "" else FieldClothes.head_of(side, look)
+	if not RealMen.has(who):
+		FieldClothes._dress_woman(sk, dye, false, {})
+		PeopleKit.put(sk, FieldClothes.scarf_part(c.call(3), c.call(4), false), c.call(3), c.call(4))
+		PeopleKit.put(sk, "Crown", c.call(3))
+		PeopleKit.put(sk, "Tail", c.call(3))
+		var w := FieldClothes._Made.new(sk)
+		_vest(w, c.call(4), c.call(2), true)
+		_drape(w, c.call(3))
+		sk.add_child(w.finish())
+	else:
+		RealMen.dress(sk, dye, false, false, {})
+		sk.add_child(_skirt(sk, c.call(0), c.call(2), float(HEM[side])))
+		var m := FieldClothes._Made.new(sk)
+		_vest(m, c.call(4) if side == "dimdim_guard" else c.call(0) * 0.86, c.call(2), false)
+		if side == "safavid":
+			_taj(m, c.call(4))
+		_turban(m, c.call(3), c.call(4), 1.12 if side in ["safavid", "lords"] else (0.94 if look == 2 else 1.0))
+		sk.add_child(m.finish())
+	RojanMen.wear_head(sk, who)
+
+
+## A long cloth wound many times round a cap, low on the brow and higher
+## behind, its coils crossing each other.
+static func _turban(m: FieldClothes._Made, cloth: Color, cap: Color, big: float) -> void:
+	var h := FieldClothes.HEAD_C
+	for wrap in 4:
+		var way := wrap * 2.4 + 0.6
+		m.tube(30, 8, func(u: float, t: float) -> Array:
+			var a := u * TAU
+			var fat := (0.031 - 0.003 * wrap) * big * (1.0 + 0.14 * sin(a + way))
+			var ring := t * TAU
+			var r := Vector2(0.090, 0.110) * float([1.0, 1.05, 0.96, 0.80][wrap])
+			var y := h.y + 0.022 + wrap * 0.024 + 0.022 * sin(a + way) - 0.012 * sin(a)
+			var fold := 0.74 + 0.26 * absf(sin(a * 4.0 + ring * 2.0 + way))
+			return [Vector3(cos(a) * (r.x + cos(ring) * fat), y + sin(ring) * fat * 1.1, h.z + sin(a) * (r.y + cos(ring) * fat)), cloth * fold, "Head"])
+	# the cap that shows in the middle
+	m.tube(24, 6, func(u: float, t: float) -> Array:
+		var a := u * TAU
+		var inn := cos(t * PI * 0.5)
+		return [Vector3(cos(a) * 0.086 * inn, h.y + 0.085 + 0.066 * sin(t * PI * 0.5), h.z + sin(a) * 0.102 * inn), cap * 0.92, "Head"])
+
+
+## A sleeveless overgarment closed across the chest, one side over the other,
+## with a plain band about the neck. The jacket underneath has a modern collar
+## and pockets, and neither may show.
+static func _vest(m: FieldClothes._Made, cloth: Color, edge: Color, woman: bool) -> void:
+	# height, half width, half depth, how far forward its middle is
+	var cut: Array = [[1.07, 0.172, 0.158, 0.012], [1.15, 0.180, 0.172, 0.012], [1.25, 0.186, 0.176, 0.006], [1.34, 0.184, 0.168, -0.002],
+		[1.41, 0.172, 0.150, -0.012], [1.455, 0.142, 0.124, -0.022], [1.485, 0.104, 0.100, -0.026], [1.525, 0.074, 0.080, -0.026]]
+	var by := Vector2(0.93, 0.98) if woman else Vector2.ONE
+	var up := -0.012 if woman else 0.0
+	m.tube(60, cut.size(), func(u: float, t: float) -> Array:
+		var row: Array = cut[roundi(t * (cut.size() - 1))]
+		var a := u * TAU
+		var x := cos(a) * float(row[1]) * by.x * 1.035
+		# fuller behind, where a bent back pushes the shirt out
+		var z := float(row[3]) + sin(a) * float(row[2]) * by.y * (1.02 if sin(a) > 0.0 else 1.17)
+		var y := float(row[0]) + up
+		if t > 0.99:
+			y -= 0.022 * maxf(sin(a), 0.0)
+		# the overlap runs from his left shoulder to his right hip
+		var line := lerpf(-0.075, 0.055, t)
+		var on := 1.0 - smoothstep(0.008, 0.014, absf(x - line)) if sin(a) > 0.0 else 0.0
+		var col := cloth * (0.88 + 0.12 * cos(a * 7.0 + t * 3.0))
+		if t > 0.99:
+			on = 1.0
+		return [Vector3(x, y, z), col.lerp(edge, on), "spine_03" if t > 0.55 else ("spine_02" if t > 0.2 else "spine_01")])
+
+
+## The women's scarf let fall over the ears and the neck to the shoulders, the
+## face open.
+static func _drape(m: FieldClothes._Made, cloth: Color) -> void:
+	var h := FieldClothes.HEAD_C
+	var rows: Array = [[h.y + 0.060, 0.092, 0.108, h.z], [h.y + 0.010, 0.100, 0.118, h.z], [h.y - 0.060, 0.098, 0.116, h.z - 0.004], [h.y - 0.130, 0.090, 0.108, h.z - 0.010],
+		[h.y - 0.185, 0.104, 0.112, -0.030], [h.y - 0.235, 0.160, 0.128, -0.030], [h.y - 0.330, 0.190, 0.150, -0.026]]
+	for inside in 2:
+		m.grid(33, rows.size(), func(i: int, j: int) -> Array:
+			var row: Array = rows[j]
+			# how far round toward the face each edge comes; closed under the chin
+			var open: float = [0.62, 0.66, 0.66, 0.50, 0.10, 0.16, 0.42][j]
+			var k := float(i) / 32.0
+			if inside == 1:
+				k = 1.0 - k
+			var a := lerpf(PI * 0.5 + open, PI * 2.5 - open, k)
+			var fold := 1.0 + 0.030 * sin(a * 8.0 + j) * (j / 6.0)
+			var c := cloth * (0.80 + 0.20 * absf(sin(a * 4.0 + j * 0.7))) * (1.0 if inside == 0 else 0.7)
+			return [Vector3(cos(a) * float(row[1]) * fold, row[0], float(row[3]) + sin(a) * float(row[2]) * fold), c, "Head" if j < 3 else ("neck_01" if j < 5 else "spine_03")], false)
+
+
+## The red cap's upright baton, twelve folds.
+static func _taj(m: FieldClothes._Made, red: Color) -> void:
+	var h := FieldClothes.HEAD_C
+	m.tube(24, 7, func(u: float, t: float) -> Array:
+		var a := u * TAU
+		var r := lerpf(0.030, 0.017, t) * (1.0 + 0.10 * cos(a * 12.0)) * (1.0 if t < 0.95 else 0.2)
+		return [Vector3(cos(a) * r, h.y + 0.135 + t * 0.155, h.z + sin(a) * r), red * (0.85 + 0.15 * cos(a * 12.0)), "Head"])
+
+
+## The robe below the sash: it hangs from the hips and each side goes with its
+## own thigh, open a hand's breadth in front.
+static func _skirt(sk: Skeleton3D, cloth: Color, edge: Color, hem: float) -> MeshInstance3D:
+	const ROUND := 40
+	const ROWS := 9
+	const BONES := ["pelvis", "thigh_l", "thigh_r"]
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var col := PackedColorArray()
+	var uv2 := PackedVector2Array()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	var idx := PackedInt32Array()
+	for skin_side in 2:                 # cloth is seen from inside too
+		var base := v.size()
+		for j in ROWS:
+			var t := float(j) / (ROWS - 1)
+			for i in ROUND + 1:
+				# from one front edge right round to the other; +z is forward
+				var a := lerpf(0.10, TAU - 0.10, float(i) / ROUND) + PI * 0.5
+				var folds := 1.0 + 0.045 * t * sin(a * 9.0) + 0.02 * t * sin(a * 17.0 + 1.0)
+				var rx := lerpf(0.184, 0.285, pow(t, 0.55)) * folds
+				var rz := lerpf(0.156, 0.272, pow(t, 0.45)) * folds
+				# squarer than an ellipse: the corners are where a wide trouser pushes out
+				var p := Vector3(signf(cos(a)) * pow(absf(cos(a)), 0.78) * rx, lerpf(WAIST, hem, t), signf(sin(a)) * pow(absf(sin(a)), 0.78) * rz + 0.004)
+				v.append(p)
+				var out := Vector3(cos(a) / rx, 0.35, sin(a) / rz).normalized()
+				n.append(out if skin_side == 0 else -out)
+				var shade := (0.86 + 0.14 * sin(a * 9.0)) * lerpf(1.0, 0.86, t)
+				var trim := i == 0 or i == ROUND or j == ROWS - 1
+				var cc := (edge if trim else cloth) * shade * (1.0 if skin_side == 0 else 0.6)
+				cc.a = 1.0
+				col.append(cc)
+				uv2.append(Vector2(a * 0.2, p.y) / 0.16)
+				var left := smoothstep(-0.12, 0.12, p.x)
+				var leg := 0.82 * smoothstep(0.0, 0.7, t)
+				bones.append_array([0, 1, 2, 0])
+				weights.append_array([1.0 - leg, leg * left, leg * (1.0 - left), 0.0])
+		for j in ROWS - 1:
+			for i in ROUND:
+				var p := base + j * (ROUND + 1) + i
+				var q := p + ROUND + 1
+				if skin_side == 1:
+					idx.append_array([p, p + 1, q, p + 1, q + 1, q])
+				else:
+					idx.append_array([p, q, p + 1, p + 1, q, q + 1])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_COLOR] = col
+	var uv := PackedVector2Array()
+	uv.resize(v.size())
+	uv.fill(PeopleKit.PLAIN)
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	arr[Mesh.ARRAY_BONES] = bones
+	arr[Mesh.ARRAY_WEIGHTS] = weights
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	mesh.surface_set_material(0, FieldClothes.cloth_material())
+	var mi := MeshInstance3D.new()
+	mi.name = "Skirt"
+	mi.mesh = mesh
+	var skin := Skin.new()
+	for bone: String in BONES:
+		skin.add_named_bind(bone, sk.get_bone_global_rest(sk.find_bone(bone)).affine_inverse())
+	mi.skin = skin
+	mi.skeleton = NodePath("..")
+	return mi
