@@ -1,7 +1,7 @@
 #!/bin/bash
 # env_benchmark.sh OUT_DIR PROFILE [args...]
 #   PROFILE: pc-cinematic (ultra, Forward+) | pc (high, Forward+) |
-#            android-high (medium, Mobile)  | android-performance (low, Mobile)
+#            android-flagship (high, Mobile) | android-high (medium, Mobile)  | android-performance (low, Mobile)
 #   args go to tests/tools/env_benchmark.gd, e.g. --only=meadow,forest --walk=12
 # The same views every time, one picture each, and a BENCH line with the
 # draw calls, triangles, frame times and video memory. Frame times from a
@@ -13,6 +13,7 @@ mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 case "$PROFILE" in
 	pc-cinematic) SET="--quality=ultra"; M=forward_plus ;;
 	pc) SET="--quality=high"; M=forward_plus ;;
+	android-flagship) SET="--quality=high --phone=1"; M=mobile ;;
 	android-high) SET="--quality=medium --phone=1"; M=mobile ;;
 	android-performance) SET="--quality=low --phone=1"; M=mobile ;;
 	*) echo "unknown profile: $PROFILE" >&2; exit 2 ;;

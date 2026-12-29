@@ -5,6 +5,15 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The Cliff Country (2026-12-29, F117)
+
+- TESTED: 1,026 unit tests, 0 failed (245 + 295 + 238 + 248), the whole suite on the final code. New: `test_zz_crags` (12): the same rock
+  for everybody and on every preset, off roads, camps and patrols, faces turned outward, the shader and the ledges agree, heights unchanged.
+- Two-player smoke: 0 failed on either side in both rounds. Scripted playthrough, nine parts: passes. Neither goes to the cliffs.
+- Pictures of the same five views before and after: `quality/cliffs/`. Counts for five tiers: `PERFORMANCE_REPORT.md`.
+- Looked at in the container only. Weak: rock is soft right up close, the line where grass meets a ledge is hard, nothing grows on the ledges yet.
+- NOT RUN: any phone, Windows PC, two devices at the cliffs, a person climbing them, a new Android or Windows package.
+
 ## 0.15.0zzd (2026-12-29): a way back on the first screen, the family 4x4 (commit d66cc9f)
 
 - TESTED: 1,014 unit tests, 0 failed (346 + 358 + 310), the whole suite on this commit. New: `test_zz_family_4x4` (8) and one for the first
