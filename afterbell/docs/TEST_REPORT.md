@@ -15,6 +15,7 @@ nothing was played by a person.
 - New tests: `test_zz_history` (10: the rules, the save, every word in three languages), `test_zz_history_dimdim` (5: everyone and every goal on the
   ground in every state, the whole chapter played from its first step to its last, the stair, the water run, the smoke), `test_zz_history_archive` (3),
   `test_zz_history_things` (5: every thing and animal, and that what the chapter's list names is put out).
+- Added last: the speed test in the pause menu of test builds, with its own test (`test_zz_history_dimdim` now 6). It passes with the rest of that file.
 - Looked at in pictures, eighteen places, as on a PC and with a phone's settings.
 - Counts: `HISTORY.md`.
 - NOT RUN: any phone, Windows PC, gamepad; the two-player smoke (nothing in co-op is changed); a historian; a fluent reader.

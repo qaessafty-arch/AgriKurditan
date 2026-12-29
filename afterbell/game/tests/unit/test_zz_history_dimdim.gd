@@ -189,3 +189,26 @@ func test_smoke_takes_the_breath_and_low_keeps_it() -> void:
 		s.breathe(Vector3(30, 1, 0), false, 1.0)
 	assert_near(s.breath, 1.0, 0.01, "outside it comes back")
 	s.queue_free()
+
+
+func test_the_speed_test_goes_through_every_state_and_saves_nothing() -> void:
+	await _open()
+	era.film.skip()
+	var was := HistorySave.path
+	HistorySave.path = "user://test_history.json"
+	HistorySave.keeps = true
+	var t := HistoryPerfTest.new().setup(era)
+	t.seconds = 0.15
+	t.settle = 0.05
+	era.add_child(t)
+	assert_false(era.save(), "nothing is saved while it runs")
+	var until := Time.get_ticks_msec() + 60000
+	while t.report == "" and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	HistorySave.keeps = false
+	HistorySave.path = was
+	assert_eq(t.results.size(), era.chapter.states.size())
+	for id: String in era.chapter.states:
+		assert_true(t.report.contains(id.capitalize() + ": "), id + " is in the report")
+	assert_true(t.report.contains("Loaded in"), "how long it took to load")
+	await _shut()

@@ -18,6 +18,7 @@ var stage: EraStage
 var story: EraStory
 var film: EraFilm
 var marker: EraMarker
+var measuring := false            ## HistoryPerfTest has the chapter: nothing is saved
 var _args := {}
 var _edge_t := 0.0
 var _saved_t := 0.0
@@ -255,7 +256,7 @@ func _fell() -> void:
 # --- saving, pausing, leaving -------------------------------------------------------
 
 func save() -> bool:
-	if building or story == null or film.playing or _down:
+	if building or measuring or story == null or film.playing or _down:
 		return false
 	return HistorySave.write(chapter.id, story.state, player.global_position)
 
@@ -281,6 +282,10 @@ func _pause_rows() -> Array:
 	if Settings.get_value(QUICK) and not story.goals().is_empty():
 		rows.append(["Go to the next step", "map", _ask_quick])
 	rows.append(["Back to the archive", "map", _ask_leave])
+	if PauseMenu.perf_allowed() and not measuring:
+		rows.append(["Test the speed of this chapter", "settings", func() -> void:
+			_toggle_pause()
+			add_child(HistoryPerfTest.new().setup(self))])
 	return rows
 
 

@@ -113,10 +113,19 @@ it.** 960 x 540, a phone's settings at medium; budgets from
 | The road's start | road | 51 | 108k |
 | The spring | years later | 136 | 291k |
 
-Video memory 217 to 256 MB. The same places at a PC's medium: at most 223 draw
+A full turn at the place where each state begins (`tests/tools/history_speed.gd
+--phone`), the most seen: 221 draw calls (autumn) and 441k triangles (winter), all
+nine states inside the budget; video memory up to 329 MB while the first state
+loads, 217 to 222 MB after.
+
+**On a device:** test builds have "Test the speed of this chapter" in the pause
+menu. It goes through the nine states by itself in a little over two minutes and
+shows frames a second, hitches, counts and the loading time, to copy.
+
+At the chosen views, video memory 217 to 256 MB. The same places at a PC's medium: at most 223 draw
 calls and 629k triangles (budget 1,500 and 3M). Views were chosen, not searched
 for the worst.
 
-Loading took 18 to 35 seconds in the cloud, about 8 of them for the place itself,
+Loading took 14 to 35 seconds in the cloud, about 8 of them for the place itself,
 on a machine without a graphics card. **The 5 second budget is not shown to be
 met**; it has to be timed on a phone.
