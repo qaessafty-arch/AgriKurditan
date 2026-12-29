@@ -344,7 +344,9 @@ void fragment() {
 	calb *= mix(0.74, 1.16, clamp(macro * 0.75 + n1 * 0.35, 0.0, 1.0));
 	if (crag > 0.0) {
 		vec3 bed = texture(beds_map, vec2(bed_place(wpos, macro) + (n2 - 0.5) * 0.02, 0.5)).rgb;
-		float streak = vnoise(vec2((wpos.x + wpos.z) * 0.55, wpos.y / 26.0));
+		bed = seen_from(bed, dist, n1 * 0.4 + n2 * 0.6);
+		// water runs down a wall, not across a slope
+		float streak = vnoise(vec2(mix(wpos.x, wpos.z, bx) * 0.30, wpos.y / 34.0)) * smoothstep(0.42, 0.68, slope) * (1.0 - vfar);
 		calb = mix(calb, stone(bed, grain, macro * 0.6 + n2 * 0.4, streak) * mix(0.78, 1.10, macro), crag);
 	}
 	alb = mix(alb, calb, w_cliff);

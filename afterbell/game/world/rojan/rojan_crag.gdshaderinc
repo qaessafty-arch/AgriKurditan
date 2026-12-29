@@ -47,10 +47,11 @@ void fragment() {
 	vec2 uv = side * 0.115;
 	float grain = dot(texture(cliff_alb, uv).rgb, LUM) / CLIFF_L;
 	float broad = dot(texture(cliff_alb, side * 0.031 + 0.37).rgb, LUM) / CLIFF_L;
-	grain = mix(mix(1.0, grain, 0.8 * (1.0 - far)), broad, 0.45);
+	grain = mix(mix(1.0, grain, 0.85 * (1.0 - far)), broad, 0.22);
 	vec3 bed = texture(beds_map, vec2(bed_place(wpos, macro), 0.5)).rgb;
 	bed.rg = mix(bed.rg, COLOR.rg, 0.65);
-	float streak = vnoise(vec2((wpos.x + wpos.z) * 0.55, wpos.y / 26.0));
+	bed = seen_from(bed, dist, vnoise(wpos.xz / 27.0));
+	float streak = vnoise(vec2(side.x * 0.30, wpos.y / 34.0));
 	vec3 face = stone(bed, grain, macro * 0.6 + vnoise(side / 19.0) * 0.4, streak);
 
 	// a shelf holds rubble and dust, and dry turf where it lies level

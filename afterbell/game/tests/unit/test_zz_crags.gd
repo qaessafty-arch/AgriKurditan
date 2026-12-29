@@ -166,3 +166,26 @@ func test_a_square_is_worked_out_in_time() -> void:
 	print("       crag square: coarse %d ms, %d triangles; fine %d ms, %d triangles" % [coarse, m.verts.size() / 3, Time.get_ticks_msec() - t0, f.verts.size() / 3])
 	assert_true(m.verts.size() / 3 < 9000)
 	assert_true(f.verts.size() / 3 < 40000)
+
+
+func test_blocks_lie_at_the_feet_of_the_cliffs() -> void:
+	var t := RojanTerrain.new()
+	var crags := RojanCrags.new().setup(t)
+	var n := 0
+	var best := Vector2i.ZERO
+	var most := 0
+	for x in range(76, 90):
+		for z in range(44, 68):
+			var c := Vector2i(x, z)
+			var mid := RojanCrags._middle(c)
+			var here := 0
+			var found := crags._fallen(c, Vector2(mid.x, mid.z) - Vector2.ONE * RojanCrags.CELL * 0.5, mid)
+			for kind: int in found:
+				here += (found[kind] as Array).size()
+			n += here
+			if here > most:
+				most = here
+				best = c
+	print("       %d blocks, most (%d) in square %s round %s" % [n, most, best, RojanCrags._middle(best)])
+	assert_true(n > 150 and most <= RojanCrags.TRIES, "%d blocks" % n)
+	crags.free()

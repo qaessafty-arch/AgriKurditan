@@ -20,12 +20,19 @@ float bed_place(vec3 p, float macro) {
 	return (p.y + dot(p.xz, beds_lie.xy) + macro * beds_lie.z) / beds_lie.w;
 }
 
+// From far off the beds are not ruled lines: scree and scrub hide them in
+// places, and air and distance take their edges.
+vec3 seen_from(vec3 bed, float dist, float patches) {
+	float gone = smoothstep(80.0, 700.0, dist) * mix(0.35, 0.95, smoothstep(0.30, 0.70, patches));
+	return mix(bed, vec3(0.62, 0.35, 0.10), gone);
+}
+
 // The stone's colour from its bed, the photo's grain (1 is its mean) and two
 // slow patches, 0..1: where iron has run and where water leaves its dark streaks.
 vec3 stone(vec3 bed, float grain, float iron, float streak) {
 	vec3 c = mix(MARL, LIMESTONE, bed.r);
 	c = mix(c, IRON * (0.7 + bed.r * 0.6), smoothstep(0.60, 0.90, iron) * 0.5);
-	c *= clamp(mix(1.0, grain, 0.7), 0.5, 1.5);
+	c *= clamp(mix(1.0, grain, 0.55), 0.55, 1.4);
 	c *= 1.0 - bed.b * 0.30;
-	return c * mix(1.0, 0.62, smoothstep(0.60, 0.86, streak));
+	return c * mix(1.0, 0.72, smoothstep(0.62, 0.90, streak));
 }
