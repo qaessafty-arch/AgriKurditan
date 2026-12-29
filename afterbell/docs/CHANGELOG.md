@@ -4,6 +4,17 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## Twelve chapters of Kurdish history: the Fortress of Dimdim (2026-12-29, its own draft PR)
+
+- **A new entry on the title screen, History**: an archive you walk through, with a place for each of twelve chapters. One is built.
+- **The Fortress of Dimdim, 1609 to 1610.** You are Hesen, who carries water. A morning in the village, the climb, the castle; the gates shut, the
+  snow store is packed, the guns come; the diggers under the wall, the smoke in the cistern, a month of rain, the last night, the road, and the song.
+- The whole place is there to walk: the rock above the lake, the upper and lower castle, the cistern, the snow store, the mosque, the village, the camp.
+- What is known, what the sources disagree on and what we made up are told apart, page by page.
+- It has its own save. Rojan and What Remains are as they were.
+- All its words are in Sorani, Kurmanji and Arabic as drafts that nobody fluent has read.
+
+
 ## A family 4x4 (2026-12-29, its own draft PR on top of 0.15.0zzc)
 
 - **A new vehicle: the Family 4x4**, asked for by players. Long, tall and square, with four doors, three rows of seats, square lamps, a

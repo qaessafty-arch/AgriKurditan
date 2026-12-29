@@ -5,6 +5,20 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The history chapters, Dimdim (2026-12-29, branch `claude/history-dimdim`)
+
+- TESTED: the whole suite in sixteen parts, 1,032 tests, 2 failed. One was a real fault of this work: the chapter used two boulder scans that
+  the packages leave out, so they would have been missing on a phone. Mended, and the test passes. The other,
+  `test_zz_rojan_map:test_the_page_on_the_running_map`, failed in the full run with four parts going at once and passed when run alone; nothing in this
+  branch touches it. Its cause was not looked for.
+- Changed after that run, with their own tests run again: the rocks, the far towers and the far walls' colour. The whole suite was not run again.
+- New tests: `test_zz_history` (10: the rules, the save, every word in three languages), `test_zz_history_dimdim` (5: everyone and every goal on the
+  ground in every state, the whole chapter played from its first step to its last, the stair, the water run, the smoke), `test_zz_history_archive` (3),
+  `test_zz_history_things` (5: every thing and animal, and that what the chapter's list names is put out).
+- Looked at in pictures, eighteen places, as on a PC and with a phone's settings.
+- Counts: `HISTORY.md`.
+- NOT RUN: any phone, Windows PC, gamepad; the two-player smoke (nothing in co-op is changed); a historian; a fluent reader.
+
 ## 0.15.0zzd (2026-12-29): a way back on the first screen, the family 4x4 (commit d66cc9f)
 
 - TESTED: 1,014 unit tests, 0 failed (346 + 358 + 310), the whole suite on this commit. New: `test_zz_family_4x4` (8) and one for the first
