@@ -63,7 +63,7 @@ func _get_on(m: RideMount) -> void:
 	# a loaded machine takes longer over both: seen, then done, not timed
 	for i in 40:
 		await _wait(0.2)
-		if m.door.enabled and _rj.hud.btn_interact.is_visible_in_tree() and i >= 3:
+		if m.door.enabled and _rj.player.is_on_floor() and _rj.hud.btn_interact.is_visible_in_tree() and i >= 3:
 			break
 	var pressed: bool = await _press(_rj.hud.btn_interact)
 	for i in 40:

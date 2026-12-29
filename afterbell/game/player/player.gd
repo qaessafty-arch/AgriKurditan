@@ -37,6 +37,7 @@ const GRAVITY := 22.0
 const JUMP_VELOCITY := 7.0
 const COYOTE_TIME := 0.12
 const JUMP_BUFFER := 0.15
+const USE_BUFFER := 0.35             ## a tap on "use" in the air counts on landing
 const DODGE_SPEED := 8.5
 const LAND_SOFT := 5.0        # m/s of fall before a landing makes a sound
 const LAND_HARD := 9.0        # the knees take it: a short stop
@@ -95,6 +96,7 @@ var facing := Vector3.FORWARD
 var last_safe_position := Vector3.ZERO
 var _coyote := 0.0
 var _jump_buffer := 0.0
+var _use_buffer := 0.0
 var _dodge_time := 0.0
 var _dodge_dir := Vector3.ZERO
 var _was_on_floor := true
@@ -287,6 +289,15 @@ func sprint_held() -> bool:
 	return held and move_input().length() > 0.3
 
 
+## The thing in front is used now, or as soon as the feet are down: over a
+## bump, or on a slow phone, the tap was lost without a word.
+func _use_if_standing() -> void:
+	if _use_buffer <= 0.0 or not (is_on_floor() or _coyote > 0.0) or not input_enabled:
+		return
+	_use_buffer = 0.0
+	interaction.interact()
+
+
 func is_dodging() -> bool:
 	return _dodge_time > 0.0
 
@@ -341,8 +352,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.DODGE):
 		request_dodge()
 	elif event.is_action_pressed(InputActions.INTERACT):
-		if is_on_floor() and _busy <= 0.0:
-			interaction.interact()
+		_use_buffer = USE_BUFFER if _busy <= 0.0 else 0.0
+		_use_if_standing()
 	elif event.is_action_pressed(InputActions.ATTACK):
 		combat.request_attack()
 	elif event.is_action_pressed(InputActions.SHOOT):
@@ -556,6 +567,8 @@ func _physics_process(delta: float) -> void:
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	var on_floor := is_on_floor()
 	_coyote = COYOTE_TIME if on_floor else maxf(0.0, _coyote - delta)
+	_use_if_standing()
+	_use_buffer = maxf(0.0, _use_buffer - delta)
 
 	if crouching and traversal.busy():
 		_drop_crouch()
