@@ -5,6 +5,16 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## 0.15.0zzd (2026-12-29): a way back on the first screen, the family 4x4 (commit d66cc9f)
+
+- TESTED: 1,014 unit tests, 0 failed (346 + 358 + 310), the whole suite on this commit. New: `test_zz_family_4x4` (8) and one for the first
+  screen's Back.
+- Two-player smoke: 0 failed on either side. Scripted playthrough: passes. Neither drives the new 4x4; it uses the same code as the others.
+- Handling, `handling_bench`: the wheel thrown over at 80 km/h on a road, lean 7.6 degrees (off-roader 5.5, truck 8.0); never on its side.
+- Cost with a phone's settings, the same drive: 317 draws, 550k triangles with the 4x4; 313 and 542k with the pickup.
+- The apps: the Android signature verifies; the Windows package opens without errors under Linux.
+- NOT RUN: any phone, Windows PC, gamepad, two devices with the 4x4, a fluent reader of its new words.
+
 ## 0.15.0zzc (2026-12-28): a far larger civilization
 
 - TESTED: 999 unit tests in three parts (342 + 341 + 316) on bf3e01c. 997 passed. The two failures came from adding a tree test while the
