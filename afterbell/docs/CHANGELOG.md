@@ -4,6 +4,14 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## The Cliff Country (2026-12-29, its own draft PR)
+
+- **Real cliffs round Cliff Post and the Dry Gorge.** The steep ground there has beds of pale limestone and dark marl with ledges you can
+  see from the side and stand on, buttresses and gullies, stains where water runs, and fallen blocks at the foot. It was a smooth slope with one stretched photo.
+- The painted boulders and stones are gone from that area; photographed ones lie there. The rest of the map is as it was.
+- The heights of the ground, roads, camps, saves and online play have not changed. Everybody sees and stands on the same rock.
+- Graphics settings decide how far the ledges are drawn, with values of their own for five kinds of machine.
+
 ## A family 4x4 (2026-12-29, its own draft PR on top of 0.15.0zzc)
 
 - **A new vehicle: the Family 4x4**, asked for by players. Long, tall and square, with four doors, three rows of seats, square lamps, a
