@@ -32,7 +32,7 @@ func setup(p_hosts: RojanHosts) -> RojanTea:
 
 
 func _ready() -> void:
-	for id: String in ["old_village"] + RojanSettlements.HAMLET_IDS:
+	for id: String in ["old_village"] + RojanSettlements.HAMLET_IDS + RojanTowns.IDS:
 		var f := rojan.settlements.get_node_or_null("Folk_" + id) as RojanFolk
 		if f == null or f.table.is_empty():
 			continue

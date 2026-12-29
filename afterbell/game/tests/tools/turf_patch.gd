@@ -53,6 +53,15 @@ func _ready() -> void:
 		mi.material_override = m
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
+	for i in 26:
+		var t := MeshInstance3D.new()
+		var straw := i % 4 == 0
+		t.mesh = RojanTussock.grown("straw" if straw else "tussock", i % 2)
+		t.material_override = RojanTussock.material("straw" if straw else "tussock")
+		t.position = Vector3(rng.randf_range(-6.0, 6.0), 0, 1.6 - i * 0.7)
+		t.rotation.y = rng.randf() * TAU
+		t.scale = Vector3.ONE * rng.randf_range(0.7, 1.7)
+		add_child(t)
 	var cam := Camera3D.new()
 	cam.position = Vector3(0, 2.3, 4.5)
 	cam.rotation_degrees.x = -14.0

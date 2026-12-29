@@ -58,7 +58,7 @@ const FLEE_TIME := 9.0
 const BLOOD_EVERY := 2.0       ## metres between blood marks
 const BLOOD_MAX := 80
 const HOME_LEASH := 260.0      ## grazing never strays further than this from home
-const MAP_EDGE := 1850.0
+const MAP_EDGE := 2700.0
 
 ## The terrain animals stand on; set by the scene (RojanWildlife).
 static var terrain: RojanTerrain

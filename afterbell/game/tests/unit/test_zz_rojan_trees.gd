@@ -82,3 +82,23 @@ func test_trees_in_the_map_keep_off_roads_places_and_water() -> void:
 	var space := rj.get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(t0 + Vector3(2.0, 1.2, 0), t0 + Vector3(-2.0, 1.2, 0))
 	assert_false(space.intersect_ray(q).is_empty(), "the trunk is solid")
+
+
+func test_far_trees_stand_on_the_ground_as_it_is_drawn_there() -> void:
+	var t := RojanTerrain.new()
+	var tr := RojanTrees.new().setup(t)
+	tr._last = Vector3(-2900, 0, -2900)
+	var hung := 0.0
+	var seen := 0
+	for c: Vector2i in [Vector2i(12, 12), Vector2i(14, 15), Vector2i(16, 10), Vector2i(10, 17)]:
+		var centre := Vector3(tr._origin(c).x + 128.0, 0.0, tr._origin(c).y + 128.0)
+		var per: Dictionary = tr._compute(c, "far").per
+		for kind: String in per:
+			for list: Array in per[kind]:
+				for xf: Transform3D in list:
+					var p := xf.origin + centre
+					hung = maxf(hung, p.y - RojanChunks.drawn_height(t, p.x, p.z, RojanChunks.WIDEST))
+					seen += 1
+	assert_true(seen > 40, "there are far trees (%d)" % seen)
+	assert_true(hung < 0.05, "none hangs over it (%.1f m)" % hung)
+	tr.free()

@@ -15,7 +15,11 @@ const FRIGHT := 190.0         ## metres from the village at which a shot frighte
 const QUIET := 22.0           ## seconds without a shot before they come out
 const RUN := 4.4
 
+const STEP_MOST := 6            ## frames between two steps of someone out of sight, at most
 var people: Array[Node3D] = []
+var _models: Array[CharacterModel] = []
+var _owed := PackedFloat32Array()   ## seconds each has yet to live through
+var _turn := 0
 var doors := PackedVector2Array()   ## where they can run inside
 var terrain: RojanTerrain
 var dress := "villager"      ## whose clothes they wear (RegionalDress)
@@ -136,15 +140,24 @@ func _process(delta: float) -> void:
 		_alarm -= delta
 		if _alarm <= 0.0:
 			_calm()
-	for p in people:
+	_owed.resize(people.size())
+	_turn += 1
+	for i in people.size():
+		var p := people[i]
+		# whoever is far off or out of sight takes several steps' time at once
+		_owed[i] += delta
+		if (_turn + i) % mini(_models[i].every(), STEP_MOST) != 0 and _alarm <= 0.0:
+			continue
+		var dt := _owed[i]
+		_owed[i] = 0.0
 		if p.has_meta("shelter"):
-			_hide(p, delta)
+			_hide(p, dt)
 			_carry(p)
 		elif p.has_meta("back"):
-			_go_back(p, delta)
+			_go_back(p, dt)
 			_carry(p)
 		else:
-			_step(p, delta)
+			_step(p, dt)
 
 
 ## Walks back to where the shot found them.
@@ -178,6 +191,7 @@ func _add(i: int) -> void:
 	p.name = "Villager_%d" % i
 	var model := CharacterModel.new()
 	model.outfit = dress
+	model.crowd = true
 	model.outfit_variant = str(i % FieldClothes.LOOKS)
 	p.add_child(model)
 	add_child(p)
@@ -196,7 +210,10 @@ func _add(i: int) -> void:
 		p.set_meta("leg", 1 + i % (walk.size() - 1))
 		p.set_meta("dir", 1)
 		p.set_meta("rest", 0.0)
-		place(p, walk[i % (walk.size() - 1)])
+		if i >= 16:
+			# a crowd: nobody treads the very same line, all keep in the lane
+			p.set_meta("beside", Vector2.from_angle(i * 2.399963) * 0.85)
+		place(p, walk[i % (walk.size() - 1)] + (p.get_meta("beside", Vector2.ZERO) as Vector2))
 	elif not _spots.is_empty():
 		var spot: Array = _spots[(i / 2) % _spots.size()]
 		var stay := RojanRound.new("", [RojanRound.stop(spot[0], spot[1], spot[2])])
@@ -206,6 +223,7 @@ func _add(i: int) -> void:
 		for mi: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	people.append(p)
+	_models.append(model)
 
 
 ## Puts `p` at q (x, z), `lift` above the ground there.
@@ -253,7 +271,7 @@ func _step(p: Node3D, delta: float) -> void:
 			var walk: PackedVector2Array = p.get_meta("walk")
 			var leg: int = p.get_meta("leg")
 			var q := at(p)
-			var to := walk[leg] - q
+			var to := walk[leg] + (p.get_meta("beside", Vector2.ZERO) as Vector2) - q
 			if to.length() < 0.3:
 				var dir: int = p.get_meta("dir")
 				if leg + dir < 0 or leg + dir >= walk.size():

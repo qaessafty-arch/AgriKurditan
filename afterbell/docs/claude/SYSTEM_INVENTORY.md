@@ -80,6 +80,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Rojan terrain, chunk streaming with LOD rings | PARTIALLY WORKING | `world/rojan/rojan_terrain.gd`, `rojan_chunks.gd`; `test_zz_rojan.gd`. Load holds the main thread 7–9 s (B9) |
 | Rojan ground look, scatter, stones, dense grass | WORKING | `rojan_scatter.gd`, `rojan_stones.gd` (`test_zz_rojan_scenery.gd`), `rojan_grass.gd`, `rojan_terrain.gdshader`; `test_zz_rojan_grass.gd` |
 | Rojan villages, villagers, camps | WORKING (TESTED 2026-12-22, look awaits the owner) | `rojan_village.gd`, `rojan_folk.gd` (scenery only), `rojan_camp.gd`; `test_zz_rojan_village.gd` |
+| Rojan: towns, large villages, travellers (F115) | WORKING (TESTED 2026-12-28 in the container, look awaits the owner). All invented; words are drafts for a fluent reader. A town's tower is closed; travellers do not step aside for a car | `rojan_towns.gd`, `rojan_house_pool.gd`, `rojan_town.gd`; `test_zz_civilization.gd`; pictures `tests/tools/town_shots.tscn`, processor cost `crowd_cost.tscn` |
 | Rojan: the man on the Old Village square ("Kurdish Man", AlaPasta, CC BY 4.0) | WORKING (TESTED 2026-12-23, not played by a person; clothing not reviewed). Stands only: no walk, work or words | `rojan_bystander.gd`; `test_zz_rojan_bystander.gd` |
 | Country round the Old Village (fields, hedges, footpath, near wood) | WORKING (TESTED 2026-12-22, look awaits the owner) | `rojan_fields.gd`, `rojan_trails.gd`, stands and meadows in `rojan_forest.gd`; `test_zz_rojan_countryside.gd`; walked by `tools/rojan_playthrough.sh`. Crops are scenery |
 | Rojan river and lake | WORKING | `world/rojan/rojan_river.gd`; `ROJAN_SLICE.md` §2 |
@@ -97,6 +98,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Rojan grenades, lying down, sidestep (F48) | WORKING | `world/rojan/rojan_grenades.gd`, `player/player_low.gd`, `side_step.gd`; `test_zz_rojan_grenades.gd`, `test_zz_rojan_low.gd` |
 | Talking to any villager (F49) | WORKING | `world/rojan/rojan_chat.gd`; `test_zz_rojan_chat.gd` |
 | Ground under vehicles: grip, sinking, dust, clods, snow, tracks; engine and tyre sounds; truck and pickup in the base (F96) | WORKING | `vehicles/tyre_grip.gd`, `wheel_spray.gd`, `tyre_tracks.gd`, `car_voice.gd`; `test_zz_rojan_wheels.gd`, `tests/tools/drive_bench.tscn` |
+| Family 4x4 (F116) | WORKING | `Car.KINDS.wagon`, `assets/vehicles/wagon`, `tools/assets/build_wagon.py`; `test_zz_family_4x4`; not driven on a device |
 | Gun sounds near and far, body-shaped hits, muzzle smoke, close-up gun detail (F96, F97) | WORKING | `combat/gun_voice.gd`, `body_shape.gd`, `muzzle_fx.gd`, `shaders/gun.gdshader`; `test_gun_feel.gd` |
 | Pickup; three passengers a vehicle in co-op, seats given by the host | WORKING | `vehicles/offroader.gd`, `net/seat_table.gd`, `world/rojan/rojan_seats.gd`; `test_zz_rojan_seats`, `rojan_net_smoke` |
 | First-person view on Rojan (off by default) | WORKING | `camera/first_person.gd`; `test_zz_rojan_first` |

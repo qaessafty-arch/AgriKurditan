@@ -131,11 +131,13 @@ func test_nothing_grows_in_the_lake() -> void:
 
 ## The truck and the pickup stood by hamlets a kilometre off, and nobody
 ## found them: they wait in the yard a game starts in, and are on the map.
-func test_the_pickup_and_the_truck_stand_in_the_yard_and_are_saved() -> void:
+func test_the_vehicles_stand_in_the_yard_and_are_saved() -> void:
 	await _load()
 	var home := rj.terrain.place_point(rj.home())
-	assert_eq(rj.rides.cars.size(), 2)
+	assert_eq(rj.rides.cars.size(), 4, "a pickup, a truck, the family 4x4 and the boat")
 	for c in rj.rides.cars:
+		if c is Speedboat:
+			continue             # it lies at the jetty (test_zz_speedboat)
 		var spot := rj.rides.yard(c.kind)
 		assert_true(Vector2(c.global_position.x, c.global_position.z).distance_to(Vector2(spot.origin.x, spot.origin.z)) < 1.5, "%s is in its place" % c.kind)
 		assert_true(c.global_position.distance_to(home) < 15.0, "%s is %.0f m from the middle" % [c.kind, c.global_position.distance_to(home)])
@@ -242,12 +244,12 @@ func test_a_car_fits_through_the_checkpoint() -> void:
 ## Hunting Lodge's other road, at that road's own height.
 func test_the_lodge_hamlet_road_reaches_the_lodge() -> void:
 	var t := RojanTerrain.new()
-	var road: Array = RojanTerrain.ROADS.filter(func(r: Array) -> bool: return r[0] == "lodge_hamlet" and r[1] is Vector2)[0]
+	var road: Array = RojanTerrain.ROADS.filter(func(r: Array) -> bool: return str(r[0]) == "lodge_hamlet" and r[1] is Vector2)[0]
 	var end: Vector2 = road[-1]
 	assert_true(t.river_distance(end) > RojanRiver.WIDTH, "it ends on dry ground")
 	var other := INF
 	for r: Array in RojanTerrain.ROADS:
-		if r == road:
+		if is_same(r, road):
 			continue
 		for i in r.size() - 1:
 			var a: Vector2 = RojanTerrain.PLACES[r[i]].at if r[i] is String else r[i]

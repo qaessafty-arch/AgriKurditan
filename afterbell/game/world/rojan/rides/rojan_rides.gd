@@ -10,7 +10,7 @@ const CALL_NEAR := 14.0        ## closer than this you can walk to it
 const KEPT := {"horse_grey": "old_village", "horse_black": "pasture_hamlet", "horse_chestnut": "mill_hamlet"}
 ## Vehicles that wait in the player's own yard, in sight of where a game
 ## starts (metres from the middle of the base, nose to the gate): [place].
-const PARKED := {"pickup": Vector2(8.5, 4.0), "truck": Vector2(8.0, 12.0)}
+const PARKED := {"pickup": Vector2(8.5, 4.0), "truck": Vector2(8.0, 12.0), "wagon": Vector2(8.5, -3.5)}
 const YARD := "peshmerga_base"
 ## Where they stood before, at the roadside by a village a kilometre off: a
 ## save that still has them there finds them in the yard.
@@ -64,6 +64,11 @@ func bring(at: Vector3) -> void:
 		var spot := yard(id)
 		_park(c, spot.origin, spot.basis.get_euler().y)
 		cars.append(c)
+	var launch := Car.make("speedboat") as Speedboat
+	launch.solid = rojan.chunks.is_solid
+	add_child(launch)
+	launch.moor(Speedboat.mooring().origin, Speedboat.mooring().basis.get_euler().y)
+	cars.append(launch)
 	for j: Dictionary in RojanShore.jetties():
 		if not j.has("boat"):
 			continue
@@ -140,6 +145,9 @@ func roadside(id: String) -> Transform3D:
 
 
 func _park(c: Offroader, at: Vector3, yaw: float) -> void:
+	if c is Speedboat:
+		(c as Speedboat).moor(at, yaw)
+		return
 	c.linear_velocity = Vector3.ZERO
 	c.angular_velocity = Vector3.ZERO
 	c.global_transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(at.x, maxf(at.y, rojan.terrain.height(at.x, at.z)) + 0.75, at.z))
@@ -221,7 +229,7 @@ func _offer_mending() -> void:
 					_mending = c
 	mend.enabled = _mending != null
 	if _mending:
-		mend.global_position = _mending.global_transform * Vector3(0.0, -_mending.ride, -(_mending.def().body as Vector3).z * 0.5 - 0.75)
+		mend.global_position = _mending.mending_spot(p.global_position)
 		mend.prompt = "Change the tyre" if _mending.hurt.flat.has(true) else "Mend (%d%%)" % roundi(_mending.hurt.share() * 100.0)
 
 
@@ -262,7 +270,10 @@ func from_dict(d: Dictionary) -> void:
 		if d.has(c.kind):
 			var h: Array = d[c.kind]
 			c.health = maxf(0.2, h[4]) * Offroader.HULL
-			var once := roadside(ONCE[c.kind]).origin
+			if c is Speedboat:
+				_park(c, Vector3(h[0], 0.0, h[2]), h[3])
+				continue
+			var once := roadside(ONCE[c.kind]).origin if ONCE.has(c.kind) else Vector3.INF
 			if Vector2(h[0], h[2]).distance_to(Vector2(once.x, once.z)) < 4.0:
 				continue       # never driven: it is in the yard now
 			_park(c, Vector3(h[0], rojan.terrain.height(h[0], h[2]), h[2]), h[3])
@@ -275,7 +286,7 @@ static func parse(v: Variant) -> Variant:
 		return null
 	var out := {}
 	for id: Variant in v:
-		if typeof(id) != TYPE_STRING or (id not in ["horse", "eagle", "boat", "boat_west"] and not KEPT.has(id) and not PARKED.has(id)):
+		if typeof(id) != TYPE_STRING or (id not in ["horse", "eagle", "boat", "boat_west", "speedboat"] and not KEPT.has(id) and not PARKED.has(id)):
 			return null
 		var a: Variant = v[id]
 		if typeof(a) != TYPE_ARRAY or (a as Array).size() != 5:

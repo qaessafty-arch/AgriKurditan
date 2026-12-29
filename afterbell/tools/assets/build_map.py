@@ -3,7 +3,7 @@
 from the land itself (dump_heights.gd and dump_map.gd), so nothing is on the
 picture that is not on the ground.
 
-  map_land.webp     2048 x 2048, 2 m a pixel: grass, rock, snow, woods crown
+  map_land.webp     3072 x 3072, 2 m a pixel: grass, rock, snow, woods crown
                     by crown, water by its depth, roads and trodden ground,
                     lit from the north-west as maps are
   map_heights.png   257 x 257 heights for the relief under it, red the high
@@ -18,8 +18,8 @@ import sys
 import numpy as np
 from PIL import Image
 
-N, M = 1024, 4.0
-BIG = 2048
+N, M = 1536, 4.0
+BIG = 3072
 
 
 def up(a, n=BIG):
@@ -105,7 +105,7 @@ def main(folder, out):
     az = np.array([-0.55, 0.62, -0.55])
     az /= np.linalg.norm(az)
     lam = (-gx * inv) * az[0] + inv * az[1] + (-gz * inv) * az[2]
-    small = np.asarray(Image.fromarray(h, "F").resize((128, 128), Image.BOX).resize((BIG, BIG), Image.BICUBIC))
+    small = np.asarray(Image.fromarray(h, "F").resize((192, 192), Image.BOX).resize((BIG, BIG), Image.BICUBIC))
     hollow = np.clip((h - small) / 45.0, -1, 1)
     shade = np.clip(0.42 + 0.92 * lam, 0.3, 1.45) * (1.0 + 0.13 * hollow)
     shade = shade + (0.62 + 0.36 * shade - shade) * snow      # snow throws light into its own shadows
@@ -122,7 +122,7 @@ def main(folder, out):
     img = mix(img, (0.60, 0.54, 0.43), ss(24, 9, water) * 0.55)
     # how far from the bank: a few rounds of blurring tell it
     wet = Image.fromarray((inside * 255).astype(np.uint8))
-    deep = np.asarray(wet.resize((128, 128), Image.BOX).resize((BIG, BIG), Image.BICUBIC), np.float32) / 255.0
+    deep = np.asarray(wet.resize((192, 192), Image.BOX).resize((BIG, BIG), Image.BICUBIC), np.float32) / 255.0
     blue = mix(np.zeros_like(img) + np.array([0.24, 0.42, 0.47]), (0.075, 0.20, 0.31), ss(0.25, 1.0, deep))
     img = mix(img, blue * (0.96 + 0.08 * fine)[..., None], inside * 0.97)
 

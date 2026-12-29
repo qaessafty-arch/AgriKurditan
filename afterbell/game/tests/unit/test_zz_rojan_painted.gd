@@ -1,11 +1,12 @@
 extends TestCase
-## The painted nature (DECISIONS F63): tufts, straw, and what they cost.
+## The quiet nature (DECISIONS F63, F114): tufts, straw, and what they cost.
 
 
 func test_tufts_are_cheap_and_shaded_from_the_ground_up() -> void:
 	for kind: String in ["tussock", "straw"]:
-		for path: String in RojanScatter.kind_paths(kind):
-			var a := (load(path) as Mesh).surface_get_arrays(0)
+		for way in 4:
+			var path := "%s %d" % [kind, way]
+			var a := RojanTussock.grown(kind, way >> 1, way % 2 == 1).surface_get_arrays(0)
 			assert_true((a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 <= 400, path + " is cheap")
 			var vs := a[Mesh.ARRAY_VERTEX] as PackedVector3Array
 			var cols := a[Mesh.ARRAY_COLOR] as PackedColorArray

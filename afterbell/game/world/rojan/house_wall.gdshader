@@ -36,6 +36,8 @@ instance uniform vec4 house = vec4(0.0);
 varying vec3 at;
 varying vec2 lay;
 varying float face_up;
+varying vec3 flat_n;                 // the wall's own way out, before a corner rounds it
+varying vec3 flat_t;
 varying float outside;               // a ledge outside the walls: the lamp indoors does not reach it
 
 vec2 stray(vec3 p) {
@@ -59,6 +61,8 @@ void vertex() {
 	lay = vec2(dot(VERTEX, side), -dot(VERTEX, up)) + fract(NODE_POSITION_WORLD.xz * 0.137) * 7.0;
 	TANGENT = side;
 	BINORMAL = up;
+	flat_n = MODELVIEW_NORMAL_MATRIX * n;
+	flat_t = MODELVIEW_NORMAL_MATRIX * side;
 	if (timber) {
 		if (COLOR.a > 0.75 && COLOR.a < 0.95) {      // grain across
 			lay = lay.yx;
@@ -90,6 +94,15 @@ void vertex() {
 }
 
 void fragment() {
+	if (!timber && house.w > 0.0 && face_up < 0.7) {
+		// seen from afar a wall is one panel from corner to corner, and the
+		// corners' round light would lie over all of it, like a barrel
+		vec2 q = abs(at.xz) - (house.xy - house.w);
+		if (min(q.x, q.y) < 0.0) {
+			NORMAL = normalize(flat_n);
+			TANGENT = normalize(flat_t);
+		}
+	}
 	vec2 uv = lay / metres;
 	bool indoors = house.z > 0.0 && at.y < house.z + 0.05 && all(lessThan(abs(at.xz), house.xy - 0.3));
 	bool clay = lined && indoors;      // a stone house is rendered in clay inside

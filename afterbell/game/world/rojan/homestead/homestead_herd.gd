@@ -7,6 +7,7 @@ const ACTIVE := 160.0
 const WALK := 0.5
 
 var land: Homestead
+var grazing: HomesteadGrazing
 var beasts: Array[Dictionary] = []   ## {body, fold, to, t, v}, `to` in the fold's own space
 var _rng := RandomNumberGenerator.new()
 
@@ -15,11 +16,14 @@ func setup(p_land: Homestead) -> HomesteadHerd:
 	land = p_land
 	name = "Herd"
 	_rng.seed = 71
+	grazing = HomesteadGrazing.new().setup(land, self)
 	return self
 
 
 ## As many of each as the land has, shared among its folds.
 func refresh() -> void:
+	if grazing.out:
+		grazing.home()
 	for b in beasts:
 		(b.body as Node).queue_free()
 	beasts.clear()
@@ -59,7 +63,7 @@ func _world(fold: Dictionary, at: Vector2) -> Vector3:
 
 
 func _physics_process(delta: float) -> void:
-	if beasts.is_empty() or land.rojan.player == null:
+	if beasts.is_empty() or land.rojan.player == null or grazing.out:
 		return
 	var who := land.rojan.player.global_position
 	var near := Vector2(who.x, who.z).distance_to(HomesteadRules.AT) < ACTIVE

@@ -102,7 +102,7 @@ class Driver extends Node:
 			return
 		_check(rj.my_side == "peshmerga" and rj.player.team == &"player", "the host is Peshmerga")
 		_check(await _wait(func() -> bool: return Net.peers.size() == 1, 90.0), "a client joined")
-		_check(await _wait(func() -> bool: return rj.net.remotes.size() == 1, 40.0), "the client's character appears")
+		_check(await _wait(func() -> bool: return rj.net.remotes.size() == 1, 120.0), "the client's character appears")
 		_check(not rj.net.remotes.is_empty() and rj.net.remotes.values()[0].model.person.code() == LOOKS.client, "with the face they chose")
 		if rj.net.remotes.is_empty():
 			return

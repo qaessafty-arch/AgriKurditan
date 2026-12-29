@@ -64,7 +64,7 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not Net.active():
+	if not Net.linked():
 		return
 	var player: Player = region.get(&"player")
 	_send_t -= delta
@@ -93,6 +93,8 @@ func on_state(id: int, pos: Vector3, yaw: float, speed: float, grounded: bool, v
 		return
 	var r: RemotePlayer = remotes.get(id)
 	if r == null:
+		if Net.is_client() and not Net.peers.has(id):
+			return   # after a lost line this can come before the list of who plays: no name or face yet
 		var p: Dictionary = Net.peers.get(id, {})
 		r = RemotePlayer.new().setup(id, str(p.get("name", "Friend")), int(p.get("outfit", 0)),
 			Net.side_of(id), str(p.get("person", "")))
@@ -125,7 +127,7 @@ func on_action(id: int, anim: StringName, speed: float) -> void:
 
 
 func _on_own_action(anim: StringName, speed: float) -> void:
-	if Net.active():
+	if Net.linked():
 		Net.send_action(anim, speed)
 
 

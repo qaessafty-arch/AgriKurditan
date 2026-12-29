@@ -286,8 +286,11 @@ func _go_look() -> void:
 	failed = failed or not rj.mission.attacking()
 
 
-## The whole road up to the fort's gate, past the bend, on foot.
+## The whole road up to the fort's gate, past the bend, on foot. A patrol walks
+## it: who strolls through them is shot, so they are fought first.
 func _climb() -> void:
+	await _fight("beat_ridge_road", 0)
+	failed = failed or rj.forces.alive("militia", "beat_ridge_road") > 0
 	var gate: Vector2 = RojanTerrain.PLACES.militia_stronghold.at + Vector2(-55, 60)
 	await _walk("bend to the gate", _way(RojanMission.SPOTS.lookout.at, gate), true)
 
@@ -431,7 +434,7 @@ func _sees(eye: Vector3, s: RojanSoldier) -> bool:
 ## southern edge, goes below the western bank when hurt, and comes back when
 ## whole, as a careful player would. Where it falls, it tries again.
 func _fight(place: String, leave: int) -> void:
-	var c: Vector2 = RojanTerrain.PLACES[place].at
+	var c: Vector2 = RojanForces.place_of(place).at
 	var post := c + Vector2(0, 90)
 	var cover := c + Vector2(-60, 5)
 	var ring := 90.0

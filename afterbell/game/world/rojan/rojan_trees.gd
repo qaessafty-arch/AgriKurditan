@@ -335,7 +335,24 @@ func _compute(c: Vector2i, mode: String) -> Dictionary:
 			found += 1
 	if RojanForest.touches(origin, CELL):
 		RojanStand.fill(self, rng, origin, centre, mode, per, spots)
+	if mode == "far":
+		_settle(c, centre, per)
 	return {"per": per, "spots": spots}
+
+
+## Far trees stand on the ground as it is drawn there: its mesh is coarse,
+## and cuts a summit or a ridge lower, where they would hang in the air.
+func _settle(c: Vector2i, centre: Vector3, per: Dictionary) -> void:
+	var off := (c - RojanChunks.key_of(_last)).abs()
+	var step := RojanChunks.step_for(maxi(off.x, off.y))
+	for kind: String in per:
+		for list: Array in per[kind]:
+			for i in list.size():
+				var xf: Transform3D = list[i]
+				var drawn := RojanChunks.drawn_height(terrain, xf.origin.x + centre.x, xf.origin.z + centre.z, step)
+				if drawn - 0.15 < xf.origin.y:
+					xf.origin.y = drawn - 0.15
+					list[i] = xf
 
 
 ## Puts cell c's trees (from _compute) in the scene: a MultiMesh a kind

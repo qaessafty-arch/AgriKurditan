@@ -206,7 +206,7 @@ func test_clans_work_while_paused() -> void:
 
 func test_the_grid_names_a_place() -> void:
 	assert_eq(RojanMap.square_of(Vector2(-RojanTerrain.HALF + 1, -RojanTerrain.HALF + 1)), "A 1")
-	assert_eq(RojanMap.square_of(Vector2(RojanTerrain.HALF, RojanTerrain.HALF)), "H 8", "the far corner too")
+	assert_eq(RojanMap.square_of(Vector2(RojanTerrain.HALF, RojanTerrain.HALF)), "L 12", "the far corner too")
 	assert_eq(RojanMap.ruler_for(0.2, 180.0), 500.0, "the longest length that fits")
 	assert_eq(RojanMap.ruler_for(2.0, 180.0), 50.0)
 

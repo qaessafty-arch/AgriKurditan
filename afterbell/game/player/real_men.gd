@@ -79,7 +79,7 @@ static func face_material(who: String) -> StandardMaterial3D:
 static func _load() -> void:
 	var root := (load(SCENE) as PackedScene).instantiate()
 	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		_parts[String(m.name)] = [m.mesh.surface_get_arrays(0), m.skin, m.mesh]
+		_parts[String(m.name)] = [ClothShape.shaped(m.name, m.mesh.surface_get_arrays(0)), m.skin, m.mesh]
 	root.free()
 
 
@@ -112,7 +112,7 @@ static func put(sk: Skeleton3D, part: String, dye := OWN_COLOR, sleeve := Color.
 		var col := dye
 		if sleeve.a > 0.0 and arm != null and (arm as PackedColorArray)[i].r > 0.5:
 			col = sleeve
-		out[i] = col if clean else PeopleKit.worn(v[i], col)
+		out[i] = (col if clean else PeopleKit.worn(v[i], col)) * ClothShape.shade(part, v[i])
 		out[i].a = 1.0
 	a[Mesh.ARRAY_COLOR] = out
 	return PeopleKit.hang(sk, part, a, skin_of(part), cloth_material())
@@ -148,7 +148,7 @@ static func dress(sk: Skeleton3D, dye: Array, fighter: bool, plain: bool, cut: D
 static func head(who: String) -> ArrayMesh:
 	if not _heads.has(who):
 		has_part("Hands")
-		var m := (_parts["Head_" + who][2] as ArrayMesh).duplicate() as ArrayMesh
+		var m := ClothShape.round_head(_parts["Head_" + who][2])
 		m.surface_set_material(0, face_material(who))
 		_heads[who] = m
 	return _heads[who]

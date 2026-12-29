@@ -32,12 +32,12 @@ func test_the_land_is_the_same_every_time_and_inside_bounds() -> void:
 		var h := a.height(x, z)
 		assert_eq(h, b.height(x, z), "same height at %d,%d" % [x, z])
 		assert_between(h, 3.9, 1600.0, "height in range at %d,%d" % [x, z])
-	assert_eq(RojanTerrain.SIZE, 4096.0, "4 x 4 km, as agreed")
+	assert_eq(RojanTerrain.SIZE, 6144.0, "6 x 6 km (F113)")
 
 
 func test_the_edge_is_mountains_not_a_drop() -> void:
 	var t := RojanTerrain.new()
-	for p: Vector2 in [Vector2(-2040, 0), Vector2(2040, 300), Vector2(0, -2040), Vector2(-500, 2040)]:
+	for p: Vector2 in [Vector2(-3060, 0), Vector2(3060, 300), Vector2(0, -3060), Vector2(-500, 3060), Vector2(-2900, 2900)]:
 		assert_true(t.height(p.x, p.y) > 250.0, "the border at %s is high ground" % p)
 
 

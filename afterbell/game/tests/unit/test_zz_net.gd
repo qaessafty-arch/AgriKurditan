@@ -77,3 +77,40 @@ func test_coop_panel_builds_every_part() -> void:
 	assert_true(Net.status_changed.is_connected(panel._on_status), "follows the connection status")
 	panel.queue_free()
 	await frames(1)
+
+
+## After a lost line a friend's steps can arrive before the list of who
+## plays: a figure made then kept the name "Friend" and a stand-in's face.
+func test_a_friend_is_drawn_once_we_know_who_they_are() -> void:
+	var land := Node3D.new()
+	add_child(land)
+	var w := NetWorld.new()
+	w.region = land
+	w.region_id = "rojan"
+	Net.mode = Net.Mode.CLIENT
+	w.on_state(5, Vector3.ZERO, 0.0, 0.0, true, 0.0, 1.0, "rojan")
+	assert_eq(w.remotes.size(), 0, "nobody yet")
+	var face := PersonLook.new().take_face(false, 4).code()
+	Net._apply_roster({5: {"name": "Dara", "outfit": 0, "side": "peshmerga", "person": face}})
+	w.on_state(5, Vector3.ZERO, 0.0, 0.0, true, 0.0, 1.0, "rojan")
+	assert_eq(w.remotes[5].display_name, "Dara", "by name")
+	assert_eq(w.remotes[5].model.person.code(), face, "with the face they chose")
+	Net.mode = Net.Mode.OFFLINE
+	Net.peers.clear()
+	w.free()
+	land.free()
+
+
+func test_our_own_number_is_kept_while_the_line_is_down() -> void:
+	Net.mode = Net.Mode.CLIENT
+	Net._my_id = 77
+	var was := multiplayer.multiplayer_peer
+	var enet := ENetMultiplayerPeer.new()
+	enet.create_client("127.0.0.1", 9)       # nobody answers there
+	multiplayer.multiplayer_peer = enet
+	assert_false(Net.linked(), "not linked")
+	assert_eq(Net.my_id(), 77, "still ours")
+	enet.close()
+	multiplayer.multiplayer_peer = was
+	Net.mode = Net.Mode.OFFLINE
+	Net._my_id = 1

@@ -11,7 +11,7 @@ it yet, so nothing here is VERIFIED).
 > scope, and everything, compare to the file I gave."
 
 Answers given in the session:
-- size: **4 × 4 km**;
+- size: **6 × 6 km** (4 × 4 until 0.15.0zzb, F113);
 - the enemy is **a fictional militia**: the *Varn Militia*;
 - the old mythology game **stays as a separate mode**;
 - models: **CC0 packs from GitHub**, realistic over stylised, every
@@ -23,7 +23,7 @@ Answers given in the session:
 
 | The directive | This map | Notes |
 |---|---|---|
-| Rojan, a fictional Kurdish-inspired region | Rojan, one 4 × 4 km map | Place names are plain English until a fluent reviewer gives Kurdish ones (section 4 of the directive) |
+| Rojan, a fictional Kurdish-inspired region | Rojan, one 6 × 6 km map | Place names are plain English until a fluent reviewer gives Kurdish ones (section 4 of the directive) |
 | Six regions, one fully detailed first | One map holding highlands, a village site, a river valley, a frontier pass and a stronghold site | The owner asked for one huge map rather than separate regions |
 | A realistic look | Photo-scanned ground, rocks, grass and bushes (Poly Haven, CC0) | The player model is still the old stylised hero: a gap (below) |
 | Firearms, vehicles, factions | A scoped bolt-action rifle for the player; militia riflemen and snipers; Peshmerga allies; the car at the base | Stage 2 (below). Soldiers wear a retinted placeholder body: no realistic CC0 soldier exists on GitHub |
@@ -40,6 +40,17 @@ Answers given in the session:
   - A ring of mountains closes every side, so the edge is peaks, not a
     wall or a drop.
   - Places are levelled, and roads are cut level across between them.
+- **Beyond the first country** (`world/rojan/rojan_outland.gd`, F113; nothing
+  within 1,560 m of the middle moved when it was added):
+  - west: the Long Valley, farmed, under a scarp;
+  - east: the Dry Gorge and the Cliff Country;
+  - south: the Far Hills and the Broken Hills;
+  - north: the High Shelf and the Cold Saddle;
+  - seven passes lead out through the old ring of mountains, and higher
+    ones close the land at its new edge.
+  - Built there (`rojan_outposts.gd`): two hamlets, a herders' rest, five
+    militia camps, ruins and huts. Eight patrols walk beats of their own
+    (`RojanForces.BEATS`).
 - **Sides**: Peshmerga ground in the south-west, the Varn Militia in the
   mountains to the north-east, contested ground at the river crossing,
   and hunting grounds in the south-east. A message appears when you
@@ -55,7 +66,7 @@ Answers given in the session:
   - The High Pass;
   - Hunting Lodge (site only).
 - **Streaming** (`rojan_chunks.gd`):
-  - 256 m chunks, 16 × 16 of them, all drawn at all times;
+  - 256 m chunks, 24 × 24 of them, all drawn at all times;
   - vertex spacing 4 m near the player, then 8, 16 and 32 m;
   - meshes are built on worker threads;
   - collision is one height map over the 3 × 3 chunks round the player
@@ -407,6 +418,9 @@ none is a mixture and none is a copy of a real town. The table is
 `game/world/rojan/rojan_regions.gd`; what has a source and what was filled in
 is in `CULTURE_SOURCES.md`; what needs a reader is in `CULTURE_REVIEW.md`.
 
+The fifteen places of the settled land and the two towns (F115) each follow one
+of those named here (`like` in `rojan_regions.gd`).
+
 | Part | Hamlets |
 |---|---|
 | Southern | West Terrace (after Badinan), Mill (after the Erbil plain); the Old Village as it was |
@@ -448,7 +462,7 @@ every step. All three are fiction; their texts await review.
 
 | Decision | Choice | Why |
 |---|---|---|
-| Map size | 4096 m square, 16 × 16 chunks of 256 m | The owner chose 4 × 4 km; a power-of-two chunk fits the height grid |
+| Map size | 6144 m square, 24 × 24 chunks of 256 m | The owner chose 4 × 4 km, and in 2026-12-28 a larger one; a power-of-two chunk fits the height grid |
 | Enemy | Varn Militia, fictional | The owner chose it; it keeps real groups out of the conflict (directive, section 4) |
 | Mode | Separate, from the title screen | The owner chose it; the story mode is untouched |
 | Assets | Poly Haven through the zuujis-cc0 GitHub mirrors | They are realistic photo scans; each mirror's LICENSE is the CC0 1.0 text and every file is checked against the mirror's SHA-256 |

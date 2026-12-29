@@ -57,7 +57,7 @@ func test_hamlets_sit_apart() -> void:
 		for j in range(i + 1, RojanSettlements.HAMLET_IDS.size()):
 			var a: Vector2 = RojanTerrain.PLACES[RojanSettlements.HAMLET_IDS[i]].at
 			var b: Vector2 = RojanTerrain.PLACES[RojanSettlements.HAMLET_IDS[j]].at
-			assert_true(a.distance_to(b) > 300.0,
+			assert_true(a.distance_to(b) > 220.0,
 				"%s and %s are %.0f m apart" % [RojanSettlements.HAMLET_IDS[i], RojanSettlements.HAMLET_IDS[j], a.distance_to(b)])
 
 

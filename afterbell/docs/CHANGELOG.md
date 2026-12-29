@@ -4,6 +4,64 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## A family 4x4 (2026-12-29, its own draft PR on top of 0.15.0zzc)
+
+- **A new vehicle: the Family 4x4**, asked for by players. Long, tall and square, with four doors, three rows of seats, square lamps, a
+  ladder and a spare wheel on the tailgate, and rails on the roof. Our own design: no maker's name, badge or shape copied.
+- It waits in your base beside the pickup, and is on the map. It keeps its place and its damage in the save; older saves load.
+- It drives, sounds, dents, smokes, loses tyres and is mended as the others are. Heavier and softer: it leans more in a bend.
+- Four can ride in it, as in the others (the game is for up to four). The third row is there to see, not to sit in yet.
+- Everybody who plays together needs this version.
+
+## 0.15.0zzc, after the first test (2026-12-29)
+
+- **First screen: a way back.** With a saved game, choosing Rojan or What Remains asked "Continue or Start again?" with no way out. It has a Back button now, and Escape, a gamepad's B and a phone's own Back do the same (a phone's Back closed the whole game there). The answers stand well apart, so "Start again" is not hit by mistake.
+
+## 0.15.0zzc (2026-12-28): a far larger civilization
+
+- **Two new towns**: Valley Town along the Long Valley's road, and Hill Town of tall stone houses under the southern mountains. Each has
+  more than seventy houses round a square with a market, a well, a fire, a watch-tower you see from far off, orchards and crops.
+- **Market Town more than doubled**: from 36 houses to 86.
+- **Fifteen new villages**: four large ones (Wheat, Orchard, Meadow, Scarp) of about thirty houses, and eleven hamlets. Each has a host with
+  their own words, a table for guests, tea, goods, and some a flock.
+- **Six times the people**: more than 600 villagers on a PC and about 300 on a phone, where there were about 100. They stand and talk on the
+  squares, buy at the three rows of stalls and walk the lanes; others are on the roads between the places, by day.
+- **Farmland** beside the new towns and the farming villages: wheat, greens and ploughed earth between walls and hedges.
+- **Seventeen new roads** join them to the old ones; the map, its names, search, travel and routes know them all.
+- **People are cheaper to draw and move**: the 480 new houses share about 110 shapes, to spare a phone's memory. People far away or
+  behind the camera move less often, at the same walking speed.
+- **Houses a long way off** are drawn as one shape per patch of ground, with their doors and windows. They no longer look like round
+  tubs from afar, a fault that was in earlier versions too.
+- **Small things** (jars, ladders, buckets) turn to their light copies at 80 m on a PC.
+- **Playing with friends**: after a lost connection a friend could come back with the name "Friend" and a wrong face. Not any more.
+- **Trees on far mountain tops** no longer hang in the air above the rock.
+- **Fixed**: a game closed at the wrong moment could leave the home router's door open for friends. It shuts it now.
+
+## 0.15.0zzb (2026-12-28): a larger land, a boat, friends from far away
+
+- **Rojan is more than twice as large**: 6 x 6 km in place of 4 x 4. The old mountains round it are ranges with passes now. Beyond
+  them: the Long Valley in the west, a dry gorge 90 m deep and cliff country in the east, broken hills in the south, the high range
+  and its cold saddles in the north. New roads go there. Everything that stood before stands where it stood.
+- **Two new hamlets** (Long Valley, Far Hills) with their own hosts, wares and flocks, a herders' rest, ruins and huts.
+- **More enemies**: five new militia camps and eight patrols that walk the roads and woods: 78 fighters in the country.
+- **More wildlife** out there: deer, hares, wolves; new woods.
+- **Mountains look like mountains**: folded layers of rock, spurs and gullies, in place of smooth walls with ruled stripes.
+- **A motor boat** at the lake's jetty: wheel, pedals, dials, seats for friends. It lifts its bow, planes, leans into a turn, slides
+  wide, leaves a wake and runs aground in the shallows.
+- **Playing with friends far away**: hosting asks the home router to let them in and shows a second code for them. No server, no cost.
+- **Building**: the camera keeps what you place in view, a thing steps aside to where it fits, and the land is nearly twice as wide.
+- **The herd goes out to graze**: open the fold, walk, and they follow you to fresh grass, bells ringing. Fed there they need no
+  fodder that day and give twice as much; after three such days a young one is born.
+- **The people**: shoulders, heads and boots are round, not cut from flats; the sash is wound in uneven turns; the trousers hang
+  in folds and fall over the boot; cloth is darker where it lies deep.
+- **The grass**: clumps of fine blades in place of large yellow tufts with leaves as wide as a finger; the turf no longer looks like
+  dark scales.
+- **A clearer picture on the phone**: nine buttons used now and then fade to a trace while nothing happens, and come back when you
+  shoot, are hit, run low on rounds or health, or touch one. Settings > HUD: "Buttons used less often".
+- **The pack** is darker canvas with creases, worn edges and shadows under its straps. The boat throws real spray.
+- **Fixed (B46)**: after a jump from high ground to low, everything was plain mist for some seconds.
+- The map on paper covers the new land; what you had discovered stays discovered.
+
 ## 0.15.0zza (2026-12-28): the ground on a phone
 
 - **The ground was squares of random colours on a real phone** (B44). Its shader was too heavy for the phone's driver, as far as can

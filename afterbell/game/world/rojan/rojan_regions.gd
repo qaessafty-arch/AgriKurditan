@@ -59,15 +59,49 @@ const PLACES := {
 		"dress": "villager_west", "stone": 0.0, "wall": Color(1.0, 0.95, 0.88), "clay": Color(0.8, 0.8, 0.93), "upper": 0.0, "stair": 0.2, "parapet": 0.0,
 		"window": 0.75, "yards": true, "fruit": "pear",
 		"rug": [Color(0.55, 0.2, 0.12), Color(0.2, 0.18, 0.2), Color(0.82, 0.74, 0.56), Color(0.26, 0.34, 0.3)]},
+	# beyond the old mountains (F113): each keeps to a tradition already here
+	"long_valley_hamlet": {"part": "west", "after": "the villages of the western plain, as at Riverside Hamlet", "speech": "Kurmanji",
+		"dress": "villager_west", "stone": 0.3, "wall": Color(1.12, 1.08, 1.0), "clay": Color(1.0, 1.02, 1.2), "upper": 0.1, "stair": 0.3, "parapet": 0.2,
+		"window": 0.85, "yards": true, "fruit": "pear",
+		"rug": [Color(0.5, 0.18, 0.12), Color(0.22, 0.2, 0.24), Color(0.8, 0.73, 0.56), Color(0.34, 0.38, 0.28)]},
+	"far_hills_hamlet": {"part": "east", "after": "the thick-walled hill villages, as at South Hamlet", "speech": "Sorani (Mukriyani)",
+		"dress": "villager_east", "stone": 0.5, "wall": Color(0.98, 0.94, 0.88), "clay": Color(1.05, 1.08, 1.24), "upper": 0.3, "stair": 0.6, "parapet": 0.1,
+		"window": 0.75, "yards": false, "fruit": "walnut",
+		"rug": [Color(0.2, 0.18, 0.26), Color(0.5, 0.16, 0.12), Color(0.8, 0.73, 0.58), Color(0.28, 0.36, 0.32)]},
 	"market_town": {"part": "south", "after": "the market towns between the hills and the plain", "speech": "Sorani",
 		"dress": "villager", "stone": 0.45, "wall": Color(1.16, 1.1, 1.0), "clay": Color(1.08, 1.12, 1.28), "upper": 0.85, "stair": 0.45, "parapet": 0.5,
 		"window": 1.05, "yards": false, "fruit": "pear",
 		"rug": [Color(0.48, 0.12, 0.12), Color(0.12, 0.16, 0.28), Color(0.8, 0.72, 0.55), Color(0.62, 0.46, 0.18)]},
+	# the settled land (F115): each builds and dresses like a place already
+	# here (`like`), so no new tradition is claimed for it
+	"valley_town": {"like": "long_valley_hamlet", "clay": Color(1.2, 1.16, 1.12), "wall": Color(1.26, 1.2, 1.1), "upper": 0.8, "stair": 0.45, "yards": false},
+	"hills_town": {"like": "far_hills_hamlet", "upper": 0.95, "stair": 0.55, "stone": 0.75},
+	"gate_hamlet": {"like": "long_valley_hamlet", "fruit": "pear"},
+	"lower_hills_hamlet": {"like": "far_hills_hamlet", "fruit": "walnut"},
+	"reed_hamlet": {"like": "mill_hamlet", "fruit": "pear"},
+	"poplar_hamlet": {"like": "long_valley_hamlet", "fruit": "pear"},
+	"shepherd_hamlet": {"like": "north_hamlet", "fruit": "pear"},
+	"threshing_hamlet": {"like": "riverside_hamlet", "fruit": "pear"},
+	"pass_hamlet": {"like": "west_terrace", "fruit": "pear"},
+	"ford_hamlet": {"like": "spring_hamlet", "fruit": "walnut"},
+	"walnut_hamlet": {"like": "far_hills_hamlet", "fruit": "walnut"},
+	"ridge_hamlet": {"like": "spring_hamlet", "fruit": "walnut"},
+	"bend_hamlet": {"like": "riverside_hamlet", "fruit": "pear"},
+	"wheat_village": {"like": "riverside_hamlet", "fruit": "pear"},
+	"orchard_village": {"like": "lodge_hamlet", "fruit": "walnut"},
+	"meadow_village": {"like": "mill_hamlet", "fruit": "pear"},
+	"scarp_village": {"like": "west_terrace", "fruit": "pear"},
 }
 
 
 static func of(id: String) -> Dictionary:
-	return PLACES.get(id, {})
+	var p: Dictionary = PLACES.get(id, {})
+	return (PLACES[p.like] as Dictionary).merged(p, true) if p.has("like") else p
+
+
+## Whose tradition `id` follows: itself, or the place it is like.
+static func root(id: String) -> String:
+	return str((PLACES.get(id, {}) as Dictionary).get("like", id))
 
 
 ## How a place's houses are built, for RojanHouse.build; empty leaves the

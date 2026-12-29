@@ -2,13 +2,10 @@ class_name RojanEdges
 extends Node3D
 ## What gathers along a wall: loose stones and dry growth at the foot of
 ## every lived-in house, so a house stands in its ground instead of on a
-## clean sheet (Look 2). The painted kit's clumps (F63), seeded by the house's
+## clean sheet (Look 2). Tufts (RojanTussock), seeded by the house's
 ## place, clear of the door and the yard. One MultiMesh per mesh and
 ## neighbourhood; drawn close by only, left out on the low preset.
 
-const TUFTS := ["res://assets/rojan/painted/tussock_1/tussock_1_game.res",
-	"res://assets/rojan/painted/tussock_2/tussock_2_game.res",
-	"res://assets/rojan/painted/straw_1/straw_1_game.res"]
 const CELL := 48.0
 const REACH := 55.0
 
@@ -42,7 +39,7 @@ static func build(terrain: RojanTerrain, houses: Array[Node3D]) -> RojanEdges:
 				continue
 			var w := hs.transform * p
 			w.y = terrain.height(w.x, w.z) - 0.015
-			var mesh: Mesh = stone if kind > 2 else load(TUFTS[kind])
+			var mesh: Mesh = stone if kind > 2 else RojanTussock.grown("straw" if kind == 2 else "tussock", kind)
 			var key := [cell, mesh]
 			if not cells.has(key):
 				cells[key] = []
@@ -63,7 +60,7 @@ static func build(terrain: RojanTerrain, houses: Array[Node3D]) -> RojanEdges:
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		if key[1] != stone:
-			mi.material_override = RojanTussock.material("straw" if (key[1] as Mesh).resource_path.contains("straw") else "tussock")
+			mi.material_override = RojanTussock.material("straw" if key[1] == RojanTussock.grown("straw", 2) else "tussock")
 		mi.position = mid
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = REACH + CELL * 0.5

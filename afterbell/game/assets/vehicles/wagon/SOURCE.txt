@@ -1,0 +1,5 @@
+Family 4x4
+Modelled for this game by tools/assets/build_wagon.py, with the wheels, axles,
+seats and dashboard of the off-road vehicle: the project's own work, no scan,
+no other model and no texture used. The shape is our own; it copies no maker's
+vehicle and carries no badge, name or number.

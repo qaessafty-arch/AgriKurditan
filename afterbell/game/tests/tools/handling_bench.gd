@@ -7,7 +7,7 @@ extends Node3D
 ## most: the widest angle between where it points and where it goes, degrees;
 ## calm: seconds until it goes where it points again (- never); lean, degrees.
 
-const KINDS := ["offroader", "pickup", "truck"]
+const KINDS := ["offroader", "pickup", "wagon", "truck"]
 const GROUNDS := [&"road", &"", &"mud", &"snow"]
 const TESTS := {"jerk": 80.0, "slalom": 70.0, "slide": 50.0, "rough": 80.0, "tap": 80.0}
 var runs: Array[Dictionary] = []

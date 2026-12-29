@@ -37,6 +37,16 @@ func shell(key: String, at: Vector3, size: Vector3) -> void:
 	g.shell = false
 
 
+## A window on that box, as it looks from afar.
+func shell_opening(at: Vector3, size: Vector3) -> void:
+	if not tools.has(TIMBER):
+		tools[TIMBER] = _gather()
+	var g: MeshGather = tools[TIMBER]
+	g.shell = true
+	pane(at, size, 0.0)
+	g.shell = false
+
+
 func _gather() -> MeshGather:
 	var g := MeshGather.new()
 	g.hidden = indoors

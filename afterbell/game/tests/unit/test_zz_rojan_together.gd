@@ -149,7 +149,7 @@ func test_marks_are_for_ones_own_side() -> void:
 	assert_eq(m.seen_by(7), {8: Vector2(30, 40)})
 	m.put(8, Vector2.INF)
 	assert_eq(m.seen_by(7), {}, "taken away")
-	for bad: Vector2 in [Vector2.INF, Vector2(NAN, 0), Vector2(9000, 0), Vector2(0, -2100)]:
+	for bad: Vector2 in [Vector2.INF, Vector2(NAN, 0), Vector2(9000, 0), Vector2(0, -3172)]:
 		assert_false(RojanMarks.on_map(bad), str(bad))
 	m.free()
 

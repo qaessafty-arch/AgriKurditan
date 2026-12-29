@@ -30,7 +30,7 @@ const MEADOWS := [[Vector2(-1180.0, 380.0), 170.0], [Vector2(-1312.0, -440.0), 5
 const GRID := 360.0
 const STAND_R := Vector2(140.0, 230.0)
 const MEADOW_R := Vector2(100.0, 140.0)
-const MAX_MEADOWS := 8
+const MAX_MEADOWS := 16
 ## weight() looks only at the stands that reach its BUCKET-metre square
 const BUCKET := 256.0
 ## metres over which the stand thins out into open ground
@@ -52,7 +52,17 @@ const TINT := {
 static var _far: ShaderMaterial
 static var _far_card: ArrayMesh
 ## every stand and meadow, [centre, radius]: the slice's until plan() runs
+## How far beyond a newer place its wood is thinned, metres.
+const CLEARED := 30.0
+## The places of the settled land (F115).
+const NEWER := [
+	"valley_town", "hills_town", "wheat_village", "orchard_village", "meadow_village", "scarp_village", "gate_hamlet",
+	"lower_hills_hamlet", "reed_hamlet", "poplar_hamlet", "shepherd_hamlet", "threshing_hamlet", "pass_hamlet", "ford_hamlet",
+	"walnut_hamlet", "ridge_hamlet", "bend_hamlet",
+]
 static var stands: Array = STANDS.duplicate(true)
+## The newer places a wood reaches: [middle, radius]. People cut the trees round them (F115).
+static var clearings: Array = []
 static var meadows: Array = MEADOWS.duplicate(true)
 static var _planned := -1
 static var _buckets := {}        ## Vector2i -> Array of indices in stands
@@ -72,16 +82,28 @@ static func plan(t: RojanTerrain) -> void:
 	meadows = MEADOWS.duplicate(true)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([t.seed, "forest-plan"])
+	# the first country's woods are where they were (RojanWoods), but for the
+	# new roads through them; then a try per square of the land beyond (F113)
+	for s: Array in RojanWoods.STANDS:
+		if t.road_distance(s[0]) > 45.0:
+			stands.append(s)
+	meadows.append_array(RojanWoods.MEADOWS)
+	var squares: Array[Vector2] = []
 	var n := int(RojanTerrain.SIZE / GRID)
 	for gx in n:
 		for gz in n:
-			var c := (Vector2(gx, gz) + Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.2, 0.8))) * GRID - Vector2.ONE * RojanTerrain.HALF
-			var r := rng.randf_range(STAND_R.x, STAND_R.y)
-			var side := rng.randf()
-			if stand_fits(t, c, r):
-				stands.append([c, r])
-				if side < 0.5 and meadows.size() < MAX_MEADOWS:
-					_meadow_beside(t, c, r, rng.randf())
+			var o := Vector2(gx, gz) - Vector2.ONE * RojanTerrain.HALF / GRID
+			var m := o + Vector2.ONE * 0.5
+			if maxf(absf(m.x), absf(m.y)) * GRID > RojanOutland.OLD_HALF:
+				squares.append(o)
+	for o in squares:
+		var c := (o + Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.2, 0.8))) * GRID
+		var r := rng.randf_range(STAND_R.x, STAND_R.y)
+		var side := rng.randf()
+		if stand_fits(t, c, r):
+			stands.append([c, r])
+			if side < 0.5 and meadows.size() < MAX_MEADOWS:
+				_meadow_beside(t, c, r, rng.randf())
 	_index()
 
 
@@ -148,6 +170,12 @@ static func _meadow_beside(t: RojanTerrain, c: Vector2, r: float, turn: float) -
 ## 1.3 times the radius out).
 static func _index() -> void:
 	_buckets.clear()
+	clearings.clear()
+	for id: String in NEWER:
+		var pl: Dictionary = RojanTerrain.PLACES[id]
+		if stands.any(func(s: Array) -> bool:
+				return (s[0] as Vector2).distance_to(pl.at) < float(s[1]) * 1.3 + float(pl.radius) + CLEARED):
+			clearings.append([pl.at, float(pl.radius)])
 	for i in stands.size():
 		var c: Vector2 = stands[i][0]
 		var reach := float(stands[i][1]) * 1.3
@@ -184,6 +212,9 @@ static func weight(p: Vector2) -> float:
 		var d := p - (s[0] as Vector2)
 		var r := _ragged(float(s[1]), d.angle(), i)
 		best = maxf(best, 1.0 - smoothstep(r - EDGE, r, d.length()))
+	if best > 0.0:
+		for c: Array in clearings:
+			best *= smoothstep(float(c[1]), float(c[1]) + CLEARED, p.distance_to(c[0]))
 	return best
 
 

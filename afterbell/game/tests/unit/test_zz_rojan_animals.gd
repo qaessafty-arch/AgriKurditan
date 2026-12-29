@@ -53,16 +53,16 @@ func _animal(sp: String, at2: Vector2, herd := "") -> RojanAnimal:
 func test_the_wildlife_grazes_away_from_the_soldiers() -> void:
 	await _load()
 	var w := rj.wildlife
-	assert_eq(w.alive("stag"), RojanWildlife.HERDS, "a stag leads each herd")
-	assert_eq(w.alive("doe"), RojanWildlife.HERDS * 3, "three does to a herd")
-	assert_eq(w.alive("hare"), RojanWildlife.HARES, "hares on the open ground")
-	assert_eq(w.alive("wolf"), RojanWildlife.PACKS * 3, "two packs of three")
+	assert_eq(w.alive("stag"), RojanWildlife.HERDS + RojanWildlife.BEYOND[0], "a stag leads each herd")
+	assert_eq(w.alive("doe"), (RojanWildlife.HERDS + RojanWildlife.BEYOND[0]) * 3, "three does to a herd")
+	assert_eq(w.alive("hare"), RojanWildlife.HARES + RojanWildlife.BEYOND[1], "hares on the open ground")
+	assert_eq(w.alive("wolf"), (RojanWildlife.PACKS + RojanWildlife.BEYOND[2]) * 3, "packs of three")
 	assert_eq(w.eagles.size(), RojanWildlife.EAGLES, "eagles overhead")
 	for a in w.animals:
 		var p := Vector2(a.global_position.x, a.global_position.z)
 		assert_near(a.global_position.y, rj.terrain.height(p.x, p.y), 0.05, "%s stands on the ground" % a.name)
 		for id: String in RojanForces.SQUADS:
-			assert_true(p.distance_to(RojanTerrain.PLACES[id].at) > 150.0, "%s grazes away from %s" % [a.name, id])
+			assert_true(RojanForces.BEATS.has(id) or p.distance_to(RojanForces.place_of(id).at) > 150.0, "%s grazes away from %s" % [a.name, id])
 	var near := 0
 	for a in w.animals:
 		if Vector2(a.global_position.x, a.global_position.z).distance_to(RojanTerrain.PLACES.hunting_lodge.at) < RojanWildlife.NEAR_LODGE + 20.0:

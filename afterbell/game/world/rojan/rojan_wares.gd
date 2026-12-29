@@ -28,6 +28,23 @@ const GOODS := {
 	"lodge_hamlet": {"name": "dried yogurt", "col": Color("d9d0ba"), "col2": Color("c9bea4"), "size": Vector3(0.028, 0.025, 0.028)},
 	"pasture_hamlet": {"name": "olives", "col": Color("4f5529"), "col2": Color("2f2b2a"), "size": Vector3(0.017, 0.014, 0.014)},
 	"riverside_hamlet": {"name": "bulgur", "col": Color("7f684a"), "col2": Color("8f7757"), "size": Vector3.ZERO, "spread": true},
+	"long_valley_hamlet": {"name": "wheat", "col": Color("9a8558"), "col2": Color("a89565"), "size": Vector3.ZERO, "spread": true},
+	"far_hills_hamlet": {"name": "walnuts", "col": Color("6b5338"), "col2": Color("7d6345"), "size": Vector3(0.03, 0.03, 0.032)},
+	"gate_hamlet": {"name": "bread", "col": Color("b98f58"), "col2": Color("a37a46"), "size": Vector3(0.16, 0.012, 0.16)},
+	"lower_hills_hamlet": {"name": "walnuts", "col": Color("6b5338"), "col2": Color("7d6345"), "size": Vector3(0.03, 0.03, 0.032)},
+	"reed_hamlet": {"name": "wheat", "col": Color("9a8558"), "col2": Color("a89565"), "size": Vector3.ZERO, "spread": true},
+	"poplar_hamlet": {"name": "bulgur", "col": Color("7f684a"), "col2": Color("8f7757"), "size": Vector3.ZERO, "spread": true},
+	"shepherd_hamlet": {"name": "dried yogurt", "col": Color("d9d0ba"), "col2": Color("c9bea4"), "size": Vector3(0.028, 0.025, 0.028)},
+	"threshing_hamlet": {"name": "bulgur", "col": Color("7f684a"), "col2": Color("8f7757"), "size": Vector3.ZERO, "spread": true},
+	"pass_hamlet": {"name": "dried plums", "col": Color("33202b"), "col2": Color("4a2b33"), "size": Vector3(0.026, 0.017, 0.02)},
+	"ford_hamlet": {"name": "dried plums", "col": Color("33202b"), "col2": Color("4a2b33"), "size": Vector3(0.026, 0.017, 0.02)},
+	"walnut_hamlet": {"name": "walnuts", "col": Color("6b5338"), "col2": Color("7d6345"), "size": Vector3(0.03, 0.03, 0.032)},
+	"ridge_hamlet": {"name": "aubergines", "col": Color("2d1c33"), "col2": Color("3e2742"), "size": Vector3(0.035, 0.035, 0.085)},
+	"bend_hamlet": {"name": "wheat", "col": Color("9a8558"), "col2": Color("a89565"), "size": Vector3.ZERO, "spread": true},
+	"wheat_village": {"name": "wheat", "col": Color("9a8558"), "col2": Color("a89565"), "size": Vector3.ZERO, "spread": true},
+	"orchard_village": {"name": "walnuts", "col": Color("6b5338"), "col2": Color("7d6345"), "size": Vector3(0.03, 0.03, 0.032)},
+	"meadow_village": {"name": "bread", "col": Color("b98f58"), "col2": Color("a37a46"), "size": Vector3(0.16, 0.012, 0.16)},
+	"scarp_village": {"name": "pomegranates", "col": Color("8a2a22"), "col2": Color("a8543a"), "size": Vector3(0.05, 0.048, 0.05)},
 }
 
 var wood := RojanBuilder.new()

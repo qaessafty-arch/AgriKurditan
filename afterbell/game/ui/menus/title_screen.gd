@@ -359,6 +359,7 @@ func _show_menu() -> void:
 func _ask(title: String, text: String, enter: Callable) -> ConfirmDialog:
 	var d := ConfirmDialog.new()
 	d.setup(title, text, "Start again", "Continue", true)
+	d.with_back().closed.connect(_close_ask.bind(d))
 	d.set_anchors_preset(Control.PRESET_CENTER)
 	d.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	d.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -374,6 +375,21 @@ func _open_ask(d: ConfirmDialog) -> void:
 	d.visible = true
 	_set_menu_focusable(false)
 	d.focus_default()
+	get_tree().quit_on_go_back = false      # a phone's Back leaves the question, not the game
+
+
+## Back to the menu, with nothing begun and nothing erased.
+func _close_ask(d: ConfirmDialog) -> void:
+	_dim.visible = false
+	d.visible = false
+	_set_menu_focusable(true)
+	(_menu.get_child(1 if d == _saga_ask else 0) as Control).grab_focus.call_deferred()
+	# after this same press is done with, or it would close the game
+	(func() -> void: get_tree().quit_on_go_back = true).call_deferred()
+
+
+func _exit_tree() -> void:
+	get_tree().quit_on_go_back = true
 
 
 func _on_rojan() -> void:

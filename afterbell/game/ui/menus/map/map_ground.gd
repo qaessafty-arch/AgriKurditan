@@ -46,7 +46,7 @@ func _init() -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = plate
 	mi.material_override = mat
-	mi.custom_aabb = AABB(Vector3(-2048, -200, -2048), Vector3(4096, 2400, 4096))
+	mi.custom_aabb = AABB(Vector3(-RojanTerrain.HALF, -200, -RojanTerrain.HALF), Vector3(RojanTerrain.SIZE, 2400, RojanTerrain.SIZE))
 	_view.add_child(mi)
 	_cam.fov = MapSpace.Eye.FOV
 	_cam.near = 20.0

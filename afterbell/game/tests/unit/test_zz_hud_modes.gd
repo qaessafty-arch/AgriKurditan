@@ -206,3 +206,14 @@ func test_notices_and_equipment_stay_on_every_screen() -> void:
 	var sr := Screen.safe_rect()
 	assert_true(sr.encloses(_hud.notices.get_rect()))
 	assert_true(sr.encloses(_hud.equipment.get_rect()))
+
+
+func test_buttons_seldom_used_fade_but_can_always_be_found() -> void:
+	for mode: String in HudModes.TABLE:
+		if mode != "cinematic":
+			assert_true(HudModes.strength(mode, "buttons", false, false, true, {}) >= HudModes.TRACE, mode)
+	assert_true(HudModes.strength("custom", "buttons", false, false, true, {"buttons": "off"}) >= HudModes.TRACE, "nobody loses a button they may still press")
+	assert_true(HudModes.strength("exploration", "buttons", false, false, true, {}) < 0.5, "quiet while nothing happens")
+	assert_near(HudModes.strength("combat", "buttons", false, false, true, {}), 1.0, 0.001)
+	assert_near(HudModes.strength("exploration", "buttons", true, false, true, {}), 1.0, 0.001)
+	assert_near(HudModes.strength("exploration", "buttons", false, true, true, {}), 1.0, 0.001, "an empty magazine brings the reload up")

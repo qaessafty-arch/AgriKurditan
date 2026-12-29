@@ -65,11 +65,19 @@ const HAMLETS := 12
 const CAMPS := 10
 const POLE_EVERY := 48.0
 ## The parts of `build` the loading bar counts, besides the hamlets.
-const PARTS := 14
+const PARTS := 17
 ## The power line runs along the first road from the base to the checkpoint.
 const HAMLET_IDS := ["west_terrace", "spring_hamlet", "mill_hamlet", "pasture_hamlet",
-	"riverside_hamlet", "south_hamlet", "lodge_hamlet", "north_hamlet"]
+	"riverside_hamlet", "south_hamlet", "lodge_hamlet", "north_hamlet", "long_valley_hamlet", "far_hills_hamlet",
+	# the settled land (F115)
+	"gate_hamlet", "lower_hills_hamlet", "reed_hamlet", "poplar_hamlet", "shepherd_hamlet", "threshing_hamlet", "pass_hamlet",
+	"ford_hamlet", "walnut_hamlet", "ridge_hamlet", "bend_hamlet", "wheat_village", "orchard_village", "meadow_village", "scarp_village"]
+const OLD_HAMLETS := 10              ## the first of them, whose houses each have a shape of their own
 const HAMLET_HOUSES := 11
+const NEW_HAMLET_HOUSES := 13
+const VILLAGE_HOUSES := 30
+## Where the crops of the settled land's farming places lie, as an angle from the middle
+const FARMS := {"wheat_village": PI, "orchard_village": -0.6, "meadow_village": 1.9, "threshing_hamlet": PI, "poplar_hamlet": PI, "gate_hamlet": 0.0, "reed_hamlet": PI, "bend_hamlet": 2.6}
 const POWER_FROM := "peshmerga_base"
 const POWER_TO := "valley_checkpoint"
 ## Fort layout: towers at the corners of a square this many metres from
@@ -87,6 +95,7 @@ var citadel: Node3D                  ## the hill citadel's walls (S4)
 var towers: Array[Vector3] = []      ## the fort's tower tops (snipers stand there)
 var camps: Array = []                ## the shepherds': [hut, fire]
 var landmarks: RojanLandmarks
+var pool := RojanHousePool.new()     ## the shapes the settled land's houses share
 var clear: Array = []                ## [Vector2 centre, radius] kept free of scatter
 var _meshes := {}
 var _parts := 0
@@ -127,9 +136,16 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 		await _hamlet(id)
 		_part_done()
 		await LoadPacer.breathe()
+	RojanOutposts.build(self)
+	_part_done()
+	await LoadPacer.breathe()
 	await RojanTown.build(self)
 	_part_done()
 	await LoadPacer.breathe()
+	for id: String in RojanTowns.IDS:
+		await RojanTowns.build(self, id)
+		_part_done()
+		await LoadPacer.breathe()
 	RojanShore.build(self)
 	_part_done()
 	await LoadPacer.breathe()
@@ -155,12 +171,14 @@ func build(t: RojanTerrain, f: RojanForces) -> void:
 		for k in ceili(a.distance_to(b) / 6.0):
 			clear.append([a.lerp(b, k * 6.0 / a.distance_to(b)), 6.5])
 	landmarks = RojanLandmarks.build(self, camps)
+	RojanTowns.travellers(self)
 	_part_done()
 	await LoadPacer.breathe()
 	add_child(RojanEdges.build(terrain, buildings))
 	_part_done()
 	await LoadPacer.breathe()
 	RojanLite.patch_props(self, props)
+	RojanFarHouses.merge(self, buildings)
 
 
 ## One more part of `build` stands.
@@ -215,10 +233,14 @@ func _box_body(mi: Node3D, a: AABB) -> void:
 
 
 ## A building (RojanHouse) at p facing `face` (the door looks that way).
-func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float, plan := "hall", style := {}) -> Node3D:
+func house(kind: String, p: Vector2, face: float, w: float, d: float, h: float, plan := "hall", style := {}, one := {}) -> Node3D:
 	if plan == "yard" and not _level_yard(p, face, d):
 		plan = "hall"    # a yard on a slope would stand up on its own walls
-	var hs := RojanHouse.build(kind, w, d, h, _rng.randi(), plan, style)
+	var own_seed := _rng.randi()
+	if not one.is_empty():
+		kind = one.kind
+		h = one.h
+	var hs := RojanHouse.build(kind, w, d, h, own_seed, plan, style) if one.is_empty() else pool.take(one, plan, style)
 	# the sill sits at the highest ground under the footprint, so the
 	# plinth fills the slope below instead of the floor sinking into it
 	var top := -INF
@@ -433,6 +455,7 @@ func _village() -> void:
 			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 7.0), _rng.randf_range(4.0, 6.0), 3.0)
 			n += 1
 	await LoadPacer.breathe()
+	v.field_side = PI        # west, towards the wood
 	v.surround(6, id)
 	await LoadPacer.breathe()
 	_lay_paths(id, c, 11.0, first)
@@ -454,8 +477,15 @@ func _hamlet(id: String) -> void:
 	var v := RojanVillage.new(self, c, 8.0)
 	v.style = RojanRegions.style(id).duplicate()
 	if v.style.has("rug"):
-		v.style.rug_key = RojanSurfaces.rug(id, v.style.rug)
-	await v.houses(HAMLET_HOUSES, Vector2(4.5, 7.0), Vector2(4.0, 6.0), Vector2(2.8, 3.2), 0.6)
+		v.style.rug_key = RojanSurfaces.rug(RojanRegions.root(id), v.style.rug)
+	var settled := HAMLET_IDS.find(id) >= OLD_HAMLETS
+	var village := id.ends_with("_village")
+	if settled:
+		v.like = RojanRegions.root(id)
+		v.share_from = 0
+		v.field_side = FARMS.get(id, NAN)
+	await v.houses((VILLAGE_HOUSES if village else NEW_HAMLET_HOUSES) if settled else HAMLET_HOUSES,
+		Vector2(4.5, 7.0), Vector2(4.0, 6.0), Vector2(2.8, 3.2), 0.4 if settled else 0.6)
 	for attempt in 40:
 		if _rng.randf() < 0.5:
 			break
@@ -464,20 +494,21 @@ func _hamlet(id: String) -> void:
 			house("ruin", p, _rng.randf() * TAU, _rng.randf_range(4.5, 6.5), _rng.randf_range(4.0, 5.5), 3.0, "hall", v.style)
 			break
 	await LoadPacer.breathe()
-	v.surround(3, id)
+	v.surround(4 if village else 3, id)
 	await LoadPacer.breathe()
 	_lay_paths(id, c, 8.0, first)
 	await LoadPacer.breathe()
-	_people(id, v, first, 7)
+	_people(id, v, first, int(Settings.phone_value(9, 20) if village else Settings.phone_value(7, 12)))
 
 
 ## The villagers (RojanFolk): some walk the lanes, some stand at a door or
 ## by the well. Fewer on the low preset.
-func _people(id: String, v: RojanVillage, first: int, count: int) -> void:
-	var spots: Array = []
+func _people(id: String, v: RojanVillage, first: int, count: int, met: Array = []) -> void:
+	var spots: Array = met.duplicate()
 	var c := v.at
 	spots.append([c + Vector2(5.7, -2.2) if count > 5 else c + Vector2(-0.4, 2.6), -2.0, &"Idle_Talking"])
 	var doors := PackedVector2Array()
+	var talk: Array = []        # people met in the street, two and two
 	for i in range(first, buildings.size()):
 		var hs := buildings[i]
 		if not hs.has_meta("door") or hs.has_meta("gate") or hs.get_meta("kind") == "ruin":
@@ -485,10 +516,16 @@ func _people(id: String, v: RojanVillage, first: int, count: int) -> void:
 		var dp := hs.transform * (hs.get_meta("door") as Vector3)
 		doors.append(Vector2(dp.x, dp.z))
 		if i % 3 != 0:
+			if i % 3 == 1:
+				var out := Vector2(sin(hs.rotation.y), cos(hs.rotation.y))
+				var mid := Vector2(dp.x, dp.z) + out * 3.4 - out.orthogonal() * 0.9
+				talk.append([mid - out.orthogonal() * 0.55, atan2(out.orthogonal().x, out.orthogonal().y), &"Idle_Talking"])
+				talk.append([mid + out.orthogonal() * 0.55, atan2(-out.orthogonal().x, -out.orthogonal().y), &"Idle"])
 			continue
 		var fwd := Vector2(sin(hs.rotation.y), cos(hs.rotation.y))
 		var d3 := hs.transform * (hs.get_meta("door") as Vector3)
 		spots.append([Vector2(d3.x, d3.z) + fwd * 2.6 + fwd.orthogonal() * 1.2, hs.rotation.y + 0.4, &"Idle"])
+	spots.append_array(talk)      # last: a phone's fewer people are at the doors
 	var folk := RojanFolk.new().setup(terrain, c, int(Settings.quality_value(ceili(count * 0.4), count, count)), v.walks(), spots, doors)
 	folk.name = "Folk_%s" % id
 	folk.dress = RojanRegions.dress(id)
@@ -597,7 +634,8 @@ func _checkpoint(id: String) -> void:
 
 
 ## A militia camp: stone huts, barriers, a fire pit, tyres and supplies.
-func _outpost(id: String, huts: int) -> void:
+## `road`: where its road comes in from; without one it watches the base.
+func _outpost(id: String, huts: int, road := Vector2(-1300.0, 900.0)) -> void:
 	var c: Vector2 = RojanTerrain.PLACES[id].at
 	var r: float = RojanTerrain.PLACES[id].radius
 	var n := 0
@@ -619,11 +657,11 @@ func _outpost(id: String, huts: int) -> void:
 		if is_free(p, 3.0):
 			_supply(p, _rng.randf_range(-1, 1), true)
 			break
-	var toward := (Vector2(-1300.0, 900.0) - c).normalized()
+	var toward := (road - c).normalized()
 	for i in 3:
 		var p := c + toward * (r * 0.95) + Vector2(toward.y, -toward.x) * (i * 4.5 - 4.5)
 		if is_free(p, 1.0):
-			prop("concrete_road_barrier_02", p, atan2(toward.x, toward.y) + PI * 0.5, true, 0.0, "structures")
+			prop("concrete_road_barrier_02", p, atan2(toward.x, toward.y), true, 0.0, "structures")
 	prop("portable_generator", c + Vector2(4.0, -4.0), 1.2, true)
 
 
@@ -763,11 +801,11 @@ func _wild() -> void:
 		made += 1
 
 
-func _wild_ok(p: Vector2, r: float) -> bool:
-	if p.length() > 1700.0 or _slope(p) > 0.22 or terrain.river_distance(p) < 30.0:
+func _wild_ok(p: Vector2, r: float, far := 1700.0, apart := 150.0) -> bool:
+	if p.length() > far or _slope(p) > 0.22 or terrain.river_distance(p) < 30.0:
 		return false
 	for id: String in RojanTerrain.PLACES:
-		if p.distance_to(RojanTerrain.PLACES[id].at) < float(RojanTerrain.PLACES[id].radius) + 150.0:
+		if p.distance_to(RojanTerrain.PLACES[id].at) < float(RojanTerrain.PLACES[id].radius) + apart:
 			return false
 	return is_free(p, r)
 

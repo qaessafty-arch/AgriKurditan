@@ -35,6 +35,9 @@ const MISSION_EVERY := 3.0
 var rojan: Node
 var _soldier_t := 0.0
 var _mission_t := 0.0
+const SENT := 560.0            ## a soldier this near a player is sent every time
+const SHARES := 10             ## of the others, one in so many
+var _turn := 0
 var shots_drawn := 0          ## client: soldiers' rounds drawn from the host's word (tests)
 var grenades_drawn := 0
 var grenades_taken := 0        # friends' grenades the host let through (tests)
@@ -149,12 +152,24 @@ func _physics_process(delta: float) -> void:
 			Net.send_mission(mission.to_dict())
 
 
-## Host: six numbers per soldier, in the order they were built (a soldier
-## already gone counts as dead where it fell).
-func soldier_snapshot() -> PackedFloat32Array:
+## Host: a soldier's number, in the order they were built, and six more of
+## how it is (one already gone counts as dead where it fell). Those near any
+## player go every time; of the rest a few each time, in turn: the country
+## holds too many for one packet (F113).
+func soldier_snapshot(all := false) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	var forces: RojanForces = rojan.get(&"forces")
-	for s in forces.soldiers:
+	var eyes: Array[Vector3] = [(rojan.get(&"player") as Player).global_position]
+	for id: int in Net.peers:
+		if Net.peers[id].get("pos") is Vector3:
+			eyes.append(Net.peers[id].pos)
+	_turn = (_turn + 1) % SHARES
+	for i in forces.soldiers.size():
+		var s := forces.soldiers[i]
+		if not all and i % SHARES != _turn:
+			if not is_instance_valid(s) or eyes.all(func(e: Vector3) -> bool: return e.distance_squared_to(s.global_position) > SENT * SENT):
+				continue
+		out.append(i)
 		if is_instance_valid(s):
 			out.append_array(s.net_state())
 		else:
@@ -167,12 +182,12 @@ func on_soldiers(snap: PackedFloat32Array) -> void:
 	if Net.is_host():
 		return
 	var forces: RojanForces = rojan.get(&"forces")
-	var n := mini(forces.soldiers.size(), snap.size() / 6)
-	for i in n:
-		var s := forces.soldiers[i]
-		if not is_instance_valid(s):
+	for r in snap.size() / 7:
+		var i := int(snap[r * 7])
+		if i < 0 or i >= forces.soldiers.size() or not is_instance_valid(forces.soldiers[i]):
 			continue
-		var k := i * 6
+		var s := forces.soldiers[i]
+		var k := r * 7 + 1
 		var pos := Vector3(snap[k], snap[k + 1], snap[k + 2])
 		var flags := int(snap[k + 5])
 		if not pos.is_finite():

@@ -48,7 +48,7 @@ uniform float bloom = 0.0;
 // far crowns end): the ground under a stand takes the canopy's colour, so a
 // distant wood reads as a wood, not as bare brown ground
 uniform float canopy_from = 1000.0;
-uniform float map_size = 4096.0;
+uniform float map_size = 6144.0;
 // how far the photos are flattened to painted colour, 0..1 (F63)
 uniform float painted = 0.34;
 // what is left of that right by the player, where the turf's blades must show
@@ -312,23 +312,29 @@ void fragment() {
 	// at a large scale so the layered rock reads as strata, not a pattern
 	vec2 wxz = normalize(abs(n.xz) + 0.001);
 	float bx = smoothstep(0.3, 0.7, wxz.x);
-	float wob = P(wpos.xz / 70.0, n1) * 9.0;   // strata that wander, not ruled lines
+	// the beds of these mountains were folded: they dip, bend and break off
+	// at a fault, and are nowhere level for long
+	float fold = dot(wpos.xz, vec2(0.17, -0.11)) + P(wpos.xz / 150.0, macro) * 70.0;
+	float wob = P(wpos.xz / 70.0, n1) * 9.0 + fold;
 	vec2 cuv_x = vec2(wpos.z, wpos.y + wob) * 0.04;
 	vec2 cuv_z = vec2(wpos.x, wpos.y + wob) * 0.04;
 	vec3 calb = mix(texture(cliff_alb, cuv_z).rgb, texture(cliff_alb, cuv_x).rgb, bx);
 	// the photo is of red sandstone strata: greyed toward the region's
 	// limestone, and read far away at the size of whole beds
-	if (vfar > 0.01) {
+	float cfar = smoothstep(90.0, 420.0, dist);   // the photo is 25 m high: soon a pattern
+	if (cfar > 0.01) {
 #ifdef PHONE
-		calb = mix(calb, cliff_mean, vfar * 0.7);
+		calb = mix(calb, cliff_mean, cfar * 0.75);
 #else
 		vec3 strata = mix(texture(cliff_alb, cuv_z * 0.13).rgb, texture(cliff_alb, cuv_x * 0.13).rgb, bx);
-		calb = mix(calb, mix(cliff_mean, strata, 0.8), vfar);
+		calb = mix(calb, mix(cliff_mean, strata, 0.8), cfar * 0.9);
 #endif
 	}
 	calb = mix(vec3(dot(calb, vec3(0.3, 0.59, 0.11))) * vec3(1.03, 1.0, 0.92), calb, 0.22) * 0.76;
 	vec3 cnor = mix(texture(cliff_nor, cuv_z).rgb, texture(cliff_nor, cuv_x).rgb, bx);
 	calb *= mix(0.75, 1.0, P(wpos.xz / 18.0 + wpos.y / 31.0, n2));   // weathering
+	// whole faces are paler or darker than the next, and water stains them downwards
+	calb *= mix(0.74, 1.16, clamp(macro * 0.75 + n1 * 0.35, 0.0, 1.0));
 	alb = mix(alb, calb, w_cliff);
 	nrm = mix(nrm, cnor, w_cliff);
 
@@ -376,12 +382,12 @@ void fragment() {
 	if (vfar > 0.01 && slope > 0.12) {
 		// on a mountainside the light and dark lie in beds of rock
 #ifdef PHONE
-		float beds = vnoise(vec2((wpos.y + macro * 46.0) / 12.0, (wpos.x - wpos.z) / 300.0));
+		float beds = vnoise(vec2((wpos.y + fold) / 12.0, (wpos.x - wpos.z) / 300.0));
 #else
-		float bed = wpos.y + P(wpos.xz / 150.0, macro) * 46.0;
+		float bed = wpos.y + fold;
 		float beds = vnoise(vec2(bed / 17.0, (wpos.x - wpos.z) / 420.0)) * 0.62 + vnoise(vec2(bed / 5.5, (wpos.x + wpos.z) / 160.0)) * 0.38;
 #endif
-		blotch = mix(blotch, beds, smoothstep(0.12, 0.34, slope) * 0.8);
+		blotch = mix(blotch, beds, smoothstep(0.12, 0.34, slope) * 0.6);
 	}
 	alb *= mix(mix(0.82, 1.06, macro), mix(0.62, 1.08, blotch * 0.6 + macro * 0.4), vfar * (1.0 - w_snow));
 

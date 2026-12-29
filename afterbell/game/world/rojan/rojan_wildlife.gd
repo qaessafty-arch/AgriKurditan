@@ -18,6 +18,7 @@ const HERDS := 7               ## a stag and three does each
 const HARES := 20
 const PACKS := 2               ## of three wolves
 const EAGLES := 3
+const BEYOND := [4, 10, 3]      ## herds, hares and packs more, in the land beyond (F113)
 const ACTIVE := 480.0
 const CHECK_EVERY := 0.5
 const AWAY := 230.0            ## from every soldiers' place
@@ -75,6 +76,18 @@ func build(t: RojanTerrain) -> void:
 		var c := _open_spot(rng, Vector2.INF)
 		for k in 3:
 			_add("wolf", c + Vector2(rng.randf_range(-5, 5), rng.randf_range(-5, 5)), rng, "pack_%d" % i)
+	for i in int(BEYOND[0]):
+		await LoadPacer.breathe()
+		var c := _open_spot(rng, Vector2.INF, true)
+		_add("stag", c, rng, "herd_%d" % (HERDS + i))
+		for k in 3:
+			_add("doe", c + Vector2(rng.randf_range(-9, 9), rng.randf_range(-9, 9)), rng, "herd_%d" % (HERDS + i))
+	for i in int(BEYOND[1]):
+		_add("hare", _open_spot(rng, Vector2.INF, true), rng, "")
+	for i in int(BEYOND[2]):
+		var c := _open_spot(rng, Vector2.INF, true)
+		for k in 3:
+			_add("wolf", c + Vector2(rng.randf_range(-5, 5), rng.randf_range(-5, 5)), rng, "pack_%d" % (PACKS + i))
 	for i in EAGLES:
 		_add_eagle(_open_spot(rng, Vector2.INF), rng)
 	await LoadPacer.breathe()
@@ -83,12 +96,16 @@ func build(t: RojanTerrain) -> void:
 
 ## A grazing spot: away from the soldiers' places and the river, on
 ## ground gentle enough to stand on; near `near` when given.
-func _open_spot(rng: RandomNumberGenerator, near: Vector2) -> Vector2:
+func _open_spot(rng: RandomNumberGenerator, near: Vector2, beyond := false) -> Vector2:
 	var best := Vector2.ZERO
 	for attempt in 200:
 		var p: Vector2
 		if near != Vector2.INF:
 			p = near + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(60.0, NEAR_LODGE)
+		elif beyond:
+			p = Vector2(rng.randf_range(-2550, 2550), rng.randf_range(-2550, 2550))
+			if maxf(absf(p.x), absf(p.y)) < 1750.0:
+				continue
 		else:
 			p = Vector2(rng.randf_range(-1700, 1700), rng.randf_range(-1700, 1700))
 		best = p

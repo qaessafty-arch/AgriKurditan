@@ -17,9 +17,9 @@ const CHUNK := 256.0
 ## rect        world metres: x east, y (z) south
 ## spawns      place ids (RojanTerrain.PLACES) a new player may begin at
 const REGIONS := {
-	"rojan_west": {"name": "Rojan, the west", "map": "rojan", "rect": Rect2(-2048, -2048, 2048, 4096),
+	"rojan_west": {"name": "Rojan, the west", "map": "rojan", "rect": Rect2(-3072, -3072, 3072, 6144),
 		"biome": "river valley and hills", "neighbours": ["rojan_east"], "spawns": ["old_village", "west_terrace"]},
-	"rojan_east": {"name": "Rojan, the east", "map": "rojan", "rect": Rect2(0, -2048, 2048, 4096),
+	"rojan_east": {"name": "Rojan, the east", "map": "rojan", "rect": Rect2(0, -3072, 3072, 6144),
 		"biome": "high mountains", "neighbours": ["rojan_west"], "spawns": ["south_hamlet", "lodge_hamlet"]},
 }
 

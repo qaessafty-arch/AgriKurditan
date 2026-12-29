@@ -1,6 +1,6 @@
 class_name RojanHosts
 extends Node
-## A host in each of the eight hamlets (HostsRojan), and how the player
+## A host in each of the hamlets and villages (HostsRojan), and how the player
 ## stands with each community: a stranger, met, or a friend once game from
 ## a hunt has been shared there. A friend can rest until morning, which
 ## heals, and is warned and helped by everyone there (RojanChat). Nothing is asked for it: a guest does not pay.
@@ -48,8 +48,7 @@ func _ready() -> void:
 	add_child(chat)
 	if stall:
 		stall.interacted.connect(func(_p: Node) -> void: _market(stall))
-	var town := rojan.settlements.find_child("TownTalk", true, false) as Interactable
-	if town:
+	for town: Interactable in rojan.settlements.find_children("TownTalk*", "", true, false):
 		town.interacted.connect(func(_p: Node) -> void: _town(town))
 
 

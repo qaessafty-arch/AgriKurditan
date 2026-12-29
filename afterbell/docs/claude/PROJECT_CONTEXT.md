@@ -22,7 +22,7 @@ project is, what is approved, what exists, and which documents to trust.
 
 ## What is in the Godot project
 
-One game: **Rojan**, a 4 x 4 km fictional Kurdish-inspired map with Peshmerga and
+One game: **Rojan**, a 6 x 6 km fictional Kurdish-inspired map with Peshmerga and
 the fictional Varn Militia, firearms, wildlife and hunting, villages with rooms,
 own land, co-op PvP and PvE, and the story **What Remains** (`docs/ROJAN.md`,
 `docs/ROJAN_SLICE.md`, `docs/SAGA.md`).

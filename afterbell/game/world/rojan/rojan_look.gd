@@ -12,9 +12,11 @@ const EVERY := 0.1              ## seconds between touches of the environment wh
 const CONTRAST := 1.10
 const DIR := "res://world/grades/%s.tres"
 const PRESETS := ["day", "sunset", "night", "rain", "fog", "snow", "forest", "mountain", "village", "city"]
-const TOWNS := ["market_town"]
+const TOWNS := ["market_town", "valley_town", "hills_town"]
 const VILLAGES := ["old_village", "hill_citadel", "west_terrace", "spring_hamlet", "mill_hamlet", "pasture_hamlet",
-		"riverside_hamlet", "south_hamlet", "lodge_hamlet", "north_hamlet", "hunting_lodge", "lake_landing"]
+		"riverside_hamlet", "south_hamlet", "lodge_hamlet", "north_hamlet", "hunting_lodge", "lake_landing",
+		"long_valley_hamlet", "far_hills_hamlet", "herders_rest",
+		"gate_hamlet", "lower_hills_hamlet", "reed_hamlet", "poplar_hamlet", "shepherd_hamlet", "threshing_hamlet", "pass_hamlet", "ford_hamlet", "walnut_hamlet", "ridge_hamlet", "bend_hamlet", "wheat_village", "orchard_village", "meadow_village", "scarp_village"]
 ## Concrete, sheet iron and sandbags: the only modern built ground here.
 const CONCRETE := ["peshmerga_base", "militia_stronghold", "militia_outpost", "valley_checkpoint"]
 
@@ -135,7 +137,8 @@ func _lay_mist(eye: Vector3, k: float) -> void:
 				var q := Vector2(eye.x, eye.z) + Vector2.from_angle(TAU * i / 8.0 + r) * r
 				_floor = minf(_floor, terrain.height(q.x, q.y))
 	var top := minf(_floor + 9.0 + 16.0 * float(light.get("mist", 0.0)), eye.y - 8.0)
-	env.fog_height = top if k >= 1.0 else lerpf(env.fog_height, top, k)
+	# never over the eye on its way down: after a jump from high ground to low the picture was all mist (B46)
+	env.fog_height = top if k >= 1.0 else minf(lerpf(env.fog_height, top, k), eye.y - 8.0)
 
 
 func _apply(hour: float) -> void:

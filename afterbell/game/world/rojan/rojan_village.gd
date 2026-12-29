@@ -28,6 +28,10 @@ var edge := 0.0                     ## how far out the houses reach
 var plots: Array = []               ## [centre, radius] of orchards and gardens
 var _planted := {}                  ## tree kind -> [Array of Transform3D]
 var style := {}             ## the community's way of building (RojanRegions)
+var like := ""              ## whose shapes its houses share (RojanHousePool)
+var share_from := 1 << 20   ## from this house on they share them; the first country's do not
+var field_side := NAN       ## the angle its crops lie at (RojanFields); NAN: it has none
+var keep: Array = []        ## [centre, radius] no house stands in
 
 
 func _init(settlements: RojanSettlements, centre: Vector2, square_radius: float) -> void:
@@ -71,8 +75,8 @@ func off_lane(p: Vector2) -> float:
 func houses(count: int, wide: Vector2, deep: Vector2, high: Vector2, life: float) -> void:
 	var made := 0
 	for ring in 5:
-		if made >= count:
-			break
+		if made >= count or (share_from == 0 and ring > 1 and count - made < 3):
+			break                # nobody builds alone beyond the last houses
 		var r := square + 6.5 + ring * RING
 		var a := lanes[0] + (LANE * 0.5) / r
 		var end := lanes[0] + TAU - (LANE * 0.5) / r
@@ -80,10 +84,20 @@ func houses(count: int, wide: Vector2, deep: Vector2, high: Vector2, life: float
 			var w := rng.randf_range(wide.x, wide.y)
 			var d := rng.randf_range(deep.x, deep.y)
 			var gap := rng.randf_range(0.7, 2.0)
+			var one := {}
+			if made >= share_from:
+				one = s.pool.shape(like, wide.y > 7.5, rng.randi(), style)
+				w = one.w
+				d = one.d
 			# the front is on the inner, tighter side of the ring
-			var half := (w * 0.5 + 0.9) / (r - d * 0.5)
+			var most := _bulge(ring)
+			var half := (w * 0.5 + 0.9) / (r - most - d * 0.5)
 			var mid := a + half
-			var p := at + Vector2.from_angle(mid) * (r + rng.randf_range(-0.8, 0.8))
+			if made >= share_from and ring > 1 and rng.randf() < 0.11 * ring:
+				a = mid + half          # open ground here: a town grows as people build, not in a circle
+				continue
+			var out := r + (sin(mid * 2.0 + lanes[0]) * 0.6 + sin(mid * 3.0 + lanes[1]) * 0.4) * most
+			var p := at + Vector2.from_angle(mid) * (out + rng.randf_range(-0.8, 0.8))
 			var plan := RojanSettlements.plan_for(p, d)
 			if style.has("yards"):
 				# a community builds with yards or without them
@@ -92,9 +106,9 @@ func houses(count: int, wide: Vector2, deep: Vector2, high: Vector2, life: float
 				if ring == 0:
 					plan = "hall"        # a yard would stand in the square
 				else:
-					half = (w * 0.5 + 1.5) / (r - d * 0.5 - 4.0)
+					half = (w * 0.5 + 1.5) / (r - most - d * 0.5 - 4.0)
 					mid = a + half
-					p = at + Vector2.from_angle(mid) * (r + 0.4)
+					p = at + Vector2.from_angle(mid) * (out + 0.4)
 			var step := _past_lane(a, half, r)
 			if step > 0.0:
 				a += step
@@ -104,12 +118,23 @@ func houses(count: int, wide: Vector2, deep: Vector2, high: Vector2, life: float
 				continue
 			var face := RojanSettlements._face(p, at) + rng.randf_range(-0.07, 0.07)
 			var kind := "stone" if rng.randf() < float(style.get("stone", 0.6)) else "plaster"
-			var hs := s.house(kind, p, face, w, d, rng.randf_range(high.x, high.y), plan, style)
+			var hs := s.house(kind, p, face, w, d, rng.randf_range(high.x, high.y), plan, style, one)
 			if rng.randf() < life:
 				s._house_life(hs, w, d)
-			edge = maxf(edge, r + d * 0.5)
+			edge = maxf(edge, out + d * 0.5)
 			made += 1
 			await LoadPacer.breathe()
+
+
+## How far a ring of the settled land's places swells in and out: more and
+## more outward, so that the lanes between the rings stay open.
+func _bulge(ring: int) -> float:
+	return 0.8 + ring * 1.7 if share_from == 0 else 0.0
+
+
+## Whether some of its houses share shapes (RojanHousePool): the places of F115.
+func shares() -> bool:
+	return share_from < 100000
 
 
 ## How far to turn on when a house from angle a (half-width `half`) would
@@ -127,7 +152,8 @@ func _past_lane(a: float, half: float, r: float) -> float:
 ## (The rings already keep houses off each other.)
 func _stands(p: Vector2, r: float) -> bool:
 	return s.terrain.road_distance(p) > r + 3.0 and s.terrain.river_distance(p) > 14.0 \
-		and s.terrain.inside(p, 60.0) and s._slope(p) < 0.25 and _off_posts(p, r + 2.0)
+		and s.terrain.inside(p, 60.0) and s._slope(p) < 0.25 and _off_posts(p, r + 2.0) \
+		and not keep.any(func(k: Array) -> bool: return p.distance_to(k[0]) < float(k[1]) + r)
 
 
 func _off_posts(p: Vector2, r: float) -> bool:
@@ -164,15 +190,18 @@ func surround(orchards: int, name: String) -> void:
 	if _tree_fits(shade, 1.5, false):
 		_tree("walnut", shade, 0.62)
 	var fields: RojanFields = null
-	if name == "old_village":
+	if not is_nan(field_side):
 		fields = RojanFields.new(self)
-		fields.lay(PI, walls, solids)   # west, towards the wood
+		fields.lay(field_side, walls, solids)
 	var yards := RojanYards.new(self, name)
 	yards.lay(solids)
 	_dress(walls, solids, name)
 	s.add_child(yards.node())
 	if fields:
-		s.add_child(fields.grow())
+		var crops := fields.grow()
+		if name != "old_village":
+			crops.name = "Fields_%s" % name
+		s.add_child(crops)
 	_washing(name)
 
 

@@ -6,7 +6,7 @@ extends Node3D
 ## --moves takes pictures through a reload and the clips people use most.
 ## --neutral stands them straight with the arms hanging and no gun, for
 ## judging proportions with the front, side and rear views.
-##   -- --out=DIR [--who=peshmerga:0,militia:1] [--light=studio|outdoor] [--views=full,face] [--moves=reload,Walk,Sprint]
+##   -- --out=DIR [--who=peshmerga:0,militia:1] [--light=studio|outdoor] [--views=full,face] [--moves=reload,Walk,Sprint] [--pack=0]
 
 const VIEWS := {
 	"full": [Vector3(0.0, 1.25, 3.6), Vector3(0.0, 0.93, 0.0), 32.0],
@@ -52,6 +52,8 @@ func _ready() -> void:
 				if hold == null:
 					hold = RifleHold.give(model, RojanKit.rifle_attachment(model), str(_args.get("gun", "automatic")))
 			model.anim_player.play(&"Idle")
+			if _args.has("pack"):
+				PackModel.wear(model, int(_args.pack))
 			if _args.has("neutral"):
 				_neutral(model)
 			for v: String in str(_args.get("views", "full,back,face,chest,hands,game")).split(","):

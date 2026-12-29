@@ -23,7 +23,7 @@ signal peers_changed
 
 const PORT := 24711
 const MAX_PLAYERS := 4
-const PROTOCOL := 14                # bump when any message changes
+const PROTOCOL := 17                # bump when any message changes
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0]
 const NAME_MAX := 16
 ## Rojan (docs/ROJAN.md, Stage 4): the session's land id for the Rojan map,
@@ -53,6 +53,7 @@ var last_error := ""
 var _address := ""
 var _port := PORT
 var _closing := false
+var door := NetDoor.new()          ## the host's router, for friends far away (F110)
 var _reconnecting := false
 
 
@@ -82,8 +83,22 @@ func is_client() -> bool:
 	return mode == Mode.CLIENT
 
 
+## Playing with others, and the line to them is open now (it is not while
+## a lost host is being looked for).
+func linked() -> bool:
+	var p := multiplayer.multiplayer_peer
+	return active() and p != null and p.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+var _my_id := 1      # the last one we had: kept while the line is down
+
+
 func my_id() -> int:
-	return multiplayer.get_unique_id() if active() else 1
+	if not active():
+		return 1
+	if linked():
+		_my_id = multiplayer.get_unique_id()
+	return _my_id
 
 
 func party_size() -> int:
@@ -117,6 +132,8 @@ func host(port := PORT) -> Error:
 	health_ledger = HealthLedger.new()
 	_health_fix_at.clear()
 	Campaign.enter_coop()
+	if OS.has_feature("template"):       # not while the tests run: there is no router to ask
+		door.open(port)
 	_set_status("Hosting  ·  code %s" % join_code())
 	session_started.emit(true)
 	return OK
@@ -155,6 +172,7 @@ func leave(reason := "You left the session") -> void:
 	if not active():
 		return
 	_closing = true
+	door.shut()
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -407,6 +425,15 @@ static func local_address() -> String:
 
 func join_code() -> String:
 	return encode_code(local_address(), _port)
+
+
+## The code for friends anywhere, once the router has let them in; or "".
+func far_code() -> String:
+	return encode_code(door.address, _port) if door.state == NetDoor.State.OPEN else ""
+
+
+func _exit_tree() -> void:
+	door.finish()
 
 
 # --------------------------------------------------------------------------

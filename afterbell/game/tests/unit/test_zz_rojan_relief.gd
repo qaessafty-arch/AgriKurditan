@@ -9,7 +9,7 @@ func _image() -> Image:
 
 func test_the_baked_slopes_are_the_lands_own() -> void:
 	var img := _image()
-	assert_eq(img.get_size(), Vector2i(1024, 1024))
+	assert_eq(img.get_size(), Vector2i(1536, 1536))
 	assert_false(img.is_compressed(), "four separate measures: compression would mix them")
 	var t := RojanTerrain.new()
 	assert_eq(t.seed, Rojan.RELIEF_SEED, "baked for this land")

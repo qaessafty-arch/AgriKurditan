@@ -49,6 +49,7 @@ func _ready() -> void:
 			kept = {"land": own.land, "race": {"best": 0.0, "won": 0}}
 			kept.land.clock = -1.0
 			kept.land.tended = 0
+			kept.land.grazed = 0
 	if not kept.is_empty():
 		land.from_dict(kept.land)
 		(net.rojan.get(&"race") as RojanRace).from_dict(kept.race)
@@ -157,7 +158,7 @@ func _may(peer: int, deed: String, given: Array) -> bool:
 		"build", "sow", "reap", "water":
 			var i := land.index_of(given[0])
 			return i >= 0 and _by(p, land.things[i])
-		"tend":
+		"tend", "graze":
 			return land.things.any(func(t: Dictionary) -> bool: return t.kind == "fold" and _by(p, t))
 		"cook":
 			return land.things.any(func(t: Dictionary) -> bool: return (t.kind in HomesteadRules.HOUSES or t.kind == "fire") and _by(p, t))

@@ -22,6 +22,33 @@ const SQUADS := {
 	"militia_stronghold": [["militia", "rifleman", "veteran", 6, false], ["militia", "rifleman", "veteran", 3, true],
 		["militia", "sniper", "elite", 2, false]],
 	"high_pass": [["militia", "rifleman", "elite", 4, false], ["militia", "sniper", "elite", 1, false]],
+	# beyond the old mountains (F113)
+	"southern_camp": [["militia", "rifleman", "regular", 4, false], ["militia", "rifleman", "regular", 3, true]],
+	"gorge_camp": [["militia", "rifleman", "regular", 4, false], ["militia", "rifleman", "veteran", 2, true]],
+	"cliff_post": [["militia", "rifleman", "regular", 3, false], ["militia", "sniper", "veteran", 1, false]],
+	"snow_camp": [["militia", "rifleman", "veteran", 5, false], ["militia", "sniper", "elite", 1, false]],
+	"high_shelf": [["militia", "rifleman", "elite", 3, false], ["militia", "rifleman", "elite", 2, true]],
+	# patrols on the roads and in the woods, all over the country (BEATS)
+	"beat_east_bank": [["militia", "rifleman", "recruit", 3, true]],
+	"beat_ridge_road": [["militia", "rifleman", "regular", 3, true]],
+	"beat_north_wood": [["militia", "rifleman", "recruit", 3, true]],
+	"beat_lodge_wood": [["militia", "rifleman", "regular", 3, true]],
+	"beat_south_road": [["militia", "rifleman", "recruit", 3, true]],
+	"beat_far_hills": [["militia", "rifleman", "regular", 4, true]],
+	"beat_valley_head": [["militia", "rifleman", "regular", 3, true]],
+	"beat_cliff_road": [["militia", "rifleman", "veteran", 3, true]],
+}
+## Where the patrols walk: no camp, no levelled ground, only a round of open
+## country, well away from every village.
+const BEATS := {
+	"beat_east_bank": {"at": Vector2(600, 100), "radius": 60.0, "name": "East Bank Patrol"},
+	"beat_ridge_road": {"at": Vector2(1120, -720), "radius": 70.0, "name": "Ridge Patrol"},
+	"beat_north_wood": {"at": Vector2(-260, -900), "radius": 90.0, "name": "North Wood Patrol"},
+	"beat_lodge_wood": {"at": Vector2(1250, 1400), "radius": 70.0, "name": "Lodge Wood Patrol"},
+	"beat_south_road": {"at": Vector2(690, 1504), "radius": 80.0, "name": "South Road Patrol"},
+	"beat_far_hills": {"at": Vector2(-560, 2120), "radius": 90.0, "name": "Far Hills Patrol"},
+	"beat_valley_head": {"at": Vector2(-1800, -380), "radius": 60.0, "name": "Valley Patrol"},
+	"beat_cliff_road": {"at": Vector2(1550, -30), "radius": 60.0, "name": "Cliff Road Patrol"},
 }
 ## Places whose riflemen stand inside walls: the share of the radius they
 ## keep within (the Varn Stronghold's fort, RojanSettlements.FORT_HALF).
@@ -48,8 +75,13 @@ func build(t: RojanTerrain) -> void:
 		await LoadPacer.breathe()
 
 
+## A post's middle, reach and name, whether it is a place or a patrol's round.
+static func place_of(id: String) -> Dictionary:
+	return BEATS[id] if BEATS.has(id) else RojanTerrain.PLACES[id]
+
+
 func _place_squads(id: String) -> void:
-	var place: Dictionary = RojanTerrain.PLACES[id]
+	var place := place_of(id)
 	var c: Vector2 = place.at
 	var r: float = place.radius
 	var rng := RandomNumberGenerator.new()
@@ -64,6 +96,9 @@ func _place_squads(id: String) -> void:
 		var toward := (FRONT - c).normalized() if side == "militia" else (Vector2(720, -280) - c).normalized()
 		if toward.length() < 0.5:
 			toward = Vector2(0, 1)
+		var beat: Array[Vector3] = []
+		if BEATS.has(id):
+			beat = _route(c, r, rng)
 		for k in count:
 			n += 1
 			# posts spread over the half of the ring that faces the front
@@ -72,12 +107,16 @@ func _place_squads(id: String) -> void:
 			if INSIDE.has(id) and role != "sniper":
 				dist = r * rng.randf_range(0.08, float(INSIDE[id]))
 			var p2 := c + Vector2.from_angle(ang) * dist
+			if not beat.is_empty():
+				var way := Vector2(beat[1].x - beat[0].x, beat[1].z - beat[0].z).normalized()
+				p2 = Vector2(beat[0].x, beat[0].z) - way * (k * 2.6) + Vector2(-way.y, way.x) * (0.8 if k % 2 == 0 else -0.8)
 			var at := Vector3(p2.x, terrain.height(p2.x, p2.y), p2.y)
 			var look := Vector3(toward.x, 0.0, toward.y).rotated(Vector3.UP, rng.randf_range(-0.5, 0.5))
 			var post := {"id": "%s:%d" % [id, n], "place": id, "side": side, "role": role, "level": level,
 				"at": at, "look": look, "seed": hash(id) + n, "patrol": [] as Array[Vector3]}
 			if walks:
-				post.patrol = _route(c, r * 0.8, rng)
+				# a patrol goes round together, one behind the other
+				post.patrol = beat if not beat.is_empty() else _route(c, r * 0.8, rng)
 			elif role == "sniper" or rng.randf() < 0.6:
 				_sandbags(at, look, rng.randi())
 			post.squad = _squad_size(id)

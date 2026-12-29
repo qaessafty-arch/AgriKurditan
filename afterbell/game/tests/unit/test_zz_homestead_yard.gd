@@ -101,7 +101,7 @@ func test_pieces_go_on_one_after_another_and_a_thing_is_moved() -> void:
 	plan.start("fence")
 	var put := 0
 	for i in 40:
-		rj.player.facing = Vector3(0, 0, -1).rotated(Vector3.UP, i * TAU / 13.0)
+		rj.rig.yaw = i * TAU / 13.0
 		await physics_frames(2)
 		if plan.why == "":
 			plan.put()
@@ -126,7 +126,7 @@ func test_pieces_go_on_one_after_another_and_a_thing_is_moved() -> void:
 	assert_true(land.whole(land.things[i]))
 	assert_eq(land.things.size(), 3)
 	assert_eq(rj.settlements.clear.filter(func(k: Array) -> bool: return k.size() > 4 and is_same(k[4], land.things[i])).size(), 1, "one clearing")
-	assert_false(land.act("move", [id, R.AT.x + 90.0, R.AT.y, 0.0]), "not off the land")
+	assert_false(land.act("move", [id, R.AT.x + 110.0, R.AT.y, 0.0]), "not off the land")
 	# a field with something growing stays
 	var f := _up("field", Vector2(-14, 8))
 	land.things[f].crop = "wheat"
@@ -175,3 +175,34 @@ func test_a_gate_opens_one_sits_at_the_table_and_the_lamp_burns() -> void:
 	await _stand(Vector2(at.x, at.z))
 	await land.chores.use(b)
 	assert_true(rj.player.seat.on, "sits at the table")
+
+
+## F109: standing still, the camera alone says where a thing goes.
+func test_the_camera_holds_what_is_built() -> void:
+	await _load()
+	var plan := land.planner
+	var rig: CameraRig = rj.rig
+	var me := Vector2(rj.player.global_position.x, rj.player.global_position.z)
+	rig.yaw = 0.0
+	rig.pitch = -40.0
+	plan.start("bench")
+	await physics_frames(3)
+	var near := plan.at
+	rig.pitch = -8.0
+	await physics_frames(3)
+	assert_true(plan.at.distance_to(me) > near.distance_to(me) + 3.0, "looking further takes it further: %s, %s" % [near - me, plan.at - me])
+	rig.yaw = PI * 0.5
+	await physics_frames(3)
+	assert_true((plan.at - me).normalized().dot(Vector2(-1, 0)) > 0.7, "and it goes round with the look")
+	assert_true((plan.at - me).length() <= HomesteadPlanner.HOST_REACH + HomesteadRules.NEAR[-1] * 0.5, "within the host's reach")
+	# most of the land takes a house, where one only stands and looks about
+	var fits := 0
+	plan.start("house")
+	for i in 24:
+		rig.yaw = i * TAU / 24.0
+		rig.pitch = -14.0
+		await physics_frames(2)
+		fits += 1 if plan.why == "" else 0
+	print("LAND house fits %d of 24 ways" % fits)
+	assert_true(fits >= 17, "a house fits %d of 24 ways" % fits)
+	plan.stop()

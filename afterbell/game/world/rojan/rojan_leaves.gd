@@ -35,7 +35,7 @@ varying float v_lit;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() {
 	v_seed = hash(floor(NODE_POSITION_WORLD.xz + MODEL_MATRIX[3].xz));
-	vec4 rel = textureLod(relief, MODEL_MATRIX[3].xz / 4096.0 + 0.5, 0.0);
+	vec4 rel = textureLod(relief, MODEL_MATRIX[3].xz / 6144.0 + 0.5, 0.0);
 	v_lit = mix(0.5, 1.0, rel.b) * mix(0.62, 1.0, rel.a);
 	float t = TIME * 1.3 + v_seed * 6.28;
 	float k = max(VERTEX.y - 1.5, 0.0) * 0.012 * sway;

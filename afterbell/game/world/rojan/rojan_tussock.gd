@@ -10,7 +10,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 #include "res://shaders/bend.gdshaderinc"
 uniform vec3 foot = vec3(0.034, 0.042, 0.015);
-uniform vec3 tip = vec3(0.165, 0.176, 0.068);
+uniform vec3 tip = vec3(0.142, 0.148, 0.062);
 uniform vec3 dry = vec3(0.285, 0.222, 0.118);
 global uniform float snow_lying;
 uniform float season_dry = 0.0;
@@ -44,6 +44,7 @@ void fragment() {
 
 static var _shader: Shader
 static var _mats := {}
+static var _grown := {}
 
 
 static func material(kind: String) -> ShaderMaterial:
@@ -55,7 +56,7 @@ static func material(kind: String) -> ShaderMaterial:
 		m.shader = _shader
 		if kind == "straw":
 			# dead stalks: straw in every season
-			m.set_shader_parameter("tip", Vector3(0.30, 0.225, 0.125))
+			m.set_shader_parameter("tip", Vector3(0.25, 0.195, 0.110))
 			m.set_shader_parameter("foot", Vector3(0.10, 0.075, 0.035))
 		_mats[kind] = m
 	return _mats[kind]
@@ -67,69 +68,48 @@ static func set_season(dryness: float, dormant: float) -> void:
 		material(kind).set_shader_parameter("dormant", dormant if kind == "tussock" else 0.0)
 
 
-## A tuft for a phone: every second blade, half the triangles.
-static func sparse(m: ArrayMesh) -> ArrayMesh:
-	return blades(m, 2, 1.0)
-
-
-## The plant with every `one_in`th blade kept, each `wide` times as wide.
-static func blades(m: ArrayMesh, one_in: int, wide: float) -> ArrayMesh:
-	var arr := m.surface_get_arrays(0)
-	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-	# a blade is what hangs together: corners at one place are one
-	var at := {}
-	var root := PackedInt32Array()
-	root.resize(v.size())
-	for i in v.size():
-		var key := Vector3i((v[i] * 2000.0).round())
-		root[i] = at.get_or_add(key, i)
-	var find := func(i: int) -> int:
-		while root[i] != i:
-			i = root[i]
-		return i
-	for t in range(0, idx.size(), 3):
-		var a: int = find.call(idx[t])
-		for k in [1, 2]:
-			root[find.call(idx[t + k])] = a
-	var each := {}
-	for t in range(0, idx.size(), 3):
-		(each.get_or_add(find.call(idx[t]), []) as Array).append(t)
-	var kept := PackedInt32Array()
-	var n := 0
-	for b: int in each:
-		n += 1
-		if (n - 1) % one_in != 0:
-			continue
-		for t: int in each[b]:
-			for k in 3:
-				kept.append(idx[t + k])
-	if wide != 1.0:
-		_narrow(v, idx, wide)
-	arr[Mesh.ARRAY_VERTEX] = v
-	arr[Mesh.ARRAY_INDEX] = kept
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return mesh
-
-
-## Draws a blade's two edges together: each corner goes towards the one
-## straight across from it, by the most level side of its triangles.
-static func _narrow(v: PackedVector3Array, idx: PackedInt32Array, wide: float) -> void:
-	var across := {}         # a place -> [how far from level, the place across]
-	for t in range(0, idx.size(), 3):
+## A tussock as bunch grass grows: fine blades out of one crown, the outer ones
+## arching over, the inner ones upright, some bent. `straw`: fewer, stiffer
+## stalks, most of them with a seed head. Its size is about that of the
+## painted plant it stands in for. Corner colours: r how high up the blade,
+## g the blade's own shade.
+static func grown(kind: String, variant: int, few := false) -> ArrayMesh:
+	var key := "%s %d %s" % [kind, variant, few]
+	if _grown.has(key):
+		return _grown[key]
+	var straw := kind == "straw"
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([kind, variant, "grown"])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := (18 if straw else 28) if few else (38 if straw else 58)
+	for i in n:
+		var share := (i + 0.5) / n
+		var turn := i * 2.39996 + rng.randf() * 0.5
+		var out := Vector3(cos(turn), 0.0, sin(turn))
+		var side := out.cross(Vector3.UP).rotated(Vector3.UP, rng.randf_range(-0.7, 0.7))
+		var from := out * sqrt(share) * (0.08 if straw else 0.085) * (1.45 if few else 1.0)
+		var long := (rng.randf_range(0.34, 0.62) if straw else rng.randf_range(0.24, 0.46)) * (1.0 - 0.25 * share)
+		var arch := (rng.randf_range(0.10, 0.70) if straw else rng.randf_range(0.25, 0.95)) * (0.45 + 0.75 * share)
+		var wide := (0.0030 if straw else 0.0058) * (1.75 if few else 1.0) * rng.randf_range(0.8, 1.25)
+		var shade := rng.randf()
+		var pts := PackedVector3Array()
+		for k: float in [0.0, 0.42, 0.78, 1.0]:
+			pts.append(from + out * long * arch * k * k + Vector3.UP * long * (k - 0.42 * arch * k * k))
+		# lit as the clump is, not each blade by itself: soft, and no flicker
+		var nor := (out * (0.25 + 0.5 * share) + Vector3.UP).normalized()
+		var w: Array[float] = [wide, wide * 0.9, wide * (1.9 if straw and i % 3 != 0 else 0.55), 0.0]
 		for k in 3:
-			var a := v[idx[t + k]]
-			var b := v[idx[t + (k + 1) % 3]]
-			var off := absf(a.y - b.y) / maxf(a.distance_to(b), 0.0001)
-			if off > 0.5:
-				continue
-			for pair: Array in [[a, b], [b, a]]:
-				var key := Vector3i(((pair[0] as Vector3) * 2000.0).round())
-				if not across.has(key) or off < float(across[key][0]):
-					across[key] = [off, pair[1]]
-	for i in v.size():
-		var key := Vector3i((v[i] * 2000.0).round())
-		if across.has(key):
-			var mid := (v[i] + (across[key][1] as Vector3)) * 0.5
-			v[i] = mid + (v[i] - mid) * wide
+			var a := pts[k] - side * w[k]
+			var b := pts[k] + side * w[k]
+			var c := pts[k + 1] + side * w[k + 1]
+			var d := pts[k + 1] - side * w[k + 1]
+			var lo := Color([0.0, 0.42, 0.78][k], shade, 0.0)
+			var hi := Color([0.42, 0.78, 1.0][k], shade, 0.0)
+			for v: Array in ([[a, lo], [b, lo], [c, hi], [a, lo], [c, hi], [d, hi]] if k < 2 else [[a, lo], [b, lo], [c, hi]]):
+				st.set_color(v[1])
+				st.set_normal(nor)
+				st.add_vertex(v[0])
+	st.index()
+	_grown[key] = st.commit()
+	return _grown[key]

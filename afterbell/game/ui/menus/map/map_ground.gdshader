@@ -8,7 +8,7 @@ uniform sampler2D heights : filter_nearest, repeat_disable;
 uniform sampler2D land : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D seen : filter_linear, repeat_disable;
 uniform float tall = 1.0;
-uniform float size = 4096.0;
+uniform float size = 6144.0;
 uniform float topographic = 0.0;
 uniform float lines = 0.0;
 uniform float grid = 0.0;
