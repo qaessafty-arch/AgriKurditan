@@ -47,6 +47,7 @@ func _ready() -> void:
 		b.custom_minimum_size = Vector2(64, 60)
 		b.focus_mode = Control.FOCUS_NONE       # the game keeps its keys
 		row.add_child(b)
+	no.add_theme_font_size_override("font_size", roundi(30 * float(Settings.get_value("ui/text_scale"))))
 	yes.pressed.connect(func() -> void: guide.show_place(guide.asked))
 	no.pressed.connect(func() -> void: guide.put_away())
 
@@ -59,6 +60,11 @@ func ask(called: String, to_do: String) -> void:
 	if not Settings.touch_controls_visible() and key != "":
 		yes.text = "%s  [%s]" % [Lang.words(yes.text), key]
 	visible = true
+	# "Discovered: ..." says no more than the card does
+	var hud := guide.rojan.hud
+	if hud.toast_label.text.contains(Lang.words(called)):
+		hud._toast_t = 0.0
+		hud.toast_label.modulate.a = 0.0
 	_place()
 	Sfx.play_ui(&"pickup", -14.0)
 	modulate.a = 0.0

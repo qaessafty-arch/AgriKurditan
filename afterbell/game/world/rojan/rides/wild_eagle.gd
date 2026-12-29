@@ -9,6 +9,7 @@ const REGION := "hunting_lodge"
 const RING := Vector2(150.0, 420.0)   ## its places lie this far from the lodge
 const PERCHES := 4
 const APART := 170.0
+const CLEAR := 32.0
 const WATCH := 0.25
 const EAT_TIME := 7.0
 const WALK_TIME := 26.0
@@ -74,7 +75,8 @@ func _find_perches() -> void:
 		if t.road_distance(p) < 35.0 or t.river_distance(p) < 40.0 or RojanLake.off(p) < 25.0 or t.place_at(p) != "" or RojanForest.weight(p) > 0.02 \
 				or t.normal(p.x, p.y).y < 0.94 or perches.any(func(o: Vector3) -> bool: return Vector2(o.x, o.z).distance_to(p) < APART):
 			continue
-		if eagle.unfit(at) == "":
+		# open all round: it is seen from far off, and sees who comes
+		if eagle.unfit(at) == "" and range(8).all(func(k: int) -> bool: return RojanForest.weight(p + Vector2.from_angle(TAU * k / 8.0) * CLEAR) < 0.05):
 			perches.append(at)
 	if perches.is_empty():
 		perches.append(t.ground(c + Vector2(0, RING.x)))

@@ -133,4 +133,17 @@ func _eagle(what: String) -> void:
 		cam.make_current()
 		await _run(3)
 		cam.make_current()
+	else:
+		var cam := Camera3D.new()
+		cam.fov = 48.0
+		add_child(cam)
+		var p := rj.player.global_position
+		cam.global_position = p + Vector3(3.4, 1.7, 5.4)
+		cam.look_at(e.global_position.lerp(p, 0.45) + Vector3.UP * 1.0)
+		rj._shot_camera = cam
+		await _run(3)
+		cam.make_current()
+		_snap(what)
+		cam.queue_free()
+		return
 	_snap(what)
