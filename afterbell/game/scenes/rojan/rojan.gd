@@ -58,6 +58,7 @@ var player: Player
 var rig: CameraRig
 var hud: HUD
 var fishing: RojanFishing
+var guide: RojanGuide        ## tells of each place that is come to
 var atlas: RojanAtlas        ## the player's map: marks, what is seen, the way to the goal
 var rides: RojanRides
 var car: Car
@@ -365,6 +366,8 @@ func _ready() -> void:
 		saga = RojanSaga.new().setup(self)
 		add_child(saga)
 		saga.changed.connect(_update_objective)
+	guide = RojanGuide.new().setup(self)
+	add_child(guide)
 	_update_objective()
 	chunks.focus = player
 	scatter.focus = player

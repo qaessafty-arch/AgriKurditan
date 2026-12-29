@@ -17,7 +17,7 @@ const NAMES := {
 	&"interact": "Talk, use, get in", &"shoot": "Shoot", &"reload": "Reload", &"swap_gun": "Next gun", &"last_gun": "The gun before", &"hold": "Hold the gun another way",
 	&"power2": "Grenade", &"lock_on": "Scope", &"attack": "Strike",
 	&"guard": "Guard", &"whistle": "Call the ride", &"map": "Map", &"view": "First person and back", &"track": "Read tracks (hold)", &"order": "Your people: come or hold", &"sit": "Sit down on the ground, get up",
-	&"backpack": "Backpack", &"use_item": "Bandage, first aid",
+	&"backpack": "Backpack", &"use_item": "Bandage, first aid", &"tour": "See the place you are in",
 }
 ## On a gamepad these are the sticks and triggers, which stay.
 const FIXED_PAD := {&"move_forward": "Left stick", &"move_back": "Left stick", &"move_left": "Left stick", &"move_right": "Left stick",

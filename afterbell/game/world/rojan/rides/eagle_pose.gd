@@ -36,6 +36,7 @@ var bank := 0.0
 var look := Vector2.ZERO       ## yaw, pitch of the head
 var cry := 0.0                 ## the bill open, 0..1
 var preen := 0.0
+var peck := 0.0                ## the head down at what it eats
 var wind := 0.0                ## the outer feathers tremble in it
 var foot_y: Array[float] = [0.0, 0.0]   ## ground under each foot, from the root
 
@@ -51,7 +52,7 @@ var _g := {}                   ## name -> rest basis in the skeleton
 var _up := {}                  ## name -> parent's rest basis, inverted
 var _rest := {}
 var _t := 0.0
-var _now := {"fold": 1.0, "beat": 0.0, "air": 0.0, "brake": 0.0, "sit": 0.0, "go": 0.0, "sx": 0.0, "lx": 0.0, "ly": 0.0, "cry": 0.0, "preen": 0.0}
+var _now := {"fold": 1.0, "beat": 0.0, "air": 0.0, "brake": 0.0, "sit": 0.0, "go": 0.0, "sx": 0.0, "lx": 0.0, "ly": 0.0, "cry": 0.0, "preen": 0.0, "peck": 0.0}
 
 
 func setup(sk: Skeleton3D, seed_value := 1) -> void:
@@ -115,12 +116,13 @@ func _body(delta: float, a: float, b: float, br: float, si: float) -> void:
 	var root: int = _id.root
 	_sk.set_bone_pose_position(root, _sk.get_bone_rest(root).origin + Vector3(0.0, drop - stride, 0.0))
 	# standing it carries its breast high; in the air it lies along its way
-	var raise := -0.20 * (1.0 - a) * (1.0 - si) - 0.50 * br
+	var pk := _ease("peck", peck, 7.0, delta)
+	var raise := pk * 0.42 - 0.20 * (1.0 - a) * (1.0 - si) - 0.50 * br
 	_turn("root", Basis(Vector3.RIGHT, raise + 0.05 * b * a * sin(cycle * TAU + 0.6)))
 	_turn("body", Basis(Vector3.BACK, sin(step_at * TAU) * 0.05 * float(_now.go)))
 	_turn("chest", Basis(Vector3.RIGHT, 0.012 * breath))
 	# the head stays level and looks where it will
-	var level := -(raise + clampf(nose, -0.7, 0.7) * a * 0.75)
+	var level := -(raise - pk * 2.3 + clampf(nose, -0.7, 0.7) * a * 0.75)
 	var pr := _ease("preen", preen, 2.0, delta)
 	var lx := _ease("lx", look.x, 7.0, delta) + pr * 1.9
 	var ly := _ease("ly", look.y, 7.0, delta) + pr * 0.35

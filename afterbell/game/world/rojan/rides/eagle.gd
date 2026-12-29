@@ -36,6 +36,11 @@ const SLOPE := 0.55            ## steepest ground it stands on (metres a metre)
 const DOWN_TIME := 40.0
 const CALL_FAR := 1500.0
 
+signal touched(p: Player)      ## a hand on a wild one (WildEagle)
+
+var wild := false              ## nobody's yet: it carries no one and hears no whistle
+var trusts := false            ## wild still, but it lets itself be touched
+var errand := Vector3.INF      ## where it walks to by itself
 var pose := EaglePose.new()
 var look := EagleLook.new()
 var gamma := 0.0               ## the way it goes: radians above level
@@ -94,7 +99,11 @@ func _ready() -> void:
 	if not puppet:
 		door = Interactable.create("Ride", 2.4)
 		add_child(door)
-		door.interacted.connect(func(p: Player) -> void: p.saddle.get_on(self))
+		door.interacted.connect(func(p: Player) -> void:
+			if wild:
+				touched.emit(p)
+			else:
+				p.saddle.get_on(self))
 
 
 # --- the rider's places -------------------------------------------------
@@ -123,7 +132,7 @@ func beside(side: int, out := 0.85) -> Vector3:
 
 
 func can_mount(p: Player) -> bool:
-	return super.can_mount(p) and down_t <= 0.0
+	return super.can_mount(p) and down_t <= 0.0 and not wild
 
 
 func flying() -> bool:
@@ -542,6 +551,10 @@ func _say(words: String) -> void:
 
 ## Whistled for: it flies to `who`, over anything between.
 func call_to(who: Node3D) -> bool:
+	return not wild and fly_to(who)
+
+
+func fly_to(who: Node3D) -> bool:
 	if coming or rider or puppet or not is_alive() or down_t > 0.0 or global_position.distance_to(who.global_position) > CALL_FAR:
 		return false
 	caller = who
@@ -562,7 +575,10 @@ func _off_duty(delta: float) -> void:
 		var flat := Vector2(to.x, to.z).length()
 		wish = Vector3(to.x, 0.0, to.z).normalized()
 		if phase == "ground":
-			if flat < 9.0:
+			if wild and flat < WildEagle.BY:
+				coming = false      # it walks from here (WildEagle)
+				wish = Vector3.ZERO
+			elif flat < 9.0:
 				coming = flat > 5.0
 				wish = wish if coming else Vector3.ZERO
 			elif not take_off():
@@ -576,6 +592,12 @@ func _off_duty(delta: float) -> void:
 			wish = forward()      # not onto their head
 	elif phase == "air":
 		land()
+	elif phase == "ground" and errand != Vector3.INF:
+		var to := errand - global_position
+		wish = Vector3(to.x, 0.0, to.z).normalized()
+		if Vector2(to.x, to.z).length() < 2.3:      # the bill reaches it from here
+			errand = Vector3.INF
+			wish = Vector3.ZERO
 	if phase == "ground" and wish == Vector3.ZERO:
 		_still += delta
 	_fly_or_walk(delta, wish, false)
@@ -597,7 +619,8 @@ func _physics_process(delta: float) -> void:
 	elif rider == null:
 		_off_duty(delta)
 	if door:
-		door.enabled = rider == null and phase == "ground" and down_t <= 0.0
+		door.enabled = rider == null and phase == "ground" and down_t <= 0.0 and (not wild or trusts)
+		door.prompt = "Put a hand on it" if wild else "Ride"
 	_measure_far()
 	rotation = Vector3(pitch, yaw, roll)
 	if model:

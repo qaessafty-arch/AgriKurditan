@@ -37,6 +37,7 @@ var _line_plate: PanelContainer
 var _cam: CinematicCamera
 var _truck: Car
 var _tween: Tween
+var _props: FilmProps         ## the board and who writes on it (a shot with `board`)
 
 
 func setup(p_rojan: Rojan) -> RojanFilm:
@@ -162,7 +163,7 @@ func _hold(still: bool) -> void:
 
 func _say(s: Dictionary) -> void:
 	_over.text = str(s.get("over", ""))
-	_title.text = str(s.get("card", ""))
+	_title.text = str(s.get("card", s.get("title", "")))
 	_line.text = str(s.get("say", ""))
 	_line_plate.visible = _line.text != ""
 	if _line.text != "":
@@ -191,6 +192,12 @@ func _shot(s: Dictionary) -> void:
 	if skipped:
 		return
 	_say({})
+	if s.has("board"):
+		await _at_board(s)
+		return
+	if s.has("orbit"):
+		await _drone(s)
+		return
 	var from := _lift(s.from)
 	var to := from if bool(Settings.get_value("ui/reduced_motion")) else _lift(s.to)
 	var look := _lift(s.look)
@@ -203,6 +210,38 @@ func _shot(s: Dictionary) -> void:
 		return
 	_say(s)
 	_cam.play([{"from": from, "to": to, "look": look, "fov": s.fov, "time": float(s.time)}], rojan.rig.camera)
+	await _fade(0.0)
+	await _wait(float(s.time) - FADE * 2.0)
+	await _fade(1.0)
+	_cam.stop()
+
+
+## A flight round a place (PlaceGuide.shots), even and slow, as a drone goes.
+func _drone(s: Dictionary) -> void:
+	var o: Dictionary = s.orbit
+	var look := Vector3((o.at as Vector2).x, o.look, (o.at as Vector2).y)
+	var still: bool = Settings.get_value("ui/reduced_motion")
+	await _along(s, func(k: float) -> Vector3: return PlaceGuide.fly(o, 0.5 if still else k), look)
+
+
+## The school board, and the answer written on it.
+func _at_board(s: Dictionary) -> void:
+	_props = FilmProps.school(rojan, s.board, float(s.time) - FADE)
+	var still: bool = Settings.get_value("ui/reduced_motion")
+	await _along(s, func(k: float) -> Vector3: return _props.eye(1.0 if still else smoothstep(0.0, 0.75, k)), _props.look())
+	_props.queue_free()
+	_props = null
+
+
+## One shot whose camera goes along `path` (0..1 -> where).
+func _along(s: Dictionary, path: Callable, look: Vector3) -> void:
+	_cam._place(path.call(0.0), look)
+	rojan._shot_camera = _cam.camera
+	await _settle()
+	if skipped:
+		return
+	_say(s)
+	_cam.play([{"path": path, "look": look, "fov": s.fov, "time": float(s.time)}], rojan.rig.camera)
 	await _fade(0.0)
 	await _wait(float(s.time) - FADE * 2.0)
 	await _fade(1.0)
@@ -250,6 +289,9 @@ func _give_back() -> void:
 	if _truck:
 		_truck.queue_free()
 		_truck = null
+	if _props:
+		_props.queue_free()
+		_props = null
 	_cam.stop()
 	rojan.rig.camera.make_current()
 	rojan._shot_camera = null
@@ -282,6 +324,8 @@ func _start_truck(way: Array) -> void:
 func _process(delta: float) -> void:
 	if _truck and is_instance_valid(_truck) and playing and _black.modulate.a < 1.0:
 		_roll(delta)
+	if _props and is_instance_valid(_props) and playing and _black.modulate.a < 1.0:
+		_props.step(delta)
 
 
 func _roll(delta: float) -> void:

@@ -63,7 +63,9 @@ func play(shots: Array, back: Camera3D) -> void:
 	_tween = create_tween()
 	_tween.tween_method(_set_bars, 0.0, 1.0, 0.35)
 	for s: Dictionary in shots:
-		var from: Vector3 = s.from
+		# `path` (0..1 -> Vector3) in place of from and to: an even flight
+		var path: Callable = s.get("path", Callable())
+		var from: Vector3 = path.call(0.0) if path.is_valid() else s.from
 		var to: Vector3 = s.get("to", from)
 		var look: Variant = s.get("look", Vector3.ZERO)
 		var fov: float = s.get("fov", 55.0)
@@ -72,7 +74,7 @@ func play(shots: Array, back: Camera3D) -> void:
 			camera.fov = fov
 			_place(from, _at(look)))
 		_tween.tween_method(func(k: float) -> void:
-			_place(from.lerp(to, ease(k, -1.8)), _at(look)), 0.0, 1.0, t)
+			_place(path.call(k) if path.is_valid() else from.lerp(to, ease(k, -1.8)), _at(look)), 0.0, 1.0, t)
 	await _tween.finished
 	stop()
 
