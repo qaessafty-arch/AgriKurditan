@@ -4,6 +4,15 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## A family 4x4 (2026-12-29, its own draft PR on top of 0.15.0zzc)
+
+- **A new vehicle: the Family 4x4**, asked for by players. Long, tall and square, with four doors, three rows of seats, square lamps, a
+  ladder and a spare wheel on the tailgate, and rails on the roof. Our own design: no maker's name, badge or shape copied.
+- It waits in your base beside the pickup, and is on the map. It keeps its place and its damage in the save; older saves load.
+- It drives, sounds, dents, smokes, loses tyres and is mended as the others are. Heavier and softer: it leans more in a bend.
+- Four can ride in it, as in the others (the game is for up to four). The third row is there to see, not to sit in yet.
+- Everybody who plays together needs this version.
+
 ## 0.15.0zzc, after the first test (2026-12-29)
 
 - **First screen: a way back.** With a saved game, choosing Rojan or What Remains asked "Continue or Start again?" with no way out. It has a Back button now, and Escape, a gamepad's B and a phone's own Back do the same (a phone's Back closed the whole game there). The answers stand well apart, so "Start again" is not hit by mistake.

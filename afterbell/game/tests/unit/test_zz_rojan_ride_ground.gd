@@ -131,10 +131,10 @@ func test_nothing_grows_in_the_lake() -> void:
 
 ## The truck and the pickup stood by hamlets a kilometre off, and nobody
 ## found them: they wait in the yard a game starts in, and are on the map.
-func test_the_pickup_and_the_truck_stand_in_the_yard_and_are_saved() -> void:
+func test_the_vehicles_stand_in_the_yard_and_are_saved() -> void:
 	await _load()
 	var home := rj.terrain.place_point(rj.home())
-	assert_eq(rj.rides.cars.size(), 3, "a pickup, a truck and the boat")
+	assert_eq(rj.rides.cars.size(), 4, "a pickup, a truck, the family 4x4 and the boat")
 	for c in rj.rides.cars:
 		if c is Speedboat:
 			continue             # it lies at the jetty (test_zz_speedboat)

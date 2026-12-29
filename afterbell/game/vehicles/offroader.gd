@@ -1,17 +1,16 @@
 class_name Offroader
 extends Car
-## Rojan's vehicles (F47): the off-roader, the pickup made from its parts,
-## and the cargo truck. The door, the seat, the save and the
-## mission are Car's own; this adds the made model (assets/vehicles/
-## offroader), an engine with gears (Drivetrain) driving all four wheels,
-## grip and drag by what each wheel stands on, lamps, a door that opens,
-## knocks that cost it, mud that gathers on it, and its sounds.
+## Rojan's vehicles (F47): the off-roader, the pickup, the family 4x4 and
+## the truck. The door, the seat, the save and the mission are Car's own;
+## this adds the made model (assets/vehicles), an engine with gears driving
+## all four wheels (Drivetrain), grip and drag by what each wheel stands on,
+## lamps, a door that opens, knocks that cost it, mud on it, and its sounds.
 ##
 ## The stick steers and gives gas or brake; the GO and BRAKE buttons, or a
 ## pad's triggers, do the same with the stick left to steer. JUMP is the
 ## handbrake, DODGE the lamps.
 
-const MADE := ["offroader", "pickup", "truck", "speedboat"]   ## what a rider drives, and friends see
+const MADE := ["offroader", "pickup", "wagon", "truck", "speedboat"]   ## what a rider drives, and friends see
 const GROUP := &"rojan_car"
 const DIR := "res://assets/vehicles/%s/%s.glb"
 const WHEEL_TURN := 7.0        ## turns of the steering wheel to one of the road wheels
@@ -26,7 +25,7 @@ const LOOK := {
 	"paint": {"r": 0.42, "coat": 0.55}, "plastic": {"r": 0.72, "g": 0.6}, "black": {"r": 0.6, "g": 0.4}, "steel": {"r": 0.5, "g": 0.4},
 	"chrome": {"r": 0.14, "m": 1.0}, "rubber": {"r": 0.9, "g": 0.8}, "amber": {"r": 0.2, "glow": "ff8a1e"}, "taillamp": {"r": 0.18, "glow": "ff1a0c"},
 	"reverse": {"r": 0.2, "glow": "ffffff"}, "headlamp": {"r": 0.1, "glow": "fff0cf"}, "spot": {"r": 0.12, "glow": "fff0cf"}, "tow": {"r": 0.45},
-	"wood": {"r": 0.92, "g": 1.0}, "canvas": {"r": 0.95, "g": 1.0}, "cloth": {"r": 0.96, "g": 1.0}, "carpet": {"r": 1.0, "g": 1.0}, "gauge": {"r": 0.3, "glow": "bcd2e6"}, "rim": {"r": 0.45, "m": 0.35}, "can": {"r": 0.55},
+	"band": {"r": 0.50, "coat": 0.35}, "wood": {"r": 0.92, "g": 1.0}, "canvas": {"r": 0.95, "g": 1.0}, "cloth": {"r": 0.96, "g": 1.0}, "carpet": {"r": 1.0, "g": 1.0}, "gauge": {"r": 0.3, "glow": "bcd2e6"}, "rim": {"r": 0.45, "m": 0.35}, "can": {"r": 0.55},
 }
 
 var ride := 0.62              ## the body's origin over the ground
@@ -478,10 +477,9 @@ func wheel_plane() -> Transform3D:
 
 
 ## Where people sit, in its own frame: the driver, then who rides along
-## (SeatTable). The pickup's two sit on the wheel boxes, the truck's on its
-## benches, facing each other.
+## (SeatTable). In an open bed they sit facing each other.
 const PLACES := {
-	"offroader": [[Vector3(-0.41, 0.235, -0.14), 0.0], [Vector3(0.41, 0.235, -0.14), 0.0], [Vector3(-0.41, 0.235, 0.72), 0.0], [Vector3(0.41, 0.235, 0.72), 0.0]],
+	"": [[Vector3(-0.41, 0.235, -0.14), 0.0], [Vector3(0.41, 0.235, -0.14), 0.0], [Vector3(-0.41, 0.235, 0.72), 0.0], [Vector3(0.41, 0.235, 0.72), 0.0]],
 	"pickup": [[Vector3(-0.41, 0.235, -0.26), 0.0], [Vector3(0.41, 0.235, -0.26), 0.0], [Vector3(-0.27, 0.40, 1.68), -PI / 2], [Vector3(0.27, 0.40, 1.30), PI / 2]],
 	"truck": [[Vector3(-0.41, 0.655, -0.26), 0.0], [Vector3(0.41, 0.655, -0.26), 0.0], [Vector3(-0.50, 0.98, 2.35), -PI / 2], [Vector3(0.50, 0.98, 1.95), PI / 2]],
 }
@@ -489,13 +487,13 @@ const PLACES := {
 
 ## Place `n` in the world, 0 the driver's.
 func place(n: int) -> Transform3D:
-	var p: Array = PLACES[kind][clampi(n, 0, 3)]
+	var p: Array = PLACES.get(kind, PLACES[""])[clampi(n, 0, 3)]
 	return global_transform * Transform3D(Basis(Vector3.UP, p[1]), (p[0] as Vector3) + Vector3.DOWN * ride)
 
 
 ## Whether place `n` is a seat in the cab, not a bench in the back.
 func in_cab(n: int) -> bool:
-	return n < 2 or kind == "offroader"
+	return n < 2 or kind in ["offroader", "wagon"]
 
 
 func seat_transform() -> Transform3D:
