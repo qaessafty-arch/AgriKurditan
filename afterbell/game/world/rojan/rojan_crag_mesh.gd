@@ -71,6 +71,8 @@ func _survey(t: RojanTerrain) -> bool:
 			var d := Vector2(g[k + 1] - g[k - 1], g[k + w] - g[k - w]) / (2.0 * COARSE)
 			var p := _corner + Vector2(i, j) * COARSE
 			var keep := smoothstep(STEEP.x, STEEP.y, 1.0 / sqrt(1.0 + d.length_squared()))
+			# no post of rock on a crest: where the land falls away on every side
+			keep *= 1.0 - smoothstep(0.6, 2.4, g[k] - (g[k - 1] + g[k + 1] + g[k - w] + g[k + w]) * 0.25)
 			if keep > 0.0:
 				keep *= RojanBeds.here(p) * room(t, p)
 			_h.append(g[k])
@@ -139,7 +141,7 @@ func _point(i: int, j: int, cut: int, step: float) -> Array:
 static func buttress(p: Vector2) -> float:
 	var wide := absf(RojanBeds.noise(p / 26.0 + Vector2(3.0, 40.0)) * 2.0 - 1.0)
 	var small := absf(RojanBeds.noise(p / 9.0 + Vector2(17.0, 5.0)) * 2.0 - 1.0)
-	return wide * 8.0 + small * 3.5 - 2.5
+	return wide * 6.0 + small * 2.6 - 2.2
 
 
 ## A point on the way from one corner to the next.

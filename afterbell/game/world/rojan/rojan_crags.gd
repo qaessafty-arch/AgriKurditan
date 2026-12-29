@@ -14,7 +14,7 @@ const SOLID := 72.0                      ## metres from a square's middle to the
 enum Tier { NONE, FAR, NEAR }
 const BLOCKS := ["rock_07", "rock_09", "boulder_01"]
 const BLOCK := "res://assets/rojan/rocks/%s/%s_game.res"
-const TRIES := 70
+const TRIES := 50
 const SHADERS := ["res://world/rojan/rojan_crag.gdshader", "res://world/rojan/rojan_crag_phone.gdshader"]
 
 var terrain: RojanTerrain
@@ -26,6 +26,7 @@ var near_reach := 0.0
 var far_reach := 0.0
 var block_reach := 0.0
 var _boxes: Array[AABB] = []
+var _light: Array = []                   # the scans' light copies (RojanLite), as arrays for the worker
 var _empty := {}                         # squares with no steep ground, not to be asked again
 var _queue: Array[Vector2i] = []
 var _job := {}
@@ -51,9 +52,13 @@ func setup(t: RojanTerrain) -> RojanCrags:
 	material = rock_material()
 	for asset: String in BLOCKS:
 		var m: Mesh = RojanPreload.fetch(BLOCK % [asset, asset])
-		if Settings.as_phone:
+		if by_machine([true, true, true, true, false]):
 			m = RojanLite.quarter(m)
 		RojanLite.grey_rock(m)
+		var arr := RojanLite.of(m).surface_get_arrays(0)
+		arr[Mesh.ARRAY_TANGENT] = null
+		arr[Mesh.ARRAY_TEX_UV] = null
+		_light.append(arr)
 		blocks.append(m)
 		_boxes.append(m.get_aabb())
 	return self
@@ -175,7 +180,10 @@ func _compute(c: Vector2i, tier: Tier) -> Dictionary:
 	var mid := _middle(c)
 	var corner := _flat(mid) - Vector2.ONE * CELL * 0.5
 	var coarse := RojanCragMesh.build(terrain, corner, CELL, mid, false)
-	var out := {"rock": coarse.arrays(), "solid": coarse.verts, "blocks": _fallen(c, corner, mid)}
+	var out := {"rock": coarse.arrays(), "solid": coarse.verts, "blocks": _fallen(c, corner, mid), "far": MeshGather.new()}
+	for kind: int in out.blocks:
+		for x: Transform3D in out.blocks[kind]:
+			(out.far as MeshGather).add(_light[kind], x)
 	if tier == Tier.NEAR and not (out.rock as Array).is_empty():
 		out.rock = RojanCragMesh.build(terrain, corner, CELL, mid, true).arrays()
 	return out
@@ -233,10 +241,21 @@ func _apply(c: Vector2i, tier: Tier, data: Dictionary) -> void:
 		mi.material_override = material
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tier == Tier.NEAR and by_machine([false, false, true, true, true]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(mi)
+	var scans := []
 	for kind: int in data.blocks:
-		node.add_child(_batch(kind, data.blocks[kind]))
+		scans.append(_batch(kind, data.blocks[kind]))
+		node.add_child(scans[-1])
 	add_child(node)
 	cells[c] = node
+	if not scans.is_empty():
+		# a step away the light copies stand in, all in one draw (as RojanScatter does)
+		var far := MeshInstance3D.new()
+		far.name = "Far"
+		far.mesh = (data.far as MeshGather).plain()
+		(far.mesh as ArrayMesh).surface_set_material(0, RojanLite.material())
+		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(far)
+		RojanLite.swap(scans, far, by_machine([28.0, 34.0, 45.0, 80.0, 140.0]), block_reach + CELL * 0.71, CELL * 0.71)
 	_make_solid(c, _last)
 
 
