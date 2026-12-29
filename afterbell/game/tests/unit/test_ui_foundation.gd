@@ -14,7 +14,7 @@ func after_each() -> void:
 ## The old mythology story left the first screen (owner, 2026-12-27).
 func test_the_title_offers_rojan_and_its_story_only() -> void:
 	var items := TitleScreen.menu_items()
-	assert_eq(items, ["rojan", "saga", "coop", "clans", "settings", "credits"])
+	assert_eq(items, ["rojan", "saga", "history", "coop", "clans", "settings", "credits"])
 	for banned in ["continue", "new", "chapters", "dimensions", "powers", "skills"]:
 		assert_false(items.has(banned), "%s is gone" % banned)
 
