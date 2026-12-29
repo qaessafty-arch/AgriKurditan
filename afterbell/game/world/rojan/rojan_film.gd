@@ -32,6 +32,7 @@ var _root: Control
 var _black: ColorRect
 var _over: Label
 var _title: Label
+var _name: Label             ## of the place a drone shows, in the upper corner
 var _line: Label
 var _line_plate: PanelContainer
 var _cam: CinematicCamera
@@ -70,6 +71,11 @@ func _ready() -> void:
 	_title = _words(52, UITheme.TEXT)
 	mid.add_child(_over)
 	mid.add_child(_title)
+	_name = _words(38, UITheme.TEXT)
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_name.add_theme_constant_override("outline_size", 8)
+	_name.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
+	_root.add_child(_name)
 	_line_plate = PanelContainer.new()
 	var box := UITheme.plate()
 	box.set_content_margin_all(12)
@@ -99,6 +105,8 @@ func _layout() -> void:
 	var sr := Screen.safe_rect()
 	skip_button.size = skip_button.custom_minimum_size
 	skip_button.position = Vector2(sr.end.x - skip_button.size.x - 20.0, sr.position.y + 20.0)
+	_name.position = sr.position + Vector2(24.0, 20.0)
+	_name.size = Vector2(skip_button.position.x - _name.position.x - 16.0, 0.0)
 	var wide := minf(sr.size.x - 40.0, 860.0)
 	# the words are given their width first: wrapped at none, they would ask
 	# for a line a letter and the plate would cover the picture
@@ -163,7 +171,8 @@ func _hold(still: bool) -> void:
 
 func _say(s: Dictionary) -> void:
 	_over.text = str(s.get("over", ""))
-	_title.text = str(s.get("card", s.get("title", "")))
+	_title.text = str(s.get("card", ""))
+	_name.text = str(s.get("title", ""))
 	_line.text = str(s.get("say", ""))
 	_line_plate.visible = _line.text != ""
 	if _line.text != "":

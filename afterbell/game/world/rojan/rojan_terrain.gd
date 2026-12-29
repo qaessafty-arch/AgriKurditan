@@ -148,6 +148,7 @@ const ROAD_HALF := 3.5
 ## the road is cut into it or banked up, BANK metres of slope for each metre.
 const GRADE := 0.45
 const BANK := 1.6
+const STREAM_ROOM := 34.0       ## metres past the bed in which a place's easing gives way to its banks
 const ROAD_STEP := 4.0
 const ROAD_REACH := 60.0         ## no bank reaches further from a road
 const ROAD_CELL := 64.0
@@ -560,7 +561,11 @@ func height(x: float, z: float) -> float:
 		var lake_floor := lake_level - 2.5
 		if dl < LAKE_RADIUS + 40.0 and h > lake_floor:
 			h = minf(h, lerpf(lake_floor, h, smoothstep(LAKE_RADIUS * 0.7, LAKE_RADIUS + 40.0, dl)))
-	# places: level ground, eased into the land around it
+	# places: level ground, eased into the land around it, but never over the
+	# river: the Old Village's had buried a hundred metres of it (F120)
+	var stream := 0.0
+	if not _bed.is_empty():
+		stream = (1.0 - smoothstep(BED_HALF + 4.0, BED_HALF + STREAM_ROOM, _river_hit(p).x)) * smoothstep(ROAD_HALF, ROAD_HALF + 16.0, off_road)
 	for id: String in _place_near.get(Vector2i((p / PLACE_CELL).floor()), []):
 		var pl: Dictionary = PLACES[id]
 		var d := p.distance_to(pl.at)
@@ -571,6 +576,8 @@ func height(x: float, z: float) -> float:
 				# a road already climbs from the place at its own grade: eased
 				# as well it was twice as steep (B36)
 				own = lerpf(smoothstep(r, r + ROAD_STEP, d), own, smoothstep(ROAD_HALF, ROAD_HALF + 16.0, off_road))
+			if d > r:
+				own = maxf(own, stream * smoothstep(r, r + 12.0, d))
 			h = lerpf(_flat_height[id], h, own)
 	return h
 

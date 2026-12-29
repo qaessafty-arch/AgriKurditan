@@ -40,7 +40,7 @@ const OWN := {
 const SPECIAL := {
 	"peshmerga_base": "Tents and a wide yard, with cars that stand ready to drive.",
 	"valley_checkpoint": "Three roads meet at this barrier, and everything that moves in the valley passes it.",
-	"old_village": "Below the citadel, the houses stand one above the other: the roof of one is the yard of the next.",
+	"old_village": "The citadel stands on the hill above it, and gardens and fields lie all round.",
 	"river_crossing": "There is no bridge: the road goes through the shallow water.",
 	"militia_outpost": "From here they can see every car on the pass road.",
 	"sniper_ridge": "Snipers lie on the bare rock. Keep hills and stones between you and them.",

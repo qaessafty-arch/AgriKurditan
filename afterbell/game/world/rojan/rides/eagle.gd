@@ -595,7 +595,7 @@ func _off_duty(delta: float) -> void:
 	elif phase == "ground" and errand != Vector3.INF:
 		var to := errand - global_position
 		wish = Vector3(to.x, 0.0, to.z).normalized()
-		if Vector2(to.x, to.z).length() < 2.3:      # the bill reaches it from here
+		if Vector2(to.x, to.z).length() < 1.75:      # the bill reaches it from here
 			errand = Vector3.INF
 			wish = Vector3.ZERO
 	if phase == "ground" and wish == Vector3.ZERO:

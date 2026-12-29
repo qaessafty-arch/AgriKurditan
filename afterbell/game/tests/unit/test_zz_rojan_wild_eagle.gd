@@ -42,6 +42,7 @@ func test_the_eagle_is_won_with_patience() -> void:
 	for p: Vector3 in w.perches:
 		assert_between(Vector2(p.x, p.z).distance_to(lodge), 140.0, 430.0, "in the hunting country")
 		assert_eq(e.unfit(p), "")
+		assert_eq(rj.trees.trees_near(Vector2(p.x, p.z), 20.0).size(), 0, "in a glade")
 	assert_false(e.can_mount(rj.player), "it carries nobody")
 	assert_false(e.call_to(rj.player), "and hears no whistle")
 	assert_false(rj.atlas.marks.all.has("ride_eagle") and rj.atlas.marks.all.ride_eagle.name == "Eagle", "nor is it on the map as ours")
@@ -67,19 +68,27 @@ func test_the_eagle_is_won_with_patience() -> void:
 		w.offer.interacted.emit(rj.player)
 		assert_eq(int(rj.wildlife.carried.get("stag", 0)), 0, "the game is given away")
 		assert_eq(w.state, "walk")
+		var bill := INF
 		for i in 3600:
 			if w.state == "rest":
 				break
+			if w.state == "eat" and w.meat != null:
+				var tip := e.skeleton.global_transform * e.pose.carried("head", Vector3(0, 2.66, 2.18))
+				bill = minf(bill, tip.distance_to(w.meat.global_position))
 			await physics_frames(1)
+		assert_true(bill < 0.7, "the bill comes down to the meat: %.2f m" % bill)
 		assert_true(w.trust.trust > had, "it ate, and trusts more")
 		had = w.trust.trust
 		assert_false(w.trust.hungry(w.now_h()), "full now")
 	assert_true(w.trust.ready() and e.wild, "it still wants a hand")
+	assert_true(not e.look.tack.visible and e.look.back.visible, "no saddle on a wild bird")
 	await _stand(by.call(2.2))
 	assert_eq(w.state, "rest", "and does not fly from it")
 	assert_true(e.door.enabled and not e.can_mount(rj.player))
 	e.door.interacted.emit(rj.player)
 	assert_true(w.trust.tame and not e.wild, "won")
+	await frames(20)
+	assert_true(e.look.tack.visible and not e.look.back.visible, "saddled now")
 	assert_true(e.can_mount(rj.player), "it can be ridden")
 
 

@@ -69,7 +69,7 @@ func _find_perches() -> void:
 	var t := rojan.terrain
 	for i in 500:
 		if perches.size() >= PERCHES:
-			return
+			break
 		var p := c + Vector2.from_angle(2.399963 * i) * lerpf(RING.x, RING.y, fposmod(i * 0.381966, 1.0))
 		var at := t.ground(p)
 		if t.road_distance(p) < 35.0 or t.river_distance(p) < 40.0 or RojanLake.off(p) < 25.0 or t.place_at(p) != "" or RojanForest.weight(p) > 0.02 \
@@ -80,6 +80,10 @@ func _find_perches() -> void:
 			perches.append(at)
 	if perches.is_empty():
 		perches.append(t.ground(c + Vector2(0, RING.x)))
+	# a glade round each: it is seen from far off, and has room for its wings
+	for at in perches:
+		rojan.trees.keep_clear.append([Vector2(at.x, at.z), CLEAR * 0.7])
+		rojan.trees.clear_again(Vector2(at.x, at.z), CLEAR * 0.7)
 
 
 ## Puts it where it belongs as things stand: the player's own at their base,

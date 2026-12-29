@@ -109,6 +109,7 @@ func _card() -> void:
 
 
 func _eagle(what: String) -> void:
+	rj.hud.visible = false
 	var e := rj.rides.eagle
 	rj.wildlife.carried["doe"] = 1
 	var at := e.global_position + Vector3(0, 0, 19.0)
@@ -127,7 +128,7 @@ func _eagle(what: String) -> void:
 		var cam := Camera3D.new()
 		cam.fov = 50.0
 		add_child(cam)
-		cam.global_position = m + Vector3(6.5, 1.8, 2.5)
+		cam.global_position = m + Vector3(6.0, 1.7, 3.5)
 		cam.look_at(m + Vector3.UP * 1.2)
 		rj._shot_camera = cam
 		cam.make_current()
@@ -135,7 +136,7 @@ func _eagle(what: String) -> void:
 		cam.make_current()
 	else:
 		var cam := Camera3D.new()
-		cam.fov = 48.0
+		cam.fov = 34.0
 		add_child(cam)
 		var p := rj.player.global_position
 		cam.global_position = p + Vector3(3.4, 1.7, 5.4)

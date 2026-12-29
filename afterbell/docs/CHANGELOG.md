@@ -14,6 +14,9 @@ are not merged yet.
 - **The giant eagle is wild.** It stands on open ground round the Hunting Lodge. Hunt, crouch, come slowly, lay down the game, and wait. It
   eats, trusts you a little more, and is then full for hours. After three to six meals it lets you put a hand on it, and is yours.
   Running, standing too near and shots drive it off. In saves from before, the eagle is wild too.
+- Wild, it wears no saddle; the saddle is on once it is yours. It bends down to what it eats, and trees keep clear of where it stands.
+- **The river is whole again.** Beside the Old Village 240 m of it had been buried under a hill of earth.
+- Everybody who plays together needs this version.
 - New key: Y (gamepad: the touchpad button) answers the card; it can be changed in Settings.
 
 ## A family 4x4 (2026-12-29, its own draft PR on top of 0.15.0zzc)

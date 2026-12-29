@@ -82,3 +82,20 @@ func test_fishing_rules() -> void:
 func test_a_swimmer_is_not_put_on_the_bed() -> void:
 	var at := RojanSave.standing({"at": [RojanLake.AT.x + 40.0, t.lake2_level - 1.0, RojanLake.AT.y]}, t)
 	assert_true(at.y > t.lake2_level - 1.5, "back at the surface")
+
+
+## The level ground round the Old Village had been laid over the river: 240 m
+## of it lay dry under up to 17 m of earth (F120).
+func test_the_river_is_never_buried() -> void:
+	var t := RojanTerrain.new()
+	var line := RojanTerrain.river_line()
+	var dry := 0
+	for i in line.size() - 1:
+		var a: Vector2 = line[i]
+		var b: Vector2 = line[i + 1]
+		for k in int(a.distance_to(b) / 5.0) + 1:
+			var p := a.move_toward(b, k * 5.0)
+			var level := t.water_level(p, 16.0)
+			if not is_nan(level) and t.road_distance(p) > 25.0 and t.height(p.x, p.y) > level:
+				dry += 1
+	assert_eq(dry, 0, "every spot of its bed is under water, fords aside")
