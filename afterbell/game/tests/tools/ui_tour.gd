@@ -127,7 +127,8 @@ func _menus() -> void:
 	t._credits.visible = true
 	await _shot("credits", t._credits)
 	t._credits.visible = false
-	t._rojan_ask.visible = true
+	t._show_menu()
+	t._open_ask(t._rojan_ask)
 	await _shot("ask", t._rojan_ask)
 	t.queue_free()
 	await _wait(5)

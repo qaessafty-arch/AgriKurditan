@@ -4,6 +4,10 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## 0.15.0zzc, after the first test (2026-12-29)
+
+- **First screen: a way back.** With a saved game, choosing Rojan or What Remains asked "Continue or Start again?" with no way out. It has a Back button now, and Escape, a gamepad's B and a phone's own Back do the same (a phone's Back closed the whole game there). The answers stand well apart, so "Start again" is not hit by mistake.
+
 ## 0.15.0zzc (2026-12-28): a far larger civilization
 
 - **Two new towns**: Valley Town along the Long Valley's road, and Hill Town of tall stone houses under the southern mountains. Each has

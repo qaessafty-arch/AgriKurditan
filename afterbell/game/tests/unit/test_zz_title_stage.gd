@@ -45,3 +45,37 @@ func test_the_clothes_change_and_are_kept() -> void:
 	Net.profile.outfit = was
 	Net.set_player_name(str(Net.profile.name))
 	await frames(2)
+
+
+## Asked by the owner (2026-12-29): with a save there was no way back out of
+## "Start again or Continue?".
+func test_the_question_can_be_left_without_an_answer() -> void:
+	var t := (load(TitleScreen.SCENE_PATH) as PackedScene).instantiate() as TitleScreen
+	add_child(t)
+	await frames(2)
+	for d: ConfirmDialog in [t._rojan_ask, t._saga_ask]:
+		for way: String in ["button", "cancel", "phone"]:
+			t._open_ask(d)
+			await frames(2)
+			assert_true(d.visible and t._dim.visible, "it asks")
+			assert_false(get_tree().quit_on_go_back, "a phone's Back does not close the game now")
+			match way:
+				"button": d._back.pressed.emit()
+				"cancel":
+					var e := InputEventAction.new()
+					e.action = &"ui_cancel"
+					e.pressed = true
+					d._unhandled_input(e)
+				"phone": d.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+			await frames(3)
+			assert_false(d.visible or t._dim.visible, "gone, by %s" % way)
+			assert_true(t._side.is_visible_in_tree(), "the menu is there")
+			assert_eq((t._menu.get_child(0) as Control).focus_mode, Control.FOCUS_ALL, "and can be used")
+			assert_true(get_tree().quit_on_go_back, "Back at the menu closes the game, as before")
+	assert_false(RojanSave.resume or SagaSave.on, "nothing was begun")
+	t._open_ask(t._rojan_ask)
+	await frames(2)
+	assert_true(t._rojan_ask._confirm.global_position.x - t._rojan_ask._cancel.get_global_rect().end.x >= 40.0, "the answers stand well apart")
+	assert_true(t._rojan_ask._back.global_position.y - t._rojan_ask._cancel.get_global_rect().end.y >= 28.0, "and Back apart from both")
+	t.queue_free()
+	await frames(2)
