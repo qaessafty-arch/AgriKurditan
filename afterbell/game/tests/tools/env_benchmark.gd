@@ -16,6 +16,12 @@ const VIEWS := {
 	"town_hall": [Vector2(372, 768), Vector2(400, 755), 11.0, 1.7, 0.0],
 	"lake": [Vector2(70, 846), Vector2(-90, 880), 10.0, 1.7, 0.0],
 	"village": [Vector2(-1180, -470), Vector2(-1110, -560), 16.0, 1.7, 0.0],
+	# the Cliff Country (F117): the range from the film's spot, a cliff's foot,
+	# the post on its shelf, and down into the dry gorge
+	"cliffs": [Vector2(2060, 690), Vector2(2330, 980), 16.6, 14.0, 12.0],
+	"cliff_foot": [Vector2(2236, 40), Vector2(2262, -60), 12.0, 1.7, 14.0],
+	"cliff_post": [Vector2(2226, 790), Vector2(2330, 900), 10.0, 2.5, 6.0],
+	"gorge": [Vector2(2290, -330), Vector2(2250, 60), 10.0, 14.0, -50.0],
 	"floor": [Vector2(-1436, -596), Vector2(-1440, -600), 12.0, 1.6, -1.3],
 }
 
