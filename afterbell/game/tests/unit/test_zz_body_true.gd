@@ -90,7 +90,7 @@ func test_a_crouch_stands_on_the_floor() -> void:
 
 func test_the_driver_has_his_boots_in_the_car() -> void:
 	await _on(0.0, false)
-	for kind: String in ["offroader", "pickup", "truck"]:
+	for kind: String in ["offroader", "pickup", "wagon", "truck"]:
 		car = Car.make(kind) as Offroader
 		add_child(car)
 		car.global_position = Vector3(3, 501.5, 0)

@@ -55,7 +55,7 @@ func test_the_compass_takes_the_short_way() -> void:
 
 
 func test_the_dial_has_room_for_the_top_speed() -> void:
-	for kind: String in ["offroader", "pickup", "truck"]:
+	for kind: String in ["offroader", "pickup", "wagon", "truck"]:
 		var top: float = float(Car.KINDS[kind].max_speed) * 3.6
 		assert_true(RideHud.dial_end(top) >= top, kind)
 		assert_eq(fmod(RideHud.dial_end(top), 20.0), 0.0, kind)

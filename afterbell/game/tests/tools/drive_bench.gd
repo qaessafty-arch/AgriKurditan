@@ -3,7 +3,7 @@ extends Node3D
 ##   godot --headless --fixed-fps 60 --path game res://tests/tools/drive_bench.tscn
 ## 0-60 km/h, top speed, stopping from 60, turning circle, steepest climb.
 
-const KINDS := ["offroader", "pickup", "truck"]
+const KINDS := ["offroader", "pickup", "wagon", "truck"]
 var ground := &"road"
 var kinds := KINDS.duplicate()      ## --kind= for one: three can then run side by side
 

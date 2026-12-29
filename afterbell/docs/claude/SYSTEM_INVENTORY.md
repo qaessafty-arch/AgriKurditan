@@ -98,6 +98,7 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Rojan grenades, lying down, sidestep (F48) | WORKING | `world/rojan/rojan_grenades.gd`, `player/player_low.gd`, `side_step.gd`; `test_zz_rojan_grenades.gd`, `test_zz_rojan_low.gd` |
 | Talking to any villager (F49) | WORKING | `world/rojan/rojan_chat.gd`; `test_zz_rojan_chat.gd` |
 | Ground under vehicles: grip, sinking, dust, clods, snow, tracks; engine and tyre sounds; truck and pickup in the base (F96) | WORKING | `vehicles/tyre_grip.gd`, `wheel_spray.gd`, `tyre_tracks.gd`, `car_voice.gd`; `test_zz_rojan_wheels.gd`, `tests/tools/drive_bench.tscn` |
+| Family 4x4 (F116) | WORKING | `Car.KINDS.wagon`, `assets/vehicles/wagon`, `tools/assets/build_wagon.py`; `test_zz_family_4x4`; not driven on a device |
 | Gun sounds near and far, body-shaped hits, muzzle smoke, close-up gun detail (F96, F97) | WORKING | `combat/gun_voice.gd`, `body_shape.gd`, `muzzle_fx.gd`, `shaders/gun.gdshader`; `test_gun_feel.gd` |
 | Pickup; three passengers a vehicle in co-op, seats given by the host | WORKING | `vehicles/offroader.gd`, `net/seat_table.gd`, `world/rojan/rojan_seats.gd`; `test_zz_rojan_seats`, `rojan_net_smoke` |
 | First-person view on Rojan (off by default) | WORKING | `camera/first_person.gd`; `test_zz_rojan_first` |

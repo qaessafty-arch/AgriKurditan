@@ -10,7 +10,7 @@ const CALL_NEAR := 14.0        ## closer than this you can walk to it
 const KEPT := {"horse_grey": "old_village", "horse_black": "pasture_hamlet", "horse_chestnut": "mill_hamlet"}
 ## Vehicles that wait in the player's own yard, in sight of where a game
 ## starts (metres from the middle of the base, nose to the gate): [place].
-const PARKED := {"pickup": Vector2(8.5, 4.0), "truck": Vector2(8.0, 12.0)}
+const PARKED := {"pickup": Vector2(8.5, 4.0), "truck": Vector2(8.0, 12.0), "wagon": Vector2(8.5, -3.5)}
 const YARD := "peshmerga_base"
 ## Where they stood before, at the roadside by a village a kilometre off: a
 ## save that still has them there finds them in the yard.
@@ -273,7 +273,7 @@ func from_dict(d: Dictionary) -> void:
 			if c is Speedboat:
 				_park(c, Vector3(h[0], 0.0, h[2]), h[3])
 				continue
-			var once := roadside(ONCE[c.kind]).origin
+			var once := roadside(ONCE[c.kind]).origin if ONCE.has(c.kind) else Vector3.INF
 			if Vector2(h[0], h[2]).distance_to(Vector2(once.x, once.z)) < 4.0:
 				continue       # never driven: it is in the yard now
 			_park(c, Vector3(h[0], rojan.terrain.height(h[0], h[2]), h[2]), h[3])
