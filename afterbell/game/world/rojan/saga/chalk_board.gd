@@ -149,16 +149,31 @@ static func _chalk(strong: float) -> StandardMaterial3D:
 	return m
 
 
+## Wiped chalk: thick in the middle, gone at the edge, in the hand's streaks.
+static func _cloud() -> ImageTexture:
+	var img := Image.create_empty(64, 64, false, Image.FORMAT_RGBA8)
+	for y in 64:
+		for x in 64:
+			var d := Vector2(x - 31.5, y - 31.5).length() / 31.5
+			var streak := 0.75 + 0.25 * sin((x * 0.45 + y) * 0.55)
+			img.set_pixel(x, y, Color(1, 1, 1, smoothstep(1.0, 0.25, d) * streak))
+	return ImageTexture.create_from_image(img)
+
+
 ## The picture of the answer at `k` (0..1): asked, rubbed out, written.
 func show_answer(k: float) -> void:
 	var gone := smoothstep(RUB.x, RUB.y, k)
 	_ask.visible = gone < 1.0
 	(_ask.material_override as StandardMaterial3D).albedo_color.a = 0.92 * (1.0 - gone)
 	var at := corner(SUM.length()) + Vector2(WIDE, HIGH) * 0.5
-	if gone > 0.0 and _smear.mesh.get_surface_count() == 0:
+	if gone > 0.0 and not _smear.mesh is QuadMesh:
 		# what a hand leaves of it: a pale cloud
-		_smear.mesh = _band([PackedVector2Array([at + Vector2(-0.09, 0.13), at + Vector2(0.09, 0.05), at + Vector2(-0.08, -0.04), at + Vector2(0.08, -0.13)])], 1.0, 0.075)
-	(_smear.material_override as StandardMaterial3D).albedo_color.a = 0.075 * gone
+		var q := QuadMesh.new()
+		q.size = Vector2(WIDE * 1.7, HIGH * 1.25)
+		_smear.mesh = q
+		_smear.position = Vector3(at.x, at.y, FACE - 0.0006)
+		(_smear.material_override as StandardMaterial3D).albedo_texture = _cloud()
+	(_smear.material_override as StandardMaterial3D).albedo_color.a = 0.20 * gone
 	done = clampf(inverse_lerp(WRITE.x, WRITE.y, k), 0.0, 1.0)
 	_answer.mesh = _band(_strokes("1", SUM.length()), done)
 

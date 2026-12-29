@@ -4,6 +4,18 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## 0.15.0zze (2026-12-29): the board, a guide to every place, an eagle to be won
+
+- **The school board in Chapter 2 asks 2 + 2 = ?** in real chalk strokes. In the chapter's last film Aras rubs the question mark out and
+  writes 1, stroke by stroke.
+- **Every place tells of itself.** When you walk into a town, village, camp, wood, lake or mountain, a card says what you can do there and
+  asks "Do you want to know this place?". Yes: a drone flies round it three times and tells what it is, what is special and what to do.
+  Skip it as any film; a wound ends it. The map shows it again for every place you have been to ("See this place from the air").
+- **The giant eagle is wild.** It stands on open ground round the Hunting Lodge. Hunt, crouch, come slowly, lay down the game, and wait. It
+  eats, trusts you a little more, and is then full for hours. After three to six meals it lets you put a hand on it, and is yours.
+  Running, standing too near and shots drive it off. In saves from before, the eagle is wild too.
+- New key: Y (gamepad: the touchpad button) answers the card; it can be changed in Settings.
+
 ## A family 4x4 (2026-12-29, its own draft PR on top of 0.15.0zzc)
 
 - **A new vehicle: the Family 4x4**, asked for by players. Long, tall and square, with four doors, three rows of seats, square lamps, a
