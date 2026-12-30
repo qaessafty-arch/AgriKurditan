@@ -55,6 +55,7 @@ var rubble: Node3D
 var pool_water: MeshInstance3D
 var suluk_water: MeshInstance3D
 var melt_water: MeshInstance3D
+var doors: Array = []                  ## of the HUTS
 
 
 func _init(l: DimdimLand) -> void:
@@ -79,11 +80,16 @@ func build() -> void:
 		_house(i)
 		if i % 4 == 3:
 			await LoadPacer.breathe()
-	var m := EraMason.new(self, "Huts")
-	for i in HUTS.size():
-		var h: Array = HUTS[i]
-		m.hut(at(Vector2(h[0], h[1])), Vector3(h[2], h[4], h[3]), deg_to_rad(float(h[5])), "plaster" if i % 4 == 1 else "stone", i)
-	m.done()
+	doors.resize(HUTS.size())
+	var quarters := [-1000.0, 0.0, 54.0, 80.0, 97.0, 1000.0]      # each is drawn by itself, and only when it is looked at
+	for q in quarters.size() - 1:
+		var m := EraMason.new(self, "Huts%d" % q)
+		for i in HUTS.size():
+			var h: Array = HUTS[i]
+			if h[0] >= quarters[q] and h[0] < quarters[q + 1]:
+				doors[i] = EraHut.build(m, at(Vector2(h[0], h[1])), Vector3(h[2], h[4], h[3]), deg_to_rad(float(h[5])), "plaster" if i % 3 == 1 else "stone", i)
+		m.done()
+		await LoadPacer.breathe()
 	_outer_tower()
 
 

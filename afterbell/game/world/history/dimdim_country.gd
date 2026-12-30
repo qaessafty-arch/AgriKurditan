@@ -24,6 +24,8 @@ var village: Node3D
 var wreck: Node3D                    ## what the war left of the village
 var spots := {}
 var guns: Array[Node3D] = []
+var doors: Array = []                ## of the HUTS
+var _wear: EraWear
 
 
 func _init(l: DimdimLand) -> void:
@@ -46,6 +48,11 @@ func build() -> void:
 	green = EraGreen.new(land)
 	add_child(green)
 	_plants()
+
+
+## Grass last: it knows where people walk and what stands on the ground.
+func grow(wear: EraWear) -> void:
+	_wear = wear
 	await green.grass(_grassy, _walked)
 
 
@@ -75,7 +82,7 @@ func _village() -> void:
 	var m := EraMason.new(village, "VillageHuts")
 	for i in HUTS.size():
 		var s: Array = HUTS[i]
-		m.hut(at(V + Vector2(s[0], s[1])), Vector3(s[2], s[4], s[3]), deg_to_rad(float(s[5])), "stone", 90 + i)
+		doors.append(EraHut.build(m, at(V + Vector2(s[0], s[1])), Vector3(s[2], s[4], s[3]), deg_to_rad(float(s[5])), "plaster" if i % 3 == 1 else "stone", 90 + i))
 	# the spring: a stone spout into a long trough
 	var f := at(V + Vector2(4, -4))
 	m.box("stone", f + Vector3(0, 0.8, -1.3), Vector3(2.8, 1.9, 0.6))
@@ -350,6 +357,8 @@ func _plants() -> void:
 
 ## Grass is drawn where people come near: the village, the path, the road, the riverside.
 func _walked(p: Vector2) -> bool:
+	if DimdimLand.on_top(p.x, p.y) and p.x > -128.0 and p.x < 156.0:
+		return true
 	if p.distance_to(V) < 95.0 or p.distance_to(DimdimLand.FIELDS) < 75.0:
 		return true
 	for w: PackedVector3Array in [land.path, land.east_way, land.road]:
@@ -360,8 +369,13 @@ func _walked(p: Vector2) -> bool:
 
 func _grassy(p: Vector2) -> float:
 	var c := land.paint(p.x, p.y)
+	# in the yards it is left at the foot of walls and where nobody goes
+	var trodden := _wear.much(p, 0) * 1.7
+	var foot := _wear.much(p, 1)
 	if DimdimLand.on_top(p.x, p.y):
-		return 0.05
+		return clampf((0.10 if foot < 0.1 else 0.26 * (1.0 - foot * 0.7)) - trodden * 0.3, 0.0, 1.0)
+	if p.distance_to(V) < 40.0:
+		return clampf(maxf(0.20, 1.0 - c.g * 1.2) - trodden * 0.5, 0.0, 1.0)
 	return clampf(1.0 - maxf(c.r * 1.6, c.g * 1.3), 0.0, 1.0) * (1.0 - smoothstep(0.18, 0.3, land.slope(p.x, p.y)))
 
 

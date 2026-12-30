@@ -6,6 +6,7 @@ extends EraPlace
 var fort: DimdimFort
 var country: DimdimCountry
 var hill: DimdimLand
+var life: DimdimLife
 
 
 func build() -> void:
@@ -27,12 +28,17 @@ func build() -> void:
 	await country.build()
 	spots = fort.spots.merged(country.spots)
 	guns = country.guns.map(func(g: Node3D) -> Vector3: return g.global_position + Vector3(-2.4, 1.0, 0.0))
+	life = DimdimLife.new(self)
+	add_child(life)
+	await life.build()
+	await country.grow(life.wear)
 	progressed.emit(0.95)
 
 
 func put(state: Dictionary) -> void:
 	country.army(state.get("army", false))
 	country.ruined(state.get("ruined", false))
+	life.put(state)
 	fort.fallen(state.get("fallen", false))
 	country.set_season(state.get("season", {}))
 	EraMason.set_snow(float(state.get("snow", 0.0)) > 0.6)
