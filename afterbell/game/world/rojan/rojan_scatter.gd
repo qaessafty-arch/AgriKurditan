@@ -334,6 +334,8 @@ func _compute(c: Vector2i, tier: Tier) -> Dictionary:
 				continue
 			if _kept_clear(p2):
 				continue
+			if kind in ["boulder", "stone"] and RojanBeds.here(p2) > 0.5:
+				continue   # the Cliff Country has its own, from the scans (RojanCrags)
 			var nrm := terrain.normal(px, pz, 3.0)
 			var slope := 1.0 - nrm.y
 			var h := terrain.height(px, pz)

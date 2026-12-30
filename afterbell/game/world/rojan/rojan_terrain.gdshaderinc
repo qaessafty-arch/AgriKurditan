@@ -11,6 +11,8 @@
 // Far away each layer is also read at a quarter of its scale and a broad
 // tint varies it, so the repeat of a texture does not show across a valley.
 
+#include "res://world/rojan/rojan_rock.gdshaderinc"
+
 uniform sampler2D meadow_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D meadow_nor : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D dry_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -180,12 +182,14 @@ void fragment() {
 	float fine_p = vnoise(wpos.xz * 1.5);
 #endif
 
+	float crag = crag_here(wpos.xz);     // the Cliff Country (F117)
+
 	// weights
 	float w_dry = smoothstep(0.45, 0.8, n1 * 0.75 + n2 * 0.3 + smoothstep(120.0, 360.0, wpos.y) * 0.25);
 	w_dry = clamp(w_dry + dryness * 0.5, 0.0, 1.0);
 	float w_high = smoothstep(high_line - 50.0, high_line + 60.0, wpos.y + (n1 - 0.5) * 90.0);
 	float w_bare = smoothstep(0.19, 0.34, slope + (n2 - 0.5) * 0.14);
-	float w_cliff = smoothstep(0.38, 0.56, slope + (n1 - 0.5) * 0.08);
+	float w_cliff = smoothstep(mix(0.38, 0.27, crag), mix(0.56, 0.42, crag), slope + (n1 - 0.5) * 0.08);
 	float w_snow = smoothstep(snow_line - 40.0, snow_line + 40.0, wpos.y + (n1 - 0.5) * 140.0) * (1.0 - smoothstep(0.32, 0.5, slope));
 	vec3 mask = texture(road_mask, wpos.xz / map_size + 0.5).rgb;
 	// a place's trodden ground breaks into patches of grass toward its edge
@@ -215,6 +219,8 @@ void fragment() {
 	vec3 straw = vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.62, 1.36, 0.86);
 	// (some of it even in spring: the turf is olive all year, F66)
 	alb = mix(alb, straw, max(dryness, gold_least) * (0.45 + n2 * 0.4) * (1.0 - w_high * 0.7));
+	// thin, dry pasture on the limestone benches, not a lawn
+	alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.42, 1.22, 0.80), crag * 0.55);
 	// winter: the grass goes dull brown-grey
 	float lum = dot(alb, vec3(0.3, 0.59, 0.11));
 	alb = mix(alb, vec3(lum) * vec3(0.95, 0.85, 0.72), dormant * 0.75);
@@ -330,11 +336,19 @@ void fragment() {
 		calb = mix(calb, mix(cliff_mean, strata, 0.8), cfar * 0.9);
 #endif
 	}
+	float grain = dot(calb, vec3(0.3, 0.59, 0.11)) / dot(cliff_mean, vec3(0.3, 0.59, 0.11));
 	calb = mix(vec3(dot(calb, vec3(0.3, 0.59, 0.11))) * vec3(1.03, 1.0, 0.92), calb, 0.22) * 0.76;
 	vec3 cnor = mix(texture(cliff_nor, cuv_z).rgb, texture(cliff_nor, cuv_x).rgb, bx);
 	calb *= mix(0.75, 1.0, P(wpos.xz / 18.0 + wpos.y / 31.0, n2));   // weathering
 	// whole faces are paler or darker than the next, and water stains them downwards
 	calb *= mix(0.74, 1.16, clamp(macro * 0.75 + n1 * 0.35, 0.0, 1.0));
+	if (crag > 0.0) {
+		vec3 bed = texture(beds_map, vec2(bed_place(wpos, macro) + (n2 - 0.5) * 0.02, 0.5)).rgb;
+		bed = seen_from(bed, dist, n1 * 0.4 + n2 * 0.6);
+		// water runs down a wall, not across a slope
+		float streak = vnoise(vec2(mix(wpos.x, wpos.z, bx) * 0.30, wpos.y / 34.0)) * smoothstep(0.42, 0.68, slope) * (1.0 - vfar);
+		calb = mix(calb, stone(bed, grain, macro * 0.6 + n2 * 0.4, streak) * mix(0.78, 1.10, macro), crag);
+	}
 	alb = mix(alb, calb, w_cliff);
 	nrm = mix(nrm, cnor, w_cliff);
 
@@ -345,6 +359,9 @@ void fragment() {
 	road = mix(vec3(dot(road, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.9), road, 0.5);
 	vec3 yard = layer(yard_alb, yard_mean, uv * 0.75, far, quiet);
 	yard = mix(vec3(dot(yard, vec3(0.3, 0.59, 0.11))), yard, 0.8) * mix(0.82, 1.08, n2);
+	// on the limestone the ways are pale and grey, not red earth
+	yard = mix(yard, vec3(dot(yard, vec3(0.3, 0.59, 0.11))) * vec3(1.12, 1.0, 0.82), crag * 0.8);
+	road = mix(road, vec3(dot(road, vec3(0.3, 0.59, 0.11))) * vec3(1.10, 1.0, 0.84) * 1.25, crag * 0.85);
 	float under = dot(alb, vec3(0.33)) * 1.6;
 	float stones = smoothstep(0.5, 0.85, P(wpos.xz / 6.0, mid_p) * 0.7 + n2 * 0.4) * 0.75;
 	vec3 ground = mix(yard, road * 1.35, stones);

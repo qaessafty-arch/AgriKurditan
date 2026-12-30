@@ -26,7 +26,7 @@ below rests on an excerpt and should be checked against the page.
 6. Kurdish words need a fluent speaker of that variety before release.
 
 The history chapters (`docs/HISTORY.md`) are the exception to rule 3: the
-owner's document sets them in real places and events (F117). Their sources, and
+owner's document sets them in real places and events (F118). Their sources, and
 what in them is invented, are listed there.
 
 ## The places

@@ -49,6 +49,7 @@ const RELIEF_SEED := 4096
 var terrain: RojanTerrain
 var chunks: RojanChunks
 var scatter: RojanScatter
+var crags: RojanCrags
 var grass: RojanGrass
 var trees: RojanTrees
 var near_trees: RojanNearTrees
@@ -130,7 +131,7 @@ func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_DISABLED
 	_lap_at = Time.get_ticks_usec()
 	# read meshes and models on worker threads while the terrain builds (S7)
-	RojanPreload.start(FieldClothes.files() + FaceKit.files(PersonLook.read(Net.profile.person)) + GunModels.files() + RojanSettlements.PRELOAD + RojanDoorstep.paths() + RojanLandmarks.paths() + RojanBystander.files() + RojanScatter.all_paths()
+	RojanPreload.start(FieldClothes.files() + FaceKit.files(PersonLook.read(Net.profile.person)) + GunModels.files() + RojanSettlements.PRELOAD + RojanDoorstep.paths() + RojanLandmarks.paths() + RojanCrags.paths() + RojanBystander.files() + RojanScatter.all_paths()
 		+ RojanAnimal.model_paths() + HerdBody.files() + RojanRides.files() + Offroader.files() + [RojanWildlife.EAGLE])
 	terrain = RojanTerrain.new()
 	_make_sky()
@@ -192,6 +193,9 @@ func _ready() -> void:
 	scatter.keep_clear = settlements.clear
 	add_child(scatter)
 	await scatter.build_all_now(start)
+	crags = RojanCrags.new().setup(terrain)
+	add_child(crags)
+	await crags.build_all_now(start)
 	await _step("scatter")
 
 	grass = RojanGrass.new().setup(terrain)
@@ -368,6 +372,7 @@ func _ready() -> void:
 	_update_objective()
 	chunks.focus = player
 	scatter.focus = player
+	crags.focus = player
 	grass.focus = player
 	add_child(GroundBend.new().setup(player))
 	# the scope's tip is said once here, not kept on the objective card
@@ -497,6 +502,7 @@ func _process(delta: float) -> void:
 	chunks.focus = _shot_camera if _shot_camera else mover
 	chunks.held = null if player.vehicle else player
 	scatter.focus = chunks.focus
+	crags.focus = chunks.focus
 	grass.focus = chunks.focus
 	trees.focus = chunks.focus
 	near_trees.focus = chunks.focus
@@ -534,6 +540,7 @@ static func terrain_material(t: RojanTerrain) -> ShaderMaterial:
 		m.set_shader_parameter(layer + "_alb", load(TEX % [asset, asset, "diff"]))
 		if not layer in COLOUR_ONLY:
 			m.set_shader_parameter(layer + "_nor", load(TEX % [asset, asset, "nor_gl"]))
+	RojanBeds.dress(m)
 	m.set_shader_parameter("road_mask", t.road_mask())
 	var trails := RojanTrails.mask()
 	m.set_shader_parameter("trail_mask", trails[0])
@@ -845,6 +852,7 @@ func _on_player_downed() -> void:
 func build_round(at: Vector3) -> void:
 	await chunks.build_all_now(at)
 	scatter.build_all_now(at)
+	crags.build_all_now(at)
 	grass.build_all_now(at)
 	trees.build_all_now(at)
 
@@ -971,6 +979,7 @@ func shot_setup(args: Dictionary) -> void:
 	var g := terrain.ground(p)
 	chunks.build_all_now(g)
 	scatter.build_all_now(g)
+	crags.build_all_now(g)
 	grass.build_all_now(g)
 	trees.build_all_now(g, 2500.0)   # every tree cell a shot can see, far crowns too
 	player.teleport_to(g + Vector3.UP * (float(args.get("lift", "0.2"))))
@@ -1001,6 +1010,7 @@ func shot_setup(args: Dictionary) -> void:
 		var c2 := Vector2(cam.global_position.x, cam.global_position.z)
 		chunks.build_all_now(terrain.ground(c2))
 		scatter.build_all_now(terrain.ground(c2))
+		crags.build_all_now(terrain.ground(c2))
 		grass.build_all_now(terrain.ground(c2))
 	if args.has("soldier") or args.has("side_view"):
 		# a close look: --soldier=N (one of forces.soldiers) or --side_view
@@ -1022,6 +1032,7 @@ func shot_setup(args: Dictionary) -> void:
 		_shot_camera = cam2
 		chunks.build_all_now(terrain.ground(Vector2(eye.x, eye.z)))
 		scatter.build_all_now(terrain.ground(Vector2(eye.x, eye.z)))
+		crags.build_all_now(terrain.ground(Vector2(eye.x, eye.z)))
 		grass.build_all_now(terrain.ground(Vector2(eye.x, eye.z)))
 	if args.has("animal"):
 		# a close look at an animal: --animal=species[,n] (e.g. stag,2)
@@ -1042,6 +1053,7 @@ func shot_setup(args: Dictionary) -> void:
 		hud.visible = false
 		chunks.build_all_now(terrain.ground(Vector2(eye2.x, eye2.z)))
 		scatter.build_all_now(terrain.ground(Vector2(eye2.x, eye2.z)))
+		crags.build_all_now(terrain.ground(Vector2(eye2.x, eye2.z)))
 		grass.build_all_now(terrain.ground(Vector2(eye2.x, eye2.z)))
 		wildlife.focus = cam3
 	if args.has("scope"):
