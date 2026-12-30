@@ -15,6 +15,12 @@ are not merged yet.
   day's work; the shelters of those who fled up the hill; the army's baggage, kitchens and lines; trodden ways, spilt straw and dirt at the
   foot of walls; snow that lies on roofs, tents and carts and is trampled where people walk; robes that hang in folds, felt caps, darker wool.
 - Those sent away now walk on the road. Before, they and the player were led across the fields beside it.
+- **Five hard fights in the story** (30 December), and a practice bout to learn on: the valley road held against riders, three attacks on the
+  east gate, a winter night outside the walls to burn the screens, the stair above the smoke, and the last night with their captain. Sabre and
+  shield: quick cuts, the full blow that beats a shield down, a guard that turns a blow if it goes up as the blow falls. Swordsmen, spearmen,
+  gunners, veterans, riders and a captain, each beaten another way. Who loses gets up and goes on from the same attack. The castle still falls.
+- Hesen is a young man now, not a boy.
+- A guard no longer lets a stopped blow take the last of your health (everywhere in the game).
 - It has its own save. Rojan and What Remains are as they were.
 - All its words are in Sorani, Kurmanji and Arabic as drafts that nobody fluent has read.
 
