@@ -11,6 +11,10 @@ are not merged yet.
   snow store is packed, the guns come; the diggers under the wall, the smoke in the cistern, a month of rain, the last night, the road, and the song.
 - The whole place is there to walk: the rock above the lake, the upper and lower castle, the cistern, the snow store, the mosque, the village, the camp.
 - What is known, what the sources disagree on and what we made up are told apart, page by page.
+- **Lived in** (30 December): huts of rough stone and clay with timber in their walls and hay on their roofs, no two alike; yards full of the
+  day's work; the shelters of those who fled up the hill; the army's baggage, kitchens and lines; trodden ways, spilt straw and dirt at the
+  foot of walls; snow that lies on roofs, tents and carts and is trampled where people walk; robes that hang in folds, felt caps, darker wool.
+- Those sent away now walk on the road. Before, they and the player were led across the fields beside it.
 - It has its own save. Rojan and What Remains are as they were.
 - All its words are in Sorani, Kurmanji and Arabic as drafts that nobody fluent has read.
 

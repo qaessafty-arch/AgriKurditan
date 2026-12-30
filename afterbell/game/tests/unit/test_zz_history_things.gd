@@ -88,3 +88,72 @@ func test_dimdims_states_put_out_what_its_list_names() -> void:
 	# the two real men are seen, and have no name, no words and no part
 	for who: Dictionary in c.characters.values():
 		assert_true(not c.real_people.has(who.name) and who.looks[0] != "lords", str(who.name))
+
+
+func test_yards_leave_the_storys_places_free() -> void:
+	var land := DimdimLand.new()
+	var wear := EraWear.new(Rect2(-40, -40, 80, 80))
+	wear.keep(Vector2(3, 3), 2.0)
+	var yard := EraYard.new(land, wear)
+	add_child(yard)
+	assert_false(yard.put("big_jar", Vector2(3.5, 3.0)), "a jar where someone of the story stands")
+	assert_true(yard.put("big_jar", Vector2(8, 3)), "a jar where nobody stands")
+	assert_false(yard.put("cart", Vector2(8.3, 3.2)), "a cart on the jar")
+	yard.strew(["basket", "hay", "cart"], Vector2.ZERO, 0.0, 20.0, 30, 5)
+	assert_true(yard.count > 15, "%d things found room" % yard.count)
+	for i in 24:
+		assert_false(wear.room(Vector2(3, 3) + Vector2.from_angle(i) * 1.5, 0.1), "still kept")
+	wear.way(Vector2(-30, -20), Vector2(30, -20))
+	var most := 0.0
+	for i in 9:                  # people do not walk quite straight
+		most = maxf(most, wear.much(Vector2(0, -22 + i * 0.5), 0))
+	assert_true(most > 0.3, "trodden where they walk")
+	assert_true(wear.much(Vector2(0, 30), 0) < 0.05, "and nowhere else")
+	yard.done()
+	for g: GeometryInstance3D in yard.find_children("Mesh", "GeometryInstance3D", true, false):
+		assert_true(g.visibility_range_end > 0.0, "gone from far off")
+	yard.queue_free()
+	for kind: String in EraYard.NEEDS:
+		assert_true(EraThings.kinds().has(kind), kind + " can be made")
+	await frames(1)
+
+
+func test_a_hut_has_a_door_to_stand_at_and_is_light() -> void:
+	var ground := Node3D.new()
+	add_child(ground)
+	for number in 6:
+		var m := EraMason.new(ground, "Hut%d" % number)
+		var at := Vector3(4, 1, -3)
+		var door := EraHut.build(m, at, Vector3(6, 2.8, 5), 0.7, "stone" if number % 2 == 0 else "plaster", number)
+		var root := m.done()
+		var away := Vector2(door.x - at.x, door.z - at.z).length()
+		assert_true(away > 2.0 and away < 4.5, "its door is in its front, %.1f m from the middle" % away)
+		var mesh := (root.get_node("Mesh") as MeshInstance3D).mesh as ArrayMesh
+		var tris := 0
+		for s in mesh.get_surface_count():
+			tris += mesh.surface_get_array_index_len(s) / 3
+		assert_true(tris < 5000, "hut %d is %d triangles" % [number, tris])
+	ground.queue_free()
+	await frames(1)
+
+
+func test_snow_lies_on_things_but_not_on_the_fire() -> void:
+	EraThings.set_snow(1.0)
+	assert_true(float(EraThings.paint("timber").get_shader_parameter("snow")) > 0.9)
+	assert_true(float(EraThings.paint("red_cloth").get_shader_parameter("snow")) < 0.5, "a rug is brushed off")
+	assert_eq(float(EraThings.paint("ember").get_shader_parameter("snow")), 0.0)
+	EraThings.set_snow(0.0)
+	assert_eq(float(EraThings.paint("timber").get_shader_parameter("snow")), 0.0)
+
+
+func test_those_sent_away_walk_on_the_road() -> void:
+	var land := DimdimLand.new()
+	var state: Dictionary = HistoryBook.chapter("dimdim").states.road
+	var all: Array = state.folk + state.crowd_folk
+	var walkers := all.filter(func(f: Array) -> bool: return f.size() > 5)
+	assert_true(walkers.size() >= 10, "%d walk" % walkers.size())
+	for f: Array in walkers:
+		for k in 6:
+			var p := (f[2] as Vector2).lerp(f[5], k / 5.0)
+			var off := EraLand.along(land.road, p.x, p.y).x
+			assert_true(off < 6.0, "%s is %.1f m from the road" % [p, off])

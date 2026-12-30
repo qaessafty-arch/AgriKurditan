@@ -2,6 +2,7 @@ extends Node3D
 ## Pictures of a history chapter as it is played, many from one visit:
 ##   --scene=res://tests/tools/history_views.gd --chapter=dimdim --dir=/path
 ##   --views=name,state,spot,east,south,turn[,pitch[,hud]];...
+##     (a spot "@" takes east and south from the middle of the place)
 ## Prints the draw calls and triangles of each.
 var building := true
 var args := {}
@@ -32,7 +33,7 @@ func _ready() -> void:
 			era.wear(state)
 			for i in 3:
 				await get_tree().physics_frame
-		era.put_player(era.stage.settled(era.place.spot([p[2], float(p[3]), float(p[4])])), deg_to_rad(float(p[5])))
+		era.put_player(era.stage.settled(era.place.spot(Vector2(float(p[3]), float(p[4])) if p[2] == "@" else [p[2], float(p[3]), float(p[4])])), deg_to_rad(float(p[5])))
 		era.rig.pitch = float(p[6]) if p.size() > 6 else -8.0
 		era.hud.visible = p.size() > 7
 		if p.size() > 7 and p[7] == "drop":

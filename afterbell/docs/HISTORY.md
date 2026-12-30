@@ -38,7 +38,9 @@ Do not call it accurate until that has happened.
 | The archive one walks through | `scenes/history/archive.gd`, `world/history/archive_place.gd` |
 | A chapter being played | `scenes/history/era.gd`; story `world/history/era_story.gd`; people, animals and things `era_stage.gd` |
 | Dimdim's land, fortress, country | `world/history/dimdim_land.gd`, `dimdim_fort.gd`, `dimdim_country.gd` |
-| Things of the time, animals | `world/history/era_things.gd`, `era_gear.gd`, `era_beasts.gd` |
+| Things of the time, animals | `world/history/era_things.gd` and its drawers `era_arms.gd`, `era_gear.gd`, `era_household.gd`; `era_beasts.gd` |
+| Huts of stone, clay, timber and brush, no two alike | `world/history/era_hut.gd` |
+| What fills the yards, and what feet have done to the ground | `world/history/era_yard.gd`, `era_wear.gd`; Dimdim's own in `dimdim_life.gd` |
 | Clothes of the time | `player/period_dress.gd` |
 
 A new chapter is one file in `history/chapters/`, one land, and what it is
@@ -64,6 +66,9 @@ having all its words in Sorani, Kurmanji and Arabic.
 | Skins, jars, ladles, oven, loom, cradle, quern, grain pits | Built | Ordinary for the time, invented for this house |
 | Sheep, goats, horse, mules, hens, dog | Built | Ordinary for the place |
 | Emir Khan Lepzêrîn and Hatem Beg | Seen from afar, silent | Real. Faces and clothes are ours |
+| Huts built against the walls, the shelters of those who fled up, their fires, bedding and jars | Built | Ours. We found no source that says who came up |
+| Work in the yards: dung fuel, firewood, washing, churn, bread board, wool, hen house, plough, cart, drying fruit, roof rollers | Built | Ordinary for the region in later centuries; taken to be so then |
+| The camp's gear: baggage, cooking, stacked arms, drums, hung skins, tether lines | Built | That there was a camp is documented. Its gear is ours |
 | Singer, grandmother, sister, snow keeper, mason, guard | Built | Invented |
 | Cannon, digging under the floor, hoofs, wind, oven fire, rain | Built from the game's own sounds | - |
 | The eleven steps, from the morning in the village to the song | Built | Told page by page in the codex |
@@ -93,39 +98,28 @@ how it ended.
 
 On a cloud computer with a software renderer, so **draw calls, triangles and
 memory only. Nothing here is a frame rate, and no phone or Windows PC has run
-it.** 960 x 540, a phone's settings at medium; budgets from
-`.claude/rules/performance.md`.
-
-| Where | State | Draw calls (≤ 300) | Triangles (≤ 500k) |
-|---|---|---|---|
-| Village square | autumn | 166 | 295k |
-| Village, the rock behind | autumn | 229 | 371k |
-| South gate | autumn | 103 | 232k |
-| Pool, over the whole castle | gates | 152 | 347k |
-| Stores | gates | 112 | 282k |
-| East gate | siege | 117 | 340k |
-| Camp | siege | 65 | 156k |
-| Pool | winter | 146 | 356k |
-| On the wall, looking down | winter | 99 | 306k |
-| Cistern | smoke | 71 | 196k |
-| Mosque | rain | 103 | 262k |
-| East gate | last night | 112 | 291k |
-| The road's start | road | 51 | 108k |
-| The spring | years later | 136 | 291k |
+it.** A phone's settings at medium; budgets from `.claude/rules/performance.md`.
 
 A full turn at the place where each state begins (`tests/tools/history_speed.gd
---phone`), the most seen: 221 draw calls (autumn) and 441k triangles (winter), all
-nine states inside the budget; video memory up to 329 MB while the first state
-loads, 217 to 222 MB after.
+--phone`), the most seen, before and after the yards, huts, crowds and clothes
+of 30 December:
 
-**On a device:** test builds have "Test the speed of this chapter" in the pause
-menu. It goes through the nine states by itself in a little over two minutes and
-shows frames a second, hitches, counts and the loading time, to copy.
+| State | Draw calls (≤ 300), before | after | Triangles (≤ 500k), before | after |
+|---|---|---|---|---|
+| Autumn | 214 | 195 | 349k | 290k |
+| Gates | 205 | 200 | 356k | 433k |
+| Siege | 191 | 190 | 394k | 455k |
+| Winter | 181 | 161 | 413k | 454k |
+| Smoke | 161 | 136 | 337k | 367k |
+| Rain | 176 | 154 | 407k | 442k |
+| Last night | 156 | 141 | 320k | 420k |
+| Road | 127 | 113 | 301k | 183k |
+| Years later | 169 | 149 | 270k | 199k |
 
-At the chosen views, video memory 217 to 256 MB. The same places at a PC's medium: at most 223 draw
-calls and 629k triangles (budget 1,500 and 3M). Views were chosen, not searched
-for the worst.
+Few frames are drawn in a turn on that machine, so a repeat differs by a few
+per cent. Video memory: 230 to 265 MB after the first state (213 to 218 before),
+up to 409 MB while it loads.
 
-Loading took 14 to 35 seconds in the cloud, about 8 of them for the place itself,
-on a machine without a graphics card. **The 5 second budget is not shown to be
-met**; it has to be timed on a phone.
+What paid for the new things on a phone: scanned rocks are drawn to 135 m
+instead of 420 m (each costs what a tree does), the huts are five meshes instead
+of two, round shapes have fewer sides, and the yards are gone past about 80 m.

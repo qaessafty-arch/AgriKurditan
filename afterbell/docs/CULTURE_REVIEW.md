@@ -25,7 +25,7 @@ row is filled in by that person.
 | Eastern | South, Lodge; Mukriyani and Hawrami, customs | | | | not reviewed |
 | Western | Pasture, Riverside; dress, traditions | | | | not reviewed |
 | Any, on the Peshmerga name and conduct | Questions 6 and 8, the commander's lines | | | | not reviewed |
-| The history chapters: Dimdim, 1609 to 1610 (`docs/HISTORY.md`) | Every page of the codex, the three accounts of the end, the story of the family; the clothes, turbans and arms; the way the ballad is spoken of; Kurmanji names with -ê | | a reader of the Dimdim ballads; a historian of the Safavids; someone from the Urmia or Bradost region | | not reviewed |
+| The history chapters: Dimdim, 1609 to 1610 (`docs/HISTORY.md`) | Every page of the codex, the three accounts of the end, the story of the family; the clothes, turbans, felt caps and arms; the huts, yards and shelters; the way the ballad is spoken of; Kurmanji names with -ê | | a reader of the Dimdim ballads; a historian of the Safavids; someone from the Urmia or Bradost region | | not reviewed |
 
 ## Questions
 

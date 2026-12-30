@@ -5,6 +5,15 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The history chapters, Dimdim lived in (2026-12-30, branch `claude/history-dimdim`)
+
+- SUITE_LINE
+- New tests in `test_zz_history_things` (now 9): yards leave the places of the story free; a hut has a door to stand at and is light; snow lies on
+  things and not on a fire; those sent away walk on the road.
+- A real fault found while looking: the chapter's last walk led across the fields beside the road. The road's people, the goal and the film are on it now.
+- Looked at in pictures, eighteen places before and after with the same cameras, as on a PC.
+- Counts: `HISTORY.md`. NOT RUN: any phone, Windows PC, gamepad, a historian, a fluent reader.
+
 ## The history chapters, Dimdim (2026-12-29, branch `claude/history-dimdim`)
 
 - TESTED: the whole suite in sixteen parts, 1,032 tests, 2 failed. One was a real fault of this work: the chapter used two boulder scans that
