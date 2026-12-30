@@ -176,7 +176,7 @@ class Turner:
 	## A round bar from a to b.
 	func bar(key: String, a: Vector3, b: Vector3, ra: float, rb := -1.0, sides := 10, shade := 1.0) -> void:
 		var cm := CylinderMesh.new()
-		cm.radial_segments = mini(sides, int(Settings.phone_value(6, 64)))
+		cm.radial_segments = mini(sides, int(Settings.phone_value(14 if key == "hide" else 6, 64)))      # a shield is seen from near
 		cm.rings = 0
 		cm.bottom_radius = ra
 		cm.top_radius = ra if rb < 0.0 else rb
