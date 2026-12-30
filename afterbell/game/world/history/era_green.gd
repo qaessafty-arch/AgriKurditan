@@ -8,6 +8,7 @@ const CELL := 96.0
 const GRASS_CELL := 24.0
 
 var land: EraLand
+var _tufts: Array[MultiMesh] = []
 var trees := 0
 var _grass: ShaderMaterial
 
@@ -31,7 +32,7 @@ func plant(list: Array) -> void:
 		if not meshes.has(key[1]):
 			meshes[key[1]] = RojanTrees.tree_mesh(key[1], 0)
 		var c := Vector3(((key[0] as Vector2i).x + 0.5) * CELL, 0, ((key[0] as Vector2i).y + 0.5) * CELL)
-		_batch(meshes[key[1]], cells[key], c, Settings.quality_value(260.0, 420.0, 600.0, 800.0), key[1] != "bush")
+		_batch(meshes[key[1]], cells[key], c, Settings.phone_value(220.0, Settings.quality_value(260.0, 420.0, 600.0, 800.0)), key[1] != "bush")
 	trees += list.size()
 	# trunks are walked round
 	var body := StaticBody3D.new()
@@ -85,7 +86,7 @@ func rocks(list: Array) -> void:
 			var s := by * float(t[2])
 			xfs.append(Transform3D(Basis(Vector3.UP, t[3]).scaled(Vector3.ONE * s), (t[1] as Vector3) - Vector3(0, (a.position.y + a.size.y * 0.22) * s, 0)))
 		var c := Vector3(((key[0] as Vector2i).x + 0.5) * CELL, 0, ((key[0] as Vector2i).y + 0.5) * CELL)
-		_batch(EraMason.lite(m), xfs, c, 420.0, true)
+		_batch(EraMason.lite(m), xfs, c, Settings.phone_value(135.0, 420.0), true)      # each costs what a tree does
 
 
 ## Grass where people walk, gone past `reach`. `where`: p -> 0..1, how much of
@@ -97,7 +98,7 @@ func grass(where: Callable, near: Callable) -> void:
 	var mesh := RojanGrass.sod_mesh(6, 1)
 	mesh.surface_set_material(0, _grass)
 	_grass.set_shader_parameter("mound", 1.0)
-	var per: int = Settings.phone_value(300, Settings.quality_value(260, 520, 760, 1000))
+	var per: int = Settings.phone_value(200, Settings.quality_value(260, 520, 760, 1000))
 	var cells: Array[Vector2] = []
 	var n := int(land.half * 2.0 / GRASS_CELL)
 	for j in n:
@@ -129,6 +130,7 @@ func grass(where: Callable, near: Callable) -> void:
 		mi.visibility_range_end = reach + GRASS_CELL
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
+		_tufts.append(mm)
 
 
 ## One cell's sods as a MultiMesh buffer: twelve numbers of transform, four of custom data.
@@ -161,3 +163,5 @@ func set_season(s: Dictionary) -> void:
 		_grass.set_shader_parameter("dormant", float(s.get("dormant", 0.0)))
 		_grass.set_shader_parameter("height_scale", lerpf(1.0, 0.35, float(s.get("snow", 0.0))))
 		_grass.set_shader_parameter("bloom", float(s.get("bloom", 0.0)))
+	for mm in _tufts:          # deep snow leaves a tuft here and there
+		mm.visible_instance_count = -1 if float(s.get("snow", 0.0)) < 0.6 else mm.instance_count / 4
