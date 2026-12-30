@@ -7,7 +7,7 @@ nothing was played by a person.
 
 ## The history chapters, Dimdim lived in (2026-12-30, branch `claude/history-dimdim`)
 
-- SUITE_LINE
+- **TESTED**: the whole suite, 1054 tests in 32 parts, 0 failed, headless on Linux, with the cliffs of `main` merged in.
 - New tests in `test_zz_history_things` (now 9): yards leave the places of the story free; a hut has a door to stand at and is light; snow lies on
   things and not on a fire; those sent away walk on the road.
 - A real fault found while looking: the chapter's last walk led across the fields beside the road. The road's people, the goal and the film are on it now.
