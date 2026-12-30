@@ -124,6 +124,9 @@ const HEADS := {
 	"yazidi": ["bearded", "", "adult", ""],
 }
 const HEM := {"dimdim": 0.47, "dimdim_more": 0.56, "dimdim_guard": 0.50, "safavid": 0.30, "lords": 0.20, "soran_guard": 0.46, "nizam_officer": 0.50, "mir": 0.24, "yazidi": 0.52}
+## The vest's rows: height, half width, half depth, how far forward its middle is.
+const VEST := [[1.07, 0.172, 0.158, 0.012], [1.15, 0.180, 0.172, 0.012], [1.25, 0.186, 0.176, 0.006], [1.34, 0.184, 0.168, -0.002],
+	[1.41, 0.172, 0.150, -0.012], [1.455, 0.142, 0.124, -0.022], [1.485, 0.104, 0.100, -0.026], [1.525, 0.074, 0.080, -0.026]]
 ## Without a robe: the coat ends at the sash.
 const SHORT := ["soran", "soran_more", "nizam"]
 const WAIST := 1.03
@@ -207,15 +210,23 @@ static func _uniform(m: FieldClothes._Made, cloth: Color, edge: Color, belts: bo
 	if not belts:
 		return
 	var white := Color(0.62, 0.59, 0.52)
-	for s: float in [-1.0, 1.0]:
-		m.grid(4, 25, func(i: int, j: int) -> Array:
-			# a loop from one shoulder over the breast to the other hip and up the back
-			var a := TAU * j / 24.0
-			var front := sin(a)
-			var x := s * 0.150 * cos(a)
-			var y := 1.255 + 0.205 * cos(a) + (i / 3.0 - 0.5) * 0.052 * s      # (each seen from outside)
-			var z := (0.196 if front > 0.0 else 0.182) * signf(front) * pow(absf(front), 0.42) - 0.004
-			return [Vector3(x, y, z), white * (0.92 if i in [0, 3] else 1.0), "spine_03" if y > 1.30 else ("spine_02" if y > 1.15 else "spine_01")], false)
+	for side: float in [-1.0, 1.0]:
+		# up the breast, over the shoulder, down the back to the same hip: always
+		# on the jacket's own rows and bones, or a bent back swallows it
+		m.strip(18, func(t: float, across: float) -> Array:
+			var k := roundi(t * 17.0)
+			var row := mini(k, 17 - k) if k < 7 or k > 10 else 6
+			var up := row / 6.0
+			var x := side * lerpf(-0.125, 0.088, up) + across * 0.027
+			var half: float = VEST[row][1] * 1.035
+			var a := acos(clampf(x / half, -1.0, 1.0))
+			if k in [7, 8, 9, 10]:
+				a = lerpf(a, -a, (k - 6.5) / 4.0)
+			elif k > 8:
+				a = -a
+			var at := _vest_at(row, a, Vector2.ONE, 0.0)
+			var out := Vector3(cos(a), 0.0, sin(a)) * 0.010 + Vector3.UP * (0.008 if row == 6 else 0.0)
+			return [at + out, white * (0.90 if absf(across) > 0.9 else 1.0), _vest_bone(row)], 4)
 
 
 ## What of the full trousers is under the robe is drawn in to the leg, or a
@@ -291,20 +302,15 @@ static func _sash_end(m: FieldClothes._Made, cloth: Color) -> void:
 ## with a plain band about the neck. The jacket underneath has a modern collar
 ## and pockets, and neither may show.
 static func _vest(m: FieldClothes._Made, cloth: Color, edge: Color, woman: bool) -> void:
-	# height, half width, half depth, how far forward its middle is
-	var cut: Array = [[1.07, 0.172, 0.158, 0.012], [1.15, 0.180, 0.172, 0.012], [1.25, 0.186, 0.176, 0.006], [1.34, 0.184, 0.168, -0.002],
-		[1.41, 0.172, 0.150, -0.012], [1.455, 0.142, 0.124, -0.022], [1.485, 0.104, 0.100, -0.026], [1.525, 0.074, 0.080, -0.026]]
 	var by := Vector2(0.93, 0.98) if woman else Vector2.ONE
 	var up := -0.012 if woman else 0.0
-	m.tube(60, cut.size(), func(u: float, t: float) -> Array:
-		var row: Array = cut[roundi(t * (cut.size() - 1))]
+	m.tube(60, VEST.size(), func(u: float, t: float) -> Array:
+		var row := roundi(t * (VEST.size() - 1))
 		var a := u * TAU
-		# squarer than an ellipse, and fuller behind: the shoulder blades are the
-		# corners where a bent back pushes the shirt out
-		var square := 0.92 if sin(a) > 0.0 else lerpf(0.82, 0.70, minf(t * 1.6, 1.0))
-		var x := signf(cos(a)) * pow(absf(cos(a)), square) * float(row[1]) * by.x * 1.035
-		var z := float(row[3]) + signf(sin(a)) * pow(absf(sin(a)), square) * float(row[2]) * by.y * (1.02 if sin(a) > 0.0 else 1.19)
-		var y := float(row[0]) + up
+		var on_it := _vest_at(row, a, by, up)
+		var x := on_it.x
+		var z := on_it.z
+		var y := on_it.y
 		if t > 0.99:
 			y -= 0.022 * maxf(sin(a), 0.0)
 		# the overlap runs from his left shoulder to his right hip
@@ -317,7 +323,21 @@ static func _vest(m: FieldClothes._Made, cloth: Color, edge: Color, woman: bool)
 		var col := cloth * (0.84 + 0.16 * crease)
 		if t > 0.99:
 			on = 1.0
-		return [Vector3(x, y, z), col.lerp(edge, on), "spine_03" if t > 0.55 else ("spine_02" if t > 0.2 else "spine_01")])
+		return [Vector3(x, y, z), col.lerp(edge, on), _vest_bone(row)])
+
+
+## A point of the vest's cloth on one of its rows, before its creases.
+static func _vest_at(k: int, a: float, by: Vector2, up: float) -> Vector3:
+	var row: Array = VEST[k]
+	# squarer than an ellipse, and fuller behind: the shoulder blades are the
+	# corners where a bent back pushes the shirt out
+	var square := 0.92 if sin(a) > 0.0 else lerpf(0.82, 0.70, minf(k / 7.0 * 1.6, 1.0))
+	return Vector3(signf(cos(a)) * pow(absf(cos(a)), square) * float(row[1]) * by.x * 1.035, float(row[0]) + up,
+		float(row[3]) + signf(sin(a)) * pow(absf(sin(a)), square) * float(row[2]) * by.y * (1.02 if sin(a) > 0.0 else 1.19))
+
+
+static func _vest_bone(k: int) -> String:
+	return "spine_03" if k > 3 else ("spine_02" if k > 1 else "spine_01")
 
 
 ## The women's scarf let fall over the ears and the neck to the shoulders, the

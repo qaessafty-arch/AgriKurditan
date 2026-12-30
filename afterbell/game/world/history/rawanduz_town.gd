@@ -374,10 +374,11 @@ func _houses() -> void:
 					on += wide + (0.35 if rng.randf() < 0.75 else 2.2)
 					if _fits(p, wide, deep, near, 2.3):
 						near.append([p, wide, deep, rng.randf_range(4.8, 5.4) if rng.randf() < 0.24 else rng.randf_range(2.6, 3.0), atan2(-out.x, -out.y)])
+	var part: float = Settings.phone_value(36.0, 60.0)      # smaller on a phone: what is behind the player is not drawn
 	var parts := {}
 	for i in near.size():
 		var h: Array = near[i]
-		var key := Vector2i(floori(h[0].x / 60.0), floori(h[0].y / 60.0))
+		var key := Vector2i(floori(h[0].x / part), floori(h[0].y / part))
 		if not parts.has(key):
 			parts[key] = []
 		(parts[key] as Array).append(i)
@@ -394,6 +395,9 @@ func _houses() -> void:
 	var back: Array = near.duplicate()
 	var m := EraMason.new(self, "Roofs")
 	for z in range(-140, 180, 8):
+		if posmod(z + 140, 80) == 0 and z > -140:
+			m.done()
+			m = EraMason.new(self, "Roofs%d" % z)
 		for x in range(-54, 88, 8):
 			var p := Vector2(x + 4.0 * float(posmod(z / 8, 2)), z) + Vector2(rng.randf_range(-0.8, 0.8), rng.randf_range(-0.8, 0.8))
 			var st := _street(p)
