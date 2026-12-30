@@ -130,3 +130,16 @@ func _pick() -> void:
 	bar("timber", Vector3.ZERO, Vector3(0, 0.95, 0), 0.018)
 	box("iron", Vector3(0, 0.92, 0.12), Vector3(0.03, 0.035, 0.26), Vector3(0.18, 0, 0))
 	box("iron", Vector3(0, 0.92, -0.12), Vector3(0.05, 0.02, 0.24), Vector3(-0.18, 0, 0))
+
+
+## An ash stick with a cord-bound grip, for practice, lying along z.
+func _practice_stick() -> void:
+	bar("timber", Vector3(0, 0, -0.14), Vector3(0, 0, 0.78), 0.016, 0.014, 8)
+	bar("rope", Vector3(0, 0, -0.10), Vector3(0, 0, 0.02), 0.019, 0.019, 8)
+
+
+## A spear as it is held to fight with: along z, the hand near its middle.
+func _levelled_spear() -> void:
+	bar("timber", Vector3(0, 0, -0.75), Vector3(0, 0, 1.15), 0.016, 0.013, 8)
+	bar("steel", Vector3(0, 0, 1.13), Vector3(0, 0, 1.24), 0.018, 0.022, 8)
+	bar("steel", Vector3(0, 0, 1.24), Vector3(0, 0, 1.48), 0.026, 0.002, 4)
