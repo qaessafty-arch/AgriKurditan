@@ -114,7 +114,7 @@ func _cut_clothes() -> void:
 			looks[[f[0], str(f[1]), ""]] = true
 		if s.get("army", false):
 			for i in 4:
-				looks[["safavid", str(i), ""]] = true
+				looks[[chapter.army, str(i), ""]] = true
 	for l: Array in looks:
 		CharacterModel.prewarm(l[0], l[1], l[2] if l[2] != "" else FieldClothes.others_head(l[0], int(l[1])))
 		await LoadPacer.breathe()

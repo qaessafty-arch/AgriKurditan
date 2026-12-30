@@ -8,8 +8,13 @@ signal talked(who: String)
 
 const SOUNDS := {"birds": -17.0, "insects": -24.0, "wind": -17.0, "rain": -13.0, "stream": -16.0}
 const FLOCK := 7
-## What a soldier of each look has with him.
-const ARMS := ["spear", "slung_matchlock", "slung_bow", "slung_shield"]
+## What a soldier of each look has with him, and who are soldiers.
+const ARMS := {
+	"dimdim_guard": ["spear", "slung_matchlock", "slung_bow", "slung_shield"],
+	"safavid": ["spear", "slung_matchlock", "slung_bow", "slung_shield"],
+	"soran_guard": ["slung_flintlock", "spear", "slung_flintlock", "slung_shield"],
+	"nizam": ["slung_musket", "slung_musket", "slung_musket", "slung_musket"],
+}
 
 var place: EraPlace
 var chapter: HistoryChapter
@@ -145,8 +150,8 @@ func _folk(f: Array) -> void:
 	var doing := str(f[4]) if f.size() > 4 else ""
 	if doing == "carry":
 		p.hold("bundle")
-	elif f[0] == "dimdim_guard":
-		p.hold(ARMS[int(f[1])])
+	elif ARMS.has(f[0]) and f[0] != "safavid":
+		p.hold(ARMS[f[0]][int(f[1])])
 	if f.size() > 5:
 		p.floor_at = place.floor_at
 		p.walk_between(at, place.spot(f[5]))
@@ -164,11 +169,11 @@ func _camp_folk() -> void:
 	for i in int(Settings.phone_value(5, spots.size())):
 		var s: Array = spots[i]
 		var p := EraPerson.new()
-		p.dress("soldier", place.spot([s[0], s[1], s[2]]), deg_to_rad(s[3]), ["safavid", str(i % 4), ""])
+		p.dress("soldier", place.spot([s[0], s[1], s[2]]), deg_to_rad(s[3]), [chapter.army, str(i % 4), ""])
 		p.silent = true
 		p.seen = 340.0
 		add_child(p)
-		p.hold(ARMS[i % 4])
+		p.hold(ARMS[chapter.army][i % 4])
 		folk.append(p)
 
 
@@ -301,6 +306,12 @@ func set_alight(at: Vector3) -> void:
 	tw.tween_callback(func() -> void: Sfx.play_at(&"impact_wood", at, 2.0, 0.6))
 
 
+## A spike is driven into a gun's touch-hole: three blows, and it is dumb.
+func spike(at: Vector3) -> void:
+	for i in 3:
+		get_tree().create_timer(0.12 + 0.24 * i, false).timeout.connect(func() -> void: Sfx.play_at(&"impact_metal", at + Vector3.UP, 1.0, 1.0 + 0.12 * i))
+
+
 ## A stone goes over the wall above `at` and comes down on the screen that
 ## stands there; the two who dug behind it run.
 func roll_stone(from: Vector3, at: Vector3) -> void:
@@ -346,7 +357,7 @@ func diggers(at: Vector3) -> Array[EraPerson]:
 		var p := EraPerson.new()
 		var q := at + Vector3(-0.8 + i * 1.6, 0.0, 1.7)
 		q.y = place.floor_at(q.x, q.z)
-		p.dress("digger", q, PI, ["safavid", str(i + 1), ""])
+		p.dress("digger", q, PI, [chapter.army, str(i + 1), ""])
 		p.silent = true
 		p.floor_at = place.floor_at
 		p.seen = 300.0

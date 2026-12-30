@@ -109,7 +109,7 @@ func _come() -> void:
 		f.rise()
 	for i in them.size():
 		var w: Array = them[i]
-		var looks: Array = w[3] if w.size() > 3 else [beat.get("dress", "safavid"), str((_count * 3 + i) % 4), ""]
+		var looks: Array = w[3] if w.size() > 3 else [beat.get("dress", scene.chapter.army), str((_count * 3 + i) % 4), ""]
 		_count += 1
 		var one := _make(w[0], looks, scene.stage.settled(_at(w[1])), &"foe")
 		if w.size() > 2 and w[2] == "take" and beat.has("keep"):

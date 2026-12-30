@@ -239,7 +239,10 @@ func _burn(_p: Player, m: Dictionary) -> void:
 	stage.withdraw_one(m.id)
 	scene.player.animator.play_action(&"Interact", 1.8)
 	scene.player.lock_movement(0.7)
-	stage.set_alight(_at(m.at))
+	if m.get("how", "") == "spike":
+		stage.spike(_at(m.at))
+	else:
+		stage.set_alight(_at(m.at))
 	HistoryRules.gather(chapter, state, m.id)
 	fight.burnt = state.got.size()
 	changed.emit()

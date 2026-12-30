@@ -17,6 +17,17 @@ extends RefCounted
 ##   lords           two men seen from afar: the castle's lord (0) in a long
 ##                   edged robe and a full white turban, the shah's vizier (1)
 ##                   in a scholar's plain one, without the soldiers' red cap
+##   soran           Rawanduz about 1831: a short coat closed over full trousers,
+##                   a broad sash, a large wound turban; the women as above
+##   soran_more      its poorer people: a felt cap with a cloth round it, drab wool
+##   soran_guard     the Mir's riders and gunners: darker, some in a coat to the knee
+##   nizam           the sultan's new army after 1826: the red fez, a close dark
+##                   blue jacket, crossed white belts, plain trousers
+##   nizam_officer   the same with a coat's skirts and no belts
+##   mir             three men seen from afar: the Mir (0), the pasha (1) in the
+##                   new army's coat, the mufti (2)
+##   yazidi          neighbours in the hills: pale homespun and a dark sash. Their
+##                   dress of then needs somebody who knows; it is kept plain
 ##
 ## No picture of the people of Dimdim is known to us. The cut follows Persian
 ## and Ottoman miniatures and travellers of the time for the region at large,
@@ -54,6 +65,48 @@ const DYES := {
 		["5a2723", "4b4038", "a5803f", "d6cebb", "5a2723", ""],
 		["3a463c", "4f4a42", "6b5a3a", "d2cab7", "5a5a50", ""],
 	],
+	"soran": [
+		["5a4a3a", "8a7c62", "7a3a2c", "a99c80", "4a3a30", ""],
+		["5c3a3a", "4b4038", "8d7646", "cbc1ab", "4d3440", ""],
+		["3f4a4c", "7d7058", "8a6d3c", "8f7a5a", "39332e", ""],
+		["48405a", "4b433a", "7d3b30", "c4b99f", "3c3a46", ""],
+	],
+	"soran_more": [
+		["7b6b54", "6a5d49", "4a4a46", "5f5140", "6b5d49", ""],
+		["4a463a", "5a3a30", "8a6d3c", "a89b80", "5b3a34", ""],
+		["544638", "7f735b", "5c3a2e", "4b4236", "4b4236", ""],
+		["57505c", "3f3a36", "7a6a48", "9c9078", "3c3833", ""],
+	],
+	"soran_guard": [
+		["433a34", "6f6450", "7a2f28", "7d2f2a", "2f2a28", ""],
+		["39443c", "5b5342", "8a6d3c", "9d8f72", "2f3a34", ""],
+		["4a2f2c", "6a604c", "3f4752", "54483a", "3a2624", ""],
+		["3c3f46", "6a6250", "7d5a34", "8c7c60", "2f3138", ""],
+	],
+	"nizam": [
+		["2b3344", "b3aa96", "2b3344", "6e2620", "8a2a22", ""],
+		["2d3546", "a89f8b", "2d3546", "6e2620", "8a2a22", ""],
+		["293142", "b8b09c", "293142", "74291f", "8a2a22", ""],
+		["303849", "aea591", "303849", "6a241e", "8a2a22", ""],
+	],
+	"nizam_officer": [
+		["262d3e", "343b4b", "8a6d3c", "6e2620", "a5803f", ""],
+		["2b3344", "3a4150", "7a2f28", "6e2620", "a5803f", ""],
+		["262d3e", "343b4b", "8a6d3c", "6e2620", "a5803f", ""],
+		["2b3344", "3a4150", "7a2f28", "6e2620", "a5803f", ""],
+	],
+	"mir": [
+		["2f3a34", "5b5342", "a5803f", "c9bfa8", "5a2723", ""],
+		["1f2636", "2f3646", "a5803f", "6e2620", "a5803f", ""],
+		["4a463c", "4f4a42", "6b5a3a", "d6cebb", "5a5a50", ""],
+		["2f3a34", "5b5342", "a5803f", "c9bfa8", "5a2723", ""],
+	],
+	"yazidi": [
+		["a39a84", "a89f8a", "5a2f2a", "7a2f28", "8f866f", ""],
+		["a89f8a", "8f866f", "6b3a30", "c6bca4", "7a5148", ""],
+		["9a917b", "a39a84", "4a4038", "6a2c26", "8f866f", ""],
+		["b0a792", "7d745f", "5a4038", "c9c0ad", "6a5a4a", ""],
+	],
 }
 ## Whose head: a man's, or "" for the women.
 const HEADS := {
@@ -62,8 +115,17 @@ const HEADS := {
 	"dimdim_guard": ["bearded", "adult", "elder", "bearded"],
 	"safavid": ["bearded", "adult", "bearded", "elder"],
 	"lords": ["bearded", "elder", "bearded", "elder"],
+	"soran": ["bearded", "", "adult", ""],
+	"soran_more": ["elder", "", "bearded", ""],
+	"soran_guard": ["bearded", "adult", "bearded", "elder"],
+	"nizam": ["adult", "bearded", "adult", "adult"],
+	"nizam_officer": ["bearded", "adult", "bearded", "adult"],
+	"mir": ["bearded", "bearded", "elder", "bearded"],
+	"yazidi": ["bearded", "", "adult", ""],
 }
-const HEM := {"dimdim": 0.47, "dimdim_more": 0.56, "dimdim_guard": 0.50, "safavid": 0.30, "lords": 0.20}
+const HEM := {"dimdim": 0.47, "dimdim_more": 0.56, "dimdim_guard": 0.50, "safavid": 0.30, "lords": 0.20, "soran_guard": 0.46, "nizam_officer": 0.50, "mir": 0.24, "yazidi": 0.52}
+## Without a robe: the coat ends at the sash.
+const SHORT := ["soran", "soran_more", "nizam"]
 const WAIST := 1.03
 
 
@@ -81,25 +143,79 @@ static func wear(sk: Skeleton3D, side: String, look: int, head: String) -> void:
 		_drape(w, c.call(3))
 		sk.add_child(w.finish())
 	else:
-		RealMen.dress(sk, dye, false, false, {})
-		_take_in(sk, float(HEM[side]))
-		sk.add_child(_skirt(sk, c.call(0), c.call(2), float(HEM[side])))
+		var new_army := side.begins_with("nizam") or (side == "mir" and look == 1)
+		RealMen.dress(sk, dye, false, false, {"fitted": true} if new_army else {})
+		# of two of the guard one wears the longer coat
+		if not SHORT.has(side) and not (side == "soran_guard" and look % 2 == 1):
+			_take_in(sk, float(HEM[side]))
+			sk.add_child(_skirt(sk, c.call(0), c.call(2), float(HEM[side])))
 		var m := FieldClothes._Made.new(sk)
-		if side != "dimdim_more":
-			_vest(m, c.call(4) if side == "dimdim_guard" else c.call(0) * 0.86, c.call(2), false)
+		if new_army:
+			_uniform(m, c.call(0), c.call(4), side == "nizam")
+			_fez(m, c.call(3))
 		else:
-			_vest(m, c.call(0), c.call(0) * 0.8, false)
-		_sash_end(m, c.call(2))
-		if side == "safavid":
-			_taj(m, c.call(4))
-		if side == "dimdim_more":
-			_felt_cap(m, c.call(3))
-			if look == 0:
-				_turban(m, c.call(1) * 1.1, c.call(3), 0.86)
-		else:
-			_turban(m, c.call(3), c.call(4), 1.12 if side in ["safavid", "lords"] else (0.94 if look == 2 else 1.0))
+			_headgear(m, side, look, c)
 		sk.add_child(m.finish())
 	RojanMen.wear_head(sk, who)
+
+
+## Waistcoat, sash end and what is on the head, for all but the new army.
+static func _headgear(m: FieldClothes._Made, side: String, look: int, c: Callable) -> void:
+	var poor := side in ["dimdim_more", "soran_more"]
+	if poor:
+		_vest(m, c.call(0), c.call(0) * 0.8, false)
+	else:
+		_vest(m, c.call(4) if side in ["dimdim_guard", "soran", "soran_guard"] else c.call(0) * 0.86, c.call(2), false)
+	_sash_end(m, c.call(2))
+	if side == "safavid":
+		_taj(m, c.call(4))
+	if poor:
+		_felt_cap(m, c.call(3))
+		if look == 0 or side == "soran_more":
+			_turban(m, c.call(1) * 1.1, c.call(3), 0.86)
+	else:
+		_turban(m, c.call(3), c.call(4), 1.14 if side in ["safavid", "lords", "mir", "soran_guard"] else (0.94 if look == 2 else 1.04 if side == "soran" else 1.0))
+
+
+## The new army's fez: felt, straight-sided, a tassel of dark silk behind.
+static func _fez(m: FieldClothes._Made, red: Color) -> void:
+	var h := FieldClothes.HEAD_C
+	m.tube(26, 8, func(u: float, t: float) -> Array:
+		var a := u * TAU
+		var top := t > 0.80
+		var r := lerpf(1.0, 0.84, minf(t / 0.80, 1.0)) * (1.0 if not top else lerpf(1.0, 0.02, (t - 0.80) / 0.20))
+		return [Vector3(cos(a) * 0.092 * r, h.y + 0.030 + 0.128 * minf(t / 0.80, 1.0) - 0.012 * sin(a), h.z - 0.006 * t + sin(a) * 0.112 * r), red * (0.86 + 0.14 * sin(a * 2.0 + 1.0)) * (0.8 if t < 0.1 else 1.0), "Head"])
+	m.tube(8, 5, func(u: float, t: float) -> Array:
+		var a := u * TAU
+		var r := 0.004 + 0.012 * t
+		return [Vector3(0.045 + cos(a) * r, h.y + 0.158 - 0.13 * t, h.z - 0.098 - 0.02 * t + sin(a) * r), Color(0.05, 0.05, 0.08), "Head"])
+
+
+## A close jacket with a standing collar, buttons down the front, and the two
+## white belts crossed over it that carry the cartridges and the bayonet.
+static func _uniform(m: FieldClothes._Made, cloth: Color, edge: Color, belts: bool) -> void:
+	_vest(m, cloth, cloth * 0.9, false)
+	m.tube(24, 3, func(u: float, t: float) -> Array:
+		var a := u * TAU
+		return [Vector3(cos(a) * 0.078, 1.505 + 0.045 * t - 0.012 * sin(a), -0.024 + sin(a) * 0.084), edge, "neck_01"])
+	for i in 7:
+		var y := 1.10 + i * 0.056
+		m.tube(8, 3, func(u: float, t: float) -> Array:
+			var a := u * TAU
+			var r := 0.009 * cos(t * PI * 0.5)
+			return [Vector3(cos(a) * r, y + sin(a) * r, 0.186 - 0.012 * absf(y - 1.24) * 5.0 + 0.006 * t), Color(0.50, 0.40, 0.20), "spine_03" if y > 1.25 else "spine_02"])
+	if not belts:
+		return
+	var white := Color(0.62, 0.59, 0.52)
+	for s: float in [-1.0, 1.0]:
+		m.grid(4, 25, func(i: int, j: int) -> Array:
+			# a loop from one shoulder over the breast to the other hip and up the back
+			var a := TAU * j / 24.0
+			var front := sin(a)
+			var x := s * 0.150 * cos(a)
+			var y := 1.255 + 0.205 * cos(a) + (i / 3.0 - 0.5) * 0.052 * s      # (each seen from outside)
+			var z := (0.196 if front > 0.0 else 0.182) * signf(front) * pow(absf(front), 0.42) - 0.004
+			return [Vector3(x, y, z), white * (0.92 if i in [0, 3] else 1.0), "spine_03" if y > 1.30 else ("spine_02" if y > 1.15 else "spine_01")], false)
 
 
 ## What of the full trousers is under the robe is drawn in to the leg, or a

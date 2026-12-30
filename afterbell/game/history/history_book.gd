@@ -32,6 +32,7 @@ static func chapter(id: String) -> HistoryChapter:
 	if not _made.has(id):
 		match id:
 			"dimdim": _made[id] = DimdimChapter.make()
+			"rawanduz": _made[id] = RawanduzChapter.make()
 			_: return null
 	return _made[id]
 

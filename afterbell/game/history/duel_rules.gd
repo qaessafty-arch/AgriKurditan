@@ -21,6 +21,13 @@ const KINDS := {
 	"veteran": {"name": "Veteran", "health": 100.0, "damage": 22.0, "raise": 0.48, "rest": 0.55, "reach": 2.0, "guard": 0.7, "poise": 56.0, "chain": 2, "steady": true, "speed": 4.4, "hand": "sabre", "arm": "shield"},
 	"gunner": {"name": "Gunner", "health": 40.0, "damage": 34.0, "raise": 0.75, "rest": 1.1, "reach": 1.7, "guard": 0.0, "poise": 1.0, "chain": 1, "steady": false, "speed": 3.2, "hand": "matchlock", "arm": "", "aim": 2.0, "load": 7.5, "far": 26.0, "near": 7.0, "butt": 11.0},
 	"captain": {"name": "Captain", "health": 290.0, "damage": 25.0, "raise": 0.46, "rest": 0.70, "reach": 2.1, "guard": 0.7, "poise": 80.0, "chain": 3, "steady": true, "speed": 4.4, "hand": "sabre", "arm": "shield", "feints": 0.3, "alone": true},
+	# the 1830s: flintlocks load faster than a matchlock and show no burning
+	# match; the new army fires once and then comes on with the bayonet
+	"hillman": {"name": "Hillman", "health": 46.0, "damage": 32.0, "raise": 0.70, "rest": 1.0, "reach": 1.7, "guard": 0.0, "poise": 1.0, "chain": 1, "steady": false, "speed": 3.6, "hand": "flintlock", "arm": "", "aim": 1.8, "load": 6.5, "far": 26.0, "near": 7.0, "butt": 11.0},
+	"soldier": {"name": "Soldier", "health": 60.0, "damage": 32.0, "raise": 0.60, "rest": 0.95, "reach": 2.55, "guard": 0.0, "poise": 1.0, "chain": 1, "steady": false, "speed": 3.6, "hand": "musket", "arm": "", "thrusts": true, "aim": 1.8, "load": 11.0, "far": 24.0, "near": 8.0, "butt": 20.0},
+	"bayonet": {"name": "Infantryman", "health": 62.0, "damage": 21.0, "raise": 0.58, "rest": 0.90, "reach": 2.55, "guard": 0.25, "poise": 24.0, "chain": 1, "steady": false, "speed": 4.0, "hand": "musket", "arm": "", "thrusts": true},
+	"grenadier": {"name": "Grenadier", "health": 96.0, "damage": 22.0, "raise": 0.52, "rest": 0.75, "reach": 2.6, "guard": 0.5, "poise": 48.0, "chain": 2, "steady": true, "speed": 4.0, "hand": "musket", "arm": "", "thrusts": true},
+	"officer": {"name": "Officer", "health": 270.0, "damage": 24.0, "raise": 0.44, "rest": 0.66, "reach": 2.05, "guard": 0.75, "poise": 70.0, "chain": 3, "steady": true, "speed": 4.6, "hand": "sabre", "arm": "", "feints": 0.35, "alone": true},
 	"friend": {"name": "Defender", "health": 120.0, "damage": 11.0, "raise": 0.6, "rest": 0.9, "reach": 1.95, "guard": 0.5, "poise": 60.0, "chain": 1, "steady": false, "speed": 4.0, "hand": "sabre", "arm": "shield"},
 	"partner": {"name": "Partner", "health": 130.0, "damage": 12.0, "raise": 0.66, "rest": 0.95, "reach": 1.95, "guard": 0.85, "poise": 34.0, "chain": 1, "steady": false, "speed": 3.4, "hand": "practice_stick", "arm": "shield"},
 }

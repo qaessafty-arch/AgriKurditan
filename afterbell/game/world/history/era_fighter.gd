@@ -378,7 +378,7 @@ func _strike() -> void:
 	_in_row += 1
 	if _in_row < int(n.chain) and target and _to().length() < float(n.reach) + 1.6:
 		_be(Is.RAISE)
-		animator.play_action(&"Blade_Raise", 1.6)
+		animator.play_action(&"Blade_Draw_Back" if n.has("thrusts") else &"Blade_Raise", 1.6)
 		return
 	_cool = randf_range(0.45, 1.1)
 	_be(Is.REST)

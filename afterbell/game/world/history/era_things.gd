@@ -40,7 +40,7 @@ const PAINT := {
 }
 
 ## More things, kept apart so that this file stays readable.
-const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd"]
+const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd", "res://world/history/era_works.gd"]
 
 static var _clean := {}               ## a surface -> the same, in a hand
 static var _paint := {}

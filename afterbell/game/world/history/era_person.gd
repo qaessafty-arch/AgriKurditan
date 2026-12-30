@@ -13,6 +13,8 @@ const HOLDS := {
 	"bundle": ["spine_03", Vector3(0.0, -0.36, -0.30), Vector3.ZERO, 0.9],
 	"firewood": ["spine_03", Vector3(0.0, -0.30, -0.34), Vector3.ZERO, 0.6],
 	"slung_matchlock": ["spine_03", Vector3(0.0, 0.0, -0.245), Vector3.ZERO, 1.0],
+	"slung_flintlock": ["spine_03", Vector3(0.0, 0.0, -0.225), Vector3.ZERO, 1.0],
+	"slung_musket": ["spine_03", Vector3(0.0, 0.0, -0.235), Vector3.ZERO, 1.0],
 	"slung_bow": ["spine_03", Vector3(0.0, 0.0, -0.225), Vector3.ZERO, 1.0],
 	"slung_shield": ["spine_03", Vector3(0.0, 0.0, -0.205), Vector3.ZERO, 1.0],
 	"snow_block": ["spine_03", Vector3(0.0, -0.30, -0.30), Vector3.ZERO, 0.8],
