@@ -49,6 +49,7 @@ const PARRY_STUN := 1.3
 const GUARD_ARC := 150.0          # degrees in front that the guard covers
 const BLOCK_CHIP := 0.2           # fraction of a blocked hit that still lands
 const BLOCK_STAMINA := 0.9        # stamina per point of blocked damage
+const REBOUND := 0.42             # held up by an enemy's shield
 const GUARD_MOVE := 0.4           # movement speed while guarding
 
 var player: Player
@@ -78,7 +79,9 @@ var charge := 0.0
 var _air_count := 0
 var guarding := false
 var _since_guard := 99.0
-var _guard_fx: MeshInstance3D
+var _guard_fx: GuardDisc
+## What is in the hands (Blade): {} is the bare fists. PlayerArms sets it.
+var arms := {}
 
 
 func _ready() -> void:
@@ -94,6 +97,11 @@ static func candidates_for(tree: SceneTree, team: StringName) -> Array:
 		c["id"] = n
 		out.append(c)
 	return out
+
+
+## The blows of the chain, with what is in the hands.
+func chain() -> Array:
+	return arms.get("chain", ATTACKS)
 
 
 func is_attacking() -> bool:
@@ -126,7 +134,7 @@ func release_attack() -> void:
 	if charging:
 		charging = false
 		if charge >= CHARGE_MIN and player.is_on_floor() and not player.stats.is_down():
-			_begin(CHARGED, "charged", 0)
+			_begin(arms.get("charged", CHARGED), "charged", 0)
 
 
 func cancel_attack() -> void:
@@ -145,7 +153,7 @@ static func charge_multiplier(held: float) -> float:
 
 
 func _try_start() -> void:
-	if player.is_dodging() or guarding or charging:
+	if player.is_dodging() or guarding or charging or _winded():
 		return
 	if not player.is_on_floor():
 		_try_air()
@@ -154,8 +162,8 @@ func _try_start() -> void:
 	if combo_index >= 0:
 		if _move_kind != "chain" or _t < float(_move.end_t):
 			return   # still swinging: keep the buffer
-		idx = (combo_index + 1) % ATTACKS.size()
-	idx = idx % ATTACKS.size()
+		idx = (combo_index + 1) % chain().size()
+	idx = idx % chain().size()
 	_start(idx)
 
 
@@ -166,14 +174,14 @@ func _try_air() -> void:
 	if _air_count < AIR_STRIKES:
 		_air_count += 1
 		player.velocity.y = maxf(player.velocity.y, 2.2)   # hang for a moment
-		_begin(AIR, "air", 0)
-	elif _move_kind != "plunge":
+		_begin(arms.get("air", AIR), "air", 0)
+	elif arms.is_empty() and _move_kind != "plunge":
 		player.velocity = Vector3(0, -PLUNGE_SPEED, 0)
 		_begin(PLUNGE, "plunge", 0)
 
 
 func _start(idx: int) -> void:
-	_begin(ATTACKS[idx], "chain", idx)
+	_begin(chain()[idx], "chain", idx)
 
 
 func _begin(a: Dictionary, kind: String, idx: int) -> void:
@@ -183,6 +191,8 @@ func _begin(a: Dictionary, kind: String, idx: int) -> void:
 	_move_kind = kind
 	_t = 0.0
 	_hit_done = false
+	if a.has("cost"):
+		player.stats.drain_stamina(a.cost)
 	var cands := candidates_for(get_tree(), player.team if player else &"player")
 	var facing := player.facing
 	if lock_target and is_instance_valid(lock_target):
@@ -282,11 +292,9 @@ func _update_move(_delta: float) -> void:
 		_resolve_hit()
 	if _t >= a.end_t:
 		if _move_kind == "chain":
-			var n := ATTACKS.size()
-			_next_index = (combo_index + 1) % n
+			var n := chain().size()
+			_next_index = (combo_index + 1) % n        # after the last, the first
 			_chain_left = CHAIN_WINDOW if combo_index < n - 1 else 0.0
-			if combo_index == n - 1:
-				_next_index = 0
 		else:
 			_next_index = 0
 			_chain_left = 0.0
@@ -299,8 +307,25 @@ func _update_move(_delta: float) -> void:
 
 
 func _start_charge() -> void:
+	if _winded():
+		return
 	charging = true
 	charge = 0.0
+	if arms.has("raise"):
+		player.animator.play_action(arms.raise, 1.4)
+
+
+## Out of breath: a blade weighs what it weighs. Fists never tire.
+func _winded() -> bool:
+	return not arms.is_empty() and player.stats.exhausted
+
+
+## A shield stopped the blow: the arm is thrown back, open for a moment.
+func rebound() -> void:
+	cancel_attack()
+	_chain_left = 0.0
+	player.lock_movement(REBOUND)
+	player.animator.play_action(&"Hit_Chest", 1.3)
 
 
 func _update_charge(delta: float) -> void:
@@ -323,9 +348,14 @@ func set_guard(on: bool) -> void:
 		cancel_attack()
 		guarding = true
 		_since_guard = 0.0
-		player.animator.play_action(&"Spell_Simple_Idle", 1.0)
+		if arms.is_empty():
+			player.animator.play_action(&"Spell_Simple_Idle", 1.0)
+		else:
+			player.animator.play_upper(arms.guard, 1.0)
 	else:
 		guarding = false
+		if not arms.is_empty():
+			player.animator.stop_upper()
 
 
 ## How much of normal speed the player keeps (guarding slows movement).
@@ -334,32 +364,14 @@ func move_factor() -> float:
 
 
 func _update_guard_fx() -> void:
-	if not guarding:
-		if _guard_fx:
-			_guard_fx.visible = false
+	if _guard_fx:
+		_guard_fx.visible = false
+	if not guarding or not arms.is_empty():      # a shield is seen
 		return
 	if _guard_fx == null:
-		_guard_fx = MeshInstance3D.new()
-		var m := CylinderMesh.new()
-		m.top_radius = 0.75
-		m.bottom_radius = 0.75
-		m.height = 0.04
-		m.radial_segments = 24
-		_guard_fx.mesh = m
-		var mat := StandardMaterial3D.new()
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(0.55, 0.8, 1.0, 0.28)
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_guard_fx.material_override = mat
-		_guard_fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_guard_fx = GuardDisc.new()
 		player.add_child(_guard_fx)
-	_guard_fx.visible = true
-	_guard_fx.global_position = player.global_position + Vector3.UP * 1.0 + player.facing * 0.6
-	_guard_fx.look_at(_guard_fx.global_position + player.facing, Vector3.UP)
-	_guard_fx.rotate_object_local(Vector3.RIGHT, PI * 0.5)
-	var mat := _guard_fx.material_override as StandardMaterial3D
-	mat.albedo_color.a = 0.55 if _since_guard < PARRY_WINDOW else 0.28
+	_guard_fx.hold(player, _since_guard < PARRY_WINDOW)
 
 
 # --------------------------------------------------------------------------
@@ -407,7 +419,7 @@ func take_hit(hit: Hit) -> bool:
 		return false
 	if _mercy > 0.0:
 		return false
-	if guarding:
+	if guarding and hit.gun != "ball":     # a lead ball goes through hide
 		var g := _guard(hit)
 		if g >= 0.0:
 			return g > 0.0
@@ -454,8 +466,7 @@ func _on_perfect_dodge() -> void:
 func _guard(hit: Hit) -> float:
 	var from := hit.source.global_position if is_instance_valid(hit.source) else hit.point
 	var out := CombatResolver.guard_outcome(player.facing, from - player.global_position, _since_guard,
-		PARRY_WINDOW, player.stats.stamina, hit.amount, hit.kind == Hit.Kind.HEAVY, 1.0)
-	var fx_parent: Node = get_tree().current_scene if get_tree().current_scene else player.get_parent()
+		float(arms.get("parry", PARRY_WINDOW)), player.stats.stamina, hit.amount, hit.kind == Hit.Kind.HEAVY, 1.0)
 	var at := player.global_position + Vector3.UP * 1.1 + player.facing * 0.6
 	match out.result:
 		"parry":
@@ -464,21 +475,18 @@ func _guard(hit: Hit) -> float:
 			if is_instance_valid(hit.source) and hit.source.get(&"status") is Dictionary:
 				var st: Dictionary = hit.source.get(&"status")
 				st["stun"] = maxf(float(st.get("stun", 0.0)), PARRY_STUN)
-			VFX.burst(fx_parent, at, Color(1.0, 0.95, 0.7), 30, 4.0, 0.4)
-			VFX.shockwave(fx_parent, player.global_position, Color(1.0, 0.9, 0.6), 1.6, 0.3)
-			Sfx.play_at(&"sword_hit", at, 0.0, 1.5)
+			PlayerArms.turned(player, at, true)
 			Events.haptic_requested.emit("medium")
 			parried.emit(hit.source)
 			return 0.0
 		"block":
 			player.stats.drain_stamina(float(out.stamina))
-			player.stats.damage(float(out.damage) * (1.0 - clampf(armor, 0.0, 0.6)), true)
+			player.stats.damage(float(out.damage) * (1.0 - clampf(armor, 0.0, 0.6)))     # what a guard lets through never kills
 			_mercy = 0.2
 			var push := player.global_position - from
 			push.y = 0.0
 			player.velocity += push.normalized() * 2.5
-			VFX.burst(fx_parent, at, Color(0.6, 0.85, 1.0), 12, 2.5, 0.25)
-			Sfx.play_at(&"sword_hit", at, -4.0, 0.8)
+			PlayerArms.turned(player, at, false)
 			Events.haptic_requested.emit("light")
 			blocked.emit(hit)
 			return 1.0

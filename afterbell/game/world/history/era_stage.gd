@@ -284,6 +284,23 @@ func withdraw_one(id: String) -> void:
 		use.erase(id)
 
 
+## Something of wood or wicker is set on fire: the thing nearest `at` goes
+## black and leans, and the fire burns on there.
+func set_alight(at: Vector3) -> void:
+	things.append(RojanFire.light_at(self, at + Vector3.UP * 0.2, 1.5))
+	var near: Node3D = null
+	for t: Node3D in things:
+		if is_instance_valid(t) and t.name.begins_with("WickerScreen") and t.global_position.distance_to(at) < 4.0 and (near == null or t.global_position.distance_to(at) < near.global_position.distance_to(at)):
+			near = t
+	if near == null:
+		return
+	near.name = "Burnt"
+	var tw := near.create_tween()
+	tw.tween_interval(5.0)
+	tw.tween_property(near, "rotation:x", 1.2, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void: Sfx.play_at(&"impact_wood", at, 2.0, 0.6))
+
+
 ## A stone goes over the wall above `at` and comes down on the screen that
 ## stands there; the two who dug behind it run.
 func roll_stone(from: Vector3, at: Vector3) -> void:

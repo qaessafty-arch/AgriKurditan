@@ -22,7 +22,9 @@ var measuring := false            ## HistoryPerfTest has the chapter: nothing is
 var _args := {}
 var _edge_t := 0.0
 var _saved_t := 0.0
-var _breath: ColorRect
+var _breath: ColorRect            ## what darkens the eyes: smoke, or a blow
+var _choking := false
+var _dark := 0.0
 
 
 ## Screenshot hook: --chapter= --beat= --state= (dressed, no story)
@@ -204,15 +206,18 @@ func ground_surface(p: Vector3) -> StringName:
 func _process(delta: float) -> void:
 	if building or player == null:
 		return
+	var choke := 0.0
 	if stage.smoke and stage.smoke.on:
 		var left := stage.smoke.breathe(rig.camera.global_position - Vector3.UP * 0.6, player.low.level() > 0, delta)
-		_breath.color.a = (1.0 - left) * 0.85
+		choke = (1.0 - left) * 0.85
 		light.choke(snappedf(stage.smoke.depth(rig.camera.global_position), 0.05))
 		if not stage.smoke.choked.is_connected(_choked):
 			stage.smoke.choked.connect(_choked)
-	elif _breath.color.a > 0.0:
-		_breath.color.a = 0.0
+		_choking = true
+	elif _choking:
+		_choking = false
 		light.choke(0.0)
+	_breath.color.a = maxf(choke, _dark)
 	_saved_t += delta
 	if _saved_t > 20.0:
 		_saved_t = 0.0
@@ -251,24 +256,42 @@ func _choked() -> void:
 	put_player(place.spots.get(str(stage.state.smoke) + "_door", player.last_safe_position) + Vector3(2.0, 0, 0), PI * 0.5)
 
 
-## A bad fall: up again where the last step was done, the step still to do.
+## A bad fall: up again where the last step was done, the step still to do. In
+## a fight the story says where it is taken up.
 func _fell() -> void:
 	if _down:
 		return
-	_down = true
-	hold(true)
-	hud.toast("You come to yourself not far from there", 2.5)
-	await get_tree().create_timer(2.2, true, false, true).timeout
-	if not is_inside_tree():
+	if story.fight and not story.fight.over:
+		story.fight.lose("down")
 		return
 	var at := story.last_goal
 	if at == Vector3.INF or not _allowed(at):
 		at = story._entry(HistoryRules.state_now(chapter, story.state))[0]
+	await _come_to("You come to yourself not far from there", at)
+
+
+## A fight is lost: dark for a moment, and up again where it is fought.
+func beaten(text: String, at: Vector3) -> void:
+	await _come_to(text, at)
+
+
+func _come_to(text: String, at: Vector3) -> void:
+	_down = true
+	hold(true)
+	hud.toast(text, 3.0)
+	var tw := create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_property(self, "_dark", 1.0, 0.7)
+	await get_tree().create_timer(2.5, true, false, true).timeout
+	if not is_inside_tree():
+		return
 	player.stats.heal_full()
-	player.revive()
+	if player.dead:
+		player.revive()
 	put_player(at, rig.yaw + PI)
 	_down = false
 	hold(false)
+	create_tween().tween_property(self, "_dark", 0.0, 0.8)
 
 
 # --- saving, pausing, leaving -------------------------------------------------------

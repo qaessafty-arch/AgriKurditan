@@ -143,8 +143,12 @@ func _words_of(c: HistoryChapter) -> Dictionary:
 					out[o.text] = true
 					me.call(o.then, me)
 	for b: Dictionary in c.beats:
-		for k in ["text", "text_to", "prompt", "prompt_to"]:
+		for k in ["text", "text_to", "prompt", "prompt_to", "fell"]:
 			out[str(b.get(k, ""))] = true
+		for t: String in b.get("tips", []) + [b.get("keep", {}).get("warn", ""), b.get("keep", {}).get("gone", "")]:
+			out[t] = true
+		for m: Dictionary in b.get("burn", []):
+			out[m.prompt] = true
 		walk.call(b.get("lines", []), walk)
 		for m: Dictionary in b.get("marks", []):
 			out[m.prompt] = true

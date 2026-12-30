@@ -8,6 +8,7 @@ var building := true
 var progress := 0.0
 var load_ms := {}
 var player: Player
+var arms: PlayerArms              ## what they fight with, where a chapter has a fight
 var rig: CameraRig
 var hud: HUD
 var pause_menu: PauseMenu
@@ -55,6 +56,8 @@ func _body(looks: Array, person := "") -> void:
 	player.person = person
 	add_child(player)
 	player.peaceful = true
+	arms = PlayerArms.new().setup(player)
+	player.add_child(arms)
 	RojanHouse.light_people(player.model)
 
 
@@ -63,6 +66,10 @@ func _wire() -> void:
 	player.low.changed.connect(hud.set_low)
 	player.respawned.connect(func() -> void: rig.snap())
 	player.combat.downed.connect(_fell)
+	player.combat.hurt.connect(func(_h: Hit) -> void: hud.combat_overlay.flash_hurt())
+	player.combat.lock_changed.connect(func(t: Node3D) -> void:
+		rig.lock_target = t
+		hud.combat_overlay.lock_target = t)
 	if _bend:
 		_bend.queue_free()
 	_bend = GroundBend.new().setup(player)

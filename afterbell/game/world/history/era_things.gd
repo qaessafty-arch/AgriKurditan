@@ -42,6 +42,7 @@ const PAINT := {
 ## More things, kept apart so that this file stays readable.
 const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd"]
 
+static var _clean := {}               ## a surface -> the same, in a hand
 static var _paint := {}
 static var _made := {}
 
@@ -108,6 +109,18 @@ static func _lies(key: String) -> float:
 	if key in ["ember", "fire"]:
 		return 0.0
 	return 0.22 if key.ends_with("_cloth") or key == "felt" else 1.0
+
+
+## What is in a hand is shaken clean: no snow lies on it.
+static func shake_clean(thing: MeshInstance3D) -> void:
+	for s in thing.mesh.get_surface_count():
+		var m := thing.mesh.surface_get_material(s) as ShaderMaterial
+		if m == null:
+			continue
+		if not _clean.has(m):
+			_clean[m] = m.duplicate()
+			(_clean[m] as ShaderMaterial).set_shader_parameter("snow", 0.0)
+		thing.set_surface_override_material(s, _clean[m])
 
 
 ## One thing, standing (or lying) at its node's origin. Meshes are made once.

@@ -16,6 +16,7 @@ var state := {}
 var stage: EraStage
 var busy := false
 var last_goal := Vector3.INF     ## where the last step was done: to wake at
+var fight: EraFight              ## the one going on
 var _load: Node3D
 var _t := 0.0
 
@@ -75,6 +76,9 @@ func _ready_beat() -> void:
 			for m: Dictionary in b.marks:
 				if not state.got.has(m.id):
 					stage.offer(m.id, _at(m.at), m.prompt, str(b.get("things", ""))).interacted.connect(_mark.bind(m))
+		"fight":
+			state.held = 5
+			state.holding = false
 		"drop":
 			stage.offer("drop", _at(b.at), b.prompt).interacted.connect(_drop)
 		"lead":
@@ -209,6 +213,68 @@ func _drop(_p: Player) -> void:
 		changed.emit()
 
 
+# --- fights -----------------------------------------------------------------------
+
+## They have come to where it is fought. `wave`: the attack it is taken up at.
+func _begin_fight(wave := 0) -> void:
+	var b := beat()
+	fight = EraFight.new().setup(scene, b, wave)
+	fight.won.connect(_fight_won)
+	fight.lost.connect(_fight_lost)
+	fight.changed.connect(func() -> void:
+		state.held = fight.held()[0]
+		changed.emit())
+	stage.add_child(fight)
+	fight.burnt = state.got.size()
+	state.holding = true               # they are in it: the goals are what burns
+	for m: Dictionary in b.get("burn", []):
+		if not state.got.has(m.id):
+			stage.offer(m.id, _at(m.at), m.prompt).interacted.connect(_burn.bind(m))
+	changed.emit()
+
+
+func _burn(_p: Player, m: Dictionary) -> void:
+	if fight == null or fight.over or state.got.has(m.id):
+		return
+	stage.withdraw_one(m.id)
+	scene.player.animator.play_action(&"Interact", 1.8)
+	scene.player.lock_movement(0.7)
+	stage.set_alight(_at(m.at))
+	HistoryRules.gather(chapter, state, m.id)
+	fight.burnt = state.got.size()
+	changed.emit()
+
+
+func _fight_won() -> void:
+	var b := beat()
+	_end_fight()
+	state.holding = false
+	last_goal = scene.player.global_position
+	await _say_and_pass(b.get("lines", []))
+
+
+## Struck down, or what they held is taken: the scene sets them on their feet,
+## and it is fought again from the attack that beat them.
+func _fight_lost(how: String) -> void:
+	busy = true
+	fight.process_mode = Node.PROCESS_MODE_DISABLED
+	var b := beat()
+	var wave := maxi(0, fight.wave - 1)
+	await scene.beaten(str(b.keep.gone) if how == "taken" else str(b.get("fell", "You are struck down. It is not over")), _at(b.at))
+	if not is_inside_tree():
+		return
+	_end_fight()
+	state.held = 5
+	busy = false
+	_begin_fight(wave)
+
+
+func _end_fight() -> void:
+	if fight:
+		fight.end()
+		fight = null
+
+
 func _say_and_pass(lines: Array) -> void:
 	busy = true
 	stage.withdraw()
@@ -260,6 +326,9 @@ func _process(delta: float) -> void:
 		"reach":
 			if _there(me, _at(b.at), float(b.near)):
 				_say_and_pass(b.get("lines", []))
+		"fight":
+			if fight == null and _there(me, _at(b.at), float(b.get("near", 6.0))):
+				_begin_fight()
 		"lead":
 			var all: bool = b.who.all(func(w: String) -> bool: return (stage.people[w] as EraPerson).global_position.distance_to(me) < 16.0)
 			if all and _there(me, _at(b.to), float(b.near)):
