@@ -888,7 +888,7 @@ func _toggle_pause() -> void:
 	pause_menu = PauseMenu.new()
 	pause_menu.rojan = self
 	if PauseMenu.perf_allowed():
-		pause_menu.perf_text = "Stop performance test" if perf_test else "Performance test (3 min)"
+		pause_menu.perf_text = "Stop performance test" if perf_test else "Performance test (4 min)"
 	pause_menu.perf_requested.connect(_toggle_perf_test)
 	add_child(pause_menu)
 	pause_menu.resume_requested.connect(_toggle_pause)
