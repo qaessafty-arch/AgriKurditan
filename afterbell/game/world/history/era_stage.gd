@@ -68,6 +68,9 @@ func put(id: String) -> void:
 		_person(who, state.people[who])
 	for f: Array in state.get("folk", []):
 		_folk(f)
+	var more: Array = state.get("crowd_folk", [])
+	for i in int(Settings.phone_value(ceili(more.size() * 0.5), more.size())):      # a phone draws half of them
+		_folk(more[i])
 	if state.get("army", false):
 		_camp_folk()
 	for t: Array in state.get("things", []):
@@ -147,7 +150,7 @@ func _folk(f: Array) -> void:
 	if f.size() > 5:
 		p.floor_at = place.floor_at
 		p.walk_between(at, place.spot(f[5]))
-	elif doing.begins_with("Sitting"):
+	elif doing.begins_with("Sitting") or doing.begins_with("Fixing"):
 		p.animator.set_idle(StringName(doing))
 	elif doing == "" and folk.size() % 3 == 0:
 		p.animator.set_idle(&"Idle_Talking")

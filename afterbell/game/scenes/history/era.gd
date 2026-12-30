@@ -56,6 +56,7 @@ func _ready() -> void:
 	await place.build()
 	load_ms["place"] = Time.get_ticks_msec() - t
 	await RojanPreload.ready([])
+	await _cut_clothes()
 	stage = EraStage.new().setup(place, chapter)
 	add_child(stage)
 	_make_player(chapter.characters[chapter.hero].looks)
@@ -98,6 +99,23 @@ func _ready() -> void:
 	free_mouse(false)
 	if not _args.has("state"):
 		story.go_on()
+
+
+## Every look that appears in the chapter is made ready on the worker threads
+## now, so that no new part of the story stops to sew.
+func _cut_clothes() -> void:
+	var looks := {}
+	for c: Dictionary in chapter.characters.values():
+		looks[[c.looks[0], c.looks[1], c.looks[2]]] = true
+	for s: Dictionary in chapter.states.values():
+		for f: Array in s.get("folk", []) + s.get("crowd_folk", []):
+			looks[[f[0], str(f[1]), ""]] = true
+		if s.get("army", false):
+			for i in 4:
+				looks[["safavid", str(i), ""]] = true
+	for l: Array in looks:
+		CharacterModel.prewarm(l[0], l[1], l[2] if l[2] != "" else FieldClothes.others_head(l[0], int(l[1])))
+		await LoadPacer.breathe()
 
 
 # --- what the story asks of the scene ----------------------------------------------

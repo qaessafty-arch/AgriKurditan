@@ -11,6 +11,9 @@ extends RefCounted
 ##                   with a quilted waistcoat's dark colours and a cap under the turban
 ##   safavid         the Shah's soldiers: a longer robe, a sash, and a turban
 ##                   wound round the red cap with its upright baton (taj)
+##   dimdim_more     more of the same people: a felt cap and no waistcoat, a
+##                   plain smock, darker and lighter wool; so that a yard full
+##                   of them is not the same four
 ##   lords           two men seen from afar: the castle's lord (0) in a long
 ##                   edged robe and a full white turban, the shah's vizier (1)
 ##                   in a scholar's plain one, without the soldiers' red cap
@@ -26,6 +29,12 @@ const DYES := {
 		["6a3a38", "4b4038", "8d7646", "cbc1ab", "7a5148", ""],
 		["4e5a5c", "6a624f", "7a6238", "b3a98f", "5d574a", ""],
 		["46505c", "4b433a", "7d3b30", "c4b99f", "46505c", ""],
+	],
+	"dimdim_more": [
+		["84735a", "5d5243", "4a4a46", "7b6a50", "7b6a50", ""],
+		["39423c", "5a3a30", "8a6d3c", "b5a88c", "6b2f28", ""],
+		["57483a", "877a62", "6b3a30", "5b5040", "5b5040", ""],
+		["5a4a52", "3f3a36", "7a6a48", "9c9078", "3c3833", ""],
 	],
 	"dimdim_guard": [
 		["5b4a3a", "6a614f", "7a2f28", "b9ae95", "4a4238", ""],
@@ -49,11 +58,12 @@ const DYES := {
 ## Whose head: a man's, or "" for the women.
 const HEADS := {
 	"dimdim": ["elder", "", "young", ""],
+	"dimdim_more": ["bearded", "", "adult", ""],
 	"dimdim_guard": ["bearded", "adult", "elder", "bearded"],
 	"safavid": ["bearded", "adult", "bearded", "elder"],
 	"lords": ["bearded", "elder", "bearded", "elder"],
 }
-const HEM := {"dimdim": 0.47, "dimdim_guard": 0.50, "safavid": 0.30, "lords": 0.20}
+const HEM := {"dimdim": 0.47, "dimdim_more": 0.56, "dimdim_guard": 0.50, "safavid": 0.30, "lords": 0.20}
 const WAIST := 1.03
 
 
@@ -74,10 +84,19 @@ static func wear(sk: Skeleton3D, side: String, look: int, head: String) -> void:
 		RealMen.dress(sk, dye, false, false, {})
 		sk.add_child(_skirt(sk, c.call(0), c.call(2), float(HEM[side])))
 		var m := FieldClothes._Made.new(sk)
-		_vest(m, c.call(4) if side == "dimdim_guard" else c.call(0) * 0.86, c.call(2), false)
+		if side != "dimdim_more":
+			_vest(m, c.call(4) if side == "dimdim_guard" else c.call(0) * 0.86, c.call(2), false)
+		else:
+			_vest(m, c.call(0), c.call(0) * 0.8, false)
+		_sash_end(m, c.call(2))
 		if side == "safavid":
 			_taj(m, c.call(4))
-		_turban(m, c.call(3), c.call(4), 1.12 if side in ["safavid", "lords"] else (0.94 if look == 2 else 1.0))
+		if side == "dimdim_more":
+			_felt_cap(m, c.call(3))
+			if look == 0:
+				_turban(m, c.call(1) * 1.1, c.call(3), 0.86)
+		else:
+			_turban(m, c.call(3), c.call(4), 1.12 if side in ["safavid", "lords"] else (0.94 if look == 2 else 1.0))
 		sk.add_child(m.finish())
 	RojanMen.wear_head(sk, who)
 
@@ -103,6 +122,27 @@ static func _turban(m: FieldClothes._Made, cloth: Color, cap: Color, big: float)
 		return [Vector3(cos(a) * 0.086 * inn, h.y + 0.085 + 0.066 * sin(t * PI * 0.5), h.z + sin(a) * 0.102 * inn), cap * 0.92, "Head"])
 
 
+## A felt cap, pressed on a block, higher than the head.
+static func _felt_cap(m: FieldClothes._Made, felt: Color) -> void:
+	var h := FieldClothes.HEAD_C
+	m.tube(24, 9, func(u: float, t: float) -> Array:
+		var a := u * TAU
+		var over := cos(clampf((t - 0.55) / 0.45, 0.0, 1.0) * PI * 0.5)
+		var y := h.y + 0.028 + 0.078 * minf(t / 0.55, 1.0) + 0.046 * sin(clampf((t - 0.55) / 0.45, 0.0, 1.0) * PI * 0.5)
+		var dent := 1.0 + 0.02 * sin(a * 3.0 + t * 5.0)
+		return [Vector3(cos(a) * 0.093 * over * dent, y - 0.010 * sin(a), h.z + sin(a) * 0.113 * over * dent), felt * (0.84 + 0.16 * sin(a * 5.0 + t * 7.0)) * (0.8 if t < 0.12 else 1.0), "Head"])
+
+
+## The sash's fringed end, tucked in and hanging over the left hip.
+static func _sash_end(m: FieldClothes._Made, cloth: Color) -> void:
+	for side in 2:
+		m.grid(5, 7, func(i: int, j: int) -> Array:
+			var u := (i / 4.0 - 0.5) * (1.0 if side == 0 else -1.0)
+			var t := j / 6.0
+			var p := Vector3(0.105 + u * 0.085 * (1.0 + 0.25 * t), 1.01 - 0.27 * t, 0.204 + 0.062 * t + 0.010 * sin(u * 9.0 + t * 4.0) - absf(u) * 0.02)
+			return [p, cloth * (0.78 + 0.22 * cos(u * 12.0)) * (0.7 if j == 6 else 1.0), "pelvis"], false)
+
+
 ## A sleeveless overgarment closed across the chest, one side over the other,
 ## with a plain band about the neck. The jacket underneath has a modern collar
 ## and pockets, and neither may show.
@@ -115,16 +155,22 @@ static func _vest(m: FieldClothes._Made, cloth: Color, edge: Color, woman: bool)
 	m.tube(60, cut.size(), func(u: float, t: float) -> Array:
 		var row: Array = cut[roundi(t * (cut.size() - 1))]
 		var a := u * TAU
-		var x := cos(a) * float(row[1]) * by.x * 1.035
-		# fuller behind, where a bent back pushes the shirt out
-		var z := float(row[3]) + sin(a) * float(row[2]) * by.y * (1.02 if sin(a) > 0.0 else 1.17)
+		# squarer than an ellipse, and fuller behind: the shoulder blades are the
+		# corners where a bent back pushes the shirt out
+		var square := 0.92 if sin(a) > 0.0 else lerpf(0.82, 0.70, minf(t * 1.6, 1.0))
+		var x := signf(cos(a)) * pow(absf(cos(a)), square) * float(row[1]) * by.x * 1.035
+		var z := float(row[3]) + signf(sin(a)) * pow(absf(sin(a)), square) * float(row[2]) * by.y * (1.02 if sin(a) > 0.0 else 1.19)
 		var y := float(row[0]) + up
 		if t > 0.99:
 			y -= 0.022 * maxf(sin(a), 0.0)
 		# the overlap runs from his left shoulder to his right hip
 		var line := lerpf(-0.075, 0.055, t)
 		var on := 1.0 - smoothstep(0.008, 0.014, absf(x - line)) if sin(a) > 0.0 else 0.0
-		var col := cloth * (0.88 + 0.12 * cos(a * 7.0 + t * 3.0))
+		# creases drawn together at the sash and across the shoulder blades
+		var crease := cos(a * 9.0 + 2.0 * sin(t * 4.0 + a)) * (1.0 - t * 0.7)
+		x += cos(a) * 0.004 * crease
+		z += sin(a) * 0.005 * crease
+		var col := cloth * (0.84 + 0.16 * crease)
 		if t > 0.99:
 			on = 1.0
 		return [Vector3(x, y, z), col.lerp(edge, on), "spine_03" if t > 0.55 else ("spine_02" if t > 0.2 else "spine_01")])
@@ -159,10 +205,27 @@ static func _taj(m: FieldClothes._Made, red: Color) -> void:
 		return [Vector3(cos(a) * r, h.y + 0.135 + t * 0.155, h.z + sin(a) * r), red * (0.85 + 0.15 * cos(a * 12.0)), "Head"])
 
 
+## How far out of its fold the robe's cloth is, -1 .. 1: pleats gathered under
+## the sash, some of them running together on the way down.
+static func _fold(a: float, t: float) -> float:
+	return 0.62 * sin(a * 11.0 + 0.9 * sin(a * 3.0) - 0.8 * t) + 0.38 * sin(a * 7.0 + 1.3 + 1.1 * t)
+
+
+## Where the robe's cloth hangs: `a` round the body, `t` from sash to hem.
+static func _hang(a: float, t: float, hem: float) -> Vector3:
+	var down := maxf(t, 0.0)
+	var folds := 1.0 + 0.012 * (1.0 - down) * sin(a * 22.0) + 0.092 * pow(down, 0.8) * (_fold(a, t) + 0.75)      # out from the leg, never into it
+	var rx := lerpf(0.184, 0.285, pow(down, 0.55)) * folds
+	var rz := lerpf(0.156, 0.272, pow(down, 0.45)) * folds
+	var low := hem + 0.018 * sin(a * 2.0 + 0.7) + 0.010 * _fold(a, 1.0)
+	# squarer than an ellipse: the corners are where a wide trouser pushes out
+	return Vector3(signf(cos(a)) * pow(absf(cos(a)), 0.78) * rx, lerpf(WAIST, low, t), signf(sin(a)) * pow(absf(sin(a)), 0.78) * rz + 0.004)
+
+
 ## The robe below the sash: it hangs from the hips and each side goes with its
 ## own thigh, open a hand's breadth in front.
 static func _skirt(sk: Skeleton3D, cloth: Color, edge: Color, hem: float) -> MeshInstance3D:
-	const ROUND := 40
+	const ROUND := 60
 	const ROWS := 9
 	const BONES := ["pelvis", "thigh_l", "thigh_r"]
 	var v := PackedVector3Array()
@@ -179,15 +242,14 @@ static func _skirt(sk: Skeleton3D, cloth: Color, edge: Color, hem: float) -> Mes
 			for i in ROUND + 1:
 				# from one front edge right round to the other; +z is forward
 				var a := lerpf(0.10, TAU - 0.10, float(i) / ROUND) + PI * 0.5
-				var folds := 1.0 + 0.045 * t * sin(a * 9.0) + 0.02 * t * sin(a * 17.0 + 1.0)
-				var rx := lerpf(0.184, 0.285, pow(t, 0.55)) * folds
-				var rz := lerpf(0.156, 0.272, pow(t, 0.45)) * folds
-				# squarer than an ellipse: the corners are where a wide trouser pushes out
-				var p := Vector3(signf(cos(a)) * pow(absf(cos(a)), 0.78) * rx, lerpf(WAIST, hem, t), signf(sin(a)) * pow(absf(sin(a)), 0.78) * rz + 0.004)
+				var p := _hang(a, t, hem)
 				v.append(p)
-				var out := Vector3(cos(a) / rx, 0.35, sin(a) / rz).normalized()
+				var out := (_hang(a, t + 0.02, hem) - _hang(a, t - 0.02, hem)).cross(_hang(a + 0.02, t, hem) - _hang(a - 0.02, t, hem)).normalized()
+				if out.dot(Vector3(cos(a), 0.0, sin(a))) < 0.0:
+					out = -out
 				n.append(out if skin_side == 0 else -out)
-				var shade := (0.86 + 0.14 * sin(a * 9.0)) * lerpf(1.0, 0.86, t)
+				# what lies deep in a fold is dark
+				var shade := lerpf(1.0, 0.66 + 0.36 * smoothstep(-0.9, 0.7, _fold(a, t)), 0.35 + 0.65 * t) * lerpf(1.0, 0.88, t)
 				var trim := i == 0 or i == ROUND or j == ROWS - 1
 				var cc := (edge if trim else cloth) * shade * (1.0 if skin_side == 0 else 0.6)
 				cc.a = 1.0

@@ -46,3 +46,35 @@ func checkpoints() -> Array[int]:
 		if i > 0 and beats[i].has("state") and beats[i].state != HistoryRules.state_at(self, i - 1):
 			out.append(i)
 	return out
+
+
+## Every place on `place` where somebody stands or walks, or something is done,
+## in any state: nothing else is put there.
+func standing_places(on: EraPlace) -> Array[Vector3]:
+	var at: Array = []
+	for s: Dictionary in states.values():
+		for who: Array in (s.get("people", {}) as Dictionary).values():
+			at.append(who[0])
+		for f: Array in s.get("folk", []) + s.get("crowd_folk", []):
+			at.append(f[2])
+			if f.size() > 5:
+				var a := on.spot(f[2])
+				var b := on.spot(f[5])
+				for k in int(a.distance_to(b) / 1.2):
+					at.append(a.move_toward(b, k * 1.2))
+				at.append(b)
+		for b: Array in s.get("beasts", []) + s.get("things", []):
+			at.append(b[1])
+		if s.has("enter"):
+			at.append(s.enter[0])
+	for b: Dictionary in beats:
+		for key: String in ["at", "to"]:
+			if b.has(key):
+				at.append(b[key])
+		for m: Dictionary in b.get("marks", []):
+			at.append(m.at)
+	var out: Array[Vector3] = []
+	for v: Variant in at:
+		if on.has_spot(v):
+			out.append(on.spot(v))
+	return out
