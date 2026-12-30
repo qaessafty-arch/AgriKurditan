@@ -1,5 +1,5 @@
 extends TestCase
-## The device test: its sums, and that it visits the three places, writes a
+## The device test: its sums, and that it visits its places, writes a
 ## report and leaves the game as it found it.
 
 var rj: Rojan
@@ -27,7 +27,7 @@ func test_the_sums() -> void:
 	assert_true(s.first > s.last, "it got slower at the end")
 
 
-func test_it_visits_all_three_and_leaves_no_trace() -> void:
+func test_it_visits_them_all_and_leaves_no_trace() -> void:
 	Campaign.new_campaign()
 	RojanSave.on = false
 	RojanSave.resume = false
@@ -46,16 +46,20 @@ func test_it_visits_all_three_and_leaves_no_trace() -> void:
 	rj.add_child(t)
 	assert_false(saver.save(), "nothing is saved while it runs")
 	var been := {}
+	var near_cliffs := INF
+	var foot := rj.terrain.ground(RojanPerfTest.WILD.cliffs[0])
 	for i in 600:
 		if t.report != "":
 			break
 		been[RojanRegions.at(Vector2(rj.player.global_position.x, rj.player.global_position.z))] = true
+		near_cliffs = minf(near_cliffs, rj.player.global_position.distance_to(foot))
 		await frames(1)
 	assert_true(been.has("old_village") and been.has("pasture_hamlet"), "it went to the villages")
-	assert_eq(t.results.size(), 3, "three places")
+	assert_true(near_cliffs < 40.0, "and under the cliffs (%.0f m)" % near_cliffs)
+	assert_eq(t.results.size(), 4, "four places")
 	for r: Array in t.results:
 		assert_true(r[1].frames > 0, "%s has frames" % r[0])
-	assert_true(t.report.contains("Starting base") and t.report.contains("Heat is not measured"), "the report")
+	assert_true(t.report.contains("Starting base") and t.report.contains("Cliffs above") and t.report.contains("Heat is not measured"), "the report")
 	assert_eq(FileAccess.get_file_as_string(t.path), t.report, "written to a file")
 	assert_near(float(Campaign.world.hour), 15.0, 0.1, "the hour is put back")
 	assert_eq(Campaign.world.day, day, "and the day")
@@ -100,3 +104,14 @@ func test_a_button_is_one_shape_whatever_is_on_it() -> void:
 	for path: String in ["touch_button", "touch_joystick", "rojan_minimap", "vitals_bar"]:
 		var code := FileAccess.get_file_as_string("res://ui/hud/%s.gd" % path)
 		assert_false(code.contains("draw_circle(") or code.contains("draw_arc("), "%s draws its circles together" % path)
+
+
+## A minute there is only fair if nobody hostile is near enough to start a
+## fight, and the rock is there to be looked at.
+func test_the_cliff_stop_is_quiet_and_has_cliffs() -> void:
+	var at: Vector2 = RojanPerfTest.WILD.cliffs[0]
+	for id: String in RojanTerrain.PLACES:
+		if RojanTerrain.PLACES[id].get("side", "") == "militia":
+			var d := at.distance_to(RojanTerrain.PLACES[id].at) - float(RojanTerrain.PLACES[id].radius)
+			assert_true(d > 250.0, "%s is %.0f m away" % [id, d])
+	assert_true(at.distance_to(RojanBeds.AT) < RojanBeds.FULL, "inside the Cliff Country")

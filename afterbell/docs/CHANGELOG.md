@@ -4,6 +4,10 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## The device test goes to the cliffs too (2026-12-30, its own draft PR)
+
+- The performance test in the pause menu of test apps has a fourth stop, under the new cliffs, a minute like the others. Four minutes in all.
+
 ## The Cliff Country (2026-12-29, its own draft PR)
 
 - **Real cliffs round Cliff Post and the Dry Gorge.** The steep ground there has beds of pale limestone and dark marl with ledges you can
