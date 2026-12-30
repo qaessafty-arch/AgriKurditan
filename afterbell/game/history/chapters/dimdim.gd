@@ -1,7 +1,7 @@
 class_name DimdimChapter
 extends RefCounted
-## Chapter 2 of the anthology: the siege of Dimdim, seen by a boy who carries
-## water. Everyone who speaks is invented. The Khan, the shah and his vizier
+## Chapter 2 of the anthology: the siege of Dimdim, lived by a young man who
+## carries water and has to learn to fight. Everyone who speaks is invented. The Khan, the shah and his vizier
 ## are spoken of, and never speak. What the sources say, where they disagree
 ## and what was made up is told page by page in the archive (`CODEX`).
 ##
@@ -23,17 +23,22 @@ const CAST := {
 	"listener": {"name": "A listener", "looks": ["dimdim", "3", ""]},
 }
 
-const SIEGE := Rect2(-188, -46, 352, 96)       ## the castle and the cistern
-const CUT_OFF := Rect2(-126, -46, 290, 96)     ## once the cistern is lost
+const SIEGE := Rect2(-188, -46, 398, 96)       ## the castle, the cistern and the ridge before the east gate
+const CUT_OFF := Rect2(-126, -46, 336, 96)     ## once the cistern is lost
 
 const STATES := {
 	"autumn": {"hour": 7.4, "weather": "clear", "season": {"dryness": 0.55, "turn": 0.45, "leaves": 1.0},
 		"flock": ["fold", 8, 4], "horse": ["square", 9, 5], "hearth": "oven", "sound": ["birds", "insects"],
 		"beasts": [["mule", ["threshing", 6.0, -2.4], 70, true], ["dog", ["fold", 4.6, 5.2], 160], ["hen", ["oven", 3.4, 1.0], 20], ["hen", ["oven", 4.6, 2.6], 200], ["hen", ["oven", -2.2, 2.4], 90], ["hen", ["oven", 5.4, 0.2], 310], ["hen", ["loom", 3.0, 2.0], 140], ["mule", ["stores", 6.6, -2.0], 200, true]],
-		"people": {"xezal": [["oven", 1.3, 0.6], -110], "gule": [["spring", 2.2, 1.6], 200, "Idle", "water_jar"], "sileman": [["buzluk_door", 1.6, 1.0], 180], "guard": [["south_gate", 3.0, 2.0], 0, "Idle", "spear"], "temo": [["mosque", 4, 3], 180], "mirza": [["pool", 3, 3], -90]},
+		"people": {"xezal": [["oven", 1.3, 0.6], -110], "gule": [["spring", 2.2, 1.6], 200, "Idle", "water_jar"], "sileman": [["buzluk_door", 1.6, 1.0], 180], "guard": [["south_gate", 3.0, 2.0], 0, "Idle", "spear"], "temo": [["mosque", 4, 3], 180], "mirza": [["pool", 3, 3], -90], "heyder": [Vector2(43, 13), 180]},
 		"crowd_folk": [["dimdim_more", 0, ["spring", 5.2, 7.4], 200], ["dimdim_more", 1, ["spring", 4.2, 8.4], 60], ["dimdim_more", 2, ["spring", -9.0, 9.0], 100, "carry", ["spring", 14.0, 13.0]], ["dimdim_more", 3, ["oven", -1.6, -0.6], 60, "Fixing_Kneeling"], ["dimdim_more", 1, ["loom", -3.4, 3.0], 120, "Fixing_Kneeling"], ["dimdim_more", 0, ["threshing", 1.4, -2.6], 10, "Fixing_Kneeling"], ["dimdim_more", 2, ["square", -6.0, 4.0], 40], ["dimdim", 0, ["square", -5.0, 4.8], 230], ["dimdim_more", 3, ["spring", 12.0, 3.0], -90, "walk", ["spring", -14.0, 16.0]], ["dimdim_more", 0, ["stores", -2, -3], 150, "carry", ["pool", 8, 9]], ["dimdim_more", 2, ["mosque", -4.0, 5.8], 280]],
 		"folk": [["dimdim", 0, ["threshing", 4, 2], 200], ["dimdim", 2, ["threshing", -3, 3], 90, "carry"], ["dimdim", 3, ["loom", 1.0, 1.2], 0], ["dimdim", 2, ["fold", -3, 2], 40, "walk", ["fold", 9, 3]],
 			["dimdim_guard", 3, ["south_gate", -3.2, 1.6], 0], ["dimdim", 1, ["pool", 2.0, 6.4], 200], ["dimdim", 0, ["mosque", -5, 5], 90, "walk", ["mosque", -30, 9]], ["dimdim_guard", 2, ["wall_top", 0, 0], 0], ["dimdim", 3, ["home", 3, 1], 150]]},
+	"climb": {"enter": [["square", 4, -6], 60], "hour": 15.6, "weather": "cloudy", "army": true, "season": {"dryness": 0.6, "turn": 0.7, "leaves": 0.9}, "bounds": Rect2(-150, 60, 460, 350), "sound": ["wind"],
+		"beasts": [["mule", ["square", 9.0, -9.0], -60, true], ["mule", Vector2(96, 316), -120, true], ["dog", ["square", -5.0, -8.0], 60]],
+		"people": {"xezal": [["oven", 1.3, 0.6], -110], "gule": [["oven", 2.6, 1.8], -90], "heyder": [Vector2(152, 339), 80]},
+		"crowd_folk": [["dimdim_more", 0, Vector2(105, 321), -120, "carry", Vector2(62, 292)], ["dimdim_more", 1, Vector2(98, 316), -120, "carry", Vector2(45, 288)], ["dimdim_more", 3, Vector2(76, 302), -110, "walk", Vector2(11, 280)], ["dimdim_more", 2, Vector2(53, 290), -100, "carry", Vector2(-15, 274)]],
+		"folk": [["dimdim", 1, Vector2(110, 325), -120, "walk", Vector2(69, 297)], ["dimdim", 0, Vector2(91, 311), -120, "carry", Vector2(36, 286)], ["dimdim", 2, Vector2(28, 284), -100, "carry", Vector2(-40, 268)], ["dimdim_guard", 3, Vector2(154, 344), 80]]},
 	"gates": {"crowd": true, "enter": [["south_gate", -4, -16], 0], "hour": 17.2, "weather": "cloudy", "season": {"dryness": 0.6, "turn": 0.7, "leaves": 0.9}, "bounds": Rect2(-188, -46, 352, 110), "horse": ["stable", 0, -4],
 		"sound": ["wind"],
 		"beasts": [["mule", ["stores", 6.6, -2.0], 200, true], ["mule", ["stores", 8.6, -3.2], 230, true], ["dog", ["mosque", -7.6, 5.2], 60], ["hen", ["home", 4.0, 3.0], 30], ["hen", ["home", 5.0, 4.2], 190], ["hen", ["home", -3.4, 3.6], 100]],
@@ -52,6 +57,10 @@ const STATES := {
 		"people": {"xezal": [["home", 1.4, 1.2], 0], "gule": [["home", -1.6, 1.8], 30], "mirza": [["east_gate", -8, -3], 90], "sileman": [["buzluk_door", 1.6, 1.0], 180], "guard": [["wall_top", 2.6, 0.3], 0], "temo": [["mosque", 4, 3], 180], "heyder": [["wall_top", -4.0, 0.3], 0]},
 		"crowd_folk": [["dimdim_more", 3, ["pool", 3.4, -1.0], 90], ["dimdim_more", 0, ["mosque", -8.0, 8.4], 70], ["dimdim_more", 2, ["stores", -4.0, -3.0], 200, "carry", ["mosque", 4.0, 8.0]], ["dimdim_more", 1, ["mosque", -6.2, 5.8], 10], ["dimdim_more", 0, ["home", 6.4, 3.4], -60], ["dimdim_guard", 0, ["east_gate", -5.6, 2.6], 90]],
 		"folk": [["lords", 0, "lords_roof", 90], ["lords", 1, ["pavilion", -3.0, 2.2], -80], ["dimdim", 1, ["pool", 6.2, -3.2], -60], ["dimdim", 0, ["pool", 4.0, -3.4], 40], ["dimdim", 2, ["pool", 6.0, -0.6], -120], ["dimdim_guard", 2, ["east_gate", -4, 5], 90], ["dimdim", 3, ["mosque", -8.4, 6.2], 90], ["dimdim", 0, ["mosque", -5.6, 7.8], -90]]},
+	"raid": {"enter": [["east_gate", -6, 0], 90], "hour": 6.3, "weather": "cloudy", "snow": 1.0, "army": true, "ruined": true, "season": {"dryness": 0.8, "dormant": 1.0, "leaves": 0.0, "snow": 1.0}, "bounds": Rect2(60, -40, 192, 80), "sound": ["wind"], "fires": [["east_gate", -12, 7]],
+		"things": [["arms_rack", ["east_gate", -5.0, -9.6], -90, 1.0], ["wicker_screen", Vector2(221, 3), -90, 1.0], ["wicker_screen", Vector2(221, 5.6), -84, 1.0], ["wicker_screen", Vector2(229, -5), -90, 1.0], ["wicker_screen", Vector2(229, -7.6), -98, 1.0], ["wicker_screen", Vector2(236, 4), -90, 1.0], ["wicker_screen", Vector2(236, 6.6), -80, 1.0]],
+		"people": {"mirza": [["east_gate", -8, -3], 90], "heyder": [["east_gate", -3, 1.6], 90]},
+		"folk": [["dimdim_guard", 2, ["east_gate", -4, 5], 90], ["dimdim_guard", 0, ["east_gate", -5.4, -1.6], 90]]},
 	"smoke": {"crowd": true, "enter": [["inner_gate", 9, 2], -90], "hour": 11.0, "weather": "cloudy", "snow": 0.25, "army": true, "ruined": true, "season": {"dryness": 0.6, "dormant": 0.8, "leaves": 0.05, "snow": 0.25}, "bounds": SIEGE, "smoke": "suluk", "sound": ["wind"],
 		"people": {"xezal": [["home", 1.4, 1.2], 0], "guard": [["west_gate", 4, 3], -90], "zerin": [["suluk", 1.0, 1.2], 90], "cemil": [["suluk", 0.2, -1.4], 60], "heyder": [["suluk", 1.6, -0.4], 90], "gule": [["home", -1.6, 1.8], 30], "sileman": [["buzluk_door", 1.6, 1.0], 180], "temo": [["mosque", 4, 3], 180], "mirza": [["inner_gate", -6, 4], -90]},
 		"crowd_folk": [["dimdim_more", 0, ["west_gate", 6.4, 5.0], -110], ["dimdim_more", 3, ["west_gate", 7.6, 5.8], -100], ["dimdim_more", 2, ["inner_gate", -12.0, 1.0], -90, "carry", ["west_gate", 12.0, 2.6]], ["dimdim_more", 1, ["pool", 5.4, 2.8], 60]],
@@ -61,8 +70,8 @@ const STATES := {
 		"people": {"xezal": [["home", 1.4, 1.2], 0], "gule": [["home", -1.6, 1.8], 30], "temo": [["mosque", 1.2, 0.8], 180], "mirza": [["east_gate", -8, -3], 90], "sileman": [["buzluk_door", 1.6, 1.0], 180], "guard": [["south_gate", 3, -5], 0]},
 		"crowd_folk": [["dimdim_more", 1, ["pool", 3.4, 3.0], -90], ["dimdim_more", 0, ["pool", 2.6, -1.4], -90], ["dimdim_more", 3, ["mosque", 4.0, 3.2], 60], ["dimdim_more", 2, ["stores", -6.0, -3.0], 150, "carry", ["pool", 8.0, 8.0]], ["dimdim", 3, ["pool", 3.0, 0.6], -90]],
 		"folk": [["dimdim_guard", 2, ["east_gate", -4, 5], 90], ["dimdim", 1, ["pool", 2.0, 6.4], 200], ["dimdim", 2, ["stores", -4, -2], 170]]},
-	"last_night": {"crowd": true, "enter": [["pool", 6, 4], -45], "hour": 21.6, "weather": "clear", "army": true, "ruined": true, "fallen": true, "lost": true, "season": {"dryness": 0.7, "leaves": 1.0}, "bounds": Rect2(-126, -46, 290, 130), "shells": 9.0, "fires": [["stores", -8, -3], ["east_gate", -22, 9]], "sound": ["insects"],
-		"people": {"xezal": [["home", 1.4, 1.2], 0], "gule": [["home", -1.6, 1.8], 30], "temo": [["south_gate", 2.4, -6], 0], "guard": [["south_gate", 3.4, -1.6], 0], "mirza": [["east_gate", -9, -5], 90]},
+	"last_night": {"crowd": true, "enter": [["east_gate", -14, 1], 90], "hour": 21.6, "weather": "clear", "army": true, "ruined": true, "fallen": true, "lost": true, "season": {"dryness": 0.7, "leaves": 1.0}, "bounds": Rect2(-126, -46, 336, 130), "shells": 9.0, "fires": [["stores", -8, -3], ["east_gate", -22, 9], ["east_gate", 13, -7.5], Vector2(194, 8.5), Vector2(202, -3.5)], "sound": ["insects"],
+		"people": {"xezal": [["home", 1.4, 1.2], 0], "gule": [["home", -1.6, 1.8], 30], "temo": [["south_gate", 2.4, -6], 0], "guard": [["south_gate", 3.4, -1.6], 0], "mirza": [["east_gate", -9, -5], 90], "heyder": [["east_gate", -3, 2], 90]},
 		"crowd_folk": [["dimdim_more", 0, ["stores", -5.8, -4.8], 230], ["dimdim_more", 3, ["stores", -6.6, -2.2], 210], ["dimdim_more", 2, ["pool", 5.0, 9.0], 90, "walk", ["mosque", -2.0, 10.0]], ["dimdim_more", 1, ["mosque", 1.4, 3.0], 180], ["dimdim_guard", 1, ["south_gate", -3.0, -3.0], 0]],
 		"folk": [["dimdim_guard", 2, ["east_gate", -14, 4], 90], ["dimdim_guard", 0, ["east_gate", -17, 1], 90], ["dimdim_guard", 3, ["east_gate", -13, -7], 90]]},
 	"road": {"enter": [Vector2(80, 351), 60], "hour": 5.6, "weather": "clear", "army": true, "ruined": true, "fallen": true, "lost": true, "season": {"dryness": 0.75, "leaves": 1.0}, "bounds": Rect2(-300, 120, 800, 330), "sound": ["birds"],
@@ -89,6 +98,9 @@ const FILMS := {
 		{"from": Vector3(330, 40, 190), "to": Vector3(300, 46, 176), "look": Vector3(372, 12, 96), "fov": 48.0, "time": 6.5, "say": "They count the tents from the wall until the light goes, and do not finish."},
 		{"from": Vector3(292, 26, 26), "to": Vector3(284, 24, 22), "look": Vector3(150, 118, 0), "fov": 44.0, "time": 6.0, "say": "There are no guns yet. The guns will be cast here, in a pit, from metal brought on mules."},
 	],
+	"shut": [
+		{"card": "", "over": "Before the light goes", "say": "The last of the village is on the path. Behind them the road is full from edge to edge.", "time": 4.6},
+	],
 	"casting": [
 		{"card": "", "over": "Late autumn 1609", "say": "Forty days of smoke from one pit in the camp. Then the first gun is dragged up the neck of the hill.", "time": 5.0},
 		{"from": Vector3(292, 122, 22), "to": Vector3(286, 120, 18), "look": Vector3(200, 118, -4), "fov": 48.0, "time": 5.5, "say": "What was a village is black walls now. Everyone who lived there lives up here."},
@@ -96,6 +108,10 @@ const FILMS := {
 	"winter": [
 		{"card": "", "over": "The winter of 1610", "say": "The snow that the castle drinks is the snow the diggers work under.", "time": 4.2},
 		{"from": Vector3(30, 190, 190), "to": Vector3(60, 180, 170), "look": Vector3(60, 118, 0), "fov": 48.0, "time": 6.5, "say": "Two hundred people a day live from one pool."},
+	],
+	"raid": [
+		{"card": "", "over": "One night in that winter", "say": "Every few nights they go out. They come back before it is light, those who come back.", "time": 5.0},
+		{"from": Vector3(176, 132, 34), "to": Vector3(184, 130, 28), "look": Vector3(230, 113, 0), "fov": 46.0, "time": 5.5, "say": "Three pairs of wicker screens stand on the ridge. Behind them the digging begins."},
 	],
 	"smoke": [
 		{"card": "", "over": "14 March 1610", "say": "They have found the way under the cistern tower.", "time": 4.0},
@@ -124,6 +140,8 @@ const CODEX := {
 	"why": {"title": "Why the army came", "kind": "disputed", "text": "Shah Abbas had confirmed Emir Khan as lord of this land. The shah's chronicler calls what followed a rebellion. Kurdish tradition speaks of a man who would not give up his people's castle. In the songs he is the Khan with the golden hand, which is what Lepzerin means."},
 	"guns": {"title": "Guns cast on the spot", "kind": "documented", "text": "The besiegers cast their heavy guns at the foot of the hill, in about forty days: three large and one smaller. They fired solid shot. It breaks stone, and does not explode."},
 	"mines": {"title": "The war under the ground", "kind": "documented", "text": "Through the winter the besiegers dug towards the walls behind screens of wicker. The defenders dug against them and rolled stones down. Watching a bowl of water for the tremor of digging is known from other sieges. That it was done here is a guess."},
+	"fighting": {"title": "The fighting", "kind": "documented", "text": "The shah's chronicler writes of men who came out of the castle company by company, of one night when they attacked every post until morning, of fights round the cistern each night, and of besiegers who climbed the towers and were met with swords. Men of both sides fell. The game gives no number."},
+	"hesen_fights": {"title": "Hesen's part in it", "kind": "invented", "text": "Hesen, Heyder and the men they meet are made up, and so is the fight on the valley road. That the castle's people fought at these places is told. Who stood where is not. No fight that is won in the game changes how the siege ended."},
 	"smoke": {"title": "The smoke in the cistern", "kind": "documented", "text": "On 14 March 1610 the defenders were driven from the cistern by the smoke of burning straw, and the besiegers took it. The four people in the game who walk out through the smoke are made up."},
 	"rains": {"title": "The month of rain", "kind": "documented", "text": "After the cistern was lost it rained for more than a month and the pool filled again. The siege went on into the summer. Hatem Beg, the shah's vizier, died in the camp before it was over."},
 	"fall": {"title": "How it ended", "kind": "disputed", "text": "The shah's chronicler writes that Emir Khan was killed after he had given himself up and a fight broke out. Another account has him caught leaving by a tunnel, and put to death. A third has him die fighting. In the ballads the castle is betrayed by one who shows the enemy its water. The sources agree that its defenders were killed."},
@@ -149,17 +167,40 @@ const BEATS := [
 		["Gulê", "It leaks when you sit down on the third bend and look at the lake. Go. Apê Silêman is waiting for you up there."]]},
 	{"do": "fetch", "load": "water_skin", "at": "spring", "to": "south_gate", "prompt": "Take up the water skin", "prompt_to": "Show the guard the water", "text": "Take up the water skin at the spring", "text_to": "Carry the water up to the castle's south gate", "page": "castle", "lines": [
 		["Gate guard", "Water before the sun is on the wall. Your grandmother must have thrown you out."],
-		["Gate guard", "Take it to the pool, little brother. And look at everything while you are up here. Not every boy gets to walk about in Dimdim."]]},
+		["Gate guard", "Take it to the pool. And look at everything while you are up here. Not every water carrier gets to walk about in Dimdim."]]},
 	{"do": "gather", "text": "See the castle (%d of %d)", "page": "parts", "marks": [
 		{"id": "pool", "at": "pool", "prompt": "Empty the skin into the pool", "page": "water", "lines": [["Hesen", "One skin. You cannot even see that it is there."], ["Hoste Mîrza", "The rain does the most of it. You do the rest. A castle is thirsty long before it is afraid."]]},
 		{"id": "mosque", "at": "mosque", "prompt": "Stand in the shade", "lines": [["Hesen", "It is always cool here. The old men say the stone remembers the winter."]]},
 		{"id": "lord", "at": "lords_house", "prompt": "Look at the Khan's house", "lines": [["Hesen", "The Khan's door. The one with the golden hand, people say. I have never been near enough to see."]]},
 		{"id": "east", "at": "east_gate", "prompt": "Look out over the lake", "lines": [["Hesen", "From here the lake is a line of light. Everything that comes, comes from there."]]}]},
+	{"do": "talk", "who": "heyder", "at": Vector2(43, 13), "text": "Heyder of the guard is calling you", "lines": [
+		["Heyder", "You carry like a mule, Hesen, and you stand like one. Pick up a stick."],
+		["Hesen", "I have water to carry."],
+		["Heyder", "The water will wait for one bout. Shield up when my arm goes up. A shield stops a quick cut, so if I hide behind mine, hold your blow, and then let it go with your whole back."]]},
+	{"do": "fight", "at": Vector2(43, 13), "near": 6.0, "spar": true, "with": "stick", "text": "Cross sticks with Heyder, and beat him", "fell": "Heyder helps you up. Again", "waves": [[["partner", Vector2(43, 16), "", ["dimdim_guard", "2", ""]]]],
+		"tips": ["Put the shield up as his arm falls. Hold a blow to break his guard"], "hides": ["heyder"], "lines": [
+		["Heyder", "Good. My arm will be blue tomorrow. If I ever have to stand beside a water carrier, let it be you."],
+		["Hesen", "Why would you have to?"],
+		["Heyder", "I hope I never find out."]]},
 	{"do": "talk", "who": "sileman", "at": "buzluk_door", "text": "Find Apê Silêman at the snow store, in the lower castle", "lines": [
 		["Apê Silêman", "Mind your head. In here it is February."],
 		["Hesen", "Why do you keep it? There is water in the pool."],
 		["Apê Silêman", "Today there is. I have kept this snow for thirty years, and most years nobody asks for it. That is what it is for."]]},
-	{"do": "film", "film": "army", "state": "gates"},
+	{"do": "film", "film": "army", "state": "climb"},
+	{"do": "talk", "who": "heyder", "at": Vector2(152, 339), "text": "Find Heyder on the road east of the village", "lines": [
+		["Heyder", "Riders. A hundred paces ahead of the rest, to see what they can take before the gate is shut."],
+		["Hesen", "My grandmother is still tying up her pots."],
+		["Heyder", "Then we give her time. There is a sabre in that bundle and a shield. It is not a stick, Hesen. If they get past us to the foot of the path, there are only old people on it."]]},
+	{"do": "fight", "at": Vector2(160, 338), "near": 10.0, "text": "Hold the road until the village is on the path (%d of %d)", "fell": "You are down in the dust. Get up, they are still climbing",
+		"keep": {"at": Vector2(112, 326), "near": 5.0, "time": 12.0, "warn": "They are at the foot of the path", "gone": "They have reached the path. The old ones had no chance"},
+		"friends": [["heyder", Vector2(155, 341)]], "between": 3.5, "tips": ["Strike the rider as he goes by, or turn his blade, and he is out of the saddle", "Hold a blow to beat a shield down", "A spear is long. Get past its point"], "waves": [
+		[["rider", Vector2(214, 326)]],
+		[["rider", Vector2(216, 325)], ["footman", Vector2(200, 331), "take"], ["footman", Vector2(203, 327)]],
+		[["veteran", Vector2(206, 330)], ["rider", Vector2(218, 324)], ["spearman", Vector2(203, 334)]]], "lines": [
+		["Heyder", "That is the last of them on the path. Can you still run?"],
+		["Hesen", "Uphill?"],
+		["Heyder", "It is always uphill. Go."]]},
+	{"do": "film", "film": "shut", "state": "gates"},
 	{"do": "talk", "who": "guard", "at": ["south_gate", 2, -5], "text": "Hurry to the south gate", "page": "why", "lines": [
 		["Gate guard", "Are your people in? Then it is shut, and it stays shut."],
 		["Hesen", "Who are they?"],
@@ -183,7 +224,17 @@ const BEATS := [
 		["Hoste Mîrza", "The men at this gate have had nothing since the night. You know where the pool is."]]},
 	{"do": "fetch", "load": "water_skin", "at": "pool", "to": ["east_gate", -7, 2], "danger": true, "prompt": "Fill the skin", "prompt_to": "Give them water", "text": "Fill a skin at the pool", "text_to": "Run the water to the east gate, and do not stand still", "lines": [
 		["Defender", "God keep the hands that bring it."],
-		["Hoste Mîrza", "Not a drop on the ground. You run like a thief. Good."]]},
+		["Hoste Mîrza", "Not a drop on the ground. You run like a thief. Good."],
+		["Heyder", "Put the skin down, Hesen. They are coming up the ridge, and we are four at this gate. There is a sabre in the rack."]]},
+	{"do": "use", "at": ["east_gate", -5.0, -8.4], "prompt": "Take a sabre and a shield", "text": "Arm yourself at the rack by the east gate"},
+	{"do": "fight", "at": ["east_gate", 13, 0], "near": 7.0, "page": "fighting", "text": "Hold the east gate (%d of %d)", "fell": "They drag you back inside by the belt. Get up",
+		"keep": {"at": ["east_gate", 6, 0], "near": 4.5, "time": 14.0, "warn": "They are at the gate", "gone": "The gate is taken. They must be thrown out again"},
+		"friends": [["heyder", ["east_gate", 11, 4]], [["dimdim_guard", "3", ""], ["east_gate", 11, -4]]], "between": 5.0, "tips": ["", "A gunner takes long to aim. Do not stand still in front of him", "A veteran strikes twice"], "waves": [
+		[["footman", Vector2(212, 3)], ["footman", Vector2(213, -3)], ["spearman", Vector2(214, 6)]],
+		[["footman", Vector2(212, 8), "take"], ["footman", Vector2(212, 0)], ["gunner", Vector2(215, 5)], ["spearman", Vector2(214, -4)]],
+		[["veteran", Vector2(213, 2)], ["footman", Vector2(214, 9), "take"], ["spearman", Vector2(212, -4)], ["gunner", Vector2(216, -2)]]], "lines": [
+		["Heyder", "They are going down. Look at them. They go down as slowly as they came."],
+		["Hoste Mîrza", "Shut it. Wash the step. They will want to see tomorrow whether we are still here."]]},
 	{"do": "film", "film": "winter", "state": "winter"},
 	{"do": "talk", "who": "mirza", "at": ["east_gate", -8, -2], "text": "Go to Hoste Mîrza at the east gate", "lines": [
 		["Hoste Mîrza", "Quiet. No, stand there. Feel it? In the feet."],
@@ -199,7 +250,25 @@ const BEATS := [
 		["Heyder", "Of course they will come back. So will we."]]},
 	{"do": "fetch", "load": "snow_block", "at": "buzluk", "to": ["home", 1.0, 1.0], "prompt": "Cut a block of snow", "prompt_to": "Give her the snow", "text": "Fetch snow to melt from the snow store", "text_to": "Carry it home to Dayê Xezal", "lines": [
 		["Dayê Xezal", "Put it in the pot. Slowly. It goes grey first, and then it is water."],
-		["Dayê Xezal", "Silêman's snow. I laughed at him for thirty years."]]},
+		["Dayê Xezal", "Silêman's snow. I laughed at him for thirty years."],
+		["Dayê Xezal", "Heyder was at the door. He did not say what for. He looked at your hands."]]},
+	{"do": "film", "film": "raid", "state": "raid"},
+	{"do": "talk", "who": "heyder", "at": ["east_gate", -3, 1.6], "text": "Go to Heyder at the east gate", "lines": [
+		["Heyder", "Three pairs of screens. While they stand, the digging goes on under them, and one morning the wall sits down."],
+		["Heyder", "We go out quietly, we light the wicker, we come back. If they wake, and they will wake, keep your back to the fire so that they look into it."],
+		["Hesen", "And if I fall behind?"],
+		["Heyder", "Do not fall behind."]]},
+	{"do": "fight", "at": Vector2(212, 0), "near": 9.0, "page": "hesen_fights", "text": "Burn the screens on the ridge (%d of %d)", "fell": "Heyder has you by the collar. The screens still stand",
+		"friends": [["heyder", ["east_gate", 6, 2]], [["dimdim_guard", "0", ""], ["east_gate", 6, -2]]], "between": 2.0, "within": 26.0, "tips": ["Set the wicker alight while the others hold them off"],
+		"burn": [{"id": "low", "at": Vector2(219.4, 4.4), "prompt": "Set the wicker alight"}, {"id": "mid", "at": Vector2(227.4, -6.4), "prompt": "Set the wicker alight"}, {"id": "far", "at": Vector2(234.4, 5.4), "prompt": "Set the wicker alight"}], "waves": [
+		[["footman", Vector2(226, 2)], ["footman", Vector2(233, -4)]],
+		[["spearman", Vector2(245, 4)], ["footman", Vector2(246, -2)], ["gunner", Vector2(247, 1)]],
+		[["veteran", Vector2(246, 0)], ["veteran", Vector2(247, 5)], ["footman", Vector2(247, -3)]]], "lines": [
+		["Heyder", "They burn. God, how they burn. Back, now, all of you."]]},
+	{"do": "reach", "at": ["east_gate", 1, 0], "near": 5.0, "text": "Back in through the east gate before it is light", "lines": [
+		["Hoste Mîrza", "I counted you out. I am not going to say the number that I counted in."],
+		["Hesen", "Did we stop them?"],
+		["Hoste Mîrza", "Wicker grows back. But not tonight."]]},
 	{"do": "film", "film": "smoke", "state": "smoke"},
 	{"do": "talk", "who": "guard", "at": ["west_gate", 4, 2], "text": "Run to the west gate", "lines": [
 		["Gate guard", "Smoke. The whole cistern is full of it. There are people still down there, and they cannot see the stair."],
@@ -208,7 +277,15 @@ const BEATS := [
 	{"do": "reach", "at": "suluk", "near": 5.0, "text": "Go down into the cistern, and keep low"},
 	{"do": "lead", "who": ["zerin", "cemil", "heyder"], "to": ["west_gate", 5, 0], "near": 7.0, "text": "Lead them up the stair and in through the west gate", "page": "smoke", "lines": [
 		["Zerîn", "I had my hand on the back of your coat. I did not see one thing but that."],
-		["Gate guard", "That is all of them who could walk. Shut it."],
+		["Gate guard", "They are coming up behind you out of the smoke. The bar is not on the gate yet. Heyder, can you stand?"],
+		["Heyder", "I can stand. Hesen, take that shield."]]},
+	{"do": "fight", "at": ["west_gate", -9, 0], "near": 7.0, "text": "Hold them off while the gate is barred (%d of %d)", "fell": "Somebody pulls you up by the arm. The gate is still open",
+		"keep": {"at": ["west_gate", -4, 0], "near": 3.6, "time": 11.0, "warn": "They are in the gateway", "gone": "They are through the gate. They must be driven out"},
+		"friends": [["heyder", ["west_gate", -7, 3]]], "between": 3.0, "tips": ["They come out of the smoke, a few at a time"], "waves": [
+		[["footman", ["suluk_door", 1.5, 1]], ["footman", ["suluk_door", 2.5, -1], "take"]],
+		[["veteran", ["suluk_door", 1.5, 0]], ["spearman", ["suluk_door", 3, 1.5]]],
+		[["footman", ["suluk_door", 1.5, 1], "take"], ["veteran", ["suluk_door", 2, -1]], ["gunner", ["suluk_door", 1, 0]], ["footman", ["suluk_door", 3, 2]]]], "lines": [
+		["Gate guard", "In. In! That is all of them who could walk. The bar is on."],
 		["Hesen", "And the water?"],
 		["Gate guard", "It is theirs now."]]},
 	{"do": "film", "film": "rain", "state": "rain"},
@@ -218,11 +295,24 @@ const BEATS := [
 		{"id": "mosque", "at": ["mosque", 5.6, 1.4], "prompt": "Turn the jar to the rain", "lines": [["Dengbêj Temo", "Do you hear how it falls? One day somebody will sing this, and they will leave out the rain. They always leave out what helped."]]},
 		{"id": "stores", "at": ["stores", -2.6, -1.4], "prompt": "Set the basin straight", "lines": [["Hesen", "There is room to walk about in the stores now. There did not use to be."]]}]},
 	{"do": "film", "film": "fall", "state": "last_night"},
+	{"do": "talk", "who": "mirza", "at": ["east_gate", -9, -4], "text": "Go to Hoste Mîrza at the east gate", "lines": [
+		["Hoste Mîrza", "The tower was the last thing between us and them. From now on it is this gate, and whoever stands in it."],
+		["Hoste Mîrza", "Their captain is out there tonight with his best. If he sees an open door at dawn, nobody leaves this rock. So he will see a shut one, or he will see you."]]},
+	{"do": "fight", "at": ["east_gate", 14, 0], "near": 7.0, "text": "Hold the last gate (%d of %d)", "fell": "You are on your back among the stones. Not yet",
+		"keep": {"at": ["east_gate", 6, 0], "near": 4.5, "time": 12.0, "warn": "They are at the gate", "gone": "The gate is taken, and with it the night. Once more"},
+		"friends": [["heyder", ["east_gate", 11, 4]], [["dimdim_guard", "0", ""], ["east_gate", 11, -4]]], "between": 4.0, "tips": ["", "", "Their captain. He holds a blow back to draw your shield"], "waves": [
+		[["veteran", Vector2(208, 5)], ["footman", Vector2(209, -2)], ["spearman", Vector2(210, 8)]],
+		[["gunner", Vector2(212, 7)], ["gunner", Vector2(212, -2)], ["veteran", Vector2(209, 3)], ["footman", Vector2(210, 9), "take"]],
+		[["captain", Vector2(209, 3), "", ["safavid", "3", ""]], ["footman", Vector2(211, 7)]]], "lines": [
+		["Hoste Mîrza", "They are carrying him away. They will not come again before morning."],
+		["Hesen", "Then we have held it."],
+		["Hoste Mîrza", "Tonight. There are more behind them than I can count, and few of us are left who can lift an arm. Go home, Hesen. Your grandmother has something to say to you."]]},
 	{"do": "talk", "who": "xezal", "at": "home", "text": "Go home", "page": "fall", "lines": [
 		["Dayê Xezal", "Sit a moment. No, do not say it, I can hear the wall as well as you."],
 		["Dayê Xezal", "Temo knows a way down from the south gate in the dark. He says it is a song and he only has to follow it."],
-		["Hesen", "And Hoste Mîrza? And the ones at the gate?"],
-		["Dayê Xezal", "They stay. That is what you will have to carry, Hesen. It is heavier than water."]]},
+		["Hesen", "And Heyder? And Hoste Mîrza, and the ones at the gate?"],
+		["Dayê Xezal", "They stay, so that there is a gate for us to leave by. Somebody has to walk with me and your sister, and Heyder says that it is you."],
+		["Dayê Xezal", "That is what you will have to carry, Hesen. It is heavier than water."]]},
 	{"do": "gather", "text": "Take what can be carried (%d of %d)", "marks": [
 		{"id": "bundle", "at": ["home", -2.4, 0.6], "prompt": "Tie up the bundle", "lines": [["Gulê", "One blanket. The pot. Grandmother's comb. I left the jars. She can have the step."]]},
 		{"id": "skin", "at": "pool", "prompt": "Fill the skin once more", "lines": [["Hesen", "One skin. You cannot even see that it is gone."]]}]},
@@ -253,7 +343,7 @@ static func make() -> HistoryChapter:
 	c.title = "The Fortress of Dimdim"
 	c.era = "1609 to 1610"
 	c.place = "Near Lake Urmia, Iran today"
-	c.summary = "A boy who carries water lives through the siege of the castle above his village."
+	c.summary = "A young man who carries water has to fight for the castle above his village, through a siege that it does not win."
 	c.sources = [
 		["Encyclopaedia Iranica: Dimdim", "iranicaonline.org"],
 		["Açar and Gümüş, on the siege of Dimdim (2018)", "in Turkish"],
