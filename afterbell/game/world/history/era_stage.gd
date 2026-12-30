@@ -128,6 +128,7 @@ func _person(who: String, how: Array) -> void:
 	var p := EraPerson.new()
 	p.dress(who, settled(place.spot(how[0])), deg_to_rad(how[1]), c.looks)
 	add_child(p)
+	_behind_houses(p)
 	if how.size() > 2 and how[2] != "Idle":
 		p.animator.set_idle(StringName(how[2]))
 	if how.size() > 3:
@@ -135,6 +136,13 @@ func _person(who: String, how: Array) -> void:
 	p.talked.connect(func(id: String) -> void: talked.emit(id))
 	p.silent = true
 	people[who] = p
+
+
+## In a town's lanes ("lanes" of a state) a phone does not draw somebody who is
+## several streets away: there are houses between, and he costs what a house does.
+func _behind_houses(p: EraPerson) -> void:
+	if state.get("lanes", false):
+		p.seen = Settings.phone_value(44.0, p.seen)
 
 
 ## [outfit, look, where, yaw, what they do, the other end of a walk]
@@ -145,6 +153,7 @@ func _folk(f: Array) -> void:
 	p.silent = true
 	add_child(p)
 	folk.append(p)
+	_behind_houses(p)
 	if f[0] == "lords":
 		p.seen = 340.0
 	var doing := str(f[4]) if f.size() > 4 else ""

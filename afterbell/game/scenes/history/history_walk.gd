@@ -28,6 +28,7 @@ func _make_player(looks: Array, person := "") -> void:
 	rig.camera.far = EraLight.FAR
 	rig.shoulder = 0.55
 	rig.walk_near = 0.72
+	rig.over_walls = 1.5
 	rig.walk_lift = 0.12
 	rig.may_be_first = true
 	hud = HUD.new()

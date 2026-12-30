@@ -7,7 +7,7 @@ nothing was played by a person.
 
 ## The history chapters, Dimdim fought in (2026-12-30, branch `claude/history-dimdim`)
 
-- TESTED: the whole suite in 32 parts, four at a time, 1,069 tests, 0 failed. Part 22 ran out of its 900 s while the machine was also drawing pictures; it was run again, and its last two tests by themselves, and all pass.
+- TESTED: the whole suite in 32 parts, four at a time, 1,069 tests, 0 failed. Part 22 ran out of its 900 s while the machine was also drawing pictures; run again it took 752 s and all its 30 tests pass.
 - New: `test_zz_history_fight` (14): the duel's rules; every blow can be seen coming on every difficulty; a hand that looks wins each fight and one
   that hammers loses each; a lost fight is taken up at the same attack; the gate can be taken; the raid ends when the screens burn; a rider is
   struck out of the saddle and his horse is not hurt; a stopped blow does not kill, a ball goes through a shield; the shield's button.

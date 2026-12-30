@@ -263,7 +263,7 @@ static func _turban(m: FieldClothes._Made, cloth: Color, cap: Color, big: float)
 	m.tube(24, 6, func(u: float, t: float) -> Array:
 		var a := u * TAU
 		var inn := cos(t * PI * 0.5)
-		return [Vector3(cos(a) * 0.086 * inn, h.y + 0.085 + 0.066 * sin(t * PI * 0.5), h.z + sin(a) * 0.102 * inn), cap * 0.92, "Head"])
+		return [Vector3(cos(a) * 0.086 * inn, h.y + 0.092 + 0.074 * sin(t * PI * 0.5), h.z + sin(a) * 0.102 * inn), cap.lerp(cloth, 0.3) * (0.82 + 0.18 * inn), "Head"])
 
 
 ## A felt cap, pressed on a block, higher than the head.

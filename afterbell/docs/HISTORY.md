@@ -5,8 +5,8 @@ Twelve chapters of Kurdish history, from the owner's document
 stand beside Rojan and What Remains and change neither: their own entry on the
 title screen (**History**), their own land for each era, their own save file.
 
-**Built: 1 of 12, chapter 2, the Fortress of Dimdim (1609 to 1610).** The other
-eleven have a place in the archive that says they are not built yet.
+**Built: 2 of 12: chapter 2, the Fortress of Dimdim (1609 to 1610), and chapter 3,
+the Emir of Rawanduz (1831 to 1836).** The other ten have a place in the archive that says they are not built yet.
 
 **No historian has read any of it, and no fluent speaker has read its words.**
 Do not call it accurate until that has happened.
@@ -40,7 +40,9 @@ Do not call it accurate until that has happened.
 | The archive one walks through | `scenes/history/archive.gd`, `world/history/archive_place.gd` |
 | A chapter being played | `scenes/history/era.gd`; story `world/history/era_story.gd`; people, animals and things `era_stage.gd` |
 | Dimdim's land, fortress, country | `world/history/dimdim_land.gd`, `dimdim_fort.gd`, `dimdim_country.gd` |
-| Things of the time, animals | `world/history/era_things.gd` and its drawers `era_arms.gd`, `era_gear.gd`, `era_household.gd`; `era_beasts.gd` |
+| Rawanduz itself, its land, town, court, country, yards | `history/chapters/rawanduz.gd`; `world/history/rawanduz_*.gd` |
+| Beds of rock over a gorge's walls (the Cliff Country's ledges, asked of a chapter's land) | `world/history/era_ledges.gd` |
+| Things of the time, animals | `world/history/era_things.gd` and its drawers `era_arms.gd`, `era_gear.gd`, `era_household.gd`, `era_works.gd`; `era_beasts.gd` |
 | Huts of stone, clay, timber and brush, no two alike | `world/history/era_hut.gd` |
 | What fills the yards, and what feet have done to the ground | `world/history/era_yard.gd`, `era_wear.gd`; Dimdim's own in `dimdim_life.gd` |
 | Clothes of the time | `player/period_dress.gd` |
@@ -127,6 +129,41 @@ that only hammers loses every one but the practice. That is a machine's hand:
 - How the castle was taken in the end, and what was done to those in it. The
   player fights up to the last night and leaves with his family before it falls.
 
+## Rawanduz: what it is built on
+
+| Item | In the game | History |
+|---|---|---|
+| A town on the end of a spur between two deep gorges, gardens above it | Built. Gorges about half as deep, the fort a quarter as far, mountains nearer | Documented (survey of 1888) |
+| Wooden bridge under the west side, a paved zigzag cut in the cliff, a loopholed gateway over it, a lesser bridge to the east | Built, walked. The bridge burns | Documented. It had no railing; ours has one |
+| Old walls and round towers, very narrow streets, stone below and brick above, flat earth roofs | Built: a wall of 19 pieces, about 200 houses | Documented. The plan is ours |
+| The Mir's citadel, hall and court | Built, seen from its gate and from above | That there was one is documented. Where and how is ours |
+| Gun foundry: furnace, bellows, pit and moulds, borer, anvil, charcoal, guns | Built. The player works in it | The foundry and Wasta Rajab are documented. How it was laid out is ours |
+| Mint, its press and coins | Built | The coins are documented. A screw press there is a guess |
+| Bazaar, saddler, dyer, serai, mosque and minaret | Built | Ordinary for such a town; named by travellers in general terms |
+| Square fort with four corner towers on a hill to the north | Built, can be walked in | Documented (1888). In the Mir's years: said of a fort outside the town |
+| Ottoman camp in rows, pavilion, battery behind baskets, four field guns, powder | Built | An army came. Where it stood is not known to us |
+| Yazidi village, spring, mulberry, burnt houses | Built | Invented, standing for the hundreds that were burnt |
+| Flintlocks of the hills, muskets with bayonets, sabres, shields | Built | Usual for the time |
+| Turbans, short coats, wide trousers; the new army's fez, blue jacket and white belts | Built | After travellers' drawings and Mahmud II's reform. Need a check. Yazidi dress is kept plain until somebody who knows has looked |
+| Mir Muhammad, Reşid Mehmed Pasha, Wasta Rajab, the mufti Khati, Ali Beg | Named or seen from afar, silent | Real |
+| Xidir, Ehmed, their mother and sister, the foreman, Mam Şemo and his family | Built | Invented |
+| Five fights and a practice bout | Built: robbers on the gorge road, raiders at the village, the bridge, the night at the guns, the garden gate | Invented. The sources tell of the campaign, the advance and the surrender |
+| Fresh cut stone: beds of limestone in both gorges | Built from the Cliff Country's ledges | - |
+
+**How its hard parts are told**
+
+- The campaign against the Yazidis is not left out and not played from the side
+  of those who did it. The player stands before one door. The codex says in
+  plain words what was done and that Yazidis count it among the genocides in
+  their history; the numbers are given there as what the sources claim, never in play.
+- The hero made the guns and the charcoal seller brought the charcoal. Nobody
+  in the story is let off, and nobody is told what to think of the Mir.
+- **Nobody from the Yazidi community has read it. That should happen before it
+  is shown to the public.**
+
+**Left out:** music, voices; what became of the captives, beyond what is said in
+the film and the codex; the attacks on Alqosh and Rabban Hormizd, which have a page and no scene.
+
 ## Sources
 
 - Encyclopaedia Iranica, *Dimdim* (iranicaonline.org).
@@ -140,6 +177,19 @@ that only hammers loses every one but the practice. That is a machine's hand:
 To be checked first by a reader: the date of the smoke, the "forty days" of
 casting, the two hundred people the pool could serve, and the three accounts of
 how it ended.
+
+For Rawanduz:
+
+- Captain Maunsell's survey of the country round Rawanduz, 1888 (British
+  Library, on qdl.qa). It describes the place fifty years after the Mir.
+- The articles on Muhammad Pasha of Rawanduz and on the campaigns against the
+  Yazidis at wikipedia.org, with the works they rest on (Ates, Eppel, Jwaideh,
+  Nebez; Badger, Layard, Ali 2019). The works themselves were not read.
+- Kurdistan24 on Wasta Rajab and the two cannon that remained.
+
+To be checked first by a reader: that the fifty years between the Mir and the
+survey changed little of the place, the mint, the mufti's ruling and how much
+it decided, and everything said of the Yazidis.
 
 ## Measured
 

@@ -4,6 +4,17 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## The Emir of Rawanduz (2026-12-30, its own draft PR)
+
+- **The second chapter of the history archive can be played**: Rawanduz, 1831 to 1836. You are Xidir, a young founder who helps to cast the Mir's
+  guns, and who sees what they are used for.
+- The town on its rock between two gorges: the foundry, the mint, the bazaar, the mosque, the court, the bridges, the zigzag road, the fort on its hill.
+- **Five hard fights and a practice bout**: robbers on the gorge road, raiders at a Yazidi village, the wooden bridge that has to burn, a night
+  among the enemy's guns, the garden gate at dawn. New to meet: riflemen of the hills, the sultan's infantry with bayonets, grenadiers, an officer.
+- What was done to the Yazidis is told plainly, and is never played from the side of those who did it.
+- Real beds of rock stand out of the gorge walls. Whoever falls into the gorge comes to himself at the last place he was needed.
+
+
 ## Twelve chapters of Kurdish history: the Fortress of Dimdim (2026-12-29, its own draft PR)
 
 - **A new entry on the title screen, History**: an archive you walk through, with a place for each of twelve chapters. One is built.

@@ -58,6 +58,7 @@ func _town() -> void:
 	for s: Array in [[RawanduzTown.FOUNDRY, 11.0, 0, 0.9], [RawanduzTown.FOUNDRY + Vector2(4, -9), 4.0, 1, 1.0], [RawanduzTown.SERAI, 8.0, 2, 1.0], [RawanduzTown.SERAI, 8.0, 1, 0.8], [RawanduzTown.COURT + Vector2(4, 0), 9.0, 0, 0.8]]:
 		wear.spot(s[0], s[1], s[2], s[3])
 	town = _yard("TownYards")
+	town.phone_reach = 32.0      # the next street hides the rest
 	for f: Array in place.town.fronts:
 		town.house(f[0], f[1], f[2], f[3], f[4], 0.55)
 	town.strew(["tether", "trough", "baggage", "straw_bundle", "saddle_bag"], RawanduzTown.SERAI, 2.0, 8.0, 8, 51)

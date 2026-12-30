@@ -276,7 +276,7 @@ func _plants() -> void:
 		var j := rng.randi() % (line.size() - 1)
 		var a := line[j].lerp(line[j + 1], rng.randf())
 		var p := Vector2(a.x + rng.randf_range(-13, 13), a.z + rng.randf_range(-13, 13))
-		if absf(p.x) < 490.0 and absf(p.y) < 490.0 and land.slope(p.x, p.y) < 1.2:
+		if absf(p.x) < 490.0 and absf(p.y) < 490.0 and land.slope(p.x, p.y) < 0.45:
 			stones.append([["rock_07", "rock_09", "boulder_01"][rng.randi() % 3], at(p, -0.2), rng.randf_range(0.8, 3.6), rng.randf() * TAU])
 	green.rocks(stones)
 
