@@ -18,6 +18,7 @@ func build() -> void:
 	progressed.emit(0.15)
 	await gorge.build()
 	gorge.water()
+	add_child(await EraLedges.over(gorge, Rect2(-320, -300, 840, 640), gorge.ledge_room))
 	progressed.emit(0.4)
 	town = RawanduzTown.new(gorge)
 	add_child(town)
@@ -50,6 +51,10 @@ func floor_at(x: float, z: float) -> float:
 		if (b[0] as Rect2).has_point(Vector2(x, z)):
 			return b[1]
 	return gorge.height(x, z)
+
+
+func lost_in(at: Vector3) -> bool:
+	return at.y < 27.0 and at.x > -200.0
 
 
 func start() -> Vector3:

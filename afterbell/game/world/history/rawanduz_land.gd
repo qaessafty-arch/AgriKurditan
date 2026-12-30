@@ -210,6 +210,16 @@ func paint(x: float, z: float) -> Color:
 	return c
 
 
+## Where the walls of the gorges may stand out in ledges: not on the ways cut
+## into them, and not where a bridge rests.
+func ledge_room(p: Vector2) -> float:
+	var r := smoothstep(6.0, 13.0, p.distance_to(WEST_BRIDGE)) * smoothstep(6.0, 13.0, p.distance_to(EAST_BRIDGE))
+	for w: int in _by_way.get(Vector2i(floori(p.x / 32.0), floori(p.y / 32.0)), []):
+		var wide := float(_ways[w][2])
+		r *= smoothstep(wide - 1.0, wide + 2.5, along(_ways[w][0], p.x, p.y).x)
+	return r
+
+
 ## The river of the great gorge, and the lesser one's stream.
 func water() -> void:
 	for r: Array in [[great, 9.0, "River", 1.5], [lesser, 4.6, "Stream", 0.9]]:

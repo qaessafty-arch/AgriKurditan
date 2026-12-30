@@ -41,7 +41,7 @@ func _ready() -> void:
 			var cam := get_viewport().get_camera_3d()
 			if p.size() > 9 and cam:
 				cam.fov = float(p[9])
-			for i in 40:
+			for i in 8:
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [args.get("dir", "/tmp"), p[0]], 0.9)

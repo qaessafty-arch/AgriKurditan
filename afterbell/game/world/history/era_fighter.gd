@@ -156,7 +156,7 @@ func take_hit(hit: Hit) -> bool:
 	health -= float(out.damage)
 	Sfx.play_at(&"impact_body", at, -3.0, randf_range(0.9, 1.1))
 	if float(n.hand == "practice_stick") == 0.0:
-		VFX.dust(get_parent(), at, 0.07, Color(0.16, 0.03, 0.02))
+		VFX.dust(get_parent(), at, 0.035, Color(0.16, 0.03, 0.02))
 	_flinch.kick(HitFlinch.push_of(hit, self), atan2(facing.x, facing.z), HitFlinch.peak_for(hit.kind))
 	_push = HitFlinch.knock_for(hit)
 	if health <= 0.0:

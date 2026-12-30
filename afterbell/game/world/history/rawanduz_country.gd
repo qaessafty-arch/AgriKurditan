@@ -127,7 +127,7 @@ func _camp() -> void:
 				continue
 			tents.append([q, (0.0 if row % 2 == 0 else PI) + 0.05 * sin(i * 2.0 + row)])
 	_many("bell_tent", tents, 700.0, 2.0)
-	spots.camp = at(C + Vector2(16, 6))
+	spots.camp = at(C + Vector2(16, 0.5))         # in a lane between two rows
 	spots.pavilion = at(PAVILION + Vector2(8.0, 0))
 
 

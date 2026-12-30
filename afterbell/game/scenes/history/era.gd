@@ -229,6 +229,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_edge_t = maxf(0.0, _edge_t - delta)
 	var at := player.global_position
+	if place.lost_in(at) or (story.fight and at.y < place.spot(story.beat().at).y - 12.0):
+		_fell()
+		return
 	if _allowed(at):
 		return
 	# back inside by the shortest way, and a word why

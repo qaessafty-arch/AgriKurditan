@@ -1,6 +1,7 @@
 extends Node3D
 ## How a chapter's fights go in each of FightBot's hands:
-##   --scene=res://tests/tools/fight_run.gd --fights=0,1 --hands=careful,hammer --times=2 [--level=hard]
+##   [--chapter=rawanduz]
+##   --scene=res://tests/tools/fight_run.gd --fights=0,1 --hands=careful,hammer --times=2 [--level=hard] [--trace]
 var building := true
 var args := {}
 
@@ -13,14 +14,14 @@ func _ready() -> void:
 	await get_tree().process_frame
 	HistorySave.keeps = false
 	Settings.set_value("gameplay/difficulty", str(args.get("level", "normal")), false)
-	var c := HistoryBook.chapter("dimdim")
+	var c := HistoryBook.chapter(str(args.get("chapter", "dimdim")))
 	var fights: Array = []
 	for i in c.beats.size():
 		if c.beats[i]["do"] == "fight":
 			fights.append(i)
 	var which: Array = Array(str(args.get("fights", "0")).split(",")).map(func(s: String) -> int: return fights[int(s)])
 	var era: EraScene = (load(EraScene.SCENE_PATH) as PackedScene).instantiate()
-	HistorySave.enter = "dimdim"
+	HistorySave.enter = c.id
 	era._args = {"state": c.opens}
 	add_child(era)
 	while era.building:
@@ -61,6 +62,8 @@ func _one(era: EraScene, i: int, hand: String, k: int) -> void:
 	t = 0
 	while end[0] == "" and t < 60 * 240:
 		t += 1
+		if args.has("trace") and (t % 60 == 0 or era.player.velocity.y < -4.0):
+			print("FIGHT at %.1f s: %s going %s" % [t / 60.0, era.player.global_position, era.player.velocity])
 		await get_tree().physics_frame
 	print("FIGHT %d %s #%d: %s after %.0f s, attack %d of %d, health %.0f, kept %.2f, hurt %d, turned %d, foes left %d %s at %s" % [i, hand, k, end[0] if end[0] else "no end", t / 60.0, f.wave, f.waves().size(), era.player.stats.health, f.kept, bot.hurts, bot.turned, f.foes.size(), f.foes.map(func(o: EraFighter) -> String: return "%s@%s/%s" % [o.kind, o.global_position.round(), EraFighter.Is.keys()[o.state]]) if end[0] == "" else "", era.player.global_position.round()])
 	bot.queue_free()

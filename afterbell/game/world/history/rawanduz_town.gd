@@ -248,9 +248,49 @@ func yard_wall(m: EraMason, c: Vector3, a: Vector2, b: Vector2, high: float) -> 
 
 # --- the bridges ------------------------------------------------------------------
 
-## Tree trunks from rock to rock, brushwood on them, trodden earth on that, and
-## no railing: as the survey of 1888 found them.
+## Low walls of loose stone along the drop, where the ways come to the bridges:
+## [points], each on the gorge's side of its road.
+const PARAPETS := [
+	[Vector2(-111.6, 7.9), Vector2(-112.6, 13.0), Vector2(-117.4, 21.0), Vector2(-121.4, 28.0), Vector2(-133.0, 50.0), Vector2(-146.0, 74.0)],
+	[Vector2(-111.6, 4.1), Vector2(-114.0, -3.0), Vector2(-120.0, -10.0), Vector2(-133.0, -28.0)],
+	[Vector2(-88.4, 4.1), Vector2(-86.6, 1.0), Vector2(-85.4, -12.0), Vector2(-83.2, -44.0), Vector2(-76.0, -51.0)],
+	[Vector2(-88.4, 7.9), Vector2(-86.0, 9.0), Vector2(-82.0, 9.0)],
+]
+
+
+func _parapets() -> void:
+	var m := EraMason.new(self, "Parapets")
+	var solid := StaticBody3D.new()
+	solid.name = "Drop"
+	add_child(solid)
+	for line: Array in PARAPETS:
+		for i in line.size() - 1:
+			var a: Vector2 = line[i]
+			var b: Vector2 = line[i + 1]
+			var n := maxi(1, roundi(a.distance_to(b) / 2.4))
+			var yaw := atan2((b - a).x, (b - a).y)
+			for k in n:
+				var p := a.lerp(b, (k + 0.5) / n)
+				var y := land.height(p.x, p.y)
+				var high := 0.62 + 0.16 * sin(k * 2.3 + i)
+				var half := (b - a) / n * 0.5
+				var fall := atan2(land.height(p.x + half.x, p.y + half.y) - land.height(p.x - half.x, p.y - half.y), half.length() * 2.0)
+				m.box("stone", Vector3(p.x, y + high * 0.5 - 0.4, p.y), Vector3(0.55, high + 0.8, half.length() * 2.0 / cos(fall) + 0.06), yaw + 0.04 * sin(k * 5.0), false, Color.WHITE, Vector2(-fall, 0))
+				# nobody is struck or walks over it: the drop is thirty metres
+				var cs := CollisionShape3D.new()
+				var box := BoxShape3D.new()
+				box.size = Vector3(0.5, 4.0, a.distance_to(b) / n + 0.3)
+				cs.shape = box
+				cs.position = Vector3(p.x, y + 1.0, p.y)
+				cs.rotation.y = yaw
+				solid.add_child(cs)
+	m.done()
+
+
+## Tree trunks from rock to rock, brushwood on them, trodden earth on that. The
+## survey of 1888 found them without a railing; the game gives them one.
 func _bridges() -> void:
+	_parapets()
 	west_deck = _bridge("WestBridge", Vector2(-111.5, 6), Vector2(-88.5, 6), RawanduzLand.BRIDGE_Y, 3.0)
 	_bridge("EastBridge", Vector2(100, -24), Vector2(125, -24), 46.0, 2.6)
 	spots.west_bridge = Vector3(-88.0, RawanduzLand.BRIDGE_Y, 6)
@@ -272,7 +312,24 @@ func _bridge(called: String, a: Vector2, b: Vector2, y: float, wide: float) -> N
 		var x := a.x + (b.x - a.x) * (i + 0.5) / n
 		m.box("wood", Vector3(x, y - 0.13, mid.y + 0.06 * sin(i * 3.0)), Vector3(0.17, 0.1, wide + 0.35 + 0.2 * sin(i * 5.0)), 0.05 * sin(i * 7.0), false, Color(0.55, 0.47, 0.38))
 	m.box("floor", Vector3(mid.x, y - 0.12, mid.y), Vector3(long, 0.22, wide), 0.0, true, Color(0.72, 0.66, 0.58))
-	return m.done()
+	# a rail of poles and wattle on either side, high enough that nobody goes over it
+	for s: float in [-1.0, 1.0]:
+		var z := mid.y + s * (wide * 0.5 + 0.12)
+		for i in 10:
+			m.box("wood", Vector3(a.x + (b.x - a.x) * (i + 0.5) / 10.0, y + 0.40, z), Vector3(0.09, 1.1, 0.09), 0.0, false, Color(0.5, 0.43, 0.35))
+		m.box("wood", Vector3(mid.x, y + 0.90, z), Vector3(long, 0.08, 0.08), 0.0, false, Color(0.55, 0.47, 0.38))
+		m.box("wood", Vector3(mid.x, y + 0.48, z), Vector3(long, 0.07, 0.07), 0.0, false, Color(0.55, 0.47, 0.38))
+	var made := m.done()
+	for s: float in [-1.0, 1.0]:
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(long, 2.4, 0.3)
+		cs.shape = box
+		body.position = Vector3(mid.x, y + 1.2, mid.y + s * (wide * 0.5 + 0.2))
+		body.add_child(cs)
+		made.add_child(body)
+	return made
 
 
 # --- the houses -------------------------------------------------------------------
