@@ -225,10 +225,23 @@ func _change_over() -> void:
 
 ## The clip of blend point `i` in the present mode.
 func _clip_at(i: int) -> StringName:
+	if i == 0 and mode == "ground" and _stand != &"":
+		return _stand
 	if gaits and mode == "ground":
 		return (Gaits.HURT if hurt else gaits)[i][1]
 	var clips: Array = MODE_CLIPS[mode]
 	return clips[mini(i, clips.size() - 1)]
+
+
+var _stand := &""
+
+
+## How they stand from now on when they are not walking (a sword held ready);
+## &"" for their own way.
+func stand_as(anim: StringName) -> void:
+	_stand = anim
+	if mode == "ground":
+		_change_over()
 
 
 ## As set_idle, but the body moves over into `anim` instead of snapping to
@@ -345,6 +358,11 @@ func play_upper(anim: StringName, speed := 1.0) -> void:
 	_upper_anim.animation = anim
 	tree.set("parameters/upper_speed/scale", speed)
 	tree.set("parameters/upper/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+## Lets the upper body go back to what the legs are doing.
+func stop_upper() -> void:
+	tree.set("parameters/upper/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
 
 func stop_action() -> void:

@@ -82,6 +82,7 @@ static func wear(sk: Skeleton3D, side: String, look: int, head: String) -> void:
 		sk.add_child(w.finish())
 	else:
 		RealMen.dress(sk, dye, false, false, {})
+		_take_in(sk, float(HEM[side]))
 		sk.add_child(_skirt(sk, c.call(0), c.call(2), float(HEM[side])))
 		var m := FieldClothes._Made.new(sk)
 		if side != "dimdim_more":
@@ -99,6 +100,33 @@ static func wear(sk: Skeleton3D, side: String, look: int, head: String) -> void:
 			_turban(m, c.call(3), c.call(4), 1.12 if side in ["safavid", "lords"] else (0.94 if look == 2 else 1.0))
 		sk.add_child(m.finish())
 	RojanMen.wear_head(sk, who)
+
+
+## What of the full trousers is under the robe is drawn in to the leg, or a
+## long stride and a lunge push it out through the cloth. Below the hem they
+## are as wide as before.
+static func _take_in(sk: Skeleton3D, hem: float) -> void:
+	for part: MeshInstance3D in sk.find_children("Trousers*", "MeshInstance3D", false, false):
+		var left := String(part.name).ends_with("L")
+		var hip := sk.get_bone_global_rest(sk.find_bone("thigh_l" if left else "thigh_r")).origin
+		var knee := sk.get_bone_global_rest(sk.find_bone("calf_l" if left else "calf_r")).origin
+		var out := ArrayMesh.new()
+		for s in part.mesh.get_surface_count():
+			var arr := part.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			for i in v.size():
+				var k := smoothstep(hem - 0.03, hem + 0.14, v[i].y)
+				if k <= 0.0:
+					continue
+				var along := clampf((hip.y - v[i].y) / maxf(0.01, hip.y - knee.y), 0.0, 1.0)
+				var mid := hip.lerp(knee, along)
+				# round the leg to a third less, but not off the seat
+				var by := lerpf(1.0, 0.66, k * smoothstep(0.0, 0.35, along))
+				v[i] = Vector3(mid.x + (v[i].x - mid.x) * by, v[i].y, mid.z + (v[i].z - mid.z) * by)
+			arr[Mesh.ARRAY_VERTEX] = v
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, part.mesh.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+			out.surface_set_material(s, part.mesh.surface_get_material(s))
+		part.mesh = out
 
 
 ## A long cloth wound many times round a cap, low on the brow and higher
