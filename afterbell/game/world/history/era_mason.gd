@@ -14,6 +14,7 @@ var root: Node3D
 var body: StaticBody3D
 var seen := 1500.0
 var frame := Transform3D.IDENTITY      ## everything is put in this frame
+var ground := 0.0                      ## the height of the ground in the frame, for the dirt at a wall's foot
 var _tools := {}
 var _pieces: Array = []
 var _towers: Array = []
@@ -49,11 +50,71 @@ static func _tinted(n: int, col: Color) -> PackedColorArray:
 
 func box(key: String, at: Vector3, size: Vector3, yaw := 0.0, solid := true, tint := Color.WHITE, tilt := Vector2.ZERO) -> void:
 	var xf := frame * Transform3D(Basis.from_euler(Vector3(tilt.x, yaw, tilt.y)), at)
-	_tool(key).box(xf, size, Vector3i.ZERO, _tinted(24, tint))
+	if FACED.has(key):
+		face_box(key, xf, size, tint)
+	else:
+		_tool(key).box(xf, size, Vector3i.ZERO, _tinted(24, tint))
 	if solid:
 		var s := BoxShape3D.new()
 		s.size = size
 		_solid(s, xf)
+
+
+## A box laid in metres for era_wall.gdshader: the picture runs along each
+## face, timber's grain along its longest side, and every corner knows how
+## high above the ground it is.
+func face_box(key: String, xf: Transform3D, size: Vector3, tint := Color.WHITE) -> void:
+	var long := size.max_axis_index()
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var c := PackedColorArray()
+	var idx := PackedInt32Array()
+	for axis in 3:
+		for s: float in [-1.0, 1.0]:
+			var out := Vector3.ZERO
+			out[axis] = s
+			var up := Vector3.UP if axis != 1 else Vector3.BACK
+			if key == "wood":
+				up = Vector3.ZERO
+				up[long if long != axis else (axis + 1) % 3] = 1.0
+			var side := up.cross(out)
+			var h := size * 0.5
+			var p := v.size()
+			for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				var at := (out + side * q.x + up * q.y) * h
+				v.append(at)
+				n.append(out)
+				uv.append(Vector2(side.dot(at), -up.dot(at)))
+				c.append(Color(tint, _high((xf * at).y)))
+			idx.append_array([p, p + 2, p + 1, p, p + 3, p + 2])
+	_add(key, v, n, uv, c, idx, xf)
+
+
+func _add(key: String, v: PackedVector3Array, n: PackedVector3Array, uv: PackedVector2Array, c: PackedColorArray, idx: PackedInt32Array, xf := Transform3D.IDENTITY) -> void:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_INDEX] = idx
+	_tool(key).add(arr, xf)
+
+
+## Height above the ground of the frame, as the wall shader reads it.
+func _high(y: float) -> float:
+	return clampf((y - frame.origin.y - ground + 1.0) / 9.0, 0.0, 1.0)
+
+
+## A thing of EraThings built into this mesh, so that a yard full of them is
+## drawn in one go for each material.
+func thing(kind: String, at: Vector3, yaw := 0.0, size := 1.0, tilt := 0.0) -> void:
+	var one := EraThings.make(kind)
+	var xf := frame * Transform3D(Basis.from_euler(Vector3(tilt, yaw, 0.0)).scaled(Vector3.ONE * size), at)
+	for s in one.mesh.get_surface_count():
+		_tool(EraThings.paint_of(one.mesh.surface_get_material(s))).add(one.mesh.surface_get_arrays(s), xf)
+	one.free()
 
 
 func _solid(s: Shape3D, xf: Transform3D) -> void:
@@ -72,7 +133,13 @@ func turned(key: String, at: Vector3, profile: PackedVector2Array, sides := 24, 
 	var uv := PackedVector2Array()
 	var idx := PackedInt32Array()
 	var rows := profile.size()
+	var round_ := 0.0
+	for p in profile:
+		round_ = maxf(round_, p.x)
+	var length := 0.0
 	for j in rows:
+		if j > 0:
+			length += profile[j].distance_to(profile[j - 1])
 		var before := profile[maxi(j - 1, 0)]
 		var after := profile[mini(j + 1, rows - 1)]
 		var along := (after - before).normalized()
@@ -82,7 +149,7 @@ func turned(key: String, at: Vector3, profile: PackedVector2Array, sides := 24, 
 			v.append(out * profile[j].x + Vector3.UP * profile[j].y)
 			var nn := (out * along.y - Vector3.UP * along.x).normalized()
 			n.append(-nn if inward else nn)
-			uv.append(Vector2(a, profile[j].y))
+			uv.append(Vector2(a * round_, -length))
 	for j in rows - 1:
 		for i in sides:
 			var p := j * (sides + 1) + i
@@ -96,7 +163,11 @@ func turned(key: String, at: Vector3, profile: PackedVector2Array, sides := 24, 
 	arr[Mesh.ARRAY_VERTEX] = v
 	arr[Mesh.ARRAY_NORMAL] = n
 	arr[Mesh.ARRAY_TEX_UV] = uv
-	arr[Mesh.ARRAY_COLOR] = _tinted(v.size(), tint)
+	var cols := _tinted(v.size(), tint)
+	if FACED.has(key):
+		for i in v.size():
+			cols[i].a = _high((frame * (at + v[i])).y)
+	arr[Mesh.ARRAY_COLOR] = cols
 	arr[Mesh.ARRAY_INDEX] = idx
 	_tool(key).add(arr, frame * Transform3D(Basis.IDENTITY, at))
 	if solid:
@@ -109,15 +180,31 @@ func turned(key: String, at: Vector3, profile: PackedVector2Array, sides := 24, 
 		_solid(s, frame * Transform3D(Basis.IDENTITY, at))
 
 
-## A round wall with a gap for a door at angle `door` (radians), `wide` metres.
+## A round wall with a gap for a door at angle `door` (radians), `wide` metres:
+## smooth outside and in, solid all round.
 func ring(key: String, at: Vector3, r: float, thick: float, high: float, door := INF, wide := 1.4, sides := 20, tint := Color.WHITE) -> void:
-	for i in sides:
-		var a := TAU * (i + 0.5) / sides
+	var gap := wide * 0.5 / r
+	var from := 0.0 if door == INF else door + gap
+	var to := TAU if door == INF else door + TAU - gap
+	var o := r + thick * 0.5
+	var i := r - thick * 0.5
+	var lip := 0.05
+	turned(key, at, PackedVector2Array([Vector2(o + 0.10, -1.2), Vector2(o + 0.06, 0.0), Vector2(o, high * 0.6), Vector2(o - 0.02, high - lip), Vector2(o - lip, high)]), sides * 2, false, false, tint, from, to)
+	turned(key, at, PackedVector2Array([Vector2(i, -1.2), Vector2(i, high)]), sides * 2, true, false, tint, from, to)
+	turned(key, at, PackedVector2Array([Vector2(o - lip, high), Vector2(i, high + 0.001)]), sides * 2, false, false, tint, from, to)
+	if door != INF:
+		for s: float in [-1.0, 1.0]:
+			var a := door + s * (gap + 0.02)
+			box(key, at + Vector3(cos(a) * r, high * 0.5 - 0.6, sin(a) * r), Vector3(thick + 0.12, high + 1.2, 0.34), -a, false, tint)
+		if high > 2.3:
+			box(key, at + Vector3(cos(door) * r, high * 0.5 + 1.05, sin(door) * r), Vector3(thick * 0.96, high - 2.1, wide + 0.3), -door, true, tint)
+	for k in sides:
+		var a := TAU * (k + 0.5) / sides
 		if door != INF and absf(angle_difference(a, door)) * r < wide * 0.5 + 0.1:
-			if high > 2.3:
-				box(key, at + Vector3(cos(a) * r, high * 0.5 + 1.05, sin(a) * r), Vector3(thick, high - 2.1, TAU * r / sides + 0.12), -a, true, tint)
 			continue
-		box(key, at + Vector3(cos(a) * r, high * 0.5 - 0.6, sin(a) * r), Vector3(thick, high + 1.2, TAU * r / sides + 0.12), -a, true, tint)
+		var b := BoxShape3D.new()
+		b.size = Vector3(thick, high + 1.2, TAU * r / sides + 0.12)
+		_solid(b, frame * Transform3D(Basis(Vector3.UP, -a), at + Vector3(cos(a) * r, high * 0.5 - 0.6, sin(a) * r)))
 
 
 ## Steps from `a` up to `b`, `wide` metres across.
@@ -136,29 +223,6 @@ func stairs(key: String, a: Vector3, b: Vector3, wide: float, tint := Color.WHIT
 	var dir := (b - a).normalized()
 	var xf := Transform3D(Basis.looking_at(-dir, Vector3.UP), (a + b) * 0.5 + Vector3(0, 0.12, 0) - Vector3.UP * 0.15)
 	_solid(s, frame * xf)
-
-
-## A plain flat-roofed house for the back of a crowd of them: walls, roof edge,
-## beam ends, a door and windows. It is not entered.
-func hut(at: Vector3, size: Vector3, yaw: float, key := "stone", seed_value := 0) -> void:
-	var was := frame
-	frame = frame * Transform3D(Basis(Vector3.UP, yaw), at)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var t := rng.randf_range(0.86, 1.0)
-	box(key, Vector3(0, size.y * 0.5 - 1.0, 0), size + Vector3(0, 2.0, 0), 0.0, true, Color(t, t * 0.985, t * 0.96))
-	box("roof", Vector3(0, size.y + 0.14, 0), Vector3(size.x + 0.35, 0.30, size.z + 0.35))
-	for i in int(size.x / 0.75):
-		box("wood", Vector3(-size.x * 0.5 + 0.4 + i * 0.75, size.y - 0.14, 0), Vector3(0.13, 0.14, size.z + 0.7), 0.0, false, Color(0.6, 0.53, 0.45))
-	var door := rng.randf_range(-size.x * 0.28, size.x * 0.28)
-	var f := size.z * 0.5
-	box("wood", Vector3(door, 0.95, f + 0.01), Vector3(1.0, 1.9, 0.08), 0.0, false, Color(0.55, 0.47, 0.40))
-	box("wood", Vector3(door, 1.98, f + 0.03), Vector3(1.4, 0.18, 0.16), 0.0, false, Color(0.6, 0.53, 0.45))
-	for x: float in [door - 1.9, door + 1.9]:
-		if absf(x) < size.x * 0.5 - 0.5:
-			box("dark", Vector3(x, size.y * 0.62, f - 0.02), Vector3(0.5, 0.55, 0.08), 0.0, false)
-			box("wood", Vector3(x, size.y * 0.62 + 0.36, f + 0.02), Vector3(0.8, 0.12, 0.12), 0.0, false, Color(0.6, 0.53, 0.45))
-	frame = was
 
 
 # --- the fort's pieces and the scans ------------------------------------------
@@ -250,13 +314,32 @@ func prop(asset: String, at: Vector3, yaw := 0.0, size := 1.0, solid := false, f
 	return mi
 
 
-## The fort's masonry is grey-tan limestone: the walls made here take its colour.
+## What era_wall.gdshader is told of each surface. The fort's masonry is
+## grey-tan limestone, and the walls made here are of the same hill.
+const FACED := {
+	"stone": {"shade": Vector3(2.22, 2.10, 1.86), "grey": 0.86, "relief": 1.25},
+	"plaster": {"shade": Vector3(1.50, 1.72, 2.25), "worn": 0.42, "relief": 0.8},
+	"roof": {"shade": Vector3(0.98, 1.04, 1.16), "grey": 0.25, "relief": 0.8},
+	"wood": {"timber": true, "shade": Vector3(1.0, 1.0, 1.0)},
+	"floor": {"shade": Vector3(1.5, 1.45, 1.35), "grey": 0.5},
+}
+
+
 static func surface(key: String) -> Material:
-	if key != "stone" and key != "roof" and key != "plaster":
+	if not FACED.has(key):
 		return RojanSurfaces.material(key)
 	if not _surfaces.has(key):
-		var m := RojanSurfaces.material(key).duplicate() as StandardMaterial3D
-		m.albedo_color = {"stone": Color(1.13, 1.46, 1.70), "roof": Color(0.98, 1.08, 1.25), "plaster": Color(1.1, 1.22, 1.5)}[key]
+		var m := ShaderMaterial.new()
+		m.shader = load("res://world/history/era_wall.gdshader")
+		var spec: Array = RojanSurfaces.SURFACES[key]
+		for part: Array in [["albedo_tex", "diff"], ["normal_tex", "nor_gl"], ["arm_tex", "arm"]]:
+			m.set_shader_parameter(part[0], load(RojanSurfaces.TEX % [spec[0], spec[0], part[1]]))
+		m.set_shader_parameter("under_tex", load(RojanSurfaces.TEX % ["stacked_stone_wall", "stacked_stone_wall", "diff"]))
+		m.set_shader_parameter("under_shade", (FACED.stone as Dictionary).shade * 0.85)
+		m.set_shader_parameter("wear_tex", load(RojanSurfaces.WEAR))
+		m.set_shader_parameter("metres", float(spec[1]))
+		for p: String in FACED[key]:
+			m.set_shader_parameter(p, FACED[key][p])
 		_surfaces[key] = m
 	return _surfaces[key]
 
@@ -265,7 +348,7 @@ static func surface(key: String) -> Material:
 ## picture of their own, and plain colour looked like plaster from the yard.
 static func _far_stone() -> StandardMaterial3D:
 	if not _surfaces.has("far"):
-		var m := surface("stone").duplicate() as StandardMaterial3D
+		var m := RojanSurfaces.material("stone").duplicate() as StandardMaterial3D
 		m.vertex_color_use_as_albedo = false
 		m.albedo_color = Color(1.16, 1.40, 1.66)
 		m.uv1_scale *= 0.55
@@ -274,14 +357,11 @@ static func _far_stone() -> StandardMaterial3D:
 	return _surfaces["far"]
 
 
-## Snow on the flat roofs, or the clay under it again.
+## Snow on all that faces up, or none.
 static func set_snow(lying: bool) -> void:
-	var m := surface("roof") as StandardMaterial3D
-	if not m.has_meta(&"bare"):
-		m.set_meta(&"bare", [m.albedo_texture, m.albedo_color])
-	var bare: Array = m.get_meta(&"bare")
-	m.albedo_texture = load(RojanSurfaces.TEX % ["snow_02", "snow_02", "diff"]) if lying else bare[0]
-	m.albedo_color = Color(1.0, 1.0, 1.0) if lying else bare[1]
+	for key: String in FACED:
+		(surface(key) as ShaderMaterial).set_shader_parameter("snow", 1.0 if lying else 0.0)
+	EraThings.set_snow(0.95 if lying else 0.0)
 
 
 ## Lays the gathered shapes down as one mesh.

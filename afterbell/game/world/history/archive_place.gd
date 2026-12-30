@@ -197,8 +197,7 @@ func _dimdim(at: Vector3) -> void:
 	mi.name = "HillModel"
 	mi.mesh = st.commit()
 	mi.material_override = EraThings.paint("pale_stone").duplicate()
-	(mi.material_override as StandardMaterial3D).vertex_color_use_as_albedo = false
-	(mi.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	(mi.material_override as ShaderMaterial).shader = EraThings._shader(true)
 	mi.position = at + Vector3(0, 0.0, 0)
 	mi.visibility_range_end = 40.0
 	add_child(mi)

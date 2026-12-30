@@ -1,6 +1,6 @@
 extends Node3D
 ## The history chapters' animals, arms and small things close to:
-## --row=beasts|gear|men [--far=6] [--up=0.6]
+## --row=beasts|gear|men|folk [--far=6] [--up=0.6]
 func shot_setup(args: Dictionary) -> void:
 	var light := EraLight.new()
 	add_child(light)
@@ -33,6 +33,13 @@ func shot_setup(args: Dictionary) -> void:
 				add_child(p)
 				p.hold(m[2])
 				x += 0.95
+		"folk":
+			for m: Array in [["dimdim", 0], ["dimdim", 1], ["dimdim", 2], ["dimdim_more", 0], ["dimdim_more", 1], ["dimdim_more", 2], ["dimdim_more", 3]]:
+				var p := EraPerson.new()
+				p.dress("folk", Vector3(x, 0, 0), 0.35 if m[1] % 2 == 0 else -0.3, [m[0], str(m[1]), ""])
+				p.silent = true
+				add_child(p)
+				x += 0.85
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(60, 60)

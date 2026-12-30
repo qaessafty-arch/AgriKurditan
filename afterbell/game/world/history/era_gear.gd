@@ -143,26 +143,18 @@ func _ladle() -> void:
 ## A soldier's ridge tent.
 func _tent() -> void:
 	for s: float in [-1.0, 1.0]:
-		box("canvas", Vector3(s * 0.72, 0.84, 0), Vector3(0.02, 2.2, 3.4), Vector3(0, 0, s * 0.70), 1.0 if s > 0.0 else 0.92)
+		var n := int(Settings.phone_value(2, 6))
+		for i in n:          # widths of cloth, sagging between the ridge and the pegs
+			var wide := 3.42 / n
+			var z := -1.71 + (i + 0.5) * wide
+			var sag := 0.03 * sin(i * 1.9)
+			box("canvas", Vector3(s * 0.38, 1.24 - sag, z), Vector3(0.02, 1.15, wide + 0.01), Vector3(0, 0, s * 0.64), 0.92 + 0.08 * (i % 2))
+			box("canvas", Vector3(s * 1.08, 0.40 - sag, z), Vector3(0.02, 1.02, wide + 0.01), Vector3(0, 0, s * 0.78), 0.80 + 0.08 * (i % 2))
 	for z: float in [-1.68, 1.68]:
 		bar("timber", Vector3(0, 0, z), Vector3(0, 1.75, z), 0.04)
 	box("canvas", Vector3(0, 0.55, -1.66), Vector3(1.5, 1.1, 0.02), Vector3.ZERO, 0.8)
 	box("canvas", Vector3(0, 1.2, -1.66), Vector3(0.6, 0.5, 0.02), Vector3.ZERO, 0.8)
 	bar("timber", Vector3(0, 1.72, -1.75), Vector3(0, 1.72, 1.75), 0.03)
-
-
-## A black goat-hair tent, one long side open, as the herders pitch.
-func _black_tent() -> void:
-	for i in 3:
-		var x := -2.6 + i * 2.6
-		bar("timber", Vector3(x, 0, 0), Vector3(x, 2.1, 0), 0.05)
-		bar("timber", Vector3(x, 0, 1.9), Vector3(x, 1.6, 1.9), 0.04)
-	box("goathair", Vector3(0, 1.86, 0.95), Vector3(6.0, 0.03, 2.05), Vector3(0.25, 0, 0))
-	box("goathair", Vector3(0, 1.30, -0.98), Vector3(6.0, 0.03, 2.55), Vector3(-0.70, 0, 0), 0.9)
-	for s: float in [-1.0, 1.0]:
-		box("goathair", Vector3(s * 3.0, 0.85, 0.3), Vector3(0.03, 1.7, 2.8), Vector3(0, 0, s * 0.08), 0.85)
-	for i in 5:
-		bar("rope", Vector3(-2.8 + i * 1.4, 1.62, 1.95), Vector3(-3.2 + i * 1.6, 0, 3.6), 0.012, 0.012, 4)
 
 
 func _banner() -> void:
