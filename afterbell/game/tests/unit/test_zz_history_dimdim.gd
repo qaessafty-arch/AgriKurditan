@@ -62,7 +62,7 @@ func test_everyone_and_every_goal_stands_on_ground() -> void:
 		for key: String in ["at", "to"]:
 			if b.has(key):
 				var p := era.stage.place.spot(b[key])
-				if key == "to" or b["do"] in ["reach", "talk"]:
+				if key == "to" or b["do"] in ["reach", "talk", "fight"]:
 					_stands(era.stage.settled(p), "goal %s of step %d" % [key, i])
 				assert_true(bounds == null or (bounds as Rect2).has_point(Vector2(p.x, p.z)), "step %d can be reached" % i)
 	await _shut()
@@ -87,6 +87,15 @@ func _do_step() -> void:
 		"gather", "drop":
 			if not era.stage.use.is_empty():
 				(era.stage.use.values()[0] as Interactable).use(era.player)
+		"fight":
+			# (test_zz_history_fight fights them)
+			if st.fight == null:
+				era.put_player(era.stage.settled(era.stage.place.spot(b.at)), 0.0)
+			else:
+				for m: Dictionary in b.get("burn", []):
+					if era.stage.use.has(m.id):
+						(era.stage.use[m.id] as Interactable).use(era.player)
+				st.fight._win()
 		"reach", "lead":
 			var to := era.stage.place.spot(b.get("to", b.get("at")))
 			era.put_player(to, 0.0)
