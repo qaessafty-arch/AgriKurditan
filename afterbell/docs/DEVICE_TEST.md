@@ -9,11 +9,12 @@ exported without the feature `testing` (`game/export_presets.cfg`).
 
 1. Install the test package, open Rojan, and set Settings > Graphics > Quality
    to **Medium**. Leave Frame rate as it is and note it.
-2. Pause > **Performance test (3 min)**. It takes you to the elder's square, Pasture
-   Hamlet and the starting base, a minute each, all at 11:00 in clear
-   weather. Walk, run, turn the camera, go through the grass and between houses.
+2. Pause > **Performance test (4 min)**. It takes you to the elder's square, Pasture
+   Hamlet, the starting base and the cliffs above the dry gorge, a minute each,
+   all at 11:00 in clear weather. The cliffs are not one of the three places the
+   rules name; they are there to judge the new rock (F117). Walk, run, turn the camera, go through the grass and between houses.
 3. At the end tap **Copy results** and paste them somewhere safe. Stopped early,
-   it still reports what it had. **Full test (15 min)** on the report runs the
+   it still reports what it had. **Full test (20 min)** on the report runs the
    five minutes a place the rules ask for; only that one shows slowing by heat.
 4. Run it again at once: that is the warm round.
 5. Note by hand what the tool cannot know: how hot the phone felt, any crash,

@@ -18,6 +18,9 @@ are not merged yet.
 - It has its own save. Rojan and What Remains are as they were.
 - All its words are in Sorani, Kurmanji and Arabic as drafts that nobody fluent has read.
 
+## The device test goes to the cliffs too (2026-12-30, its own draft PR)
+
+- The performance test in the pause menu of test apps has a fourth stop, under the new cliffs, a minute like the others. Four minutes in all.
 
 ## The Cliff Country (2026-12-29, its own draft PR)
 

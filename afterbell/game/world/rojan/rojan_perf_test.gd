@@ -1,8 +1,9 @@
 class_name RojanPerfTest
 extends CanvasLayer
 ## The owner's device test (docs/PRODUCTION_RULES.md, part 6): puts the
-## player in the three required places, at the same hour and weather, and writes down the frame times while they walk and look
-## about. The numbers are the device's own; nothing here judges them.
+## player in the three required places and under the new cliffs (F117), at the
+## same hour and weather, and writes down the frame times while they walk and
+## look about. The numbers are the device's own; nothing here judges them.
 ##
 ## The short round is a minute a place; the full one, five minutes a place as
 ## the rules ask, is offered on its report. A place left half-way is still
@@ -16,8 +17,11 @@ extends CanvasLayer
 signal ended
 signal full_wanted
 
-const PLACES := [["old_village", "Old Village, elder's square"], ["pasture_hamlet", "Pasture Hamlet"], ["peshmerga_base", "Starting base"]]
+const PLACES := [["old_village", "Old Village, elder's square"], ["pasture_hamlet", "Pasture Hamlet"], ["peshmerga_base", "Starting base"], ["cliffs", "Cliffs above the dry gorge"]]
 const STAND := {"old_village": Vector2(9.0, 11.0), "pasture_hamlet": Vector2(21.0, 19.0), "peshmerga_base": Vector2(9.0, 9.0)}
+## Not a settlement: where to stand, and what to look at. Out of the gorge
+## camp's and Cliff Post's sight, so nobody shoots during the test.
+const WILD := {"cliffs": [Vector2(2236, 40), Vector2(2262, -60)]}
 const HOUR := 11.0
 const SHORT := 60.0
 const FULL := 300.0
@@ -108,9 +112,17 @@ func _next() -> void:
 		return
 	var id: String = PLACES[_at][0]
 	Campaign.world.hour = HOUR
-	_go(rojan.terrain.ground((RojanTerrain.PLACES[id].at as Vector2) + STAND[id]))
-	rojan.player.facing = Vector3(-STAND[id].x, 0, -STAND[id].y).normalized()
-	rojan.rig.yaw = atan2(STAND[id].x, STAND[id].y)   # looking at the houses
+	var at: Vector2
+	var back: Vector2                   # from what is looked at to the person
+	if WILD.has(id):
+		at = WILD[id][0]
+		back = at - WILD[id][1]
+	else:
+		back = STAND[id]                # looking at the houses
+		at = RojanTerrain.PLACES[id].at + back
+	_go(rojan.terrain.ground(at))
+	rojan.player.facing = Vector3(-back.x, 0, -back.y).normalized()
+	rojan.rig.yaw = atan2(back.x, back.y)
 	rojan.rig.snap()
 	_say()
 
@@ -118,6 +130,7 @@ func _next() -> void:
 func _go(p: Vector3) -> void:
 	rojan.chunks.build_all_now(p)
 	rojan.scatter.build_all_now(p)
+	rojan.crags.build_all_now(p)
 	rojan.player.teleport_to(p + Vector3.UP * 0.1)
 	_last = 0
 
@@ -233,7 +246,7 @@ func _show() -> void:
 		copy.text = "Copied")
 	row.add_child(copy)
 	if seconds < FULL:
-		var full := UIButton.new("Full test (15 min)", UIButton.Variant.SECONDARY)
+		var full := UIButton.new("Full test (20 min)", UIButton.Variant.SECONDARY)
 		full.pressed.connect(func() -> void:
 			rojan.free_mouse(false)
 			full_wanted.emit())
