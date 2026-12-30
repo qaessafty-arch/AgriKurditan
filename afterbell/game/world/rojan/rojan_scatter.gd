@@ -339,6 +339,8 @@ func _compute(c: Vector2i, tier: Tier) -> Dictionary:
 			var nrm := terrain.normal(px, pz, 3.0)
 			var slope := 1.0 - nrm.y
 			var h := terrain.height(px, pz)
+			if kind in ["boulder", "stone"] and RojanCrags.under_cliff(terrain, p2, nrm, h):
+				continue   # as they are at the foot of every cliff (F119)
 			if kind in ["tussock", "straw"] and RojanForest.weight(p2) > 0.55:
 				continue   # little grass under a closed canopy
 			if kind in ["branch", "nettle"] and rng.randf() > RojanForest.weight(p2):

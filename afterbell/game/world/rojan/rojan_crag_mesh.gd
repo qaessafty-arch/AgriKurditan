@@ -12,6 +12,7 @@ extends RefCounted
 const COARSE := RojanChunks.NEAR_STEP    ## the ground's own grid
 const STEEP := Vector2(0.68, 0.56)       ## the ground's normal.y: no ledges above x, whole ones below y
                                          ## (0.669 is the 48 degrees a player can walk up)
+const SHEER := Vector2(0.10, 0.22)       ## and none on a wall nearly upright, one step of the grid high: they stood off it like doors
 const SINK := 14.0                       ## more than the thickest bed
 const ROAD := Vector2(11.0, 20.0)        ## metres from a road's middle: none, whole
 const PLACE := 14.0                      ## and past a place's edge
@@ -58,26 +59,46 @@ func arrays() -> Array:
 ## Heights, steepness and downhill at every point of the ground's own grid.
 func _survey(t: RojanTerrain) -> bool:
 	_n = int(_side / COARSE) + 1
-	var w := _n + 2
+	# one ring more than the square for how much ledge there is, two for the
+	# heights: a neighbour's square must find the same along their border
+	var w := _n + 4
+	var v := _n + 2
 	var g := PackedFloat32Array()
 	g.resize(w * w)
 	for j in w:
 		for i in w:
-			g[j * w + i] = t.height(_corner.x + (i - 1) * COARSE, _corner.y + (j - 1) * COARSE)
-	var any := false
-	for j in _n:
-		for i in _n:
+			g[j * w + i] = t.height(_corner.x + (i - 2) * COARSE, _corner.y + (j - 2) * COARSE)
+	var rock := PackedFloat32Array()
+	rock.resize(v * v)
+	var some := false
+	for j in v:
+		for i in v:
 			var k := (j + 1) * w + i + 1
 			var d := Vector2(g[k + 1] - g[k - 1], g[k + w] - g[k - w]) / (2.0 * COARSE)
-			var p := _corner + Vector2(i, j) * COARSE
-			var keep := smoothstep(STEEP.x, STEEP.y, 1.0 / sqrt(1.0 + d.length_squared()))
+			var ny := 1.0 / sqrt(1.0 + d.length_squared())
+			var keep := smoothstep(STEEP.x, STEEP.y, ny) * smoothstep(SHEER.x, SHEER.y, ny)
 			# no post of rock on a crest: where the land falls away on every side
 			keep *= 1.0 - smoothstep(0.6, 2.4, g[k] - (g[k - 1] + g[k + 1] + g[k - w] + g[k + w]) * 0.25)
 			if keep > 0.0:
-				keep *= RojanBeds.here(p) * room(t, p)
+				keep *= room(t, _corner + Vector2(i - 1, j - 1) * COARSE)
+			rock[j * v + i] = keep
+			some = some or keep > 0.0
+	if not some:
+		return false
+	var any := false
+	for j in _n:
+		for i in _n:
+			var k := (j + 2) * w + i + 2
+			var q := (j + 1) * v + i + 1
+			# nor a post left standing alone: rock is at least a piece of the grid wide
+			var wide := 0.0
+			for o: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
+				var c := q + o.y * v + o.x
+				wide = maxf(wide, minf(minf(rock[c], rock[c + 1]), minf(rock[c + v], rock[c + v + 1])))
+			var keep := minf(rock[q], wide)
 			_h.append(g[k])
 			_keep.append(keep)
-			_down.append(-d.normalized())
+			_down.append(-Vector2(g[k + 1] - g[k - 1], g[k + w] - g[k - w]).normalized())
 			any = any or keep > 0.0
 	return any
 
