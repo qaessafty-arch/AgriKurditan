@@ -375,6 +375,10 @@ func _ready() -> void:
 	crags.focus = player
 	grass.focus = player
 	add_child(GroundBend.new().setup(player))
+	# before anything below that is put off to the next frame: it counts on the map being
+	# at work by then, and until `building` ends no body is in the physics world
+	if _look:
+		await RojanFirstSight.show_all(self, _look)
 	# the scope's tip is said once here, not kept on the objective card
 	var how := "Hold FIRE to shoot, the target button is the scope, the arrows change gun" if Settings.touch_controls_visible() \
 			else "Left mouse fires, right mouse scopes, %s reloads, %s throws a grenade, 1 to 7 or the wheel change gun" \
@@ -397,7 +401,6 @@ func _ready() -> void:
 	RojanPreload.finish()
 	_lap("player_hud_net")
 	if _look:
-		await RojanFirstSight.show_all(self, _look)
 		LoadPacer.unwatch()
 		_look.queue_free()
 		rig.camera.make_current()

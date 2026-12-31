@@ -7,8 +7,10 @@ nothing was played by a person.
 
 ## Fewer freezes (2026-12-30, F118)
 
-- TESTED: 1,029 unit tests, 0 failed (248 + 295 + 238 + 248). New: a long frame says what it was busy with; the body's file is kept with nobody there.
+- TESTED: 1,029 unit tests, 0 failed (248 + 295 + 238 + 248), then one more with the fix below. New: a long frame says what it was busy with; the body's file is kept with nobody there.
 - `tests/tools/hitches`, old and new game on the same machine: villagers coming into sight no longer make the driver prepare anything.
+- The two-player smoke found a fault of this change's first version: showing things held the map back some frames, and the stronghold's marksmen were
+  not put on their towers. It is shown earlier now, with a test that starts behind the loading screen; both rounds of the smoke: 0 failed.
 - Left: in 8 pictures of a walk past the four stops something is still prepared (one or two pipelines each), at the first sight of a face among others.
 - NOT RUN: a phone. That these were its 345 and 328 ms frames is inferred until the performance test's next run names them.
 
