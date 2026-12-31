@@ -347,6 +347,9 @@ func _layout() -> void:
 	if blade and not editing:
 		btn_shoot.visible = touch
 		btn_lock.visible = touch
+	if one_gun and not editing:
+		btn_swap.visible = false
+		btn_grenade.visible = false
 	if not ride_words.is_empty() and not editing:
 		for c in _touch_controls:
 			if not ride_words.has(_id_of(c)) and c not in [btn_pause, btn_pack, btn_interact, joystick, btn_item]:
@@ -582,6 +585,20 @@ func set_blade(on: bool) -> void:
 	btn_shoot.mode = "hold" if on else "tap"
 	set_word(btn_shoot, "GUARD" if on else "SHOOT")
 	btn_shoot.icon_name = "guard" if on else "shoot"
+	_layout()
+
+
+var one_gun := false          ## a rifle and nothing else (the history chapters)
+
+
+## A rifle in hand for a fight, or given back.
+func set_rifle(on: bool, scope := false) -> void:
+	if on == one_gun:
+		return
+	one_gun = on
+	peaceful = false
+	set_armed(on, scope)
+	peaceful = not on
 	_layout()
 
 

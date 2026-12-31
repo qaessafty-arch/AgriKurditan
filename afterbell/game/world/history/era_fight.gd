@@ -24,6 +24,7 @@ var wave := 0                          ## how many attacks have come
 var kept := 1.0                        ## what is left of what is held
 var burnt := 0
 var over := false
+var rifles := false                    ## it is fought with rifles (RifleRules)
 var _last := {}                        ## who -> when somebody last struck at them
 var _clock := 0.0
 var _gap := 0.0
@@ -43,13 +44,20 @@ func setup(p_scene: EraScene, p_beat: Dictionary, from_wave := 0) -> EraFight:
 
 func _ready() -> void:
 	var p := scene.player
-	scene.arms.take(str(beat.get("with", "sabre")))
-	scene.hud.set_blade(true)
+	rifles = RifleRules.GUNS.has(beat.get("with", ""))
+	scene.arms.take(str(beat.get("with", "sabre")), int(beat.get("rounds", 0)))
+	if rifles:
+		RojanSoldier.terrain = null        # no map of Rojan here: a round finds the ground itself
+		scene.hud.set_rifle(true, p.firearm.has_scope())
+		scene.hud.weapon_card.set_gun(p.firearm.gun.id)
+		add_child(RojanAim.new().setup(p, scene.rig.camera))
+	else:
+		scene.hud.set_blade(true)
 	p.stats.heal_full()
 	scene.hud.director.press("vitals", true)
 	for f: Array in beat.get("friends", []):
 		var looks: Array = f[0] if f[0] is Array else scene.chapter.characters[f[0]].looks
-		var one := _make("friend", looks, scene.stage.settled(_at(f[1])), &"player")
+		var one := _make("comrade" if rifles else "friend", looks, scene.stage.settled(_at(f[1])), &"player")
 		friends.append(one)
 	_doubles(true)
 	_come()
@@ -64,6 +72,7 @@ func end() -> void:
 	_doubles(false)
 	scene.arms.put_down()
 	scene.hud.set_blade(false)
+	scene.hud.set_rifle(false)
 	scene.hud.director.press("vitals", false)
 	queue_free()
 
@@ -85,7 +94,7 @@ func _at(v: Variant) -> Vector3:
 
 
 func _make(kind: String, looks: Array, at: Vector3, team: StringName) -> EraFighter:
-	var f := EraFighter.new().setup(kind, looks, at, scene.player.global_position, team)
+	var f := (EraRifle.new() if RifleRules.KINDS.has(kind) else EraFighter.new()).setup(kind, looks, at, scene.player.global_position, team)
 	f.fight = self
 	f.spare = bool(beat.get("spar", false))
 	f.fell.connect(_fell)
@@ -165,7 +174,7 @@ func _physics_process(delta: float) -> void:
 
 ## What a fight asks beside beating them: things set alight.
 func _asked_done() -> bool:
-	return burnt >= (beat.get("burn", []) as Array).size()
+	return beat.get("free", false) or burnt >= (beat.get("burn", []) as Array).size()
 
 
 func _win() -> void:
@@ -207,6 +216,13 @@ func held() -> Array:
 	return [maxi(0, ceili(kept * 5.0)), 5]
 
 
+# --- rifles ------------------------------------------------------------------------
+
+## Those a round of `f` may strike.
+func others_of(f: EraFighter) -> Array:
+	return (foes if f.team == &"player" else friends + [scene.player]).filter(func(o: Node3D) -> bool: return is_instance_valid(o) and o.call(&"is_alive"))
+
+
 # --- turns and places --------------------------------------------------------------
 
 ## The nearest of the other side; the player is worth a longer walk.
@@ -243,7 +259,7 @@ func may_strike(f: EraFighter, at_once := false) -> bool:
 	var t := f.target
 	if t == null or (not at_once and _clock - float(_last.get(t, -9.0)) < DuelRules.GAP * (1.0 if t == scene.player else 2.0)):
 		return false
-	if not clear_line(f, t):
+	if not rifles and not clear_line(f, t):
 		return false
 	var busy := 0
 	for o in foes + friends:

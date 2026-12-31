@@ -90,6 +90,12 @@ func _do_step() -> void:
 		"gather", "drop":
 			if not era.stage.use.is_empty():
 				(era.stage.use.values()[0] as Interactable).use(era.player)
+		"shoot":
+			if st.targets == null:
+				era.put_player(era.stage.settled(era.stage.place.spot(b.at)), 0.0)
+			else:
+				for id: String in st.targets.up.keys():
+					(st.targets.up[id] as RigidBody3D).apply_central_impulse(Vector3(0, 0.6, -1.6))
 		"fight":
 			# (test_zz_history_fight fights them)
 			if st.fight == null:
@@ -129,7 +135,8 @@ func play_through(unmet: Array) -> void:
 	assert_true(era.story.state.told, "told to the end (stopped at step %d: %s)" % [era.story.state.beat, era.story.beat()])
 	assert_eq(seen.size(), era.chapter.beats.size(), "no step was passed over")
 	assert_eq(era.stage.state, era.chapter.states.later)
-	assert_eq(era.player.outfit_look, "0", "the hero has grown old")
+	if era.chapter.states.later.has("hero"):
+		assert_eq(era.player.outfit_look, era.chapter.states.later.hero[1], "the hero is dressed for the time")
 	assert_true(era.ask != null, "leaving is a question")
 	assert_true(get_tree().paused)
 	if era.ask == null:

@@ -13,6 +13,8 @@ const ARMS := {
 	"dimdim_guard": ["spear", "slung_matchlock", "slung_bow", "slung_shield"],
 	"safavid": ["spear", "slung_matchlock", "slung_bow", "slung_shield"],
 	"soran_guard": ["slung_flintlock", "spear", "slung_flintlock", "slung_shield"],
+	"peshmerga66": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
+	"iraq66": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
 	"nizam": ["slung_musket", "slung_musket", "slung_musket", "slung_musket"],
 }
 

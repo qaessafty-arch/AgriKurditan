@@ -69,6 +69,32 @@ func owned() -> bool:
 	return granted
 
 
+## Handed a gun for a while, with an end to its rounds or none (a chapter's fight).
+func hand(id: String, rounds: RefCounted = null) -> void:
+	carried = [id]
+	granted = true
+	gun_first = true
+	load_from(rounds)
+	equip(id)
+
+
+## And given back: nothing is left in the hands.
+func give_back() -> void:
+	set_scoped(false)
+	trigger_held = false
+	granted = false
+	gun_first = false
+	_shown = 0.0
+	load_from(null)
+	var hold := RojanKit.hold_of(player.model)
+	if hold:
+		hold.name = "OldHold"
+		hold.queue_free()
+	if _model:
+		_model.queue_free()
+		_model = null
+
+
 ## Swaps the gun in hand for a fresh one of kind `id` (full magazine).
 func equip(id: String) -> void:
 	_kept.erase(id)
@@ -453,8 +479,8 @@ func _strike(target: Node3D, b: Array, way: Vector3, with := gun) -> void:
 ## A round's flight is over: those it went by keep their heads down.
 func _round_passed(from: Vector3, to: Vector3) -> void:
 	for s: Node in get_tree().get_nodes_in_group(&"rojan_ears"):
-		if s is RojanSoldier:
-			(s as RojanSoldier).shot_passed(player, from, to)
+		if s.has_method(&"shot_passed"):
+			s.call(&"shot_passed", player, from, to)
 
 
 ## Where a shot goes before spread (GunSight).

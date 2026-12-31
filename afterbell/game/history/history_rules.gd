@@ -18,9 +18,14 @@ extends RefCounted
 ##           stand `friends` [[who or looks, where]]; `keep` {at, near, time,
 ##           warn, gone} is what they must not take, `burn` [{id, at}] what is
 ##           set alight meanwhile. It can be lost, and is then fought again.
+##           `with` and `rounds` put a rifle in the player's hands, and it is
+##           fought with rifles. What burns may be `how` "spike", "roll" (stones
+##           down the slope toward `to`), "cut" or "push"; `free` if none of it
+##           has to be done.
+##   shoot   tins on a wall: `marks` [{id, at, up}], from `at`
 ##   film    a film from the chapter, nothing asked of the player
 
-const DOES := ["reach", "talk", "use", "gather", "fetch", "lead", "drop", "fight", "film"]
+const DOES := ["reach", "talk", "use", "gather", "fetch", "lead", "drop", "fight", "shoot", "film"]
 ## How sure a page of the archive is.
 const KINDS := {
 	"documented": "In the sources",
@@ -53,16 +58,16 @@ static func state_now(c: HistoryChapter, s: Dictionary) -> String:
 ## the last of them.
 static func gather(c: HistoryChapter, s: Dictionary, mark: String) -> bool:
 	var b := beat(c, s)
-	if b.is_empty() or not b["do"] in ["gather", "drop", "fight"] or s.got.has(mark):
+	if b.is_empty() or not b["do"] in ["gather", "drop", "fight", "shoot"] or s.got.has(mark):
 		return false
-	if b["do"] in ["gather", "fight"] and not _marks(b).any(func(m: Dictionary) -> bool: return m.id == mark):
+	if b["do"] in ["gather", "fight", "shoot"] and not _marks(b).any(func(m: Dictionary) -> bool: return m.id == mark):
 		return false
 	s.got.append(mark)
 	return s.got.size() >= asked(b)
 
 
 static func asked(b: Dictionary) -> int:
-	return _marks(b).size() if b["do"] in ["gather", "fight"] else int(b.get("count", 1))
+	return _marks(b).size() if b["do"] in ["gather", "fight", "shoot"] else int(b.get("count", 1))
 
 
 static func _marks(b: Dictionary) -> Array:
@@ -96,7 +101,7 @@ static func goal_text(c: HistoryChapter, s: Dictionary) -> String:
 	var b := beat(c, s)
 	if b.is_empty():
 		return ""
-	if b["do"] in ["gather", "drop"] and str(b.text).contains("%d"):
+	if b["do"] in ["gather", "drop", "shoot"] and str(b.text).contains("%d"):
 		return str(b.text) % [s.got.size(), asked(b)]
 	if b["do"] == "fight" and str(b.text).contains("%d"):
 		if b.has("keep") and s.get("held", 5) == 5:
@@ -116,6 +121,8 @@ static func goals(c: HistoryChapter, s: Dictionary) -> Array:
 		"fight":
 			var left := _marks(b).filter(func(m: Dictionary) -> bool: return not s.got.has(m.id))
 			return left.map(func(m: Dictionary) -> Variant: return m.at) if s.holding else [b.at]
+		"shoot":
+			return [] if s.holding else [b.at]
 		"fetch":
 			return [b.to if s.holding else b.at]
 		"lead":
@@ -196,7 +203,7 @@ static func _beat_faults(c: HistoryChapter, i: int, out: Array[String]) -> void:
 		if p != "" and not c.codex.has(p):
 			out.append(here + "no page " + p)
 	var needs: Array = {"reach": ["at"], "talk": ["who", "lines"], "use": ["at", "prompt"], "gather": ["marks"], "fetch": ["at", "to", "load"],
-		"lead": ["who", "to"], "drop": ["at", "count", "screens"], "fight": ["at", "waves"], "film": ["film"]}[b["do"]]
+		"lead": ["who", "to"], "drop": ["at", "count", "screens"], "fight": ["at", "waves"], "shoot": ["at", "marks"], "film": ["film"]}[b["do"]]
 	for n: String in needs:
 		if not b.has(n):
 			out.append(here + "no " + n)
@@ -218,7 +225,7 @@ static func _fight_faults(c: HistoryChapter, b: Dictionary, here: String, out: A
 		out.append(here + "nobody comes")
 	for w: Array in b.get("waves", []):
 		for f: Array in w:
-			if not DuelRules.KINDS.has(f[0]):
+			if not DuelRules.KINDS.has(f[0]) and not RifleRules.KINDS.has(f[0]):
 				out.append(here + "nobody fights like a " + str(f[0]))
 			if f.size() > 2 and f[2] == "take" and not b.has("keep"):
 				out.append(here + "there is nothing to take")
