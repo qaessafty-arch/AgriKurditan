@@ -186,7 +186,7 @@ const BEATS := [
 	{"do": "fight", "at": ["bend", 0, 0], "near": 7.0, "page": "roads", "text": "Keep the robbers from the mules (%d of %d)", "fell": "Ehmed stands over you until you are up. They are still coming",
 		"dress": "soran_more", "keep": {"at": ["bend", 4.4, -10.0], "near": 4.0, "time": 12.0, "warn": "They have a mule by the rope", "gone": "The mules are gone, and the winter's bread with them"},
 		"friends": [["ehmed", ["bend", 2.0, -3.0]]], "between": 3.5, "tips": ["Watch the arm. It goes up before it falls", "One with a long gun. Do not stand still in front of him", "Strike the rider as he goes by"], "waves": [
-		[["footman", Vector2(-198, 146), "", ["soran_more", "2", "bearded"]], ["footman", Vector2(-194, 138), "take", ["soran_more", "0", ""]]],
+		[["footman", Vector2(-198, 146), "", ["soran_more", "2", "bearded"]], ["footman", Vector2(-194, 138), "take", ["soran_more", "0", ""]], ["footman", Vector2(-203, 150), "", ["soran", "0", ""]]],
 		[["hillman", Vector2(-206, 150), "", ["soran", "0", ""]], ["footman", Vector2(-198, 142), "take", ["soran_more", "2", ""]], ["footman", Vector2(-200, 149), "", ["soran_more", "0", "bearded"]]],
 		[["rider", Vector2(-218, 156), "", ["soran_guard", "3", ""]], ["veteran", Vector2(-202, 147), "", ["soran_guard", "0", ""]], ["footman", Vector2(-196, 140), "take", ["soran_more", "2", ""]]]], "lines": [
 		["Ehmed", "Run! Tell them whose road it is!"],
@@ -285,7 +285,7 @@ const BEATS := [
 		"dress": "nizam", "friends": [["ehmed", ["battery", 6.0, -14.0]], [["soran_guard", "2", ""], ["battery", 8.0, -13.0]]], "between": 2.0, "within": 26.0, "tips": ["Spike the guns while the others hold them off", "The drum. More are coming from the camp", ""],
 		"burn": [{"id": "one", "at": Vector2(-167.4, -43.0), "prompt": "Spike the gun", "how": "spike"}, {"id": "two", "at": Vector2(-167.4, -37.0), "prompt": "Spike the gun", "how": "spike"}, {"id": "three", "at": Vector2(-167.4, -31.0), "prompt": "Spike the gun", "how": "spike"}, {"id": "four", "at": Vector2(-167.4, -25.0), "prompt": "Spike the gun", "how": "spike"}], "waves": [
 		[["bayonet", Vector2(-172, -38)], ["bayonet", Vector2(-173, -27)]],
-		[["bayonet", Vector2(-184, -36)], ["soldier", Vector2(-186, -30)], ["bayonet", Vector2(-184, -26)]],
+		[["bayonet", Vector2(-184, -36)], ["soldier", Vector2(-186, -30)], ["bayonet", Vector2(-184, -26)], ["bayonet", Vector2(-187, -33)]],
 		[["grenadier", Vector2(-184, -34)], ["grenadier", Vector2(-186, -28)], ["soldier", Vector2(-187, -40)]]], "lines": [
 		["Ehmed", "Is that all four?"],
 		["Xidir", "All four. One of them was ours. I knew the bore."]]},
@@ -298,10 +298,11 @@ const BEATS := [
 		["Ehmed", "You, me, and those who could not sleep. Up at the court they are talking. If the pasha gets in while they talk, there is nothing to talk about, and you have seen what an army does in a town that was taken."],
 		["Ehmed", "I have seen it from the other side. That is why I am standing in this gate. Not for him."]]},
 	{"do": "fight", "at": ["south_gate", 3.0, 14.0], "near": 7.0, "text": "Hold the garden gate (%d of %d)", "fell": "Somebody drags you in under the arch. Get up, the gate is open",
-		"dress": "nizam", "keep": {"at": ["south_gate", 2.0, 5.6], "near": 4.2, "time": 12.0, "warn": "They are at the gate", "gone": "They are inside. They must be thrown out again"},
-		"friends": [["ehmed", ["south_gate", 0.0, 12.0]], [["soran_guard", "0", ""], ["south_gate", 6.0, 11.0]]], "between": 4.0, "tips": ["", "Two of them load. Do not give them a straight line", "Their officer. He holds a blow back to draw your shield"], "waves": [
+		"dress": "nizam", "keep": {"at": ["south_gate", 2.0, 5.6], "near": 4.2, "time": 22.0, "warn": "They are at the gate", "gone": "They are inside. They must be thrown out again"},
+		"friends": [["ehmed", ["south_gate", 0.0, 12.0]], [["soran_guard", "0", ""], ["south_gate", 6.0, 11.0]]], "between": 4.0, "tips": ["", "Two of them load. Do not give them a straight line", "", "Their officer. He holds a blow back to draw your shield"], "waves": [
 		[["bayonet", ["south_gate", 8, 40]], ["bayonet", ["south_gate", 4, 41], "take"], ["bayonet", ["south_gate", 14, 40]]],
 		[["soldier", ["south_gate", 14, 44]], ["soldier", ["south_gate", 4, 44]], ["grenadier", ["south_gate", 9, 40]], ["bayonet", ["south_gate", 11, 42], "take"]],
+		[["grenadier", ["south_gate", 7, 41]], ["bayonet", ["south_gate", 12, 41]], ["bayonet", ["south_gate", 4, 43], "take"], ["soldier", ["south_gate", 10, 45]]],
 		[["officer", ["south_gate", 9, 40], "", ["nizam_officer", "1", ""]], ["bayonet", ["south_gate", 13, 42]]]], "lines": [
 		["Ehmed", "Listen. The drum has stopped."],
 		["Gate guard", "They are going back through the trees. By God, they are going back."],
