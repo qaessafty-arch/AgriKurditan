@@ -85,7 +85,7 @@ blow; the place of SHOOT is the shield; DODGE, LOCK and breath as in Rojan.
 |---|---|---|---|
 | Practice with Heyder | Beat him with sticks | One friend | Invented |
 | The valley road | Hold it until the village is on the path | Riders, then men on foot | Invented |
-| The east gate | Hold it through three attacks | Footmen, spearmen, gunners, veterans | That it was attacked is documented. This day is ours |
+| The east gate | Hold it through four attacks | Footmen, spearmen, gunners, veterans | That it was attacked is documented. This day is ours |
 | The winter raid | Burn three pairs of wicker screens and come back | Those who wake | Raids out of the castle, one of them by night on every post, are documented. This one is ours |
 | The cistern stair | Hold them off while the gate is barred | They come out of the smoke | Fighting round the cistern is documented |
 | The last night | Hold the last gate, then beat their captain | Veterans, gunners, the captain | Besiegers met with swords on the towers are documented. The captain is ours |
@@ -94,8 +94,9 @@ blow; the place of SHOOT is the shield; DODGE, LOCK and breath as in Rojan.
 fights, he is now a young man, for no child fights in these chapters.
 
 `FightBot` (`tests/tools/fight_bot.gd`) plays the fights in three hands. One that
-looks for each blow wins them all; one that looks half the time loses most; one
-that only hammers loses every one but the practice. That is a machine's hand:
+looks for each blow wins them all on Normal, some at the second or third go; one
+that looks half the time loses most; one that only hammers loses every one but
+the practice. That is a machine's hand:
 **how hard they are for people is not known until people have played them.**
 
 ## Dimdim: what it is built on
