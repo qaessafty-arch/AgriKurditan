@@ -3,6 +3,13 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Freezes in play, 2026-12-30 (F118)
+
+The owner's phone (Galaxy S25 Ultra, high, 60 fps limit): 53.0 to 56.2 fps in the mean, longest frame 120 ms at the Old Village, 345 at
+Pasture Hamlet, 328 at the starting base, 84 at the cliffs. `tests/tools/hitches` (cloud machine, 9 s at each stop, a picture every 15 frames)
+counts pictures that had to wait for the driver to prepare something: at least 28 at the first two stops before (that run was cut short in the second), 24 of them as
+villagers appeared; now 5 there, 8 at all four, none for a villager. That this was the phone's longest frame is INFERRED: the performance test names the cause on its next run.
+
 ## The Cliff Country, 2026-12-29 (F117)
 
 `tools/env_benchmark.sh`, 960 x 540, the same five views before (main, db4191e) and after. A cloud machine with no graphics card draws the

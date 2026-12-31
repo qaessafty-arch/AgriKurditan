@@ -84,6 +84,42 @@ func test_it_visits_them_all_and_leaves_no_trace() -> void:
 	saver.queue_free()
 
 
+## The phone's report said a frame took 345 ms and not why, and "game memory 0 MB".
+func test_a_long_frame_says_what_it_was_busy_with() -> void:
+	assert_true(RojanPerfTest.memory_mb() > 50.0, "%.0f MB" % RojanPerfTest.memory_mb())
+	var t := RojanPerfTest.new()
+	t._at = 1
+	t._t = 23.0
+	t._ms = PackedFloat32Array([16.0, 345.0, 90.0])
+	t._began = 1000000
+	t._drew = 1200000
+	t._handed = 1240000
+	t._explain(345.0, 1345000)
+	assert_true(str(t._slow[0][1]).begins_with("345 ms at 23 s: game 200, drawing 40, waiting 105;"), str(t._slow))
+	for i in 6:
+		t._explain(60.0 + i, 1345000)
+	t._keep()
+	assert_eq((t.results[0][1].slow as Array).size(), 4, "the four longest")
+	assert_true(t.text().contains("  long: 345 ms at 23 s"), "in the report")
+	t.free()
+
+
+## Each villager who came into sight had the body's file read again (F118).
+func test_the_body_is_read_once() -> void:
+	var first := CharacterModel.new()
+	first.outfit = "villager"
+	add_child(first)
+	first.free()
+	await frames(2)
+	assert_true(ResourceLoader.has_cached(CharacterModel.BODY), "kept with nobody there")
+	var m := CharacterModel.new()
+	m.outfit = "villager"
+	add_child(m)
+	assert_true(m.skeleton.has_node(^"Merged"), "dressed")
+	assert_true(not m.skeleton.has_node(^"Superhero_Female") and not m.skeleton.has_node(^"Eyes"), "without the parts under the clothes")
+	m.free()
+
+
 ## The touch HUD cost 127 draw calls, one a circle and one a ring.
 func test_a_button_is_one_shape_whatever_is_on_it() -> void:
 	var b := DiscBatch.new()

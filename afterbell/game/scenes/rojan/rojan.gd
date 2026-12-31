@@ -397,6 +397,7 @@ func _ready() -> void:
 	RojanPreload.finish()
 	_lap("player_hud_net")
 	if _look:
+		await RojanFirstSight.show_all(self, _look)
 		LoadPacer.unwatch()
 		_look.queue_free()
 		rig.camera.make_current()
