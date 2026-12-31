@@ -137,8 +137,9 @@ func _wild(x: float, z: float) -> float:
 		y = lerpf(TIP, HEAD, smoothstep(-150.0, 110.0, z)) + maxf(0.0, z - 110.0) * 0.14 + 1.3 * f
 		# a back to it: highest along the middle, easing to both rims
 		y -= 5.0 * smoothstep(60.0, 20.0, minf(g.x, l.x))
-	elif x > 60.0:
-		y = 66.0 + minf(l.x, 700.0) * 0.12 + minf(g.x, 300.0) * 0.03 + 3.2 * f
+	elif x > -30.0:
+		# the eastern bench, running into the western one north of the town
+		y = lerpf(y, 66.0 + minf(l.x, 700.0) * 0.12 + minf(g.x, 300.0) * 0.03 + 3.2 * f, smoothstep(-30.0, 110.0, x))
 	var ridge := 1.0 - absf(_range.get_noise_2d(x, z)) * 2.4
 	y += far * (40.0 + 430.0 * maxf(ridge, 0.0) * maxf(ridge, 0.0)) + smoothstep(300.0, 900.0, out) * 46.0 * f
 	# long ridges lying as the Zagros lies, north-west to south-east: Handren over
@@ -187,7 +188,7 @@ func _cut(x: float, z: float, y: float) -> float:
 ## Ground made level for building and camping.
 func _levelled(x: float, z: float, y: float) -> float:
 	var p := Vector2(x, z)
-	y = lerpf(92.0, y, smoothstep(24.0, 40.0, p.distance_to(FORT)))
+	y = lerpf(111.0, y, smoothstep(26.0, 52.0, p.distance_to(FORT)))
 	y = lerpf(HEAD + 4.0, y, smoothstep(26.0, 40.0, p.distance_to(COURT)))
 	y = lerpf(76.0 + (x - CAMP.x) * -0.02, y, smoothstep(46.0, 84.0, p.distance_to(CAMP)))
 	y = lerpf(66.0, y, smoothstep(10.0, 20.0, p.distance_to(BATTERY)))

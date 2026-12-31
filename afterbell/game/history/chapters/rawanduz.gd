@@ -23,6 +23,8 @@ const CAST := {
 	"zere": {"name": "Zerê", "looks": ["yazidi", "3", ""]},
 }
 
+## Inside the furnace, behind its mouth.
+const FURNACE := Vector2(-38.2, -47.5)
 const TOWN := Rect2(-86, -140, 172, 340)
 const SPRING := {"dryness": 0.12, "leaves": 1.0}
 const LATE := {"dryness": 0.7, "turn": 0.55, "leaves": 0.8}
@@ -32,7 +34,7 @@ const STREET_FOLK := [["soran_more", 0, ["saddler", 0.6, 0.6], 200], ["soran_mor
 const FOUNDERS := [["soran", 0, ["pit", 2.2, -1.4], -60], ["soran_more", 2, ["furnace", 3.0, 1.0], -90, "carry", ["charcoal", 1.6, 1.4]], ["soran_more", 0, ["borer", 2.0, 0.4], 200, "Fixing_Kneeling"], ["soran", 2, ["anvil", 1.6, 0.4], -80]]
 
 const STATES := {
-	"works": {"enter": [["home", -1.0, 2.0], -90], "hour": 7.6, "weather": "clear", "season": SPRING, "bounds": TOWN, "lanes": true, "horse": ["serai", 5, -4], "sound": ["birds"],
+	"works": {"enter": [["home", -1.0, 2.0], -90], "hour": 7.6, "weather": "clear", "season": SPRING, "fires": [FURNACE], "bounds": TOWN, "lanes": true, "horse": ["serai", 5, -4], "sound": ["birds"],
 		"beasts": [["mule", ["serai", -5.0, 3.0], 70, true], ["mule", ["serai", -6.0, 0.4], 100, true], ["dog", ["home", -3.0, 5.0], 160], ["hen", ["home", -2.4, 3.6], 20], ["hen", ["home", -4.0, 1.4], 200], ["hen", ["mosque", 6.0, 3.0], 90]],
 		"people": {"emine": [["home", -1.4, -1.4], -90], "naze": [["bazaar", 1.4, 2.0], 200], "selim": [["yard", -2.6, -2.0], 90], "ehmed": [["yard", 1.6, 3.2], 180], "mela": [["mosque", 1.6, 0.4], 180], "guard": [["west_gate", 0.0, 2.2], -90, "Idle", "spear"]},
 		"crowd_folk": STREET_FOLK,
@@ -50,7 +52,7 @@ const STATES := {
 		"beasts": [["dog", ["village", 6.0, 3.0], 200]],
 		"people": {"semo": [["village_spring", 0.6, 0.6], 120], "seve": [["house_6", 0.4, 0.4], 100], "xelef": [["village_spring", 3.0, 2.2], 90]},
 		"folk": [["yazidi", 3, ["house_6", 1.8, -0.4], 90, "Fixing_Kneeling"], ["yazidi", 1, ["house_2", 0.6, 0.6], 200]]},
-	"casting": {"enter": [["home", -1.0, 2.0], -90], "hour": 17.0, "weather": "cloudy", "season": LATE, "bounds": TOWN, "lanes": true, "horse": ["serai", 5, -4], "sound": ["wind"], "hearth": "furnace",
+	"casting": {"enter": [["home", -1.0, 2.0], -90], "hour": 17.0, "weather": "cloudy", "season": LATE, "bounds": TOWN, "lanes": true, "horse": ["serai", 5, -4], "sound": ["wind"], "hearth": "furnace", "fires": [FURNACE],
 		"beasts": [["mule", ["serai", -5.0, 3.0], 70, true], ["mule", ["serai", -6.0, 0.4], 100, true], ["dog", ["home", -3.0, 5.0], 160]],
 		"people": {"emine": [["home", -1.4, -1.4], -90], "naze": [["home", -2.4, 1.0], 10], "selim": [["pit", 1.4, 2.0], -120], "ehmed": [["serai", 1.0, 1.0], 120], "mela": [["mosque", 1.6, 0.4], 180], "guard": [["west_gate", 0.0, 2.2], -90, "Idle", "spear"]},
 		"crowd_folk": STREET_FOLK,
