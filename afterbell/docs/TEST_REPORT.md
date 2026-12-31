@@ -5,6 +5,13 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Fewer freezes (2026-12-30, F118)
+
+- TESTED: 1,029 unit tests, 0 failed (248 + 295 + 238 + 248). New: a long frame says what it was busy with; the body's file is kept with nobody there.
+- `tests/tools/hitches`, old and new game on the same machine: villagers coming into sight no longer make the driver prepare anything.
+- Left: in 8 pictures of a walk past the four stops something is still prepared (one or two pipelines each), at the first sight of a face among others.
+- NOT RUN: a phone. That these were its 345 and 328 ms frames is inferred until the performance test's next run names them.
+
 ## The Cliff Country (2026-12-29, F117)
 
 - TESTED: 1,026 unit tests, 0 failed (245 + 295 + 238 + 248), the whole suite on the final code. New: `test_zz_crags` (12): the same rock
