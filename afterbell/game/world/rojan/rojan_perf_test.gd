@@ -25,6 +25,7 @@ const WILD := {"cliffs": [Vector2(2236, 40), Vector2(2262, -60)]}
 const HOUR := 11.0
 const SHORT := 60.0
 const FULL := 300.0
+const LONG := 50.0                  ## ms: a frame worth explaining
 const FOLDER := "user://performance"
 
 static var round_no := 0            ## this visit's rounds: the second is the warm one
@@ -44,6 +45,12 @@ var _ms := PackedFloat32Array()
 var _draws := 0.0
 var _memory := 0.0
 var _video := 0.0
+var _slow: Array = []               ## this place's longest frames: [ms, text]
+var _made := 0                      ## pipelines the renderer had made by the last frame
+var _nodes := 0
+var _began := 0                     ## this frame: when its scripts began, when
+var _drew := 0                      ## they were done, and when it was handed over
+var _handed := 0
 var _label: Label
 var _home := {}
 
@@ -57,6 +64,9 @@ func setup(p_rojan: Rojan) -> RojanPerfTest:
 
 func _ready() -> void:
 	round_no += 1
+	process_priority = -1000            # before everybody else's _process
+	RenderingServer.frame_pre_draw.connect(_on_pre_draw)
+	RenderingServer.frame_post_draw.connect(_on_post_draw)
 	var w := Campaign.world
 	# on foot: the places are measured by the person, not by a ride left behind
 	rojan.player.exit_vehicle(true)
@@ -104,6 +114,7 @@ func _next() -> void:
 	_at += 1
 	_t = -settle
 	_ms.clear()
+	_slow.clear()
 	_draws = 0.0
 	_memory = 0.0
 	_video = 0.0
@@ -150,21 +161,66 @@ func _process(_delta: float) -> void:
 		_t += ms / 1000.0
 		if _t > 0.0:
 			_ms.append(ms)
+			if ms > LONG:
+				_explain(ms, now)
 			_draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 			if _ms.size() % 60 == 1:
-				_memory = maxf(_memory, Performance.get_monitor(Performance.MEMORY_STATIC))
+				_memory = maxf(_memory, memory_mb())
 				_video = maxf(_video, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
 				_say()
 	_last = now
+	_began = now
+	_made = _pipelines()
+	_nodes = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 	if _t >= seconds:
 		_keep()
 		finished += 1
 		_next()
 
 
+func _on_pre_draw() -> void:
+	_drew = Time.get_ticks_usec()
+
+
+func _on_post_draw() -> void:
+	_handed = Time.get_ticks_usec()
+
+
+## What the frame that just ended was busy with. The game's part, the
+## drawing's, and the rest: waiting for the graphics chip or the screen, or the
+## phone doing something else.
+func _explain(ms: float, now: int) -> void:
+	var game := maxf(0.0, (_drew - _began) / 1000.0) if _drew > _began else 0.0
+	var draw := maxf(0.0, (_handed - _drew) / 1000.0) if _handed > _drew and _drew > _began else 0.0
+	_slow.append([ms, "%.0f ms at %.0f s: game %.0f, drawing %.0f, waiting %.0f; %d new pipelines, %+d nodes" % [ms, _t, game, draw,
+		maxf(0.0, (now - maxi(_handed, _began)) / 1000.0), _pipelines() - _made, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - _nodes]])
+
+
+## Every pipeline made so far that a frame may have waited for.
+static func _pipelines() -> int:
+	return int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE)
+		+ Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS))
+
+
+## The game's own memory in MB. The engine counts it only in debug builds
+## (a phone's report said 0); Linux and Android tell it themselves.
+static func memory_mb() -> float:
+	var own := Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0
+	if own > 0.0:
+		return own
+	var f := FileAccess.open("/proc/self/status", FileAccess.READ)
+	for i in 80 if f else 0:
+		var line := f.get_line()
+		if line.begins_with("VmRSS:"):
+			return float(line.trim_prefix("VmRSS:").strip_edges().split(" ")[0]) / 1024.0
+	return 0.0
+
+
 func _keep() -> void:
 	var s := PerfStats.summary(_ms)
-	s.merge({"draws": _draws / maxi(1, _ms.size()), "memory": _memory / 1048576.0, "video": _video / 1048576.0})
+	s.merge({"draws": _draws / maxi(1, _ms.size()), "memory": _memory, "video": _video / 1048576.0})
+	_slow.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	s.slow = _slow.slice(0, 4).map(func(a: Array) -> String: return a[1])
 	results.append([PLACES[_at][1], s])
 
 
@@ -205,7 +261,9 @@ func text() -> String:
 	for r: Array in results:
 		out.append(PerfStats.lines(r[0], r[1]))
 		if not (r[1] as Dictionary).is_empty():
-			out.append("  draw calls %d, game memory %d MB, video memory %d MB (highest seen)" % [r[1].draws, r[1].memory, r[1].video])
+			out.append("  draw calls %d, game memory %s, video memory %d MB (highest seen)" % [r[1].draws, "%d MB" % r[1].memory if r[1].memory > 0.0 else "not told", r[1].video])
+			for line: String in r[1].slow:
+				out.append("  long: " + line)
 		out.append("")
 	if finished < PLACES.size():
 		out.append("Stopped early: %d of %d places finished%s." % [finished, PLACES.size(), ", the last one above was cut short" if results.size() > finished else ""])

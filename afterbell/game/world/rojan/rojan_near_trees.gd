@@ -121,6 +121,30 @@ func gather(p: Vector3) -> void:
 	near(p, reach)
 
 
+## Every kind made, and one of each stood at `p` for a look behind the
+## loading screen (RojanFirstSight): made in play, each held up the frame it came in.
+func show_each(p: Vector3) -> void:
+	if reach <= 0.0:
+		return
+	if not _task.is_empty():
+		BackWork.finish(_task)
+		_task = {}
+	for key: String in _arrays:
+		if not _batches.has(key):
+			_batches[key] = _batch(key)
+		var mi := _batches[key] as MultiMeshInstance3D
+		mi.multimesh.instance_count = 1
+		mi.multimesh.set_instance_transform(0, Transform3D(Basis.IDENTITY, p))
+		mi.multimesh.visible_instance_count = 1
+		mi.visible = true
+
+
+func hide_all() -> void:
+	for key: String in _batches:
+		(_batches[key] as MultiMeshInstance3D).visible = false
+	_last = Vector3(INF, 0, INF)
+
+
 ## Sorts one source's trees into squares of the map, once.
 func _index(mi: MultiMeshInstance3D) -> void:
 	var spots := {}
