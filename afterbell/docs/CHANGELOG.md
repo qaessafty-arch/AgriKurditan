@@ -4,6 +4,16 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## Rock on every mountain (2026-12-30, its own draft PR on top of "Fewer freezes")
+
+- **What the cliffs round Cliff Post have, all steep ground has now:** beds of hard and soft rock, ledges you can see from the side and stand
+  on, buttresses, gullies, stains and fallen blocks. Elsewhere it was one stretched photo on a smooth slope.
+- Three kinds of rock: grey dolomite in the high north, warm sandstone in the south, limestone and marl between them.
+- Far ridges are darker and more broken, so one range stands out from the next.
+- Ledges sink into the slope before the end of their reach; they used to stop along a straight line.
+- Ledges are solid and stop bullets. On the bank facing the Militia Outpost a person who stands still lasts over 40 s, 24 before.
+- The heights of the ground, roads, places, saves and the online version number have not changed. Everybody who plays together needs this version.
+
 ## Fewer freezes (2026-12-30, its own draft PR)
 
 From the owner's phone (Galaxy S25 Ultra): 53 to 56 fps, but single frames of up to 345 ms at Pasture Hamlet and the starting base.
