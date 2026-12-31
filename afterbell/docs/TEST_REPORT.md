@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Rock on every mountain (2026-12-31, F119)
+
+- TESTED: 1,032 unit tests, 0 failed (249 + 295 + 240 + 248), the whole suite on the final code.
+  New: rock on the other mountains and none in villages, squares meet, ledges end before their squares do.
+- `test_the_outpost_gives_a_person_time_to_act` failed first: a ledge there stops the low half of the rounds (over 40 s instead of 24). It is timed without the ledges
+  now, 24.2 s as before; in play the cover is there.
+- Two-player smoke: 0 failed on either side in both rounds. Scripted playthrough, nine parts: passes. Neither climbs the mountains.
+- `tests/tools/crag_clear`: 16,534 things and story spots, 0 under rock (of 400 points taken at random in the Cliff Country, 89 are, so it would tell).
+- Pictures: `quality/mountains/`. Counts for five tiers: `PERFORMANCE_REPORT.md`.
+- NOT RUN: any phone, Windows PC, two devices, a person walking the ledges.
+
 ## Fewer freezes (2026-12-30, F118)
 
 - TESTED: 1,029 unit tests, 0 failed (248 + 295 + 238 + 248), then one more with the fix below. New: a long frame says what it was busy with; the body's file is kept with nobody there.
