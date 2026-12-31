@@ -21,6 +21,9 @@ var _here := 0.0               ## how long at this stone
 var _fired_here := 0
 var _sees := false
 var _glint: MeshInstance3D
+var _at_them := Vector3.INF    ## where they were when he found the range
+var _times := 0                ## how often he has fired at them there
+var _used := 0.0
 var _dice := RandomNumberGenerator.new()
 
 
@@ -123,7 +126,8 @@ func heard_shot(_who: Node3D, _at: Vector3, _reach: float) -> void:
 func shot_passed(who: Node3D, from: Vector3, to: Vector3) -> void:
 	if not is_alive() or (who is Player) == (team == &"player"):
 		return
-	if GunFx.passes(from, to, aim_point()) < RifleRules.NEAR_MISS:
+	if _used <= 0.0 and GunFx.passes(from, to, aim_point()) < RifleRules.NEAR_MISS:
+		_used = RifleRules.USED_TO
 		_cower(RifleRules.COWED)
 
 
@@ -147,6 +151,7 @@ func _physics_process(delta: float) -> void:
 	_here += delta
 	_next -= delta
 	_cowed = maxf(0.0, _cowed - delta)
+	_used = maxf(0.0, _used - delta)
 	_look_t -= delta
 	if _look_t <= 0.0 and is_alive():
 		_look_t = 0.3
@@ -206,7 +211,8 @@ func _wait() -> void:
 	var far := _to().length() if is_instance_valid(target) else INF
 	var sent := goes_to != Vector3.INF and _flat(goes_to - global_position).length() > 2.0
 	var done_here := _fired_here >= 2 or _here > 6.5 or not _sees
-	if not n.has("stays") and done_here and (sent or far > float(n.near) or not _sees):
+	var stays: bool = n.has("stays") and not (fight.last_one(self) and _here > 9.0 and not _sees)
+	if not stays and done_here and (sent or far > float(n.near) or not _sees):
 		goal = Vector3.INF
 		_be(Is.COME)
 		return
@@ -237,8 +243,18 @@ func _aim() -> void:
 	if _t >= float(n.aim):
 		_glow(false)
 		_be(Is.STRIKE)
+		_find_range()
 		_to_fire = int(n.burst)
 		_next = 0.0
+
+
+## Whoever stays in one place is hit sooner or later.
+func _find_range() -> void:
+	if _at_them.distance_to(target.global_position) > RifleRules.MOVED:
+		_at_them = target.global_position
+		_times = 0
+	else:
+		_times += 1
 
 
 func _burst(_delta: float) -> void:
@@ -269,7 +285,7 @@ func _shoot() -> void:
 	if v is Vector3:
 		across = absf(_flat(v).dot(facing.cross(Vector3.UP)))
 	var bent: bool = target.get(&"crouching") == true or target.get(&"low") is bool and target.get(&"low")
-	var dir := Firearm.spread_dir((at - muzzle).normalized(), RifleRules.stray(n, across, bent, _turn_is_mine), _dice)
+	var dir := Firearm.spread_dir((at - muzzle).normalized(), RifleRules.stray(n, across, bent, _turn_is_mine, _times), _dice)
 	var speed := Bullets.speed_of(n.gun)
 	var volley := Bullets.Volley.new()
 	volley.shooter = self
@@ -323,7 +339,7 @@ func _point(who: Node3D) -> Vector3:
 	var up := 1.15
 	if who.get(&"prone") == true:
 		up = 0.3
-	elif who.get(&"crouching") == true:
+	elif who.get(&"crouching") == true and not (who is Player and (who as Player).firearm.just_fired(RifleRules.SHOWS)):
 		up = 0.75
 	return who.global_position + Vector3.UP * up
 

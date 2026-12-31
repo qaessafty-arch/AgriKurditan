@@ -11,24 +11,19 @@ extends RefCounted
 ##                   with a quilted waistcoat's dark colours and a cap under the turban
 ##   safavid         the Shah's soldiers: a longer robe, a sash, and a turban
 ##                   wound round the red cap with its upright baton (taj)
-##   dimdim_more     more of the same people: a felt cap and no waistcoat, a
-##                   plain smock, darker and lighter wool; so that a yard full
-##                   of them is not the same four
+##   dimdim_more     more of the same people: a felt cap, a plain smock
 ##   lords           two men seen from afar: the castle's lord (0) in a long
-##                   edged robe and a full white turban, the shah's vizier (1)
-##                   in a scholar's plain one, without the soldiers' red cap
+##                   edged robe, the shah's vizier (1) in a scholar's plain one
 ##   soran           Rawanduz about 1831: a short coat closed over full trousers,
 ##                   a broad sash, a large wound turban; the women as above
 ##   soran_more      its poorer people: a felt cap with a cloth round it, drab wool
 ##   soran_guard     the Mir's riders and gunners: darker, some in a coat to the knee
 ##   nizam           the sultan's new army after 1826: the red fez, a close dark
-##                   blue jacket, crossed white belts, plain trousers
-##   nizam_officer   the same with a coat's skirts and no belts
+##                   blue jacket, crossed white belts; nizam_officer has none
 ##   mir             three men seen from afar: the Mir (0), the pasha (1) in the
 ##                   new army's coat, the mufti (2)
 ##   peshmerga66 ... the 1960s: SixtiesDress says what they are
-##   yazidi          neighbours in the hills: pale homespun and a dark sash. Their
-##                   dress of then needs somebody who knows; it is kept plain
+##   yazidi          neighbours: pale homespun, kept plain until somebody who knows
 ##
 ## No picture of the people of Dimdim is known to us. The cut follows Persian
 ## and Ottoman miniatures and travellers of the time for the region at large,

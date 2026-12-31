@@ -270,7 +270,7 @@ func _fight_lost(how: String) -> void:
 	fight.process_mode = Node.PROCESS_MODE_DISABLED
 	var b := beat()
 	var wave := maxi(0, fight.wave - 1)
-	await scene.beaten(str(b.keep.gone) if how == "taken" else str(b.get("fell", "You are struck down. It is not over")), _at(b.at))
+	await scene.beaten(str(b.keep.gone) if how == "taken" else str(b.get("fell", "You are struck down. It is not over")), _at(b.ground[wave][0] if b.has("ground") else b.at))
 	if not is_inside_tree():
 		return
 	_end_fight()
@@ -384,6 +384,8 @@ static func _there(a: Vector3, b: Vector3, near: float) -> bool:
 func goals() -> Array:
 	if busy:
 		return []
+	if fight and fight.foes.is_empty() and fight.called_to() != Vector3.INF:
+		return [fight.called_to()]
 	return HistoryRules.goals(chapter, state).map(func(v: Variant) -> Vector3: return _goal(v))
 
 

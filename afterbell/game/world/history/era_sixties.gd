@@ -158,14 +158,16 @@ func _mortar() -> void:
 
 # --- an army's camp ------------------------------------------------------------------
 
-## Two layers of filled sacks, two metres of them, laid like bricks.
+## Filled sacks laid like bricks, two metres of them: they sag into one
+## another, and the row behind shuts the gaps.
 func _sack_wall() -> void:
-	for row in 5:
+	box("khaki_cloth", Vector3(0, 0.36, 0.0), Vector3(1.84, 0.70, 0.10), Vector3.ZERO, 0.45)
+	for row in 6:
 		for i in 5:
 			var x := -0.92 + i * 0.46 + (0.23 if row % 2 else 0.0)
 			if x > 1.0:
 				continue
-			lump("sackcloth", Vector3(x, 0.10 + row * 0.185, 0.03 * sin(i * 3.0 + row)), Vector3(0.255, 0.115, 0.19), 0.06, row * 5 + i, 0.92 + 0.12 * sin(i * 2.0 + row * 1.7))
+			lump("khaki_cloth", Vector3(x, 0.075 + row * 0.142, 0.03 * sin(i * 3.0 + row)), Vector3(0.275, 0.105, 0.20), 0.10, row * 5 + i, 0.92 + 0.12 * sin(i * 2.0 + row * 1.7))
 
 
 ## A square tent with a ridge, its walls a metre high, one flap tied back.

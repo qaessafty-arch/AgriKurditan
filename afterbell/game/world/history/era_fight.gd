@@ -158,18 +158,35 @@ func _physics_process(delta: float) -> void:
 	if foes.is_empty():
 		_gap += delta
 		if wave >= waves().size():
-			if _gap > 1.0 and _asked_done():
+			if _gap > 1.0 and _asked_done() and _come_far_enough():
 				_win()
-		elif _gap > float(beat.get("between", 4.0)):
+		elif _gap > float(beat.get("between", 4.0)) and _come_far_enough():
 			_gap = 0.0
 			scene.player.stats.heal((scene.player.stats.max_health - scene.player.stats.health) * MOUTHFUL)
 			_come()
 	elif beat.has("within") and wave < waves().size():
 		# they do not wait for the last ones to be done with
 		_gap += delta
-		if _gap > float(beat.within):
+		if _gap > float(beat.within) and _come_far_enough():
 			_gap = 0.0
 			_come()
+
+
+## Where the player has to have come before the next attack, or the end, of a
+## fight that goes forward ("ground": [at, near] for each and one for the end):
+## it is not won from where it began. INF when that is done.
+func called_to() -> Vector3:
+	var g: Array = beat.get("ground", [])
+	if g.is_empty():
+		return Vector3.INF
+	var next: Array = g[mini(wave, g.size() - 1)]
+	var at := _at(next[0])
+	var p := scene.player.global_position
+	return Vector3.INF if Vector2(p.x - at.x, p.z - at.z).length() < float(next[1]) else at
+
+
+func _come_far_enough() -> bool:
+	return called_to() == Vector3.INF
 
 
 ## What a fight asks beside beating them: things set alight.
@@ -233,12 +250,17 @@ func whom(f: EraFighter) -> Node3D:
 	for o: Node3D in them:
 		if not o.call(&"is_alive"):
 			continue
-		var d := o.global_position.distance_to(f.global_position) * (0.6 if o == scene.player else 1.0)
+		var d := o.global_position.distance_to(f.global_position) * ((0.85 if rifles else 0.6) if o == scene.player else 1.0)
 		d += 1.6 * _on(o, f)
 		if o == f.target:
 			d -= 1.5
 		if f.team == &"player" and beat.has("keep") and (o as EraFighter).goes_to != Vector3.INF and o.global_position.distance_to(_at(beat.keep.at)) < 9.0:
 			d -= 8.0                       # whoever is getting past
+		if rifles:
+			# at whoever shows himself, and not all at the same man
+			d += 3.0 * _on(o, f) + (0.0 if clear_line(f, o) else 25.0)
+			if o == scene.player and scene.player.firearm.just_fired(2.5):
+				d -= 6.0
 		if d < least:
 			least = d
 			best = o

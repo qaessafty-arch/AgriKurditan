@@ -173,7 +173,7 @@ const BEATS := [
 		["Yûsif", "At a wedding in Diana we shoot into the air. Kak Rizgar says that a cartridge costs as much as a hen, so here we shoot at something."],
 		["Hêmin", "I have never held one."],
 		["Yûsif", "Good. Then you have no bad habits. It pushes. Let it. Look along the top until there is nothing in the world but the tin."]]},
-	{"do": "shoot", "at": ["tins", 0.0, -0.4], "near": 2.6, "with": "carbine", "rounds": 20, "text": "Shoot the tins off the wall (%d of %d)", "marks": [
+	{"do": "shoot", "at": ["tins", 0.0, -0.4], "near": 2.6, "with": "bolt", "rounds": 20, "text": "Shoot the tins off the wall (%d of %d)", "marks": [
 		{"id": "a", "at": ["tin_line", -3.0, 0.0]}, {"id": "b", "at": ["tin_line", -1.0, 0.0]}, {"id": "c", "at": ["tin_line", 1.0, 0.0]}, {"id": "d", "at": ["tin_line", 3.0, 0.0]}], "lines": [
 		["Yûsif", "Four hens. The village will never forgive you."],
 		["Hêmin", "It is easy, when they stand still."],
@@ -194,12 +194,12 @@ const BEATS := [
 		["Yûsif", "A patrol. Somebody has told them which night there is music. Here, take mine from this afternoon. I have another."],
 		["Hêmin", "Yûsif, those were tins."],
 		["Yûsif", "Lie behind something. Come up, fire, go down. Never twice from the same stone. And stay between them and the flour, there are forty people up there who have not eaten."]]},
-	{"do": "fight", "at": Vector2(-172, 114), "near": 7.0, "deep": 30.0, "with": "carbine", "page": "path", "text": "Keep the patrol from the mules (%d of %d)", "fell": "Yûsif drags you behind the rock by your father's coat. They are still coming",
+	{"do": "fight", "at": Vector2(-172, 114), "near": 7.0, "deep": 30.0, "with": "bolt", "page": "path", "text": "Keep the patrol from the mules (%d of %d)", "fell": "Yûsif drags you behind the rock by your father's coat. They are still coming",
 		"dress": "iraq66", "keep": {"at": Vector2(-181, 106), "near": 6.0, "time": 14.0, "warn": "They are at the mules", "gone": "The mules are gone, and the flour with them"},
 		"friends": [["yusif", Vector2(-166, 116)]], "between": 3.0, "tips": ["Get down behind a stone. When one of them comes up to aim, he can be hit", "A round that goes close by makes them keep their heads down", "The sergeant fires in bursts. Move while he loads"], "waves": [
-		[["conscript", Vector2(-118, 116)], ["conscript", Vector2(-122, 104)]],
-		[["conscript", Vector2(-114, 124)], ["conscript", Vector2(-126, 92), "take"], ["conscript", Vector2(-120, 110)]],
-		[["sergeant", Vector2(-116, 118), "", ["iraq66", "2", "bearded"]], ["conscript", Vector2(-124, 94), "take"], ["conscript", Vector2(-112, 108)]]], "lines": [
+		[["conscript", Vector2(-118, 116)], ["conscript", Vector2(-122, 104)], ["conscript", Vector2(-114, 110)]],
+		[["conscript", Vector2(-114, 124)], ["conscript", Vector2(-126, 92), "take"], ["conscript", Vector2(-120, 110)], ["regular", Vector2(-116, 102)]],
+		[["sergeant", Vector2(-116, 118), "", ["iraq66", "2", "bearded"]], ["conscript", Vector2(-124, 94), "take"], ["regular", Vector2(-118, 126), "take"], ["conscript", Vector2(-112, 108)]]], "lines": [
 		["Yûsif", "They are going. Do you hear? They are falling over everything. They are as frightened as you are."],
 		["Hêmin", "How do you know how frightened I am?"],
 		["Yûsif", "You are holding my sleeve."]]},
@@ -226,7 +226,7 @@ const BEATS := [
 		{"id": "gap", "at": ["wall_mid", 3.0, 0.8], "prompt": "Build the wall up", "lines": [["Sabir", "Leave that gap. A wall without a gap is only a grave standing up."]]},
 		{"id": "water", "at": ["wall_right", -1.0, 1.4], "prompt": "Leave water by Yûsif", "lines": [["Yûsif", "Put it in the shade. At noon it will be worth more than the rifle."]]},
 		{"id": "look", "at": "lookout", "prompt": "Count the tents", "page": "walls", "lines": [["Hêmin", "I have counted three times, and each time there were more."], ["Selam", "They are close together, so that they can hear each other. Look at that. It is a town. It has a street already."]]}]},
-	{"do": "fight", "at": ["wall_mid", 0.0, 1.0], "near": 6.0, "deep": 60.0, "with": "carbine", "rounds": 60, "free": true, "text": "Hold the wall (%d of %d)", "fell": "Sabir pulls you down behind the stones. You are bleeding and you have not noticed. They are still coming up",
+	{"do": "fight", "at": ["wall_mid", 0.0, 1.0], "near": 6.0, "deep": 60.0, "with": "bolt", "rounds": 60, "free": true, "text": "Hold the wall (%d of %d)", "fell": "Sabir pulls you down behind the stones. You are bleeding and you have not noticed. They are still coming up",
 		"dress": "iraq66", "keep": {"at": ["wall_mid", 0.0, 4.0], "near": 9.0, "time": 20.0, "warn": "They are at the wall", "gone": "They are over the wall. Throw them back down"},
 		"friends": [["sabir", Vector2(20, 170.4)], ["yusif", Vector2(57, 170.4)], ["selam", Vector2(-4, 170.8)]], "between": 5.0, "within": 55.0,
 		"tips": ["They are far. Breathe out before you fire, and count what is left", "They stand close together on the steep part. The loosened stones lie in front of the wall", "Something shines among the trees. He has a glass on his rifle: do not come up twice in the same place", "They have brought a machine gun. Stay low when it speaks, and move when it stops"],
@@ -259,9 +259,9 @@ const BEATS := [
 		["Kak Rizgar", "And tonight they shall have it. They shall write home that they have it. They shall sleep in it with their boots off. That is all that I may tell you, and it is more than I was told."],
 		["Kak Rizgar", "Those who cannot walk go first. Somebody has to stay until they are at the cave, and make as much noise as ten."],
 		["Hêmin", "I can make noise."]]},
-	{"do": "fight", "at": ["wall_mid", 0.0, 1.0], "near": 7.0, "deep": 60.0, "with": "carbine", "rounds": 45, "text": "Hold until the wounded are away (%d of %d)", "fell": "Sabir has you by the belt, behind the second wall. Not yet. They are not at the cave yet",
+	{"do": "fight", "at": ["wall_mid", 0.0, 1.0], "near": 7.0, "deep": 60.0, "with": "bolt", "rounds": 45, "text": "Hold until the wounded are away (%d of %d)", "fell": "Sabir has you by the belt, behind the second wall. Not yet. They are not at the cave yet",
 		"dress": "iraq66", "keep": {"at": ["behind", 0.0, 4.0], "near": 10.0, "time": 16.0, "warn": "They are behind the first wall", "gone": "They are on the path to the cave. Not that. Back"},
-		"friends": [["sabir", Vector2(21, 170.4)], ["selam", Vector2(53, 170.4)]], "between": 3.0, "within": 40.0,
+		"friends": [["sabir", Vector2(21, 170.4)], ["selam", Vector2(53, 170.4)]], "between": 4.0, "within": 52.0,
 		"tips": ["Behind you is a second wall. Use it when the first one is lost", "They are coming from both sides now", "One more time. Then run for the path"], "waves": [
 		[["regular", Vector2(20, 120)], ["regular", Vector2(44, 116)], ["conscript", Vector2(32, 114), "take"]],
 		[["regular", Vector2(-8, 124), "take"], ["conscript", Vector2(0, 118)], ["sergeant", Vector2(70, 122), "take", ["iraq66", "2", "bearded"]], ["conscript", Vector2(62, 116)]],
@@ -287,12 +287,13 @@ const BEATS := [
 		["Selam", "It has a wire down to the tents. Cut that first. Then it can shout as much as it likes."],
 		["Hêmin", "They are asleep."],
 		["Selam", "Not all of them. One is making tea."]]},
-	{"do": "fight", "at": Vector2(12, 124), "near": 8.0, "deep": 90.0, "with": "carbine", "rounds": 80, "text": "Go down and take the outpost: the wire, and the mortar (%d of %d)", "fell": "You wake with leaves in your mouth. Sabir is lying beside you and firing. Up",
+	{"do": "fight", "at": Vector2(12, 124), "near": 8.0, "deep": 90.0, "with": "bolt", "rounds": 80, "text": "Go down and take the outpost: the wire, and the mortar (%d of %d)", "fell": "You wake with leaves in your mouth. Sabir is lying beside you and firing. Up",
 		"dress": "iraq66", "friends": [["sabir", Vector2(6, 126)], ["selam", Vector2(18, 128)], [["peshmerga66", "0", ""], Vector2(-2, 128)]], "between": 3.0, "within": 34.0,
 		"tips": ["Go from stone to stone. The others fire while you run", "Go round the sacks. From the side there is nothing in front of them", "They are waking up in the tents"],
+		"ground": [[Vector2(12, 124), 90.0], [Vector2(38, 104), 18.0], [Vector2(50, 92), 14.0], ["outpost", 14.0]],
 		"burn": [{"id": "wire", "at": "radio_wire", "prompt": "Cut the wire", "how": "cut"}, {"id": "pipe", "at": ["outpost", -0.4, -1.6], "prompt": "Push the mortar over", "how": "push"}], "waves": [
 		[["conscript", ["outpost", -4.0, 2.0]], ["regular", ["outpost", 3.0, 2.0]], ["conscript", Vector2(40, 98)]],
-		[["gunner", ["outpost", 0.0, 1.8]], ["regular", ["outpost", 9.0, 6.0]], ["conscript", ["outpost", -9.0, 5.0]], ["conscript", ["outpost", 2.0, 2.4]]],
+		[["gunner", ["outpost", 0.0, 1.8]], ["regular", ["outpost", 9.0, 6.0]], ["conscript", ["outpost", -9.0, 5.0]]],
 		[["sergeant", ["outpost", 2.0, -10.0], "", ["iraq66", "2", "bearded"]], ["regular", ["outpost", -6.0, -9.0]], ["marksman", ["outpost", 12.0, -10.0]], ["conscript", ["outpost", 6.0, -12.0]]]], "lines": [
 		["Selam", "Sabir? Where is... There you are. Say something when I call you."],
 		["Sabir", "I was looking at the tea. It is still hot."],
@@ -302,8 +303,9 @@ const BEATS := [
 		["Sabir", "Three tents. When there is nobody left in there who says stand, nobody will stand. Then it is over, Hêmin. Then we go home."],
 		["Hêmin", "You go to the left of the stream?"],
 		["Sabir", "To the left. You to the right. Whoever is there first makes tea."]]},
-	{"do": "fight", "at": Vector2(70, 30), "near": 9.0, "deep": 90.0, "with": "carbine", "rounds": 100, "text": "Down through the camp to the three tents", "fell": "Somebody turns you on your back, and says that you are not dead. It is Selam. He is annoyed. Up",
+	{"do": "fight", "at": Vector2(70, 30), "near": 9.0, "deep": 90.0, "with": "bolt", "rounds": 100, "text": "Down through the camp to the three tents", "fell": "Somebody turns you on your back, and says that you are not dead. It is Selam. He is annoyed. Up",
 		"dress": "iraq66", "friends": [["selam", Vector2(76, 34)], [["peshmerga66", "0", ""], Vector2(62, 34)], [["peshmerga66", "3", ""], Vector2(82, 32)]], "between": 3.0, "within": 36.0,
+		"ground": [[Vector2(70, 30), 90.0], [Vector2(68, -8), 18.0], [Vector2(78, -46), 18.0], [Vector2(98, -80), 18.0], ["head_tent", 13.0]],
 		"tips": ["Do not stay in the lane between the tents. They can see down it", "The gun is behind the sacks by the stream. Go wide of it", "Someone with a glass, near the lorries", "These are the last who still stand. They know what they are doing"], "waves": [
 		[["regular", Vector2(56, -30)], ["conscript", Vector2(80, -26)], ["conscript", Vector2(66, -40)]],
 		[["gunner", Vector2(72, -60)], ["regular", Vector2(92, -56)], ["conscript", Vector2(50, -58)], ["conscript", Vector2(84, -70)]],

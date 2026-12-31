@@ -123,7 +123,7 @@ func _wild(x: float, z: float) -> float:
 	for g: PackedVector2Array in GULLIES:
 		y -= _gully(g, x, z, rock)
 	var p := Vector2(x, z)
-	for q: Array in [[VILLAGE, 124.5, 30.0, 58.0], [TOWN, 156.0, 46.0, 96.0], [OUTPOST, 128.0, 9.0, 20.0], [CAVE, 230.0, 8.0, 20.0]]:
+	for q: Array in [[VILLAGE, 124.5, 30.0, 58.0], [TOWN, 238.0, 46.0, 104.0], [OUTPOST, 128.0, 9.0, 20.0], [CAVE, 230.0, 8.0, 20.0]]:
 		var d := p.distance_to(q[0])
 		if d < float(q[3]):
 			y = lerpf(float(q[1]) + (p.y - (q[0] as Vector2).y) * 0.05, y, smoothstep(float(q[2]), float(q[3]), d))

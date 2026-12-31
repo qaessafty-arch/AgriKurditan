@@ -275,6 +275,11 @@ func saddle_input(event: InputEvent) -> bool:
 	return true
 
 
+## Fired in the last `within` seconds: still up behind the sights.
+func just_fired(within: float) -> bool:
+	return _shown > HOLSTER_AFTER - within
+
+
 ## Up, or being loaded.
 func in_use() -> bool:
 	return _shown > 0.0 or gun.reloading > 0.0

@@ -21,7 +21,8 @@ extends RefCounted
 ##           `with` and `rounds` put a rifle in the player's hands, and it is
 ##           fought with rifles. What burns may be `how` "spike", "roll" (stones
 ##           down the slope toward `to`), "cut" or "push"; `free` if none of it
-##           has to be done.
+##           has to be done. `ground` [[where, near]...], one for each attack
+##           and one for the end, is how far the player has to have come first.
 ##   shoot   tins on a wall: `marks` [{id, at, up}], from `at`
 ##   film    a film from the chapter, nothing asked of the player
 
@@ -223,6 +224,8 @@ static func _beat_faults(c: HistoryChapter, i: int, out: Array[String]) -> void:
 static func _fight_faults(c: HistoryChapter, b: Dictionary, here: String, out: Array[String]) -> void:
 	if (b.get("waves", []) as Array).is_empty():
 		out.append(here + "nobody comes")
+	if b.has("ground") and b.ground.size() != b.waves.size() + 1:
+		out.append(here + "ground for each attack and for the end")
 	for w: Array in b.get("waves", []):
 		for f: Array in w:
 			if not DuelRules.KINDS.has(f[0]) and not RifleRules.KINDS.has(f[0]):
