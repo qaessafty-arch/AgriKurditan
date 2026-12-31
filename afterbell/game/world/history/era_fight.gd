@@ -14,7 +14,7 @@ signal changed
 
 const PLAYER_RIM := 3.4                ## how far off those stand who wait their turn
 const FRIEND_RIM := 2.6
-const MOUTHFUL := 0.45                 ## of what is missing, got back between two attacks
+const MOUTHFUL := 0.5                 ## of what is missing, got back between two attacks
 
 var scene: EraScene
 var beat := {}
@@ -237,10 +237,11 @@ func _on(who: Node3D, but: EraFighter) -> int:
 	return c
 
 
-## Whether `f` may begin a blow at whom they face now.
-func may_strike(f: EraFighter) -> bool:
+## Whether `f` may begin a blow at whom they face now; `at_once` when they saw
+## an opening and do not wait for the gap.
+func may_strike(f: EraFighter, at_once := false) -> bool:
 	var t := f.target
-	if t == null or _clock - float(_last.get(t, -9.0)) < DuelRules.GAP * (1.0 if t == scene.player else 2.0):
+	if t == null or (not at_once and _clock - float(_last.get(t, -9.0)) < DuelRules.GAP * (1.0 if t == scene.player else 2.0)):
 		return false
 	if not clear_line(f, t):
 		return false

@@ -109,6 +109,49 @@ func test_a_lost_fight_is_taken_up_where_it_was_lost() -> void:
 	await _shut()
 
 
+## "Too easy" was the answer to the first of these fights (30 December 2026).
+func test_a_shield_that_is_tapped_turns_nothing() -> void:
+	await _open()
+	await _go(2)
+	var c := era.player.combat
+	var hit := Hit.make(10.0, Hit.Kind.LIGHT, era.story.fight.foes[0], Vector3.ZERO, 0.3)
+	era.story.fight.foes[0].global_position = era.player.global_position + era.player.facing * 1.4
+	c._mercy = 0.0
+	await physics_frames(int(PlayerCombat.FLUTTER * 60.0) + 4)
+	c._mercy = 0.0
+	c.set_guard(true)
+	assert_eq(c._guard(hit), 0.0, "up as it falls: turned")
+	c.set_guard(false)
+	await physics_frames(2)
+	c.set_guard(true)
+	assert_eq(c._guard(hit), 1.0, "tapped again at once: only stopped")
+	c.set_guard(false)
+	await _leave()
+	await _shut()
+
+
+func test_a_veteran_strikes_whoever_draws_back_before_him() -> void:
+	await _open()
+	var f := await _go(2, 3)
+	assert_eq(f.waves().size(), 4, "the gate is attacked four times")
+	var c := era.player.combat
+	for o in f.foes:
+		if o.kind == "veteran":
+			c.charging = false
+			assert_false(o._drawn_back(era.player))
+			c.charging = true
+			c.charge = DuelRules.SEEN + 0.05
+			assert_true(o._drawn_back(era.player))
+			c.charge = 0.05
+			assert_false(o._drawn_back(era.player), "nobody sees it before it is there")
+		elif o.kind == "footman":
+			c.charge = 0.8
+			assert_false(o._drawn_back(era.player), "a footman has not learnt it")
+	c.charging = false
+	await _leave()
+	await _shut()
+
+
 func test_the_gate_can_be_taken() -> void:
 	await _open()
 	var f := await _go(2, 2)

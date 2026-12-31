@@ -19,6 +19,8 @@ var _was := Vector3.ZERO
 var _stuck := 0
 var _aside := 0
 var _way := 1.0
+var _far := INF                ## the nearest it has been to where it goes
+var _far_t := 0.0
 
 
 func setup(p_era: EraScene, p_hand: String, seed_value: int) -> Node:
@@ -50,6 +52,16 @@ func _physics_process(delta: float) -> void:
 	to.y = 0.0
 	if hand != "hammer":
 		_burn_what_is_near(f, near, to)
+		# no nearer for a while: something is in the way, and it goes round
+		_far_t += delta
+		if to.length() < _far - 0.4 or to.length() < 1.75 or to.length() > _far + 6.0:
+			_far = to.length()
+			_far_t = 0.0
+		elif _far_t > 2.5:
+			_far = INF
+			_far_t = 0.0
+			_aside = 80
+			_way = -_way
 	if near == null:
 		_walk(to if to.length() > 2.0 else Vector3.ZERO)
 		c.set_guard(false)
@@ -94,7 +106,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if _press > 0.0:
 		return
-	if near.guarding() and near.state != EraFighter.Is.OPEN:
+	# a veteran strikes whoever draws back before him: quick blows, until he is open
+	if near.guarding() and near.state != EraFighter.Is.OPEN and not near.n.steady:
 		_press = 0.5
 		c.request_attack()          # and is held: the full blow
 		c.attack_held = true

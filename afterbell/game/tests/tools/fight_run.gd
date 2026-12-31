@@ -31,6 +31,7 @@ func _ready() -> void:
 			for k in int(args.get("times", "1")):
 				await _one(era, i, hand, k)
 	building = false
+	get_tree().quit()          # there is no picture to wait for
 
 
 func _one(era: EraScene, i: int, hand: String, k: int) -> void:
@@ -65,7 +66,7 @@ func _one(era: EraScene, i: int, hand: String, k: int) -> void:
 		if args.has("trace") and (t % 60 == 0 or era.player.velocity.y < -4.0):
 			print("FIGHT at %.1f s: %s going %s" % [t / 60.0, era.player.global_position, era.player.velocity])
 		await get_tree().physics_frame
-	print("FIGHT %d %s #%d: %s after %.0f s, attack %d of %d, health %.0f, kept %.2f, hurt %d, turned %d, foes left %d %s at %s" % [i, hand, k, end[0] if end[0] else "no end", t / 60.0, f.wave, f.waves().size(), era.player.stats.health, f.kept, bot.hurts, bot.turned, f.foes.size(), f.foes.map(func(o: EraFighter) -> String: return "%s@%s/%s" % [o.kind, o.global_position.round(), EraFighter.Is.keys()[o.state]]) if end[0] == "" else "", era.player.global_position.round()])
+	print("FIGHT %d %s #%d: %s after %.0f s, attack %d of %d, health %.0f, kept %.2f, hurt %d, turned %d, foes left %d %s at %s" % [i, hand, k, end[0] if end[0] else "no end", t / 60.0, f.wave, f.waves().size(), era.player.stats.health, f.kept, bot.hurts, bot.turned, f.foes.size(), f.foes.map(func(o: EraFighter) -> String: return "%s@%s/%s" % [o.kind, o.global_position.round(), EraFighter.Is.keys()[o.state]]) if end[0] != "won" else "", era.player.global_position.round()])
 	bot.queue_free()
 	era.story.busy = true
 	era.story._end_fight()

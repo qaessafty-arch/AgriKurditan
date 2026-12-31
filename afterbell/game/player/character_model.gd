@@ -13,6 +13,10 @@ extends Node3D
 ##
 
 const BODY := "res://assets/characters/body/Superhero_Female_FullBody.gltf"
+## Kept once read. Nothing else held on to it: with everybody in merged clothes it was let go
+## and read from the disk again, its pictures too, for each villager who came into
+## sight. A phone stood still for that (F118).
+static var _body: PackedScene
 const ANIM_LIBRARY := "res://assets/characters/anim/UAL1_Standard.glb"
 ## Bones whose skin stays visible when an outfit is worn.
 const VISIBLE_SKIN_BONES := ["Head", "neck_01", "hand_l", "hand_r", "thumb_01_l", "thumb_02_l", "thumb_03_l",
@@ -179,11 +183,20 @@ func apply_distance(d: float, unseen := false) -> void:
 func build() -> void:
 	if _body_root:
 		return
-	_body_root = (load(BODY) as PackedScene).instantiate()
+	if _body == null:
+		_body = load(BODY)
+	_body_root = _body.instantiate()
 	_body_root.name = "Rig"
 	SmoothStep.off(_body_root)      # its bones move every frame, also in a body the physics moves
-	add_child(_body_root)
 	skeleton = _body_root.get_node("Armature/Skeleton3D")
+	if FieldClothes.is_field(outfit) and merge and (_merged_cache.has(_look_key()) or _pending.has(_look_key())):
+		# the body's own meshes are not worn by a look already merged: out before the
+		# renderer hears of them, or it prepares them for each person anew
+		for c in skeleton.get_children():
+			if c is MeshInstance3D:
+				skeleton.remove_child(c)
+				c.free()
+	add_child(_body_root)
 	if FieldClothes.is_field(outfit):
 		_build_field()
 	if merge and skeleton.get_child_count() > 1:
@@ -207,10 +220,6 @@ func _build_field() -> void:
 	if person.is_man(outfit, int(outfit_variant)) if person else FieldClothes.man_of(outfit, int(outfit_variant)) != "":
 		RojanMen.frame(skeleton)
 	if merge and (_merged_cache.has(_look_key()) or _pending.has(_look_key())):
-		for c in skeleton.get_children():
-			if c is MeshInstance3D:
-				skeleton.remove_child(c)
-				c.free()
 		if _pending.has(_look_key()):
 			_settle(_look_key(), true)
 		_add_merged(_look_key())

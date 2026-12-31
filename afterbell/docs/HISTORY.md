@@ -73,6 +73,11 @@ blow; the place of SHOOT is the shield; DODGE, LOCK and breath as in Rojan.
   comes by three times, and a blow that lands has him out of the saddle.
 - They come from more than one side and wait their turn. Hammering makes them
   readier, and they strike through it.
+- "Too easy" (the owner, 30 December 2026, of the east gate). Since then the gate
+  is attacked four times and three of the others have more people in them; blows are
+  drawn quicker and follow sooner; footmen now and then and veterans often hold a
+  blow back; a veteran strikes whoever draws back for a full blow in his face; and
+  a shield that is tapped only stops a blow, it turns none (`FLUTTER`).
 - Struck down, or the gate taken: the player is set on his feet and fights again
   from the attack that beat him.
 

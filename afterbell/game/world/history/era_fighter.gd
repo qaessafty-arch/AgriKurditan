@@ -50,6 +50,7 @@ var _pace := 0.0
 var _caught := 0.0             ## seconds against something that will not give way
 var _round := 0.0              ## seconds of going round it still
 var _round_side := 1.0
+var _blind := false            ## something stands between them and whom they face
 
 
 func setup(p_kind: String, looks: Array, at: Vector3, to: Vector3, p_team: StringName) -> EraFighter:
@@ -262,6 +263,7 @@ func _physics_process(delta: float) -> void:
 	if _look_t <= 0.0 and is_alive():
 		_look_t = 0.35
 		target = fight.whom(self) if fight else target
+		_blind = fight != null and is_instance_valid(target) and _to().length() < 5.0 and not fight.clear_line(self, target)
 	if charge:
 		charge.step(delta)
 		return
@@ -321,9 +323,13 @@ func _seek() -> Vector3:
 		return lock.stand_off(to, far)
 	_guard_up = float(n.guard) > 0.0 and far < 4.0
 	var reach := float(n.reach)
-	if _cool <= 0.0 and far < reach + 2.6 and fight.may_strike(self):
+	# whoever draws back for a full blow in front of them has no shield up
+	var bare := far < reach + 1.4 and target is Player and _drawn_back(target as Player)
+	if (_cool <= 0.0 and far < reach + 2.6 and fight.may_strike(self)) or (bare and fight.may_strike(self, true)):
 		_begin()
 		return Vector3.ZERO
+	if _blind:                       # round the post, and not at it
+		return to.normalized().rotated(Vector3.UP, 1.0 * _side) * float(n.speed) * 0.8
 	var where := fight.place_for(self)
 	var go := _flat(where - global_position)
 	if go.length() < 0.35:
@@ -333,6 +339,11 @@ func _seek() -> Vector3:
 			_side = -_side
 		return side * 0.7
 	return go.normalized() * float(n.speed) * clampf(go.length() * 0.7, 0.35, 1.0)
+
+
+## Only those who have learnt it: a shield man of the line still waits his turn.
+func _drawn_back(p: Player) -> bool:
+	return n.steady and p.combat.charging and p.combat.charge > DuelRules.SEEN
 
 
 func _begin() -> void:
@@ -379,7 +390,7 @@ func _strike() -> void:
 		_be(Is.RAISE)
 		animator.play_action(&"Blade_Draw_Back" if n.has("thrusts") else &"Blade_Raise", 1.6)
 		return
-	_cool = randf_range(0.45, 1.1)
+	_cool = randf_range(DuelRules.BREATH.x, DuelRules.BREATH.y)
 	_be(Is.REST)
 
 
@@ -402,8 +413,8 @@ func _land() -> void:
 func _turn(to: Vector3, rate := 7.0) -> void:
 	if to.length() < 0.05:
 		return
-	var d := get_physics_process_delta_time()
-	facing = facing.slerp(to.normalized(), minf(1.0, rate * d)).normalized() if facing.dot(to.normalized()) > -0.98 else to.normalized().rotated(Vector3.UP, 0.2)
+	var a := lerp_angle(atan2(facing.x, facing.z), atan2(to.x, to.z), minf(1.0, rate * get_physics_process_delta_time()))
+	facing = Vector3(sin(a), 0.0, cos(a))
 
 
 func _move(go: Vector3, delta: float) -> void:

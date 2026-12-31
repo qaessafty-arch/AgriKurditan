@@ -30,10 +30,21 @@ are not merged yet.
   east gate, a winter night outside the walls to burn the screens, the stair above the smoke, and the last night with their captain. Sabre and
   shield: quick cuts, the full blow that beats a shield down, a guard that turns a blow if it goes up as the blow falls. Swordsmen, spearmen,
   gunners, veterans, riders and a captain, each beaten another way. Who loses gets up and goes on from the same attack. The castle still falls.
+- **Harder** (31 December, after "too easy"): a fourth attack on the east gate and more people in three of the others; quicker blows, held blows, veterans who
+  strike a man drawing back for a full blow. Tapping the shield turns nothing any more: it goes up once, as the blow falls. No red cloud where a blow lands.
 - Hesen is a young man now, not a boy.
 - A guard no longer lets a stopped blow take the last of your health (everywhere in the game).
 - It has its own save. Rojan and What Remains are as they were.
 - All its words are in Sorani, Kurmanji and Arabic as drafts that nobody fluent has read.
+
+## Fewer freezes (2026-12-30, its own draft PR)
+
+From the owner's phone (Galaxy S25 Ultra): 53 to 56 fps, but single frames of up to 345 ms at Pasture Hamlet and the starting base.
+
+- **A villager coming into sight no longer has the body's file read from storage again.** Nothing held on to it, so each arrival loaded
+  it, its pictures and its shaders anew. Dressing a known look: 9 to 13 ms before, under 1 ms now (cloud machine, no graphics card).
+- Plants, fallen blocks, ledges, the full trees and the moving head are shown once behind the loading screen, not first in play.
+- The performance test names its four longest frames in each place and what they were busy with, and tells the game's memory on a phone.
 
 ## The device test goes to the cliffs too (2026-12-30, its own draft PR)
 
