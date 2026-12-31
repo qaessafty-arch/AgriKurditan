@@ -46,6 +46,7 @@ const AIR_STRIKES := 2            # aerial strikes per jump before the plunge
 const PLUNGE_SPEED := 18.0
 const PARRY_WINDOW := 0.18        # guard raised this close before a hit
 const PARRY_STUN := 1.3
+const FLUTTER := 0.28              # a shield lowered less than this ago only stops the next blow; it turns none
 const GUARD_ARC := 150.0          # degrees in front that the guard covers
 const BLOCK_CHIP := 0.2           # fraction of a blocked hit that still lands
 const BLOCK_STAMINA := 0.9        # stamina per point of blocked damage
@@ -79,6 +80,7 @@ var charge := 0.0
 var _air_count := 0
 var guarding := false
 var _since_guard := 99.0
+var _since_down := 99.0
 var _guard_fx: GuardDisc
 ## What is in the hands (Blade): {} is the bare fists. PlayerArms sets it.
 var arms := {}
@@ -265,6 +267,7 @@ func _physics_process(delta: float) -> void:
 	_buffered = maxf(0.0, _buffered - delta)
 	_chain_left = maxf(0.0, _chain_left - delta)
 	_since_guard += delta
+	_since_down += delta
 	if player.is_on_floor() and _move_kind != "plunge":
 		_air_count = 0
 	if combo_index >= 0:
@@ -347,13 +350,16 @@ func set_guard(on: bool) -> void:
 			return
 		cancel_attack()
 		guarding = true
-		_since_guard = 0.0
+		# with a shield on the arm, tapping the button turns nothing: it has to be
+		# down for a moment, and go up as the blow falls
+		_since_guard = 0.0 if arms.is_empty() or _since_down > FLUTTER else 99.0
 		if arms.is_empty():
 			player.animator.play_action(&"Spell_Simple_Idle", 1.0)
 		else:
 			player.animator.play_upper(arms.guard, 1.0)
 	else:
 		guarding = false
+		_since_down = 0.0
 		if not arms.is_empty():
 			player.animator.stop_upper()
 

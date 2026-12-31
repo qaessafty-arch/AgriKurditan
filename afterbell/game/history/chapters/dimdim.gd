@@ -192,7 +192,7 @@ const BEATS := [
 		["Hesen", "My grandmother is still tying up her pots."],
 		["Heyder", "Then we give her time. There is a sabre in that bundle and a shield. It is not a stick, Hesen. If they get past us to the foot of the path, there are only old people on it."]]},
 	{"do": "fight", "at": Vector2(160, 338), "near": 10.0, "text": "Hold the road until the village is on the path (%d of %d)", "fell": "You are down in the dust. Get up, they are still climbing",
-		"keep": {"at": Vector2(112, 326), "near": 5.0, "time": 12.0, "warn": "They are at the foot of the path", "gone": "They have reached the path. The old ones had no chance"},
+		"keep": {"at": Vector2(112, 326), "near": 5.0, "time": 24.0, "warn": "They are at the foot of the path", "gone": "They have reached the path. The old ones had no chance"},
 		"friends": [["heyder", Vector2(155, 341)]], "between": 3.5, "tips": ["Strike the rider as he goes by, or turn his blade, and he is out of the saddle", "Hold a blow to beat a shield down", "A spear is long. Get past its point"], "waves": [
 		[["rider", Vector2(214, 326)]],
 		[["rider", Vector2(216, 325)], ["footman", Vector2(200, 331), "take"], ["footman", Vector2(203, 327)]],
@@ -228,11 +228,12 @@ const BEATS := [
 		["Heyder", "Put the skin down, Hesen. They are coming up the ridge, and we are four at this gate. There is a sabre in the rack."]]},
 	{"do": "use", "at": ["east_gate", -5.0, -8.4], "prompt": "Take a sabre and a shield", "text": "Arm yourself at the rack by the east gate"},
 	{"do": "fight", "at": ["east_gate", 13, 0], "near": 7.0, "page": "fighting", "text": "Hold the east gate (%d of %d)", "fell": "They drag you back inside by the belt. Get up",
-		"keep": {"at": ["east_gate", 6, 0], "near": 4.5, "time": 14.0, "warn": "They are at the gate", "gone": "The gate is taken. They must be thrown out again"},
-		"friends": [["heyder", ["east_gate", 11, 4]], [["dimdim_guard", "3", ""], ["east_gate", 11, -4]]], "between": 5.0, "tips": ["", "A gunner takes long to aim. Do not stand still in front of him", "A veteran strikes twice"], "waves": [
+		"keep": {"at": ["east_gate", 6, 0], "near": 4.5, "time": 20.0, "warn": "They are at the gate", "gone": "The gate is taken. They must be thrown out again"},
+		"friends": [["heyder", ["east_gate", 11, 4]], [["dimdim_guard", "3", ""], ["east_gate", 11, -4]]], "between": 5.0, "tips": ["Put the shield up once, as the blow falls. Tapping it turns nothing", "A gunner takes long to aim. Do not stand still in front of him", "A veteran strikes twice. Draw back for a full blow in his face, and he strikes first", "The last of them, and the best"], "waves": [
 		[["footman", Vector2(212, 3)], ["footman", Vector2(213, -3)], ["spearman", Vector2(214, 6)]],
-		[["footman", Vector2(212, 8), "take"], ["footman", Vector2(212, 0)], ["gunner", Vector2(215, 5)], ["spearman", Vector2(214, -4)]],
-		[["veteran", Vector2(213, 2)], ["footman", Vector2(214, 9), "take"], ["spearman", Vector2(212, -4)], ["gunner", Vector2(216, -2)]]], "lines": [
+		[["footman", Vector2(212, 8), "take"], ["veteran", Vector2(212, 0)], ["gunner", Vector2(215, 5)], ["spearman", Vector2(214, -4)]],
+		[["veteran", Vector2(213, 2)], ["footman", Vector2(214, 9), "take"], ["spearman", Vector2(212, -4)], ["gunner", Vector2(216, -2)]],
+		[["veteran", Vector2(213, 6)], ["veteran", Vector2(213, -3), "take"], ["spearman", Vector2(214, 1)]]], "lines": [
 		["Heyder", "They are going down. Look at them. They go down as slowly as they came."],
 		["Hoste Mîrza", "Shut it. Wash the step. They will want to see tomorrow whether we are still here."]]},
 	{"do": "film", "film": "winter", "state": "winter"},
@@ -262,7 +263,7 @@ const BEATS := [
 		"friends": [["heyder", ["east_gate", 6, 2]], [["dimdim_guard", "0", ""], ["east_gate", 6, -2]]], "between": 2.0, "within": 26.0, "tips": ["Set the wicker alight while the others hold them off"],
 		"burn": [{"id": "low", "at": Vector2(219.4, 4.4), "prompt": "Set the wicker alight"}, {"id": "mid", "at": Vector2(227.4, -6.4), "prompt": "Set the wicker alight"}, {"id": "far", "at": Vector2(234.4, 5.4), "prompt": "Set the wicker alight"}], "waves": [
 		[["footman", Vector2(226, 2)], ["footman", Vector2(233, -4)]],
-		[["spearman", Vector2(245, 4)], ["footman", Vector2(246, -2)], ["gunner", Vector2(247, 1)]],
+		[["spearman", Vector2(245, 4)], ["veteran", Vector2(246, -2)], ["gunner", Vector2(247, 1)]],
 		[["veteran", Vector2(246, 0)], ["veteran", Vector2(247, 5)], ["footman", Vector2(247, -3)]]], "lines": [
 		["Heyder", "They burn. God, how they burn. Back, now, all of you."]]},
 	{"do": "reach", "at": ["east_gate", 1, 0], "near": 5.0, "text": "Back in through the east gate before it is light", "lines": [
@@ -280,10 +281,10 @@ const BEATS := [
 		["Gate guard", "They are coming up behind you out of the smoke. The bar is not on the gate yet. Heyder, can you stand?"],
 		["Heyder", "I can stand. Hesen, take that shield."]]},
 	{"do": "fight", "at": ["west_gate", -9, 0], "near": 7.0, "text": "Hold them off while the gate is barred (%d of %d)", "fell": "Somebody pulls you up by the arm. The gate is still open",
-		"keep": {"at": ["west_gate", -4, 0], "near": 3.6, "time": 11.0, "warn": "They are in the gateway", "gone": "They are through the gate. They must be driven out"},
+		"keep": {"at": ["west_gate", -4, 0], "near": 3.6, "time": 15.0, "warn": "They are in the gateway", "gone": "They are through the gate. They must be driven out"},
 		"friends": [["heyder", ["west_gate", -7, 3]]], "between": 3.0, "tips": ["They come out of the smoke, a few at a time"], "waves": [
-		[["footman", ["suluk_door", 1.5, 1]], ["footman", ["suluk_door", 2.5, -1], "take"]],
-		[["veteran", ["suluk_door", 1.5, 0]], ["spearman", ["suluk_door", 3, 1.5]]],
+		[["footman", ["suluk_door", 1.5, 1]], ["footman", ["suluk_door", 2.5, -1], "take"], ["footman", ["suluk_door", 3.5, 1]]],
+		[["veteran", ["suluk_door", 1.5, 0]], ["spearman", ["suluk_door", 3, 1.5]], ["footman", ["suluk_door", 3.5, -1], "take"]],
 		[["footman", ["suluk_door", 1.5, 1], "take"], ["veteran", ["suluk_door", 2, -1]], ["gunner", ["suluk_door", 1, 0]], ["footman", ["suluk_door", 3, 2]]]], "lines": [
 		["Gate guard", "In. In! That is all of them who could walk. The bar is on."],
 		["Hesen", "And the water?"],
@@ -298,12 +299,12 @@ const BEATS := [
 	{"do": "talk", "who": "mirza", "at": ["east_gate", -9, -4], "text": "Go to Hoste Mîrza at the east gate", "lines": [
 		["Hoste Mîrza", "The tower was the last thing between us and them. From now on it is this gate, and whoever stands in it."],
 		["Hoste Mîrza", "Their captain is out there tonight with his best. If he sees an open door at dawn, nobody leaves this rock. So he will see a shut one, or he will see you."]]},
-	{"do": "fight", "at": ["east_gate", 14, 0], "near": 7.0, "text": "Hold the last gate (%d of %d)", "fell": "You are on your back among the stones. Not yet",
-		"keep": {"at": ["east_gate", 6, 0], "near": 4.5, "time": 12.0, "warn": "They are at the gate", "gone": "The gate is taken, and with it the night. Once more"},
+	{"do": "fight", "at": ["east_gate", 14, 0], "near": 7.0, "more": 1, "text": "Hold the last gate (%d of %d)", "fell": "You are on your back among the stones. Not yet",
+		"keep": {"at": ["east_gate", 6, 0], "near": 4.5, "time": 18.0, "warn": "They are at the gate", "gone": "The gate is taken, and with it the night. Once more"},
 		"friends": [["heyder", ["east_gate", 11, 4]], [["dimdim_guard", "0", ""], ["east_gate", 11, -4]]], "between": 4.0, "tips": ["", "", "Their captain. He holds a blow back to draw your shield"], "waves": [
-		[["veteran", Vector2(208, 5)], ["footman", Vector2(209, -2)], ["spearman", Vector2(210, 8)]],
+		[["veteran", Vector2(208, 5)], ["footman", Vector2(209, -2), "take"], ["spearman", Vector2(210, 8)], ["footman", Vector2(210, 1)]],
 		[["gunner", Vector2(212, 7)], ["gunner", Vector2(212, -2)], ["veteran", Vector2(209, 3)], ["footman", Vector2(210, 9), "take"]],
-		[["captain", Vector2(209, 3), "", ["safavid", "3", ""]], ["footman", Vector2(211, 7)]]], "lines": [
+		[["captain", Vector2(209, 3), "", ["safavid", "3", ""]], ["veteran", Vector2(211, 7)], ["spearman", Vector2(211, -3)]]], "lines": [
 		["Hoste Mîrza", "They are carrying him away. They will not come again before morning."],
 		["Hesen", "Then we have held it."],
 		["Hoste Mîrza", "Tonight. There are more behind them than I can count, and few of us are left who can lift an arm. Go home, Hesen. Your grandmother has something to say to you."]]},

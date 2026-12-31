@@ -15,12 +15,12 @@ extends RefCounted
 ## `poise` what the shield arm bears; `chain` blows in a row; `steady` a light
 ## blow does not stop theirs; `speed` metres a second.
 const KINDS := {
-	"footman": {"name": "Footman", "health": 68.0, "damage": 19.0, "raise": 0.56, "rest": 0.70, "reach": 1.95, "guard": 0.6, "poise": 40.0, "chain": 1, "steady": false, "speed": 4.0, "hand": "sabre", "arm": "shield"},
-	"rider": {"name": "Rider", "health": 72.0, "damage": 21.0, "raise": 0.56, "rest": 0.70, "reach": 1.95, "guard": 0.45, "poise": 34.0, "chain": 1, "steady": false, "speed": 3.9, "hand": "sabre", "arm": "", "mounted": true},
-	"spearman": {"name": "Spearman", "health": 58.0, "damage": 23.0, "raise": 0.62, "rest": 0.95, "reach": 2.75, "guard": 0.0, "poise": 1.0, "chain": 1, "steady": false, "speed": 3.9, "hand": "levelled_spear", "arm": "", "thrusts": true},
-	"veteran": {"name": "Veteran", "health": 100.0, "damage": 22.0, "raise": 0.48, "rest": 0.55, "reach": 2.0, "guard": 0.7, "poise": 56.0, "chain": 2, "steady": true, "speed": 4.4, "hand": "sabre", "arm": "shield"},
-	"gunner": {"name": "Gunner", "health": 40.0, "damage": 34.0, "raise": 0.75, "rest": 1.1, "reach": 1.7, "guard": 0.0, "poise": 1.0, "chain": 1, "steady": false, "speed": 3.2, "hand": "matchlock", "arm": "", "aim": 2.0, "load": 7.5, "far": 26.0, "near": 7.0, "butt": 11.0},
-	"captain": {"name": "Captain", "health": 290.0, "damage": 25.0, "raise": 0.46, "rest": 0.70, "reach": 2.1, "guard": 0.7, "poise": 80.0, "chain": 3, "steady": true, "speed": 4.4, "hand": "sabre", "arm": "shield", "feints": 0.3, "alone": true},
+	"footman": {"name": "Footman", "health": 72.0, "damage": 20.0, "raise": 0.52, "rest": 0.60, "reach": 1.95, "guard": 0.6, "poise": 40.0, "chain": 1, "steady": false, "speed": 4.2, "hand": "sabre", "arm": "shield", "feints": 0.12},
+	"rider": {"name": "Rider", "health": 76.0, "damage": 22.0, "raise": 0.52, "rest": 0.70, "reach": 1.95, "guard": 0.45, "poise": 34.0, "chain": 1, "steady": false, "speed": 3.9, "hand": "sabre", "arm": "", "mounted": true},
+	"spearman": {"name": "Spearman", "health": 60.0, "damage": 23.0, "raise": 0.58, "rest": 0.80, "reach": 2.75, "guard": 0.0, "poise": 1.0, "chain": 1, "steady": false, "speed": 3.9, "hand": "levelled_spear", "arm": "", "thrusts": true},
+	"veteran": {"name": "Veteran", "health": 112.0, "damage": 22.0, "raise": 0.45, "rest": 0.50, "reach": 2.0, "guard": 0.7, "poise": 56.0, "chain": 2, "steady": true, "speed": 4.5, "hand": "sabre", "arm": "shield", "feints": 0.22},
+	"gunner": {"name": "Gunner", "health": 40.0, "damage": 34.0, "raise": 0.75, "rest": 1.1, "reach": 1.7, "guard": 0.0, "poise": 1.0, "chain": 1, "steady": false, "speed": 3.2, "hand": "matchlock", "arm": "", "aim": 2.0, "load": 6.5, "far": 26.0, "near": 7.0, "butt": 11.0},
+	"captain": {"name": "Captain", "health": 320.0, "damage": 25.0, "raise": 0.44, "rest": 0.70, "reach": 2.1, "guard": 0.7, "poise": 80.0, "chain": 3, "steady": true, "speed": 4.4, "hand": "sabre", "arm": "shield", "feints": 0.3, "alone": true},
 	"friend": {"name": "Defender", "health": 120.0, "damage": 11.0, "raise": 0.6, "rest": 0.9, "reach": 1.95, "guard": 0.5, "poise": 60.0, "chain": 1, "steady": false, "speed": 4.0, "hand": "sabre", "arm": "shield"},
 	"partner": {"name": "Partner", "health": 130.0, "damage": 12.0, "raise": 0.66, "rest": 0.95, "reach": 1.95, "guard": 0.85, "poise": 34.0, "chain": 1, "steady": false, "speed": 3.4, "hand": "practice_stick", "arm": "shield"},
 }
@@ -30,9 +30,11 @@ const ARC := 140.0             ## what a shield covers, degrees
 const ANSWER := 0.16           ## seconds from a stopped blow to the blow back
 const BEATEN := 1.15           ## open this long once the shield is beaten down
 const OPEN_COSTS := 1.6        ## what a blow counts for on someone who cannot answer
-const GAP := 0.4               ## between two of them striking at one person
+const GAP := 0.32              ## between two of them striking at one person
+const BREATH := Vector2(0.28, 0.75) ## seconds between two blows of the same man
+const SEEN := 0.22             ## a full blow being drawn back is seen after this long, and answered
 const REELS := 2               ## blows in a row that stop them; then they stand it
-const STANDS := 1.8            ## and for so long
+const STANDS := 2.2            ## and for so long
 
 
 ## Their numbers at the player's difficulty (Difficulty): friends are the same
