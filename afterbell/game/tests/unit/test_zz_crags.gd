@@ -162,6 +162,14 @@ func test_squares_meet() -> void:
 		assert_near(a._keep[j * n + n - 1], b._keep[j * n], 0.0001, "row %d" % j)
 
 
+## They stopped along the squares they come in, a patch with straight sides (F119).
+func test_the_ledges_end_before_their_squares_do() -> void:
+	for reach: float in [120.0, 240.0, 340.0, 600.0]:
+		var s := RojanCrags.sinks(reach)
+		assert_true(s.x > 30.0 and s.y > s.x + 30.0, "whole near by, then gradually: %s" % s)
+		assert_true(s.y <= reach - RojanCrags.CELL * sqrt(2.0) * 0.5 + 0.2, "gone at the nearest corner of a square not built: %s" % s)
+
+
 func test_what_is_near_is_solid_and_goes_away_again() -> void:
 	Settings.set_value("graphics/quality", "low", false)
 	Settings.as_phone = true

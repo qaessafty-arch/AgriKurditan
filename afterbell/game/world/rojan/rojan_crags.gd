@@ -47,9 +47,10 @@ func setup(t: RojanTerrain) -> RojanCrags:
 	name = "Crags"
 	RojanBeds.ready()
 	near_reach = by_machine([0.0, 60.0, 90.0, 150.0, 210.0])
-	far_reach = by_machine([80.0, 190.0, 240.0, 340.0, 600.0])
+	far_reach = by_machine([120.0, 240.0, 240.0, 340.0, 600.0])
 	block_reach = by_machine([70.0, 110.0, 170.0, 300.0, 420.0])
 	material = rock_material()
+	material.set_shader_parameter("sinks", sinks(far_reach))
 	for asset: String in BLOCKS:
 		var m: Mesh = RojanPreload.fetch(BLOCK % [asset, asset])
 		if by_machine([true, true, true, true, false]):
@@ -62,6 +63,13 @@ func setup(t: RojanTerrain) -> RojanCrags:
 		blocks.append(m)
 		_boxes.append(m.get_aabb())
 	return self
+
+
+## Where the ledges begin to sink into the slope and where none is left: before
+## the corner of the nearest square that is not built.
+static func sinks(reach: float) -> Vector2:
+	var gone := reach - CELL * 0.71
+	return Vector2(gone - minf(70.0, gone * 0.5), gone)
 
 
 static func rock_material() -> ShaderMaterial:

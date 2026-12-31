@@ -12,6 +12,7 @@ uniform sampler2D cliff_arm : filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise_map : filter_linear, repeat_enable;
 uniform sampler2D relief : filter_linear_mipmap, repeat_disable, hint_default_white;
 uniform float map_size = 6144.0;
+uniform vec2 sinks = vec2(100000.0, 200000.0);     // metres from the camera: begin to sink, all gone
 global uniform float wetness;
 
 varying vec3 wpos;
@@ -31,6 +32,9 @@ float vnoise(vec2 p) {
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnor = NORMAL;
+	// towards the edge of the ledges' reach they sink into the slope, or the
+	// squares they come in would show (the main camera's place, in the shadow's pass too)
+	VERTEX.y -= 14.0 * smoothstep(sinks.x, sinks.y, distance(wpos.xz, MAIN_CAM_INV_VIEW_MATRIX[3].xz));
 }
 
 void fragment() {
