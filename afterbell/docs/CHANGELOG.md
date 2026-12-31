@@ -19,6 +19,8 @@ are not merged yet.
   east gate, a winter night outside the walls to burn the screens, the stair above the smoke, and the last night with their captain. Sabre and
   shield: quick cuts, the full blow that beats a shield down, a guard that turns a blow if it goes up as the blow falls. Swordsmen, spearmen,
   gunners, veterans, riders and a captain, each beaten another way. Who loses gets up and goes on from the same attack. The castle still falls.
+- **Harder** (31 December, after "too easy"): a fourth attack on the east gate and more people in three of the others; quicker blows, held blows, veterans who
+  strike a man drawing back for a full blow. Tapping the shield turns nothing any more: it goes up once, as the blow falls. No red cloud where a blow lands.
 - Hesen is a young man now, not a boy.
 - A guard no longer lets a stopped blow take the last of your health (everywhere in the game).
 - It has its own save. Rojan and What Remains are as they were.
