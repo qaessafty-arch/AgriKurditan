@@ -240,3 +240,22 @@ to 195 draw calls and 200,000 to 840,000 triangles.
 What paid for the new things on a phone: scanned rocks are drawn to 135 m
 instead of 420 m (each costs what a tree does), the huts are five meshes instead
 of two, round shapes have fewer sides, and the yards are gone past about 80 m.
+
+**Rawanduz**, a full turn where each state begins, the same phone settings:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| Works | 203 | 493k | 248 MB |
+| Road | 119 | 316k | 225 MB |
+| News | 177 | 431k | 246 MB |
+| Village | 139 | 176k | 227 MB |
+| Casting | 185 | 449k | 280 MB |
+| Bridge | 124 | 314k | 227 MB |
+| Siege | 180 | 481k | 230 MB |
+| Raid | 165 | 368k | 226 MB |
+| Last | 193 | 497k | 228 MB |
+| Emptied | 157 | 491k | 229 MB |
+| Later | 166 | 441k | 236 MB |
+
+The works and the last night stand close under the budget: nothing more can be
+added there without taking something away. Places between those points were not counted.
