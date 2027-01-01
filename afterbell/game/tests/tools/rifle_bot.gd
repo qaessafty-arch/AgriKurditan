@@ -26,6 +26,7 @@ var _aside := false
 var _quiet := 0.0
 var _looked := 0                   ## the attack for which it last looked for a stone
 var _mark: EraRifle = null
+var _lost := 0                 ## how often something stood in the way with nobody left
 
 
 func setup(p_era: EraScene, p_hand: String, seed_value: int) -> Node:
@@ -64,7 +65,9 @@ func _physics_process(delta: float) -> void:
 		if _aside and f.foes.is_empty():
 			_aside = false
 			_goal_t = 4.0
-			_goal = p.global_position + Vector3(rng.randf_range(-7, 7), 0, rng.randf_range(-7, 7))
+			_lost += 1                       # wider each time, round whatever it is
+			var wide := 5.0 + 3.0 * mini(_lost, 5)
+			_goal = p.global_position + Vector3(rng.randf_range(-wide, wide), 0, rng.randf_range(-wide, wide))
 		elif _quiet > (1.2 if f.foes.is_empty() else HURRY * 0.5):
 			_move_on(f)
 		return
@@ -255,12 +258,18 @@ func _move_on(f: EraFight) -> void:
 	for i in 14:
 		var q := here + Vector2.from_angle((there - here).angle() + rng.randf_range(-1.1, 1.1)) * rng.randf_range(5.0, 14.0)
 		var at := era.stage.settled(era.place.spot(q))
-		if not f.within(at) or absf(at.y - era.place.floor_at(q.x, q.y)) > 0.5:
+		if not f.within(at) or _in_bed(q) or absf(at.y - era.place.floor_at(q.x, q.y)) > 0.5:
 			continue
 		var v := RifleRules.worth(here, there, q, not _clear(eye, at + Vector3.UP * 0.62), _clear(eye, at + Vector3.UP * EYE), INF)
 		if v > most:
 			most = v
 			_goal = at
+
+
+## In a river's bed, where a person would not go to fight.
+func _in_bed(q: Vector2) -> bool:
+	var land := era.place.land as EraValley
+	return land != null and land.river.x > 0.0 and land.from_water(q.x, q.y) < 0.5
 
 
 ## A place at the wall that is held, from which one of them can be seen.

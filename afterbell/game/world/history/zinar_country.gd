@@ -59,7 +59,7 @@ func _free(p: Vector2, r: float) -> bool:
 			return false
 	if absf(p.x - ZinarLand.BRIDGE.x) < 7.0 + r and absf(p.y - ZinarLand.BRIDGE.y) < ZinarLand.BRIDGE_HALF + 8.0:
 		return false
-	for w: Array in ZinarWar.BY_ROAD + ZinarWar.IN_GAP:
+	for w: Array in ZinarWar.BY_ROAD + ZinarWar.IN_GAP + ZinarWar.OVER_HOUSES:
 		for q: Vector2 in w:
 			if q.distance_to(p) < 3.2 + r:
 				return false

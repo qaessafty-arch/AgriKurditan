@@ -51,7 +51,7 @@ const STATES := {
 		"folk": [["zaza25", 0, ["square", 3.0, 3.4], 320], ["zaza25", 2, ["square", -0.6, 4.0], 10], ["zaza25", 1, ["spring", 2.0, 0.6], -90]]},
 	"road": {"enter": [["cut", 22.0, -4.0], 270], "hour": 14.6, "weather": "cloudy", "snow": 0.2, "season": THAW, "cart": true, "bounds": Rect2(0, -130, 150, 170), "sound": ["wind"],
 		"beasts": [["mule", ["cart_side", 3.0, 1.0], 250, true]],
-		"people": {"nihat": [["cart", -0.4, 0.8], 90]}},
+		"people": {"nihat": [["cart", -0.4, 0.8], 90], "sero": [["cut_wall_east", 1.0, 1.4], 250]}},
 	"camp": {"enter": [["garden_way", -6.0, 4.0], 270], "hour": 18.1, "weather": "clear", "season": MARCH, "camp": true, "shut": true, "bounds": GARDENS, "sound": ["wind", "stream"], "fires": ["camp_fire", "camp_far_fire"],
 		"beasts": [["mule", ["horses", 0.6, 3.0], 100, true], ["mule", ["horses", 3.0, 5.0], 70, true]], "horse": ["horses", 3.0, 0.0],
 		"people": {"hesen": [["camp_fire", -1.5, 0.1], 90, "Sitting_Idle"], "rider": [["camp_edge", 0.0, 0.0], 0]},
@@ -223,13 +223,16 @@ const BEATS := [
 		["Selîm", "Where is your driver?"],
 		["Nihat Bey", "He has gone for help, very fast, and he has taken the mule's bread with him. There are men up in the gully. They have been looking at my boxes for an hour. They contain reading books."],
 		["Selîm", "They do not know that."],
-		["Nihat Bey", "I have called it up to them. They took it for a trick. Here, this was under the seat. I have never fired one. I should be much obliged if it stayed like that."]]},
+		["Nihat Bey", "I have called it up to them. They took it for a trick. Here, this was under the seat. I have never fired one. I should be much obliged if it stayed like that."],
+		["Şêro", "I have my grandfather's, teacher. I told you that it was good that I came after you."],
+		["Selîm", "You told me that you were going back."],
+		["Şêro", "I did go back. And then I went forward again."]]},
 	{"do": "fight", "at": ["cut_wall", 0.0, 0.8], "near": 8.0, "deep": 50.0, "with": "bolt", "rounds": 60, "text": "Keep the robbers from the cart (%d of %d)", "fell": "Nihat Bey is holding a handkerchief to your head, and apologises. They are still up there",
-		"dress": "zaza25", "keep": {"at": "cart", "near": 8.0, "time": 18.0, "warn": "They are at the cart", "gone": "They have the mule, and they are kicking open the boxes. Drive them off"},
-		"between": 3.0, "within": 48.0, "tips": ["Stay behind the stones, and come up only to fire", "They are coming down both sides of the gully", "The one who shouts is the one who knows how to shoot"], "waves": [
-		[["raider", Vector2(74, -74)], ["raider", Vector2(92, -72)], ["raider", Vector2(58, -66)]],
-		[["raider", Vector2(104, -58), "take"], ["raider", Vector2(84, -80)], ["raider", Vector2(50, -60), "take"], ["raider", Vector2(68, -78)]],
-		[["corporal", Vector2(86, -76), "take", ["rider25", "2", "bearded"]], ["raider", Vector2(106, -54), "take"], ["raider", Vector2(48, -56)], ["raider", Vector2(72, -82)]]], "lines": [
+		"dress": "zaza25", "keep": {"at": "cart", "near": 7.0, "time": 24.0, "warn": "They are at the cart", "gone": "They have the mule, and they are kicking open the boxes. Drive them off"},
+		"friends": [["sero", ["cut_wall_east", 0.0, 0.6]]], "between": 3.0, "within": 48.0, "tips": ["Stay behind the stones, and come up only to fire", "They are coming down both sides of the gully", "The one who shouts is the one who knows how to shoot"], "waves": [
+		[["raider", Vector2(74, -82)], ["raider", Vector2(94, -78)]],
+		[["raider", Vector2(106, -64), "take"], ["raider", Vector2(84, -86)], ["raider", Vector2(62, -80)]],
+		[["corporal", Vector2(86, -84), "take", ["rider25", "2", "bearded"]], ["raider", Vector2(108, -60)], ["raider", Vector2(70, -88)]]], "lines": [
 		["Nihat Bey", "They have gone. One of them has taken a reading book with him after all."],
 		["Selîm", "Perhaps he will get to the second page."],
 		["Nihat Bey", "I shall have to write a report. About an attack by rebels. You were not in it, for your own good. And you will not like what is in it."]]},
@@ -238,6 +241,8 @@ const BEATS := [
 		{"id": "box", "at": ["cart", -0.4, 1.6], "prompt": "Load the box", "lines": [["Selîm", "My language, your language. On this picture there is a cow."], ["Nihat Bey", "In both of them, yes. I had noticed."]]}]},
 	{"do": "talk", "who": "nihat", "at": ["cart", -0.4, 0.8], "text": "Say goodbye to the inspector", "lines": [
 		["Nihat Bey", "I owe you something, and I do not like to owe. If you ever need a paper with a stamp on it, ask for me in the city. One paper. I cannot do two."],
+		["Şêro", "I can drive a mule. If the gentleman does not mind that I talk to it. It does not understand anything else."],
+		["Nihat Bey", "In this case, I have heard nothing."],
 		["Selîm", "I am looking for my brother."],
 		["Nihat Bey", "Then you will find him where everybody is going. I shall be behind the wall, and he before it. Try to be neither."]]},
 	{"do": "film", "film": "camp", "state": "camp"},
@@ -264,7 +269,7 @@ const BEATS := [
 		[["askar", Vector2(-334, 138)], ["askar", Vector2(-314, 136)], ["askar", Vector2(-352, 140)]],
 		[["askar", Vector2(-330, 117)], ["askar", Vector2(-308, 116)], ["askar", Vector2(-350, 118)], ["askar", Vector2(-322, 112)]],
 		[["drum", Vector2(-337, 86)], ["askar", Vector2(-316, 99)], ["askar", Vector2(-346, 99)], ["askar", Vector2(-328, 98)]],
-		[["corporal", Vector2(-322, 86), "", ["soldier25", "2", "bearded"]], ["askar", Vector2(-344, 86)], ["askar", Vector2(-315, 86)], ["askar", Vector2(-334, 84)], ["askar", Vector2(-326, 82)]]], "lines": [
+		[["corporal", Vector2(-322, 86), "", ["soldier25", "2", "bearded"]], ["askar", Vector2(-344, 86)], ["askar", Vector2(-315, 86)], ["askar", Vector2(-334, 84)]]], "lines": [
 		["Selîm", "Hesen. Hesen, say something."],
 		["Hesen", "We were inside. There is a street behind the gate, with a tea house. I was in the tea house, Selîm. Then they came from both sides."],
 		["Selîm", "Can you walk?"],
@@ -283,8 +288,8 @@ const BEATS := [
 		"friends": [["rider", Vector2(-281, 186)], [["rider25", "0", ""], Vector2(-250, 186)]], "between": 4.0, "within": 52.0,
 		"tips": ["They come down from wall to wall, as you went up", "Some are going along the water, toward the bridge", "They have brought the gun down. Keep low, and move when it stops", "Once more. The last of the wounded are in the middle of the bridge"], "waves": [
 		[["askar", Vector2(-290, 138)], ["askar", Vector2(-268, 134)], ["askar", Vector2(-310, 140)]],
-		[["askar", Vector2(-240, 136), "take"], ["askar", Vector2(-280, 130)], ["askar", Vector2(-320, 150)], ["askar", Vector2(-262, 128)]],
-		[["drum", Vector2(-276, 139)], ["askar", Vector2(-236, 140), "take"], ["askar", Vector2(-300, 136)], ["askar", Vector2(-256, 132)]],
+		[["askar", Vector2(-240, 136), "take"], ["askar", Vector2(-280, 130)], ["askar", Vector2(-320, 150)], ["askar", Vector2(-262, 128)], ["askar", Vector2(-300, 134)]],
+		[["drum", Vector2(-276, 139)], ["askar", Vector2(-236, 140), "take"], ["askar", Vector2(-300, 136)], ["askar", Vector2(-256, 132)], ["askar", Vector2(-318, 146)]],
 		[["corporal", Vector2(-262, 136), "take", ["soldier25", "2", "bearded"]], ["askar", Vector2(-232, 144), "take"], ["askar", Vector2(-296, 138)], ["askar", Vector2(-318, 152), "take"]]], "lines": [
 		["Old rider", "They are turning back. They have had no breakfast either."],
 		["Selîm", "We can go. Come. Uncle, come, they are all over."],
@@ -312,9 +317,9 @@ const BEATS := [
 		"friends": [["hesen", ["gap_left", 0.0, 0.0]], [["zaza25", "0", ""], ["gap_right", 0.0, 0.0]]], "hides": ["zerife"], "between": 5.0, "within": 50.0,
 		"tips": ["They have to come up the slope. Up here every stone is yours", "Some are going round by the gully, on the left", "Gun, between the upper houses. And listen for the aeroplane", "They do not want to go home without having been up here. The last time"], "waves": [
 		[["askar", Vector2(226, -148)], ["askar", Vector2(244, -150)], ["askar", Vector2(210, -152)]],
-		[["askar", Vector2(196, -158), "take"], ["askar", Vector2(236, -146)], ["askar", Vector2(220, -144)], ["askar", Vector2(262, -158)]],
-		[["drum", Vector2(234, -145)], ["askar", Vector2(200, -152), "take"], ["askar", Vector2(218, -148)], ["askar", Vector2(266, -162), "take"]],
-		[["corporal", Vector2(228, -146), "take", ["soldier25", "2", "bearded"]], ["askar", Vector2(194, -160), "take"], ["askar", Vector2(248, -148)], ["askar", Vector2(268, -166), "take"], ["askar", Vector2(212, -146)]]], "lines": [
+		[["askar", Vector2(200, -152), "take"], ["askar", Vector2(238, -142)], ["askar", Vector2(222, -140)]],
+		[["drum", Vector2(236, -140)], ["askar", Vector2(204, -148)], ["askar", Vector2(264, -154), "take"]],
+		[["corporal", Vector2(228, -142), "take", ["soldier25", "2", "bearded"]], ["askar", Vector2(198, -154), "take"], ["askar", Vector2(250, -144)], ["askar", Vector2(266, -158)]]], "lines": [
 		["Hesen", "They are going down again. Why are they going down?"],
 		["Selîm", "They do not need us any more. Look."],
 		["Hesen", "That is the school. That is your school, Selîm, they have lit their own school."]]},
@@ -332,12 +337,12 @@ const BEATS := [
 		["Selîm", "All their names are in it."],
 		["Zerîfe", "I know. That is why. Do not go."]]},
 	{"do": "film", "film": "burnt", "state": "burnt"},
-	{"do": "fight", "at": ["medrese_gate", 1.0, -1.0], "near": 11.0, "deep": 60.0, "with": "bolt", "rounds": 70, "text": "Get past the sentries to the niche (%d of %d)", "fell": "You wake behind the wall of your father's court. It is still dark. They are looking for you in the wrong house",
+	{"do": "fight", "at": Vector2(227, -151.4), "near": 11.0, "deep": 70.0, "with": "bolt", "rounds": 70, "text": "Get past the sentries to the niche (%d of %d)", "fell": "You wake behind the wall of your father's court. It is still dark. They are looking for you in the wrong house",
 		"dress": "soldier25", "hides": ["riza"], "between": 3.0, "within": 38.0,
 		"tips": ["They are standing by the fire, and the fire blinds them. Use the walls that are left", "They have heard it in the school. Change your place before you fire again", "One of them has a lamp, and gives orders. He knows what he is doing"], "waves": [
-		[["askar", Vector2(246, -112)], ["askar", Vector2(254, -104)], ["askar", Vector2(240, -104)]],
-		[["askar", Vector2(262, -110)], ["askar", Vector2(236, -98)], ["askar", Vector2(270, -98)], ["askar", Vector2(250, -98)]],
-		[["corporal", Vector2(256, -108), "", ["soldier25", "2", "bearded"]], ["askar", Vector2(238, -102)], ["askar", Vector2(266, -106)], ["askar", Vector2(248, -96)]]], "lines": [
+		[["askar", Vector2(252, -100)], ["askar", Vector2(260, -96)], ["askar", Vector2(244, -94)]],
+		[["askar", Vector2(272, -92)], ["askar", Vector2(238, -90)], ["askar", Vector2(282, -84)]],
+		[["corporal", Vector2(262, -92), "", ["soldier25", "2", "bearded"]], ["askar", Vector2(236, -92)], ["askar", Vector2(270, -86)], ["askar", Vector2(250, -88)]]], "lines": [
 		["Selîm", "Quiet. Now the niche. The third stone from the corner, and behind it a hollow sound."]]},
 	{"do": "use", "at": ["niche_ruin", 0.0, 0.2], "prompt": "Take out the stones", "text": "Open the niche", "lines": [
 		["Selîm", "Dry. They are dry. They smell of smoke, as if they had been there."],
@@ -363,7 +368,8 @@ const BEATS := [
 		["Selîm", "You said, one paper."],
 		["Nihat Bey", "I did. They are writing lists. Everybody from Zinar who has a brother with a limp is on them. You are paid by the ministry, so you are on mine. I can strike out one name, and I have already done it. It was yours."],
 		["Selîm", "I did not ask you for that."],
-		["Nihat Bey", "No. That is why I did not ask you either. Is there anything in your coat that I ought not to see? Then go to the lane on the right, to the seamstress. She has experience with things that are not there."]]},
+		["Nihat Bey", "No. That is why I did not ask you either. Your Şêro sweeps the school in the next street. He can write house now. He says that there is a horse in it."],
+		["Nihat Bey", "Is there anything in your coat that I ought not to see? Then go to the lane on the right, to the seamstress. She has experience with things that are not there."]]},
 	{"do": "talk", "who": "susan", "at": ["open_room", 0.0, 0.0], "text": "Ask for the seamstress in the lane", "page": "armenians", "lines": [
 		["Şuşan", "Close the door. Who sends you?"],
 		["Selîm", "Somebody who did not want to be named."],

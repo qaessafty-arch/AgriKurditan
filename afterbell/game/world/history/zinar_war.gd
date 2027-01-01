@@ -29,7 +29,9 @@ const TERRACE_Z := [186.0, 164.0, 142.0, 121.0, 104.0]
 const IN_GAP := [
 	[Vector2(208, -199), Vector2(213, -196.5), Vector2(219, -196)], [Vector2(224, -195), Vector2(229, -194)], [Vector2(235, -194), Vector2(240, -195), Vector2(246, -197)], [Vector2(254, -201), Vector2(260, -204)],
 	[Vector2(218, -208), Vector2(223, -208.5)], [Vector2(238, -208), Vector2(243, -209)], [Vector2(196, -207), Vector2(201, -204)]]
-const TIMBER := Color(0.62, 0.55, 0.46)
+## Field walls above the upper houses.
+const OVER_HOUSES := [
+	[Vector2(221, -150.5), Vector2(227, -149), Vector2(233, -149.5)], [Vector2(207, -152), Vector2(213, -153)], [Vector2(240, -147.5), Vector2(246, -146)], [Vector2(226, -138), Vector2(231, -137)], [Vector2(246, -136), Vector2(251, -135)]]
 
 var land: ZinarLand
 var spots := {}
@@ -93,7 +95,7 @@ func solid(parent: Node3D, p: Vector2, size: Vector3, yaw := 0.0) -> void:
 
 
 func _walls() -> void:
-	for set_: Array in [["ByRoad", BY_ROAD], ["InGap", IN_GAP]]:
+	for set_: Array in [["ByRoad", BY_ROAD], ["InGap", IN_GAP], ["OverHouses", OVER_HOUSES]]:
 		var m := EraMason.new(self, set_[0])
 		m.seen = Settings.phone_value(120.0, 320.0)
 		for w: Array in set_[1]:

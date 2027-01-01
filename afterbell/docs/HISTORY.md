@@ -5,8 +5,9 @@ Twelve chapters of Kurdish history, from the owner's document
 stand beside Rojan and What Remains and change neither: their own entry on the
 title screen (**History**), their own land for each era, their own save file.
 
-**Built: 2 of 12: chapter 2, the Fortress of Dimdim (1609 to 1610), and chapter 3,
-the Emir of Rawanduz (1831 to 1836).** The other ten have a place in the archive that says they are not built yet.
+**Built: 6 of 12:** Hattin (1187), Dimdim (1609), Rawanduz (1831), Sheikh Said (1925),
+Barzan (1931) and Handren (1966). The other six have a place in the archive that says
+they are not built yet.
 
 **No historian has read any of it, and no fluent speaker has read its words.**
 Do not call it accurate until that has happened.
@@ -305,6 +306,44 @@ Behram, a young rider of the Mihrani. It is told as a story about water.
 (no Kurd of the sources is placed there); the relic that the Franks carried is
 not mentioned, because it is holy to people who may play this; music and voices.
 
+## Sheikh Said: what it is built on
+
+Chapter 6 of the owner's list, January to July 1925. The player is Selîm, a young
+village teacher. It is told as a story about three books and one page.
+
+| Item | In the game | History |
+|---|---|---|
+| Zinar, thirteen houses on a slope near Piran | Built, whole and burnt | Invented. That villages here were burnt in April 1925 is documented |
+| The schoolroom: board, benches, stove, a teacher's table | Built, one walks into it | The law of 1924 is documented, this room is ours |
+| The closed religious school with its book room and a niche in the wall | Built, one walks into it | The closing in spring 1924 is documented. Hidden books are told of by many families |
+| Diyarbekir: walls of black basalt with round and square towers, a white band of writing, the Mardin gate, the Mountain gate | Built. Two of four gates, and a small part of more than five kilometres of wall | Shape, stone and height are documented. The writing on the band cannot be read, because it is not copied |
+| The street, houses of black stone with white joints, a minaret on four pillars, a tea house | Built | The manner of building is documented, the plan is ours |
+| The gardens going down to the Tigris in terraces, the bridge of ten arches | Built | Documented. The bridge lies nearer than it does |
+| The night of 6 to 7 March: all gates at once, machine guns on the wall | Built and fought, from garden wall to garden wall | Documented |
+| Those who got in by the Mardin gate | Told by one who was inside | Told by two later accounts, which give different nights |
+| The army in April, its aeroplanes, burnt villages | Built and fought above the village | Documented |
+| The capture at the bridge near Varto, the court, the hangings on 29 June | Said on a card and in the codex. Never shown | Documented |
+| Families sent west | Built: three carts before the Mountain gate | That families were sent is documented |
+| The Armenians of the city | One of them is met. 1915 is named, and that Kurds had a part in it | Documented. Şuşan is invented |
+| Sheikh Said | Named in the codex and on one card. Never shown, never quoted | Real |
+| Faith or nation | Three men at three fires give three reasons; the codex gives both readings and chooses none | Disputed |
+| Felt caps, wool, soft army caps, lambskin, fez; no hat yet | Built | After photographs. The hat law came in November. No historian of dress has seen them |
+| Selîm, Zerîfe, Hesen, Xalo Bekir, Şêro, Nihat Bey, Riza, the old rider, Dilan | Built | Invented |
+| Five fights and a bout with sticks | The cutting, the garden walls, the way to the bridge, the gap, the burnt village | The garden walls stand for what is documented. The other four are invented |
+
+**How its hard parts are told**
+
+- No fight changes how it ends. The city is not taken, the village burns, the brother is
+  sent away. What the player brings home is paper.
+- On the other side there is an inspector who keeps his word, and a soldier of the village
+  who was made to carry the straw.
+- The seamstress says who took her family's books, and that some of them wore caps like his.
+
+**Not built, and why:** the sermon at Piran (the recorded words would need a page
+number and a reader of Zazaki); the other two gates; the bridge at Varto; the
+court; Zazaki itself: the game has no Zazaki, and the chapter says so by what
+its people do. Music and voices.
+
 ## Sources
 
 - Encyclopaedia Iranica, *Dimdim* (iranicaonline.org).
@@ -375,6 +414,24 @@ For Hattin:
 To be checked first by a reader: a historian of the period on the Kurdish contingents,
 on dress, and on the order of fire, charge and hill; a Christian and a Muslim reader on
 how both sides are spoken of.
+
+For Sheikh Said:
+
+- Uğur Ümit Üngör, "Young Turk social engineering, mass violence and the nation state
+  in eastern Turkey, 1913 to 1950", thesis at pure.uva.nl, chapters 4 and 6: the siege,
+  the burning of villages, the courts, the schools, the medreses.
+- The article on the rebellion at wikipedia.org, which rests on Olson, van Bruinessen
+  and Özoğlu. Their books were not read.
+- A chronology at bianet.org and an article at rudaw.net (both in Turkish): the Mardin
+  gate, with a night that differs from the siege's.
+- Cihat Kar at zazaki.de: Piran, and the bridge near Varto.
+- The evaluation of Diyarbakır fortress and the Hevsel gardens for the world heritage
+  list: length, height, stone and towers, terraces, bridge.
+- The Cambridge history that the owner's document names could not be read in full.
+
+To be checked first by a reader: somebody from Dicle (Piran) and a speaker of Zazaki; a
+historian of the early republic; an Armenian reader of Diyarbekir for Şuşan, before it is
+shown to the public.
 
 ## Measured
 

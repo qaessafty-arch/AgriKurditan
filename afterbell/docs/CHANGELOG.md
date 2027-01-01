@@ -4,6 +4,17 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## The Sheikh Said Uprising (2027-01-01, its own draft PR)
+
+- **The sixth chapter of the history archive can be played**: 1925. You are Selîm, a village teacher near Piran. It begins with wood for the school
+  stove and a law that forbids his language, and ends decades later on the wall of that school, with a coat that has pages sewn into it.
+- A hill village in snow, in spring and burnt; a schoolroom and a book room to walk into; Diyarbekir behind its black walls, with two gates, a street, a
+  court and the gardens down to the Tigris; the bridge of ten arches.
+- **Five hard fights and a bout with sticks**: robbers in a cutting, up the garden walls by night to a brother who lies at the ditch, the last wall before
+  the bridge while the wounded go over, a gap in the hills under an aeroplane, and the burnt village by night.
+- Three men at three fires give three reasons for the uprising, and the archive gives both readings without choosing.
+- Clothes of 1925: felt caps, riders, soldiers in soft caps, gendarmes, officials in lambskin, townsmen in a fez, townswomen.
+
 ## The Horns of Hattin (2027-01-01, its own draft PR)
 
 - **The fifth chapter of the history archive can be played**: Hattin, 1187. You are Behram, a young rider of the Mihrani in Saladin's army. It begins
