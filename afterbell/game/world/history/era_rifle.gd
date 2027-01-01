@@ -211,7 +211,7 @@ func _wait() -> void:
 	var far := _to().length() if is_instance_valid(target) else INF
 	var sent := goes_to != Vector3.INF and _flat(goes_to - global_position).length() > 2.0
 	var done_here := _fired_here >= 2 or _here > 6.5 or not _sees
-	var stays: bool = n.has("stays") and not (fight.last_one(self) and _here > 9.0 and not _sees)
+	var stays: bool = n.has("stays") and not (fight.last_one(self) and _here > 9.0 and (not _sees or far > float(n.far)))
 	if not stays and done_here and (sent or far > float(n.near) or not _sees):
 		goal = Vector3.INF
 		_be(Is.COME)

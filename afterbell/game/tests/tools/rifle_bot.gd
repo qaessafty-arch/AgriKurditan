@@ -26,6 +26,7 @@ var _aside := false
 var _quiet := 0.0
 var _looked := 0                   ## the attack for which it last looked for a stone
 var _mark: EraRifle = null
+var _lost := 0                 ## how often something stood in the way with nobody left
 
 
 func setup(p_era: EraScene, p_hand: String, seed_value: int) -> Node:
@@ -64,7 +65,9 @@ func _physics_process(delta: float) -> void:
 		if _aside and f.foes.is_empty():
 			_aside = false
 			_goal_t = 4.0
-			_goal = p.global_position + Vector3(rng.randf_range(-7, 7), 0, rng.randf_range(-7, 7))
+			_lost += 1                       # wider each time, round whatever it is
+			var wide := 5.0 + 3.0 * mini(_lost, 5)
+			_goal = p.global_position + Vector3(rng.randf_range(-wide, wide), 0, rng.randf_range(-wide, wide))
 		elif _quiet > (1.2 if f.foes.is_empty() else HURRY * 0.5):
 			_move_on(f)
 		return
@@ -227,7 +230,7 @@ func _move_on(f: EraFight) -> void:
 	var p := era.player
 	var goals := era.story.goals()
 	var to := Vector3.INF
-	if goals and era.story.state.holding and not f.beat.get("free", false):
+	if goals and era.story.state.holding and (f.foes.is_empty() or not f.beat.get("free", false)):
 		to = goals[0]
 		for g: Vector3 in goals:
 			if g.distance_to(p.global_position) < to.distance_to(p.global_position):
@@ -250,6 +253,10 @@ func _move_on(f: EraFight) -> void:
 		return
 	var here := Vector2(p.global_position.x, p.global_position.z)
 	var there := Vector2(to.x, to.z)
+	if foe == null:                          # nobody to hide from: straight on
+		var on := here.move_toward(there, 10.0)
+		_goal = era.stage.settled(era.place.spot(on))
+		return
 	var eye := (foe.global_position if foe else to) + Vector3.UP * EYE
 	var most := -INF
 	for i in 14:
@@ -274,7 +281,7 @@ func _post(f: EraFight, foe: EraFighter) -> Vector3:
 		var at := era.stage.settled(era.place.spot(q))
 		if not f.within(at) or absf(at.y - era.place.floor_at(q.x, q.y)) > 0.5:
 			continue
-		var v := (4.0 if not _clear(eye, at + Vector3.UP * 0.62) else 0.0) + (6.0 if _clear(at + Vector3.UP * EYE, eye) else 0.0) - at.distance_to(era.player.global_position) * 0.12
+		var v := (4.0 if not _clear(eye, at + Vector3.UP * 0.62) else 0.0) + (6.0 if _clear(at + Vector3.UP * EYE, eye) else 0.0) - minf(at.distance_to(era.player.global_position), 24.0) * 0.12
 		if v > most:
 			most = v
 			best = at
