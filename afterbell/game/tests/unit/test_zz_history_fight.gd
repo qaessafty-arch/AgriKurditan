@@ -84,6 +84,21 @@ func test_whoever_looks_can_win_every_fight() -> void:
 	await looking_wins(0, 5)
 
 
+## Below the last screen the ridge falls away: whoever slid down there could
+## not come back to what was still to be burnt.
+func test_nobody_can_be_shut_out_of_the_fight_on_the_ridge() -> void:
+	await _open()
+	var c := era.chapter
+	var land := era.place.land
+	var room: Rect2 = c.states["raid"].bounds
+	for x in range(206, int(room.end.x)):
+		for z in range(-12, 13, 2):
+			var a := Vector2(x, z)
+			var rise := absf(land.height(a.x + 1.0, a.y) - land.height(a.x, a.y))
+			assert_true(rise < tan(era.player.floor_max_angle) * 0.95, "can be walked up again at %s" % a)
+	await _shut()
+
+
 func test_whoever_only_hammers_loses() -> void:
 	await hammering_loses(1, 5)
 

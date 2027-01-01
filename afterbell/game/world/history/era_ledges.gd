@@ -22,6 +22,11 @@ static func over(land: EraLand, area: Rect2, room_at: Callable) -> Node3D:
 	RojanBeds.ready()
 	var mat := RojanCrags.rock_material()
 	mat.set_shader_parameter("relief", null)            # Rojan's own shading picture
+	var afar := ShaderMaterial.new()
+	afar.shader = load("res://world/history/era_ledge_far.gdshader")
+	RojanBeds.dress(afar)
+	for part: String in ["cliff_alb", "noise_map"]:
+		afar.set_shader_parameter(part, mat.get_shader_parameter(part))
 	var squares: Array[Vector2] = []
 	var x := snappedf(area.position.x, land.STEP)
 	while x < area.end.x:
@@ -56,7 +61,7 @@ static func over(land: EraLand, area: Rect2, room_at: Callable) -> Node3D:
 			continue
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		mesh.surface_set_material(0, mat)
+		mesh.surface_set_material(0, mat if kinds[i % kinds.size()] else afar)
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		mi.position = one._centre

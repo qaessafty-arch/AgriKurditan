@@ -23,7 +23,7 @@ const KINDS := {
 	"corporal": {"name": "Corporal", "health": 105.0, "damage": 22.0, "aim": 0.75, "burst": 1, "gap": 0.0, "pause": 0.9, "magazine": 10, "reload": 3.2, "spread": 0.6, "near": 11.0, "far": 90.0, "speed": 4.4, "gun": "old_rifle"},
 	"raider": {"name": "Raider", "health": 62.0, "damage": 18.0, "aim": 0.85, "burst": 1, "gap": 0.0, "pause": 1.2, "magazine": 5, "reload": 3.0, "spread": 0.9, "near": 9.0, "far": 70.0, "speed": 4.7, "gun": "old_rifle"},
 	"drum": {"name": "Machine gunner", "health": 84.0, "damage": 8.0, "aim": 1.0, "burst": 13, "gap": 0.11, "pause": 2.3, "magazine": 47, "reload": 4.8, "spread": 1.2, "near": 40.0, "far": 110.0, "speed": 3.0, "gun": "drum_gun", "stays": true},
-	"comrade": {"name": "Comrade", "health": 130.0, "damage": 9.0, "aim": 1.5, "burst": 1, "gap": 0.0, "pause": 2.4, "magazine": 5, "reload": 3.2, "spread": 1.6, "near": 9.0, "far": 90.0, "speed": 4.0, "gun": "old_rifle"},
+	"comrade": {"name": "Comrade", "health": 130.0, "damage": 15.0, "aim": 1.4, "burst": 1, "gap": 0.0, "pause": 2.2, "magazine": 5, "reload": 3.2, "spread": 1.6, "near": 9.0, "far": 90.0, "speed": 4.0, "gun": "old_rifle"},
 }
 ## What the player may be handed for one: a gun of Firearm.
 const GUNS := {"carbine": "carbine", "bolt": "old_rifle"}
