@@ -406,3 +406,25 @@ added there without taking something away. Places between those points were not 
 
 The valley at dawn stood at 562k before. On a phone the oak woods have a fifth fewer
 trees now and are drawn to 175 m. Places between those points were not counted.
+
+**Barzan**, the same way:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| River | 106 | 178k | 247 MB |
+| Pasture | 116 | 225k | 241 MB |
+| Guests | 125 | 301k | 242 MB |
+| Winter | 113 | 317k | 243 MB |
+| After | 113 | 266k | 244 MB |
+| Spring | 104 | 202k | 209 MB |
+| Air | 107 | 232k | 206 MB |
+| Airmen | 108 | 204k | 207 MB |
+| Cave | 140 | 250k | 242 MB |
+| Handover | 105 | 210k | 240 MB |
+| Leaving | 107 | 231k | 241 MB |
+| Pass | 139 | 365k | 238 MB |
+| Border | 131 | 333k | 240 MB |
+| Home | 98 | 249k | 241 MB |
+| Later | 98 | 155k | 248 MB |
+
+Places between those points were not counted, nor were the fights themselves.
