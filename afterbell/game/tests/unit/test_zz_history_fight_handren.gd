@@ -102,6 +102,12 @@ func test_the_rounds_of_a_fight_have_an_end_and_are_given_back() -> void:
 	var gun := era.player.firearm
 	assert_true(gun.owned() and gun.gun.id == "old_rifle")
 	assert_true(gun.pouch is Cartridges)
+	var marks := era.story.fight.get_node("Aim") as RojanAim
+	var hit := Hit.new()
+	hit.crit = true
+	marks.note_hit(era.story.fight.foes[0], hit)
+	assert_eq(marks.counter.hits, 0, "nobody is counted")
+	assert_eq(marks.marks().color, RojanAim.INK, "and no colour tells a kill from a hit")
 	await _leave()
 	assert_false(gun.owned(), "nothing in the hands afterwards")
 	assert_true(gun.pouch == null)
