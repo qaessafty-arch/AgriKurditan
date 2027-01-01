@@ -557,3 +557,25 @@ Places between those points were not counted, nor were the fights themselves.
 
 The two hosts cost little: a man far off is a few triangles. Places between those
 points were not counted, nor were the fights themselves.
+
+**Sheikh Said**, the same way:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| School | 111 | 238k | 206 MB |
+| Evening | 102 | 248k | 194 MB |
+| News | 123 | 286k | 206 MB |
+| Road | 111 | 232k | 217 MB |
+| Camp | 174 | 283k | 225 MB |
+| Night | 128 | 297k | 220 MB |
+| Dawn | 121 | 273k | 198 MB |
+| April | 126 | 327k | 206 MB |
+| High | 135 | 189k | 206 MB |
+| Burnt | 116 | 255k | 237 MB |
+| City | 133 | 199k | 230 MB |
+| Carts | 129 | 178k | 241 MB |
+| Home | 124 | 243k | 197 MB |
+| Later | 124 | 250k | 198 MB |
+
+The city's roofs are joined into one piece to a quarter. Places between those points
+were not counted, nor were the fights themselves.

@@ -1,5 +1,5 @@
 extends Node3D
-## Pictures of a chapter's fight while FightBot plays it:
+## Pictures of a chapter's fight while FightBot, or RifleBot, plays it:
 ##   --scene=res://tests/tools/fight_views.gd --fight=1 --at=4,8,12 --dir=/path [--from=wave] [--hud] [--phone]
 var building := true
 var args := {}
@@ -34,7 +34,8 @@ func _ready() -> void:
 	era.put_player(era.stage.settled(era.place.spot(era.story.beat().at)), PI * 0.5)
 	era.story._begin_fight(int(args.get("from", "0")))
 	era.hud.visible = args.has("hud")
-	var bot: Node = (load("res://tests/tools/fight_bot.gd") as GDScript).new().setup(era, str(args.get("hand", "careful")), 3)
+	var hands := "rifle_bot" if RifleRules.GUNS.has(era.story.beat().get("with", "")) else "fight_bot"
+	var bot: Node = (load("res://tests/tools/%s.gd" % hands) as GDScript).new().setup(era, str(args.get("hand", "careful")), 3)
 	add_child(bot)
 	era.rig.pitch = float(args.get("pitch", "-12"))
 	var t := 0.0
