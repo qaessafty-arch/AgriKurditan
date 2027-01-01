@@ -276,7 +276,7 @@ const BEATS := [
 		"ground": [["over_road", 90.0], [Vector2(308, 118), 15.0], [Vector2(318, 134), 13.0], ["road", 13.0]],
 		"burn": [{"id": "l0", "at": "load_0", "prompt": "Cut the ropes", "how": "cut"}, {"id": "l1", "at": "load_1", "prompt": "Cut the ropes", "how": "cut"}, {"id": "l2", "at": "load_2", "prompt": "Cut the ropes", "how": "cut"}], "waves": [
 		[["askar", Vector2(312, 150)], ["askar", Vector2(326, 148)], ["askar", Vector2(302, 156)]],
-		[["drum", Vector2(330, 154)], ["askar", Vector2(300, 158)], ["askar", Vector2(344, 152)], ["askar", Vector2(316, 156)]],
+		[["drum", Vector2(330, 154)], ["askar", Vector2(300, 158)], ["askar", Vector2(344, 152)]],
 		[["corporal", Vector2(352, 148), "", ["iraq32", "2", "bearded"]], ["askar", Vector2(284, 154)], ["askar", Vector2(356, 156)]]], "lines": [
 		["Reşo", "Flour. The whole river is white. The fish will think that it is a wedding."],
 		["Derwêş", "Listen."],
