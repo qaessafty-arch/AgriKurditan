@@ -16,7 +16,10 @@ func test_every_gun_has_a_real_model_hands_and_numbers() -> void:
 		var size := m.get_aabb().size
 		assert_true(size.x > size.y and size.x > size.z * 3.0, id + " lies along its barrel")
 		assert_true(size.x < 0.35 if GunModels.is_short(id) else size.x > 0.8, id + " is life size")
-	assert_eq(GunModels.ORDER.size(), Firearm.KINDS.size(), "none left out")
+	# a gun only a history chapter hands out is in no shop and no pack, and says so
+	for id: String in Firearm.KINDS:
+		assert_true(GunModels.ORDER.has(id) != Firearm.KINDS[id].get("story", false), id + " is left out")
+		assert_true(GunModels.mesh(id) != null, id + " can be seen")
 
 
 func test_each_gun_is_best_at_something() -> void:

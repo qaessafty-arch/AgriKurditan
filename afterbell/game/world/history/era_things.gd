@@ -146,10 +146,11 @@ static func make(kind: String, seen := 60.0) -> MeshInstance3D:
 
 static func kinds() -> Array[String]:
 	var out: Array[String] = []
-	for from: GDScript in [Turner, load(MORE[0]), load(MORE[1]), load(MORE[2]), load(MORE[4]), load(MORE[6])]:
+	for from: GDScript in [Turner] + MORE.map(func(p: String) -> GDScript: return load(p)):
 		for m: Dictionary in from.get_script_method_list():
 			var n := String(m.name).trim_prefix("_")
-			if String(m.name).begins_with("_") and not n in ["init", "g", "lay", "turned", "bit", "hung", "sheet", "cloth", "wheel", "white", "tea_glass", "beast", "tilted", "saddle_and_skins", "plate", "round", "wing", "fin"] and not out.has(n):
+			# whoever asks for something first is a part of a thing and none itself
+			if String(m.name).begins_with("_") and (m.args as Array).is_empty() and not n in ["init"] and not out.has(n):
 				out.append(n)
 	return out
 
@@ -203,11 +204,11 @@ class Turner:
 		_g(key).add(arr, Transform3D(Basis.from_scale(r), at))
 
 	## A ball pushed about: a full sack, a heap. Darker where it folds and
-	## toward the ground.
-	func lump(key: String, at: Vector3, r: Vector3, rough: float, number: int, shade := 1.0) -> void:
+	## toward the ground. `sides`: fewer where many lie together.
+	func lump(key: String, at: Vector3, r: Vector3, rough: float, number: int, shade := 1.0, sides := 22) -> void:
 		var sm := SphereMesh.new()
-		sm.radial_segments = int(Settings.phone_value(12, 22))
-		sm.rings = int(Settings.phone_value(7, 13))
+		sm.radial_segments = int(Settings.phone_value(mini(12, sides), sides))
+		sm.rings = int(Settings.phone_value(7, sides * 0.6))
 		sm.radius = 1.0
 		sm.height = 2.0
 		var arr := sm.get_mesh_arrays()
