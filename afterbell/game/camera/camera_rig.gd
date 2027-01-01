@@ -271,7 +271,7 @@ func _process(delta: float) -> void:
 		_boxed_check -= delta
 		if _boxed_check <= 0.0:
 			_boxed_check = 0.2
-			_boxed_want = 1.0 if scope <= 1.0 and afoot() and not first_person() and boxed_in() else 0.0
+			_boxed_want = 1.0 if not _takes_aim() and afoot() and not first_person() and boxed_in() else 0.0
 		_boxed = move_toward(_boxed, _boxed_want, delta * 2.2)
 	_trauma = maxf(0.0, _trauma - delta * 2.2)
 	# follow: tight horizontally, softer vertically (jumps don't bob the view)
@@ -304,6 +304,12 @@ func boxed_in() -> bool:
 	if space.cast_motion(ball)[0] > 0.45:
 		return false
 	return space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * (over_walls + 0.8), arm.collision_mask)).is_empty()
+
+
+## A rifle goes where the view looks: it must not be turned to the ground.
+func _takes_aim() -> bool:
+	var p := target as Player
+	return scope > 1.0 or (p != null and p.firearm.gun_first and p.firearm.owned())
 
 
 ## On their own feet, upright: the closer framing may be used.

@@ -218,6 +218,16 @@ func test_the_view_climbs_out_of_a_narrow_place() -> void:
 			rig._process(1.0 / 30.0)
 		assert_near(rig.global_position.y - 900.0 - rig._height, want[2], 0.05, str(want))
 	assert_near(rig.pitch, -16.0, 0.1, "the player's own look is kept")
+	# the same wall, without the lintel and with a rifle in hand: the shots go where the view looks
+	slabs[1].queue_free()
+	slabs.pop_back()
+	await physics_frames(3)
+	p.firearm.gun_first = true
+	p.firearm.granted = true
+	for i in 60:
+		rig._process(1.0 / 30.0)
+	assert_near(rig.global_position.y - 900.0 - rig._height, 0.0, 0.05, "a rifle is not lifted over the wall")
+	assert_near(rad_to_deg(rig.rotation.x), rig.pitch + float(rig._frame.get("pitch_bias", 0.0)), 0.5, "and can be raised")
 	rig.queue_free()
 	p.queue_free()
 	for b in slabs:
