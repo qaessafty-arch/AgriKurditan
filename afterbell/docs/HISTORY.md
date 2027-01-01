@@ -327,3 +327,23 @@ of two, round shapes have fewer sides, and the yards are gone past about 80 m.
 
 The works and the last night stand close under the budget: nothing more can be
 added there without taking something away. Places between those points were not counted.
+
+**Handren**, the same way:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| Wedding | 160 | 303k | 228 MB |
+| Path | 100 | 164k | 206 MB |
+| Cave | 120 | 201k | 212 MB |
+| Walls | 136 | 289k | 214 MB |
+| Held | 113 | 255k | 209 MB |
+| Dusk | 122 | 291k | 208 MB |
+| Night | 128 | 238k | 216 MB |
+| Dawn | 114 | 291k | 209 MB |
+| Valley | 147 | 422k | 223 MB |
+| Truce | 117 | 236k | 211 MB |
+| Town | 154 | 239k | 218 MB |
+| Later | 129 | 240k | 211 MB |
+
+The valley at dawn stood at 562k before. On a phone the oak woods have a fifth fewer
+trees now and are drawn to 175 m. Places between those points were not counted.
