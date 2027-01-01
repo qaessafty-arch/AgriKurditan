@@ -23,6 +23,7 @@ extends RefCounted
 ##           down the slope toward `to`), "cut" or "push"; `free` if none of it
 ##           has to be done. `ground` [[where, near]...], one for each attack
 ##           and one for the end, is how far the player has to have come first.
+##           `dark` is how much wider everybody fires who cannot see well.
 ##   shoot   tins on a wall: `marks` [{id, at, up}], from `at`
 ##   raft    step on a raft at `at`, take it from `from` to `to` over the water,
 ##           with `who` beside the player and `rocks` [[where, radius]...] in it

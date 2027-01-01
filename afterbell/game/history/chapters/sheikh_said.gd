@@ -104,7 +104,7 @@ const FILMS := {
 	],
 	"road": [
 		{"card": "", "over": "Ten days later", "say": "Hesen has gone. The towns to the north have changed hands, one after another. Zerîfe has packed bread for two, and has said only: bring him.", "time": 6.5},
-		{"from": Vector3(118, 104, 24), "to": Vector3(112, 99, 18), "look": Vector3(74, 76, -14), "fov": 48.0, "time": 5.5, "say": "There is a cart lying in the cutting."},
+		{"from": Vector3(96, 88, 8), "to": Vector3(92, 85, 5), "look": Vector3(75, 75, -12), "fov": 48.0, "time": 5.5, "say": "There is a cart lying in the cutting."},
 	],
 	"camp": [
 		{"card": "", "over": "The sixth of March, toward evening", "say": "It took him nine days to find one man among thousands.", "time": 4.5},
@@ -338,11 +338,11 @@ const BEATS := [
 		["Zerîfe", "I know. That is why. Do not go."]]},
 	{"do": "film", "film": "burnt", "state": "burnt"},
 	{"do": "fight", "at": Vector2(227, -151.4), "near": 11.0, "deep": 70.0, "with": "bolt", "rounds": 70, "text": "Get past the sentries to the niche (%d of %d)", "fell": "You wake behind the wall of your father's court. It is still dark. They are looking for you in the wrong house",
-		"dress": "soldier25", "hides": ["riza"], "between": 3.0, "within": 38.0,
+		"dress": "soldier25", "hides": ["riza"], "dark": 1.8, "between": 5.0, "within": 70.0,
 		"tips": ["They are standing by the fire, and the fire blinds them. Use the walls that are left", "They have heard it in the school. Change your place before you fire again", "One of them has a lamp, and gives orders. He knows what he is doing"], "waves": [
-		[["askar", Vector2(252, -100)], ["askar", Vector2(260, -96)], ["askar", Vector2(244, -94)]],
-		[["askar", Vector2(272, -92)], ["askar", Vector2(238, -90)], ["askar", Vector2(282, -84)]],
-		[["corporal", Vector2(262, -92), "", ["soldier25", "2", "bearded"]], ["askar", Vector2(236, -92)], ["askar", Vector2(270, -86)], ["askar", Vector2(250, -88)]]], "lines": [
+		[["askar", Vector2(252, -98)], ["askar", Vector2(262, -94)]],
+		[["askar", Vector2(272, -92)], ["askar", Vector2(238, -90)]],
+		[["corporal", Vector2(262, -92), "", ["soldier25", "2", "bearded"]], ["askar", Vector2(238, -90)]]], "lines": [
 		["Selîm", "Quiet. Now the niche. The third stone from the corner, and behind it a hollow sound."]]},
 	{"do": "use", "at": ["niche_ruin", 0.0, 0.2], "prompt": "Take out the stones", "text": "Open the niche", "lines": [
 		["Selîm", "Dry. They are dry. They smell of smoke, as if they had been there."],

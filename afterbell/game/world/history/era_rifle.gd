@@ -211,7 +211,7 @@ func _wait() -> void:
 	var far := _to().length() if is_instance_valid(target) else INF
 	var sent := goes_to != Vector3.INF and _flat(goes_to - global_position).length() > 2.0
 	var done_here := _fired_here >= 2 or _here > 6.5 or not _sees
-	var stays: bool = n.has("stays") and not (fight.last_one(self) and _here > 9.0 and not _sees)
+	var stays: bool = n.has("stays") and not (fight.last_one(self) and _here > 9.0 and (not _sees or far > float(n.far)))
 	if not stays and done_here and (sent or far > float(n.near) or not _sees):
 		goal = Vector3.INF
 		_be(Is.COME)
@@ -285,7 +285,7 @@ func _shoot() -> void:
 	if v is Vector3:
 		across = absf(_flat(v).dot(facing.cross(Vector3.UP)))
 	var bent: bool = target.get(&"crouching") == true or target.get(&"low") is bool and target.get(&"low")
-	var dir := Firearm.spread_dir((at - muzzle).normalized(), RifleRules.stray(n, across, bent, _turn_is_mine, _times), _dice)
+	var dir := Firearm.spread_dir((at - muzzle).normalized(), RifleRules.stray(n, across, bent, _turn_is_mine, _times) * float(fight.beat.get("dark", 1.0)), _dice)
 	var speed := Bullets.speed_of(n.gun)
 	var volley := Bullets.Volley.new()
 	volley.shooter = self

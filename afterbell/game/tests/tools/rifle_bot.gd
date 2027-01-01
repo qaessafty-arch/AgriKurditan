@@ -253,6 +253,10 @@ func _move_on(f: EraFight) -> void:
 		return
 	var here := Vector2(p.global_position.x, p.global_position.z)
 	var there := Vector2(to.x, to.z)
+	if foe == null:                          # nobody to hide from: straight on
+		var on := here.move_toward(there, 10.0)
+		_goal = era.stage.settled(era.place.spot(on))
+		return
 	var eye := (foe.global_position if foe else to) + Vector3.UP * EYE
 	var most := -INF
 	for i in 14:
@@ -283,7 +287,7 @@ func _post(f: EraFight, foe: EraFighter) -> Vector3:
 		var at := era.stage.settled(era.place.spot(q))
 		if not f.within(at) or absf(at.y - era.place.floor_at(q.x, q.y)) > 0.5:
 			continue
-		var v := (4.0 if not _clear(eye, at + Vector3.UP * 0.62) else 0.0) + (6.0 if _clear(at + Vector3.UP * EYE, eye) else 0.0) - at.distance_to(era.player.global_position) * 0.12
+		var v := (4.0 if not _clear(eye, at + Vector3.UP * 0.62) else 0.0) + (6.0 if _clear(at + Vector3.UP * EYE, eye) else 0.0) - minf(at.distance_to(era.player.global_position), 24.0) * 0.12
 		if v > most:
 			most = v
 			best = at
