@@ -50,7 +50,9 @@ func _ready() -> void:
 		RojanSoldier.terrain = null        # no map of Rojan here: a round finds the ground itself
 		scene.hud.set_rifle(true, p.firearm.has_scope())
 		scene.hud.weapon_card.set_gun(p.firearm.gun.id)
-		add_child(RojanAim.new().setup(p, scene.rig.camera))
+		var marks := RojanAim.new().setup(p, scene.rig.camera)
+		marks.no_score = true
+		add_child(marks)
 	else:
 		scene.hud.set_blade(true)
 	p.stats.heal_full()

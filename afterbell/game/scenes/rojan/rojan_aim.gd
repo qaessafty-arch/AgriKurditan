@@ -22,6 +22,9 @@ var _hit_color := INK
 var _from: Array = []        ## [world position, seconds left]
 var _gap := 12.0
 var counter := DamageCounter.new()
+## Nothing is added up and no colour tells a kill from a hit: the history
+## chapters keep no score of people (docs/HISTORY.md, "Rules").
+var no_score := false
 var grenades: RojanGrenades
 
 
@@ -47,6 +50,9 @@ func _ready() -> void:
 
 func note_hit(target: Node3D, hit: Hit) -> void:
 	_hit = HIT_TIME
+	if no_score:
+		_hit_color = INK
+		return
 	_hit_color = Color(1.0, 0.76, 0.3) if hit.crit else INK
 	if target and is_instance_valid(target) and target.has_method(&"is_alive") and not target.call(&"is_alive"):
 		_hit_color = DOWN
