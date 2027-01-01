@@ -177,6 +177,11 @@ func _lodge() -> void:
 	for i in 5:                                       # the porch
 		m.box("wood", g + Vector3(-W * 0.5 + 0.5 + i * 2.5, 1.5, D * 0.5 + 1.8), Vector3(0.20, 3.0, 0.20), 0.0, true, TIMBER)
 	m.box("wood", g + Vector3(0, 2.93, D * 0.5 + 1.8), Vector3(W + 0.2, 0.20, 0.24), 0.0, false, TIMBER)
+	# what a house full of guests stands about with, along its walls
+	var out := func(kind: String, x: float, z: float, turn: float) -> void: m.thing(kind, Vector3(x, land_under.call(x, z), z), turn)
+	for q: Array in [["firewood", -9.4, -3.0, 1.57], ["firewood", -9.5, 0.4, 1.5], ["hay", -8.2, 5.6, 0.4], ["hay", 7.6, 6.2, 1.9], ["grain_sack", -8.3, -5.0, 0.3], ["grain_sack", -7.6, -4.6, 1.4],
+			["big_jar", 4.2, -2.6, 0.0], ["water_jar", 3.4, -2.4, 0.8], ["water_jar", 3.1, -3.0, 2.0], ["basin", 1.2, 1.0, 0.0], ["copper_pot", 0.4, 0.4, 0.6], ["bundle", 2.0, -3.1, 0.9], ["straw_bundle", 8.6, 4.4, 0.7], ["log_seat", -4.6, 3.6, 1.1]]:
+		out.call(q[0], q[1], q[2], q[3])
 	# the lodge: a square room under a dome
 	var t := Vector3(8.6, land_under.call(8.6, -5.0) + 0.2, -5.0)
 	m.box("stone", t + Vector3(0, 1.45, 0), Vector3(6.0, 4.1, 6.0))

@@ -244,13 +244,13 @@ const BEATS := [
 		["Tahir", "Have you ever done this before?"],
 		["Derwêş", "I have run a guest house for twenty years. Nothing can frighten me any more."]]},
 	{"do": "fight", "at": ["wall_mid", 0.0, 0.6], "near": 7.0, "deep": 40.0, "with": "bolt", "rounds": 70, "text": "Hold the brook below the lodge (%d of %d)", "fell": "Your father drags you back behind the second wall. There is snow in your mouth. They are still coming",
-		"dress": "iraq32", "keep": {"at": ["court", 8.0, 4.0], "near": 12.0, "time": 18.0, "warn": "They are over the brook", "gone": "They are in the court of the guest house. Throw them out"},
+		"dress": "iraq32", "keep": {"at": ["court", 8.0, 4.0], "near": 12.0, "time": 26.0, "warn": "They are over the brook", "gone": "They are in the court of the guest house. Throw them out"},
 		"friends": [["reso", ["wall_low", 0.2, 0.0]], ["teha", ["wall_high", 0.2, 1.0]]], "between": 5.0, "within": 52.0,
 		"tips": ["They are coming through the orchard, from wall to wall. Wait until one shows himself", "They are wading through the brook. Do not let them get under the bank", "The gun that does not stop. Stay down until it is empty", "Once more, from both sides. If you lose this wall, there is another behind you"], "waves": [
 		[["askar", Vector2(112, 40)], ["askar", Vector2(108, 66)], ["askar", Vector2(116, 84)]],
 		[["askar", Vector2(104, 30), "take"], ["askar", Vector2(110, 58)], ["askar", Vector2(108, 92), "take"], ["askar", Vector2(118, 74)]],
 		[["drum", Vector2(92, 62)], ["askar", Vector2(106, 38)], ["askar", Vector2(104, 82), "take"], ["askar", Vector2(112, 50)]],
-		[["corporal", Vector2(102, 44), "take", ["iraq32", "2", "bearded"]], ["askar", Vector2(100, 28), "take"], ["askar", Vector2(98, 98), "take"], ["askar", Vector2(110, 70)], ["askar", Vector2(114, 56)]]], "lines": [
+		[["corporal", Vector2(102, 44), "take", ["iraq32", "2", "bearded"]], ["askar", Vector2(100, 28), "take"], ["askar", Vector2(98, 98), "take"], ["askar", Vector2(110, 62)]]], "lines": [
 		["Reşo", "They are going back. They are carrying one another. Look, they have left a mule standing. It is looking at us as if we had invited it."],
 		["Tahir", "Father? Father, sit down. Your sleeve is red."],
 		["Mam Teha", "It is the paddle arm. I can steer with the other one. Do not tell your grandmother."]]},
@@ -277,7 +277,7 @@ const BEATS := [
 		"burn": [{"id": "l0", "at": "load_0", "prompt": "Cut the ropes", "how": "cut"}, {"id": "l1", "at": "load_1", "prompt": "Cut the ropes", "how": "cut"}, {"id": "l2", "at": "load_2", "prompt": "Cut the ropes", "how": "cut"}], "waves": [
 		[["askar", Vector2(312, 150)], ["askar", Vector2(326, 148)], ["askar", Vector2(302, 156)]],
 		[["drum", Vector2(330, 154)], ["askar", Vector2(300, 158)], ["askar", Vector2(344, 152)], ["askar", Vector2(316, 156)]],
-		[["corporal", Vector2(352, 148), "", ["iraq32", "2", "bearded"]], ["askar", Vector2(284, 154)], ["askar", Vector2(358, 154)], ["askar", Vector2(346, 158)]]], "lines": [
+		[["corporal", Vector2(352, 148), "", ["iraq32", "2", "bearded"]], ["askar", Vector2(284, 154)], ["askar", Vector2(356, 156)]]], "lines": [
 		["Reşo", "Flour. The whole river is white. The fish will think that it is a wedding."],
 		["Derwêş", "Listen."],
 		["Tahir", "I do not hear anything. A bee."],
@@ -296,7 +296,7 @@ const BEATS := [
 		["Reşo", "They follow the thing in the air. Where it turns, they come. There are some in the gully already."],
 		["Tahir", "Can one hit it?"],
 		["Reşo", "I have fired five times, and five times it was no longer there. You have to fire at where it is going to be. Like at my brother, when he owed you money."]]},
-	{"do": "fight", "at": Vector2(-198, -98), "near": 9.0, "deep": 60.0, "with": "bolt", "rounds": 90, "air": {"every": 19.0, "first": 12.0, "down": 3}, "text": "Keep them from the cave (%d of %d)", "fell": "You cannot hear anything. Then you can hear again. Reşo is shaking you. They are still coming up the gully",
+	{"do": "fight", "at": Vector2(-198, -98), "near": 9.0, "deep": 60.0, "with": "bolt", "rounds": 90, "air": {"every": 21.0, "first": 18.0, "down": 3}, "text": "Keep them from the cave (%d of %d)", "fell": "You cannot hear anything. Then you can hear again. Reşo is shaking you. They are still coming up the gully",
 		"dress": "iraq32", "keep": {"at": ["cave_side", 0.0, 4.0], "near": 12.0, "time": 18.0, "warn": "They are on the path to the cave", "gone": "They are at the cave. There are children in it. Back"},
 		"friends": [["reso", Vector2(-187, -94)]], "between": 5.0, "within": 46.0,
 		"tips": ["When you hear it, leave the place where you are", "It comes straight on, and it cannot turn. Run to the side, not away from it", "It flies slowly when it climbs. Aim three lengths ahead of it", "The last of them. They are as tired as you are"], "waves": [
@@ -378,13 +378,13 @@ const BEATS := [
 		["Derwêş", "We hold until it is light. Not longer. I want no heroes, I have nowhere to put them."],
 		["Dapîr Gulê", "Tahir. Keep your head down. You have your mother's head, there is no second one."]]},
 	{"do": "fight", "at": ["pass_wall", 0.0, 0.6], "near": 9.0, "deep": 60.0, "with": "bolt", "rounds": 90, "air": {"every": 34.0, "first": 48.0}, "text": "Hold the pass until the families are over (%d of %d)", "fell": "Derwêş has sat down in front of you with his rifle, as if he were waiting for tea. Up. There are still people on the path",
-		"dress": "iraq32", "keep": {"at": ["pass", 0.0, -3.0], "near": 9.0, "time": 15.0, "warn": "They are at the cairn", "gone": "They are through, behind the families. Turn them back"},
+		"dress": "iraq32", "keep": {"at": ["pass", 0.0, -3.0], "near": 9.0, "time": 26.0, "warn": "They are at the cairn", "gone": "They are through, behind the families. Turn them back"},
 		"friends": [["reso", ["pass_right", 0.0, 0.0]], ["derwes", ["pass_left", 0.0, 0.0]]], "hides": ["xezal", "dapir"], "between": 5.0, "within": 50.0,
 		"tips": ["They come up in the turns of the path. Wait until they are in the open", "More, on the left, over the scree", "It is getting light. Listen for the aeroplane", "The last time. Everything they have left"], "waves": [
 		[["askar", Vector2(-8, -346)], ["askar", Vector2(12, -342)], ["askar", Vector2(36, -340)]],
 		[["askar", Vector2(-34, -352), "take"], ["askar", Vector2(0, -340)], ["askar", Vector2(24, -338)], ["askar", Vector2(48, -352)]],
 		[["drum", Vector2(14, -346)], ["askar", Vector2(-30, -350)], ["askar", Vector2(46, -350), "take"], ["askar", Vector2(30, -340)]],
-		[["corporal", Vector2(4, -340), "take", ["iraq32", "2", "bearded"]], ["askar", Vector2(-38, -358), "take"], ["askar", Vector2(54, -360), "take"], ["askar", Vector2(20, -338)], ["askar", Vector2(-14, -342)]]], "lines": [
+		[["corporal", Vector2(4, -340), "take", ["iraq32", "2", "bearded"]], ["askar", Vector2(-38, -358), "take"], ["askar", Vector2(54, -360), "take"], ["askar", Vector2(4, -336)]]], "lines": [
 		["Reşo", "They have stopped. They are sitting down. One of them is waving. Is he waving?"],
 		["Derwêş", "He is waving. Wave back. Then come."]]},
 	{"do": "reach", "at": Vector2(6, -432), "near": 7.0, "text": "Go past the cairn, and down the other side", "lines": [
