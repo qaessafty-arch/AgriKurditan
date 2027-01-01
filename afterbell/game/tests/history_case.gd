@@ -105,6 +105,12 @@ func _do_step() -> void:
 					if era.stage.use.has(m.id):
 						(era.stage.use[m.id] as Interactable).use(era.player)
 				st.fight._win()
+		"raft":
+			# (test_zz_history_barzan takes it over)
+			if st.raft == null:
+				era.stage.use.take.use(era.player)
+			else:
+				st.raft._land()
 		"reach", "lead":
 			var to := era.stage.place.spot(b.get("to", b.get("at")))
 			era.put_player(to, 0.0)
