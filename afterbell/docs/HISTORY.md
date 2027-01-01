@@ -5,8 +5,8 @@ Twelve chapters of Kurdish history, from the owner's document
 stand beside Rojan and What Remains and change neither: their own entry on the
 title screen (**History**), their own land for each era, their own save file.
 
-**Built: 4 of 12:** Dimdim (1609), Rawanduz (1831), Barzan (1931) and Handren (1966).
-The other eight have a place in the archive that says they are not built yet.
+**Built: 5 of 12:** Hattin (1187), Dimdim (1609), Rawanduz (1831), Barzan (1931) and Handren (1966).
+The other seven have a place in the archive that says they are not built yet.
 
 **No historian has read any of it, and no fluent speaker has read its words.**
 Do not call it accurate until that has happened.
