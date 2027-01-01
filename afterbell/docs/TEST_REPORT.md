@@ -17,6 +17,8 @@ nothing was played by a person.
 - `test_zz_history_barzan` plays the chapter from its first step to its last and looks at everybody and every goal in every state;
   `test_zz_history_fight_barzan` plays its fights with rifles: the careful hand wins each within three goes on Normal. The fights on the ground were
   played so three times in a row after the last change, and won each time. No hand that only stands and fires was tried.
+- Handren's two later mends (the view with a rifle, no figures over people) came in after that; parts 22 and 23, which hold the fights of both chapters,
+  were run once more with them: 50 tests, 0 failed.
 - Counts with a phone's settings for all fifteen states: `HISTORY.md`, "Measured". All are inside 300 draws and 500k triangles.
 - Every place looked at in pictures as on a PC, in the container only.
 - NOT RUN: a person on any difficulty; any phone, Windows PC or gamepad, a real frame rate; anybody of Barzan; a historian; a fluent reader of the three languages.
