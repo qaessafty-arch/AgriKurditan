@@ -17,6 +17,8 @@ nothing was played by a person.
 - `test_zz_history_barzan` plays the chapter from its first step to its last and looks at everybody and every goal in every state;
   `test_zz_history_fight_barzan` plays its fights with rifles: the careful hand wins each within three goes on Normal. The fights on the ground were
   played so three times in a row after the last change, and won each time. No hand that only stands and fires was tried.
+- Handren's two later mends (the view with a rifle, no figures over people) came in after that; parts 22 and 23, which hold the fights of both chapters,
+  were run once more with them: 50 tests, 0 failed.
 - Counts with a phone's settings for all fifteen states: `HISTORY.md`, "Measured". All are inside 300 draws and 500k triangles.
 - Every place looked at in pictures as on a PC, in the container only.
 - NOT RUN: a person on any difficulty; any phone, Windows PC or gamepad, a real frame rate; anybody of Barzan; a historian; a fluent reader of the three languages.
@@ -36,6 +38,10 @@ nothing was played by a person.
 - Counts with a phone's settings for all twelve states: `HISTORY.md`, "Measured". The valley at dawn stood at 562k triangles, over the budget; with fewer
   trees, drawn to 175 m instead of 220 m, it is inside it.
 - Every place looked at in pictures as on a PC, in the container only.
+- Two faults found later, in pictures of the fights with rifles, and mended: crouched behind a wall with a bank at the back, the view was turned to the
+  ground and could not be raised (`test_the_view_climbs_out_of_a_narrow_place` holds it now); and figures of damage rose over people who were hit, which
+  these chapters' rules forbid (`test_the_rounds_of_a_fight_have_an_end_and_are_given_back`). After that `test_ui_foundation` (18 tests) and the fights of
+  this chapter (won twice in two runs) were run again, 0 failed. The whole suite was not.
 - NOT RUN: any phone, Windows PC or gamepad, a real frame rate; anybody who was at Handren or their families; a historian; a fluent reader of the three languages.
 
 ## The history chapters, the Emir of Rawanduz (2026-12-31, branch `claude/history-rawanduz`)
