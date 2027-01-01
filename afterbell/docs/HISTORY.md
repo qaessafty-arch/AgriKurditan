@@ -99,6 +99,23 @@ that looks half the time loses most; one that only hammers loses every one but
 the practice. That is a machine's hand:
 **how hard they are for people is not known until people have played them.**
 
+### With rifles
+
+From the 1960s on the fights are with rifles (`RifleRules`, `EraRifle`, `RifleBot`),
+and STRIKE, the shield and LOCK give way to the game's own SHOOT, AIM and crouch.
+
+- They are read as a blade is: a man comes up behind his stone, takes aim for about a
+  second, fires, goes down. Stone keeps bullets out. A round that goes close by keeps
+  him down, but not twice in three seconds.
+- Whoever stays in one place is found: each time the same man fires at him there he
+  strays a quarter less. Whoever fires over a wall shows his head for a second.
+- A sergeant fires in bursts, a marksman's glass shines before he fires, a machine
+  gun has to be gone round. Those marked to "take" go for what is held.
+- The old rifle holds five and its bolt is worked by hand. Cartridges have an end in
+  every fight but the first.
+- A fight that goes forward has "ground": the next attack, and the end, wait until
+  the player has come far enough. It cannot be won from the hilltop where it began.
+
 ## Dimdim: what it is built on
 
 | Item | In the game | History |
@@ -170,6 +187,43 @@ the practice. That is a machine's hand:
 **Left out:** music, voices; what became of the captives, beyond what is said in
 the film and the codex; the attacks on Alqosh and Rabban Hormizd, which have a page and no scene.
 
+## Handren: what it is built on
+
+Handren and Barzan are one entry in the owner's list. This is its first part,
+May 1966; Barzan, 1931 to 1932, follows by itself.
+
+| Item | In the game | History |
+|---|---|---|
+| Handren above the valley, Zozik across it, the stream and the road between | Built. A sixth of the real height, an hour's walk made two minutes | Documented. The slopes' shape is ours |
+| Oak woods on Handren | Built | Documented, and why the fighters could not be seen |
+| Low walls of loose stone, about a metre high | Built, held, lost on purpose | Documented in a company commander's memoir. This row of them is ours |
+| Loosened stones pushed down the slope | Built, played | Documented |
+| The cave with flour, sugar and a fire | Built | Caves with stores are documented. This one is ours |
+| The army's camp between the two mountains with nobody on the heights | Built: tents in lines, lorries, sacks, wires, two guns | Documented |
+| The outpost and its mortar | Built, taken | That mortars stood under the mountain is documented. This one is ours |
+| Two cars with white cloths | Built | Told by one account |
+| The village on the lower step, its wedding | Built | Invented |
+| A street of Rawanduz with a tea house and a wireless | Built | Ordinary for the time. The street is ours |
+| Old bolt rifles, some of the army's own automatic ones, few cartridges | Built. The player has forty to a hundred and counts them | Documented. The scan is of a like rifle, not of the exact one |
+| Jackets, wide trousers, sashes, small turbans, cartridge belts; plain khaki | Built | After photographs of the 1960s. No unit's mark is shown |
+| Mustafa and Idris Barzani, Captain Kamal Naaman, the army's commanders | Named in the codex, not shown | Real. Who planned the attack is disputed |
+| Hemin, Sabir, Şirin, Yusif, Selam, Kak Rizgar, Mam Qadir, Jasim, the doctor | Built | Invented |
+| Five fights with rifles, and tins on a wall to learn on | Built: the mule path, the wall, the last hour at the wall, the outpost, the camp | The mule path is invented; the others stand for what is told of 2 to 12 May |
+
+**How its hard parts are told**
+
+- Both sides are people. The first soldier met by daylight is lying down, thirsty,
+  and from the marshes. He goes home with a blanket.
+- What the fighters do in the end is a rout of men who were asleep. Nobody cheers.
+- One name is missing at the end of the battle, and the game does not say for a long
+  while whether he lives, because nobody knew.
+- No number of dead is given in play. The codex says how far apart the numbers lie.
+- Two sources that contradict each other are both in the codex: the days before the
+  attack, and who planned it.
+
+**Left out:** aircraft, which several accounts speak of; the Iranian and
+Israeli officers of some accounts, beyond one line in the codex; music and voices.
+
 ## Sources
 
 - Encyclopaedia Iranica, *Dimdim* (iranicaonline.org).
@@ -196,6 +250,20 @@ For Rawanduz:
 To be checked first by a reader: that the fifty years between the Mir and the
 survey changed little of the place, the mint, the mufti's ruling and how much
 it decided, and everything said of the Yazidis.
+
+For Handren:
+
+- The article on the battle at wikipedia.org with the works it names, and a thesis
+  on the Peshmerga that the owner's document points to (its pages on 1966, which
+  rest on O'Ballance, McDowall and Schmidt). Those works themselves were not read.
+- The memoir of an Iraqi company commander at algardenia.com, in Arabic, written
+  decades later. The low walls, the woods, the mule trains and the rolled stones are his.
+- An article at mj-iq.com on Bahauddin Nuri's memoir, in Arabic.
+- Kurdistan24's text of a statement of 2016 for the fifty years, in Kurdish.
+
+To be checked first by a reader: which height was held on which day from 2 to 12
+May, what the walls really looked like, what was worn, and whether anybody who was
+there, or their families, would have it told otherwise.
 
 ## Measured
 
@@ -259,3 +327,23 @@ of two, round shapes have fewer sides, and the yards are gone past about 80 m.
 
 The works and the last night stand close under the budget: nothing more can be
 added there without taking something away. Places between those points were not counted.
+
+**Handren**, the same way:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| Wedding | 160 | 303k | 228 MB |
+| Path | 100 | 164k | 206 MB |
+| Cave | 120 | 201k | 212 MB |
+| Walls | 136 | 289k | 214 MB |
+| Held | 113 | 255k | 209 MB |
+| Dusk | 122 | 291k | 208 MB |
+| Night | 128 | 238k | 216 MB |
+| Dawn | 114 | 291k | 209 MB |
+| Valley | 147 | 422k | 223 MB |
+| Truce | 117 | 236k | 211 MB |
+| Town | 154 | 239k | 218 MB |
+| Later | 129 | 240k | 211 MB |
+
+The valley at dawn stood at 562k before. On a phone the oak woods have a fifth fewer
+trees now and are drawn to 175 m. Places between those points were not counted.

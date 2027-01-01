@@ -4,6 +4,7 @@ extends TestCase
 ## FightBot: somebody who looks can win them all, somebody who only hammers
 ## cannot.
 
+const RIFLES := preload("res://tests/tools/rifle_bot.gd")
 const GOES := 3                ## as often as a hard fight may take a careful hand
 const BOT := preload("res://tests/tools/fight_bot.gd")
 
@@ -54,13 +55,13 @@ func _go(n: int, wave := 0) -> EraFight:
 
 
 ## Plays it to its end, which is kept from the story: "won", "down", "taken".
-func _play(f: EraFight, hand: String, most := 200.0) -> String:
+func _play(f: EraFight, hand: String, most := 260.0) -> String:
 	var end := [""]
 	f.won.disconnect(era.story._fight_won)
 	f.lost.disconnect(era.story._fight_lost)
 	f.won.connect(func() -> void: end[0] = "won")
 	f.lost.connect(func(how: String) -> void: end[0] = how)
-	var bot: Node = BOT.new().setup(era, hand, 0)
+	var bot: Node = (RIFLES if f.rifles else BOT).new().setup(era, hand, _goes)
 	add_child(bot)
 	var t := 0
 	while end[0] == "" and t < most * 60.0:

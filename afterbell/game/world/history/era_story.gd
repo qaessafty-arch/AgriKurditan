@@ -17,6 +17,7 @@ var stage: EraStage
 var busy := false
 var last_goal := Vector3.INF     ## where the last step was done: to wake at
 var fight: EraFight              ## the one going on
+var targets: EraTargets          ## the tins being shot at
 var _load: Node3D
 var _t := 0.0
 
@@ -76,7 +77,7 @@ func _ready_beat() -> void:
 			for m: Dictionary in b.marks:
 				if not state.got.has(m.id):
 					stage.offer(m.id, _at(m.at), m.prompt, str(b.get("things", ""))).interacted.connect(_mark.bind(m))
-		"fight":
+		"fight", "shoot":
 			state.held = 5
 			state.holding = false
 		"drop":
@@ -239,10 +240,16 @@ func _burn(_p: Player, m: Dictionary) -> void:
 	stage.withdraw_one(m.id)
 	scene.player.animator.play_action(&"Interact", 1.8)
 	scene.player.lock_movement(0.7)
-	if m.get("how", "") == "spike":
-		stage.spike(_at(m.at))
-	else:
-		stage.set_alight(_at(m.at))
+	match str(m.get("how", "")):
+		"spike":
+			stage.spike(_at(m.at))
+		"roll":
+			var way := _at(m.to) - _at(m.at)
+			fight.add_child(EraRockfall.new().setup(fight, _at(m.at) + Vector3(way.x, 0, way.z).normalized() * 1.4, Vector3(way.x, 0, way.z).normalized()))
+		"cut", "push":
+			Sfx.play_at(&"impact_metal", _at(m.at) + Vector3.UP * 0.4, 0.0, 1.5 if m.how == "cut" else 0.6)
+		_:
+			stage.set_alight(_at(m.at))
 	HistoryRules.gather(chapter, state, m.id)
 	fight.burnt = state.got.size()
 	changed.emit()
@@ -263,13 +270,41 @@ func _fight_lost(how: String) -> void:
 	fight.process_mode = Node.PROCESS_MODE_DISABLED
 	var b := beat()
 	var wave := maxi(0, fight.wave - 1)
-	await scene.beaten(str(b.keep.gone) if how == "taken" else str(b.get("fell", "You are struck down. It is not over")), _at(b.at))
+	await scene.beaten(str(b.keep.gone) if how == "taken" else str(b.get("fell", "You are struck down. It is not over")), _at(b.ground[wave][0] if b.has("ground") else b.at))
 	if not is_inside_tree():
 		return
 	_end_fight()
 	state.held = 5
 	busy = false
 	_begin_fight(wave)
+
+
+## Tins on a wall, and a rifle to learn with.
+func _begin_targets() -> void:
+	state.holding = true
+	targets = EraTargets.new().setup(scene, beat(), state.got)
+	targets.struck.connect(func(id: String) -> void:
+		if HistoryRules.gather(chapter, state, id):
+			_targets_done()
+		changed.emit())
+	stage.add_child(targets)
+	changed.emit()
+
+
+func _targets_done() -> void:
+	busy = true
+	await get_tree().create_timer(0.7, false).timeout
+	if not is_inside_tree():
+		return
+	_end_targets()
+	state.holding = false
+	await _say_and_pass(beat().get("lines", []))
+
+
+func _end_targets() -> void:
+	if targets:
+		targets.end()
+		targets = null
 
 
 func _end_fight() -> void:
@@ -332,6 +367,9 @@ func _process(delta: float) -> void:
 		"fight":
 			if fight == null and _there(me, _at(b.at), float(b.get("near", 6.0))):
 				_begin_fight()
+		"shoot":
+			if targets == null and _there(me, _at(b.at), float(b.get("near", 3.0))):
+				_begin_targets()
 		"lead":
 			var all: bool = b.who.all(func(w: String) -> bool: return (stage.people[w] as EraPerson).global_position.distance_to(me) < 16.0)
 			if all and _there(me, _at(b.to), float(b.near)):
@@ -346,6 +384,8 @@ static func _there(a: Vector3, b: Vector3, near: float) -> bool:
 func goals() -> Array:
 	if busy:
 		return []
+	if fight and fight.foes.is_empty() and fight.called_to() != Vector3.INF:
+		return [fight.called_to()]
 	return HistoryRules.goals(chapter, state).map(func(v: Variant) -> Vector3: return _goal(v))
 
 

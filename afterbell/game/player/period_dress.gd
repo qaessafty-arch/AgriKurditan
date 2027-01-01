@@ -11,23 +11,19 @@ extends RefCounted
 ##                   with a quilted waistcoat's dark colours and a cap under the turban
 ##   safavid         the Shah's soldiers: a longer robe, a sash, and a turban
 ##                   wound round the red cap with its upright baton (taj)
-##   dimdim_more     more of the same people: a felt cap and no waistcoat, a
-##                   plain smock, darker and lighter wool; so that a yard full
-##                   of them is not the same four
+##   dimdim_more     more of the same people: a felt cap, a plain smock
 ##   lords           two men seen from afar: the castle's lord (0) in a long
-##                   edged robe and a full white turban, the shah's vizier (1)
-##                   in a scholar's plain one, without the soldiers' red cap
+##                   edged robe, the shah's vizier (1) in a scholar's plain one
 ##   soran           Rawanduz about 1831: a short coat closed over full trousers,
 ##                   a broad sash, a large wound turban; the women as above
 ##   soran_more      its poorer people: a felt cap with a cloth round it, drab wool
 ##   soran_guard     the Mir's riders and gunners: darker, some in a coat to the knee
 ##   nizam           the sultan's new army after 1826: the red fez, a close dark
-##                   blue jacket, crossed white belts, plain trousers
-##   nizam_officer   the same with a coat's skirts and no belts
+##                   blue jacket, crossed white belts; nizam_officer has none
 ##   mir             three men seen from afar: the Mir (0), the pasha (1) in the
 ##                   new army's coat, the mufti (2)
-##   yazidi          neighbours in the hills: pale homespun and a dark sash. Their
-##                   dress of then needs somebody who knows; it is kept plain
+##   peshmerga66 ... the 1960s: SixtiesDress says what they are
+##   yazidi          neighbours: pale homespun, kept plain until somebody who knows
 ##
 ## No picture of the people of Dimdim is known to us. The cut follows Persian
 ## and Ottoman miniatures and travellers of the time for the region at large,
@@ -101,6 +97,36 @@ const DYES := {
 		["4a463c", "4f4a42", "6b5a3a", "d6cebb", "5a5a50", ""],
 		["2f3a34", "5b5342", "a5803f", "c9bfa8", "5a2723", ""],
 	],
+	"peshmerga66": [
+		["6b6248", "675e48", "6b3a30", "35322e", "5a4632", ""],
+		["57503c", "6f664e", "8d7c58", "6d6350", "4f3d2c", ""],
+		["6e6a58", "5b523f", "4b4a44", "8c8168", "5a4632", ""],
+		["4d4a3c", "625a46", "7a5a3a", "3f3d3a", "503f2e", ""],
+	],
+	"hills66": [
+		["6a5f4a", "746a54", "5a4a3a", "a2967c", "4a4038", ""],
+		["7a3f3a", "5a3a44", "a08a5a", "c9bfa8", "5a3a4a", ""],
+		["5c5a50", "4f4a3e", "8a7a58", "3a3835", "3a3835", ""],
+		["3f5550", "3c4b57", "8a5a3a", "b8ad95", "35463f", ""],
+	],
+	"town66": [
+		["4a4742", "4a4742", "2f2b28", "6b6250", "2f2b28", ""],
+		["5a4a5a", "3f3a4a", "8d7646", "3a3634", "4a3c4a", ""],
+		["5a5040", "57503f", "6b3a30", "8f866f", "3a3835", ""],
+		["6a5a3a", "5a3a30", "4a4a46", "cbc1ab", "5a4a30", ""],
+	],
+	"iraq66": [
+		["7b7050", "766b4c", "5e573e", "565239", "3a3a2c", ""],
+		["736949", "6e6446", "5e573e", "565239", "3a3a2c", ""],
+		["7e7354", "766b4c", "5e573e", "2a2c30", "8a2a22", ""],
+		["776c4d", "736949", "5e573e", "6e6446", "3a3a2c", ""],
+	],
+	"iraq66_officer": [
+		["80765a", "7a7053", "54402c", "7a7053", "7a2f28", ""],
+		["7b7050", "766b4c", "54402c", "2a2c30", "8a2a22", ""],
+		["80765a", "7a7053", "54402c", "7a7053", "7a2f28", ""],
+		["7b7050", "766b4c", "54402c", "2a2c30", "8a2a22", ""],
+	],
 	"yazidi": [
 		["a39a84", "a89f8a", "5a2f2a", "7a2f28", "8f866f", ""],
 		["a89f8a", "8f866f", "6b3a30", "c6bca4", "7a5148", ""],
@@ -122,6 +148,11 @@ const HEADS := {
 	"nizam_officer": ["bearded", "adult", "bearded", "adult"],
 	"mir": ["bearded", "bearded", "elder", "bearded"],
 	"yazidi": ["bearded", "", "adult", ""],
+	"peshmerga66": ["bearded", "adult", "elder", "bearded"],
+	"hills66": ["elder", "", "bearded", ""],
+	"town66": ["adult", "", "elder", ""],
+	"iraq66": ["adult", "bearded", "adult", "young"],
+	"iraq66_officer": ["bearded", "adult", "bearded", "adult"],
 }
 const HEM := {"dimdim": 0.47, "dimdim_more": 0.56, "dimdim_guard": 0.50, "safavid": 0.30, "lords": 0.20, "soran_guard": 0.46, "nizam_officer": 0.50, "mir": 0.24, "yazidi": 0.52}
 ## The vest's rows: height, half width, half depth, how far forward its middle is.
@@ -136,7 +167,9 @@ static func wear(sk: Skeleton3D, side: String, look: int, head: String) -> void:
 	var dye: Array = DYES[side][look]
 	var c := func(i: int) -> Color: return Color(str(dye[i]))
 	var who := head if head != "" else FieldClothes.head_of(side, look)
-	if not RealMen.has(who):
+	if SixtiesDress.MEN.has(side) and RealMen.has(who):
+		SixtiesDress.wear(sk, side, look, c)
+	elif not RealMen.has(who):
 		FieldClothes._dress_woman(sk, dye, false, {})
 		PeopleKit.put(sk, FieldClothes.scarf_part(c.call(3), c.call(4), false), c.call(3), c.call(4))
 		PeopleKit.put(sk, "Crown", c.call(3))
@@ -207,26 +240,34 @@ static func _uniform(m: FieldClothes._Made, cloth: Color, edge: Color, belts: bo
 			var a := u * TAU
 			var r := 0.009 * cos(t * PI * 0.5)
 			return [Vector3(cos(a) * r, y + sin(a) * r, 0.186 - 0.012 * absf(y - 1.24) * 5.0 + 0.006 * t), Color(0.50, 0.40, 0.20), "spine_03" if y > 1.25 else "spine_02"])
-	if not belts:
-		return
-	var white := Color(0.62, 0.59, 0.52)
+	if belts:
+		crossed(m, Color(0.62, 0.59, 0.52), 0.027, 0.010)
+
+
+## Two belts over the breast, `half` wide and `off` the cloth.
+static func crossed(m: FieldClothes._Made, col: Color, half_wide: float, off: float) -> void:
 	for side: float in [-1.0, 1.0]:
 		# up the breast, over the shoulder, down the back to the same hip: always
 		# on the jacket's own rows and bones, or a bent back swallows it
 		m.strip(18, func(t: float, across: float) -> Array:
-			var k := roundi(t * 17.0)
-			var row := mini(k, 17 - k) if k < 7 or k > 10 else 6
-			var up := row / 6.0
-			var x := side * lerpf(-0.125, 0.088, up) + across * 0.027
-			var half: float = VEST[row][1] * 1.035
-			var a := acos(clampf(x / half, -1.0, 1.0))
-			if k in [7, 8, 9, 10]:
-				a = lerpf(a, -a, (k - 6.5) / 4.0)
-			elif k > 8:
-				a = -a
-			var at := _vest_at(row, a, Vector2.ONE, 0.0)
-			var out := Vector3(cos(a), 0.0, sin(a)) * 0.010 + Vector3.UP * (0.008 if row == 6 else 0.0)
-			return [at + out, white * (0.90 if absf(across) > 0.9 else 1.0), _vest_bone(row)], 4)
+			var at := belt_at(side, t, across * half_wide, off)
+			return [at[0], col * (0.90 if absf(across) > 0.9 else 1.0), at[1]], 4)
+
+
+## [a point of such a belt, its bone, which way is out]
+static func belt_at(side: float, t: float, across: float, off: float) -> Array:
+	var k := roundi(t * 17.0)
+	var row := mini(k, 17 - k) if k < 7 or k > 10 else 6
+	var up := row / 6.0
+	var x := side * lerpf(-0.125, 0.088, up) + across
+	var half: float = VEST[row][1] * 1.035
+	var a := acos(clampf(x / half, -1.0, 1.0))
+	if k in [7, 8, 9, 10]:
+		a = lerpf(a, -a, (k - 6.5) / 4.0)
+	elif k > 8:
+		a = -a
+	var way := Vector3(cos(a), 0.0, sin(a))
+	return [_vest_at(row, a, Vector2.ONE, 0.0) + way * off + Vector3.UP * (0.008 if row == 6 else 0.0), _vest_bone(row), way]
 
 
 ## What of the full trousers is under the robe is drawn in to the leg, or a
