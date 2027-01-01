@@ -85,7 +85,7 @@ blow; the place of SHOOT is the shield; DODGE, LOCK and breath as in Rojan.
 |---|---|---|---|
 | Practice with Heyder | Beat him with sticks | One friend | Invented |
 | The valley road | Hold it until the village is on the path | Riders, then men on foot | Invented |
-| The east gate | Hold it through three attacks | Footmen, spearmen, gunners, veterans | That it was attacked is documented. This day is ours |
+| The east gate | Hold it through four attacks | Footmen, spearmen, gunners, veterans | That it was attacked is documented. This day is ours |
 | The winter raid | Burn three pairs of wicker screens and come back | Those who wake | Raids out of the castle, one of them by night on every post, are documented. This one is ours |
 | The cistern stair | Hold them off while the gate is barred | They come out of the smoke | Fighting round the cistern is documented |
 | The last night | Hold the last gate, then beat their captain | Veterans, gunners, the captain | Besiegers met with swords on the towers are documented. The captain is ours |
@@ -94,8 +94,9 @@ blow; the place of SHOOT is the shield; DODGE, LOCK and breath as in Rojan.
 fights, he is now a young man, for no child fights in these chapters.
 
 `FightBot` (`tests/tools/fight_bot.gd`) plays the fights in three hands. One that
-looks for each blow wins them all; one that looks half the time loses most; one
-that only hammers loses every one but the practice. That is a machine's hand:
+looks for each blow wins them all on Normal, some at the second or third go; one
+that looks half the time loses most; one that only hammers loses every one but
+the practice. That is a machine's hand:
 **how hard they are for people is not known until people have played them.**
 
 ### With rifles
@@ -307,3 +308,22 @@ to 195 draw calls and 200,000 to 840,000 triangles.
 What paid for the new things on a phone: scanned rocks are drawn to 135 m
 instead of 420 m (each costs what a tree does), the huts are five meshes instead
 of two, round shapes have fewer sides, and the yards are gone past about 80 m.
+
+**Rawanduz**, a full turn where each state begins, the same phone settings:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| Works | 203 | 493k | 248 MB |
+| Road | 119 | 316k | 225 MB |
+| News | 177 | 431k | 246 MB |
+| Village | 139 | 176k | 227 MB |
+| Casting | 185 | 449k | 280 MB |
+| Bridge | 124 | 314k | 227 MB |
+| Siege | 180 | 481k | 230 MB |
+| Raid | 165 | 368k | 226 MB |
+| Last | 193 | 497k | 228 MB |
+| Emptied | 157 | 491k | 229 MB |
+| Later | 166 | 441k | 236 MB |
+
+The works and the last night stand close under the budget: nothing more can be
+added there without taking something away. Places between those points were not counted.

@@ -5,6 +5,32 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The history chapters, the Emir of Rawanduz (2026-12-31, branch `claude/history-rawanduz`)
+
+- TESTED: the whole suite in 32 parts, 1,053 tests, 1 failed: `test_zz_history:test_every_word_is_in_every_language` found eight lines of this
+  chapter (three sources, five hints of its fights) without their Kurdish and Arabic. They are written now and that test passes; the whole suite was
+  not run a second time.
+- `test_zz_history_rawanduz` plays the chapter from its first step to its last and looks at everybody and every goal in every state;
+  `test_zz_history_fight_rawanduz` plays each fight: the careful hand wins all six within three goes on Normal, the hammering one loses the five real ones.
+- Played by the careful hand apart from the tests, on Hard: it won three of its ten first goes. NOT RUN: a person on any difficulty.
+- Counts with a phone's settings for all eleven states: `HISTORY.md`, "Measured". All are inside 300 draws and 500k triangles, two of them barely.
+- Every place looked at in pictures as on a PC, in the container only.
+- NOT RUN: any phone, Windows PC or gamepad, a real frame rate; a reader from the Yazidi community; a historian; a fluent reader of the three languages.
+
+## The history chapters, Dimdim made harder (2026-12-31, branch `claude/history-dimdim`)
+
+- TESTED: the whole suite in 32 parts, 1,073 tests, of which 2 failed at first, and part 22 ran out of its 900 s while the machine did other work. What became of each:
+  - `test_zz_clans_panel:test_buttons_follow_the_rank` passes when run alone. Nothing here touches it; its cause was not looked for.
+  - `test_zz_history_fight:test_whoever_looks_can_win_every_fight`: a real fault. In the winter raid a player could slide off the end of the ridge, where
+    it is too steep to come back up, with screens still to burn. The ground now ends before it, and a new test holds that all of it can be walked up again.
+  - Part 22 was run by itself with more time: 30 tests, 0 failed, in 798 s.
+- That test was changed too: a lost fight is taken up at the attack that was lost, up to three goes in all, as the game itself does. It used to ask for
+  a win at the first go, which the harder fights no longer give every time.
+- After the mend `test_zz_history_fight` was run again: 17 tests, 0 failed. The whole suite was not run a second time.
+- Played by the machine's careful hand apart from the tests. Normal: each fight won, some at the second or third go. Hard: it lost eight of its ten first
+  goes (the raid was won twice). NOT RUN: whether a person finds Normal fair or Hard possible.
+- NOT RUN: any phone, Windows PC or gamepad; a historian; a fluent reader.
+
 ## The history chapters, Dimdim fought in (2026-12-30, branch `claude/history-dimdim`)
 
 - TESTED: the whole suite in 32 parts, four at a time, 1,069 tests, 0 failed. Part 22 ran out of its 900 s while the machine was also drawing pictures; run again it took 752 s and all its 30 tests pass.
