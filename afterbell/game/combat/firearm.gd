@@ -22,7 +22,7 @@ const KINDS := {
 		"max_kick": 8.0, "recover": 6.0, "stagger": 0.5, "knockback": 3.0,
 		"scope": 4.0, "scoped_spread": 0.04, "head": 2.5, "heard": 260.0},
 	# a history chapter's bolt rifle of the 1960s: open sights, and not sold in Rojan
-	"old_rifle": {"name": "Old rifle", "damage": 64.0, "speed": 560.0, "interval": 1.3, "magazine": 5, "reload": 3.4,
+	"old_rifle": {"name": "Old rifle", "story": true, "damage": 64.0, "speed": 560.0, "interval": 1.3, "magazine": 5, "reload": 3.4,
 		"range": 380.0, "falloff": 130.0, "min_damage": 0.75, "spread": 0.9, "kick": 2.6,
 		"max_kick": 6.0, "recover": 5.0, "stagger": 0.5, "knockback": 3.0, "head": 2.5, "heard": 260.0},
 	# Rojan's other guns (owner, 2026-12-22). Each is best at something:

@@ -146,7 +146,7 @@ func _walls() -> void:
 func _cave() -> void:
 	var c := at(CAVE)
 	var root := _group("Cave")
-	for r: Array in [["namaqualand_boulder_04", -5.6, 1.5, 7.0, 0.4, 0.0], ["namaqualand_boulder_02", 5.8, 1.8, 7.6, 2.1, 0.0], ["namaqualand_boulder_04", 0.2, 5.8, 9.4, 3.3, 0.0], ["namaqualand_boulder_02", 0.0, 2.6, 12.0, 1.2, 2.55], ["rock_09", -7.8, -2.6, 3.4, 0.7, 0.0], ["boulder_01", 8.4, -2.2, 3.0, 1.9, 0.0]]:
+	for r: Array in [["boulder_01", -5.6, 1.5, 7.0, 0.4, 0.0], ["boulder_01", 5.8, 1.8, 7.6, 2.1, 0.0], ["boulder_01", 0.2, 5.8, 9.4, 3.3, 0.0], ["boulder_01", 0.0, 2.6, 12.4, 1.2, 1.9], ["rock_09", -7.8, -2.6, 3.4, 0.7, 0.0], ["boulder_01", 8.4, -2.2, 3.0, 1.9, 0.0]]:
 		var mesh: Mesh = load(EraMason.ROCK % [r[0], r[0]])
 		var a := mesh.get_aabb()
 		var s: float = float(r[3]) / maxf(a.size.x, a.size.z)
