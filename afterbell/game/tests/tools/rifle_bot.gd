@@ -227,7 +227,7 @@ func _move_on(f: EraFight) -> void:
 	var p := era.player
 	var goals := era.story.goals()
 	var to := Vector3.INF
-	if goals and era.story.state.holding and not f.beat.get("free", false):
+	if goals and era.story.state.holding and (f.foes.is_empty() or not f.beat.get("free", false)):
 		to = goals[0]
 		for g: Vector3 in goals:
 			if g.distance_to(p.global_position) < to.distance_to(p.global_position):

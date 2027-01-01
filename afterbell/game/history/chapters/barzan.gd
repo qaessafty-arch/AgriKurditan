@@ -152,7 +152,7 @@ const CODEX := {
 	"raids": {"title": "Who raided whom", "kind": "disputed", "text": "British and Iraqi reports name raids by Barzan as the reason for the campaign. Kurdish accounts speak of attacks on Barzan that the government encouraged or let happen. The raiders in this chapter are made up and belong to nobody."},
 	"lodge": {"title": "The lodge", "kind": "documented", "text": "The sheikhs of Barzan belonged to the Naqshbandi order. Their lodge fed guests, settled quarrels and took in people who had fled. What was believed there in 1931 is told very differently by followers, by rivals and by British officers."},
 	"sheikh": {"title": "Sheikh Ahmed Barzani", "kind": "documented", "text": "Sheikh Ahmed led Barzan in these years. His younger brother Mustafa, still in his twenties, is named as a commander, and Muhammad Sadiq beside him. None of them is shown here and no words are given to them."},
-	"december": {"title": "December 1931", "kind": "documented", "text": "In December 1931 a force of about one battalion with police went against Barzan and was driven back with losses. Where exactly they met, and how many fell, the accounts tell differently. The brook is made up."},
+	"december": {"title": "December 1931", "kind": "documented", "text": "In December 1931 a force of about one battalion with police went against Barzan. Kurdish accounts say that it was driven back with losses. Where exactly they met, and how many fell, is told differently. The brook is made up."},
 	"column": {"title": "The supply road", "kind": "documented", "text": "In April 1932 the army's way for supplies was cut for some days, and food was dropped to it from aircraft. The narrow place on the road and this morning are made up."},
 	"bombs": {"title": "Bombs on villages", "kind": "documented", "text": "British aircraft flew more than a thousand hours against Barzan in 1932. Villages were bombed to make people give in. Leaflets were dropped before it. Officials in London denied that bombs with delayed fuses were used, a later historian found that they had been."},
 	"airmen": {"title": "The two airmen", "kind": "documented", "text": "Two British airmen who had come down were held by the people of Barzan and were given back in the spring of 1932 after a British officer had arranged a safe conduct. Harding and Pike are made up, and so is everything that they say. The real names are not used."},
@@ -204,7 +204,7 @@ const BEATS := [
 		{"id": "dog", "at": ["fold", 6.0, -9.0], "prompt": "Listen with the dog", "lines": [["Tahir", "He is not barking. He has stopped breathing. That is worse."]]},
 		{"id": "count", "at": ["fold", -3.0, -10.6], "prompt": "Count the sheep", "lines": [["Tahir", "Forty, forty one. And one who is looking past me at something."]]}]},
 	{"do": "talk", "who": "reso", "at": ["fold", 3.0, -10.4], "text": "Go to Reşo at the wall", "lines": [
-		["Reşo", "Here. My brother's rifle. It pulls to the left, and it kicks like his wife. Five in it, and you push each one in with your thumb."],
+		["Reşo", "Here. My brother's rifle. It pulls to the left, and it kicks like our mule. Five in it, and you push each one in with your thumb."],
 		["Tahir", "I have shot at a wolf once."],
 		["Reşo", "And?"],
 		["Tahir", "The wolf and I agreed not to speak of it."]]},
@@ -220,7 +220,7 @@ const BEATS := [
 		["Dapîr Gulê", "By somebody who wants us to be angry. Put it away. And put the shoe on the wall, perhaps he will fetch it."]]},
 	{"do": "film", "film": "guests", "state": "guests"},
 	{"do": "talk", "who": "derwes", "at": ["porch", -1.0, 0.2], "text": "Derwêş keeps the guest house", "page": "lodge", "lines": [
-		["Derwêş", "Nineteen today. One has a fever, two have a quarrel, and one says that he is a prophet. I have put him next to the two with the quarrel. They are getting on much better."],
+		["Derwêş", "Nineteen today. One has a fever, two have a quarrel, and one says that he can make it rain. I have put him next to the two with the quarrel. They are getting on much better."],
 		["Tahir", "What can I do?"],
 		["Derwêş", "Wood. It is always wood. God made guests and trees on the same day, and has been sorry for the trees ever since."]]},
 	{"do": "fetch", "load": "firewood", "at": ["court", -6.6, 3.4], "to": ["guests", -2.6, 1.2], "prompt": "Take the wood", "prompt_to": "Put the wood by the hearth", "text": "Take wood from the court", "text_to": "Carry it into the guest room", "lines": [
