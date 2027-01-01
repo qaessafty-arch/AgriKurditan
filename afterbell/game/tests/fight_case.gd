@@ -68,7 +68,7 @@ func _play(f: EraFight, hand: String, most := 260.0) -> String:
 		t += 1
 		await get_tree().physics_frame
 	if end[0] == "":
-		end[0] = "no end: at %s, set alight %d, goals %s" % [era.player.global_position, f.burnt, era.story.goals()]
+		end[0] = "no end: at %s, set alight %d, goals %s, %s" % [era.player.global_position, f.burnt, era.story.goals(), "dead" if era.player.dead else "on their feet" if era.player.input_enabled else "held"]
 	bot.free()
 	return end[0]
 

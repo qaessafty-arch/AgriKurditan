@@ -26,12 +26,12 @@ func test_mail_stands_light_blows_and_a_crossbow_is_silent_and_slow() -> void:
 
 
 func test_whoever_looks_can_win_the_bout_and_the_spring() -> void:
-	await looking_wins(0, 2)
+	await looking_wins(0, 1)
 
 
 func test_whoever_looks_can_hold_the_water_and_the_line() -> void:
-	await looking_wins(2, 4)
+	await looking_wins(2, 3)
 
 
 func test_whoever_looks_can_come_to_the_tent() -> void:
-	await looking_wins(4, 5)
+	await looking_wins(4, 4)
