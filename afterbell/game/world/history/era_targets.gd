@@ -30,7 +30,9 @@ func _ready() -> void:
 	scene.arms.take(str(beat.get("with", "carbine")), int(beat.get("rounds", 0)))
 	scene.hud.set_rifle(true, p.firearm.has_scope())
 	scene.hud.weapon_card.set_gun(p.firearm.gun.id)
-	add_child(RojanAim.new().setup(p, scene.rig.camera))
+	var marks := RojanAim.new().setup(p, scene.rig.camera)
+	marks.no_score = true
+	add_child(marks)
 	for m: Dictionary in beat.marks:
 		if up.has(m.id):
 			up[m.id] = _tin(scene.place.spot(m.at) + Vector3.UP * float(m.get("up", 0.0)))
