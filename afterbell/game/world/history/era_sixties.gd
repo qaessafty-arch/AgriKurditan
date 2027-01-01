@@ -167,7 +167,7 @@ func _sack_wall() -> void:
 			var x := -0.92 + i * 0.46 + (0.23 if row % 2 else 0.0)
 			if x > 1.0:
 				continue
-			lump("khaki_cloth", Vector3(x, 0.075 + row * 0.142, 0.03 * sin(i * 3.0 + row)), Vector3(0.275, 0.105, 0.20), 0.10, row * 5 + i, 0.92 + 0.12 * sin(i * 2.0 + row * 1.7))
+			lump("khaki_cloth", Vector3(x, 0.075 + row * 0.142, 0.03 * sin(i * 3.0 + row)), Vector3(0.275, 0.105, 0.20), 0.10, row * 5 + i, 0.92 + 0.12 * sin(i * 2.0 + row * 1.7), 13)
 
 
 ## A square tent with a ridge, its walls a metre high, one flap tied back.
@@ -258,7 +258,8 @@ func _wheel(at: Vector3, r: float, wide: float) -> void:
 	for k in 5:
 		var a := TAU * k / 5.0
 		for s: float in [-1.0, 1.0]:
-			ball("iron", at + Vector3(s * wide * 0.59, sin(a) * r * 0.33, cos(a) * r * 0.33), Vector3.ONE * 0.018)
+			var nut := at + Vector3(s * wide * 0.58, sin(a) * r * 0.33, cos(a) * r * 0.33)
+			bar("iron", nut, nut + Vector3(s * 0.018, 0, 0), 0.019, 0.015, 6)
 
 
 ## An open army car: flat sides, a folded windscreen frame, four seats. +z is forward.
