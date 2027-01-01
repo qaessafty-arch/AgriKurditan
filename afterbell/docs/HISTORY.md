@@ -480,3 +480,23 @@ trees now and are drawn to 175 m. Places between those points were not counted.
 | Later | 98 | 155k | 248 MB |
 
 Places between those points were not counted, nor were the fights themselves.
+
+**Hattin**, the same way:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| Muster | 178 | 282k | 228 MB |
+| Evening | 171 | 344k | 211 MB |
+| Turan | 96 | 379k | 212 MB |
+| Drink | 132 | 363k | 213 MB |
+| Night | 147 | 340k | 211 MB |
+| Fire | 117 | 392k | 225 MB |
+| After charge | 104 | 412k | 225 MB |
+| Hill | 99 | 388k | 224 MB |
+| Silence | 110 | 326k | 230 MB |
+| Grave | 87 | 233k | 228 MB |
+| Bones | 91 | 358k | 234 MB |
+| Later | 112 | 315k | 234 MB |
+
+The two hosts cost little: a man far off is a few triangles. Places between those
+points were not counted, nor were the fights themselves.
