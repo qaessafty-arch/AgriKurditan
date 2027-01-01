@@ -1,7 +1,7 @@
 class_name PeriodDyes
 extends RefCounted
 ## What everybody in the history chapters wears, in colours, and whose head
-## each look has. PeriodDress, SixtiesDress and ThirtiesDress cut the clothes.
+## each look has. PeriodDress, SixtiesDress, ThirtiesDress and TwelfthDress cut the clothes.
 
 ## As FieldClothes.DYES: robe, trousers, sash, headwear, its second colour, "".
 const DYES := {
@@ -149,6 +149,36 @@ const DYES := {
 		["636455", "5c5d4f", "4a3626", "5f6052", "4c4d42", ""],
 		["5a5b4e", "57584b", "4a3626", "5a5b4e", "4c4d42", ""],
 	],
+	"camp87": [
+		["5f4a3a", "7d6a4c", "7a3b30", "c9bda2", "5f4a3a", ""],
+		["3f4c58", "5b4a3c", "8a6a34", "c2b595", "7a5148", ""],
+		["6e5a34", "6a5a46", "4a3a34", "bfae8a", "3f4c58", ""],
+		["7a6c56", "4a4038", "6b3a30", "cfc4ab", "6e5a34", ""],
+	],
+	"horse87": [
+		["66645f", "6a5a46", "4f3a28", "c9bda2", "5f4a3a", ""],
+		["62605b", "5b4a3c", "5a4230", "b9a987", "7a5148", ""],
+		["5f5d59", "7d6a4c", "4f3a28", "8a6a34", "3f4c58", ""],
+		["66645f", "4a4038", "5a4230", "cfc4ab", "6e5a34", ""],
+	],
+	"frank87": [
+		["9a8a6a", "5d5243", "4f3a28", "7a6a50", "9a8a6a", ""],
+		["8a7656", "4a4038", "5a4230", "7a6a50", "8a7656", ""],
+		["a39478", "6a5a46", "4f3a28", "7a6a50", "a39478", ""],
+		["7d6c54", "52483a", "5a4230", "7a6a50", "7d6c54", ""],
+	],
+	"knight87": [
+		["5e5d5b", "55544f", "4f3a28", "5e5d5b", "b8ac90", ""],
+		["5e5d5b", "55544f", "5a4230", "5e5d5b", "b3a688", ""],
+		["62615e", "55544f", "4f3a28", "5e5d5b", "9a8a6a", ""],
+		["5e5d5b", "55544f", "5a4230", "5e5d5b", "8a5a48", ""],
+	],
+	"lake87": [
+		["8d7f66", "85775e", "6a5a46", "bdb096", "8d7f66", ""],
+		["5a4a44", "6a5a46", "7a5a3a", "b5a68a", "5a4a44", ""],
+		["7a6a54", "7d6f58", "5a4a3a", "a89a7e", "7a6a54", ""],
+		["95876c", "6f624e", "6b4a3a", "c4b79c", "95876c", ""],
+	],
 }
 ## Whose head: a man's, or "" for the women.
 const HEADS := {
@@ -176,4 +206,9 @@ const HEADS := {
 	"airman32": ["young", "adult", "young", "adult"],
 	"town32": ["adult", "bearded", "adult", "elder"],
 	"turk32": ["adult", "bearded", "adult", "young"],
+	"camp87": ["bearded", "adult", "elder", "young"],
+	"horse87": ["bearded", "adult", "bearded", "young"],
+	"frank87": ["bearded", "adult", "bearded", "young"],
+	"knight87": ["bearded", "adult", "bearded", "adult"],
+	"lake87": ["elder", "", "bearded", "adult"],
 }

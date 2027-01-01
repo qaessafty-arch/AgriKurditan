@@ -48,8 +48,12 @@ func aim(t: float) -> void:
 	left = float(n.load)
 	man._cool = 1.0
 	var muzzle := man.global_position + Vector3.UP * 1.45 + man.facing * 0.9
-	VFX.dust(man.get_parent(), muzzle, 0.9, Color(0.78, 0.77, 0.75))
-	Sfx.play_at(&"shot_shotgun_0", muzzle, 2.0, 0.8)
+	if n.has("quiet"):                   # a crossbow: a knock of wood, and nothing to see
+		Sfx.play_at(&"impact_wood", muzzle, 2.0, 1.3)
+		Sfx.play_at(&"whoosh_1", muzzle, -2.0, 1.5)
+	else:
+		VFX.dust(man.get_parent(), muzzle, 0.9, Color(0.78, 0.77, 0.75))
+		Sfx.play_at(&"shot_shotgun_0", muzzle, 2.0, 0.8)
 	man.animator.stop_upper()
 	var struck := man.fight.ball(man, muzzle, man.facing)
 	if struck:
