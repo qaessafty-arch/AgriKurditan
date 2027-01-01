@@ -20,6 +20,10 @@ const ORDER: Array[String] = ["rifle", "automatic", "carbine", "shotgun", "sidea
 const MODELS := {
 	"rifle": {"mesh": "bolt_action_rifle_7_62", "by_hand": true, "loud": 0.0},
 	"old_rifle": {"mesh": "bolt_action_rifle_7_62", "without": [5, 6], "by_hand": true, "loud": 0.0, "voice": "rifle"},
+	# a light machine gun of the last war, made in code (EraThings)
+	"drum_gun": {"mesh": "", "made": "drum_gun", "loud": 0.5, "voice": "automatic",
+		"grip": Vector3(-0.055, -0.07, 0.0), "fore": Vector3(0.27, -0.045, 0.0), "bolt": Vector3(0.11, 0.01, 0.04),
+		"butt": Vector3(-0.415, -0.045, 0.0), "tip": Vector3(0.97, 0.0, 0.0)},
 	"automatic": {"mesh": "automatic_rifle_7_62", "loud": -1.0,
 		"grip": Vector3(-0.055, -0.07, 0.0), "fore": Vector3(0.27, -0.028, 0.0), "bolt": Vector3(0.11, 0.01, 0.04),
 		"feed": Vector3(0.09, -0.13, 0.0), "butt": Vector3(-0.343, -0.045, 0.0), "tip": Vector3(0.54, 0.0, 0.0)},
@@ -54,9 +58,25 @@ static func files() -> Array[String]:
 
 
 static func mesh(id: String) -> Mesh:
+	if not _meshes.has(id) and str((MODELS.get(id, {}) as Dictionary).get("made", "")) != "":
+		_meshes[id] = _made(str(MODELS[id].made))
 	if not _meshes.has(id):
 		_meshes[id] = _bare(id, _finished(load(path(id)) as Mesh)) if ResourceLoader.exists(path(id)) else null
 	return _meshes[id]
+
+
+## A gun of the chapters' own drawer, laid along X as the others are.
+static func _made(kind: String) -> Mesh:
+	var t := EraThings.make(kind)
+	var xf := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.245, -0.27, 0.0))
+	var out := ArrayMesh.new()
+	for s in t.mesh.get_surface_count():
+		var st := SurfaceTool.new()
+		st.append_from(t.mesh, s, xf)
+		st.commit(out)
+		out.surface_set_material(out.get_surface_count() - 1, t.mesh.surface_get_material(s))
+	t.free()
+	return out
 
 
 ## The scan without its glass, for a gun of a time that had none.

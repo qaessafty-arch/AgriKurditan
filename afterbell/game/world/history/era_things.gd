@@ -38,11 +38,12 @@ const PAINT := {
 	"pale_stone": [Color("8a8476"), 0.88, 0.0],
 	"glass": [Color("55636a"), 0.12, 0.2],
 	"khaki": [Color("5d5a41"), 0.62, 0.1],
+	"dope": [Color("8b8e8a"), 0.48, 0.30],
 	"khaki_cloth": [Color("7d7452"), 1.0, 0.0],
 }
 
 ## More things, kept apart so that this file stays readable.
-const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd", "res://world/history/era_works.gd", "res://world/history/era_sixties.gd"]
+const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd", "res://world/history/era_works.gd", "res://world/history/era_sixties.gd", "res://world/history/era_thirties.gd"]
 
 static var _clean := {}               ## a surface -> the same, in a hand
 static var _paint := {}

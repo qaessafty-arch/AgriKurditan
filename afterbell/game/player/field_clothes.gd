@@ -177,7 +177,7 @@ const HEAD_C := Vector3(0.0, 1.69, -0.012)
 
 ## Collects made pieces, each vertex tied to one bone, into a skinned mesh.
 class _Made:
-	const BONES := ["Head", "neck_01", "spine_03", "spine_02", "spine_01", "pelvis"]
+	const BONES := ["Head", "neck_01", "spine_03", "spine_02", "spine_01", "pelvis", "calf_l", "calf_r"]
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()

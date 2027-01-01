@@ -25,6 +25,10 @@ const KINDS := {
 	"old_rifle": {"name": "Old rifle", "damage": 64.0, "speed": 560.0, "interval": 1.3, "magazine": 5, "reload": 3.4,
 		"range": 380.0, "falloff": 130.0, "min_damage": 0.75, "spread": 0.9, "kick": 2.6,
 		"max_kick": 6.0, "recover": 5.0, "stagger": 0.5, "knockback": 3.0, "head": 2.5, "heard": 260.0},
+	# only in soldiers' hands
+	"drum_gun": {"name": "Light machine gun", "damage": 27.0, "speed": 540.0, "interval": 0.11, "magazine": 47, "reload": 4.6,
+		"range": 320.0, "falloff": 90.0, "min_damage": 0.6, "spread": 1.5, "kick": 0.75,
+		"max_kick": 6.0, "recover": 7.0, "stagger": 0.2, "knockback": 1.2, "head": 2.0, "heard": 260.0},
 	# Rojan's other guns (owner, 2026-12-22). Each is best at something:
 	# the automatic close in, the carbine at middle distance, the shotgun
 	# across a room, the pistols quick to raise and to reload.
