@@ -21,6 +21,12 @@ func test_every_rifle_can_be_seen_coming_up() -> void:
 	assert_true(RifleRules.numbers("marksman").aim > 1.5, "the worst one takes longest")
 
 
+## Who is made of a blade and who of a rifle is told by the kind's name alone.
+func test_no_kind_is_both_of_a_blade_and_of_a_rifle() -> void:
+	for kind: String in RifleRules.KINDS:
+		assert_false(DuelRules.KINDS.has(kind), kind)
+
+
 func test_whoever_stays_is_found_and_whoever_runs_is_missed() -> void:
 	var n := RifleRules.numbers("conscript")
 	var first := RifleRules.stray(n, 0.0, false, true, 0)
