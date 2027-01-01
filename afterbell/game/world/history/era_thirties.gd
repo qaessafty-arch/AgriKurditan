@@ -282,3 +282,12 @@ static func _blade(s: float, y: float, wide: float, thick: float, turn: float) -
 		var p := Vector2(cos(a) * wide, sin(a) * thick).rotated(turn * s)
 		out.append(Vector3(p.x, s * y, p.y))
 	return out
+
+
+## A cart's wheel off its axle, leaning on a stone.
+func _cart_wheel() -> void:
+	var lean := Vector3(0.94, 0.34, 0.0)
+	var c := Vector3(0.0, 0.50, 0.0)
+	bar("timber", c - lean * 0.05, c + lean * 0.05, 0.52, 0.52, 18, 0.72)
+	bar("iron", c - lean * 0.07, c + lean * 0.07, 0.09, 0.09, 8)
+	box("timber", Vector3(0.24, 0.10, 0.0), Vector3(0.3, 0.24, 0.4), Vector3(0, 0.3, 0), 0.6)
