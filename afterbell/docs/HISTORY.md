@@ -5,8 +5,8 @@ Twelve chapters of Kurdish history, from the owner's document
 stand beside Rojan and What Remains and change neither: their own entry on the
 title screen (**History**), their own land for each era, their own save file.
 
-**Built: 2 of 12: chapter 2, the Fortress of Dimdim (1609 to 1610), and chapter 3,
-the Emir of Rawanduz (1831 to 1836).** The other ten have a place in the archive that says they are not built yet.
+**Built: 4 of 12:** Dimdim (1609), Rawanduz (1831), Barzan (1931) and Handren (1966).
+The other eight have a place in the archive that says they are not built yet.
 
 **No historian has read any of it, and no fluent speaker has read its words.**
 Do not call it accurate until that has happened.
@@ -190,7 +190,7 @@ the film and the codex; the attacks on Alqosh and Rabban Hormizd, which have a p
 ## Handren: what it is built on
 
 Handren and Barzan are one entry in the owner's list. This is its first part,
-May 1966; Barzan, 1931 to 1932, follows by itself.
+May 1966; Barzan, 1931 to 1932, comes after it.
 
 | Item | In the game | History |
 |---|---|---|
@@ -223,6 +223,49 @@ May 1966; Barzan, 1931 to 1932, follows by itself.
 
 **Left out:** aircraft, which several accounts speak of; the Iranian and
 Israeli officers of some accounts, beyond one line in the codex; music and voices.
+
+## Barzan: what it is built on
+
+The second part of the owner's entry, 1931 to 1932. The player is Tahir, a
+raftsman's son on the Great Zab.
+
+| Item | In the game | History |
+|---|---|---|
+| Barzan on the left bank of the Great Zab, terraces of rice, fruit trees, a watermill in the rock | Built. Distances are drawn in; the border is days away in truth | Documented in a British military report. No plan of the village of that time was found, so the plan is ours |
+| The raft on ten blown-up sheepskins, one paddle, the animals swimming behind | Built, steered by the player twice | Documented |
+| The lodge with its guest house | Built | That the sheikhs fed guests and sheltered people who had fled is documented. This house is ours |
+| The high pasture, the tents and the fold | Built | Ordinary for the region. Ours |
+| The brook and its walls | Built, fought over | A fight in December 1931 is told of in Kurdish accounts. This brook is ours |
+| The supply road in April 1932 | Built, its loads cut | That the road was cut for days and food dropped from the air is documented. This narrow place is ours |
+| Aeroplanes over the villages, papers dropped before them | Built: two-seaters with open cockpits. They come over two of the fights | Documented. The officials' denials and a later historian's finding are both in the codex |
+| Two British airmen held and given back | Built, as two invented men | Documented. The real names are not used |
+| The pass and the border post in June 1932 | Built | The crossing is documented. This pass and this post are ours |
+| Bolt rifles on all sides, one light machine gun with a drum to a company | Built. The drum gun is made for this chapter | Ordinary for the time |
+| Jackets, wide trousers, sashes; khaki with shorts and wrappings; leather caps and fleece | Built | After photographs of the 1920s and 1930s. No unit's mark is shown. The red and white turban is left out: no source read says whether it was worn in 1931 |
+| Sheikh Ahmed, Mustafa Barzani and Muhammad Sadiq | Named in the codex, not shown, not quoted | Real |
+| Tahir, Mam Teha, Xezal, Dapîr Gulê, Derwêş, Reşo, Fuad Efendi, Harding, Pike, the sergeant | Built | Invented |
+| Five fights with rifles, one bout with sticks | The fold, the brook, the supply road, under the aeroplane, the pass; the bout is with a friend | The fold and the bout are invented; the others stand for what is told of 1931 and 1932 |
+
+**How its hard parts are told**
+
+- Who raided whom is told both ways in the codex. The raiders in play belong to nobody.
+- What was believed at the lodge is told very differently by followers, enemies and
+  British officers, and the game does not decide it.
+- The village is bombed while the player brings his family out of it. The houses fall
+  from afar, and nobody is shown dying.
+- The airmen have eaten in the house and may not be touched. A friend whose brother
+  died that morning does not see it so, and is held back with a stick.
+- The father stays with the raft, and nobody ever knows what became of him.
+- No number of dead is given in play.
+
+**Left out:** the fighting of the year after June 1932; the exile, beyond one page in
+the codex; music and voices.
+
+**An aeroplane** (`EraAir`) comes over on a beat of its own. It is heard first, comes
+straight on, drops what it has along its line and climbs away slowly. Stone keeps it
+off, and so does leaving its line. In one fight it can be brought down by aiming
+ahead of it. **The raft** (`EraRaft`) is steered across a current that carries it
+past the landing; then it is hauled up and tried again.
 
 ## Sources
 
@@ -264,6 +307,22 @@ For Handren:
 To be checked first by a reader: which height was held on which day from 2 to 12
 May, what the walls really looked like, what was worn, and whether anybody who was
 there, or their families, would have it told otherwise.
+
+For Barzan:
+
+- The military report on Iraq, area 9, in the Qatar Digital Library: the river, the
+  raft, the villages and their fields.
+- The debates of the House of Commons of 6 and 11 April 1932. They hold one side's view.
+- An article of the University of Babylon, in Arabic, on the British press of 1931 and
+  1932: the December force, the cut road, the truce, the two airmen, the hours flown.
+- The thesis on the Peshmerga that the owner's document points to, its pages on 1931
+  to 1933.
+- The article on the revolt at wikipedia.org. The page that the owner's document names
+  for this chapter could not be opened.
+
+To be checked first by a reader: somebody of Barzan, on what was worn and believed in
+1931, the lodge, and whether the families of those who lived it would have it told
+otherwise.
 
 ## Measured
 
@@ -347,3 +406,25 @@ added there without taking something away. Places between those points were not 
 
 The valley at dawn stood at 562k before. On a phone the oak woods have a fifth fewer
 trees now and are drawn to 175 m. Places between those points were not counted.
+
+**Barzan**, the same way:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| River | 106 | 178k | 247 MB |
+| Pasture | 116 | 225k | 241 MB |
+| Guests | 125 | 301k | 242 MB |
+| Winter | 113 | 317k | 243 MB |
+| After | 113 | 266k | 244 MB |
+| Spring | 104 | 202k | 209 MB |
+| Air | 107 | 232k | 206 MB |
+| Airmen | 108 | 204k | 207 MB |
+| Cave | 140 | 250k | 242 MB |
+| Handover | 105 | 210k | 240 MB |
+| Leaving | 107 | 231k | 241 MB |
+| Pass | 139 | 365k | 238 MB |
+| Border | 131 | 333k | 240 MB |
+| Home | 98 | 249k | 241 MB |
+| Later | 98 | 155k | 248 MB |
+
+Places between those points were not counted, nor were the fights themselves.

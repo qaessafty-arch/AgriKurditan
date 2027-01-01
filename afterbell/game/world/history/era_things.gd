@@ -38,11 +38,12 @@ const PAINT := {
 	"pale_stone": [Color("8a8476"), 0.88, 0.0],
 	"glass": [Color("55636a"), 0.12, 0.2],
 	"khaki": [Color("5d5a41"), 0.62, 0.1],
+	"dope": [Color("8b8e8a"), 0.48, 0.30],
 	"khaki_cloth": [Color("7d7452"), 1.0, 0.0],
 }
 
 ## More things, kept apart so that this file stays readable.
-const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd", "res://world/history/era_works.gd", "res://world/history/era_sixties.gd"]
+const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd", "res://world/history/era_works.gd", "res://world/history/era_sixties.gd", "res://world/history/era_thirties.gd"]
 
 static var _clean := {}               ## a surface -> the same, in a hand
 static var _paint := {}
@@ -143,10 +144,11 @@ static func make(kind: String, seen := 60.0) -> MeshInstance3D:
 
 static func kinds() -> Array[String]:
 	var out: Array[String] = []
-	for from: GDScript in [Turner, load(MORE[0]), load(MORE[1]), load(MORE[2]), load(MORE[4])]:
+	for from: GDScript in [Turner] + MORE.map(func(p: String) -> GDScript: return load(p)):
 		for m: Dictionary in from.get_script_method_list():
 			var n := String(m.name).trim_prefix("_")
-			if String(m.name).begins_with("_") and not n in ["init", "g", "lay", "turned", "bit", "hung", "sheet", "cloth", "wheel", "white", "tea_glass"] and not out.has(n):
+			# whoever asks for something first is a part of a thing and none itself
+			if String(m.name).begins_with("_") and (m.args as Array).is_empty() and not n in ["init"] and not out.has(n):
 				out.append(n)
 	return out
 

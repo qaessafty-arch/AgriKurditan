@@ -70,7 +70,7 @@ func standing_places(on: EraPlace) -> Array[Vector3]:
 		if s.has("enter"):
 			at.append(s.enter[0])
 	for b: Dictionary in beats:
-		for key: String in ["at", "to"]:
+		for key: String in ["at", "to", "from"]:
 			if b.has(key):
 				at.append(b[key])
 		for m: Dictionary in b.get("marks", []):

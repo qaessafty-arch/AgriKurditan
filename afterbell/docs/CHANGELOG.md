@@ -4,6 +4,17 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## Barzan (2027-01-01, its own draft PR)
+
+- **The fourth chapter of the history archive can be played**: Barzan, 1931 and 1932. You are Tahir, a raftsman's son on the Great Zab. It begins with a
+  crossing at sunrise and ends at the same landing, years later, with a whistle in the mist.
+- **A raft to steer** over the river, twice: once in autumn with a clerk and his papers, once in the snow water with two men who must arrive.
+- **An aeroplane** that is heard before it is seen. It comes straight on, and whoever runs across its line or lies behind stone lives. It can be brought down.
+- **Five fights with bolt rifles** and a bout with sticks: raiders at the fold, the brook below the lodge, the supply road, under the aeroplane, the pass
+  while the families go over.
+- The village above the river, its terraces, mill, lodge and guest house; the same village after the bombs; the high pasture, the cave, the pass, a border post.
+- Clothes of the 1930s for villagers, townsmen, three armies and two airmen; a machine gun with a drum, a biplane, sheepskins, a flock.
+
 ## Mount Handren (2026-12-31, its own draft PR)
 
 - **The third chapter of the history archive can be played**: Handren, spring 1966. You are Hemin, who carries flour up a mountain for one night and stays

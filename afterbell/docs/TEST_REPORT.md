@@ -5,6 +5,24 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The history chapters, Barzan (2027-01-01, branch `claude/history-barzan`)
+
+- TESTED: the whole suite in 32 parts, three at a time, 1,108 tests, of which 3 failed. All three were real faults of this work, and each is mended:
+  - `test_every_gun_has_a_real_model_hands_and_numbers`: the rifle with the round drum was not known to the list of guns. It is marked as the story's own.
+  - `test_every_rifle_can_be_seen_coming_up`: a corporal on Hard was up again so soon that he was never seen to go down. He rests a little longer.
+  - `test_whoever_looks_can_win_the_fights_on_the_ground`: a rifleman could choose the bed of the river to lie in and never be found, and the last man of
+    an attack could stay out of range for good, so a fight had no end. Nobody hides in a river bed now, and the last one comes on. The fight on the
+    road was also too hard for the careful hand: it has two men fewer in its attacks.
+  The parts that held them (9, 22, 23) were run again after the mends: 80 tests, 0 failed. The whole suite was not run a second time.
+- `test_zz_history_barzan` plays the chapter from its first step to its last and looks at everybody and every goal in every state;
+  `test_zz_history_fight_barzan` plays its fights with rifles: the careful hand wins each within three goes on Normal. The fights on the ground were
+  played so three times in a row after the last change, and won each time. No hand that only stands and fires was tried.
+- Handren's two later mends (the view with a rifle, no figures over people) came in after that; parts 22 and 23, which hold the fights of both chapters,
+  were run once more with them: 50 tests, 0 failed.
+- Counts with a phone's settings for all fifteen states: `HISTORY.md`, "Measured". All are inside 300 draws and 500k triangles.
+- Every place looked at in pictures as on a PC, in the container only.
+- NOT RUN: a person on any difficulty; any phone, Windows PC or gamepad, a real frame rate; anybody of Barzan; a historian; a fluent reader of the three languages.
+
 ## The history chapters, Handren (2027-01-01, branch `claude/history-handren`)
 
 - TESTED: the whole suite in 32 parts, four at a time, 1,095 tests, of which 4 failed. All four were real faults of this work, and each is mended:

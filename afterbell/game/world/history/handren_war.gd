@@ -90,6 +90,11 @@ func solid(parent: Node3D, p: Vector2, size: Vector3, yaw := 0.0) -> void:
 ## Stones laid without earth, chest high to somebody who kneels, a gap here
 ## and there to fire through.
 func loose_wall(m: EraMason, line: Array, high := 0.98) -> void:
+	loose_wall_of(m, land, line, high)
+
+
+## The same on any chapter's land.
+static func loose_wall_of(m: EraMason, land: EraLand, line: Array, high := 0.98) -> void:
 	for i in line.size() - 1:
 		var a: Vector2 = line[i]
 		var b: Vector2 = line[i + 1]

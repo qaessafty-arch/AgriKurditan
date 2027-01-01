@@ -16,7 +16,7 @@ func test_every_thing_can_be_made_and_is_light() -> void:
 			tris += (t.mesh as ArrayMesh).surface_get_array_index_len(s) / 3
 			assert_true(t.mesh.surface_get_material(s) != null, kind + " is painted")
 		assert_true(tris < 9000, "%s is %d triangles" % [kind, tris])
-		assert_true(t.get_aabb().get_longest_axis_size() < 12.0, kind + " is of a thing's size")
+		assert_true(t.get_aabb().get_longest_axis_size() < (15.0 if kind == "biplane" else 12.0), kind + " is of a thing's size")
 		t.free()
 
 

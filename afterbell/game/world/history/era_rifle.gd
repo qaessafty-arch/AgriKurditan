@@ -364,7 +364,7 @@ func _choose() -> Vector3:
 		var a := (there - here).angle() + _side * (0.0 if i == 0 else randf_range(0.1, 1.15) * (1.0 if i % 3 else -1.0))
 		var p := here + Vector2.from_angle(a) * randf_range(RifleRules.BOUND.x, RifleRules.BOUND.y)
 		var y := _ground_far(p)
-		if y == -INF or not fight.within(Vector3(p.x, y, p.y)):
+		if y == -INF or not fight.within(Vector3(p.x, y, p.y)) or (_deep(p) and not _deep(here)):
 			continue
 		var q := Vector3(p.x, y, p.y)
 		var others := INF
@@ -378,6 +378,13 @@ func _choose() -> Vector3:
 			most = v
 			best = q
 	return best if best != Vector3.INF else to
+
+
+
+## In the bed of a river, under its bank, where nobody is seen and nobody sees.
+func _deep(p: Vector2) -> bool:
+	var land: Node3D = fight.scene.place.land
+	return land is EraValley and (land as EraValley).river.x > 0.0 and (land as EraValley).from_water(p.x, p.y) < 0.5
 
 
 func _ground_far(p: Vector2) -> float:
