@@ -267,6 +267,44 @@ off, and so does leaving its line. In one fight it can be brought down by aiming
 ahead of it. **The raft** (`EraRaft`) is steered across a current that carries it
 past the landing; then it is hauled up and tried again.
 
+## Hattin: what it is built on
+
+The first chapter of the owner's list, May 1187 to summer 1188. The player is
+Behram, a young rider of the Mihrani. It is told as a story about water.
+
+| Item | In the game | History |
+|---|---|---|
+| The plateau with its two horns, the spring of Tur'an, the spring by the village of Hattin | Built. A day's march is drawn in to some minutes' ride, and the camp in the Hauran is moved near | The shape of the hill and the order of the springs are documented |
+| The camp at Ashtara: tents, horse lines, mess, the sultan's tent | Built | The gathering in May and June 1187 is documented. The plan is ours |
+| Kurds of the Mihrani, Hakkari, Humaydi and Zarzari under their own commanders | The player's people; the others are named | Documented. That Turks were the larger part of the army is said in the codex |
+| The march past the spring on 3 July, the night without water, the drums | Built | Documented by both sides |
+| The camels with arrows, the water from the lake | Built, and carried by the player | Documented |
+| The burnt grass and the smoke | Built | Documented; who lit it, and when, is disputed, and the codex says so |
+| The knights' charges and the line that opened for Raymond | The charge is fought; the opening is only seen | Documented; what Raymond meant by it is disputed |
+| The red tent and its fall | Built, fought up to. Nobody is shown cutting its ropes | Documented by a son of the sultan, through Ibn al-Athir |
+| The two hosts seen from afar | Built as simple figures, some hundreds | The real numbers are disputed. No number is given in play |
+| Prisoners on the hill, and water for one of them | Built | That captives drank is documented. This one is ours |
+| What was done to the prisoners two days later | Told in the codex and in the story, not shown | Documented |
+| The dead, and the graves by the spring | Built, plainly | Ours |
+| The bones a year later, the foundations on the hill | Built | Documented by Ibn al-Athir, who crossed the field |
+| The village at the spring, its people | Built. Salim and Zeyneb live there | That such villages had Muslims, Christians of the East and Jews in them is documented. This one's houses are ours |
+| Saladin, King Guy, Renaud, Raymond, Dirbas, Ibrahim of the Mihrani | Named in the codex. Never shown near, never quoted | Real |
+| Mail, helmets, long shields, crossbows, padded coats | Built | After finds and pictures of the twelfth and thirteenth centuries. How Kurdish riders in this army dressed is written nowhere. Nobody wears a cross or another sign |
+| Behram, Mûsek, Togan, Ferec, Salim, Yûnus, Renier, Zeyneb | Built | Invented |
+| Four fights and a bout with sticks | The spring, the water camels, the line before the banner, the way up to the tent | The charge and the hill stand for what is told. The fight at the spring and the one at the camels are invented |
+
+**How its hard parts are told**
+
+- Nobody in it fights for a faith against another. The player's friends are a Turk, an
+  Egyptian and a man of the lake; on the other side there is a boy who is thirsty.
+- Winning the hill is not the end. The prisoners, the graves and the field a year later
+  come after it, and the last thing carried home is a friend's cup.
+- The killing and selling of prisoners is said in the same plain voice as the sultan's mercy.
+
+**Not built, and why:** the siege of Tiberias and the sultan's own tent from inside
+(no Kurd of the sources is placed there); the relic that the Franks carried is
+not mentioned, because it is holy to people who may play this; music and voices.
+
 ## Sources
 
 - Encyclopaedia Iranica, *Dimdim* (iranicaonline.org).
@@ -323,6 +361,20 @@ For Barzan:
 To be checked first by a reader: somebody of Barzan, on what was worn and believed in
 1931, the lodge, and whether the families of those who lived it would have it told
 otherwise.
+
+For Hattin:
+
+- Benjamin Kedar, "The Battle of Hattin Revisited", at deremilitari.org: the ground,
+  the springs and how much they give, the two days hour by hour.
+- Ibn al-Athir's account, in Gabrieli's collection of Arab historians: the night, the
+  fire, the son's words on the tent, the bones.
+- The article on the battle at worldhistory.org, which the owner's document names.
+- An article in the journals of sanad.iau.ir on Kurds outside the sultan's own house:
+  which peoples served, and under whom.
+
+To be checked first by a reader: a historian of the period on the Kurdish contingents,
+on dress, and on the order of fire, charge and hill; a Christian and a Muslim reader on
+how both sides are spoken of.
 
 ## Measured
 

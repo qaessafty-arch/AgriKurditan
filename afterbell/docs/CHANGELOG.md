@@ -4,6 +4,17 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## The Horns of Hattin (2027-01-01, its own draft PR)
+
+- **The fifth chapter of the history archive can be played**: Hattin, 1187. You are Behram, a young rider of the Mihrani in Saladin's army. It begins
+  in a camp in spring with a mare that bites, and ends a year later on the same plateau, on the way home. It is a story about water.
+- The camp, the dry plateau with its two horns, the spring, the village by the lake road, the night camp, the burnt ground, the red tent on the hill.
+- **Four hard fights and a bout with sticks**: the spring, the water camels at night, the line before the banner when the knights charge, the way up to
+  the tent. New to meet: serjeants with long shields, crossbowmen, knights on foot, riders with lances, a baron who does not give way.
+- Both hosts can be seen from afar, standing and riding, without a number being named.
+- Clothes and mail of the twelfth century for both sides, long shields, a crossbow, camels with skins and arrows. Nobody wears a cross or another sign.
+- What is done to the prisoners afterwards is told.
+
 ## Barzan (2027-01-01, its own draft PR)
 
 - **The fourth chapter of the history archive can be played**: Barzan, 1931 and 1932. You are Tahir, a raftsman's son on the Great Zab. It begins with a
