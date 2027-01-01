@@ -20,7 +20,7 @@ const KINDS := {
 	"machine_gunner": {"name": "Machine gunner", "health": 88.0, "damage": 8.0, "aim": 1.0, "burst": 11, "gap": 0.10, "pause": 2.2, "magazine": 44, "reload": 4.4, "spread": 1.25, "near": 40.0, "far": 110.0, "speed": 3.0, "gun": "automatic", "stays": true},
 	# the 1930s: bolt rifles on every side, and one light machine gun to a company
 	"askar": {"name": "Soldier", "health": 60.0, "damage": 16.0, "aim": 1.05, "burst": 1, "gap": 0.0, "pause": 1.45, "magazine": 5, "reload": 3.0, "spread": 0.85, "near": 15.0, "far": 90.0, "speed": 3.9, "gun": "old_rifle"},
-	"corporal": {"name": "Corporal", "health": 95.0, "damage": 19.0, "aim": 0.75, "burst": 1, "gap": 0.0, "pause": 0.9, "magazine": 10, "reload": 3.2, "spread": 0.6, "near": 11.0, "far": 90.0, "speed": 4.4, "gun": "old_rifle"},
+	"corporal": {"name": "Corporal", "health": 95.0, "damage": 19.0, "aim": 0.75, "burst": 1, "gap": 0.0, "pause": 1.0, "magazine": 10, "reload": 3.2, "spread": 0.6, "near": 11.0, "far": 90.0, "speed": 4.4, "gun": "old_rifle"},
 	"raider": {"name": "Raider", "health": 58.0, "damage": 15.0, "aim": 0.95, "burst": 1, "gap": 0.0, "pause": 1.2, "magazine": 5, "reload": 3.0, "spread": 0.9, "near": 9.0, "far": 70.0, "speed": 4.7, "gun": "old_rifle"},
 	"drum": {"name": "Machine gunner", "health": 84.0, "damage": 8.0, "aim": 1.0, "burst": 13, "gap": 0.11, "pause": 2.3, "magazine": 47, "reload": 4.8, "spread": 1.2, "near": 40.0, "far": 110.0, "speed": 3.0, "gun": "drum_gun", "stays": true},
 	"comrade": {"name": "Comrade", "health": 130.0, "damage": 15.0, "aim": 1.4, "burst": 1, "gap": 0.0, "pause": 2.2, "magazine": 5, "reload": 3.2, "spread": 1.6, "near": 9.0, "far": 90.0, "speed": 4.0, "gun": "old_rifle"},
