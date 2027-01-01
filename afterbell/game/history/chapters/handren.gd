@@ -234,7 +234,7 @@ const BEATS := [
 		[["conscript", Vector2(14, 118)], ["conscript", Vector2(34, 112)], ["conscript", Vector2(50, 116)]],
 		[["regular", Vector2(24, 112)], ["conscript", Vector2(38, 114), "take"], ["conscript", Vector2(10, 116)], ["conscript", Vector2(56, 112), "take"]],
 		[["marksman", Vector2(6, 114)], ["regular", Vector2(46, 110)], ["conscript", Vector2(30, 112), "take"], ["conscript", Vector2(20, 116)]],
-		[["gunner", Vector2(34, 118)], ["sergeant", Vector2(52, 112), "", ["iraq66", "2", "bearded"]], ["conscript", Vector2(16, 112), "take"], ["conscript", Vector2(42, 110)]]], "lines": [
+		[["machine_gunner", Vector2(34, 118)], ["sergeant", Vector2(52, 112), "", ["iraq66", "2", "bearded"]], ["conscript", Vector2(16, 112), "take"], ["conscript", Vector2(42, 110)]]], "lines": [
 		["Sabir", "They have stopped. Why have they stopped?"],
 		["Selam", "It is noon. Somebody has remembered that they have not eaten."],
 		["Sabir", "Nine. I have nine left. I had a wife and forty cartridges, and now I have a wife."]]},
@@ -265,7 +265,7 @@ const BEATS := [
 		"tips": ["Behind you is a second wall. Use it when the first one is lost", "They are coming from both sides now", "One more time. Then run for the path"], "waves": [
 		[["regular", Vector2(20, 120)], ["conscript", Vector2(44, 116)], ["conscript", Vector2(32, 114), "take"]],
 		[["conscript", Vector2(-8, 124), "take"], ["conscript", Vector2(0, 118)], ["sergeant", Vector2(70, 122), "take", ["iraq66", "2", "bearded"]], ["conscript", Vector2(62, 116)]],
-		[["gunner", Vector2(30, 122)], ["regular", Vector2(12, 116), "take"], ["conscript", Vector2(56, 116), "take"], ["conscript", Vector2(40, 112)]]], "lines": [
+		[["machine_gunner", Vector2(30, 122)], ["regular", Vector2(12, 116), "take"], ["conscript", Vector2(56, 116), "take"], ["conscript", Vector2(40, 112)]]], "lines": [
 		["Sabir", "That was the whistle. They are up. Run, Hêmin, run!"],
 		["Selam", "I have never in my life been so happy to lose something."]]},
 	{"do": "reach", "at": ["cave", 0.0, -6.0], "near": 8.0, "text": "Up the path to the cave, and do not look back", "lines": [
@@ -293,7 +293,7 @@ const BEATS := [
 		"ground": [[Vector2(12, 124), 90.0], [Vector2(38, 104), 18.0], [Vector2(50, 92), 14.0], ["outpost", 14.0]],
 		"burn": [{"id": "wire", "at": "radio_wire", "prompt": "Cut the wire", "how": "cut"}, {"id": "pipe", "at": ["outpost", -0.4, -1.6], "prompt": "Push the mortar over", "how": "push"}], "waves": [
 		[["conscript", ["outpost", -4.0, 2.0]], ["regular", ["outpost", 3.0, 2.0]], ["conscript", Vector2(40, 98)]],
-		[["gunner", ["outpost", 0.0, 1.8]], ["regular", ["outpost", 9.0, 6.0]], ["conscript", ["outpost", -9.0, 5.0]]],
+		[["machine_gunner", ["outpost", 0.0, 1.8]], ["regular", ["outpost", 9.0, 6.0]], ["conscript", ["outpost", -9.0, 5.0]]],
 		[["sergeant", ["outpost", 2.0, -10.0], "", ["iraq66", "2", "bearded"]], ["regular", ["outpost", -6.0, -9.0]], ["marksman", ["outpost", 12.0, -10.0]], ["conscript", ["outpost", 6.0, -12.0]]]], "lines": [
 		["Selam", "Sabir? Where is... There you are. Say something when I call you."],
 		["Sabir", "I was looking at the tea. It is still hot."],
@@ -308,9 +308,9 @@ const BEATS := [
 		"ground": [[Vector2(70, 30), 90.0], [Vector2(68, -8), 18.0], [Vector2(78, -46), 18.0], [Vector2(98, -80), 18.0], ["head_tent", 13.0]],
 		"tips": ["Do not stay in the lane between the tents. They can see down it", "The gun is behind the sacks by the stream. Go wide of it", "Someone with a glass, near the lorries", "These are the last who still stand. They know what they are doing"], "waves": [
 		[["regular", Vector2(56, -30)], ["conscript", Vector2(80, -26)], ["conscript", Vector2(66, -40)]],
-		[["gunner", Vector2(72, -60)], ["regular", Vector2(92, -56)], ["conscript", Vector2(50, -58)], ["conscript", Vector2(84, -70)]],
+		[["machine_gunner", Vector2(72, -60)], ["regular", Vector2(92, -56)], ["conscript", Vector2(50, -58)], ["conscript", Vector2(84, -70)]],
 		[["marksman", Vector2(100, -100)], ["sergeant", Vector2(80, -84), "", ["iraq66", "2", "bearded"]], ["regular", Vector2(64, -84)], ["conscript", Vector2(96, -80)]],
-		[["sergeant", ["head_tent", -4.0, 2.0], "", ["iraq66_officer", "1", ""]], ["regular", ["head_tent", 3.0, 6.0]], ["regular", ["head_tent", -9.0, 5.0]], ["gunner", ["head_tent", -1.0, 6.4]]]], "lines": [
+		[["sergeant", ["head_tent", -4.0, 2.0], "", ["iraq66_officer", "1", ""]], ["regular", ["head_tent", 3.0, 6.0]], ["regular", ["head_tent", -9.0, 5.0]], ["machine_gunner", ["head_tent", -1.0, 6.4]]]], "lines": [
 		["Selam", "It has stopped. Do you hear it? It has stopped. I can hear the stream."],
 		["Hêmin", "I am here first. Where is Sabir?"]]},
 	{"do": "film", "film": "cars", "state": "truce"},

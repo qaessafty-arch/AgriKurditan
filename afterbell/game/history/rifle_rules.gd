@@ -17,7 +17,7 @@ const KINDS := {
 	"regular": {"name": "Soldier", "health": 78.0, "damage": 11.0, "aim": 0.95, "burst": 3, "gap": 0.14, "pause": 1.4, "magazine": 18, "reload": 2.8, "spread": 0.95, "near": 14.0, "far": 80.0, "speed": 4.0, "gun": "automatic"},
 	"sergeant": {"name": "Sergeant", "health": 120.0, "damage": 12.0, "aim": 0.8, "burst": 4, "gap": 0.13, "pause": 1.1, "magazine": 24, "reload": 2.5, "spread": 0.8, "near": 11.0, "far": 80.0, "speed": 4.4, "gun": "automatic"},
 	"marksman": {"name": "Marksman", "health": 58.0, "damage": 46.0, "aim": 2.1, "burst": 1, "gap": 0.0, "pause": 2.6, "magazine": 5, "reload": 3.6, "spread": 0.22, "near": 46.0, "far": 120.0, "speed": 3.2, "gun": "rifle", "stays": true, "glints": true},
-	"gunner": {"name": "Machine gunner", "health": 88.0, "damage": 8.0, "aim": 1.0, "burst": 11, "gap": 0.10, "pause": 2.2, "magazine": 44, "reload": 4.4, "spread": 1.25, "near": 40.0, "far": 110.0, "speed": 3.0, "gun": "automatic", "stays": true},
+	"machine_gunner": {"name": "Machine gunner", "health": 88.0, "damage": 8.0, "aim": 1.0, "burst": 11, "gap": 0.10, "pause": 2.2, "magazine": 44, "reload": 4.4, "spread": 1.25, "near": 40.0, "far": 110.0, "speed": 3.0, "gun": "automatic", "stays": true},
 	"comrade": {"name": "Comrade", "health": 130.0, "damage": 15.0, "aim": 1.4, "burst": 1, "gap": 0.0, "pause": 2.2, "magazine": 5, "reload": 3.2, "spread": 1.6, "near": 9.0, "far": 90.0, "speed": 4.0, "gun": "old_rifle"},
 }
 ## What the player may be handed for one: a gun of Firearm.
