@@ -1,6 +1,6 @@
 class_name RojanCrags
 extends Node3D
-## The Cliff Country's rock (F117): ledges over the steep ground near the player
+## The mountains' rock (F117, F119): ledges over the steep ground near the player
 ## (RojanCragMesh), and at their feet the blocks that have come down, from the
 ## photo scans the map already holds. In CELL-metre squares round the focus,
 ## worked out on a worker thread one at a time, dropped again once far away.
@@ -47,9 +47,10 @@ func setup(t: RojanTerrain) -> RojanCrags:
 	name = "Crags"
 	RojanBeds.ready()
 	near_reach = by_machine([0.0, 60.0, 90.0, 150.0, 210.0])
-	far_reach = by_machine([80.0, 130.0, 220.0, 340.0, 600.0])
+	far_reach = by_machine([120.0, 240.0, 240.0, 340.0, 600.0])
 	block_reach = by_machine([70.0, 110.0, 170.0, 300.0, 420.0])
 	material = rock_material()
+	material.set_shader_parameter("sinks", sinks(far_reach))
 	for asset: String in BLOCKS:
 		var m: Mesh = RojanPreload.fetch(BLOCK % [asset, asset])
 		if by_machine([true, true, true, true, false]):
@@ -62,6 +63,13 @@ func setup(t: RojanTerrain) -> RojanCrags:
 		blocks.append(m)
 		_boxes.append(m.get_aabb())
 	return self
+
+
+## Where the ledges begin to sink into the slope and where none is left: before
+## the corner of the nearest square that is not built.
+static func sinks(reach: float) -> Vector2:
+	var gone := reach - CELL * 0.71
+	return Vector2(gone - minf(70.0, gone * 0.5), gone)
 
 
 static func rock_material() -> ShaderMaterial:
@@ -158,15 +166,13 @@ func _refresh(p: Vector3) -> void:
 			_make_solid(c, p)
 	_queue = []
 	var reach := maxf(far_reach, SOLID)
-	if _flat(p).distance_to(RojanBeds.AT) > RojanBeds.GONE + reach + CELL:
-		return
 	var lo := Vector2i(((_flat(p) - Vector2.ONE * reach + Vector2.ONE * RojanTerrain.HALF) / CELL).floor())
 	var hi := Vector2i(((_flat(p) + Vector2.ONE * reach + Vector2.ONE * RojanTerrain.HALF) / CELL).floor())
 	var last := int(RojanTerrain.SIZE / CELL) - 1
 	for x in range(maxi(lo.x, 0), mini(hi.x, last) + 1):
 		for z in range(maxi(lo.y, 0), mini(hi.y, last) + 1):
 			var c := Vector2i(x, z)
-			if _empty.has(c) or _flat(_middle(c)).distance_to(RojanBeds.AT) > RojanBeds.GONE + CELL * 0.71:
+			if _empty.has(c):
 				continue
 			var built := _built(c)
 			if _tier(c, p, built) != built:
@@ -200,22 +206,27 @@ func _fallen(c: Vector2i, corner: Vector2, mid: Vector3) -> Dictionary:
 		var s := lerpf(0.22, 1.15, pow(rng.randf(), 2.6))
 		var turn := rng.randf() * TAU
 		var tip := rng.randf_range(-0.5, 0.5)
-		var chance := rng.randf()
-		if chance > RojanBeds.here(p) or not terrain.inside(p, 40.0) or terrain.place_at(p) != "":
+		if not terrain.inside(p, 40.0) or terrain.place_at(p) != "":
 			continue
 		var n := terrain.normal(p.x, p.y, 3.0)
 		if n.y < 0.74 or n.y > 0.985 or RojanCragMesh.room(terrain, p) < 0.99:
 			continue
-		var up_hill := -Vector2(n.x, n.z).normalized()
-		var above := p + up_hill * 16.0
 		var here := terrain.height(p.x, p.y)
-		if terrain.height(above.x, above.y) - here < 11.0:
+		if not under_cliff(terrain, p, n, here):
 			continue               # nothing to have fallen from
 		var a := _boxes[kind]
 		var b := Basis(Quaternion(Vector3.UP, Vector3.UP.lerp(n, 0.7).normalized())) * Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, tip) * Basis.from_scale(Vector3.ONE * s)
 		var at := Vector3(p.x, here + a.size.y * s * 0.22, p.y) - b * a.get_center() - mid
 		(out.get_or_add(kind, []) as Array).append(Transform3D(b, at))
 	return out
+
+
+## True where the slope above p (its normal `n`, its height `h`) is a cliff.
+static func under_cliff(t: RojanTerrain, p: Vector2, n: Vector3, h: float) -> bool:
+	if n.y > 0.985:
+		return false
+	var above := p - Vector2(n.x, n.z).normalized() * 16.0
+	return t.height(above.x, above.y) - h > 11.0
 
 
 func _apply(c: Vector2i, tier: Tier, data: Dictionary) -> void:

@@ -1,6 +1,6 @@
 class_name RojanBeds
 extends RefCounted
-## The beds of rock in the Cliff Country (F117): hard pale limestone with
+## The beds of rock in all the mountains (F117, F119): hard pale limestone with
 ## softer, darker marl between, folded a little. One table says where every bed
 ## begins, what colour it is and how well it stands; the ground's shader
 ## (as a picture) and the ledges built over the steep ground (RojanCragMesh) both
@@ -8,8 +8,8 @@ extends RefCounted
 ##
 ## Numbers from (x, z) and the shared noise table only: the same on every machine.
 
-## Where the new rock is drawn: a circle, full within FULL and gone at GONE.
-## One area first; the rest of the map keeps the rock it had.
+## The Cliff Country: a circle, full within FULL and gone at GONE. The driest
+## land, thin pasture and pale roads; the rock itself is everywhere (F119).
 const AT := Vector2(2250.0, 420.0)
 const FULL := 900.0
 const GONE := 1050.0
@@ -53,7 +53,7 @@ static func ready() -> void:
 	_noise = image.get_data()
 
 
-## How much of the new rock there is at p, 0..1.
+## How much p belongs to the Cliff Country, 0..1.
 static func here(p: Vector2) -> float:
 	return 1.0 - smoothstep(FULL, GONE, p.distance_to(AT))
 

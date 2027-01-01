@@ -1,5 +1,5 @@
 extends TestCase
-## The Cliff Country's rock (F117): the same for everybody, off the roads and
+## The mountains' rock (F117, F119): the same for everybody, off the roads and
 ## out of the camps, closed, turned the right way, and never a change to the ground.
 
 const WALL := Vector2i(82, 57)          # a square of the gorge's side with much steep ground
@@ -131,12 +131,43 @@ func test_patrols_do_not_walk_into_it() -> void:
 		assert_true(steep <= 10, "%s: rock on %d of 32 points of its round" % [id, steep])
 
 
-func test_nothing_outside_the_first_area() -> void:
+func test_the_other_mountains_have_rock_and_the_villages_none() -> void:
 	RojanBeds.ready()
-	assert_eq(RojanBeds.here(Vector2(-1120, -560)), 0.0, "the Old Village")
+	var t := RojanTerrain.new()
+	assert_eq(RojanBeds.here(Vector2(-1120, -560)), 0.0, "the Old Village is not the dry Cliff Country")
 	assert_eq(RojanBeds.here(RojanTerrain.PLACES.cliff_post.at), 1.0)
-	var m := _square(Vector2i(20, 40), false)
-	assert_true(m.verts.is_empty())
+	# a wide look at each side of the map: somewhere there are ledges
+	for at: Vector2 in [Vector2(-240, -1800), Vector2(1330, -2480), Vector2(60, 2480), Vector2(-1700, -300)]:
+		var most := 0
+		for d in 6:
+			for e in 6:
+				var c := Vector2i(((at + Vector2.ONE * RojanTerrain.HALF) / RojanCrags.CELL).floor()) + Vector2i(d, e)
+				most = maxi(most, _square(c, false, t).verts.size())
+		assert_true(most > 1500, "rock near %s (%d)" % [at, most])
+	for id: String in RojanTerrain.PLACES:
+		var pl: Dictionary = RojanTerrain.PLACES[id]
+		for k in 24:
+			assert_eq(RojanCragMesh.room(t, pl.at + Vector2.from_angle(TAU * k / 24.0) * (float(pl.radius) - 0.1)), 0.0, id)
+
+
+## Two squares are worked out apart, perhaps on two threads: where they meet
+## they must find the same rock, or there is a slit to see through.
+func test_squares_meet() -> void:
+	var t := RojanTerrain.new()
+	var c := _full(t)
+	var a := _square(c, false, t)
+	var b := _square(c + Vector2i(1, 0), false, t)
+	var n := a._n
+	for j in n:
+		assert_near(a._keep[j * n + n - 1], b._keep[j * n], 0.0001, "row %d" % j)
+
+
+## They stopped along the squares they come in, a patch with straight sides (F119).
+func test_the_ledges_end_before_their_squares_do() -> void:
+	for reach: float in [120.0, 240.0, 340.0, 600.0]:
+		var s := RojanCrags.sinks(reach)
+		assert_true(s.x > 30.0 and s.y > s.x + 30.0, "whole near by, then gradually: %s" % s)
+		assert_true(s.y <= reach - RojanCrags.CELL * sqrt(2.0) * 0.5 + 0.2, "gone at the nearest corner of a square not built: %s" % s)
 
 
 func test_what_is_near_is_solid_and_goes_away_again() -> void:

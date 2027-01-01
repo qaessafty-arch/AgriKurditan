@@ -182,14 +182,14 @@ void fragment() {
 	float fine_p = vnoise(wpos.xz * 1.5);
 #endif
 
-	float crag = crag_here(wpos.xz);     // the Cliff Country (F117)
+	float crag = crag_here(wpos.xz);     // the dry Cliff Country (F117)
 
 	// weights
 	float w_dry = smoothstep(0.45, 0.8, n1 * 0.75 + n2 * 0.3 + smoothstep(120.0, 360.0, wpos.y) * 0.25);
 	w_dry = clamp(w_dry + dryness * 0.5, 0.0, 1.0);
 	float w_high = smoothstep(high_line - 50.0, high_line + 60.0, wpos.y + (n1 - 0.5) * 90.0);
 	float w_bare = smoothstep(0.19, 0.34, slope + (n2 - 0.5) * 0.14);
-	float w_cliff = smoothstep(mix(0.38, 0.27, crag), mix(0.56, 0.42, crag), slope + (n1 - 0.5) * 0.08);
+	float w_cliff = smoothstep(0.29, 0.44, slope + (n1 - 0.5) * 0.10 + (n2 - 0.5) * 0.14);
 	float w_snow = smoothstep(snow_line - 40.0, snow_line + 40.0, wpos.y + (n1 - 0.5) * 140.0) * (1.0 - smoothstep(0.32, 0.5, slope));
 	vec3 mask = texture(road_mask, wpos.xz / map_size + 0.5).rgb;
 	// a place's trodden ground breaks into patches of grass toward its edge
@@ -282,6 +282,7 @@ void fragment() {
 	vec3 bare = layer(bare_alb, bare_mean, buv, far, quiet);
 	// far off, the photo again at the size of gullies and scree fans, so a
 	// mountainside keeps its grain instead of going smooth
+	float broken = 1.0;                  // the light and dark of a far face
 	if (vfar > 0.01) {
 #ifdef PHONE
 		vec3 big = texture(bare_alb, wpos.xz * 0.0042).rgb / bare_mean;
@@ -290,7 +291,8 @@ void fragment() {
 		vec2 side = abs(n.x) > abs(n.z) ? wpos.zy : wpos.xy;
 		vec3 big = mix(texture(bare_alb, wpos.xz * 0.0042).rgb, texture(bare_alb, side * 0.0042).rgb, smoothstep(0.2, 0.45, slope)) / max(bare_mean, vec3(0.02));
 #endif
-		bare *= mix(1.0, clamp(dot(big, vec3(0.33)), 0.45, 1.6), vfar * 0.85);
+		broken = clamp(dot(big, vec3(0.33)), 0.45, 1.6);
+		bare *= mix(1.0, broken, vfar * 0.85);
 	}
 	// limestone country: grey-buff, not the photo's orange
 	bare = mix(vec3(dot(bare, vec3(0.3, 0.59, 0.11))) * vec3(1.04, 1.0, 0.90), bare, 0.25) * 0.62;
@@ -318,37 +320,29 @@ void fragment() {
 	// at a large scale so the layered rock reads as strata, not a pattern
 	vec2 wxz = normalize(abs(n.xz) + 0.001);
 	float bx = smoothstep(0.3, 0.7, wxz.x);
-	// the beds of these mountains were folded: they dip, bend and break off
-	// at a fault, and are nowhere level for long
-	float fold = dot(wpos.xz, vec2(0.17, -0.11)) + P(wpos.xz / 150.0, macro) * 70.0;
-	float wob = P(wpos.xz / 70.0, n1) * 9.0 + fold;
-	vec2 cuv_x = vec2(wpos.z, wpos.y + wob) * 0.04;
-	vec2 cuv_z = vec2(wpos.x, wpos.y + wob) * 0.04;
-	vec3 calb = mix(texture(cliff_alb, cuv_z).rgb, texture(cliff_alb, cuv_x).rgb, bx);
-	// the photo is of red sandstone strata: greyed toward the region's
-	// limestone, and read far away at the size of whole beds
-	float cfar = smoothstep(90.0, 420.0, dist);   // the photo is 25 m high: soon a pattern
-	if (cfar > 0.01) {
-#ifdef PHONE
-		calb = mix(calb, cliff_mean, cfar * 0.75);
-#else
-		vec3 strata = mix(texture(cliff_alb, cuv_z * 0.13).rgb, texture(cliff_alb, cuv_x * 0.13).rgb, bx);
-		calb = mix(calb, mix(cliff_mean, strata, 0.8), cfar * 0.9);
+	vec2 cuv_x = vec2(wpos.z, wpos.y + (n1 - 0.5) * 9.0) * 0.04;
+	vec2 cuv_z = vec2(wpos.x, wpos.y + (n1 - 0.5) * 9.0) * 0.04;
+	// the photo gives the grain only; what the stone is and how its beds lie
+	// comes from one table, the ledges' own (RojanBeds)
+	float grain = dot(mix(texture(cliff_alb, cuv_z).rgb, texture(cliff_alb, cuv_x).rgb, bx), vec3(0.3, 0.59, 0.11)) / dot(cliff_mean, vec3(0.3, 0.59, 0.11));
+	grain = mix(grain, 1.0, smoothstep(90.0, 420.0, dist) * 0.75);   // the photo is 25 m high: soon a pattern
+#ifndef PHONE
+	// far away the photo again at the size of whole crags
+	if (vfar > 0.01) {
+		float crags = dot(mix(texture(cliff_alb, cuv_z * 0.13).rgb, texture(cliff_alb, cuv_x * 0.13).rgb, bx), vec3(0.3, 0.59, 0.11)) / dot(cliff_mean, vec3(0.3, 0.59, 0.11));
+		broken = mix(broken, clamp(crags, 0.4, 1.7), 0.65);
+	}
 #endif
-	}
-	float grain = dot(calb, vec3(0.3, 0.59, 0.11)) / dot(cliff_mean, vec3(0.3, 0.59, 0.11));
-	calb = mix(vec3(dot(calb, vec3(0.3, 0.59, 0.11))) * vec3(1.03, 1.0, 0.92), calb, 0.22) * 0.76;
 	vec3 cnor = mix(texture(cliff_nor, cuv_z).rgb, texture(cliff_nor, cuv_x).rgb, bx);
-	calb *= mix(0.75, 1.0, P(wpos.xz / 18.0 + wpos.y / 31.0, n2));   // weathering
-	// whole faces are paler or darker than the next, and water stains them downwards
-	calb *= mix(0.74, 1.16, clamp(macro * 0.75 + n1 * 0.35, 0.0, 1.0));
-	if (crag > 0.0) {
-		vec3 bed = texture(beds_map, vec2(bed_place(wpos, macro) + (n2 - 0.5) * 0.02, 0.5)).rgb;
-		bed = seen_from(bed, dist, n1 * 0.4 + n2 * 0.6);
-		// water runs down a wall, not across a slope
-		float streak = vnoise(vec2(mix(wpos.x, wpos.z, bx) * 0.30, wpos.y / 34.0)) * smoothstep(0.42, 0.68, slope) * (1.0 - vfar);
-		calb = mix(calb, stone(bed, grain, macro * 0.6 + n2 * 0.4, streak) * mix(0.78, 1.10, macro), crag);
-	}
+	vec3 bed = texture(beds_map, vec2(bed_place(wpos, macro) + (n2 - 0.5) * 0.02 + (n1 - 0.5) * 0.10 * smoothstep(120.0, 400.0, dist), 0.5)).rgb;
+	bed = seen_from(bed, dist, n1 * 0.4 + n2 * 0.6);
+	// water runs down a wall, not across a slope
+	float streak = vnoise(vec2(mix(wpos.x, wpos.z, bx) * 0.30, wpos.y / 34.0)) * smoothstep(0.42, 0.68, slope) * (1.0 - vfar);
+	vec3 calb = stone(bed, stone_kind(wpos.xz, macro), grain, macro * 0.6 + n2 * 0.4, streak) * mix(0.78, 1.10, macro);
+	// from afar: gullies run down it, scrub and shade sit in them, and it is
+	// never as pale as the bare stone in the hand
+	float gully = P(vec2(mix(wpos.x, wpos.z, bx) / 46.0, wpos.y / 210.0 + n1), n1);
+	calb *= mix(1.0, broken * mix(0.38, 0.88, smoothstep(0.25, 0.75, gully * 0.6 + n2 * 0.4)), smoothstep(200.0, 900.0, dist));
 	alb = mix(alb, calb, w_cliff);
 	nrm = mix(nrm, cnor, w_cliff);
 
@@ -399,10 +393,10 @@ void fragment() {
 	if (vfar > 0.01 && slope > 0.12) {
 		// on a mountainside the light and dark lie in beds of rock
 #ifdef PHONE
-		float beds = vnoise(vec2((wpos.y + fold) / 12.0, (wpos.x - wpos.z) / 300.0));
+		float beds = vnoise(vec2(bed_place(wpos, macro) * beds_lie.w / 12.0, (wpos.x - wpos.z) / 300.0));
 #else
-		float bed = wpos.y + fold;
-		float beds = vnoise(vec2(bed / 17.0, (wpos.x - wpos.z) / 420.0)) * 0.62 + vnoise(vec2(bed / 5.5, (wpos.x + wpos.z) / 160.0)) * 0.38;
+		float lie = bed_place(wpos, macro) * beds_lie.w;
+		float beds = vnoise(vec2(lie / 17.0, (wpos.x - wpos.z) / 420.0)) * 0.62 + vnoise(vec2(lie / 5.5, (wpos.x + wpos.z) / 160.0)) * 0.38;
 #endif
 		blotch = mix(blotch, beds, smoothstep(0.12, 0.34, slope) * 0.6);
 	}

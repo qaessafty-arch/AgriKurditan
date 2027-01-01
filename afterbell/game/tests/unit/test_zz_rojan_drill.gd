@@ -207,6 +207,12 @@ func test_the_outpost_gives_a_person_time_to_act() -> void:
 	rj.scatter.build_all_now(g)
 	rj.player.teleport_to(g + Vector3.UP * 0.1)
 	rj.player.set_physics_process(false)   # the bank is steep: hold the spot
+	# since F119 a ledge between the two stops the low half of the rounds (over 40 s instead
+	# of 24): cover that is there to be used, but this is the time without any
+	rj.crags.set_process(false)
+	for cell: Node in rj.crags.cells.values():
+		cell.queue_free()
+	rj.crags.cells.clear()
 	rj.forces._check = 0.0
 	var t := 0.0
 	while t < 40.0 and rj.player.stats.health > 0.0 and not rj.is_down():

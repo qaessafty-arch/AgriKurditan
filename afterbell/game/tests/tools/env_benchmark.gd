@@ -23,6 +23,15 @@ const VIEWS := {
 	"cliff_post": [Vector2(2226, 790), Vector2(2330, 900), 10.0, 2.5, 6.0],
 	"gorge": [Vector2(2290, -330), Vector2(2250, 60), 10.0, 14.0, -50.0],
 	"scree": [Vector2(2336, 1080), Vector2(2352, 1030), 11.0, 6.0, 0.0],
+	# the other mountains (F119): the high north, the pass, the ranges over the
+	# Varn hills, the scarp of the western valley, the terraced southern hills
+	"north": [Vector2(-60, -2060), Vector2(-240, -1800), 14.0, 4.0, 30.0],
+	"pass": [Vector2(-110, -1380), Vector2(-60, -1700), 10.0, 3.0, 30.0],
+	"high_shelf": [Vector2(1180, -2200), Vector2(1330, -2480), 15.0, 5.0, 30.0],
+	"varn": [Vector2(1180, -960), Vector2(1500, -900), 15.0, 4.0, 40.0],
+	"scarp": [Vector2(-2290, -600), Vector2(-2600, -760), 9.0, 3.0, 40.0],
+	"south": [Vector2(300, 2180), Vector2(60, 2480), 15.0, 4.0, 25.0],
+	"west": [Vector2(-2380, -100), Vector2(-1900, -300), 16.0, 6.0, 60.0],
 	"floor": [Vector2(-1436, -596), Vector2(-1440, -600), 12.0, 1.6, -1.3],
 }
 

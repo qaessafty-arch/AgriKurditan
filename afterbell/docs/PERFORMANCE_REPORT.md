@@ -3,6 +3,63 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Rock on every mountain, 2026-12-30 (F119)
+
+`tests/tools/env_benchmark`, 640 x 360, nine views before (main, 1dd00d8) and after. A cloud machine with no graphics card: its frame times
+compare only with each other, and the two sides were taken hours apart with other work beside the first, so a gain in them means nothing.
+Draws, triangles and memory do not depend on that. Real phone, real PC, processor and graphics card time apart: NOT MEASURED.
+
+| Tier | View | Draws | Triangles | Frame, ms (cloud, no graphics card) | Video memory, MB |
+|---|---|---|---|---|---|
+| Mobile Low | village | 199 to 196 | 549k to 545k | 345 to 310 | 720 to 725 |
+| Mobile Low | cliffs | 102 to 107 | 283k to 296k | 244 to 208 | 717 to 725 |
+| Mobile Low | north | 122 to 113 | 267k to 249k | 254 to 219 | 721 to 727 |
+| Mobile Low | pass | 161 to 145 | 443k to 422k | 289 to 250 | 722 to 726 |
+| Mobile Low | high_shelf | 116 to 110 | 206k to 208k | 290 to 242 | 721 to 726 |
+| Mobile Low | varn | 158 to 147 | 318k to 303k | 195 to 185 | 721 to 727 |
+| Mobile Low | scarp | 126 to 124 | 357k to 356k | 783 to 251 | 725 to 730 |
+| Mobile Low | south | 142 to 150 | 357k to 354k | 307 to 268 | 726 to 731 |
+| Mobile Low | west | 226 to 222 | 500k to 497k | 264 to 214 | 725 to 731 |
+| Mobile Medium | village | 194 to 194 | 383k to 382k | 794 to 418 | 893 to 893 |
+| Mobile Medium | cliffs | 112 to 124 | 260k to 286k | 301 to 219 | 888 to 901 |
+| Mobile Medium | north | 112 to 129 | 280k to 336k | 303 to 255 | 889 to 904 |
+| Mobile Medium | pass | 155 to 166 | 407k to 444k | 339 to 307 | 890 to 899 |
+| Mobile Medium | high_shelf | 89 to 109 | 154k to 198k | 281 to 248 | 889 to 900 |
+| Mobile Medium | varn | 141 to 152 | 258k to 296k | 212 to 207 | 889 to 901 |
+| Mobile Medium | scarp | 133 to 133 | 359k to 359k | 760 to 325 | 899 to 900 |
+| Mobile Medium | south | 134 to 153 | 348k to 360k | 338 to 303 | 894 to 901 |
+| Mobile Medium | west | 213 to 215 | 440k to 437k | 343 to 361 | 894 to 900 |
+| Mobile High | village | 415 to 412 | 1586k to 1583k | 1489 to 1001 | 758 to 758 |
+| Mobile High | cliffs | 261 to 262 | 992k to 993k | 693 to 646 | 761 to 767 |
+| Mobile High | north | 239 to 241 | 841k to 972k | 709 to 718 | 753 to 769 |
+| Mobile High | pass | 343 to 330 | 1428k to 1467k | 832 to 895 | 754 to 763 |
+| Mobile High | high_shelf | 260 to 271 | 645k to 732k | 614 to 642 | 752 to 764 |
+| Mobile High | varn | 311 to 305 | 876k to 972k | 691 to 746 | 754 to 767 |
+| Mobile High | scarp | 358 to 356 | 1487k to 1486k | 1117 to 727 | 764 to 765 |
+| Mobile High | south | 342 to 356 | 1067k to 1107k | 703 to 757 | 760 to 767 |
+| Mobile High | west | 465 to 463 | 1622k to 1618k | 1108 to 1097 | 759 to 765 |
+| PC High | village | 864 to 874 | 1768k to 1914k | 3319 to 2563 | 805 to 809 |
+| PC High | cliffs | 511 to 507 | 1288k to 1261k | 2017 to 2003 | 825 to 828 |
+| PC High | north | 373 to 414 | 841k to 1212k | 1980 to 2114 | 800 to 830 |
+| PC High | pass | 616 to 642 | 1629k to 1842k | 2317 to 2538 | 801 to 822 |
+| PC High | high_shelf | 438 to 498 | 645k to 934k | 1671 to 1789 | 799 to 823 |
+| PC High | varn | 488 to 515 | 963k to 1154k | 1776 to 2038 | 801 to 825 |
+| PC High | scarp | 654 to 655 | 1715k to 1727k | 2579 to 1972 | 811 to 818 |
+| PC High | south | 615 to 659 | 1225k to 1312k | 1843 to 1982 | 807 to 822 |
+| PC High | west | 795 to 806 | 1852k to 1911k | 2862 to 2890 | 806 to 815 |
+| PC Ultra | village | 985 to 1020 | 2292k to 2581k | 3766 to 3111 | 918 to 927 |
+| PC Ultra | cliffs | 666 to 662 | 2130k to 2041k | 2534 to 2471 | 998 to 987 |
+| PC Ultra | north | 449 to 558 | 1016k to 1737k | 2114 to 2336 | 911 to 984 |
+| PC Ultra | pass | 712 to 813 | 2336k to 3038k | 3502 to 3768 | 914 to 969 |
+| PC Ultra | high_shelf | 615 to 774 | 952k to 1622k | 1829 to 2207 | 910 to 977 |
+| PC Ultra | varn | 653 to 766 | 1421k to 1958k | 2178 to 2435 | 913 to 967 |
+| PC Ultra | scarp | 748 to 797 | 2375k to 2526k | 3108 to 2469 | 924 to 947 |
+| PC Ultra | south | 946 to 1064 | 1878k to 2199k | 2590 to 3106 | 920 to 964 |
+| PC Ultra | west | 992 to 1072 | 2612k to 2853k | 4053 to 8138 | 919 to 941 |
+
+Limits: phone 300 draws and 500k triangles at medium, PC 1,500 and 3M at high. Mobile High is over the phone's in the villages and the
+west, as before this change: it still carries the PC's counts for what is not rock.
+
 ## Freezes in play, 2026-12-30 (F118)
 
 The owner's phone (Galaxy S25 Ultra, high, 60 fps limit): 53.0 to 56.2 fps in the mean, longest frame 120 ms at the Old Village, 345 at
