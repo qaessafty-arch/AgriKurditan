@@ -249,7 +249,7 @@ const BEATS := [
 		"tips": ["They are coming through the orchard, from wall to wall. Wait until one shows himself", "They are wading through the brook. Do not let them get under the bank", "The gun that does not stop. Stay down until it is empty", "Once more, from both sides. If you lose this wall, there is another behind you"], "waves": [
 		[["askar", Vector2(112, 40)], ["askar", Vector2(108, 66)], ["askar", Vector2(116, 84)]],
 		[["askar", Vector2(104, 30), "take"], ["askar", Vector2(110, 58)], ["askar", Vector2(108, 92), "take"], ["askar", Vector2(118, 74)]],
-		[["drum", Vector2(92, 62)], ["askar", Vector2(106, 38)], ["askar", Vector2(104, 82), "take"], ["askar", Vector2(112, 50)]],
+		[["drum", Vector2(92, 62)], ["askar", Vector2(106, 38)], ["askar", Vector2(104, 82), "take"]],
 		[["corporal", Vector2(102, 44), "take", ["iraq32", "2", "bearded"]], ["askar", Vector2(100, 28), "take"], ["askar", Vector2(98, 98), "take"], ["askar", Vector2(110, 62)]]], "lines": [
 		["Reşo", "They are going back. They are carrying one another. Look, they have left a mule standing. It is looking at us as if we had invited it."],
 		["Tahir", "Father? Father, sit down. Your sleeve is red."],
