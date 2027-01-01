@@ -24,6 +24,7 @@ func build(keep: Array) -> void:
 	for p: Vector3 in keep:
 		_near.append(Vector2(p.x, p.z))
 	green = EraGreen.new(land)
+	green.phone_reach = 175.0        # oak woods on two slopes: the valley at dawn stood over the budget
 	add_child(green)
 	_plants()
 
@@ -74,7 +75,7 @@ func _plants() -> void:
 	rng.seed = 1966
 	var list: Array = []
 	var stones: Array = []
-	var share: float = Settings.phone_value(0.5, Settings.quality_value(0.5, 0.8, 1.0, 1.2))
+	var share: float = Settings.phone_value(0.4, Settings.quality_value(0.5, 0.8, 1.0, 1.2))
 	const ROCKS := ["rock_07", "rock_09", "boulder_01"]
 	for i in int(5200 * share):
 		var p := Vector2(rng.randf_range(-496, 496), rng.randf_range(-496, 496))
