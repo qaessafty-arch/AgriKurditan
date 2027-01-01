@@ -22,7 +22,7 @@ func stand_off(to: Vector3, far: float) -> Vector3:
 	if left <= 0.0 and far < float(n.far) and clear and man._cool <= 0.0 and man.fight.may_strike(man):
 		man._be(EraFighter.Is.AIM)
 		man.animator.play_upper(&"Pistol_Aim_Neutral", 0.02)
-		show_match(true)
+		show_match(n.hand == "matchlock")
 		Sfx.play_at(&"bolt_back", man.global_position + Vector3.UP, 0.0, 0.7)
 		man.fight.struck_at(man.target)
 		return Vector3.ZERO
@@ -64,6 +64,8 @@ func aim(t: float) -> void:
 
 ## The burning match by the lock: a point of light while they take aim.
 func show_match(on: bool) -> void:
+	if _match == null and not on:
+		return
 	if _match == null:
 		_match = MeshInstance3D.new()
 		var q := SphereMesh.new()

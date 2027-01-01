@@ -1,6 +1,6 @@
 extends Node3D
 ## The things of a yard close to, in rows: --from=0 --count=12 [--phone].
-## With --huts: a street of houses instead.
+## or --kinds=a,b --step=4 --far=9 --high=3. With --huts: a street of houses instead.
 func shot_setup(args: Dictionary) -> void:
 	var light := EraLight.new()
 	add_child(light)
@@ -27,11 +27,14 @@ func shot_setup(args: Dictionary) -> void:
 			var n := String(d.name).trim_prefix("_")
 			if EraThings.kinds().has(n) and not n in ["bit", "hung", "sheet"] and not kinds.has(n):
 				kinds.append(n)
+		if args.has("kinds"):          # --kinds=army_car,wireless --step=4 --far=9 --high=3
+			kinds = Array(str(args.kinds).split(","))
 		var from := int(args.get("from", "0"))
 		var some := kinds.slice(from, from + int(args.get("count", "12")))
 		print("THINGS ", some)
 		for i in some.size():
-			m.thing(some[i], Vector3(-5.0 + (i % 6) * 2.4, 0, -2.6 * (i / 6)), 0.3)
-		cam.look_at_from_position(Vector3(1, 3.0, 7.5), Vector3(1, 0.5, -1))
+			var step := float(args.get("step", "2.4"))
+			m.thing(some[i], Vector3(1.0 + (i % 6 - (mini(some.size(), 6) - 1) * 0.5) * step, 0, -step * 1.1 * (i / 6)), 0.3)
+		cam.look_at_from_position(Vector3(1, float(args.get("high", "3.0")), float(args.get("far", "7.5"))), Vector3(1, 0.5, -1))
 	m.done()
 	cam.make_current()

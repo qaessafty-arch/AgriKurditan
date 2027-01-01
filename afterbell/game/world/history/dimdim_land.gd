@@ -20,7 +20,7 @@ const RIVER_WIDE := 15.0
 const LAKE_Y := 3.0
 const SHORE := 880.0                ## east of this lies the lake
 ## The path from the village up to the south gate (x, z). Its heights are the
-## slope's own (_laid), but for the last part, a ramp along the cliff's foot.
+## slope's own (EraLand.laid), but for the last part, a ramp along the cliff's foot.
 const PATH: Array[Vector2] = [
 	Vector2(112, 326), Vector2(62, 292), Vector2(-66, 262), Vector2(-98, 246), Vector2(-72, 228),
 	Vector2(68, 202), Vector2(102, 186), Vector2(74, 168), Vector2(-62, 142), Vector2(-104, 122), Vector2(-96, 100), Vector2(-66, 88)]
@@ -61,38 +61,15 @@ func _init() -> void:
 		_range.seed = 1609
 		_range.frequency = 1.0 / 1500.0
 		_range.fractal_octaves = 3
-	path = _laid(PATH, 3)
+	path = laid(PATH, 3, _wild)
 	path.append_array(PackedVector3Array(RAMP))
-	east_way = _laid(EAST_WAY, 5)
-	road = _laid(ROAD, 4)
+	east_way = laid(EAST_WAY, 5, _wild)
+	road = laid(ROAD, 4, _wild)
 	for w: PackedVector3Array in [path, east_way, road]:
 		for q in w:
 			for i: int in [-1, 0, 1]:
 				for j: int in [-1, 0, 1]:
 					_by_way[Vector2i(floori(q.x / 32.0) + i, floori(q.z / 32.0) + j)] = true
-
-
-## A way laid on the land as it is: its heights every 9 m, each the mean of
-## its neighbours', so it climbs evenly and neither floats nor digs.
-func _laid(at: Array[Vector2], mean: int) -> PackedVector3Array:
-	var raw := PackedVector3Array()
-	for i in at.size() - 1:
-		var n := maxi(1, roundi(at[i].distance_to(at[i + 1]) / 9.0))
-		for k in n:
-			var p := at[i].lerp(at[i + 1], float(k) / n)
-			raw.append(Vector3(p.x, _wild(p.x, p.y), p.y))
-	var e := at[-1]
-	raw.append(Vector3(e.x, _wild(e.x, e.y), e.y))
-	var out := raw.duplicate()
-	for i in raw.size():
-		var sum := 0.0
-		var count := 0
-		var by := mini(mean, mini(i, raw.size() - 1 - i))
-		for k in range(i - by, i + by + 1):
-			sum += raw[k].y
-			count += 1
-		out[i].y = sum / count
-	return out
 
 
 ## The river's middle, z at an x.

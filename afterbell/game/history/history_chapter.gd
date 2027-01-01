@@ -21,6 +21,8 @@ extends Resource
 @export var characters := {}
 ## the hero, as in `characters`
 @export var hero := ""
+## what the army that comes is dressed in (PeriodDress)
+@export var army := "safavid"
 ## state -> what the place is like then: hour, weather, snow, season, army ...
 @export var states := {}
 ## the state it opens in, and the one its place is left in, to walk about in

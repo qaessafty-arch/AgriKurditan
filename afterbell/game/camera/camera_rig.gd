@@ -53,6 +53,14 @@ var shoulder := SHOULDER
 ## It eases back to the usual framing for a fight, a ride or lying down.
 var walk_near := 1.0
 var walk_lift := 0.0
+## A mode whose fights go into stairs and lanes (the history chapters): how
+## many metres the camera climbs, and looks down, when a wall right behind the
+## player would push it into their back.
+var over_walls := 0.0
+const OVER_PITCH := -40.0
+var _boxed := 0.0
+var _boxed_want := 0.0
+var _boxed_check := 0.0
 const MOUSE_AIM := 0.45               # share of the drag speed
 var _recoil := 0.0                    # degrees still to fall back
 ## Combat framing: with enemies close the camera eases back and widens so
@@ -259,6 +267,12 @@ func _process(delta: float) -> void:
 	_height = lerpf(_height, float(_frame["height"]) * lowered * (1.0 + (size - 1.0) * (0.1 if target is Player and ((target as Player).saddle.on or in_car) else 1.6)) + walk_lift * walk, k)
 	_fov = lerpf(_fov, float(_frame["fov"]) + COMBAT_FOV * cs + drive.wide, k)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 30.0)
+	if over_walls > 0.0:
+		_boxed_check -= delta
+		if _boxed_check <= 0.0:
+			_boxed_check = 0.2
+			_boxed_want = 1.0 if scope <= 1.0 and afoot() and not first_person() and boxed_in() else 0.0
+		_boxed = move_toward(_boxed, _boxed_want, delta * 2.2)
 	_trauma = maxf(0.0, _trauma - delta * 2.2)
 	# follow: tight horizontally, softer vertically (jumps don't bob the view)
 	var tp := SmoothStep.at(target).origin
@@ -268,10 +282,28 @@ func _process(delta: float) -> void:
 	if _follow.distance_to(tp) > 6.0:
 		_follow = tp   # teleport: catch up instantly
 	if not _look_out(delta):
-		global_position = _follow + Vector3.UP * _height
+		global_position = _follow + Vector3.UP * (_height + over_walls * smoothstep(0.0, 1.0, _boxed))
 	_update_transform()
 	if target is Player:
 		(target as Player).camera_yaw = yaw
+
+
+## A wall stands close behind the player where the camera would be, and there
+## is open air above them to climb into. Asked from the usual height, so that
+## climbing does not answer it.
+func boxed_in() -> bool:
+	var space := get_world_3d().direct_space_state
+	var from := _follow + Vector3.UP * float(_frame["height"])
+	var back := Basis.from_euler(Vector3(deg_to_rad(minf(pitch, 0.0)), yaw, 0.0)).z
+	var far: float = _frame["distance"]
+	var ball := PhysicsShapeQueryParameters3D.new()      # as thick as the arm's own: a wall it only grazes stops it too
+	ball.shape = arm.shape
+	ball.collision_mask = arm.collision_mask
+	ball.transform.origin = from
+	ball.motion = back * far
+	if space.cast_motion(ball)[0] > 0.45:
+		return false
+	return space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * (over_walls + 0.8), arm.collision_mask)).is_empty()
 
 
 ## On their own feet, upright: the closer framing may be used.
@@ -290,7 +322,8 @@ func _update_transform() -> void:
 	var lean := 0.0
 	if target is Player and (target as Player).saddle.on and (target as Player).saddle.mount.medium == "air":
 		lean = (target as Player).saddle.mount.roll * 0.22 * (1.0 if float(Settings.get_value("gameplay/camera_shake")) > 0.0 else 0.0)
-	rotation = Vector3(deg_to_rad(pitch + (0.0 if first_person() else float(_frame.get("pitch_bias", 0.0))) + sway.y), yaw - deg_to_rad(sway.x) + (0.0 if first_person() else drive.into), lean + drive.lean)
+	var look := lerpf(pitch, minf(pitch, OVER_PITCH), smoothstep(0.0, 1.0, _boxed))
+	rotation = Vector3(deg_to_rad(look + (0.0 if first_person() else float(_frame.get("pitch_bias", 0.0))) + sway.y), yaw - deg_to_rad(sway.x) + (0.0 if first_person() else drive.into), lean + drive.lean)
 	arm.spring_length = _distance
 	if camera:
 		camera.fov = (_fov + _fov_kick) / _scope_blend

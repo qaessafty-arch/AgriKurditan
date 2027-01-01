@@ -5,8 +5,8 @@ Twelve chapters of Kurdish history, from the owner's document
 stand beside Rojan and What Remains and change neither: their own entry on the
 title screen (**History**), their own land for each era, their own save file.
 
-**Built: 1 of 12, chapter 2, the Fortress of Dimdim (1609 to 1610).** The other
-eleven have a place in the archive that says they are not built yet.
+**Built: 2 of 12: chapter 2, the Fortress of Dimdim (1609 to 1610), and chapter 3,
+the Emir of Rawanduz (1831 to 1836).** The other ten have a place in the archive that says they are not built yet.
 
 **No historian has read any of it, and no fluent speaker has read its words.**
 Do not call it accurate until that has happened.
@@ -40,7 +40,9 @@ Do not call it accurate until that has happened.
 | The archive one walks through | `scenes/history/archive.gd`, `world/history/archive_place.gd` |
 | A chapter being played | `scenes/history/era.gd`; story `world/history/era_story.gd`; people, animals and things `era_stage.gd` |
 | Dimdim's land, fortress, country | `world/history/dimdim_land.gd`, `dimdim_fort.gd`, `dimdim_country.gd` |
-| Things of the time, animals | `world/history/era_things.gd` and its drawers `era_arms.gd`, `era_gear.gd`, `era_household.gd`; `era_beasts.gd` |
+| Rawanduz itself, its land, town, court, country, yards | `history/chapters/rawanduz.gd`; `world/history/rawanduz_*.gd` |
+| Beds of rock over a gorge's walls (the Cliff Country's ledges, asked of a chapter's land) | `world/history/era_ledges.gd` |
+| Things of the time, animals | `world/history/era_things.gd` and its drawers `era_arms.gd`, `era_gear.gd`, `era_household.gd`, `era_works.gd`; `era_beasts.gd` |
 | Huts of stone, clay, timber and brush, no two alike | `world/history/era_hut.gd` |
 | What fills the yards, and what feet have done to the ground | `world/history/era_yard.gd`, `era_wear.gd`; Dimdim's own in `dimdim_life.gd` |
 | Clothes of the time | `player/period_dress.gd` |
@@ -97,6 +99,23 @@ that looks half the time loses most; one that only hammers loses every one but
 the practice. That is a machine's hand:
 **how hard they are for people is not known until people have played them.**
 
+### With rifles
+
+From the 1960s on the fights are with rifles (`RifleRules`, `EraRifle`, `RifleBot`),
+and STRIKE, the shield and LOCK give way to the game's own SHOOT, AIM and crouch.
+
+- They are read as a blade is: a man comes up behind his stone, takes aim for about a
+  second, fires, goes down. Stone keeps bullets out. A round that goes close by keeps
+  him down, but not twice in three seconds.
+- Whoever stays in one place is found: each time the same man fires at him there he
+  strays a quarter less. Whoever fires over a wall shows his head for a second.
+- A sergeant fires in bursts, a marksman's glass shines before he fires, a machine
+  gun has to be gone round. Those marked to "take" go for what is held.
+- The old rifle holds five and its bolt is worked by hand. Cartridges have an end in
+  every fight but the first.
+- A fight that goes forward has "ground": the next attack, and the end, wait until
+  the player has come far enough. It cannot be won from the hilltop where it began.
+
 ## Dimdim: what it is built on
 
 | Item | In the game | History |
@@ -133,6 +152,78 @@ the practice. That is a machine's hand:
 - How the castle was taken in the end, and what was done to those in it. The
   player fights up to the last night and leaves with his family before it falls.
 
+## Rawanduz: what it is built on
+
+| Item | In the game | History |
+|---|---|---|
+| A town on the end of a spur between two deep gorges, gardens above it | Built. Gorges about half as deep, the fort a quarter as far, mountains nearer | Documented (survey of 1888) |
+| Wooden bridge under the west side, a paved zigzag cut in the cliff, a loopholed gateway over it, a lesser bridge to the east | Built, walked. The bridge burns | Documented. It had no railing; ours has one |
+| Old walls and round towers, very narrow streets, stone below and brick above, flat earth roofs | Built: a wall of 19 pieces, about 200 houses | Documented. The plan is ours |
+| The Mir's citadel, hall and court | Built, seen from its gate and from above | That there was one is documented. Where and how is ours |
+| Gun foundry: furnace, bellows, pit and moulds, borer, anvil, charcoal, guns | Built. The player works in it | The foundry and Wasta Rajab are documented. How it was laid out is ours |
+| Mint, its press and coins | Built | The coins are documented. A screw press there is a guess |
+| Bazaar, saddler, dyer, serai, mosque and minaret | Built | Ordinary for such a town; named by travellers in general terms |
+| Square fort with four corner towers on a hill to the north | Built, can be walked in | Documented (1888). In the Mir's years: said of a fort outside the town |
+| Ottoman camp in rows, pavilion, battery behind baskets, four field guns, powder | Built | An army came. Where it stood is not known to us |
+| Yazidi village, spring, mulberry, burnt houses | Built | Invented, standing for the hundreds that were burnt |
+| Flintlocks of the hills, muskets with bayonets, sabres, shields | Built | Usual for the time |
+| Turbans, short coats, wide trousers; the new army's fez, blue jacket and white belts | Built | After travellers' drawings and Mahmud II's reform. Need a check. Yazidi dress is kept plain until somebody who knows has looked |
+| Mir Muhammad, Reşid Mehmed Pasha, Wasta Rajab, the mufti Khati, Ali Beg | Named or seen from afar, silent | Real |
+| Xidir, Ehmed, their mother and sister, the foreman, Mam Şemo and his family | Built | Invented |
+| Five fights and a practice bout | Built: robbers on the gorge road, raiders at the village, the bridge, the night at the guns, the garden gate | Invented. The sources tell of the campaign, the advance and the surrender |
+| Fresh cut stone: beds of limestone in both gorges | Built from the Cliff Country's ledges | - |
+
+**How its hard parts are told**
+
+- The campaign against the Yazidis is not left out and not played from the side
+  of those who did it. The player stands before one door. The codex says in
+  plain words what was done and that Yazidis count it among the genocides in
+  their history; the numbers are given there as what the sources claim, never in play.
+- The hero made the guns and the charcoal seller brought the charcoal. Nobody
+  in the story is let off, and nobody is told what to think of the Mir.
+- **Nobody from the Yazidi community has read it. That should happen before it
+  is shown to the public.**
+
+**Left out:** music, voices; what became of the captives, beyond what is said in
+the film and the codex; the attacks on Alqosh and Rabban Hormizd, which have a page and no scene.
+
+## Handren: what it is built on
+
+Handren and Barzan are one entry in the owner's list. This is its first part,
+May 1966; Barzan, 1931 to 1932, follows by itself.
+
+| Item | In the game | History |
+|---|---|---|
+| Handren above the valley, Zozik across it, the stream and the road between | Built. A sixth of the real height, an hour's walk made two minutes | Documented. The slopes' shape is ours |
+| Oak woods on Handren | Built | Documented, and why the fighters could not be seen |
+| Low walls of loose stone, about a metre high | Built, held, lost on purpose | Documented in a company commander's memoir. This row of them is ours |
+| Loosened stones pushed down the slope | Built, played | Documented |
+| The cave with flour, sugar and a fire | Built | Caves with stores are documented. This one is ours |
+| The army's camp between the two mountains with nobody on the heights | Built: tents in lines, lorries, sacks, wires, two guns | Documented |
+| The outpost and its mortar | Built, taken | That mortars stood under the mountain is documented. This one is ours |
+| Two cars with white cloths | Built | Told by one account |
+| The village on the lower step, its wedding | Built | Invented |
+| A street of Rawanduz with a tea house and a wireless | Built | Ordinary for the time. The street is ours |
+| Old bolt rifles, some of the army's own automatic ones, few cartridges | Built. The player has forty to a hundred and counts them | Documented. The scan is of a like rifle, not of the exact one |
+| Jackets, wide trousers, sashes, small turbans, cartridge belts; plain khaki | Built | After photographs of the 1960s. No unit's mark is shown |
+| Mustafa and Idris Barzani, Captain Kamal Naaman, the army's commanders | Named in the codex, not shown | Real. Who planned the attack is disputed |
+| Hemin, Sabir, Şirin, Yusif, Selam, Kak Rizgar, Mam Qadir, Jasim, the doctor | Built | Invented |
+| Five fights with rifles, and tins on a wall to learn on | Built: the mule path, the wall, the last hour at the wall, the outpost, the camp | The mule path is invented; the others stand for what is told of 2 to 12 May |
+
+**How its hard parts are told**
+
+- Both sides are people. The first soldier met by daylight is lying down, thirsty,
+  and from the marshes. He goes home with a blanket.
+- What the fighters do in the end is a rout of men who were asleep. Nobody cheers.
+- One name is missing at the end of the battle, and the game does not say for a long
+  while whether he lives, because nobody knew.
+- No number of dead is given in play. The codex says how far apart the numbers lie.
+- Two sources that contradict each other are both in the codex: the days before the
+  attack, and who planned it.
+
+**Left out:** aircraft, which several accounts speak of; the Iranian and
+Israeli officers of some accounts, beyond one line in the codex; music and voices.
+
 ## Sources
 
 - Encyclopaedia Iranica, *Dimdim* (iranicaonline.org).
@@ -146,6 +237,33 @@ the practice. That is a machine's hand:
 To be checked first by a reader: the date of the smoke, the "forty days" of
 casting, the two hundred people the pool could serve, and the three accounts of
 how it ended.
+
+For Rawanduz:
+
+- Captain Maunsell's survey of the country round Rawanduz, 1888 (British
+  Library, on qdl.qa). It describes the place fifty years after the Mir.
+- The articles on Muhammad Pasha of Rawanduz and on the campaigns against the
+  Yazidis at wikipedia.org, with the works they rest on (Ates, Eppel, Jwaideh,
+  Nebez; Badger, Layard, Ali 2019). The works themselves were not read.
+- Kurdistan24 on Wasta Rajab and the two cannon that remained.
+
+To be checked first by a reader: that the fifty years between the Mir and the
+survey changed little of the place, the mint, the mufti's ruling and how much
+it decided, and everything said of the Yazidis.
+
+For Handren:
+
+- The article on the battle at wikipedia.org with the works it names, and a thesis
+  on the Peshmerga that the owner's document points to (its pages on 1966, which
+  rest on O'Ballance, McDowall and Schmidt). Those works themselves were not read.
+- The memoir of an Iraqi company commander at algardenia.com, in Arabic, written
+  decades later. The low walls, the woods, the mule trains and the rolled stones are his.
+- An article at mj-iq.com on Bahauddin Nuri's memoir, in Arabic.
+- Kurdistan24's text of a statement of 2016 for the fifty years, in Kurdish.
+
+To be checked first by a reader: which height was held on which day from 2 to 12
+May, what the walls really looked like, what was worn, and whether anybody who was
+there, or their families, would have it told otherwise.
 
 ## Measured
 
@@ -190,3 +308,42 @@ to 195 draw calls and 200,000 to 840,000 triangles.
 What paid for the new things on a phone: scanned rocks are drawn to 135 m
 instead of 420 m (each costs what a tree does), the huts are five meshes instead
 of two, round shapes have fewer sides, and the yards are gone past about 80 m.
+
+**Rawanduz**, a full turn where each state begins, the same phone settings:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| Works | 203 | 493k | 248 MB |
+| Road | 119 | 316k | 225 MB |
+| News | 177 | 431k | 246 MB |
+| Village | 139 | 176k | 227 MB |
+| Casting | 185 | 449k | 280 MB |
+| Bridge | 124 | 314k | 227 MB |
+| Siege | 180 | 481k | 230 MB |
+| Raid | 165 | 368k | 226 MB |
+| Last | 193 | 497k | 228 MB |
+| Emptied | 157 | 491k | 229 MB |
+| Later | 166 | 441k | 236 MB |
+
+The works and the last night stand close under the budget: nothing more can be
+added there without taking something away. Places between those points were not counted.
+
+**Handren**, the same way:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| Wedding | 160 | 303k | 228 MB |
+| Path | 100 | 164k | 206 MB |
+| Cave | 120 | 201k | 212 MB |
+| Walls | 136 | 289k | 214 MB |
+| Held | 113 | 255k | 209 MB |
+| Dusk | 122 | 291k | 208 MB |
+| Night | 128 | 238k | 216 MB |
+| Dawn | 114 | 291k | 209 MB |
+| Valley | 147 | 422k | 223 MB |
+| Truce | 117 | 236k | 211 MB |
+| Town | 154 | 239k | 218 MB |
+| Later | 129 | 240k | 211 MB |
+
+The valley at dawn stood at 562k before. On a phone the oak woods have a fifth fewer
+trees now and are drawn to 175 m. Places between those points were not counted.

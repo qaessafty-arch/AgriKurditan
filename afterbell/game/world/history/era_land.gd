@@ -297,6 +297,30 @@ func _country() -> void:
 
 # --- helpers for the places' own shapes -------------------------------------
 
+## A way laid on the land as it is: its heights every 9 m, each the mean of
+## `mean` neighbours' to each side, so it climbs evenly and neither floats nor
+## digs. `wild`: (x, z) -> the height before any way was cut.
+static func laid(at: Array[Vector2], mean: int, wild: Callable) -> PackedVector3Array:
+	var raw := PackedVector3Array()
+	for i in at.size() - 1:
+		var n := maxi(1, roundi(at[i].distance_to(at[i + 1]) / 9.0))
+		for k in n:
+			var p := at[i].lerp(at[i + 1], float(k) / n)
+			raw.append(Vector3(p.x, wild.call(p.x, p.y), p.y))
+	var e := at[-1]
+	raw.append(Vector3(e.x, wild.call(e.x, e.y), e.y))
+	var out := raw.duplicate()
+	for i in raw.size():
+		var sum := 0.0
+		var count := 0
+		var by := mini(mean, mini(i, raw.size() - 1 - i))
+		for k in range(i - by, i + by + 1):
+			sum += raw[k].y
+			count += 1
+		out[i].y = sum / count
+	return out
+
+
 ## The nearest point of a line of Vector3 (x, height, z): [distance, height there, share 0..1 along].
 static func along(line: PackedVector3Array, x: float, z: float) -> Vector3:
 	var best := INF

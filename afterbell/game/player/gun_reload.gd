@@ -29,7 +29,7 @@ const WAYS := {
 	"cylinder": {"hand": "l", "path": [[0.0, 0.0], [0.08, 0.0], [0.3, 1.0], [0.44, 2.0], [0.5, 2.0], [0.64, 1.0], [0.76, 1.0], [0.88, 0.0]],
 		"tip": [[0.0, 0.0], [0.14, 0.95], [0.28, 0.95], [0.45, -0.45], [0.78, -0.45], [0.92, 0.0]], "work": [], "carries": [0.47, 0.72], "what": Vector3(0.03, 0.03, 0.03)},
 }
-const OF := {"rifle": "bolt", "automatic": "magazine", "carbine": "clip", "shotgun": "break", "sidearm": "slide", "compact": "slide", "revolver": "cylinder"}
+const OF := {"rifle": "bolt", "old_rifle": "bolt", "automatic": "magazine", "carbine": "clip", "shotgun": "break", "sidearm": "slide", "compact": "slide", "revolver": "cylinder"}
 
 
 static func way(gun: String) -> Dictionary:

@@ -1,6 +1,7 @@
 extends Node3D
 ## How a chapter's fights go in each of FightBot's hands:
-##   --scene=res://tests/tools/fight_run.gd --fights=0,1 --hands=careful,hammer --times=2 [--level=hard]
+##   [--chapter=rawanduz]
+##   --scene=res://tests/tools/fight_run.gd --fights=0,1 --hands=careful,hammer --times=2 [--level=hard] [--trace]
 var building := true
 var args := {}
 
@@ -13,14 +14,14 @@ func _ready() -> void:
 	await get_tree().process_frame
 	HistorySave.keeps = false
 	Settings.set_value("gameplay/difficulty", str(args.get("level", "normal")), false)
-	var c := HistoryBook.chapter("dimdim")
+	var c := HistoryBook.chapter(str(args.get("chapter", "dimdim")))
 	var fights: Array = []
 	for i in c.beats.size():
 		if c.beats[i]["do"] == "fight":
 			fights.append(i)
 	var which: Array = Array(str(args.get("fights", "0")).split(",")).map(func(s: String) -> int: return fights[int(s)])
 	var era: EraScene = (load(EraScene.SCENE_PATH) as PackedScene).instantiate()
-	HistorySave.enter = "dimdim"
+	HistorySave.enter = c.id
 	era._args = {"state": c.opens}
 	add_child(era)
 	while era.building:
@@ -43,7 +44,7 @@ func _one(era: EraScene, i: int, hand: String, k: int) -> void:
 	await get_tree().physics_frame
 	var b := era.story.beat()
 	era.put_player(era.stage.settled(era.place.spot(b.at)), PI * 0.5)
-	var bot: Node = (load("res://tests/tools/fight_bot.gd") as GDScript).new().setup(era, hand, k)
+	var bot: Node = (load("res://tests/tools/%s.gd" % ("rifle_bot" if RifleRules.GUNS.has(b.get("with", "")) else "fight_bot")) as GDScript).new().setup(era, hand, k)
 	add_child(bot)
 	var end := [""]
 	var t := 0
@@ -62,8 +63,10 @@ func _one(era: EraScene, i: int, hand: String, k: int) -> void:
 	t = 0
 	while end[0] == "" and t < 60 * 240:
 		t += 1
+		if args.has("trace") and (t % 60 == 0 or era.player.velocity.y < -4.0):
+			print("FIGHT at %.1f s: %s going %s%s" % [t / 60.0, era.player.global_position, era.player.velocity, " mark %s crouched %s ammo %d foes %s" % [bot._mark, era.player.crouching, era.player.firearm.gun.ammo, f.foes.map(func(o: EraFighter) -> String: return "%s %s %d%s" % [o.global_position.round(), EraFighter.Is.keys()[o.state], o.health, " sees %s at %s fired %d hit %d times %d" % [o._sees, o.target.name if o.target else "-", o.fired, o.landed, o._times] if o is EraRifle else ""])] if bot.get("_mark") or f.rifles else ""])
 		await get_tree().physics_frame
-	print("FIGHT %d %s #%d: %s after %.0f s, attack %d of %d, health %.0f, kept %.2f, hurt %d, turned %d, foes left %d %s at %s" % [i, hand, k, end[0] if end[0] else "no end", t / 60.0, f.wave, f.waves().size(), era.player.stats.health, f.kept, bot.hurts, bot.turned, f.foes.size(), f.foes.map(func(o: EraFighter) -> String: return "%s@%s/%s" % [o.kind, o.global_position.round(), EraFighter.Is.keys()[o.state]]) if end[0] != "won" else "", era.player.global_position.round()])
+	print("FIGHT %d %s #%d: %s after %.0f s, attack %d of %d, health %.0f, kept %.2f, hurt %d, turned %d, shots %s, foes left %d %s at %s" % [i, hand, k, end[0] if end[0] else "no end", t / 60.0, f.wave, f.waves().size(), era.player.stats.health, f.kept, bot.hurts, bot.turned, bot.get("shots"), f.foes.size(), f.foes.map(func(o: EraFighter) -> String: return "%s@%s/%s" % [o.kind, o.global_position.round(), EraFighter.Is.keys()[o.state]]) if end[0] != "won" else "", era.player.global_position.round()])
 	bot.queue_free()
 	era.story.busy = true
 	era.story._end_fight()

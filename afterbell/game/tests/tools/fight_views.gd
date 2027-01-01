@@ -52,5 +52,7 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("%s/fight%s_%d.jpg" % [args.get("dir", "/tmp"), args.get("fight", "0"), n], 0.9)
 		n += 1
-		print("VIEW %s s draws=%d prims=%d foes=%s" % [s, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), era.story.fight.foes.size() if era.story.fight else -1])
+		var rig: CameraRig = era.rig
+		print("VIEW %s s arm=%.1f of %.1f boxed=%.1f pitch=%.0f player=%s camera=%s draws=%d prims=%d foes=%s" % [s, rig.arm.get_hit_length(), rig.arm.spring_length, rig._boxed, rig.pitch,
+			era.player.global_position.snappedf(0.1), rig.camera.global_position.snappedf(0.1), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), era.story.fight.foes.size() if era.story.fight else -1])
 	building = false

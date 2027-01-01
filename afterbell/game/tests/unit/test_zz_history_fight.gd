@@ -1,18 +1,8 @@
-extends TestCase
+extends FightCase
 ## The fights of the history chapters: the rules of a duel by themselves, then
 ## Dimdim's fights on their own ground, played by FightBot. A chapter's fight
 ## has to be there to be won by somebody who looks, and lost by somebody who
 ## only hammers.
-
-var _goes := 0                 ## each go has its own luck
-const BOT := preload("res://tests/tools/fight_bot.gd")
-
-var era: EraScene
-
-
-func before_each() -> void:
-	Settings.set_value("gameplay/difficulty", "normal", false)
-
 
 func _shield(guard := 0.6, poise := 40.0) -> Dictionary:
 	return {"guard": guard, "poise": poise, "wise": 0.0, "up": true, "open": false}
@@ -90,93 +80,8 @@ func test_a_fight_step_is_checked() -> void:
 
 # --- on the ground -----------------------------------------------------------------
 
-func _open() -> void:
-	HistorySave.keeps = false
-	HistorySave.enter = "dimdim"
-	era = (load(EraScene.SCENE_PATH) as PackedScene).instantiate()
-	era._args = {"state": HistoryBook.chapter("dimdim").opens}
-	add_child(era)
-	while era.building:
-		await get_tree().process_frame
-
-
-func _shut() -> void:
-	era.queue_free()
-	era = null
-	await frames(3)
-	get_tree().paused = false
-
-
-## Goes to the `n`th fight of the chapter and begins it at `wave`.
-func _go(n: int, wave := 0) -> EraFight:
-	var fights: Array = []
-	for i in era.chapter.beats.size():
-		if era.chapter.beats[i]["do"] == "fight":
-			fights.append(i)
-	seed(100 + _goes)
-	_goes += 1
-	era.story.busy = false
-	era.story.state.beat = fights[n]
-	era.story.state.got = []
-	era.story.go_on()
-	era.story.busy = true
-	await physics_frames(3)
-	era.put_player(era.stage.settled(era.place.spot(era.story.beat().at)), PI * 0.5)
-	era.story.busy = false
-	era.story._begin_fight(wave)
-	return era.story.fight
-
-
-## Plays it to its end, which is kept from the story: "won", "down", "taken".
-func _play(f: EraFight, hand: String, most := 200.0) -> String:
-	var end := [""]
-	f.won.disconnect(era.story._fight_won)
-	f.lost.disconnect(era.story._fight_lost)
-	f.won.connect(func() -> void: end[0] = "won")
-	f.lost.connect(func(how: String) -> void: end[0] = how)
-	var bot: Node = BOT.new().setup(era, hand, 0)
-	add_child(bot)
-	var t := 0
-	while end[0] == "" and t < most * 60.0:
-		t += 1
-		await get_tree().physics_frame
-	if end[0] == "":
-		var p := era.player
-		var near: Array = f.friends.map(func(o: EraFighter) -> Vector3: return o.global_position.round())
-		end[0] = "no end: at %s, set alight %d, goals %s, friends %s, aside %s, busy %s" % [p.global_position, f.burnt, era.story.goals(), near, bot._aside, era.story.busy]
-	bot.free()
-	return end[0]
-
-
-func _leave() -> void:
-	era.story.busy = true
-	era.story._end_fight()
-	if era.player.dead:
-		era.player.revive()
-	era.player.stats.heal_full()
-	await physics_frames(3)
-
-
-## As a player has it: a lost fight is taken up at the attack that was lost.
-## The hard ones may take a second or a third go, and never more.
 func test_whoever_looks_can_win_every_fight() -> void:
-	await _open()
-	for n in 6:
-		var how := ""
-		var from := 0
-		var told: Array[String] = []
-		for go in 3:
-			var f := await _go(n, from)
-			how = await _play(f, "careful")
-			from = maxi(0, f.wave - 1)
-			told.append("%s in attack %d of %d, left %s" % [how, f.wave, f.waves().size(), f.foes.map(func(o: EraFighter) -> String: return "%s %s at %s, player %s" % [o.kind, EraFighter.Is.keys()[o.state], o.global_position.round(), era.player.global_position.round()])])
-			await _leave()
-			if how != "down" and how != "taken":
-				break
-		assert_eq(how, "won", "fight %d: %s" % [n, " / ".join(told)])
-		assert_true(era.player.peaceful, "and the hands are empty again")
-		assert_true(era.player.combat.arms.is_empty())
-	await _shut()
+	await looking_wins(0, 5)
 
 
 ## Below the last screen the ridge falls away: whoever slid down there could
@@ -195,12 +100,7 @@ func test_nobody_can_be_shut_out_of_the_fight_on_the_ridge() -> void:
 
 
 func test_whoever_only_hammers_loses() -> void:
-	await _open()
-	for n in range(1, 6):
-		var f := await _go(n)
-		assert_true(await _play(f, "hammer") in ["down", "taken"], "fight %d" % n)
-		await _leave()
-	await _shut()
+	await hammering_loses(1, 5)
 
 
 func test_a_lost_fight_is_taken_up_where_it_was_lost() -> void:

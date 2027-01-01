@@ -151,7 +151,7 @@ func _words_of(c: HistoryChapter) -> Dictionary:
 			out[m.prompt] = true
 		walk.call(b.get("lines", []), walk)
 		for m: Dictionary in b.get("marks", []):
-			out[m.prompt] = true
+			out[str(m.get("prompt", ""))] = true
 			walk.call(m.get("lines", []), walk)
 	for p: Dictionary in c.codex.values():
 		out[p.title] = true

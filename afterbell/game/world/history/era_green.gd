@@ -10,6 +10,8 @@ const GRASS_CELL := 24.0
 var land: EraLand
 var _tufts: Array[MultiMesh] = []
 var trees := 0
+## How far trees are drawn on a phone. A place with thick woods sets it nearer.
+var phone_reach := 220.0
 var _grass: ShaderMaterial
 
 
@@ -32,7 +34,7 @@ func plant(list: Array) -> void:
 		if not meshes.has(key[1]):
 			meshes[key[1]] = RojanTrees.tree_mesh(key[1], 0)
 		var c := Vector3(((key[0] as Vector2i).x + 0.5) * CELL, 0, ((key[0] as Vector2i).y + 0.5) * CELL)
-		_batch(meshes[key[1]], cells[key], c, Settings.phone_value(220.0, Settings.quality_value(260.0, 420.0, 600.0, 800.0)), key[1] != "bush")
+		_batch(meshes[key[1]], cells[key], c, Settings.phone_value(phone_reach, Settings.quality_value(260.0, 420.0, 600.0, 800.0)), key[1] != "bush")
 	trees += list.size()
 	# trunks are walked round
 	var body := StaticBody3D.new()

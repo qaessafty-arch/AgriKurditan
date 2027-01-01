@@ -27,6 +27,11 @@ func floor_at(x: float, z: float) -> float:
 	return land.height(x, z)
 
 
+## Whether somebody there cannot get out by himself: the bed of a gorge.
+func lost_in(_at: Vector3) -> bool:
+	return false
+
+
 ## The place's smoke, if it has any: [centre, reach, height]
 func smoke_room(_name: String) -> Array:
 	return []

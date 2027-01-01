@@ -188,6 +188,42 @@ func test_a_mode_may_stand_closer_on_foot_but_not_in_a_fight() -> void:
 	p.queue_free()
 
 
+## In a narrow stair the view climbs over the wall behind the player; under a
+## roof it stays where it was, and a mode that did not ask for it never does.
+func test_the_view_climbs_out_of_a_narrow_place() -> void:
+	var rig := CameraRig.new()
+	add_child(rig)
+	var p := Player.new()
+	add_child(p)
+	p.set_physics_process(false)
+	p.position = Vector3(0, 900, 0)
+	var slabs: Array[StaticBody3D] = []
+	for at: Array in [[Vector3(0, 902, 1.2), Vector3(6, 6, 0.4)], [Vector3(0, 902.6, 0), Vector3(6, 0.2, 6)]]:
+		var b := StaticBody3D.new()
+		var c := CollisionShape3D.new()
+		c.shape = BoxShape3D.new()
+		c.shape.size = at[1]
+		b.add_child(c)
+		b.position = at[0]
+		slabs.append(b)
+	add_child(slabs[0])
+	rig.set_target(p)
+	await physics_frames(3)
+	for want: Array in [[0.0, false, 0.0], [1.5, false, 1.5], [1.5, true, 0.0]]:
+		rig.over_walls = want[0]
+		if want[1]:
+			add_child(slabs[1])
+			await physics_frames(3)
+		for i in 60:
+			rig._process(1.0 / 30.0)
+		assert_near(rig.global_position.y - 900.0 - rig._height, want[2], 0.05, str(want))
+	assert_near(rig.pitch, -16.0, 0.1, "the player's own look is kept")
+	rig.queue_free()
+	p.queue_free()
+	for b in slabs:
+		b.queue_free()
+
+
 ## Phase 1: a 120 fps cap for PC and fast phones; a language setting that
 ## only accepts languages the game ships, and falls back to English.
 func test_frame_cap_and_language_settings() -> void:

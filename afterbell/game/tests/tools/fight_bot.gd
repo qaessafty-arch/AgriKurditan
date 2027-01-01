@@ -133,7 +133,7 @@ func _nearest(f: EraFight) -> EraFighter:
 	for o in f.foes:
 		var d := o.global_position.distance_to(era.player.global_position) - (2.0 if o.state == EraFighter.Is.OPEN else 0.0)
 		if o.goes_to != Vector3.INF and o.global_position.distance_to(o.goes_to) < 8.0:
-			d -= 12.0
+			d -= 40.0          # the screen says that they are at it: whoever reads it runs back
 		if best == null or d < least:
 			best = o
 			least = d

@@ -1,8 +1,9 @@
 class_name PlayerArms
 extends Node
-## What the player holds to fight with where there are no guns (the history
-## chapters): takes up a sabre and a shield, gives PlayerCombat their moves,
-## and puts them away again. A peaceful player has their fists back.
+## What the player holds to fight with in the history chapters: takes up a
+## sabre and a shield and gives PlayerCombat their moves, or a rifle
+## (RifleRules.GUNS), and puts them away again. A peaceful player has their
+## fists back.
 
 var player: Player
 var what := ""                 ## "" for nothing
@@ -15,11 +16,15 @@ func setup(p: Player) -> PlayerArms:
 	return self
 
 
-func take(kind: String) -> void:
+func take(kind: String, rounds := 0) -> void:
 	if kind == what:
 		return
 	put_down()
 	what = kind
+	if RifleRules.GUNS.has(kind):
+		player.peaceful = false
+		player.firearm.hand(RifleRules.GUNS[kind], Cartridges.new(rounds) if rounds > 0 else null)
+		return
 	var arms := Blade.named(kind)
 	BladeMoves.library(player.model.anim_library())
 	_held = [BladeGrip.hand(player.model, arms.hand, "r", 0.0, 60.0), BladeGrip.forearm(player.model, arms.arm, 60.0)]
@@ -35,6 +40,8 @@ func put_down() -> void:
 	_held.clear()
 	if what == "":
 		return
+	if player.firearm.gun_first:
+		player.firearm.give_back()
 	what = ""
 	player.combat.set_guard(false)
 	player.combat.cancel_attack()

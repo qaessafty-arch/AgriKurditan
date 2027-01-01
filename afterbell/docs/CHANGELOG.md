@@ -4,6 +4,28 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## Mount Handren (2026-12-31, its own draft PR)
+
+- **The third chapter of the history archive can be played**: Handren, spring 1966. You are Hemin, who carries flour up a mountain for one night and stays
+  for a battle. It begins at a wedding in a village on the slope and ends in a tea house in Rawanduz, where families wait to hear who is coming home.
+- The valley with its two mountains, the village, the mule path, the cave, the walls among the oaks, the army's camp in its tents, a street of the town.
+- **Five fights with old bolt rifles**: the patrol on the path, holding the wall and rolling its stones down, the last hour before the wall is given up, the
+  outpost at dawn, the camp down to the three tents. New to meet: conscripts, regulars, sergeants, marksmen, a machine gun. They take cover, come up to
+  aim, keep their heads down when a round goes by, and find the range of whoever stays in one place.
+- A wounded soldier in front of the wall, two cars with white cloths, and a search for a friend whom nobody has written down.
+- Clothes, tents, sacks, field telephones, a wireless and tea glasses of the 1960s.
+
+## The Emir of Rawanduz (2026-12-30, its own draft PR)
+
+- **The second chapter of the history archive can be played**: Rawanduz, 1831 to 1836. You are Xidir, a young founder who helps to cast the Mir's
+  guns, and who sees what they are used for.
+- The town on its rock between two gorges: the foundry, the mint, the bazaar, the mosque, the court, the bridges, the zigzag road, the fort on its hill.
+- **Five hard fights and a practice bout**: robbers on the gorge road, raiders at a Yazidi village, the wooden bridge that has to burn, a night
+  among the enemy's guns, the garden gate at dawn. New to meet: riflemen of the hills, the sultan's infantry with bayonets, grenadiers, an officer.
+- What was done to the Yazidis is told plainly, and is never played from the side of those who did it.
+- Real beds of rock stand out of the gorge walls. Whoever falls into the gorge comes to himself at the last place he was needed.
+
+
 ## Twelve chapters of Kurdish history: the Fortress of Dimdim (2026-12-29, its own draft PR)
 
 - **A new entry on the title screen, History**: an archive you walk through, with a place for each of twelve chapters. One is built.

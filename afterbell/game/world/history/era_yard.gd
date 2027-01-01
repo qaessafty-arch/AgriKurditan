@@ -23,6 +23,10 @@ var _body: StaticBody3D
 var count := 0
 
 
+## How far a phone draws what lies about; less where houses stand before it.
+var phone_reach := 52.0
+
+
 func _init(l: EraLand, w: EraWear, called := "Yards") -> void:
 	land = l
 	wear = w
@@ -41,7 +45,7 @@ func put(kind: String, p: Vector2, yaw := 0.0, size := 1.0, sure := false) -> bo
 	var key := Vector2i(floori(p.x / PATCH), floori(p.y / PATCH))
 	if not _patches.has(key):
 		var m := EraMason.new(self, "Patch")
-		m.seen = Settings.phone_value(52.0, Settings.quality_value(60.0, 95.0, 130.0, 170.0)) + PATCH * 0.7
+		m.seen = Settings.phone_value(phone_reach, Settings.quality_value(60.0, 95.0, 130.0, 170.0)) + PATCH * 0.7
 		m.root.position = Vector3((key.x + 0.5) * PATCH, 0, (key.y + 0.5) * PATCH)      # the distance is measured to it
 		m.root.position.y = land.height(m.root.position.x, m.root.position.z)
 		_patches[key] = m

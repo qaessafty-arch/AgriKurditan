@@ -1,5 +1,5 @@
 extends Node3D
-## A chapter's speed test from the command line: --chapter=dimdim [--phone].
+## A chapter's speed test from the command line: --chapter=dimdim [--phone] [--states=siege,rain].
 ## On a machine without a graphics card only the counts mean anything.
 var building := true
 var args := {}
@@ -22,6 +22,8 @@ func _ready() -> void:
 	var t := HistoryPerfTest.new().setup(era)
 	t.settle = 1.0
 	t.seconds = float(args.get("seconds", "12"))
+	if args.has("states"):
+		t._states = Array(str(args.states).split(","))
 	era.add_child(t)
 	while t.report == "":
 		await get_tree().process_frame
