@@ -33,7 +33,7 @@ const HILL_FOLK := [["hills66", 0, ["square", -5.0, -3.4], 60, "Dance"], ["hills
 	["hills66", 3, ["spring", 2.0, 0.4], -90, "carry", ["spring", 11.0, 9.0]], ["hills66", 2, ["mule_yard", -3.0, 2.0], 90], ["hills66", 0, ["square", 6.4, 1.0], 230], ["hills66", 1, ["oven", 1.0, -1.4], 40, "Fixing_Kneeling"], ["hills66", 3, ["square", 7.4, 0.0], 250], ["hills66", 2, ["square", -9.0, 1.0], 70]]
 const DASTA := [["peshmerga66", 0, ["wall_left", -1.0, 0.8], 180, "Fixing_Kneeling"], ["peshmerga66", 2, ["wall_far", 0.0, 0.8], 180, "Fixing_Kneeling"], ["peshmerga66", 1, ["behind", 6.0, 2.0], 200], ["peshmerga66", 0, ["behind", -5.0, 3.0], 160, "carry", ["behind", -16.0, 3.0]]]
 const ROUND_THE_FIRE := [["peshmerga66", 1, ["cave", -3.0, -1.8], 60, "Fixing_Kneeling"], ["peshmerga66", 2, ["cave", 2.6, -2.6], 300], ["peshmerga66", 0, ["cave", 4.0, 0.6], 270], ["peshmerga66", 3, ["cave", -4.4, 0.6], 90]]
-const TOWN_FOLK := [["town66", 0, ["street", 3.0, 6.0], 200, "walk", ["street", 2.0, -22.0]], ["town66", 1, ["shop_8", 0.4, 0.6], 90], ["town66", 2, ["shop_26", 0.4, -0.6], 80], ["town66", 3, ["street", 1.6, 16.0], 0, "carry", ["street", 3.0, -4.0]], ["town66", 0, ["bench", 0.8, 1.6], 90, "Sitting_Idle"], ["town66", 2, ["bench", 0.8, -0.2], 90, "Sitting_Idle"], ["hills66", 0, ["shop_35", 0.6, 0.2], 90], ["town66", 1, ["street", -1.0, -30.0], 180, "walk", ["street", 0.0, 8.0]], ["hills66", 2, ["tea_front", 2.4, 3.0], 250], ["town66", 0, ["shop_48", -0.6, 0.6], 270]]
+const TOWN_FOLK := [["town66", 0, ["street", 3.0, 6.0], 200, "walk", ["street", 2.0, -22.0]], ["town66", 1, ["shop_8", 0.4, 0.6], 90], ["town66", 2, ["shop_26", -0.5, 0.0], 80], ["town66", 3, ["street", 1.6, 16.0], 0, "carry", ["street", 3.0, -4.0]], ["town66", 0, ["bench", 0.8, 1.6], 90, "Sitting_Idle"], ["town66", 2, ["bench", 0.8, -0.2], 90, "Sitting_Idle"], ["hills66", 0, ["shop_35", 0.6, 0.2], 90], ["town66", 1, ["street", -1.0, -30.0], 180, "walk", ["street", 0.0, 8.0]], ["hills66", 2, ["tea_front", 2.4, 3.0], 250], ["town66", 0, ["shop_48", -0.6, 0.6], 270]]
 
 const STATES := {
 	"wedding": {"enter": [["home", 0.6, -0.6], 200], "hour": 14.6, "weather": "clear", "season": SPRING, "bounds": VILLAGE, "sound": ["birds"], "hero": ["hills66", "2", "young"],
@@ -227,14 +227,14 @@ const BEATS := [
 		{"id": "water", "at": ["wall_right", -1.0, 1.4], "prompt": "Leave water by Yûsif", "lines": [["Yûsif", "Put it in the shade. At noon it will be worth more than the rifle."]]},
 		{"id": "look", "at": "lookout", "prompt": "Count the tents", "page": "walls", "lines": [["Hêmin", "I have counted three times, and each time there were more."], ["Selam", "They are close together, so that they can hear each other. Look at that. It is a town. It has a street already."]]}]},
 	{"do": "fight", "at": ["wall_mid", 0.0, 1.0], "near": 6.0, "deep": 60.0, "with": "bolt", "rounds": 60, "free": true, "text": "Hold the wall (%d of %d)", "fell": "Sabir pulls you down behind the stones. You are bleeding and you have not noticed. They are still coming up",
-		"dress": "iraq66", "keep": {"at": ["wall_mid", 0.0, 4.0], "near": 9.0, "time": 20.0, "warn": "They are at the wall", "gone": "They are over the wall. Throw them back down"},
+		"dress": "iraq66", "keep": {"at": ["wall_mid", 0.0, 4.0], "near": 9.0, "time": 28.0, "warn": "They are at the wall", "gone": "They are over the wall. Throw them back down"},
 		"friends": [["sabir", Vector2(20, 170.4)], ["yusif", Vector2(57, 170.4)], ["selam", Vector2(-4, 170.8)]], "between": 5.0, "within": 55.0,
 		"tips": ["They are far. Breathe out before you fire, and count what is left", "They stand close together on the steep part. The loosened stones lie in front of the wall", "Something shines among the trees. He has a glass on his rifle: do not come up twice in the same place", "They have brought a machine gun. Stay low when it speaks, and move when it stops"],
 		"burn": [{"id": "one", "at": Vector2(12, 169.4), "to": Vector2(14, 130), "prompt": "Push the stones over", "how": "roll"}, {"id": "two", "at": Vector2(43, 169.4), "to": Vector2(40, 130), "prompt": "Push the stones over", "how": "roll"}, {"id": "three", "at": Vector2(69, 170.0), "to": Vector2(64, 130), "prompt": "Push the stones over", "how": "roll"}], "waves": [
 		[["conscript", Vector2(14, 118)], ["conscript", Vector2(34, 112)], ["conscript", Vector2(50, 116)]],
 		[["regular", Vector2(24, 112)], ["conscript", Vector2(38, 114), "take"], ["conscript", Vector2(10, 116)], ["conscript", Vector2(56, 112), "take"]],
 		[["marksman", Vector2(6, 114)], ["regular", Vector2(46, 110)], ["conscript", Vector2(30, 112), "take"], ["conscript", Vector2(20, 116)]],
-		[["gunner", Vector2(34, 118)], ["sergeant", Vector2(52, 112), "take", ["iraq66", "2", "bearded"]], ["regular", Vector2(16, 112), "take"], ["conscript", Vector2(42, 110)]]], "lines": [
+		[["gunner", Vector2(34, 118)], ["sergeant", Vector2(52, 112), "", ["iraq66", "2", "bearded"]], ["conscript", Vector2(16, 112), "take"], ["conscript", Vector2(42, 110)]]], "lines": [
 		["Sabir", "They have stopped. Why have they stopped?"],
 		["Selam", "It is noon. Somebody has remembered that they have not eaten."],
 		["Sabir", "Nine. I have nine left. I had a wife and forty cartridges, and now I have a wife."]]},
@@ -260,12 +260,12 @@ const BEATS := [
 		["Kak Rizgar", "Those who cannot walk go first. Somebody has to stay until they are at the cave, and make as much noise as ten."],
 		["Hêmin", "I can make noise."]]},
 	{"do": "fight", "at": ["wall_mid", 0.0, 1.0], "near": 7.0, "deep": 60.0, "with": "bolt", "rounds": 45, "text": "Hold until the wounded are away (%d of %d)", "fell": "Sabir has you by the belt, behind the second wall. Not yet. They are not at the cave yet",
-		"dress": "iraq66", "keep": {"at": ["behind", 0.0, 4.0], "near": 10.0, "time": 16.0, "warn": "They are behind the first wall", "gone": "They are on the path to the cave. Not that. Back"},
+		"dress": "iraq66", "keep": {"at": ["behind", 0.0, 4.0], "near": 10.0, "time": 24.0, "warn": "They are behind the first wall", "gone": "They are on the path to the cave. Not that. Back"},
 		"friends": [["sabir", Vector2(21, 170.4)], ["selam", Vector2(53, 170.4)]], "between": 4.0, "within": 52.0,
 		"tips": ["Behind you is a second wall. Use it when the first one is lost", "They are coming from both sides now", "One more time. Then run for the path"], "waves": [
-		[["regular", Vector2(20, 120)], ["regular", Vector2(44, 116)], ["conscript", Vector2(32, 114), "take"]],
-		[["regular", Vector2(-8, 124), "take"], ["conscript", Vector2(0, 118)], ["sergeant", Vector2(70, 122), "take", ["iraq66", "2", "bearded"]], ["conscript", Vector2(62, 116)]],
-		[["gunner", Vector2(30, 122)], ["regular", Vector2(12, 116), "take"], ["regular", Vector2(56, 116), "take"], ["conscript", Vector2(40, 112)], ["conscript", Vector2(22, 112)]]], "lines": [
+		[["regular", Vector2(20, 120)], ["conscript", Vector2(44, 116)], ["conscript", Vector2(32, 114), "take"]],
+		[["conscript", Vector2(-8, 124), "take"], ["conscript", Vector2(0, 118)], ["sergeant", Vector2(70, 122), "take", ["iraq66", "2", "bearded"]], ["conscript", Vector2(62, 116)]],
+		[["gunner", Vector2(30, 122)], ["regular", Vector2(12, 116), "take"], ["conscript", Vector2(56, 116), "take"], ["conscript", Vector2(40, 112)]]], "lines": [
 		["Sabir", "That was the whistle. They are up. Run, Hêmin, run!"],
 		["Selam", "I have never in my life been so happy to lose something."]]},
 	{"do": "reach", "at": ["cave", 0.0, -6.0], "near": 8.0, "text": "Up the path to the cave, and do not look back", "lines": [
