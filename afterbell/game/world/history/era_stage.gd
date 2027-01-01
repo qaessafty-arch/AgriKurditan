@@ -15,6 +15,9 @@ const ARMS := {
 	"soran_guard": ["slung_flintlock", "spear", "slung_flintlock", "slung_shield"],
 	"peshmerga66": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
 	"iraq66": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
+	"barzani32": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
+	"iraq32": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
+	"turk32": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
 	"nizam": ["slung_musket", "slung_musket", "slung_musket", "slung_musket"],
 }
 

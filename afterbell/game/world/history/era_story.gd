@@ -18,6 +18,8 @@ var busy := false
 var last_goal := Vector3.INF     ## where the last step was done: to wake at
 var fight: EraFight              ## the one going on
 var targets: EraTargets          ## the tins being shot at
+var air: EraAir                  ## the aeroplane, in a chapter that has one
+var raft: EraRaft                ## the one the player is taking over the water
 var _load: Node3D
 var _t := 0.0
 
@@ -44,6 +46,7 @@ func go_on() -> void:
 		stage.put(now)
 		scene.weather(now)
 		scene.wear(now)
+	_sky(now)
 	_ready_beat()
 
 
@@ -63,6 +66,7 @@ func _ready_beat() -> void:
 	stage.shells.hunting = false
 	var b := beat()
 	var who: Array = []
+	_hunted(b if b.get("do", "") != "fight" else {})
 	match b.get("do", ""):
 		"film":
 			_film(b)
@@ -82,6 +86,8 @@ func _ready_beat() -> void:
 			state.holding = false
 		"drop":
 			stage.offer("drop", _at(b.at), b.prompt).interacted.connect(_drop)
+		"raft":
+			stage.offer("take", _at(b.at), b.prompt).interacted.connect(_cast_off)
 		"lead":
 			for i in b.who.size():
 				var p: EraPerson = stage.people[b.who[i]]
@@ -109,6 +115,7 @@ func _change(to: String) -> void:
 	stage.put(to)
 	scene.wear(to)
 	scene.weather(to)
+	_sky(to)
 	var where := HistoryRules.state_at(chapter, state.beat)
 	var at := _entry(where)
 	await get_tree().physics_frame
@@ -226,6 +233,7 @@ func _begin_fight(wave := 0) -> void:
 		state.held = fight.held()[0]
 		changed.emit())
 	stage.add_child(fight)
+	_hunted(b)
 	fight.burnt = state.got.size()
 	state.holding = true               # they are in it: the goals are what burns
 	for m: Dictionary in b.get("burn", []):
@@ -311,6 +319,7 @@ func _end_fight() -> void:
 	if fight:
 		fight.end()
 		fight = null
+		_hunted({})
 
 
 func _say_and_pass(lines: Array) -> void:
@@ -341,6 +350,47 @@ func _passed() -> void:
 		stage.listening([])
 		changed.emit()
 		scene.told()
+
+
+# --- the sky, and the water ---------------------------------------------------------
+
+## What flies over the land in state `id`.
+func _sky(id: String) -> void:
+	var every := float(chapter.states[id].get("air", 0.0))
+	if air == null:
+		if every <= 0.0 and not chapter.beats.any(func(b: Dictionary) -> bool: return b.has("air")):
+			return
+		air = EraAir.new().setup(scene)
+		stage.add_child(air)
+	if every <= 0.0:
+		air.still()
+	air.every = every
+	air.field = chapter.states[id].get("bounds", Rect2(-200, -200, 400, 400))
+
+
+## Whether it is after the player in step `b`.
+func _hunted(b: Dictionary) -> void:
+	if air == null:
+		return
+	air.hunt(b.get("air", null))
+	if not air.hunting:
+		air.every = float(stage.state.get("air", 0.0))
+
+
+func _cast_off(_p: Player) -> void:
+	if busy or raft:
+		return
+	var b := beat()
+	stage.withdraw()
+	state.holding = true
+	raft = EraRaft.new().setup(scene, _at(b.from), _at(b.to), b.get("rocks", []), (b.get("who", []) as Array).map(func(w: String) -> EraPerson: return stage.people[w]))
+	raft.landed.connect(func() -> void:
+		raft.queue_free()
+		raft = null
+		state.holding = false
+		_say_and_pass(b.get("lines", [])))
+	stage.add_child(raft)
+	changed.emit()
 
 
 # --- what is carried --------------------------------------------------------------

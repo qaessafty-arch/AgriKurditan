@@ -24,9 +24,13 @@ extends RefCounted
 ##           has to be done. `ground` [[where, near]...], one for each attack
 ##           and one for the end, is how far the player has to have come first.
 ##   shoot   tins on a wall: `marks` [{id, at, up}], from `at`
+##   raft    step on a raft at `at`, take it from `from` to `to` over the water,
+##           with `who` beside the player and `rocks` [[where, radius]...] in it
 ##   film    a film from the chapter, nothing asked of the player
+## Any step may have `air`, an aeroplane after the player while it is on
+## (EraAir.hunt).
 
-const DOES := ["reach", "talk", "use", "gather", "fetch", "lead", "drop", "fight", "shoot", "film"]
+const DOES := ["reach", "talk", "use", "gather", "fetch", "lead", "drop", "fight", "shoot", "raft", "film"]
 ## How sure a page of the archive is.
 const KINDS := {
 	"documented": "In the sources",
@@ -124,7 +128,7 @@ static func goals(c: HistoryChapter, s: Dictionary) -> Array:
 			return left.map(func(m: Dictionary) -> Variant: return m.at) if s.holding else [b.at]
 		"shoot":
 			return [] if s.holding else [b.at]
-		"fetch":
+		"fetch", "raft":
 			return [b.to if s.holding else b.at]
 		"lead":
 			return [b.to]
@@ -204,14 +208,16 @@ static func _beat_faults(c: HistoryChapter, i: int, out: Array[String]) -> void:
 		if p != "" and not c.codex.has(p):
 			out.append(here + "no page " + p)
 	var needs: Array = {"reach": ["at"], "talk": ["who", "lines"], "use": ["at", "prompt"], "gather": ["marks"], "fetch": ["at", "to", "load"],
-		"lead": ["who", "to"], "drop": ["at", "count", "screens"], "fight": ["at", "waves"], "shoot": ["at", "marks"], "film": ["film"]}[b["do"]]
+		"lead": ["who", "to"], "drop": ["at", "count", "screens"], "fight": ["at", "waves"], "shoot": ["at", "marks"], "raft": ["at", "from", "to", "prompt"], "film": ["film"]}[b["do"]]
 	for n: String in needs:
 		if not b.has(n):
 			out.append(here + "no " + n)
 	if b["do"] == "fight":
 		_fight_faults(c, b, here, out)
+	if b.has("air") and not (b.air.has("every") and b.air.has("first")):
+		out.append(here + "the aeroplane is not told when")
 	var there: Dictionary = c.states.get(state_at(c, i), {}).get("people", {})
-	var who: Array = (b.who if b["do"] == "lead" else [b.who]) if b.has("who") else []
+	var who: Array = (b.who if b["do"] in ["lead", "raft"] else [b.who]) if b.has("who") else []
 	for w: String in who:
 		if not there.has(w):
 			out.append(here + "%s is not there" % w)
