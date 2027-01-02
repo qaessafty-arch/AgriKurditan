@@ -40,6 +40,8 @@ func choose(rng: RandomNumberGenerator, species: String, hour: float, at: Vector
 			return {"do": "drink", "at": water, "for": rng.randf_range(8.0, 15.0)}
 		thirst = 0.0               # none near: it drinks the dew
 	if not up or tired > 0.9:
+		if at.distance_to(bed) > 60.0:          # too far to walk back to: it lies up near here
+			bed = at + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(4.0, 15.0)
 		if at.distance_to(bed) > 6.0 and rng.randf() < 0.7:
 			return {"do": "bed", "at": bed, "for": 60.0}
 		return {"do": "rest", "at": Vector2.INF, "for": rng.randf_range(25.0, 60.0)}

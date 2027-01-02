@@ -15,6 +15,7 @@ const AROUND := 80.0          ## "collect all" and the lists reach this far
 const FAR := 400.0
 const SUMMON := {
 	"stag": "Stag", "doe": "Doe", "hare": "Hare", "wolf": "Wolf",
+	"billy": "Wild goat", "nanny": "Wild goat nanny", "ram": "Mountain sheep", "boar": "Wild boar", "fox": "Fox", "bear": "Bear",
 	"militia": "Militia rifleman", "marksman": "Militia marksman", "friend": "Peshmerga rifleman",
 	"wolf*3": "Three wolves", "doe*4": "Four does", "militia*6": "Six militia", "friend*6": "Six Peshmerga",
 }
@@ -103,6 +104,7 @@ func _make(id: String, i: int) -> void:
 		a.setup(id, at, _made, "")
 		rojan.wildlife.add_child(a)
 		a.taken.connect(rojan.wildlife._on_taken)
+		a.did.connect(WildVoice.say)
 		rojan.wildlife.animals.append(a)
 	else:
 		var s := RojanSoldier.new()

@@ -3,6 +3,16 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Hunting, graphics profiles and three clear names (2027-01-02)
+
+- **The three game types** are called Open World, Story and History, each with one line of what it is. Saves, missions and co-op are untouched.
+- **Ten wild animals** with real bodies: deer, wild goats, mountain sheep, boar, fox, wolf, bear and hare. They feed, drink, rest, listen, smell you on
+  the wind, flee as a herd, hunt each other, warn and charge (`HUNTING.md`).
+- **Tracking**: six kinds of print, hair, droppings, beds, dug ground and blood, which rain wears and snow keeps; a journal, a skill that grows by
+  watching and reading, binoculars, field book, felt cloak, and the lodge's tasks.
+- **Graphics profiles by name**: Ultra, High, Medium, Low, Mobile optimized. Motion blur for driving and quick turns, sun rays when the sun is low,
+  falling leaves, powder snow on the wind, light under the skin (Windows). A phone that falls behind draws the picture a little smaller and stays cool.
+
 ## The people rebuilt, and no more being carried about (2027-01-02)
 
 - **One body for everybody.** Clothes and movements were made for one skeleton and hung on another: shoulders too narrow, shins too long, hips too far

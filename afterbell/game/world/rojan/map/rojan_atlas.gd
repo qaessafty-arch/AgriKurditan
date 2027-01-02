@@ -129,8 +129,9 @@ func refresh() -> void:
 			marks.put("ride_boat_%d" % i, "boat", flat.call(b), "Boat", open)
 			rides.append("ride_boat_%d" % i)
 	marks.only(["car", "horse", "eagle", "boat"], rides)
-	if rojan.land:
+	if rojan.wildlife:
 		_wild_places()
+	if rojan.land:
 		marks.put("land", "land", HomesteadRules.AT, "Your land" if rojan.land.claimed else "Free land", {"secret": false, "about": "Build, sow and raise animals here."})
 	if rojan.race:
 		marks.put("race", "race", rojan.race.gates[0].at, "Horse race", {"secret": false, "about": "Five riders, one road. Ride through the first gate."})

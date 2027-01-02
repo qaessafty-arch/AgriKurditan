@@ -9,7 +9,8 @@ const LOOPS := [&"amb_rain", &"amb_shore", &"amb_wind", &"amb_birds", &"amb_stre
 const POOL_SIZE := 12
 ## Sounds there are several recordings of (name, name_2, ...): one is taken
 ## by chance, never the last one again.
-const TAKES := {&"hoof_hard": 5, &"hoof_soft": 5, &"horse_neigh": 2, &"horse_snort": 2, &"horse_breath": 4}
+const TAKES := {
+	&"wolf_howl": 2, &"boar_grunt": 2, &"wild_bleat": 2,&"hoof_hard": 5, &"hoof_soft": 5, &"horse_neigh": 2, &"horse_snort": 2, &"horse_breath": 4}
 
 static var _streams: Dictionary = {}
 static var _pool: Array[AudioStreamPlayer3D] = []

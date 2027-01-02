@@ -240,7 +240,7 @@ func _code_row(title: String) -> Control:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hb.add_child(l)
-	var said := UITheme.label("On: see Owner in Rojan's pause menu" if OwnerCode.on() else "", UITheme.FONT_SMALL, UITheme.GOLD)
+	var said := UITheme.label("On: see Owner in the Open World's pause menu" if OwnerCode.on() else "", UITheme.FONT_SMALL, UITheme.GOLD)
 	hb.add_child(said)
 	var e := LineEdit.new()
 	e.name = "OwnerCode"
@@ -253,7 +253,7 @@ func _code_row(title: String) -> Control:
 	go.custom_minimum_size = Vector2(120, 56)
 	hb.add_child(go)
 	var submit := func() -> void:
-		said.text = "On: see Owner in Rojan's pause menu" if OwnerCode.enter(e.text) else "Not the code"
+		said.text = "On: see Owner in the Open World's pause menu" if OwnerCode.enter(e.text) else "Not the code"
 		e.text = ""
 	go.pressed.connect(submit)
 	e.text_submitted.connect(func(_t: String) -> void: submit.call())

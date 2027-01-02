@@ -364,6 +364,7 @@ func _ready() -> void:
 	Events.settings_changed.connect(func() -> void: _applied_h = -1.0)     # the air may have been changed
 	add_child(RojanLamps.new().setup(self))
 	add_child(RojanLens.new().setup(self))
+	add_child(RojanDrift.new().setup(self))
 	pace = FramePace.new()
 	add_child(pace)
 	indoors = RojanIndoors.new().setup(self)

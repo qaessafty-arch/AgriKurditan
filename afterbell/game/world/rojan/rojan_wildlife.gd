@@ -184,6 +184,7 @@ func _add(sp: String, p: Vector2, rng: RandomNumberGenerator, herd: String, youn
 	add_child(a)
 	a.set_meta(&"index", animals.size())
 	a.taken.connect(_on_taken)
+	a.did.connect(WildVoice.say)
 	animals.append(a)
 	return a
 

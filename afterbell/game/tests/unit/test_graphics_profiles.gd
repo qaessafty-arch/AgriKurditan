@@ -44,3 +44,12 @@ func test_the_sun_has_rays_only_when_low() -> void:
 	assert_true(RojanLens.strength(0.12) > 0.8)
 	assert_eq(RojanLens.strength(0.9), 0.0, "none at noon")
 	assert_eq(RojanLens.strength(-0.2), 0.0, "none at night")
+
+
+func test_leaves_and_powder_only_where_they_belong() -> void:
+	assert_eq(RojanDrift.leaf_share("autumn", 0), 0.0, "no trees, no leaves")
+	assert_eq(RojanDrift.leaf_share("winter", 9), 0.0)
+	assert_near(RojanDrift.leaf_share("autumn", 9), 1.0, 0.001)
+	assert_eq(RojanDrift.powder_share(0.0, 2.0, 0), 0.0, "no snow lying")
+	assert_true(RojanDrift.powder_share(1.0, 2.0, 0) > RojanDrift.powder_share(1.0, 2.0, 9), "less among trees")
+	assert_eq(RojanDrift.powder_share(1.0, 60.0, 0), 0.0, "none from the air")

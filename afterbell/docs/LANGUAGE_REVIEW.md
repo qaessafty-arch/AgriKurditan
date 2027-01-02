@@ -25,8 +25,8 @@ player chooses a language.
 | 2 | Continue | بەردەوام بە | Bidomîne | متابعة | |
 | 3 | Start again | لە سەرەتاوە | Ji nû ve | البدء من جديد | |
 | 4 | Fitting room | ژووری جلوبەرگ | Odeya cilan | غرفة الملابس | |
-| 5 | Rojan: %s / %s | ڕۆژان: {0} / {1} | Rojan: {0} / {1} | روجان: {0} / {1} | |
-| 6 | Rojan: the road is open and the missions are done. | ڕۆژان: ڕێگاکە کراوەیە و ئەرکەکان تەواو بوون. | Rojan: rê vekirî ye û erk qediyan. | روجان: الطريق مفتوح والمهام منجزة. | |
+| 5 | Open World: %s / %s | جیهانی کراوە: {0} / {1} | Cîhana Vekirî: {0} / {1} | العالم المفتوح: {0} / {1} | |
+| 6 | Open World: the road is open and the missions are done. | جیهانی کراوە: ڕێگاکە کراوەیە و ئەرکەکان تەواو بوون. | Cîhana Vekirî: rê vekirî ye û erk qediyan. | العالم المفتوح: الطريق مفتوح والمهام منجزة. | |
 | 7 | Online Co-op | یاری لەگەڵ هاوڕێیان | Bi hevalan re bilîze | اللعب مع الأصدقاء | |
 | 8 | Clans | هۆزەکان | Eşîr | العشائر | |
 | 9 | Clan | هۆز | Eşîr | العشيرة | |
@@ -979,7 +979,7 @@ player chooses a language.
 | 956 | Code | کۆد | Kod | الرمز | |
 | 957 | Enter | بنێرە | Têkeve | إدخال | |
 | 958 | Not the code | کۆدەکە ئەمە نییە | Ne ev kod e | ليس هذا الرمز | |
-| 959 | On: see Owner in Rojan's pause menu | چالاکە: لە لیستی وەستاندنی ڕۆژان سەیری خاوەن بکە | Vekirî ye: di menuya rawestanê ya Rojan de li Xwedî binêre | مفعّل: انظر «المالك» في قائمة الإيقاف في روجان | |
+| 959 | On: see Owner in the Open World's pause menu | چالاکە: لە لیستی وەستاندنی جیهانی کراوە سەیری خاوەن بکە | Vekirî ye: di menuya rawestanê ya Cîhana Vekirî de li Xwedî binêre | مفعّل: انظر «المالك» في قائمة الإيقاف في العالم المفتوح | |
 | 960 | Owner | خاوەن | Xwedî | المالك | |
 | 961 | Begin | دەست پێ بکە | Dest pê bike | ابدأ | |
 | 962 | Chapter %d: %s | بەشی {0}: {1} | Beşa {0}: {1} | الفصل {0}: {1} | |
@@ -4538,7 +4538,7 @@ player chooses a language.
 | 4515 | Stay in this country a while | ماوەیەک لەم وڵاتە بمێنەرەوە | Hinekî li vî welatî bimîne | ابقَ في هذه البلاد قليلًا | |
 | 4516 | Walk, ride and drive where you like | بە پێ، بە ئەسپ یان بە ئۆتۆمبێل بڕۆ بۆ هەر شوێنێک کە دەتەوێت | Bi pê, bi hesp an bi erebeyê here ku derê ku tu dixwazî | امشِ أو اركب أو قد السيارة حيث تشاء | |
 | 4517 | Took the %s. | {0}ت برد. | Te {0} bir. | أخذت {0}. | |
-| 4518 | Rojan: the demo's mission is done. The full game goes on. | ڕۆژان: ئەرکی دیمۆکە تەواو بوو. یارییە تەواوەکە بەردەوامە. | Rojan: erka demoyê qediya. Lîstika tevahî berdewam dike. | روجان: انتهت مهمة النسخة التجريبية. اللعبة الكاملة تستمر. | |
+| 4518 | Open World: the demo's mission is done. The full game goes on. | جیهانی کراوە: ئەرکی دیمۆکە تەواو بوو. یارییە تەواوەکە بەردەوامە. | Cîhana Vekirî: erka demoyê qediya. Lîstika tevahî berdewam dike. | العالم المفتوح: انتهت مهمة النسخة التجريبية. اللعبة الكاملة تستمر. | |
 | 4519 | Thank you for playing the demo. The other chapters of the archive are in the full game. You can walk here as long as you like. | سوپاس کە دیمۆکەت یاری کرد. بەشەکانی تری ئەرشیفەکە لە یارییە تەواوەکەدان. دەتوانیت چەندت بوێت لێرە بگەڕێیت. | Spas ku te demo lîst. Beşên din ên arşîvê di lîstika tevahî de ne. Tu dikarî çiqasî bixwazî li vir bigerî. | شكرًا لأنك لعبت النسخة التجريبية. بقية فصول الأرشيف في اللعبة الكاملة. يمكنك أن تتجول هنا ما شئت. | |
 | 4520 | The other chapters, the side stories and the endings are in the full game. | بەشەکانی تر، چیرۆکە لاوەکییەکان و کۆتاییەکان لە یارییە تەواوەکەدان. | Beşên din, çîrokên kêlekê û dawî di lîstika tevahî de ne. | بقية الفصول والقصص الجانبية والنهايات في اللعبة الكاملة. | |
 | 4521 | Go there on foot, on a horse or by car | بە پێ، بە ئەسپ یان بە ئۆتۆمبێل بڕۆ بۆ ئەوێ | Bi peyatî, bi hespê an bi tirimbêlê here wir | اذهب إلى هناك سيرًا أو على حصان أو بالسيارة | |

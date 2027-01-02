@@ -224,8 +224,8 @@ static func rojan_line(saved: Dictionary) -> String:
 		if log.is_done(id):
 			continue
 		var q := QuestDB.quest(id)
-		return "Rojan: %s\n%s" % [q.title, log.objective_text(id) if log.is_active(id) else str(q.summary)]
-	return "Rojan: the demo's mission is done. The full game goes on." if Demo.on() else "Rojan: the road is open and the missions are done."
+		return "Open World: %s\n%s" % [q.title, log.objective_text(id) if log.is_active(id) else str(q.summary)]
+	return "Open World: the demo's mission is done. The full game goes on." if Demo.on() else "Open World: the road is open and the missions are done."
 
 
 func _tracked_font(spacing: int) -> FontVariation:
