@@ -267,6 +267,18 @@
     },
     {
       "repo": "polyhaven",
+      "asset": "binoculars",
+      "kind": "props",
+      "use": "the binoculars in the backpack"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "binder_notebook",
+      "kind": "props",
+      "use": "the field book in the backpack"
+    },
+    {
+      "repo": "polyhaven",
       "asset": "ammo_box",
       "kind": "props",
       "use": "ammunition boxes (Stage 5)"

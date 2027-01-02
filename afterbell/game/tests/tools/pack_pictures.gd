@@ -12,9 +12,12 @@ var _vp: SubViewport
 
 func _ready() -> void:
 	var out := "res://assets/ui/pack"
+	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.trim_prefix("--out=")
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	_vp = SubViewport.new()
 	_vp.size = Vector2i(SIZE, SIZE) * 3
@@ -43,10 +46,14 @@ func _ready() -> void:
 	_vp.add_child(cam)
 	var jobs := {"rounds_rifle": [_rounds(0.0062, 0.056, 7), 28.0, 22.0], "rounds_pistol": [_rounds(0.0055, 0.03, 9), 28.0, 26.0], "shells": [_shells(), 28.0, 24.0],
 		"dressing": [_scan("medical_tape"), 30.0, 28.0], "painkillers": [_bottle(), 20.0, 12.0], "first_aid": [_scan("medical_box"), 28.0, 24.0],
-		"tea": [_scan("plastic_thermos"), 25.0, 10.0], "torch": [_scan("signal_flashlight"), 35.0, 14.0], "grenade": [_grenade(), 30.0, 12.0]}
+		"tea": [_scan("plastic_thermos"), 25.0, 10.0], "torch": [_scan("signal_flashlight"), 35.0, 14.0], "grenade": [_grenade(), 30.0, 12.0],
+		"binoculars": [_scan("binoculars"), 150.0, 35.0], "field_book": [_scan("binder_notebook"), 20.0, 50.0], "field_cloak": [_mesh(PackModel.cloak()), 32.0, 24.0]}
 	for i in PackItems.PACKS.size():
 		jobs["pack_%d" % i] = [_mesh(PackModel.mesh(i)), 205.0, 12.0]
 	for id: String in jobs:
+		if only != "" and not id in only.split(","):
+			(jobs[id][0] as Node3D).free()
+			continue
 		var node: Node3D = jobs[id][0]
 		_vp.add_child(node)
 		var turn := Basis.from_euler(Vector3(deg_to_rad(-jobs[id][2]), deg_to_rad(jobs[id][1]), 0))

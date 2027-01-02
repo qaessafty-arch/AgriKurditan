@@ -1,0 +1,12 @@
+Binoculars
+by Derek Wight
+https://polyhaven.com/a/binoculars
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), each file checked against the MD5 in api.polyhaven.com/files.
+Used for: the binoculars in the backpack
+Resolution: 1k
+Files:
+  binoculars.bin  md5 d8da6dfea42fe137622f8b8b03e05058  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/binoculars/binoculars.bin
+  binoculars_1k.gltf  md5 40ff2a9e0e1c46939427ccb128837de2  from https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/binoculars/binoculars_1k.gltf
+  textures/binoculars_arm_1k.jpg  md5 a6ef1a09591bed07b04289f1fca8cb05  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/binoculars/binoculars_arm_1k.jpg
+  textures/binoculars_diff_1k.jpg  md5 4d61b8ef8ab8fe2af6dfe2bb9caa5a30  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/binoculars/binoculars_diff_1k.jpg
+  textures/binoculars_nor_gl_1k.jpg  md5 f626f88764f0afe0bd38a60f4d8d9d63  from https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/binoculars/binoculars_nor_gl_1k.jpg

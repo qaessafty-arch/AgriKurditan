@@ -63,6 +63,24 @@ static func mesh(level: int) -> ArrayMesh:
 	return _made[level]
 
 
+## The felt hunting cloak as it is carried and lies on the ground: rolled, two
+## straps round it.
+static func cloak() -> ArrayMesh:
+	if not _made.has("cloak"):
+		var p := PackModel.new()
+		p._st = SurfaceTool.new()
+		p._st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		p._roll(Vector3(0, 0.085, 0), 0.24, 0.085, Color("6f6552"))
+		p._roll(Vector3(0, 0.085, 0), 0.245, 0.055, Color("5c5344"))        # the inner turns, seen at the ends
+		for x: float in [-0.13, 0.13]:
+			p._roll(Vector3(x, 0.085, 0), 0.013, 0.089, LEATHER)
+			p._box(Vector3(x, 0.15, 0.062), Vector3(0.034, 0.026, 0.012), 0.003, METAL)
+		var m := p._st.commit()
+		m.surface_set_material(0, FieldClothes.cloth_material())
+		_made["cloak"] = m
+	return _made["cloak"]
+
+
 func _build(level: int) -> ArrayMesh:
 	_st = SurfaceTool.new()
 	_st.begin(Mesh.PRIMITIVE_TRIANGLES)

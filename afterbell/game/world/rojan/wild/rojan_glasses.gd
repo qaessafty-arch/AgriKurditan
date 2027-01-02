@@ -13,6 +13,7 @@ const ZOOM := [5.0, 9.0]
 const FAR := 470.0             ## with the glasses; RojanWildlife wakes nothing further off
 const NEAR := 75.0             ## with bare eyes
 const EVERY := 0.5
+const HOLD := 0.4              ## seconds the gamepad's first person button is held for the glasses
 const DOING := {RojanAnimal.State.DRINK: "drink", RojanAnimal.State.REST: "rest", RojanAnimal.State.FLEE: "run", RojanAnimal.State.GUARD: "warn",
 	RojanAnimal.State.STALK: "hunt", RojanAnimal.State.EAT: "hunt", RojanAnimal.State.CHASE: "hunt", RojanAnimal.State.ALERT: "watch", RojanAnimal.State.LISTEN: "watch"}
 const WORDS := {"feed": "feeding", "drink": "drinking", "rest": "lying down", "watch": "keeping watch", "walk": "walking", "run": "running", "warn": "warning someone off", "hunt": "hunting"}
@@ -25,6 +26,7 @@ var _mask: Control
 var _name: Label
 var _said: Label
 var _t := 0.0
+var _held := -1.0             ## how long it is held so far
 
 
 func setup(p_rojan: Rojan) -> RojanGlasses:
@@ -83,6 +85,28 @@ func raise(on: bool) -> bool:
 	return true
 
 
+## On a gamepad every button is taken: the one for first person, held for a
+## moment, raises the binoculars; a short press still does what it did.
+func _input(event: InputEvent) -> void:
+	if not event is InputEventJoypadButton or not event.is_action(InputActions.VIEW) or not rojan.player or not rojan.player.input_enabled \
+			or (rojan.land and rojan.land.planner.active()):
+		return
+	get_viewport().set_input_as_handled()
+	if event.is_pressed():
+		_held = 0.0
+	elif _held >= 0.0:
+		_held = -1.0
+		FirstPerson.toggle()
+
+
+func _hold(delta: float) -> void:
+	if _held >= 0.0:
+		_held += delta
+		if _held > HOLD:
+			_held = -1.0
+			press()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not rojan.player or not rojan.player.input_enabled:
 		return
@@ -109,6 +133,7 @@ func _process(delta: float) -> void:
 	var p := rojan.player
 	if p == null or rojan.building:
 		return
+	_hold(delta)
 	if up and (not p.input_enabled or p.vehicle or p.saddle.on or not p.is_alive() or p.firearm.scoped or Vector2(p.velocity.x, p.velocity.z).length() > 4.5):
 		var gun := p.firearm.scoped
 		raise(false)

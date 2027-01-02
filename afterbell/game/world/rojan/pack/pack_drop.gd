@@ -6,7 +6,8 @@ extends Node3D
 signal asked
 
 const SCANS := {"rounds_rifle": "ammo_box", "rounds_pistol": "ammo_box", "shells": "ammo_box", "dressing": "medical_tape",
-	"painkillers": "medical_box", "first_aid": "medical_box", "tea": "plastic_thermos", "torch": "signal_flashlight"}
+	"painkillers": "medical_box", "first_aid": "medical_box", "tea": "plastic_thermos", "torch": "signal_flashlight",
+	"binoculars": "binoculars", "field_book": "binder_notebook", "field_cloak": "cloak"}
 ## Small things are drawn larger than they are, or nobody would find them.
 const LARGER := {"medical_tape": 1.8, "signal_flashlight": 1.6, "plastic_thermos": 1.15, "ammo_box": 0.7, "medical_box": 1.0}
 
@@ -38,6 +39,13 @@ func refresh() -> void:
 			continue
 		shown[scan] = true
 		var k := shown.size() - 1
+		if scan == "cloak":
+			var roll := MeshInstance3D.new()
+			roll.mesh = PackModel.cloak()
+			roll.position = Vector3(0.4 * k, 0.0, 0.14 * (k % 2))
+			roll.visibility_range_end = 70.0
+			add_child(roll)
+			continue
 		var mi := HomesteadThings.scan(self, scan, Vector3(0.32 * k, 0.0, 0.14 * (k % 2)), 1.3 * k, Vector2.ZERO, 70.0)
 		if mi:
 			mi.scale *= float(LARGER.get(scan, 1.0))

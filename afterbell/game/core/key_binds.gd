@@ -21,7 +21,7 @@ const NAMES := {
 }
 ## On a gamepad these are the sticks and triggers, which stay.
 const FIXED_PAD := {&"move_forward": "Left stick", &"move_back": "Left stick", &"move_left": "Left stick", &"move_right": "Left stick",
-	&"shoot": "Right trigger", &"power2": "Left trigger"}
+	&"shoot": "Right trigger", &"power2": "Left trigger", &"glasses": "First person button, held"}
 ## Never given away: leaving a menu, and the keys that take out a gun.
 const KEPT_KEYS := [KEY_ESCAPE, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7]
 const KEPT_PADS := [JOY_BUTTON_START, JOY_BUTTON_GUIDE]

@@ -1,0 +1,1 @@
+binder_notebook_game.res: 4517 triangles (from 18077 in the scan), 2 surfaces, size (0.584029, 0.025289, 0.199958) m

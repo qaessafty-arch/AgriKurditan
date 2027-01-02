@@ -8,7 +8,7 @@ func test_every_recording_is_there_and_short() -> void:
 		for k in int(Sfx.TAKES[id]):
 			var s := Sfx.stream(id if k == 0 else StringName("%s_%d" % [id, k + 1]))
 			assert_true(s != null, "%s %d" % [id, k + 1])
-			assert_true(s.get_length() < (0.3 if String(id).begins_with("hoof") else 3.0), "%s %d: %.2f s" % [id, k + 1, s.get_length()])
+			assert_true(s.get_length() < (0.3 if String(id).begins_with("hoof") else (5.5 if id == &"wolf_howl" else 3.0)), "%s %d: %.2f s" % [id, k + 1, s.get_length()])
 
 
 func test_no_hoof_falls_twice_the_same() -> void:

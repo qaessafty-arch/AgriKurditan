@@ -201,5 +201,6 @@ func test_the_men_stay_light() -> void:
 	for mi in _model("peshmerga", 0, true).meshes():
 		for s in mi.mesh.get_surface_count():
 			tris += (mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-	var most := 26000 if Settings.quality_at_least("high") else 18000
+	# 18,000 until the trousers were cut fuller and lay in folds (B67): 300 more
+	var most := 26000 if Settings.quality_at_least("high") else 18500
 	assert_true(tris < most, "%d triangles close by" % tris)

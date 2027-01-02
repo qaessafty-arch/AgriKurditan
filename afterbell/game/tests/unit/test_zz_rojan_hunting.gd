@@ -188,3 +188,25 @@ func test_every_track_kind_can_be_laid() -> void:
 
 func seconds(s: float) -> void:
 	await physics_frames(int(s * 60.0))
+
+
+func test_a_gamepad_holds_the_view_button_for_the_glasses() -> void:
+	await _load()
+	await _stand(Vector2(50, 350))
+	var e := InputEventJoypadButton.new()
+	e.button_index = JOY_BUTTON_DPAD_UP
+	e.pressed = true
+	var was: bool = Settings.get_value("gameplay/first_person")
+	rj.glasses._input(e)
+	rj.glasses._hold(RojanGlasses.HOLD + 0.05)
+	assert_true(rj.glasses.up, "held: the glasses")
+	var off: InputEventJoypadButton = e.duplicate()
+	off.pressed = false
+	rj.glasses._input(off)
+	assert_eq(Settings.get_value("gameplay/first_person"), was, "and letting go changes nothing")
+	rj.glasses.raise(false)
+	rj.glasses._input(e)
+	rj.glasses._input(off)
+	assert_eq(Settings.get_value("gameplay/first_person"), not was, "a short press: first person")
+	assert_false(rj.glasses.up)
+	Settings.set_value("gameplay/first_person", was, false)

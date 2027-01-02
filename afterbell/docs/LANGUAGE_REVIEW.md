@@ -4656,3 +4656,4 @@ player chooses a language.
 | 4633 | Motion blur | لێڵی جووڵە | Şêlûbûna tevgerê | ضبابية الحركة | |
 | 4634 | Sun rays | تیشکی خۆر | Tîrêjên rojê | أشعة الشمس | |
 | 4635 | Keep the phone cool | مۆبایلەکە سارد ڕابگرە | Telefonê sar bihêle | أبق الهاتف باردا | |
+| 4636 | First person button, held | دوگمەی کەسی یەکەم، بە ڕاگرتن | Bişkoja kesê yekem, girtî | زر منظور الشخص الأول، بالضغط المطول | |
