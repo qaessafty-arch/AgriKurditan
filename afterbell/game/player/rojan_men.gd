@@ -12,7 +12,7 @@ const RELIEF := "res://assets/characters/people/T_Men_Normal.png"
 const ROUGH := "res://assets/characters/people/T_Men_Rough.png"
 const HEADS_SHARE := 2.0 / 3.0      ## of the texture's height; the hands have the rest
 const NAMES := ["adult", "young", "bearded", "elder", "woman", "matron"]
-const WOMEN := ["woman", "matron"]
+const WOMEN := ["woman", "matron", "widow"]
 const BONES := ["Head", "neck_01", "spine_03"]
 ## The base body's skeleton is a slight woman's, and not the one the clips were
 ## recorded on: its hips lie 5 cm further back, its shoulders are 8 cm closer. A
@@ -67,19 +67,20 @@ static func moved(bone: String) -> Vector3:
 	return Vector3(-by.x, by.y, by.z) if bone.ends_with("_r") else by
 
 
-## Gives a skeleton a man's bones. Doing it twice changes nothing.
-static func frame(sk: Skeleton3D) -> void:
-	if is_man(sk):
+## Gives a skeleton a man's or a woman's real bones. Doing it twice changes nothing.
+static func frame(sk: Skeleton3D, woman := false) -> void:
+	if is_real(sk):
 		return
 	if _cut.is_empty():
 		_measure(sk)
-	sk.set_meta(&"man", true)
+	sk.set_meta(&"woman" if woman else &"man", true)
+	var real: Dictionary = _hers if woman else _real
 	var at := {}
 	for i in sk.get_bone_count():      # parents come before their children
 		var bone := sk.get_bone_name(i)
 		var up := sk.get_bone_parent(i)
 		var over: Transform3D = at[up] if up >= 0 else Transform3D.IDENTITY
-		var own: Transform3D = over.affine_inverse() * (_real[bone] as Transform3D) if _real.has(bone) else sk.get_bone_rest(i)
+		var own: Transform3D = over.affine_inverse() * (real[bone] as Transform3D) if real.has(bone) else sk.get_bone_rest(i)
 		at[i] = over * own
 		sk.set_bone_rest(i, own)
 		sk.set_bone_pose_position(i, own.origin)
@@ -88,7 +89,9 @@ static func frame(sk: Skeleton3D) -> void:
 
 ## Where `bone` rests in the body the older clothes were cut on (skeleton space).
 static func cut_rest(sk: Skeleton3D, bone: String) -> Transform3D:
-	return _cut[bone] if is_man(sk) else sk.get_bone_global_rest(sk.find_bone(bone))
+	if is_real(sk):
+		return _cut[bone] if is_man(sk) else _cut_hers[bone]
+	return sk.get_bone_global_rest(sk.find_bone(bone))
 
 
 static func _measure(sk: Skeleton3D) -> void:
@@ -97,21 +100,30 @@ static func _measure(sk: Skeleton3D) -> void:
 		while b >= 0 and moved(sk.get_bone_name(b)) == Vector3.ZERO:
 			b = sk.get_bone_parent(b)
 		var t := sk.get_bone_global_rest(i)
+		_cut_hers[sk.get_bone_name(i)] = t
 		t.origin += moved(sk.get_bone_name(b)) if b >= 0 else Vector3.ZERO
 		_cut[sk.get_bone_name(i)] = t
-	var root := (load(RealMen.SCENE) as PackedScene).instantiate()
-	var his := root.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	for i in his.get_bone_count():
-		_real[his.get_bone_name(i)] = his.get_bone_global_rest(i)
-	root.free()
+	for of: Array in [[RealMen.SCENE, _real], [RealMen.WOMENS, _hers]]:
+		var root := (load(of[0]) as PackedScene).instantiate()
+		var theirs := root.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		for i in theirs.get_bone_count():
+			of[1][theirs.get_bone_name(i)] = theirs.get_bone_global_rest(i)
+		root.free()
 
 
-static var _cut := {}
+static var _cut := {}            ## where the older clothes' body had a man's joints, and a woman's
+static var _cut_hers := {}
 static var _real := {}
+static var _hers := {}
 
 
 static func is_man(sk: Skeleton3D) -> bool:
 	return sk.has_meta(&"man")
+
+
+## Whether it has a real person's bones, for which clips play as recorded.
+static func is_real(sk: Skeleton3D) -> bool:
+	return is_man(sk) or sk.has_meta(&"woman")
 
 
 ## Swaps the base body for the person `who`: their head and hands.
@@ -126,7 +138,7 @@ static func wear_head(sk: Skeleton3D, who: String) -> void:
 		sk.remove_child(body)
 		body.free()
 	if RealMen.has(who):
-		RealMen.hands(sk, RealMen.TONES[who])
+		RealMen.hands(sk, RealMen.WOMENS_TONES[who] if RealMen.is_woman(who) else RealMen.TONES[who], RealMen.is_woman(who))
 	else:
 		var cell := 1.0 / NAMES.size()
 		PeopleKit.hands(sk, Rect2(0.0, HEADS_SHARE, cell, 1.0 - HEADS_SHARE), Rect2(NAMES.find(who) * cell, HEADS_SHARE, cell, 1.0 - HEADS_SHARE), true, skin_material())

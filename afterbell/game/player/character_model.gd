@@ -218,8 +218,7 @@ func build() -> void:
 ## Field clothes (Rojan): outfit is the side, outfit_variant the look's
 ## number. A look already merged is used as it is, without cutting it again.
 func _build_field() -> void:
-	if person.is_man(outfit, int(outfit_variant)) if person else FieldClothes.man_of(outfit, int(outfit_variant)) != "":
-		RojanMen.frame(skeleton)
+	RojanMen.frame(skeleton, not person.is_man(outfit, int(outfit_variant)) if person else FieldClothes.man_of(outfit, int(outfit_variant)) == "")
 	if merge and (_merged_cache.has(_look_key()) or _pending.has(_look_key())):
 		if _pending.has(_look_key()):
 			_settle(_look_key(), true)
@@ -242,7 +241,7 @@ func meshes() -> Array[MeshInstance3D]:
 
 ## The clips for this character's skeleton.
 func anim_library() -> AnimationLibrary:
-	return Gaits.library(animation_library(RojanMen.is_man(skeleton)), outfit, RojanMen.is_man(skeleton)) if FieldClothes.is_field(outfit) else animation_library()
+	return Gaits.library(animation_library(RojanMen.is_real(skeleton)), outfit, RojanMen.is_real(skeleton)) if FieldClothes.is_field(outfit) else animation_library()
 
 
 ## Replaces the separate part meshes 

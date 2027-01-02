@@ -81,7 +81,7 @@ func test_props_hand_over_to_their_patch() -> void:
 
 
 ## A man had the library woman's arms, trunk and shoulders until 2026-12-26.
-func test_a_man_has_a_mans_lengths_and_a_woman_keeps_hers() -> void:
+func test_men_and_women_have_real_peoples_lengths() -> void:
 	var between := func(m: CharacterModel, a: String, b: String) -> float:
 		var sk := m.skeleton
 		return sk.get_bone_global_rest(sk.find_bone(a)).origin.distance_to(sk.get_bone_global_rest(sk.find_bone(b)).origin)
@@ -91,14 +91,19 @@ func test_a_man_has_a_mans_lengths_and_a_woman_keeps_hers() -> void:
 	for want: Array in [["upperarm_l", "upperarm_r", 0.425, "shoulders"], ["thigh_l", "thigh_r", 0.179, "hips"], ["upperarm_l", "lowerarm_l", 0.289, "upper arm"],
 			["lowerarm_r", "hand_r", 0.273, "forearm"], ["thigh_l", "calf_l", 0.415, "thigh"], ["calf_l", "foot_l", 0.414, "shin"]]:
 		assert_near(between.call(man, want[0], want[1]), want[2], 0.005, want[3])
-	assert_near(between.call(woman, "upperarm_l", "upperarm_r"), 0.304, 0.004, "a woman's shoulders")
+	for want: Array in [["upperarm_l", "upperarm_r", 0.339, "a woman's shoulders"], ["thigh_l", "thigh_r", 0.173, "her hips"]]:
+		assert_near(between.call(woman, want[0], want[1]), want[2], 0.005, want[3])
 	man.queue_free()
 	woman.queue_free()
 
 
 ## Clothes, clips and skeleton were once made for three different bodies (F152).
-func test_a_mans_bones_lie_where_the_clips_expect_them() -> void:
-	var man := _model("peshmerga", 0)
+func test_peoples_bones_lie_where_the_clips_expect_them() -> void:
+	for look in [0, 2]:
+		_bones_lie_right(_model("peshmerga", look))
+
+
+func _bones_lie_right(man: CharacterModel) -> void:
 	var root := (load(CharacterModel.ANIM_LIBRARY) as PackedScene).instantiate()
 	var theirs := root.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var sk := man.skeleton

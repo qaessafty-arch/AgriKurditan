@@ -2,17 +2,19 @@ extends Node
 ## How high the boots' soles stand in each clip (m; less than 0 is in the
 ## ground), for Footing's tables: the lowest and the middle over the clip of
 ## the lower sole.
-##   godot --headless --path game res://tests/tools/sole_height.tscn
+##   godot --headless --path game res://tests/tools/sole_height.tscn [-- --woman]
 
 
 func _ready() -> void:
 	var m := CharacterModel.new()
 	m.outfit = "peshmerga"
+	if "--woman" in OS.get_cmdline_user_args():
+		m.outfit_variant = "2"
 	m.merge = false
 	add_child(m)
 	await get_tree().process_frame
 	var sk := m.skeleton
-	var boots := sk.get_node("Boots") as MeshInstance3D
+	var boots := (sk.get_node("Boots") if sk.has_node("Boots") else sk.get_node("W_Boots")) as MeshInstance3D
 	var a := boots.mesh.surface_get_arrays(0)
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var b: PackedInt32Array = a[Mesh.ARRAY_BONES]

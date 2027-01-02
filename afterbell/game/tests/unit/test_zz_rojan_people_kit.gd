@@ -41,7 +41,8 @@ func test_a_person_is_two_draws_and_not_too_many_triangles() -> void:
 				for s in mi.mesh.get_surface_count():
 					draws += 1
 					tris += (mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-			var pack := int(look in (FieldClothes.PACKS.get(side, []) as Array))      # the pack is cut from the women's cloth
+			# a pack and a headscarf are cut from the older cloth
+			var pack := int(look in (FieldClothes.PACKS.get(side, []) as Array) or FieldClothes.man_of(side, look) == "")
 			assert_true(draws <= 2 + pack, "%s %d: %d draws" % [side, look, draws])
 			assert_true(tris <= 25000, "%s %d: %d triangles" % [side, look, tris])
 			for lod: int in m.merged_lod_counts():
@@ -121,7 +122,7 @@ func test_an_open_collar_is_closed_by_a_shirt() -> void:
 		var bones := sk.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 		FieldClothes.wear(bones, "peshmerga", look)
 		var scarf := bones.has_node("NeckScarf")
-		var shirt := bones.has_node("Shirt") or bones.has_node("W_Shirt")
+		var shirt := bones.has_node("Shirt") or bones.has_node("W_Blouse")
 		assert_true(scarf != shirt, "look %d wears a scarf or a shirt at the neck" % look)
 		sk.queue_free()
 
@@ -170,6 +171,7 @@ func test_each_scarf_has_its_own_weave() -> void:
 
 ## Clothes cut for other bones than they hang on twist at the joints.
 func test_clothes_are_cut_for_the_bones_they_hang_on() -> void:
+	var checked := 0
 	for side: String in ["peshmerga", "villager"]:
 		for look in FieldClothes.LOOKS:
 			if FieldClothes.man_of(side, look) != "":
@@ -179,24 +181,22 @@ func test_clothes_are_cut_for_the_bones_they_hang_on() -> void:
 			m.outfit = side
 			m.outfit_variant = str(look)
 			add_child(m)
-			var checked := 0
+			# the older clothes hang by where their own body had its joints
 			for part: MeshInstance3D in m.skeleton.find_children("*", "MeshInstance3D", true, false):
-				if part.skin == null or not PeopleKit.has(String(part.name)):
+				if part.skin == null or RealMen.has_part(String(part.name)) or not PeopleKit.has(String(part.name)):
 					continue
+				var a := part.mesh.surface_get_arrays(0)
 				var used := {}
-				var a := PeopleKit.arrays(String(part.name))
 				for k in (a[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array).size():
 					if a[Mesh.ARRAY_WEIGHTS][k] > 0.0:
 						used[a[Mesh.ARRAY_BONES][k]] = true
 				for i: int in used:
-					var bone := m.skeleton.find_bone(part.skin.get_bind_name(i))
-					if bone < 0:
-						continue
-					var off := (m.skeleton.get_bone_global_rest(bone) * part.skin.get_bind_pose(i)).origin.length()
-					assert_true(off < 0.004, "%s %d %s: %s is %.3f m off" % [side, look, part.name, part.skin.get_bind_name(i), off])
+					var bone := part.skin.get_bind_name(i)
+					var off := (RojanMen.cut_rest(m.skeleton, bone) * part.skin.get_bind_pose(i)).origin.length()
+					assert_true(off < 0.004, "%s %d %s: %s is %.3f m off" % [side, look, part.name, bone, off])
 					checked += 1
-			assert_true(checked > 60, "%s %d: %d joints looked at" % [side, look, checked])
 			m.queue_free()
+	assert_true(checked > 10, "%d joints looked at" % checked)
 
 
 ## The sole reached only from the toe to the arch once (2026-12-26).

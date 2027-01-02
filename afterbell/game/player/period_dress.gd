@@ -46,16 +46,16 @@ static func wear(sk: Skeleton3D, side: String, look: int, head: String) -> void:
 	var dye: Array = DYES[side][look]
 	var c := func(i: int) -> Color: return Color(str(dye[i]))
 	var who := head if head != "" else FieldClothes.head_of(side, look)
-	if SixtiesDress.MEN.has(side) and RealMen.has(who):
+	if SixtiesDress.MEN.has(side) and not RealMen.is_woman(who):
 		SixtiesDress.wear(sk, side, look, c)
-	elif ThirtiesDress.MEN.has(side) and RealMen.has(who):
+	elif ThirtiesDress.MEN.has(side) and not RealMen.is_woman(who):
 		ThirtiesDress.wear(sk, side, look, c)
-	elif TwelfthDress.MEN.has(side) and RealMen.has(who):
+	elif TwelfthDress.MEN.has(side) and not RealMen.is_woman(who):
 		TwelfthDress.wear(sk, side, look, c)
-	elif not RealMen.has(who):
+	elif RealMen.is_woman(who):
 		# who carries a rifle in 2014 has trousers, not the long dress
 		var fights := side == "heval14"
-		FieldClothes._dress_woman(sk, dye, fights, {"fitted": true} if fights else {})
+		RealMen.dress_woman(sk, dye, fights)
 		PeopleKit.put(sk, FieldClothes.scarf_part(c.call(3), c.call(4), false), c.call(3), c.call(4))
 		PeopleKit.put(sk, "Crown", c.call(3))
 		PeopleKit.put(sk, "Tail", c.call(3))

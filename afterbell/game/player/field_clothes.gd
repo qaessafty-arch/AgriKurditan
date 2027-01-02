@@ -107,7 +107,7 @@ static func wear(sk: Skeleton3D, side: String, look: int, head := "", person: Pe
 	var woman := not person.is_man(side, look) if person else man_of(side, look) == ""
 	var c := func(i: int) -> Color: return Color(str(dye[i]))
 	if woman:
-		_dress_woman(sk, dye, fighter, cut)
+		RealMen.dress_woman(sk, dye, fighter)
 	else:
 		RealMen.dress(sk, dye, fighter, not sash, cut)
 	if fighter and look in (PACKS.get(side, []) as Array):
@@ -130,26 +130,6 @@ static func wear(sk: Skeleton3D, side: String, look: int, head := "", person: Pe
 		RojanMen.wear_head(sk, head if head != "" else head_of(side, look))
 
 
-static func _dress_woman(sk: Skeleton3D, dye: Array, fighter: bool, cut: Dictionary) -> void:
-	var add := func(part: String, dyed := Color.WHITE, cut_at := 0.0) -> void:
-		PeopleKit.put(sk, PeopleKit.womans(part), dyed, Color.WHITE, Color.TRANSPARENT, cut_at)
-	var c := func(i: int) -> Color: return Color(str(dye[i]))
-	add.call("Jacket", c.call(0), TUCKED if fighter else 0.0)
-	add.call("Collar", c.call(0))
-	if fighter:
-		add.call("TrousersFitted" if cut.has("fitted") else "TrousersFull", c.call(1))
-		for part in ["Band", "Strap0", "Strap1", "Pouch"]:
-			add.call(part)
-	else:
-		add.call("Dress", c.call(1))      # long, in every region (docs/CULTURE_SOURCES.md)
-	add.call("Boot")
-	add.call("Sash", c.call(2))
-	if str(dye[5]) != "":
-		add.call("NeckScarf", c.call(5))
-	else:
-		add.call("Shirt", SHIRT)      # closes the gap between collar and throat
-
-
 ## The wound headscarf in these colours: black or red on light cloth is
 ## woven into the texture; other pairs are dyed into the mesh.
 static func scarf_part(cloth: Color, second: Color, check: bool) -> String:
@@ -161,7 +141,7 @@ static func scarf_part(cloth: Color, second: Color, check: bool) -> String:
 ## Whose head a look has.
 static func head_of(side: String, look: int) -> String:
 	var man := man_of(side, look)
-	return man if man != "" else RojanMen.WOMEN[(look >> 1) % 2]
+	return man if man != "" else RojanMen.WOMEN[(look >> 1) % RojanMen.WOMEN.size()]
 
 
 ## The head for people who are not the player: "" when the look's own will do.
