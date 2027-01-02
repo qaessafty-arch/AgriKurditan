@@ -3923,11 +3923,11 @@ player chooses a language.
 | 3900 | You know everybody in this street. They will believe you. What will you tell them? | تۆ هەموو کەسێکی ئەم شەقامە دەناسیت. باوەڕت پێ دەکەن. چییان پێ دەڵێیت؟ | Tu her kesî li vê kolanê nas dikî. Ew ê ji te bawer bikin. Tu yê çi ji wan re bibêjî? | أنت تعرف كل من في هذا الشارع. سيصدقونك. ماذا ستقول لهم؟ | |
 | 3901 | That a man has been killed | کە پیاوێک کوژراوە | Ku mêrek hatiye kuştin | أن رجلاً قُتل | |
 | 3902 | That somebody has thrown mud | کە یەکێک قوڕی هاویشتووە | Ku yekî herî avêtiye | أن أحدهم رمى طيناً | |
-| 3903 | Tell it along the street (%d of %d) | بە درێژایی شەقامەکە بیگێڕەوە (%d لە %d) | Li ser kolanê bibêje (%d ji %d) | أخبر أهل الشارع (%d من %d) | |
+| 3903 | Tell it along the street (%d of %d) | بە درێژایی شەقامەکە بیگێڕەوە ({0} لە {1}) | Li ser kolanê bibêje ({0} ji {1}) | أخبر أهل الشارع ({0} من {1}) | |
 | 3904 | Tell the woman at the apples | بە ژنەکەی لای سێوەکان بڵێ | Ji jina li ber sêvan re bibêje | أخبر المرأة عند التفاح | |
 | 3905 | Tell Hîwa | بە هیوا بڵێ | Ji Hîwa re bibêje | أخبر هيوا | |
 | 3906 | Tell the man with the sacks | بە پیاوەکەی لای گوونییەکان بڵێ | Ji mêrê bi çewalan re bibêje | أخبر الرجل صاحب الأكياس | |
-| 3907 | Bar the street, so that nothing can drive down it (%d of %d) | شەقامەکە ببەستە، بۆ ئەوەی هیچ شتێک پێیدا نەڕوات (%d لە %d) | Kolanê bigire, da ku tiştek pê de neajo (%d ji %d) | سدّ الشارع كي لا يعبره شيء (%d من %d) | |
+| 3907 | Bar the street, so that nothing can drive down it (%d of %d) | شەقامەکە ببەستە، بۆ ئەوەی هیچ شتێک پێیدا نەڕوات ({0} لە {1}) | Kolanê bigire, da ku tiştek pê de neajo ({0} ji {1}) | سدّ الشارع كي لا يعبره شيء ({0} من {1}) | |
 | 3908 | Turn the market tables over | مێزەکانی بازاڕ وەربگێڕە | Maseyên bazarê wergerîne | اقلب طاولات السوق | |
 | 3909 | Roll the barrels across | بەرمیلەکان تل بکە | Bermîlan bigêre | دحرج البراميل | |
 | 3910 | Drag the tyres over | تایەکان ڕابکێشە | Tekeran bikişîne | اسحب الإطارات | |
@@ -3935,7 +3935,7 @@ player chooses a language.
 | 3912 | Get back behind the tables, to Mamosta Serdar | بگەڕێوە پشت مێزەکان، بۆ لای مامۆستا سەردار | Vegere pişt maseyan, cem Mamosta Serdar | عد خلف الطاولات، إلى الأستاذ سردار | |
 | 3913 | Get up the street to the station | بە شەقامەکەدا بەرەو بنکەکە بڕۆ | Bi kolanê de ber bi navendê ve here | تقدم في الشارع إلى المركز | |
 | 3914 | Awaz has pulled you behind the barrels by your brother's coat. There is a hole in it now. Up | ئاواز بە چاکەتەکەی براکەت ڕایکێشایتە پشت بەرمیلەکان. ئێستا کونێکی تێدایە. هەستە | Awaz bi çaketê birayê te tu kişandî pişt bermîlan. Niha qulek tê de heye. Rabe | سحبتك آواز من معطف أخيك إلى خلف البراميل. فيه ثقب الآن. انهض | |
-| 3915 | Look for your brother in the station (%d of %d) | لە بنکەکەدا بەدوای براکەتدا بگەڕێ (%d لە %d) | Li navendê li birayê xwe bigere (%d ji %d) | ابحث عن أخيك في المركز (%d من %d) | |
+| 3915 | Look for your brother in the station (%d of %d) | لە بنکەکەدا بەدوای براکەتدا بگەڕێ ({0} لە {1}) | Li navendê li birayê xwe bigere ({0} ji {1}) | ابحث عن أخيك في المركز ({0} من {1}) | |
 | 3916 | Look through the folders on the step | سەیری فایلەکانی سەر پلیکانەکە بکە | Li dosyeyên li ser pêlikê binêre | فتش الملفات على العتبة | |
 | 3917 | Take the picture down | وێنەکە دابگرە | Wêneyî daxe | أنزل الصورة | |
 | 3918 | Speak with Mamosta Serdar in the yard | لە حەوشەکە لەگەڵ مامۆستا سەردار قسە بکە | Li hewşê bi Mamosta Serdar re biaxive | تحدث مع الأستاذ سردار في الفناء | |
@@ -3950,7 +3950,7 @@ player chooses a language.
 | 3927 | Carry it to the prisoners in the court | بیبە بۆ دیلەکانی حەوشەکە | Ji girtiyên li hewşê re bibe | احمله إلى الأسرى في الباحة | |
 | 3928 | A woman with a broom is standing by the taps | ژنێک بە گسکەوە لای بەلوعەکان وەستاوە | Jinek bi gêzikê li ber henefiyan sekinî ye | امرأة معها مكنسة تقف عند الحنفيات | |
 | 3929 | Go to Mamosta Serdar at the ditch before the town | بڕۆ بۆ لای مامۆستا سەردار لەو چاڵەی پێش شارەکە | Here cem Mamosta Serdar li xendeka ber bajêr | اذهب إلى الأستاذ سردار عند الخندق أمام البلدة | |
-| 3930 | Hold the road into the town (%d of %d) | ڕێگای ناو شارەکە بگرە (%d لە %d) | Rêya bajêr bigire (%d ji %d) | احمِ الطريق إلى البلدة (%d من %d) | |
+| 3930 | Hold the road into the town (%d of %d) | ڕێگای ناو شارەکە بگرە ({0} لە {1}) | Rêya bajêr bigire ({0} ji {1}) | احمِ الطريق إلى البلدة ({0} من {1}) | |
 | 3931 | Nîgar is sitting on your legs and tying something round your arm. She says that you can lie down tomorrow | نیگار لەسەر قاچەکانت دانیشتووە و شتێک لە قۆڵت دەبەستێت. دەڵێت سبەی دەتوانیت ڕابکشێیت | Nîgar li ser lingên te rûniştiye û tiştekî li milê te girê dide. Dibêje tu dikarî sibê rakevî | نيكار تجلس على ساقيك وتربط شيئاً حول ذراعك. تقول إنك تستطيع أن تستلقي غداً | |
 | 3932 | They are on the road behind you | لەسەر ڕێگاکەن لە پشتتەوە | Li ser rê li pişt te ne | إنهم على الطريق خلفك | |
 | 3933 | They are in the first houses. Get them out again | لە یەکەم خانووەکاندان. دەریان بکەنەوە | Di xaniyên pêşîn de ne. Wan dîsa derxin | إنهم في البيوت الأولى. أخرجوهم | |
@@ -3964,7 +3964,7 @@ player chooses a language.
 | 3941 | Get to Kamaran, along the houses | بە لای خانووەکاندا بڕۆ بۆ لای کامەران | Di ber xaniyan re here cem Kamaran | اذهب إلى كامران بمحاذاة البيوت | |
 | 3942 | Through the wall, over the yard and in by the door | لە دیوارەکەوە، بەسەر حەوشەکەدا، و لە دەرگاکەوە بۆ ژوورەوە | Di dîwar re, di ser hewşê re, û ji derî bikeve hundir | عبر الجدار، فالفناء، ثم من الباب إلى الداخل | |
 | 3943 | There is red dust in your mouth. Kamaran is holding your collar and firing with the other hand. Up | تۆزی سوور لە دەمتدایە. کامەران بە دەستێک یەخەی گرتوویت و بە دەستەکەی تر تەقە دەکات. هەستە | Toza sor di devê te de ye. Kamaran bi destekî pêsîra te girtiye û bi yê din gule berdide. Rabe | في فمك غبار أحمر. كامران يمسك بياقتك ويطلق النار باليد الأخرى. انهض | |
-| 3944 | Look for Dilşad (%d of %d) | بەدوای دڵشاددا بگەڕێ (%d لە %d) | Li Dilşad bigere (%d ji %d) | ابحث عن دلشاد (%d من %d) | |
+| 3944 | Look for Dilşad (%d of %d) | بەدوای دڵشاددا بگەڕێ ({0} لە {1}) | Li Dilşad bigere ({0} ji {1}) | ابحث عن دلشاد ({0} من {1}) | |
 | 3945 | Look under D | لە ژێر پیتی د سەیر بکە | Li bin tîpa D binêre | انظر تحت حرف الدال | |
 | 3946 | Look at the shoes by the wall | سەیری پێڵاوەکانی لای دیوارەکە بکە | Li pêlavên li ber dîwêr binêre | انظر إلى الأحذية عند الجدار | |
 | 3947 | Look into the first open cell | سەیری یەکەم ژووری کراوە بکە | Li hucreya yekem a vekirî binêre | انظر في أول زنزانة مفتوحة | |
@@ -3976,26 +3976,26 @@ player chooses a language.
 | 3953 | I do not want to. He goes out by the side | نامەوێت. لە لاوە دەچێتە دەرەوە | Ez naxwazim. Ew ji alî ve derdikeve | لا أريد. يخرج من الجانب | |
 | 3954 | Take him through the hall and across the yard to the east side, past the people | بە هۆڵەکەدا و بەسەر حەوشەکەدا بیبە بۆ لای ڕۆژهەڵات، بەلای خەڵکەکەدا | Di salonê re û di ser hewşê re wî bibe aliyê rojhilat, di ber xelkê re | خذه عبر القاعة والفناء إلى الجهة الشرقية، مروراً بالناس | |
 | 3955 | Your mother is not at the fire | دایکت لەلای ئاگرەکە نییە | Dayika te ne li ber êgir e | أمك ليست عند النار | |
-| 3956 | Newroz in the street (%d of %d) | نەورۆز لە شەقامەکەدا (%d لە %d) | Newroz li kolanê (%d ji %d) | نوروز في الشارع (%d من %d) | |
+| 3956 | Newroz in the street (%d of %d) | نەورۆز لە شەقامەکەدا ({0} لە {1}) | Newroz li kolanê ({0} ji {1}) | نوروز في الشارع ({0} من {1}) | |
 | 3957 | Put wood on the fire | دار بخە سەر ئاگرەکە | Dar bavêje ser êgir | ضع حطباً على النار | |
 | 3958 | Turn the radio up | دەنگی ڕادیۆکە بەرز بکەرەوە | Dengê radyoyê bilind bike | ارفع صوت المذياع | |
 | 3959 | Help your mother pack | یارمەتیی دایکت بدە شت بپێچێتەوە | Alîkariya dayika xwe bike ku tiştan kom bike | ساعد أمك في حزم الأمتعة | |
-| 3960 | Before you go (%d of %d) | پێش ئەوەی بڕۆن (%d لە %d) | Berî ku hûn herin (%d ji %d) | قبل أن ترحلوا (%d من %d) | |
+| 3960 | Before you go (%d of %d) | پێش ئەوەی بڕۆن ({0} لە {1}) | Berî ku hûn herin ({0} ji {1}) | قبل أن ترحلوا ({0} من {1}) | |
 | 3961 | Take your tools | ئامێرەکانت هەڵبگرە | Amûrên xwe hilde | خذ أدواتك | |
 | 3962 | Fetch Mam Kerîm | مام کەریم بهێنە | Mam Kerîm bîne | أحضر العم كريم | |
 | 3963 | Speak with Kadhim | لەگەڵ کازم قسە بکە | Bi Kadhim re biaxive | تحدث مع كاظم | |
 | 3964 | Out of the town and onto the road up the mountain | لە شارەکە دەرچن و بکەونە سەر ڕێگای شاخەکە | Ji bajêr derkevin û bikevin rêya çiyê | اخرجوا من البلدة إلى طريق الجبل | |
 | 3965 | Up the road. When the helicopter comes, get them behind a rock | بە ڕێگاکەدا سەربکەون. کە هەلیکۆپتەرەکە هات، بیانبە پشت بەردێک | Bi rê de hilkişin. Gava helîkopter hat, wan bibe pişt kevirekî | اصعدوا الطريق. حين تأتي المروحية خذهم خلف صخرة | |
-| 3966 | People need a hand here (%d of %d) | خەڵک لێرە پێویستیان بە دەستێکە (%d لە %d) | Li vir pêwîstiya xelkê bi destekî heye (%d ji %d) | الناس هنا يحتاجون إلى يد (%d من %d) | |
+| 3966 | People need a hand here (%d of %d) | خەڵک لێرە پێویستیان بە دەستێکە ({0} لە {1}) | Li vir pêwîstiya xelkê bi destekî heye ({0} ji {1}) | الناس هنا يحتاجون إلى يد ({0} من {1}) | |
 | 3967 | Push the car off the road | ئۆتۆمبێلەکە لە ڕێگاکە لابدە | Erebeyê ji rê derxe | ادفع السيارة عن الطريق | |
 | 3968 | Help the old man up | یارمەتیی پیرەمێردەکە بدە هەستێت | Alîkariya kalemêr bike ku rabe | ساعد الرجل العجوز على النهوض | |
 | 3969 | On, to where the road goes into the rocks | بەردەوام بن، تا ئەو شوێنەی ڕێگاکە دەچێتە ناو بەردەکان | Berdewam bikin, heta ku rê dikeve nav zinaran | تابعوا إلى حيث يدخل الطريق بين الصخور | |
 | 3970 | Kamaran is standing at the pass with a few men | کامەران لەگەڵ چەند پیاوێک لە ملەکە وەستاوە | Kamaran bi çend mêran re li gelî sekinî ye | كامران يقف عند الممر مع بضعة رجال | |
-| 3971 | Hold the pass until the people are over (%d of %d) | ملەکە بگرە تا خەڵکەکە دەپەڕنەوە (%d لە %d) | Gelî bigire heta ku xelk derbas bibe (%d ji %d) | أمسك الممر حتى يعبر الناس (%d من %d) | |
+| 3971 | Hold the pass until the people are over (%d of %d) | ملەکە بگرە تا خەڵکەکە دەپەڕنەوە ({0} لە {1}) | Gelî bigire heta ku xelk derbas bibe ({0} ji {1}) | أمسك الممر حتى يعبر الناس ({0} من {1}) | |
 | 3972 | You are lying on your back, and it is snowing into your eyes. Kamaran says: not here. Not today. Up | لەسەر پشت ڕاکشاویت، و بەفر دەبارێتە چاوەکانت. کامەران دەڵێت: لێرە نا. ئەمڕۆ نا. هەستە | Tu li ser piştê dirêjkirî yî, û berf dibare çavên te. Kamaran dibêje: ne li vir. Ne îro. Rabe | أنت ملقى على ظهرك والثلج يتساقط في عينيك. يقول كامران: ليس هنا. ليس اليوم. انهض | |
 | 3973 | They are in the pass | لە ملەکەدان | Di gelî de ne | إنهم في الممر | |
 | 3974 | They are through to the people. Throw them back | گەیشتوونەتە خەڵکەکە. بیانگێڕنەوە | Gihîştine xelkê. Wan paşve bidin | وصلوا إلى الناس. ردّوهم | |
-| 3975 | Before it is quite dark (%d of %d) | پێش ئەوەی تەواو تاریک بێت (%d لە %d) | Berî ku bi tevahî tarî bibe (%d ji %d) | قبل أن يحل الظلام تماماً (%d من %d) | |
+| 3975 | Before it is quite dark (%d of %d) | پێش ئەوەی تەواو تاریک بێت ({0} لە {1}) | Berî ku bi tevahî tarî bibe ({0} ji {1}) | قبل أن يحل الظلام تماماً ({0} من {1}) | |
 | 3976 | Break wood from the thorns | دار لە دڕکەکان بشکێنە | Dar ji stiriyan bişkîne | اكسر حطباً من الشوك | |
 | 3977 | Ask Nîgar for the plastic | داوای نایلۆنەکە لە نیگار بکە | Naylonê ji Nîgar bixwaze | اطلب البلاستيك من نيكار | |
 | 3978 | Melt snow in the pot | بەفر لە مەنجەڵەکەدا بتوێنەوە | Berfê di beroşê de bihelîne | أذب الثلج في القدر | |
@@ -4011,7 +4011,7 @@ player chooses a language.
 | 3988 | Share it out | بەشی بکە | Parve bike | اقسمه بينهم | |
 | 3989 | See what is in the box | بزانە چی لە سندووقەکەدایە | Binêre ka çi di sindoqê de heye | انظر ماذا في الصندوق | |
 | 3990 | Carry it to the others, back the same way | بۆ ئەوانی تری ببە، هەر بەو ڕێگایەدا بگەڕێوە | Ji yên din re bibe, bi heman rê vegere | احمله إلى الآخرين، وعد من الطريق نفسه | |
-| 3991 | See what is left of the street (%d of %d) | بزانە چی لە شەقامەکە ماوەتەوە (%d لە %d) | Binêre ka çi ji kolanê maye (%d ji %d) | انظر ما بقي من الشارع (%d من %d) | |
+| 3991 | See what is left of the street (%d of %d) | بزانە چی لە شەقامەکە ماوەتەوە ({0} لە {1}) | Binêre ka çi ji kolanê maye ({0} ji {1}) | انظر ما بقي من الشارع ({0} من {1}) | |
 | 3992 | Mam Kerîm is standing in his tea house | مام کەریم لە چایخانەکەی وەستاوە | Mam Kerîm di çayxaneya xwe de sekinî ye | العم كريم يقف في مقهاه | |
 | 3993 | Look into the workshop | سەیری ناو کارگەکە بکە | Li kargehê binêre | انظر في الورشة | |
 | 3994 | Speak with Hîwa | لەگەڵ هیوا قسە بکە | Bi Hîwa re biaxive | تحدث مع هيوا | |
@@ -4301,7 +4301,7 @@ player chooses a language.
 | 4278 | One night in June | شەوێک لە حوزەیراندا | Şevek ji Hezîranê | ليلة في حزيران | |
 | 4279 | On 25 June 2015 attackers in the clothes of Kurdish forces came into the town and shot people in their houses and on the streets. More than 220 dead were counted, most of them civilians, many of them women and children. It is told here and not shown. | لە ٢٥ی حوزەیرانی ٢٠١٥ هێرشبەران بە جلی هێزە کوردییەکانەوە هاتنە ناو شار و لە ماڵ و شەقامدا تەقەیان لە خەڵک کرد. زیاتر لە ٢٢٠ کوژراو ژمێردران، زۆربەیان خەڵکی ئاسایی، زۆریان ژن و منداڵ. لێرە دەگوترێت و پیشان نادرێت. | Di 25ê Hezîrana 2015an de êrîşkar di cilên hêzên kurd de ketin bajêr û li malan û li kolanan gule berdan xelkê. Zêdetirî 220 kuştî hatin jimartin, piraniya wan sivîl, gelek ji wan jin û zarok. Li vir tê gotin û nayê nîşandan. | في 25 حزيران 2015 دخل مهاجمون البلدة بثياب القوات الكردية وأطلقوا النار على الناس في بيوتهم وفي الشوارع. أُحصي أكثر من 220 قتيلًا، معظمهم مدنيون، وكثير منهم نساء وأطفال. يُحكى هذا هنا ولا يُعرض. | |
 | 4280 | Drill trousers, waistcoats with pouches and printed headscarves follow photographs of the time. They carry no badge. The attackers wear dark and earth colours and no sign. | پانتۆڵی قوماشی ئەستوور و یەلەکی گیرفاندار و سەرپۆشی نەخشدار بە پێی وێنەی ئەو سەردەمەن. هیچ نیشانەیەکیان پێوە نییە. هێرشبەران ڕەنگی تاریک و خاکی لەبەر دەکەن، بێ نیشانە. | Pantolên qalind, êlegên bi bêrîk û laçikên bi neqş li gorî wêneyên wê demê ne. Tu nîşan bi wan ve tune. Êrîşkar rengên tarî û yên axê li xwe dikin, bê nîşan. | السراويل السميكة والصدريات ذات الجيوب والمناديل المزركشة تتبع صور ذلك الوقت. لا تحمل أي شارة. والمهاجمون يلبسون ألوانًا داكنة وترابية بلا شعار. | |
-| 4281 | Walk to the bakery and listen in the queue (%d of %d) | بڕۆ بۆ فڕنەکە و گوێ لە ڕیزەکە بگرە (%d لە %d) | Here firinê û li rêzê guhdarî bike (%d ji %d) | امشِ إلى الفرن واستمع إلى الطابور (%d من %d) | |
+| 4281 | Walk to the bakery and listen in the queue (%d of %d) | بڕۆ بۆ فڕنەکە و گوێ لە ڕیزەکە بگرە ({0} لە {1}) | Here firinê û li rêzê guhdarî bike ({0} ji {1}) | امشِ إلى الفرن واستمع إلى الطابور ({0} من {1}) | |
 | 4282 | Speak with Nûda | قسە لەگەڵ نوودا بکە | Bi Nûdayê re biaxive | تحدث مع نودا | |
 | 4283 | Ask the woman with the three bags | لە ژنەکەی سێ توورەکە بپرسە | Ji jina bi sê tûran bipirse | اسأل المرأة ذات الأكياس الثلاثة | |
 | 4284 | Greet Mam Salih | سڵاو لە مام ساڵح بکە | Silavê bide Mam Salih | سلّم على العم صالح | |
@@ -4309,7 +4309,7 @@ player chooses a language.
 | 4286 | Give it to him | بیدەرێ | Bide wî | أعطه إياه | |
 | 4287 | Take your uncle's bread from the counter | نانی خاڵت لەسەر تەختەکە هەڵگرە | Nanê xalê xwe ji ser dezgehê hilde | خذ خبز خالك من المنضدة | |
 | 4288 | Xalê Osman is standing before the old bakery again. Carry it to him | خاڵۆ عوسمان دیسان لە بەر فڕنە کۆنەکە وەستاوە. بۆی ببە | Xalê Osman dîsa li ber firina kevn radiweste. Jê re bibe | الخال عثمان واقف مرة أخرى أمام الفرن القديم. احمله إليه | |
-| 4289 | Give out bread among those who have come (%d of %d) | نان بەسەر ئەوانەدا دابەش بکە کە هاتوون (%d لە %d) | Nan li yên ku hatine belav bike (%d ji %d) | وزّع الخبز على من جاؤوا (%d من %d) | |
+| 4289 | Give out bread among those who have come (%d of %d) | نان بەسەر ئەوانەدا دابەش بکە کە هاتوون ({0} لە {1}) | Nan li yên ku hatine belav bike ({0} ji {1}) | وزّع الخبز على من جاؤوا ({0} من {1}) | |
 | 4290 | Give bread to the woman on the ground | نان بدە بە ژنەکەی سەر زەوی | Nan bide jina li ser erdê | أعطِ خبزًا للمرأة الجالسة على الأرض | |
 | 4291 | Give bread to the old man | نان بدە بە پیرەمێردەکە | Nan bide kalê | أعطِ خبزًا للرجل العجوز | |
 | 4292 | Give bread to those on the trailer | نان بدە بەوانەی سەر ترێلەکە | Nan bide yên li ser trêlê | أعطِ خبزًا لمن على المقطورة | |
@@ -4322,10 +4322,10 @@ player chooses a language.
 | 4299 | Put the bread down | نانەکە دابنێ | Nan deyne | ضع الخبز | |
 | 4300 | Forty loaves for those on the hill | چل نان بۆ ئەوانەی سەر گردەکە | Çil nan ji bo yên li ser gir | أربعون رغيفًا لمن على التل | |
 | 4301 | Up the path to the top of Mishtenur | بە ڕێڕەوەکەدا سەرکەوە بۆ لووتکەی مشتەنوور | Bi rêçê hilkişe serê Miştenûrê | اصعد الممر إلى قمة مشتنور | |
-| 4302 | Look down from the hill (%d of %d) | لە گردەکەوە سەیری خوارەوە بکە (%d لە %d) | Ji gir li jêr binêre (%d ji %d) | انظر من التل إلى الأسفل (%d من %d) | |
+| 4302 | Look down from the hill (%d of %d) | لە گردەکەوە سەیری خوارەوە بکە ({0} لە {1}) | Ji gir li jêr binêre ({0} ji {1}) | انظر من التل إلى الأسفل ({0} من {1}) | |
 | 4303 | Look at the town | سەیری شارەکە بکە | Li bajêr binêre | انظر إلى البلدة | |
 | 4304 | Look over the wall to the south with Şoreş | لەگەڵ شۆڕش لە سەر دیوارەکەوە سەیری باشوور بکە | Bi Şoreş re ji ser dîwêr li başûr binêre | انظر مع شورش من فوق الجدار إلى الجنوب | |
-| 4305 | Hold the top of the hill until it is dark (%d of %d) | لووتکەی گردەکە ڕابگرە تا تاریک دادێت (%d لە %d) | Serê gir biparêze heta tarî bibe (%d ji %d) | اثبت على قمة التل حتى يحل الظلام (%d من %d) | |
+| 4305 | Hold the top of the hill until it is dark (%d of %d) | لووتکەی گردەکە ڕابگرە تا تاریک دادێت ({0} لە {1}) | Serê gir biparêze heta tarî bibe ({0} ji {1}) | اثبت على قمة التل حتى يحل الظلام ({0} من {1}) | |
 | 4306 | Zîn has dragged you behind the wall by your apron. You are still wearing your apron | زین بە بەروانکەکەت ڕایکێشایتە پشت دیوارەکە. هێشتا بەروانکەکەت لەبەردایە | Zînê bi berdilka te tu kişandî pişt dîwêr. Hê berdilka te li te ye | سحبتك زين من مئزرك إلى خلف الجدار. ما زلت تلبس مئزرك | |
 | 4307 | They are on the top | گەیشتوونەتە لووتکە | Ew li serê gir in | إنهم على القمة | |
 | 4308 | They are standing on the top. Get them down again | لەسەر لووتکە وەستاون. بیانگێڕەوە خوارەوە | Li serê gir radiwestin. Wan dîsa dakeve jêr | إنهم واقفون على القمة. أنزلهم من جديد | |
@@ -4334,14 +4334,14 @@ player chooses a language.
 | 4311 | Tie them to the rope | بە گوریسەکەیەوە ببەستە | Bi werîs ve girêde | اربطها بالحبل | |
 | 4312 | Fetch everything that is made of cloth from your mother's house | هەرچی قوماشە لە ماڵی دایکت بیهێنە | Her tiştê ji qumaş ji mala diya xwe bîne | أحضر كل ما هو من قماش من بيت أمك | |
 | 4313 | Carry it to the rope across the bread street | ببە بۆ گوریسەکەی سەر شەقامی نان | Bibe werîsê li ser kolana nan | احمله إلى الحبل الممدود عبر شارع الخبز | |
-| 4314 | Hang cloths across the big street too (%d of %d) | بەسەر شەقامە گەورەکەشدا پەردە هەڵواسە (%d لە %d) | Li ser kolana mezin jî perdeyan daliqîne (%d ji %d) | علّق الأقمشة عبر الشارع الكبير أيضًا (%d من %d) | |
+| 4314 | Hang cloths across the big street too (%d of %d) | بەسەر شەقامە گەورەکەشدا پەردە هەڵواسە ({0} لە {1}) | Li ser kolana mezin jî perdeyan daliqîne ({0} ji {1}) | علّق الأقمشة عبر الشارع الكبير أيضًا ({0} من {1}) | |
 | 4315 | Pull the rope up | گوریسەکە ڕابکێشە سەرەوە | Werîs bikişîne jor | اسحب الحبل إلى الأعلى | |
-| 4316 | Hold the eastern street (%d of %d) | شەقامی ڕۆژهەڵات ڕابگرە (%d لە %d) | Kolana rojhilat biparêze (%d ji %d) | اثبت في الشارع الشرقي (%d من %d) | |
+| 4316 | Hold the eastern street (%d of %d) | شەقامی ڕۆژهەڵات ڕابگرە ({0} لە {1}) | Kolana rojhilat biparêze ({0} ji {1}) | اثبت في الشارع الشرقي ({0} من {1}) | |
 | 4317 | Şoreş has pulled you behind the barrels. He says that bakers are heavier than they look | شۆڕش ڕایکێشایتە پشت بەرمیلەکان. دەڵێت نانەوا لەوە قورسترن کە دیارن | Şoreş tu kişandî pişt bermîlan. Dibêje ku nanpêj ji xuyaniya xwe girantir in | سحبك شورش خلف البراميل. يقول إن الخبازين أثقل مما يبدون | |
 | 4318 | They are at the barricade | گەیشتوونەتە سەنگەرەکە | Ew li barîkatê ne | إنهم عند المتراس | |
 | 4319 | They are past the barricade. Drive them back | لە سەنگەرەکە تێپەڕیون. بیانگێڕەوە دواوە | Ji barîkatê derbas bûn. Wan paş ve bajo | تجاوزوا المتراس. ردّهم | |
 | 4320 | Xalê Osman is standing before the old bakery with the key | خاڵۆ عوسمان بە کلیلەکەوە لە بەر فڕنە کۆنەکە وەستاوە | Xalê Osman bi mifteyê li ber firina kevn radiweste | الخال عثمان واقف أمام الفرن القديم ومعه المفتاح | |
-| 4321 | Put the old oven in order (%d of %d) | فڕنە کۆنەکە ڕێکبخەرەوە (%d لە %d) | Firina kevn rast bike (%d ji %d) | أعد الفرن القديم إلى العمل (%d من %d) | |
+| 4321 | Put the old oven in order (%d of %d) | فڕنە کۆنەکە ڕێکبخەرەوە ({0} لە {1}) | Firina kevn rast bike ({0} ji {1}) | أعد الفرن القديم إلى العمل ({0} من {1}) | |
 | 4322 | Clear out the oven | تەنوورەکە پاک بکەرەوە | Firinê paqij bike | نظّف جوف الفرن | |
 | 4323 | Scrub the trough | تەشتی هەویرەکە بشۆ | Teşta hevîr bişo | افرك معجن العجين | |
 | 4324 | Put the long board up | تەختە درێژەکە دابنێ | Textê dirêj deyne | ضع اللوح الطويل | |
@@ -4351,7 +4351,7 @@ player chooses a language.
 | 4328 | Carry it over to the old one | بیبە بۆ فڕنە کۆنەکە | Bibe ya kevn | احمله إلى القديم | |
 | 4329 | Take the first loaf from the oven with Xalê Osman | لەگەڵ خاڵۆ عوسمان یەکەم نان لە تەنوورەکە دەربهێنە | Bi Xalê Osman re nanê pêşîn ji firinê derxe | أخرج الرغيف الأول من الفرن مع الخال عثمان | |
 | 4330 | Rûken is calling outside | ڕووکەن لە دەرەوە بانگ دەکات | Rûken li derve bang dike | روكن تنادي في الخارج | |
-| 4331 | Get to the box first, and keep it (%d of %d) | یەکەم کەس بگەرە سندووقەکە و بیپارێزە (%d لە %d) | Pêşî xwe bigihîne sindoqê û biparêze (%d ji %d) | كن أول من يصل إلى الصندوق واحتفظ به (%d من %d) | |
+| 4331 | Get to the box first, and keep it (%d of %d) | یەکەم کەس بگەرە سندووقەکە و بیپارێزە ({0} لە {1}) | Pêşî xwe bigihîne sindoqê û biparêze ({0} ji {1}) | كن أول من يصل إلى الصندوق واحتفظ به ({0} من {1}) | |
 | 4332 | There is flour on your sleeves, and now there is something else on them too. Şoreş has tied it up with a strip of parachute | ئارد بە قۆڵتەوەیە، و ئێستا شتێکی تریشی پێوەیە. شۆڕش بە پارچەیەک پەڕەشووت بەستوویەتی | Ard li milên te ye, û niha tiştekî din jî lê ye. Şoreş bi perçeyek paraşûtê girê da | على كمّيك طحين، والآن عليهما شيء آخر أيضًا. ربطه شورش بشريط من المظلة | |
 | 4333 | They are at the box | گەیشتوونەتە سندووقەکە | Ew li ber sindoqê ne | إنهم عند الصندوق | |
 | 4334 | They are dragging the box away. Stop them | سندووقەکە ڕادەکێشن. ڕایانبگرە | Sindoqê dikişînin û dibin. Wan rawestîne | إنهم يجرّون الصندوق بعيدًا. أوقفهم | |
@@ -4364,7 +4364,7 @@ player chooses a language.
 | 4341 | Put the salt into the dough | خوێکە بکەرە هەویرەکەوە | Xwê bike nav hevîr | ضع الملح في العجين | |
 | 4342 | Go in to the trough | بچۆرە ژوورەوە بۆ لای تەشتەکە | Here hundir ber teştê | ادخل إلى المعجن | |
 | 4343 | Speak with Rûken behind the gate | لە پشت دەروازەکە قسە لەگەڵ ڕووکەن بکە | Li pişt derî bi Rûkenê re biaxive | تحدث مع روكن خلف البوابة | |
-| 4344 | Hold the gate (%d of %d) | دەروازەکە ڕابگرە (%d لە %d) | Derî biparêze (%d ji %d) | احمِ البوابة (%d من %d) | |
+| 4344 | Hold the gate (%d of %d) | دەروازەکە ڕابگرە ({0} لە {1}) | Derî biparêze ({0} ji {1}) | احمِ البوابة ({0} من {1}) | |
 | 4345 | Yûsif is swearing at you in Arabic and slapping your face. You understand every word | یووسف بە عەرەبی جنێوت پێ دەدات و زللە لە ڕوومەتت دەدات. لە هەموو وشەیەک تێدەگەیت | Yûsif bi erebî çêran ji te re dike û sîleyan li rûyê te dixe. Tu ji her peyvê fêm dikî | يوسف يشتمك بالعربية ويصفع وجهك. وأنت تفهم كل كلمة | |
 | 4346 | They are standing at the gate. Get them away from it | لە بەر دەروازەکە وەستاون. لێی دووریان بخەرەوە | Li ber derî radiwestin. Wan jê dûr bixe | إنهم واقفون عند البوابة. أبعدهم عنها | |
 | 4347 | Zîn is waiting at the first wall | زین لە لای یەکەم دیوار چاوەڕێیە | Zîn li ber dîwarê pêşîn li bendê ye | زين تنتظر عند الجدار الأول | |
@@ -4374,7 +4374,7 @@ player chooses a language.
 | 4351 | Look at the blackboard with Zîn | لەگەڵ زین سەیری تەختەڕەشەکە بکە | Bi Zînê re li textereşê binêre | انظر إلى السبورة مع زين | |
 | 4352 | Put it down. One of them is for Şoreş | داینێ. یەکێکیان بۆ شۆڕشە | Deyne. Yek ji wan a Şoreş e | ضعه. واحد منها لشورش | |
 | 4353 | Up the path, upright | بە ڕێڕەوەکەدا سەرکەوە، بە ڕێکی | Bi rêçê hilkişe, rast | اصعد الممر منتصبًا | |
-| 4354 | Walk through the town (%d of %d) | بە شارەکەدا بگەڕێ (%d لە %d) | Di bajêr de bigere (%d ji %d) | امشِ في البلدة (%d من %d) | |
+| 4354 | Walk through the town (%d of %d) | بە شارەکەدا بگەڕێ ({0} لە {1}) | Di bajêr de bigere ({0} ji {1}) | امشِ في البلدة ({0} من {1}) | |
 | 4355 | Look down the eastern street | سەیری درێژایی شەقامی ڕۆژهەڵات بکە | Li dirêjiya kolana rojhilat binêre | انظر على طول الشارع الشرقي | |
 | 4356 | Stand by those who are dancing | لە لای ئەوانە بوەستە کە هەڵدەپەڕن | Li cem yên ku govendê digirin raweste | قف عند الراقصين | |
 | 4357 | Speak with Xalê Osman | قسە لەگەڵ خاڵۆ عوسمان بکە | Bi Xalê Osman re biaxive | تحدث مع الخال عثمان | |
