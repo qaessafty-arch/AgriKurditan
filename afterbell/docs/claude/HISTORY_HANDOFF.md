@@ -8,7 +8,7 @@ Said, Ararat, then Botan, the March Uprising, Kobanê, Dersim, Sinjar.
 Seen by the owner on a phone, and measured headless on 2027-01-02 by walking the player (not placing them) from the bridge toward `bend`, in the step "Follow the
 gorge road down to the mules":
 
-- `RawanduzLand._lay` (world/history/rawanduz_land.gd, about line 84) forces only the first two points of `gorge_road` to the bridge's height
+- `RawanduzLand._init` (world/history/rawanduz_land.gd, about line 84) forces only the first two points of `gorge_road` to the bridge's height
   (`BRIDGE_Y` 40.0 and 40.6). Point 2, eight metres on, keeps the height of the wild land: 47.7, with the floor at 49.2. That is 7 to 8 metres up in
   8 metres, with a side slope on top of it. The player slides at about (-116.7, 41.8, 9) against normals like (0.74, 0.68, -0.04) and never gets up.
   `floor_max_angle` is 48 degrees.
