@@ -19,6 +19,7 @@ const ROWS := [
 	["controls/scope_sensitivity", "Sensitivity through a scope", "slider"],
 	["controls/invert_y", "Invert vertical look", "toggle"],
 	["gameplay/first_person", "First person", "toggle"],
+	["gameplay/quick_travel", "History chapters: allow going straight to the next step", "toggle"],
 	["controls/camera_distance", "Camera distance", "slider"],
 	["gameplay/camera_shake", "Camera shake", "slider"],
 	["Touch"],

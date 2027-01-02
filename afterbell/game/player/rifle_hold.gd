@@ -175,7 +175,7 @@ static func finger_turn(out: float, by: float) -> Basis:
 ## Where the hands go on `gun` and how the fingers close (GunGrips).
 func _learn_grips() -> void:
 	_round = {"l": {}, "r": {}}
-	_lie = GunGrips.HANDS.get(gun, {})
+	_lie = GunGrips.HANDS.get(gun, GunGrips.HANDS.get((GunModels.MODELS.get(gun, {}) as Dictionary).get("voice", ""), {}))
 	for s: String in _lie if _sk else {}:
 		var fingers: Dictionary = _lie[s][2]
 		for f: String in fingers:

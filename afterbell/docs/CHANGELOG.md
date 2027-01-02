@@ -3,6 +3,123 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Kobanê (2027-01-02)
+
+- The eleventh history chapter can be played: a young baker in a surrounded town, September 2014 to the spring of 2016. Fourteen parts, five fights
+  (the hill at dusk, a street hung with cloths, a box from the sky, the border gate, from room to room to a school).
+- A town of straight streets whose east is whole at first and a ruin later; an old bakery that the player puts in order; the border, its railway and its gate.
+- Fights in which something is held are over when only a machine gunner or a marksman far off is left: they go. Before, one could wait for ever.
+- The house of the Red Security (The March Uprising) has fewer men in its yard, and the pass has longer breaks.
+- All of it in Sorani, Kurmanji and Arabic, as drafts.
+
+## The March Uprising (2027-01-02)
+
+- **The tenth chapter of the history archive can be played**: 1991 and much later. You are Rêbîn, who mends radios in Ranya and looks for his brother.
+- A town of about 1990 with a street to barricade, a mosque whose roof one climbs to turn the loudspeakers, a tea house that becomes a radio station; the
+  Red Security of Sulaymaniyah to walk through, room by room; a road up a mountain full of cars, tractors and people; a camp in the snow.
+- **Four hard fights**: up the street, at the ditch against tanks one blinds with smoke, through the broken wall into the house of many doors, and a pass
+  in the snow while people cross it.
+- **A helicopter** that flies low over the road. One does not fight it; one gets people behind a rock.
+- A minefield one crosses in somebody else's footprints. Boxes from the sky, and one has to find out how they are opened.
+- Clothes, weapons and things of 1991. An automatic rifle in the chapters for the first time.
+- What was done to people in that house, and what was done to those who were taken there, is told and not shown.
+
+## The Mount Ararat Uprising (2027-01-02)
+
+- **The seventh chapter of the history archive can be played**: 1929 to 1930 and much later. You are Mîran, from a family that takes its herd up between
+  Great and Little Ararat every summer. It begins with two bells and ends with one of them.
+- A mountain of black lava with a saddle and a spring, black tents one can walk into, the fighters' camp with its cave, press and flag.
+- **Five hard fights**: robbers at the pool, the end of the lava under an aeroplane, the upper grass, from wall to wall up to the spring, the saddle by night.
+- What was done in the valley of Zilan is told by one who comes from there. It is never shown, and no number is named in play.
+
+## The history chapters can be walked from end to end (2027-01-02)
+
+- **Rawanduz goes on past the west bridge.** The gorge road was a wall of eight metres there. The climb to the town gate and the street down to the east
+  bridge are evened out as well.
+- **Every way in all seven chapters is now walked by a test**, from where a step begins to its goal. That found more: a cave path and a river way in
+  Barzan, doorsteps too high to enter and a bridge of steps near Diyarbekir, gate sills and the wall's broken top at Dimdim, a wall in Handren. All fixed.
+- One walks up a doorstep without jumping, in the chapters.
+- Townspeople no longer stand in the ground to the waist or go through walls.
+- The ledges beside Rawanduz's river are whole blocks of rock, not loose slabs.
+
+
+## The Sheikh Said Uprising (2027-01-01, its own draft PR)
+
+- **The sixth chapter of the history archive can be played**: 1925. You are Selîm, a village teacher near Piran. It begins with wood for the school
+  stove and a law that forbids his language, and ends decades later on the wall of that school, with a coat that has pages sewn into it.
+- A hill village in snow, in spring and burnt; a schoolroom and a book room to walk into; Diyarbekir behind its black walls, with two gates, a street, a
+  court and the gardens down to the Tigris; the bridge of ten arches.
+- **Five hard fights and a bout with sticks**: robbers in a cutting, up the garden walls by night to a brother who lies at the ditch, the last wall before
+  the bridge while the wounded go over, a gap in the hills under an aeroplane, and the burnt village by night.
+- Three men at three fires give three reasons for the uprising, and the archive gives both readings without choosing.
+- Clothes of 1925: felt caps, riders, soldiers in soft caps, gendarmes, officials in lambskin, townsmen in a fez, townswomen.
+
+## The Horns of Hattin (2027-01-01, its own draft PR)
+
+- **The fifth chapter of the history archive can be played**: Hattin, 1187. You are Behram, a young rider of the Mihrani in Saladin's army. It begins
+  in a camp in spring with a mare that bites, and ends a year later on the same plateau, on the way home. It is a story about water.
+- The camp, the dry plateau with its two horns, the spring, the village by the lake road, the night camp, the burnt ground, the red tent on the hill.
+- **Four hard fights and a bout with sticks**: the spring, the water camels at night, the line before the banner when the knights charge, the way up to
+  the tent. New to meet: serjeants with long shields, crossbowmen, knights on foot, riders with lances, a baron who does not give way.
+- Both hosts can be seen from afar, standing and riding, without a number being named.
+- Clothes and mail of the twelfth century for both sides, long shields, a crossbow, camels with skins and arrows. Nobody wears a cross or another sign.
+- What is done to the prisoners afterwards is told.
+
+## Barzan (2027-01-01, its own draft PR)
+
+- **The fourth chapter of the history archive can be played**: Barzan, 1931 and 1932. You are Tahir, a raftsman's son on the Great Zab. It begins with a
+  crossing at sunrise and ends at the same landing, years later, with a whistle in the mist.
+- **A raft to steer** over the river, twice: once in autumn with a clerk and his papers, once in the snow water with two men who must arrive.
+- **An aeroplane** that is heard before it is seen. It comes straight on, and whoever runs across its line or lies behind stone lives. It can be brought down.
+- **Five fights with bolt rifles** and a bout with sticks: raiders at the fold, the brook below the lodge, the supply road, under the aeroplane, the pass
+  while the families go over.
+- The village above the river, its terraces, mill, lodge and guest house; the same village after the bombs; the high pasture, the cave, the pass, a border post.
+- Clothes of the 1930s for villagers, townsmen, three armies and two airmen; a machine gun with a drum, a biplane, sheepskins, a flock.
+
+## Mount Handren (2026-12-31, its own draft PR)
+
+- **The third chapter of the history archive can be played**: Handren, spring 1966. You are Hemin, who carries flour up a mountain for one night and stays
+  for a battle. It begins at a wedding in a village on the slope and ends in a tea house in Rawanduz, where families wait to hear who is coming home.
+- The valley with its two mountains, the village, the mule path, the cave, the walls among the oaks, the army's camp in its tents, a street of the town.
+- **Five fights with old bolt rifles**: the patrol on the path, holding the wall and rolling its stones down, the last hour before the wall is given up, the
+  outpost at dawn, the camp down to the three tents. New to meet: conscripts, regulars, sergeants, marksmen, a machine gun. They take cover, come up to
+  aim, keep their heads down when a round goes by, and find the range of whoever stays in one place.
+- A wounded soldier in front of the wall, two cars with white cloths, and a search for a friend whom nobody has written down.
+- Clothes, tents, sacks, field telephones, a wireless and tea glasses of the 1960s.
+
+## The Emir of Rawanduz (2026-12-30, its own draft PR)
+
+- **The second chapter of the history archive can be played**: Rawanduz, 1831 to 1836. You are Xidir, a young founder who helps to cast the Mir's
+  guns, and who sees what they are used for.
+- The town on its rock between two gorges: the foundry, the mint, the bazaar, the mosque, the court, the bridges, the zigzag road, the fort on its hill.
+- **Five hard fights and a practice bout**: robbers on the gorge road, raiders at a Yazidi village, the wooden bridge that has to burn, a night
+  among the enemy's guns, the garden gate at dawn. New to meet: riflemen of the hills, the sultan's infantry with bayonets, grenadiers, an officer.
+- What was done to the Yazidis is told plainly, and is never played from the side of those who did it.
+- Real beds of rock stand out of the gorge walls. Whoever falls into the gorge comes to himself at the last place he was needed.
+
+
+## Twelve chapters of Kurdish history: the Fortress of Dimdim (2026-12-29, its own draft PR)
+
+- **A new entry on the title screen, History**: an archive you walk through, with a place for each of twelve chapters. One is built.
+- **The Fortress of Dimdim, 1609 to 1610.** You are Hesen, who carries water. A morning in the village, the climb, the castle; the gates shut, the
+  snow store is packed, the guns come; the diggers under the wall, the smoke in the cistern, a month of rain, the last night, the road, and the song.
+- The whole place is there to walk: the rock above the lake, the upper and lower castle, the cistern, the snow store, the mosque, the village, the camp.
+- What is known, what the sources disagree on and what we made up are told apart, page by page.
+- **Lived in** (30 December): huts of rough stone and clay with timber in their walls and hay on their roofs, no two alike; yards full of the
+  day's work; the shelters of those who fled up the hill; the army's baggage, kitchens and lines; trodden ways, spilt straw and dirt at the
+  foot of walls; snow that lies on roofs, tents and carts and is trampled where people walk; robes that hang in folds, felt caps, darker wool.
+- Those sent away now walk on the road. Before, they and the player were led across the fields beside it.
+- **Five hard fights in the story** (30 December), and a practice bout to learn on: the valley road held against riders, four attacks on the
+  east gate, a winter night outside the walls to burn the screens, the stair above the smoke, and the last night with their captain. Sabre and
+  shield: quick cuts, the full blow that beats a shield down, a guard that turns a blow if it goes up as the blow falls. Swordsmen, spearmen,
+  gunners, veterans, riders and a captain, each beaten another way. Who loses gets up and goes on from the same attack. The castle still falls.
+- **Harder** (31 December, after "too easy"): a fourth attack on the east gate and more people in three of the others; quicker blows, held blows, veterans who
+  strike a man drawing back for a full blow. Tapping the shield turns nothing any more: it goes up once, as the blow falls. No red cloud where a blow lands.
+- Nobody can slide off the end of the ridge in the winter raid any more: below the last screen it was too steep to come back up.
+- Hesen is a young man now, not a boy.
+- A guard no longer lets a stopped blow take the last of your health (everywhere in the game).
+- It has its own save. Rojan and What Remains are as they were.
+- All its words are in Sorani, Kurmanji and Arabic as drafts that nobody fluent has read.
 
 ## Fewer freezes (2026-12-30, its own draft PR)
 

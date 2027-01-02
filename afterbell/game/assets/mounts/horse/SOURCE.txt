@@ -20,3 +20,5 @@ and their hair): recoloured from our own bay texture by
 tools/assets/build_horse_coats.py.
 2026-12-26: the coat's roughness in T_Horse_ORM.webp raised (0.36 + 0.70 x, metal left alone), short hair not varnish.
 2026-12-26: T_Horse_Strands.png, the coat's short hair, drawn by tools/assets/build_coat_strands.py: our own work.
+
+2026-12-29: bare.res, the body alone without saddle and bridle, baked from horse.glb by game/tools/bake_bare_horse.gd.

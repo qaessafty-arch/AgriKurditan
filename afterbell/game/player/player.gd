@@ -118,6 +118,9 @@ var _step_i := 0
 var _step_accum := 0.0
 ## Footsteps taken (tests).
 var steps := 0
+## How high a doorstep or kerb is walked on to without a jump (StepUp); 0 is none.
+var step_height := 0.0
+var _step_up := StepUp.new()
 
 
 func _ready() -> void:
@@ -636,6 +639,8 @@ func _physics_process(delta: float) -> void:
 		animator.on_jump()
 		jumped.emit()
 
+	if step_height > 0.0 and on_floor and velocity.y <= 0.0:
+		_step_up.climb(self, hv, delta)
 	move_and_slide()
 	_footsteps(delta)
 

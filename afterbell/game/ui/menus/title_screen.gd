@@ -30,7 +30,7 @@ var _version: Label
 
 ## Which entries the title screen shows. Pure, for tests.
 static func menu_items() -> Array[String]:
-	return ["rojan", "saga", "coop", "clans", "settings", "credits"]
+	return ["rojan", "saga", "history", "coop", "clans", "settings", "credits"]
 
 
 func _ready() -> void:
@@ -125,6 +125,7 @@ func _ready() -> void:
 	RojanSave.resume = false
 	SagaSave.on = false
 	SagaSave.begin = {}
+	HistorySave.keeps = false
 	_rojan_ask = _ask("Rojan", "You have a saved game on this map. Starting again erases it.", _enter_rojan)
 	_saga_ask = _ask("What Remains", "You have begun this story. Starting again erases how far you are and what you chose.", _enter_saga)
 
@@ -286,6 +287,8 @@ func _build_menu() -> void:
 				_add(UIButton.new("Rojan", UIButton.Variant.PRIMARY), "map", _on_rojan)
 			"saga":
 				_add(UIButton.new("What Remains"), "journal", _on_saga)
+			"history":
+				_add(UIButton.new("History"), "quests", _enter_history)
 			"coop":
 				_add(UIButton.new("Online Co-op"), "talk", func() -> void: _show(_coop))
 			"clans":
@@ -415,6 +418,16 @@ func _enter_saga(resume: bool) -> void:
 	SagaSave.keeps = true
 	RojanFilm.on = true
 	SceneLoader.go(Rojan.SCENE_PATH, "What Remains")
+
+
+## Into the archive of the twelve chapters of history (docs/HISTORY.md). Each
+## chapter keeps its own place, so there is nothing to ask here.
+func _enter_history() -> void:
+	RojanSave.on = false
+	SagaSave.on = false
+	HistorySave.keeps = true
+	HistorySave.enter = ""
+	SceneLoader.go(HistoryArchive.SCENE_PATH, "The archive")
 
 
 ## Onto the Rojan map, from its save or from the start.
