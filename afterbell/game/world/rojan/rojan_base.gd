@@ -195,7 +195,7 @@ func talk(id: String) -> void:
 # --- what it is for ---------------------------------------------------------------
 
 func _foes_near() -> bool:
-	return rojan.forces.soldiers.any(func(s: RojanSoldier) -> bool:
+	return rojan.forces.soldiers.any(func(s: Variant) -> bool:      # a typed one stops at the first who was cleared away
 		return is_instance_valid(s) and s.side == "militia" and s.is_alive() and s.global_position.distance_to(rojan.player.global_position) < 120.0)
 
 

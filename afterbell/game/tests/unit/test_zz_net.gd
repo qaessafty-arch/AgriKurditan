@@ -95,6 +95,14 @@ func test_a_friend_is_drawn_once_we_know_who_they_are() -> void:
 	w.on_state(5, Vector3.ZERO, 0.0, 0.0, true, 0.0, 1.0, "rojan")
 	assert_eq(w.remotes[5].display_name, "Dara", "by name")
 	assert_eq(w.remotes[5].model.person.code(), face, "with the face they chose")
+	# the host is no exception: its steps used to make up a nameless "Host"
+	Net.world = w
+	Net.take_state(1, Vector3.ZERO, 0.0, 0.0, true, 0.0, 1.0, "rojan")
+	assert_false(w.remotes.has(1), "the host neither")
+	Net.peers[1] = Net._sanitize({"name": "Azad", "person": face})     # the list skips our own number, here 1
+	Net.take_state(1, Vector3.ZERO, 0.0, 0.0, true, 0.0, 1.0, "rojan")
+	assert_true(w.remotes.has(1) and w.remotes[1].model.person.code() == face, "the host with their own face")
+	Net.world = null
 	Net.mode = Net.Mode.OFFLINE
 	Net.peers.clear()
 	w.free()

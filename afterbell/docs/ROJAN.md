@@ -71,7 +71,8 @@ Answers given in the session:
   - meshes are built on worker threads;
   - collision is one height map over the 3 × 3 chunks round the player
     or the car being driven.
-- **Rides** (F47), by the player's base: a horse, a giant eagle
+- **Rides** (F47), by the player's base: a horse, a giant eagle (wild
+  since F141: it lives round the Hunting Lodge and is won with game)
   (`world/rojan/rides/`) and an off-roader (`vehicles/offroader.gd`).
   | | Keyboard | Touch |
   |---|---|---|

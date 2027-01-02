@@ -45,6 +45,9 @@ static func plan(quality: String) -> Dictionary:
 	return {
 		"contact_shade": order >= 1,   # SSAO: corners, eaves, feet, grass roots
 		"bounce": order >= 3,          # SSIL: sunlit ground lights a wall
+		# how many times a shadow's edge is read: few leave it jagged or dotted
+		"shadow_soft": [RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW,
+				RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][maxi(order, 0)],
 		"shadow_size": [2048, 2048, 4096, 8192][maxi(order, 0)],
 	}
 
@@ -65,3 +68,4 @@ static func apply_plan(env: Environment, p: Dictionary) -> void:
 	env.ssil_radius = 4.0
 	env.ssil_intensity = 0.8
 	RenderingServer.directional_shadow_atlas_set_size(p.shadow_size, true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(p.shadow_soft)

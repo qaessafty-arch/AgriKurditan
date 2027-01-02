@@ -9,6 +9,8 @@ const SHADER := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 #include "res://shaders/bend.gdshaderinc"
+#include "res://shaders/mountain_sun.gdshaderinc"
+varying flat float v_sun;
 uniform vec3 foot = vec3(0.034, 0.042, 0.015);
 uniform vec3 tip = vec3(0.142, 0.148, 0.062);
 uniform vec3 dry = vec3(0.285, 0.222, 0.118);
@@ -18,6 +20,7 @@ uniform float dormant = 0.0;
 varying flat float own;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() {
+	v_sun = sun_lit(MODEL_MATRIX[3].xz);
 	vec2 at = MODEL_MATRIX[3].xz;
 	own = hash(floor(at * 3.0));
 	float up = COLOR.r;
@@ -39,6 +42,11 @@ void fragment() {
 	ALBEDO = mix(ALBEDO, vec3(0.62, 0.66, 0.72), snow_lying * (0.45 + own * 0.35));
 	ROUGHNESS = 0.95;
 	BACKLIGHT = vec3(0.05, 0.05, 0.015) * COLOR.r;
+}
+// as the ground is lit: the sun cut by the mountains' shadow
+void light() {
+	float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += (nl + (1.0 - nl) * BACKLIGHT) * ATTENUATION * (LIGHT_IS_DIRECTIONAL ? v_sun : 1.0) * LIGHT_COLOR / PI;
 }
 """
 

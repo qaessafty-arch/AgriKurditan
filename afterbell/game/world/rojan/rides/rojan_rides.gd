@@ -20,6 +20,7 @@ const LOST := 60.0             ## metres under the ground: put back
 var rojan: Rojan
 var horse: RojanHorse
 var eagle: RojanEagle
+var wild: WildEagle            ## how the eagle is won; it is nobody's at first
 var kept: Array[RojanHorse] = []
 var boats: Array[RowBoat] = []
 var cars: Array[Offroader] = []
@@ -82,7 +83,10 @@ func bring(at: Vector3) -> void:
 	eagle = RojanEagle.new()
 	eagle.name = "GiantEagle"
 	add_child(eagle)
-	_perch(at)
+	wild = WildEagle.new().setup(rojan, eagle)
+	add_child(wild)
+	if wild.trust.tame:
+		_perch(at)
 
 
 ## Level, open ground just outside a village.
@@ -169,6 +173,8 @@ func fetch(id: String, at: Vector3, yaw: float) -> bool:
 			m = h
 	if m == null or rojan.player.saddle.mount == m:
 		return false
+	if m == eagle:
+		wild.befriend()
 	_stand(m, at, yaw)
 	return true
 
@@ -200,9 +206,12 @@ func _physics_process(delta: float) -> void:
 	for m in _all():
 		var at := m.global_position
 		if not at.is_finite() or at.y < rojan.terrain.height(at.x, at.z) - LOST:
+			if m == eagle and eagle.wild:
+				wild.settle()
+				continue
 			_stand(m, rojan.terrain.place_point(rojan.home()) + Vector3(-7.0, 0.0, 12.0), 0.0)
 		var d := at.distance_to(p.global_position)
-		calls = calls or (not KEPT.has(m.kind) and not m is RowBoat and m.is_alive() and not m.coming and d > CALL_NEAR and d < (RojanEagle.CALL_FAR if m == eagle else RojanHorse.CALL_FAR))
+		calls = calls or (not KEPT.has(m.kind) and not m is RowBoat and not (m == eagle and eagle.wild) and m.is_alive() and not m.coming and d > CALL_NEAR and d < (RojanEagle.CALL_FAR if m == eagle else RojanHorse.CALL_FAR))
 	_offer_mending()
 	rojan.hud.show_call(calls and not p.saddle.on and p.vehicle == null and not p.dead and not p.seat.on)
 
@@ -262,7 +271,7 @@ func to_dict() -> Dictionary:
 ## Left in the air, the eagle is found on the ground below.
 func from_dict(d: Dictionary) -> void:
 	for m in _all():
-		if d.has(m.kind):
+		if d.has(m.kind) and not (m == eagle and eagle.wild):
 			var h: Array = d[m.kind]
 			_stand(m, Vector3(h[0], h[1], h[2]), h[3])
 			m.health = maxf(0.2, h[4]) * m.max_health

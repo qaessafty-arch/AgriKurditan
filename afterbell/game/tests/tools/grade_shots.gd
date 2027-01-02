@@ -74,7 +74,8 @@ func _shot(id: String, mood: String, out: String, with_chart: bool, with_ride :=
 		Weather.publish()
 	rj.set_process(true)
 	# the land round the camera is built once for a view; a mood is only light and shader values
-	if id != _stands:
+	var fresh := id != _stands
+	if fresh:
 		_stands = id
 		await rj.shot_setup({"weather": m[1], "hour": str(m[0]), "day": str(m[2]), "cam": "%f,%f,%f" % [g.x, v[2], g.z],
 				"look": "%f,%f,%f" % [t.x, t.z, g.y + v[2] - t.y + v[3]], "at": "%f,%f" % [g.x, g.z], "lift": "-30"})
@@ -87,7 +88,9 @@ func _shot(id: String, mood: String, out: String, with_chart: bool, with_ride :=
 	if with_ride:
 		_park(g, t)
 	var chart := _chart() if with_chart else null
-	for i in (16 if mood == "night" else 5):      # the lamps come up one after another
+	# the lamps come up one after another; and a material just come into sight is
+	# drawn without the sun until its own shader is ready
+	for i in (16 if mood == "night" or fresh else 5):
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()

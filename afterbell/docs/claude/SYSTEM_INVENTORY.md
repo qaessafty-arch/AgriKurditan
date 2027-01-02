@@ -95,6 +95,10 @@ pass; **VERIFIED** = a person played it. Nothing below is VERIFIED.
 | Fire and elements | WORKING | `world/elements/elements.gd`; `test_zz_elements.gd` |
 | Rojan's off-roader (F47): gears, surfaces, damage, lamps, water; no fuel | WORKING | `vehicles/offroader.gd`, `drivetrain.gd`; `test_zz_rojan_offroader.gd` |
 | Rojan's horse and giant eagle (F47); guns fire from the horse, not from the eagle | WORKING | `world/rojan/rides/`, `player/player_saddle.gd`, `rider_pose.gd`; `test_zz_rojan_horse.gd`, `test_zz_rojan_eagle.gd` |
+| Winning the wild eagle (F141) | WORKING | `world/rojan/rides/eagle_trust.gd`, `wild_eagle.gd`; `test_eagle_trust.gd`, `test_zz_rojan_wild_eagle.gd`. Not played by a person yet |
+| Guide and drone tour of every place (F143) | WORKING | `world/rojan/map/place_guide.gd`, `rojan_guide.gd`, `ui/hud/place_offer.gd`; `test_place_guide.gd`, `test_zz_rojan_guide.gd`. With friends: notices, no film |
+| The school board and its film (F142) | WORKING | `world/rojan/saga/chalk_board.gd`, `world/rojan/film_props.gd`, `player/chalk_hand.gd`; `test_zz_chalk_board.gd` |
+| Mountains' shadow by the hour (F145) | WORKING | `shaders/mountain_sun.gdshaderinc`, `world/rojan/ridge_shade.gd`, `tools/assets/build_sun_hours.py`; `test_zz_sun_hours.gd`. Not seen on a phone or a graphics card |
 | Rojan grenades, lying down, sidestep (F48) | WORKING | `world/rojan/rojan_grenades.gd`, `player/player_low.gd`, `side_step.gd`; `test_zz_rojan_grenades.gd`, `test_zz_rojan_low.gd` |
 | Talking to any villager (F49) | WORKING | `world/rojan/rojan_chat.gd`; `test_zz_rojan_chat.gd` |
 | Ground under vehicles: grip, sinking, dust, clods, snow, tracks; engine and tyre sounds; truck and pickup in the base (F96) | WORKING | `vehicles/tyre_grip.gd`, `wheel_spray.gd`, `tyre_tracks.gd`, `car_voice.gd`; `test_zz_rojan_wheels.gd`, `tests/tools/drive_bench.tscn` |

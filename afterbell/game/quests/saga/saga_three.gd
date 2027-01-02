@@ -193,7 +193,7 @@ const ENDINGS := {
 			[" ", "She took his arm. She did not say anything. He had hoped that she would."]],
 		"film": [
 			{"at": ["old_village", 0, 0], "from": [-40, 10, 44], "to": [-54, 15, 58], "fov": 48.0, "time": 6.5, "say": "The family is together. The clinic gets a new wing. On good days, nobody thinks about it."},
-			{"at": ["bedeng", 0, 0], "from": [30, 8, 34], "to": [44, 13, 48], "fov": 48.0, "time": 6.5, "say": "Once a year somebody climbs to Gundê Bêdeng and draws over a sum on a blackboard."},
+			{"at": ["bedeng", 0, 0], "from": [30, 8, 34], "to": [44, 13, 48], "fov": 48.0, "time": 6.5, "say": "Once a year somebody climbs to Gundê Bêdeng and draws over the sum on the blackboard, and the answer."},
 			{"card": "The Silent Mountain", "over": "It heard everything", "say": "", "time": 5.0}]},
 	"fire": {"title": "The Endless Fire", "lines": [
 			["Kamran", "So. In the end you are exactly as I described you."],

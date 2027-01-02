@@ -1,3 +1,5 @@
 relief.png: baked from this project's own terrain by tools/assets/dump_heights.gd and
 build_relief.py. No outside source. Channels: R, G slope east and south, B in the
 sun or in a mountain's shadow, A how much open sky the ground sees.
+sun_hours.png: from the same heights by tools/assets/build_sun_hours.py. R the hour a
+spot gets the sun, G the hour it loses it, B whether the moon reaches it.

@@ -18,6 +18,11 @@ const KNEE := Vector2(0.08, 1.24)
 const HEEL := Vector2(-0.26, 0.74)
 const FOOT := Vector2(-0.06, 0.085)
 const STRIDE := 1.15
+# eating: the breast tips down and the hips sink over the feet, or the
+# bill stops a metre above the meat
+const STOOP := 0.72
+const SINK := 0.34
+const NECK := 1.1
 
 signal beat_down(power: float)
 signal step_down(side: int)
@@ -36,6 +41,7 @@ var bank := 0.0
 var look := Vector2.ZERO       ## yaw, pitch of the head
 var cry := 0.0                 ## the bill open, 0..1
 var preen := 0.0
+var peck := 0.0                ## the head down at what it eats
 var wind := 0.0                ## the outer feathers tremble in it
 var foot_y: Array[float] = [0.0, 0.0]   ## ground under each foot, from the root
 
@@ -51,7 +57,7 @@ var _g := {}                   ## name -> rest basis in the skeleton
 var _up := {}                  ## name -> parent's rest basis, inverted
 var _rest := {}
 var _t := 0.0
-var _now := {"fold": 1.0, "beat": 0.0, "air": 0.0, "brake": 0.0, "sit": 0.0, "go": 0.0, "sx": 0.0, "lx": 0.0, "ly": 0.0, "cry": 0.0, "preen": 0.0}
+var _now := {"fold": 1.0, "beat": 0.0, "air": 0.0, "brake": 0.0, "sit": 0.0, "go": 0.0, "sx": 0.0, "lx": 0.0, "ly": 0.0, "cry": 0.0, "preen": 0.0, "peck": 0.0}
 
 
 func setup(sk: Skeleton3D, seed_value := 1) -> void:
@@ -110,20 +116,21 @@ func step(delta: float) -> void:
 func _body(delta: float, a: float, b: float, br: float, si: float) -> void:
 	var breath := sin(_t * 1.7)
 	var swing := sin((cycle - 0.08) * TAU)
-	var drop := -0.80 * si + 0.13 * b * a * swing + 0.008 * breath
+	var pk := _ease("peck", peck, 7.0, delta)
+	var drop := -0.80 * si - SINK * pk + 0.13 * b * a * swing + 0.008 * breath
 	var stride := absf(sin(step_at * TAU)) * 0.05 * float(_now.go)
 	var root: int = _id.root
 	_sk.set_bone_pose_position(root, _sk.get_bone_rest(root).origin + Vector3(0.0, drop - stride, 0.0))
 	# standing it carries its breast high; in the air it lies along its way
-	var raise := -0.20 * (1.0 - a) * (1.0 - si) - 0.50 * br
+	var raise := pk * STOOP - 0.20 * (1.0 - a) * (1.0 - si) - 0.50 * br
 	_turn("root", Basis(Vector3.RIGHT, raise + 0.05 * b * a * sin(cycle * TAU + 0.6)))
 	_turn("body", Basis(Vector3.BACK, sin(step_at * TAU) * 0.05 * float(_now.go)))
 	_turn("chest", Basis(Vector3.RIGHT, 0.012 * breath))
 	# the head stays level and looks where it will
-	var level := -(raise + clampf(nose, -0.7, 0.7) * a * 0.75)
+	var level := -(raise * (1.0 - pk) - pk * NECK + clampf(nose, -0.7, 0.7) * a * 0.75)
 	var pr := _ease("preen", preen, 2.0, delta)
-	var lx := _ease("lx", look.x, 7.0, delta) + pr * 1.9
-	var ly := _ease("ly", look.y, 7.0, delta) + pr * 0.35
+	var lx := _ease("lx", look.x, 7.0, delta) * (1.0 - pk) + pr * 1.9
+	var ly := _ease("ly", look.y, 7.0, delta) * (1.0 - pk) + pr * 0.35
 	var nod := sin(step_at * TAU * 2.0) * 0.05 * float(_now.go)
 	var stretch := a * 0.30 + si * -0.15      # neck out ahead in the air
 	var each := level / 3.0
@@ -202,7 +209,7 @@ func _legs(delta: float, a: float, br: float, si: float) -> void:
 		var out := [-0.75, -0.55, -0.80]
 		for j in 3:
 			ang[j] = lerpf(ang[j], lerpf(up[j], out[j], br), a)
-		var root_x := -0.20 * (1.0 - a) * (1.0 - si) - 0.50 * br
+		var root_x := float(_now.peck) * STOOP - 0.20 * (1.0 - a) * (1.0 - si) - 0.50 * br
 		_turn("thigh" + n, Basis(Vector3.RIGHT, ang[0] - root_x))
 		_turn("shin" + n, Basis(Vector3.RIGHT, ang[1] - ang[0]))
 		_turn("tarsus" + n, Basis(Vector3.RIGHT, ang[2] - ang[1]))
@@ -217,8 +224,9 @@ func _legs(delta: float, a: float, br: float, si: float) -> void:
 ## Turns of thigh, shin and tarsus (about X, from rest) that set the foot at
 ## `to`, the knee ahead. The hip moves with the body.
 func _solve(to: Vector2, tarsus: float, si: float, _go: float) -> Array[float]:
-	var root_y: float = 1.9 - 0.80 * si
-	var tip := -0.20 * (1.0 - si)
+	var pk := float(_now.peck)
+	var root_y: float = 1.9 - 0.80 * si - SINK * pk
+	var tip := pk * STOOP - 0.20 * (1.0 - si)
 	var h := Vector2(HIP.x + 0.1, HIP.y - 1.9)          # from the root bone at z -0.1
 	var hip := Vector2(-0.1 + h.x * cos(tip) + h.y * sin(tip), root_y + h.y * cos(tip) - h.x * sin(tip))
 	var heel := to + _spin(HEEL - FOOT, tarsus)

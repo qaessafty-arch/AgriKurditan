@@ -25,6 +25,8 @@ const SHADER := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
 #include "res://shaders/bend.gdshaderinc"
+#include "res://shaders/mountain_sun.gdshaderinc"
+varying flat float v_sun;
 uniform vec3 base_color : source_color = vec3(0.17, 0.23, 0.08);
 uniform vec3 tip_color : source_color = vec3(0.33, 0.39, 0.17);
 uniform vec3 dry_color : source_color = vec3(0.37, 0.34, 0.2);
@@ -44,6 +46,7 @@ uniform vec3 flower_c : source_color = vec3(0.8, 0.2, 0.25);
 varying float tint;
 varying float dry;
 void vertex() {
+	v_sun = sun_lit(MODEL_MATRIX[3].xz);
 	float up = UV.y;   // 0 at the root, 1 at the tip
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float d = distance(world.xz, CAMERA_POSITION_WORLD.xz);
@@ -83,6 +86,11 @@ void fragment() {
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.08, 0.09, 0.03);
 }
+// as the ground is lit: the sun cut by the mountains' shadow
+void light() {
+	float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += (nl + (1.0 - nl) * BACKLIGHT) * ATTENUATION * (LIGHT_IS_DIRECTIONAL ? v_sun : 1.0) * LIGHT_COLOR / PI;
+}
 """
 
 ## The tufts' own look. growth_painted.png is 4 x 3 tufts: 0-1 turf, 2 tall, 3
@@ -92,6 +100,8 @@ const TUFTS := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled, alpha_to_coverage;
 #include "res://shaders/bend.gdshaderinc"
+#include "res://shaders/mountain_sun.gdshaderinc"
+varying flat float v_sun;
 uniform sampler2D growth : source_color, filter_linear_mipmap, repeat_disable;
 uniform float radius = 45.0;
 uniform float season_dry = 0.0;
@@ -131,6 +141,7 @@ float land(vec2 p) {
 	return textureLod(noise_map, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0, 0.0).r;
 }
 void vertex() {
+	v_sun = sun_lit(MODEL_MATRIX[3].xz);
 	vec2 at = MODEL_MATRIX[3].xz;
 	float roll = INSTANCE_CUSTOM.b;
 	tint = INSTANCE_CUSTOM.r;
@@ -234,6 +245,11 @@ void fragment() {
 	ALBEDO = mix(ALBEDO, vec3(0.62, 0.66, 0.72), snow_lying * mix(0.35, 0.8, UV2.y));
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.03, 0.04, 0.008) * UV2.y * (1.0 - petal) * (1.0 - dormant);
+}
+// as the ground is lit: the sun cut by the mountains' shadow
+void light() {
+	float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += (nl + (1.0 - nl) * BACKLIGHT) * ATTENUATION * (LIGHT_IS_DIRECTIONAL ? v_sun : 1.0) * LIGHT_COLOR / PI;
 }
 """
 

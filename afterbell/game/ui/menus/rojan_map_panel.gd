@@ -59,6 +59,7 @@ func _ready() -> void:
 		_goal_changed()
 		card.show_mark(card.id, map.me))
 	card.travel_asked.connect(_travel)
+	card.tour_asked.connect(_tour)
 	card.resized.connect(_lay_out)
 	_shade()
 	_follow()
@@ -344,6 +345,15 @@ func _search(text: String) -> void:
 		_results.add_child(none)
 		_results.visible = true
 	_lay_out()
+
+
+## The game goes on, and the drone goes up over the place.
+func _tour(id: String) -> void:
+	if rojan.guide.refusal(id) != "":
+		card.show_mark(id, map.me)
+		return
+	resume_asked.emit()
+	rojan.guide.show_place(id)
 
 
 func _travel(id: String) -> void:

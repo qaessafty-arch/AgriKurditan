@@ -105,10 +105,35 @@ nothing was played by a person.
 - Counts: `HISTORY.md`.
 - NOT RUN: any phone, Windows PC, gamepad; the two-player smoke (nothing in co-op is changed); a historian; a fluent reader.
 
+## 0.15.0zzf (2027-01-02): one light for everything, the board, the guide, the wild eagle (commit 8b8d948)
+
+- TESTED: 1,052 unit tests, 0 failed (332 + 347 + 373), the whole suite on 8b8d948. New since 0.15.0zze: `test_zz_sun_hours` (5), the two
+  faults B47 and B48.
+- Two-player smoke: 0 failed on either side, both rounds, run alone. A run before it, with ten other processes on four cores, lost the client half
+  way; the connection timed out and the rest of that round failed with it.
+- Scripted playthrough, nine parts: all pass.
+- Pictures before and after from the same places, phone and Windows settings, in the software renderer. Draws and triangles for both:
+  `docs/PERFORMANCE_REPORT.md`; what was changed: `docs/quality/RENDERING_PIPELINE.md`.
+- NOT RUN: any phone, Windows PC, gamepad, two real devices, a fluent reader of the new lines. Graphics card time not measured.
+
+## 0.15.0zze (2026-12-29): the board, a guide to every place, an eagle to be won (commit 2115df8)
+
+- TESTED: 1,030 unit tests, 0 failed (327 + 394 + 309), the whole suite on 2115df8. New: `test_eagle_trust` (4), `test_place_guide` (3),
+  `test_zz_rojan_guide` (3), `test_zz_rojan_wild_eagle` (2), `test_zz_chalk_board` (2), one for the river, one for a tap on "use".
+- Two-player smoke: 0 failed on either side, both rounds.
+- Scripted playthrough, nine parts: all pass, run alone after the suite. Runs on a busy machine had failed at mounting the eagle. That was a
+  real fault: a tap on "use" was lost while the feet were not quite on the ground. It now counts on landing, as a jump does. Afterwards
+  five of five runs under the same load passed.
+- Found in the pictures and fixed: 240 m of river buried beside the Old Village; a saddle on the wild eagle; its bill a metre above its food.
+- The apps: the Android signature verifies; the Windows package opens without errors under Linux.
+- NOT RUN: any phone, Windows PC, gamepad, two real devices, a fluent reader of the new Kurdish and Arabic lines. Graphics card time not measured.
+
 ## Fewer freezes (2026-12-30, F118)
 
-- TESTED: 1,029 unit tests, 0 failed (248 + 295 + 238 + 248). New: a long frame says what it was busy with; the body's file is kept with nobody there.
+- TESTED: 1,029 unit tests, 0 failed (248 + 295 + 238 + 248), then one more with the fix below. New: a long frame says what it was busy with; the body's file is kept with nobody there.
 - `tests/tools/hitches`, old and new game on the same machine: villagers coming into sight no longer make the driver prepare anything.
+- The two-player smoke found a fault of this change's first version: showing things held the map back some frames, and the stronghold's marksmen were
+  not put on their towers. It is shown earlier now, with a test that starts behind the loading screen; both rounds of the smoke: 0 failed.
 - Left: in 8 pictures of a walk past the four stops something is still prepared (one or two pipelines each), at the first sight of a face among others.
 - NOT RUN: a phone. That these were its 345 and 328 ms frames is inferred until the performance test's next run names them.
 

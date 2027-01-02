@@ -105,6 +105,9 @@ static func shots(list: Array) -> Array:
 		if s.has("card"):
 			out.append(s)
 			continue
+		if s.has("board"):
+			out.append({"board": s.at, "fov": s.fov, "time": s.time, "say": s.say})
+			continue
 		var c := spot(s.at)
 		var on := func(o: Array) -> Vector3: return Vector3(c.x + o[0], o[1], c.y + o[2])
 		out.append({"from": on.call(s.from), "to": on.call(s.to), "look": Vector3(c.x, 3.0, c.y), "fov": s.fov, "time": s.time, "say": s.say})

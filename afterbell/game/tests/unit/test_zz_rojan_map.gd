@@ -96,7 +96,7 @@ func test_the_page_on_the_running_map() -> void:
 	var page := rj.pause_menu.map
 	var here := Vector2(rj.player.global_position.x, rj.player.global_position.z)
 	assert_near(page.map.me.distance_to(here), 0.0, 1.0, "we are where we are")
-	for id: String in ["ride_car", "ride_horse", "ride_eagle", "land", "race", "mission", "peshmerga_base"]:
+	for id: String in ["ride_car", "ride_horse", "land", "race", "mission", "peshmerga_base"]:
 		assert_true(rj.atlas.marks.all.has(id) and MapMarks.known(rj.atlas.marks.all[id], rj.atlas.seen), "%s is on it" % id)
 	assert_false(MapMarks.known(rj.atlas.marks.all.militia_stronghold, rj.atlas.seen), "what was not found is not")
 	var words := ""

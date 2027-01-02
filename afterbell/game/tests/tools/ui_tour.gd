@@ -216,6 +216,7 @@ func _rojan() -> void:
 		rj.hud.dialogue.finished.emit()
 		rj.hud.dialogue.visible = false
 		await _ticks(10)
+	rj.rides.wild.befriend()
 	for m: RideMount in [rj.rides.horse, rj.rides.eagle]:
 		rj.player.teleport_to(m.beside(1) + Vector3.UP * 0.2)
 		await _ticks(40)

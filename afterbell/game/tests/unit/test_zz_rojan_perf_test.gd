@@ -120,6 +120,27 @@ func test_the_body_is_read_once() -> void:
 	m.free()
 
 
+## What is shown behind the loading screen held the map back for some frames, and the
+## stronghold's marksmen, sent to their towers meanwhile, found none (F118).
+func test_the_map_is_whole_after_a_loading_screen() -> void:
+	RojanSave.on = false
+	LoadPacer.begin()
+	var rj: Rojan = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rj)
+	while rj.building:
+		await frames(1)
+	LoadPacer.end()
+	await physics_frames(10)
+	assert_true(rj.get_node_or_null(^"Lookout/FirstSight") == null, "nothing of it is left")
+	var up := 0
+	for s in rj.forces.soldiers:
+		if s.place == "militia_stronghold" and s.role == "sniper":
+			up += int(s.global_position.y > rj.terrain.height(s.global_position.x, s.global_position.z) + 5.0)
+	assert_eq(up, 2, "both marksmen stand on their towers")
+	rj.free()
+	RojanSave.on = true
+
+
 ## The touch HUD cost 127 draw calls, one a circle and one a ring.
 func test_a_button_is_one_shape_whatever_is_on_it() -> void:
 	var b := DiscBatch.new()

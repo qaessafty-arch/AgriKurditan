@@ -187,6 +187,8 @@ class Driver extends Node:
 				snipers_up = true
 		_check(snipers_up, "the stronghold's snipers stand on the towers here too")
 		var pl := rj.player
+		_check(rj.rides.eagle.wild and not rj.rides.eagle.can_mount(pl), "the eagle is wild at first")
+		rj.rides.wild.befriend()
 		for m: RideMount in [rj.rides.horse, rj.rides.eagle]:
 			pl.teleport_to(m.beside(1) + Vector3.UP * 0.1)
 			await get_tree().create_timer(0.5).timeout

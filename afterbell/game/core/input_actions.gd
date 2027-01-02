@@ -36,6 +36,7 @@ const LAST_GUN := &"last_gun"
 const HOLD := &"hold"
 const SIT := &"sit"
 const BACKPACK := &"backpack"
+const TOUR := &"tour"
 
 
 static func register() -> void:
@@ -70,6 +71,7 @@ static func register() -> void:
 	_add(HOLD, [KEY_V], [JOY_BUTTON_PADDLE2])   # another way to hold the gun (K still guards)
 	_add(SIT, [KEY_COMMA], [JOY_BUTTON_PADDLE3])   # down on the ground, legs crossed, and up again
 	_add(BACKPACK, [KEY_TAB], [JOY_BUTTON_BACK])   # what is carried
+	_add(TOUR, [KEY_Y], [JOY_BUTTON_TOUCHPAD])   # yes to "Do you want to know this place?"
 	_add(PAUSE, [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 
 

@@ -105,6 +105,7 @@ static func capture(rj: Rojan) -> Dictionary:
 		"gun": p.firearm.gun.id, "rounds": p.firearm.rounds(),
 		"car": [c.origin.x, maxf(c.origin.y, rj.terrain.height(c.origin.x, c.origin.z)), c.origin.z, c.basis.get_euler().y],
 		"rides": rj.rides.to_dict() if rj.rides else {},
+		"eagle": rj.rides.wild.trust.to_dict() if rj.rides else {},
 		"fallen": rj.forces.fallen(),
 		"hunt": {"carried": rj.wildlife.carried.duplicate(), "delivered": rj.wildlife.delivered.duplicate(),
 			"taken": rj.wildlife.taken.duplicate()},
@@ -142,6 +143,8 @@ static func apply(rj: Rojan, d: Dictionary) -> void:
 	var y := maxf(c[1], rj.terrain.height(c[0], c[2]) + 0.3)
 	rj.car.global_transform = Transform3D(Basis(Vector3.UP, c[3]), Vector3(c[0], y, c[2]))
 	if rj.rides:
+		rj.rides.wild.trust.from_dict(d.eagle)
+		rj.rides.wild.settle()
 		rj.rides.from_dict(d.rides)
 	if rj.mission:
 		rj.mission.from_dict(d.mission)
@@ -215,6 +218,10 @@ static func parse(v: Variant) -> Dictionary:
 	var rides: Variant = RojanRides.parse(d.get("rides", {}))
 	if rides == null:
 		return {}
+	# in saves from before the eagle was wild it is still to be won
+	var eagle: Variant = EagleTrust.parse(d.get("eagle", {}))
+	if eagle == null:
+		return {}
 	# nor saves from before reputation
 	var commander: Variant = RojanCommander.parse(d.get("commander", {}))
 	if commander == null:
@@ -258,7 +265,7 @@ static func parse(v: Variant) -> Dictionary:
 	return {"version": VERSION, "gun": gun, "rounds": left, "hour": minf(float(d.hour), 23.99), "day": int(d.day), "yaw": float(d.yaw),
 		"health": float(d.health), "ammo": int(d.ammo), "at": _floats(d.at), "car": _floats(d.car),
 		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone},
-		"mission": mission, "friends": friends, "rides": rides, "commander": commander, "land": land, "race": race, "purse": purse, "pack": pack,
+		"mission": mission, "friends": friends, "rides": rides, "eagle": eagle, "commander": commander, "land": land, "race": race, "purse": purse, "pack": pack,
 		"mark": _floats(mark), "atlas": atlas}
 
 

@@ -100,6 +100,38 @@ are not merged yet.
 - It has its own save. Rojan and What Remains are as they were.
 - All its words are in Sorani, Kurmanji and Arabic as drafts that nobody fluent has read.
 
+## 0.15.0zzf (2027-01-02): one light for everything
+
+- **The mountains' shadows move with the sun.** They had been painted for one hour. In the morning and evening valleys now lie in shade
+  while the heights glow. Ground, rock, grass, trees, houses, people and cars all stand in the same shadow: before, grass on a shaded slope
+  shone as in full sun.
+- **Stones are stone.** Boulders and stones were nearly black, from afar most of all. They are grey limestone now.
+- **Shade is no longer purple.** By day it was lit with the dusk's blue.
+- **Earth, roads and squares are tan**, not orange.
+- **On a phone hillsides have their scrub and worn places**, as on a computer, for no extra reading of pictures.
+- **Village paths are worn flat stones**, no two alike, trodden into the ground. The citadel's ramp and the door steps are walled in stone.
+- **Windows:** shadow edges are read more often on medium, high and ultra. Phones keep theirs.
+- The light changes nothing in how the game plays, saves or connects.
+- **Fixed:** once a fighter had fallen and been cleared away, the game could think nobody was hunting you: the drone tour was offered in a
+  fight, and the camp let you sleep with enemies near.
+- **Fixed, playing together:** after a dropped line the host could keep a stranger's name and face for the rest of the game.
+
+## 0.15.0zze (2026-12-29): the board, a guide to every place, an eagle to be won
+
+- **The school board in Chapter 2 asks 2 + 2 = ?** in real chalk strokes. In the chapter's last film Aras rubs the question mark out and
+  writes 1, stroke by stroke.
+- **Every place tells of itself.** When you walk into a town, village, camp, wood, lake or mountain, a card says what you can do there and
+  asks "Do you want to know this place?". Yes: a drone flies round it three times and tells what it is, what is special and what to do.
+  Skip it as any film; a wound ends it. The map shows it again for every place you have been to ("See this place from the air").
+- **The giant eagle is wild.** It stands on open ground round the Hunting Lodge. Hunt, crouch, come slowly, lay down the game, and wait. It
+  eats, trusts you a little more, and is then full for hours. After three to six meals it lets you put a hand on it, and is yours.
+  Running, standing too near and shots drive it off. In saves from before, the eagle is wild too.
+- Wild, it wears no saddle; the saddle is on once it is yours. It bends down to what it eats, and trees keep clear of where it stands.
+- A tap on "use" just before your feet are down is no longer lost. It was, over a bump and on a slow phone.
+- **The river is whole again.** Beside the Old Village 240 m of it had been buried under a hill of earth.
+- Everybody who plays together needs this version.
+- New key: Y (gamepad: the touchpad button) answers the card; it can be changed in Settings.
+
 ## Fewer freezes (2026-12-30, its own draft PR)
 
 From the owner's phone (Galaxy S25 Ultra): 53 to 56 fps, but single frames of up to 345 ms at Pasture Hamlet and the starting base.

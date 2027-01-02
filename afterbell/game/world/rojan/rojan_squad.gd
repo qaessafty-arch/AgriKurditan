@@ -68,7 +68,7 @@ func _spot(i: int) -> Vector3:
 
 ## How many are within call of the player.
 func near() -> int:
-	return people.values().filter(func(f: RojanFollower) -> bool: return is_instance_valid(f) and f.is_alive() and f.global_position.distance_to(rojan.player.global_position) < LOST).size()
+	return people.values().filter(func(f: Variant) -> bool: return is_instance_valid(f) and f.is_alive() and f.global_position.distance_to(rojan.player.global_position) < LOST).size()
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -111,6 +111,11 @@ func refresh() -> void:
 	var open := {"secret": false}
 	var rides := []
 	for r: Array in [["ride_car", "car", rojan.car, "Car"], ["ride_horse", "horse", rojan.rides.horse, "Horse"], ["ride_eagle", "eagle", rojan.rides.eagle, "Eagle"]]:
+		if r[1] == "eagle" and rojan.rides.eagle.wild:
+			if seen.is_seen(flat.call(r[2])):
+				marks.put(r[0], r[1], flat.call(r[2]), "Wild giant eagle", {"secret": false, "about": rojan.rides.wild.about()})
+				rides.append(r[0])
+			continue
 		if is_instance_valid(r[2]) and r[2] != mover and r[2] != rojan.player.saddle.mount:
 			marks.put(r[0], r[1], flat.call(r[2]), r[3], open)
 			rides.append(r[0])

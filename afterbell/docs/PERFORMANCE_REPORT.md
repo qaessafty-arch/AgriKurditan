@@ -3,6 +3,11 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## One light for everything (2027-01-02, F145)
+
+One to three draws and 1 to 5% more triangles in the same views, phone medium and Windows high; the table is in
+`docs/quality/RENDERING_PIPELINE.md`, section 5. One picture more in memory (768 x 768). GPU time: NOT RUN.
+
 ## Freezes in play, 2026-12-30 (F118)
 
 The owner's phone (Galaxy S25 Ultra, high, 60 fps limit): 53.0 to 56.2 fps in the mean, longest frame 120 ms at the Old Village, 345 at

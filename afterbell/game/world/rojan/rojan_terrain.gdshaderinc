@@ -12,6 +12,7 @@
 // tint varies it, so the repeat of a texture does not show across a valley.
 
 #include "res://world/rojan/rojan_rock.gdshaderinc"
+#include "res://shaders/mountain_sun.gdshaderinc"
 
 uniform sampler2D meadow_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D meadow_nor : hint_normal, filter_linear_mipmap, repeat_enable;
@@ -160,7 +161,7 @@ void fragment() {
 	float use_fine = relief_on * smoothstep(90.0, 260.0, dist);
 	n = normalize(mix(n, vec3(fine.x, sqrt(max(0.02, 1.0 - dot(fine, fine))), fine.y), use_fine));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	lit = rel.b;
+	lit = sun_lit(wpos.xz);
 	if (clouds > 0.01) {
 		vec2 drift = wpos.xz + vec2(TIME * 7.0, TIME * 3.0);
 #ifdef PHONE
@@ -253,7 +254,6 @@ void fragment() {
 	float tuft = P(wpos.xz * 1.9, fine_p) * 0.55 + P(wpos.xz * 0.6, small_p) * 0.45;
 	alb *= mix(1.0, 0.55 + tuft * 0.9, (1.0 - smoothstep(60.0, 260.0, dist)) * (1.0 - w_lit));
 
-#ifndef PHONE
 	// from where the drawn blades end to the far ridges a hillside has its
 	// low scrub and its worn, dry places: dark cushions in drifts, pale
 	// scrapes between them (F107)
@@ -261,13 +261,16 @@ void fragment() {
 	if (mid > 0.01) {
 		float drifts = P(wpos.xz / 34.0 + 5.0, n2) * 0.6 + P(wpos.xz / 12.5, mid_p) * 0.4;
 		float cushion = smoothstep(0.56, 0.74, P(wpos.xz / 2.7 + 17.0, small_p) * 0.72 + P(wpos.xz / 7.3, mid_p) * 0.28 + (drifts - 0.5) * 0.55);
+#ifdef PHONE
+		float scrape = smoothstep(0.56, 0.80, (1.0 - macro) * 0.35 + (1.0 - n2) * 0.35 + (1.0 - mid_p) * 0.30);
+#else
 		float scrape = smoothstep(0.60, 0.78, P(wpos.xz / 21.0 + 41.0, n2) * 0.6 + P(wpos.xz / 5.1 + 3.0, mid_p) * 0.4 - (drifts - 0.5) * 0.4);
+#endif
 		// a cushion too small to be told apart melts into its drift
 		cushion = mix(cushion, smoothstep(0.45, 0.72, drifts) * 0.5, smoothstep(200.0, 480.0, dist));
 		alb = mix(alb, alb * vec3(0.50, 0.58, 0.50), cushion * mid * 0.85);
 		alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))) * vec3(1.75, 1.50, 1.08), scrape * mid * 0.55 * (1.0 - cushion));
 	}
-#endif
 
 	// right by the player the turf is made of blades, read at two sizes so
 	// that the repeat does not show
@@ -293,7 +296,7 @@ void fragment() {
 		bare *= mix(1.0, clamp(dot(big, vec3(0.33)), 0.45, 1.6), vfar * 0.85);
 	}
 	// limestone country: grey-buff, not the photo's orange
-	bare = mix(vec3(dot(bare, vec3(0.3, 0.59, 0.11))) * vec3(1.04, 1.0, 0.90), bare, 0.25) * 0.62;
+	bare = mix(vec3(dot(bare, vec3(0.3, 0.59, 0.11))) * vec3(1.10, 1.0, 0.82), bare, 0.25) * 0.70;
 	// turf and scrub hold on in patches, thickest where the ground is hollow
 	// and least on the steepest; between them the soil shows
 	// (worked out only where bare ground shows: five noises a pixel)
@@ -358,7 +361,8 @@ void fragment() {
 	// the photo is of red gravel: greyed toward the limestone round it
 	road = mix(vec3(dot(road, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.9), road, 0.5);
 	vec3 yard = layer(yard_alb, yard_mean, uv * 0.75, far, quiet);
-	yard = mix(vec3(dot(yard, vec3(0.3, 0.59, 0.11))), yard, 0.8) * mix(0.82, 1.08, n2);
+	// tan, as trodden earth on limestone is, not the photo's red
+	yard = mix(vec3(dot(yard, vec3(0.3, 0.59, 0.11))) * vec3(1.10, 1.0, 0.82), yard, 0.35) * mix(0.90, 1.16, n2);
 	// on the limestone the ways are pale and grey, not red earth
 	yard = mix(yard, vec3(dot(yard, vec3(0.3, 0.59, 0.11))) * vec3(1.12, 1.0, 0.82), crag * 0.8);
 	road = mix(road, vec3(dot(road, vec3(0.3, 0.59, 0.11))) * vec3(1.10, 1.0, 0.84) * 1.25, crag * 0.85);

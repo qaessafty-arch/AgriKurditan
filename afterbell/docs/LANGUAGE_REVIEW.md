@@ -3741,3 +3741,88 @@ player chooses a language.
 | 3718 | It fits. It is the same tent. | لێی دێت. هەمان ڕەشماڵە. | Lê tê. Ew heman kon e. | إنه يناسب. إنها الخيمة نفسها. | |
 | 3719 | And the last one? | ئەی دوایینەکە؟ | Û ya dawî? | والأخير؟ | |
 | 3720 | We leave that one open. In case it does not rain. | ئەوە بە کراوەیی دەهێڵینەوە. لەوانەیە باران نەبارێت. | Em wê vekirî dihêlin. Heke baran nebare. | نترك ذاك مفتوحا. فقد لا تمطر. | |
+| 3721 | Speak with the host, drink tea and share game: a friend may sleep here. Every door can be opened. | لەگەڵ خانەخوێ قسە بکە، چا بخۆرەوە و نێچیر بەش بکە: هاوڕێ دەتوانێت لێرە بخەوێت. هەموو دەرگایەک دەکرێتەوە. | Bi mêvandar re biaxive, çay vexwe û nêçîrê parve bike: heval dikare li vir razê. Her derî vedibe. | تحدث مع المضيف واشرب الشاي وشارك الصيد: يمكن للصديق أن ينام هنا. كل باب يُفتح. | |
+| 3722 | Walk in anywhere, sit down and rest. People in the lanes will talk with you. | بچۆ ناو هەر ماڵێک، دابنیشە و پشوو بدە. خەڵکی کۆڵانەکان قسەت لەگەڵ دەکەن. | Bikeve her malê, rûne û bêhna xwe vede. Xelkê kolanan dê bi te re biaxivin. | ادخل أي بيت واجلس واسترح. أهل الأزقة سيتحدثون معك. | |
+| 3723 | Climb the walls and look down over the valley. | سەرکەوە سەر دیوارەکان و لە دۆڵەکە بڕوانە. | Hilkişe ser dîwaran û li newalê binêre. | اصعد إلى الأسوار وانظر إلى الوادي. | |
+| 3724 | Hand in the game you hunted: the lodge pays for it. | ئەو نێچیرەی ڕاوت کردووە بیدە لێرە: خانووی ڕاو پارەی دەدات. | Nêçîra xwe bide vir: mala nêçîrê heqê wê dide. | سلّم ما اصطدته: بيت الصيد يدفع ثمنه. | |
+| 3725 | Sit down at the end of a jetty, watch the float, and pull when it goes under. | لە کۆتایی پردە دارەکە دابنیشە، چاوت لە سەرئاوکەوتووەکە بێت، و کە ڕۆچوو ڕایکێشە. | Li dawiya bendergehê rûne, li şûşeya ser avê binêre, û dema binav bû bikişîne. | اجلس عند طرف الرصيف وراقب العوامة، واسحب عندما تغوص. | |
+| 3726 | Hunting: crouch, keep the wind in your face, and hold Track to read the prints. Take the game to the lodge. | ڕاو: بچەمێرەوە، با لە ڕووت بێت، و دوگمەی شوێن ڕابگرە بۆ خوێندنەوەی شوێنپێیەکان. نێچیرەکە بەرە بۆ خانووی ڕاو. | Nêçîr: xwe bitewîne, bila ba li rûyê te be, û Şopê bigire da ku şopan bixwînî. Nêçîrê bibe mala nêçîrê. | الصيد: انحنِ، واجعل الريح في وجهك، واضغط مطولًا على التتبع لقراءة الآثار. خذ الصيد إلى بيت الصيد. | |
+| 3727 | Swim, row, or take the motor boat. Sit at the end of a jetty to fish. | مەلە بکە، سەوڵ لێبدە، یان بەلەمە مۆتۆڕییەکە ببە. بۆ ماسیگرتن لە کۆتایی پردە دارەکە دابنیشە. | Avjenî bike, bi bêlekê bajo, an qeyika bi motor bibe. Ji bo masîgiriyê li dawiya bendergehê rûne. | اسبح أو جدّف أو خذ القارب ذا المحرك. اجلس عند طرف الرصيف لتصطاد السمك. | |
+| 3728 | Snow slows you down, and the weather turns quickly. Take the pass, or fly over. | بەفر خاوت دەکاتەوە و کەشوهەوا زوو دەگۆڕێت. بە ڕێی چیاکەدا بڕۆ، یان بەسەریدا بفڕە. | Berf te hêdî dike û hewa zû diguhere. Ji gelî derbas bibe, an li ser re bifire. | الثلج يبطئك والطقس يتغير بسرعة. اسلك الممر أو حلّق فوقه. | |
+| 3729 | Enemies are here. Look from far off first, crouch, and take the guards one by one. | دوژمن لێرەیە. سەرەتا لە دوورەوە سەیر بکە، بچەمێرەوە، و پاسەوانەکان یەک بە یەک لاببە. | Dijmin li vir in. Pêşî ji dûr ve binêre, xwe bitewîne, û nobedaran yek bi yek ji holê rake. | الأعداء هنا. انظر من بعيد أولًا، وانحنِ، وتخلّص من الحراس واحدًا واحدًا. | |
+| 3730 | The enemy is gone. The place is safe now. | دوژمن ڕۆیشت. ئێستا شوێنەکە پارێزراوە. | Dijmin çû. Cih niha ewle ye. | رحل العدو. المكان آمن الآن. | |
+| 3731 | Rest behind the walls and reload. The fighters here help you if you are attacked. | لە پشت دیوارەکان پشوو بدە و فیشەک پڕ بکەرەوە. ئەگەر هێرشت کرایە سەر، شەڕڤانەکانی ئێرە یارمەتیت دەدەن. | Li pişt dîwaran bêhna xwe vede û gulleyan dagire. Ger êrîş were ser te, şervanên vir alîkariya te dikin. | استرح خلف الجدران وأعد التلقيم. المقاتلون هنا يساعدونك إذا هوجمت. | |
+| 3732 | Walk where you like. Your goal is on the map and on the compass. | بچۆ هەر کوێیەک حەز دەکەیت. ئامانجەکەت لەسەر نەخشە و قیبلەنماکەیە. | Tu dixwazî ku derê here. Armanca te li ser nexşe û qiblenûmayê ye. | امشِ حيث تشاء. هدفك على الخريطة وعلى البوصلة. | |
+| 3733 | The cars, the horse and the family 4x4 wait in the yard. The commander at the Valley Checkpoint has work for you. | ئۆتۆمبێلەکان، ئەسپەکە و جیپی خێزان لە حەوشەکە چاوەڕێن. فەرماندە لە بازگەی دۆڵ کاری بۆت هەیە. | Erebe, hesp û cîpa malbatê li hewşê li benda te ne. Fermandarê Xala Kontrolê ya Newalê ji bo te kar heye. | السيارات والحصان وسيارة العائلة رباعية الدفع تنتظر في الساحة. القائد عند حاجز الوادي لديه عمل لك. | |
+| 3734 | Speak with the commander: the missions begin here. | لەگەڵ فەرماندە قسە بکە: ئەرکەکان لێرەوە دەست پێ دەکەن. | Bi fermandar re biaxive: erk ji vir dest pê dikin. | تحدث مع القائد: المهام تبدأ هنا. | |
+| 3735 | Speak with the elder and the nurse. The market is by the road. | لەگەڵ ڕیش‌سپی و پەرستارەکە قسە بکە. بازاڕەکە لەلای ڕێگاکەیە. | Bi rîspî û hemşîreyê re biaxive. Bazar li kêleka rê ye. | تحدث مع كبير القرية والممرضة. السوق بجانب الطريق. | |
+| 3736 | Buy and sell at the four stalls of the covered market: guns, supplies, goods and animals. | لە چوار دوکانەکەی بازاڕە سەرداپۆشراوەکە بکڕە و بفرۆشە: چەک، پێداویستی، کاڵا و ئاژەڵ. | Li çar dikanên bazara girtî bikire û bifiroşe: çek, pêdivî, mal û heywan. | اشترِ وبِع عند الأكشاك الأربعة في السوق المسقوف: أسلحة ومؤن وبضائع وحيوانات. | |
+| 3737 | Sit down by the fire, and watch the flock. | لەلای ئاگرەکە دابنیشە و سەیری مێگەلەکە بکە. | Li ber agir rûne û li keriyê pez binêre. | اجلس قرب النار وراقب القطيع. | |
+| 3738 | Claim it, then build a house, sow the fields and keep animals. | بیکە بە هی خۆت، پاشان خانوو دروست بکە، کێڵگەکان بچێنە و ئاژەڵ بەخێو بکە. | Bike ya xwe, paşê xaniyekî ava bike, zeviyan biçîne û heywanan xwedî bike. | امتلكها، ثم ابنِ بيتًا وازرع الحقول وربِّ الحيوانات. | |
+| 3739 | Three roads meet at this barrier, and everything that moves in the valley passes it. | سێ ڕێگا لەم بەربەستەدا یەک دەگرن، و هەرچی لە دۆڵەکە بجوڵێت بەم شوێنەدا تێدەپەڕێت. | Sê rê li vê astengiyê digihîjin hev, û her tiştê ku li newalê diçe di vir re derbas dibe. | تلتقي ثلاث طرق عند هذا الحاجز، وكل ما يتحرك في الوادي يمر به. | |
+| 3740 | The citadel stands on the hill above it, and gardens and fields lie all round. | قەڵاکە لەسەر گردەکەی سەرەوەیەتی، و باخ و کێڵگە لە دەوریدان. | Keleh li ser girê jorê ye, û bax û zevî li dora wê ne. | تقوم القلعة على التل فوقها، والبساتين والحقول من حولها. | |
+| 3741 | From here they can see every car on the pass road. | لێرەوە هەموو ئۆتۆمبێلێک لەسەر ڕێگای چیاکە دەبینن. | Ji vir ew dikarin her erebeya li ser rêya gelî bibînin. | من هنا يرون كل سيارة على طريق الممر. | |
+| 3742 | Snipers lie on the bare rock. Keep hills and stones between you and them. | قەناسەکان لەسەر بەردە ڕووتەکە پاڵ کەوتوون. با گرد و بەرد لەنێوان تۆ و ئەواندا بێت. | Qenas li ser zinarê tazî dirêjkirî ne. Bila gir û kevir di navbera te û wan de bin. | القناصون مستلقون على الصخر العاري. اجعل التلال والحجارة بينك وبينهم. | |
+| 3743 | Walls, towers and the most men of all. The people from the school bus are held inside. | دیوار، بورج و زۆرترین پیاو. خەڵکی پاسی قوتابخانەکە لە ناوەوە گیراون. | Dîwar, birc û herî zêde mêr. Mirovên otobusa dibistanê li hundir girtî ne. | أسوار وأبراج وأكبر عدد من الرجال. ركاب حافلة المدرسة محتجزون في الداخل. | |
+| 3744 | Deer, hares and wolves live round it, and the wild giant eagle stands on the open ground near here. Feed it, and it may become yours. | ئاسک، کەروێشک و گورگ لە دەوریدا دەژین، و هەڵۆ گەورە کێوییەکە لە زەوییە کراوەکەی نزیک ئێرەیە. خۆراکی بدەرێ، ڕەنگە ببێتە هی تۆ. | Xezal, kêroşk û gur li dora wê dijîn, û eyloyê mezin ê kovî li erda vekirî ya nêzîk e. Xwarinê bidê, dibe ku bibe yê te. | تعيش حوله الغزلان والأرانب والذئاب، والنسر العملاق البري يقف في الأرض المفتوحة قرب هنا. أطعمه فقد يصبح لك. | |
+| 3745 | The oldest walls in the country, over the roofs of the Old Village. | کۆنترین دیوارەکانی وڵات، لەسەر سەربانەکانی گوندە کۆنەکە. | Dîwarên herî kevn ên welêt, li ser banên Gundê Kevn. | أقدم الأسوار في البلاد، فوق سطوح القرية القديمة. | |
+| 3746 | Jetties, nets and boats. The motor boat lies here too. | پردی دارین، تۆڕ و بەلەم. بەلەمە مۆتۆڕییەکەش لێرەیە. | Bendergeh, tor û qeyik. Qeyika bi motor jî li vir e. | أرصفة وشباك وقوارب. والقارب ذو المحرك هنا أيضًا. | |
+| 3747 | The largest market in the country, under one long roof. | گەورەترین بازاڕی وڵات، لەژێر یەک سەربانی درێژدا. | Bazara herî mezin a welêt, li bin banekî dirêj. | أكبر سوق في البلاد، تحت سقف طويل واحد. | |
+| 3748 | Tall houses of stone, close together against the wind. | خانووی بەرزی بەردین، لە نزیک یەکتر دژی با. | Xaniyên bilind ên kevirî, li dijî bayê nêzîkî hev. | بيوت حجرية عالية متلاصقة في وجه الريح. | |
+| 3749 | Two huts and a fold, a long way from everybody. | دوو کۆخ و پشتیرێک، دوور لە هەمووان. | Du kox û axurek, ji herkesî dûr. | كوخان وحظيرة، بعيدًا عن الجميع. | |
+| 3750 | Few men, but a long view. | پیاو کەمە، بەڵام دیمەن دوورە. | Kêm mêr, lê dîmeneke dûr. | رجال قليلون، لكن النظر بعيد. | |
+| 3751 | The deepest water in the country. The Island Tower can only be reached over it. | قووڵترین ئاوی وڵات. تەنها بەسەر ئەودا دەگەیتە بورجی دوورگەکە. | Ava herî kûr a welêt. Birca Giravê tenê bi ser wê re tê gihîştin. | أعمق ماء في البلاد. لا يوصل إلى برج الجزيرة إلا عبره. | |
+| 3752 | White all the year. | بە درێژایی ساڵ سپییە. | Tevahiya salê spî ye. | بيضاء طوال السنة. | |
+| 3753 | A wall of rock and snow in the east. | دیوارێک لە بەرد و بەفر لە ڕۆژهەڵات. | Dîwarek ji zinar û berfê li rojhilat. | جدار من الصخر والثلج في الشرق. | |
+| 3754 | Level ground above Pasture Hamlet, waiting for somebody. | زەوییەکی تەخت لە سەرووی گوندی لەوەڕگە، چاوەڕێی کەسێکە. | Erdeke rast li jora Gundikê Mêrgê, li benda kesekî ye. | أرض مستوية فوق قرية المرعى، تنتظر أحدًا. | |
+| 3755 | Oak forest, and the deer's own country. | دارستانی بەڕوو، و وڵاتی ئاسکەکانە. | Daristana berûyan, welatê xezalan e. | غابة بلوط، وهي موطن الغزلان. | |
+| 3756 | The high mountains that close the country in. | ئەو چیا بەرزانەی دەوری وڵاتیان داوە. | Çiyayên bilind ên ku dora welêt digirin. | الجبال العالية التي تحيط بالبلاد. | |
+| 3757 | Its people keep %s. | خەڵکەکەی {0} بەخێو دەکەن. | Xelkê wê {0} xwedî dike. | أهلها يربّون {0}. | |
+| 3758 | sheep and goats | مەڕ و بزن | mî û bizin | الأغنام والماعز | |
+| 3759 | sheep | مەڕ | mî | الأغنام | |
+| 3760 | goats | بزن | bizin | الماعز | |
+| 3761 | A horse stands at its edge, and you may ride it. | ئەسپێک لە قەراغیەتی، و دەتوانیت سواری ببیت. | Hespek li kêleka wê ye, û tu dikarî lê siwar bibî. | يقف حصان عند طرفها، ويمكنك ركوبه. | |
+| 3762 | Deer graze in its clearings. | ئاسک لە کراوەکانیدا دەلەوەڕێن. | Xezal li cihên vekirî yên wê diçêrin. | ترعى الغزلان في فسحاتها. | |
+| 3763 | Tall houses with a room on the roof. | خانووی بەرز کە ژوورێک لەسەر سەربانە. | Xaniyên bilind ku odeyek li ser banî ye. | بيوت عالية فوق سطحها غرفة. | |
+| 3764 | Its houses are built of bare stone. | خانووەکانی لە بەردی ڕووتن. | Xaniyên wê ji kevirê tazî ne. | بيوتها مبنية من الحجر العاري. | |
+| 3765 | Its houses are built of clay. | خانووەکانی لە قوڕن. | Xaniyên wê ji heriyê ne. | بيوتها مبنية من الطين. | |
+| 3766 | Its houses are built of stone and clay. | خانووەکانی لە بەرد و قوڕن. | Xaniyên wê ji kevir û heriyê ne. | بيوتها مبنية من الحجر والطين. | |
+| 3767 | Tents and a wide yard, with cars that stand ready to drive. | چادر و حەوشەیەکی فراوان، لەگەڵ ئۆتۆمبێلی ئامادە بۆ لێخوڕین. | Kon û hewşeke fireh, bi erebeyên amade. | خيام وساحة واسعة وسيارات جاهزة للقيادة. | |
+| 3768 | There is no bridge: the road goes through the shallow water. | پرد نییە: ڕێگاکە بە ئاوە تەنکەکەدا دەڕوات. | Pir tune: rê di ava tenik re derbas dibe. | لا يوجد جسر: الطريق يمر عبر الماء الضحل. | |
+| 3769 | The road climbs into the snow here, and it is watched. | ڕێگاکە لێرەدا بەرەو بەفرەکە سەردەکەوێت، و چاودێری دەکرێت. | Rê li vir hildikişe nav berfê, û tê çavdêrîkirin. | يصعد الطريق هنا إلى الثلج، وهو مراقَب. | |
+| 3770 | Houses on both sides of the road, and fields at its edge. | خانوو لە هەردوو لای ڕێگاکە، و کێڵگە لە قەراغی. | Xanî li her du aliyên rê, û zevî li kêleka wê. | بيوت على جانبي الطريق، وحقول عند طرفها. | |
+| 3771 | The southern road goes straight past it. | ڕێگای باشوور ڕاستەوخۆ بە تەنیشتیدا تێدەپەڕێت. | Rêya başûr rasterast li ber wê re derbas dibe. | يمر الطريق الجنوبي بجانبه مباشرة. | |
+| 3772 | The dry gorge falls away on one side of it. | دەربەندە وشکەکە لە لایەکییەوە دادەکەوێت. | Geliyê ziwa li aliyekî wê dikeve jêr. | ينحدر الوادي الجاف على أحد جانبيه. | |
+| 3773 | Snow lies here all the year, so your tracks can be seen. | بە درێژایی ساڵ بەفر لێرەیە، بۆیە شوێنپێکانت دیارن. | Tevahiya salê berf li vir e, lewma şopên te tên dîtin. | الثلج هنا طوال السنة، فآثارك تُرى. | |
+| 3774 | It is a long climb, and the air is white with snow. | سەرکەوتنێکی درێژە، و هەوا بە بەفر سپییە. | Hilkişîneke dirêj e, û hewa bi berfê spî ye. | الصعود طويل، والهواء أبيض بالثلج. | |
+| 3775 | Nothing is known of it | هیچی لەبارەوە نازانرێت | Tiştek li ser wê nayê zanîn | لا يُعرف عنه شيء | |
+| 3776 | Do you want to know this place? | دەتەوێت ئەم شوێنە بناسیت؟ | Tu dixwazî vî cihî nas bikî? | هل تريد أن تعرف هذا المكان؟ | |
+| 3777 | See this place from the air | ئەم شوێنە لە ئاسمانەوە ببینە | Vî cihî ji hewayê bibîne | شاهد هذا المكان من الجو | |
+| 3778 | See the place you are in | ئەو شوێنە ببینە کە تێیدایت | Cihê ku tu lê yî bibîne | شاهد المكان الذي أنت فيه | |
+| 3779 | Lay down the game | نێچیرەکە دابنێ | Nêçîrê deyne | ضع الصيد | |
+| 3780 | Lay down the %s | {0} دابنێ | {0} deyne | ضع {0} | |
+| 3781 | hare | کەروێشک | kêroşk | الأرنب | |
+| 3782 | doe | ئاسکی مێ | xezala mê | الظبية | |
+| 3783 | stag | کەڵەکێوی | pezkoviyê nêr | الأيل | |
+| 3784 | You wounded it. It will not forget that soon | برینداری کرد. زوو لەبیری ناکات | Te ew birîndar kir. Zû ji bîr nake | لقد جرحته. لن ينسى ذلك قريبًا | |
+| 3785 | It flies off. Come slowly, and crouch | فڕی. بە هێواشی وەرە، و بچەمێرەوە | Ew firiya. Hêdî were û xwe bitewîne | طار بعيدًا. اقترب ببطء وانحنِ | |
+| 3786 | The giant eagle | هەڵۆ گەورەکە | Eyloyê mezin | النسر العملاق | |
+| 3787 | It is wild. Crouch, come slowly, and lay down game for it | کێوییە. بچەمێرەوە، بە هێواشی وەرە، و نێچیری بۆ دابنێ | Ew kovî ye. Xwe bitewîne, hêdî were û nêçîrê jê re deyne | إنه بري. انحنِ واقترب ببطء وضع له صيدًا | |
+| 3788 | Keep still. Let it come | مەجوڵێ. با بێت | Nelive. Bila were | لا تتحرك. دعه يأتي | |
+| 3789 | It lets you come near. Put a hand on it | ڕێگەت دەدات نزیک ببیتەوە. دەستی لێ بدە | Dihêle tu nêzîk bibî. Destê xwe deyne ser | يسمح لك بالاقتراب. ضع يدك عليه | |
+| 3790 | Trust %d%%. It is full now: come back later with more | متمانە {0}%. ئێستا تێرە: دواتر بە زیاترەوە وەرەوە | Bawerî {0}%. Niha têr e: paşê bi zêdetir vegere | الثقة {0}%. إنه شبعان الآن: عد لاحقًا بالمزيد | |
+| 3791 | The shot drove the eagle off | دەنگی تەقەکە هەڵۆکەی دوور خستەوە | Dengê gulleyê eylo revand | الطلقة أبعدت النسر | |
+| 3792 | It is yours now. Ride it, and whistle for it when you need it | ئێستا هی تۆیە. سواری ببە، و کە پێویستت بوو فیکەی بۆ لێبدە | Niha yê te ye. Lê siwar be, û dema pêwîst be jê re bifîkîne | إنه لك الآن. اركبه وصفّر له عندما تحتاجه | |
+| 3793 | %s. Trust %d%%. Bring it game you have hunted. | {0}. متمانە {1}%. ئەو نێچیرەی ڕاوت کردووە بۆی ببە. | {0}. Bawerî {1}%. Nêçîra xwe jê re bibe. | {0}. الثقة {1}%. أحضر له ما اصطدته. | |
+| 3794 | Yours | هی تۆ | Yê te | لك | |
+| 3795 | Trusts you | متمانەت پێ دەکات | Baweriya wî bi te heye | يثق بك | |
+| 3796 | Calm near you | لەلات ئارامە | Li nêzî te aram e | هادئ قربك | |
+| 3797 | Curious | مەراقدارە | Meraq dike | فضولي | |
+| 3798 | Wary | وریایە | Hişyar e | حذر | |
+| 3799 | Wild giant eagle | هەڵۆ گەورەی کێوی | Eyloyê mezin ê kovî | النسر العملاق البري | |
+| 3800 | Put a hand on it | دەستی لێ بدە | Destê xwe deyne ser | ضع يدك عليه | |
+| 3801 | The school. A sum is still on the board: two and two, and a question mark. Chalk does not last long in rain. Somebody has been drawing over the same lines, every year. | قوتابخانەکە. هێشتا ژمارەکردنێک لەسەر تەختەکەیە: دوو کۆی دوو، و نیشانەی پرسیار. تەباشیر لە باراندا زۆر نامێنێتەوە. کەسێک هەموو ساڵێک هەمان هێڵی دووبارە کێشاوەتەوە. | Dibistan. Hesabek hê li ser texte ye: du û du, û nîşana pirsê. Tebeşîr di baranê de zêde namîne. Kesek her sal heman xêzan dîsa dikişîne. | المدرسة. ما زالت على السبورة عملية جمع: اثنان واثنان، وعلامة استفهام. الطباشير لا يدوم طويلًا في المطر. هناك من يعيد رسم الخطوط نفسها كل سنة. | |
+| 3802 | Before he goes, Aras stands at the board. This time somebody answers it. | پێش ئەوەی بڕوات، ئاراس لەلای تەختەکە دەوەستێت. ئەمجارە کەسێک وەڵامی دەداتەوە. | Berî ku here, Aras li ber texte radiweste. Vê carê kesek bersivê dide. | قبل أن يذهب، يقف آراس أمام السبورة. هذه المرة يجيب أحدهم. | |
+| 3803 | Two and two are one. | دوو و دوو یەکن. | Du û du yek in. | اثنان واثنان واحد. | |
+| 3804 | Once a year somebody climbs to Gundê Bêdeng and draws over the sum on the blackboard, and the answer. | ساڵی جارێک کەسێک سەردەکەوێتە گوندی بێدەنگ و ژمارەکردنەکەی سەر تەختەکە و وەڵامەکەی دووبارە دەکێشێتەوە. | Salê carekê kesek hildikişe Gundê Bêdeng û hesabê li ser texte û bersivê dîsa dikişîne. | مرة في السنة يصعد أحدهم إلى كوندي بيدنگ ويعيد رسم العملية على السبورة والجواب. | |
+| 3805 | A bare ridge with a long view. | لووتکەیەکی ڕووت کە دیمەنی دوورە. | Girekî tazî bi dîmeneke dûr. | حافة عارية بمشهد بعيد. | |

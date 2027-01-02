@@ -77,7 +77,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			sk.set_bone_global_pose(b[2], g)
 
 
-func _aim(sk: Skeleton3D, bone: int, child: int, to: Vector3) -> void:
+static func _aim(sk: Skeleton3D, bone: int, child: int, to: Vector3) -> void:
 	var g := sk.get_bone_global_pose(bone)
 	g.basis = FootLock._turn(sk.get_bone_global_pose(child).origin - g.origin, to - g.origin) * g.basis
 	sk.set_bone_global_pose(bone, g)
