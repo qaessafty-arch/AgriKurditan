@@ -51,20 +51,25 @@ const PAINT := {
 	"grey_iron": [Color("6d6f6e"), 0.50, 0.35],
 	"red_coat": [Color("7c3b30"), 0.92, 0.0],
 	"pale_wood": [Color("a39b88"), 0.75, 0.0],
+	"white_paint": [Color("c9c4b4"), 0.42, 0.0],
 	"pane": [Color("232a2e"), 0.10, 0.25],
 	"blue_sheet": [Color("2f5878"), 0.45, 0.0],
 	"olive": [Color("4b4d38"), 0.66, 0.15],
 	"rust": [Color("3b2c25"), 0.95, 0.1],
+	"log": [Color("6b5644"), 0.95, 0.0],
+	"kilim": [Color(0.80, 0.78, 0.74), 0.97, 0.0],
 	"rubber": [Color("1d1c1b"), 0.92, 0.0],
 }
 
 ## More things, kept apart so that this file stays readable.
+## What was painted or beaten has years of dust, runs and rubbed places.
+const WORN := {"khaki": 0.75, "olive": 0.8, "white_paint": 0.6, "blue_sheet": 0.45, "blue_iron": 0.7, "green_iron": 0.7, "grey_iron": 0.5, "brown_iron": 0.4, "rubber": 0.35, "iron": 0.3}
+const EASED := ["khaki", "olive", "white_paint", "blue_iron", "green_iron", "red_coat"]
 const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd", "res://world/history/era_works.gd", "res://world/history/era_sixties.gd", "res://world/history/era_thirties.gd", "res://world/history/era_twelfth.gd", "res://world/history/era_herders.gd", "res://world/history/era_nineties.gd"]
 
 static var _clean := {}               ## a surface -> the same, in a hand
 static var _paint := {}
 static var _made := {}
-
 
 const ROJAN_TEX := "res://assets/rojan/textures/%s/%s_%s_1k.jpg"
 const WEAVE := "res://assets/characters/people/T_Weave_Normal.png"
@@ -73,6 +78,7 @@ const WEAVE := "res://assets/characters/people/T_Weave_Normal.png"
 const LOOKS := {
 	"timber": ["weathered_planks", "weathered_planks", 0.9, 1.0, Color(1.0, 0.94, 0.86)],
 	"walnut": ["weathered_planks", "weathered_planks", 0.9, 1.0, Color(0.62, 0.48, 0.36)],
+	"log": ["jolcham_oak_bark_01", "jolcham_oak_bark_01", 1.0, 1.0, Color(0.95, 0.86, 0.78)],      # by its UV, along the log
 	"straw": ["withered_grass", "withered_grass", 0.9, 1.0, Color(0.72, 0.64, 0.45)],
 	"clay": ["", "clay_plaster", 1.1, 0.8], "dark_clay": ["", "clay_plaster", 1.1, 0.8], "hide": ["", "clay_plaster", 1.1, 0.8], "bread": ["", "clay_plaster", 1.1, 0.8],
 	"concrete": ["", "clay_plaster", 0.42, 0.55], "cement": ["", "clay_plaster", 0.5, 0.5], "red_coat": ["", "clay_plaster", 0.4, 0.6], "pale_stone": ["", "clay_plaster", 0.8, 0.8],
@@ -84,7 +90,7 @@ static var _snow := 0.0
 static func paint(key: String) -> ShaderMaterial:
 	if not _paint.has(key):
 		var spec: Array = PAINT[key]
-		var cloth := key.ends_with("cloth") or key in ["felt", "goathair", "canvas"]
+		var cloth := key.ends_with("cloth") or key in ["felt", "goathair", "canvas", "kilim"]
 		var m := ShaderMaterial.new()
 		m.shader = _shader(cloth)
 		m.set_shader_parameter("rough", spec[1])
@@ -99,6 +105,17 @@ static func paint(key: String) -> ShaderMaterial:
 			m.set_shader_parameter("normal_tex", load(WEAVE) if look[1] == "weave" else load(ROJAN_TEX % [look[1], look[1], "nor_gl"]))
 			m.set_shader_parameter("per_metre", look[2])
 			m.set_shader_parameter("relief", look[3])
+		m.set_shader_parameter("barked", key == "log")
+		if key in WORN:
+			m.set_shader_parameter("wear_tex", load("res://assets/rojan/textures/wall_wear/wall_wear.png"))
+			m.set_shader_parameter("wear", WORN[key])
+		if key == "kilim":
+			# plain stripes and lozenges in the rugs' own dyes, no region's pattern
+			var img := RojanSurfaces.carpet_image(RojanSurfaces.CARPETS["carpet"])
+			img.generate_mipmaps()
+			m.set_shader_parameter("albedo_tex", ImageTexture.create_from_image(img))
+			m.set_shader_parameter("pictured", true)
+			m.set_shader_parameter("woven", true)
 		_paint[key] = m
 	return _paint[key]
 
@@ -191,18 +208,29 @@ class Turner:
 		return out
 
 	func box(key: String, at: Vector3, size: Vector3, turn := Vector3.ZERO, shade := 1.0) -> void:
+		var least := minf(size.x, minf(size.y, size.z))
+		if key in EASED and least >= 0.05:
+			_g(key).add(EraShapes.eased(size, minf(0.045, least * 0.3), shade), Transform3D(Basis.from_euler(turn), at))
+			return
 		_g(key).box(Transform3D(Basis.from_euler(turn), at), size, Vector3i.ZERO, EraMason._tinted(24, Color(shade, shade, shade)))
 
 	## A round bar from a to b.
 	func bar(key: String, a: Vector3, b: Vector3, ra: float, rb := -1.0, sides := 10, shade := 1.0) -> void:
 		var cm := CylinderMesh.new()
-		cm.radial_segments = mini(sides, int(Settings.phone_value(14 if key == "hide" else 6, 64)))      # a shield is seen from near
+		var thick := maxf(ra, rb)
+		# a stick may have six sides; a log, a drum or a wheel shows its corners
+		var full := 6 if thick < 0.025 else (10 if thick < 0.07 else (16 if thick < 0.2 else 24))
+		if thick >= 0.07:
+			sides = maxi(sides, full)
+		cm.radial_segments = mini(sides, int(Settings.phone_value(maxi(full, 14 if key == "hide" else 6), 64)))
 		cm.rings = 0
 		cm.bottom_radius = ra
 		cm.top_radius = ra if rb < 0.0 else rb
 		cm.height = a.distance_to(b)
 		var arr := cm.get_mesh_arrays()
 		arr[Mesh.ARRAY_COLOR] = EraMason._tinted((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), Color(shade, shade, shade))
+		if key == "log":      # the bark as large on a stump as on a trunk
+			arr[Mesh.ARRAY_TEX_UV] = Transform2D.IDENTITY.scaled(Vector2(maxf(1.0, roundf(ra * 14.0)), 2.0 * a.distance_to(b) / 0.45)) * (arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
 		var up := (b - a).normalized()
 		var side := up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.FORWARD).normalized()
 		_g(key).add(arr, Transform3D(Basis(side, up, side.cross(up)), (a + b) * 0.5))
@@ -216,6 +244,12 @@ class Turner:
 		var arr := sm.get_mesh_arrays()
 		arr[Mesh.ARRAY_COLOR] = EraMason._tinted((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), Color(shade, shade, shade))
 		_g(key).add(arr, Transform3D(Basis.from_scale(r), at))
+
+	## Something stuffed or folded: a quilt, a cushion, a mattress. Full in the
+	## middle, drawn in at the edges, quilted in rows if `rows` says so.
+	func soft(key: String, at: Vector3, size: Vector3, turn := Vector3.ZERO, shade := 1.0, rows := 0) -> void:
+		for side: float in [1.0, -1.0]:
+			_g(key).add(EraShapes.stuffed(size, side, shade, rows, int(Settings.phone_value(10, 16))), Transform3D(Basis.from_euler(turn), at))
 
 	## A ball pushed about: a full sack, a heap. Darker where it folds and
 	## toward the ground. `sides`: fewer where many lie together.
@@ -350,8 +384,9 @@ class Turner:
 		box("timber", Vector3(0, 0.24, 0), Vector3(0.36, 0.03, 0.74))
 		for s: float in [-1.0, 1.0]:
 			box("timber", Vector3(s * 0.19, 0.32, 0), Vector3(0.025, 0.16, 0.74), Vector3(0, 0, -s * 0.2))
-		ball("white_cloth", Vector3(0, 0.33, 0.02), Vector3(0.14, 0.09, 0.32))
-		box("red_cloth", Vector3(0, 0.43, 0.05), Vector3(0.40, 0.015, 0.54))
+		soft("white_cloth", Vector3(0, 0.31, 0.0), Vector3(0.36, 0.11, 0.72))
+		soft("white_cloth", Vector3(0, 0.385, -0.25), Vector3(0.26, 0.07, 0.17), Vector3(0.15, 0, 0))
+		soft("red_cloth", Vector3(0, 0.385, 0.09), Vector3(0.40, 0.10, 0.50), Vector3.ZERO, 1.0, 4)
 
 	func _millstone() -> void:
 		bar("pale_stone", Vector3.ZERO, Vector3.UP * 0.10, 0.30, 0.30, 22, 0.85)
@@ -376,16 +411,11 @@ class Turner:
 			bar("straw", Vector3(cos(a) * r, 0, sin(a) * r), Vector3(cos(a) * r * 1.5, 0.75, sin(a) * r * 1.5), 0.03, 0.02, 5, 0.8 + 0.2 * (i % 3) / 2.0)
 		bar("rope", Vector3(0, 0.33, 0), Vector3(0, 0.36, 0), 0.17)
 
-	func _firewood() -> void:
-		for l in 4:
-			for i in 6 - l:
-				var x := (i - (5 - l) * 0.5) * 0.15
-				bar("walnut", Vector3(x, 0.07 + l * 0.125, -0.45), Vector3(x + 0.02, 0.07 + l * 0.125, 0.45), 0.07, 0.06, 7, 1.0 + 0.3 * float((i + l) % 3) / 2.0)
-
 	func _quilts() -> void:
-		var cols: Array[String] = ["red_cloth", "white_cloth", "blue_cloth", "ochre_cloth", "red_cloth"]
+		var cols: Array[String] = ["felt", "red_cloth", "white_cloth", "blue_cloth", "ochre_cloth", "red_cloth"]
 		for i in cols.size():
-			ball(cols[i], Vector3(0, 0.10 + i * 0.13, 0), Vector3(0.52, 0.10, 0.33))
+			soft(cols[i], Vector3(0.02 * sin(i * 2.1), 0.07 + i * 0.105, 0.015 * cos(i * 3.7)), Vector3(1.05 - 0.03 * (i % 3), 0.125, 0.68 - 0.02 * (i % 2)), Vector3(0, 0.03 * sin(i * 1.7), 0), 0.95, 6 if i > 0 else 0)
+		soft("white_cloth", Vector3(0.18, 0.72, 0), Vector3(0.52, 0.15, 0.36), Vector3(0, 0.1, 0), 0.95)
 
 	func _bundle() -> void:
 		lump("felt", Vector3(0, 0.22, 0), Vector3(0.28, 0.23, 0.21), 0.16, 4, 0.62)

@@ -37,6 +37,8 @@ const HEM := {"dimdim": 0.47, "dimdim_more": 0.56, "dimdim_guard": 0.50, "safavi
 ## The vest's rows: height, half width, half depth, how far forward its middle is.
 const VEST := [[1.07, 0.172, 0.158, 0.012], [1.15, 0.180, 0.172, 0.012], [1.25, 0.186, 0.176, 0.006], [1.34, 0.184, 0.168, -0.002],
 	[1.41, 0.172, 0.150, -0.012], [1.455, 0.142, 0.124, -0.022], [1.485, 0.104, 0.100, -0.026], [1.525, 0.074, 0.080, -0.026]]
+## How much fuller the back is, row by row: its foot goes inside the sash.
+const BEHIND := [1.0, 1.05, 1.19]
 ## Without a robe: the coat ends at the sash.
 const SHORT := ["soran", "soran_more", "nizam"]
 const WAIST := 1.03
@@ -260,7 +262,7 @@ static func _vest_at(k: int, a: float, by: Vector2, up: float) -> Vector3:
 	# corners where a bent back pushes the shirt out
 	var square := 0.92 if sin(a) > 0.0 else lerpf(0.82, 0.70, minf(k / 7.0 * 1.6, 1.0))
 	return Vector3(signf(cos(a)) * pow(absf(cos(a)), square) * float(row[1]) * by.x * 1.035, float(row[0]) + up,
-		float(row[3]) + signf(sin(a)) * pow(absf(sin(a)), square) * float(row[2]) * by.y * (1.02 if sin(a) > 0.0 else 1.19))
+		float(row[3]) + signf(sin(a)) * pow(absf(sin(a)), square) * float(row[2]) * by.y * (1.02 if sin(a) > 0.0 else BEHIND[mini(k, 2)]))
 
 
 static func _vest_bone(k: int) -> String:

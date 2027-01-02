@@ -251,8 +251,8 @@ func _map_table() -> void:
 # --- cars ------------------------------------------------------------------------------
 
 func _wheel(at: Vector3, r: float, wide: float) -> void:
-	bar("dark", at - Vector3(wide * 0.5, 0, 0), at + Vector3(wide * 0.5, 0, 0), r, r, 22, 1.8)
-	bar("dark", at - Vector3(wide * 0.56, 0, 0), at + Vector3(wide * 0.56, 0, 0), r * 0.90, r * 0.90, 22, 1.4)
+	bar("rubber", at - Vector3(wide * 0.5, 0, 0), at + Vector3(wide * 0.5, 0, 0), r, r, 22, 1.8)
+	bar("rubber", at - Vector3(wide * 0.56, 0, 0), at + Vector3(wide * 0.56, 0, 0), r * 0.90, r * 0.90, 22, 1.4)
 	bar("khaki", at - Vector3(wide * 0.58, 0, 0), at + Vector3(wide * 0.58, 0, 0), r * 0.56, r * 0.56, 16, 0.85)
 	bar("iron", at - Vector3(wide * 0.62, 0, 0), at + Vector3(wide * 0.62, 0, 0), r * 0.18, r * 0.18, 10)
 	for k in 5:

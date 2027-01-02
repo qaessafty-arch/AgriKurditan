@@ -6,7 +6,7 @@ extends SkeletonModifier3D
 ## the clip does. PlayerSeat asks for it.
 
 const TIME := 0.8
-const HIPS := {"floor": 0.13, "bed": 0.12}
+const HIPS := {"floor": 0.13, "bed": 0.105}
 const ARMS := [["upperarm_l", "lowerarm_l", "hand_l"], ["upperarm_r", "lowerarm_r", "hand_r"]]
 const BACK := ["spine_01", "spine_02", "spine_03", "neck_01", "Head"]
 
@@ -38,7 +38,9 @@ static func of(m: CharacterModel) -> RestPose:
 		p = RestPose.new()
 		p.setup(m)
 		m.skeleton.add_child(p)
-		m.skeleton.move_child(p, 0)
+	# after what keeps a standing man's feet on the ground, which bent the
+	# knees of one lying down
+	m.skeleton.move_child(p, -1)
 	return p
 
 
@@ -68,13 +70,13 @@ func _process_modification_with_delta(delta: float) -> void:
 		var side := 1.0 if n == 0 else -1.0       # left is +X
 		var hip := sk.get_bone_global_pose(_legs[n][0]).origin
 		if bed:
-			_reach(sk, _legs[n], Vector3(hip.x + side * 0.05, 0.08, 9.0), Vector3(side * 0.3, 1.0, 0.0), k, 0.99)
+			_reach(sk, _legs[n], Vector3(hip.x + side * 0.06, 0.075, hip.z + 0.84), Vector3(side * 0.3, 1.0, 0.0), k, 0.992)
 			_toe(sk, _legs[n], Vector3(side * 0.35, 0.92, 0.2), k)
 			var sh := sk.get_bone_global_pose(_arms[n][0]).origin
 			_reach(sk, _arms[n], Vector3(sh.x + side * 0.16, 0.07, sh.z + 0.6), Vector3(side, 0.1, 0.0), k, 0.97)
 		else:
 			# one shin in front of the other, the knees low and wide
-			_reach(sk, _legs[n], Vector3(-side * 0.15, 0.085 + 0.03 * n, 0.22 + 0.10 * n), Vector3(side, 0.05, 0.75), k, 1.0)
+			_reach(sk, _legs[n], Vector3(-side * 0.15, 0.085 + 0.03 * n, 0.22 + 0.10 * n), Vector3(side, 0.05, 0.30), k, 1.0)
 			_toe(sk, _legs[n], Vector3(-side, -0.2, -0.05 if n == 1 else 0.3), k)
 			var knee := sk.get_bone_global_pose(_legs[n][1]).origin
 			_reach(sk, _arms[n], knee + Vector3(-side * 0.05, 0.11, -0.04), Vector3(side * 0.7, -0.5, -0.5), k, 0.98)

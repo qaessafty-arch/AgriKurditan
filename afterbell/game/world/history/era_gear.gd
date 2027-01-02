@@ -179,9 +179,9 @@ func _bronze_ingots() -> void:
 
 func _saddle_bag() -> void:
 	for s: float in [-1.0, 1.0]:
-		box("red_cloth", Vector3(s * 0.28, 0.20, 0), Vector3(0.20, 0.40, 0.42))
-		box("ochre_cloth", Vector3(s * 0.385, 0.20, 0), Vector3(0.006, 0.05, 0.40))
-	box("red_cloth", Vector3(0, 0.40, 0), Vector3(0.56, 0.02, 0.42))
+		soft("red_cloth", Vector3(s * 0.28, 0.20, 0), Vector3(0.42, 0.24, 0.44), Vector3(0, 0, PI * 0.5))
+		soft("ochre_cloth", Vector3(s * 0.29, 0.20, 0), Vector3(0.07, 0.245, 0.43), Vector3(0, 0, PI * 0.5))
+	soft("red_cloth", Vector3(0, 0.39, 0), Vector3(0.62, 0.05, 0.42), Vector3.ZERO, 0.9)
 
 
 func _open_book() -> void:

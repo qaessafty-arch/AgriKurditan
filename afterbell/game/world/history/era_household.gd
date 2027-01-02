@@ -135,7 +135,7 @@ func _trough() -> void:
 
 
 func _chopping_block() -> void:
-	bar("timber", Vector3.ZERO, Vector3.UP * 0.38, 0.25, 0.22, 11, 0.8)
+	_log(Vector3.ZERO, Vector3.UP * 0.38, 0.25, 0.22, 0.95)
 	bar("timber", Vector3(0.10, 0.42, 0.02), Vector3(0.52, 0.72, 0.10), 0.016, 0.014, 5)
 	box("iron", Vector3(0.06, 0.40, 0.01), Vector3(0.05, 0.13, 0.035), Vector3(0, 0, 0.6))
 	for i in 9:
@@ -246,7 +246,7 @@ func _timber_pile() -> void:
 	for l in 3:
 		for i in 4 - l:
 			var x := (i - (3 - l) * 0.5) * 0.23
-			bar("timber", Vector3(x, 0.10 + l * 0.18, -1.5 + 0.12 * sin(i * 3.0 + l)), Vector3(x + 0.03, 0.10 + l * 0.18, 1.45), 0.10, 0.08, 7, 0.8 + 0.25 * float((i + l) % 3) / 2.0)
+			_log(Vector3(x, 0.10 + l * 0.18, -1.5 + 0.12 * sin(i * 3.0 + l)), Vector3(x + 0.03, 0.10 + l * 0.18, 1.45), 0.10, 0.08, 0.8 + 0.25 * float((i + l) % 3) / 2.0)
 
 
 ## The heavy two-wheeled cart of the plains, wheels of solid planks, tipped on
@@ -298,15 +298,36 @@ func _seat() -> void:
 
 
 func _log_seat() -> void:
-	bar("timber", Vector3(-0.8, 0.21, 0.03), Vector3(0.8, 0.22, -0.03), 0.22, 0.20, 10, 0.75)
+	_log(Vector3(-0.8, 0.21, 0.03), Vector3(0.8, 0.22, -0.03), 0.22, 0.20, 0.95)
+
+
+## A piece of a tree: bark round it, pale wood with a darker heart at its ends.
+func _log(a: Vector3, b: Vector3, ra: float, rb: float, shade := 1.0) -> void:
+	bar("log", a, b, ra, rb, 16, shade)
+	var along := (b - a).normalized() * 0.004
+	for e: Array in [[a - along, a, ra], [b, b + along, rb]]:
+		bar("pale_wood", e[0], e[1], e[2] * 0.90, e[2] * 0.90, 16, 0.66 * shade)
+		bar("pale_wood", e[0] - along * 0.3, e[1] + along * 0.3, e[2] * 0.42, e[2] * 0.42, 10, 0.50 * shade)
+
+
+func _firewood() -> void:
+	for l in 4:
+		for i in 6 - l:
+			var x := (i - (5 - l) * 0.5) * 0.15
+			_log(Vector3(x, 0.07 + l * 0.125, -0.45 + 0.03 * sin(i * 5.0 + l)), Vector3(x + 0.02, 0.07 + l * 0.125, 0.45 + 0.03 * sin(i * 3.0 + l * 2.0)), 0.07, 0.06, 0.8 + 0.3 * float((i + l) % 3) / 2.0)
 
 
 ## A rug laid out to sit on, cushions round it, a tray in the middle.
 func _sitting_rug() -> void:
-	for l: Array in [["red_cloth", 2.6, 1.8, 0.0], ["ochre_cloth", 2.36, 1.56, 0.006], ["blue_cloth", 2.20, 1.40, 0.012], ["red_cloth", 1.5, 0.8, 0.018]]:
-		box(l[0], Vector3(0, 0.012 + l[3], 0), Vector3(l[1], 0.02, l[2]))
+	_sheet("kilim", 18, 12, 1.0, func(u: float, t: float) -> Vector3:
+		# trodden flat, a corner or two not lying quite down
+		var edge := maxf(absf(u - 0.5), absf(t - 0.5)) * 2.0
+		return Vector3((u - 0.5) * 2.6, 0.018 + 0.006 * sin(u * 19.0) * sin(t * 13.0) + 0.022 * smoothstep(0.9, 1.0, edge) * maxf(0.0, sin(u * 5.0 + t * 4.0)), (0.5 - t) * 1.8))
+	for s: float in [-1.0, 1.0]:
+		for i in 46:
+			box("white_cloth", Vector3(s * 1.33, 0.018, -0.88 + i * 1.76 / 45.0), Vector3(0.07, 0.006, 0.010), Vector3(0, 0.3 * sin(i * 4.1), 0), 0.8)
 	for i in 4:
-		_bit(["red_cloth", "ochre_cloth", "felt", "blue_cloth"][i], Vector3(-1.05 + i * 0.7, 0.12, -0.72 + 0.04 * sin(i * 3.0)), Vector3(0.28, 0.10, 0.17))
+		soft(["red_cloth", "ochre_cloth", "felt", "blue_cloth"][i], Vector3(-1.0 + i * 0.67, 0.12, -0.70 + 0.04 * sin(i * 3.0)), Vector3(0.56, 0.20, 0.36), Vector3(0.12, 0.1 * sin(i * 5.0), 0))
 	bar("bronze", Vector3(0.1, 0.035, 0.1), Vector3(0.1, 0.05, 0.1), 0.27, 0.29, 14)
 	pot("bronze", Vector3(0.05, 0.05, 0.05), [Vector2(0.05, 0.0), Vector2(0.08, 0.06), Vector2(0.03, 0.15), Vector2(0.04, 0.19)], 9)
 

@@ -108,6 +108,21 @@ for name, close in (('Trousers', 0.), ('Fitted', 1.)):      # full to the ankle,
         if first: made[-1] = (got[0], got[1] * [-1, -1, 1], *got[2:])
 
 
+
+def seat(name, cols=20, rows=8):
+    """The bag of cloth between the legs, hung from the waist: unseen on a man who stands, it closes the gap when he sits."""
+    u, v = np.meshgrid(np.linspace(0, 1, cols + 1), np.linspace(0, 1, rows + 1)); a = u * TAU; y = 1.03 - .285 * np.sin(v * np.pi / 2) ** 1.2; r = np.cos(v * np.pi / 2) ** .42 * (1 + .26 * sm(.885, .935, y))      # out to the sash, so nothing shows below it
+    P = np.stack([np.sin(a) * .150 * r, y, .004 + np.cos(a) * .122 * r], -1).reshape(-1, 3) * K; q = np.arange(cols * (rows + 1) + rows + 1).reshape(rows + 1, cols + 1)
+    T = np.concatenate([np.stack([q[:-1, :-1], q[1:, :-1], q[1:, 1:]], -1).reshape(-1, 3), np.stack([q[:-1, :-1], q[1:, 1:], q[:-1, 1:]], -1).reshape(-1, 3)])
+    N = P - np.array([0, .93, .004]) * K; N = unit(N / np.array([.150, .19, .122]) ** 2); f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); T = T[np.linalg.norm(f, axis=1) > 1e-7]; f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); back = (f * N[T[:, 0]]).sum(1) < 0
+    if back.mean() > .5: T = T[:, ::-1]
+    G = np.zeros((len(P), len(BONES)), 'f4'); x = P[:, 0] / K; out = .45 * sm(.03, .13, np.abs(x)) * sm(1.0, .84, P[:, 1] / K); G[:, BONES.index('pelvis')] = 1 - out; G[x >= 0, BONES.index('thigh_l')] = out[x >= 0]; G[x < 0, BONES.index('thigh_r')] = out[x < 0]
+    p = parts[name]; p['t'][0] = np.concatenate([p['t'][0], T + len(p['v'][0])]); p['v'][0] = np.concatenate([p['v'][0], P]); p['n'][0] = np.concatenate([p['n'][0], N]); p['G'][0] = np.concatenate([p['G'][0], G]); p['uv'][0] = np.concatenate([p['uv'][0], np.stack([u * .98 + .01, .02 + v * .30], -1).reshape(-1, 2)]); p['count'] = len(p['v'][0])
+
+
+for name in ('TrousersL', 'FittedL'): seat(name)
+
+
 # --- the straps and band the pouches hang from: laid over the jacket
 def shell(x, n=72):
     """The jacket's outline in the plane at x, by angle about its middle: 0 front, a quarter turn up."""

@@ -301,7 +301,7 @@ func _loaded_trailer() -> void:
 	bar("iron", Vector3(0, 0.74, 1.5), Vector3(0, 0.66, 2.9), 0.05, 0.04, 8)
 	var cloths := ["red_cloth", "blue_cloth", "ochre_cloth", "green_cloth", "white_cloth"]
 	for k in 6:
-		box(cloths[k % 5], Vector3(-0.1 + 0.05 * sin(k * 2.0), 0.95 + k * 0.15, -0.95), Vector3(1.55, 0.14, 1.25), Vector3(0.02 * sin(k), 0.05 * sin(k * 3.0), 0))
+		soft(cloths[k % 5], Vector3(-0.1 + 0.05 * sin(k * 2.0), 0.95 + k * 0.14, -0.95), Vector3(1.60, 0.18, 1.30), Vector3(0.02 * sin(k), 0.05 * sin(k * 3.0), 0), 0.95, 5)
 	for k in 5:
 		lump(cloths[(k * 2 + 1) % 5], Vector3(-0.6 + (k % 3) * 0.55, 1.10 + 0.34 * (k / 3), 0.35 + 0.3 * (k % 2)), Vector3(0.34, 0.28, 0.32), 0.16, k + 3, 1.0, 14)
 	pot("steel", Vector3(0.55, 1.42, 0.9), [Vector2(0.20, 0), Vector2(0.24, 0.10), Vector2(0.24, 0.26)], 14)
@@ -316,16 +316,16 @@ func _laden_car() -> void:
 		for z: float in [-1.28, 1.32]:
 			bar("rubber", Vector3(s * 0.64, 0.30, z), Vector3(s * 0.82, 0.30, z), 0.30, 0.30, 18)
 			bar("steel", Vector3(s * 0.80, 0.30, z), Vector3(s * 0.835, 0.30, z), 0.17, 0.15, 12)
-		box("white_cloth", Vector3(s * 0.80, 0.66, 0), Vector3(0.05, 0.50, 4.1), Vector3.ZERO, 1.1)
+		box("white_paint", Vector3(s * 0.80, 0.66, 0), Vector3(0.05, 0.50, 4.1), Vector3.ZERO, 1.1)
 		for z: float in [-0.55, 0.42]:
 			box("pane", Vector3(s * 0.70, 1.13, z), Vector3(0.02, 0.38, 0.84), Vector3(0, 0, s * 0.22))
 		for z: float in [-1.05, -0.06, 0.92]:
-			box("white_cloth", Vector3(s * 0.71, 1.13, z), Vector3(0.05, 0.44, 0.08), Vector3(0, 0, s * 0.22), 1.1)
+			box("white_paint", Vector3(s * 0.71, 1.13, z), Vector3(0.05, 0.44, 0.08), Vector3(0, 0, s * 0.22), 1.1)
 		bar("pane", Vector3(s * 0.56, 0.68, 2.05), Vector3(s * 0.56, 0.68, 2.10), 0.10, 0.10, 12)
-	box("white_cloth", Vector3(0, 0.56, 0), Vector3(1.60, 0.50, 4.1), Vector3.ZERO, 1.02)
-	box("white_cloth", Vector3(0, 0.88, 1.52), Vector3(1.56, 0.06, 1.15), Vector3(0.05, 0, 0), 1.15)
-	box("white_cloth", Vector3(0, 0.90, -1.62), Vector3(1.56, 0.06, 0.95), Vector3.ZERO, 1.12)
-	box("white_cloth", Vector3(0, 1.36, -0.08), Vector3(1.30, 0.06, 1.90), Vector3.ZERO, 1.15)
+	box("white_paint", Vector3(0, 0.56, 0), Vector3(1.60, 0.50, 4.1), Vector3.ZERO, 1.02)
+	box("white_paint", Vector3(0, 0.88, 1.52), Vector3(1.56, 0.06, 1.15), Vector3(0.05, 0, 0), 1.15)
+	box("white_paint", Vector3(0, 0.90, -1.62), Vector3(1.56, 0.06, 0.95), Vector3.ZERO, 1.12)
+	box("white_paint", Vector3(0, 1.36, -0.08), Vector3(1.30, 0.06, 1.90), Vector3.ZERO, 1.15)
 	box("pane", Vector3(0, 1.12, 1.02), Vector3(1.30, 0.50, 0.02), Vector3(-0.62, 0, 0))
 	box("pane", Vector3(0, 1.12, -1.16), Vector3(1.28, 0.48, 0.02), Vector3(0.55, 0, 0))
 	box("iron", Vector3(0, 0.60, 2.06), Vector3(1.0, 0.20, 0.03))
@@ -333,7 +333,7 @@ func _laden_car() -> void:
 	box("steel", Vector3(0, 0.44, -2.10), Vector3(1.66, 0.11, 0.07))
 	var cloths := ["red_cloth", "ochre_cloth", "blue_cloth", "green_cloth"]
 	for k in 4:
-		box(cloths[k], Vector3(0.03 * sin(k * 3.0), 1.47 + k * 0.13, -0.1), Vector3(1.24, 0.12, 1.75), Vector3(0, 0.04 * sin(k * 2.0), 0))
+		soft(cloths[k], Vector3(0.03 * sin(k * 3.0), 1.46 + k * 0.125, -0.1), Vector3(1.28, 0.16, 1.80), Vector3(0, 0.04 * sin(k * 2.0), 0), 0.95, 5)
 	for z: float in [-0.6, 0.4]:
 		bar("rope", Vector3(-0.66, 1.36, z), Vector3(-0.64, 1.95, z), 0.01, 0.01, 4)
 		bar("rope", Vector3(0.66, 1.36, z), Vector3(0.64, 1.95, z), 0.01, 0.01, 4)

@@ -31,6 +31,7 @@ static var _hide: StandardMaterial3D
 static var _mane: StandardMaterial3D
 static var _coats := {}
 static var _dog_mesh: ArrayMesh
+static var _fur: ShaderMaterial
 static var _hens := {}
 static var _feather: StandardMaterial3D
 
@@ -190,6 +191,9 @@ static func _coated(was: Mesh) -> ArrayMesh:
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
 		var cols := PackedColorArray()
+		var lie := PackedVector2Array()
+		var high := PackedVector2Array()
+		var real := box.size / box.size.y * 1.35             # m, the dog as it stands
 		for i in v.size():
 			n[i] = (sum[key.call(v[i])] as Vector3).normalized()
 			var t := (v[i] - box.position) / box.size          # x across, y nose to tail, z up
@@ -197,11 +201,20 @@ static func _coated(was: Mesh) -> ArrayMesh:
 			c = c.lerp(Color("2b231c"), maxf(smoothstep(0.14, 0.05, t.y), smoothstep(0.88, 0.96, t.z) * smoothstep(0.32, 0.26, t.y)))
 			if not stem.begins_with("Main"):
 				c = Color("17120e")
-			cols.append(c * (0.93 + 0.07 * sin(i * 2.4)))
+			# darker along the back, in shade under the belly and between the legs
+			c = c.darkened(0.30 * smoothstep(0.60, 0.80, t.z) * smoothstep(0.20, 0.36, t.y) + 0.34 * smoothstep(0.1, -0.8, n[i].z) * smoothstep(0.2, 0.5, t.z))
+			cols.append(c.srgb_to_linear())
+			lie.append(Vector2(t.x * real.x, t.y * real.y))
+			high.append(Vector2(t.z * real.z, smoothstep(0.50, 0.38, t.z)))
 		a[Mesh.ARRAY_NORMAL] = n
 		a[Mesh.ARRAY_COLOR] = cols
+		a[Mesh.ARRAY_TEX_UV] = lie
+		a[Mesh.ARRAY_TEX_UV2] = high
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-		out.surface_set_material(s, _feathers())
+		if _fur == null:
+			_fur = ShaderMaterial.new()
+			_fur.shader = preload("res://world/history/era_fur.gdshader")
+		out.surface_set_material(s, _fur)
 	return out
 
 
