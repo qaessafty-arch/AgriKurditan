@@ -43,6 +43,7 @@ const SCHEMA := {
 	"controls/invert_y": [false],
 	"controls/camera_distance": [1.0, 0.7, 1.4],
 	"controls/haptics": [true],
+	"graphics/profile": ["auto", ["auto", "ultra", "high", "medium", "low", "mobile", "own"]],   # a set of the values below (DeviceProfile.PROFILES)
 	"graphics/quality": ["medium", ["low", "medium", "high", "ultra"]],
 	# Windows only (AdvancedGraphics); takes effect at the next start
 	"graphics/mode": ["advanced", ["advanced", "standard"]],
@@ -51,6 +52,9 @@ const SCHEMA := {
 	"graphics/fps_cap": [60, [30, 60, 120]],
 	"graphics/glow": ["auto", ["auto", "off", "soft", "strong"]],   # round lamps and fires at night
 	"graphics/water": ["auto", ["auto", "low", "balanced", "high"]],   # puddles, rings, reflections (RojanLook)
+	"graphics/motion_blur": ["auto", ["auto", "off", "on"]],   # Rojan: driving and quick turns (RojanLens)
+	"graphics/sun_rays": ["auto", ["auto", "off", "on"]],      # past trees and ridges, the sun low
+	"graphics/keep_cool": [false],  # the picture gets a little smaller when the device cannot keep up (FramePace)
 	"graphics/clear_air": [false],  # Rojan: the thick valley air burns off at midday
 	"graphics/brightness": [1.0, 0.7, 1.4],     # bends the middle tones; the HUD is not touched
 	"graphics/colour": [1.0, 0.5, 1.3],         # how strong the world's colours are
@@ -61,6 +65,7 @@ const SCHEMA := {
 	"gameplay/aim_assist": [1.0, 0.0, 1.0],
 	"gameplay/damage_numbers": [true],
 	"gameplay/first_person": [false],   # Rojan: through the player's own eyes
+	"gameplay/quick_travel": [false],   # history chapters: the pause menu may set you down near the next step
 	"gameplay/difficulty": ["normal", ["easy", "normal", "hard"]],
 	"net/profile": [{}],          # co-op name and look (net/net.gd)
 	"net/clans": [{}],            # the clan server used last (ClansPanel)
@@ -116,6 +121,10 @@ func set_value(key: String, value: Variant, save := true) -> bool:
 	if valid == null:
 		return false
 	_values[key] = valid
+	if key == "graphics/profile":
+		_take_profile(str(valid))
+	elif key in DeviceProfile.IN_PROFILE:
+		_values["graphics/profile"] = "own"      # changed by hand: no longer one of the sets
 	apply()
 	if save:
 		save_settings()
@@ -173,6 +182,15 @@ func load_settings() -> void:
 			var valid: Variant = validate(key, cfg.get_value(parts[0], parts[1]))
 			if valid != null:
 				_values[key] = valid
+
+
+## One of the named sets of graphics values; "auto" is what suits the device.
+func _take_profile(id: String) -> void:
+	var values: Dictionary = DeviceProfile.PROFILES.get(id, {})
+	if id == "auto":
+		values = DeviceProfile.PRESETS[DeviceProfile.classify(DeviceProfile.probe())]
+	for key: String in values:
+		_values[key] = validate(key, values[key])
 
 
 ## Starts the graphics settings from a DeviceProfile key and saves them, so

@@ -162,11 +162,12 @@ func test_title_panel_holds_every_entry() -> void:
 		var t := (load(TitleScreen.SCENE_PATH) as PackedScene).instantiate() as TitleScreen
 		add_child(t)
 		await frames(2)
-		assert_eq(t._menu.get_child_count(), TitleScreen.menu_items().size(), "every entry")
+		var entries := t._menu.get_children().filter(func(c: Node) -> bool: return c is UIButton)
+		assert_eq(entries.size(), TitleScreen.menu_items().size(), "every entry")
 		var need := t._side.get_combined_minimum_size()
 		assert_true(need.y <= (1280.0 if tall else 720.0), "tall enough: needs %d" % need.y)
 		assert_true(need.x <= (720.0 if tall else 660.0), "wide enough: needs %d" % need.x)
-		for b: UIButton in t._menu.get_children():
+		for b: UIButton in entries:
 			assert_true(b.icon != null, "%s has its icon" % b.text)
 		t.queue_free()
 		await frames(2)

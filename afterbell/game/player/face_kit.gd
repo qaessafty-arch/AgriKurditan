@@ -502,13 +502,8 @@ static func wear_hands(sk: Skeleton3D, p: PersonLook) -> void:
 	if had:
 		sk.remove_child(had)
 		had.free()
-	if p.woman == 0:
-		var t := Color(str(TONES[p.tone])).srgb_to_linear()
-		RealMen.hands(sk, Vector3(t.r, t.g, t.b) / RealMen.SKIN)
-	else:
-		var cell := 1.0 / RojanMen.NAMES.size()
-		var own := Rect2(0.0, RojanMen.HEADS_SHARE, cell, 1.0 - RojanMen.HEADS_SHARE)
-		PeopleKit.hands(sk, own, Rect2(4 * cell, own.position.y, cell, own.size.y), true, hands_skin(p))
+	var t := Color(str(TONES[p.tone])).srgb_to_linear()
+	RealMen.hands(sk, Vector3(t.r, t.g, t.b) / (RealMen.SKIN if p.woman == 0 else RealMen.WOMENS_SKIN), p.woman == 1)
 
 
 static func add_head(sk: Skeleton3D, p: PersonLook, with: Material = null) -> MeshInstance3D:
@@ -537,7 +532,7 @@ static func add_hair(sk: Skeleton3D, p: PersonLook) -> MeshInstance3D:
 static func _bind(sk: Skeleton3D, mi: MeshInstance3D, bones: Array) -> void:
 	var s := Skin.new()
 	for b: String in bones:
-		s.add_named_bind(b, sk.get_bone_global_rest(sk.find_bone(b)).affine_inverse())
+		s.add_named_bind(b, RojanMen.cut_rest(sk, b).affine_inverse())
 	mi.skin = s
 	sk.add_child(mi)
 	mi.skeleton = NodePath("..")

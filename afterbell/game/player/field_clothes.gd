@@ -18,6 +18,19 @@ extends RefCounted
 ## builds each look once and shares it.
 
 const LOOKS := 4
+## Looks there are for everybody but the player: after LOOKS the same clothes
+## come again mixed otherwise, on other heads, so that a village is not four
+## people over and over.
+const MANY := 8
+const MORE_HEADS := {
+	"peshmerga": ["smith", "driver", "", "herder"],
+	"militia": ["mason", "grandfather", "herder", "adult"],
+	"villager": ["grandfather", "", "herder", ""],
+	"villager_badinan": ["smith", "", "driver", ""],
+	"villager_north": ["herder", "", "grandfather", ""],
+	"villager_east": ["mason", "", "smith", ""],
+	"villager_west": ["driver", "", "grandfather", ""],
+}
 
 ## jacket, trousers, sash or belt, headwear, headwear's second colour, scarf.
 ## Written as seen (sRGB); worn, dyed cloth: nothing bright.
@@ -72,30 +85,44 @@ static func files() -> Array:
 ## here, simplified for distance on a worker (CharacterModel.prewarm).
 static func prewarm(sides: Array) -> void:
 	for side: String in sides:
-		for look in LOOKS:
+		for look in MANY:
 			for head: String in ["", others_head(side, look)] if others_head(side, look) != "" else [""]:
 				CharacterModel.prewarm(side, str(look), head)
 				await LoadPacer.breathe()
 
 
 static func is_field(outfit: String) -> bool:
-	return DYES.has(outfit) or RegionalDress.DYES.has(outfit)
+	return DYES.has(outfit) or RegionalDress.DYES.has(outfit) or PeriodDress.DYES.has(outfit)
 
 
 static func dyes(side: String) -> Array:
-	return DYES[side] if DYES.has(side) else RegionalDress.DYES[side]
+	return DYES[side] if DYES.has(side) else (PeriodDress.DYES[side] if PeriodDress.DYES.has(side) else RegionalDress.DYES[side])
+
+
+## The dyes of one look (0 .. MANY - 1).
+static func dye_of(side: String, look: int) -> Array:
+	var all := dyes(side)
+	var own: Array = all[posmod(look, LOOKS)]
+	if posmod(look, MANY) < LOOKS:
+		return own
+	var other: Array = all[posmod(look + 2, LOOKS)]
+	var coat := Color(str(other[0])).lerp(Color(str(own[1])), 0.4)
+	return [coat.to_html(false), other[1], own[2], own[3], other[4], ""]
 
 
 static func cloth_material() -> StandardMaterial3D:
 	return PeopleKit.cloth_material()
 
 
-## Dresses a base body. `look` picks the colours, 0 .. LOOKS - 1.
+## Dresses a base body. `look` picks the colours, 0 .. MANY - 1.
 ## `head`: whose head instead of the look's own (RojanMen).
 ## `person`: the head, headwear and dyes chosen in the fitting room, if any.
 static func wear(sk: Skeleton3D, side: String, look: int, head := "", person: PersonLook = null) -> void:
-	look = posmod(look, LOOKS)
-	var dye: Array = dyes(side)[look]
+	if PeriodDress.DYES.has(side):          # the history chapters
+		PeriodDress.wear(sk, side, posmod(look, LOOKS), head)
+		return
+	look = posmod(look, MANY)
+	var dye := dye_of(side, look)
 	if person and side == "peshmerga":      # the other side keeps its own colours, to be told apart by
 		dye = FaceKit.dyed(dye, person)
 	var cut := RegionalDress.cut(side)
@@ -104,10 +131,10 @@ static func wear(sk: Skeleton3D, side: String, look: int, head := "", person: Pe
 	var woman := not person.is_man(side, look) if person else man_of(side, look) == ""
 	var c := func(i: int) -> Color: return Color(str(dye[i]))
 	if woman:
-		_dress_woman(sk, dye, fighter, cut)
+		RealMen.dress_woman(sk, dye, fighter)
 	else:
 		RealMen.dress(sk, dye, fighter, not sash, cut)
-	if fighter and look in (PACKS.get(side, []) as Array):
+	if fighter and look % LOOKS in (PACKS.get(side, []) as Array):
 		PeopleKit.put(sk, "Pack")
 	# a man wears his own hair, unless a scarf was picked for him in the fitting room
 	var scarf := person.bare == 0 and (woman or person.face > 0) if person else woman
@@ -127,26 +154,6 @@ static func wear(sk: Skeleton3D, side: String, look: int, head := "", person: Pe
 		RojanMen.wear_head(sk, head if head != "" else head_of(side, look))
 
 
-static func _dress_woman(sk: Skeleton3D, dye: Array, fighter: bool, cut: Dictionary) -> void:
-	var add := func(part: String, dyed := Color.WHITE, cut_at := 0.0) -> void:
-		PeopleKit.put(sk, PeopleKit.womans(part), dyed, Color.WHITE, Color.TRANSPARENT, cut_at)
-	var c := func(i: int) -> Color: return Color(str(dye[i]))
-	add.call("Jacket", c.call(0), TUCKED if fighter else 0.0)
-	add.call("Collar", c.call(0))
-	if fighter:
-		add.call("TrousersFitted" if cut.has("fitted") else "TrousersFull", c.call(1))
-		for part in ["Band", "Strap0", "Strap1", "Pouch"]:
-			add.call(part)
-	else:
-		add.call("Dress", c.call(1))      # long, in every region (docs/CULTURE_SOURCES.md)
-	add.call("Boot")
-	add.call("Sash", c.call(2))
-	if str(dye[5]) != "":
-		add.call("NeckScarf", c.call(5))
-	else:
-		add.call("Shirt", SHIRT)      # closes the gap between collar and throat
-
-
 ## The wound headscarf in these colours: black or red on light cloth is
 ## woven into the texture; other pairs are dyed into the mesh.
 static func scarf_part(cloth: Color, second: Color, check: bool) -> String:
@@ -158,7 +165,7 @@ static func scarf_part(cloth: Color, second: Color, check: bool) -> String:
 ## Whose head a look has.
 static func head_of(side: String, look: int) -> String:
 	var man := man_of(side, look)
-	return man if man != "" else RojanMen.WOMEN[(look >> 1) % 2]
+	return man if man != "" else RojanMen.WOMEN[(look >> 1) % RojanMen.WOMEN.size()]
 
 
 ## The head for people who are not the player: "" when the look's own will do.
@@ -167,14 +174,16 @@ static func others_head(side: String, look: int) -> String:
 
 
 static func man_of(side: String, look: int) -> String:
-	return (HEADS[side] if HEADS.has(side) else RegionalDress.HEADS[side])[posmod(look, LOOKS)]
+	if MORE_HEADS.has(side) and posmod(look, MANY) >= LOOKS:
+		return MORE_HEADS[side][posmod(look, LOOKS)]
+	return (HEADS[side] if HEADS.has(side) else (PeriodDress.HEADS[side] if PeriodDress.HEADS.has(side) else RegionalDress.HEADS[side]))[posmod(look, LOOKS)]
 
 
 const HEAD_C := Vector3(0.0, 1.69, -0.012)
 
 ## Collects made pieces, each vertex tied to one bone, into a skinned mesh.
 class _Made:
-	const BONES := ["Head", "neck_01", "spine_03", "spine_02", "spine_01", "pelvis"]
+	const BONES := ["Head", "neck_01", "spine_03", "spine_02", "spine_01", "pelvis", "calf_l", "calf_r"]
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
@@ -270,7 +279,7 @@ class _Made:
 		mi.mesh = am
 		var skin := Skin.new()
 		for bone: String in BONES:
-			skin.add_named_bind(bone, sk.get_bone_global_rest(sk.find_bone(bone)).affine_inverse())
+			skin.add_named_bind(bone, RojanMen.cut_rest(sk, bone).affine_inverse())
 		mi.skin = skin
 		mi.skeleton = NodePath("..")
 		return mi

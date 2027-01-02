@@ -53,6 +53,7 @@ func _ready() -> void:
 	_flames = ColorRect.new()
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://world/rojan/fire_flat.gdshader")
+	mat.set_shader_parameter("flames", RojanFire.FLAMES)
 	_flames.material = mat
 	_flames.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_flames)
@@ -115,7 +116,7 @@ func _aim() -> void:
 	# fitting room does without
 	fire.visible = not fitting
 	_flames.visible = not fitting
-	fire.position = Vector3((0.66 if Lang.ALL[Lang.now][2] else -0.66) if not Screen.is_portrait() else -0.5, 0.36, -0.6)
+	fire.position = Vector3((0.58 if Lang.ALL[Lang.now][2] else -0.58) if not Screen.is_portrait() else -0.5, 0.36, -0.6)
 	if fitting:
 		var size_ := Vector2(maxf(1.0, size.x), maxf(1.0, size.y))
 		var wide := FOV * (1.9 if Screen.is_portrait() else 1.0)
@@ -140,7 +141,7 @@ func _aim() -> void:
 	var tall := maxf(1.0, size.y) / (2.0 * tan(deg_to_rad(_cam.fov * 0.5)) * (_cam.global_position - fire.position).length())
 	var foot := size * 0.5 + Vector2(fire.position.x - _cam.h_offset, 0) * tall
 	foot.y -= (_cam.global_basis.inverse() * (fire.position - _cam.global_position)).y * tall - _cam.v_offset * tall
-	_flames.size = Vector2(1.05, 1.15) * tall
+	_flames.size = RojanFire.FLAME * tall
 	_flames.position = foot - Vector2(_flames.size.x * 0.5, _flames.size.y * 0.97)
 
 

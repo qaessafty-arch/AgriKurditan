@@ -14,6 +14,7 @@ const FOUND_AT := 60.0          ## metres past a place's edge
 const IDS := 200
 
 var places := {}                ## id -> true
+var told := {}                  ## the places the guide has shown (RojanGuide)
 var _seen := PackedByteArray()
 var _count := 0
 var _tex: ImageTexture
@@ -64,6 +65,15 @@ func has_been(id: String) -> bool:
 	return bool(places.get(id, false))
 
 
+func is_told(id: String) -> bool:
+	return told.has(id)
+
+
+func tell(id: String) -> void:
+	if told.size() < IDS:
+		told[id] = true
+
+
 ## Told of a place: it is on the map, and still to be gone to.
 func hear(id: String) -> void:
 	if not places.has(id) and places.size() < IDS:
@@ -95,11 +105,14 @@ func to_dict() -> Dictionary:
 	for i in _seen.size():
 		if _seen[i]:
 			bits[i >> 3] |= 1 << (i & 7)
-	return {"seen": bits.hex_encode(), "places": places.keys().map(func(id: String) -> String: return id if places[id] else HEARD + id)}
+	return {"seen": bits.hex_encode(), "places": places.keys().map(func(id: String) -> String: return id if places[id] else HEARD + id), "told": told.keys()}
 
 
 func from_dict(d: Dictionary) -> void:
 	places.clear()
+	told.clear()
+	for id: String in d.get("told", []):
+		told[id] = true
 	_seen.fill(0)
 	_count = 0
 	_stale = true
@@ -124,7 +137,11 @@ static func parse(v: Variant) -> Variant:
 	var p: Variant = v.get("places")
 	if typeof(s) != TYPE_STRING or not (s as String).length() in [N * N / 4, OLD * OLD / 4] or not (s as String).is_valid_hex_number() or typeof(p) != TYPE_ARRAY or (p as Array).size() > IDS:
 		return null
-	for id: Variant in p:
+	# a save from before the guide has been shown nothing
+	var known: Variant = v.get("told", [])
+	if typeof(known) != TYPE_ARRAY or (known as Array).size() > IDS:
+		return null
+	for id: Variant in (p as Array) + (known as Array):
 		if typeof(id) != TYPE_STRING or (id as String).length() > 40:
 			return null
-	return {"seen": s, "places": (p as Array).duplicate()}
+	return {"seen": s, "places": (p as Array).duplicate(), "told": (known as Array).duplicate()}

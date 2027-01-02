@@ -14,6 +14,7 @@ const LEAF_SHADER := """
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque, specular_disabled, alpha_to_coverage;
 #include "res://shaders/bend.gdshaderinc"
+#include "res://shaders/mountain_sun.gdshaderinc"
 // R shade, G the leaf's own number, B twig, A cut-out (tools/assets/build_growth.py)
 uniform sampler2D leaf_tex : filter_linear_mipmap_anisotropic;
 uniform float leaf_amount = 1.0;   // 0 bare .. 1 full
@@ -32,11 +33,13 @@ uniform float flat_cards = 1.0;     // 0: a far crown, always drawn
 uniform sampler2D relief : filter_linear, repeat_disable, hint_default_white;
 varying float v_seed;
 varying float v_lit;
+varying flat float v_sun;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() {
 	v_seed = hash(floor(NODE_POSITION_WORLD.xz + MODEL_MATRIX[3].xz));
 	vec4 rel = textureLod(relief, MODEL_MATRIX[3].xz / 6144.0 + 0.5, 0.0);
-	v_lit = mix(0.5, 1.0, rel.b) * mix(0.62, 1.0, rel.a);
+	v_lit = mix(0.62, 1.0, rel.a);
+	v_sun = sun_lit(MODEL_MATRIX[3].xz);
 	float t = TIME * 1.3 + v_seed * 6.28;
 	float k = max(VERTEX.y - 1.5, 0.0) * 0.012 * sway;
 	float hit = jolt_of(MODEL_MATRIX[3].xz) * min(VERTEX.y, 4.0) * 0.028 * step(0.01, sway);
@@ -82,6 +85,11 @@ void fragment() {
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.0;      // towards the sun whole far woods glinted white
 	BACKLIGHT = vec3(0.07, 0.1, 0.028) * (1.0 - turn) * v_lit;
+}
+// the sun cut by the mountains' shadow, as on the ground under it
+void light() {
+	float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += (nl + (1.0 - nl) * BACKLIGHT) * ATTENUATION * (LIGHT_IS_DIRECTIONAL ? v_sun : 1.0) * LIGHT_COLOR / PI;
 }
 """
 

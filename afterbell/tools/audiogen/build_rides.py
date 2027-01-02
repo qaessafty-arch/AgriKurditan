@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Synthesises the sounds of Rojan's rides (F47): hooves on hard and soft
-ground, the horse's breath, snort and neigh, a whistle, the off-roader's
-engine, starter, tyres and clatter, and the eagle's wings and cry.
+"""Synthesises the sounds of Rojan's rides (F47): a whistle, saddle leather, the
+off-roader's engine, starter, tyres and clatter, and the eagle's wings and cry.
+(The horse's own are recordings: cut_horse.py.)
 
 Like build.py: noise and oscillators only (no samples), fixed seeds, so the
 output is reproducible and original. 16-bit mono WAV.
@@ -29,29 +29,6 @@ def save(name, x, gain=.85):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype(np.int16).tobytes())
 
 
-def hoof_hard():
-    r = rnd(1); t = tt(.16); n = r.normal(0, 1, len(t))
-    x = np.sin(2 * np.pi * 620 * t) * env(t, .001, .014) + .7 * np.sin(2 * np.pi * 1130 * t) * env(t, .001, .009)
-    x += .9 * np.sin(2 * np.pi * (150 - 200 * t) * t) * env(t, .002, .030) + .5 * bp(n, 900, 4200) * env(t, .0008, .008)
-    late = np.roll(x, int(.017 * SR)) * .35; late[:int(.017 * SR)] = 0
-    return x + late
-def hoof_soft():
-    r = rnd(2); t = tt(.22); n = r.normal(0, 1, len(t))
-    return 1.2 * np.sin(2 * np.pi * (96 - 130 * t) * t) * env(t, .004, .045) + .8 * lp(n, 420) * env(t, .003, .040) + .16 * bp(n, 1200, 5000) * env(t, .006, .05)
-def horse_breath():
-    r = rnd(3); t = tt(.42); n = r.normal(0, 1, len(t))
-    return bp(n, 500, 2400) * np.sin(np.pi * np.clip(t / .42, 0, 1)) ** 1.6
-def horse_snort():
-    r = rnd(4); t = tt(.85); n = r.normal(0, 1, len(t))
-    fl = .5 + .5 * np.sign(np.sin(2 * np.pi * np.cumsum(34 - 14 * t / .85) / SR)); fl = lp(fl, 260)
-    return bp(n, 180, 2600) * (.35 + fl) * env(t, .05, .24) + .5 * lp(n, 300) * fl * env(t, .05, .22)
-def horse_neigh():
-    r = rnd(5); d = 1.75; t = tt(d); u = t / d
-    f = np.interp(u, [0, .08, .2, .45, .7, 1], [620, 980, 1120, 860, 560, 330]); vib = 1 + .055 * np.sin(2 * np.pi * np.cumsum(np.interp(u, [0, .2, 1], [9, 13, 8])) / SR) * np.clip(u * 4, 0, 1)
-    ph = 2 * np.pi * np.cumsum(f * vib) / SR; x = sum(np.sin(ph * k + k) / k ** .8 for k in range(1, 9))
-    x = bp(x, 450, 3800) + .35 * bp(r.normal(0, 1, len(t)), 700, 4200)
-    trem = 1 - .45 * (0.5 + .5 * np.sin(2 * np.pi * np.cumsum(np.interp(u, [0, 1], [12, 9])) / SR)) * np.clip((u - .2) * 3, 0, 1)
-    return np.tanh(x * 1.3) * trem * np.interp(u, [0, .05, .5, .85, 1], [0, 1, .85, .35, 0])
 def whistle():
     r = rnd(6); d = .75; t = tt(d); u = t / d
     f = np.interp(u, [0, .15, .45, .55, .8, 1], [1500, 2350, 2300, 1700, 2650, 2600])
@@ -111,7 +88,7 @@ def eagle_cry():
     return bp(np.tanh(x), 700, 7000)
 
 
-ALL = [hoof_hard, hoof_soft, horse_breath, horse_snort, horse_neigh, whistle, saddle_creak, engine_loop, tyres_loop, engine_start, engine_stop,
+ALL = [whistle, saddle_creak, engine_loop, tyres_loop, engine_start, engine_stop,
        gear_clunk, brake_squeal, car_thump, car_crash, car_door, wing_flap, eagle_cry]
 if __name__ == '__main__':
     for f in ALL:

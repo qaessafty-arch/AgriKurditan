@@ -220,7 +220,14 @@ func test_a_place_is_cleared_when_its_last_fighter_falls() -> void:
 			s.take_hit(Hit.make(9999.0, Hit.Kind.HEAVY, null))
 	assert_eq(cleared, ["sniper_ridge"] as Array[String], "the ridge is reported cleared once")
 	assert_eq(rj.forces.alive("militia"), start - 3, "three fewer fighters")
-	assert_true(rj.hud.objective_label.text.contains(str(start - 3)), "the objective counts what is left")
+	assert_false(rj.hud.objective_label.text.contains("fighters left"), "a mission's step stands alone: one thing at a time")
+	var was := [rj.mission, rj.hosts]
+	rj.mission = null
+	rj.hosts = null
+	rj._update_objective()
+	assert_true(rj.hud.objective_label.text.contains(str(start - 3)), "with no step to do it counts what is left")
+	rj.mission = was[0]
+	rj.hosts = was[1]
 
 
 func test_the_touch_hud_shows_the_rifle_buttons() -> void:

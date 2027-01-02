@@ -12,6 +12,8 @@ signal perf_requested
 var rojan: Rojan
 ## The performance test's button: "" for none.
 var perf_text := ""
+## More rows, for a scene that is not Rojan's map: [words, icon, what to call]
+var extra: Array = []
 
 var _main: VBoxContainer
 var _list: GridContainer      ## everything under Resume: two abreast sideways
@@ -54,9 +56,12 @@ func _ready() -> void:
 		_add_button("Equipment", open_gear, UIButton.Variant.SECONDARY, "shoot")
 		if rojan.commander:
 			_add_button("Commander", open_profile, UIButton.Variant.SECONDARY, "character")
-		_add_button("Clan", open_clan, UIButton.Variant.SECONDARY, "guard")
+		if not Demo.on():
+			_add_button("Clan", open_clan, UIButton.Variant.SECONDARY, "guard")
 	if rojan and rojan.land and rojan.land.claimed and rojan.land.here():
 		_add_button("Your land", _open_land, UIButton.Variant.SECONDARY, "map")
+	for row: Array in extra:
+		_add_button(row[0], row[2], UIButton.Variant.SECONDARY, row[1])
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
 	if rojan and rojan.commander and RojanOwner.allowed():
 		_add_button("Owner", func() -> void: _open_page(RojanOwnerPanel.new().setup(rojan)), UIButton.Variant.SECONDARY, "guard")
@@ -164,6 +169,7 @@ func go(tab: String) -> void:
 		"gear": open_gear()
 		"commander": open_profile()
 		"clan": open_clan()
+		"journal": _open_page(JournalPanel.new().setup(rojan), "journal")
 		"settings":
 			var page := SettingsPanel.new()
 			page.allow_layout_edit = true
@@ -223,7 +229,7 @@ func open_profile() -> void:
 ## The performance test (RojanPerfTest) is for the owner's test packages: they
 ## are exported with the feature "testing", a build for players without it.
 static func perf_allowed() -> bool:
-	return (OS.is_debug_build() or OS.has_feature("testing")) and not Net.active()
+	return (OS.is_debug_build() or OS.has_feature("testing")) and not Net.active() and not Demo.on()
 
 
 func _open_land() -> void:

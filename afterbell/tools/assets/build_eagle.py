@@ -171,6 +171,21 @@ def coat(P, tree, faces, areas):
     print('coat', len(kept))
 
 
+def back(P, faces):
+    """The feathers where the saddle goes: a wild bird's back is whole."""
+    r = np.random.default_rng(31); here = [t for t in faces if saddle_zone(sum(t) / 3)]; ar = np.array([np.linalg.norm(np.cross(b - a, c - a)) for a, b, c in here]); kept = []
+    for k in r.choice(len(here), 1500, p=ar / ar.sum()):
+        a, b, c = here[k]; u, v = r.random(2)
+        if u + v > 1: u, v = 1 - u, 1 - v
+        p = a + (b - a) * u + (c - a) * v; n = np.cross(b - a, c - a); n /= np.linalg.norm(n) + 1e-12
+        if all(np.linalg.norm(p - q[0]) > .085 for q in kept): kept.append((p, n))
+    kept.sort(key=lambda e: -e[0][1])
+    for p, n in kept:
+        flow = np.array((0, 1., -.12)); flow = flow - n * (flow @ n); flow += np.cross(n, flow) * r.uniform(-.14, .14)
+        plume(P, p + n * .004, flow + n * .10, n, .34 * r.uniform(.9, 1.1), .17, 2, coat_colour(p) * r.uniform(.78, 1.22), weigh(p), .10, 2, .012)
+    print('back', len(kept))
+
+
 def saddle_zone(p): return abs(p[1] - SEAT_Y) < .30 and p[2] > 2.12
 
 
@@ -269,7 +284,7 @@ def mesh(name, P, arm, mat):
         for b, x in w.items():
             if x > .004: gs.setdefault(b, {}).setdefault(round(x, 3), []).append(i)
     for b, d in gs.items(): g = o.vertex_groups.new(name=b); [g.add(ix, x, 'REPLACE') for x, ix in d.items()]
-    if name == 'Eagle':
+    if name in ('Eagle', 'Tack'):
         bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     o.parent = arm; m = o.modifiers.new('a', 'ARMATURE'); m.object = arm; print(name, sum(len(f) - 2 for f in P.f), 'triangles'); return o
 
@@ -277,12 +292,12 @@ def mesh(name, P, arm, mat):
 def main(out):
     bpy.ops.wm.read_factory_settings(use_empty=True); bv, bf = body_shape(); core = make('core', bv, bf, 6500); me = core.data; V = np.array([v.co[:] for v in me.vertices]); F = [list(p.vertices) for p in me.polygons]
     tree = BVHTree.FromPolygons([Vector(p) for p in V], F); tri = [(V[f[0]], V[f[i]], V[f[i + 1]]) for f in F for i in range(1, len(f) - 1)]; area = np.array([np.linalg.norm(np.cross(b - a, c - a)) / 2 for a, b, c in tri])
-    skin, pl = Parts(), Parts(); skin.add(V, F, [(*(coat_colour(p) * .8), .95) for p in V], [weigh(p) for p in V]); head(skin, pl); tack(skin, tree)
+    skin, pl, tk, bk = Parts(), Parts(), Parts(), Parts(); skin.add(V, F, [(*(coat_colour(p) * .8), .95) for p in V], [weigh(p) for p in V]); head(skin, pl); tack(tk, tree)
     for s, m in (('L', 1), ('R', -1)): arms(skin, s, m); feet(skin, s, m); wing(pl, s, m)
-    tail(pl); coat(pl, tree, tri, area); bpy.data.objects.remove(core)
+    tail(pl); coat(pl, tree, tri, area); back(bk, tri); bpy.data.objects.remove(core)
     ad = bpy.data.armatures.new('Rig'); arm = bpy.data.objects.new('Rig', ad); bpy.context.scene.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
     for n, u, p in BONES: b = ad.edit_bones.new(n); b.head = p; b.tail = Vector(p) + Vector((0, 0, .15)); b.parent = ad.edit_bones.get(u)
-    bpy.ops.object.mode_set(mode='OBJECT'); mats = [bpy.data.materials.new(n) for n in ('skin', 'plumes')]; mesh('Eagle', skin, arm, mats[0]); mesh('Plumes', pl, arm, mats[1]); texture(out + '/T_Eagle_Plumes.webp')
+    bpy.ops.object.mode_set(mode='OBJECT'); mats = [bpy.data.materials.new(n) for n in ('skin', 'plumes')]; mesh('Eagle', skin, arm, mats[0]); mesh('Plumes', pl, arm, mats[1]); mesh('Tack', tk, arm, mats[0]); mesh('Back', bk, arm, mats[1]); texture(out + '/T_Eagle_Plumes.webp')
     if os.environ.get('KEEP'): bpy.ops.wm.save_as_mainfile(filepath=out + '/../eagle_work.blend')
     bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=out + '/eagle.glb', export_format='GLB', use_selection=True, export_materials='PLACEHOLDER', export_vertex_color='ACTIVE', export_yup=True, export_animations=False, export_skins=True, export_all_influences=False)
 

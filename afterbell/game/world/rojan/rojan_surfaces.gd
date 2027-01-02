@@ -11,8 +11,8 @@ const SURFACES := {
 	"roof": ["brown_mud_dry", 3.0],
 	"wood": ["weathered_planks", 1.6],
 	"block": ["concrete_block_wall", 2.4],
-	"floor": ["stony_dirt_path", 2.0],
-	"flag": ["cliff_side", 5.0],
+	"floor": ["dirt_floor", 1.8],
+	"flag": ["withered_grass", 2.6]      # its fine pale grain is worn limestone's,
 }
 
 ## The woven floor rugs: two colourways, drawn in code (no textile scan is
@@ -57,8 +57,10 @@ static func material(key: String) -> StandardMaterial3D:
 	# the photographed wall is red-brown; the mountains' stone is grey-tan
 	if key == "stone":
 		m.albedo_color = Color(0.92, 1.05, 1.2)
+	elif key == "floor":
+		m.albedo_color = WORN.floor.shade
 	elif key == "flag":
-		m.albedo_color = Color(0.62, 0.74, 0.92)
+		m.albedo_color = Color(0.64, 0.70, 0.76)      # grey limestone, not sand
 	_mats[key] = m
 	return m
 
@@ -72,7 +74,7 @@ const WORN := {
 	"roof": {"shade": Color(0.74, 0.84, 1.05), "bend": 0.03, "relief": 0.6, "smooth_sides": 0.8, "even": 0.5, "mean": Vector3(0.194, 0.121, 0.058)},
 	"block": {"shade": Color(1.0, 1.0, 1.0), "bend": 0.0},
 	"wood": {"shade": Color(1.0, 1.0, 1.0), "timber": true},
-	"floor": {"shade": Color(1.0, 1.0, 1.0)},
+	"floor": {"shade": Color(0.40, 0.45, 0.58)},      # beaten earth, trodden smooth; the photo is of pale sand
 }
 const WALL_SHADER := "res://world/rojan/house_wall.gdshader"
 const WEAR := "res://assets/rojan/textures/wall_wear/wall_wear.png"

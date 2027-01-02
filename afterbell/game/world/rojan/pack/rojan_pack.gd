@@ -113,6 +113,13 @@ func use(id: String) -> bool:
 	if id == "torch":
 		set_torch(not torch_on())
 		return true
+	if id == "binoculars":
+		if rojan.glasses:
+			rojan.glasses.raise(not rojan.glasses.up)
+		return true
+	if PackItems.ALL[id].kind == "tool":
+		rojan.hud.toast("It helps you while it is in the pack", 2.0)
+		return true
 	using = id
 	_t = 0.0
 	_shots = rojan.player.firearm.shots

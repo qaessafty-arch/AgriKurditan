@@ -8,6 +8,8 @@ var _e: RojanEagle
 var _wind: AudioStreamPlayer3D
 var _look_t := 0.0
 var _skipped := 0.0
+var tack: MeshInstance3D       ## saddle and girths: nobody has saddled a wild one
+var back: MeshInstance3D       ## the feathers that lie where the saddle goes
 
 
 func build(e: RojanEagle) -> void:
@@ -26,7 +28,11 @@ func build(e: RojanEagle) -> void:
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
 		m.roughness = 0.6
-		if String(mi.name).begins_with("Plumes"):
+		if mi.name == &"Tack":
+			tack = mi
+		elif mi.name == &"Back":
+			back = mi
+		if mi.name in [&"Plumes", &"Back"]:
 			m.albedo_texture = load(RojanEagle.files()[1])
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 			m.alpha_scissor_threshold = 0.36
@@ -62,6 +68,9 @@ func _on_beat(power: float) -> void:
 
 ## Turns the state into the pose.
 func show(delta: float) -> void:
+	if tack != null and back != null:
+		tack.visible = not _e.wild
+		back.visible = _e.wild
 	var aloft := _e.phase != "ground" and not (_e.phase == "takeoff" and _e._phase_t < RojanEagle.CROUCH_TIME)
 	_e.pose.air = 1.0 if aloft else 0.0
 	_e.pose.nose = _e.pitch

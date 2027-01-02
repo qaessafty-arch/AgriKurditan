@@ -43,8 +43,9 @@ func _box(m: CharacterModel, part: String) -> AABB:
 func test_every_file_is_there_and_every_part_weighted() -> void:
 	for f: String in RealMen.files():
 		assert_true(ResourceLoader.exists(f), f)
-	var parts := ["Jacket", "Coat", "Shirt", "Hands", "Boots", "Slacks", "TrousersL", "TrousersR", "FittedL", "FittedR", "Sash", "Rig", "Strap", "Cap"]
-	for part: String in parts + RealMen.TONES.keys().map(func(w: String) -> String: return "Head_" + w):
+	var parts := ["Jacket", "Coat", "Shirt", "Hands", "Boots", "Slacks", "TrousersL", "TrousersR", "FittedL", "FittedR", "Sash", "Rig", "Strap", "Cap",
+		"W_Blouse", "W_Hands", "W_Boots", "W_Hose", "W_Rig", "W_Sash", "W_Dress", "W_TrousersL", "W_TrousersR"]
+	for part: String in parts + (RealMen.TONES.keys() + RealMen.WOMENS_TONES.keys()).map(func(w: String) -> String: return "Head_" + w):
 		assert_true(RealMen.has_part(part), part + " is in the file")
 		var a := RealMen.arrays(part)
 		var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
@@ -60,7 +61,7 @@ func test_every_file_is_there_and_every_part_weighted() -> void:
 
 func test_everybody_the_looks_name_is_there() -> void:
 	for side: String in FieldClothes.DYES.keys() + RegionalDress.DYES.keys():
-		for look in FieldClothes.LOOKS:
+		for look in FieldClothes.MANY:
 			var who := FieldClothes.man_of(side, look)
 			assert_true(who == "" or RealMen.has(who), "%s %d: %s" % [side, look, who])
 	assert_true(RealMen.has(FieldClothes.NOT_HERO), "and the hero's stand-in")
@@ -90,17 +91,48 @@ func test_the_parts_meet_in_every_pose() -> void:
 	m.queue_free()
 
 
+## The same for a woman, in her dress and in a fighter's trousers.
+func test_a_womans_parts_meet_in_every_pose() -> void:
+	for side: String in ["villager", "peshmerga"]:
+		var m := _model(side, FieldClothes.HEADS[side].find(""))
+		var sk := m.skeleton
+		for clip: StringName in [&"Idle", &"W_Walk", &"M_RunFast", &"Crouch_Idle", &"Pistol_Idle"]:
+			m.anim_player.play(clip)
+			m.anim_player.seek(0.4, true)
+			var near := func(part: String, at: Vector3) -> float:
+				var best := INF
+				for p in _placed(m, part):
+					best = minf(best, p.distance_to(at))
+				return best
+			for s in ["l", "r"]:
+				var wrist := sk.get_bone_global_pose(sk.find_bone("hand_" + s)).origin
+				assert_true(near.call("W_Blouse", wrist) < 0.06, "%s %s: the cuff is at the wrist (%.3f m)" % [side, clip, near.call("W_Blouse", wrist)])
+				assert_true(near.call("W_Hands", wrist) < 0.05, "%s %s: and so is the hand" % [side, clip])
+				var foot := sk.get_bone_global_pose(sk.find_bone("foot_" + s)).origin
+				assert_true(near.call("W_Boots", foot) < 0.09, "%s %s: the boot is on the foot" % [side, clip])
+				if side == "villager":
+					assert_true(near.call("W_Hose", foot) < 0.12, "%s: a leg stands in the boot" % clip)
+			var neck := sk.get_bone_global_pose(sk.find_bone("neck_01")).origin
+			assert_true(near.call("Head_woman", neck) < 0.09, "%s %s: the neck stands on the shoulders" % [side, clip])
+		m.queue_free()
+
+
 func test_a_man_is_as_tall_as_a_man() -> void:
 	for who: String in RealMen.TONES:
 		var m := _model("peshmerga", 0)
 		var top := _box(m, "Head_" + who).end.y
 		assert_true(top > 1.72 and top < 1.88, "%s: %.2f m" % [who, top])
 		m.queue_free()
+	for who: String in RealMen.WOMENS_TONES:
+		var w := _model("peshmerga", 2)
+		var high := _box(w, "Head_" + who).end.y
+		assert_true(high > 1.62 and high < 1.78, "%s: %.2f m" % [who, high])
+		w.queue_free()
 
 
 ## The lids and the jaw move by the skull alone, or they leave the eyes when he nods.
 func test_lids_and_lips_go_with_the_head() -> void:
-	for who: String in RealMen.TONES:
+	for who: String in RealMen.TONES.keys() + RealMen.WOMENS_TONES.keys():
 		var mesh := RealMen.head(who)
 		assert_eq([mesh.get_blend_shape_name(0), mesh.get_blend_shape_name(1), mesh.get_blend_shape_name(2)], [&"blink", &"talk", &"look"], who)
 		var a := mesh.surface_get_arrays(0)
@@ -164,10 +196,11 @@ func test_the_men_stay_light() -> void:
 		var file := FileAccess.open(f, FileAccess.READ)
 		if file:
 			bytes += file.get_length()
-	assert_true(bytes < 6000000, "%.1f MB" % (bytes / 1e6))
+	assert_true(bytes < 8600000, "%.1f MB" % (bytes / 1e6))      # men 5.6, women 2.6
 	var tris := 0
 	for mi in _model("peshmerga", 0, true).meshes():
 		for s in mi.mesh.get_surface_count():
 			tris += (mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-	var most := 26000 if Settings.quality_at_least("high") else 18000
+	# 18,000 until the trousers were cut fuller and lay in folds (B67): 300 more
+	var most := 26000 if Settings.quality_at_least("high") else 18500
 	assert_true(tris < most, "%d triangles close by" % tris)

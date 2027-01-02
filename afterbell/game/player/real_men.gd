@@ -1,15 +1,18 @@
 class_name RealMen
 extends RefCounted
-## Rojan's men: five photographed heads, hands and work clothes from the
+## Rojan's people. The men: ten photographed heads, hands and work clothes from the
 ## Microsoft Rocketbox Avatar Library (MIT), on the game's skeleton, with full
 ## gathered trousers and a sash made for this game
 ## (assets/characters/real, tools/assets/real_men/build_real_men.py).
 ## Cloth, leather, pouches and hands share one picture and take their colours
 ## from the vertices, each head has its own: a man is two draws.
-## FieldClothes says who wears what; women keep PeopleKit's clothes.
+## The women (parts named "W_", build_real_women.py) have three heads, hands and
+## a blouse from the same library, and a long gathered dress made for them.
+## FieldClothes says who wears what.
 
 const DIR := "res://assets/characters/real/"
 const SCENE := DIR + "real_men.glb"
+const WOMENS := DIR + "real_women.glb"
 ## Who there is, and the tone of their hands beside the picture's (linear).
 const TONES := {
 	"hero": Vector3(1.000, 1.000, 1.000),
@@ -17,9 +20,20 @@ const TONES := {
 	"young": Vector3(0.892, 0.933, 1.082),
 	"adult": Vector3(0.902, 0.809, 0.721),
 	"elder": Vector3(1.094, 0.921, 0.952),
+	"herder": Vector3(0.901, 0.950, 0.952),
+	"driver": Vector3(0.687, 0.564, 0.383),
+	"mason": Vector3(0.980, 0.933, 0.775),
+	"smith": Vector3(0.660, 0.564, 0.426),
+	"grandfather": Vector3(0.931, 0.809, 0.846),
+}
+const WOMENS_TONES := {
+	"woman": Vector3(1.000, 1.000, 1.000),
+	"matron": Vector3(0.990, 0.986, 0.951),
+	"widow": Vector3(0.824, 0.739, 0.663),
 }
 ## The skin the hands' picture has (linear).
 const SKIN := Vector3(0.7379, 0.3663, 0.2423)
+const WOMENS_SKIN := Vector3(0.7011, 0.3663, 0.2307)
 ## Undyed cloth is stored this grey (sRGB 0.62), so a dye can make it lighter as
 ## well as darker; parts in their own colours get it as their dye.
 const GREY := 0.342
@@ -28,21 +42,25 @@ const WEBBING := Color("5b523c")
 const POUCHES := Color("6a5f45")
 
 static var _parts := {}         ## name -> [arrays, skin, mesh]
-static var _cloth: StandardMaterial3D
+static var _cloth := {}         ## sheet -> material
 static var _faces := {}
 static var _heads := {}
 
 
 static func files() -> Array:
-	var out: Array = [SCENE]
-	for of: String in ["T_Cloth"] + TONES.keys().map(func(w: String) -> String: return "T_Head_" + w):
+	var out: Array = [SCENE, WOMENS]
+	for of: String in ["T_Cloth", "T_ClothW"] + (TONES.keys() + WOMENS_TONES.keys()).map(func(w: String) -> String: return "T_Head_" + w):
 		for map in ["", "_Normal", "_Rough"]:
 			out.append(DIR + of + map + ".webp")
 	return out
 
 
 static func has(who: String) -> bool:
-	return TONES.has(who)
+	return TONES.has(who) or WOMENS_TONES.has(who)
+
+
+static func is_woman(who: String) -> bool:
+	return WOMENS_TONES.has(who)
 
 
 static func _material(of: String) -> StandardMaterial3D:
@@ -54,17 +72,19 @@ static func _material(of: String) -> StandardMaterial3D:
 	return m
 
 
-static func cloth_material() -> StandardMaterial3D:
-	if _cloth == null:
-		_cloth = _material("T_Cloth")
-		_cloth.vertex_color_use_as_albedo = true
-		_cloth.vertex_color_is_srgb = true
+static func cloth_material(womans := false) -> StandardMaterial3D:
+	var sheet := "T_ClothW" if womans else "T_Cloth"
+	if not _cloth.has(sheet):
+		var m := _material(sheet)
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true
 		var up := Color(1.0 / GREY, 1.0 / GREY, 1.0 / GREY).linear_to_srgb()
-		_cloth.albedo_color = Color(up.r, up.g, up.b)
-		_cloth.normal_scale = 1.2
-		_cloth.metallic_specular = 0.3
-		WetThings.add(_cloth, 0.36, 0.72)
-	return _cloth
+		m.albedo_color = Color(up.r, up.g, up.b)
+		m.normal_scale = 1.2
+		m.metallic_specular = 0.3
+		WetThings.add(m, 0.36, 0.72)
+		_cloth[sheet] = m
+	return _cloth[sheet]
 
 
 static func face_material(who: String) -> StandardMaterial3D:
@@ -77,10 +97,11 @@ static func face_material(who: String) -> StandardMaterial3D:
 
 
 static func _load() -> void:
-	var root := (load(SCENE) as PackedScene).instantiate()
-	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		_parts[String(m.name)] = [ClothShape.shaped(m.name, m.mesh.surface_get_arrays(0)), m.skin, m.mesh]
-	root.free()
+	for scene: String in [SCENE, WOMENS]:
+		var root := (load(scene) as PackedScene).instantiate()
+		for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			_parts[String(m.name)] = [ClothShape.shaped(String(m.name).trim_prefix("W_"), m.mesh.surface_get_arrays(0)), m.skin, m.mesh]
+		root.free()
 
 
 static func has_part(part: String) -> bool:
@@ -112,16 +133,16 @@ static func put(sk: Skeleton3D, part: String, dye := OWN_COLOR, sleeve := Color.
 		var col := dye
 		if sleeve.a > 0.0 and arm != null and (arm as PackedColorArray)[i].r > 0.5:
 			col = sleeve
-		out[i] = (col if clean else PeopleKit.worn(v[i], col)) * ClothShape.shade(part, v[i])
+		out[i] = (col if clean else PeopleKit.worn(v[i], col, part != "W_Dress")) * ClothShape.shade(part.trim_prefix("W_"), v[i])
 		out[i].a = 1.0
 	a[Mesh.ARRAY_COLOR] = out
-	return PeopleKit.hang(sk, part, a, skin_of(part), cloth_material())
+	return PeopleKit.hang(sk, part, a, skin_of(part), cloth_material(part.begins_with("W_")))
 
 
 ## Bare hands, `tone` times the picture's skin (linear).
-static func hands(sk: Skeleton3D, tone: Vector3) -> void:
+static func hands(sk: Skeleton3D, tone: Vector3, woman := false) -> void:
 	var c := (tone * GREY).clamp(Vector3.ZERO, Vector3.ONE)
-	put(sk, "Hands", Color(c.x, c.y, c.z).linear_to_srgb(), Color.TRANSPARENT, true)
+	put(sk, "W_Hands" if woman else "Hands", Color(c.x, c.y, c.z).linear_to_srgb(), Color.TRANSPARENT, true).name = "Hands"
 
 
 ## A fighter's or villager's clothes. `dye` as FieldClothes.DYES; `cut` as
@@ -142,6 +163,22 @@ static func dress(sk: Skeleton3D, dye: Array, fighter: bool, plain: bool, cut: D
 	if fighter:
 		put(sk, "Rig", POUCHES)
 		put(sk, "Strap", WEBBING)
+
+
+## A woman's: a blouse, a sash and a long gathered dress; a fighter full
+## trousers, boots and pouches.
+static func dress_woman(sk: Skeleton3D, dye: Array, fighter: bool) -> void:
+	var c := func(i: int) -> Color: return Color(str(dye[i]))
+	put(sk, "W_Blouse", c.call(0))
+	put(sk, "W_Boots")
+	if fighter:
+		put(sk, "W_TrousersL", c.call(1))
+		put(sk, "W_TrousersR", c.call(1))
+		put(sk, "W_Rig", POUCHES)
+	else:
+		put(sk, "W_Hose", Color("3b332c"))
+		put(sk, "W_Dress", c.call(1))      # long, in every region (docs/CULTURE_SOURCES.md)
+	put(sk, "W_Sash", c.call(2))
 
 
 ## The head of `who`, with what a face can do (PersonFace): blink, talk, look.

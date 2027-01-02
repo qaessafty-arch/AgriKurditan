@@ -3,7 +3,9 @@ shader_type spatial;
 // with hair on the skull, brows, beard and marks laid over it in their own
 // colours, so nothing has to be painted for each person. The eyes stand at
 // u + 2 in the mesh and the dark behind the lips at u = 4.
-render_mode cull_back;
+// Forward+ (Windows) lets a little light travel under the skin; the Mobile
+// renderer has no such pass and draws it as before.
+render_mode cull_back, sss_mode_skin;
 
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_disable;
@@ -103,6 +105,7 @@ void fragment() {
 		SPECULAR = mix(0.4, 0.3, cover);
 		NORMAL_MAP = texture(relief, UV).rgb;
 		NORMAL_MAP_DEPTH = 1.0 - 0.6 * cover;
+		SSS_STRENGTH = 0.22 * (1.0 - cover);
 	}
 	if (OUTPUT_IS_SRGB) {
 		ALBEDO = pow(ALBEDO, vec3(0.4545));

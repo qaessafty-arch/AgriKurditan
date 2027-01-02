@@ -17,11 +17,11 @@ const NAMES := {
 	&"interact": "Talk, use, get in", &"shoot": "Shoot", &"reload": "Reload", &"swap_gun": "Next gun", &"last_gun": "The gun before", &"hold": "Hold the gun another way",
 	&"power2": "Grenade", &"lock_on": "Scope", &"attack": "Strike",
 	&"guard": "Guard", &"whistle": "Call the ride", &"map": "Map", &"view": "First person and back", &"track": "Read tracks (hold)", &"order": "Your people: come or hold", &"sit": "Sit down on the ground, get up",
-	&"backpack": "Backpack", &"use_item": "Bandage, first aid",
+	&"backpack": "Backpack", &"glasses": "Binoculars", &"use_item": "Bandage, first aid", &"tour": "See the place you are in",
 }
 ## On a gamepad these are the sticks and triggers, which stay.
 const FIXED_PAD := {&"move_forward": "Left stick", &"move_back": "Left stick", &"move_left": "Left stick", &"move_right": "Left stick",
-	&"shoot": "Right trigger", &"power2": "Left trigger"}
+	&"shoot": "Right trigger", &"power2": "Left trigger", &"glasses": "First person button, held"}
 ## Never given away: leaving a menu, and the keys that take out a gun.
 const KEPT_KEYS := [KEY_ESCAPE, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7]
 const KEPT_PADS := [JOY_BUTTON_START, JOY_BUTTON_GUIDE]

@@ -76,6 +76,8 @@ func _ready() -> void:
 	_home = {"at": from, "hour": w.hour, "day": w.day, "weather": rojan.weather_override}
 	if rojan.saver:
 		rojan.saver.hold = true
+	if rojan.pace:
+		rojan.pace.hold = true
 	rojan.weather_override = "clear"
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -241,6 +243,8 @@ func _finish() -> void:
 	_go(_home.at)
 	if rojan.saver:
 		rojan.saver.hold = false
+	if rojan.pace:
+		rojan.pace.hold = false
 	report = text()
 	path = "%s/%s-round-%d.txt" % [FOLDER, Time.get_datetime_string_from_system().replace(":", "-"), round_no]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))

@@ -57,6 +57,11 @@ func _ready() -> void:
 	show_all()
 
 
+## Whether shots or blows fell a moment ago.
+func fighting() -> bool:
+	return Time.get_ticks_msec() < _fight_until
+
+
 ## Hands a part to the director; several things may make up one part.
 func adopt(part: String, item: CanvasItem) -> void:
 	if not _parts.has(part):

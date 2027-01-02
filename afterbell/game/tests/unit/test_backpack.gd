@@ -18,7 +18,7 @@ func test_everything_in_the_table_is_whole() -> void:
 		assert_true(float(it.weight) > 0.0 and int(it.stack) > 0 and int(it.price) > 0, id)
 		assert_true(ResourceLoader.exists(BackpackPanel.PICTURE % id), "%s has a picture" % id)
 		assert_true(PackDrop.SCANS.has(id), "%s can lie on the ground" % id)
-		assert_true(it.kind == "ammo" or id == "torch" or PackItems.time_of(id) > 0.0, "%s does something" % id)
+		assert_true(it.kind in ["ammo", "tool"] or PackItems.time_of(id) > 0.0, "%s does something" % id)
 	for g: String in GunModels.ORDER:
 		assert_true(PackItems.has(PackItems.FEEDS.get(g, "")), "%s is loaded with something" % g)
 

@@ -53,6 +53,11 @@
     },
     {
       "repo": "polyhaven",
+      "asset": "dirt_floor",
+      "use": "the trodden ground of villages and yards, and the floors of rooms"
+    },
+    {
+      "repo": "polyhaven",
       "asset": "weathered_planks",
       "use": "doors, shutters and roof beams (Stage 5)"
     },
@@ -259,6 +264,18 @@
       "asset": "signal_flashlight",
       "kind": "props",
       "use": "the torch in the backpack"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "binoculars",
+      "kind": "props",
+      "use": "the binoculars in the backpack"
+    },
+    {
+      "repo": "polyhaven",
+      "asset": "binder_notebook",
+      "kind": "props",
+      "use": "the field book in the backpack"
     },
     {
       "repo": "polyhaven",

@@ -48,6 +48,8 @@ func _draw() -> void:
 	var note := rojan.hud.notices
 	if note.modulate.a > 0.05 and note.get_global_rect().grow(20.0).has_point(at):
 		quiet = 0.0
+	if TouchControl.any_at(get_tree(), at):
+		quiet = 0.0      # the compass has it too
 	modulate.a = quiet * rojan.hud.director.strength("way")
 	if rojan.minimap.own != Vector2.INF:
 		RojanMap.flag(self, Vector2.ZERO, 8.0)

@@ -58,7 +58,7 @@ static func kind_of(id: String) -> String:
 static func next_chapter(state: Dictionary) -> String:
 	for c: Dictionary in chapters():
 		if not state.done.has(c.id):
-			return c.id
+			return c.id if Demo.has_tale(c.id) else ""
 	return ""
 
 
@@ -69,7 +69,7 @@ static func chapters_done(state: Dictionary) -> int:
 ## A side story or a legend waits until the chapter before it is told.
 static func is_open(id: String, state: Dictionary) -> bool:
 	var t := tale(id)
-	if t.is_empty():
+	if t.is_empty() or not Demo.has_tale(id):
 		return false
 	if t.has("number"):
 		return state.done.has(id) or id == next_chapter(state)
@@ -104,6 +104,9 @@ static func shots(list: Array) -> Array:
 	for s: Dictionary in list:
 		if s.has("card"):
 			out.append(s)
+			continue
+		if s.has("board"):
+			out.append({"board": s.at, "fov": s.fov, "time": s.time, "say": s.say})
 			continue
 		var c := spot(s.at)
 		var on := func(o: Array) -> Vector3: return Vector3(c.x + o[0], o[1], c.y + o[2])
@@ -282,7 +285,7 @@ static func ending_lines(answer: String, state: Dictionary) -> Array:
 # --- the save -------------------------------------------------------------------
 
 static func fresh() -> Dictionary:
-	return {"tale": "", "beat": 0, "got": [], "chose": {}, "found": [], "done": [], "endings": []}
+	return {"tale": "", "beat": 0, "got": [], "chose": {}, "found": [], "done": [], "endings": [], "going": false}
 
 
 ## Checks a raw state (untrusted): a whole and sensible one, or {}.
@@ -321,6 +324,7 @@ static func parse(v: Variant) -> Dictionary:
 		out.beat = int(beat)
 		var marks: Array = (tale(at).beats[out.beat] as Dictionary).get("marks", [])
 		out.got = out.got.filter(func(x: String) -> bool: return marks.any(func(m: Dictionary) -> bool: return m.id == x))
+		out.going = d.get("going") is bool and d.going and out.beat == 0      # not in older saves
 	else:
 		out.got = []
 	return out

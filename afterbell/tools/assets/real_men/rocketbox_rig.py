@@ -15,9 +15,6 @@ def q2m(q):
     return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 
 
-# a man's joints beside the library's (player/rojan_men.gd FRAME)
-FRAME = {'spine_01': (0, .0072, 0), 'spine_02': (0, .0144, 0), 'spine_03': (0, .0227, 0), 'neck_01': (0, .0354, 0), 'Head': (0, .0354, 0), 'clavicle': (0, .0318, 0),
-         'upperarm': (.0354, .031, 0), 'lowerarm': (.0791, .031, 0), 'hand': (.0999, .031, 0), 'thigh': (-.0164, 0, 0), 'calf': (-.0164, 0, 0), 'foot': (-.0164, 0, 0)}
 FING = ['thumb', 'index', 'middle', 'ring', 'pinky']
 SRC = {'pelvis': 'Pelvis', 'spine_01': 'Spine', 'spine_02': 'Spine1', 'spine_03': 'Spine2', 'neck_01': 'Neck', 'Head': 'Head'}
 for s, S in (('l', 'L'), ('r', 'R')):
@@ -44,15 +41,32 @@ class Rig:
         for b in list(SRC) + [f + '_04_leaf_' + s for f in FING for s in 'lr'] + ['ball_leaf_l', 'ball_leaf_r']:
             self.R[b], self.p[b] = rest(ids[b])
         for b in BONES: self.parent[b] = N[par[ids[b]]]['name'] if b != 'pelvis' else None
-        def moved(b):
-            while b:
-                k = b if b in FRAME else b[:-2]
-                if k in FRAME:
-                    m = np.array(FRAME[k], float)
-                    return m * [-1, 1, 1] if b.endswith('_r') and k != b else m
-                b = self.parent.get(b) or (b[:-9] + '_03' + b[-2:] if '_04_leaf' in b else b.replace('_leaf', '') if '_leaf' in b else None)
-            return np.zeros(3)
-        self.p = {b: self.p[b] + moved(b) for b in self.p}
+
+    def measure(self, bones, head):
+        """Gives the skeleton a real man's lengths; how each joint is turned stays
+        the library's, which every clip was made for. `head`: where his joints are."""
+        q = {b: np.asarray(head[list(bones).index(SRC[b])], float) for b in BONES}; L = dict(self.p); p = self.p
+        up = L['thigh_l'][1] - q['thigh_l'][1]                      # the clips hold the hips this high
+        neck = q['neck_01'] + [0, up, 0] - L['neck_01']
+        for b, t in (('spine_01', .2), ('spine_02', .5), ('spine_03', .8), ('neck_01', 1)): p[b] = L[b] + neck * t
+        p['Head'] = p['neck_01'] + q['Head'] - q['neck_01']
+        for s, o in (('l', 1), ('r', -1)):
+            far = lambda a, b: np.linalg.norm(q[b + '_' + s] - q[a + '_' + s]); along = lambda a, b: unit(L[b + '_' + s] - L[a + '_' + s])
+            p['upperarm_' + s] = q['upperarm_' + s] + [0, up, 0]
+            p['clavicle_' + s] = L['clavicle_' + s] + (neck + p['upperarm_' + s] - L['upperarm_' + s]) / 2
+            p['lowerarm_' + s] = p['upperarm_' + s] + along('upperarm', 'lowerarm') * far('upperarm', 'lowerarm')
+            p['hand_' + s] = p['lowerarm_' + s] + along('lowerarm', 'hand') * far('lowerarm', 'hand')
+            # the hand as his is, laid the way the library's lies
+            H = lambda a: frame(a['middle_01_' + s] - a['hand_' + s], a['index_01_' + s] - a['pinky_01_' + s]); T = H(L) @ H(q).T
+            for f in FING:
+                n = [f'{f}_0{k}_{s}' for k in (1, 2, 3)] + [f'{f}_04_leaf_{s}']; p[n[0]] = p['hand_' + s] + T @ (q[n[0]] - q['hand_' + s])
+                for k in (1, 2, 3):
+                    long = np.linalg.norm(q[n[k]] - q[n[k - 1]]) if k < 3 else np.linalg.norm(L[n[3]] - L[n[2]]); p[n[k]] = p[n[k - 1]] + unit(L[n[k]] - L[n[k - 1]]) * long
+            # hips as wide as his; the legs reach the ground as the library's do, his shares of thigh and shin
+            x = q['thigh_' + s][0] - L['thigh_' + s][0]; share = far('thigh', 'calf') / (far('thigh', 'calf') + far('calf', 'foot'))
+            for b in ('thigh', 'calf', 'foot', 'ball', 'ball_leaf'): p[b + '_' + s] = L[b + '_' + s] + [x, 0, 0]
+            t, k, f = p['thigh_' + s], p['calf_' + s], p['foot_' + s]; whole = np.linalg.norm(k - t) + np.linalg.norm(f - k); d = np.linalg.norm(f - t); a = whole * share
+            m = (a * a - (whole - a) ** 2 + d * d) / (2 * d); ax = unit(f - t); out = (k - t) - ((k - t) @ ax) * ax; p['calf_' + s] = t + ax * m + unit(out) * np.sqrt(max(a * a - m * m, 0))
 
     def hang(self, bones, head, k):
         """Where each game bone is in the pose the person was modelled in: {bone: (turn, place)}."""

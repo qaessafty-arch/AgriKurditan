@@ -5,6 +5,7 @@ extends PanelContainer
 
 signal goal_asked(at: Vector2)   ## INF to take the goal away
 signal travel_asked(id: String)
+signal tour_asked(id: String)
 signal shut
 
 const PICTURES := "res://assets/rojan/map/places/%s.webp"
@@ -21,6 +22,7 @@ var _far: Label
 var _goal: UIButton
 var _go: UIButton
 var _why: Label
+var _tour: UIButton
 var _sign := "flag"
 var _col := UITheme.TEXT
 
@@ -88,6 +90,10 @@ func setup(p_atlas: RojanAtlas) -> MapCard:
 		row.add_child(b)
 	_goal.pressed.connect(func() -> void: goal_asked.emit(Vector2.INF if _is_goal() else atlas.marks.all[id].at))
 	_go.pressed.connect(func() -> void: travel_asked.emit(id))
+	_tour = UIButton.new("See this place from the air")
+	_tour.custom_minimum_size = Vector2(0, 52)
+	_tour.pressed.connect(func() -> void: tour_asked.emit(id))
+	inner.add_child(_tour)
 	_why = UITheme.label("", UITheme.FONT_SMALL, UITheme.MUTED)
 	_why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	inner.add_child(_why)
@@ -124,6 +130,8 @@ func show_mark(p_id: String, me: Vector2) -> void:
 	var place := RojanTerrain.PLACES.has(id)
 	_go.visible = place
 	_why.visible = false
+	_tour.visible = id in PlaceGuide.all() and atlas.seen.has_been(id) or id == "land"
+	_tour.disabled = _tour.visible and atlas.rojan.guide.refusal(id) != ""
 	if place:
 		var no := atlas.refusal(id)
 		_go.disabled = no != ""

@@ -6,12 +6,13 @@ extends HerdBody
 const BACK := 0.29                ## metres at the back
 
 
-func setup(_kind: String, seed_value: int) -> HerdBody:
+func setup(_kind: String, seed_value: int, p_young := false) -> HerdBody:
 	kind = "hare"
+	young = p_young
 	name = "Body"
 	_rng.seed = seed_value
 	_side = 1.0 if _rng.randf() < 0.5 else -1.0
-	size = BACK * _rng.randf_range(0.93, 1.06)
+	size = BACK * _rng.randf_range(0.93, 1.06) * (CHILD if young else 1.0)
 	var model := (RojanPreload.fetch(DIR + "/hare.glb") as PackedScene).instantiate() as Node3D
 	model.scale = Vector3.ONE * size
 	add_child(model)

@@ -114,7 +114,7 @@ static func _cup(root: Node3D, at: Vector3) -> void:
 	root.add_child(mi)
 
 
-## A school board on two posts, with a sum half done in chalk.
+## A school board on two posts, with a sum nobody has answered (ChalkBoard).
 static func _board(root: Node3D) -> void:
 	var wood := Color("5b4733")
 	for x: float in [-0.95, 0.95]:
@@ -122,18 +122,7 @@ static func _board(root: Node3D) -> void:
 	_box(root, Vector3(1.86, 1.0, 0.04), Vector3(0.0, 1.3, 0.0), Color("2b332e"))
 	for y: float in [0.78, 1.82]:
 		_box(root, Vector3(1.98, 0.07, 0.07), Vector3(0.0, y, 0.0), wood)
-	var l := Label3D.new()
-	l.text = "14 + 27 =\n\n41 -"
-	l.font = UITheme.STRONG
-	l.font_size = 96
-	l.pixel_size = 0.0022
-	l.modulate = Color(0.86, 0.87, 0.82, 0.82)
-	l.outline_size = 0
-	l.shaded = true
-	l.position = Vector3(-0.2, 1.32, 0.024)
-	l.visibility_range_end = 30.0
-	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	root.add_child(l)
+	root.add_child(ChalkBoard.new())
 
 
 static func _peg(root: Node3D) -> void:

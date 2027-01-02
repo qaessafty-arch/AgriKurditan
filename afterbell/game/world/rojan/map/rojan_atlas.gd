@@ -111,6 +111,11 @@ func refresh() -> void:
 	var open := {"secret": false}
 	var rides := []
 	for r: Array in [["ride_car", "car", rojan.car, "Car"], ["ride_horse", "horse", rojan.rides.horse, "Horse"], ["ride_eagle", "eagle", rojan.rides.eagle, "Eagle"]]:
+		if r[1] == "eagle" and rojan.rides.eagle.wild:
+			if seen.is_seen(flat.call(r[2])):
+				marks.put(r[0], r[1], flat.call(r[2]), "Wild giant eagle", {"secret": false, "about": rojan.rides.wild.about()})
+				rides.append(r[0])
+			continue
 		if is_instance_valid(r[2]) and r[2] != mover and r[2] != rojan.player.saddle.mount:
 			marks.put(r[0], r[1], flat.call(r[2]), r[3], open)
 			rides.append(r[0])
@@ -124,6 +129,8 @@ func refresh() -> void:
 			marks.put("ride_boat_%d" % i, "boat", flat.call(b), "Boat", open)
 			rides.append("ride_boat_%d" % i)
 	marks.only(["car", "horse", "eagle", "boat"], rides)
+	if rojan.wildlife:
+		_wild_places()
 	if rojan.land:
 		marks.put("land", "land", HomesteadRules.AT, "Your land" if rojan.land.claimed else "Free land", {"secret": false, "about": "Build, sow and raise animals here."})
 	if rojan.race:
@@ -202,6 +209,8 @@ func refusal(id: String) -> String:
 	var m: Dictionary = marks.all.get(id, {})
 	if m.is_empty() or not RojanTerrain.PLACES.has(id):
 		return "There is no road there"
+	if not Demo.has_place(id):
+		return Demo.FULL
 	if not seen.has_been(id):      # to have heard of it is not enough
 		return "You have not been there yet"
 	if Net.active():
@@ -295,3 +304,11 @@ func _veil() -> CanvasLayer:
 	rojan.add_child(l)
 	l.create_tween().tween_property(r, "modulate:a", 1.0, 0.35)
 	return l
+
+
+## The places wild animals use that the hunter found (HuntJournal).
+func _wild_places() -> void:
+	var n := 0
+	for w: Dictionary in rojan.wildlife.journal.places:
+		marks.put("wild_%d" % n, {"water": "drinking"}.get(w.kind, str(w.kind)), Vector2(w.x, w.y), "", {"secret": false, "about": str(WildKinds.of(str(w.species)).name)})
+		n += 1

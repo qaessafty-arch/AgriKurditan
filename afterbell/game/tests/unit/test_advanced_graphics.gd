@@ -34,6 +34,7 @@ func test_richer_presets_add_more_and_low_adds_nothing() -> void:
 	assert_true(AdvancedGraphics.plan("medium").contact_shade)
 	assert_true(AdvancedGraphics.plan("ultra").bounce)
 	assert_true(int(AdvancedGraphics.plan("high").shadow_size) > int(low.shadow_size))
+	assert_true(int(AdvancedGraphics.plan("high").shadow_soft) > int(AdvancedGraphics.plan("medium").shadow_soft), "softer shadow edges")
 
 
 func test_the_standard_mode_is_untouched() -> void:

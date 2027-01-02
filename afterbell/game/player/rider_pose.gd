@@ -7,6 +7,7 @@ extends SkeletonModifier3D
 ## says where everything goes (RideMount.seat, stirrup, rein).
 
 var side := 1                  ## which side it is mounted from: 1 left
+var free_side := 0             ## a hand that is not on the reins: 1 left, -1 right
 var lean := 0.0                ## forward over the neck, radians
 var _m: RideMount
 var _w := 0.0                  ## how far into the seat, 0..1
@@ -124,6 +125,8 @@ func _leg(sk: Skeleton3D, inv: Transform3D, s: int) -> void:
 
 
 func _arm(sk: Skeleton3D, inv: Transform3D, s: int) -> void:
+	if s == free_side:
+		return
 	var l := "l" if s == 1 else "r"
 	var w := smoothstep(0.1, 0.4, _w)
 	var own := sk.get_bone_global_pose(_b["hand_" + l]).origin

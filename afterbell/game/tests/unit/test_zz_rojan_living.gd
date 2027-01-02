@@ -68,7 +68,7 @@ func test_sitting_on_the_rug_lying_on_the_bed_and_sleeping() -> void:
 	await physics_frames(40)
 	assert_eq(rj.indoors.house, h)
 	assert_true(rj.indoors.rug.enabled)
-	for n: String in ["pelvis", "Head"]:      # what the pose leaves is only seen through these
+	for n: String in ["pelvis", "Head", "foot_l", "foot_r"]:      # what the pose leaves is only seen through these
 		var a := BoneAttachment3D.new()
 		a.name = "At" + n
 		a.bone_name = n
@@ -88,6 +88,9 @@ func test_sitting_on_the_rug_lying_on_the_bed_and_sleeping() -> void:
 	await physics_frames(90)
 	var head := _bone("Head")
 	assert_true(absf(head.y - h.to_global(h.get_meta("bed")).y) < 0.5, "flat: %.2f" % (head.y - h.to_global(h.get_meta("bed")).y))
+	for n: String in ["foot_l", "foot_r"]:
+		var up := _bone(n).y - _bone("pelvis").y
+		assert_true(absf(up) < 0.08, "the heels lie as low as the hips: %.2f" % up)
 	rj.player.seat.used.emit()
 	assert_between(float(Campaign.world.hour), 6.9, 7.2)
 	assert_eq(int(Campaign.world.day), day + 1)

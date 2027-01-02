@@ -26,7 +26,7 @@ const TEX := "res://assets/rojan/textures/%s/%s_%s_1k.jpg"
 const LAYERS := {
 	"meadow": "rocky_terrain_02", "dry": "sparse_grass", "high": "withered_grass",
 	"bare": "dry_ground_rocks", "cliff": "cliff_side", "snow": "snow_02", "road": "stony_dirt_path",
-	"litter": "dry_decay_leaves", "yard": "brown_mud_dry",
+	"litter": "dry_decay_leaves", "yard": "dirt_floor",
 }
 ## layers read for colour only
 const COLOUR_ONLY := ["high", "snow", "litter", "yard"]
@@ -59,6 +59,7 @@ var player: Player
 var rig: CameraRig
 var hud: HUD
 var fishing: RojanFishing
+var guide: RojanGuide        ## tells of each place that is come to
 var atlas: RojanAtlas        ## the player's map: marks, what is seen, the way to the goal
 var rides: RojanRides
 var car: Car
@@ -103,6 +104,8 @@ var grenades: RojanGrenades
 var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
 var commander: RojanCommander    ## alone only: what people think of the player
+var glasses: RojanGlasses   ## alone only: binoculars, and what is watched
+var pace: FramePace         ## keeps a phone from running hot
 var tracks: RojanTracks      ## alone only: signs on the ground, and the wind
 var pack: RojanPack          ## what is carried; empty of supplies in co-op and in the story
 var market: RojanMarket     ## alone, not in the story: money, buying and selling
@@ -317,7 +320,7 @@ func _ready() -> void:
 		hud.toast("Handed in. %d head of game at the lodge." % wildlife.delivered_count(), 3.0))
 	for a in wildlife.animals:
 		a.taken.connect(func(an: RojanAnimal, _by: Node3D) -> void:
-			hud.toast("Took the %s. Hand it in at the Hunting Lodge." % an.display_name().to_lower(), 2.6))
+			hud.toast(("Took the %s." if Demo.on() else "Took the %s. Hand it in at the Hunting Lodge.") % an.display_name().to_lower(), 2.6))
 	Events.pause_requested.connect(_toggle_pause)
 
 	_park_car(terrain.place_point(home()))
@@ -353,10 +356,17 @@ func _ready() -> void:
 			add_child(tracks)
 			minimap.get_parent().add_child(TrackCard.new().setup(tracks))
 			hud.show_track_button().pressed.connect(tracks.toggle)
+			glasses = RojanGlasses.new().setup(self)
+			add_child(glasses)
+			hud.show_glasses_button().pressed.connect(glasses.press)
 			film = RojanFilm.new().setup(self)
 			add_child(film)
 	Events.settings_changed.connect(func() -> void: _applied_h = -1.0)     # the air may have been changed
 	add_child(RojanLamps.new().setup(self))
+	add_child(RojanLens.new().setup(self))
+	add_child(RojanDrift.new().setup(self))
+	pace = FramePace.new()
+	add_child(pace)
 	indoors = RojanIndoors.new().setup(self)
 	add_child(indoors)
 	hud.show_sit_button()
@@ -369,6 +379,10 @@ func _ready() -> void:
 		saga = RojanSaga.new().setup(self)
 		add_child(saga)
 		saga.changed.connect(_update_objective)
+	guide = RojanGuide.new().setup(self)
+	add_child(guide)
+	if Demo.on():
+		add_child(DemoGuard.new().setup(self))
 	_update_objective()
 	chunks.focus = player
 	scatter.focus = player
@@ -589,6 +603,9 @@ func _apply_time(delta := 0.0) -> void:
 	var was := _phase
 	_applied_h = h
 	_weather = w
+	WildAir.weather = w
+	WildAir.hour = h
+	WildAir.snow = maxf(snow.lying, 0.0)
 	if ambience:
 		ambience.rainy = WorldSky.is_rainy(w)
 		ambience.hour = h
@@ -776,8 +793,13 @@ func _update_objective() -> void:
 	if hosts and mission.done():
 		goal = hosts.objective()   # with the road open, the country is yours
 		to = hosts.target(here)
+		if Demo.on():
+			goal = "Walk, ride and drive where you like"
+			to = Vector2.INF
 	if commander and commander.base.word() != "":
 		lines.push_front(commander.base.word())
+	if goal != "" and lines[0] == war:
+		lines.pop_front()       # one thing to do at a time; the count is for who has none
 	if saga:
 		lines.clear()           # no war, no hunt: the story's step alone
 		goal = saga.objective()

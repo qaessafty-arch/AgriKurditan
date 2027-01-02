@@ -106,8 +106,14 @@ static func put(sk: Skeleton3D, part: String, dye := Color.WHITE, second := Colo
 	var skin: Skin = _parts[part][1]
 	if not RojanMen.is_man(sk) and not part.begins_with("W_"):
 		_lower(a, skin)      # a scarf or a cap both wear, made for a man's height
+		if RojanMen.is_real(sk) and part != "Pack":
+			_settle(a)
 		skin = _parts["W_Jacket"][1]
 	return hang(sk, part, a, skin, cloth_material())
+
+
+const SCARF_AT := Vector3(0.0, 1.67, -0.03)
+const SCARF_BY := Vector3(0.94, 0.86, 0.95)
 
 
 ## A man's part brought to where the library's own joints, a woman's, are.
@@ -120,6 +126,15 @@ static func _lower(a: Array, skin: Skin) -> void:
 		for k in range(i * each, (i + 1) * each):
 			if w[k] > 0.0:
 				v[i] -= RojanMen.moved(skin.get_bind_name(b[k])) * w[k]
+	a[Mesh.ARRAY_VERTEX] = v
+
+
+## A scarf drawn down over her hair, and closer to it.
+static func _settle(a: Array) -> void:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	for i in v.size():
+		var up := smoothstep(1.52, 1.62, v[i].y)      # what hangs down behind stays long
+		v[i] = v[i].lerp(SCARF_AT + (v[i] - SCARF_AT) * SCARF_BY, up) + Vector3(0.0, -0.026, 0.004) * up
 	a[Mesh.ARRAY_VERTEX] = v
 
 
@@ -137,7 +152,7 @@ static func hang(sk: Skeleton3D, part: String, a: Array, skin: Skin, mat: Materi
 
 
 ## Dust from the road at the hem, and dye that has faded unevenly.
-static func worn(p: Vector3, col: Color) -> Color:
+static func worn(p: Vector3, col: Color, kneels := true) -> Color:
 	var c := col * (0.95 + 0.07 * sin(p.x * 17.0 + p.y * 11.0) * sin(p.z * 19.0 - p.y * 9.0))
 	# bleached by the sun on the shoulders, darker with sweat down the back
 	var up := smoothstep(1.36, 1.5, p.y)
@@ -147,7 +162,7 @@ static func worn(p: Vector3, col: Color) -> Color:
 	# the knees and the seat have knelt and sat on the ground
 	var knee := exp(-pow((p.y - 0.5) / 0.07, 2.0)) * smoothstep(-0.02, 0.05, p.z)
 	var seat := exp(-pow((p.y - 0.86) / 0.07, 2.0)) * smoothstep(-0.03, -0.11, p.z)
-	c = c.lerp(Color("8b7a60"), 0.3 * maxf(knee, seat))
+	c = c.lerp(Color("8b7a60"), 0.3 * maxf(knee, seat) if kneels else 0.0)
 	return c.lerp(Color("8b7a60"), 0.45 * (1.0 - smoothstep(0.02, 0.42, p.y)))
 
 

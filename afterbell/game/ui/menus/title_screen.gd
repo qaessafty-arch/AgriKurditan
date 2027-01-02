@@ -30,7 +30,9 @@ var _version: Label
 
 ## Which entries the title screen shows. Pure, for tests.
 static func menu_items() -> Array[String]:
-	return ["rojan", "saga", "coop", "clans", "settings", "credits"]
+	if Demo.on():
+		return Demo.MENU
+	return ["rojan", "saga", "history", "coop", "clans", "settings", "credits"]
 
 
 func _ready() -> void:
@@ -79,7 +81,7 @@ func _ready() -> void:
 	column.add_child(_menu)
 	_build_menu()
 
-	_version = UITheme.label("v%s" % ProjectSettings.get_setting("application/config/version", "dev"),
+	_version = UITheme.label(("Demo v%s" if Demo.on() else "v%s") % ProjectSettings.get_setting("application/config/version", "dev"),
 		UITheme.FONT_SMALL, UITheme.MUTED)
 	column.add_child(_version)
 
@@ -125,8 +127,9 @@ func _ready() -> void:
 	RojanSave.resume = false
 	SagaSave.on = false
 	SagaSave.begin = {}
-	_rojan_ask = _ask("Rojan", "You have a saved game on this map. Starting again erases it.", _enter_rojan)
-	_saga_ask = _ask("What Remains", "You have begun this story. Starting again erases how far you are and what you chose.", _enter_saga)
+	HistorySave.keeps = false
+	_rojan_ask = _ask("Open World", "You have a saved game on this map. Starting again erases it.", _enter_rojan)
+	_saga_ask = _ask("Story: What Remains", "You have begun this story. Starting again erases how far you are and what you chose.", _enter_saga)
 
 	_root.layout_direction = Control.LAYOUT_DIRECTION_LTR   # the menu stays clear of the fighter
 	for p: Control in [_side, _card, _settings, _credits, _coop, _clans, _rojan_ask, _saga_ask]:
@@ -217,12 +220,12 @@ static func rojan_line(saved: Dictionary) -> String:
 	var log := QuestLog.new()
 	if not saved.is_empty():
 		log.from_dict(saved.get("mission", {}))
-	for id in QuestsRojan.ORDER:
+	for id in MissionBook.order():
 		if log.is_done(id):
 			continue
 		var q := QuestDB.quest(id)
-		return "Rojan: %s\n%s" % [q.title, log.objective_text(id) if log.is_active(id) else str(q.summary)]
-	return "Rojan: the road is open and the missions are done."
+		return "Open World: %s\n%s" % [q.title, log.objective_text(id) if log.is_active(id) else str(q.summary)]
+	return "Open World: the demo's mission is done. The full game goes on." if Demo.on() else "Open World: the road is open and the missions are done."
 
 
 func _tracked_font(spacing: int) -> FontVariation:
@@ -283,9 +286,14 @@ func _build_menu() -> void:
 	for item in menu_items():
 		match item:
 			"rojan":
-				_add(UIButton.new("Rojan", UIButton.Variant.PRIMARY), "map", _on_rojan)
+				_add(UIButton.new("Open World", UIButton.Variant.PRIMARY), "map", _on_rojan)
+				_about("Roam Rojan freely: missions, hunting, riding, your own land")
 			"saga":
-				_add(UIButton.new("What Remains"), "journal", _on_saga)
+				_add(UIButton.new("Story"), "journal", _on_saga)
+				_about("What Remains: Aras and Sherko, two friends and one secret")
+			"history":
+				_add(UIButton.new("History"), "quests", _enter_history)
+				_about("Live through the great chapters of Kurdish history")
 			"coop":
 				_add(UIButton.new("Online Co-op"), "talk", func() -> void: _show(_coop))
 			"clans":
@@ -302,6 +310,16 @@ func _add(b: UIButton, icon_id: String, cb: Callable) -> void:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(cb)
 	_menu.add_child(b)
+
+
+## One line under a game type's button: what it is.
+func _about(text: String) -> void:
+	var l := UITheme.label(text, UITheme.FONT_SMALL, UITheme.MUTED)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# with large letters there is room for the buttons alone
+	l.visible = float(Settings.get_value("ui/text_scale")) < 1.1
+	_menu.add_child(l)
 
 
 func _spacer(h: int) -> Control:
@@ -417,6 +435,16 @@ func _enter_saga(resume: bool) -> void:
 	SceneLoader.go(Rojan.SCENE_PATH, "What Remains")
 
 
+## Into the archive of the twelve chapters of history (docs/HISTORY.md). Each
+## chapter keeps its own place, so there is nothing to ask here.
+func _enter_history() -> void:
+	RojanSave.on = false
+	SagaSave.on = false
+	HistorySave.keeps = true
+	HistorySave.enter = ""
+	SceneLoader.go(HistoryArchive.SCENE_PATH, "The archive")
+
+
 ## Onto the Rojan map, from its save or from the start.
 func _enter_rojan(resume: bool) -> void:
 	if not resume:
@@ -424,7 +452,7 @@ func _enter_rojan(resume: bool) -> void:
 	RojanSave.on = true
 	RojanSave.resume = resume
 	RojanFilm.on = true
-	SceneLoader.go(Rojan.SCENE_PATH, "Rojan")
+	SceneLoader.go(Rojan.SCENE_PATH, "Open World")
 
 
 ## While a question is open the menu behind it cannot take focus, so a

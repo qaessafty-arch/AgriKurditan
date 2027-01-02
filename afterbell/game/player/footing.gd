@@ -1,5 +1,10 @@
 class_name Footing
 extends RefCounted
+## For the base body (women, and who wears no field clothes). A man has the
+## clips' own legs (RojanMen.frame) and needs none of LOW; the recorded gaits
+## were once lifted for him and come down again (`settle`). Measured with
+## tests/tools/sole_height.tscn.
+##
 ## The clips were made for legs a little shorter than our people's, so every
 ## one of them carried the hips low and the boots stood 1 to 4 cm in the
 ## ground. The hips' track is raised once, when the library is read.
@@ -23,6 +28,16 @@ static func raise(lib: AnimationLibrary) -> AnimationLibrary:
 		if lib.has_animation(n):
 			_lift(lib.get_animation(n), LOW[n])
 	return lib
+
+
+## How much the recorded clips hold a man above the ground, m.
+const HIGH := 0.024
+
+
+static func settle(a: Animation) -> Animation:
+	var out := a.duplicate() as Animation      # women walk by the same clips, as they are
+	_lift(out, -HIGH)
+	return out
 
 
 static func _lift(a: Animation, by: float) -> void:

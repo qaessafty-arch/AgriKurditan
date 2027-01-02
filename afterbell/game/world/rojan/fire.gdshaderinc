@@ -11,25 +11,23 @@ float noise(vec2 p) {
 
 float fbm(vec2 p) { return noise(p) * 0.55 + noise(p * 2.1 + 7.0) * 0.3 + noise(p * 4.3 + 3.0) * 0.15; }
 
-// x -1 .. 1 across, y 0 at the root .. 1 at the top: colour and cover.
-vec4 flame(float x, float y, float seed, float force, float time) {
-	float n = fbm(vec2(x * 1.5 + seed * 70.0, y * 2.0 - time * 2.1));
-	float n2 = fbm(vec2(x * 3.6 - seed * 50.0, y * 3.2 - time * 3.3));
-	// the hot air bends and tears the flames as it climbs through them
-	x += (noise(vec2(x * 1.2 + seed * 110.0, y * 2.4 - time * 1.9)) - 0.5) * 0.95 * y;
-	x += (noise(vec2(x * 4.0 + seed * 60.0, y * 6.0 - time * 3.6)) - 0.5) * 0.3 * y;
-	// three or four tongues of different height, joined at the root
-	float tongue = 0.0;
-	for (int i = 0; i < 4; i++) {
-		float k = float(i);
-		float at = (k - 1.5) * 0.33 + (hash(vec2(k, seed)) - 0.5) * 0.2;
-		float tall = (0.62 + 0.45 * noise(vec2(time * (1.5 + k * 0.3) + k * 17.0, seed * 31.0))) * (1.0 - 0.32 * abs(k - 1.5)) * mix(0.55, 1.0, force);
-		float w = 0.46 * pow(max(0.0, 1.0 - y / tall), 0.62) * smoothstep(-0.12, 0.14, y);
-		tongue = max(tongue, smoothstep(w, w * 0.2, abs(x - at + (n - 0.5) * 0.5 * y)) * step(y, tall));
-	}
-	float a = tongue * smoothstep(0.1, 0.36, n + 0.42 * (1.0 - y)) * smoothstep(0.0, 0.05, y);
-	float heat = tongue * (1.0 - y) + (n2 - 0.5) * 0.4;
-	vec3 c = mix(vec3(0.62, 0.11, 0.02), vec3(1.0, 0.36, 0.06), smoothstep(0.1, 0.5, heat));
-	c = mix(c, vec3(1.0, 0.76, 0.36), smoothstep(0.5, 0.95, heat));
-	return vec4(c, clamp(a * 0.92, 0.0, 1.0));
+// The burning gas itself, simulated (tools/assets/build_fire.py): 8 x 8 frames
+// in a loop, one run into the next. x across (-1 to 1), y up (0 to 1). Gives
+// colour already times its own cover, and how much of what is behind it hides.
+uniform sampler2D flames : source_color, repeat_disable, filter_linear_mipmap;
+
+vec4 flame(float x, float y, float own, float strong, float time) {
+	float t = fract(time * 0.34 + own) * 64.0;
+	float f = floor(t);
+	float tall = mix(0.45, 1.0, strong);
+	vec2 in_cell = vec2(clamp(x * 0.5 * (own > 0.5 ? -1.0 : 1.0) + 0.5, 0.01, 0.99), clamp(1.0 - y / tall, 0.01, 0.99));
+	vec2 a = (vec2(mod(f, 8.0), floor(f / 8.0)) + in_cell) / 8.0;
+	float g = mod(f + 1.0, 64.0);
+	vec2 b = (vec2(mod(g, 8.0), floor(g / 8.0)) + in_cell) / 8.0;
+	vec4 p = texture(flames, a);
+	vec4 q = texture(flames, b);
+	p.rgb *= p.a;
+	q.rgb *= q.a;
+	vec4 c = mix(p, q, t - f);
+	return y > tall ? vec4(0.0) : vec4(c.rgb * strong, c.a * 0.7);
 }

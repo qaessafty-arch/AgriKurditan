@@ -6,20 +6,24 @@ extends RefCounted
 ## badge or flag. One cloth mesh, one basket mesh and one timber mesh a
 ## place. Nothing stands on a soldier's post or across a patrol's way.
 
-const TENT := Vector3(4.2, 2.5, 5.4)       ## wide, high at the ridge, long
+const TENT := Vector3(4.2, 2.5, 5.4)       ## wide, high at the ridge, long (RojanTent)
 const BASKET := Vector3(1.1, 1.35, 1.1)
 const CANVAS := {"peshmerga": ["6f6a4d", "7c7355"], "militia": ["57514a", "4c4a45"]}
 const SHADE := {"peshmerga": "5d6145", "militia": "4a4640"}
 
 static var _basket: StandardMaterial3D
+static var _woven: StandardMaterial3D
 
 var s: RojanSettlements
 var at: Vector2
 var side: String
 var tents := 0
+var pitched: Array[Transform3D] = []      ## where each tent stands, in the camp's own space
 var towers := 0
+var shades := 0
 var baskets := 0
 var _cloth := SurfaceTool.new()
+var _canvas := SurfaceTool.new()
 var _wire := SurfaceTool.new()
 var _wood := RojanBuilder.new()
 var _body := StaticBody3D.new()
@@ -32,6 +36,7 @@ func _init(settlements: RojanSettlements, id: String) -> void:
 	side = "militia" if RojanTerrain.PLACES[id].side == "militia" else "peshmerga"
 	_rng.seed = hash([id, "camp"])
 	_cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_canvas.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_wire.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 
@@ -72,38 +77,13 @@ func tent(p: Vector2, face: float) -> bool:
 		return false
 	var xf := Transform3D(Basis(Vector3.UP, face), Vector3(p.x - at.x, _ground(p) - 0.05, p.y - at.y))
 	var col := Color(CANVAS[side][tents % 2]) * _rng.randf_range(0.92, 1.08)
-	var w := TENT.x * 0.5
-	var l := TENT.z * 0.5
-	var eave := 1.25
-	const N := 5
-	# the roof sags between the ridge and the eaves, in strips along it
-	for sx: float in [-1.0, 1.0]:
-		for i in N:
-			var z0 := lerpf(-l - 0.15, l + 0.15, float(i) / N)
-			var z1 := lerpf(-l - 0.15, l + 0.15, float(i + 1) / N)
-			var d0 := 0.07 * sin(PI * i / N)
-			var d1 := 0.07 * sin(PI * (i + 1) / N)
-			var r0 := Vector3(0, TENT.y - d0, z0)
-			var r1 := Vector3(0, TENT.y - d1, z1)
-			var m0 := Vector3(sx * w * 0.55, lerpf(TENT.y, eave, 0.55) - 0.1 - d0, z0)
-			var m1 := Vector3(sx * w * 0.55, lerpf(TENT.y, eave, 0.55) - 0.1 - d1, z1)
-			var e0 := Vector3(sx * (w + 0.12), eave - 0.05, z0)
-			var e1 := Vector3(sx * (w + 0.12), eave - 0.05, z1)
-			_quad(_cloth, xf, r0, r1, m1, m0, col * (1.03 if i % 2 == 0 else 0.97))
-			_quad(_cloth, xf, m0, m1, e1, e0, col * (0.98 if i % 2 == 0 else 0.93))
-			_quad(_cloth, xf, Vector3(sx * w, eave, z0), Vector3(sx * w, eave, z1), Vector3(sx * (w + 0.06), 0, z1), Vector3(sx * (w + 0.06), 0, z0), col * 0.86)
-	for sz: float in [-1.0, 1.0]:
-		var z := sz * l
-		_quad(_cloth, xf, Vector3(-w, eave, z), Vector3(w, eave, z), Vector3(w, 0, z), Vector3(-w, 0, z), col * 0.88)
-		_quad(_cloth, xf, Vector3(0, TENT.y - 0.02, z), Vector3(0, TENT.y - 0.02, z), Vector3(w, eave, z), Vector3(-w, eave, z), col * 0.92)
-	# the way in: dark, with a flap tied back at each side
-	_quad(_cloth, xf, Vector3(-0.55, 1.95, l + 0.02), Vector3(0.55, 1.95, l + 0.02), Vector3(0.7, 0, l + 0.02), Vector3(-0.7, 0, l + 0.02), Color("1d1b17"))
-	for sx: float in [-1.0, 1.0]:
-		_quad(_cloth, xf, Vector3(sx * 0.5, 1.97, l + 0.04), Vector3(sx * 0.62, 1.97, l + 0.04), Vector3(sx * 1.0, 0.0, l + 0.32), Vector3(sx * 0.66, 0.0, l + 0.1), col * 1.05)
-		# guy ropes' pegs and poles
-		_wood.box("wood", xf * Vector3(sx * 0.0, TENT.y * 0.5, sx * (l + 0.06)), Vector3(0.08, TENT.y, 0.08))
-	_solid(xf * Vector3(0, 1.0, 0), Vector3(TENT.x, 2.0, TENT.z), face)
+	RojanTent.lay(_canvas, xf, col, _rng.randf() * TAU)
+	# its walls and the bed are in the way; the way in is open
+	for w: Array in [[Vector3(-TENT.x * 0.5, 0.65, 0), Vector3(0.14, 1.3, TENT.z)], [Vector3(TENT.x * 0.5, 0.65, 0), Vector3(0.14, 1.3, TENT.z)], [Vector3(0, 0.9, -TENT.z * 0.5), Vector3(TENT.x, 1.8, 0.14)],
+			[Vector3(-1.42, 0.8, TENT.z * 0.5), Vector3(1.36, 1.6, 0.14)], [Vector3(1.42, 0.8, TENT.z * 0.5), Vector3(1.36, 1.6, 0.14)], [Vector3(-1.2, 0.3, -0.5), Vector3(0.74, 0.6, 1.9)]]:
+		_solid(xf * (w[0] as Vector3), w[1], face)
 	s.clear.append([p, 3.4])
+	pitched.append(xf)
 	tents += 1
 	return true
 
@@ -193,6 +173,7 @@ func tower(p: Vector2, face: float) -> bool:
 func shade(p: Vector2, turn: float, size: Vector2) -> void:
 	var xf := Transform3D(Basis(Vector3.UP, turn), Vector3(p.x - at.x, _ground(p), p.y - at.y))
 	var col := Color(SHADE[side])
+	shades += 1
 	const N := 6
 	for i in N:
 		for k in N:
@@ -230,10 +211,12 @@ func finish() -> void:
 	var node := Node3D.new()
 	node.name = "Camp_%s" % side
 	node.position = Vector3(at.x, 0, at.y)
-	for part: Array in [[_cloth, RojanVillage.cloth_material()], [_wire, basket_material()]]:
+	for part: Array in [[_cloth, RojanVillage.cloth_material()], [_canvas, canvas_material()], [_wire, basket_material()]]:
 		var st: SurfaceTool = part[0]
 		if st == _wire and baskets == 0:
 			continue     # a camp without walls
+		if (st == _canvas and tents == 0) or (st == _cloth and shades == 0):
+			continue
 		st.generate_normals()
 		st.generate_tangents()
 		var mesh := st.commit()
@@ -245,6 +228,7 @@ func finish() -> void:
 		_show(node, wood)
 	node.add_child(_body)
 	node.set_meta("tents", tents)
+	node.set_meta("pitched", pitched)
 	node.set_meta("towers", towers)
 	node.set_meta("baskets", baskets)
 	s.add_child(node)
@@ -255,6 +239,19 @@ func _show(node: Node3D, mesh: Mesh) -> void:
 	mi.mesh = mesh
 	mi.visibility_range_end = 700.0
 	node.add_child(mi)
+
+
+## Heavy canvas: its threads to be seen up close, and light through it.
+static func canvas_material() -> StandardMaterial3D:
+	if _woven == null:
+		_woven = RojanVillage.washing_material().duplicate()
+		_woven.uv1_triplanar = true
+		_woven.uv1_scale = Vector3.ONE * 3.0
+		_woven.normal_enabled = true
+		_woven.normal_texture = load("res://assets/characters/people/T_Weave_Normal.png")
+		_woven.normal_scale = 0.7
+		_woven.backlight = Color(0.10, 0.09, 0.06)
+	return _woven
 
 
 ## Tan sacking behind a square wire mesh, drawn in code.

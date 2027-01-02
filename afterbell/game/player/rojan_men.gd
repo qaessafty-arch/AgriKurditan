@@ -12,14 +12,17 @@ const RELIEF := "res://assets/characters/people/T_Men_Normal.png"
 const ROUGH := "res://assets/characters/people/T_Men_Rough.png"
 const HEADS_SHARE := 2.0 / 3.0      ## of the texture's height; the hands have the rest
 const NAMES := ["adult", "young", "bearded", "elder", "woman", "matron"]
-const WOMEN := ["woman", "matron"]
+const WOMEN := ["woman", "matron", "widow"]
 const BONES := ["Head", "neck_01", "spine_03"]
-## The library's skeleton is a woman's. How far each joint of a grown man is
-## from hers, in the rest pose (m, his left side: +X; the right mirrors it):
-## wider shoulders, closer hips, longer arms and trunk. The legs keep their
-## lengths, or the crouching clips would hold his feet off the ground. The clips
-## only turn these bones, so they play as before. tools/assets/fit_men.py cuts
-## his clothes to the same joints and a test holds the two together.
+## The base body's skeleton is a slight woman's, and not the one the clips were
+## recorded on: its hips lie 5 cm further back, its shoulders are 8 cm closer. A
+## man gets the clips' own skeleton with a real man's lengths, as it stands in
+## real_men.glb (tools/assets/real_men/rocketbox_rig.py, F152).
+##
+## The older clothes (people.glb, FieldClothes' folds, hair) were cut to the
+## base body with these steps added to its joints (m, his left: +X; the right
+## mirrors it). They hang by where that body had its joints (`cut_rest`) and so
+## come along to the real ones.
 const FRAME := {
 	"spine_01": Vector3(0.0, 0.0072, 0.0),
 	"spine_02": Vector3(0.0, 0.0144, 0.0),
@@ -56,7 +59,7 @@ static func skin_material() -> StandardMaterial3D:
 	return _skin
 
 
-## How far a man's `bone` is from the library's (skeleton space).
+## How far a man's `bone` was from the base body's when the older clothes were cut.
 static func moved(bone: String) -> Vector3:
 	if FRAME.has(bone):
 		return FRAME[bone]
@@ -64,35 +67,63 @@ static func moved(bone: String) -> Vector3:
 	return Vector3(-by.x, by.y, by.z) if bone.ends_with("_r") else by
 
 
-## Gives a skeleton a man's lengths. Doing it twice changes nothing.
-static func frame(sk: Skeleton3D) -> void:
-	if is_man(sk):
+## Gives a skeleton a man's or a woman's real bones. Doing it twice changes nothing.
+static func frame(sk: Skeleton3D, woman := false) -> void:
+	if is_real(sk):
 		return
-	var turn := {}      # taken first: moving a joint does not turn it
-	for bone: String in _joints():
-		turn[bone] = sk.get_bone_global_rest(sk.get_bone_parent(sk.find_bone(bone))).basis.inverse()
-	sk.set_meta(&"man", true)
-	for bone: String in turn:
-		var i := sk.find_bone(bone)
-		var rest := sk.get_bone_rest(i)
-		rest.origin += (turn[bone] as Basis) * (moved(bone) - moved(sk.get_bone_name(sk.get_bone_parent(i))))
-		sk.set_bone_rest(i, rest)
-		sk.set_bone_pose_position(i, rest.origin)
+	if _cut.is_empty():
+		_measure(sk)
+	sk.set_meta(&"woman" if woman else &"man", true)
+	var real: Dictionary = _hers if woman else _real
+	var at := {}
+	for i in sk.get_bone_count():      # parents come before their children
+		var bone := sk.get_bone_name(i)
+		var up := sk.get_bone_parent(i)
+		var over: Transform3D = at[up] if up >= 0 else Transform3D.IDENTITY
+		var own: Transform3D = over.affine_inverse() * (real[bone] as Transform3D) if real.has(bone) else sk.get_bone_rest(i)
+		at[i] = over * own
+		sk.set_bone_rest(i, own)
+		sk.set_bone_pose_position(i, own.origin)
+		sk.set_bone_pose_rotation(i, own.basis.get_rotation_quaternion())
+
+
+## Where `bone` rests in the body the older clothes were cut on (skeleton space).
+static func cut_rest(sk: Skeleton3D, bone: String) -> Transform3D:
+	if is_real(sk):
+		return _cut[bone] if is_man(sk) else _cut_hers[bone]
+	return sk.get_bone_global_rest(sk.find_bone(bone))
+
+
+static func _measure(sk: Skeleton3D) -> void:
+	for i in sk.get_bone_count():
+		var b := i      # fingers go with the hand, toes with the foot
+		while b >= 0 and moved(sk.get_bone_name(b)) == Vector3.ZERO:
+			b = sk.get_bone_parent(b)
+		var t := sk.get_bone_global_rest(i)
+		_cut_hers[sk.get_bone_name(i)] = t
+		t.origin += moved(sk.get_bone_name(b)) if b >= 0 else Vector3.ZERO
+		_cut[sk.get_bone_name(i)] = t
+	for of: Array in [[RealMen.SCENE, _real], [RealMen.WOMENS, _hers]]:
+		var root := (load(of[0]) as PackedScene).instantiate()
+		var theirs := root.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		for i in theirs.get_bone_count():
+			of[1][theirs.get_bone_name(i)] = theirs.get_bone_global_rest(i)
+		root.free()
+
+
+static var _cut := {}            ## where the older clothes' body had a man's joints, and a woman's
+static var _cut_hers := {}
+static var _real := {}
+static var _hers := {}
 
 
 static func is_man(sk: Skeleton3D) -> bool:
 	return sk.has_meta(&"man")
 
 
-static func _joints() -> Array[String]:
-	var out: Array[String] = []
-	for k: String in FRAME:
-		if k.begins_with("spine") or k == "neck_01" or k == "Head":
-			out.append(k)
-		else:
-			out.append(k + "_l")
-			out.append(k + "_r")
-	return out
+## Whether it has a real person's bones, for which clips play as recorded.
+static func is_real(sk: Skeleton3D) -> bool:
+	return is_man(sk) or sk.has_meta(&"woman")
 
 
 ## Swaps the base body for the person `who`: their head and hands.
@@ -107,7 +138,7 @@ static func wear_head(sk: Skeleton3D, who: String) -> void:
 		sk.remove_child(body)
 		body.free()
 	if RealMen.has(who):
-		RealMen.hands(sk, RealMen.TONES[who])
+		RealMen.hands(sk, RealMen.WOMENS_TONES[who] if RealMen.is_woman(who) else RealMen.TONES[who], RealMen.is_woman(who))
 	else:
 		var cell := 1.0 / NAMES.size()
 		PeopleKit.hands(sk, Rect2(0.0, HEADS_SHARE, cell, 1.0 - HEADS_SHARE), Rect2(NAMES.find(who) * cell, HEADS_SHARE, cell, 1.0 - HEADS_SHARE), true, skin_material())
@@ -121,7 +152,7 @@ static func add_head(sk: Skeleton3D, who: String) -> MeshInstance3D:
 	mi.mesh = _head(who)
 	var skin := RealMen.skin_of("Head_" + who) if RealMen.has(who) else Skin.new()
 	for b: String in BONES if not RealMen.has(who) else []:
-		skin.add_named_bind(b, sk.get_bone_global_rest(sk.find_bone(b)).affine_inverse())
+		skin.add_named_bind(b, cut_rest(sk, b).affine_inverse())
 	mi.skin = skin
 	sk.add_child(mi)
 	mi.skeleton = NodePath("..")

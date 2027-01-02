@@ -2,6 +2,7 @@
 // bed's tone, green how soft it is, blue how open to the sky, alpha 1 on a
 // shelf's top and 0 on a face.
 #include "res://world/rojan/rojan_rock.gdshaderinc"
+#include "res://shaders/mountain_sun.gdshaderinc"
 
 uniform sampler2D cliff_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cliff_nor : hint_normal, filter_linear_mipmap, repeat_enable;
@@ -39,7 +40,7 @@ void fragment() {
 	float far = smoothstep(60.0, 300.0, dist);
 	float macro = vnoise(wpos.xz / 420.0);
 	vec4 rel = texture(relief, wpos.xz / map_size + 0.5);
-	lit = rel.b;
+	lit = sun_lit(wpos.xz);
 
 	// a face wears the cliff photo laid on from the side it looks to
 	bool from_x = abs(n.x) > abs(n.z);
@@ -80,7 +81,7 @@ void fragment() {
 #endif
 	alb *= 1.0 - 0.30 * wetness;
 	ROUGHNESS = mix(rough, 0.45, wetness * (1.0 - top * 0.6));
-	ALBEDO = alb * mix(0.62, 1.0, shade);
+	ALBEDO = as_lava(alb) * mix(0.62, 1.0, shade);
 	SPECULAR = 0.28;
 	AO = shade * mix(0.45, 1.0, smoothstep(0.35, 0.95, rel.a));
 	AO_LIGHT_AFFECT = 0.25;

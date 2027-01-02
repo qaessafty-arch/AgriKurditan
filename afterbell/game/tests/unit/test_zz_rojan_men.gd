@@ -19,6 +19,20 @@ func test_every_look_has_a_head_and_both_sexes_are_there() -> void:
 	assert_false((FieldClothes.HEADS.militia as Array).has(""), "the militia are men")
 
 
+## A village was four people over and over (owner, 2027-01-02: "fake
+## maniquies").
+func test_a_village_is_eight_different_people() -> void:
+	for side: String in FieldClothes.MORE_HEADS:
+		var met := {}
+		for look in FieldClothes.MANY:
+			var who := FieldClothes.head_of(side, look)
+			assert_true(RealMen.has(who), "%s %d: %s" % [side, look, who])
+			met["%s %s" % [who, FieldClothes.dye_of(side, look)[0]]] = true
+			assert_eq(FieldClothes.dye_of(side, look).size(), 6)
+		assert_eq(met.size(), FieldClothes.MANY, "%s: nobody is seen twice" % side)
+		assert_false(range(FieldClothes.LOOKS, FieldClothes.MANY).any(func(l: int) -> bool: return FieldClothes.man_of(side, l) == "hero"), "the player's face stays the player's")
+
+
 func test_a_man_is_dressed_with_a_mans_head_and_few_draws() -> void:
 	var m := _model("militia", 0)
 	await frames(2)
@@ -81,23 +95,43 @@ func test_props_hand_over_to_their_patch() -> void:
 
 
 ## A man had the library woman's arms, trunk and shoulders until 2026-12-26.
-func test_a_man_has_a_mans_lengths_and_a_woman_keeps_hers() -> void:
+func test_men_and_women_have_real_peoples_lengths() -> void:
 	var between := func(m: CharacterModel, a: String, b: String) -> float:
 		var sk := m.skeleton
 		return sk.get_bone_global_rest(sk.find_bone(a)).origin.distance_to(sk.get_bone_global_rest(sk.find_bone(b)).origin)
 	var man := _model("peshmerga", 0)
 	var woman := _model("peshmerga", 2)
-	assert_near(between.call(man, "upperarm_l", "upperarm_r"), 0.374, 0.004, "shoulders")
-	assert_near(between.call(man, "thigh_l", "thigh_r"), 0.190, 0.004, "hips")
-	assert_near(between.call(man, "upperarm_l", "lowerarm_l"), 0.284, 0.004, "upper arm")
-	assert_near(between.call(man, "lowerarm_r", "hand_r"), 0.270, 0.004, "forearm")
-	assert_near(between.call(woman, "upperarm_l", "upperarm_r"), 0.304, 0.004, "a woman's shoulders")
-	for bone: String in ["calf_l", "foot_l", "foot_r", "pelvis"]:
-		var y := func(m: CharacterModel) -> float:
-			return m.skeleton.get_bone_global_rest(m.skeleton.find_bone(bone)).origin.y
-		assert_near(y.call(man), y.call(woman), 0.001, bone + " as high: the clips' feet still meet the ground")
+	# a real man's, as the library he was taken from has them (F152)
+	for want: Array in [["upperarm_l", "upperarm_r", 0.425, "shoulders"], ["thigh_l", "thigh_r", 0.179, "hips"], ["upperarm_l", "lowerarm_l", 0.289, "upper arm"],
+			["lowerarm_r", "hand_r", 0.273, "forearm"], ["thigh_l", "calf_l", 0.415, "thigh"], ["calf_l", "foot_l", 0.414, "shin"]]:
+		assert_near(between.call(man, want[0], want[1]), want[2], 0.005, want[3])
+	for want: Array in [["upperarm_l", "upperarm_r", 0.339, "a woman's shoulders"], ["thigh_l", "thigh_r", 0.173, "her hips"]]:
+		assert_near(between.call(woman, want[0], want[1]), want[2], 0.005, want[3])
 	man.queue_free()
 	woman.queue_free()
+
+
+## Clothes, clips and skeleton were once made for three different bodies (F152).
+func test_peoples_bones_lie_where_the_clips_expect_them() -> void:
+	for look in [0, 2]:
+		_bones_lie_right(_model("peshmerga", look))
+
+
+func _bones_lie_right(man: CharacterModel) -> void:
+	var root := (load(CharacterModel.ANIM_LIBRARY) as PackedScene).instantiate()
+	var theirs := root.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var sk := man.skeleton
+	for i in theirs.get_bone_count():
+		var bone := theirs.get_bone_name(i)
+		if sk.find_bone(bone) < 0 or bone.contains("leaf"):
+			continue
+		var a := theirs.get_bone_global_rest(i).basis.get_rotation_quaternion()
+		var b := sk.get_bone_global_rest(sk.find_bone(bone)).basis.get_rotation_quaternion()
+		assert_true(a.angle_to(b) < 0.02, "%s is turned as the clips' is (%.1f degrees)" % [bone, rad_to_deg(a.angle_to(b))])
+	for bone: String in ["foot_l", "foot_r", "pelvis"]:
+		assert_near(sk.get_bone_global_rest(sk.find_bone(bone)).origin.y, theirs.get_bone_global_rest(theirs.find_bone(bone)).origin.y, 0.003, bone + " as high")
+	root.free()
+	man.queue_free()
 
 
 func test_a_mans_head_sits_on_his_neck() -> void:

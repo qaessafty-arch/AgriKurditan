@@ -133,7 +133,7 @@ func _point(i: int, j: int, cut: int, step: float) -> Array:
 		down += _down[at[q]] * w[q]
 	var p := _corner + Vector2(i, j) * step
 	var f := RojanBeds.fold(p)
-	return [p, h + f + buttress(p) * keep - (1.0 - keep) * SINK, f, down, h + f]
+	return [p, h + f + buttress(p) * keep - (1.0 - keep) * SINK, f, down, h + f, _crest(at, w) + f]
 
 
 ## Metres added where the face swells into a buttress; between two of them is a
@@ -145,8 +145,17 @@ static func buttress(p: Vector2) -> float:
 
 
 ## A point on the way from one corner to the next.
+## How high rock may stand at a point; here a bed is always as high as it is.
+func _crest(_at_k: PackedInt32Array, _share: PackedFloat32Array) -> float:
+	return 1.0e6
+
+
+static func _top(p: Array, under: float, over: float) -> float:
+	return clampf(float(p[5]), under + 0.05, over)
+
+
 static func _between(a: Array, b: Array, t: float) -> Array:
-	return [(a[0] as Vector2).lerp(b[0], t), lerpf(a[1], b[1], t), lerpf(a[2], b[2], t), (a[3] as Vector2).lerp(b[3], t), lerpf(a[4], b[4], t)]
+	return [(a[0] as Vector2).lerp(b[0], t), lerpf(a[1], b[1], t), lerpf(a[2], b[2], t), (a[3] as Vector2).lerp(b[3], t), lerpf(a[4], b[4], t), lerpf(a[5], b[5], t)]
 
 
 ## The part of a triangle at or above (`up`) or below `level`, corners in order.
@@ -212,7 +221,7 @@ func _shelf(part: Array, bed: int, under: float, over: float) -> void:
 	var pts := PackedVector3Array()
 	for p: Array in part:
 		var edge := is_equal_approx(float(p[1]), under)
-		pts.append(_at(p, over, _lip(p[0], bed) if edge else 0.0))
+		pts.append(_at(p, _top(p, under, over), _lip(p[0], bed) if edge else 0.0))
 	var col := Color(RojanBeds.tone(bed), RojanBeds.soft(bed), 1.0, 1.0)
 	for i in range(1, pts.size() - 1):
 		var n := (pts[i + 1] - pts[0]).cross(pts[i] - pts[0])
@@ -227,6 +236,11 @@ func _lip(p: Vector2, bed: int) -> float:
 
 
 ## The face of the step, along the line where the slope enters this bed.
+## Which way a bed's face looks: down the slope.
+func _outward(_part: Array, a: Array, b: Array) -> Vector2:
+	return (a[3] as Vector2) + (b[3] as Vector2)
+
+
 func _face(part: Array, bed: int, under: float, over: float) -> void:
 	var ends := []
 	for p: Array in part:
@@ -240,13 +254,15 @@ func _face(part: Array, bed: int, under: float, over: float) -> void:
 	if along.length_squared() < 0.0001:
 		return
 	# seen from below the slope, its corners go clockwise
-	if Vector2(along.y, -along.x).dot((a[3] as Vector2) + (b[3] as Vector2)) < 0.0:
+	if Vector2(along.y, -along.x).dot(_outward(part, a, b)) < 0.0:
 		var c := a
 		a = b
 		b = c
 	var ra := reach(a[0], bed)
 	var rb := reach(b[0], bed)
 	var tall := over - under
+	var ta := _top(a, under, over) - under
+	var tb := _top(b, under, over) - under
 	# [how high, how far out of its reach, how open to the sky]
 	var rows := [[0.0, 0.0, 0.5], [1.0, 1.0, 1.0]]
 	if _fine:
@@ -256,10 +272,10 @@ func _face(part: Array, bed: int, under: float, over: float) -> void:
 		var lo: Array = rows[r]
 		var hi: Array = rows[r + 1]
 		var back := 0.22 if _fine and r == rows.size() - 2 else 0.0
-		var a0 := _at(a, under + tall * float(lo[0]), ra * float(lo[1]) + _rough(a[0], bed, r, rows.size()))
-		var b0 := _at(b, under + tall * float(lo[0]), rb * float(lo[1]) + _rough(b[0], bed, r, rows.size()))
-		var a1 := _at(a, under + tall * float(hi[0]), ra * float(hi[1]) - back + _rough(a[0], bed, r + 1, rows.size()))
-		var b1 := _at(b, under + tall * float(hi[0]), rb * float(hi[1]) - back + _rough(b[0], bed, r + 1, rows.size()))
+		var a0 := _at(a, under + ta * float(lo[0]), ra * float(lo[1]) + _rough(a[0], bed, r, rows.size()))
+		var b0 := _at(b, under + tb * float(lo[0]), rb * float(lo[1]) + _rough(b[0], bed, r, rows.size()))
+		var a1 := _at(a, under + ta * float(hi[0]), ra * float(hi[1]) - back + _rough(a[0], bed, r + 1, rows.size()))
+		var b1 := _at(b, under + tb * float(hi[0]), rb * float(hi[1]) - back + _rough(b[0], bed, r + 1, rows.size()))
 		var c0 := Color(RojanBeds.tone(bed), RojanBeds.soft(bed), lo[2], 0.0)
 		var c1 := Color(RojanBeds.tone(bed), RojanBeds.soft(bed), hi[2], 0.0)
 		var n := (a1 - a0).cross(b0 - a0) + (b1 - b0).cross(b0 - a0)

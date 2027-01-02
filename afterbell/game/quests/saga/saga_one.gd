@@ -78,7 +78,7 @@ const CHAPTERS := [
 			{"do": "reach", "at": ["bedeng", 0, 14], "near": 20.0, "text": "Find Gundê Bêdeng, west of the North Hamlet"},
 			{"do": "gather", "text": "Find out what happened here (%d of %d)", "marks": [
 				{"id": "blackboard", "thing": "board", "at": ["bedeng", -14, -8], "prompt": "Read the blackboard", "evidence": "blackboard", "lines": [
-					["Aras", "The school. A sum is still on the board, half finished. And a date. Chalk does not last long in rain. Somebody has been drawing over the same lines, every year."]]},
+					["Aras", "The school. A sum is still on the board: two and two, and a question mark. Chalk does not last long in rain. Somebody has been drawing over the same lines, every year."]]},
 				{"id": "blue_cup", "thing": "pot", "at": ["bedeng", 13, -10], "prompt": "Look at the table", "evidence": "", "lines": [
 					["Aras", "Five plates, set for a meal. A blue cup. They thought they would be back by evening."]]},
 				{"id": "survey", "thing": "peg", "at": ["bedeng", 18, 12], "prompt": "Look at the marker", "evidence": "survey", "lines": [
@@ -97,7 +97,8 @@ const CHAPTERS := [
 					{"id": "doubt", "text": "What did you do, Sherko?", "add": {"truth": 1}, "set": {"doubt": true}}]}]},
 		],
 		"closing": [
-			{"at": ["bedeng", 0, 0], "from": [-30, 9, 34], "to": [-44, 14, 48], "fov": 48.0, "time": 6.0, "say": "Before he goes, Aras draws over the sum on the board once more. He does not finish it either."},
+			{"at": ["bedeng", -14, -8], "board": true, "fov": 46.0, "time": 10.0, "say": "Before he goes, Aras stands at the board. This time somebody answers it."},
+			{"at": ["bedeng", 0, 0], "from": [-30, 9, 34], "to": [-44, 14, 48], "fov": 48.0, "time": 6.0, "say": "Two and two are one."},
 			{"card": "Forty-one families", "over": "End of Chapter 2", "say": "", "time": 3.0}]},
 
 	{"id": "blood_and_names", "number": 3, "title": "Blood and Names", "hour": 10.0,

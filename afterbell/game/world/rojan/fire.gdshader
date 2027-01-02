@@ -3,7 +3,7 @@ shader_type spatial;
 // camera about the up axis; the fire's place in the world is its phase, so no
 // two flicker together. Unlit: fire is its own light, and smoke is given the
 // sky's light by `lit`.
-render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, shadows_disabled;
+render_mode unshaded, cull_disabled, depth_draw_never, blend_premul_alpha, shadows_disabled;
 
 uniform bool smoke = false;
 uniform float strength = 1.0;       // rain and wind beat a fire down
@@ -41,11 +41,11 @@ void fragment() {
 		float body = 1.0 - smoothstep(wide * 0.15, wide, abs(x + (curl - 0.5) * 0.7 * y));
 		float a = body * smoothstep(0.2, 0.72, curl * 0.6 + puff * 0.4 + 0.12 * (1.0 - y));
 		a *= smoothstep(0.0, 0.05, y) * pow(1.0 - y, 1.25);
-		ALBEDO = lit * mix(0.78, 1.08, puff);
 		ALPHA = clamp(a * 0.62 * strength, 0.0, 1.0) * (1.0 - smoothstep(reach * 0.6, reach, far)) * smoothstep(0.6, 2.6, far);
+		ALBEDO = lit * mix(0.78, 1.08, puff) * ALPHA;
 	} else {
 		vec4 f = flame(x, y, phase, strength, TIME);
-		ALBEDO = f.rgb * 1.5;
+		ALBEDO = f.rgb * 1.6;
 		ALPHA = f.a;
 	}
 }

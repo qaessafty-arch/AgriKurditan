@@ -7,7 +7,7 @@ extends PanelContainer
 signal asked(tab: String)
 signal closed
 
-const TABS := [["map", "Map"], ["missions", "Missions"], ["gear", "Equipment"], ["commander", "Commander"], ["clan", "Clan"], ["settings", "Settings"]]
+const TABS := [["map", "Map"], ["missions", "Missions"], ["gear", "Equipment"], ["journal", "Journal"], ["commander", "Commander"], ["clan", "Clan"], ["settings", "Settings"]]
 
 var rojan: Rojan
 var tabs := {}
@@ -41,7 +41,7 @@ func setup(rj: Rojan, now: String) -> HubBar:
 	line.add_theme_constant_override("separation", 2)
 	scroll.add_child(line)
 	for t: Array in TABS:
-		if t[0] == "commander" and rojan.commander == null:
+		if t[0] == "commander" and rojan.commander == null or t[0] == "clan" and Demo.on():
 			continue
 		var b := _tab(t[1], t[0] == now)
 		b.pressed.connect(func() -> void: asked.emit(t[0]))

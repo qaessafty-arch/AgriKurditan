@@ -60,9 +60,16 @@ func _stick(v: Vector2, seconds: float) -> void:
 
 func _get_on(m: RideMount) -> void:
 	_rj.player.teleport_to(m.beside(1) + Vector3.UP * 0.2)
-	await _wait(0.6)
+	# a loaded machine takes longer over both: seen, then done, not timed
+	for i in 40:
+		await _wait(0.2)
+		if m.door.enabled and _rj.player.is_on_floor() and _rj.hud.btn_interact.is_visible_in_tree() and i >= 3:
+			break
 	var pressed: bool = await _press(_rj.hud.btn_interact)
-	await _wait(2.2)
+	for i in 40:
+		await _wait(0.2)
+		if _rj.player.saddle.riding():
+			break
 	_say("touch: on the " + m.kind, pressed and _rj.player.saddle.riding())
 
 
@@ -81,6 +88,7 @@ func play() -> void:
 	await _press(hud.btn_interact)
 	await _wait(1.6)
 	_say("touch: off the horse", not pl.saddle.on)
+	_rj.rides.wild.befriend()          # it is wild until it is won (F141)
 	var e := _rj.rides.eagle
 	await _get_on(e)
 	var from := e.global_position

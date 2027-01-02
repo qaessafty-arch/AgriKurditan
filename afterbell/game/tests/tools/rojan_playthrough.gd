@@ -25,7 +25,7 @@ func _wait(n: int) -> void:
 
 
 func _ready() -> void:
-	Settings.set_value("graphics/preset", "medium")
+	Settings.set_value("graphics/quality", "medium", false)
 	Campaign.new_campaign()
 	Campaign.world.hour = 10.0
 	await _open()

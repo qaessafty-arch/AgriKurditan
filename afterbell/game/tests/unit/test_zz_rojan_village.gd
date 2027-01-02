@@ -126,7 +126,16 @@ func test_camps_are_built_and_block_no_soldier() -> void:
 	assert_eq(camps.size(), 4, "the base, the checkpoint and two militia posts")
 	var tents := 0
 	for n: Node3D in camps:
+		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", false, false):
+			if mi.mesh.surface_get_material(0) == RojanCamp.canvas_material():
+				var each := (mi.mesh as ArrayMesh).surface_get_array_len(0) / 3.0 / int(n.get_meta("tents"))
+				assert_true(each > 800.0 and each < 2200.0, "%s: a tent is real cloth and not too much of it (%.0f triangles)" % [n.name, each])
 		tents += int(n.get_meta("tents"))
+		for xf: Transform3D in n.get_meta("pitched"):
+			var way := PhysicsRayQueryParameters3D.create(n.transform * xf * Vector3(0.35, 0.9, 3.3), n.transform * xf * Vector3(0.35, 0.9, -1.8))
+			assert_true(rj.get_world_3d().direct_space_state.intersect_ray(way).is_empty(), "%s: a tent can be walked into" % n.name)
+			way.to = n.transform * xf * Vector3(0.35, 0.9, -3.3)
+			assert_false(rj.get_world_3d().direct_space_state.intersect_ray(way).is_empty(), "%s: and not out through its back" % n.name)
 		assert_true(int(n.get_meta("towers")) >= 1, "%s has a watchtower" % n.name)
 		assert_true(int(n.get_meta("baskets")) >= 6, "%s has earth walls" % n.name)
 		var body: StaticBody3D = n.find_children("*", "StaticBody3D", false, false)[0]

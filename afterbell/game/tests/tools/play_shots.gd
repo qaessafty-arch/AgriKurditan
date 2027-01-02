@@ -6,6 +6,8 @@ extends Node
 const SHOTS := {
 	"village": ["-9,150", "200", "stand", 1.5], "run": ["-930,850", "20", "run", 2.2], "crouch": ["-930,850", "20", "crouch", 1.5],
 	"prone": ["-930,850", "20", "prone", 2.0], "drive": ["-1230,882", "-70", "drive", 5.0], "drive_fast": ["-1230,882", "-70", "drive", 8.0],
+	"camp": ["-1303,908", "20", "walk", 1.6], "tents": ["-1298,880", "-30", "stand", 1.5],
+	"square": ["-1109,-546", "60", "stand", 2.5], "lane": ["-1109,-552", "150", "walk", 1.6], "market": ["-1095,-530", "60", "stand", 1.5], "edge": ["-1060,-500", "50", "run", 1.5],
 	"steer": ["-1230,882", "-70", "steer", 5.0]}
 var rj: Rojan
 var args := {}
@@ -33,12 +35,14 @@ func _ready() -> void:
 func _shoot(shot: String) -> void:
 	var w: Array = SHOTS[shot]
 	var at := str(args.get("at", w[0]))
-	rj.shot_setup({"at": at, "yaw": str(args.get("yaw", w[1])), "weather": "clear", "day": "11", "hour": str(args.get("hour", "10"))})
+	rj.shot_setup({"at": at, "yaw": str(args.get("yaw", w[1])), "weather": str(args.get("weather", "clear")), "day": str(args.get("day", "11")), "hour": str(args.get("hour", "10"))})
 	for c in rj.get_children():
 		if c is Camera3D:
 			(c as Camera3D).current = false
 	rj.rig.camera.current = true
 	rj.hud.visible = true
+	if args.has("snow"):
+		rj.snow.lying = float(args.snow)
 	var p := rj.player
 	var yaw := deg_to_rad(float(args.get("yaw", w[1])))
 	p.facing = Vector3(-sin(yaw), 0, -cos(yaw))
@@ -48,6 +52,7 @@ func _shoot(shot: String) -> void:
 	rj.rig.snap()
 	match str(w[2]):
 		"run": p.move_override = Vector2(0, -1)
+		"walk": p.move_override = Vector2(0, -0.4)
 		"crouch": p.set_crouch(true)
 		"prone": p.low.lie()
 		"drive", "steer":

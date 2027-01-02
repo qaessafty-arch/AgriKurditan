@@ -6,6 +6,8 @@ extends Node3D
 ## burn. The nearest one is heard (`listen`).
 
 const SHADER := preload("res://world/rojan/fire.gdshader")
+const FLAMES := preload("res://assets/rojan/fire/flames.webp")
+const FLAME := Vector2(1.0, 1.5)      ## m, the quad the flames fill
 const LIGHT_SEEN := 46.0
 const HEARD := 14.0             ## m
 const GROUP := &"rojan_fire"
@@ -40,6 +42,7 @@ static func _materials() -> void:
 		return
 	_flame = ShaderMaterial.new()
 	_flame.shader = SHADER
+	_flame.set_shader_parameter("flames", FLAMES)
 	_smoke = ShaderMaterial.new()
 	_smoke.shader = SHADER
 	_smoke.set_shader_parameter("smoke", true)
@@ -66,13 +69,13 @@ static func seen() -> float:
 func _make(plume: bool) -> void:
 	_materials()
 	if _quads.is_empty():
-		for q: Array in [[Vector2(1.05, 1.15), 1], [Vector2(4.6, 13.0), 9]]:
+		for q: Array in [[FLAME, 1], [Vector2(4.6, 13.0), 9]]:
 			var m := QuadMesh.new()
 			m.size = q[0]
 			m.subdivide_depth = q[1]
 			m.center_offset = Vector3(0, (q[0] as Vector2).y * 0.5, 0)
 			_quads.append(m)
-		_logs = _wood()
+		_logs = FireWood.mesh()
 	var parts: Array = [[_logs, null, 45.0]]
 	if plume:
 		parts.append([_quads[0], _flame, 140.0])
@@ -83,6 +86,8 @@ func _make(plume: bool) -> void:
 		mi.material_override = p[1]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = p[2]
+		if p[1] == _flame:
+			mi.position.y = -0.02 * big
 		mi.scale = Vector3.ONE * (big if p[1] != _smoke else 1.0)
 		if p[1] == _smoke:
 			mi.position.y = 0.55 * big
@@ -144,22 +149,3 @@ static func listen(tree: SceneTree, ears: Vector3) -> void:
 	_voice.global_position = best.global_position
 	if not _voice.playing:
 		_voice.play()
-
-
-## Split logs leaning together, burnt black, over a bed of ash and embers.
-static func _wood() -> Mesh:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 41
-	var w := RojanWares.new(41)
-	for i in 6:
-		var a := TAU * i / 6.0 + rng.randf_range(-0.25, 0.25)
-		var foot := Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(0.26, 0.36)
-		var top := Vector3(cos(a + 2.7), 0.0, sin(a + 2.7)) * 0.07 + Vector3.UP * rng.randf_range(0.2, 0.32)
-		w._bar(foot + Vector3.UP * 0.05, top, rng.randf_range(0.032, 0.05), Color("2a211c").lerp(Color("4a3a2e"), rng.randf() * 0.6))
-	for i in 26:
-		var p := Vector3(rng.randf_range(-0.26, 0.26), rng.randf_range(0.02, 0.07), rng.randf_range(-0.26, 0.26))
-		w.slab(p, Vector3(0.07, 0.035, 0.05), rng.randf() * TAU, Color("1d1916") if i % 3 else Color("8d3a16"))
-	var n := w.node("Logs")
-	var m := (n as MeshInstance3D).mesh
-	n.free()
-	return m

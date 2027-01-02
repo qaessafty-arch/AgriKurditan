@@ -210,7 +210,7 @@ func _pages(all: VBoxContainer) -> void:
 	if rojan.commander and RojanOwner.allowed():
 		pages.append(["owner", "Owner", "guard"])
 	for p: Array in pages:
-		if p[0] == "commander" and rojan.commander == null:
+		if p[0] == "commander" and rojan.commander == null or p[0] == "clan" and Demo.on():
 			continue
 		var b := UIButton.new(p[1]).with_icon(p[2])
 		b.name = str(p[0]).capitalize()

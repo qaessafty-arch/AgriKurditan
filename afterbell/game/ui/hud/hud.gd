@@ -140,7 +140,7 @@ func _ready() -> void:
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	prompt_label = HudParts.make("prompt") as PromptChip
 	_root.add_child(prompt_label)
-	toast_label = _make_label(22, HudStyle.SOFT)
+	toast_label = _make_label(18, HudStyle.SOFT)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.modulate.a = 0.0
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -249,10 +249,9 @@ func fit_plate(l: Label, max_w: float, centre_x := NAN) -> void:
 	var inner := max_w - 24.0
 	var words := Lang.words(l.text)   # as it is shown, not as it is written in the code
 	var w := font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, inner, fs).x if words != "" else 0.0
-	if l == toast_label:
-		# wrapped only when it must be: a wrapped label keeps the height of its
-		# last text for a while, and the card stood half empty
-		l.autowrap_mode = TextServer.AUTOWRAP_OFF if font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= inner else TextServer.AUTOWRAP_WORD_SMART
+	# wrapped only when it must be: a wrapped label keeps the height of its
+	# last text for a while, and the card stood half empty
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF if font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= inner else TextServer.AUTOWRAP_WORD_SMART
 	l.size = Vector2(minf(max_w, ceilf(w) + 28.0), 0)
 	if not is_nan(centre_x):
 		l.position.x = centre_x - l.size.x * 0.5
@@ -344,6 +343,12 @@ func _layout() -> void:
 	if peaceful and not editing and not pedals():
 		for c: Control in [btn_attack, btn_grenade, btn_lock, btn_shoot, btn_fire2, btn_swap, btn_reload]:
 			c.visible = c.visible and ride_words.has(_id_of(c))
+	if blade and not editing:
+		btn_shoot.visible = touch
+		btn_lock.visible = touch
+	if one_gun and not editing:
+		btn_swap.visible = false
+		btn_grenade.visible = false
 	if not ride_words.is_empty() and not editing:
 		for c in _touch_controls:
 			if not ride_words.has(_id_of(c)) and c not in [btn_pause, btn_pack, btn_interact, joystick, btn_item]:
@@ -565,6 +570,37 @@ func set_peaceful() -> void:
 	_layout()
 
 
+var blade := false             ## a sabre and a shield in hand (the history chapters)
+
+
+## Steel in hand, or put away: STRIKE and LOCK are back, and the place of
+## SHOOT is the shield's, held as long as the finger is on it.
+func set_blade(on: bool) -> void:
+	if on == blade:
+		return
+	blade = on
+	peaceful = not on
+	btn_shoot.action = InputActions.GUARD if on else InputActions.SHOOT
+	btn_shoot.mode = "hold" if on else "tap"
+	set_word(btn_shoot, "GUARD" if on else "SHOOT")
+	btn_shoot.icon_name = "guard" if on else "shoot"
+	_layout()
+
+
+var one_gun := false          ## a rifle and nothing else (the history chapters)
+
+
+## A rifle in hand for a fight, or given back.
+func set_rifle(on: bool, scope := false) -> void:
+	if on == one_gun:
+		return
+	one_gun = on
+	peaceful = false
+	set_armed(on, scope)
+	peaceful = not on
+	_layout()
+
+
 ## Sitting or lying down (RojanIndoors): the fight's buttons are put away.
 func set_resting(on: bool) -> void:
 	peaceful = on
@@ -579,6 +615,11 @@ func set_grenades(left: int) -> void:
 	director.tell("equipment")
 	btn_grenade.dimmed = left <= 0
 	btn_grenade.queue_redraw()
+
+
+## Nothing is being said in the middle of the screen.
+func middle_free() -> bool:
+	return _toast_t <= 0.0 and not notices.is_up() and notices.waiting() == 0
 
 
 func toast(text: String, seconds := 1.6) -> void:
@@ -718,6 +759,19 @@ func show_track_button() -> TouchButton:
 	return btn_track
 
 
+## The binoculars' button (Rojan, touch only), above the one for tracks.
+var btn_glasses: TouchButton
+
+
+func show_glasses_button() -> TouchButton:
+	btn_glasses = _button("glasses", &"", "tap", "BINOCULARS")
+	btn_glasses.icon_name = "glasses"
+	_root.add_child(btn_glasses)
+	director.adopt("buttons", btn_glasses)
+	_layout()
+	return btn_glasses
+
+
 ## The button that sits the player down where they are (Rojan, touch only).
 var btn_sit: TouchButton
 
@@ -741,6 +795,9 @@ func _place_call() -> void:
 		# beside the view's button, towards the middle: the row below is the gun's
 		btn_track.place(Vector2(by.get_center().x - R_UTILITY * 2.0 - 14.0, by.end.y + 30.0 + R_UTILITY * 3.0) if Screen.is_portrait() else Vector2(by.position.x - 30.0 - R_UTILITY * 3.0, by.position.y + R_UTILITY * 3.0 + 14.0), R_UTILITY)
 		btn_track.visible = Settings.touch_controls_visible() and not editing and not dialogue.visible and ride_words.is_empty() and not ride_hud.visible
+	if btn_glasses and btn_track:
+		btn_glasses.place(btn_track.center() + Vector2(-R_UTILITY * 2.0 - 14.0, 0.0), R_UTILITY)
+		btn_glasses.visible = btn_track.visible
 	if btn_view:
 		var by := Rect2(minimap.position, minimap.size)
 		btn_view.place(Vector2(by.get_center().x, by.end.y + 30.0 + R_UTILITY * 3.0) if Screen.is_portrait() else Vector2(by.position.x - 16.0 - R_UTILITY, by.position.y + R_UTILITY * 3.0 + 14.0), R_UTILITY)

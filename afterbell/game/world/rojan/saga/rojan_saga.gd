@@ -10,6 +10,9 @@ signal changed
 
 const NEAR_TALK := 3.0
 const CROWD := 14
+const BEGINS := 30.0           ## m from where a tale starts: it begins
+const CAUGHT := 7.0            ## m from a watcher who sees the player: no getting away
+const ALARM := 4.0             ## s out of everybody's sight until a watch is calm again
 ## The year goes round with the story: autumn, winter, and Newroz at the
 ## first day of spring (Season: seven days to each).
 const DAYS := [17, 18, 19, 20, 23, 24, 25, 24, 26, 27, 28, 29]
@@ -22,7 +25,7 @@ var tuner: RadioTuner
 var busy := false              ## a film, a talk or the radio is on
 var caught := 0
 var _clock_before := []
-var _from := Vector3.INF       ## where the player was before a legend
+var _alarm := 0.0              ## a watcher has seen the player this lately
 var _t := 0.0
 
 
@@ -74,15 +77,18 @@ func go_on(d: Dictionary) -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	if state.tale != "":
-		if (d.at as Vector2) == Vector2.INF or state.beat == 0:
-			begin(state.tale)
+		if (d.at as Vector2) == Vector2.INF or (state.beat == 0 and not state.going):
+			_open_tale(true)
+		elif state.going:
+			_set_out()
 		else:
 			_sky()
 			Campaign.world.hour = float(d.get("hour", Campaign.world.hour))
 			stage.people_for(state)
 			_enter()
 	elif state.done.is_empty():
-		begin(SagaRules.next_chapter(state))
+		state.tale = SagaRules.next_chapter(state)
+		_open_tale(true)
 	else:
 		rest()
 
@@ -97,7 +103,9 @@ func beat() -> Dictionary:
 	return {} if state.is_empty() or state.tale == "" else tale().beats[state.beat]
 
 
-## Begins a tale. The scene is built again when it is another's story.
+## Begins a tale. The player goes to where it starts on their own feet, or by
+## whatever they ride (F153); only the first of all, and a story whose hero is
+## another, for whom the scene is built again, open at that place.
 func begin(id: String) -> void:
 	if not SagaRules.is_open(id, state) and not state.done.has(id):
 		return
@@ -112,11 +120,34 @@ func begin(id: String) -> void:
 		stage.people_for(state)
 		_enter()
 		return
-	if kind == "legend":
-		_from = rojan.player.global_position
+	var p := rojan.player.global_position
+	if Vector2(p.x, p.z).distance_to(SagaRules.start(id)) > BEGINS:
+		_set_out()
+		return
+	_open_tale(false)
+
+
+## On the way to where the tale starts.
+func _set_out() -> void:
+	state.going = true
+	stage.clear()
+	stage.people_for(state)
+	rojan.hud.toast("Go there on foot, on a horse or by car", 4.0)
+	changed.emit()
+	save()
+
+
+## The tale opens. `carried`: the scene is new and its hero is put there.
+func _open_tale(carried: bool) -> void:
+	state.going = false
+	if SagaRules.kind_of(state.tale) == "side":
+		stage.people_for(state)
+		_enter()
+		return
 	_sky()
 	busy = true
-	await bring(SagaRules.start(id))
+	if carried:
+		await bring(SagaRules.start(state.tale))
 	stage.people_for(state)
 	if tale().has("festival"):
 		stage.gather_crowd(tale().festival)
@@ -188,9 +219,6 @@ func _finish() -> void:
 	state.tale = ""
 	state.beat = 0
 	state.got = []
-	if kind == "legend" and _from != Vector3.INF:
-		await bring(Vector2(_from.x, _from.z))
-	_from = Vector3.INF
 	rojan.weather_override = ""
 	if _hero_now() != "aras":
 		_reload()
@@ -199,6 +227,8 @@ func _finish() -> void:
 	if kind == "side":
 		rojan.hud.toast("%s: told" % t.title, 3.5)
 	rest(kind == "chapter")
+	if Demo.on():
+		DemoGuard.say_goodbye(rojan, "Aras has come home, and the radio will not be quiet. Eleven more chapters, the side stories and four endings are in the full game.")
 
 
 ## Between two tales: those with something to tell stand about, and the next
@@ -227,12 +257,9 @@ func set_aside() -> void:
 		return
 	stage.clear()
 	state.tale = ""
+	state.going = false
 	state.got = []
 	rojan.weather_override = ""
-	if _from != Vector3.INF:
-		var back := _from
-		_from = Vector3.INF
-		await bring(Vector2(back.x, back.z))
 	rest(false)
 
 
@@ -296,6 +323,8 @@ func _found(id: String) -> void:
 func _may_talk(who: String) -> bool:
 	if state.tale == "":
 		return true
+	if state.going:
+		return false
 	var b := beat()
 	match str(b["do"]):
 		"talk", "puzzle", "ending": return b.who == who
@@ -436,6 +465,11 @@ func _physics_process(delta: float) -> void:
 	if _t > 0.0:
 		return
 	_t = 0.2
+	if state.going:
+		var at := rojan.player.global_position
+		if Vector2(at.x, at.z).distance_to(SagaRules.start(state.tale)) <= BEGINS:
+			_open_tale(false)
+		return
 	var b := beat()
 	match str(b["do"]):
 		"reach":
@@ -445,9 +479,15 @@ func _physics_process(delta: float) -> void:
 			if _there(b) and b.who.all(func(w: String) -> bool: return stage.people[w].global_position.distance_to(rojan.player.global_position) < 16.0):
 				_next()
 		"sneak":
-			if stage.watchers.any(stage.sees):
-				_seen(b)
-			elif _there(b):
+			_alarm = maxf(_alarm - _t, 0.0)
+			var who := stage.watchers.filter(stage.sees)
+			if not who.is_empty():
+				if _alarm <= 0.0:
+					rojan.hud.toast("They have seen you. Get out of their sight", 3.0)
+				_alarm = ALARM
+				if who.any(func(w: SagaPerson) -> bool: return w.global_position.distance_to(rojan.player.global_position) < CAUGHT):
+					_seen(b)
+			elif _there(b) and _alarm <= 0.0:
 				rojan.hud.toast("Nobody saw you", 2.0)
 				_next()
 
@@ -459,15 +499,16 @@ func _there(b: Dictionary) -> bool:
 
 func _seen(b: Dictionary) -> void:
 	caught += 1
+	_alarm = 0.0
 	busy = true
-	rojan.hud.toast("They have seen you. You slip away and try again", 4.0)
+	rojan.hud.toast("They have caught you. You are let go further back", 4.0)
 	await bring(SagaRules.spot(b.back))
 	busy = false
 
 
 ## Where the player gets up again after a fall.
 func wake_at() -> Vector2:
-	return stage.clear_ground(SagaRules.start(state.tale) if state.tale != "" else SagaRules.spot(HOME))
+	return stage.clear_ground(SagaRules.start(state.tale) if state.tale != "" and not state.going else SagaRules.spot(HOME))
 
 
 # --- what the map and the pages ask ------------------------------------------------------------
@@ -477,6 +518,8 @@ func objective() -> String:
 		return ""
 	if state.tale == "":
 		return "The next chapter waits under Missions" if SagaRules.next_chapter(state) != "" else ""
+	if state.going:
+		return "Go to where \"%s\" begins" % tale().title
 	var b := beat()
 	return str(b.text) % [state.got.size(), b.marks.size()] if b.has("marks") else str(b.text)
 
@@ -484,6 +527,8 @@ func objective() -> String:
 func target() -> Vector2:
 	if state.is_empty() or state.tale == "":
 		return Vector2.INF
+	if state.going:
+		return SagaRules.start(state.tale)
 	var b := beat()
 	if b.has("marks"):
 		var here := Vector2(rojan.player.global_position.x, rojan.player.global_position.z)
