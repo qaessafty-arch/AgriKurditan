@@ -7,7 +7,7 @@ nothing was played by a person.
 
 ## Hunting, graphics profiles, three game types: 0.15.0zzi and the demo (2027-01-02)
 
-- TESTED, whole suite in three parts. Parts 1 and 2: 818 tests, 7 failed. Part 3: see the last line here. Every failure was looked into and its test
+- TESTED, whole suite in three parts. 1,244 tests, 12 failed (6, 1 and 5). Not one clean run of the whole: every failure was looked into and its test
   run again by itself, 0 failed: gamepad button for the binoculars, pictures of three pack items, the billy's head, the bear at rest (faults, mended);
   howl length, fighter's triangles (18,000 to 18,500), low-headed animals, a fox's pace, a lying man's head, the fighters' count (rules of the tests
   that no longer fitted, changed). Two came from a file edited while the suite ran.
