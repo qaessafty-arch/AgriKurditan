@@ -396,7 +396,7 @@ player chooses a language.
 | 373 | %s: %d left | {0}: {1} ماوە | {0}: {1} mane | {0}: بقي {1} | |
 | 374 | Speak with the elder in the Old Village | لەگەڵ ڕیشسپی گوندە کۆنەکە قسە بکە | Bi rîspiyê Gundê Kevn re biaxive | تحدث مع الشيخ في القرية القديمة | |
 | 375 | Speak with the nurse in the Old Village | لەگەڵ پەرستارەکەی گوندە کۆنەکە قسە بکە | Bi hemşîreya Gundê Kevn re biaxive | تحدث مع الممرضة في القرية القديمة | |
-| 376 | Varn Militia to the north-east: %d fighters left. | میلیشیای ڤارن لە باکووری ڕۆژهەڵات: {0} چەکدار ماون. | Milîsên Varn li bakurê rojhilat: {0} çekdar mane. | ميليشيا فارن في الشمال الشرقي: بقي {0} مقاتلًا. | |
+| 376 | Varn Militia in the country: %d fighters left. | میلیشیای ڤارن لە وڵاتدا: {0} چەکدار ماون. | Milîsên Varn li welêt: {0} çekdar mane. | ميليشيا فارن في البلاد: بقي {0} مقاتلًا. | |
 | 377 | Peshmerga to the south-west: %d fighters left. | پێشمەرگە لە باشووری ڕۆژاوا: {0} کەس ماون. | Pêşmerge li başûrê rojava: {0} kes mane. | البيشمركة في الجنوب الغربي: بقي {0} مقاتلًا. | |
 | 378 | The Peshmerga are gone from Rojan. | پێشمەرگە لە ڕۆژان نەماون. | Pêşmerge li Rojanê neman. | لم يبقَ بيشمركة في روجان. | |
 | 379 | Hold FIRE to shoot, the target button is the scope, the arrows change gun | دوگمەی تەقە ڕابگرە بۆ تەقەکردن، دوگمەی نیشان دووربینە، تیرەکان چەک دەگۆڕن | Ji bo teqandinê bişkoka teqandinê bigire, bişkoka nîşanê dûrbîn e, tîr çekê diguherînin | استمر بالضغط على زر الإطلاق لتطلق، وزر الهدف هو المنظار، والأسهم تبدّل السلاح | |
@@ -449,797 +449,1899 @@ player chooses a language.
 | 426 | Take the bread first. The rest will be along. | یەکەم جار نان ببە. ئەوانی تریش دێن. | - | - | |
 | 427 | In winter the whole village cooks one pot here: meat, wheat and dried yogurt. You will come back for that. | لە زستاندا هەموو گوند لێرە یەک مەنجەڵ لێ دەنێت: گۆشت، گەنم و کەشک. بۆ ئەوە دەگەڕێیتەوە. | - | - | |
 | 428 | Lentils, bulgur, what the garden gives, and all of it in our own oil. | نیسک، ساوەر، ئەوەی باخچە دەیدات، هەمووشی بە زەیتی خۆمان. | - | - | |
-| 429 | Our own bulgur. We boil the wheat, dry it in the sun and grind it by hand. | ساوەری خۆمانە. گەنمەکە دەکوڵێنین، لەبەر خۆر وشکی دەکەینەوە و بە دەست دەیهاڕین. | - | - | |
-| 430 | Good day to you. Mind the step. | ڕۆژت باش. ئاگات لە پلیکانەکە بێت. | - | - | |
-| 431 | Quiet today. I like it quiet. | ئەمڕۆ بێدەنگە. من بێدەنگیم پێ خۆشە. | - | - | |
-| 432 | If you are looking for the host, try the middle of the village. | ئەگەر بەدوای خانەخوێدا دەگەڕێیت، ناوەڕاستی گوند ببینە. | - | - | |
-| 433 | Walking is how I get my thinking done. | بە ڕۆیشتن بیر دەکەمەوە. | - | - | |
-| 434 | Uphill there, downhill back. That is the right way round. | چوون بەرەو هەوراز، گەڕانەوە بەرەو نشێو. ڕاستەکەی وایە. | - | - | |
-| 435 | Keep off the seedlings and nobody here will mind you. | پێ لە نەمامەکان مەنێ، کەس لێرە هیچت پێ ناڵێت. | - | - | |
-| 436 | Find a seat. The kettle will not be long. | شوێنێک بدۆزەرەوە و دابنیشە. کتری زۆری نەماوە. | - | - | |
-| 437 | One more glass never stopped anybody getting home. | پیاڵەیەکی تر هەرگیز ڕێگری لە گەڕانەوەی کەس نەکردووە. | - | - | |
-| 438 | Sit, if you have the time. If you have not, sit anyway. | ئەگەر کاتت هەیە دابنیشە. ئەگەر نیشتە، هەر دابنیشە. | - | - | |
-| 439 | I came for one glass. That was this morning. | بۆ یەک پیاڵە هاتم. ئەوە بەیانی بوو. | - | - | |
-| 440 | My knees are older than the rest of me. | ئەژنۆکانم لە خۆم پیرترن. | - | - | |
-| 441 | Every row looks short until you are kneeling in it. | هەموو ڕیزێک کورت دیارە تا تێیدا دەکەویتە سەر ئەژنۆ. | - | - | |
-| 442 | It is lighter on the way there. | بە چوون سووکترە. | - | - | |
-| 443 | Full jar. Talk while I walk, or let me past. | گۆزەکە پڕە. بە دەم ڕۆیشتنەوە قسە بکە، یان ڕێگام بدە. | - | - | |
-| 444 | Give it water and leave it alone. That is most of gardening. | ئاوی بدە و لێی گەڕێ. زۆربەی باخەوانی هەر ئەوەیە. | - | - | |
-| 445 | The goats got in once. Once was enough. | بزنەکان جارێک چوونە ژوورەوە. جارێک بەس بوو. | - | - | |
-| 446 | I only came to look. I always only come to look. | تەنها بۆ سەیرکردن هاتووم. هەمیشە تەنها بۆ سەیرکردن دێم. | - | - | |
-| 447 | Hold this a moment. No, I have it. | ساتێک ئەمەم بۆ بگرە. نا، گرتم. | - | - | |
-| 448 | Everything here was in the ground or on the tree this week. | هەرچی لێرەیە ئەم هەفتەیە لە زەوی یان بە دارەوە بوو. | - | - | |
-| 449 | Be careful to the %s. There are militia that way. | لە لای {0} ئاگات لە خۆت بێت. میلیشیا لەو لایەن. | - | - | |
-| 450 | Take these with you, and eat something before you go. | ئەمانە لەگەڵ خۆت ببە و پێش ڕۆیشتن شتێک بخۆ. | - | - | |
-| 451 | north | باکوور | - | - | |
-| 452 | north-east | باکووری ڕۆژهەڵات | - | - | |
-| 453 | east | ڕۆژهەڵات | - | - | |
-| 454 | south-east | باشووری ڕۆژهەڵات | - | - | |
-| 455 | south | باشوور | - | - | |
-| 456 | south-west | باشووری ڕۆژاوا | - | - | |
-| 457 | west | ڕۆژاوا | - | - | |
-| 458 | north-west | باکووری ڕۆژاوا | - | - | |
-| 459 | You have been hunting, I see. | وا دیارە لە ڕاو بوویت. | - | - | |
-| 460 | Keep it | بۆ خۆم | - | - | |
-| 461 | Then we eat together tonight. | کەواتە ئەمشەو پێکەوە نان دەخۆین. | - | - | |
-| 462 | You have a bed here whenever you need one. | هەر کاتێک پێویستت بوو لێرە جێگات هەیە. | - | - | |
-| 463 | It is yours. Good hunting. | هی خۆتە. ڕاوێکی باش. | - | - | |
-| 464 | Drink it while it is hot. The road will still be there. | تا گەرمە بیخۆرەوە. ڕێگاکە هەر لەوێ دەبێت. | - | - | |
-| 465 | It is good to have somebody at the table who is not in a hurry. | خۆشە کەسێک لەسەر سفرە بێت کە پەلەی نەبێت. | - | - | |
-| 466 | Look as long as you like. Looking is half of a market. | چەندت دەوێت سەیر بکە. سەیرکردن نیوەی بازاڕە. | - | - | |
-| 467 | The olives are from Pasture, the plums from Spring, the pomegranates from West Terrace. Everyone brings what their own ground gives. | زەیتوون لە گوندی لەوەڕگاوەیە، هەڵووژە لە گوندی کانییەوە، هەنار لە گوندی ڕۆژاواوە. هەر کەس ئەوە دەهێنێت کە زەوییەکەی خۆی دەیدات. | - | - | |
-| 468 | The hills round here are full of game. Whoever brings some to the fire is a friend of the house. | گردەکانی ئەم دەوروبەرە پڕن لە نێچیر. هەر کەسێک شتێک بهێنێتە سەر ئاگر، دۆستی ماڵە. | - | - | |
-| 469 | %s. The bed is made, if you want it. | {0}. جێگاکەت ڕاخراوە، ئەگەر دەتەوێت. | - | - | |
-| 470 | Only passing | تەنها تێدەپەڕم | - | - | |
-| 471 | You are welcome here | لێرە بەخێربێیت | - | - | |
-| 472 | I will be here. There is tea. | من لێرە دەبم. چا هەیە. | - | - | |
-| 473 | It is healing. A night or two, and I am with you again. | چاک دەبێتەوە. شەوێک دووان و دیسان لەگەڵتم. | - | - | |
-| 474 | We are tired. A hot meal would be worth more than a speech. | ماندووین. ژەمێکی گەرم لە وتارێک بەنرخترە. | - | - | |
-| 475 | Ready when you are. | هەر کاتێک تۆ ئامادە بیت، منیش ئامادەم. | - | - | |
-| 476 | I was just telling the others: this is going well. | هەر ئێستا بە ئەوانی ترم دەگوت: کارەکە باش بەڕێوە دەچێت. | - | - | |
-| 477 | I was on the hill when the outpost fell. I counted the shots. Take me with you, I run fast and I do not complain. | کە بنکەکە کەوت من لەسەر گردەکە بووم. تەقەکانم ژمارد. لەگەڵ خۆتم ببە، خێرا ڕا دەکەم و گلەیی ناکەم. | - | - | |
-| 478 | Tell me where to stand. No, tell me where to run! | پێم بڵێ لە کوێ بوەستم. نا، پێم بڵێ بۆ کوێ ڕا بکەم! | - | - | |
-| 479 | People say you keep your word. I have known commanders who did not. I will walk with you a while and see. | خەڵک دەڵێن قسەی خۆت دەبەیتە سەر. فەرماندەی وام ناسیوە کە وا نەبوون. ماوەیەک لەگەڵت دەڕۆم و دەبینم. | - | - | |
-| 480 | Good. Walk softly, look at the ground, and let the others make the noise. | باشە. بە هێواشی بڕۆ، سەیری زەوی بکە و لێگەڕێ با ئەوانی تر دەنگەدەنگ بکەن. | - | - | |
-| 481 | The nurse says the villages trust you. Then somebody should be there when you are hurt. | پەرستارەکە دەڵێت گوندەکان متمانەت پێ دەکەن. کەواتە دەبێت کەسێک لەوێ بێت کاتێک بریندار دەبیت. | - | - | |
-| 482 | I have a bag, and it is full. Try not to need it. | جانتایەکم هەیە و پڕە. هەوڵ بدە پێویستت پێی نەبێت. | - | - | |
-| 483 | I do not follow people who hang back. You did not hang back. So here I am, and I shoot better than you. | من دوای کەسێک ناکەوم کە خۆی دوا بخات. تۆ خۆت دوا نەخست. کەواتە ئەوەتام، و لە تۆ باشتر تەقە دەکەم. | - | - | |
-| 484 | Watch the far one fall first. You will see. | سەیر بکە، ئەوەی دوورتر یەکەم جار دەکەوێت. دەبینیت. | - | - | |
-| 485 | You had people behind you at the outpost, or it looked that way from below. I would like to be one of them. | لە بنکەکە خەڵکت لەپشتەوە بوو، یان لە خوارەوە وا دیار بوو. حەز دەکەم یەکێک بم لەوان. | - | - | |
-| 486 | Then dinner first. Nobody wins anything hungry. | کەواتە یەکەم جار نانی ئێوارە. کەس بە برسێتی هیچ ناباتەوە. | - | - | |
-| 487 | They tell me you stand by your people. I need that. I tend to go first and think on the way down. | پێم دەڵێن پشتی خەڵکی خۆت دەگریت. پێویستم بەوەیە. من زۆرجار یەکەم دەچم و لە ڕێگای کەوتندا بیر دەکەمەوە. | - | - | |
-| 488 | Point me at something high. | شتێکی بەرزم پیشان بدە. | - | - | |
-| 489 | Welcome | بەخێربێیت | Bi xêr hatî | أهلًا بك | |
-| 490 | Share the %s with the hamlet | {0} لەگەڵ خەڵکی گوند بەش بکە | - | - | |
-| 491 | Hunt: %s; %d handed in at the lodge. | ڕاو: {0}؛ {1} دراوەتە خانووی ڕاوچییان. | Nêçîr: {0}; {1} radestî xaniyê nêçîrvanan bûne. | الصيد: {0}؛ سُلّم {1} في النُّزل. | |
-| 492 | carrying nothing | هیچت پێ نییە | tiştek bi te re tune ye | لا تحمل شيئًا | |
-| 493 | carrying %s | پێتە: {0} | bi te re: {0} | تحمل: {0} | |
-| 494 | A cloth on poles, rugs and cushions under it. | قوماشێک لەسەر دار، بەڕە و پشتی لە ژێری. | Cawek li ser stûnan, xalî û balgih li bin wê. | قماش على أعمدة، وتحته بسط ووسائد. | |
-| 495 | A fenced yard for up to six sheep and goats. | حەوشەیەکی پەرژینکراو بۆ شەش مەڕ و بزن. | Hewşeke bi çeper ji bo heta şeş mih û bizinan. | حظيرة مسوّرة لستة من الخراف والماعز. | |
-| 496 | A hot meal from your own fields | ژەمێکی گەرم لە کێڵگەی خۆت | Xwarineke germ ji zeviyên te | وجبة ساخنة من حقولك | |
-| 497 | A roof for horses. Your horse rests here and is whole again. | سەقفێک بۆ ئەسپ. ئەسپەکەت لێرە پشوو دەدات و چاک دەبێتەوە. | Sergehek ji bo hespan. Hespê te li vir radihêle û baş dibe. | سقف للخيل. يستريح حصانك هنا ويستعيد عافيته. | |
-| 498 | A room to live in and a room for guests. | ژوورێک بۆ ژیان و ژوورێک بۆ میوان. | Odeyek ji bo jiyanê û odeyek ji bo mêvanan. | غرفة للمعيشة وغرفة للضيوف. | |
-| 499 | A walled yard in front, with a gate. | حەوشەیەکی دیواردار لە پێشەوە، بە دەرگا. | Hewşeke bi dîwar li pêş, bi derî. | فناء مسوّر في الأمام له بوابة. | |
-| 500 | Barter with Pasture Hamlet | ئاڵوگۆڕ لەگەڵ گوندی لەوەڕگە | Danûstandin bi Gundê Mêrgê re | مقايضة مع قرية المرعى | |
-| 501 | Break stone | بەرد بشکێنە | Kevir bişkîne | كسّر الحجر | |
-| 502 | Bring a horse here first | سەرەتا ئەسپێک بهێنە ئێرە | Pêşî hespekî bîne vir | أحضر حصاناً إلى هنا أولاً | |
-| 503 | Build (%s) | دروستی بکە ({0}) | Ava bike ({0}) | ابنِ ({0}) | |
-| 504 | Build | دروستکردن | Avakirin | البناء | |
-| 505 | Clay house | خانووی قوڕ | Mala kelpîç | بيت طيني | |
-| 506 | Cook a meal (%s) | چێشت لێبنێ ({0}) | Xwarinê çêke ({0}) | اطبخ وجبة ({0}) | |
-| 507 | Cut wood | دار ببڕە | Daran bibire | اقطع الخشب | |
-| 508 | Dry-stone wall | دیواری بەردی وشک | Dîwarê kevirê hişk | جدار حجري جاف | |
-| 509 | Fed and rested | تێر و پشوودراو | Têr û vehesiyayî | شبعان ومستريح | |
-| 510 | Field | کێڵگە | Zevî | حقل | |
-| 511 | First | یەکەم | Yekem | الأول | |
-| 512 | Second | دووەم | Duyem | الثاني | |
-| 513 | Third | سێیەم | Sêyem | الثالث | |
-| 514 | Last | دواهەمین | Dawî | الأخير | |
-| 515 | Fold | پەچە | Kox | حظيرة | |
-| 516 | Four metres of wall. | چوار مەتر دیوار. | Çar metre dîwar. | أربعة أمتار من الجدار. | |
-| 517 | Gate | دەروازە | Dergeh | بوابة | |
-| 518 | Goat | بزن | Bizin | ماعز | |
-| 519 | Sheep | مەڕ | Mih | خروف | |
-| 520 | Greens | سەوزە | Sebze | خضار | |
-| 521 | Harvest | دروێنە بکە | Dirûn bike | احصد | |
-| 522 | House with a courtyard | خانوو بە حەوشە | Mal bi hewş | بيت بفناء | |
-| 523 | I will ride | سواری دەبم | Ez ê lê siwar bibim | سأركب | |
-| 524 | Marked out. Now build it, one turn at a time | شوێنەکەی دیاری کرا. ئێستا هەنگاو بە هەنگاو دروستی بکە | Cih hat nîşankirin. Niha gav bi gav ava bike | حُدّد المكان. ابنِه الآن خطوة بعد خطوة | |
-| 525 | Milk | شیر | Şîr | حليب | |
-| 526 | Wool | خوری | Hirî | صوف | |
-| 527 | Wood | دار | Dar | خشب | |
-| 528 | Stone | بەرد | Kevir | حجر | |
-| 529 | Wheat | گەنم | Genim | قمح | |
-| 530 | Needs room in a fold | پێویستی بە شوێنە لە پەچە | Cih di koxê de divê | يحتاج مكاناً في الحظيرة | |
-| 531 | Nobody works the ground above Pasture Hamlet. The cairn with the pole marks it | کەس لە زەوییەکەی سەرووی گوندی لەوەڕگە کار ناکات. کەڵەکە بەردەکە بە دارەکەوە نیشانیەتی | Kes li erdê jorê Gundê Mêrgê naxebite. Koma keviran bi stûnê nîşana wê ye | لا أحد يعمل في الأرض فوق قرية المرعى. تدل عليها كومة الحجارة ذات العمود | |
-| 532 | Not with the militia this near | نا، میلیشیا زۆر نزیکە | Na, milîs pir nêzîk e | ليس والميليشيا بهذا القرب | |
-| 533 | Nothing yet | هێشتا هیچ | Hê tiştek tune | لا شيء بعد | |
-| 534 | Off your land | لە دەرەوەی زەوییەکەت | Li derveyî erdê te | خارج أرضك | |
-| 535 | One room and a hearth. Sleep and cook here. | یەک ژوور و ئاگردانێک. لێرە بخەوە و چێشت لێبنێ. | Odeyek û kuçikek. Li vir razê û xwarinê çêke. | غرفة وموقد. نم واطبخ هنا. | |
-| 536 | Place here | لێرە دایبنێ | Li vir deyne | ضعه هنا | |
-| 537 | Place | دایبنێ | Deyne | ضع | |
-| 538 | Plan your land | پلان بۆ زەوییەکەت دابنێ | Erdê xwe plan bike | خطّط أرضك | |
-| 539 | Plastered walls: clay and straw over stone. | دیواری سواغدراو: قوڕ و کا لەسەر بەرد. | Dîwarên seyandî: herî û ka li ser kevir. | جدران مطلية: طين وتبن فوق الحجر. | |
-| 540 | Race starter | دەستپێکەری پێشبڕکێ | Destpêkerê pêşbaziyê | منظّم السباق | |
-| 541 | Horse race | پێشبڕکێی ئەسپ | Pêşbaziya hespan | سباق الخيل | |
-| 542 | Rest or cook | پشوو بدە یان چێشت لێبنێ | Vehese yan xwarinê çêke | استرح أو اطبخ | |
-| 543 | Sit down | دابنیشە | Rûne | اجلس | |
-| 544 | Sow | بچێنە | Biçîne | ازرع | |
-| 545 | Sown. It grows twice as fast on wet ground | چێنرا. لە زەوی تەڕدا دوو هێندە خێراتر گەشە دەکات | Hat çandin. Li erdê şil du caran zûtir mezin dibe | زُرع. ينمو أسرع بمرتين في الأرض الرطبة | |
-| 546 | Stable | گەوڕی ئەسپ | Axurê hespan | إسطبل | |
-| 547 | Standing here | لێرە وەستاوە | Li vir radiweste | قائم هنا | |
-| 548 | Stone house | خانووی بەرد | Mala kevirî | بيت حجري | |
-| 549 | Take down | هەڵیوەشێنەوە | Hilweşîne | فكّكه | |
-| 550 | Take this land | ئەم زەوییە ببە | Vî erdî bistîne | خذ هذه الأرض | |
-| 551 | Tend the animals | ئاژەڵەکان بەخێو بکە | Li heywanan binêre | اعتنِ بالحيوانات | |
-| 552 | Tend the horse | ئاگات لە ئەسپەکە بێت | Li hespî binêre | اعتنِ بالحصان | |
-| 553 | The animals have nowhere else to go | ئاژەڵەکان شوێنی تریان نییە | Cihê din ê heywanan tune | لا مكان آخر للحيوانات | |
-| 554 | The door is yours to close. | دەرگاکە هی تۆیە، دایبخە. | Derî yê te ye, tu dikarî bigirî. | الباب بابك. | |
-| 555 | The fold is empty. Barter for sheep and goats on your land's page | پەچەکە بەتاڵە. لە پەڕەی زەوییەکەت مەڕ و بزن بگۆڕەوە | Kox vala ye. Li rûpela erdê xwe mih û bizinan bistîne | الحظيرة فارغة. قايض خرافاً وماعزاً من صفحة أرضك | |
-| 556 | The ground is too steep | زەوییەکە زۆر لێژە | Erd pir berwar e | الأرض شديدة الانحدار | |
-| 557 | The ground is wet. %d hours to go | زەوییەکە تەڕە. {0} کاتژمێر ماوە | Erd şil e. {0} saet mane | الأرض رطبة. بقي {0} ساعة | |
-| 558 | The race is over. They went home without you | پێشبڕکێکە تەواو بوو. بەبێ تۆ گەیشتنەوە | Pêşbazî qediya. Bê te gihîştin | انتهى السباق. وصلوا من دونك | |
-| 559 | There is no room left on your land | شوێن لە زەوییەکەتدا نەما | Li erdê te cih nema | لم يبق مكان في أرضك | |
-| 560 | There is no water here. Build a well, or wait for rain | لێرە ئاو نییە. بیرێک لێبدە یان چاوەڕێی باران بکە | Li vir av tune. Bîrekê bikole, an li benda baranê be | لا ماء هنا. احفر بئراً أو انتظر المطر | |
-| 561 | They have been seen to today | ئەمڕۆ ئاگایان لێ کراوە | Îro li wan hat nêrîn | اعتُني بها اليوم | |
-| 562 | They need %s | پێویستیان بە {0} هەیە | {0} ji wan re divê | تحتاج إلى {0} | |
-| 563 | This ground is yours now. Plan what to build on it | ئەم زەوییە ئێستا هی تۆیە. پلان دابنێ چی لەسەر دروست دەکەیت | Ev erd niha yê te ye. Plan bike ka tu çi li ser ava bikî | هذه الأرض لك الآن. خطّط لما تبنيه عليها | |
-| 564 | This needs %s. Cut trees, break rocks or barter | ئەمە پێویستی بە {0} هەیە. دار ببڕە، بەرد بشکێنە یان ئاڵوگۆڕ بکە | Ji bo vê {0} divê. Daran bibire, keviran bişkîne an danûstandinê bike | يحتاج هذا إلى {0}. اقطع الأشجار أو كسّر الصخور أو قايض | |
-| 565 | Three are waiting for a fourth. Will you ride? | سێ کەس چاوەڕێی چوارەمن. سوار دەبیت؟ | Sê kes li benda yê çarem in. Tu siwar dibî? | ثلاثة ينتظرون رابعاً. هل تركب؟ | |
-| 566 | Through every gate, once round the hamlet, home between these two poles. Nobody has your name here yet. | بەناو هەموو دەروازەکاندا، یەک جار بە دەوری گونددا، و گەڕانەوە لە نێوان ئەم دوو دارەدا. هێشتا کەس لێرە ناوی تۆ نازانێت. | Di her dergehî re, carekê li dora gund, û vegera navbera van herdu stûnan. Hê kes li vir navê te nizane. | عبر كل بوابة، دورة حول القرية، والعودة بين هذين العمودين. لا أحد هنا يعرف اسمك بعد. | |
-| 567 | Through every gate, once round the hamlet, home between these two poles. Your best is %s. | بەناو هەموو دەروازەکاندا، یەک جار بە دەوری گونددا، و گەڕانەوە لە نێوان ئەم دوو دارەدا. باشترین کاتت {0} ـە. | Di her dergehî re, carekê li dora gund, û vegera navbera van herdu stûnan. Dema te ya herî baş {0} ye. | عبر كل بوابة، دورة حول القرية، والعودة بين هذين العمودين. أفضل وقت لك {0}. | |
-| 568 | Too close to the %s | زۆر نزیکە لە {0} | Pir nêzîkî {0} | قريب جداً من {0} | |
-| 569 | Too far off the course | زۆر دوور لە ڕێگای پێشبڕکێ | Pir dûrî rêya pêşbaziyê | بعيد جداً عن المسار | |
-| 570 | Turn | بیسووڕێنە | Bizivirîne | أدر | |
-| 571 | Turned earth for wheat or greens. | خاکی کێڵدراو بۆ گەنم یان سەوزە. | Axa kêlandî ji bo genim an sebze. | أرض محروثة للقمح أو الخضار. | |
-| 572 | Two-room house | خانووی دوو ژوور | Mala du odeyî | بيت بغرفتين | |
-| 573 | Water for the fields: watered crops grow twice as fast. | ئاو بۆ کێڵگەکان: بەرهەمی ئاودراو دوو هێندە خێراتر گەشە دەکات. | Av ji bo zeviyan: çandiniya avdayî du caran zûtir mezin dibe. | ماء للحقول: المحاصيل المروية تنمو أسرع بمرتين. | |
-| 574 | Water the field | کێڵگەکە ئاو بدە | Zeviyê av bide | اسقِ الحقل | |
-| 575 | Well | بیر | Bîr | بئر | |
-| 576 | What will you sow? | چی دەچێنیت؟ | Tu ê çi biçînî? | ماذا ستزرع؟ | |
-| 577 | You have no seed for that | تۆوی ئەوەت نییە | Tovê te ji bo wê tune | ليس لديك بذور لهذا | |
-| 578 | You left the race | پێشبڕکێکەت بەجێهێشت | Te dev ji pêşbaziyê berda | تركت السباق | |
-| 579 | You need %s | پێویستت بە {0} هەیە | {0} ji te re divê | تحتاج إلى {0} | |
-| 580 | Your horse is not fit to race. Let it rest first | ئەسپەکەت ئامادەی پێشبڕکێ نییە. با سەرەتا پشوو بدات | Hespê te ne amade ye. Pêşî bila vehese | حصانك غير جاهز للسباق. دعه يستريح أولاً | |
-| 581 | Your land | زەوییەکەت | Erdê te | أرضك | |
-| 582 | Free land | زەوی بێ خاوەن | Erdê vala | أرض خالية | |
-| 583 | Shade | کەپر | Kepir | عريشة | |
-| 584 | First home in %s | یەکەم گەیشتیتەوە لە {0} | Yekem gihîşt di {0} de | وصلت أولاً في {0} | |
-| 585 | Second home in %s | دووەم گەیشتیتەوە لە {0} | Duyem gihîşt di {0} de | وصلت ثانياً في {0} | |
-| 586 | Third home in %s | سێیەم گەیشتیتەوە لە {0} | Sêyem gihîşt di {0} de | وصلت ثالثاً في {0} | |
-| 587 | Last home in %s | دواهەمین گەیشتیتەوە لە {0} | Dawî gihîşt di {0} de | وصلت أخيراً في {0} | |
-| 588 | Your best time | باشترین کاتت | Dema te ya herî baş | أفضل وقت لك | |
-| 589 | Height lines | هێڵەکانی بەرزی | Xetên bilindahiyê | خطوط الارتفاع | |
-| 590 | Grid | تۆڕ | Tor | الشبكة | |
-| 591 | Place names | ناوی شوێنەکان | Navên cihan | أسماء الأماكن | |
-| 592 | Rides and land | سواری و زەوی | Siwarî û erd | الركوب والأرض | |
-| 593 | Your mark | نیشانەی تۆ | Nîşana te | علامتك | |
-| 594 | Friend | هاوڕێ | Heval | صديق | |
-| 595 | Ride or land | سواری یان زەوی | Siwarî an erd | ركوب أو أرض | |
-| 596 | Reported post | بنکەی ڕاپۆرتکراو | Nuqteya ragihandî | موقع مُبلَّغ عنه | |
-| 597 | Contested | ناکۆکی لەسەر | Nakokî li ser | متنازع عليه | |
-| 598 | Your mark: %s away, square %s | نیشانەکەت: {0} دوورە، چوارگۆشەی {1} | Nîşana te: {0} dûr e, çargoşeya {1} | علامتك: على بعد {0}، المربع {1} | |
-| 599 | Legend | نیشانەکان | Nîşan | دليل الرموز | |
-| 600 | Woodland | دارستان | Daristan | غابة | |
-| 601 | Mission | ئەرک | Erk | المهمة | |
-| 602 | Shepherds' camp | کەمپی شوانان | Kampa şivanan | مخيم الرعاة | |
-| 603 | Tall stones | بەردە بەرزەکان | Kevirên bilind | الأحجار العالية | |
-| 604 | Take this land first | سەرەتا ئەم زەوییە وەربگرە | Pêşî vê erdê bistîne | خذ هذه الأرض أولاً | |
-| 605 | This ground is taken | ئەم زەوییە گیراوە | Ev erd hatiye girtin | هذه الأرض مأخوذة | |
-| 606 | It is not there any more | چیتر لەوێ نییە | Êdî ne li wir e | لم يعد موجوداً | |
-| 607 | It is not ripe yet | هێشتا پێنەگەیشتووە | Hîn negihîştiye | لم ينضج بعد | |
-| 608 | Build a house first | سەرەتا خانوویەک دروست بکە | Pêşî xaniyekî ava bike | ابنِ بيتاً أولاً | |
-| 609 | The best time yet | باشترین کات تا ئێستا | Dema herî baş heta niha | أفضل وقت حتى الآن | |
-| 610 | They are getting ready. Will you ride with them? | خۆیان ئامادە دەکەن. لەگەڵیان سواری دەبیت؟ | Ew xwe amade dikin. Tu ê bi wan re siwar bibî? | إنهم يستعدون. هل ستركب معهم؟ | |
-| 611 | %s will ride the horse race. Speak to the race starter to join | {0} لە پێشبڕکێی ئەسپدا سواری دەبێت. بۆ بەشداری لەگەڵ دەستپێکەری پێشبڕکێ قسە بکە | {0} ê di pêşbaziya hespan de siwar bibe. Ji bo beşdarbûnê bi destpêkerê pêşbaziyê re biaxive | سيشارك {0} في سباق الخيل. تحدث إلى مُطلق السباق للانضمام | |
-| 612 | Fish from the lake, cloth from the north, fruit from every terrace. If we do not have it, it does not grow here. | ماسی لە دەریاچەوە، قوماش لە باکوورەوە، میوە لە هەموو باخێکەوە. ئەگەر لای ئێمە نەبێت، لێرە ناڕوێت. | Masî ji golê, qumaş ji bakur, fêkî ji her rezî. Eger li cem me tune be, li vir şîn nabe. | السمك من البحيرة، والقماش من الشمال، والفاكهة من كل مدرج. ما ليس عندنا لا ينبت هنا. | |
-| 613 | And whoever sells here has walked every road. Is there somewhere you are looking for? | ئەوەی لێرە دەفرۆشێت هەموو ڕێگایەکی بڕیوە. بەدوای شوێنێکدا دەگەڕێیت؟ | Yê ku li vir difiroşe li her rêyê geriyaye. Tu li cihekî digerî? | ومن يبيع هنا مشى في كل طريق. هل تبحث عن مكان؟ | |
-| 614 | What is there to see round here? | لەم دەوروبەرە چی هەیە بیبینم؟ | Li vê derê çi heye ku ez bibînim? | ماذا يوجد هنا لأراه؟ | |
-| 615 | Only looking | تەنها سەیر دەکەم | Tenê lê dinêrim | أتفرج فقط | |
-| 616 | You have seen more of this land than I have. Sit, and tell me about it. | تۆ لە من زیاترت لەم خاکە بینیوە. دانیشە و بۆم باس بکە. | Te ji min zêdetir ev welat dîtiye. Rûne û ji min re bêje. | رأيت من هذه الأرض أكثر مما رأيت. اجلس وحدثني عنها. | |
-| 617 | Online: %d | سەرهێڵ: {0} | Serhêl: {0} | متصل: {0} | |
-| 618 | Playing alone | بە تەنها یاری دەکەیت | Bi tenê dilîzî | تلعب وحدك | |
-| 619 | Held by the Peshmerga | لە دەستی پێشمەرگەدایە | Di destê Pêşmergeyan de ye | بيد البيشمركة | |
-| 620 | Held by the Varn Militia | لە دەستی میلیشیای ڤارندایە | Di destê Milîsên Varn de ye | بيد ميليشيا فارن | |
-| 621 | Held by nobody | لە دەستی کەسدا نییە | Di destê kesî de nîne | ليس بيد أحد | |
-| 622 | Open country | دەشتی کراوە | Welatê vekirî | أرض مفتوحة | |
-| 623 | Set as goal | بیکە بە ئامانج | Bike armanc | اجعله الهدف | |
-| 624 | Clear the goal | ئامانجەکە لابە | Armancê rake | أزل الهدف | |
-| 625 | Travel | بڕۆ بۆ ئەوێ | Biçe wir | اذهب | |
-| 626 | Travel, %d min | بڕۆ، {0} خولەک | Biçe, {0} deqe | اذهب، {0} دقيقة | |
-| 627 | Search known places | لە شوێنە ناسراوەکاندا بگەڕێ | Li cihên naskirî bigere | ابحث في الأماكن المعروفة | |
-| 628 | Layers | چینەکان | Tebeqe | الطبقات | |
-| 629 | Relief | بەرجەستە | Rolyef | تضاريس | |
-| 630 | Heights | بەرزییەکان | Bilindahî | الارتفاعات | |
-| 631 | Who holds it | لە دەستی کێدایە | Di destê kê de | بيد من | |
-| 632 | Names | ناوەکان | Nav | الأسماء | |
-| 633 | Closer | نزیکتر | Nêzîktir | أقرب | |
-| 634 | Further | دوورتر | Dûrtir | أبعد | |
-| 635 | Where I am | لە کوێم | Ez li ku me | أين أنا | |
-| 636 | All | هەموو | Hemû | الكل | |
-| 637 | The whole map | هەموو نەخشەکە | Hemû nexşe | الخريطة كلها | |
-| 638 | What is shown | چی پیشان دەدرێت | Çi tê nîşandan | ما يظهر | |
-| 639 | Explored %s, places %d of %d | گەڕاویت {0}، شوێن {1} لە {2} | Gerî {0}, cih {1} ji {2} | استكشفت {0}، الأماكن {1} من {2} | |
-| 640 | Tap open ground to set your goal | دەست لە زەوی کراوە بدە بۆ دانانی ئامانج | Ji bo armancê li erda vekirî bixe | المس أرضا خالية لتحديد هدفك | |
-| 641 | Click open ground to set your goal | کرتە لە زەوی کراوە بکە بۆ دانانی ئامانج | Ji bo armancê li erda vekirî bitikîne | انقر أرضا خالية لتحديد هدفك | |
-| 642 | Your goal | ئامانجەکەت | Armanca te | هدفك | |
-| 643 | The mission | ئەرکەکە | Erk | المهمة | |
-| 644 | %s: %s, square %s | {0}: {1}، چوارگۆشەی {2} | {0}: {1}, çargoşe {2} | {0}: {1}، المربع {2} | |
-| 645 | Nothing you know of | هیچ شتێک کە بیناسیت | Tiştek ku tu dizanî tune | لا شيء تعرفه | |
-| 646 | Fish landed: %d | ماسی گیراو: {0} | Masiyên girtî: {0} | سمك مصطاد: {0} | |
-| 647 | Done: %s | تەواو: {0} | Qediya: {0} | تم: {0} | |
-| 648 | Show on the map | لەسەر نەخشە پیشانی بدە | Li ser nexşeyê nîşan bide | أظهره على الخريطة | |
-| 649 | The goal's sign in the world | نیشانەی ئامانج لە جیهاندا | Nîşana armancê di cîhanê de | علامة الهدف في العالم | |
-| 650 | Carp | کارپ | Karp | كارب | |
-| 651 | Barbel | باربل | Berbel | بني | |
-| 652 | Trout | قزڵئاڵا | Masiyê xalxalî | سلمون مرقط | |
-| 653 | Catfish | لۆچ | Masiyê simbêl | سلور | |
-| 654 | Fish | ماسی | Masî | سمك | |
-| 655 | Base | بنکە | Binke | قاعدة | |
-| 656 | Town | شارۆچکە | Bajarok | بلدة | |
-| 657 | Village | گوند | Gund | قرية | |
-| 658 | Post | خاڵی پاسەوانی | Nuqte | مخفر | |
-| 659 | Lodge | خانووی ڕاوچییان | Xaniyê nêçîrvanan | نزل | |
-| 660 | Ancient place | شوێنی دێرین | Cihê kevnar | مكان قديم | |
-| 661 | Mountains | چیاکان | Çiya | جبال | |
-| 662 | Water | ئاو | Av | ماء | |
-| 663 | Forest | دارستان | Daristan | غابة | |
-| 664 | Ruin | کەلاوە | Kavil | أطلال | |
-| 665 | Market | بازاڕ | Bazar | سوق | |
-| 666 | Fishing | ڕاوەماسی | Masîgirî | صيد السمك | |
-| 667 | Boat | بەلەم | Qeyik | قارب | |
-| 668 | Friend's mark | نیشانەی هاوڕێ | Nîşana heval | علامة صديق | |
-| 669 | Places | شوێنەکان | Cih | الأماكن | |
-| 670 | Nature | سروشت | Xweza | الطبيعة | |
-| 671 | Services | خزمەتگوزاری | Xizmet | الخدمات | |
-| 672 | Story | چیرۆک | Çîrok | القصة | |
-| 673 | Friends | هاوڕێیان | Heval | الأصدقاء | |
-| 674 | Rides | سوارییەکان | Siwarî | المركوبات | |
-| 675 | The White Peaks | لووتکە سپییەکان | Lûtkeyên Spî | القمم البيضاء | |
-| 676 | Varn Heights | بەرزاییەکانی ڤارن | Bilindahiyên Varn | مرتفعات فارن | |
-| 677 | The High Woods | دارستانە بەرزەکان | Daristanên Bilind | الغابات العالية | |
-| 678 | The Old Valley | دۆڵە کۆنەکە | Geliyê Kevn | الوادي القديم | |
-| 679 | The River Country | وڵاتی ڕووبار | Welatê Çem | بلاد النهر | |
-| 680 | Forward Hills | گردەکانی پێشەوە | Girên Pêş | التلال الأمامية | |
-| 681 | The Lake Plain | دەشتی دەریاچە | Deşta Golê | سهل البحيرة | |
-| 682 | Lodge Woods | دارستانی ڕاوچییان | Daristana Nêçîrvanan | غابات النزل | |
-| 683 | The Southern Rim | لێواری باشوور | Keviya Başûr | الحافة الجنوبية | |
-| 684 | The Snow Wall | دیواری بەفر | Dîwarê Berfê | جدار الثلج | |
-| 685 | A village of %s. | گوندێکی {0}. | Gundekî {0}. | قرية من {0}. | |
-| 686 | The Peshmerga's own ground. Missions begin here. | خاکی پێشمەرگەیە. ئەرکەکان لێرەوە دەست پێ دەکەن. | Erda Pêşmergeyan e. Erk ji vir dest pê dikin. | أرض البيشمركة. من هنا تبدأ المهمات. | |
-| 687 | Watches the road where three ways meet. | چاودێری ئەو شوێنە دەکات کە سێ ڕێگا بەیەک دەگەن. | Li cihê ku sê rê digihîjin hev dinêre. | يراقب ملتقى ثلاثة طرق. | |
-| 688 | Terraced houses, a market by the road, and the citadel above. | خانووی پلەپلە، بازاڕێک لای ڕێگاکە و قەڵاکە لە سەرەوە. | Xaniyên bi pêpelûk, bazarek li ber rê û keleh li jor. | بيوت متدرجة وسوق عند الطريق والقلعة في الأعلى. | |
-| 689 | Where the road meets the river. Whoever holds it holds the road. | ئەو شوێنەی ڕێگا دەگاتە ڕووبار. هەرکەس بیگرێت ڕێگاکە دەگرێت. | Cihê ku rê digihîje çem. Kî wê bigire rê digire. | حيث يلتقي الطريق بالنهر. من يمسكه يمسك الطريق. | |
-| 690 | The Varn Militia's eyes on the pass road. | چاوی میلیشیای ڤارن بەسەر ڕێگای گەلییەوە. | Çavên Milîsên Varn li ser rêya derbasgehê. | عيون ميليشيا فارن على طريق الممر. | |
-| 691 | The heart of the Varn Militia's ground. | ناوجەرگەی خاکی میلیشیای ڤارن. | Dilê erda Milîsên Varn. | قلب أرض ميليشيا فارن. | |
-| 692 | The way through the snow. | ڕێگاکە بەناو بەفردا. | Rêya di nav berfê re. | الطريق عبر الثلج. | |
-| 693 | Hand in what you have hunted. | ئەوەی ڕاوت کردووە لێرە بیدە. | Nêçîra xwe li vir bide. | سلم ما اصطدته. | |
-| 694 | Old walls on the hill above the village. | دیواری کۆن لەسەر گردەکەی سەرووی گوند. | Dîwarên kevn li ser girê li jora gund. | جدران قديمة على التل فوق القرية. | |
-| 695 | Nearly forty roofs round a covered market, where every village's goods come. | نزیکەی چل سەربان لە دەوری بازاڕێکی سەرپۆشراو، کە کاڵای هەموو گوندێک دێتە ئێرە. | Nêzîkî çil ban li dora bazareke sergirtî, ku malê her gundî tê vir. | نحو أربعين سقفا حول سوق مغطى تأتيه بضائع كل القرى. | |
-| 696 | Nets, boats, and fish at dawn and dusk. | تۆڕ و بەلەم، و ماسی لە بەرەبەیان و ئێوارەدا. | Tor, qeyik û masî di berbang û êvarê de. | شباك وقوارب، وسمك عند الفجر والغروب. | |
-| 697 | Northern Oakwood | دارستانی بەڕووی باکوور | Daristana Berû ya Bakur | غابة البلوط الشمالية | |
-| 698 | Middle Forest | دارستانی ناوەڕاست | Daristana Navîn | الغابة الوسطى | |
-| 699 | Western Oakwood | دارستانی بەڕووی ڕۆژئاوا | Daristana Berû ya Rojava | غابة البلوط الغربية | |
-| 700 | Lodge Forest | دارستانی خانووی ڕاوچییان | Daristana Xaniyê Nêçîrê | غابة النزل | |
-| 701 | Southern Oakwood | دارستانی بەڕووی باشوور | Daristana Berû ya Başûr | غابة البلوط الجنوبية | |
-| 702 | Discovered: %s | دۆزرایەوە: {0} | Hat dîtin: {0} | اكتشفت: {0} | |
-| 703 | The Long Lake | دەریاچە درێژەکە | Gola Dirêj | البحيرة الطويلة | |
-| 704 | Deep enough to swim in. Boats lie at its jetties. | بەس قووڵە بۆ مەلە. بەلەم لە سەکۆکانی وەستاون. | Ji bo avjeniyê têra xwe kûr e. Qeyik li ber skeleyan in. | عميقة بما يكفي للسباحة. القوارب عند أرصفتها. | |
-| 705 | The Island Tower | قوللەی دوورگەکە | Birca Giravê | برج الجزيرة | |
-| 706 | An old lookout. It can only be reached over the water. | چاودێرگەیەکی کۆن. تەنها بە ئاودا دەگەیتێ. | Çavdêriyeke kevn. Tenê di avê re tu digihîjî wir. | نقطة مراقبة قديمة. لا يوصل إليها إلا عبر الماء. | |
-| 707 | Covered market | بازاڕی سەرپۆشراو | Bazara sergirtî | سوق مغطى | |
-| 708 | Build, sow and raise animals here. | لێرە خانوو بکە، بچێنە و ئاژەڵ بەخێو بکە. | Li vir ava bike, biçîne û heywanan xwedî bike. | ابن وازرع ورب الحيوانات هنا. | |
-| 709 | Five riders, one road. Ride through the first gate. | پێنج سوار، یەک ڕێگا. بە دەروازەی یەکەمدا بڕۆ. | Pênc siwar, yek rê. Di deriyê yekem re derbas bibe. | خمسة فرسان وطريق واحد. اعبر البوابة الأولى. | |
-| 710 | There is no road there | ڕێگا بۆ ئەوێ نییە | Rê naçe wir | لا طريق إلى هناك | |
-| 711 | You have not been there yet | هێشتا نەچوویتە ئەوێ | Tu hê neçûyî wir | لم تذهب إلى هناك بعد | |
-| 712 | Not with others: they would be left behind | نەک لەگەڵ کەسانی تر: ئەوان بەجێ دەمێنن | Ne bi yên din re: ew ê li paş bimînin | ليس مع الآخرين: سيتركون خلفك | |
-| 713 | The Varn Militia hold it | لە دەستی میلیشیای ڤارندایە | Milîsên Varn ew girtine | ميليشيا فارن تمسكه | |
-| 714 | You are there | لەوێیت | Tu li wir î | أنت هناك | |
-| 715 | Stand on your own feet first | یەکەم جار دابەزە | Pêşî peya bibe | انزل على قدميك أولا | |
-| 716 | Not while you are being hunted | نەک لەکاتێکدا بەدواتەوەن | Ne dema ku li pey te ne | ليس وهم يطاردونك | |
-| 717 | Rowing boat | بەلەمی سەوڵ | Qeyika bêrikan | قارب تجديف | |
-| 718 | Row the boat | سەوڵ لێبدە | Bêrikan bikişîne | جدف القارب | |
-| 719 | Aground | لە زەوی گیراوە | Li erdê ye | جانح | |
-| 720 | Rowing | سەوڵ لێدان | Bêrik dikişîne | تجديف | |
-| 721 | Drifting | بە ئاودا دەڕوات | Li ser avê diçe | ينجرف | |
-| 722 | Stick to row, sprint to pull harder | دەسک بۆ سەوڵ لێدان، ڕاکردن بۆ بەهێزتر | Destik ji bo bêrikan, bez ji bo xurttir | العصا للتجديف، والركض لسحب أقوى | |
-| 723 | Sit down to fish | دانیشە بۆ ڕاوەماسی | Ji bo masîgiriyê rûne | اجلس لتصطاد | |
-| 724 | Pull when the float goes under. Move to get up | کە سەرئاوکەوتووەکە نقووم بوو ڕایبکێشە. بجووڵێ بۆ هەستان | Dema şamandir noq bû bikişîne. Ji bo rabûnê bilive | اسحب حين تغوص العوامة. تحرك لتنهض | |
-| 725 | Too soon. The line is out again | زوو بوو. داوەکە دیسان لەناو ئاوەکەدایە | Zû bû. Ta dîsa di avê de ye | مبكر جدا. الخيط في الماء ثانية | |
-| 726 | It got away | دەرچوو | Reviya | أفلتت | |
-| 727 | Your heaviest yet | قورسترینت تا ئێستا | Ya te ya herî giran heta niha | أثقل ما اصطدت | |
-| 728 | Pull! | ڕایبکێشە! | Bikişîne! | اسحب! | |
-| 729 | Pull in | ڕایبکێشە | Bikişîne | اسحب | |
-| 730 | Marked on your map: %s | لەسەر نەخشەکەت نیشان کرا: {0} | Li ser nexşeya te hat nîşankirin: {0} | وضع على خريطتك: {0} | |
-| 731 | Market Town | شارۆچکەی بازاڕ | Bajaroka Bazarê | بلدة السوق | |
-| 732 | Lake Landing | بەندەری دەریاچە | Bendera Golê | مرسى البحيرة | |
-| 733 | Clear | سامال | Sayî | صحو | |
-| 734 | Cloudy | هەور | Ewrî | غائم | |
-| 735 | Rain | باران | Baran | مطر | |
-| 736 | Storm | زریان | Bahoz | عاصفة | |
-| 737 | %s away | {0} دوورە | {0} dûr | على بعد {0} | |
-| 738 | What Remains | ئەوەی دەمێنێتەوە | Ya ku Dimîne | ما يبقى | |
-| 739 | The Road Home | ڕێگای ماڵەوە | Riya Malê | طريق البيت | |
-| 740 | The Empty Village | گوندە چۆڵەکە | Gundê Vala | القرية الخالية | |
-| 741 | Blood and Names | خوێن و ناو | Xwîn û Nav | دم وأسماء | |
-| 742 | Voices Without Faces | دەنگە بێ ڕوخسارەکان | Dengên Bê Rû | أصوات بلا وجوه | |
-| 743 | The Man on the Radio | پیاوی ناو ڕادیۆکە | Mirovê li ser Radyoyê | الرجل في الراديو | |
-| 744 | The Price of Loyalty | نرخی دڵسۆزی | Bihayê Dilsoziyê | ثمن الولاء | |
-| 745 | The City Beneath the City | شاری ژێر شار | Bajarê Binê Bajêr | المدينة تحت المدينة | |
-| 746 | The Broken Oath | سوێندە شکاوەکە | Sonda Şikestî | القسم المكسور | |
-| 747 | The Valley Divided | دۆڵە دابەشکراوەکە | Newala Parvebûyî | الوادي المنقسم | |
-| 748 | The Hollow Archive | ئەرشیڤە بۆشەکە | Arşîva Vala | الأرشيف الأجوف | |
-| 749 | When the Mountains Listen | کاتێک شاخەکان گوێ دەگرن | Dema Çiya Guhdarî Dikin | حين تصغي الجبال | |
-| 750 | The Light | ڕووناکی | Ronahî | النور | |
-| 751 | The Broken Banner | ئاڵا شکاوەکە | Ala Şikestî | الراية المكسورة | |
-| 752 | The Silent Mountain | شاخە بێدەنگەکە | Çiyayê Bêdeng | الجبل الصامت | |
-| 753 | The Endless Fire | ئاگرە بێکۆتاییەکە | Agirê Bêdawî | النار التي لا تنتهي | |
-| 754 | Go home to the Old Village | بگەڕێوە ماڵەوە بۆ گوندە کۆنەکە | Vegere malê, Gundê Kevn | عد إلى بيتك في القرية القديمة | |
-| 755 | Speak with the neighbour in the square | لە گۆڕەپانەکە لەگەڵ دراوسێکە قسە بکە | Li meydanê bi cîran re biaxive | تحدث مع الجار في الساحة | |
-| 756 | Speak with your mother | لەگەڵ دایکت قسە بکە | Bi diya xwe re biaxive | تحدث مع أمك | |
-| 757 | Look at Sherko's radio | سەیری ڕادیۆکەی شێرکۆ بکە | Li radyoya Şêrko binêre | انظر إلى راديو شيركو | |
-| 758 | Find father's three places in the village (%d of %d) | سێ شوێنەکەی باوکم لە گوند بدۆزەرەوە ({0} لە {1}) | Sê cihên bavo li gund bibîne ({0} ji {1}) | اعثر على أماكن أبي الثلاثة في القرية ({0} من {1}) | |
-| 759 | Tune the radio to the three places | ڕادیۆکە لەسەر سێ شوێنەکە ڕێک بخە | Radyoyê li ser sê cihan eyar bike | اضبط الراديو على الأماكن الثلاثة | |
-| 760 | Speak with the strangers at Sherko's shed | لای کۆگاکەی شێرکۆ لەگەڵ بێگانەکان قسە بکە | Li ber embara Şêrko bi biyaniyan re biaxive | تحدث مع الغرباء عند مخزن شيركو | |
-| 761 | Search Sherko's shed before they come back | پێش گەڕانەوەیان کۆگاکەی شێرکۆ بپشکنە | Berî ku vegerin li embara Şêrko bigere | فتّش مخزن شيركو قبل أن يعودوا | |
-| 762 | Ask the shepherd at the North Hamlet about the photograph | لە گوندی باکوور لە شوانەکە بپرسە دەربارەی وێنەکە | Li Gundê Bakur ji şivan li ser wêneyê bipirse | اسأل الراعي في قرية الشمال عن الصورة | |
-| 763 | Find Gundê Bêdeng, west of the North Hamlet | گوندی بێدەنگ بدۆزەرەوە، ڕۆژئاوای گوندی باکوور | Gundê Bêdeng bibîne, li rojavayê Gundê Bakur | اعثر على كوندي بيدنگ غرب قرية الشمال | |
-| 764 | Find out what happened here (%d of %d) | بزانە لێرە چی ڕوویدا ({0} لە {1}) | Fêr bibe li vir çi qewimî ({0} ji {1}) | اعرف ما حدث هنا ({0} من {1}) | |
-| 765 | Look at the camp behind the last wall | سەیری ئۆردوگاکەی پشت دوایین دیوار بکە | Li kampa pişt dîwarê dawî binêre | انظر إلى المخيم خلف الجدار الأخير | |
-| 766 | Hear the Roj elder at Spring Hamlet | لە گوندی کانی گوێ لە ڕیشسپی ڕۆژ بگرە | Li Gundê Kaniyê guh bide rîspiyê Roj | استمع إلى شيخ روج في قرية النبع | |
-| 767 | Hear the Baran elder at Mill Hamlet | لە گوندی ئاش گوێ لە ڕیشسپی باران بگرە | Li Gundê Aş guh bide rîspiyê Baran | استمع إلى شيخ باران في قرية الطاحونة | |
-| 768 | Hear the Soran elder at Riverside Hamlet | لە گوندی کەنار ڕووبار گوێ لە ڕیشسپی سۆران بگرە | Li Gundê Kenarê Çem guh bide rîspiyê Soran | استمع إلى شيخ سوران في قرية ضفة النهر | |
-| 769 | Compare the three papers (%d of %d) | سێ کاغەزەکە بەراورد بکە ({0} لە {1}) | Her sê kaxezan bide ber hev ({0} ji {1}) | قارن الأوراق الثلاث ({0} من {1}) | |
-| 770 | Give the elders your answer at Riverside Hamlet | لە گوندی کەنار ڕووبار وەڵامەکەت بدە بە ڕیشسپییەکان | Li Gundê Kenarê Çem bersiva xwe bide rîspiyan | أعطِ الشيوخ جوابك في قرية ضفة النهر | |
-| 771 | Ask about the families in the barn | دەربارەی خێزانەکانی ناو تەویلەکە بپرسە | Li ser malbatên di axur de bipirse | اسأل عن العائلات في الحظيرة | |
-| 772 | Find Avin in the Market Town | ئاڤین لە شارۆچکەی بازاڕ بدۆزەرەوە | Avînê li Bajaroka Bazarê bibîne | اعثر على آفين في بلدة السوق | |
-| 773 | Hear the three witnesses again (%d of %d) | دووبارە گوێ لە سێ شایەتەکە بگرە ({0} لە {1}) | Dîsa guh bide sê şahidan ({0} ji {1}) | استمع إلى الشهود الثلاثة ثانية ({0} من {1}) | |
-| 774 | Tell Avin which tape was changed | بە ئاڤین بڵێ کام شریت گۆڕدراوە | Ji Avînê re bêje kîjan kaset hatiye guhertin | أخبر آفين أي شريط غُيّر | |
-| 775 | Decide with Avin about the names | لەگەڵ ئاڤین بڕیار لەسەر ناوەکان بدە | Bi Avînê re li ser navan biryar bide | قرّر مع آفين بشأن الأسماء | |
-| 776 | Sherko's radio is making a noise. Tune it | ڕادیۆکەی شێرکۆ دەنگی لێوە دێت. ڕێکی بخە | Deng ji radyoya Şêrko tê. Eyar bike | راديو شيركو يصدر صوتاً. اضبطه | |
-| 777 | Speak with the medic on the pass road | لە ڕێگای گەلییەکە لەگەڵ پزیشکیارەکە قسە بکە | Li riya geliyê bi bijîşkê re biaxive | تحدث مع المسعفة على طريق الممر | |
-| 778 | Find the family in the snow | خێزانەکە لەناو بەفردا بدۆزەرەوە | Malbatê di berfê de bibîne | اعثر على العائلة في الثلج | |
-| 779 | Speak with the father | لەگەڵ باوکەکە قسە بکە | Bi bav re biaxive | تحدث مع الأب | |
-| 780 | Bring the family down to Dilan. Do not walk too fast | خێزانەکە بهێنە خوارەوە بۆ لای دیلان. زۆر خێرا مەڕۆ | Malbatê bîne jêr ba Dîlanê. Pir zû nemeşe | أنزل العائلة إلى ديلان. لا تسرع في المشي | |
-| 781 | Speak with Dilan | لەگەڵ دیلان قسە بکە | Bi Dîlanê re biaxive | تحدث مع ديلان | |
-| 782 | Find the old radio room on the pass | ژوورە کۆنەکەی ڕادیۆ لە گەلییەکە بدۆزەرەوە | Odeya kevn a radyoyê li geliyê bibîne | اعثر على غرفة الراديو القديمة في الممر | |
-| 783 | Listen to what the room was sending | گوێ لەوە بگرە کە ژوورەکە ناردوویەتی | Guh bide tiştê ku odeyê dişand | استمع إلى ما كانت الغرفة ترسله | |
-| 784 | Speak with Avin by the road | لای ڕێگاکە لەگەڵ ئاڤین قسە بکە | Li ber rê bi Avînê re biaxive | تحدث مع آفين عند الطريق | |
-| 785 | Tell the commander she has gone | بە فەرماندە بڵێ کە ئەو ڕۆیشتووە | Ji fermandar re bêje ku ew çûye | أخبر القائد أنها رحلت | |
-| 786 | Speak with the clerk who will not look up | لەگەڵ ئەو فەرمانبەرە قسە بکە کە سەر هەڵنابڕێت | Bi karmendê ku serê xwe ranake re biaxive | تحدث مع الكاتب الذي لا يرفع رأسه | |
-| 787 | Read the evacuation records | تۆمارەکانی چۆڵکردن بخوێنەرەوە | Tomarên valakirinê bixwîne | اقرأ سجلات الإخلاء | |
-| 788 | Face the commander | ڕووبەڕووی فەرماندە ببەرەوە | Li hember fermandar raweste | واجه القائد | |
-| 789 | Tell Avin what you found | بە ئاڤین بڵێ چیت دۆزییەوە | Ji Avînê re bêje te çi dît | أخبر آفين بما وجدت | |
-| 790 | Speak with the keeper of the registers in the Hill Citadel | لە قەڵای سەر گرد لەگەڵ پارێزەری تۆمارەکان قسە بکە | Li Keleha Girê bi parêzvanê tomaran re biaxive | تحدث مع أمين السجلات في قلعة التل | |
-| 791 | Follow the fields of Bêdeng through the registers (%d of %d) | لە تۆمارەکاندا بەدوای کێڵگەکانی بێدەنگدا بگەڕێ ({0} لە {1}) | Di tomaran de li pey zeviyên Bêdengê here ({0} ji {1}) | تتبع حقول بيدنگ في السجلات ({0} من {1}) | |
-| 792 | A man in a good coat is waiting in the yard. Speak with him | پیاوێک بە پاڵتۆیەکی جوانەوە لە حەوشەکە چاوەڕێیە. قسەی لەگەڵ بکە | Mirovek bi qapûtekî xweş li hewşê li bendê ye. Pê re biaxive | رجل بمعطف أنيق ينتظر في الفناء. تحدث معه | |
-| 793 | Tell Avin about the burnt shelf | باسی ڕەفە سووتاوەکە بۆ ئاڤین بکە | Ji Avînê re behsa refika şewitî bike | أخبر آفين عن الرف المحترق | |
-| 794 | Speak with the engineer | لەگەڵ ئەندازیارەکە قسە بکە | Bi endezyar re biaxive | تحدث مع المهندس | |
-| 795 | Knock on the doors (%d of %d) | لە دەرگاکان بدە ({0} لە {1}) | Li deriyan bixe ({0} ji {1}) | اطرق الأبواب ({0} من {1}) | |
-| 796 | Lead them down to the trucks | ببە پێشیان بۆ خوارەوە، بۆ لای لۆرییەکان | Wan bibe jêr ber kamyonan | قُدهم نزولاً إلى الشاحنات | |
-| 797 | Go back and wait for the fifth journey | بگەڕێوە و چاوەڕێی گەشتی پێنجەم بکە | Vegere û li benda rêwîtiya pêncem be | عد وانتظر الرحلة الخامسة | |
-| 798 | It is morning. The slope has not moved. Speak with the man by the marker | بەیانییە. لێژاییەکە نەجووڵاوە. لەگەڵ پیاوەکەی لای نیشانەکە قسە بکە | Sibeh e. Berwar neliviye. Bi mirovê li ber nîşanê re biaxive | إنه الصباح. المنحدر لم يتحرك. تحدث مع الرجل عند العلامة | |
-| 799 | The list of the families is in your coat | لیستی خێزانەکان لە پاڵتۆکەتدایە | Lîsteya malbatan di qapûtê te de ye | قائمة العائلات في معطفك | |
-| 800 | Stop the quarrel in the market | شەڕەقسەکەی بازاڕ ڕابگرە | Li bazarê pevçûnê rawestîne | أوقف الشجار في السوق | |
-| 801 | Go to Dilan at the Lake Landing | بڕۆ بۆ لای دیلان لە بەندەری دەریاچە | Here ba Dîlanê li Bendera Golê | اذهب إلى ديلان عند مرسى البحيرة | |
-| 802 | Find the lost boat along the shore | بەلەمە ونبووەکە بە درێژایی کەنارەکە بدۆزەرەوە | Keştiyoka winda li qeraxê bibîne | اعثر على القارب المفقود على الشاطئ | |
-| 803 | Bring the boatman back to the landing | بەلەمەوانەکە بگەڕێنەرەوە بۆ بەندەرەکە | Keştîvan vegerîne benderê | أعد صاحب القارب إلى المرسى | |
-| 804 | Speak with the boatman | لەگەڵ بەلەمەوانەکە قسە بکە | Bi keştîvan re biaxive | تحدث مع صاحب القارب | |
-| 805 | Sit down for a moment with Dilan | ساتێک لەگەڵ دیلان دابنیشە | Bîskekê bi Dîlanê re rûne | اجلس لحظة مع ديلان | |
-| 806 | Speak with Avin below the signal station | لە خوار وێستگەی ئاماژەکە لەگەڵ ئاڤین قسە بکە | Li jêr îstasyona sînyalê bi Avînê re biaxive | تحدث مع آفين أسفل محطة الإشارة | |
-| 807 | Get to the wall without being seen | بێ ئەوەی ببینرێیت بگەرە لای دیوارەکە | Bêyî ku werî dîtin bigihîje dîwêr | صل إلى الجدار دون أن يراك أحد | |
-| 808 | Find the station's generator | موەلیدەکەی وێستگەکە بدۆزەرەوە | Jeneratora îstasyonê bibîne | اعثر على مولد المحطة | |
-| 809 | Look through the archive (%d of %d) | ئەرشیڤەکە بپشکنە ({0} لە {1}) | Li arşîvê binêre ({0} ji {1}) | تصفح الأرشيف ({0} من {1}) | |
-| 810 | Go to the last light | بڕۆ بۆ لای دوایین ڕووناکی | Here ber ronahiya dawî | اذهب إلى آخر ضوء | |
-| 811 | Bring Sherko out to Avin | شێرکۆ ببە دەرەوە بۆ لای ئاڤین | Şêrko derxe ba Avînê | أخرج شيركو إلى آفين | |
-| 812 | Speak with Avin | لەگەڵ ئاڤین قسە بکە | Bi Avînê re biaxive | تحدث مع آفين | |
-| 813 | Your mother is standing in front of Sherko. Go to them | دایکت لەبەردەم شێرکۆ وەستاوە. بڕۆ بۆ لایان | Diya te li ber Şêrko rawestiyaye. Here ba wan | أمك تقف أمام شيركو. اذهب إليهما | |
-| 814 | Plan with Avin and Sherko | لەگەڵ ئاڤین و شێرکۆ پلان دابنێ | Bi Avîn û Şêrko re plan bike | خطط مع آفين وشيركو | |
-| 815 | Bring word to the witness at the Lodge Hamlet | هەواڵ ببە بۆ شایەتەکەی گوندی ڕاوچییان | Peyam bibe ji şahidê Gundê Nêçîrvanan re | أوصل الخبر إلى الشاهد في قرية النُّزل | |
-| 816 | Bring word to the witness at the Pasture Hamlet | هەواڵ ببە بۆ شایەتەکەی گوندی لەوەڕگا | Peyam bibe ji şahidê Gundê Mêrgê re | أوصل الخبر إلى الشاهد في قرية المرعى | |
-| 817 | Leave the hamlet without being followed | بێ ئەوەی بەدواتەوە بن گوندەکە جێ بهێڵە | Bêyî ku li pey te werin ji gund derkeve | غادر القرية دون أن يتبعك أحد | |
-| 818 | Speak with Sherko in the Old Village | لە گوندە کۆنەکە لەگەڵ شێرکۆ قسە بکە | Li Gundê Kevn bi Şêrko re biaxive | تحدث مع شيركو في القرية القديمة | |
-| 819 | Dilan is packing her bag. Speak with her | دیلان جانتاکەی دەپێچێتەوە. قسەی لەگەڵ بکە | Dîlan çenteyê xwe amade dike. Pê re biaxive | ديلان تحزم حقيبتها. تحدث معها | |
-| 820 | Go to your mother by the fire | بڕۆ بۆ لای دایکت لای ئاگرەکە | Here ba diya xwe li ber êgir | اذهب إلى أمك قرب النار | |
-| 821 | Light the Newroz fire | ئاگری نەورۆز بکەرەوە | Agirê Newrozê vêxe | أشعل نار نوروز | |
-| 822 | Kamran is standing in the light. Speak with him | کامەران لەبەر ڕووناکییەکە وەستاوە. قسەی لەگەڵ بکە | Kamran di ronahiyê de rawestiyaye. Pê re biaxive | كامران يقف في الضوء. تحدث معه | |
-| 823 | Everyone is looking at you. Decide | هەمووان سەیری تۆ دەکەن. بڕیار بدە | Her kes li te dinêre. Biryar bide | الجميع ينظر إليك. قرّر | |
-| 824 | The Lost Convoy | کاروانە ونبووەکە | Karwanê Winda | القافلة المفقودة | |
-| 825 | Three trucks with blankets left the base, and only their tracks are left. | سێ لۆری بەتانی لە بنکەکە دەرچوون و تەنها شوێن تایەکانیان ماوە. | Sê kamyonên betaniyan ji baregehê derketin û tenê şopa wan ma. | غادرت القاعدة ثلاث شاحنات محملة بالبطانيات، ولم يبق سوى آثارها. | |
-| 826 | Search the River Crossing for the trucks | لە پەڕینەوەی ڕووبار بەدوای لۆرییەکاندا بگەڕێ | Li Derbasgeha Çem li kamyonan bigere | ابحث عن الشاحنات عند معبر النهر | |
-| 827 | Fetch the blankets from the roadside | بەتانییەکان لە کەنار ڕێگاکە بهێنە | Betaniyan ji kenarê rê bîne | أحضر البطانيات من جانب الطريق | |
-| 828 | Bring the blankets to the North Hamlet | بەتانییەکان ببە بۆ گوندی باکوور | Betaniyan bibe Gundê Bakur | أوصل البطانيات إلى قرية الشمال | |
-| 829 | Winter Line | هێڵی زستان | Xeta Zivistanê | خط الشتاء | |
-| 830 | The hamlets above the snow line have not been heard from for two days. | دوو ڕۆژە هیچ هەواڵێک لە گوندەکانی سەرووی هێڵی بەفر نییە. | Du roj in ji gundên li jor xeta berfê deng nehatiye. | لم تصل أخبار من القرى فوق خط الثلج منذ يومين. | |
-| 831 | Look for smoke from the High Pass road | لە ڕێگای گەلی بەرزەوە بەدوای دووکەڵدا بگەڕێ | Ji riya Geliyê Bilind li dûmanê bigere | ابحث عن الدخان من طريق الممر العالي | |
-| 832 | Ask at the Lodge Hamlet | لە گوندی ڕاوچییان بپرسە | Li Gundê Nêçîrvanan bipirse | اسأل في قرية النُّزل | |
-| 833 | Tell the nurse in the Old Village who needs her | بە پەرستارەکەی گوندە کۆنەکە بڵێ کێ پێویستی پێیەتی | Ji hemşîreya Gundê Kevn re bêje kî hewcedarî wê ye | أخبر الممرضة في القرية القديمة بمن يحتاجها | |
-| 834 | The Broken Network | تۆڕە پچڕاوەکە | Tora Qutbûyî | الشبكة المقطوعة | |
-| 835 | Without the radio masts nobody can call for help. | بەبێ تاوەرەکانی ڕادیۆ کەس ناتوانێت داوای یارمەتی بکات. | Bê stûnên radyoyê kes nikare bangî alîkariyê bike. | من دون أبراج الراديو لا يستطيع أحد طلب المساعدة. | |
-| 836 | Fetch the battery from the Market Town road | پاترییەکە لە ڕێگای شارۆچکەی بازاڕ بهێنە | Bataryayê ji riya Bajaroka Bazarê bîne | أحضر البطارية من طريق بلدة السوق | |
-| 837 | Carry it to the mast on Sniper Ridge | هەڵیبگرە بۆ تاوەرەکەی لووتکەی نیشانشکێن | Bibe ber stûna Gaza Nîşangir | احملها إلى البرج على حافة القناص | |
-| 838 | Test the line with the commander at the Valley Checkpoint | لەگەڵ فەرماندە لە بازگەی دۆڵ هێڵەکە تاقی بکەرەوە | Li Xala Kontrolê ya Newalê bi fermandar re xetê biceribîne | اختبر الخط مع القائد عند حاجز الوادي | |
-| 839 | The Divided Valley | دۆڵە دووبەشەکە | Newala Dubendî | الوادي المقسوم | |
-| 840 | Two hamlets will not share a road. Neither will say why. | دوو گوند ڕێگایەک بەش ناکەن. هیچیان ناڵێن بۆچی. | Du gund riyekê parve nakin. Ne yek ji wan dibêje çima. | قريتان لا تتقاسمان طريقاً. ولا تقول أي منهما السبب. | |
-| 841 | Hear the people at Mill Hamlet | گوێ لە خەڵکی گوندی ئاش بگرە | Guh bide xelkê Gundê Aş | استمع إلى أهل قرية الطاحونة | |
-| 842 | Hear the people at Riverside Hamlet | گوێ لە خەڵکی گوندی کەنار ڕووبار بگرە | Guh bide xelkê Gundê Kenarê Çem | استمع إلى أهل قرية ضفة النهر | |
-| 843 | Bring both answers to the elder in the Old Village | هەردوو وەڵامەکە ببە بۆ ڕیشسپی گوندە کۆنەکە | Her du bersivan bibe ji rîspiyê Gundê Kevn re | أحضر الجوابين إلى الشيخ في القرية القديمة | |
-| 844 | The Archive Returns | ئەرشیڤەکە دەگەڕێتەوە | Arşîv Vedigere | عودة الأرشيف | |
-| 845 | A box of letters has turned up. Every one of them was meant for somebody. | سندوقێک نامە دۆزراوەتەوە. هەر یەکێکیان بۆ کەسێک بووە. | Qutiyek name hatiye dîtin. Her yek ji wan ji bo kesekî bû. | ظهر صندوق رسائل. كل واحدة منها كانت لشخص ما. | |
-| 846 | Fetch the box of letters by the lake | سندوقی نامەکان لە کەنار دەریاچەکە بهێنە | Qutiya nameyan ji ber golê bîne | أحضر صندوق الرسائل قرب البحيرة | |
-| 847 | Read out the names at South Hamlet | لە گوندی باشوور ناوەکان بخوێنەرەوە | Li Gundê Başûr navan bixwîne | اقرأ الأسماء في قرية الجنوب | |
-| 848 | Bring the rest to the teacher | ئەوانی تر ببە بۆ مامۆستا | Yên mayî bibe ji mamoste re | أحضر البقية إلى المعلم | |
-| 849 | The Long Road Home | ڕێگای درێژی ماڵەوە | Riya Dirêj a Malê | الطريق الطويل إلى البيت | |
-| 850 | The first families are going back. They have asked for company on the road. | یەکەم خێزانەکان دەگەڕێنەوە. داوای هاوڕێیەتی ڕێگایان کردووە. | Malbatên pêşîn vedigerin. Wan li ser rê hevrêtî xwest. | العائلات الأولى تعود. وقد طلبت رفقة في الطريق. | |
-| 851 | Meet the families at Spring Hamlet | لە گوندی کانی چاوت بە خێزانەکان بکەوێت | Li Gundê Kaniyê malbatan bibîne | التقِ العائلات في قرية النبع | |
-| 852 | Go ahead of them to the North Hamlet and light the lamp | پێشیان بکەوە بۆ گوندی باکوور و چراکە داگیرسێنە | Li pêşiya wan here Gundê Bakur û çirayê vêxe | اسبقهم إلى قرية الشمال وأشعل المصباح | |
-| 853 | Tell the carer that they are home | بە چاودێرەکە بڵێ کە گەیشتوونەتە ماڵەوە | Ji xwedîker re bêje ku ew li malê ne | أخبر الراعية أنهم وصلوا إلى البيت | |
-| 854 | Take the blankets | بەتانییەکان ببە | Betaniyan bibe | خذ البطانيات | |
-| 855 | Take the battery | پاترییەکە ببە | Bataryayê bibe | خذ البطارية | |
-| 856 | Take the box of letters | سندوقی نامەکان ببە | Qutiya nameyan bibe | خذ صندوق الرسائل | |
-| 857 | The Last Dengbêj | دوایین دەنگبێژ | Dengbêjê Dawî | الدنكبيج الأخير | |
-| 858 | The Pomegranate Tree | داری هەنارەکە | Dara Hinarê | شجرة الرمان | |
-| 859 | A Letter That Arrived Thirty Years Late | نامەیەک کە سی ساڵ درەنگ گەیشت | Nameyek ku Sî Sal Dereng Gihîşt | رسالة وصلت متأخرة ثلاثين عاماً | |
-| 860 | The Wedding Without Music | زەماوەندە بێ مۆسیقاکە | Daweta Bê Muzîk | العرس بلا موسيقى | |
-| 861 | The Forgotten School | قوتابخانە لەبیرکراوەکە | Dibistana Jibîrkirî | المدرسة المنسية | |
-| 862 | The Woman Who Named the Mountains | ئەو ژنەی ناوی لە شاخەکان نا | Jina ku Nav li Çiyan Kir | المرأة التي سمّت الجبال | |
-| 863 | The Broken Bridge | پردە شکاوەکە | Pira Şikestî | الجسر المكسور | |
-| 864 | The Shepherd's Compass | قیبلەنمای شوانەکە | Qiblenameya Şivan | بوصلة الراعي | |
-| 865 | The House Under the Water | ماڵەکەی ژێر ئاو | Mala Binê Avê | البيت تحت الماء | |
-| 866 | The Cave of Echoes | ئەشکەوتی دەنگدانەوە | Şikefta Dengvedanê | كهف الصدى | |
-| 867 | The Price of Water | نرخی ئاو | Bihayê Avê | ثمن الماء | |
-| 868 | The Returning Family | خێزانە گەڕاوەکە | Malbata Vegeriyayî | العائلة العائدة | |
-| 869 | The Old Mechanic | میکانیکە پیرەکە | Mekanîkê Pîr | الميكانيكي العجوز | |
-| 870 | One More Newroz | نەورۆزێکی تر | Newrozeke Din | نوروز آخر | |
-| 871 | The Empty Radio Station | وێستگە چۆڵەکەی ڕادیۆ | Îstasyona Radyoyê ya Vala | محطة الراديو الخالية | |
-| 872 | The Young Artist | هونەرمەندە گەنجەکە | Hunermendê Ciwan | الفنان الشاب | |
-| 873 | Sit down here | لێرە دابنیشە | Li vir rûne | اجلس هنا | |
-| 874 | Lie down | پاڵبکەوە | Dirêj bibe | استلقِ | |
-| 875 | Sleep till morning | تا بەیانی بنوو | Heta sibehê razê | نم حتى الصباح | |
-| 876 | Sit down on the ground, get up | لەسەر زەوی دابنیشە، هەستە | Li erdê rûne, rabe | اجلس على الأرض، انهض | |
-| 877 | SIT | دانیشتن | RÛNE | اجلس | |
-| 878 | dinars | دینار | dînar | دينار | |
-| 879 | Buy and sell | کڕین و فرۆشتن | Kirîn û firotin | بيع وشراء | |
-| 880 | Buy | بکڕە | Bikire | اشترِ | |
-| 881 | Sell | بفرۆشە | Bifiroşe | بِع | |
-| 882 | Sell what you grow, catch and hunt. Buy what you need. | ئەوەی دەیچێنیت، دەیگریت و ڕاوی دەکەیت بیفرۆشە. ئەوەی پێویستتە بیکڕە. | Tiştê ku diçînî, digirî û nêçîr dikî bifiroşe. Tiştê ku hewce ye bikire. | بع ما تزرعه وتصيده. واشتر ما تحتاجه. | |
-| 883 | A hot meal: whole again | ژەمێکی گەرم: تەندروستی تەواو | Xwarineke germ: dîsa baş | وجبة ساخنة: عافية كاملة | |
-| 884 | Rice, bread and tea. You feel whole again | برنج و نان و چا. دووبارە تەندروستیت باشە | Birinc, nan û çay. Tu dîsa baş î | أرز وخبز وشاي. عدت بكامل عافيتك | |
-| 885 | %d for %s | {0} بە {1} | {0} bi {1} | {0} مقابل {1} | |
-| 886 | %s: yours | {0}: هی تۆیە | {0}: ya te ye | {0}: صار لك | |
-| 887 | One more in your fold | یەکێکی تر لە پەچەکەتدا | Yek din di koxa te de | واحد آخر في حظيرتك | |
-| 888 | Grenades: as many as you can carry | نارنجۆک: چەندت پێ هەڵدەگیرێت | Narincok: bi qasî ku tu hildigirî | قنابل: بقدر ما تستطيع حمله | |
-| 889 | Nothing to sell yet. Hunt, fish, or work your own land. | هێشتا هیچ نییە بیفرۆشیت. ڕاو بکە، ماسی بگرە، یان زەوییەکەت بکێڵە. | Hêj tiştek ji bo firotinê tune. Nêçîrê bike, masiyan bigire, an erdê xwe biçîne. | لا شيء للبيع بعد. اصطد أو ازرع أرضك. | |
-| 890 | Goods and animals need land of your own, above Pasture Hamlet. | بۆ کەلوپەل و ئاژەڵ پێویستت بە زەویی خۆتە، لە سەرووی گوندی لەوەڕگا. | Ji bo tişt û heywanan erdekî te divê, li jor Gundê Mêrgê. | تحتاج البضائع والحيوانات إلى أرض لك فوق قرية المرعى. | |
-| 891 | For what you did | بۆ ئەوەی کردت | Ji bo tiştê ku te kir | لقاء ما فعلت | |
-| 892 | The lodge | خانووی ڕاوچییان | Xaniyê nêçîrê | النُّزل | |
-| 893 | The race | پێشبڕکێکە | Pêşbazî | السباق | |
-| 894 | Not yours yet | هێشتا هی تۆ نییە | Hêj ne ya te ye | ليس لك بعد | |
-| 895 | Market Town sells it for %s. | شارۆچکەی بازاڕ بە {0} دەیفرۆشێت. | Bajaroka Bazarê bi {0} difiroşe. | تبيعه بلدة السوق مقابل {0}. | |
-| 896 | Stag | کەڵەکێوی | Pezkoviyê nêr | أيل | |
-| 897 | Doe | ئاسکی مێ | Xezala mê | ظبية | |
-| 898 | Owner code | کۆدی خاوەن | Koda xwedî | رمز المالك | |
-| 899 | Code | کۆد | Kod | الرمز | |
-| 900 | Enter | بنێرە | Têkeve | إدخال | |
-| 901 | Not the code | کۆدەکە ئەمە نییە | Ne ev kod e | ليس هذا الرمز | |
-| 902 | On: see Owner in Rojan's pause menu | چالاکە: لە لیستی وەستاندنی ڕۆژان سەیری خاوەن بکە | Vekirî ye: di menuya rawestanê ya Rojan de li Xwedî binêre | مفعّل: انظر «المالك» في قائمة الإيقاف في روجان | |
-| 903 | Owner | خاوەن | Xwedî | المالك | |
-| 904 | Begin | دەست پێ بکە | Dest pê bike | ابدأ | |
-| 905 | Chapter %d: %s | بەشی {0}: {1} | Beşa {0}: {1} | الفصل {0}: {1} | |
-| 906 | Endings seen | کۆتاییە بینراوەکان | Dawiyên dîtî | النهايات التي رأيتها | |
-| 907 | Evidence | بەڵگەکان | Delîl | الأدلة | |
-| 908 | Evidence: %s | بەڵگە: {0} | Delîl: {0} | دليل: {0} | |
-| 909 | Field radio | ڕادیۆی مەیدانی | Radyoya qadê | راديو ميداني | |
-| 910 | Go on to %s | بەردەوام بە بۆ {0} | Bidomîne ji bo {0} | تابع إلى {0} | |
-| 911 | Hear it | گوێی لێ بگرە | Guh bidê | استمع إليه | |
-| 912 | Higher | بەرزتر | Bilindtir | أعلى | |
-| 913 | Lower | نزمتر | Nizmtir | أخفض | |
-| 914 | Legends and dreams | ئەفسانە و خەونەکان | Efsane û xewn | أساطير وأحلام | |
-| 915 | Nobody saw you | کەس نەیبینیت | Kesî tu nedîtî | لم يرك أحد | |
-| 916 | Nothing yet. | هێشتا هیچ. | Hêj tiştek tune. | لا شيء بعد. | |
-| 917 | Only noise | تەنها ژاوەژاو | Tenê xişexiş | ضجيج فقط | |
-| 918 | People will tell you theirs after the first chapter. | دوای بەشی یەکەم خەڵک چیرۆکەکانی خۆیانت بۆ دەگێڕنەوە. | Piştî beşa yekem xelk ê yên xwe ji te re bibêjin. | سيروي لك الناس قصصهم بعد الفصل الأول. | |
-| 919 | Play it again | دووبارە یاری بکەرەوە | Dîsa bilîze | العبه ثانية | |
-| 920 | Put it down | دایبنێ | Deyne | ضعه جانباً | |
-| 921 | Set it aside | لایبخە | Bide aliyekî | نحِّه جانباً | |
-| 922 | Side stories | چیرۆکە لاوەکییەکان | Çîrokên alî | قصص جانبية | |
-| 923 | Something is there, under the noise | شتێک لەوێیە، لە ژێر ژاوەژاوەکەدا | Li bin xişexişê tiştek heye | هناك شيء تحت الضجيج | |
-| 924 | Stay a while. Others have stories too | کەمێک بمێنەوە. خەڵکی تریش چیرۆکیان هەیە | Bîskekê bimîne. Çîrokên yên din jî hene | ابقَ قليلاً. للآخرين قصص أيضاً | |
-| 925 | The next chapter waits under Missions | بەشی داهاتوو لە ئەرکەکاندا چاوەڕێیە | Beşa din di Erkan de li bendê ye | الفصل التالي ينتظر في المهام | |
-| 926 | The story is told. Other endings, and other stories, are under Missions | چیرۆکەکە گێڕدرایەوە. کۆتایی و چیرۆکی تر لە ئەرکەکاندان | Çîrok hat gotin. Dawî û çîrokên din di Erkan de ne | رُويت القصة. النهايات والقصص الأخرى في المهام | |
-| 927 | They have seen you. You slip away and try again | بینیتیان. خۆت دەدزیتەوە و دووبارە هەوڵ دەدەیتەوە | Wan tu dîtî. Tu direvî û dîsa diceribînî | لقد رأوك. تنسل وتحاول من جديد | |
-| 928 | Told by the fire, or dreamt. None of it is history. | لە لای ئاگر گێڕدراونەتەوە، یان خەون بوون. هیچیان مێژوو نین. | Li ber êgir hatine gotin, an xewn in. Tu yek ne dîrok e. | رُويت قرب النار أو في الحلم. لا شيء منها تاريخ. | |
-| 929 | Told | گێڕدراوەتەوە | Hat gotin | رُويت | |
-| 930 | Tune the radio | ڕادیۆکە ڕێک بخە | Radyoyê eyar bike | اضبط الراديو | |
-| 931 | You have begun this story. Starting again erases how far you are and what you chose. | ئەم چیرۆکەت دەست پێ کردووە. دەستپێکردنەوە پێشکەوتن و هەڵبژاردنەکانت دەسڕێتەوە. | Te dest bi vê çîrokê kiriye. Destpêkirina ji nû ve pêşketin û hilbijartinên te jê dibe. | لقد بدأت هذه القصة. البدء من جديد يمحو تقدمك وما اخترته. | |
-| 932 | Neighbour | دراوسێ | Cîran | الجار | |
-| 933 | What the HUD shows | چی لەسەر شاشە پیشان بدرێت | Çi li ser ekranê tê nîşandan | ما تعرضه الشاشة | |
-| 934 | Your own preset (Custom): | ڕێکخستنی خۆت (تایبەت): | Sazkirina te bi xwe (Taybet): | إعدادك الخاص (مخصص): | |
-| 935 | Automatic | خۆکار | Xweber | تلقائي | |
-| 936 | Exploration | گەڕان | Gerîn | استكشاف | |
-| 937 | Combat | شەڕ | Şer | قتال | |
-| 938 | Stealth | خۆشاردنەوە | Veşartî | تسلل | |
-| 939 | Driving | لێخوڕین | Ajotin | قيادة | |
-| 940 | Horseback | لەسەر ئەسپ | Li ser hespê | على ظهر الخيل | |
-| 941 | Cinematic | سینەمایی | Sînemayî | سينمائي | |
-| 942 | Multiplayer | لەگەڵ هاوڕێیان | Bi hevalan re | مع الأصدقاء | |
-| 943 | Custom | تایبەت | Taybet | مخصص | |
-| 944 | Compass | قیبلەنما | Qiblename | البوصلة | |
-| 945 | Corner map | نەخشەی گۆشە | Nexşeya goşeyê | خريطة الزاوية | |
-| 946 | Health, armour, stamina | تەندروستی، زرێ، توانا | Tenduristî, zirx, hêz | الصحة والدرع والتحمل | |
-| 947 | Weapon and rounds | چەک و فیشەک | Çek û fîşek | السلاح والطلقات | |
-| 948 | Horse and vehicle | ئەسپ و ئۆتۆمبێل | Hesp û wesayît | الحصان والمركبة | |
-| 949 | Friends and connection | هاوڕێیان و پەیوەندی | Heval û girêdan | الأصدقاء والاتصال | |
-| 950 | Objective | ئامانج | Armanc | الهدف | |
-| 951 | Always | هەمیشە | Her tim | دائماً | |
-| 952 | When it matters | کاتێک گرنگە | Dema girîng be | عند الحاجة | |
-| 953 | Bolt action | دەستی | Destan | يدوي | |
-| 954 | Single shots | تاک تاک | Yek bi yek | طلقة طلقة | |
-| 955 | Two barrels | دوو لوولە | Du lûle | سبطانتان | |
-| 956 | Damage numbers | ژمارەی زیان | Hejmarên zirarê | أرقام الضرر | |
-| 957 | First person | لە چاوی کەسەکەوە | Ji çavê kesî | منظور الشخص الأول | |
-| 958 | Second fire button, left hand | دوگمەی دووەمی تەقە، دەستی چەپ | Bişkoka duyem a teqandinê, destê çepê | زر إطلاق ثانٍ لليد اليسرى | |
-| 959 | Brightness | ڕووناکی | Ronahî | السطوع | |
-| 960 | Colour strength | هێزی ڕەنگ | Hêza rengan | قوة الألوان | |
-| 961 | Colours of each place | ڕەنگەکانی هەر شوێنێک | Rengên her cihî | ألوان كل مكان | |
-| 962 | Glow of lamps at night | درەوشانەوەی چراکان بە شەو | Ronahiya çirayan bi şev | توهج المصابيح ليلاً | |
-| 963 | Puddles and reflections | گۆڵاو و دانەوەی ڕووناکی | Gol û vedana ronahiyê | البرك والانعكاسات | |
-| 964 | Clear air at midday | هەوای ڕوون لە نیوەڕۆدا | Hewaya zelal di nîvro de | هواء صاف عند الظهر | |
-| 965 | You have a saved game on this map. Starting again erases it. | یارییەکی پاشەکەوتکراوت لەم نەخشەیەدا هەیە. دەستپێکردنەوە دەیسڕێتەوە. | Li ser vê nexşeyê lîstikeke te ya tomarkirî heye. Destpêkirina ji nû ve wê jê dibe. | لديك لعبة محفوظة على هذه الخريطة. البدء من جديد يمحوها. | |
-| 966 | Two to four players on the Rojan map. What you have saved playing alone is not touched. Your clothes and face are chosen in the fitting room. | دوو بۆ چوار یاریزان لەسەر نەخشەی ڕۆژان. ئەوەی بە تەنیا پاشەکەوتت کردووە دەستی لێ نادرێت. جلوبەرگ و ڕوخسارت لە ژووری جلوبەرگ هەڵدەبژێریت. | Du heta çar lîstikvan li ser nexşeya Rojan. Tiştê ku te bi tenê lîstiye û tomar kiriye nayê guhertin. Cil û rûyê te li odeya cilan têne hilbijartin. | من لاعبين إلى أربعة على خريطة روجان. ما حفظته وأنت تلعب وحدك لا يُمس. ملابسك ووجهك تختارهما في غرفة الملابس. | |
-| 967 | YOUR SIDE | لایەنی تۆ | ALIYÊ TE | جانبك | |
-| 968 | Backpack | جانتای پشت | Çenteyê piştê | حقيبة الظهر | |
-| 969 | BACKPACK | جانتا | ÇENTE | الحقيبة | |
-| 970 | First aid | فریاگوزاری | Alîkariya destpêkê | إسعاف أولي | |
-| 971 | FIRST AID | فریاگوزاری | ALÎKARÎ | إسعاف | |
-| 972 | Bandage, first aid | پێچان، فریاگوزاری | Pêçan, alîkariya destpêkê | ضماد، إسعاف أولي | |
-| 973 | Rifle rounds | فیشەکی تفەنگ | Fîşekên tivingê | طلقات بندقية | |
-| 974 | Pistol rounds | فیشەکی دەمانچە | Fîşekên demançeyê | طلقات مسدس | |
-| 975 | Shotgun shells | فیشەکی ساچمە | Fîşekên saçmeyê | خراطيش صيد | |
-| 976 | Dressing | پێچەر | Pêçek | ضماد | |
-| 977 | Painkillers | ئازارشکێن | Êşbir | مسكّن | |
-| 978 | First-aid kit | سندووقی فریاگوزاری | Qutiya alîkariyê | حقيبة إسعاف | |
-| 979 | Flask of tea | تێرمۆسی چا | Termosa çayê | ترمس شاي | |
-| 980 | Torch | لایت | Fener | مصباح يدوي | |
-| 981 | For the rifle, the automatic rifle and the carbine. | بۆ تفەنگ، تفەنگی ئۆتۆماتیک و کاربین. | Ji bo tiving, tivinga otomatîk û karabînê. | للبندقية والبندقية الآلية والكاربين. | |
-| 982 | For the pistols and the revolver. | بۆ دەمانچەکان و ڕیڤۆڵڤەر. | Ji bo demançe û revolverê. | للمسدسات والمسدس الدوّار. | |
-| 983 | For the double-barrel shotgun. | بۆ تفەنگی ساچمەی دوولوولە. | Ji bo tivinga saçmeyê ya dulûle. | لبندقية الصيد مزدوجة الماسورة. | |
-| 984 | Gives back 20 health. | ٢٠ تەندروستی دەگەڕێنێتەوە. | 20 tenduristî vedigerîne. | يعيد 20 من الصحة. | |
-| 985 | Gives back 35 health, slowly. | بە هێواشی ٣٥ تەندروستی دەگەڕێنێتەوە. | Hêdî hêdî 35 tenduristî vedigerîne. | يعيد 35 من الصحة ببطء. | |
-| 986 | Heals to three quarters of your health. | تا سێ چارەکی تەندروستیت چاکت دەکاتەوە. | Heta sê çaryekên tenduristiya te sax dike. | يعالجك حتى ثلاثة أرباع صحتك. | |
-| 987 | You run without tiring for half a minute. | نیو خولەک بەبێ ماندووبوون ڕادەکەیت. | Nîv deqeyê bêyî westînê direvî. | تركض نصف دقيقة دون تعب. | |
-| 988 | Light in your hand. Use it to turn it on and off. | ڕووناکی لە دەستتدا. بەکاری بهێنە بۆ هەڵکردن و کوژاندنەوە. | Ronahî di destê te de. Bi kar bîne da ku vêxî û vemirînî. | ضوء في يدك. استعمله لتشغيله وإطفائه. | |
-| 989 | Small field pack | جانتای بچووکی کێڵگە | Çenteyê biçûk | حقيبة ميدان صغيرة | |
-| 990 | Mountain pack | جانتای شاخ | Çenteyê çiyê | حقيبة جبلية | |
-| 991 | Expedition pack | جانتای گەشت | Çenteyê geştê | حقيبة رحلات | |
-| 992 | Long-road pack | جانتای ڕێگەی دوور | Çenteyê rêya dûr | حقيبة الطريق الطويل | |
-| 993 | holds | جێی دەبێتەوە | hildigire | تتسع لـ | |
-| 994 | %s: in the backpack | {0}: لە جانتاکەدایە | {0}: di çenteyê de ye | {0}: في الحقيبة | |
-| 995 | Guns | چەکەکان | Çek | الأسلحة | |
-| 996 | Rounds | فیشەک | Fîşek | الذخيرة | |
-| 997 | Healing | چارەسەر | Derman | العلاج | |
-| 998 | Tools | ئامراز | Amûr | الأدوات | |
-| 999 | Other | هی تر | Yên din | أخرى | |
-| 1000 | Sort | ڕێکخستن | Rêz bike | رتّب | |
-| 1001 | Take out | دەرهێنان | Derxe | أخرج | |
-| 1002 | Drop | دانان | Deyne | أسقط | |
-| 1003 | Split | دابەشکردن | Parve bike | قسّم | |
-| 1004 | Keep | هێشتنەوە | Bihêle | احتفظ | |
-| 1005 | On the ground | لەسەر زەوی | Li ser erdê | على الأرض | |
-| 1006 | Take everything | هەمووی هەڵبگرە | Hemûyî hilde | خذ كل شيء | |
-| 1007 | Take supplies | کەرەستە هەڵبگرە | Pêdiviyan hilde | خذ المؤن | |
-| 1008 | Take: %s | هەڵگرتن: {0} | Hilde: {0} | خذ: {0} | |
-| 1009 | Weight | کێش | Giranî | الوزن | |
-| 1010 | Rounds left for it | فیشەکی ماوە بۆی | Fîşekên mayî jê re | الطلقات الباقية له | |
-| 1011 | On a sling, not in the pack. | بە قایش هەڵواسراوە، لە جانتاکەدا نییە. | Bi qayîşê ve ye, ne di çenteyê de. | معلّق بحمالة، ليس في الحقيبة. | |
-| 1012 | Thrown with their own key or button. | بە کلیل یان دوگمەی خۆیان دەهاوێژرێن. | Bi bişkoka xwe têne avêtin. | تُرمى بمفتاحها أو زرها. | |
-| 1013 | Game you carry. Hand it in at the lodge, or sell it at the market. | نێچیری هەڵگیراو. لە خانووی ڕاوچیان بیدە، یان لە بازاڕ بیفرۆشە. | Nêçîra ku hildigirî. Li mala nêçîrvanan bide, an li bazarê bifroşe. | صيد تحمله. سلّمه في نُزُل الصيد أو بعه في السوق. | |
-| 1014 | Kept at home, on your land. | لە ماڵەوەیە، لەسەر زەویی خۆت. | Li malê ye, li ser axa te. | محفوظ في البيت، على أرضك. | |
-| 1015 | Nothing here yet. | هێشتا هیچ لێرە نییە. | Hîn tiştek li vir tune. | لا شيء هنا بعد. | |
-| 1016 | Supplies are carried only when you play alone. Here your guns do not run out. | کەرەستە تەنیا کاتێک هەڵدەگیرێت کە بە تەنیا یاری دەکەیت. لێرە فیشەکت تەواو نابێت. | Pêdivî tenê dema bi tenê dilîzî têne hilgirtin. Li vir fîşekên te naqedin. | المؤن تُحمل فقط حين تلعب وحدك. هنا لا تنفد ذخيرتك. | |
-| 1017 | The gun in your hands is empty and there are no rounds for it | چەکی دەستت بەتاڵە و فیشەکی بۆ نەماوە | Çeka destê te vala ye û fîşekên wê nemane | السلاح في يدك فارغ ولا طلقات له | |
-| 1018 | No rounds left for the gun in your hands | فیشەک بۆ چەکی دەستت نەماوە | Ji bo çeka destê te fîşek nemane | لم تبق طلقات للسلاح الذي في يدك | |
-| 1019 | Not enough rounds left to fill the gun in your hands | فیشەکی پێویست نەماوە بۆ پڕکردنی چەکی دەستت | Têra dagirtina çeka destê te fîşek nemane | لا تكفي الطلقات لملء السلاح الذي في يدك | |
-| 1020 | You are hurt. %s would help | برینداریت. {0} یارمەتیت دەدات | Tu birîndar î. {0} dê alî te bike | أنت مصاب. {0} سيساعدك | |
-| 1021 | Nothing left to treat a wound | هیچ نەماوە بۆ چارەسەری برین | Ji bo dermankirina birînê tiştek nemaye | لم يبق شيء لعلاج جرح | |
-| 1022 | The pack is heavy, so you tire sooner | جانتاکە قورسە، بۆیە زووتر ماندوو دەبیت | Çente giran e, loma zûtir diwestî | الحقيبة ثقيلة، فتتعب أسرع | |
-| 1023 | The pack is heavy. Leave this first: %s | جانتاکە قورسە. یەکەم جار ئەمە دابنێ: {0} | Çente giran e. Pêşî vê deyne: {0} | الحقيبة ثقيلة. اترك هذا أولًا: {0} | |
-| 1024 | Within reach: %s | لەبەر دەستە: {0} | Li ber dest e: {0} | في متناول يدك: {0} | |
-| 1025 | You have none | هیچت نییە | Te tune | ليس لديك منه | |
-| 1026 | One thing at a time | یەک شت لە یەک کاتدا | Her carê tiştek | شيء واحد في كل مرة | |
-| 1027 | You are not hurt | بریندار نیت | Tu ne birîndar î | لست مصابًا | |
-| 1028 | It would not help more: use a dressing | زیاتر یارمەتی نادات: پێچەر بەکار بهێنە | Zêdetir alîkarî nake: pêçekê bi kar bîne | لن يفيد أكثر: استعمل ضمادًا | |
-| 1029 | Your guns load it themselves | چەکەکانت خۆیان پڕی دەکەن | Çekên te bi xwe tije dikin | أسلحتك تُعبّأ به من نفسها | |
-| 1030 | Nothing to treat a wound with | هیچت نییە برینی پێ چارەسەر بکەیت | Tiştek tune ku birînê pê derman bikî | لا شيء تعالج به جرحًا | |
-| 1031 | Stopped | وەستا | Rawestiya | توقّف | |
-| 1032 | The backpack is full | جانتاکە پڕە | Çente tije ye | الحقيبة ممتلئة | |
-| 1033 | No rounds left. Take out another gun, or look in the backpack | فیشەک نەماوە. چەکێکی تر دەربهێنە، یان سەیری جانتاکە بکە | Fîşek neman. Çekeke din derxe, an li çenteyê binêre | لم تبق طلقات. أخرج سلاحًا آخر أو انظر في الحقيبة | |
-| 1034 | Rounds and dressings: ready to go | فیشەک و پێچەر: ئامادەیت بۆ ڕۆیشتن | Fîşek û pêçek: amade yî | طلقات وضمادات: أنت جاهز للانطلاق | |
-| 1035 | You have all you can take from here | هەرچی لێرە بتوانیت هەڵیبگریت هەتە | Her tiştê ku ji vir dikarî hildî li cem te ye | لديك كل ما يمكنك أخذه من هنا | |
-| 1036 | The largest backpack | گەورەترین جانتا | Çenteyê herî mezin | أكبر حقيبة | |
-| 1037 | All but the smallest backpack | هەموو جانتاکان بێجگە لە بچووکترین | Hemû çente ji bilî yê herî biçûk | كل الحقائب إلا الأصغر | |
-| 1038 | Move it | بیگوازەوە | Cihê wê biguherîne | انقله | |
-| 1039 | Turn left | بۆ چەپ بیسووڕێنە | Ber bi çepê ve bizivirîne | أدر يساراً | |
-| 1040 | Turn right | بۆ ڕاست بیسووڕێنە | Ber bi rastê ve bizivirîne | أدر يميناً | |
-| 1041 | Join | پێکەوەی ببەستە | Bi hev ve girê bide | صِل | |
-| 1042 | Free | ئازاد | Azad | حر | |
-| 1043 | Two stone posts and a wooden gate that opens. | دوو کۆڵەکەی بەرد و دەروازەیەکی دار کە دەکرێتەوە. | Du stûnên kevirî û dergehekî darîn ku vedibe. | عمودان من حجر وبوابة خشبية تُفتح. | |
-| 1044 | Woven fence | پەرژینی چنراو | Çepera hûnandî | سياج مجدول | |
-| 1045 | Four metres of woven withies. | چوار مەتر لقی چنراو. | Çar metre şivên hûnandî. | أربعة أمتار من الأغصان المجدولة. | |
-| 1046 | Stone path | ڕێگای بەرد | Rêya kevirî | ممر حجري | |
-| 1047 | Three metres of flat stones. | سێ مەتر بەردی تەخت. | Sê metre kevirên pehn. | ثلاثة أمتار من الحجارة المسطحة. | |
-| 1048 | Lamp post | کۆڵەکەی چرا | Stûna çirayê | عمود مصباح | |
-| 1049 | An oil lamp that burns at night. | چرایەکی نەوت کە شەوان دەسووتێت. | Çirayeke neftê ku bi şev dişewite. | مصباح زيت يشتعل ليلاً. | |
-| 1050 | Hearth | ئاگردان | Agirdan | موقد | |
-| 1051 | A fire in a ring of stones. Cook on it. | ئاگرێک لە نێو بازنەیەکی بەرددا. چێشتی لەسەر لێبنێ. | Agirek di nav xeleka keviran de. Li ser wê xwarinê çêke. | نار وسط حلقة من الحجارة. اطبخ عليها. | |
-| 1052 | Bench | کورسی درێژ | Kursiya dirêj | مقعد طويل | |
-| 1053 | A seat with a view. | دانیشتنێک بە دیمەنەوە. | Cihê rûniştinê bi dîmen. | مقعد بإطلالة. | |
-| 1054 | Table | مێز | Mase | طاولة | |
-| 1055 | A table and stools, with tea on it. | مێز و کورسی بچووک، چای لەسەرە. | Mase û kursiyên biçûk, çay li ser e. | طاولة ومقاعد صغيرة وعليها شاي. | |
-| 1056 | Woodpile | کۆمەڵە دار | Koma êzingan | كومة حطب | |
-| 1057 | Split logs under a lid of boards. | داری شکێنراو لەژێر تەختەدا. | Êzingên şikandî di bin depan de. | حطب مشقوق تحت ألواح. | |
-| 1058 | Open the gate | دەروازەکە بکەرەوە | Dergeh veke | افتح البوابة | |
-| 1059 | Shut the gate | دەروازەکە دابخە | Dergeh bigire | أغلق البوابة | |
-| 1060 | Cook (%s) | چێشت لێبنێ ({0}) | Xwarinê çêke ({0}) | اطبخ ({0}) | |
-| 1061 | Build a house or a hearth first | سەرەتا خانوویەک یان ئاگردانێک دروست بکە | Pêşî xaniyekî an agirdanekê ava bike | ابنِ بيتاً أو موقداً أولاً | |
-| 1062 | Mend (%d%%) | چاکی بکەرەوە ({0}%) | Sererast bike ({0}%) | أصلح ({0}%) | |
-| 1063 | Change the tyre | تایەکە بگۆڕە | Teker biguherîne | غيّر الإطار | |
-| 1064 | The front right tyre is flat | تایەی پێشەوەی ڕاست پەنچەر بوو | Tekera pêş a rastê peqiya | ثُقب الإطار الأمامي الأيمن | |
-| 1065 | The front left tyre is flat | تایەی پێشەوەی چەپ پەنچەر بوو | Tekera pêş a çepê peqiya | ثُقب الإطار الأمامي الأيسر | |
-| 1066 | The back right tyre is flat | تایەی دواوەی ڕاست پەنچەر بوو | Tekera paş a rastê peqiya | ثُقب الإطار الخلفي الأيمن | |
-| 1067 | The back left tyre is flat | تایەی دواوەی چەپ پەنچەر بوو | Tekera paş a çepê peqiya | ثُقب الإطار الخلفي الأيسر | |
-| 1068 | As good as new | وەک نوێ وایە | Wekî nû ye | كأنه جديد | |
-| 1069 | km/h | کم/ک | km/d | كم/س | |
-| 1070 | %d km/h | {0} کم/ک | {0} km/d | {0} كم/س | |
-| 1071 | m | م | m | م | |
-| 1072 | %d m | {0} م | {0} m | {0} م | |
-| 1073 | %d m | {0} م | {0} m | {0} م | |
-| 1074 | %d km | {0} کم | {0} km | {0} كم | |
-| 1075 | %d km | {0} کم | {0} km | {0} كم | |
-| 1076 | %d ms | {0} م.چ | {0} ms | {0} م.ث | |
-| 1077 | Gear | گێڕ | Vîtes | الغيار | |
-| 1078 | Low gear | گێڕی کورت | Vîtesa kurt | غيار منخفض | |
-| 1079 | Body | لەش | Laş | الهيكل | |
-| 1080 | Engine | بزوێنەر | Motor | المحرّك | |
-| 1081 | Flat tyre | تایە پەنچەر بووە | Teker teqiya | إطار مثقوب | |
-| 1082 | Engine hot | بزوێنەر گەرمە | Motor germ e | المحرّك ساخن | |
-| 1083 | Engine failing | بزوێنەر تێکدەچێت | Motor xira dibe | المحرّك يتعطّل | |
-| 1084 | Engine off | بزوێنەر کوژاوەتەوە | Motor vemirî ye | المحرّك متوقّف | |
-| 1085 | Broken down | لەکارکەوتووە | Ji kar ketiye | معطّلة | |
-| 1086 | Engine flooded | ئاو چووەتە بزوێنەر | Av ketiye motorê | المحرّك مغمور | |
-| 1087 | Road | ڕێگا | Rê | طريق | |
-| 1088 | Firm ground | زەوی ڕەق | Erda hişk | أرض صلبة | |
-| 1089 | Dry ground | زەوی وشک | Erda ziwa | أرض جافّة | |
-| 1090 | Mud | قوڕ | Herî | طين | |
-| 1091 | Snow | بەفر | Berf | ثلج | |
-| 1092 | Rock | بەرد | Kevir | صخر | |
-| 1093 | Pickup | پیکاب | Pîkap | شاحنة صغيرة | |
-| 1094 | Off-roader | جێب | Cîp | سيّارة دفع رباعي | |
-| 1095 | Truck | بارهەڵگر | Kamyon | شاحنة | |
-| 1096 | Walk | ڕۆیشتن | Meş | مشي | |
-| 1097 | Trot | لۆقە | Lîng | خبب | |
-| 1098 | Canter | چوارناڵ | Çarnal | هرولة | |
-| 1099 | Standing | وەستاوە | Rawestayî | واقف | |
-| 1100 | Backing | بۆ دواوە | Ber bi paş | إلى الخلف | |
-| 1101 | Flying | دەفڕێت | Difire | طيران | |
-| 1102 | Gliding | لەنگەرگرتن | Li ser bayê | انزلاق | |
-| 1103 | Climbing | بەرزدەبێتەوە | Bilind dibe | صعود | |
-| 1104 | Diving | بەرەو خوارەوە | Ber bi jêr | انقضاض | |
-| 1105 | Walking | دەڕوات | Dimeşe | مشي | |
-| 1106 | Taking off | هەڵدەفڕێت | Radibe | إقلاع | |
-| 1107 | Landing | دەنیشێتەوە | Dadikeve erdê | هبوط | |
-| 1108 | Search | گەڕان | Lêgerîn | بحث | |
-| 1109 | Panels | تەختەکان | Panel | اللوحات | |
-| 1110 | Default | بنەڕەت | Standard | افتراضي | |
-| 1111 | Minimal | کەمترین | Herî kêm | الحدّ الأدنى | |
-| 1112 | Created by | دروستکراوە لەلایەن | Çêker | من إنشاء | |
-| 1113 | Game | یاری | Lîstik | اللعبة | |
-| 1114 | Fonts | فۆنتەکان | Tîpên nivîsê | الخطوط | |
-| 1115 | Characters and animation | کەسایەتی و جووڵە | Kesayet û tevger | الشخصيات والحركة | |
-| 1116 | Environment | ژینگە | Jîngeh | البيئة | |
-| 1117 | Wildlife | ئاژەڵی کێوی | Ajalên kovî | الحياة البرية | |
-| 1118 | Join friend | بچۆ لای هاوڕێ | Tevlî hevalekî bibe | انضم إلى صديق | |
-| 1119 | Code (ABCDE-FGHIJ) or address | کۆد (ABCDE-FGHIJ) یان ناونیشان | Kod (ABCDE-FGHIJ) an navnîşan | رمز (ABCDE-FGHIJ) أو عنوان | |
-| 1120 | Host world | کردنەوەی جیهان | Cîhanê veke | استضافة عالم | |
-| 1121 | Enter Rojan | بڕۆ ناو ڕۆژان | Têkeve Rojanê | ادخل روجان | |
-| 1122 | Your name | ناوت | Navê te | اسمك | |
-| 1123 | Join a clan server | بچۆ ناو سێرڤەری هۆز | Tevlî servera êlekê bibe | انضم إلى خادم عشيرة | |
-| 1124 | Address or code | ناونیشان یان کۆد | Navnîşan an kod | عنوان أو رمز | |
-| 1125 | Connect | بەستنەوە | Girê bide | اتصال | |
-| 1126 | Keep clans on this device | هۆزەکان لەم ئامێرە هەڵبگرە | Êlan li vê amûrê biparêze | احفظ العشائر على هذا الجهاز | |
-| 1127 | Start here | لێرەوە دەست پێ بکە | Li vir dest pê bike | ابدأ هنا | |
-| 1128 | Stick dead zone | ناوچەی بێدەنگی دەسک | Qada bêliv a destikî | المنطقة الميتة للعصا | |
-| 1129 | Left stick | دەسکی چەپ | Destikê çepê | العصا اليسرى | |
-| 1130 | Right stick | دەسکی ڕاست | Destikê rastê | العصا اليمنى | |
-| 1131 | Right trigger | پەلەپیتکەی ڕاست | Tetika rastê | الزناد الأيمن | |
-| 1132 | Left trigger | پەلەپیتکەی چەپ | Tetika çepê | الزناد الأيسر | |
-| 1133 | Pad up | پاد سەرەوە | Pad jor | اللوحة أعلى | |
-| 1134 | Pad down | پاد خوارەوە | Pad jêr | اللوحة أسفل | |
-| 1135 | Pad left | پاد چەپ | Pad çep | اللوحة يسار | |
-| 1136 | Pad right | پاد ڕاست | Pad rast | اللوحة يمين | |
-| 1137 | Button %d | دوگمەی {0} | Bişkoka {0} | زر {0} | |
-| 1138 | None | هیچ | Tune | لا شيء | |
-| 1139 | Move forward | بڕۆ پێشەوە | Here pêş | إلى الأمام | |
-| 1140 | Move back | بڕۆ دواوە | Here paş | إلى الخلف | |
-| 1141 | Move left | بڕۆ چەپ | Here çepê | إلى اليسار | |
-| 1142 | Move right | بڕۆ ڕاست | Here rastê | إلى اليمين | |
-| 1143 | Sprint, hold breath | ڕاکردنی خێرا، ڕاگرتنی هەناسە | Baz bide, bêhna xwe bigire | عدو سريع، حبس النفس | |
-| 1144 | Crouch, lie down | دانەوین، ڕاکشان | Xwe xwar bike, dirêj bibe | انحناء، انبطاح | |
-| 1145 | Dodge | خۆلادان | Xwe bide alî | مراوغة | |
-| 1146 | Talk, use, get in | قسەکردن، بەکارهێنان، سواربوون | Biaxive, bi kar bîne, siwar bibe | تحدّث، استخدم، اركب | |
-| 1147 | The gun before | چەکی پێشوو | Çeka berê | السلاح السابق | |
-| 1148 | Strike | لێدان | Lêxistin | ضربة | |
-| 1149 | Guard | بەرگری | Parastin | صدّ | |
-| 1150 | Call the ride | بانگی سواری بکە | Siwariyê bang bike | نادِ المركوب | |
-| 1151 | First person and back | لە چاوی کەسەکەوە و گەڕانەوە | Ji çavê kesî û vegere | منظور الشخص الأول والعودة | |
-| 1152 | Read tracks (hold) | خوێندنەوەی شوێنپێ (دایبگرە) | Şopan bixwîne (bigire) | قراءة الآثار (اضغط مطوّلًا) | |
-| 1153 | Your people: come or hold | هاوڕێکانت: وەرن یان بوەستن | Hevalên te: werin an rawestin | رجالك: تعالوا أو اثبتوا | |
-| 1154 | Soft | نەرم | Nerm | ناعم | |
-| 1155 | Strong | بەهێز | Bihêz | قوي | |
-| 1156 | Balanced | هاوسەنگ | Hevseng | متوازن | |
-| 1157 | The left mouse button fires, the right one aims and the wheel changes gun. On a gamepad the right trigger fires and the left one throws. | دوگمەی چەپی ماوس تەقە دەکات، ڕاست نیشان دەگرێت و پێچکەکە چەک دەگۆڕێت. لەسەر دەسکی یاری پەلەپیتکەی ڕاست تەقە دەکات و چەپ دەهاوێت. | Bişkoka çepê ya mişkê gule berdide, ya rastê nîşan digire û çerx çekê diguherîne. Li ser destika lîstikê tetika rastê gule berdide û ya çepê davêje. | زر الفأرة الأيسر يطلق النار، والأيمن يصوّب، والعجلة تبدّل السلاح. على يد التحكّم يطلق الزناد الأيمن النار ويرمي الأيسر. | |
-| 1158 | Same Wi-Fi: works as is. Over the internet: the host forwards UDP port %d on their router, or both join the same VPN (for example Tailscale or ZeroTier). There is no matchmaking server. | لەسەر هەمان وایفای: ڕاستەوخۆ کار دەکات. لە ڕێگەی ئینتەرنێتەوە: خانەخوێ پۆرتی UDP {0} لە ڕاوتەرەکەی دەکاتەوە، یان هەردووکیان دەچنە ناو هەمان VPN (بۆ نموونە Tailscale یان ZeroTier). هیچ سێرڤەرێک بۆ دۆزینەوەی یاریزان نییە. | Li ser heman Wi-Fi: rasterast dixebite. Bi înternetê: mêvandar porta UDP {0} li routerê xwe vedike, an herdu dikevin heman VPN (wek Tailscale an ZeroTier). Servera lihevanînê tune. | على شبكة Wi-Fi نفسها: يعمل مباشرة. عبر الإنترنت: يفتح المضيف منفذ UDP {0} في جهاز التوجيه، أو ينضم الاثنان إلى شبكة VPN نفسها (مثل Tailscale أو ZeroTier). لا يوجد خادم لجمع اللاعبين. | |
-| 1159 | Peshmerga and Varn players fight each other there, and each side's soldiers fight the other side. No friendly fire. | لەوێ یاریزانانی پێشمەرگە و ڤارن شەڕی یەکتر دەکەن، و سەربازانی هەر لایەک شەڕی لایەکەی تر دەکەن. تەقە لە هاوڕێ زیانی نییە. | Li wir lîstikvanên Pêşmerge û Varn li dijî hev şer dikin, û leşkerên her aliyî li dijî aliyê din şer dikin. Gule zirarê nade hevalan. | هناك يتقاتل لاعبو البيشمركة وفارن، ويقاتل جنود كل طرف الطرف الآخر. لا ضرر من نيران الأصدقاء. | |
-| 1160 | A clan lives on one server: a friend's device or computer that keeps it, or this one. There is no company server, so everyone in a clan uses the same address. | هۆزێک لەسەر یەک سێرڤەر دەژی: ئامێر یان کۆمپیوتەری هاوڕێیەک کە هەڵیدەگرێت، یان ئەمە. سێرڤەری کۆمپانیا نییە، بۆیە هەموو هۆزەکە هەمان ناونیشان بەکاردەهێنن. | Êlek li ser yek serverê dijî: amûr an kompûtera hevalekî ku wê diparêze, an ev. Servera pargîdaniyê tune, loma her kes di êlê de heman navnîşanê bi kar tîne. | تعيش العشيرة على خادم واحد: جهاز صديق أو حاسوبه الذي يحفظها، أو هذا الجهاز. لا يوجد خادم للشركة، لذلك يستخدم كل من في العشيرة العنوان نفسه. | |
-| 1161 | Friends on the same Wi-Fi or VPN can join while your game is open. The clans are saved here and are there again next time. | هاوڕێیان لەسەر هەمان وایفای یان VPN دەتوانن بێنە ناوەوە کاتێک یارییەکەت کراوەیە. هۆزەکان لێرە هەڵدەگیرێن و جاری داهاتوو دیسان لێرەن. | Hevalên li ser heman Wi-Fi an VPN dikarin tevlî bibin dema lîstika te vekirî be. Êl li vir tên parastin û cara din dîsa li vir in. | يمكن للأصدقاء على شبكة Wi-Fi أو VPN نفسها الانضمام ما دامت لعبتك مفتوحة. تُحفظ العشائر هنا وتبقى موجودة في المرة القادمة. | |
-| 1162 | Performance test (3 min) | تاقیکردنەوەی خێرایی (٣ خولەک) | Ceribandina performansê (3 deq) | اختبار الأداء (٣ دقائق) | |
-| 1163 | Vest: softens every hit by a fifth | جلیقە: هەر لێدانێک پێنج یەک سووک دەکات | Êlek: her lêdanê pêncyek sivik dike | سترة: تخفّف كل إصابة بمقدار الخُمس | |
-| 1164 | Nurse's kit: wounds close sooner | کەلوپەلی پەرستار: برین زووتر دادەخرێت | Çenteyê hemşîreyê: birîn zûtir digihîjin hev | عدّة الممرّضة: تلتئم الجروح أسرع | |
-| 1165 | Commander's sling: steadies every gun | قایشی فەرماندە: هەر چەکێک جێگیر دەکات | Qayîşa fermandar: her çekê aram dike | حمّالة القائد: تثبّت كل سلاح | |
-| 1166 | %.1f s | {0} چ | {0} çrk | {0} ث | |
-| 1167 | Hosting  ·  %d/%d  ·  code %s | خانەخوێ  ·  {0}/{1}  ·  کۆد {2} | Mêvandar  ·  {0}/{1}  ·  kod {2} | مستضيف  ·  {0}/{1}  ·  الرمز {2} | |
-| 1168 | Reconnecting | پەیوەندی دەبەسترێتەوە | Ji nû ve girê dide | إعادة الاتصال | |
-| 1169 | Your people hold | هاوڕێکانت دەوەستن | Hevalên te disekinin | رجالك ثابتون | |
-| 1170 | Your people come along | هاوڕێکانت لەگەڵت دێن | Hevalên te bi te re tên | رجالك يرافقونك | |
-| 1171 | Press | دابگرە | Bitikîne | اضغط | |
-| 1172 | Your code: %s / Local address: %s:%d / Share the code, then enter Rojan. Friends can join any time. | کۆدەکەت: {0} / ناونیشانی ناوخۆیی: {1}:{2} / کۆدەکە بنێرە، پاشان بڕۆ ناو ڕۆژان. هاوڕێیان هەر کاتێک دەتوانن بێن. | Koda te: {0} / Navnîşana herêmî: {1}:{2} / Kodê parve bike, paşê têkeve Rojanê. Heval her gav dikarin tevlî bibin. | رمزك: {0} / العنوان المحلي: {1}:{2} / شارك الرمز ثم ادخل روجان. يمكن للأصدقاء الانضمام في أي وقت. | |
-| 1173 | Copied | کۆپی کرا | Hat kopîkirin | تم النسخ | |
-| 1174 | Alone only. Every use is logged on this device | تەنها بە تەنیا. هەر بەکارهێنانێک لەم ئامێرە تۆمار دەکرێت | Tenê bi tenê. Her bikaranîn li vê amûrê tê tomarkirin | للعب المنفرد فقط. كل استخدام يُسجَّل على هذا الجهاز | |
-| 1175 | Tap a button | دەست لە دوگمەیەک بدە | Li bişkokekê bixe | المس زرًّا | |
-| 1176 | No damage: on | بێ زیان: چالاک | Bê zirar: vekirî | بلا ضرر: مفعّل | |
-| 1177 | No damage | بێ زیان | Bê zirar | بلا ضرر | |
-| 1178 | Nobody within %d m | کەس لە ناو {0} م نییە | Di nav {0} m de kes tune | لا أحد ضمن {0} م | |
-| 1179 | %s: choose one | {0}: یەکێک هەڵبژێرە | {0}: yekê hilbijêre | {0}: اختر واحدًا | |
-| 1180 | Go to: tap the map | بڕۆ بۆ: دەست لە نەخشە بدە | Here: li nexşeyê bixe | اذهب إلى: المس الخريطة | |
-| 1181 | Gone already | پێشتر ڕۆیشتووە | Jixwe çûye | لم يعد موجودًا | |
-| 1182 | Not while your hands are full: get off, stand up or finish first. | دەستت گیراوە: سەرەتا دابەزە، هەستە یان تەواوی بکە. | Destên te tijî ne: pêşî peya bibe, rabe an biqedîne. | يداك مشغولتان: انزل أو انهض أو أنهِ ما تفعله أولًا. | |
-| 1183 | Outfit's / own | هی / جلەکە | Ya / cilan | من / الزيّ | |
-| 1184 | Keep this look | ئەم ڕووخسارە بهێڵەوە | Vê xuyangê biparêze | احتفظ بهذا المظهر | |
-| 1185 | Show the faces | ڕووخسارەکان پیشان بدە | Rûyan nîşan bide | أظهر الوجوه | |
-| 1186 | Change server | سێرڤەر بگۆڕە | Serverê biguherîne | غيّر الخادم | |
-| 1187 | Anyone may join without asking | هەر کەسێک بێ پرسیار دەتوانێت بێت | Her kes dikare bêyî pirsê tevlî bibe | يمكن لأي شخص الانضمام دون طلب | |
-| 1188 | Rojan's opinion of you: %s | ڕای ڕۆژان لەسەرت: {0} | Nêrîna Rojanê li ser te: {0} | رأي روجان فيك: {0} | |
-| 1189 | What you are remembered for | بەچی یادت دەکرێتەوە | Tu bi çi têyî bîranîn | ما تُذكَر به | |
-| 1190 | Your people (%d of %d come along) | هاوڕێکانت ({0} لە {1} لەگەڵت دێن) | Hevalên te ({0} ji {1} bi te re tên) | رجالك ({0} من {1} يرافقونك) | |
-| 1191 | %d of %d  %s / Walk and look around. %d fps | {0} لە {1}  {2} / بڕۆ و چاو بگێڕە. {3} fps | {0} ji {1}  {2} / Bimeşe û li dora xwe binêre. {3} fps | {0} من {1}  {2} / تجوّل وانظر حولك. {3} fps | |
-| 1192 | Copy results | ئەنجامەکان کۆپی بکە | Encaman kopî bike | انسخ النتائج | |
-| 1193 | Full test (15 min) | تاقیکردنەوەی تەواو (١٥ خولەک) | Ceribandina tam (15 deq) | اختبار كامل (١٥ دقيقة) | |
-| 1194 | Chapter %d | بەشی {0} | Beşa {0} | الفصل {0} | |
-| 1195 | Home | ماڵ | Mal | البيت | |
-| 1196 | Through every gate, once round the hamlet, home between these two poles. %s | بە هەموو دەروازەکاندا، جارێک بە دەوری گوندەکەدا، پاشان لە نێوان ئەم دوو ستوونەوە بگەڕێوە. {0} | Ji her dergehî re, carekê li dora gundik, paşê di navbera van her du stûnan re vegere. {0} | عبر كل البوابات، دورة واحدة حول القرية، ثم العودة بين هذين العمودين. {0} | |
-| 1197 | The horse is too tired to jump | ئەسپەکە زۆر ماندووە بۆ بازدان | Hesp ji bo bazdanê pir westiyayî ye | الحصان متعب جدًّا ولا يستطيع القفز | |
-| 1198 | Held to a %s | لەسەر {0} ڕاگیرا | Li ser {0} hat girtin | ثُبّت على {0} | |
-| 1199 | Keep holding to lie down | دایبگرە تا ڕاکشێیت | Bigire heta dirêj bibî | استمر بالضغط للانبطاح | |
-| 1200 | No room to get out | جێگا نییە بۆ دابەزین | Cih tune ku derkevî | لا مكان للخروج | |
-| 1201 | No room to get down | جێگا نییە بۆ دابەزین | Cih tune ku dakevî | لا مكان للنزول | |
-| 1202 | Your grip gives out | دەستت هێزی نەما | Destê te hêz nema | خارت قبضتك | |
-| 1203 | A cold current turns you back | تەوژمێکی سارد دەتگێڕێتەوە | Herikîneke sar te vedigerîne | تيار بارد يعيدك | |
-| 1204 | Land first | سەرەتا بنیشەوە | Pêşî dakeve erdê | اهبط أولًا | |
-| 1205 | Nothing hears you | هیچ شتێک گوێی لێت نییە | Tiştek te nabihîse | لا أحد يسمعك | |
-| 1206 | No target in view | هیچ ئامانجێک دیار نییە | Tu armanc xuya nake | لا هدف في مجال النظر | |
-| 1207 | The engine has stopped | بزوێنەر وەستا | Motor sekinî | توقّف المحرّك | |
-| 1208 | Too deep: the engine is out | زۆر قووڵە: بزوێنەر کوژایەوە | Pir kûr e: motor vemirî | عميق جدًّا: انطفأ المحرّك | |
-| 1209 | The %s tyre is flat | تایەی {0} پەنچەر بووە | Tekera {0} teqiya | الإطار {0} مثقوب | |
-| 1210 | Front right | پێشەوەی ڕاست | pêş a rastê | الأمامي الأيمن | |
-| 1211 | Front left | پێشەوەی چەپ | pêş a çepê | الأمامي الأيسر | |
-| 1212 | Back right | دواوەی ڕاست | paş a rastê | الخلفي الأيمن | |
-| 1213 | Back left | دواوەی چەپ | paş a çepê | الخلفي الأيسر | |
-| 1214 | reconnecting… | پەیوەندی دەبەسترێتەوە… | ji nû ve girê dide… | إعادة الاتصال… | |
-| 1215 | connected | بەستراوە | girêdayî | متصل | |
-| 1216 | Steering on the touch screen | سوکان لەسەر شاشەی دەستلێدان | Ajotin li ser ekrana destlêdanê | التوجيه على شاشة اللمس | |
-| 1217 | Steering sensitivity | هەستیاریی سوکان | Hestiyariya direksiyonê | حساسية المقود | |
-| 1218 | Driving help | یارمەتیی لێخوڕین | Alîkariya ajotinê | مساعدة القيادة | |
-| 1219 | Wheel | سوکان | Direksiyon | مقود | |
-| 1220 | Arrows | تیرەکان | Tîr | أسهم | |
-| 1221 | Tilt the phone | لارکردنەوەی مۆبایل | Xwarkirina telefonê | إمالة الهاتف | |
-| 1222 | Stick | دەسک | Destik | عصا | |
+| 429 | You came through the mountains? Then sit. From here the valley runs flat for an hour, and all of it is wheat. | بە چیاکاندا هاتوویت؟ کەواتە دانیشە. لێرەوە دۆڵەکە بە ڕێی سەعاتێک تەختە و هەمووی گەنمە. | - | - | |
+| 430 | Bread from this field, and tea. Eat; there is more field than there is of us. | نانی ئەم کێڵگەیە و چا. بخۆ؛ کێڵگە لە ئێمە زۆرترە. | - | - | |
+| 431 | Not many come this far south. The road is long, and the men in the camp to the east do not make it shorter. | کەم کەس هێندە بۆ باشوور دێت. ڕێگاکە دوورە و پیاوانی کەمپەکەی ڕۆژهەڵاتیش کورتی ناکەنەوە. | - | - | |
+| 432 | Bread, tea, and walnuts from the tree behind you. | نان و چا و گوێزی دارەکەی پشتت. | - | - | |
+| 433 | Long Valley Hamlet | گوندی دۆڵی درێژ | Gundê Geliyê Dirêj | قرية الوادي الطويل | |
+| 434 | Far Hills Hamlet | گوندی گردە دوورەکان | Gundê Girên Dûr | قرية التلال البعيدة | |
+| 435 | Herders' Rest | پشووگەی شوانان | Bêhngeha Şivanan | استراحة الرعاة | |
+| 436 | Southern Camp | کەمپی باشوور | Kampa Başûr | المعسكر الجنوبي | |
+| 437 | Gorge Camp | کەمپی کەند | Kampa Newalê | معسكر الأخدود | |
+| 438 | Cliff Post | بنکەی هەڵدێر | Nuqteya Zinaran | نقطة الجرف | |
+| 439 | Snow Camp | کەمپی بەفر | Kampa Berfê | معسكر الثلج | |
+| 440 | High Shelf Camp | کەمپی بەرزایی | Kampa Bilindahiyê | معسكر الرف العالي | |
+| 441 | East Bank Patrol | گەشتی کەناری ڕۆژهەڵات | Dewriyeya Qeraxa Rojhilat | دورية الضفة الشرقية | |
+| 442 | Ridge Patrol | گەشتی لووتکە | Dewriyeya Gazê | دورية الحافة | |
+| 443 | North Wood Patrol | گەشتی دارستانی باکوور | Dewriyeya Daristana Bakur | دورية الغابة الشمالية | |
+| 444 | Lodge Wood Patrol | گەشتی دارستانی ڕاوچییان | Dewriyeya Daristana Nêçîrvanan | دورية غابة النُّزل | |
+| 445 | South Road Patrol | گەشتی ڕێگای باشوور | Dewriyeya Riya Başûr | دورية الطريق الجنوبي | |
+| 446 | Far Hills Patrol | گەشتی گردە دوورەکان | Dewriyeya Girên Dûr | دورية التلال البعيدة | |
+| 447 | Valley Patrol | گەشتی دۆڵ | Dewriyeya Gelî | دورية الوادي | |
+| 448 | Cliff Road Patrol | گەشتی ڕێگای هەڵدێر | Dewriyeya Riya Zinaran | دورية طريق الجرف | |
+| 449 | The Long Valley | دۆڵی درێژ | Geliyê Dirêj | الوادي الطويل | |
+| 450 | The Herding Grounds | زەوییەکانی شوانکاری | Çêregeh | أراضي الرعي | |
+| 451 | The Far Hills | گردە دوورەکان | Girên Dûr | التلال البعيدة | |
+| 452 | The Broken Hills | گردە شکاوەکان | Girên Şikestî | التلال المتكسرة | |
+| 453 | The Dry Gorge | کەندی وشک | Newala Hişk | الأخدود الجاف | |
+| 454 | The Cliff Country | وڵاتی هەڵدێرەکان | Welatê Zinaran | بلاد الجروف | |
+| 455 | The High Shelf | بەرزاییەکە | Bilindahî | الرف العالي | |
+| 456 | The Cold Saddle | ملەی سارد | Milê Sar | السرج البارد | |
+| 457 | Gorge Oakwood | دارستانی بەڕووی کەند | Daristana Berûyan a Newalê | غابة بلوط الأخدود | |
+| 458 | Far Oakwood | دارستانی بەڕووی دوور | Daristana Berûyan a Dûr | غابة البلوط البعيدة | |
+| 459 | Two stone huts, a fold, and the biggest flock in the valley. | دوو کۆخی بەردین و پەچەیەک و گەورەترین مێگەلی دۆڵەکە. | Du xaniyên kevirî, koxek û keriyê herî mezin ê gelî. | كوخان حجريان وحظيرة وأكبر قطيع في الوادي. | |
+| 460 | Militia on the road through the broken hills. | میلیشیا لەسەر ڕێگای ناو گردە شکاوەکان. | Milîs li ser riya nav girên şikestî. | ميليشيا على الطريق عبر التلال المتكسرة. | |
+| 461 | Militia on the lip of the dry gorge. | میلیشیا لە لێواری کەندە وشکەکە. | Milîs li devê newala hişk. | ميليشيا على حافة الأخدود الجاف. | |
+| 462 | A few men with a long view over the cliff country. | چەند پیاوێک کە بەسەر وڵاتی هەڵدێرەکاندا دەڕوانن. | Çend zilam ku ji dûr ve li welatê zinaran dinêrin. | بضعة رجال يطلون على بلاد الجروف. | |
+| 463 | Militia dug in behind the High Pass. | میلیشیا لە پشت دەربەندە بەرزەکە سەنگەریان گرتووە. | Milîs li pişt Geliyê Bilind xwe vedişêrin. | ميليشيا متحصنة خلف الممر العالي. | |
+| 464 | The furthest camp, among the northern peaks. | دوورترین کەمپ، لەنێو لووتکەکانی باکوور. | Kampa herî dûr, di nav gazên bakur de. | أبعد معسكر، بين القمم الشمالية. | |
+| 465 | walnuts | گوێز | gûz | الجوز | |
+| 466 | Motor boat | بەلەمی ماتۆڕ | Qeyika motorî | قارب بمحرك | |
+| 467 | The motor boat | بەلەمە ماتۆڕەکە | Qeyika motorî | القارب ذو المحرك | |
+| 468 | On the water | لەسەر ئاو | Li ser avê | على الماء | |
+| 469 | Let them graze | با بلەوەڕێن | Bila biçêrin | دعها ترعى | |
+| 470 | Call the herd first | یەکەم جار مێگەلەکە بانگ بکە | Pêşî gazî kerî bike | نادِ القطيع أولاً | |
+| 471 | Call the herd (%d%% fed) | مێگەلەکە بانگ بکە ({0}% تێر) | Gazî kerî bike ({0}% têr) | نادِ القطيع (شبع {0}%) | |
+| 472 | Call the herd (no fresh grass here) | مێگەلەکە بانگ بکە (لێرە گیای تازە نییە) | Gazî kerî bike (li vir giyayê teze tune) | نادِ القطيع (لا عشب طازج هنا) | |
+| 473 | Bring them in | بیانبەرە ژوورەوە | Wan bibe hundir | أدخلها | |
+| 474 | Milk and shear them | بیاندۆشە و بیانبڕەوە | Wan bidoşe û bibire | احلبها وجزّ صوفها | |
+| 475 | Milk and shear them (%s) | بیاندۆشە و بیانبڕەوە ({0}) | Wan bidoşe û bibire ({0}) | احلبها وجزّ صوفها ({0}) | |
+| 476 | Take them out to graze | بیانبەرە بۆ لەوەڕ | Wan derxe çêrê | أخرجها إلى المرعى | |
+| 477 | They come to the hurdles when they see you. | کە دەتبینن دێنە لای پەرژینەکە. | Dema te dibînin tên ber çeperê. | تأتي إلى السياج حين تراك. | |
+| 478 | Walk, and they come after you. Find grass away from the fold | بڕۆ، ئەوانیش بەدواتدا دێن. لە دووری پەچەکەوە گیا بدۆزەرەوە | Bimeşe, ew li pey te tên. Dûrî koxê giya bibîne | امشِ فتتبعك. ابحث عن عشب بعيداً عن الحظيرة | |
+| 479 | The herd went home by itself | مێگەلەکە خۆی گەڕایەوە ماڵەوە | Kerî bi xwe vegeriya malê | عاد القطيع وحده | |
+| 480 | Back in the fold. They had eaten %d%% of their fill | گەڕانەوە پەچەکە. {0}%ی تێربوونیان خواردبوو | Vegeriyan koxê. {0}% têr bûbûn | عادت إلى الحظيرة وقد شبعت {0}% | |
+| 481 | They have eaten their fill. Call them, and bring them to the fold's gate | تێر بوون. بانگیان بکە و بیانهێنە بەر دەرگای پەچەکە | Têr bûn. Gazî wan bike û wan bîne ber deriyê koxê | شبعت. نادِها وأعدها إلى باب الحظيرة | |
+| 482 | Fed on fresh grass: they need no fodder today, and give twice as much | گیای تازەیان خوارد: ئەمڕۆ ئالیکیان ناوێت و دوو هێندە دەدەن | Giyayê teze xwarin: îro êm naxwazin û du qat didin | أكلت عشباً طازجاً: لا تحتاج علفاً اليوم وتعطي الضعف | |
+| 483 | A kid was born in your fold | کارێک لە پەچەکەت لەدایک بوو | Karikek di koxa te de çêbû | وُلد جدي في حظيرتك | |
+| 484 | A lamb was born in your fold | بەرخێک لە پەچەکەت لەدایک بوو | Berxek di koxa te de çêbû | وُلد حمل في حظيرتك | |
+| 485 | They have grazed today | ئەمڕۆ لەوەڕاون | Îro çêriyane | رعت اليوم | |
+| 486 | Our own bulgur. We boil the wheat, dry it in the sun and grind it by hand. | ساوەری خۆمانە. گەنمەکە دەکوڵێنین، لەبەر خۆر وشکی دەکەینەوە و بە دەست دەیهاڕین. | - | - | |
+| 487 | Good day to you. Mind the step. | ڕۆژت باش. ئاگات لە پلیکانەکە بێت. | - | - | |
+| 488 | Quiet today. I like it quiet. | ئەمڕۆ بێدەنگە. من بێدەنگیم پێ خۆشە. | - | - | |
+| 489 | If you are looking for the host, try the middle of the village. | ئەگەر بەدوای خانەخوێدا دەگەڕێیت، ناوەڕاستی گوند ببینە. | - | - | |
+| 490 | Walking is how I get my thinking done. | بە ڕۆیشتن بیر دەکەمەوە. | - | - | |
+| 491 | Uphill there, downhill back. That is the right way round. | چوون بەرەو هەوراز، گەڕانەوە بەرەو نشێو. ڕاستەکەی وایە. | - | - | |
+| 492 | Keep off the seedlings and nobody here will mind you. | پێ لە نەمامەکان مەنێ، کەس لێرە هیچت پێ ناڵێت. | - | - | |
+| 493 | Find a seat. The kettle will not be long. | شوێنێک بدۆزەرەوە و دابنیشە. کتری زۆری نەماوە. | - | - | |
+| 494 | One more glass never stopped anybody getting home. | پیاڵەیەکی تر هەرگیز ڕێگری لە گەڕانەوەی کەس نەکردووە. | - | - | |
+| 495 | Sit, if you have the time. If you have not, sit anyway. | ئەگەر کاتت هەیە دابنیشە. ئەگەر نیشتە، هەر دابنیشە. | - | - | |
+| 496 | I came for one glass. That was this morning. | بۆ یەک پیاڵە هاتم. ئەوە بەیانی بوو. | - | - | |
+| 497 | My knees are older than the rest of me. | ئەژنۆکانم لە خۆم پیرترن. | - | - | |
+| 498 | Every row looks short until you are kneeling in it. | هەموو ڕیزێک کورت دیارە تا تێیدا دەکەویتە سەر ئەژنۆ. | - | - | |
+| 499 | It is lighter on the way there. | بە چوون سووکترە. | - | - | |
+| 500 | Full jar. Talk while I walk, or let me past. | گۆزەکە پڕە. بە دەم ڕۆیشتنەوە قسە بکە، یان ڕێگام بدە. | - | - | |
+| 501 | Give it water and leave it alone. That is most of gardening. | ئاوی بدە و لێی گەڕێ. زۆربەی باخەوانی هەر ئەوەیە. | - | - | |
+| 502 | The goats got in once. Once was enough. | بزنەکان جارێک چوونە ژوورەوە. جارێک بەس بوو. | - | - | |
+| 503 | I only came to look. I always only come to look. | تەنها بۆ سەیرکردن هاتووم. هەمیشە تەنها بۆ سەیرکردن دێم. | - | - | |
+| 504 | Hold this a moment. No, I have it. | ساتێک ئەمەم بۆ بگرە. نا، گرتم. | - | - | |
+| 505 | Everything here was in the ground or on the tree this week. | هەرچی لێرەیە ئەم هەفتەیە لە زەوی یان بە دارەوە بوو. | - | - | |
+| 506 | Be careful to the %s. There are militia that way. | لە لای {0} ئاگات لە خۆت بێت. میلیشیا لەو لایەن. | - | - | |
+| 507 | Take these with you, and eat something before you go. | ئەمانە لەگەڵ خۆت ببە و پێش ڕۆیشتن شتێک بخۆ. | - | - | |
+| 508 | north | باکوور | - | - | |
+| 509 | north-east | باکووری ڕۆژهەڵات | - | - | |
+| 510 | east | ڕۆژهەڵات | - | - | |
+| 511 | south-east | باشووری ڕۆژهەڵات | - | - | |
+| 512 | south | باشوور | - | - | |
+| 513 | south-west | باشووری ڕۆژاوا | - | - | |
+| 514 | west | ڕۆژاوا | - | - | |
+| 515 | north-west | باکووری ڕۆژاوا | - | - | |
+| 516 | You have been hunting, I see. | وا دیارە لە ڕاو بوویت. | - | - | |
+| 517 | Keep it | بۆ خۆم | - | - | |
+| 518 | Then we eat together tonight. | کەواتە ئەمشەو پێکەوە نان دەخۆین. | - | - | |
+| 519 | You have a bed here whenever you need one. | هەر کاتێک پێویستت بوو لێرە جێگات هەیە. | - | - | |
+| 520 | It is yours. Good hunting. | هی خۆتە. ڕاوێکی باش. | - | - | |
+| 521 | Drink it while it is hot. The road will still be there. | تا گەرمە بیخۆرەوە. ڕێگاکە هەر لەوێ دەبێت. | - | - | |
+| 522 | It is good to have somebody at the table who is not in a hurry. | خۆشە کەسێک لەسەر سفرە بێت کە پەلەی نەبێت. | - | - | |
+| 523 | Look as long as you like. Looking is half of a market. | چەندت دەوێت سەیر بکە. سەیرکردن نیوەی بازاڕە. | - | - | |
+| 524 | The olives are from Pasture, the plums from Spring, the pomegranates from West Terrace. Everyone brings what their own ground gives. | زەیتوون لە گوندی لەوەڕگاوەیە، هەڵووژە لە گوندی کانییەوە، هەنار لە گوندی ڕۆژاواوە. هەر کەس ئەوە دەهێنێت کە زەوییەکەی خۆی دەیدات. | - | - | |
+| 525 | The hills round here are full of game. Whoever brings some to the fire is a friend of the house. | گردەکانی ئەم دەوروبەرە پڕن لە نێچیر. هەر کەسێک شتێک بهێنێتە سەر ئاگر، دۆستی ماڵە. | - | - | |
+| 526 | %s. The bed is made, if you want it. | {0}. جێگاکەت ڕاخراوە، ئەگەر دەتەوێت. | - | - | |
+| 527 | Only passing | تەنها تێدەپەڕم | - | - | |
+| 528 | You are welcome here | لێرە بەخێربێیت | - | - | |
+| 529 | I will be here. There is tea. | من لێرە دەبم. چا هەیە. | - | - | |
+| 530 | It is healing. A night or two, and I am with you again. | چاک دەبێتەوە. شەوێک دووان و دیسان لەگەڵتم. | - | - | |
+| 531 | We are tired. A hot meal would be worth more than a speech. | ماندووین. ژەمێکی گەرم لە وتارێک بەنرخترە. | - | - | |
+| 532 | Ready when you are. | هەر کاتێک تۆ ئامادە بیت، منیش ئامادەم. | - | - | |
+| 533 | I was just telling the others: this is going well. | هەر ئێستا بە ئەوانی ترم دەگوت: کارەکە باش بەڕێوە دەچێت. | - | - | |
+| 534 | I was on the hill when the outpost fell. I counted the shots. Take me with you, I run fast and I do not complain. | کە بنکەکە کەوت من لەسەر گردەکە بووم. تەقەکانم ژمارد. لەگەڵ خۆتم ببە، خێرا ڕا دەکەم و گلەیی ناکەم. | - | - | |
+| 535 | Tell me where to stand. No, tell me where to run! | پێم بڵێ لە کوێ بوەستم. نا، پێم بڵێ بۆ کوێ ڕا بکەم! | - | - | |
+| 536 | People say you keep your word. I have known commanders who did not. I will walk with you a while and see. | خەڵک دەڵێن قسەی خۆت دەبەیتە سەر. فەرماندەی وام ناسیوە کە وا نەبوون. ماوەیەک لەگەڵت دەڕۆم و دەبینم. | - | - | |
+| 537 | Good. Walk softly, look at the ground, and let the others make the noise. | باشە. بە هێواشی بڕۆ، سەیری زەوی بکە و لێگەڕێ با ئەوانی تر دەنگەدەنگ بکەن. | - | - | |
+| 538 | The nurse says the villages trust you. Then somebody should be there when you are hurt. | پەرستارەکە دەڵێت گوندەکان متمانەت پێ دەکەن. کەواتە دەبێت کەسێک لەوێ بێت کاتێک بریندار دەبیت. | - | - | |
+| 539 | I have a bag, and it is full. Try not to need it. | جانتایەکم هەیە و پڕە. هەوڵ بدە پێویستت پێی نەبێت. | - | - | |
+| 540 | I do not follow people who hang back. You did not hang back. So here I am, and I shoot better than you. | من دوای کەسێک ناکەوم کە خۆی دوا بخات. تۆ خۆت دوا نەخست. کەواتە ئەوەتام، و لە تۆ باشتر تەقە دەکەم. | - | - | |
+| 541 | Watch the far one fall first. You will see. | سەیر بکە، ئەوەی دوورتر یەکەم جار دەکەوێت. دەبینیت. | - | - | |
+| 542 | You had people behind you at the outpost, or it looked that way from below. I would like to be one of them. | لە بنکەکە خەڵکت لەپشتەوە بوو، یان لە خوارەوە وا دیار بوو. حەز دەکەم یەکێک بم لەوان. | - | - | |
+| 543 | Then dinner first. Nobody wins anything hungry. | کەواتە یەکەم جار نانی ئێوارە. کەس بە برسێتی هیچ ناباتەوە. | - | - | |
+| 544 | They tell me you stand by your people. I need that. I tend to go first and think on the way down. | پێم دەڵێن پشتی خەڵکی خۆت دەگریت. پێویستم بەوەیە. من زۆرجار یەکەم دەچم و لە ڕێگای کەوتندا بیر دەکەمەوە. | - | - | |
+| 545 | Point me at something high. | شتێکی بەرزم پیشان بدە. | - | - | |
+| 546 | Welcome | بەخێربێیت | Bi xêr hatî | أهلًا بك | |
+| 547 | Share the %s with the hamlet | {0} لەگەڵ خەڵکی گوند بەش بکە | - | - | |
+| 548 | Hunt: %s; %d handed in at the lodge. | ڕاو: {0}؛ {1} دراوەتە خانووی ڕاوچییان. | Nêçîr: {0}; {1} radestî xaniyê nêçîrvanan bûne. | الصيد: {0}؛ سُلّم {1} في النُّزل. | |
+| 549 | carrying nothing | هیچت پێ نییە | tiştek bi te re tune ye | لا تحمل شيئًا | |
+| 550 | carrying %s | پێتە: {0} | bi te re: {0} | تحمل: {0} | |
+| 551 | A cloth on poles, rugs and cushions under it. | قوماشێک لەسەر دار، بەڕە و پشتی لە ژێری. | Cawek li ser stûnan, xalî û balgih li bin wê. | قماش على أعمدة، وتحته بسط ووسائد. | |
+| 552 | A fenced yard for up to six sheep and goats. | حەوشەیەکی پەرژینکراو بۆ شەش مەڕ و بزن. | Hewşeke bi çeper ji bo heta şeş mih û bizinan. | حظيرة مسوّرة لستة من الخراف والماعز. | |
+| 553 | A hot meal from your own fields | ژەمێکی گەرم لە کێڵگەی خۆت | Xwarineke germ ji zeviyên te | وجبة ساخنة من حقولك | |
+| 554 | A roof for horses. Your horse rests here and is whole again. | سەقفێک بۆ ئەسپ. ئەسپەکەت لێرە پشوو دەدات و چاک دەبێتەوە. | Sergehek ji bo hespan. Hespê te li vir radihêle û baş dibe. | سقف للخيل. يستريح حصانك هنا ويستعيد عافيته. | |
+| 555 | A room to live in and a room for guests. | ژوورێک بۆ ژیان و ژوورێک بۆ میوان. | Odeyek ji bo jiyanê û odeyek ji bo mêvanan. | غرفة للمعيشة وغرفة للضيوف. | |
+| 556 | A walled yard in front, with a gate. | حەوشەیەکی دیواردار لە پێشەوە، بە دەرگا. | Hewşeke bi dîwar li pêş, bi derî. | فناء مسوّر في الأمام له بوابة. | |
+| 557 | Barter with Pasture Hamlet | ئاڵوگۆڕ لەگەڵ گوندی لەوەڕگە | Danûstandin bi Gundê Mêrgê re | مقايضة مع قرية المرعى | |
+| 558 | Break stone | بەرد بشکێنە | Kevir bişkîne | كسّر الحجر | |
+| 559 | Bring a horse here first | سەرەتا ئەسپێک بهێنە ئێرە | Pêşî hespekî bîne vir | أحضر حصاناً إلى هنا أولاً | |
+| 560 | Build (%s) | دروستی بکە ({0}) | Ava bike ({0}) | ابنِ ({0}) | |
+| 561 | Build | دروستکردن | Avakirin | البناء | |
+| 562 | Clay house | خانووی قوڕ | Mala kelpîç | بيت طيني | |
+| 563 | Cook a meal (%s) | چێشت لێبنێ ({0}) | Xwarinê çêke ({0}) | اطبخ وجبة ({0}) | |
+| 564 | Cut wood | دار ببڕە | Daran bibire | اقطع الخشب | |
+| 565 | Dry-stone wall | دیواری بەردی وشک | Dîwarê kevirê hişk | جدار حجري جاف | |
+| 566 | Fed and rested | تێر و پشوودراو | Têr û vehesiyayî | شبعان ومستريح | |
+| 567 | Field | کێڵگە | Zevî | حقل | |
+| 568 | First | یەکەم | Yekem | الأول | |
+| 569 | Second | دووەم | Duyem | الثاني | |
+| 570 | Third | سێیەم | Sêyem | الثالث | |
+| 571 | Last | دواهەمین | Dawî | الأخير | |
+| 572 | Fold | پەچە | Kox | حظيرة | |
+| 573 | Four metres of wall. | چوار مەتر دیوار. | Çar metre dîwar. | أربعة أمتار من الجدار. | |
+| 574 | Gate | دەروازە | Dergeh | بوابة | |
+| 575 | Goat | بزن | Bizin | ماعز | |
+| 576 | Sheep | مەڕ | Mih | خروف | |
+| 577 | Greens | سەوزە | Sebze | خضار | |
+| 578 | Harvest | دروێنە بکە | Dirûn bike | احصد | |
+| 579 | House with a courtyard | خانوو بە حەوشە | Mal bi hewş | بيت بفناء | |
+| 580 | I will ride | سواری دەبم | Ez ê lê siwar bibim | سأركب | |
+| 581 | Marked out. Now build it, one turn at a time | شوێنەکەی دیاری کرا. ئێستا هەنگاو بە هەنگاو دروستی بکە | Cih hat nîşankirin. Niha gav bi gav ava bike | حُدّد المكان. ابنِه الآن خطوة بعد خطوة | |
+| 582 | Milk | شیر | Şîr | حليب | |
+| 583 | Wool | خوری | Hirî | صوف | |
+| 584 | Wood | دار | Dar | خشب | |
+| 585 | Stone | بەرد | Kevir | حجر | |
+| 586 | Wheat | گەنم | Genim | قمح | |
+| 587 | Needs room in a fold | پێویستی بە شوێنە لە پەچە | Cih di koxê de divê | يحتاج مكاناً في الحظيرة | |
+| 588 | Nobody works the ground above Pasture Hamlet. The cairn with the pole marks it | کەس لە زەوییەکەی سەرووی گوندی لەوەڕگە کار ناکات. کەڵەکە بەردەکە بە دارەکەوە نیشانیەتی | Kes li erdê jorê Gundê Mêrgê naxebite. Koma keviran bi stûnê nîşana wê ye | لا أحد يعمل في الأرض فوق قرية المرعى. تدل عليها كومة الحجارة ذات العمود | |
+| 589 | Not with the militia this near | نا، میلیشیا زۆر نزیکە | Na, milîs pir nêzîk e | ليس والميليشيا بهذا القرب | |
+| 590 | Nothing yet | هێشتا هیچ | Hê tiştek tune | لا شيء بعد | |
+| 591 | Off your land | لە دەرەوەی زەوییەکەت | Li derveyî erdê te | خارج أرضك | |
+| 592 | One room and a hearth. Sleep and cook here. | یەک ژوور و ئاگردانێک. لێرە بخەوە و چێشت لێبنێ. | Odeyek û kuçikek. Li vir razê û xwarinê çêke. | غرفة وموقد. نم واطبخ هنا. | |
+| 593 | Place here | لێرە دایبنێ | Li vir deyne | ضعه هنا | |
+| 594 | Place | دایبنێ | Deyne | ضع | |
+| 595 | Plan your land | پلان بۆ زەوییەکەت دابنێ | Erdê xwe plan bike | خطّط أرضك | |
+| 596 | Plastered walls: clay and straw over stone. | دیواری سواغدراو: قوڕ و کا لەسەر بەرد. | Dîwarên seyandî: herî û ka li ser kevir. | جدران مطلية: طين وتبن فوق الحجر. | |
+| 597 | Race starter | دەستپێکەری پێشبڕکێ | Destpêkerê pêşbaziyê | منظّم السباق | |
+| 598 | Horse race | پێشبڕکێی ئەسپ | Pêşbaziya hespan | سباق الخيل | |
+| 599 | Rest or cook | پشوو بدە یان چێشت لێبنێ | Vehese yan xwarinê çêke | استرح أو اطبخ | |
+| 600 | Sit down | دابنیشە | Rûne | اجلس | |
+| 601 | Sow | بچێنە | Biçîne | ازرع | |
+| 602 | Sown. It grows twice as fast on wet ground | چێنرا. لە زەوی تەڕدا دوو هێندە خێراتر گەشە دەکات | Hat çandin. Li erdê şil du caran zûtir mezin dibe | زُرع. ينمو أسرع بمرتين في الأرض الرطبة | |
+| 603 | Stable | گەوڕی ئەسپ | Axurê hespan | إسطبل | |
+| 604 | Standing here | لێرە وەستاوە | Li vir radiweste | قائم هنا | |
+| 605 | Stone house | خانووی بەرد | Mala kevirî | بيت حجري | |
+| 606 | Take down | هەڵیوەشێنەوە | Hilweşîne | فكّكه | |
+| 607 | Take this land | ئەم زەوییە ببە | Vî erdî bistîne | خذ هذه الأرض | |
+| 608 | Tend the animals | ئاژەڵەکان بەخێو بکە | Li heywanan binêre | اعتنِ بالحيوانات | |
+| 609 | Tend the horse | ئاگات لە ئەسپەکە بێت | Li hespî binêre | اعتنِ بالحصان | |
+| 610 | The animals have nowhere else to go | ئاژەڵەکان شوێنی تریان نییە | Cihê din ê heywanan tune | لا مكان آخر للحيوانات | |
+| 611 | The door is yours to close. | دەرگاکە هی تۆیە، دایبخە. | Derî yê te ye, tu dikarî bigirî. | الباب بابك. | |
+| 612 | The fold is empty. Barter for sheep and goats on your land's page | پەچەکە بەتاڵە. لە پەڕەی زەوییەکەت مەڕ و بزن بگۆڕەوە | Kox vala ye. Li rûpela erdê xwe mih û bizinan bistîne | الحظيرة فارغة. قايض خرافاً وماعزاً من صفحة أرضك | |
+| 613 | The ground is too steep | زەوییەکە زۆر لێژە | Erd pir berwar e | الأرض شديدة الانحدار | |
+| 614 | The ground is wet. %d hours to go | زەوییەکە تەڕە. {0} کاتژمێر ماوە | Erd şil e. {0} saet mane | الأرض رطبة. بقي {0} ساعة | |
+| 615 | The race is over. They went home without you | پێشبڕکێکە تەواو بوو. بەبێ تۆ گەیشتنەوە | Pêşbazî qediya. Bê te gihîştin | انتهى السباق. وصلوا من دونك | |
+| 616 | There is no room left on your land | شوێن لە زەوییەکەتدا نەما | Li erdê te cih nema | لم يبق مكان في أرضك | |
+| 617 | There is no water here. Build a well, or wait for rain | لێرە ئاو نییە. بیرێک لێبدە یان چاوەڕێی باران بکە | Li vir av tune. Bîrekê bikole, an li benda baranê be | لا ماء هنا. احفر بئراً أو انتظر المطر | |
+| 618 | They have been seen to today | ئەمڕۆ ئاگایان لێ کراوە | Îro li wan hat nêrîn | اعتُني بها اليوم | |
+| 619 | They need %s | پێویستیان بە {0} هەیە | {0} ji wan re divê | تحتاج إلى {0} | |
+| 620 | This ground is yours now. Plan what to build on it | ئەم زەوییە ئێستا هی تۆیە. پلان دابنێ چی لەسەر دروست دەکەیت | Ev erd niha yê te ye. Plan bike ka tu çi li ser ava bikî | هذه الأرض لك الآن. خطّط لما تبنيه عليها | |
+| 621 | This needs %s. Cut trees, break rocks or barter | ئەمە پێویستی بە {0} هەیە. دار ببڕە، بەرد بشکێنە یان ئاڵوگۆڕ بکە | Ji bo vê {0} divê. Daran bibire, keviran bişkîne an danûstandinê bike | يحتاج هذا إلى {0}. اقطع الأشجار أو كسّر الصخور أو قايض | |
+| 622 | Three are waiting for a fourth. Will you ride? | سێ کەس چاوەڕێی چوارەمن. سوار دەبیت؟ | Sê kes li benda yê çarem in. Tu siwar dibî? | ثلاثة ينتظرون رابعاً. هل تركب؟ | |
+| 623 | Through every gate, once round the hamlet, home between these two poles. Nobody has your name here yet. | بەناو هەموو دەروازەکاندا، یەک جار بە دەوری گونددا، و گەڕانەوە لە نێوان ئەم دوو دارەدا. هێشتا کەس لێرە ناوی تۆ نازانێت. | Di her dergehî re, carekê li dora gund, û vegera navbera van herdu stûnan. Hê kes li vir navê te nizane. | عبر كل بوابة، دورة حول القرية، والعودة بين هذين العمودين. لا أحد هنا يعرف اسمك بعد. | |
+| 624 | Through every gate, once round the hamlet, home between these two poles. Your best is %s. | بەناو هەموو دەروازەکاندا، یەک جار بە دەوری گونددا، و گەڕانەوە لە نێوان ئەم دوو دارەدا. باشترین کاتت {0} ـە. | Di her dergehî re, carekê li dora gund, û vegera navbera van herdu stûnan. Dema te ya herî baş {0} ye. | عبر كل بوابة، دورة حول القرية، والعودة بين هذين العمودين. أفضل وقت لك {0}. | |
+| 625 | Too close to the %s | زۆر نزیکە لە {0} | Pir nêzîkî {0} | قريب جداً من {0} | |
+| 626 | Too far off the course | زۆر دوور لە ڕێگای پێشبڕکێ | Pir dûrî rêya pêşbaziyê | بعيد جداً عن المسار | |
+| 627 | Turn | بیسووڕێنە | Bizivirîne | أدر | |
+| 628 | Turned earth for wheat or greens. | خاکی کێڵدراو بۆ گەنم یان سەوزە. | Axa kêlandî ji bo genim an sebze. | أرض محروثة للقمح أو الخضار. | |
+| 629 | Two-room house | خانووی دوو ژوور | Mala du odeyî | بيت بغرفتين | |
+| 630 | Water for the fields: watered crops grow twice as fast. | ئاو بۆ کێڵگەکان: بەرهەمی ئاودراو دوو هێندە خێراتر گەشە دەکات. | Av ji bo zeviyan: çandiniya avdayî du caran zûtir mezin dibe. | ماء للحقول: المحاصيل المروية تنمو أسرع بمرتين. | |
+| 631 | Water the field | کێڵگەکە ئاو بدە | Zeviyê av bide | اسقِ الحقل | |
+| 632 | Well | بیر | Bîr | بئر | |
+| 633 | What will you sow? | چی دەچێنیت؟ | Tu ê çi biçînî? | ماذا ستزرع؟ | |
+| 634 | You have no seed for that | تۆوی ئەوەت نییە | Tovê te ji bo wê tune | ليس لديك بذور لهذا | |
+| 635 | You left the race | پێشبڕکێکەت بەجێهێشت | Te dev ji pêşbaziyê berda | تركت السباق | |
+| 636 | You need %s | پێویستت بە {0} هەیە | {0} ji te re divê | تحتاج إلى {0} | |
+| 637 | Your horse is not fit to race. Let it rest first | ئەسپەکەت ئامادەی پێشبڕکێ نییە. با سەرەتا پشوو بدات | Hespê te ne amade ye. Pêşî bila vehese | حصانك غير جاهز للسباق. دعه يستريح أولاً | |
+| 638 | Your land | زەوییەکەت | Erdê te | أرضك | |
+| 639 | Free land | زەوی بێ خاوەن | Erdê vala | أرض خالية | |
+| 640 | Shade | کەپر | Kepir | عريشة | |
+| 641 | First home in %s | یەکەم گەیشتیتەوە لە {0} | Yekem gihîşt di {0} de | وصلت أولاً في {0} | |
+| 642 | Second home in %s | دووەم گەیشتیتەوە لە {0} | Duyem gihîşt di {0} de | وصلت ثانياً في {0} | |
+| 643 | Third home in %s | سێیەم گەیشتیتەوە لە {0} | Sêyem gihîşt di {0} de | وصلت ثالثاً في {0} | |
+| 644 | Last home in %s | دواهەمین گەیشتیتەوە لە {0} | Dawî gihîşt di {0} de | وصلت أخيراً في {0} | |
+| 645 | Your best time | باشترین کاتت | Dema te ya herî baş | أفضل وقت لك | |
+| 646 | Height lines | هێڵەکانی بەرزی | Xetên bilindahiyê | خطوط الارتفاع | |
+| 647 | Grid | تۆڕ | Tor | الشبكة | |
+| 648 | Place names | ناوی شوێنەکان | Navên cihan | أسماء الأماكن | |
+| 649 | Rides and land | سواری و زەوی | Siwarî û erd | الركوب والأرض | |
+| 650 | Your mark | نیشانەی تۆ | Nîşana te | علامتك | |
+| 651 | Friend | هاوڕێ | Heval | صديق | |
+| 652 | Ride or land | سواری یان زەوی | Siwarî an erd | ركوب أو أرض | |
+| 653 | Reported post | بنکەی ڕاپۆرتکراو | Nuqteya ragihandî | موقع مُبلَّغ عنه | |
+| 654 | Contested | ناکۆکی لەسەر | Nakokî li ser | متنازع عليه | |
+| 655 | Your mark: %s away, square %s | نیشانەکەت: {0} دوورە، چوارگۆشەی {1} | Nîşana te: {0} dûr e, çargoşeya {1} | علامتك: على بعد {0}، المربع {1} | |
+| 656 | Legend | نیشانەکان | Nîşan | دليل الرموز | |
+| 657 | Woodland | دارستان | Daristan | غابة | |
+| 658 | Mission | ئەرک | Erk | المهمة | |
+| 659 | Shepherds' camp | کەمپی شوانان | Kampa şivanan | مخيم الرعاة | |
+| 660 | Tall stones | بەردە بەرزەکان | Kevirên bilind | الأحجار العالية | |
+| 661 | Take this land first | سەرەتا ئەم زەوییە وەربگرە | Pêşî vê erdê bistîne | خذ هذه الأرض أولاً | |
+| 662 | This ground is taken | ئەم زەوییە گیراوە | Ev erd hatiye girtin | هذه الأرض مأخوذة | |
+| 663 | It is not there any more | چیتر لەوێ نییە | Êdî ne li wir e | لم يعد موجوداً | |
+| 664 | It is not ripe yet | هێشتا پێنەگەیشتووە | Hîn negihîştiye | لم ينضج بعد | |
+| 665 | Build a house first | سەرەتا خانوویەک دروست بکە | Pêşî xaniyekî ava bike | ابنِ بيتاً أولاً | |
+| 666 | The best time yet | باشترین کات تا ئێستا | Dema herî baş heta niha | أفضل وقت حتى الآن | |
+| 667 | They are getting ready. Will you ride with them? | خۆیان ئامادە دەکەن. لەگەڵیان سواری دەبیت؟ | Ew xwe amade dikin. Tu ê bi wan re siwar bibî? | إنهم يستعدون. هل ستركب معهم؟ | |
+| 668 | %s will ride the horse race. Speak to the race starter to join | {0} لە پێشبڕکێی ئەسپدا سواری دەبێت. بۆ بەشداری لەگەڵ دەستپێکەری پێشبڕکێ قسە بکە | {0} ê di pêşbaziya hespan de siwar bibe. Ji bo beşdarbûnê bi destpêkerê pêşbaziyê re biaxive | سيشارك {0} في سباق الخيل. تحدث إلى مُطلق السباق للانضمام | |
+| 669 | Fish from the lake, cloth from the north, fruit from every terrace. If we do not have it, it does not grow here. | ماسی لە دەریاچەوە، قوماش لە باکوورەوە، میوە لە هەموو باخێکەوە. ئەگەر لای ئێمە نەبێت، لێرە ناڕوێت. | Masî ji golê, qumaş ji bakur, fêkî ji her rezî. Eger li cem me tune be, li vir şîn nabe. | السمك من البحيرة، والقماش من الشمال، والفاكهة من كل مدرج. ما ليس عندنا لا ينبت هنا. | |
+| 670 | And whoever sells here has walked every road. Is there somewhere you are looking for? | ئەوەی لێرە دەفرۆشێت هەموو ڕێگایەکی بڕیوە. بەدوای شوێنێکدا دەگەڕێیت؟ | Yê ku li vir difiroşe li her rêyê geriyaye. Tu li cihekî digerî? | ومن يبيع هنا مشى في كل طريق. هل تبحث عن مكان؟ | |
+| 671 | What is there to see round here? | لەم دەوروبەرە چی هەیە بیبینم؟ | Li vê derê çi heye ku ez bibînim? | ماذا يوجد هنا لأراه؟ | |
+| 672 | Only looking | تەنها سەیر دەکەم | Tenê lê dinêrim | أتفرج فقط | |
+| 673 | You have seen more of this land than I have. Sit, and tell me about it. | تۆ لە من زیاترت لەم خاکە بینیوە. دانیشە و بۆم باس بکە. | Te ji min zêdetir ev welat dîtiye. Rûne û ji min re bêje. | رأيت من هذه الأرض أكثر مما رأيت. اجلس وحدثني عنها. | |
+| 674 | Online: %d | سەرهێڵ: {0} | Serhêl: {0} | متصل: {0} | |
+| 675 | Playing alone | بە تەنها یاری دەکەیت | Bi tenê dilîzî | تلعب وحدك | |
+| 676 | Held by the Peshmerga | لە دەستی پێشمەرگەدایە | Di destê Pêşmergeyan de ye | بيد البيشمركة | |
+| 677 | Held by the Varn Militia | لە دەستی میلیشیای ڤارندایە | Di destê Milîsên Varn de ye | بيد ميليشيا فارن | |
+| 678 | Held by nobody | لە دەستی کەسدا نییە | Di destê kesî de nîne | ليس بيد أحد | |
+| 679 | Open country | دەشتی کراوە | Welatê vekirî | أرض مفتوحة | |
+| 680 | Set as goal | بیکە بە ئامانج | Bike armanc | اجعله الهدف | |
+| 681 | Clear the goal | ئامانجەکە لابە | Armancê rake | أزل الهدف | |
+| 682 | Travel | بڕۆ بۆ ئەوێ | Biçe wir | اذهب | |
+| 683 | Travel, %d min | بڕۆ، {0} خولەک | Biçe, {0} deqe | اذهب، {0} دقيقة | |
+| 684 | Search known places | لە شوێنە ناسراوەکاندا بگەڕێ | Li cihên naskirî bigere | ابحث في الأماكن المعروفة | |
+| 685 | Layers | چینەکان | Tebeqe | الطبقات | |
+| 686 | Relief | بەرجەستە | Rolyef | تضاريس | |
+| 687 | Heights | بەرزییەکان | Bilindahî | الارتفاعات | |
+| 688 | Who holds it | لە دەستی کێدایە | Di destê kê de | بيد من | |
+| 689 | Names | ناوەکان | Nav | الأسماء | |
+| 690 | Closer | نزیکتر | Nêzîktir | أقرب | |
+| 691 | Further | دوورتر | Dûrtir | أبعد | |
+| 692 | Where I am | لە کوێم | Ez li ku me | أين أنا | |
+| 693 | All | هەموو | Hemû | الكل | |
+| 694 | The whole map | هەموو نەخشەکە | Hemû nexşe | الخريطة كلها | |
+| 695 | What is shown | چی پیشان دەدرێت | Çi tê nîşandan | ما يظهر | |
+| 696 | Explored %s, places %d of %d | گەڕاویت {0}، شوێن {1} لە {2} | Gerî {0}, cih {1} ji {2} | استكشفت {0}، الأماكن {1} من {2} | |
+| 697 | Tap open ground to set your goal | دەست لە زەوی کراوە بدە بۆ دانانی ئامانج | Ji bo armancê li erda vekirî bixe | المس أرضا خالية لتحديد هدفك | |
+| 698 | Click open ground to set your goal | کرتە لە زەوی کراوە بکە بۆ دانانی ئامانج | Ji bo armancê li erda vekirî bitikîne | انقر أرضا خالية لتحديد هدفك | |
+| 699 | Your goal | ئامانجەکەت | Armanca te | هدفك | |
+| 700 | The mission | ئەرکەکە | Erk | المهمة | |
+| 701 | %s: %s, square %s | {0}: {1}، چوارگۆشەی {2} | {0}: {1}, çargoşe {2} | {0}: {1}، المربع {2} | |
+| 702 | Nothing you know of | هیچ شتێک کە بیناسیت | Tiştek ku tu dizanî tune | لا شيء تعرفه | |
+| 703 | Fish landed: %d | ماسی گیراو: {0} | Masiyên girtî: {0} | سمك مصطاد: {0} | |
+| 704 | Done: %s | تەواو: {0} | Qediya: {0} | تم: {0} | |
+| 705 | Show on the map | لەسەر نەخشە پیشانی بدە | Li ser nexşeyê nîşan bide | أظهره على الخريطة | |
+| 706 | The goal's sign in the world | نیشانەی ئامانج لە جیهاندا | Nîşana armancê di cîhanê de | علامة الهدف في العالم | |
+| 707 | Carp | کارپ | Karp | كارب | |
+| 708 | Barbel | باربل | Berbel | بني | |
+| 709 | Trout | قزڵئاڵا | Masiyê xalxalî | سلمون مرقط | |
+| 710 | Catfish | لۆچ | Masiyê simbêl | سلور | |
+| 711 | Fish | ماسی | Masî | سمك | |
+| 712 | Base | بنکە | Binke | قاعدة | |
+| 713 | Town | شارۆچکە | Bajarok | بلدة | |
+| 714 | Village | گوند | Gund | قرية | |
+| 715 | Post | خاڵی پاسەوانی | Nuqte | مخفر | |
+| 716 | Lodge | خانووی ڕاوچییان | Xaniyê nêçîrvanan | نزل | |
+| 717 | Ancient place | شوێنی دێرین | Cihê kevnar | مكان قديم | |
+| 718 | Mountains | چیاکان | Çiya | جبال | |
+| 719 | Water | ئاو | Av | ماء | |
+| 720 | Forest | دارستان | Daristan | غابة | |
+| 721 | Ruin | کەلاوە | Kavil | أطلال | |
+| 722 | Market | بازاڕ | Bazar | سوق | |
+| 723 | Fishing | ڕاوەماسی | Masîgirî | صيد السمك | |
+| 724 | Boat | بەلەم | Qeyik | قارب | |
+| 725 | Friend's mark | نیشانەی هاوڕێ | Nîşana heval | علامة صديق | |
+| 726 | Places | شوێنەکان | Cih | الأماكن | |
+| 727 | Nature | سروشت | Xweza | الطبيعة | |
+| 728 | Services | خزمەتگوزاری | Xizmet | الخدمات | |
+| 729 | Story | چیرۆک | Çîrok | القصة | |
+| 730 | Friends | هاوڕێیان | Heval | الأصدقاء | |
+| 731 | Rides | سوارییەکان | Siwarî | المركوبات | |
+| 732 | The White Peaks | لووتکە سپییەکان | Lûtkeyên Spî | القمم البيضاء | |
+| 733 | Varn Heights | بەرزاییەکانی ڤارن | Bilindahiyên Varn | مرتفعات فارن | |
+| 734 | The High Woods | دارستانە بەرزەکان | Daristanên Bilind | الغابات العالية | |
+| 735 | The Old Valley | دۆڵە کۆنەکە | Geliyê Kevn | الوادي القديم | |
+| 736 | The River Country | وڵاتی ڕووبار | Welatê Çem | بلاد النهر | |
+| 737 | Forward Hills | گردەکانی پێشەوە | Girên Pêş | التلال الأمامية | |
+| 738 | The Lake Plain | دەشتی دەریاچە | Deşta Golê | سهل البحيرة | |
+| 739 | Lodge Woods | دارستانی ڕاوچییان | Daristana Nêçîrvanan | غابات النزل | |
+| 740 | The Southern Rim | لێواری باشوور | Keviya Başûr | الحافة الجنوبية | |
+| 741 | The Snow Wall | دیواری بەفر | Dîwarê Berfê | جدار الثلج | |
+| 742 | A village of %s. | گوندێکی {0}. | Gundekî {0}. | قرية من {0}. | |
+| 743 | The Peshmerga's own ground. Missions begin here. | خاکی پێشمەرگەیە. ئەرکەکان لێرەوە دەست پێ دەکەن. | Erda Pêşmergeyan e. Erk ji vir dest pê dikin. | أرض البيشمركة. من هنا تبدأ المهمات. | |
+| 744 | Watches the road where three ways meet. | چاودێری ئەو شوێنە دەکات کە سێ ڕێگا بەیەک دەگەن. | Li cihê ku sê rê digihîjin hev dinêre. | يراقب ملتقى ثلاثة طرق. | |
+| 745 | Terraced houses, a market by the road, and the citadel above. | خانووی پلەپلە، بازاڕێک لای ڕێگاکە و قەڵاکە لە سەرەوە. | Xaniyên bi pêpelûk, bazarek li ber rê û keleh li jor. | بيوت متدرجة وسوق عند الطريق والقلعة في الأعلى. | |
+| 746 | Where the road meets the river. Whoever holds it holds the road. | ئەو شوێنەی ڕێگا دەگاتە ڕووبار. هەرکەس بیگرێت ڕێگاکە دەگرێت. | Cihê ku rê digihîje çem. Kî wê bigire rê digire. | حيث يلتقي الطريق بالنهر. من يمسكه يمسك الطريق. | |
+| 747 | The Varn Militia's eyes on the pass road. | چاوی میلیشیای ڤارن بەسەر ڕێگای گەلییەوە. | Çavên Milîsên Varn li ser rêya derbasgehê. | عيون ميليشيا فارن على طريق الممر. | |
+| 748 | The heart of the Varn Militia's ground. | ناوجەرگەی خاکی میلیشیای ڤارن. | Dilê erda Milîsên Varn. | قلب أرض ميليشيا فارن. | |
+| 749 | The way through the snow. | ڕێگاکە بەناو بەفردا. | Rêya di nav berfê re. | الطريق عبر الثلج. | |
+| 750 | Hand in what you have hunted. | ئەوەی ڕاوت کردووە لێرە بیدە. | Nêçîra xwe li vir bide. | سلم ما اصطدته. | |
+| 751 | Old walls on the hill above the village. | دیواری کۆن لەسەر گردەکەی سەرووی گوند. | Dîwarên kevn li ser girê li jora gund. | جدران قديمة على التل فوق القرية. | |
+| 752 | Nearly forty roofs round a covered market, where every village's goods come. | نزیکەی چل سەربان لە دەوری بازاڕێکی سەرپۆشراو، کە کاڵای هەموو گوندێک دێتە ئێرە. | Nêzîkî çil ban li dora bazareke sergirtî, ku malê her gundî tê vir. | نحو أربعين سقفا حول سوق مغطى تأتيه بضائع كل القرى. | |
+| 753 | Nets, boats, and fish at dawn and dusk. | تۆڕ و بەلەم، و ماسی لە بەرەبەیان و ئێوارەدا. | Tor, qeyik û masî di berbang û êvarê de. | شباك وقوارب، وسمك عند الفجر والغروب. | |
+| 754 | Northern Oakwood | دارستانی بەڕووی باکوور | Daristana Berû ya Bakur | غابة البلوط الشمالية | |
+| 755 | Middle Forest | دارستانی ناوەڕاست | Daristana Navîn | الغابة الوسطى | |
+| 756 | Western Oakwood | دارستانی بەڕووی ڕۆژئاوا | Daristana Berû ya Rojava | غابة البلوط الغربية | |
+| 757 | Lodge Forest | دارستانی خانووی ڕاوچییان | Daristana Xaniyê Nêçîrê | غابة النزل | |
+| 758 | Southern Oakwood | دارستانی بەڕووی باشوور | Daristana Berû ya Başûr | غابة البلوط الجنوبية | |
+| 759 | Discovered: %s | دۆزرایەوە: {0} | Hat dîtin: {0} | اكتشفت: {0} | |
+| 760 | The Long Lake | دەریاچە درێژەکە | Gola Dirêj | البحيرة الطويلة | |
+| 761 | Deep enough to swim in. Boats lie at its jetties. | بەس قووڵە بۆ مەلە. بەلەم لە سەکۆکانی وەستاون. | Ji bo avjeniyê têra xwe kûr e. Qeyik li ber skeleyan in. | عميقة بما يكفي للسباحة. القوارب عند أرصفتها. | |
+| 762 | The Island Tower | قوللەی دوورگەکە | Birca Giravê | برج الجزيرة | |
+| 763 | An old lookout. It can only be reached over the water. | چاودێرگەیەکی کۆن. تەنها بە ئاودا دەگەیتێ. | Çavdêriyeke kevn. Tenê di avê re tu digihîjî wir. | نقطة مراقبة قديمة. لا يوصل إليها إلا عبر الماء. | |
+| 764 | Covered market | بازاڕی سەرپۆشراو | Bazara sergirtî | سوق مغطى | |
+| 765 | Build, sow and raise animals here. | لێرە خانوو بکە، بچێنە و ئاژەڵ بەخێو بکە. | Li vir ava bike, biçîne û heywanan xwedî bike. | ابن وازرع ورب الحيوانات هنا. | |
+| 766 | Five riders, one road. Ride through the first gate. | پێنج سوار، یەک ڕێگا. بە دەروازەی یەکەمدا بڕۆ. | Pênc siwar, yek rê. Di deriyê yekem re derbas bibe. | خمسة فرسان وطريق واحد. اعبر البوابة الأولى. | |
+| 767 | There is no road there | ڕێگا بۆ ئەوێ نییە | Rê naçe wir | لا طريق إلى هناك | |
+| 768 | You have not been there yet | هێشتا نەچوویتە ئەوێ | Tu hê neçûyî wir | لم تذهب إلى هناك بعد | |
+| 769 | Not with others: they would be left behind | نەک لەگەڵ کەسانی تر: ئەوان بەجێ دەمێنن | Ne bi yên din re: ew ê li paş bimînin | ليس مع الآخرين: سيتركون خلفك | |
+| 770 | The Varn Militia hold it | لە دەستی میلیشیای ڤارندایە | Milîsên Varn ew girtine | ميليشيا فارن تمسكه | |
+| 771 | You are there | لەوێیت | Tu li wir î | أنت هناك | |
+| 772 | Stand on your own feet first | یەکەم جار دابەزە | Pêşî peya bibe | انزل على قدميك أولا | |
+| 773 | Not while you are being hunted | نەک لەکاتێکدا بەدواتەوەن | Ne dema ku li pey te ne | ليس وهم يطاردونك | |
+| 774 | Rowing boat | بەلەمی سەوڵ | Qeyika bêrikan | قارب تجديف | |
+| 775 | Row the boat | سەوڵ لێبدە | Bêrikan bikişîne | جدف القارب | |
+| 776 | Aground | لە زەوی گیراوە | Li erdê ye | جانح | |
+| 777 | Rowing | سەوڵ لێدان | Bêrik dikişîne | تجديف | |
+| 778 | Drifting | بە ئاودا دەڕوات | Li ser avê diçe | ينجرف | |
+| 779 | Stick to row, sprint to pull harder | دەسک بۆ سەوڵ لێدان، ڕاکردن بۆ بەهێزتر | Destik ji bo bêrikan, bez ji bo xurttir | العصا للتجديف، والركض لسحب أقوى | |
+| 780 | Sit down to fish | دانیشە بۆ ڕاوەماسی | Ji bo masîgiriyê rûne | اجلس لتصطاد | |
+| 781 | Pull when the float goes under. Move to get up | کە سەرئاوکەوتووەکە نقووم بوو ڕایبکێشە. بجووڵێ بۆ هەستان | Dema şamandir noq bû bikişîne. Ji bo rabûnê bilive | اسحب حين تغوص العوامة. تحرك لتنهض | |
+| 782 | Too soon. The line is out again | زوو بوو. داوەکە دیسان لەناو ئاوەکەدایە | Zû bû. Ta dîsa di avê de ye | مبكر جدا. الخيط في الماء ثانية | |
+| 783 | It got away | دەرچوو | Reviya | أفلتت | |
+| 784 | Your heaviest yet | قورسترینت تا ئێستا | Ya te ya herî giran heta niha | أثقل ما اصطدت | |
+| 785 | Pull! | ڕایبکێشە! | Bikişîne! | اسحب! | |
+| 786 | Pull in | ڕایبکێشە | Bikişîne | اسحب | |
+| 787 | Marked on your map: %s | لەسەر نەخشەکەت نیشان کرا: {0} | Li ser nexşeya te hat nîşankirin: {0} | وضع على خريطتك: {0} | |
+| 788 | Market Town | شارۆچکەی بازاڕ | Bajaroka Bazarê | بلدة السوق | |
+| 789 | Lake Landing | بەندەری دەریاچە | Bendera Golê | مرسى البحيرة | |
+| 790 | Clear | سامال | Sayî | صحو | |
+| 791 | Cloudy | هەور | Ewrî | غائم | |
+| 792 | Rain | باران | Baran | مطر | |
+| 793 | Storm | زریان | Bahoz | عاصفة | |
+| 794 | %s away | {0} دوورە | {0} dûr | على بعد {0} | |
+| 795 | What Remains | ئەوەی دەمێنێتەوە | Ya ku Dimîne | ما يبقى | |
+| 796 | The Road Home | ڕێگای ماڵەوە | Riya Malê | طريق البيت | |
+| 797 | The Empty Village | گوندە چۆڵەکە | Gundê Vala | القرية الخالية | |
+| 798 | Blood and Names | خوێن و ناو | Xwîn û Nav | دم وأسماء | |
+| 799 | Voices Without Faces | دەنگە بێ ڕوخسارەکان | Dengên Bê Rû | أصوات بلا وجوه | |
+| 800 | The Man on the Radio | پیاوی ناو ڕادیۆکە | Mirovê li ser Radyoyê | الرجل في الراديو | |
+| 801 | The Price of Loyalty | نرخی دڵسۆزی | Bihayê Dilsoziyê | ثمن الولاء | |
+| 802 | The City Beneath the City | شاری ژێر شار | Bajarê Binê Bajêr | المدينة تحت المدينة | |
+| 803 | The Broken Oath | سوێندە شکاوەکە | Sonda Şikestî | القسم المكسور | |
+| 804 | The Valley Divided | دۆڵە دابەشکراوەکە | Newala Parvebûyî | الوادي المنقسم | |
+| 805 | The Hollow Archive | ئەرشیڤە بۆشەکە | Arşîva Vala | الأرشيف الأجوف | |
+| 806 | When the Mountains Listen | کاتێک شاخەکان گوێ دەگرن | Dema Çiya Guhdarî Dikin | حين تصغي الجبال | |
+| 807 | The Light | ڕووناکی | Ronahî | النور | |
+| 808 | The Broken Banner | ئاڵا شکاوەکە | Ala Şikestî | الراية المكسورة | |
+| 809 | The Silent Mountain | شاخە بێدەنگەکە | Çiyayê Bêdeng | الجبل الصامت | |
+| 810 | The Endless Fire | ئاگرە بێکۆتاییەکە | Agirê Bêdawî | النار التي لا تنتهي | |
+| 811 | Go home to the Old Village | بگەڕێوە ماڵەوە بۆ گوندە کۆنەکە | Vegere malê, Gundê Kevn | عد إلى بيتك في القرية القديمة | |
+| 812 | Speak with the neighbour in the square | لە گۆڕەپانەکە لەگەڵ دراوسێکە قسە بکە | Li meydanê bi cîran re biaxive | تحدث مع الجار في الساحة | |
+| 813 | Speak with your mother | لەگەڵ دایکت قسە بکە | Bi diya xwe re biaxive | تحدث مع أمك | |
+| 814 | Look at Sherko's radio | سەیری ڕادیۆکەی شێرکۆ بکە | Li radyoya Şêrko binêre | انظر إلى راديو شيركو | |
+| 815 | Find father's three places in the village (%d of %d) | سێ شوێنەکەی باوکم لە گوند بدۆزەرەوە ({0} لە {1}) | Sê cihên bavo li gund bibîne ({0} ji {1}) | اعثر على أماكن أبي الثلاثة في القرية ({0} من {1}) | |
+| 816 | Tune the radio to the three places | ڕادیۆکە لەسەر سێ شوێنەکە ڕێک بخە | Radyoyê li ser sê cihan eyar bike | اضبط الراديو على الأماكن الثلاثة | |
+| 817 | Speak with the strangers at Sherko's shed | لای کۆگاکەی شێرکۆ لەگەڵ بێگانەکان قسە بکە | Li ber embara Şêrko bi biyaniyan re biaxive | تحدث مع الغرباء عند مخزن شيركو | |
+| 818 | Search Sherko's shed before they come back | پێش گەڕانەوەیان کۆگاکەی شێرکۆ بپشکنە | Berî ku vegerin li embara Şêrko bigere | فتّش مخزن شيركو قبل أن يعودوا | |
+| 819 | Ask the shepherd at the North Hamlet about the photograph | لە گوندی باکوور لە شوانەکە بپرسە دەربارەی وێنەکە | Li Gundê Bakur ji şivan li ser wêneyê bipirse | اسأل الراعي في قرية الشمال عن الصورة | |
+| 820 | Find Gundê Bêdeng, west of the North Hamlet | گوندی بێدەنگ بدۆزەرەوە، ڕۆژئاوای گوندی باکوور | Gundê Bêdeng bibîne, li rojavayê Gundê Bakur | اعثر على كوندي بيدنگ غرب قرية الشمال | |
+| 821 | Find out what happened here (%d of %d) | بزانە لێرە چی ڕوویدا ({0} لە {1}) | Fêr bibe li vir çi qewimî ({0} ji {1}) | اعرف ما حدث هنا ({0} من {1}) | |
+| 822 | Look at the camp behind the last wall | سەیری ئۆردوگاکەی پشت دوایین دیوار بکە | Li kampa pişt dîwarê dawî binêre | انظر إلى المخيم خلف الجدار الأخير | |
+| 823 | Hear the Roj elder at Spring Hamlet | لە گوندی کانی گوێ لە ڕیشسپی ڕۆژ بگرە | Li Gundê Kaniyê guh bide rîspiyê Roj | استمع إلى شيخ روج في قرية النبع | |
+| 824 | Hear the Baran elder at Mill Hamlet | لە گوندی ئاش گوێ لە ڕیشسپی باران بگرە | Li Gundê Aş guh bide rîspiyê Baran | استمع إلى شيخ باران في قرية الطاحونة | |
+| 825 | Hear the Soran elder at Riverside Hamlet | لە گوندی کەنار ڕووبار گوێ لە ڕیشسپی سۆران بگرە | Li Gundê Kenarê Çem guh bide rîspiyê Soran | استمع إلى شيخ سوران في قرية ضفة النهر | |
+| 826 | Compare the three papers (%d of %d) | سێ کاغەزەکە بەراورد بکە ({0} لە {1}) | Her sê kaxezan bide ber hev ({0} ji {1}) | قارن الأوراق الثلاث ({0} من {1}) | |
+| 827 | Give the elders your answer at Riverside Hamlet | لە گوندی کەنار ڕووبار وەڵامەکەت بدە بە ڕیشسپییەکان | Li Gundê Kenarê Çem bersiva xwe bide rîspiyan | أعطِ الشيوخ جوابك في قرية ضفة النهر | |
+| 828 | Ask about the families in the barn | دەربارەی خێزانەکانی ناو تەویلەکە بپرسە | Li ser malbatên di axur de bipirse | اسأل عن العائلات في الحظيرة | |
+| 829 | Find Avin in the Market Town | ئاڤین لە شارۆچکەی بازاڕ بدۆزەرەوە | Avînê li Bajaroka Bazarê bibîne | اعثر على آفين في بلدة السوق | |
+| 830 | Hear the three witnesses again (%d of %d) | دووبارە گوێ لە سێ شایەتەکە بگرە ({0} لە {1}) | Dîsa guh bide sê şahidan ({0} ji {1}) | استمع إلى الشهود الثلاثة ثانية ({0} من {1}) | |
+| 831 | Tell Avin which tape was changed | بە ئاڤین بڵێ کام شریت گۆڕدراوە | Ji Avînê re bêje kîjan kaset hatiye guhertin | أخبر آفين أي شريط غُيّر | |
+| 832 | Decide with Avin about the names | لەگەڵ ئاڤین بڕیار لەسەر ناوەکان بدە | Bi Avînê re li ser navan biryar bide | قرّر مع آفين بشأن الأسماء | |
+| 833 | Sherko's radio is making a noise. Tune it | ڕادیۆکەی شێرکۆ دەنگی لێوە دێت. ڕێکی بخە | Deng ji radyoya Şêrko tê. Eyar bike | راديو شيركو يصدر صوتاً. اضبطه | |
+| 834 | Speak with the medic on the pass road | لە ڕێگای گەلییەکە لەگەڵ پزیشکیارەکە قسە بکە | Li riya geliyê bi bijîşkê re biaxive | تحدث مع المسعفة على طريق الممر | |
+| 835 | Find the family in the snow | خێزانەکە لەناو بەفردا بدۆزەرەوە | Malbatê di berfê de bibîne | اعثر على العائلة في الثلج | |
+| 836 | Speak with the father | لەگەڵ باوکەکە قسە بکە | Bi bav re biaxive | تحدث مع الأب | |
+| 837 | Bring the family down to Dilan. Do not walk too fast | خێزانەکە بهێنە خوارەوە بۆ لای دیلان. زۆر خێرا مەڕۆ | Malbatê bîne jêr ba Dîlanê. Pir zû nemeşe | أنزل العائلة إلى ديلان. لا تسرع في المشي | |
+| 838 | Speak with Dilan | لەگەڵ دیلان قسە بکە | Bi Dîlanê re biaxive | تحدث مع ديلان | |
+| 839 | Find the old radio room on the pass | ژوورە کۆنەکەی ڕادیۆ لە گەلییەکە بدۆزەرەوە | Odeya kevn a radyoyê li geliyê bibîne | اعثر على غرفة الراديو القديمة في الممر | |
+| 840 | Listen to what the room was sending | گوێ لەوە بگرە کە ژوورەکە ناردوویەتی | Guh bide tiştê ku odeyê dişand | استمع إلى ما كانت الغرفة ترسله | |
+| 841 | Speak with Avin by the road | لای ڕێگاکە لەگەڵ ئاڤین قسە بکە | Li ber rê bi Avînê re biaxive | تحدث مع آفين عند الطريق | |
+| 842 | Tell the commander she has gone | بە فەرماندە بڵێ کە ئەو ڕۆیشتووە | Ji fermandar re bêje ku ew çûye | أخبر القائد أنها رحلت | |
+| 843 | Speak with the clerk who will not look up | لەگەڵ ئەو فەرمانبەرە قسە بکە کە سەر هەڵنابڕێت | Bi karmendê ku serê xwe ranake re biaxive | تحدث مع الكاتب الذي لا يرفع رأسه | |
+| 844 | Read the evacuation records | تۆمارەکانی چۆڵکردن بخوێنەرەوە | Tomarên valakirinê bixwîne | اقرأ سجلات الإخلاء | |
+| 845 | Face the commander | ڕووبەڕووی فەرماندە ببەرەوە | Li hember fermandar raweste | واجه القائد | |
+| 846 | Tell Avin what you found | بە ئاڤین بڵێ چیت دۆزییەوە | Ji Avînê re bêje te çi dît | أخبر آفين بما وجدت | |
+| 847 | Speak with the keeper of the registers in the Hill Citadel | لە قەڵای سەر گرد لەگەڵ پارێزەری تۆمارەکان قسە بکە | Li Keleha Girê bi parêzvanê tomaran re biaxive | تحدث مع أمين السجلات في قلعة التل | |
+| 848 | Follow the fields of Bêdeng through the registers (%d of %d) | لە تۆمارەکاندا بەدوای کێڵگەکانی بێدەنگدا بگەڕێ ({0} لە {1}) | Di tomaran de li pey zeviyên Bêdengê here ({0} ji {1}) | تتبع حقول بيدنگ في السجلات ({0} من {1}) | |
+| 849 | A man in a good coat is waiting in the yard. Speak with him | پیاوێک بە پاڵتۆیەکی جوانەوە لە حەوشەکە چاوەڕێیە. قسەی لەگەڵ بکە | Mirovek bi qapûtekî xweş li hewşê li bendê ye. Pê re biaxive | رجل بمعطف أنيق ينتظر في الفناء. تحدث معه | |
+| 850 | Tell Avin about the burnt shelf | باسی ڕەفە سووتاوەکە بۆ ئاڤین بکە | Ji Avînê re behsa refika şewitî bike | أخبر آفين عن الرف المحترق | |
+| 851 | Speak with the engineer | لەگەڵ ئەندازیارەکە قسە بکە | Bi endezyar re biaxive | تحدث مع المهندس | |
+| 852 | Knock on the doors (%d of %d) | لە دەرگاکان بدە ({0} لە {1}) | Li deriyan bixe ({0} ji {1}) | اطرق الأبواب ({0} من {1}) | |
+| 853 | Lead them down to the trucks | ببە پێشیان بۆ خوارەوە، بۆ لای لۆرییەکان | Wan bibe jêr ber kamyonan | قُدهم نزولاً إلى الشاحنات | |
+| 854 | Go back and wait for the fifth journey | بگەڕێوە و چاوەڕێی گەشتی پێنجەم بکە | Vegere û li benda rêwîtiya pêncem be | عد وانتظر الرحلة الخامسة | |
+| 855 | It is morning. The slope has not moved. Speak with the man by the marker | بەیانییە. لێژاییەکە نەجووڵاوە. لەگەڵ پیاوەکەی لای نیشانەکە قسە بکە | Sibeh e. Berwar neliviye. Bi mirovê li ber nîşanê re biaxive | إنه الصباح. المنحدر لم يتحرك. تحدث مع الرجل عند العلامة | |
+| 856 | The list of the families is in your coat | لیستی خێزانەکان لە پاڵتۆکەتدایە | Lîsteya malbatan di qapûtê te de ye | قائمة العائلات في معطفك | |
+| 857 | Stop the quarrel in the market | شەڕەقسەکەی بازاڕ ڕابگرە | Li bazarê pevçûnê rawestîne | أوقف الشجار في السوق | |
+| 858 | Go to Dilan at the Lake Landing | بڕۆ بۆ لای دیلان لە بەندەری دەریاچە | Here ba Dîlanê li Bendera Golê | اذهب إلى ديلان عند مرسى البحيرة | |
+| 859 | Find the lost boat along the shore | بەلەمە ونبووەکە بە درێژایی کەنارەکە بدۆزەرەوە | Keştiyoka winda li qeraxê bibîne | اعثر على القارب المفقود على الشاطئ | |
+| 860 | Bring the boatman back to the landing | بەلەمەوانەکە بگەڕێنەرەوە بۆ بەندەرەکە | Keştîvan vegerîne benderê | أعد صاحب القارب إلى المرسى | |
+| 861 | Speak with the boatman | لەگەڵ بەلەمەوانەکە قسە بکە | Bi keştîvan re biaxive | تحدث مع صاحب القارب | |
+| 862 | Sit down for a moment with Dilan | ساتێک لەگەڵ دیلان دابنیشە | Bîskekê bi Dîlanê re rûne | اجلس لحظة مع ديلان | |
+| 863 | Speak with Avin below the signal station | لە خوار وێستگەی ئاماژەکە لەگەڵ ئاڤین قسە بکە | Li jêr îstasyona sînyalê bi Avînê re biaxive | تحدث مع آفين أسفل محطة الإشارة | |
+| 864 | Get to the wall without being seen | بێ ئەوەی ببینرێیت بگەرە لای دیوارەکە | Bêyî ku werî dîtin bigihîje dîwêr | صل إلى الجدار دون أن يراك أحد | |
+| 865 | Find the station's generator | موەلیدەکەی وێستگەکە بدۆزەرەوە | Jeneratora îstasyonê bibîne | اعثر على مولد المحطة | |
+| 866 | Look through the archive (%d of %d) | ئەرشیڤەکە بپشکنە ({0} لە {1}) | Li arşîvê binêre ({0} ji {1}) | تصفح الأرشيف ({0} من {1}) | |
+| 867 | Go to the last light | بڕۆ بۆ لای دوایین ڕووناکی | Here ber ronahiya dawî | اذهب إلى آخر ضوء | |
+| 868 | Bring Sherko out to Avin | شێرکۆ ببە دەرەوە بۆ لای ئاڤین | Şêrko derxe ba Avînê | أخرج شيركو إلى آفين | |
+| 869 | Speak with Avin | لەگەڵ ئاڤین قسە بکە | Bi Avînê re biaxive | تحدث مع آفين | |
+| 870 | Your mother is standing in front of Sherko. Go to them | دایکت لەبەردەم شێرکۆ وەستاوە. بڕۆ بۆ لایان | Diya te li ber Şêrko rawestiyaye. Here ba wan | أمك تقف أمام شيركو. اذهب إليهما | |
+| 871 | Plan with Avin and Sherko | لەگەڵ ئاڤین و شێرکۆ پلان دابنێ | Bi Avîn û Şêrko re plan bike | خطط مع آفين وشيركو | |
+| 872 | Bring word to the witness at the Lodge Hamlet | هەواڵ ببە بۆ شایەتەکەی گوندی ڕاوچییان | Peyam bibe ji şahidê Gundê Nêçîrvanan re | أوصل الخبر إلى الشاهد في قرية النُّزل | |
+| 873 | Bring word to the witness at the Pasture Hamlet | هەواڵ ببە بۆ شایەتەکەی گوندی لەوەڕگا | Peyam bibe ji şahidê Gundê Mêrgê re | أوصل الخبر إلى الشاهد في قرية المرعى | |
+| 874 | Leave the hamlet without being followed | بێ ئەوەی بەدواتەوە بن گوندەکە جێ بهێڵە | Bêyî ku li pey te werin ji gund derkeve | غادر القرية دون أن يتبعك أحد | |
+| 875 | Speak with Sherko in the Old Village | لە گوندە کۆنەکە لەگەڵ شێرکۆ قسە بکە | Li Gundê Kevn bi Şêrko re biaxive | تحدث مع شيركو في القرية القديمة | |
+| 876 | Dilan is packing her bag. Speak with her | دیلان جانتاکەی دەپێچێتەوە. قسەی لەگەڵ بکە | Dîlan çenteyê xwe amade dike. Pê re biaxive | ديلان تحزم حقيبتها. تحدث معها | |
+| 877 | Go to your mother by the fire | بڕۆ بۆ لای دایکت لای ئاگرەکە | Here ba diya xwe li ber êgir | اذهب إلى أمك قرب النار | |
+| 878 | Light the Newroz fire | ئاگری نەورۆز بکەرەوە | Agirê Newrozê vêxe | أشعل نار نوروز | |
+| 879 | Kamran is standing in the light. Speak with him | کامەران لەبەر ڕووناکییەکە وەستاوە. قسەی لەگەڵ بکە | Kamran di ronahiyê de rawestiyaye. Pê re biaxive | كامران يقف في الضوء. تحدث معه | |
+| 880 | Everyone is looking at you. Decide | هەمووان سەیری تۆ دەکەن. بڕیار بدە | Her kes li te dinêre. Biryar bide | الجميع ينظر إليك. قرّر | |
+| 881 | The Lost Convoy | کاروانە ونبووەکە | Karwanê Winda | القافلة المفقودة | |
+| 882 | Three trucks with blankets left the base, and only their tracks are left. | سێ لۆری بەتانی لە بنکەکە دەرچوون و تەنها شوێن تایەکانیان ماوە. | Sê kamyonên betaniyan ji baregehê derketin û tenê şopa wan ma. | غادرت القاعدة ثلاث شاحنات محملة بالبطانيات، ولم يبق سوى آثارها. | |
+| 883 | Search the River Crossing for the trucks | لە پەڕینەوەی ڕووبار بەدوای لۆرییەکاندا بگەڕێ | Li Derbasgeha Çem li kamyonan bigere | ابحث عن الشاحنات عند معبر النهر | |
+| 884 | Fetch the blankets from the roadside | بەتانییەکان لە کەنار ڕێگاکە بهێنە | Betaniyan ji kenarê rê bîne | أحضر البطانيات من جانب الطريق | |
+| 885 | Bring the blankets to the North Hamlet | بەتانییەکان ببە بۆ گوندی باکوور | Betaniyan bibe Gundê Bakur | أوصل البطانيات إلى قرية الشمال | |
+| 886 | Winter Line | هێڵی زستان | Xeta Zivistanê | خط الشتاء | |
+| 887 | The hamlets above the snow line have not been heard from for two days. | دوو ڕۆژە هیچ هەواڵێک لە گوندەکانی سەرووی هێڵی بەفر نییە. | Du roj in ji gundên li jor xeta berfê deng nehatiye. | لم تصل أخبار من القرى فوق خط الثلج منذ يومين. | |
+| 888 | Look for smoke from the High Pass road | لە ڕێگای گەلی بەرزەوە بەدوای دووکەڵدا بگەڕێ | Ji riya Geliyê Bilind li dûmanê bigere | ابحث عن الدخان من طريق الممر العالي | |
+| 889 | Ask at the Lodge Hamlet | لە گوندی ڕاوچییان بپرسە | Li Gundê Nêçîrvanan bipirse | اسأل في قرية النُّزل | |
+| 890 | Tell the nurse in the Old Village who needs her | بە پەرستارەکەی گوندە کۆنەکە بڵێ کێ پێویستی پێیەتی | Ji hemşîreya Gundê Kevn re bêje kî hewcedarî wê ye | أخبر الممرضة في القرية القديمة بمن يحتاجها | |
+| 891 | The Broken Network | تۆڕە پچڕاوەکە | Tora Qutbûyî | الشبكة المقطوعة | |
+| 892 | Without the radio masts nobody can call for help. | بەبێ تاوەرەکانی ڕادیۆ کەس ناتوانێت داوای یارمەتی بکات. | Bê stûnên radyoyê kes nikare bangî alîkariyê bike. | من دون أبراج الراديو لا يستطيع أحد طلب المساعدة. | |
+| 893 | Fetch the battery from the Market Town road | پاترییەکە لە ڕێگای شارۆچکەی بازاڕ بهێنە | Bataryayê ji riya Bajaroka Bazarê bîne | أحضر البطارية من طريق بلدة السوق | |
+| 894 | Carry it to the mast on Sniper Ridge | هەڵیبگرە بۆ تاوەرەکەی لووتکەی نیشانشکێن | Bibe ber stûna Gaza Nîşangir | احملها إلى البرج على حافة القناص | |
+| 895 | Test the line with the commander at the Valley Checkpoint | لەگەڵ فەرماندە لە بازگەی دۆڵ هێڵەکە تاقی بکەرەوە | Li Xala Kontrolê ya Newalê bi fermandar re xetê biceribîne | اختبر الخط مع القائد عند حاجز الوادي | |
+| 896 | The Divided Valley | دۆڵە دووبەشەکە | Newala Dubendî | الوادي المقسوم | |
+| 897 | Two hamlets will not share a road. Neither will say why. | دوو گوند ڕێگایەک بەش ناکەن. هیچیان ناڵێن بۆچی. | Du gund riyekê parve nakin. Ne yek ji wan dibêje çima. | قريتان لا تتقاسمان طريقاً. ولا تقول أي منهما السبب. | |
+| 898 | Hear the people at Mill Hamlet | گوێ لە خەڵکی گوندی ئاش بگرە | Guh bide xelkê Gundê Aş | استمع إلى أهل قرية الطاحونة | |
+| 899 | Hear the people at Riverside Hamlet | گوێ لە خەڵکی گوندی کەنار ڕووبار بگرە | Guh bide xelkê Gundê Kenarê Çem | استمع إلى أهل قرية ضفة النهر | |
+| 900 | Bring both answers to the elder in the Old Village | هەردوو وەڵامەکە ببە بۆ ڕیشسپی گوندە کۆنەکە | Her du bersivan bibe ji rîspiyê Gundê Kevn re | أحضر الجوابين إلى الشيخ في القرية القديمة | |
+| 901 | The Archive Returns | ئەرشیڤەکە دەگەڕێتەوە | Arşîv Vedigere | عودة الأرشيف | |
+| 902 | A box of letters has turned up. Every one of them was meant for somebody. | سندوقێک نامە دۆزراوەتەوە. هەر یەکێکیان بۆ کەسێک بووە. | Qutiyek name hatiye dîtin. Her yek ji wan ji bo kesekî bû. | ظهر صندوق رسائل. كل واحدة منها كانت لشخص ما. | |
+| 903 | Fetch the box of letters by the lake | سندوقی نامەکان لە کەنار دەریاچەکە بهێنە | Qutiya nameyan ji ber golê bîne | أحضر صندوق الرسائل قرب البحيرة | |
+| 904 | Read out the names at South Hamlet | لە گوندی باشوور ناوەکان بخوێنەرەوە | Li Gundê Başûr navan bixwîne | اقرأ الأسماء في قرية الجنوب | |
+| 905 | Bring the rest to the teacher | ئەوانی تر ببە بۆ مامۆستا | Yên mayî bibe ji mamoste re | أحضر البقية إلى المعلم | |
+| 906 | The Long Road Home | ڕێگای درێژی ماڵەوە | Riya Dirêj a Malê | الطريق الطويل إلى البيت | |
+| 907 | The first families are going back. They have asked for company on the road. | یەکەم خێزانەکان دەگەڕێنەوە. داوای هاوڕێیەتی ڕێگایان کردووە. | Malbatên pêşîn vedigerin. Wan li ser rê hevrêtî xwest. | العائلات الأولى تعود. وقد طلبت رفقة في الطريق. | |
+| 908 | Meet the families at Spring Hamlet | لە گوندی کانی چاوت بە خێزانەکان بکەوێت | Li Gundê Kaniyê malbatan bibîne | التقِ العائلات في قرية النبع | |
+| 909 | Go ahead of them to the North Hamlet and light the lamp | پێشیان بکەوە بۆ گوندی باکوور و چراکە داگیرسێنە | Li pêşiya wan here Gundê Bakur û çirayê vêxe | اسبقهم إلى قرية الشمال وأشعل المصباح | |
+| 910 | Tell the carer that they are home | بە چاودێرەکە بڵێ کە گەیشتوونەتە ماڵەوە | Ji xwedîker re bêje ku ew li malê ne | أخبر الراعية أنهم وصلوا إلى البيت | |
+| 911 | Take the blankets | بەتانییەکان ببە | Betaniyan bibe | خذ البطانيات | |
+| 912 | Take the battery | پاترییەکە ببە | Bataryayê bibe | خذ البطارية | |
+| 913 | Take the box of letters | سندوقی نامەکان ببە | Qutiya nameyan bibe | خذ صندوق الرسائل | |
+| 914 | The Last Dengbêj | دوایین دەنگبێژ | Dengbêjê Dawî | الدنكبيج الأخير | |
+| 915 | The Pomegranate Tree | داری هەنارەکە | Dara Hinarê | شجرة الرمان | |
+| 916 | A Letter That Arrived Thirty Years Late | نامەیەک کە سی ساڵ درەنگ گەیشت | Nameyek ku Sî Sal Dereng Gihîşt | رسالة وصلت متأخرة ثلاثين عاماً | |
+| 917 | The Wedding Without Music | زەماوەندە بێ مۆسیقاکە | Daweta Bê Muzîk | العرس بلا موسيقى | |
+| 918 | The Forgotten School | قوتابخانە لەبیرکراوەکە | Dibistana Jibîrkirî | المدرسة المنسية | |
+| 919 | The Woman Who Named the Mountains | ئەو ژنەی ناوی لە شاخەکان نا | Jina ku Nav li Çiyan Kir | المرأة التي سمّت الجبال | |
+| 920 | The Broken Bridge | پردە شکاوەکە | Pira Şikestî | الجسر المكسور | |
+| 921 | The Shepherd's Compass | قیبلەنمای شوانەکە | Qiblenameya Şivan | بوصلة الراعي | |
+| 922 | The House Under the Water | ماڵەکەی ژێر ئاو | Mala Binê Avê | البيت تحت الماء | |
+| 923 | The Cave of Echoes | ئەشکەوتی دەنگدانەوە | Şikefta Dengvedanê | كهف الصدى | |
+| 924 | The Price of Water | نرخی ئاو | Bihayê Avê | ثمن الماء | |
+| 925 | The Returning Family | خێزانە گەڕاوەکە | Malbata Vegeriyayî | العائلة العائدة | |
+| 926 | The Old Mechanic | میکانیکە پیرەکە | Mekanîkê Pîr | الميكانيكي العجوز | |
+| 927 | One More Newroz | نەورۆزێکی تر | Newrozeke Din | نوروز آخر | |
+| 928 | The Empty Radio Station | وێستگە چۆڵەکەی ڕادیۆ | Îstasyona Radyoyê ya Vala | محطة الراديو الخالية | |
+| 929 | The Young Artist | هونەرمەندە گەنجەکە | Hunermendê Ciwan | الفنان الشاب | |
+| 930 | Sit down here | لێرە دابنیشە | Li vir rûne | اجلس هنا | |
+| 931 | Lie down | پاڵبکەوە | Dirêj bibe | استلقِ | |
+| 932 | Sleep till morning | تا بەیانی بنوو | Heta sibehê razê | نم حتى الصباح | |
+| 933 | Sit down on the ground, get up | لەسەر زەوی دابنیشە، هەستە | Li erdê rûne, rabe | اجلس على الأرض، انهض | |
+| 934 | SIT | دانیشتن | RÛNE | اجلس | |
+| 935 | dinars | دینار | dînar | دينار | |
+| 936 | Buy and sell | کڕین و فرۆشتن | Kirîn û firotin | بيع وشراء | |
+| 937 | Buy | بکڕە | Bikire | اشترِ | |
+| 938 | Sell | بفرۆشە | Bifiroşe | بِع | |
+| 939 | Sell what you grow, catch and hunt. Buy what you need. | ئەوەی دەیچێنیت، دەیگریت و ڕاوی دەکەیت بیفرۆشە. ئەوەی پێویستتە بیکڕە. | Tiştê ku diçînî, digirî û nêçîr dikî bifiroşe. Tiştê ku hewce ye bikire. | بع ما تزرعه وتصيده. واشتر ما تحتاجه. | |
+| 940 | A hot meal: whole again | ژەمێکی گەرم: تەندروستی تەواو | Xwarineke germ: dîsa baş | وجبة ساخنة: عافية كاملة | |
+| 941 | Rice, bread and tea. You feel whole again | برنج و نان و چا. دووبارە تەندروستیت باشە | Birinc, nan û çay. Tu dîsa baş î | أرز وخبز وشاي. عدت بكامل عافيتك | |
+| 942 | %d for %s | {0} بە {1} | {0} bi {1} | {0} مقابل {1} | |
+| 943 | %s: yours | {0}: هی تۆیە | {0}: ya te ye | {0}: صار لك | |
+| 944 | One more in your fold | یەکێکی تر لە پەچەکەتدا | Yek din di koxa te de | واحد آخر في حظيرتك | |
+| 945 | Grenades: as many as you can carry | نارنجۆک: چەندت پێ هەڵدەگیرێت | Narincok: bi qasî ku tu hildigirî | قنابل: بقدر ما تستطيع حمله | |
+| 946 | Nothing to sell yet. Hunt, fish, or work your own land. | هێشتا هیچ نییە بیفرۆشیت. ڕاو بکە، ماسی بگرە، یان زەوییەکەت بکێڵە. | Hêj tiştek ji bo firotinê tune. Nêçîrê bike, masiyan bigire, an erdê xwe biçîne. | لا شيء للبيع بعد. اصطد أو ازرع أرضك. | |
+| 947 | Goods and animals need land of your own, above Pasture Hamlet. | بۆ کەلوپەل و ئاژەڵ پێویستت بە زەویی خۆتە، لە سەرووی گوندی لەوەڕگا. | Ji bo tişt û heywanan erdekî te divê, li jor Gundê Mêrgê. | تحتاج البضائع والحيوانات إلى أرض لك فوق قرية المرعى. | |
+| 948 | For what you did | بۆ ئەوەی کردت | Ji bo tiştê ku te kir | لقاء ما فعلت | |
+| 949 | The lodge | خانووی ڕاوچییان | Xaniyê nêçîrê | النُّزل | |
+| 950 | The race | پێشبڕکێکە | Pêşbazî | السباق | |
+| 951 | Not yours yet | هێشتا هی تۆ نییە | Hêj ne ya te ye | ليس لك بعد | |
+| 952 | Market Town sells it for %s. | شارۆچکەی بازاڕ بە {0} دەیفرۆشێت. | Bajaroka Bazarê bi {0} difiroşe. | تبيعه بلدة السوق مقابل {0}. | |
+| 953 | Stag | کەڵەکێوی | Pezkoviyê nêr | أيل | |
+| 954 | Doe | ئاسکی مێ | Xezala mê | ظبية | |
+| 955 | Owner code | کۆدی خاوەن | Koda xwedî | رمز المالك | |
+| 956 | Code | کۆد | Kod | الرمز | |
+| 957 | Enter | بنێرە | Têkeve | إدخال | |
+| 958 | Not the code | کۆدەکە ئەمە نییە | Ne ev kod e | ليس هذا الرمز | |
+| 959 | On: see Owner in Rojan's pause menu | چالاکە: لە لیستی وەستاندنی ڕۆژان سەیری خاوەن بکە | Vekirî ye: di menuya rawestanê ya Rojan de li Xwedî binêre | مفعّل: انظر «المالك» في قائمة الإيقاف في روجان | |
+| 960 | Owner | خاوەن | Xwedî | المالك | |
+| 961 | Begin | دەست پێ بکە | Dest pê bike | ابدأ | |
+| 962 | Chapter %d: %s | بەشی {0}: {1} | Beşa {0}: {1} | الفصل {0}: {1} | |
+| 963 | Endings seen | کۆتاییە بینراوەکان | Dawiyên dîtî | النهايات التي رأيتها | |
+| 964 | Evidence | بەڵگەکان | Delîl | الأدلة | |
+| 965 | Evidence: %s | بەڵگە: {0} | Delîl: {0} | دليل: {0} | |
+| 966 | Field radio | ڕادیۆی مەیدانی | Radyoya qadê | راديو ميداني | |
+| 967 | Go on to %s | بەردەوام بە بۆ {0} | Bidomîne ji bo {0} | تابع إلى {0} | |
+| 968 | Hear it | گوێی لێ بگرە | Guh bidê | استمع إليه | |
+| 969 | Higher | بەرزتر | Bilindtir | أعلى | |
+| 970 | Lower | نزمتر | Nizmtir | أخفض | |
+| 971 | Legends and dreams | ئەفسانە و خەونەکان | Efsane û xewn | أساطير وأحلام | |
+| 972 | Nobody saw you | کەس نەیبینیت | Kesî tu nedîtî | لم يرك أحد | |
+| 973 | Nothing yet. | هێشتا هیچ. | Hêj tiştek tune. | لا شيء بعد. | |
+| 974 | Only noise | تەنها ژاوەژاو | Tenê xişexiş | ضجيج فقط | |
+| 975 | People will tell you theirs after the first chapter. | دوای بەشی یەکەم خەڵک چیرۆکەکانی خۆیانت بۆ دەگێڕنەوە. | Piştî beşa yekem xelk ê yên xwe ji te re bibêjin. | سيروي لك الناس قصصهم بعد الفصل الأول. | |
+| 976 | Play it again | دووبارە یاری بکەرەوە | Dîsa bilîze | العبه ثانية | |
+| 977 | Put it down | دایبنێ | Deyne | ضعه جانباً | |
+| 978 | Set it aside | لایبخە | Bide aliyekî | نحِّه جانباً | |
+| 979 | Side stories | چیرۆکە لاوەکییەکان | Çîrokên alî | قصص جانبية | |
+| 980 | Something is there, under the noise | شتێک لەوێیە، لە ژێر ژاوەژاوەکەدا | Li bin xişexişê tiştek heye | هناك شيء تحت الضجيج | |
+| 981 | Stay a while. Others have stories too | کەمێک بمێنەوە. خەڵکی تریش چیرۆکیان هەیە | Bîskekê bimîne. Çîrokên yên din jî hene | ابقَ قليلاً. للآخرين قصص أيضاً | |
+| 982 | The next chapter waits under Missions | بەشی داهاتوو لە ئەرکەکاندا چاوەڕێیە | Beşa din di Erkan de li bendê ye | الفصل التالي ينتظر في المهام | |
+| 983 | The story is told. Other endings, and other stories, are under Missions | چیرۆکەکە گێڕدرایەوە. کۆتایی و چیرۆکی تر لە ئەرکەکاندان | Çîrok hat gotin. Dawî û çîrokên din di Erkan de ne | رُويت القصة. النهايات والقصص الأخرى في المهام | |
+| 984 | They have seen you. You slip away and try again | بینیتیان. خۆت دەدزیتەوە و دووبارە هەوڵ دەدەیتەوە | Wan tu dîtî. Tu direvî û dîsa diceribînî | لقد رأوك. تنسل وتحاول من جديد | |
+| 985 | Told by the fire, or dreamt. None of it is history. | لە لای ئاگر گێڕدراونەتەوە، یان خەون بوون. هیچیان مێژوو نین. | Li ber êgir hatine gotin, an xewn in. Tu yek ne dîrok e. | رُويت قرب النار أو في الحلم. لا شيء منها تاريخ. | |
+| 986 | Told | گێڕدراوەتەوە | Hat gotin | رُويت | |
+| 987 | Tune the radio | ڕادیۆکە ڕێک بخە | Radyoyê eyar bike | اضبط الراديو | |
+| 988 | You have begun this story. Starting again erases how far you are and what you chose. | ئەم چیرۆکەت دەست پێ کردووە. دەستپێکردنەوە پێشکەوتن و هەڵبژاردنەکانت دەسڕێتەوە. | Te dest bi vê çîrokê kiriye. Destpêkirina ji nû ve pêşketin û hilbijartinên te jê dibe. | لقد بدأت هذه القصة. البدء من جديد يمحو تقدمك وما اخترته. | |
+| 989 | Neighbour | دراوسێ | Cîran | الجار | |
+| 990 | What the HUD shows | چی لەسەر شاشە پیشان بدرێت | Çi li ser ekranê tê nîşandan | ما تعرضه الشاشة | |
+| 991 | Your own preset (Custom): | ڕێکخستنی خۆت (تایبەت): | Sazkirina te bi xwe (Taybet): | إعدادك الخاص (مخصص): | |
+| 992 | Automatic | خۆکار | Xweber | تلقائي | |
+| 993 | Exploration | گەڕان | Gerîn | استكشاف | |
+| 994 | Combat | شەڕ | Şer | قتال | |
+| 995 | Stealth | خۆشاردنەوە | Veşartî | تسلل | |
+| 996 | Driving | لێخوڕین | Ajotin | قيادة | |
+| 997 | Horseback | لەسەر ئەسپ | Li ser hespê | على ظهر الخيل | |
+| 998 | Cinematic | سینەمایی | Sînemayî | سينمائي | |
+| 999 | Multiplayer | لەگەڵ هاوڕێیان | Bi hevalan re | مع الأصدقاء | |
+| 1000 | Custom | تایبەت | Taybet | مخصص | |
+| 1001 | Compass | قیبلەنما | Qiblename | البوصلة | |
+| 1002 | Corner map | نەخشەی گۆشە | Nexşeya goşeyê | خريطة الزاوية | |
+| 1003 | Buttons used less often | ئەو دوگمانەی کەمتر بەکاردێن | Bişkokên kêmtir tên bikaranîn | الأزرار الأقل استخدامًا | |
+| 1004 | Health, armour, stamina | تەندروستی، زرێ، توانا | Tenduristî, zirx, hêz | الصحة والدرع والتحمل | |
+| 1005 | Weapon and rounds | چەک و فیشەک | Çek û fîşek | السلاح والطلقات | |
+| 1006 | Horse and vehicle | ئەسپ و ئۆتۆمبێل | Hesp û wesayît | الحصان والمركبة | |
+| 1007 | Friends and connection | هاوڕێیان و پەیوەندی | Heval û girêdan | الأصدقاء والاتصال | |
+| 1008 | Objective | ئامانج | Armanc | الهدف | |
+| 1009 | Always | هەمیشە | Her tim | دائماً | |
+| 1010 | When it matters | کاتێک گرنگە | Dema girîng be | عند الحاجة | |
+| 1011 | Bolt action | دەستی | Destan | يدوي | |
+| 1012 | Single shots | تاک تاک | Yek bi yek | طلقة طلقة | |
+| 1013 | Two barrels | دوو لوولە | Du lûle | سبطانتان | |
+| 1014 | Damage numbers | ژمارەی زیان | Hejmarên zirarê | أرقام الضرر | |
+| 1015 | First person | لە چاوی کەسەکەوە | Ji çavê kesî | منظور الشخص الأول | |
+| 1016 | Second fire button, left hand | دوگمەی دووەمی تەقە، دەستی چەپ | Bişkoka duyem a teqandinê, destê çepê | زر إطلاق ثانٍ لليد اليسرى | |
+| 1017 | Brightness | ڕووناکی | Ronahî | السطوع | |
+| 1018 | Colour strength | هێزی ڕەنگ | Hêza rengan | قوة الألوان | |
+| 1019 | Colours of each place | ڕەنگەکانی هەر شوێنێک | Rengên her cihî | ألوان كل مكان | |
+| 1020 | Glow of lamps at night | درەوشانەوەی چراکان بە شەو | Ronahiya çirayan bi şev | توهج المصابيح ليلاً | |
+| 1021 | Puddles and reflections | گۆڵاو و دانەوەی ڕووناکی | Gol û vedana ronahiyê | البرك والانعكاسات | |
+| 1022 | Clear air at midday | هەوای ڕوون لە نیوەڕۆدا | Hewaya zelal di nîvro de | هواء صاف عند الظهر | |
+| 1023 | You have a saved game on this map. Starting again erases it. | یارییەکی پاشەکەوتکراوت لەم نەخشەیەدا هەیە. دەستپێکردنەوە دەیسڕێتەوە. | Li ser vê nexşeyê lîstikeke te ya tomarkirî heye. Destpêkirina ji nû ve wê jê dibe. | لديك لعبة محفوظة على هذه الخريطة. البدء من جديد يمحوها. | |
+| 1024 | Two to four players on the Rojan map. What you have saved playing alone is not touched. Your clothes and face are chosen in the fitting room. | دوو بۆ چوار یاریزان لەسەر نەخشەی ڕۆژان. ئەوەی بە تەنیا پاشەکەوتت کردووە دەستی لێ نادرێت. جلوبەرگ و ڕوخسارت لە ژووری جلوبەرگ هەڵدەبژێریت. | Du heta çar lîstikvan li ser nexşeya Rojan. Tiştê ku te bi tenê lîstiye û tomar kiriye nayê guhertin. Cil û rûyê te li odeya cilan têne hilbijartin. | من لاعبين إلى أربعة على خريطة روجان. ما حفظته وأنت تلعب وحدك لا يُمس. ملابسك ووجهك تختارهما في غرفة الملابس. | |
+| 1025 | YOUR SIDE | لایەنی تۆ | ALIYÊ TE | جانبك | |
+| 1026 | Backpack | جانتای پشت | Çenteyê piştê | حقيبة الظهر | |
+| 1027 | BACKPACK | جانتا | ÇENTE | الحقيبة | |
+| 1028 | First aid | فریاگوزاری | Alîkariya destpêkê | إسعاف أولي | |
+| 1029 | FIRST AID | فریاگوزاری | ALÎKARÎ | إسعاف | |
+| 1030 | Bandage, first aid | پێچان، فریاگوزاری | Pêçan, alîkariya destpêkê | ضماد، إسعاف أولي | |
+| 1031 | Rifle rounds | فیشەکی تفەنگ | Fîşekên tivingê | طلقات بندقية | |
+| 1032 | Pistol rounds | فیشەکی دەمانچە | Fîşekên demançeyê | طلقات مسدس | |
+| 1033 | Shotgun shells | فیشەکی ساچمە | Fîşekên saçmeyê | خراطيش صيد | |
+| 1034 | Dressing | پێچەر | Pêçek | ضماد | |
+| 1035 | Painkillers | ئازارشکێن | Êşbir | مسكّن | |
+| 1036 | First-aid kit | سندووقی فریاگوزاری | Qutiya alîkariyê | حقيبة إسعاف | |
+| 1037 | Flask of tea | تێرمۆسی چا | Termosa çayê | ترمس شاي | |
+| 1038 | Torch | لایت | Fener | مصباح يدوي | |
+| 1039 | For the rifle, the automatic rifle and the carbine. | بۆ تفەنگ، تفەنگی ئۆتۆماتیک و کاربین. | Ji bo tiving, tivinga otomatîk û karabînê. | للبندقية والبندقية الآلية والكاربين. | |
+| 1040 | For the pistols and the revolver. | بۆ دەمانچەکان و ڕیڤۆڵڤەر. | Ji bo demançe û revolverê. | للمسدسات والمسدس الدوّار. | |
+| 1041 | For the double-barrel shotgun. | بۆ تفەنگی ساچمەی دوولوولە. | Ji bo tivinga saçmeyê ya dulûle. | لبندقية الصيد مزدوجة الماسورة. | |
+| 1042 | Gives back 20 health. | ٢٠ تەندروستی دەگەڕێنێتەوە. | 20 tenduristî vedigerîne. | يعيد 20 من الصحة. | |
+| 1043 | Gives back 35 health, slowly. | بە هێواشی ٣٥ تەندروستی دەگەڕێنێتەوە. | Hêdî hêdî 35 tenduristî vedigerîne. | يعيد 35 من الصحة ببطء. | |
+| 1044 | Heals to three quarters of your health. | تا سێ چارەکی تەندروستیت چاکت دەکاتەوە. | Heta sê çaryekên tenduristiya te sax dike. | يعالجك حتى ثلاثة أرباع صحتك. | |
+| 1045 | You run without tiring for half a minute. | نیو خولەک بەبێ ماندووبوون ڕادەکەیت. | Nîv deqeyê bêyî westînê direvî. | تركض نصف دقيقة دون تعب. | |
+| 1046 | Light in your hand. Use it to turn it on and off. | ڕووناکی لە دەستتدا. بەکاری بهێنە بۆ هەڵکردن و کوژاندنەوە. | Ronahî di destê te de. Bi kar bîne da ku vêxî û vemirînî. | ضوء في يدك. استعمله لتشغيله وإطفائه. | |
+| 1047 | Small field pack | جانتای بچووکی کێڵگە | Çenteyê biçûk | حقيبة ميدان صغيرة | |
+| 1048 | Mountain pack | جانتای شاخ | Çenteyê çiyê | حقيبة جبلية | |
+| 1049 | Expedition pack | جانتای گەشت | Çenteyê geştê | حقيبة رحلات | |
+| 1050 | Long-road pack | جانتای ڕێگەی دوور | Çenteyê rêya dûr | حقيبة الطريق الطويل | |
+| 1051 | holds | جێی دەبێتەوە | hildigire | تتسع لـ | |
+| 1052 | %s: in the backpack | {0}: لە جانتاکەدایە | {0}: di çenteyê de ye | {0}: في الحقيبة | |
+| 1053 | Guns | چەکەکان | Çek | الأسلحة | |
+| 1054 | Rounds | فیشەک | Fîşek | الذخيرة | |
+| 1055 | Healing | چارەسەر | Derman | العلاج | |
+| 1056 | Tools | ئامراز | Amûr | الأدوات | |
+| 1057 | Other | هی تر | Yên din | أخرى | |
+| 1058 | Sort | ڕێکخستن | Rêz bike | رتّب | |
+| 1059 | Take out | دەرهێنان | Derxe | أخرج | |
+| 1060 | Drop | دانان | Deyne | أسقط | |
+| 1061 | Split | دابەشکردن | Parve bike | قسّم | |
+| 1062 | Keep | هێشتنەوە | Bihêle | احتفظ | |
+| 1063 | On the ground | لەسەر زەوی | Li ser erdê | على الأرض | |
+| 1064 | Take everything | هەمووی هەڵبگرە | Hemûyî hilde | خذ كل شيء | |
+| 1065 | Take supplies | کەرەستە هەڵبگرە | Pêdiviyan hilde | خذ المؤن | |
+| 1066 | Take: %s | هەڵگرتن: {0} | Hilde: {0} | خذ: {0} | |
+| 1067 | Weight | کێش | Giranî | الوزن | |
+| 1068 | Rounds left for it | فیشەکی ماوە بۆی | Fîşekên mayî jê re | الطلقات الباقية له | |
+| 1069 | On a sling, not in the pack. | بە قایش هەڵواسراوە، لە جانتاکەدا نییە. | Bi qayîşê ve ye, ne di çenteyê de. | معلّق بحمالة، ليس في الحقيبة. | |
+| 1070 | Thrown with their own key or button. | بە کلیل یان دوگمەی خۆیان دەهاوێژرێن. | Bi bişkoka xwe têne avêtin. | تُرمى بمفتاحها أو زرها. | |
+| 1071 | Game you carry. Hand it in at the lodge, or sell it at the market. | نێچیری هەڵگیراو. لە خانووی ڕاوچیان بیدە، یان لە بازاڕ بیفرۆشە. | Nêçîra ku hildigirî. Li mala nêçîrvanan bide, an li bazarê bifroşe. | صيد تحمله. سلّمه في نُزُل الصيد أو بعه في السوق. | |
+| 1072 | Kept at home, on your land. | لە ماڵەوەیە، لەسەر زەویی خۆت. | Li malê ye, li ser axa te. | محفوظ في البيت، على أرضك. | |
+| 1073 | Nothing here yet. | هێشتا هیچ لێرە نییە. | Hîn tiştek li vir tune. | لا شيء هنا بعد. | |
+| 1074 | Supplies are carried only when you play alone. Here your guns do not run out. | کەرەستە تەنیا کاتێک هەڵدەگیرێت کە بە تەنیا یاری دەکەیت. لێرە فیشەکت تەواو نابێت. | Pêdivî tenê dema bi tenê dilîzî têne hilgirtin. Li vir fîşekên te naqedin. | المؤن تُحمل فقط حين تلعب وحدك. هنا لا تنفد ذخيرتك. | |
+| 1075 | The gun in your hands is empty and there are no rounds for it | چەکی دەستت بەتاڵە و فیشەکی بۆ نەماوە | Çeka destê te vala ye û fîşekên wê nemane | السلاح في يدك فارغ ولا طلقات له | |
+| 1076 | No rounds left for the gun in your hands | فیشەک بۆ چەکی دەستت نەماوە | Ji bo çeka destê te fîşek nemane | لم تبق طلقات للسلاح الذي في يدك | |
+| 1077 | Not enough rounds left to fill the gun in your hands | فیشەکی پێویست نەماوە بۆ پڕکردنی چەکی دەستت | Têra dagirtina çeka destê te fîşek nemane | لا تكفي الطلقات لملء السلاح الذي في يدك | |
+| 1078 | You are hurt. %s would help | برینداریت. {0} یارمەتیت دەدات | Tu birîndar î. {0} dê alî te bike | أنت مصاب. {0} سيساعدك | |
+| 1079 | Nothing left to treat a wound | هیچ نەماوە بۆ چارەسەری برین | Ji bo dermankirina birînê tiştek nemaye | لم يبق شيء لعلاج جرح | |
+| 1080 | The pack is heavy, so you tire sooner | جانتاکە قورسە، بۆیە زووتر ماندوو دەبیت | Çente giran e, loma zûtir diwestî | الحقيبة ثقيلة، فتتعب أسرع | |
+| 1081 | The pack is heavy. Leave this first: %s | جانتاکە قورسە. یەکەم جار ئەمە دابنێ: {0} | Çente giran e. Pêşî vê deyne: {0} | الحقيبة ثقيلة. اترك هذا أولًا: {0} | |
+| 1082 | Within reach: %s | لەبەر دەستە: {0} | Li ber dest e: {0} | في متناول يدك: {0} | |
+| 1083 | You have none | هیچت نییە | Te tune | ليس لديك منه | |
+| 1084 | One thing at a time | یەک شت لە یەک کاتدا | Her carê tiştek | شيء واحد في كل مرة | |
+| 1085 | You are not hurt | بریندار نیت | Tu ne birîndar î | لست مصابًا | |
+| 1086 | It would not help more: use a dressing | زیاتر یارمەتی نادات: پێچەر بەکار بهێنە | Zêdetir alîkarî nake: pêçekê bi kar bîne | لن يفيد أكثر: استعمل ضمادًا | |
+| 1087 | Your guns load it themselves | چەکەکانت خۆیان پڕی دەکەن | Çekên te bi xwe tije dikin | أسلحتك تُعبّأ به من نفسها | |
+| 1088 | Nothing to treat a wound with | هیچت نییە برینی پێ چارەسەر بکەیت | Tiştek tune ku birînê pê derman bikî | لا شيء تعالج به جرحًا | |
+| 1089 | Stopped | وەستا | Rawestiya | توقّف | |
+| 1090 | The backpack is full | جانتاکە پڕە | Çente tije ye | الحقيبة ممتلئة | |
+| 1091 | No rounds left. Take out another gun, or look in the backpack | فیشەک نەماوە. چەکێکی تر دەربهێنە، یان سەیری جانتاکە بکە | Fîşek neman. Çekeke din derxe, an li çenteyê binêre | لم تبق طلقات. أخرج سلاحًا آخر أو انظر في الحقيبة | |
+| 1092 | Rounds and dressings: ready to go | فیشەک و پێچەر: ئامادەیت بۆ ڕۆیشتن | Fîşek û pêçek: amade yî | طلقات وضمادات: أنت جاهز للانطلاق | |
+| 1093 | You have all you can take from here | هەرچی لێرە بتوانیت هەڵیبگریت هەتە | Her tiştê ku ji vir dikarî hildî li cem te ye | لديك كل ما يمكنك أخذه من هنا | |
+| 1094 | The largest backpack | گەورەترین جانتا | Çenteyê herî mezin | أكبر حقيبة | |
+| 1095 | All but the smallest backpack | هەموو جانتاکان بێجگە لە بچووکترین | Hemû çente ji bilî yê herî biçûk | كل الحقائب إلا الأصغر | |
+| 1096 | Move it | بیگوازەوە | Cihê wê biguherîne | انقله | |
+| 1097 | Turn left | بۆ چەپ بیسووڕێنە | Ber bi çepê ve bizivirîne | أدر يساراً | |
+| 1098 | Turn right | بۆ ڕاست بیسووڕێنە | Ber bi rastê ve bizivirîne | أدر يميناً | |
+| 1099 | Join | پێکەوەی ببەستە | Bi hev ve girê bide | صِل | |
+| 1100 | Free | ئازاد | Azad | حر | |
+| 1101 | Two stone posts and a wooden gate that opens. | دوو کۆڵەکەی بەرد و دەروازەیەکی دار کە دەکرێتەوە. | Du stûnên kevirî û dergehekî darîn ku vedibe. | عمودان من حجر وبوابة خشبية تُفتح. | |
+| 1102 | Woven fence | پەرژینی چنراو | Çepera hûnandî | سياج مجدول | |
+| 1103 | Four metres of woven withies. | چوار مەتر لقی چنراو. | Çar metre şivên hûnandî. | أربعة أمتار من الأغصان المجدولة. | |
+| 1104 | Stone path | ڕێگای بەرد | Rêya kevirî | ممر حجري | |
+| 1105 | Three metres of flat stones. | سێ مەتر بەردی تەخت. | Sê metre kevirên pehn. | ثلاثة أمتار من الحجارة المسطحة. | |
+| 1106 | Lamp post | کۆڵەکەی چرا | Stûna çirayê | عمود مصباح | |
+| 1107 | An oil lamp that burns at night. | چرایەکی نەوت کە شەوان دەسووتێت. | Çirayeke neftê ku bi şev dişewite. | مصباح زيت يشتعل ليلاً. | |
+| 1108 | Hearth | ئاگردان | Agirdan | موقد | |
+| 1109 | A fire in a ring of stones. Cook on it. | ئاگرێک لە نێو بازنەیەکی بەرددا. چێشتی لەسەر لێبنێ. | Agirek di nav xeleka keviran de. Li ser wê xwarinê çêke. | نار وسط حلقة من الحجارة. اطبخ عليها. | |
+| 1110 | Bench | کورسی درێژ | Kursiya dirêj | مقعد طويل | |
+| 1111 | A seat with a view. | دانیشتنێک بە دیمەنەوە. | Cihê rûniştinê bi dîmen. | مقعد بإطلالة. | |
+| 1112 | Table | مێز | Mase | طاولة | |
+| 1113 | A table and stools, with tea on it. | مێز و کورسی بچووک، چای لەسەرە. | Mase û kursiyên biçûk, çay li ser e. | طاولة ومقاعد صغيرة وعليها شاي. | |
+| 1114 | Woodpile | کۆمەڵە دار | Koma êzingan | كومة حطب | |
+| 1115 | Split logs under a lid of boards. | داری شکێنراو لەژێر تەختەدا. | Êzingên şikandî di bin depan de. | حطب مشقوق تحت ألواح. | |
+| 1116 | Open the gate | دەروازەکە بکەرەوە | Dergeh veke | افتح البوابة | |
+| 1117 | Shut the gate | دەروازەکە دابخە | Dergeh bigire | أغلق البوابة | |
+| 1118 | Cook (%s) | چێشت لێبنێ ({0}) | Xwarinê çêke ({0}) | اطبخ ({0}) | |
+| 1119 | Build a house or a hearth first | سەرەتا خانوویەک یان ئاگردانێک دروست بکە | Pêşî xaniyekî an agirdanekê ava bike | ابنِ بيتاً أو موقداً أولاً | |
+| 1120 | Mend (%d%%) | چاکی بکەرەوە ({0}%) | Sererast bike ({0}%) | أصلح ({0}%) | |
+| 1121 | Change the tyre | تایەکە بگۆڕە | Teker biguherîne | غيّر الإطار | |
+| 1122 | The front right tyre is flat | تایەی پێشەوەی ڕاست پەنچەر بوو | Tekera pêş a rastê peqiya | ثُقب الإطار الأمامي الأيمن | |
+| 1123 | The front left tyre is flat | تایەی پێشەوەی چەپ پەنچەر بوو | Tekera pêş a çepê peqiya | ثُقب الإطار الأمامي الأيسر | |
+| 1124 | The back right tyre is flat | تایەی دواوەی ڕاست پەنچەر بوو | Tekera paş a rastê peqiya | ثُقب الإطار الخلفي الأيمن | |
+| 1125 | The back left tyre is flat | تایەی دواوەی چەپ پەنچەر بوو | Tekera paş a çepê peqiya | ثُقب الإطار الخلفي الأيسر | |
+| 1126 | As good as new | وەک نوێ وایە | Wekî nû ye | كأنه جديد | |
+| 1127 | km/h | کم/ک | km/d | كم/س | |
+| 1128 | %d km/h | {0} کم/ک | {0} km/d | {0} كم/س | |
+| 1129 | m | م | m | م | |
+| 1130 | %d m | {0} م | {0} m | {0} م | |
+| 1131 | %d m | {0} م | {0} m | {0} م | |
+| 1132 | %d km | {0} کم | {0} km | {0} كم | |
+| 1133 | %d km | {0} کم | {0} km | {0} كم | |
+| 1134 | %d ms | {0} م.چ | {0} ms | {0} م.ث | |
+| 1135 | Gear | گێڕ | Vîtes | الغيار | |
+| 1136 | Low gear | گێڕی کورت | Vîtesa kurt | غيار منخفض | |
+| 1137 | Body | لەش | Laş | الهيكل | |
+| 1138 | Engine | بزوێنەر | Motor | المحرّك | |
+| 1139 | Flat tyre | تایە پەنچەر بووە | Teker teqiya | إطار مثقوب | |
+| 1140 | Engine hot | بزوێنەر گەرمە | Motor germ e | المحرّك ساخن | |
+| 1141 | Engine failing | بزوێنەر تێکدەچێت | Motor xira dibe | المحرّك يتعطّل | |
+| 1142 | Engine off | بزوێنەر کوژاوەتەوە | Motor vemirî ye | المحرّك متوقّف | |
+| 1143 | Broken down | لەکارکەوتووە | Ji kar ketiye | معطّلة | |
+| 1144 | Engine flooded | ئاو چووەتە بزوێنەر | Av ketiye motorê | المحرّك مغمور | |
+| 1145 | Road | ڕێگا | Rê | طريق | |
+| 1146 | Firm ground | زەوی ڕەق | Erda hişk | أرض صلبة | |
+| 1147 | Dry ground | زەوی وشک | Erda ziwa | أرض جافّة | |
+| 1148 | Mud | قوڕ | Herî | طين | |
+| 1149 | Snow | بەفر | Berf | ثلج | |
+| 1150 | Rock | بەرد | Kevir | صخر | |
+| 1151 | Pickup | پیکاب | Pîkap | شاحنة صغيرة | |
+| 1152 | Family 4x4 | ئۆتۆمبێلی خێزانی 4x4 | Erebeya malbatê 4x4 | سيارة عائلية 4x4 | |
+| 1153 | The family 4x4 | ئۆتۆمبێلە خێزانییەکەی 4x4 | Erebeya malbatê ya 4x4 | السيارة العائلية 4x4 | |
+| 1154 | Off-roader | جێب | Cîp | سيّارة دفع رباعي | |
+| 1155 | Truck | بارهەڵگر | Kamyon | شاحنة | |
+| 1156 | Walk | ڕۆیشتن | Meş | مشي | |
+| 1157 | Trot | لۆقە | Lîng | خبب | |
+| 1158 | Canter | چوارناڵ | Çarnal | هرولة | |
+| 1159 | Standing | وەستاوە | Rawestayî | واقف | |
+| 1160 | Backing | بۆ دواوە | Ber bi paş | إلى الخلف | |
+| 1161 | Flying | دەفڕێت | Difire | طيران | |
+| 1162 | Gliding | لەنگەرگرتن | Li ser bayê | انزلاق | |
+| 1163 | Climbing | بەرزدەبێتەوە | Bilind dibe | صعود | |
+| 1164 | Diving | بەرەو خوارەوە | Ber bi jêr | انقضاض | |
+| 1165 | Walking | دەڕوات | Dimeşe | مشي | |
+| 1166 | Taking off | هەڵدەفڕێت | Radibe | إقلاع | |
+| 1167 | Landing | دەنیشێتەوە | Dadikeve erdê | هبوط | |
+| 1168 | Search | گەڕان | Lêgerîn | بحث | |
+| 1169 | Panels | تەختەکان | Panel | اللوحات | |
+| 1170 | Default | بنەڕەت | Standard | افتراضي | |
+| 1171 | Minimal | کەمترین | Herî kêm | الحدّ الأدنى | |
+| 1172 | Created by | دروستکراوە لەلایەن | Çêker | من إنشاء | |
+| 1173 | Game | یاری | Lîstik | اللعبة | |
+| 1174 | Fonts | فۆنتەکان | Tîpên nivîsê | الخطوط | |
+| 1175 | Characters and animation | کەسایەتی و جووڵە | Kesayet û tevger | الشخصيات والحركة | |
+| 1176 | Environment | ژینگە | Jîngeh | البيئة | |
+| 1177 | Wildlife | ئاژەڵی کێوی | Ajalên kovî | الحياة البرية | |
+| 1178 | Join friend | بچۆ لای هاوڕێ | Tevlî hevalekî bibe | انضم إلى صديق | |
+| 1179 | Code (ABCDE-FGHIJ) or address | کۆد (ABCDE-FGHIJ) یان ناونیشان | Kod (ABCDE-FGHIJ) an navnîşan | رمز (ABCDE-FGHIJ) أو عنوان | |
+| 1180 | Host world | کردنەوەی جیهان | Cîhanê veke | استضافة عالم | |
+| 1181 | Enter Rojan | بڕۆ ناو ڕۆژان | Têkeve Rojanê | ادخل روجان | |
+| 1182 | Your name | ناوت | Navê te | اسمك | |
+| 1183 | Join a clan server | بچۆ ناو سێرڤەری هۆز | Tevlî servera êlekê bibe | انضم إلى خادم عشيرة | |
+| 1184 | Address or code | ناونیشان یان کۆد | Navnîşan an kod | عنوان أو رمز | |
+| 1185 | Connect | بەستنەوە | Girê bide | اتصال | |
+| 1186 | Keep clans on this device | هۆزەکان لەم ئامێرە هەڵبگرە | Êlan li vê amûrê biparêze | احفظ العشائر على هذا الجهاز | |
+| 1187 | Start here | لێرەوە دەست پێ بکە | Li vir dest pê bike | ابدأ هنا | |
+| 1188 | Stick dead zone | ناوچەی بێدەنگی دەسک | Qada bêliv a destikî | المنطقة الميتة للعصا | |
+| 1189 | Left stick | دەسکی چەپ | Destikê çepê | العصا اليسرى | |
+| 1190 | Right stick | دەسکی ڕاست | Destikê rastê | العصا اليمنى | |
+| 1191 | Right trigger | پەلەپیتکەی ڕاست | Tetika rastê | الزناد الأيمن | |
+| 1192 | Left trigger | پەلەپیتکەی چەپ | Tetika çepê | الزناد الأيسر | |
+| 1193 | Pad up | پاد سەرەوە | Pad jor | اللوحة أعلى | |
+| 1194 | Pad down | پاد خوارەوە | Pad jêr | اللوحة أسفل | |
+| 1195 | Pad left | پاد چەپ | Pad çep | اللوحة يسار | |
+| 1196 | Pad right | پاد ڕاست | Pad rast | اللوحة يمين | |
+| 1197 | Button %d | دوگمەی {0} | Bişkoka {0} | زر {0} | |
+| 1198 | None | هیچ | Tune | لا شيء | |
+| 1199 | Move forward | بڕۆ پێشەوە | Here pêş | إلى الأمام | |
+| 1200 | Move back | بڕۆ دواوە | Here paş | إلى الخلف | |
+| 1201 | Move left | بڕۆ چەپ | Here çepê | إلى اليسار | |
+| 1202 | Move right | بڕۆ ڕاست | Here rastê | إلى اليمين | |
+| 1203 | Sprint, hold breath | ڕاکردنی خێرا، ڕاگرتنی هەناسە | Baz bide, bêhna xwe bigire | عدو سريع، حبس النفس | |
+| 1204 | Crouch, lie down | دانەوین، ڕاکشان | Xwe xwar bike, dirêj bibe | انحناء، انبطاح | |
+| 1205 | Dodge | خۆلادان | Xwe bide alî | مراوغة | |
+| 1206 | Talk, use, get in | قسەکردن، بەکارهێنان، سواربوون | Biaxive, bi kar bîne, siwar bibe | تحدّث، استخدم، اركب | |
+| 1207 | The gun before | چەکی پێشوو | Çeka berê | السلاح السابق | |
+| 1208 | Strike | لێدان | Lêxistin | ضربة | |
+| 1209 | Guard | بەرگری | Parastin | صدّ | |
+| 1210 | Call the ride | بانگی سواری بکە | Siwariyê bang bike | نادِ المركوب | |
+| 1211 | First person and back | لە چاوی کەسەکەوە و گەڕانەوە | Ji çavê kesî û vegere | منظور الشخص الأول والعودة | |
+| 1212 | Read tracks (hold) | خوێندنەوەی شوێنپێ (دایبگرە) | Şopan bixwîne (bigire) | قراءة الآثار (اضغط مطوّلًا) | |
+| 1213 | Your people: come or hold | هاوڕێکانت: وەرن یان بوەستن | Hevalên te: werin an rawestin | رجالك: تعالوا أو اثبتوا | |
+| 1214 | Soft | نەرم | Nerm | ناعم | |
+| 1215 | Strong | بەهێز | Bihêz | قوي | |
+| 1216 | Balanced | هاوسەنگ | Hevseng | متوازن | |
+| 1217 | The left mouse button fires, the right one aims and the wheel changes gun. On a gamepad the right trigger fires and the left one throws. | دوگمەی چەپی ماوس تەقە دەکات، ڕاست نیشان دەگرێت و پێچکەکە چەک دەگۆڕێت. لەسەر دەسکی یاری پەلەپیتکەی ڕاست تەقە دەکات و چەپ دەهاوێت. | Bişkoka çepê ya mişkê gule berdide, ya rastê nîşan digire û çerx çekê diguherîne. Li ser destika lîstikê tetika rastê gule berdide û ya çepê davêje. | زر الفأرة الأيسر يطلق النار، والأيمن يصوّب، والعجلة تبدّل السلاح. على يد التحكّم يطلق الزناد الأيمن النار ويرمي الأيسر. | |
+| 1218 | Same Wi-Fi: works as is. Over the internet: the host forwards UDP port %d on their router, or both join the same VPN (for example Tailscale or ZeroTier). There is no matchmaking server. | لەسەر هەمان وایفای: ڕاستەوخۆ کار دەکات. لە ڕێگەی ئینتەرنێتەوە: خانەخوێ پۆرتی UDP {0} لە ڕاوتەرەکەی دەکاتەوە، یان هەردووکیان دەچنە ناو هەمان VPN (بۆ نموونە Tailscale یان ZeroTier). هیچ سێرڤەرێک بۆ دۆزینەوەی یاریزان نییە. | Li ser heman Wi-Fi: rasterast dixebite. Bi înternetê: mêvandar porta UDP {0} li routerê xwe vedike, an herdu dikevin heman VPN (wek Tailscale an ZeroTier). Servera lihevanînê tune. | على شبكة Wi-Fi نفسها: يعمل مباشرة. عبر الإنترنت: يفتح المضيف منفذ UDP {0} في جهاز التوجيه، أو ينضم الاثنان إلى شبكة VPN نفسها (مثل Tailscale أو ZeroTier). لا يوجد خادم لجمع اللاعبين. | |
+| 1219 | Peshmerga and Varn players fight each other there, and each side's soldiers fight the other side. No friendly fire. | لەوێ یاریزانانی پێشمەرگە و ڤارن شەڕی یەکتر دەکەن، و سەربازانی هەر لایەک شەڕی لایەکەی تر دەکەن. تەقە لە هاوڕێ زیانی نییە. | Li wir lîstikvanên Pêşmerge û Varn li dijî hev şer dikin, û leşkerên her aliyî li dijî aliyê din şer dikin. Gule zirarê nade hevalan. | هناك يتقاتل لاعبو البيشمركة وفارن، ويقاتل جنود كل طرف الطرف الآخر. لا ضرر من نيران الأصدقاء. | |
+| 1220 | A clan lives on one server: a friend's device or computer that keeps it, or this one. There is no company server, so everyone in a clan uses the same address. | هۆزێک لەسەر یەک سێرڤەر دەژی: ئامێر یان کۆمپیوتەری هاوڕێیەک کە هەڵیدەگرێت، یان ئەمە. سێرڤەری کۆمپانیا نییە، بۆیە هەموو هۆزەکە هەمان ناونیشان بەکاردەهێنن. | Êlek li ser yek serverê dijî: amûr an kompûtera hevalekî ku wê diparêze, an ev. Servera pargîdaniyê tune, loma her kes di êlê de heman navnîşanê bi kar tîne. | تعيش العشيرة على خادم واحد: جهاز صديق أو حاسوبه الذي يحفظها، أو هذا الجهاز. لا يوجد خادم للشركة، لذلك يستخدم كل من في العشيرة العنوان نفسه. | |
+| 1221 | Friends on the same Wi-Fi or VPN can join while your game is open. The clans are saved here and are there again next time. | هاوڕێیان لەسەر هەمان وایفای یان VPN دەتوانن بێنە ناوەوە کاتێک یارییەکەت کراوەیە. هۆزەکان لێرە هەڵدەگیرێن و جاری داهاتوو دیسان لێرەن. | Hevalên li ser heman Wi-Fi an VPN dikarin tevlî bibin dema lîstika te vekirî be. Êl li vir tên parastin û cara din dîsa li vir in. | يمكن للأصدقاء على شبكة Wi-Fi أو VPN نفسها الانضمام ما دامت لعبتك مفتوحة. تُحفظ العشائر هنا وتبقى موجودة في المرة القادمة. | |
+| 1222 | Performance test (4 min) | تاقیکردنەوەی خێرایی (٤ خولەک) | Ceribandina performansê (4 deq) | اختبار الأداء (٤ دقائق) | |
+| 1223 | Vest: softens every hit by a fifth | جلیقە: هەر لێدانێک پێنج یەک سووک دەکات | Êlek: her lêdanê pêncyek sivik dike | سترة: تخفّف كل إصابة بمقدار الخُمس | |
+| 1224 | Nurse's kit: wounds close sooner | کەلوپەلی پەرستار: برین زووتر دادەخرێت | Çenteyê hemşîreyê: birîn zûtir digihîjin hev | عدّة الممرّضة: تلتئم الجروح أسرع | |
+| 1225 | Commander's sling: steadies every gun | قایشی فەرماندە: هەر چەکێک جێگیر دەکات | Qayîşa fermandar: her çekê aram dike | حمّالة القائد: تثبّت كل سلاح | |
+| 1226 | %.1f s | {0} چ | {0} çrk | {0} ث | |
+| 1227 | Hosting  ·  %d/%d  ·  code %s | خانەخوێ  ·  {0}/{1}  ·  کۆد {2} | Mêvandar  ·  {0}/{1}  ·  kod {2} | مستضيف  ·  {0}/{1}  ·  الرمز {2} | |
+| 1228 | Reconnecting | پەیوەندی دەبەسترێتەوە | Ji nû ve girê dide | إعادة الاتصال | |
+| 1229 | Your people hold | هاوڕێکانت دەوەستن | Hevalên te disekinin | رجالك ثابتون | |
+| 1230 | Your people come along | هاوڕێکانت لەگەڵت دێن | Hevalên te bi te re tên | رجالك يرافقونك | |
+| 1231 | Press | دابگرە | Bitikîne | اضغط | |
+| 1232 | Your code: %s / Local address: %s:%d / Share the code, then enter Rojan. Friends can join any time. | کۆدەکەت: {0} / ناونیشانی ناوخۆیی: {1}:{2} / کۆدەکە بنێرە، پاشان بڕۆ ناو ڕۆژان. هاوڕێیان هەر کاتێک دەتوانن بێن. | Koda te: {0} / Navnîşana herêmî: {1}:{2} / Kodê parve bike, paşê têkeve Rojanê. Heval her gav dikarin tevlî bibin. | رمزك: {0} / العنوان المحلي: {1}:{2} / شارك الرمز ثم ادخل روجان. يمكن للأصدقاء الانضمام في أي وقت. | |
+| 1233 | Copied | کۆپی کرا | Hat kopîkirin | تم النسخ | |
+| 1234 | Alone only. Every use is logged on this device | تەنها بە تەنیا. هەر بەکارهێنانێک لەم ئامێرە تۆمار دەکرێت | Tenê bi tenê. Her bikaranîn li vê amûrê tê tomarkirin | للعب المنفرد فقط. كل استخدام يُسجَّل على هذا الجهاز | |
+| 1235 | Tap a button | دەست لە دوگمەیەک بدە | Li bişkokekê bixe | المس زرًّا | |
+| 1236 | No damage: on | بێ زیان: چالاک | Bê zirar: vekirî | بلا ضرر: مفعّل | |
+| 1237 | No damage | بێ زیان | Bê zirar | بلا ضرر | |
+| 1238 | Nobody within %d m | کەس لە ناو {0} م نییە | Di nav {0} m de kes tune | لا أحد ضمن {0} م | |
+| 1239 | %s: choose one | {0}: یەکێک هەڵبژێرە | {0}: yekê hilbijêre | {0}: اختر واحدًا | |
+| 1240 | Go to: tap the map | بڕۆ بۆ: دەست لە نەخشە بدە | Here: li nexşeyê bixe | اذهب إلى: المس الخريطة | |
+| 1241 | Gone already | پێشتر ڕۆیشتووە | Jixwe çûye | لم يعد موجودًا | |
+| 1242 | Not while your hands are full: get off, stand up or finish first. | دەستت گیراوە: سەرەتا دابەزە، هەستە یان تەواوی بکە. | Destên te tijî ne: pêşî peya bibe, rabe an biqedîne. | يداك مشغولتان: انزل أو انهض أو أنهِ ما تفعله أولًا. | |
+| 1243 | Outfit's / own | هی / جلەکە | Ya / cilan | من / الزيّ | |
+| 1244 | Keep this look | ئەم ڕووخسارە بهێڵەوە | Vê xuyangê biparêze | احتفظ بهذا المظهر | |
+| 1245 | Show the faces | ڕووخسارەکان پیشان بدە | Rûyan nîşan bide | أظهر الوجوه | |
+| 1246 | Change server | سێرڤەر بگۆڕە | Serverê biguherîne | غيّر الخادم | |
+| 1247 | Anyone may join without asking | هەر کەسێک بێ پرسیار دەتوانێت بێت | Her kes dikare bêyî pirsê tevlî bibe | يمكن لأي شخص الانضمام دون طلب | |
+| 1248 | Rojan's opinion of you: %s | ڕای ڕۆژان لەسەرت: {0} | Nêrîna Rojanê li ser te: {0} | رأي روجان فيك: {0} | |
+| 1249 | What you are remembered for | بەچی یادت دەکرێتەوە | Tu bi çi têyî bîranîn | ما تُذكَر به | |
+| 1250 | Your people (%d of %d come along) | هاوڕێکانت ({0} لە {1} لەگەڵت دێن) | Hevalên te ({0} ji {1} bi te re tên) | رجالك ({0} من {1} يرافقونك) | |
+| 1251 | %d of %d  %s / Walk and look around. %d fps | {0} لە {1}  {2} / بڕۆ و چاو بگێڕە. {3} fps | {0} ji {1}  {2} / Bimeşe û li dora xwe binêre. {3} fps | {0} من {1}  {2} / تجوّل وانظر حولك. {3} fps | |
+| 1252 | Copy results | ئەنجامەکان کۆپی بکە | Encaman kopî bike | انسخ النتائج | |
+| 1253 | Full test (20 min) | تاقیکردنەوەی تەواو (٢٠ خولەک) | Ceribandina tam (20 deq) | اختبار كامل (٢٠ دقيقة) | |
+| 1254 | Chapter %d | بەشی {0} | Beşa {0} | الفصل {0} | |
+| 1255 | Home | ماڵ | Mal | البيت | |
+| 1256 | Through every gate, once round the hamlet, home between these two poles. %s | بە هەموو دەروازەکاندا، جارێک بە دەوری گوندەکەدا، پاشان لە نێوان ئەم دوو ستوونەوە بگەڕێوە. {0} | Ji her dergehî re, carekê li dora gundik, paşê di navbera van her du stûnan re vegere. {0} | عبر كل البوابات، دورة واحدة حول القرية، ثم العودة بين هذين العمودين. {0} | |
+| 1257 | The horse is too tired to jump | ئەسپەکە زۆر ماندووە بۆ بازدان | Hesp ji bo bazdanê pir westiyayî ye | الحصان متعب جدًّا ولا يستطيع القفز | |
+| 1258 | Held to a %s | لەسەر {0} ڕاگیرا | Li ser {0} hat girtin | ثُبّت على {0} | |
+| 1259 | Keep holding to lie down | دایبگرە تا ڕاکشێیت | Bigire heta dirêj bibî | استمر بالضغط للانبطاح | |
+| 1260 | No room to get out | جێگا نییە بۆ دابەزین | Cih tune ku derkevî | لا مكان للخروج | |
+| 1261 | No room to get down | جێگا نییە بۆ دابەزین | Cih tune ku dakevî | لا مكان للنزول | |
+| 1262 | Your grip gives out | دەستت هێزی نەما | Destê te hêz nema | خارت قبضتك | |
+| 1263 | A cold current turns you back | تەوژمێکی سارد دەتگێڕێتەوە | Herikîneke sar te vedigerîne | تيار بارد يعيدك | |
+| 1264 | Land first | سەرەتا بنیشەوە | Pêşî dakeve erdê | اهبط أولًا | |
+| 1265 | Nothing hears you | هیچ شتێک گوێی لێت نییە | Tiştek te nabihîse | لا أحد يسمعك | |
+| 1266 | No target in view | هیچ ئامانجێک دیار نییە | Tu armanc xuya nake | لا هدف في مجال النظر | |
+| 1267 | The engine has stopped | بزوێنەر وەستا | Motor sekinî | توقّف المحرّك | |
+| 1268 | Too deep: the engine is out | زۆر قووڵە: بزوێنەر کوژایەوە | Pir kûr e: motor vemirî | عميق جدًّا: انطفأ المحرّك | |
+| 1269 | The %s tyre is flat | تایەی {0} پەنچەر بووە | Tekera {0} teqiya | الإطار {0} مثقوب | |
+| 1270 | Front right | پێشەوەی ڕاست | pêş a rastê | الأمامي الأيمن | |
+| 1271 | Front left | پێشەوەی چەپ | pêş a çepê | الأمامي الأيسر | |
+| 1272 | Back right | دواوەی ڕاست | paş a rastê | الخلفي الأيمن | |
+| 1273 | Back left | دواوەی چەپ | paş a çepê | الخلفي الأيسر | |
+| 1274 | reconnecting… | پەیوەندی دەبەسترێتەوە… | ji nû ve girê dide… | إعادة الاتصال… | |
+| 1275 | connected | بەستراوە | girêdayî | متصل | |
+| 1276 | Steering on the touch screen | سوکان لەسەر شاشەی دەستلێدان | Ajotin li ser ekrana destlêdanê | التوجيه على شاشة اللمس | |
+| 1277 | Steering sensitivity | هەستیاریی سوکان | Hestiyariya direksiyonê | حساسية المقود | |
+| 1278 | Driving help | یارمەتیی لێخوڕین | Alîkariya ajotinê | مساعدة القيادة | |
+| 1279 | Wheel | سوکان | Direksiyon | مقود | |
+| 1280 | Arrows | تیرەکان | Tîr | أسهم | |
+| 1281 | Tilt the phone | لارکردنەوەی مۆبایل | Xwarkirina telefonê | إمالة الهاتف | |
+| 1282 | Stick | دەسک | Destik | عصا | |
+| 1283 | Code for the same Wi-Fi: %s | کۆد بۆ هەمان وایفای: {0} | Koda ji bo heman Wi-Fi: {0} | رمز شبكة Wi-Fi نفسها: {0} | |
+| 1284 | Code for friends far away: %s | کۆد بۆ هاوڕێیانی دوور: {0} | Koda ji bo hevalên dûr: {0} | رمز الأصدقاء البعيدين: {0} | |
+| 1285 | Share the code, then enter Rojan. Friends can join any time. | کۆدەکە بنێرە، پاشان بچۆ ناو ڕۆژان. هاوڕێیان هەر کاتێک دەتوانن بێن. | Kodê bişîne, paşê bikeve Rojan. Heval her gav dikarin werin. | أرسل الرمز ثم ادخل روجان. يمكن للأصدقاء الانضمام في أي وقت. | |
+| 1286 | Asking your router to let far friends in… | داوا لە ڕاوتەرەکەت دەکرێت ڕێ بە هاوڕێیانی دوور بدات… | Ji routerê te tê xwestin ku rê bide hevalên dûr… | يُطلب من جهاز الراوتر السماح للأصدقاء البعيدين… | |
+| 1287 | Your router did not answer. Friends on the same Wi-Fi can join. For friends far away, switch on UPnP in the router's settings, or forward UDP port %d. | ڕاوتەرەکەت وەڵامی نەدایەوە. هاوڕێیانی هەمان وایفای دەتوانن بێن. بۆ هاوڕێیانی دوور، UPnP لە ڕێکخستنی ڕاوتەرەکە بکەرەوە، یان پۆرتی UDP {0} بکەرەوە. | Routerê te bersiv neda. Hevalên li ser heman Wi-Fi dikarin werin. Ji bo hevalên dûr, di mîhengên routerê de UPnP veke, an porta UDP {0} veke. | لم يرد جهاز الراوتر. يمكن لأصدقاء شبكة Wi-Fi نفسها الانضمام. للأصدقاء البعيدين، فعّل UPnP في إعدادات الراوتر أو افتح منفذ UDP {0}. | |
+| 1288 | Your router would not open the way. Friends on the same Wi-Fi can join. For friends far away, forward UDP port %d on the router. | ڕاوتەرەکەت ڕێگەی نەکردەوە. هاوڕێیانی هەمان وایفای دەتوانن بێن. بۆ هاوڕێیانی دوور، پۆرتی UDP {0} لە ڕاوتەرەکە بکەرەوە. | Routerê te rê venekir. Hevalên li ser heman Wi-Fi dikarin werin. Ji bo hevalên dûr, li routerê porta UDP {0} veke. | لم يفتح الراوتر الطريق. يمكن لأصدقاء شبكة Wi-Fi نفسها الانضمام. للأصدقاء البعيدين، افتح منفذ UDP {0} في الراوتر. | |
+| 1289 | Your internet company shares one address among many homes, so friends far away cannot reach you. Let a friend host, or all join one VPN. The same Wi-Fi works. | کۆمپانیای ئینتەرنێتەکەت یەک ناونیشان بۆ چەند ماڵێک بەکاردەهێنێت، بۆیە هاوڕێیانی دوور ناگەنە تۆ. با هاوڕێیەک خانەخوێ بێت، یان هەمووتان بچنە ناو یەک VPN. هەمان وایفای کار دەکات. | Şîrketa înternetê ya te navnîşanekê di nav gelek malan de parve dike, loma hevalên dûr nagihîjin te. Bila hevalek bibe mêvandar, an hemû bikevin yek VPN. Heman Wi-Fi dixebite. | تتشارك شركة الإنترنت لديك عنوانًا واحدًا بين منازل كثيرة، لذلك لا يستطيع الأصدقاء البعيدون الوصول إليك. دع صديقًا يستضيف، أو انضموا جميعًا إلى VPN واحد. شبكة Wi-Fi نفسها تعمل. | |
+| 1290 | Same Wi-Fi: always works. Far away: the host should be on home Wi-Fi, not mobile data. The game asks the router to let friends in and shows a second code. Friends may join over mobile data. It does not work with every router or internet company. | هەمان وایفای: هەمیشە کار دەکات. دوور: خانەخوێ دەبێت لەسەر وایفای ماڵ بێت، نەک ئینتەرنێتی مۆبایل. یارییەکە داوا لە ڕاوتەرەکە دەکات ڕێ بدات و کۆدێکی دووەم پیشان دەدات. هاوڕێیان دەتوانن بە ئینتەرنێتی مۆبایل بێن. لەگەڵ هەموو ڕاوتەر و کۆمپانیایەک کار ناکات. | Heman Wi-Fi: her tim dixebite. Dûr: divê mêvandar li ser Wi-Fi ya malê be, ne daneya mobîl. Lîstik ji routerê dixwaze ku rê bide û kodeke duyem nîşan dide. Heval dikarin bi daneya mobîl werin. Bi her router û şîrketê re naxebite. | شبكة Wi-Fi نفسها: تعمل دائمًا. عن بعد: يجب أن يكون المضيف على Wi-Fi المنزل لا بيانات الهاتف. تطلب اللعبة من الراوتر السماح للأصدقاء وتعرض رمزًا ثانيًا. يمكن للأصدقاء الانضمام ببيانات الهاتف. لا يعمل ذلك مع كل راوتر أو شركة إنترنت. | |
+| 1291 | The road runs here | ڕێگاکە لێرەوە تێدەپەڕێت | Rê li vir re derbas dibe | الطريق يمر من هنا | |
+| 1292 | Valley Town | شارۆچکەی دۆڵ | Bajaroka Geliyê | بلدة الوادي | |
+| 1293 | Hill Town | شارۆچکەی گرد | Bajaroka Girê | بلدة التل | |
+| 1294 | Wheat Village | گوندی گەنم | Gundê Genim | قرية القمح | |
+| 1295 | Orchard Village | گوندی باخ | Gundê Baxê | قرية البستان | |
+| 1296 | Meadow Village | گوندی مێرگ | Gundê Mêrgê | قرية المرج | |
+| 1297 | Scarp Village | گوندی گاشە | Gundê Zinarê | قرية الجرف | |
+| 1298 | Gate Hamlet | گوندی دەروازە | Gundê Deriyê | قرية البوابة | |
+| 1299 | Lower Hills Hamlet | گوندی گردە نزمەکان | Gundê Girên Nizm | قرية التلال السفلى | |
+| 1300 | Reed Hamlet | گوندی قامیش | Gundê Qamîşê | قرية القصب | |
+| 1301 | Poplar Hamlet | گوندی چنار | Gundê Spîndarê | قرية الحور | |
+| 1302 | Shepherd Hamlet | گوندی شوان | Gundê Şivan | قرية الراعي | |
+| 1303 | Threshing Hamlet | گوندی جۆخین | Gundê Bêderê | قرية البيدر | |
+| 1304 | Pass Hamlet | گوندی دەربەند | Gundê Derbendê | قرية الممر | |
+| 1305 | Ford Hamlet | گوندی بوار | Gundê Bihurê | قرية المخاضة | |
+| 1306 | Walnut Hamlet | گوندی گوێز | Gundê Gûzê | قرية الجوز | |
+| 1307 | Ridge Hamlet | گوندی لووتکە | Gundê Serê Çiyê | قرية الحافة | |
+| 1308 | Bend Hamlet | گوندی پێچ | Gundê Badokê | قرية المنعطف | |
+| 1309 | More than eighty roofs round a covered market, where every village's goods come. | زیاتر لە هەشتا سەربان بە دەوری بازاڕێکی سەرداپۆشراودا، کە کاڵای هەموو گوندەکانی تێدا کۆ دەبێتەوە. | - | - | |
+| 1310 | The town of the Long Valley, built along its road, with a market on the square. | شارۆچکەی دۆڵی درێژ، بە درێژایی ڕێگاکەی بنیات نراوە، بازاڕێکیش لە گۆڕەپانەکەیدایە. | - | - | |
+| 1311 | Tall stone houses in the Far Hills, and the last market before the southern road. | خانووی بەردی بەرز لە گردە دوورەکان، و دوا بازاڕ پێش ڕێگای باشوور. | - | - | |
+| 1312 | Everyone who comes through the mountains sees our lamps first. We keep them filled. | هەر کەسێک بە چیاکاندا بێت یەکەم جار چراکانی ئێمە دەبینێت. هەمیشە پڕیان دەکەین. | - | - | |
+| 1313 | There is always a pot on for whoever comes down the road. Tonight that is you. | هەمیشە مەنجەڵێک لەسەر ئاگرە بۆ ئەوەی بە ڕێگاکەدا دێت. ئەمشەو ئەوە تۆیت. | - | - | |
+| 1314 | These hills look small from the road. Try carrying water up one. | ئەم گردانە لە ڕێگاکەوە بچووک دیارن. تاقی بکەرەوە ئاویان بەسەردا هەڵبگریت. | - | - | |
+| 1315 | Eggs from the yard, bread and tea. It is not much, and it is all for you. | هێلکەی حەوشە و نان و چا. زۆر نییە، بەڵام هەمووی بۆ تۆیە. | - | - | |
+| 1316 | At night you can hear the lake. By day you can only hear us. | شەوان دەنگی دەریاچەکە دەبیستیت. بە ڕۆژ تەنها دەنگی ئێمە دەبیستیت. | - | - | |
+| 1317 | Fish, if the nets were kind. They were kind today. | ماسی، ئەگەر تۆڕەکان بەبەزەیی بن. ئەمڕۆ بەبەزەیی بوون. | - | - | |
+| 1318 | My father planted that row of poplars. I only sweep up after them. | باوکم ئەو ڕیزە چنارەی چاند. من تەنها گەڵاکانیان گسک دەدەم. | - | - | |
+| 1319 | Beans in the pot, onions on the side. Nobody has left this table hungry yet. | فاسۆلیا لە مەنجەڵدا، پیاز لە تەنیشتی. هێشتا کەس بە برسێتی لەم سفرەیە هەڵنەستاوە. | - | - | |
+| 1320 | We know the sheep by their faces. Visitors take us a little longer. | مەڕەکان بە ڕوویاندا دەناسین. ناسینی میوان کەمێک زیاتری پێ دەچێت. | - | - | |
+| 1321 | Cheese, bread, and milk still warm. The flock came home early for you. | پەنیر و نان و شیری هێشتا گەرم. مێگەلەکە زوو گەڕایەوە بۆ تۆ. | - | - | |
+| 1322 | When the wind is right we work, whatever the hour. The wind does not wait for tea. | کاتێک با گونجاو بێت کار دەکەین، هەر کاتێک بێت. با چاوەڕێی چا ناکات. | - | - | |
+| 1323 | Boiled wheat with butter. It was standing in the field not long ago. | گەنمی کوڵاو بە کەرە. ماوەیەکی کەم لەمەوبەر لە کێڵگەدا بوو. | - | - | |
+| 1324 | Two roads out and one of them is snow half the year. You learn to keep a full store. | دوو ڕێگا بۆ دەرەوە هەیە و یەکێکیان نیوەی ساڵ بەفرە. فێر دەبیت کۆگاکەت پڕ بێت. | - | - | |
+| 1325 | Rice, and something from the store to go over it. The store is full this year. | برنج، و شتێک لە کۆگاکە بۆ سەری. ئەمساڵ کۆگاکە پڕە. | - | - | |
+| 1326 | The river is why we are here, and why we built a little way up. | ڕووبارەکە هۆی ئەوەیە کە لێرەین، و هۆی ئەوەیە کە کەمێک بەرزتر بنیاتمان ناوە. | - | - | |
+| 1327 | Greens from the bank, cooked with eggs. The river gives those for nothing. | سەوزەی قەراغ ڕووبار، لەگەڵ هێلکە لێنراوە. ڕووبارەکە بەخۆڕایی دەیدات. | - | - | |
+| 1328 | One of these trees is older than anybody's story about it. | یەکێک لەم دارانە لە هەموو چیرۆکێک کە لەسەری دەگێڕنەوە کۆنترە. | - | - | |
+| 1329 | Dried fruit first, then the pot. The walnuts are for your pocket. | سەرەتا میوەی وشک، ئینجا مەنجەڵەکە. گوێزەکان بۆ گیرفانتن. | - | - | |
+| 1330 | We heard you before we saw you. Up here that is how we greet everyone. | پێش ئەوەی بتبینین دەنگتمان بیست. لێرە لەم بەرزاییە بەم شێوەیە پێشوازی لە هەمووان دەکەین. | - | - | |
+| 1331 | Hot tea first, for the climb. Then there is lentil soup. | یەکەم جار چای گەرم، بۆ ماندووبوونی سەرکەوتن. ئینجا شۆربای نیسک هەیە. | - | - | |
+| 1332 | The river turns here and so does the road. Most people stop to see which way to go. | ڕووبارەکە لێرە دەسوڕێتەوە و ڕێگاکەش. زۆربەی خەڵک دەوەستن تا بزانن بە کام لادا بڕۆن. | - | - | |
+| 1333 | Tomatoes, onions and bread, and salt if you ask. It is better outside, by the water. | تەماتە و پیاز و نان، و خوێ ئەگەر داوا بکەیت. لە دەرەوە، لەلای ئاوەکە، خۆشترە. | - | - | |
+| 1334 | Count the roofs, then count the fields. There is a field for every roof, and one over for guests. | سەربانەکان بژمێرە، ئینجا کێڵگەکان. بۆ هەر سەربانێک کێڵگەیەک هەیە، یەکێکیش زیادە بۆ میوان. | - | - | |
+| 1335 | Bread, and more bread. We would be ashamed to run out of it here. | نان، و نانی زیاتر. لێرە شەرمە نانمان لێ ببڕێت. | - | - | |
+| 1336 | The trees were here before the houses. We built round them, and nobody was sorry. | دارەکان پێش خانووەکان لێرە بوون. بە دەوریاندا بنیاتمان نا، و کەس پەشیمان نەبوو. | - | - | |
+| 1337 | Walnuts, honey and warm bread. Start with whichever is nearest to you. | گوێز و هەنگوین و نانی گەرم. لەوەوە دەست پێ بکە کە لێت نزیکە. | - | - | |
+| 1338 | The meadow is wet until summer. The animals like it, and our boots do not. | مێرگەکە تا هاوین تەڕە. ئاژەڵەکان حەزی لێ دەکەن، پێڵاوەکانمان نا. | - | - | |
+| 1339 | Yogurt from this morning and bread from this hour. Sit down before it cools. | ماستی ئەم بەیانییە و نانی ئێستا. دانیشە پێش ئەوەی سارد ببێتەوە. | - | - | |
+| 1340 | The cliff keeps the wind off our backs. All it asks is that we look up now and then. | گاشەکە با لە پشتمان دەگرێت. تەنها داوا دەکات جارجار سەیری سەرەوە بکەین. | - | - | |
+| 1341 | Soup, hot, and bread to go with it. The evenings are cold under the cliff. | شۆربای گەرم، و نان لەگەڵی. ئێواران لەژێر گاشەکەدا ساردە. | - | - | |
+| 1342 | The Horns of Hattin | شاخەکانی حەتین | Qoçên Hetînê | قرون حطين | |
+| 1343 | Near Hattin, west of Lake Tiberias | نزیک حەتین، ڕۆژئاوای دەریاچەی تەبەرییە | Nêzî Hetînê, rojavayê gola Teberiyeyê | قرب حطين، غربي بحيرة طبرية | |
+| 1344 | The Fortress of Dimdim | قەڵای دمدم | Kela Dimdimê | قلعة دمدم | |
+| 1345 | 1609 to 1610 | ١٦٠٩ بۆ ١٦١٠ | 1609 heta 1610 | من ١٦٠٩ إلى ١٦١٠ | |
+| 1346 | Near Lake Urmia, Iran today | نزیک دەریاچەی ورمێ، ئێرانی ئەمڕۆ | Nêzî gola Urmiyê, Îrana îro | قرب بحيرة أرومية، إيران اليوم | |
+| 1347 | The Emir of Rawanduz | میری ڕەواندز | Mîrê Rewandizê | أمير راوندوز | |
+| 1348 | The 1830s | ساڵانی ١٨٣٠ | Salên 1830an | ثلاثينيات القرن التاسع عشر | |
+| 1349 | Rawanduz, Kurdistan Region of Iraq today | ڕەواندز، هەرێمی کوردستانی عێراقی ئەمڕۆ | Rewandiz, Herêma Kurdistana Iraqê ya îro | راوندوز، إقليم كردستان العراق اليوم | |
+| 1350 | The Fall of Botan | کەوتنی بۆتان | Ketina Botanê | سقوط بوتان | |
+| 1351 | The 1840s | ساڵانی ١٨٤٠ | Salên 1840an | أربعينيات القرن التاسع عشر | |
+| 1352 | Botan and Eruh, Turkey today | بۆتان و ئەروخ، تورکیای ئەمڕۆ | Botan û Dihê, Tirkiyeya îro | بوتان وإروه، تركيا اليوم | |
+| 1353 | The Barzan Revolt | شۆڕشی بارزان | Serhildana Barzanê | ثورة بارزان | |
+| 1354 | 1931 to 1932 | ١٩٣١ بۆ ١٩٣٢ | 1931 heta 1932 | من ١٩٣١ إلى ١٩٣٢ | |
+| 1355 | Barzan, Kurdistan Region of Iraq today | بارزان، هەرێمی کوردستانی عێراقی ئەمڕۆ | Barzan, Herêma Kurdistana Iraqê ya îro | بارزان، إقليم كردستان العراق اليوم | |
+| 1356 | The Sheikh Said Uprising | ڕاپەڕینی شێخ سەعید | Serhildana Şêx Seîd | انتفاضة الشيخ سعيد | |
+| 1357 | Eastern Anatolia, Turkey today | ڕۆژهەڵاتی ئەنادۆڵ، تورکیای ئەمڕۆ | Rojhilatê Anatoliyê, Tirkiyeya îro | شرق الأناضول، تركيا اليوم | |
+| 1358 | The Ararat Uprising | ڕاپەڕینی ئاگری | Serhildana Agiriyê | انتفاضة آرارات | |
+| 1359 | 1927 to 1930 | ١٩٢٧ بۆ ١٩٣٠ | 1927 heta 1930 | من ١٩٢٧ إلى ١٩٣٠ | |
+| 1360 | Mount Ararat, Turkey today | چیای ئاگری، تورکیای ئەمڕۆ | Çiyayê Agiriyê, Tirkiyeya îro | جبل آرارات، تركيا اليوم | |
+| 1361 | Dersim | دێرسیم | Dêrsim | ديرسم | |
+| 1362 | 1937 to 1938 | ١٩٣٧ بۆ ١٩٣٨ | 1937 heta 1938 | من ١٩٣٧ إلى ١٩٣٨ | |
+| 1363 | Dersim, Turkey today | دێرسیم، تورکیای ئەمڕۆ | Dêrsim, Tirkiyeya îro | ديرسم، تركيا اليوم | |
+| 1364 | Mount Handren | چیای هەندرێن | Çiyayê Hendrînê | جبل هندرين | |
+| 1365 | Near Rawanduz, Kurdistan Region of Iraq | نزیک ڕەواندز، هەرێمی کوردستانی عێراق | Nêzî Rewandizê, Herêma Kurdistana Iraqê | قرب راوندوز، إقليم كردستان العراق | |
+| 1366 | The March Uprising | ڕاپەڕینی ئازار | Serhildana Adarê | انتفاضة آذار | |
+| 1367 | Ranya, Erbil and Sulaymaniyah | ڕانیە، هەولێر و سلێمانی | Ranya, Hewlêr û Silêmanî | رانية وأربيل والسليمانية | |
+| 1368 | Kobanê | کۆبانێ | Kobanê | كوباني | |
+| 1369 | 2014 to 2015 | ٢٠١٤ بۆ ٢٠١٥ | 2014 heta 2015 | من ٢٠١٤ إلى ٢٠١٥ | |
+| 1370 | Kobanê, Syria | کۆبانێ، سووریا | Kobanê, Sûriye | كوباني، سوريا | |
+| 1371 | Sinjar | شەنگال | Şengal | سنجار | |
+| 1372 | Sinjar, Iraq | شەنگال، عێراق | Şengal, Iraq | سنجار، العراق | |
+| 1373 | The communities it happened to are asked before anything is shown | پێش ئەوەی هیچ پیشان بدرێت پرس بەو خەڵکە دەکرێت کە بەسەریان هاتووە | Berî ku tiştek bê nîşandan ji wan civakan tê pirsîn ku bi serê wan hatiye | يُسأل أهل الواقعة قبل أن يُعرض أي شيء | |
+| 1374 | Not built yet | هێشتا دروست نەکراوە | Hê nehatiye çêkirin | لم يُبنَ بعد | |
+| 1375 | In the sources | لە سەرچاوەکاندا هەیە | Di çavkaniyan de ye | في المصادر | |
+| 1376 | The sources disagree | سەرچاوەکان ناکۆکن | Çavkanî li hev nakin | المصادر تختلف | |
+| 1377 | Made for the game | بۆ یارییەکە داهێنراوە | Ji bo lîstikê hatiye çêkirin | من صنع اللعبة | |
+| 1378 | Built from the sources named here. No historian has read it yet. | لەسەر ئەو سەرچاوانە دروست کراوە کە لێرە ناویان هاتووە. هێشتا هیچ مێژوونووسێک نەیخوێندووەتەوە. | Li ser çavkaniyên ku li vir hatine nivîsîn hatiye çêkirin. Hê tu dîroknasî ew nexwendiye. | بُني على المصادر المذكورة هنا. لم يقرأه مؤرخ بعد. | |
+| 1379 | Encyclopaedia Iranica: Dimdim | ئینسایکلۆپیدیای ئیرانیکا: دمدم | Encyclopaedia Iranica: Dimdim | الموسوعة الإيرانية: دمدم | |
+| 1380 | Açar and Gümüş, on the siege of Dimdim (2018) | ئاچار و گومووش، دەربارەی گەمارۆی دمدم (٢٠١٨) | Açar û Gümüş, li ser dorpêça Dimdimê (2018) | آجار وكوموش، عن حصار دمدم (٢٠١٨) | |
+| 1381 | in Turkish | بە تورکی | bi tirkî | بالتركية | |
+| 1382 | Iskandar Beg Munshi, the shah's chronicler | ئەسکەندەر بەگی مونشی، مێژوونووسی شا | Îskender Begê Munşî, dîroknivîsê şah | إسكندر بك منشي، مؤرخ الشاه | |
+| 1383 | as the two above report him | بەو جۆرەی ئەو دووەی سەرەوە لێیەوە دەگێڕنەوە | wek ku herdu yên jorîn jê vediguhêzin | كما ينقل عنه المرجعان السابقان | |
+| 1384 | 1609, near Lake Urmia | ١٦٠٩، نزیک دەریاچەی ورمێ | 1609, nêzî gola Urmiyê | ١٦٠٩، قرب بحيرة أرومية | |
+| 1385 | A mountain between a river and a lake, and a castle that a Kurdish emir has raised again on old stones. | چیایەک لە نێوان ڕووبارێک و دەریاچەیەکدا، و قەڵایەک کە میرێکی کورد لەسەر بەردی کۆن هەڵیساندووەتەوە. | Çiyayek di navbera çemekî û golekê de, û kelayek ku mîrekî kurd li ser kevirên kevn dîsa bilind kiriye. | جبل بين نهر وبحيرة، وقلعة أقامها أمير كردي من جديد على حجارة قديمة. | |
+| 1386 | Under it, a village. There is bread to bake, a flock to count, and water to carry up. | لە ژێریدا گوندێک. نان هەیە بۆ برژاندن، مێگەل بۆ ژماردن، و ئاو بۆ سەرخستن. | Li binê wê gundek. Nan heye ku bê patin, kerî heye ku bê jimartin, û av heye ku bê hilkişandin. | وتحتها قرية. خبز يُخبز، وقطيع يُعد، وماء يُحمل إلى فوق. | |
+| 1387 | Autumn 1609 | پاییزی ١٦٠٩ | Payîza 1609 | خريف ١٦٠٩ | |
+| 1388 | The shah's army has come up the valley. | سوپای شا بە دۆڵەکەدا هاتووەتە سەرێ. | Artêşa şah bi newalê re hilkişiyaye. | صعد جيش الشاه من الوادي. | |
+| 1389 | They count the tents from the wall until the light goes, and do not finish. | لەسەر دیوارەوە چادرەکان دەژمێرن تا ڕووناکی نامێنێت، و تەواو نابن. | Ji ser dîwêr konan dijmêrin heta ronahî diçe, û naqedînin. | يعدّون الخيام من فوق السور حتى يذهب الضوء، ولا ينتهون. | |
+| 1390 | There are no guns yet. The guns will be cast here, in a pit, from metal brought on mules. | هێشتا تۆپ نییە. تۆپەکان لێرە، لە چاڵێکدا دادەڕێژرێن، لەو کانزایەی بە هێستر هاتووە. | Hê top tune ne. Top dê li vir, di çalekê de bên rijandin, ji metalê ku bi hêstiran hatiye. | لا مدافع بعد. ستُصبّ المدافع هنا، في حفرة، من معدن جاءت به البغال. | |
+| 1391 | Late autumn 1609 | کۆتایی پاییزی ١٦٠٩ | Dawiya payîza 1609 | أواخر خريف ١٦٠٩ | |
+| 1392 | Forty days of smoke from one pit in the camp. Then the first gun is dragged up the neck of the hill. | چل ڕۆژ دووکەڵ لە یەک چاڵی ئۆردوگاکەوە. پاشان یەکەم تۆپ بە ملی گردەکەدا ڕادەکێشرێت. | Çil roj dûman ji çaleke ordûgehê. Paşê topa yekem bi stuyê gir re tê kişandin. | أربعون يوما من الدخان من حفرة واحدة في المعسكر. ثم يُجرّ أول مدفع إلى عنق التل. | |
+| 1393 | What was a village is black walls now. Everyone who lived there lives up here. | ئەوەی گوند بوو ئێستا دیواری ڕەشە. هەرکەس لەوێ دەژیا ئێستا لێرە لە سەرەوە دەژی. | Ya ku gund bû niha dîwarên reş in. Herkesê ku li wir dijiya niha li vir li jor dijî. | ما كان قرية صار جدرانا سوداء. وكل من سكنها يسكن الآن هنا في الأعلى. | |
+| 1394 | The winter of 1610 | زستانی ١٦١٠ | Zivistana 1610 | شتاء ١٦١٠ | |
+| 1395 | The snow that the castle drinks is the snow the diggers work under. | ئەو بەفرەی قەڵاکە دەیخواتەوە هەمان ئەو بەفرەیە کە چاڵهەڵکەنەکان لە ژێریدا کار دەکەن. | Berfa ku kela vedixwe ew berf e ku kolêr di bin de dixebitin. | الثلج الذي تشربه القلعة هو الثلج الذي يعمل تحته الحفّارون. | |
+| 1396 | Two hundred people a day live from one pool. | ڕۆژانە دوو سەد کەس بە یەک حەوز دەژین. | Rojê du sed kes bi hewzekê dijîn. | مئتا إنسان في اليوم يعيشون من بركة واحدة. | |
+| 1397 | 14 March 1610 | ١٤ی ئازاری ١٦١٠ | 14ê Adara 1610 | ١٤ آذار ١٦١٠ | |
+| 1398 | They have found the way under the cistern tower. | ڕێگای ژێر قوللەی ئەمبارەکەیان دۆزییەوە. | Rêya bin birca sarincê dîtin. | وجدوا الطريق تحت برج الصهريج. | |
+| 1399 | Not with powder. With wet straw, and a fire under it. | نەک بە بارووت. بە کای تەڕ، و ئاگرێک لە ژێریدا. | Ne bi barûdê. Bi kaya şil, û agirek di bin de. | لا بالبارود. بقش مبلل، ونار تحته. | |
+| 1400 | Spring 1610 | بەهاری ١٦١٠ | Bihara 1610 | ربيع ١٦١٠ | |
+| 1401 | The cistern is lost. Then it rains, for more than a month. | ئەمبارەکە لەدەست چوو. پاشان باران دەبارێت، زیاتر لە مانگێک. | Sarinc ji dest çû. Paşê baran dibare, zêdetirî mehekê. | ضاع الصهريج. ثم هطل المطر، أكثر من شهر. | |
+| 1402 | Summer 1610 | هاوینی ١٦١٠ | Havîna 1610 | صيف ١٦١٠ | |
+| 1403 | The tower outside the east gate has fallen. Everybody in the castle knows what comes next. | قوللەکەی دەرەوەی دەروازەی ڕۆژهەڵات کەوت. هەموو کەس لە قەڵاکەدا دەزانێت دواتر چی دێت. | Birca derveyî deriyê rojhilat ket. Herkes di kelê de dizane paşê çi tê. | سقط البرج الذي خارج الباب الشرقي. وكل من في القلعة يعرف ما يأتي بعده. | |
+| 1404 | Before dawn | پێش بەرەبەیان | Berî sibehê | قبل الفجر | |
+| 1405 | Nobody has written down who got out by the south path, or whether anybody did. This family is made up. The people sent away from here were not. | کەس نەینووسیوە کێ بە ڕێگای باشووردا دەرچوو، یان ئایا کەس دەرچوو. ئەم خێزانە داهێنراوە. ئەو خەڵکەی لێرە دوورخرانەوە داهێنراو نین. | Kesî nenivîsandiye ka kî bi rêya başûr derket, an jî ka kes derket. Ev malbat çêkirî ye. Mirovên ku ji vir hatin sirgûnkirin ne çêkirî bûn. | لم يكتب أحد من خرج من الطريق الجنوبي، ولا إن كان أحد قد خرج. هذه العائلة متخيلة. أما الذين أُبعدوا من هنا فليسوا كذلك. | |
+| 1406 | Some were sent to Khorasan, a thousand kilometres to the east. Others were settled on this land in their place. | هەندێکیان بۆ خۆراسان نێردران، هەزار کیلۆمەتر بەرەو ڕۆژهەڵات. خەڵکی تر لە جێگایان لەم خاکە نیشتەجێ کران. | Hin ji wan şandin Xorasanê, hezar kîlometre ber bi rojhilat. Hinên din li cihê wan li vê erdê hatin bicihkirin. | أُرسل بعضهم إلى خراسان، ألف كيلومتر شرقا. وأُسكن آخرون هذه الأرض مكانهم. | |
+| 1407 | What was left here was a hill, and a song. | ئەوەی لێرە مایەوە گردێک بوو، و گۆرانییەک. | Ya ku li vir ma girek bû, û stranek. | ما بقي هنا تل، وأغنية. | |
+| 1408 | Many years later | ساڵانێکی زۆر دواتر | Piştî gelek salan | بعد سنين كثيرة | |
+| 1409 | Hesen has come back to the spring. He is older than Apê Silêman was. | حەسەن گەڕاوەتەوە بۆ کانییەکە. لە مامە سلێمانی ئەوکات پیرترە. | Hesen vegeriyaye kaniyê. Ew ji Apê Silêman yê wê demê pîrtir e. | عاد حسن إلى النبع. هو الآن أكبر مما كان عليه العم سليمان. | |
+| 1410 | Speak with your grandmother at the oven | لەلای تەنوورەکە قسە لەگەڵ داپیرت بکە | Li ber tenûrê bi dapîra xwe re biaxive | تحدث مع جدتك عند التنور | |
+| 1411 | Dayê Xezal | دایە خەزاڵ | Dayê Xezal | الجدة غزال | |
+| 1412 | You slept past the birds again. The bread is ready before you are. | دیسان دوای باڵندەکان هەستایت. نانەکە پێش تۆ ئامادەیە. | Tu dîsa piştî çûkan rabûyî. Nan berî te amade ye. | نمت مرة أخرى بعد الطيور. الخبز جاهز قبلك. | |
+| 1413 | Hesen | حەسەن | Hesen | حسن | |
+| 1414 | I was dreaming that somebody else carried the water. | خەونم دەبینی کەسێکی تر ئاوەکەی هەڵگرتبوو. | Min xewn didît ku yekî din av hildigirt. | كنت أحلم أن غيري يحمل الماء. | |
+| 1415 | That is a good dream. Now see that the flock is in, look at the threshing floor, and find your sister. Then the water. | خەونێکی خۆشە. ئێستا بزانە مێگەلەکە هاتووەتەوە، سەیری جۆخینەکە بکە، و خوشکەکەت بدۆزەوە. دوایی ئاوەکە. | Xewneke xweş e. Niha binêre ka kerî ketiye hundir, li bênderê binêre, û xwişka xwe bibîne. Paşê av. | حلم جميل. الآن انظر هل دخل القطيع، وانظر إلى البيدر، وابحث عن أختك. ثم الماء. | |
+| 1416 | Go round the village (%d of %d) | بە گوندەکەدا بگەڕێ ({0} لە {1}) | Li gund bigere ({0} ji {1}) | طُف في القرية ({0} من {1}) | |
+| 1417 | Count the flock | مێگەلەکە بژمێرە | Kerî bijmêre | عُدّ القطيع | |
+| 1418 | Thirty and two. And the lame one, who comes last and always comes. | سی و دوو. و شەلەکەش، کە هەمیشە دوای هەمووان دێت و هەمیشە دێت. | Sî û du. Û ya kulek, ku her dawî tê û her tê. | اثنان وثلاثون. والعرجاء التي تأتي دائما أخيرا، وتأتي دائما. | |
+| 1419 | Look at the grain | سەیری دانەوێڵەکە بکە | Li genim binêre | انظر إلى الحبوب | |
+| 1420 | Thresher | جۆخینکەر | Bênderkar | الدارس | |
+| 1421 | A fair year. Half goes up to the castle this time, not a third. Nobody says why. | ساڵێکی باشە. ئەمجارە نیوەی دەچێتە قەڵا، نەک سێیەکی. کەس ناڵێت بۆچی. | Saleke baş e. Vê carê nîvî diçe kelê, ne sêyek. Kes nabêje çima. | سنة لا بأس بها. نصفها يصعد إلى القلعة هذه المرة لا ثلثها. ولا أحد يقول لماذا. | |
+| 1422 | Look at the loom | سەیری ئامێری چنینەکە بکە | Li tevnê binêre | انظر إلى النول | |
+| 1423 | Weaver | جۆڵا | Tevnker | النسّاجة | |
+| 1424 | It is for your sister's house, one day. Do not tell her it is red. | بۆ ماڵی خوشکەکەتە، ڕۆژێک. پێی مەڵێ سوورە. | Ew ji bo mala xwişka te ye, rojekê. Jê re nebêje ku sor e. | هو لبيت أختك، يوما ما. لا تقل لها إنه أحمر. | |
+| 1425 | Find Gulê at the spring | گوڵێ لەلای کانییەکە بدۆزەوە | Gulê li ber kaniyê bibîne | ابحث عن كولي عند النبع | |
+| 1426 | Gulê | گوڵێ | Gulê | كولي | |
+| 1427 | The skin is full. I filled it because you would have filled half and said it leaks. | کوندەکە پڕە. من پڕم کرد چونکە تۆ نیوەت دەکرد و دەتگوت دڵۆپە دەکات. | Meşk tijî ye. Min ew tijî kir, ji ber ku te yê nîvî tijî bikira û bigota dilop dike. | القربة ملأى. ملأتها لأنك كنت ستملأ نصفها وتقول إنها تسرّب. | |
+| 1428 | It does leak. | بەڕاستی دڵۆپە دەکات. | Bi rastî dilop dike. | إنها تسرّب فعلا. | |
+| 1429 | It leaks when you sit down on the third bend and look at the lake. Go. Apê Silêman is waiting for you up there. | کاتێک دڵۆپە دەکات کە لە پێچی سێیەم دادەنیشیت و سەیری دەریاچەکە دەکەیت. بڕۆ. مامە سلێمان لەوێ لە سەرەوە چاوەڕێتە. | Wê çaxê dilop dike ku tu li zivirîna sêyem rûdinî û li golê dinêrî. Here. Apê Silêman li jor li benda te ye. | تسرّب حين تجلس عند المنعطف الثالث وتنظر إلى البحيرة. اذهب. العم سليمان ينتظرك في الأعلى. | |
+| 1430 | Take up the water skin at the spring | کوندە ئاوەکە لە کانییەکە هەڵبگرە | Meşka avê ji kaniyê hilgire | احمل قربة الماء من النبع | |
+| 1431 | Carry the water up to the castle's south gate | ئاوەکە بەرە سەرێ بۆ دەروازەی باشووری قەڵاکە | Avê bibe jor heta deriyê başûr ê kelê | احمل الماء إلى الباب الجنوبي للقلعة | |
+| 1432 | Take up the water skin | کوندە ئاوەکە هەڵبگرە | Meşka avê hilgire | احمل قربة الماء | |
+| 1433 | Show the guard the water | ئاوەکە پیشانی پاسەوانەکە بدە | Avê nîşanî nobedar bide | أرِ الحارس الماء | |
+| 1434 | Gate guard | پاسەوانی دەروازە | Nobedarê derî | حارس الباب | |
+| 1435 | Water before the sun is on the wall. Your grandmother must have thrown you out. | ئاو پێش ئەوەی خۆر بگاتە دیوارەکە. دیارە داپیرت دەری کردوویت. | Av berî ku roj bigihîje dîwêr. Diyar e dapîra te tu avêtiyî derve. | ماء قبل أن تصل الشمس إلى السور. لا بد أن جدتك طردتك. | |
+| 1436 | See the castle (%d of %d) | قەڵاکە ببینە ({0} لە {1}) | Kelê bibîne ({0} ji {1}) | شاهد القلعة ({0} من {1}) | |
+| 1437 | Empty the skin into the pool | کوندەکە بکەرە حەوزەکەوە | Meşkê vala bike hewzê | أفرغ القربة في البركة | |
+| 1438 | One skin. You cannot even see that it is there. | یەک کوند. تەنانەت دیاریش نییە. | Meşkek. Nayê dîtin jî ku li wir e. | قربة واحدة. لا يُرى حتى أنها هناك. | |
+| 1439 | Hoste Mîrza | وەستا میرزا | Hoste Mîrza | الأسطة ميرزا | |
+| 1440 | The rain does the most of it. You do the rest. A castle is thirsty long before it is afraid. | باران زۆربەی دەکات. تۆ ئەوی تری دەکەیت. قەڵا زۆر پێش ئەوەی بترسێت تینووی دەبێت. | Baran piraniya wê dike. Tu ya mayî dikî. Kela gelek berî ku bitirse tî dibe. | المطر يقوم بمعظم العمل. وأنت بالباقي. تعطش القلعة قبل أن تخاف بزمن طويل. | |
+| 1441 | Stand in the shade | لە سێبەرەکەدا بوەستە | Li ber siyê bisekine | قف في الظل | |
+| 1442 | It is always cool here. The old men say the stone remembers the winter. | لێرە هەمیشە فێنکە. پیرەمێردەکان دەڵێن بەرد زستانی لەیادە. | Li vir her hênik e. Kalemêr dibêjin kevir zivistanê bi bîr tîne. | المكان بارد هنا دائما. يقول الشيوخ إن الحجر يتذكر الشتاء. | |
+| 1443 | Look at the Khan's house | سەیری ماڵی خان بکە | Li mala Xan binêre | انظر إلى بيت الخان | |
+| 1444 | The Khan's door. The one with the golden hand, people say. I have never been near enough to see. | دەرگای خان. خەڵک دەڵێن ئەوەی دەستی زێڕینی هەیە. هەرگیز هێندە نزیک نەبوومەتەوە بیبینم. | Deriyê Xan. Dibêjin ew ê destê wî zêrîn e. Ez qet ewqas nêzîk nebûme ku bibînim. | باب الخان. ذو اليد الذهبية كما يقول الناس. لم أقترب يوما بما يكفي لأرى. | |
+| 1445 | Look out over the lake | بەسەر دەریاچەکەدا بڕوانە | Li golê binêre | انظر إلى البحيرة | |
+| 1446 | From here the lake is a line of light. Everything that comes, comes from there. | لێرەوە دەریاچەکە هێڵێکی ڕووناکە. هەرچی دێت، لەوێوە دێت. | Ji vir gol xetek ronahiyê ye. Her tiştê ku tê, ji wir tê. | من هنا البحيرة خط من ضوء. كل ما يأتي يأتي من هناك. | |
+| 1447 | Find Apê Silêman at the snow store, in the lower castle | مامە سلێمان لە ئەمباری بەفر بدۆزەوە، لە قەڵای خواروو | Apê Silêman li embara berfê bibîne, di kela jêrîn de | ابحث عن العم سليمان عند مخزن الثلج، في القلعة السفلى | |
+| 1448 | Apê Silêman | مامە سلێمان | Apê Silêman | العم سليمان | |
+| 1449 | Mind your head. In here it is February. | ئاگات لە سەرت بێت. لێرە ناوەوە شوباتە. | Hay ji serê xwe hebe. Li hundir Sibat e. | انتبه لرأسك. هنا في الداخل شباط. | |
+| 1450 | Why do you keep it? There is water in the pool. | بۆچی هەڵیدەگریت؟ حەوزەکە ئاوی تێدایە. | Çima tu wê vedişêrî? Di hewzê de av heye. | لماذا تحتفظ به؟ في البركة ماء. | |
+| 1451 | Today there is. I have kept this snow for thirty years, and most years nobody asks for it. That is what it is for. | ئەمڕۆ تێیدایە. سی ساڵە ئەم بەفرە هەڵدەگرم، و زۆربەی ساڵان کەس داوای ناکات. هەر بۆ ئەوەیە. | Îro heye. Ev sî sal in ez vê berfê diparêzim, û piraniya salan kes naxwaze. Ji bo vê yekê ye. | اليوم نعم. أحفظ هذا الثلج منذ ثلاثين سنة، وفي أكثر السنين لا يطلبه أحد. لهذا هو هنا. | |
+| 1452 | Hurry to the south gate | بەپەلە بڕۆ بۆ دەروازەی باشوور | Zû here deriyê başûr | أسرع إلى الباب الجنوبي | |
+| 1453 | Are your people in? Then it is shut, and it stays shut. | کەسوکارت لە ژوورەوەن؟ کەواتە دادەخرێت، و داخراو دەمێنێتەوە. | Malbata te li hundir e? Wê demê tê girtin, û girtî dimîne. | هل أهلك في الداخل؟ إذن يُغلق، ويبقى مغلقا. | |
+| 1454 | Who are they? | ئەوانە کێن؟ | Ew kî ne? | من هؤلاء؟ | |
+| 1455 | The shah's men. Yesterday our Khan was his man too, they say. I guard a gate. Ask someone who can read. | پیاوەکانی شان. دەڵێن دوێنێ خانی ئێمەش پیاوی ئەو بوو. من پاسەوانی دەروازەم. لە یەکێک بپرسە خوێندنەوە بزانێت. | Mêrên şah in. Dibêjin duh Xanê me jî mêrê wî bû. Ez derî diparêzim. Ji yekî bipirse ku xwendinê zanibe. | رجال الشاه. يقولون إن خاننا كان بالأمس رجله أيضا. أنا أحرس بابا. اسأل من يعرف القراءة. | |
+| 1456 | See that your family has a roof | دڵنیابە خێزانەکەت سەربانێکیان هەیە | Binêre ka malbata te xwedî ban e | تأكد أن لعائلتك سقفا | |
+| 1457 | One room. I have lived in smaller. Your sister has already quarrelled with the neighbour, so we are at home. | یەک ژوور. لە بچووکتردا ژیاوم. خوشکەکەت هەر ئێستا لەگەڵ دراوسێکە شەڕی کردووە، کەواتە لە ماڵین. | Odeyek. Ez di ya biçûktir de jiyame. Xwişka te ji niha ve bi cîranê re şer kiriye, wate em li malê ne. | غرفة واحدة. سكنت في أصغر منها. وقد تشاجرت أختك مع الجارة، فنحن إذن في بيتنا. | |
+| 1458 | She put her jars on our step. | گۆزەکانی لەسەر پلیکانەکەی ئێمە داناوە. | Wê cêrên xwe danîne ser pêlika me. | وضعت جرارها على درجتنا. | |
+| 1459 | Hesen. They will want people who know how to carry. Say yes before they ask. It is better to be needed. | حەسەن. کەسانێکیان دەوێت بزانن بار هەڵبگرن. پێش ئەوەی داوا بکەن بڵێ بەڵێ. باشترە پێویستیان پێت بێت. | Hesen. Ew ê kesên ku bi barkirinê dizanin bixwazin. Berî ku bipirsin bêje erê. Çêtir e ku mirov pêwîst be. | حسن. سيريدون من يعرف الحمل. قل نعم قبل أن يسألوا. من الأفضل أن يكونوا بحاجة إليك. | |
+| 1460 | Fetch straw from the stable for the snow store | لە تەویلەکەوە کا بۆ ئەمباری بەفر بهێنە | Ji axurê ka bîne ji bo embara berfê | أحضر القش من الإسطبل لمخزن الثلج | |
+| 1461 | Bring the straw to Apê Silêman | کاکە ببە بۆ مامە سلێمان | Kayê bibe ji Apê Silêman re | خذ القش إلى العم سليمان | |
+| 1462 | Take up the straw | کاکە هەڵبگرە | Kayê hilgire | احمل القش | |
+| 1463 | Set down the straw | کاکە دابنێ | Kayê deyne | ضع القش | |
+| 1464 | Thick. Thicker. Straw keeps the cold in the way a blanket keeps you warm. It does not know the difference. | ئەستوور. ئەستوورتر. کا سەرما دەپارێزێت هەروەک چۆن بەتانی تۆ گەرم دەکاتەوە. جیاوازییەکە نازانێت. | Stûr. Stûrtir. Ka sermayê diparêze wek ku betanî te germ digire. Ew cudahiyê nizane. | سميكا. أسمك. القش يحفظ البرد كما تحفظك البطانية دافئا. إنه لا يعرف الفرق. | |
+| 1465 | How many are we now, inside? | ئێستا چەند کەسین، لە ناوەوە؟ | Em niha çend kes in, li hundir? | كم صرنا الآن في الداخل؟ | |
+| 1466 | More than I can count. They sleep on the roofs. | زیاتر لەوەی بتوانم بیژمێرم. لەسەربانەکان دەخەون. | Ji ya ku ez bikaribim bijmêrim zêdetir. Li ser banan radizên. | أكثر مما أستطيع أن أعد. ينامون على السطوح. | |
+| 1467 | Then we cover it twice. | کەواتە دوو جار دایدەپۆشین. | Wê demê em wê du caran dinixumînin. | إذن نغطيه مرتين. | |
+| 1468 | Report to the mason at the east gate | لە دەروازەی ڕۆژهەڵات خۆت پیشانی وەستاکە بدە | Li deriyê rojhilat xwe nîşanî hoste bide | اذهب إلى البنّاء عند الباب الشرقي | |
+| 1469 | Get your back against the wall. They cast three big guns down there and one small one, and they are proud of them. | پشتت بدە دیوارەکە. لەوێ خوارەوە سێ تۆپی گەورە و یەکی بچووکیان داڕشتووە، و شانازی پێوە دەکەن. | Pişta xwe bide dîwêr. Li jêr sê topên mezin û yeke biçûk rijandine, û pê serbilind in. | ألصق ظهرك بالجدار. صبّوا هناك ثلاثة مدافع كبيرة وواحدا صغيرا، وهم فخورون بها. | |
+| 1470 | It is only an iron ball. It does not burst. You will hear it in the air. When you hear it, do not stand and look up. Move. | تەنها گوللەیەکی ئاسنە. ناتەقێتەوە. لە هەوادا گوێت لێی دەبێت. کە گوێت لێ بوو، مەوەستە و سەیری سەرەوە مەکە. بجووڵێ. | Tenê gogek hesin e. Nateqe. Tu yê dengê wê di hewayê de bibihîzî. Ku te bihîst, nesekine û li jor nenêre. Bilive. | ليست إلا كرة حديد. لا تنفجر. ستسمعها في الهواء. حين تسمعها لا تقف وتنظر إلى أعلى. تحرّك. | |
+| 1471 | The men at this gate have had nothing since the night. You know where the pool is. | پیاوەکانی ئەم دەروازەیە لە شەوەوە هیچیان نەخواردووەتەوە. دەزانیت حەوزەکە لە کوێیە. | Mêrên vî derî ji şev ve tiştek venexwarine. Tu dizanî hewz li ku ye. | رجال هذا الباب لم يشربوا شيئا منذ الليل. أنت تعرف أين البركة. | |
+| 1472 | Fill a skin at the pool | لە حەوزەکە کوندێک پڕ بکە | Li hewzê meşkekê tijî bike | املأ قربة من البركة | |
+| 1473 | Run the water to the east gate, and do not stand still | ئاوەکە بە ڕاکردن ببە بۆ دەروازەی ڕۆژهەڵات، و مەوەستە | Avê bi bazdanê bibe deriyê rojhilat, û nesekine | اركض بالماء إلى الباب الشرقي ولا تقف | |
+| 1474 | Fill the skin | کوندەکە پڕ بکە | Meşkê tijî bike | املأ القربة | |
+| 1475 | Give them water | ئاویان بدەرێ | Avê bide wan | أعطهم الماء | |
+| 1476 | Defender | بەرگریکەر | Parêzvan | مدافع | |
+| 1477 | God keep the hands that bring it. | خوا ئەو دەستانە بپارێزێت کە دەیهێنن. | Xwedê destên ku wê tînin biparêze. | حفظ الله اليد التي تأتي به. | |
+| 1478 | Not a drop on the ground. You run like a thief. Good. | دڵۆپێک نەڕژایە زەوی. وەک دز ڕادەکەیت. باشە. | Dilopek jî neket erdê. Tu wek dizan baz didî. Baş e. | لم تسقط قطرة على الأرض. تركض كاللص. حسن. | |
+| 1479 | Go to Hoste Mîrza at the east gate | بڕۆ لای وەستا میرزا لە دەروازەی ڕۆژهەڵات | Here ba Hoste Mîrza li dergehê rojhilat | اذهب إلى الأسطة ميرزا عند البوابة الشرقية | |
+| 1480 | Quiet. No, stand there. Feel it? In the feet. | بێدەنگ. نا، لەوێ بوەستە. هەستی پێ دەکەیت؟ لە پێیەکانتدا. | Bêdeng. Na, li wir bisekine. Tu hîs dikî? Di lingan de. | اسكت. لا، قف هناك. هل تحس به؟ في قدميك. | |
+| 1481 | No. | نا. | Na. | لا. | |
+| 1482 | They dig. All winter, behind their wicker. I have set three bowls of water on the ground. Look into each, and tell me which one shivers. | هەڵدەکەنن. هەموو زستان، لە پشت شوولەکانیانەوە. سێ قاپ ئاوم لەسەر زەوی داناوە. سەیری هەریەکەیان بکە، و پێم بڵێ کامیان دەلەرزێت. | Ew dikolin. Hemû zivistanê, li pişt çîtên xwe. Min sê tas av danîne ser erdê. Li her yekê binêre, û ji min re bêje kîjan dilerize. | إنهم يحفرون. الشتاء كله، خلف حواجز القصب. وضعت ثلاثة أوعية ماء على الأرض. انظر في كل واحد وقل لي أيها يرتجف. | |
+| 1483 | Watch the bowls of water (%d of %d) | سەیری قاپە ئاوەکان بکە ({0} لە {1}) | Li tasên avê binêre ({0} ji {1}) | راقب أوعية الماء ({0} من {1}) | |
+| 1484 | Watch the water | سەیری ئاوەکە بکە | Li avê binêre | راقب الماء | |
+| 1485 | Still. I can see the clouds in it. | وەستاوە. هەورەکانی تێدا دەبینم. | Bêliv e. Ez ewran tê de dibînim. | ساكن. أرى فيه الغيوم. | |
+| 1486 | Still. Only my own breath. | وەستاوە. تەنها هەناسەی خۆمە. | Bêliv e. Tenê bêhna min. | ساكن. ليس إلا نَفَسي. | |
+| 1487 | There. A ring, and another. Nobody is walking here. It comes from below. | ئەوەتا. بازنەیەک، و یەکێکی تر. کەس لێرە ناڕوات. لە خوارەوە دێت. | Va ye. Xelekek, û yeke din. Kes li vir nameşe. Ji jêr tê. | هناك. حلقة، وأخرى. لا أحد يمشي هنا. إنها تأتي من الأسفل. | |
+| 1488 | South, then. Towards the wall by the stores. Go up and tell them, and make yourself useful. | کەواتە باشوور. بەرەو دیوارەکەی لای ئەمبارەکان. بڕۆ سەرێ و پێیان بڵێ، و کەڵکێکت هەبێت. | Başûr e, wate. Ber bi dîwarê li cem embaran. Here jor û ji wan re bêje, û kêrî tiştekî were. | الجنوب إذن. نحو الجدار الذي عند المخازن. اصعد وأخبرهم، وكن ذا نفع. | |
+| 1489 | Break the screens under the south wall (%d of %d) | پەردە شوولەکانی ژێر دیواری باشوور بشکێنە ({0} لە {1}) | Çîtên bin dîwarê başûr bişkîne ({0} ji {1}) | اكسر الحواجز تحت السور الجنوبي ({0} من {1}) | |
+| 1490 | Push a stone over the wall | بەردێک بەسەر دیوارەکەدا پاڵ پێوە بنێ | Kevirekî ji ser dîwêr dehf bide | ادفع حجرا من فوق السور | |
+| 1491 | Heyder | حەیدەر | Heyder | حيدر | |
+| 1492 | They are running. Look, they leave the screen and run. Good. Let them run home. | ڕادەکەن. سەیرکە، پەردەکە جێدەهێڵن و ڕادەکەن. باشە. با بۆ ماڵەوە ڕابکەن. | Direvin. Binêre, çîtê dihêlin û direvin. Baş e. Bila birevin malê. | إنهم يهربون. انظر، يتركون الحاجز ويهربون. حسن. فليهربوا إلى بيوتهم. | |
+| 1493 | They will come back. | دەگەڕێنەوە. | Ew ê vegerin. | سيعودون. | |
+| 1494 | Of course they will come back. So will we. | بێگومان دەگەڕێنەوە. ئێمەش. | Helbet ew ê vegerin. Em jî. | طبعا سيعودون. ونحن أيضا. | |
+| 1495 | Fetch snow to melt from the snow store | لە ئەمباری بەفر بەفر بهێنە بۆ تواندنەوە | Ji embara berfê berfê bîne ku bihele | أحضر ثلجا من المخزن ليذوب | |
+| 1496 | Carry it home to Dayê Xezal | بیبەرەوە ماڵ بۆ دایە خەزاڵ | Wê bibe malê ji Dayê Xezal re | احمله إلى البيت للجدة غزال | |
+| 1497 | Cut a block of snow | پارچەیەک بەفر ببڕە | Qalibek berf jê bike | اقطع قالب ثلج | |
+| 1498 | Give her the snow | بەفرەکەی بدەرێ | Berfê bide wê | أعطها الثلج | |
+| 1499 | Put it in the pot. Slowly. It goes grey first, and then it is water. | بیخەرە مەنجەڵەکەوە. لەسەرخۆ. سەرەتا خۆڵەمێشی دەبێت، پاشان دەبێتە ئاو. | Bixe beroşê. Hêdî. Pêşî gewr dibe, paşê dibe av. | ضعه في القدر. ببطء. يصير رماديا أولا، ثم يصير ماء. | |
+| 1500 | Silêman's snow. I laughed at him for thirty years. | بەفرەکەی سلێمان. سی ساڵ پێی پێکەنیم. | Berfa Silêman. Ez sî salan pê keniyam. | ثلج سليمان. ضحكت منه ثلاثين سنة. | |
+| 1501 | Run to the west gate | ڕابکە بۆ دەروازەی ڕۆژئاوا | Bibeze deriyê rojava | اركض إلى الباب الغربي | |
+| 1502 | Smoke. The whole cistern is full of it. There are people still down there, and they cannot see the stair. | دووکەڵ. هەموو ئەمبارەکەی پڕ کردووە. هێشتا خەڵک لەوێ خوارەوەن، و پلیکانەکە نابینن. | Dûman. Hemû sarinc jê tijî ye. Hê mirov li jêr hene, û ew pêlikan nabînin. | دخان. الصهريج كله ممتلئ به. ما زال ناس في الأسفل، ولا يرون الدرج. | |
+| 1503 | I can find it. I have gone down it every day. | من دەتوانم بیدۆزمەوە. هەموو ڕۆژێک پێیدا چوومەتە خوارێ. | Ez dikarim wê bibînim. Ez her roj pê re daketime. | أستطيع أن أجده. نزلته كل يوم. | |
+| 1504 | Then stay low. The air is by the floor. If you cannot find them, come out. Do you hear me? Come out. | کەواتە نزم بە. هەوا لەسەر زەوییە. ئەگەر نەتدۆزینەوە، وەرە دەرەوە. گوێت لێمە؟ وەرە دەرەوە. | Wê demê xwe nizm bigire. Hewa li ber erdê ye. Ku te ew nedîtin, derkeve. Tu min dibihîzî? Derkeve. | إذن ابق منخفضا. الهواء عند الأرض. إن لم تجدهم فاخرج. هل تسمعني؟ اخرج. | |
+| 1505 | Go down into the cistern, and keep low | بچۆرە خوارەوە بۆ ئەمبارەکە، و نزم بە | Dakeve sarincê, û xwe nizm bigire | انزل إلى الصهريج وابق منخفضا | |
+| 1506 | Lead them up the stair and in through the west gate | بە پلیکانەکەدا سەریان بخە و لە دەروازەی ڕۆژئاواوە بیانبەرە ژوورەوە | Wan bi pêlikan re derxe jor û di deriyê rojava re bibe hundir | اصعد بهم الدرج وأدخلهم من الباب الغربي | |
+| 1507 | Zerîn | زەرین | Zerîn | زرين | |
+| 1508 | I had my hand on the back of your coat. I did not see one thing but that. | دەستم لەسەر پشتی کەواکەت بوو. جگە لەوە هیچم نەدەبینی. | Destê min li pişta kirasê te bû. Min ji bilî wê tiştek nedît. | كانت يدي على ظهر ثوبك. لم أر شيئا غيره. | |
+| 1509 | And the water? | ئەی ئاوەکە؟ | Û av? | والماء؟ | |
+| 1510 | It is theirs now. | ئێستا هی ئەوانە. | Niha ya wan e. | صار لهم الآن. | |
+| 1511 | Set out whatever holds water (%d of %d) | هەرچی ئاو دەگرێت داینێ ({0} لە {1}) | Çi av digire deyne derve ({0} ji {1}) | ضع كل ما يحفظ الماء ({0} من {1}) | |
+| 1512 | Turn the jar to the rain | کوپەکە بەرەو باران بسووڕێنە | Kûp ber bi baranê ve bizivirîne | أدر الجرة نحو المطر | |
+| 1513 | It is raining into the soup. I have never been so glad of bad soup. | باران دەبارێتە ناو شۆرباکەوە. هەرگیز بە شۆربای خراپ ئەوەندە دڵخۆش نەبووم. | Baran dikeve şorbê. Ez qet bi şorbeya xerab ewqas kêfxweş nebûme. | المطر ينزل في الحساء. لم أفرح يوما هكذا بحساء سيئ. | |
+| 1514 | The pool has a sound again. | حەوزەکە دیسان دەنگی هەیە. | Dîsa dengê hewzê heye. | عاد للبركة صوت. | |
+| 1515 | Dengbêj Temo | دەنگبێژ تەمۆ | Dengbêj Temo | المغني تمو | |
+| 1516 | Do you hear how it falls? One day somebody will sing this, and they will leave out the rain. They always leave out what helped. | گوێت لێیە چۆن دەبارێت؟ ڕۆژێک کەسێک ئەمە دەکاتە گۆرانی، و بارانەکە لەبیر دەکات. هەمیشە ئەوەی یارمەتی داوە لەبیر دەکەن. | Tu dibihîzî çawa dibare? Rojekê yek ê vê bistirê, û baranê ji bîr bike. Her tim ya ku alîkarî kiriye ji bîr dikin. | هل تسمع كيف يهطل؟ يوما ما سيغنّي أحد هذا، وينسى المطر. ينسون دائما ما أعان. | |
+| 1517 | Set the basin straight | تەشتەکە ڕاست بکەرەوە | Teştê rast bike | عدّل الطشت | |
+| 1518 | There is room to walk about in the stores now. There did not use to be. | ئێستا لە ئەمبارەکاندا جێگای ڕۆیشتن هەیە. جاران نەبوو. | Niha di embaran de cihê gerê heye. Berê tune bû. | صار في المخازن متسع للمشي. لم يكن كذلك. | |
+| 1519 | Go home | بڕۆوە ماڵ | Here malê | اذهب إلى البيت | |
+| 1520 | Sit a moment. No, do not say it, I can hear the wall as well as you. | تۆزێک دانیشە. نا، مەیڵێ، منیش وەک تۆ گوێم لە دیوارەکەیە. | Hinekî rûne. Na, nebêje, ez jî wek te dîwêr dibihîzim. | اجلس لحظة. لا، لا تقلها، أسمع السور كما تسمعه. | |
+| 1521 | Temo knows a way down from the south gate in the dark. He says it is a song and he only has to follow it. | تەمۆ لە تاریکیدا ڕێگایەک لە دەروازەی باشوورەوە دەزانێت. دەڵێت گۆرانییەکە و تەنها دەبێت دوای بکەوێت. | Temo di tariyê de rêyekê ji deriyê başûr dizane. Dibêje stranek e û bes divê li pey wê here. | تمو يعرف طريقا من الباب الجنوبي في الظلام. يقول إنه أغنية وما عليه إلا أن يتبعها. | |
+| 1522 | Take what can be carried (%d of %d) | ئەوەی هەڵدەگیرێت بیبە ({0} لە {1}) | Çi tê hilgirtin bibe ({0} ji {1}) | خذ ما يمكن حمله ({0} من {1}) | |
+| 1523 | Tie up the bundle | بوخچەکە ببەستە | Boxçeyê girê bide | اربط الصرّة | |
+| 1524 | One blanket. The pot. Grandmother's comb. I left the jars. She can have the step. | یەک بەتانی. مەنجەڵەکە. شانەکەی داپیرە. گۆزەکانم جێهێشت. با پلیکانەکە بۆ ئەو بێت. | Betaniyek. Beroş. Şehê dapîrê. Min cêr hiştin. Bila pêlik ji wê re be. | بطانية واحدة. القدر. مشط الجدة. تركت الجرار. لتكن الدرجة لها. | |
+| 1525 | Fill the skin once more | جارێکی تر کوندەکە پڕ بکە | Careke din meşkê tijî bike | املأ القربة مرة أخيرة | |
+| 1526 | One skin. You cannot even see that it is gone. | یەک کوند. تەنانەت دیاریش نییە کە نەماوە. | Meşkek. Nayê dîtin jî ku çûye. | قربة واحدة. لا يُرى حتى أنها نقصت. | |
+| 1527 | Lead your family to the south gate | خێزانەکەت ببە بۆ دەروازەی باشوور | Malbata xwe bibe deriyê başûr | قُد عائلتك إلى الباب الجنوبي | |
+| 1528 | Put your feet where I put mine, and do not look back at the light. Look back tomorrow. | پێتان لەو شوێنە دابنێن کە من دایدەنێم، و ئاوڕ لە ڕووناکییەکە مەدەنەوە. سبەی ئاوڕ بدەنەوە. | Lingên xwe deynin cihê ku ez datînim, û li ronahiyê venegerin nenêrin. Sibê li paş binêrin. | ضعوا أقدامكم حيث أضع قدمي، ولا تلتفتوا إلى الضوء. التفتوا غدا. | |
+| 1529 | Walk east with the others, along the lake road | لەگەڵ ئەوانی تر بەرەو ڕۆژهەڵات بڕۆ، بە ڕێگای دەریاچەکەدا | Bi yên din re ber bi rojhilat bimeşe, bi rêya golê re | امشِ شرقا مع الآخرين، على طريق البحيرة | |
+| 1530 | Do not count who is missing. Count who is walking. | مەژمێرە کێ نەماوە. بژمێرە کێ دەڕوات. | Nejmêre kî kêm e. Bijmêre kî dimeşe. | لا تعدّ من غاب. عُدّ من يمشي. | |
+| 1531 | What was it for? | بۆ چی بوو؟ | Ji bo çi bû? | لأجل ماذا كان كل هذا؟ | |
+| 1532 | I do not know. I know what it was called, and who was there. I will start with that. | نازانم. دەزانم ناوی چی بوو، و کێ لەوێ بوو. بەوە دەست پێ دەکەم. | Nizanim. Dizanim navê wê çi bû, û kî li wir bû. Ez ê bi wê dest pê bikim. | لا أدري. أعرف ما كان اسمه، ومن كان هناك. سأبدأ بهذا. | |
+| 1533 | Listen to the singer at the spring | لەلای کانییەکە گوێ لە گۆرانیبێژەکە بگرە | Li ber kaniyê li dengbêj guhdarî bike | استمع إلى المغني عند النبع | |
+| 1534 | The singer | گۆرانیبێژەکە | Dengbêj | المغني | |
+| 1535 | Sit, uncle. I was telling them how Dimdim fell. In my father's telling, someone showed the enemy where the water was. | دانیشە مامە. پێم دەگوتن دمدم چۆن کەوت. لە گێڕانەوەی باوکمدا کەسێک شوێنی ئاوەکەی پیشانی دوژمن دا. | Rûne apo. Min ji wan re digot Dimdim çawa ket. Li gor gotina bavê min, yekî cihê avê nîşanî dijmin da. | اجلس يا عم. كنت أحكي لهم كيف سقطت دمدم. في رواية أبي أن أحدهم دلّ العدو على موضع الماء. | |
+| 1536 | A listener | گوێگرێک | Guhdarek | مستمعة | |
+| 1537 | My grandmother said the Khan came out with his sword and none of them went back in. | داپیرەم دەیگوت خان بە شمشێرەکەیەوە هاتە دەرەوە و کەسیان نەگەڕانەوە ژوورەوە. | Dapîra min digot Xan bi şûrê xwe derket û yek ji wan jî venegeriya hundir. | كانت جدتي تقول إن الخان خرج بسيفه ولم يعد منهم أحد إلى الداخل. | |
+| 1538 | And in the shah's own book, I am told, he had already given himself up. | و لە کتێبی خودی شادا، پێم وتراوە، پێشتر خۆی بەدەستەوە دابوو. | Û di pirtûka şah bi xwe de, ji min re gotine, wî berê xwe teslîm kiribû. | وفي كتاب الشاه نفسه، كما قيل لي، كان قد سلّم نفسه من قبل. | |
+| 1539 | You have an old man's face. Which one do you say it was? | ڕوخساری پیرەمێردێکت هەیە. تۆ دەڵێیت کامەیان بوو؟ | Rûyê te yê kalekî ye. Tu dibêjî kîjan bû? | لك وجه شيخ. أيها كان في رأيك؟ | |
+| 1540 | I only saw the water | من تەنها ئاوەکەم بینی | Min tenê av dît | لم أر إلا الماء | |
+| 1541 | I carried it. I can tell you how heavy it was, and who drank it. I did not see the end. | من هەڵمدەگرت. دەتوانم پێتان بڵێم چەند قورس بوو، و کێ خواردییەوە. کۆتاییەکەم نەبینی. | Min ew hildigirt. Ez dikarim bêjim çiqas giran bû, û kê vexwar. Min dawî nedît. | كنت أحمله. أستطيع أن أقول لكم كم كان ثقيلا ومن شربه. لم أر النهاية. | |
+| 1542 | Then tell us that. Nobody has told us that. | کەواتە ئەوەمان بۆ بگێڕەرەوە. کەس ئەوەی بۆ نەگێڕاوینەتەوە. | Wê demê wê ji me re bêje. Kesî ew ji me re negotiye. | إذن احك لنا هذا. لم يحكه لنا أحد. | |
+| 1543 | Sing all three | هەرسێکیان بڵێ | Her sêyan bistirê | غنِّ الثلاثة كلها | |
+| 1544 | Sing all three. And say that there are three. | هەرسێکیان بڵێ. و بڵێ کە سێ دانەن. | Her sêyan bistirê. Û bêje ku sê ne. | غنِّ الثلاثة. وقل إنها ثلاثة. | |
+| 1545 | That makes a long song. | ئەوە گۆرانییەکی درێژ دەبێت. | Ew dibe straneke dirêj. | تصير أغنية طويلة. | |
+| 1546 | It was a long winter. | زستانێکی درێژ بوو. | Zivistaneke dirêj bû. | كان شتاء طويلا. | |
+| 1547 | Sing the ones with no song | گۆرانی بۆ ئەوانە بڵێ کە گۆرانییان نییە | Yên bê stran bistirê | غنِّ لمن لا أغنية لهم | |
+| 1548 | There was a man who kept snow. There was a mason. Put them in. | پیاوێک هەبوو بەفری هەڵدەگرت. بەننایەک هەبوو. ئەوانیشی تێ بخە. | Zilamek hebû berf diparast. Hosteyekî dîwaran hebû. Wan jî têxe nav. | كان هناك رجل يحفظ الثلج. وكان بنّاء. أدخلهم فيها. | |
+| 1549 | What were they called? | ناویان چی بوو؟ | Navê wan çi bû? | ما كانت أسماؤهم؟ | |
+| 1550 | I will tell you. Have you water? It is a dry story. | پێتان دەڵێم. ئاوتان هەیە؟ چیرۆکێکی وشکە. | Ez ê ji we re bêjim. Ava we heye? Çîrokeke hişk e. | سأقول لكم. هل عندكم ماء؟ إنها حكاية جافة. | |
+| 1551 | The castle on Dimdim | قەڵاکەی سەر دمدم | Kela li ser Dimdimê | القلعة على دمدم | |
+| 1552 | Dimdim stands between the Baranduz river and the Qasimlu valley, south of Urmia. Emir Khan of Bradost rebuilt an older ruin there. A later traveller, Evliya Çelebi, writes of an iron gate, a mosque and some six hundred households. | دمدم لە نێوان ڕووباری باراندووز و دۆڵی قاسملوودایە، لە باشووری ورمێ. ئەمیرخانی برادۆست وێرانەیەکی کۆنتری لەوێ نۆژەن کردەوە. گەڕیدەیەکی دواتر، ئەولیا چەلەبی، باسی دەروازەیەکی ئاسن و مزگەوتێک و نزیکەی شەش سەد ماڵ دەکات. | Dimdim di navbera çemê Baranduzê û newala Qasimlo de ye, li başûrê Urmiyê. Emîr Xanê Bradostî li wir wêraneyek kevntir ji nû ve ava kir. Gerokekî paşê, Ewliya Çelebî, behsa deriyekî hesin, mizgeftekê û nêzî şeşsed malan dike. | تقع دمدم بين نهر باراندوز ووادي قاسملو، جنوبي أرومية. أعاد أمير خان البرادوستي هناك بناء خربة أقدم. ويذكر رحالة لاحق، هو أوليا جلبي، بابا من حديد ومسجدا ونحو ستمئة بيت. | |
+| 1553 | The five parts | پێنج بەشەکە | Pênc beş | الأجزاء الخمسة | |
+| 1554 | The accounts name a main castle, a lower castle, a covered cistern outside the west wall, a store for snow, and a tower outside the east gate. Their shapes in the game follow the hill and buildings of that time and country. No plan of the castle was found. | گێڕانەوەکان باسی قەڵایەکی سەرەکی، قەڵایەکی خواروو، ئەمبارێکی داپۆشراوی دەرەوەی دیواری ڕۆژئاوا، ئەمبارێکی بەفر، و قوللەیەکی دەرەوەی دەروازەی ڕۆژهەڵات دەکەن. شێوەیان لە یارییەکەدا بەپێی گردەکە و بیناکانی ئەو سەردەم و وڵاتەیە. هیچ نەخشەیەکی قەڵاکە نەدۆزرایەوە. | Vegotin behsa kelayeke sereke, kelayeke jêrîn, sarincek girtî li derveyî dîwarê rojava, embarek berfê û bircek li derveyî deriyê rojhilat dikin. Şiklê wan di lîstikê de li gor gir û avahiyên wê dem û welatî ye. Tu plana kelê nehat dîtin. | تذكر الروايات قلعة رئيسية وقلعة سفلى وصهريجا مسقوفا خارج السور الغربي ومخزنا للثلج وبرجا خارج الباب الشرقي. أشكالها في اللعبة تتبع التل ومباني ذلك الزمان والبلد. لم يُعثر على مخطط للقلعة. | |
+| 1555 | Hesen's family | خێزانەکەی حەسەن | Malbata Hesen | عائلة حسن | |
+| 1556 | Hesen, Dayê Xezal, Gulê, Apê Silêman and everyone else who speaks here is made up. The names of the people who carried the water at Dimdim are not known. | حەسەن، دایە خەزاڵ، گوڵێ، مامە سلێمان و هەرکەسێکی تر کە لێرە قسە دەکات داهێنراوە. ناوی ئەوانەی لە دمدم ئاویان هەڵدەگرت نازانرێت. | Hesen, Dayê Xezal, Gulê, Apê Silêman û herkesê din ku li vir diaxive çêkirî ne. Navên kesên ku li Dimdimê av hildigirtin nayên zanîn. | حسن والجدة غزال وكولي والعم سليمان وكل من يتكلم هنا متخيلون. أسماء الذين حملوا الماء في دمدم غير معروفة. | |
+| 1557 | Water in the castle | ئاو لە قەڵاکەدا | Av di kelê de | الماء في القلعة | |
+| 1558 | The castle lived from a rain pool inside, from the covered cistern outside its west wall, and from snow stored in winter. The pool was enough for about two hundred people a day. | قەڵاکە بە حەوزێکی باراناوی ناوەوە، بە ئەمبارە داپۆشراوەکەی دەرەوەی دیواری ڕۆژئاوا، و بە بەفری هەڵگیراوی زستان دەژیا. حەوزەکە بەشی نزیکەی دوو سەد کەسی دەکرد لە ڕۆژێکدا. | Kela bi hewzeke ava baranê ya hundir, bi sarinca girtî ya derveyî dîwarê rojava, û bi berfa ku zivistanê dihat parastin dijiya. Hewz rojê têra nêzî dused kesî dikir. | عاشت القلعة من بركة مطر في داخلها، ومن الصهريج المسقوف خارج سورها الغربي، ومن ثلج يُخزن في الشتاء. كانت البركة تكفي نحو مئتي إنسان في اليوم. | |
+| 1559 | Why the army came | بۆچی سوپاکە هات | Artêş çima hat | لماذا جاء الجيش | |
+| 1560 | Shah Abbas had confirmed Emir Khan as lord of this land. The shah's chronicler calls what followed a rebellion. Kurdish tradition speaks of a man who would not give up his people's castle. In the songs he is the Khan with the golden hand, which is what Lepzerin means. | شا عەباس ئەمیرخانی وەک میری ئەم خاکە دانابوو. مێژوونووسی شا ئەوەی دواتر ڕوویدا بە یاخیبوون ناو دەبات. نەریتی کوردی باسی پیاوێک دەکات کە قەڵای گەلەکەی بەدەستەوە نەدا. لە گۆرانییەکاندا ئەو خانی دەست زێڕینە، واتای لەپزێڕین هەر ئەوەیە. | Şah Ebas Emîr Xan wek mîrê vê erdê nas kiribû. Dîroknivîsê şah ji ya ku paşê qewimî re serhildan dibêje. Kevneşopiya kurdî behsa zilamekî dike ku kela gelê xwe nedida. Di stranan de ew Xanê destzêrîn e, wateya Lepzêrîn jî ev e. | كان الشاه عباس قد أقرّ أمير خان سيدا على هذه الأرض. ويسمي مؤرخ الشاه ما تلا ذلك تمردا. أما الموروث الكردي فيتحدث عن رجل لم يسلّم قلعة قومه. وهو في الأغاني الخان ذو الكف الذهبية، وهذا معنى لبزيرين. | |
+| 1561 | Guns cast on the spot | تۆپەکان لەوێ داڕێژران | Top li wir hatin rijandin | مدافع صُبّت في المكان | |
+| 1562 | The besiegers cast their heavy guns at the foot of the hill, in about forty days: three large and one smaller. They fired solid shot. It breaks stone, and does not explode. | گەمارۆدەران تۆپە قورسەکانیان لە داوێنی گردەکە داڕشت، لە نزیکەی چل ڕۆژدا: سێی گەورە و یەکێکی بچووکتر. گوللەی ڕەقیان دەهاویشت. بەرد دەشکێنێت، و ناتەقێتەوە. | Dorpêçkeran topên xwe yên giran li binê gir rijandin, di nêzî çil rojî de: sê mezin û yek biçûktir. Gogên hişk davêtin. Ew kevir dişkînin, û nateqin. | صبّ المحاصرون مدافعهم الثقيلة عند سفح التل في نحو أربعين يوما: ثلاثة كبيرة وواحد أصغر. كانت تطلق كرات مصمتة تكسر الحجر ولا تنفجر. | |
+| 1563 | The war under the ground | شەڕی ژێر زەوی | Şerê bin erdê | الحرب تحت الأرض | |
+| 1564 | Through the winter the besiegers dug towards the walls behind screens of wicker. The defenders dug against them and rolled stones down. Watching a bowl of water for the tremor of digging is known from other sieges. That it was done here is a guess. | بە درێژایی زستان گەمارۆدەران لە پشت پەردەی شوولەوە بەرەو دیوارەکان هەڵیاندەکەند. بەرگریکاران لە دژیان هەڵیاندەکەند و بەردیان بەردەدایەوە. چاودێریکردنی قاپێک ئاو بۆ لەرزینی هەڵکەندن لە گەمارۆی تردا ناسراوە. ئەوەی لێرەش کرابێت گریمانەیە. | Tevahiya zivistanê dorpêçkeran li pişt çîtan ber bi dîwaran dikolan. Parêzvanan li dijî wan dikolan û kevir gêr dikirin. Li tasek avê nêrîna ji bo lerza kolanê ji dorpêçên din tê zanîn. Ku li vir jî hatibe kirin texmînek e. | طوال الشتاء حفر المحاصرون نحو الأسوار خلف حواجز من القصب. وحفر المدافعون ضدهم ودحرجوا الحجارة. مراقبة وعاء ماء لكشف ارتجاف الحفر معروفة من حصارات أخرى. أما حدوثها هنا فتخمين. | |
+| 1565 | The smoke in the cistern | دووکەڵەکەی ئەمبارەکە | Dûmana di sarincê de | الدخان في الصهريج | |
+| 1566 | On 14 March 1610 the defenders were driven from the cistern by the smoke of burning straw, and the besiegers took it. The four people in the game who walk out through the smoke are made up. | لە ١٤ی ئازاری ١٦١٠ بەرگریکاران بە دووکەڵی کای سووتاو لە ئەمبارەکە دەرکران، و گەمارۆدەران گرتیان. ئەو کەسانەی لە یارییەکەدا بە ناو دووکەڵەکەدا دێنە دەرەوە داهێنراون. | Di 14ê Adara 1610 de parêzvan bi dûmana kaya şewitî ji sarincê hatin derxistin, û dorpêçkeran ew girt. Kesên ku di lîstikê de di nav dûmanê re derdikevin çêkirî ne. | في ١٤ آذار ١٦١٠ أُخرج المدافعون من الصهريج بدخان القش المحترق، واستولى عليه المحاصرون. أما الذين يخرجون من الدخان في اللعبة فمتخيلون. | |
+| 1567 | The month of rain | مانگی باران | Meha baranê | شهر المطر | |
+| 1568 | After the cistern was lost it rained for more than a month and the pool filled again. The siege went on into the summer. Hatem Beg, the shah's vizier, died in the camp before it was over. | دوای لەدەستچوونی ئەمبارەکە زیاتر لە مانگێک باران باری و حەوزەکە دیسان پڕ بووەوە. گەمارۆکە تا هاوین درێژەی کێشا. حاتەم بەگ، وەزیری شا، پێش کۆتاییەکەی لە ئۆردوگاکەدا مرد. | Piştî ku sarinc ji dest çû zêdetirî mehekê baran barî û hewz dîsa tijî bû. Dorpêç heta havînê domand. Hatem Beg, wezîrê şah, berî ku biqede di ordûgehê de mir. | بعد ضياع الصهريج هطل المطر أكثر من شهر وامتلأت البركة من جديد. واستمر الحصار إلى الصيف. ومات حاتم بك، وزير الشاه، في المعسكر قبل أن ينتهي. | |
+| 1569 | How it ended | چۆن کۆتایی هات | Çawa qediya | كيف انتهى الأمر | |
+| 1570 | The shah's chronicler writes that Emir Khan was killed after he had given himself up and a fight broke out. Another account has him caught leaving by a tunnel, and put to death. A third has him die fighting. In the ballads the castle is betrayed by one who shows the enemy its water. The sources agree that its defenders were killed. | مێژوونووسی شا دەنووسێت ئەمیرخان دوای ئەوەی خۆی بەدەستەوە دا و شەڕێک هەڵگیرسا کوژرا. گێڕانەوەیەکی تر دەڵێت لە تونێلێکەوە دەردەچوو کە گیرا و لەناو برا. سێیەمیان دەڵێت بە شەڕکردنەوە مرد. لە بەیتەکاندا یەکێک ئاوەکەی قەڵاکە پیشانی دوژمن دەدات و خیانەتی لێ دەکات. سەرچاوەکان لەسەر ئەوە کۆکن کە بەرگریکارانی کوژران. | Dîroknivîsê şah dinivîse ku Emîr Xan piştî ku xwe teslîm kir û şer derket hat kuştin. Vegotineke din dibêje ku di tunelekê re derdiket, hat girtin û kuştin. Ya sêyem dibêje di şer de mir. Di beytan de yek ava kelê nîşanî dijmin dide û xiyanetê lê dike. Çavkanî li hev dikin ku parêzvanên wê hatin kuştin. | يكتب مؤرخ الشاه أن أمير خان قُتل بعد أن سلّم نفسه ونشب قتال. وتقول رواية أخرى إنه أُمسك خارجا من نفق وأُعدم. وتجعله ثالثة يموت مقاتلا. وفي الأغاني يخون القلعة من يدلّ العدو على مائها. وتتفق المصادر على أن المدافعين قُتلوا. | |
+| 1571 | The south path | ڕێگای باشوور | Rêya başûr | الطريق الجنوبي | |
+| 1572 | No source tells of a family who left by night. It is here so that the story can follow someone to the road, and should not be read as a rescue that took place. | هیچ سەرچاوەیەک باسی خێزانێک ناکات کە بە شەو ڕۆیشتبێت. لێرەدایە بۆ ئەوەی چیرۆکەکە بتوانێت دوای کەسێک بکەوێت تا ڕێگاکە، و نابێت وەک ڕزگاربوونێک بخوێنرێتەوە کە ڕوویدابێت. | Tu çavkanî behsa malbatekê nake ku bi şev derketibe. Ew li vir e da ku çîrok bikaribe li pey kesekî here heta rê, û divê wek rizgariyek ku qewimiye neyê xwendin. | لا يذكر أي مصدر عائلة خرجت ليلا. هي هنا لتتبع الحكاية أحدا إلى الطريق، ولا ينبغي أن تُقرأ نجاةً وقعت. | |
+| 1573 | Those who were sent away | ئەوانەی دوورخرانەوە | Yên ku hatin sirgûnkirin | الذين أُبعدوا | |
+| 1574 | Kurds of this region were killed or moved in great numbers in these years, many of them to Khorasan, where their descendants live and speak Kurmanji today. Afshar tribes were settled around Urmia. | لەو ساڵانەدا ژمارەیەکی زۆر لە کوردانی ئەم ناوچەیە کوژران یان گواسترانەوە، زۆریان بۆ خۆراسان، کە نەوەکانیان ئەمڕۆ لەوێ دەژین و بە کورمانجی دەدوێن. خێڵەکانی ئەفشار لە دەوروبەری ورمێ نیشتەجێ کران. | Di wan salan de gelek kurdên vê herêmê hatin kuştin an veguhastin, gelek ji wan ber bi Xorasanê ve, ku neviyên wan îro li wir dijîn û bi kurmancî diaxivin. Eşîrên Efşar li derdora Urmiyê hatin bicihkirin. | قُتل من كرد هذه المنطقة في تلك السنين أو نُقل عدد كبير، كثير منهم إلى خراسان حيث يعيش أحفادهم اليوم ويتكلمون الكرمانجية. وأُسكنت قبائل الأفشار حول أرومية. | |
+| 1575 | The song of Dimdim | گۆرانی دمدم | Strana Dimdimê | أغنية دمدم | |
+| 1576 | Beytî Dimdim is sung in Kurmanji and in Sorani, and there are Armenian tellings. The oldest written version is ascribed to the poet Faqi Tayran. Singers have carried it for four centuries, each in their own words. None of their words are quoted in the game. | بەیتی دمدم بە کورمانجی و بە سۆرانی دەگوترێت، و گێڕانەوەی ئەرمەنیشی هەیە. کۆنترین دەقی نووسراو دەدرێتە پاڵ شاعیر فەقێ تەیران. چوار سەدەیە گۆرانیبێژان هەڵیدەگرن، هەریەکە بە وشەی خۆی. هیچ کام لە وشەکانیان لە یارییەکەدا نەهێنراوە. | Beytî Dimdim bi kurmancî û bi soranî tê gotin, û vegotinên ermenî jî hene. Guhertoya nivîskî ya herî kevn ji helbestvan Feqiyê Teyran re tê dayîn. Dengbêj çar sedsal in wê hildigirin, her yek bi peyvên xwe. Tu peyvên wan di lîstikê de nehatine girtin. | يُغنّى بيت دمدم بالكرمانجية والسورانية، وله روايات أرمنية. وتُنسب أقدم صيغة مكتوبة إلى الشاعر فقي طيران. حمله المغنون أربعة قرون، كلٌّ بكلماته. ولم يُقتبس شيء من كلماتهم في اللعبة. | |
+| 1577 | The clothes | جلوبەرگەکان | Cil û berg | الملابس | |
+| 1578 | Robes, waistcoats, sashes and wound turbans follow what is known of dress in this region around 1600, and the tall red cap was the mark of the shah's Qizilbash. The colours and cuts of Dimdim itself were not recorded. They are a careful guess and wait for someone who knows better. | کەوا و سەردەست و پشتێن و مێزەری پێچراو دوای ئەوە دەکەون کە دەربارەی پۆشاکی ئەم ناوچەیە لە دەوروبەری ١٦٠٠ زانراوە، و کڵاوی سووری بەرز نیشانەی قزڵباشی شا بوو. ڕەنگ و بڕینی خودی دمدم تۆمار نەکراوە. گریمانەیەکی وردن و چاوەڕێی کەسێکی شارەزاترن. | Kiras, êlek, şûtik û şaşikên pêçayî li gor tiştên ku li ser cilên vê herêmê li dor sala 1600î tên zanîn in, û kumê sor ê bilind nîşana Qizilbaşên şah bû. Reng û birînên Dimdimê bi xwe nehatine nivîsîn. Texmîneke baldar in û li benda kesekî ku çêtir dizane ne. | الأثواب والصدريات والأحزمة والعمائم الملفوفة تتبع ما يُعرف عن لباس هذه المنطقة نحو سنة ١٦٠٠، والقلنسوة الحمراء العالية علامة قزلباش الشاه. أما ألوان دمدم نفسها وقصّاتها فلم تُدوَّن. هي تخمين حذر ينتظر من هو أعلم. | |
+| 1579 | A page for the archive | لاپەڕەیەک بۆ ئەرشیفەکە | Rûpelek ji bo arşîvê | صفحة للأرشيف | |
+| 1580 | Walk where you like | بە ئارەزووی خۆت بگەڕێ | Li ku dixwazî bigere | امشِ حيث تشاء | |
+| 1581 | This chapter is told | ئەم بەشە گێڕدرایەوە | Ev beş hat vegotin | انتهت حكاية هذا الفصل | |
+| 1582 | The land stays open. You can walk here as long as you like, and leave from the pause menu. | خاکەکە بە کراوەیی دەمێنێتەوە. تا دەتەوێت دەتوانیت لێرە بگەڕێیت، و لە لیستی وەستاندنەوە بڕۆیت. | Erd vekirî dimîne. Tu dikarî heta bixwazî li vir bigerî, û ji lîsteya rawestandinê derkevî. | تبقى الأرض مفتوحة. يمكنك أن تمشي هنا ما شئت، وأن تغادر من قائمة الإيقاف. | |
+| 1583 | Back to the archive | گەڕانەوە بۆ ئەرشیفەکە | Vegere arşîvê | العودة إلى الأرشيف | |
+| 1584 | Stay here | لێرە بمێنەرەوە | Li vir bimîne | ابق هنا | |
+| 1585 | The army holds the ground out there | سوپاکە ئەو زەوییەی گرتووە | Artêşê ew erd girtiye | الجيش يمسك تلك الأرض | |
+| 1586 | Not that way now | ئێستا بەو لایەدا نا | Niha ne ew rê | ليس من هناك الآن | |
+| 1587 | You cannot breathe down there. Keep low | لەوێ خوارەوە ناتوانیت هەناسە بدەیت. نزم بە | Tu li jêr nikarî bêhnê bistînî. Xwe nizm bigire | لا يمكنك التنفس هناك. ابق منخفضا | |
+| 1588 | The skin is torn. Fill another, and keep moving | کوندەکە دڕا. یەکێکی تر پڕ بکە، و مەوەستە | Meşk çiriya. Yeke din tijî bike, û nesekine | تمزقت القربة. املأ أخرى ولا تتوقف | |
+| 1589 | The archive's pages | لاپەڕەکانی ئەرشیفەکە | Rûpelên arşîvê | صفحات الأرشيف | |
+| 1590 | Go to the next step | بڕۆ بۆ هەنگاوی دواتر | Here gava paşîn | اذهب إلى الخطوة التالية | |
+| 1591 | Back to the archive? | گەڕانەوە بۆ ئەرشیفەکە؟ | Vegerî arşîvê? | العودة إلى الأرشيف؟ | |
+| 1592 | The chapter keeps your place. You come back to where you stand now. | بەشەکە شوێنەکەت دەپارێزێت. دەگەڕێیتەوە بۆ ئەو شوێنەی ئێستا لێی وەستاویت. | Beş cihê te diparêze. Tu yê vegerî cihê ku niha lê yî. | يحفظ الفصل مكانك. تعود إلى حيث تقف الآن. | |
+| 1593 | Leave | بڕۆ | Derkeve | غادر | |
+| 1594 | Go straight there? | ڕاستەوخۆ بڕۆیتە ئەوێ؟ | Rasterast herî wir? | تذهب إلى هناك مباشرة؟ | |
+| 1595 | You would be set down near the next step. The way there stays unwalked. | نزیک هەنگاوی دواتر دادەنرێیت. ڕێگاکە بە نەڕۆیشتوویی دەمێنێتەوە. | Tu yê nêzî gava paşîn bê danîn. Rê bê meşîn dimîne. | ستوضع قرب الخطوة التالية. ويبقى الطريق إليها غير مقطوع. | |
+| 1596 | Set me down | دامبنێ | Min deyne wir | ضعني هناك | |
+| 1597 | I will walk | بە پێ دەڕۆم | Ez ê bimeşim | سأمشي | |
+| 1598 | The archive | ئەرشیفەکە | Arşîv | الأرشيف | |
+| 1599 | History | مێژوو | Dîrok | التاريخ | |
+| 1600 | Read | بخوێنەرەوە | Bixwîne | اقرأ | |
+| 1601 | Walk along the wall and choose a chapter | بە درێژایی دیوارەکە بڕۆ و بەشێک هەڵبژێرە | Li ber dîwêr bimeşe û beşekê hilbijêre | امشِ بمحاذاة الجدار واختر فصلا | |
+| 1602 | Not begun | دەستی پێ نەکردووە | Dest pê nekiriye | لم يبدأ | |
+| 1603 | Told to the end | تا کۆتایی گێڕدراوەتەوە | Heta dawiyê hatiye vegotin | رُوي إلى آخره | |
+| 1604 | You are at step %d of %d | لە هەنگاوی {0}یت لە {1} | Tu di gava {0} ji {1} de yî | أنت في الخطوة {0} من {1} | |
+| 1605 | You leave the archive for these years. You can come back at any time. | ئەرشیفەکە بەجێ دەهێڵیت بۆ ئەم ساڵانە. هەر کاتێک بتەوێت دەتوانیت بگەڕێیتەوە. | Tu ji bo van salan arşîvê dihêlî. Tu her gav dikarî vegerî. | تترك الأرشيف إلى تلك السنين. ويمكنك العودة متى شئت. | |
+| 1606 | Go there | بڕۆ بۆ ئەوێ | Here wir | اذهب إلى هناك | |
+| 1607 | Go on where you were | لەو شوێنەوە بەردەوام بە کە لێی بوویت | Ji cihê ku tu lê bûyî bidomîne | تابع من حيث كنت | |
+| 1608 | Begin this chapter again | ئەم بەشە لە سەرەتاوە دەست پێ بکەرەوە | Vê beşê ji nû ve dest pê bike | ابدأ هذا الفصل من جديد | |
+| 1609 | Not met yet | هێشتا پێی نەگەیشتوویت | Hê nehatiye dîtin | لم تصادفها بعد | |
+| 1610 | Sources | سەرچاوەکان | Çavkanî | المصادر | |
+| 1611 | History chapters: allow going straight to the next step | بەشەکانی مێژوو: ڕێگە بدە ڕاستەوخۆ بچیتە هەنگاوی دواتر | Beşên dîrokê: destûrê bide ku rasterast herî gava paşîn | فصول التاريخ: السماح بالذهاب مباشرة إلى الخطوة التالية | |
+| 1612 | Twelve chapters of Kurdish history | دوازدە بەش لە مێژووی کورد | Diwanzdeh beş ji dîroka kurdan | اثنا عشر فصلا من تاريخ الكرد | |
+| 1613 | What the sources say, what they disagree on and what was made up for this game is told apart in every chapter. | ئەوەی سەرچاوەکان دەیڵێن، ئەوەی لەسەری ناکۆکن، و ئەوەی بۆ ئەم یارییە داهێنراوە لە هەر بەشێکدا لە یەک جیا کراوەتەوە. | Ya ku çavkanî dibêjin, ya ku li ser li hev nakin û ya ku ji bo vê lîstikê hatiye çêkirin di her beşê de ji hev hatine veqetandin. | ما تقوله المصادر، وما تختلف فيه، وما صُنع لهذه اللعبة، مفصول بعضه عن بعض في كل فصل. | |
+| 1614 | The names of most of the people who lived these years were never written down. | ناوی زۆربەی ئەو خەڵکەی ئەم ساڵانەیان ژیا هەرگیز نەنووسراوە. | Navên piraniya mirovên ku ev sal jiyan qet nehatin nivîsîn. | أسماء معظم الذين عاشوا هذه السنين لم تُكتب قط. | |
+| 1615 | Set it down | داینێ | Deyne | ضعه | |
+| 1616 | Is that the Khan? | ئەوە خانە؟ | Ew Xan e? | هل هذا هو الخان؟ | |
+| 1617 | On the roof of his own house. Look once, and then get out of my gate. | لەسەربانی ماڵی خۆیەتی. جارێک سەیر بکە، پاشان لە دەروازەکەم بچۆ دەرەوە. | Li ser banê mala xwe ye. Carekê binêre, paşê ji deriyê min derkeve. | على سطح بيته. انظر مرة، ثم ابتعد عن بابي. | |
+| 1618 | The great tent is Hatem Beg's, the shah's own vizier. A shah does not send that man to wait. | چادرە گەورەکە هی حاتەم بەگە، وەزیری شا خۆی. شا ئەو پیاوە نانێرێت بۆ چاوەڕوانی. | Konê mezin yê Hatem Beg e, wezîrê şah bi xwe. Şah wî zilamî naşîne ku li bendê bimîne. | الخيمة الكبيرة لحاتم بك، وزير الشاه نفسه. الشاه لا يرسل ذلك الرجل لينتظر. | |
+| 1619 | A gunner takes long to aim. Do not stand still in front of him | تفەنگچی کاتی دەوێت تا نیشانە بگرێت. لەبەردەمیدا بەستوو مەوەستە | Tifingçî dem dixwaze heta nîşan bigire. Li ber wî nesekine | حامل البندقية يحتاج وقتا طويلا ليصوّب. لا تقف ساكنا أمامه | |
+| 1620 | A spear is long. Get past its point | ڕم درێژە. لە نووکەکەی تێپەڕە | Rim dirêj e. Ji serê wê derbas bibe | الرمح طويل. تجاوز رأسه | |
+| 1621 | A veteran strikes twice. Draw back for a full blow in his face, and he strikes first | شەڕکەری کۆن دوو جار لێدەدات. ئەگەر لەبەردەمیدا شمشێر بۆ لێدانێکی تەواو هەڵبگریت، ئەو پێشتر لێدەدات | Şervanê kevn du caran lê dide. Heke tu li ber wî ji bo derbeke tam xwe paş ve bikişînî, ew pêşî lê dide | المقاتل القديم يضرب مرتين. إن سحبت سيفك لضربة كاملة أمامه ضربك أولاً | |
+| 1622 | The last of them, and the best | دوایینەکانیان، و باشترینەکانیان | Yên dawî, û yên herî baş | آخرهم، وأفضلهم | |
+| 1623 | Put the shield up once, as the blow falls. Tapping it turns nothing | کاتێک لێدانەکە دێتە خوارەوە، یەک جار قەڵغانەکە بەرز بکەرەوە. لێدانی خێرا لە دوگمەکە هیچ ناگێڕێتەوە | Dema derb dadikeve, mertalê carekê rake. Pêlêkirina lez a bişkokê tiştekî venagerîne | ارفع الترس مرة واحدة حين تهوي الضربة. النقر السريع لا يردّ شيئاً | |
+| 1624 | A young man who carries water has to fight for the castle above his village, through a siege that it does not win. | گەنجێک کە ئاو دەگوازێتەوە ناچارە بۆ قەڵاکەی سەرووی گوندەکەی بجەنگێت، لە گەمارۆیەکدا کە قەڵاکە تێیدا سەرناکەوێت. | Xortek ku avê dikişîne neçar e ji bo kela li ser gundê xwe şer bike, di dorpêçekê de ku kela tê de bi ser nakeve. | شاب يحمل الماء عليه أن يقاتل من أجل القلعة فوق قريته، في حصار لا تنتصر فيه. | |
+| 1625 | And Heyder? And Hoste Mîrza, and the ones at the gate? | ئەی حەیدەر؟ ئەی وەستا میرزا، و ئەوانەی بەر دەروازەکە؟ | Û Heyder? Û Hoste Mîrza, û yên li ber derî? | وحيدر؟ والأسطة ميرزا، ومن عند البوابة؟ | |
+| 1626 | And if I fall behind? | ئەی ئەگەر دوا بکەوم؟ | Û heke ez li paş bimînim? | وإن تأخرت عنكم؟ | |
+| 1627 | Arm yourself at the rack by the east gate | لە تەختەی چەکەکانی لای دەروازەی ڕۆژهەڵات خۆت چەکدار بکە | Li ber refika çekan a li dergehê rojhilat xwe çekdar bike | تسلّح من حامل الأسلحة عند البوابة الشرقية | |
+| 1628 | Back in through the east gate before it is light | پێش ڕووناکبوونەوە لە دەروازەی ڕۆژهەڵاتەوە بگەڕێرەوە ژوورەوە | Berî ku ronî bibe di dergehê rojhilat re vegere hundir | عُد إلى الداخل من البوابة الشرقية قبل أن يطلع الضوء | |
+| 1629 | Before the light goes | پێش ئەوەی ڕووناکی نەمێنێت | Berî ku ronahî biçe | قبل أن يغيب الضوء | |
+| 1630 | Burn the screens on the ridge (%d of %d) | پەردەکانی سەر گردەکە بسووتێنە ({0} لە {1}) | Perdeyên li ser milê çiyê bişewitîne ({0} ji {1}) | أحرق السواتر على الحافة ({0} من {1}) | |
+| 1631 | Cross sticks with Heyder, and beat him | لەگەڵ حەیدەر دارەوانی بکە و لێی ببەرەوە | Bi Heyder re bi daran bilîze û wî têk bibe | بارز حيدر بالعصا واغلبه | |
+| 1632 | Did we stop them? | ڕاماگرتن؟ | Me ew rawestandin? | هل أوقفناهم؟ | |
+| 1633 | Do not fall behind. | دوا مەکەوە. | Li paş nemîne. | لا تتأخر. | |
+| 1634 | Every few nights they go out. They come back before it is light, those who come back. | هەر چەند شەوێک جارێک دەچنە دەرەوە. پێش ڕووناکبوونەوە دەگەڕێنەوە، ئەوانەی دەگەڕێنەوە. | Her çend şevan carekê derdikevin. Berî ku ronî bibe vedigerin, yên ku vedigerin. | كل بضع ليال يخرجون. يعودون قبل طلوع الضوء، من يعود منهم. | |
+| 1635 | Find Heyder on the road east of the village | حەیدەر لەسەر ڕێگاکەی ڕۆژهەڵاتی گوندەکە بدۆزەرەوە | Heyder li ser riya rojhilatê gund bibîne | ابحث عن حيدر على الطريق شرقي القرية | |
+| 1636 | Go to Heyder at the east gate | بڕۆ لای حەیدەر لە دەروازەی ڕۆژهەڵات | Here ba Heyder li dergehê rojhilat | اذهب إلى حيدر عند البوابة الشرقية | |
+| 1637 | Good. My arm will be blue tomorrow. If I ever have to stand beside a water carrier, let it be you. | باشە. سبەینێ قۆڵم شین دەبێتەوە. ئەگەر ڕۆژێک ناچار بم لە پاڵ ئاوگوازێکدا بوەستم، با تۆ بیت. | Baş e. Sibê milê min dê şîn bibe. Heke rojekê neçar bim li kêleka avkêşekî bisekinim, bila tu bî. | جيد. ستكون ذراعي زرقاء غدا. إن اضطررت يوما أن أقف إلى جانب حامل ماء، فليكن أنت. | |
+| 1638 | Hesen's part in it | بەشی حەسەن لەمەدا | Para Hesen di vê de | نصيب حسن من ذلك | |
+| 1639 | Hesen, Heyder and the men they meet are made up, and so is the fight on the valley road. That the castle's people fought at these places is told. Who stood where is not. No fight that is won in the game changes how the siege ended. | حەسەن، حەیدەر و ئەو پیاوانەی ڕووبەڕوویان دەبنەوە داهێنراون، شەڕەکەی سەر ڕێگای دۆڵەکەش هەروەها. گێڕدراوەتەوە کە خەڵکی قەڵاکە لەم شوێنانەدا جەنگاون. نەگوتراوە کێ لە کوێ وەستاوە. هیچ شەڕێک کە لە یارییەکەدا ببرێتەوە کۆتایی گەمارۆکە ناگۆڕێت. | Hesen, Heyder û zilamên ku rastî wan tên çêkirî ne, û şerê li ser riya newalê jî wisa ye. Tê gotin ku xelkê kelê li van cihan şer kiriye. Kî li ku sekinîbû nayê gotin. Tu şerê ku di lîstikê de tê qezenckirin dawiya dorpêçê naguherîne. | حسن وحيدر والرجال الذين يلقونهم مختلَقون، وكذلك القتال على طريق الوادي. أما أن أهل القلعة قاتلوا في هذه المواضع فمرويّ. ولم يُروَ من وقف أين. ولا يغيّر أي قتال يُكسب في اللعبة نهاية الحصار. | |
+| 1640 | Heyder has you by the collar. The screens still stand | حەیدەر یەخەتی گرتووە. پەردەکان هێشتا وەستاون | Heyder bi pêsîra te girtiye. Perde hê li ser xwe ne | حيدر يجرّك من ياقتك. السواتر ما زالت قائمة | |
+| 1641 | Heyder helps you up. Again | حەیدەر یارمەتیت دەدات هەستیتەوە. دووبارە | Heyder te radike. Ji nû ve | حيدر يعينك على النهوض. مرة أخرى | |
+| 1642 | Heyder of the guard is calling you | حەیدەری پاسەوان بانگت دەکات | Heyderê nobedar gazî te dike | حيدر الحارس يناديك | |
+| 1643 | Heyder was at the door. He did not say what for. He looked at your hands. | حەیدەر لەبەر دەرگا بوو. نەیگوت بۆچی. سەیری دەستەکانتی کرد. | Heyder li ber derî bû. Negot ji bo çi. Li destên te nihêrî. | كان حيدر عند الباب. لم يقل لماذا. نظر إلى يديك. | |
+| 1644 | Hold a blow to beat a shield down | لێدانێک ڕابگرە و پاشان بەریبدە تا قەڵغانەکە بشکێنیت | Derbekê bigire û paşê berde, da ku mertalê bişkînî | أمسك الضربة ثم أطلقها لتكسر الترس | |
+| 1645 | Hold the east gate (%d of %d) | دەروازەی ڕۆژهەڵات ڕابگرە ({0} لە {1}) | Dergehê rojhilat biparêze ({0} ji {1}) | اثبت عند البوابة الشرقية ({0} من {1}) | |
+| 1646 | Hold the last gate (%d of %d) | دوا دەروازە ڕابگرە ({0} لە {1}) | Dergehê dawî biparêze ({0} ji {1}) | اثبت عند البوابة الأخيرة ({0} من {1}) | |
+| 1647 | Hold the road until the village is on the path (%d of %d) | ڕێگاکە ڕابگرە تا خەڵکی گوندەکە دەگەنە سەر ڕێچکەکە ({0} لە {1}) | Rê bigire heta ku gund bigihîje ser şiverêyê ({0} ji {1}) | احمِ الطريق حتى يصعد أهل القرية الدرب ({0} من {1}) | |
+| 1648 | Hold them off while the gate is barred (%d of %d) | ڕایانبگرە تا دەروازەکە دادەخرێت ({0} لە {1}) | Wan bigire heta ku derî tê dadan ({0} ji {1}) | صدّهم حتى تُقفل البوابة ({0} من {1}) | |
+| 1649 | I can stand. Hesen, take that shield. | دەتوانم بوەستم. حەسەن، ئەو قەڵغانە هەڵبگرە. | Ez dikarim bisekinim. Hesen, wê mertalê hilde. | أستطيع الوقوف. حسن، خذ ذلك الترس. | |
+| 1650 | I counted you out. I am not going to say the number that I counted in. | کاتی چوونە دەرەوەتان ژماردم. ئەو ژمارەیە ناڵێم کە لە گەڕانەوەدا ژماردم. | Dema hûn derketin min hûn jimartin. Hejmara ku di vegerê de min jimart ez nabêjim. | عددتكم عند خروجكم. ولن أقول العدد الذي عددته عند عودتكم. | |
+| 1651 | I have water to carry. | ئاوم هەیە دەبێت بیگوازمەوە. | Ava min heye ku ez bikişînim. | عندي ماء أحمله. | |
+| 1652 | I hope I never find out. | هیوادارم هەرگیز نەیزانم. | Hêvî dikim ku ez qet nizanibim. | أرجو ألا أعرف أبدا. | |
+| 1653 | In. In! That is all of them who could walk. The bar is on. | ژوورەوە. ژوورەوە! ئەوانە هەموو ئەوانەن کە دەیانتوانی بڕۆن. دەرگاکە داخرا. | Hundir. Hundir! Ev hemû yên ku dikarîbûn bimeşin in. Derî hat dadan. | إلى الداخل. إلى الداخل! هؤلاء كل من استطاع المشي. أُقفلت البوابة. | |
+| 1654 | It is always uphill. Go. | هەمیشە بەرەو سەرە. بڕۆ. | Her tim ber bi jor ve ye. Here. | الطريق صعود دائما. اذهب. | |
+| 1655 | My grandmother is still tying up her pots. | داپیرم هێشتا مەنجەڵەکانی دەبەستێت. | Dapîra min hê beroşên xwe girê dide. | جدتي ما زالت تربط قدورها. | |
+| 1656 | One night in that winter | شەوێک لەو زستانەدا | Şevek ji wê zivistanê | ليلة من ذلك الشتاء | |
+| 1657 | Put the shield up as his arm falls. Hold a blow to break his guard | کە دەستی دێتە خوارەوە قەڵغانەکە بەرز بکەرەوە. لێدانێک ڕابگرە تا بەرگرییەکەی بشکێنیت | Dema destê wî dadikeve mertalê rake. Derbekê bigire da ku parastina wî bişkînî | ارفع الترس حين تهوي ذراعه. أمسك الضربة لتكسر دفاعه | |
+| 1658 | Put the skin down, Hesen. They are coming up the ridge, and we are four at this gate. There is a sabre in the rack. | مەشکەکە دابنێ، حەسەن. ئەوان بە گردەکەدا سەردەکەون، و ئێمە لەم دەروازەیە چوار کەسین. شمشێرێک لە تەختەکەدایە. | Meşkê dayne, Hesen. Ew li milê çiyê hildikişin, û em li vî derî çar kes in. Şûrek di refikê de heye. | ضع القربة يا حسن. إنهم يصعدون الحافة، ونحن أربعة عند هذه البوابة. هناك سيف في الحامل. | |
+| 1659 | Riders. A hundred paces ahead of the rest, to see what they can take before the gate is shut. | سوار. سەد هەنگاو لەپێش ئەوانی تر، تا بزانن پێش داخستنی دەروازەکە چی بە دەست دەهێنن. | Siwar. Sed gav li pêşiya yên din, da ku bibînin berî girtina derî dikarin çi bistînin. | فرسان. يسبقون الباقين بمئة خطوة، ليروا ما يمكنهم أخذه قبل أن تُغلق البوابة. | |
+| 1660 | Set the wicker alight | چەپەرە شووڵەکە بسووتێنە | Agir berde perdeya şivan | أشعل ساتر القصب | |
+| 1661 | Set the wicker alight while the others hold them off | چەپەرە شووڵەکە بسووتێنە تا ئەوانی تر ڕایاندەگرن | Dema yên din wan digirin, agir berde perdeya şivan | أشعل سواتر القصب بينما يصدّهم الآخرون | |
+| 1662 | Shut it. Wash the step. They will want to see tomorrow whether we are still here. | دایبخەن. پلەکانەکە بشۆن. سبەینێ دەیانەوێت بزانن ئایا هێشتا لێرەین. | Bigirin. Derencê bişon. Sibê dê bixwazin bibînin ka em hê li vir in. | أغلقوها. اغسلوا العتبة. سيريدون غدا أن يروا إن كنا ما زلنا هنا. | |
+| 1663 | Somebody pulls you up by the arm. The gate is still open | کەسێک لە قۆڵت دەگرێت و هەڵتدەستێنێتەوە. دەروازەکە هێشتا کراوەیە | Yek bi milê te digire û te radike. Derî hê vekirî ye | أحدهم يرفعك من ذراعك. البوابة ما زالت مفتوحة | |
+| 1664 | Strike the rider as he goes by, or turn his blade, and he is out of the saddle | کە سوارەکە تێدەپەڕێت لێی بدە، یان شمشێرەکەی بگێڕەوە، لە زین دەکەوێت | Dema siwar derbas dibe lê bide, an şûrê wî vegerîne, û ew ji zînê dikeve | اضرب الفارس حين يمر، أو ردّ نصله، فيسقط عن السرج | |
+| 1665 | Take a sabre and a shield | شمشێرێک و قەڵغانێک هەڵبگرە | Şûrek û mertalekê hilde | خذ سيفا وترسا | |
+| 1666 | Take it to the pool. And look at everything while you are up here. Not every water carrier gets to walk about in Dimdim. | بیبە بۆ حەوزەکە. و کە لێرەیت سەیری هەموو شتێک بکە. هەموو ئاوگوازێک بۆی ناکرێت لە دمدمدا بگەڕێت. | Wê bibe hewzê. Û heta tu li vir î li her tiştî binihêre. Ne her avkêş dikare li Dimdimê bigere. | خذها إلى البركة. وانظر إلى كل شيء ما دمت هنا. ليس كل حامل ماء يتجول في دمدم. | |
+| 1667 | That is the last of them on the path. Can you still run? | ئەوە دواین کەسیانە لەسەر ڕێچکەکە. هێشتا دەتوانیت ڕابکەیت؟ | Ew yê dawî yê wan e li ser şiverêyê. Tu hê dikarî birevî? | ذاك آخرهم على الدرب. أما زلت تستطيع الركض؟ | |
+| 1668 | That is what you will have to carry, Hesen. It is heavier than water. | ئەوەیە کە دەبێت هەڵیبگریت، حەسەن. لە ئاو قورسترە. | Ya ku divê tu hilgirî ev e, Hesen. Ew ji avê girantir e. | هذا ما عليك أن تحمله يا حسن. إنه أثقل من الماء. | |
+| 1669 | The fighting | شەڕەکە | Şer | القتال | |
+| 1670 | The gate is taken, and with it the night. Once more | دەروازەکە گیرا، و شەوەکەش لەگەڵیدا. جارێکی تر | Derî hat standin, û şev jî pê re. Careke din | سقطت البوابة، ومعها الليلة. مرة أخرى | |
+| 1671 | The gate is taken. They must be thrown out again | دەروازەکە گیرا. دەبێت دووبارە دەریان بکەینەوە | Derî hat standin. Divê ew dîsa bên avêtin derve | سقطت البوابة. يجب طردهم من جديد | |
+| 1672 | The last of the village is on the path. Behind them the road is full from edge to edge. | دوا کەسی گوندەکە لەسەر ڕێچکەکەیە. لە پشتیانەوە ڕێگاکە لێوار بە لێوار پڕە. | Yên dawî yên gund li ser şiverêyê ne. Li pişt wan rê ji aliyekî heta aliyê din tije ye. | آخر أهل القرية على الدرب. وخلفهم الطريق ممتلئ من حافة إلى حافة. | |
+| 1673 | The shah's chronicler writes of men who came out of the castle company by company, of one night when they attacked every post until morning, of fights round the cistern each night, and of besiegers who climbed the towers and were met with swords. Men of both sides fell. The game gives no number. | مێژوونووسی شا باسی پیاوانێک دەکات کە دەستە دەستە لە قەڵاکە هاتنە دەرەوە، باسی شەوێک کە تا بەیانی هێرشیان کردە سەر هەموو سەنگەرێک، باسی شەڕی هەموو شەوێک لە دەوری سارنجەکە، و باسی گەمارۆدەرانێک کە بە بورجەکاندا هەڵگەڕان و بە شمشێر پێشوازییان لێ کرا. لە هەردوو لا پیاو کوژران. یارییەکە هیچ ژمارەیەک ناڵێت. | Dîroknivîsê şah behsa zilamên ku kom bi kom ji kelê derketin, behsa şevekê ku heta sibê êrîşî her çeperê kirin, behsa şerên her şevê yên li dora sarincê, û behsa dorpêçkaran dike ku bi ser bircan ve hilkişiyan û bi şûran hatin pêşwazîkirin. Ji herdu aliyan mêr ketin. Lîstik tu hejmarê nade. | يكتب مؤرخ الشاه عن رجال خرجوا من القلعة فرقة بعد فرقة، وعن ليلة هاجموا فيها كل موقع حتى الصباح، وعن قتال حول الصهريج كل ليلة، وعن محاصِرين تسلقوا الأبراج فاستُقبلوا بالسيوف. سقط رجال من الجانبين. ولا تذكر اللعبة أي عدد. | |
+| 1674 | The tower was the last thing between us and them. From now on it is this gate, and whoever stands in it. | بورجەکە دواین شت بوو لەنێوان ئێمە و ئەواندا. لەمەودوا ئەم دەروازەیەیە، و هەر کەسێک کە تێیدا بوەستێت. | Birc tiştê dawî bû di navbera me û wan de. Ji niha û pê ve ev derî ye, û yê ku tê de bisekine. | كان البرج آخر ما بيننا وبينهم. ومن الآن هي هذه البوابة، ومن يقف فيها. | |
+| 1675 | The water will wait for one bout. Shield up when my arm goes up. A shield stops a quick cut, so if I hide behind mine, hold your blow, and then let it go with your whole back. | ئاوەکە بۆ یەک گەمە چاوەڕێ دەکات. کە دەستم بەرز بوویەوە قەڵغانەکەت بەرز بکەرەوە. قەڵغان لێدانی خێرا ڕادەگرێت، کەواتە ئەگەر لە پشت قەڵغانەکەمەوە خۆم شاردەوە، لێدانەکەت ڕابگرە، پاشان بە هەموو پشتتەوە بەریبدە. | Av dê ji bo gerekê li bendê bimîne. Dema destê min hilkişe mertalê rake. Mertal derba bilez digire, loma heke ez li pişt a xwe veşêrim, derba xwe bigire, û paşê bi hemû pişta xwe berde. | سينتظر الماء جولة واحدة. ارفع ترسك حين ترتفع ذراعي. الترس يوقف الضربة السريعة، فإن اختبأت خلف ترسي فأمسك ضربتك، ثم أطلقها بكل ظهرك. | |
+| 1676 | Their captain is out there tonight with his best. If he sees an open door at dawn, nobody leaves this rock. So he will see a shut one, or he will see you. | ئەمشەو سەرکردەکەیان لەگەڵ باشترین پیاوەکانیدا لەوێیە. ئەگەر بەرەبەیان دەرگایەکی کراوە ببینێت، کەس لەم بەردە دەرناچێت. کەواتە یان دەرگایەکی داخراو دەبینێت، یان تۆ دەبینێت. | Serokê wan îşev bi yên xwe yên herî baş li wir e. Heke berbangê deriyekî vekirî bibîne, kes ji vî zinarî dernakeve. Loma yan dê deriyekî girtî bibîne, yan dê te bibîne. | قائدهم هناك الليلة مع خيرة رجاله. إن رأى عند الفجر بابا مفتوحا فلن يغادر أحد هذه الصخرة. فإما أن يرى بابا مغلقا، وإما أن يراك أنت. | |
+| 1677 | Their captain. He holds a blow back to draw your shield | سەرکردەکەیان. لێدانەکەی دوا دەخات تا قەڵغانەکەت بەرز بکاتەوە | Serokê wan. Derba xwe paş ve digire da ku mertala te derxîne | قائدهم. يؤخر ضربته ليستدرج ترسك | |
+| 1678 | Then we give her time. There is a sabre in that bundle and a shield. It is not a stick, Hesen. If they get past us to the foot of the path, there are only old people on it. | کەواتە کاتی پێ دەدەین. لەو بارگەیەدا شمشێرێک و قەڵغانێک هەیە. ئەمە دار نییە، حەسەن. ئەگەر لە ئێمە تێپەڕن و بگەنە بنی ڕێچکەکە، تەنیا پیرەکان لەسەرین. | Wê gavê em demê didin wê. Di wî barî de şûrek û mertalek heye. Ew ne dar e, Hesen. Heke ji me derbas bibin û bigihîjin binê şiverêyê, tenê kal û pîr li ser in. | إذن نمنحها الوقت. في تلك الصرة سيف وترس. ليس عصا يا حسن. إن تجاوزونا إلى أسفل الدرب فليس عليه إلا الشيوخ. | |
+| 1679 | Then we have held it. | کەواتە ڕامانگرت. | Wê gavê me ew parast. | إذن فقد صمدنا. | |
+| 1680 | They are at the foot of the path | ئەوان لە بنی ڕێچکەکەن | Ew li binê şiverêyê ne | إنهم عند أسفل الدرب | |
+| 1681 | They are at the gate | ئەوان لەبەر دەروازەکەن | Ew li ber derî ne | إنهم عند البوابة | |
+| 1682 | They are carrying him away. They will not come again before morning. | هەڵیدەگرن و دەیبەن. پێش بەیانی نایەنەوە. | Wî hildigirin û dibin. Berî sibê dê dîsa neyên. | إنهم يحملونه بعيدا. لن يعودوا قبل الصباح. | |
+| 1683 | They are coming up behind you out of the smoke. The bar is not on the gate yet. Heyder, can you stand? | لە پشتتانەوە لە دووکەڵەکەوە سەردەکەون. هێشتا دەروازەکە دانەخراوە. حەیدەر، دەتوانیت بوەستیت؟ | Ew li pişt we ji dûmanê hildikişin. Derî hê nehatiye dadan. Heyder, tu dikarî bisekinî? | إنهم يصعدون خلفكم من الدخان. البوابة لم تُقفل بعد. حيدر، أتستطيع الوقوف؟ | |
+| 1684 | They are going down. Look at them. They go down as slowly as they came. | دەچنە خوارەوە. سەیریان بکە. بە هەمان هێواشی هاتنیان دەگەڕێنەوە. | Dadikevin. Li wan binihêre. Çiqas hêdî hatibûn ewqas hêdî dadikevin. | إنهم ينزلون. انظر إليهم. ينزلون ببطء كما جاؤوا. | |
+| 1685 | They are in the gateway | ئەوان لە دەرگاکەدان | Ew di nav derî de ne | إنهم في مدخل البوابة | |
+| 1686 | They are through the gate. They must be driven out | لە دەروازەکە تێپەڕین. دەبێت دەربکرێن | Ew ji derî derbas bûn. Divê bên derxistin | لقد عبروا البوابة. يجب إخراجهم | |
+| 1687 | They burn. God, how they burn. Back, now, all of you. | دەسووتێن. خودایە، چۆن دەسووتێن. بگەڕێنەوە، ئێستا، هەمووتان. | Dişewitin. Xwedêyo, çawa dişewitin. Vegerin, niha, hûn hemû. | إنها تحترق. يا الله كيف تحترق. ارجعوا الآن جميعا. | |
+| 1688 | They come out of the smoke, a few at a time | لە دووکەڵەکەوە دێنە دەرەوە، چەند کەسێک بە جارێک | Ji dûmanê derdikevin, çend kes bi hev re | يخرجون من الدخان، بضعة في كل مرة | |
+| 1689 | They drag you back inside by the belt. Get up | بە پشتێنەکەتەوە ڕاتدەکێشنەوە ژوورەوە. هەستەوە | Bi şûtika te te dikişînin hundir. Rabe | يجرّونك إلى الداخل من حزامك. انهض | |
+| 1690 | They have reached the path. The old ones had no chance | گەیشتنە ڕێچکەکە. پیرەکان هیچ دەرفەتێکیان نەبوو | Gihîştin şiverêyê. Tu şansê kal û pîran tune bû | وصلوا إلى الدرب. لم تكن للشيوخ فرصة | |
+| 1691 | They stay, so that there is a gate for us to leave by. Somebody has to walk with me and your sister, and Heyder says that it is you. | دەمێننەوە، تا دەروازەیەکمان هەبێت لێی بڕۆین. کەسێک دەبێت لەگەڵ من و خوشکەکەت بڕوات، و حەیدەر دەڵێت ئەوە تۆیت. | Ew dimînin, da ku deriyek hebe ku em jê derkevin. Divê yek bi min û xwişka te re bimeşe, û Heyder dibêje ku ew tu yî. | يبقون لتكون لنا بوابة نخرج منها. لا بد أن يمشي أحد معي ومع أختك، ويقول حيدر إنه أنت. | |
+| 1692 | Three pairs of screens. While they stand, the digging goes on under them, and one morning the wall sits down. | سێ جووت پەردە. تا ئەوان وەستاون، هەڵکەندنەکە لە ژێریاندا بەردەوام دەبێت، و بەیانییەک دیوارەکە دادەنیشێت. | Sê cot perde. Heta ku ew li ser xwe bin, kolan di bin wan de berdewam dike, û sibehekê dîwar rûdinê. | ثلاثة أزواج من السواتر. ما دامت قائمة يستمر الحفر تحتها، وذات صباح يجلس الجدار. | |
+| 1693 | Three pairs of wicker screens stand on the ridge. Behind them the digging begins. | سێ جووت پەردەی شووڵ لەسەر گردەکە وەستاون. لە پشتیانەوە هەڵکەندنەکە دەست پێ دەکات. | Sê cot perdeyên şivan li ser milê çiyê ne. Li pişt wan kolan dest pê dike. | ثلاثة أزواج من سواتر القصب تقف على الحافة. وخلفها يبدأ الحفر. | |
+| 1694 | Tonight. There are more behind them than I can count, and few of us are left who can lift an arm. Go home, Hesen. Your grandmother has something to say to you. | بۆ ئەمشەو. لە پشتیانەوە لەوە زیاترن کە بتوانم بیانژمێرم، و کەممان ماوە کە بتوانێت دەستێک بەرز بکاتەوە. بڕۆوە ماڵەوە، حەسەن. داپیرت شتێکی هەیە پێت بڵێت. | Ji bo îşev. Li pişt wan ji yên ku ez dikarim bijimêrim zêdetir hene, û ji me kêm mane yên ku dikarin milekî rakin. Here malê, Hesen. Dapîra te tiştek heye ku ji te re bibêje. | الليلة. خلفهم أكثر مما أستطيع عدّه، ولم يبق منا إلا قليل يقدر أن يرفع ذراعا. اذهب إلى البيت يا حسن. عند جدتك ما تقوله لك. | |
+| 1695 | Turn a blow at the last moment, and he stands open | لە دوا ساتدا لێدانێک بگێڕەوە، بێ بەرگری دەمێنێتەوە | Di kêliya dawî de derbekê vegerîne, û ew bê parastin dimîne | ردّ الضربة في اللحظة الأخيرة فيبقى مكشوفا | |
+| 1696 | Uphill? | بەرەو سەر؟ | Ber bi jor ve? | صعودا؟ | |
+| 1697 | We go out quietly, we light the wicker, we come back. If they wake, and they will wake, keep your back to the fire so that they look into it. | بە بێدەنگی دەچینە دەرەوە، شووڵەکە دەسووتێنین، دەگەڕێینەوە. ئەگەر بەئاگا هاتن، و بەئاگا دێن، پشتت لە ئاگرەکە بێت تا ئەوان سەیری ناوی بکەن. | Em bêdeng derdikevin, agir berdidin şivan, vedigerin. Heke şiyar bibin, û dê şiyar bibin, pişta te li agir be da ku ew lê binihêrin. | نخرج بهدوء، نشعل القصب، نعود. إن استيقظوا، وسيستيقظون، فأبقِ ظهرك إلى النار كي ينظروا هم إليها. | |
+| 1698 | Why would you have to? | بۆچی ناچار بیت؟ | Çima tu neçar bî? | ولماذا قد تضطر؟ | |
+| 1699 | Wicker grows back. But not tonight. | شووڵ دووبارە دەڕوێتەوە. بەڵام نەک ئەمشەو. | Şiv ji nû ve şîn dibin. Lê ne îşev. | القصب ينمو من جديد. لكن ليس الليلة. | |
+| 1700 | You are down in the dust. Get up, they are still climbing | لە تۆزەکەدا کەوتوویت. هەستەوە، ئەوان هێشتا سەردەکەون | Tu di nav tozê de ketî. Rabe, ew hê hildikişin | أنت على التراب. انهض، ما زالوا يصعدون | |
+| 1701 | You are on your back among the stones. Not yet | لەسەر پشت لەنێو بەردەکاندا کەوتوویت. هێشتا نا | Tu li ser piştê di nav keviran de yî. Hê na | أنت على ظهرك بين الحجارة. ليس بعد | |
+| 1702 | You are struck down. It is not over | کەوتیت. هێشتا کۆتایی نەهاتووە | Tu ketî. Hê neqediyaye | سقطت. لم ينته الأمر | |
+| 1703 | You carry like a mule, Hesen, and you stand like one. Pick up a stick. | وەک ئێستر بار هەڵدەگریت، حەسەن، و وەک ئەویش دەوەستیت. دارێک هەڵبگرە. | Tu wek qantirê bar hildigirî, Hesen, û wek wê jî disekinî. Darekê hilde. | تحمل كالبغل يا حسن، وتقف مثله. التقط عصا. | |
+| 1704 | Hold the east gate | دەروازەی ڕۆژهەڵات ڕابگرە | Dergehê rojhilat biparêze | اثبت عند البوابة الشرقية | |
+| 1705 | Hold the last gate | دوا دەروازە ڕابگرە | Dergehê dawî biparêze | اثبت عند البوابة الأخيرة | |
+| 1706 | Hold the road until the village is on the path | ڕێگاکە ڕابگرە تا خەڵکی گوندەکە دەگەنە سەر ڕێچکەکە | Rê bigire heta ku gund bigihîje ser şiverêyê | احمِ الطريق حتى يصعد أهل القرية الدرب | |
+| 1707 | Hold them off while the gate is barred | ڕایانبگرە تا دەروازەکە دادەخرێت | Wan bigire heta ku derî tê dadan | صدّهم حتى تُقفل البوابة | |
+| 1708 | Xidir | خدر | Xidir | خضر | |
+| 1709 | Dayê Emîne | دایە ئەمینە | Dayê Emîne | الأم أمينة | |
+| 1710 | Ehmed | ئەحمەد | Ehmed | أحمد | |
+| 1711 | Nazê | نازێ | Nazê | نازي | |
+| 1712 | Hoste Selîm | وەستا سەلیم | Hoste Selîm | الأسطى سليم | |
+| 1713 | Mam Şemo | مام شەمۆ | Mam Şemo | العم شمو | |
+| 1714 | Xelef | خەلەف | Xelef | خلف | |
+| 1715 | Sêvê | سێوێ | Sêvê | سيفي | |
+| 1716 | Mela Qadir | مەلا قادر | Mela Qadir | الملا قادر | |
+| 1717 | Zerê | زەرێ | Zerê | زري | |
+| 1718 | Spring 1831, in the mountains of Soran | بەهاری ١٨٣١، لە چیاکانی سۆران | Bihara 1831ê, li çiyayên Soranê | ربيع 1831، في جبال سوران | |
+| 1719 | A town on the end of a rock, with a gorge on either side of it. The Mir who rules from here is making his land larger every year. | شارێک لە سەر لووتکەی بەردێک، لە هەر لایەکەوە گەلییەک. ئەو میرەی لێرەوە فەرمانڕەوایی دەکات، هەموو ساڵێک خاکەکەی گەورەتر دەکات. | Bajarek li serê zinarekî, li her aliyekî wê geliyek. Mîrê ku ji vir hukum dike her sal axa xwe mezintir dike. | بلدة على طرف صخرة، وعلى كل جانب منها وادٍ سحيق. والأمير الذي يحكم من هنا يوسّع أرضه كل عام. | |
+| 1720 | For that he needs guns. They are cast in this yard. | بۆ ئەوە تۆپی پێویستە. لەم حەوشەیەدا دادەڕێژرێن. | Ji bo wê top jê re divên. Li vê hewşê tên rijandin. | ولهذا يحتاج إلى مدافع. وهي تُصبّ في هذا الفناء. | |
+| 1721 | The same day | هەمان ڕۆژ | Heman roj | في اليوم نفسه | |
+| 1722 | The charcoal comes up the gorge on mules. Today it is late, and Hoste Selîm sends two brothers to meet it. | خەڵووز بە هێستر لە گەلییەکەوە دێتە سەرەوە. ئەمڕۆ دوا کەوتووە، و وەستا سەلیم دوو برا دەنێرێت بەرەو پیری بچن. | Komir bi hêstiran di gelî re tê jor. Îro dereng maye, û Hoste Selîm du birayan dişîne pêşiyê. | يصعد الفحم في الوادي على ظهور البغال. لقد تأخر اليوم، والأسطى سليم يرسل أخوين لملاقاته. | |
+| 1723 | 1832 | ١٨٣٢ | 1832 | 1832 | |
+| 1724 | In the spring the Mir's army crossed the Zab. It did not go against another army. It went against the Yazidi villages. | لە بەهاردا سوپای میر لە زێ پەڕییەوە. نەچووە سەر سوپایەکی تر. چووە سەر گوندەکانی ئێزدییان. | Di biharê de artêşa Mîr di Zê re derbas bû. Neçû ser artêşeke din. Çû ser gundên Êzidiyan. | في الربيع عبر جيش الأمير الزاب. لم يذهب لقتال جيش آخر، بل ذهب إلى قرى الإيزيديين. | |
+| 1725 | In Rawanduz they fire a gun for every place that is taken. Xidir knows each of them by its voice. | لە ڕەواندز بۆ هەر شوێنێک کە دەگیرێت تۆپێک دەتەقێنن. خدر هەر یەکەیان بە دەنگی دەناسێتەوە. | Li Rewandizê ji bo her cihê ku tê girtin topekê davêjin. Xidir her yekê bi dengê wê nas dike. | في رواندز يطلقون مدفعاً عن كل موضع يُؤخذ. وخضر يعرف كلاً منها بصوته. | |
+| 1726 | That night, two valleys away | ئەو شەوە، دوو دۆڵ ئەولاتر | Wê şevê, du gelî wêdetir | تلك الليلة، على بعد واديين | |
+| 1727 | He tells his mother where he is going, and she does not tell him to stay. | بە دایکی دەڵێت بۆ کوێ دەچێت، و ئەویش پێی ناڵێت بمێنەوە. | Ji diya xwe re dibêje ku diçe ku derê, û ew jê re nabêje bimîne. | يخبر أمه إلى أين يذهب، ولا تطلب منه أن يبقى. | |
+| 1728 | 1832 to 1834 | ١٨٣٢ تا ١٨٣٤ | 1832 heta 1834 | 1832 إلى 1834 | |
+| 1729 | What Xidir saw in one village happened in hundreds. Thousands of Yazidis were killed. Thousands more were driven to Rawanduz and sold, or made to give up their faith. | ئەوەی خدر لە یەک گونددا بینی، لە سەدان گونددا ڕوویدا. هەزاران ئێزدی کوژران. هەزارانی تر بەرەو ڕەواندز براون و فرۆشران، یان ناچار کران واز لە ئایینیان بهێنن. | Ya ku Xidir li gundekî dît, li bi sedan gundan qewimî. Bi hezaran Êzidî hatin kuştin. Bi hezaran ên din ber bi Rewandizê ve hatin ajotin û hatin firotin, an jî bi zorê ji ola xwe hatin derxistin. | ما رآه خضر في قرية واحدة حدث في مئات القرى. قُتل آلاف الإيزيديين، وسيق آلاف غيرهم إلى رواندز فبيعوا أو أُجبروا على ترك دينهم. | |
+| 1730 | Their leader, Ali Beg, was brought to the gorge below this town and killed there. | سەرۆکەکەیان، عەلی بەگ، هێنرایە گەلییەکەی خوار ئەم شارە و لەوێ کوژرا. | Serokê wan, Elî Beg, anîn geliyê li jêr vî bajarî û li wir hat kuştin. | أُحضر زعيمهم علي بك إلى الوادي أسفل هذه البلدة وقُتل هناك. | |
+| 1731 | Summer 1836 | هاوینی ١٨٣٦ | Havîna 1836an | صيف 1836 | |
+| 1732 | The sultan in Istanbul will not have another ruler between him and these mountains. | سوڵتان لە ئەستەنبووڵ نایەوێت فەرمانڕەوایەکی تر لە نێوان ئەو و ئەم چیایانەدا هەبێت. | Siltan li Stenbolê naxwaze hukumdarekî din di navbera wî û van çiyayan de hebe. | السلطان في إسطنبول لا يقبل بحاكم آخر بينه وبين هذه الجبال. | |
+| 1733 | Reşid Mehmed Pasha comes with the new army. They stand in rows, all dressed alike. Nobody in Rawanduz has seen that before. | ڕەشید محەمەد پاشا بە سوپای نوێوە دێت. بە ڕیز دەوەستن، هەموویان وەک یەک پۆشراون. کەس لە ڕەواندز پێشتر ئەوەی نەدیوە. | Reşîd Mehmed Paşa bi artêşa nû tê. Bi rêz disekinin, hemû wek hev li xwe kirine. Li Rewandizê kesî berê ev nedîtiye. | يأتي رشيد محمد باشا بالجيش الجديد. يقفون صفوفاً، وكلهم بلباس واحد. لم ير أحد في رواندز مثل هذا من قبل. | |
+| 1734 | It was four tree trunks and some earth, and it was the only way to the plain. | چوار قەدی دار و کەمێک خۆڵ بوو، و تاکە ڕێگا بوو بۆ دەشت. | Çar qurmên daran û hinek ax bû, û riya deştê tenê ew bû. | كان أربعة جذوع أشجار وبعض التراب، وكان الطريق الوحيد إلى السهل. | |
+| 1735 | The weeks after | هەفتەکانی دواتر | Hefteyên paşê | الأسابيع التالية | |
+| 1736 | Now they are safe from the pasha, and the pasha is safe from them. | ئێستا ئەوان لە پاشا پارێزراون، و پاشا لەوان پارێزراوە. | Niha ew ji paşa parastî ne, û paşa ji wan parastî ye. | الآن هم في مأمن من الباشا، والباشا في مأمن منهم. | |
+| 1737 | A night without a moon | شەوێکی بێ مانگ | Şeveke bê heyv | ليلة بلا قمر | |
+| 1738 | They go down by a rope below the old wall, over the stones in the river, and up the other side. | بە گوریسێک لە خوار دیوارە کۆنەکەوە دادەبەزن، بە سەر بەردەکانی ڕووبارەکەدا دەپەڕنەوە، و لە لاکەی تر سەردەکەون. | Bi werîsekî ji binê dîwarê kevn dadikevin, di ser kevirên çem re derbas dibin, û li aliyê din hildikişin. | ينزلون بحبل من تحت السور القديم، فوق حجارة النهر، ثم يصعدون من الجهة الأخرى. | |
+| 1739 | Four guns look across the gorge at the town. | چوار تۆپ لە ئەوبەری گەلییەکەوە سەیری شار دەکەن. | Çar top ji aliyê din ê gelî li bajêr dinêrin. | أربعة مدافع تنظر عبر الوادي إلى البلدة. | |
+| 1740 | The end of August | کۆتایی ئاب | Dawiya Tebaxê | نهاية آب | |
+| 1741 | The spiked guns are drilled out in nine days. By then the army has found another way, through the gardens at the town's back. | تۆپە بزمارکوتراوەکان لە نۆ ڕۆژدا کون دەکرێنەوە. تا ئەو کاتە سوپا ڕێگایەکی تری دۆزیوەتەوە، بە ناو باخەکانی پشتی شاردا. | Topên bizmarkirî di neh rojan de tên qulkirin. Heta wê demê artêş riyeke din dîtiye, di nav baxçeyên li pişta bajêr re. | تُثقب المدافع المسدودة من جديد في تسعة أيام. وحينها يكون الجيش قد وجد طريقاً آخر، عبر البساتين خلف البلدة. | |
+| 1742 | The next day | ڕۆژی دواتر | Roja din | اليوم التالي | |
+| 1743 | The gate has held. The Mir does not wait for the next morning. | دەروازەکە بەرگەی گرت. میر چاوەڕێی بەیانییەکی تر ناکات. | Derî li ber xwe da. Mîr li benda sibeha din namîne. | صمدت البوابة. والأمير لا ينتظر الصباح التالي. | |
+| 1744 | Some say that he trusted the pasha's word. Some say that the mufti's ruling left him no one to fight with. He goes out, and is taken to Istanbul. | هەندێک دەڵێن باوەڕی بە قسەی پاشا کرد. هەندێک دەڵێن فەتوای موفتی کەسی بۆ نەهێشتەوە لەگەڵیدا بجەنگێت. دەچێتە دەرەوە، و دەبرێت بۆ ئەستەنبووڵ. | Hinek dibêjin wî bi gotina paşa bawer kir. Hinek dibêjin fetwaya miftî kes jê re nehişt ku pê re şer bike. Ew derdikeve, û wî dibin Stenbolê. | يقول بعضهم إنه وثق بكلمة الباشا، ويقول آخرون إن فتوى المفتي لم تُبقِ له من يقاتل معه. يخرج، ويؤخذ إلى إسطنبول. | |
+| 1745 | The sultan received him with honour, and let him go home. He did not arrive. | سوڵتان بە ڕێزەوە پێشوازی لێ کرد، و ڕێگای دا بگەڕێتەوە ماڵ. نەگەیشت. | Siltan bi rûmet pêşwaziya wî kir, û hişt ku here malê. Ew negihîşt. | استقبله السلطان بالتكريم، وأذن له بالعودة إلى بلده. لكنه لم يصل. | |
+| 1746 | Thirty years later | سی ساڵ دواتر | Piştî sî salan | بعد ثلاثين عاماً | |
+| 1747 | There is a governor from Istanbul now. In the yard where the guns were cast, Xidir mends ploughs. | ئێستا والییەک لە ئەستەنبووڵەوە لێرەیە. لەو حەوشەیەی تۆپی تێدا دادەڕێژرا، خدر گاسن چاک دەکاتەوە. | Niha waliyek ji Stenbolê li vir e. Li hewşa ku top lê dihatin rijandin, Xidir gîsinan çêdike. | هناك الآن والٍ من إسطنبول. وفي الفناء الذي كانت تُصبّ فيه المدافع، يصلح خضر المحاريث. | |
+| 1748 | Rawanduz on its rock | ڕەواندز لە سەر بەردەکەی | Rewandiz li ser zinarê xwe | رواندز فوق صخرتها | |
+| 1749 | The town stood on the end of a spur between two deep gorges. A survey of 1888 describes a wooden bridge under its west side, a paved road cut in the cliff in bends, a gateway with loopholes over it, streets so narrow that a loaded mule filled them, and flat roofs of beams and earth. | شارەکە لە سەر لووتکەی ملێک لە نێوان دوو گەلی قووڵدا بوو. ڕووپێوییەکی ساڵی ١٨٨٨ باسی پردێکی دارین لە لای ڕۆژاوای، ڕێگایەکی بەردڕێژی پێچاوپێچ کە لە هەڵدێرەکەدا بڕدراوە، دەروازەیەک بە کونە تفەنگەوە لە سەری، کۆڵانی هێندە تەسک کە هێسترێکی بارکراو پڕی دەکردەوە، و سەربانی تەختی دار و خۆڵ دەکات. | Bajar li serê milekî di navbera du geliyên kûr de bû. Pîvaneke sala 1888an behsa pireke darîn li binê aliyê rojava, riyeke kevirîn a xwarovîço ku di zinêr de hatiye birîn, deriyekî bi kunên tivingan li ser, kolanên wisa teng ku hêstireke barkirî ew tijî dikir, û banên rast ên ji dar û axê dike. | قامت البلدة على طرف لسان من الأرض بين واديين عميقين. ويصف مسح من عام 1888 جسراً خشبياً أسفل جانبها الغربي، وطريقاً مرصوفاً متعرجاً محفوراً في الجرف، وبوابة ذات مزاغل فوقه، وأزقة ضيقة يملؤها بغل محمّل، وأسطحاً مستوية من الخشب والتراب. | |
+| 1750 | Where things stood | شتەکان لە کوێ بوون | Tişt li ku bûn | أين كانت الأشياء | |
+| 1751 | The sources name the Mir's citadel, his mint, his workshop for guns and a square fort on a hill to the north. They do not say where in the town each of them was. The plan in the game is made up, and the distances are shortened so that they can be walked. | سەرچاوەکان ناوی قەڵای میر، سکەخانەکەی، کارگەی تۆپەکانی و قەڵایەکی چوارگۆشە لە سەر گردێکی باکوور دەهێنن. ناڵێن هەر یەکەیان لە کوێی شار بووە. نەخشەکەی ناو یارییەکە داتاشراوە، و دوورییەکان کورت کراونەتەوە تا بە پێ ببڕدرێن. | Çavkanî navê birca Mîr, darbxaneya wî, kargeha wî ya topan û keleheke çargoşe li ser girekî li bakur didin. Nabêjin her yek ji wan li ku derê bajêr bû. Plana di lîstikê de çêkirî ye, û dûrahî hatine kurtkirin da ku bi peyatî bên çûn. | تذكر المصادر قلعة الأمير ودار سكّه وورشة مدافعه وحصناً مربعاً على تلة في الشمال، ولا تقول أين كان كل منها في البلدة. المخطط في اللعبة مبتكر، والمسافات مختصرة ليمكن قطعها سيراً. | |
+| 1752 | Xidir's family | خێزانی خدر | Malbata Xidir | عائلة خضر | |
+| 1753 | Xidir, Ehmed, Nazê, Dayê Emîne, Hoste Selîm, Mam Şemo and his family, and everyone else who speaks here, are made up. | خدر، ئەحمەد، نازێ، دایە ئەمینە، وەستا سەلیم، مام شەمۆ و خێزانەکەی، و هەموو ئەوانەی تر کە لێرە قسە دەکەن، داتاشراون. | Xidir, Ehmed, Nazê, Dayê Emîne, Hoste Selîm, Mam Şemo û malbata wî, û her kesê din ku li vir dipeyive, çêkirî ne. | خضر وأحمد ونازي والأم أمينة والأسطى سليم والعم شمو وعائلته، وكل من يتكلم هنا، شخصيات مبتكرة. | |
+| 1754 | The gun foundry | کارگەی تۆپ | Kargeha topan | مسبك المدافع | |
+| 1755 | Mir Muhammad had cannon cast in Rawanduz. The master is remembered as Wasta Rajab. Two of the guns were still known in the town in the twentieth century, and one was fired in Ramadan at the hour of breaking the fast. | میر محەمەد لە ڕەواندز تۆپی داڕشت. وەستاکەی بە ناوی وەستا ڕەجەب لە یاد ماوە. دوو لەو تۆپانە لە سەدەی بیستەمیشدا لە شار ناسراو بوون، و یەکێکیان لە ڕەمەزاندا لە کاتی بەربانگدا دەتەقێنرا. | Mîr Mihemed li Rewandizê top dan rijandin. Hosteyê wan bi navê Westa Receb tê bîranîn. Du ji wan topan di sedsala bîstan de jî li bajêr dihatin naskirin, û yek di Remezanê de di dema fitarê de dihat teqandin. | صبّ الأمير محمد مدافع في رواندز، ويُذكر أن صانعها هو الأسطى رجب. وبقي اثنان منها معروفين في البلدة حتى القرن العشرين، وكان أحدهما يُطلق في رمضان عند الإفطار. | |
+| 1756 | How a gun is cast | تۆپ چۆن دادەڕێژرێت | Top çawa tê rijandin | كيف يُصبّ المدفع | |
+| 1757 | Bronze is melted in a furnace blown by bellows, and let run into a mould of clay that stands in a pit. The mould is broken, and the barrel is bored and smoothed. This is how guns were made in that time in many countries. How the work was divided in Rawanduz is not recorded. | بڕۆنز لە کوورەیەکدا کە بە مووشەدەمە فووی لێ دەکرێت دەتوێنرێتەوە، و دەڕژێنرێتە قاڵبێکی قوڕین کە لە چاڵێکدا وەستاوە. قاڵبەکە دەشکێنرێت، و لوولەکە دەسمرێت و لووس دەکرێت. لەو سەردەمەدا لە زۆر وڵاتدا تۆپ وا دروست دەکرا. ئەوەی کارەکە لە ڕەواندز چۆن دابەش کراوە تۆمار نەکراوە. | Bronz di firneke ku bi kurkê tê pifkirin de tê helandin, û dikeve qalibekî heriyê ku di çalekê de radiweste. Qalib tê şikandin, û lûle tê qulkirin û hilûkirin. Di wê demê de li gelek welatan top wisa dihatin çêkirin. Ka kar li Rewandizê çawa dihat parvekirin nehatiye nivîsîn. | يُصهر البرونز في فرن تنفخه المنافيخ، ثم يُترك يسيل في قالب من الطين قائم في حفرة. يُكسر القالب، ثم تُثقب السبطانة وتُصقل. هكذا كانت المدافع تُصنع في ذلك الزمن في بلاد كثيرة. أما كيف قُسّم العمل في رواندز فغير مدوّن. | |
+| 1758 | The Mir's own coins | سکەی تایبەتی میر | Pereyên Mîr bi xwe | نقود الأمير الخاصة | |
+| 1759 | Muhammad struck coins on which he is called the victorious emir Muhammad Bey. To have one's own name on money was to say that one ruled. The sultan understood it so. | محەمەد سکەی لێدا کە تێیدا ناوی ئەمیری سەرکەوتوو محەمەد بەگە. ناوی خۆت لە سەر پارە بێت، واتە تۆ فەرمانڕەوایت. سوڵتانیش هەر وای تێگەیشت. | Mihemed pere lê dan ku li ser wan navê wî emîrê serketî Mihemed Beg e. Navê xwe li ser pereyan dîtin, ango gotin ku ez hukumdar im. Siltan jî wisa fêm kir. | ضرب محمد نقوداً يُسمّى عليها الأمير المنصور محمد بك. وأن يحمل المال اسمك يعني أن تقول إنك الحاكم. وهكذا فهمها السلطان. | |
+| 1760 | Mir Muhammad | میر محەمەد | Mîr Mihemed | الأمير محمد | |
+| 1761 | He took power in the years after 1810 and brought most of the country between the two Zab rivers and beyond under Soran. Some remember roads on which nobody was robbed. Others remember what it was to stand in his way. He killed members of his own family to rule. Both memories are true to the sources. | لە ساڵانی دوای ١٨١٠ دەسەڵاتی گرتە دەست و زۆربەی وڵاتی نێوان دوو زێیەکە و ئەودیوی خستە ژێر دەستی سۆران. هەندێک ئەو ڕێگایانەیان لە یادە کە کەس تێیاندا تاڵان نەدەکرا. هەندێکی تر ئەوەیان لە یادە کە لە ڕێگای ئەودا بوەستیت چی بوو. بۆ فەرمانڕەوایی کەسانی خێزانی خۆی کوشت. هەردوو یادەوەرییەکە لەگەڵ سەرچاوەکاندا دەگونجێن. | Di salên piştî 1810an de desthilat girt û piraniya welatê di navbera her du Zêyan de û wêdetir xist bin destê Soranê. Hinek riyên ku kes lê nedihat talankirin bi bîr tînin. Hinek jî tînin bîra xwe ku li pêşiya wî sekinîn çi bû. Ji bo hukum endamên malbata xwe kuştin. Her du bîranîn jî bi çavkaniyan re li hev tên. | تولى السلطة في السنوات التي تلت عام 1810، وأخضع لسوران معظم البلاد بين الزابين وما وراءهما. يتذكر بعضهم طرقاً لا يُسلب فيها أحد، ويتذكر آخرون ما كان يعنيه الوقوف في طريقه. قتل أفراداً من عائلته كي يحكم. وكلتا الذاكرتين تصدقها المصادر. | |
+| 1762 | Robbers on the roads | ڕێگرەکانی سەر ڕێگا | Rêbirên li ser riyan | قطّاع الطرق | |
+| 1763 | Travellers wrote that the Mir punished robbery very hard and that his roads were safe. The robbers in the gorge are made up, for the story. A road is safe until it is not. | گەڕیدەکان نووسیویانە کە میر سزای دزیی زۆر بە توندی دەدا و ڕێگاکانی ئەمین بوون. ڕێگرەکانی ناو گەلییەکە بۆ چیرۆکەکە داتاشراون. ڕێگا ئەمینە تا ئەو کاتەی ئەمین نامێنێت. | Rêwiyan nivîsandiye ku Mîr diziyê pir bi tundî ceza dikir û riyên wî ewle bûn. Rêbirên di gelî de ji bo çîrokê hatine çêkirin. Rê ewle ye heta ku ne ewle be. | كتب الرحالة أن الأمير كان يعاقب على السلب بشدة وأن طرقه كانت آمنة. أما قطّاع الطرق في الوادي فمبتكرون من أجل القصة. الطريق آمن إلى أن لا يعود كذلك. | |
+| 1764 | What was done to the Yazidis | ئەوەی بە سەر ئێزدییاندا هات | Ya ku bi serê Êzidiyan de hat | ما جرى للإيزيديين | |
+| 1765 | In 1832 and the years after, the army of Soran attacked the Yazidis of Sheikhan and beyond. Villages were burnt, people were killed when they would not change their faith, and women and children were carried off. Their emir, Ali Beg, was killed. Yazidis count this among the genocides in their history. | لە ساڵی ١٨٣٢ و ساڵانی دواتر، سوپای سۆران هێرشی کردە سەر ئێزدییانی شێخان و ئەودیوی. گوند سووتێنران، خەڵک کوژران کاتێک ئایینی خۆیان نەگۆڕی، و ژن و منداڵ براون. میرەکەیان، عەلی بەگ، کوژرا. ئێزدییان ئەمە بە یەکێک لە جینۆسایدەکانی مێژوویان دەژمێرن. | Di 1832an û salên piştî wê de artêşa Soranê êrişî Êzidiyên Şêxanê û wêdetir kir. Gund hatin şewitandin, mirov hatin kuştin dema ku ola xwe neguhertin, û jin û zarok hatin revandin. Mîrê wan, Elî Beg, hat kuştin. Êzidî vê yekê di nav fermanên dîroka xwe de dihesibînin. | في عام 1832 والسنوات التي تلته هاجم جيش سوران الإيزيديين في الشيخان وما وراءها. أُحرقت القرى، وقُتل من رفض تغيير دينه، وسُبيت النساء والأطفال. وقُتل أميرهم علي بك. ويعدّ الإيزيديون ذلك من الإبادات في تاريخهم. | |
+| 1766 | How many | چەند کەس | Çend kes | كم كان عددهم | |
+| 1767 | More than three hundred villages are named as destroyed, and more than ten thousand people as taken captive to Rawanduz. Estimates of the dead lie far apart, and all of them are very high. The game shows one village, which is made up, and gives no number in play. | زیاتر لە سێ سەد گوند بە وێرانکراو ناو براون، و زیاتر لە دە هەزار کەس وەک دیل بۆ ڕەواندز براون. خەمڵاندنی ژمارەی کوژراوان زۆر لە یەک دوورن، و هەموویان زۆر بەرزن. یارییەکە یەک گوند پیشان دەدات، کە داتاشراوە، و لە کاتی یاریدا هیچ ژمارەیەک نادات. | Navê zêdetir ji sê sed gundên wêrankirî tê gotin, û zêdetir ji deh hezar kes wek dîl birin Rewandizê. Texmînên hejmara kuştiyan ji hev pir dûr in, û hemû jî pir mezin in. Lîstik gundekî nîşan dide, ku çêkirî ye, û di lîstikê de tu hejmarê nade. | يُذكر أن أكثر من ثلاثمئة قرية دُمّرت، وأن أكثر من عشرة آلاف إنسان سيقوا أسرى إلى رواندز. وتقديرات عدد القتلى متباعدة جداً، وكلها كبيرة جداً. تُظهر اللعبة قرية واحدة مبتكرة، ولا تذكر أي رقم أثناء اللعب. | |
+| 1768 | Others who were attacked | ئەوانەی تر کە هێرشیان کرایە سەر | Yên din ku rastî êrişê hatin | آخرون تعرضوا للهجوم | |
+| 1769 | The same campaigns struck Christian villages of the plain. Alqosh and the monastery of Rabban Hormizd were plundered in 1832 and many people there were killed. | هەمان هێرشەکان بەر گوندە مەسیحییەکانی دەشتیش کەوتن. ئەلقۆش و دێری ڕەبەن هورمز لە ١٨٣٢ تاڵان کران و خەڵکێکی زۆر لەوێ کوژران. | Heman êrişan li gundên xiristiyan ên deştê jî xistin. Elqoş û dêra Reban Hurmizd di 1832an de hatin talankirin û li wir gelek kes hatin kuştin. | أصابت الحملات نفسها قرى مسيحية في السهل. نُهبت ألقوش ودير الربان هرمزد عام 1832 وقُتل هناك كثيرون. | |
+| 1770 | Did anyone help | ئایا کەس یارمەتی دا | Gelo kesî alîkarî kir | هل ساعد أحد | |
+| 1771 | Xidir's night in the village is made up. Some Yazidis were hidden by neighbours, and many were not. It should not be read as the way it usually went. | شەوی خدر لە گوندەکە داتاشراوە. هەندێک ئێزدی لە لایەن دراوسێکانیانەوە شاردرانەوە، و زۆریان نا. نابێت وەک ئەوە بخوێنرێتەوە کە زۆربەی جار وا بووە. | Şeva Xidir a li gund çêkirî ye. Hin Êzidî ji aliyê cîranan ve hatin veşartin, û gelek jî na. Divê wisa neyê xwendin ku bi gelemperî wisa bû. | ليلة خضر في القرية مبتكرة. أخفى الجيران بعض الإيزيديين، وكثيرون لم يُخفهم أحد. ولا ينبغي أن تُقرأ على أنها ما كان يحدث عادة. | |
+| 1772 | The sultan's new army | سوپا نوێیەکەی سوڵتان | Artêşa nû ya siltan | جيش السلطان الجديد | |
+| 1773 | Sultan Mahmud had destroyed the old Janissary corps in 1826 and built an army with drill, jackets and the red fez. Reşid Mehmed Pasha, once grand vizier, led part of it against the Kurdish emirates. He died of illness in Diyarbakir within months of the fall of Rawanduz. | سوڵتان مەحموود لە ساڵی ١٨٢٦ سوپای کۆنی یەنیچەری لەناو برد و سوپایەکی بە مەشق و چاکەت و فێسی سوورەوە دروست کرد. ڕەشید محەمەد پاشا، کە پێشتر سەدری ئەعزەم بوو، بەشێکی لەو سوپایەی بردە سەر میرنشینە کوردییەکان. چەند مانگێک دوای کەوتنی ڕەواندز لە دیاربەکر بە نەخۆشی مرد. | Siltan Mehmûd di 1826an de ocaxa kevn a Yeniçeriyan ji holê rakir û artêşek bi tetbîqat, çaket û fesê sor ava kir. Reşîd Mehmed Paşa, ku berê sedrazam bû, beşek jê bir ser mîrektiyên kurdan. Çend meh piştî ketina Rewandizê li Diyarbekirê bi nexweşiyê mir. | كان السلطان محمود قد قضى على الإنكشارية القديمة عام 1826 وبنى جيشاً له تدريب وسترات وطربوش أحمر. وقاد رشيد محمد باشا، الصدر الأعظم السابق، قسماً منه ضد الإمارات الكردية. ومات بالمرض في ديار بكر بعد أشهر من سقوط رواندز. | |
+| 1774 | The fight at the bridge | شەڕەکەی سەر پردەکە | Şerê li ser pirê | القتال عند الجسر | |
+| 1775 | That a wooden bridge was the way in from the west is in the survey of 1888. The fight for it, the night at the battery and the fight at the garden gate are made up. The sources speak of the army's advance and of the surrender, and of little between them. | ئەوەی پردێکی دارین ڕێگای هاتنە ژوورەوە بووە لە ڕۆژاواوە، لە ڕووپێوییەکەی ١٨٨٨دایە. شەڕی سەر پردەکە، شەوی لای تۆپەکان و شەڕی دەروازەی باخەکان داتاشراون. سەرچاوەکان باسی پێشڕەوی سوپا و خۆبەدەستەوەدان دەکەن، و کەم باسی نێوانیان دەکەن. | Ku pireke darîn riya hatina hundir a ji rojava bû, di pîvana 1888an de heye. Şerê ji bo wê, şeva li cem topan û şerê li deriyê baxçeyan çêkirî ne. Çavkanî behsa pêşveçûna artêşê û teslîmbûnê dikin, û hindik behsa navbera wan dikin. | أن جسراً خشبياً كان المدخل من الغرب مذكور في مسح عام 1888. أما القتال من أجله، وليلة موقع المدافع، والقتال عند بوابة البساتين فمبتكرة. تتحدث المصادر عن تقدم الجيش وعن الاستسلام، ولا تذكر إلا القليل مما بينهما. | |
+| 1776 | The mufti's ruling | فەتوای موفتی | Fetwaya miftî | فتوى المفتي | |
+| 1777 | It is told that the mufti of Rawanduz, Muhammad Khati, ruled that whoever fought the army of the caliph was an unbeliever, and that this broke the defence. Some historians doubt how much it decided, and whether he was free to say anything else. | دەگێڕنەوە کە موفتی ڕەواندز، محەمەد خەتێ، فەتوای داوە کە هەرکەسێک لە دژی سوپای خەلیفە بجەنگێت بێباوەڕە، و ئەمە بەرگرییەکەی شکاندووە. هەندێک مێژوونووس گومانیان هەیە کە ئەمە چەندی یەکلا کردووەتەوە، و ئایا ئەو ئازاد بووە شتێکی تر بڵێت. | Tê gotin ku miftiyê Rewandizê, Mihemed Xetî, fetwa da ku kî li dijî artêşa xelîfe şer bike kafir e, û vê yekê berxwedan şikand. Hin dîroknas guman dikin ka çiqas diyarker bû, û ka ew azad bû ku tiştekî din bibêje. | يُروى أن مفتي رواندز محمد الخطي أفتى بأن من يقاتل جيش الخليفة كافر، وأن ذلك كسر الدفاع. ويشك بعض المؤرخين في مدى حسم هذه الفتوى، وفي ما إذا كان حراً في أن يقول غير ذلك. | |
+| 1778 | The Mir's end | کۆتایی میر | Dawiya Mîr | نهاية الأمير | |
+| 1779 | Muhammad gave himself up in the summer of 1836 and was sent to Istanbul. He was received and allowed to return, and disappeared on the way home. That he was killed on the sultan's order is widely believed. Where he died is told in several ways. | محەمەد لە هاوینی ١٨٣٦ خۆی بە دەستەوە دا و نێردرا بۆ ئەستەنبووڵ. پێشوازیی لێ کرا و ڕێگای گەڕانەوەی پێ درا، و لە ڕێگای گەڕانەوەدا بزر بوو. زۆر کەس باوەڕیان وایە بە فەرمانی سوڵتان کوژراوە. ئەوەی لە کوێ مردووە بە چەند شێوەیەک دەگێڕدرێتەوە. | Mihemed di havîna 1836an de xwe teslîm kir û şandin Stenbolê. Pêşwaziya wî hat kirin û destûra vegerê jê re hat dayîn, û li ser riya malê winda bû. Pir kes bawer dikin ku bi fermana siltan hat kuştin. Ka li ku mir bi çend awayan tê gotin. | سلّم محمد نفسه في صيف 1836 وأُرسل إلى إسطنبول. استُقبل وسُمح له بالعودة، ثم اختفى في طريقه إلى بلده. ويُعتقد على نطاق واسع أنه قُتل بأمر السلطان. أما أين مات فيُروى بأكثر من وجه. | |
+| 1780 | After him | دوای ئەو | Piştî wî | من بعده | |
+| 1781 | His brother Rasul ruled for some years more, under the governors of Baghdad. After him Rawanduz was governed by officials. The other emirates, Botan among them, ended in the same way within about ten years. | ڕەسووڵی برای چەند ساڵێکی تر فەرمانڕەوایی کرد، لە ژێر دەستی والییەکانی بەغدا. دوای ئەو ڕەواندز لە لایەن فەرمانبەرانەوە بەڕێوە دەبرا. میرنشینەکانی تریش، لەوانە بۆتان، لە ماوەی دە ساڵدا بە هەمان شێوە کۆتاییان هات. | Birayê wî Resûl çend salên din jî hukum kir, di bin destê waliyên Bexdayê de. Piştî wî Rewandiz ji aliyê karmendan ve hat birêvebirin. Mîrektiyên din, Botan jî di nav de, di nav deh salan de bi heman awayî bi dawî bûn. | حكم أخوه رسول بضع سنوات أخرى تحت سلطة ولاة بغداد. وبعده أدار رواندز موظفون. وانتهت الإمارات الأخرى، ومنها بوتان، بالطريقة نفسها خلال نحو عشر سنوات. | |
+| 1782 | Jackets, wide trousers, broad sashes and wound turbans follow what travellers drew in this country in the 1830s, and the blue jacket, white belts and red fez are those of the sultan's new army. Colours are a careful guess. The dress of the Yazidi villagers is kept plain, and waits for someone who knows better. | چاکەت، شەرواڵی پان، پشتێنی پان و مێزەری پێچراو بەپێی ئەوەن کە گەڕیدەکان لە ١٨٣٠کاندا لەم وڵاتەدا کێشاویانە، و چاکەتی شین و پشتێنی سپی و فێسی سوور هی سوپا نوێیەکەی سوڵتانن. ڕەنگەکان گومانێکی بە ئاگان. جلی گوندنشینە ئێزدییەکان سادە هێڵراوەتەوە، و چاوەڕێی کەسێکە باشتر بزانێت. | Çaket, şalwarên fireh, şûtikên pan û şaşikên pêçayî li gorî wê ne ku rêwiyan di salên 1830î de li vî welatî xêz kirine, û çaketê şîn, kemberên spî û fesê sor ên artêşa nû ya siltan in. Reng texmîneke bi baldarî ne. Cilên gundiyên Êzidî sade hatine hiştin, û li benda kesekî ne ku çêtir dizane. | السترات والسراويل الواسعة والأحزمة العريضة والعمائم الملفوفة تتبع ما رسمه الرحالة في هذه البلاد في ثلاثينيات القرن التاسع عشر، والسترة الزرقاء والأحزمة البيضاء والطربوش الأحمر هي لباس جيش السلطان الجديد. الألوان تخمين متأنٍّ. أما لباس القرويين الإيزيديين فأُبقي بسيطاً، بانتظار من يعرف أفضل. | |
+| 1783 | Speak with your mother at the door | لەگەڵ دایکت لەبەر دەرگاکە قسە بکە | Li ber derî bi diya xwe re bipeyive | تحدث مع أمك عند الباب | |
+| 1784 | Take up the bread | نانەکە هەڵبگرە | Nên hilde | خذ الخبز | |
+| 1785 | Give Hoste Selîm the bread | نانەکە بدە بە وەستا سەلیم | Nên bide Hoste Selîm | أعطِ الأسطى سليم الخبز | |
+| 1786 | Take the bread from the step | نانەکە لە سەر پلیکانەکە هەڵبگرە | Nên ji ser derenceyê hilde | خذ الخبز من على العتبة | |
+| 1787 | Carry the bread down the street to the foundry | نانەکە بە کۆڵانەکەدا ببە بۆ کارگەی تۆپ | Nên di kolanê re bibe kargeha topan | احمل الخبز نزولاً في الزقاق إلى المسبك | |
+| 1788 | Look at the work (%d of %d) | سەیری کارەکە بکە ({0} لە {1}) | Li kar binêre ({0} ji {1}) | انظر إلى العمل ({0} من {1}) | |
+| 1789 | Look into the furnace | بڕوانە ناو کوورەکە | Li nav firnê binêre | انظر داخل الفرن | |
+| 1790 | Look at the mould in the pit | سەیری قاڵبەکەی ناو چاڵەکە بکە | Li qalibê di çalê de binêre | انظر إلى القالب في الحفرة | |
+| 1791 | Feel the bore | دەست لە ناو لوولەکە بدە | Destê xwe li hundirê lûleyê bide | تحسس جوف السبطانة | |
+| 1792 | Read what is on the barrel | ئەوەی لە سەر لوولەکەیە بیخوێنەرەوە | Ya li ser lûleyê bixwîne | اقرأ ما على السبطانة | |
+| 1793 | Buy what the foundry needs, and see the town (%d of %d) | ئەوەی کارگەکە پێویستیەتی بیکڕە، و شار ببینە ({0} لە {1}) | Tiştên ku ji kargehê re divên bikire, û bajêr bibîne ({0} ji {1}) | اشترِ ما يحتاجه المسبك، وشاهد البلدة ({0} من {1}) | |
+| 1794 | Ask for leather for the bellows | داوای چەرم بکە بۆ مووشەدەمەکە | Ji bo kurkê çerm bixwaze | اطلب جلداً للمنافيخ | |
+| 1795 | Look at the wool | سەیری خورییەکە بکە | Li hiriyê binêre | انظر إلى الصوف | |
+| 1796 | Look in at the mint | بڕوانە ناو سکەخانەکە | Li darbxaneyê binêre | ألقِ نظرة على دار السك | |
+| 1797 | Rest by the mosque | لە لای مزگەوتەکە پشوو بدە | Li cem mizgeftê bêhna xwe vede | استرح عند المسجد | |
+| 1798 | Go back to the yard. Ehmed is waiting with two sticks | بگەڕێوە بۆ حەوشەکە. ئەحمەد بە دوو دارەوە چاوەڕێیە | Vegere hewşê. Ehmed bi du daran li bendê ye | عد إلى الفناء. أحمد ينتظر ومعه عصوان | |
+| 1799 | Cross sticks with Ehmed, and beat him | لەگەڵ ئەحمەد دارەوازی بکە، و لێی ببەرەوە | Bi Ehmed re bi daran şer bike, û ji wî bibe | بارز أحمد بالعصا، واغلبه | |
+| 1800 | Ehmed pulls you up by the sash. Again | ئەحمەد بە پشتێنەکەت هەڵتدەستێنێتەوە. دیسان | Ehmed te bi şûtikê radike. Dîsa | يرفعك أحمد من حزامك. مرة أخرى | |
+| 1801 | Follow the gorge road down to the mules | بە ڕێگای گەلییەکەدا بچۆ خوارەوە بۆ لای هێسترەکان | Di riya gelî re dakeve cem hêstiran | اتبع طريق الوادي نزولاً إلى البغال | |
+| 1802 | Keep the robbers from the mules (%d of %d) | ڕێگرەکان لە هێسترەکان دوور بخەرەوە ({0} لە {1}) | Rêbiran ji hêstiran dûr bixe ({0} ji {1}) | أبعد قطّاع الطرق عن البغال ({0} من {1}) | |
+| 1803 | Ehmed stands over you until you are up. They are still coming | ئەحمەد بە سەرتەوە دەوەستێت تا هەڵدەستیتەوە. هێشتا دێن | Ehmed li ser te disekine heta ku tu rabî. Ew hîn jî tên | يقف أحمد فوقك إلى أن تنهض. ما زالوا يأتون | |
+| 1804 | They have a mule by the rope | گوریسی هێسترێکیان گرتووە | Werîsê hêstirekê girtine | أمسكوا بحبل بغل | |
+| 1805 | The mules are gone, and the winter's bread with them | هێسترەکان ڕۆیشتن، و نانی زستانیش لەگەڵیاندا | Hêstir çûn, û nanê zivistanê jî bi wan re | ذهبت البغال، ومعها خبز الشتاء | |
+| 1806 | Bring Mam Şemo to the bridge | مام شەمۆ بگەیەنە پردەکە | Mam Şemo bigihîne pirê | أوصل العم شمو إلى الجسر | |
+| 1807 | Nazê has heard something in the bazaar | نازێ لە بازاڕ شتێکی بیستووە | Nazê li bazarê tiştek bihîstiye | سمعت نازي شيئاً في السوق | |
+| 1808 | Tell your mother | بە دایکت بڵێ | Ji diya xwe re bibêje | أخبر أمك | |
+| 1809 | Find Mam Şemo at the spring | مام شەمۆ لە لای کانییەکە بدۆزەرەوە | Mam Şemo li kaniyê bibîne | جد العم شمو عند النبع | |
+| 1810 | Say his name at the doors (%d of %d) | لەبەر دەرگاکان ناوی بڵێ ({0} لە {1}) | Li ber deriyan navê wî bibêje ({0} ji {1}) | قل اسمه عند الأبواب ({0} من {1}) | |
+| 1811 | Say Mam Şemo's name | ناوی مام شەمۆ بڵێ | Navê Mam Şemo bibêje | قل اسم العم شمو | |
+| 1812 | Stop at the cradle | لە لای لانکەکە بوەستە | Li cem dergûşê raweste | توقف عند المهد | |
+| 1813 | Keep the raiders from the house (%d of %d) | چەتەکان لە ماڵەکە دوور بخەرەوە ({0} لە {1}) | Talankeran ji malê dûr bixe ({0} ji {1}) | أبعد المغيرين عن البيت ({0} من {1}) | |
+| 1814 | Xelef drags you behind the trough. They are at the door | خەلەف دەتکێشێتە پشت ئاخوڕەکە. ئەوان لەبەر دەرگاکەن | Xelef te dikişîne pişt kurnê. Ew li ber derî ne | يجرك خلف وراء الحوض. إنهم عند الباب | |
+| 1815 | They are at Sêvê's door | لەبەر دەرگای سێوێن | Li ber deriyê Sêvê ne | إنهم عند باب سيفي | |
+| 1816 | They have broken the door. Not this. Once more | دەرگاکەیان شکاند. ئەمە نا. جارێکی تر | Derî şikandin. Ev na. Carek din | كسروا الباب. لا، ليس هذا. مرة أخرى | |
+| 1817 | Lead them out to the hill path | بیانبە دەرەوە بۆ ڕێگای چیاکە | Wan derxe riya çiyê | قدهم إلى درب الجبل | |
+| 1818 | Ehmed is home. He is at the serai | ئەحمەد گەڕاوەتەوە. لە سەرایە | Ehmed vegeriyaye malê. Li serayê ye | عاد أحمد. إنه في الخان | |
+| 1819 | They are ready to pour at the foundry | لە کارگەکە ئامادەن بیڕێژن | Li kargehê amade ne ku birijînin | إنهم مستعدون للصبّ في المسبك | |
+| 1820 | Take up a sack of charcoal | گونییەک خەڵووز هەڵبگرە | Tûrekî komirê hilde | احمل كيس فحم | |
+| 1821 | Feed the furnace | خەڵووز بکە ناو کوورەکە | Komirê bavêje firnê | أطعم الفرن | |
+| 1822 | Take charcoal from the heap | خەڵووز لە کۆگاکە هەڵبگرە | Ji komê komirê hilde | خذ فحماً من الكومة | |
+| 1823 | Break the plug, and let the bronze run | دەمبەستەکە بشکێنە، و با بڕۆنزەکە بڕوات | Devgirê bişkîne, û bihêle ku bronz biherike | اكسر السدادة، ودع البرونز يسيل | |
+| 1824 | Let the bronze run into the mould | با بڕۆنزەکە بڕژێتە ناو قاڵبەکە | Bihêle ku bronz bikeve qalib | دع البرونز يسيل في القالب | |
+| 1825 | Go to Ehmed at the bridge | بچۆ بۆ لای ئەحمەد لە سەر پردەکە | Li ser pirê here cem Ehmed | اذهب إلى أحمد عند الجسر | |
+| 1826 | Burn the bridge under them (%d of %d) | پردەکە لە ژێر پێیاندا بسووتێنە ({0} لە {1}) | Pirê di bin lingên wan de bişewitîne ({0} ji {1}) | أحرق الجسر تحت أقدامهم ({0} من {1}) | |
+| 1827 | Ehmed has you by the collar, off the planks. The bridge still stands | ئەحمەد بە یەخەت گرتوویەتی، لە تەختەکان دەرتدەهێنێت. پردەکە هێشتا وەستاوە | Ehmed ji pêsîra te girtiye, te ji ser depan dikişîne. Pir hîn li ser xwe ye | أمسك أحمد بياقتك وأبعدك عن الألواح. الجسر ما زال قائماً | |
+| 1828 | Light the pitch | قیرەکە داگیرسێنە | Qîrê vêxe | أشعل القار | |
+| 1829 | Hear what the town says (%d of %d) | گوێ لە قسەی شار بگرە ({0} لە {1}) | Guh bide gotinên bajêr ({0} ji {1}) | اسمع ما تقوله البلدة ({0} من {1}) | |
+| 1830 | Stand with those at the mosque | لەگەڵ ئەوانەی لای مزگەوتەکە بوەستە | Bi yên li ber mizgeftê re raweste | قف مع من عند المسجد | |
+| 1831 | Listen in the bazaar | لە بازاڕ گوێ بگرە | Li bazarê guhdarî bike | أنصت في السوق | |
+| 1832 | Ask the guard | لە پاسەوانەکە بپرسە | Ji nobedar bipirse | اسأل الحارس | |
+| 1833 | Look in at home | سەرێک لە ماڵ بدە | Serekî li malê bide | ألقِ نظرة على البيت | |
+| 1834 | Find Ehmed in the foundry yard | ئەحمەد لە حەوشەی کارگەکە بدۆزەرەوە | Ehmed li hewşa kargehê bibîne | جد أحمد في فناء المسبك | |
+| 1835 | Forge the spikes | بزمارەکان دروست بکە | Bizmaran çêke | اطرق المسامير | |
+| 1836 | Forge four spikes at the anvil | چوار بزمار لە سەر سندانەکە دروست بکە | Li ser sindanê çar bizmaran çêke | اطرق أربعة مسامير على السندان | |
+| 1837 | Stay close to Ehmed | لە نزیک ئەحمەد بمێنەرەوە | Nêzîkî Ehmed bimîne | ابقَ قريباً من أحمد | |
+| 1838 | Drive a spike into each gun (%d of %d) | بزمارێک لە هەر تۆپێک بکوتە ({0} لە {1}) | Li her topê bizmarekî bikute ({0} ji {1}) | دُقّ مسماراً في كل مدفع ({0} من {1}) | |
+| 1839 | Muhammad Pasha of Rawanduz, with the works of Ates, Eppel, Jwaideh and Nebez it rests on | محەمەد پاشای ڕەواندز، لەگەڵ کارەکانی ئاتەش و ئێپڵ و جوەیدە و نەبەز کە پشتی پێ بەستووە | Mihemed Paşayê Rewandizê, bi xebatên Ates, Eppel, Jwaideh û Nebez ku xwe dispêre wan | محمد باشا راوندوز، مع أعمال آتش وإبل وجويدة ونبز التي يستند إليها | |
+| 1840 | The campaigns of Soran against the Yazidis, with Badger, Layard and Ali (2019) | هەڵمەتەکانی سۆران دژی ئێزدییەکان، لەگەڵ بادجەر و لایارد و عەلی (٢٠١٩) | Êrîşên Soranê yên li ser êzîdiyan, bi Badger, Layard û Ali (2019) re | حملات سوران على الإيزيديين، مع بادجر ولايارد وعلي (2019) | |
+| 1841 | On Wasta Rajab and the cannon of Rawanduz | لەبارەی وەستا ڕەجەب و تۆپەکەی ڕەواندز | Li ser Westa Receb û topa Rewandizê | عن الأسطى رجب ومدفع راوندوز | |
+| 1842 | A bayonet is long. Turn it aside, or get past its point | سەرەنێزە درێژە. لای بدە، یان بچۆ ئەودیوی نووکەکەی | Singû dirêj e. Wê bide aliyekî, an jî derbasî pişt serê wê bibe | الحربة طويلة. ادفعها جانباً أو تجاوز رأسها | |
+| 1843 | Set the pitch alight while Ehmed holds them | قیرەکە بسووتێنە تا ئەحمەد ڕایاندەگرێت | Dema Ehmed wan digire, qîrê pêxe | أشعل القار بينما يصدّهم أحمد | |
+| 1844 | They fire once, and then they come with the steel | جارێک تەقە دەکەن، پاشان بە سەرەنێزەوە دێن | Carekê diteqînin, paşê bi singûyan tên | يطلقون مرة واحدة، ثم يهجمون بالحراب | |
+| 1845 | Spike the guns while the others hold them off | بزمار لە تۆپەکان بدە تا ئەوانی تر ڕایاندەگرن | Dema yên din wan digirin, bizmaran li topan bixe | سمّر المدافع بينما يصدّهم الآخرون | |
+| 1846 | The drum. More are coming from the camp | تەپڵەکە. هی تر لە ئۆردووگاکەوە دێن | Dahol. Hinên din ji ordûgehê tên | الطبل. المزيد قادمون من المعسكر | |
+| 1847 | Ehmed pulls you behind the baskets. The guns can still speak | ئەحمەد دەتکێشێتە پشت سەبەتەکان. تۆپەکان هێشتا دەتوانن قسە بکەن | Ehmed te dikişîne pişt selikan. Top hîn dikarin biaxivin | يجرك أحمد خلف السلال. ما زال بإمكان المدافع أن تتكلم | |
+| 1848 | Spike the gun | بزمار لە تۆپەکە بکوتە | Bizmar li topê bikute | سُدّ المدفع بالمسمار | |
+| 1849 | Back to the rope before the camp is awake | پێش ئەوەی ئۆردووگاکە بەئاگا بێت بگەڕێوە لای گوریسەکە | Berî ku kon şiyar bibin vegere cem werîs | عد إلى الحبل قبل أن يستيقظ المعسكر | |
+| 1850 | Go to Ehmed at the garden gate | بچۆ لای ئەحمەد لەبەر دەروازەی باخەکان | Li ber deriyê baxçeyan here cem Ehmed | اذهب إلى أحمد عند بوابة البساتين | |
+| 1851 | Hold the garden gate (%d of %d) | دەروازەی باخەکان بپارێزە ({0} لە {1}) | Deriyê baxçeyan biparêze ({0} ji {1}) | احمِ بوابة البساتين ({0} من {1}) | |
+| 1852 | Somebody drags you in under the arch. Get up, the gate is open | کەسێک دەتکێشێتە ژێر کەوانەکە. هەستە، دەروازەکە کراوەیە | Kesek te dikişîne bin kevanê. Rabe, derî vekirî ye | يجرك أحدهم تحت القوس. انهض، البوابة مفتوحة | |
+| 1853 | They are inside. They must be thrown out again | ئەوان لە ژوورەوەن. دەبێت دیسان دەربکرێن | Ew ketine hundir. Divê dîsa bên derxistin | إنهم في الداخل. يجب إخراجهم من جديد | |
+| 1854 | See what is left in the foundry (%d of %d) | ببینە چی لە کارگەکە ماوەتەوە ({0} لە {1}) | Binêre ka çi di kargehê de maye ({0} ji {1}) | انظر ماذا بقي في المسبك ({0} من {1}) | |
+| 1855 | Touch the furnace | دەست لە کوورەکە بدە | Destê xwe bide firnê | المس الفرن | |
+| 1856 | Look into the pit | بڕوانە ناو چاڵەکە | Li çalê binêre | انظر في الحفرة | |
+| 1857 | Look where the guns stood | سەیری ئەو شوێنە بکە کە تۆپەکانی لێ بوون | Li cihê ku top lê bûn binêre | انظر حيث كانت المدافع | |
+| 1858 | Ehmed is loading a mule at the serai | ئەحمەد لە سەرایە هێسترێک بار دەکات | Ehmed li serayê hêstirekê bar dike | أحمد يحمّل بغلاً في الخان | |
+| 1859 | A young woman has come into the yard with a mule | ژنێکی گەنج بە هێسترێکەوە هاتووەتە ناو حەوشەکە | Jineke ciwan bi hêstirekê ketiye hewşê | دخلت شابة الفناء ومعها بغل | |
+| 1860 | She always wanted to ask you one thing. Did you know what the guns were for, when you made them? | ئەو هەمیشە دەیویست یەک شتت لێ بپرسێت. ئایا دەتزانی تۆپەکان بۆ چین، کاتێک دروستت دەکردن؟ | Wê hertim dixwest tiştekî ji te bipirse. Te dizanibû ku top ji bo çi ne, dema ku te ew çêdikirin? | كانت تريد دائماً أن تسألك شيئاً واحداً. هل كنت تعرف لأي غرض كانت المدافع حين صنعتها؟ | |
+| 1861 | I knew, and I made them | دەمزانی، و دروستم کردن | Min dizanibû, û min çêkirin | كنت أعرف، وصنعتها | |
+| 1862 | Not until I saw the village | نا، تا گوندەکەم بینی | Na, heta ku min gund dît | لا، حتى رأيت القرية | |
+| 1863 | One door does not weigh it up | یەک دەرگا هاوسەنگی ناکات | Deriyek wê hevseng nake | باب واحد لا يعادل ذلك | |
+| 1864 | Fill the cup from the rain water | پیاڵەکە لە ئاوی بارانەکە پڕ بکە | Fîncanê ji ava baranê tijî bike | املأ الكوب من ماء المطر | |
+| 1865 | The pit is full of clear water | چاڵەکە پڕە لە ئاوی ڕوون | Çal tijî ava zelal e | الحفرة مليئة بماء صافٍ | |
+| 1866 | Watch the arm. It goes up before it falls | چاوت لە باڵیان بێت. پێش ئەوەی دابەزێت بەرز دەبێتەوە | Li milê wan binêre. Berî ku dakeve bilind dibe | راقب الذراع. ترتفع قبل أن تهوي | |
+| 1867 | One with a long gun. Do not stand still in front of him | یەکێکیان تفەنگێکی درێژی پێیە. لە بەردەمیدا مەوەستە | Yekî bi tivingeke dirêj. Li pêşiya wî ranewestin | أحدهم معه بندقية طويلة. لا تقف ساكناً أمامه | |
+| 1868 | Strike the rider as he goes by | کاتێک سوارەکە تێدەپەڕێت لێی بدە | Dema ku siwar derbas dibe lê bixe | اضرب الفارس وهو يمر | |
+| 1869 | They speak your language. Hold the ground before the door | بە زمانی تۆ قسە دەکەن. زەوییەکەی بەردەم دەرگاکە بپارێزە | Ew bi zimanê te dipeyivin. Erda ber derî biparêze | إنهم يتكلمون لغتك. اثبت أمام الباب | |
+| 1870 | Their leader strikes twice | سەرکردەکەیان دوو جار لێدەدات | Serokê wan du caran lê dixe | قائدهم يضرب مرتين | |
+| 1871 | Two of them load. Do not give them a straight line | دوانیان پڕ دەکەنەوە. هێڵی ڕاستیان مەدەرێ | Du ji wan dadigirin. Rêza rast nede wan | اثنان منهم يلقّمان. لا تمنحهما خطاً مستقيماً | |
+| 1872 | Their officer. He holds a blow back to draw your shield | ئەفسەرەکەیان. لێدانێک دەهێڵێتەوە تا قەڵغانەکەت بەرز بکەیتەوە | Efserê wan. Lêdanekê digire da ku mertalê te bikişîne | ضابطهم. يؤخر ضربة ليستدرج درعك | |
+| 1873 | Eat something. A furnace does not feed you, it only looks as if it did. | شتێک بخۆ. کوورە تێرت ناکات، تەنها وا دەردەکەوێت. | Tiştekî bixwe. Firne te têr nake, tenê wisa xuya dike. | كُل شيئاً. الفرن لا يطعمك، بل يبدو كذلك فحسب. | |
+| 1874 | They pour in two days. Nobody eats before a pour. | دوو ڕۆژی تر دەیڕێژن. کەس پێش ڕشتن نان ناخوات. | Piştî du rojan dirijînin. Kes berî rijandinê naxwe. | سيصبّون بعد يومين. لا أحد يأكل قبل الصبّ. | |
+| 1875 | Then take the bread for those who are too proud to be hungry. And if your brother is in that yard again with his sticks, tell him that he has a mother. | کەواتە نانەکە بۆ ئەوانە ببە کە ئەوەندە لووتبەرزن برسی نەبن. و ئەگەر براکەت دیسان بە دارەکانییەوە لەو حەوشەیەدا بوو، پێی بڵێ دایکێکی هەیە. | Wê gavê nên bibe ji bo yên ku ji serbilindiyê birçî nabin. Û eger birayê te dîsa bi darên xwe li wê hewşê be, jê re bibêje ku diya wî heye. | إذن خذ الخبز لمن يمنعهم الكبرياء من الجوع. وإن كان أخوك في ذلك الفناء مرة أخرى بعصيّه، فقل له إن له أماً. | |
+| 1876 | From your mother? Then there are onions in it. God lengthen her days. | لە دایکتەوە؟ کەواتە پیازی تێدایە. خوا تەمەنی درێژ بکات. | Ji diya te ye? Wê gavê pîvaz tê de hene. Xwedê emrê wê dirêj bike. | من أمك؟ إذن فيه بصل. أطال الله عمرها. | |
+| 1877 | That is Wasta Rajab by the pit. Do not speak to him. He is listening to the furnace. Go round once, and tell me what you see that is wrong. | ئەوە وەستا ڕەجەبە لە لای چاڵەکە. قسەی لەگەڵ مەکە. گوێ لە کوورەکە دەگرێت. جارێک بەناویدا بگەڕێ، و پێم بڵێ چی هەڵەیە لەوەی دەیبینیت. | Ew Westa Receb e li ber çalê. Pê re nepeyive. Guh dide firnê. Carekê li dor bigere, û ji min re bibêje ka tu çi şaş dibînî. | ذاك هو الأسطى رجب عند الحفرة. لا تكلمه، إنه ينصت إلى الفرن. دُر دورة واحدة، وأخبرني بما تراه خطأً. | |
+| 1878 | Yellow. It has to be white before it runs. | زەردە. دەبێت پێش ئەوەی بڕوات سپی بێت. | Zer e. Divê berî ku biherike spî bibe. | أصفر. يجب أن يبيض قبل أن يسيل. | |
+| 1879 | A gun is a hole first. You build the hole out of clay, with all the care you have, and then you fill it. | تۆپ لە پێشدا کونێکە. کونەکە لە قوڕ دروست دەکەیت، بە هەموو وریایییەکەتەوە، و دواتر پڕی دەکەیتەوە. | Top pêşî qulek e. Tu qulê ji heriyê ava dikî, bi hemû baldariya xwe, û paşê tijî dikî. | المدفع في البداية فراغ. تبني الفراغ من الطين بكل ما لديك من عناية، ثم تملؤه. | |
+| 1880 | There is a ridge in it, as long as my finger. A ball would find it. | لێوارێکی تێدایە بە درێژیی پەنجەم. گوللەیەک دەیدۆزێتەوە. | Zengilek tê de heye, bi qasî tiliya min dirêj. Gule wê bibîne. | فيه نتوء بطول إصبعي. ستجده القذيفة. | |
+| 1881 | Good. The one before you put his hand in and said that it was cold. | باشە. ئەوەی پێش تۆ دەستی تێ خست و گوتی ساردە. | Baş e. Yê berî te destê xwe xistê û got sar e. | جيد. من كان قبلك أدخل يده وقال إنه بارد. | |
+| 1882 | The Mir's name. It is longer than mine. | ناوی میر. لە هی من درێژترە. | Navê Mîr. Ji yê min dirêjtir e. | اسم الأمير. إنه أطول من اسمي. | |
+| 1883 | Saddler | سەراج | Zîndirû | السرّاج | |
+| 1884 | For the Mir's foundry? Then I am paid at the feast. Which feast, nobody tells me. | بۆ کارگەی میر؟ کەواتە لە جەژن پارەم دەدرێت. کام جەژن، کەس پێم ناڵێت. | Ji bo kargeha Mîr? Wê gavê di cejnê de pereyê min tê dayîn. Kîjan cejn, kes ji min re nabêje. | لمسبك الأمير؟ إذن يُدفع لي في العيد. أي عيد، لا أحد يخبرني. | |
+| 1885 | Red from madder, yellow from the vine leaf. The blue comes from so far away that the merchant lowers his voice when he says it. | سوور لە ڕۆناسەوە، زەرد لە گەڵای مێوەوە. شین لە جێگایەکی هێندە دوورەوە دێت کە بازرگانەکە کاتێک باسی دەکات دەنگی نزم دەکاتەوە. | Sor ji rûnasê, zer ji pelê mêwê. Şîn ji cihekî wisa dûr tê ku bazirgan dema dibêje dengê xwe nizm dike. | الأحمر من الفوّة، والأصفر من ورق العنب. أما الأزرق فيأتي من مكان بعيد حتى إن التاجر يخفض صوته حين يذكره. | |
+| 1886 | Mint worker | کرێکاری سکەخانە | Karkerê darbxaneyê | عامل السك | |
+| 1887 | One blow, one coin. His name on this side, and on the other side when and where. Do you know what the sultan's coins say? The same. Only with another name. | یەک لێدان، یەک سکە. ناوی ئەو لەم لایەوە، و لە لاکەی تر کەی و لە کوێ. دەزانیت سکەکانی سوڵتان چی دەڵێن؟ هەمان شت. تەنها بە ناوێکی ترەوە. | Lêdanek, pereyek. Navê wî li vî aliyî, û li aliyê din kengî û li ku. Tu dizanî pereyên siltan çi dibêjin? Heman tişt. Tenê bi navekî din. | ضربة واحدة، قطعة واحدة. اسمه على هذا الوجه، وعلى الآخر متى وأين. أتعرف ماذا تقول نقود السلطان؟ الشيء نفسه، لكن باسم آخر. | |
+| 1888 | You are the one who casts the big voices. Can you not cast one that says something? | تۆ ئەوەی کە دەنگە گەورەکان دادەڕێژیت. ناتوانیت یەکێک دابڕێژیت شتێک بڵێت؟ | Tu yê ku dengên mezin dirijînî yî. Ma tu nikarî yekî birijînî ku tiştekî bibêje? | أنت من يصبّ الأصوات الكبيرة. ألا تستطيع أن تصبّ واحداً يقول شيئاً؟ | |
+| 1889 | There he is. Soot up to the ears. In a month I ride with the Mir's horsemen, and my own brother holds a stick like a ladle. | ئەوەتا. تا گوێی ڕەش بووە لە دووکەڵ. مانگێکی تر لەگەڵ سوارەکانی میردا دەڕۆم، و براکەی خۆم دار وەک کەوچک دەگرێت. | Va ye ew. Heta guhan reş bûye. Piştî mehekê ez bi siwarên Mîr re derdikevim, û birayê min bi xwe dar wek heskê digire. | ها هو. السخام حتى أذنيه. بعد شهر أركب مع فرسان الأمير، وأخي يمسك العصا كأنها مغرفة. | |
+| 1890 | Somebody has to make what you hide behind. | دەبێت کەسێک ئەوە دروست بکات کە ئێوە خۆتانی لە پشت دەشارنەوە. | Divê yek hebe ku tiştê hûn xwe li pişt vedişêrin çêbike. | لا بد أن يصنع أحد ما تختبئون وراءه. | |
+| 1891 | Then learn what it is for. My arm goes up, your shield goes up. If I hide behind mine, hold your blow back, and then let it go all at once. | کەواتە فێر ببە بۆ چییە. باڵم بەرز دەبێتەوە، قەڵغانەکەت بەرز دەبێتەوە. ئەگەر خۆم لە پشت هی خۆم شاردەوە، لێدانەکەت بهێڵەرەوە، و دواتر بەیەکجار بەری بدە. | Wê gavê hîn bibe ka ji bo çi ye. Milê min radibe, mertalê te radibe. Eger ez xwe li pişt yê xwe veşêrim, lêdana xwe bigire, û paşê bi carekê berde. | إذن تعلّم لأي شيء هو. ترتفع ذراعي فيرتفع درعك. وإن اختبأت خلف درعي فأمسك ضربتك، ثم أطلقها دفعة واحدة. | |
+| 1892 | Enough. Enough! Do not tell mother which of us won. | بەسە. بەسە! بە دایکم مەڵێ کاممان بردییەوە. | Bes e. Bes e! Ji diya me re nebêje ka kê bir. | كفى. كفى! لا تخبر أمي من منا غلب. | |
+| 1893 | If you two have finished ploughing my yard: the charcoal should have been here at noon. Mam Şemo is never late. Go down to the gorge and meet him. Take real ones. | ئەگەر لە کێڵانی حەوشەکەم تەواو بوون: دەبوو خەڵووزەکە نیوەڕۆ لێرە بێت. مام شەمۆ هەرگیز دوا ناکەوێت. بچنە خوارەوە بۆ گەلییەکە و بەرەوپیری بڕۆن. ڕاستەقینەکان ببەن. | Eger hûn ji cotkirina hewşa min xilas bûne: diviyabû komir nîvro li vir be. Mam Şemo qet dereng namîne. Dakevin gelî û herin pêşiyê. Yên rastî bi xwe re bibin. | إن انتهيتما من حرث فنائي: كان يجب أن يصل الفحم عند الظهر. العم شمو لا يتأخر أبداً. انزلا إلى الوادي ولاقياه. وخذا سيوفاً حقيقية. | |
+| 1894 | Praise be. Stand where I can see you. No, do not look round. There are men in the rocks, down where the road bends. | سوپاس بۆ خوا. لەو شوێنە بوەستە کە بتبینم. نا، ئاوڕ مەدەرەوە. پیاو لە ناو بەردەکاندان، لە خوارەوە لەوێی ڕێگاکە پێچ دەکاتەوە. | Şikir. Li cihê ku ez te bibînim raweste. Na, li xwe nezivire. Di nav keviran de mêr hene, li jêr ku rê bad dibe. | الحمد لله. قف حيث أراك. لا، لا تلتفت. هناك رجال بين الصخور، في الأسفل حيث ينعطف الطريق. | |
+| 1895 | On the Mir's road? They must be tired of having hands. | لە سەر ڕێگای میر؟ دیارە لە دەستی خۆیان بێزار بوون. | Li ser riya Mîr? Xuya ye ji destên xwe bêzar bûne. | على طريق الأمير؟ لا بد أنهم ملّوا أن تكون لهم أيدٍ. | |
+| 1896 | They have counted me since the ford. An old man and three mules. Now they will have to count again. | لە بوارەکەوە من دەژمێرن. پیرەمێردێک و سێ هێستر. ئێستا دەبێت دووبارە بژمێرن. | Ji derbasgehê ve min dihejmêrin. Kalek û sê hêstir. Niha divê ji nû ve bihejmêrin. | يعدّونني منذ المخاضة. عجوز وثلاثة بغال. والآن عليهم أن يعدّوا من جديد. | |
+| 1897 | Run! Tell them whose road it is! | ڕابکەن! پێیان بڵێن ئەمە ڕێگای کێیە! | Birevin! Ji wan re bibêjin ka ev riya kê ye! | اهربوا! أخبروهم طريق من هذا! | |
+| 1898 | Let them run. They have children too, somewhere. Are you hurt, founder? | با ڕابکەن. ئەوانیش لە شوێنێک منداڵیان هەیە. بریندار بوویت، وەستا؟ | Bila birevin. Zarokên wan jî li derekê hene. Tu birîndar bûyî, hoste? | دعهم يهربون. لهم أولاد أيضاً في مكان ما. هل أُصبت يا صانع المدافع؟ | |
+| 1899 | Only surprised. | تەنها سەرم سوڕما. | Tenê ez şaş mam. | دُهشت فقط. | |
+| 1900 | I have brought charcoal over this bridge for twenty years. Some of your people will not drink from a cup after me. Your mother washes it and fills it again. | بیست ساڵە خەڵووز بە سەر ئەم پردەدا دەهێنم. هەندێک لە خەڵکی ئێوە دوای من لە پیاڵەکە ناخۆنەوە. دایکت دەیشوات و دیسان پڕی دەکاتەوە. | Bîst sal in ez komirê di ser vê pirê re tînim. Hinek ji we piştî min ji fîncanê venaxwin. Diya te wê dişo û dîsa tijî dike. | منذ عشرين سنة وأنا أجلب الفحم فوق هذا الجسر. بعض أهلكم لا يشرب من كوب بعدي. أمك تغسله وتملؤه من جديد. | |
+| 1901 | Come up to us when the mulberry is ripe. There is a spring under the tree. You will think that you have never drunk water before. | کاتێک توو پێدەگات سەرکەوە بۆ لامان. لە ژێر دارەکەدا کانییەک هەیە. وا دەزانیت پێشتر هەرگیز ئاوت نەخواردووەتەوە. | Dema tû gihîşt were jor cem me. Di bin darê de kaniyek heye. Tê bibêjî qey te berê qet av venexwariye. | اصعد إلينا حين ينضج التوت. تحت الشجرة نبع. ستظن أنك لم تشرب ماءً من قبل. | |
+| 1902 | I will come. | دێم. | Ez ê bêm. | سآتي. | |
+| 1903 | They are selling things on the serai steps. Copper. Quilts. A child's shoes, Xidir. Nobody asks where it is from. Everybody knows where it is from. | لە سەر پلیکانەکانی سەرایە شت دەفرۆشن. مس. لێفە. پێڵاوی منداڵێک، خدر. کەس ناپرسێت لە کوێوە هاتووە. هەموو کەس دەزانێت لە کوێوە هاتووە. | Li ser derenceyên serayê tiştan difiroşin. Sifir. Lihêf. Pêlavên zarokekî, Xidir. Kes napirse ji ku ye. Her kes dizane ji ku ye. | يبيعون أشياء على درج الخان. نحاس. ألحفة. حذاء طفل يا خضر. لا أحد يسأل من أين هي. والكل يعرف من أين هي. | |
+| 1904 | The Mir's soldiers are beyond the Zab. Mam Şemo's village is on this side. | سەربازەکانی میر لەودیو زێن. گوندی مام شەمۆ لەم دیوەیە. | Leşkerên Mîr li wî aliyê Zê ne. Gundê Mam Şemo li vî aliyî ye. | جنود الأمير وراء الزاب. وقرية العم شمو على هذا الجانب. | |
+| 1905 | Soldiers, yes. But others have understood that nobody will punish them for it now. They went through the hills last night, and they said here, aloud, that they are going back tonight for the rest. | سەربازەکان، بەڵێ. بەڵام کەسانی تر تێگەیشتوون کە ئێستا کەس سزایان نادات. دوێنێ شەو بە ناو گردەکاندا گەڕان، و لێرە بە دەنگی بەرز گوتیان ئەمشەو دەگەڕێنەوە بۆ ئەوەی ماوە. | Leşker, erê. Lê hinekên din fêm kirine ku niha kes wan ceza nake. Şeva çûyî di nav giran re çûn, û li vir bi dengekî bilind gotin ku îşev ji bo yên mayî vedigerin. | الجنود، نعم. لكن آخرين فهموا أن لا أحد سيعاقبهم على ذلك الآن. مرّوا بالتلال ليلة أمس، وقالوا هنا بصوت عالٍ إنهم عائدون الليلة لأخذ الباقي. | |
+| 1906 | He drank from our cup. | لە پیاڵەکەی ئێمە خواردیەوە. | Wî ji fîncana me vexwar. | لقد شرب من كوبنا. | |
+| 1907 | Ehmed is with the army. If he hears that I... | ئەحمەد لەگەڵ سوپایە. ئەگەر بیستی کە من... | Ehmed bi artêşê re ye. Eger bibihîze ku min... | أحمد مع الجيش. إن سمع أنني... | |
+| 1908 | I have two sons. Tonight I would like to be proud of one. Your father's sabre is behind the quilts. Go by the river, not by the road. | دوو کوڕم هەیە. ئەمشەو دەمەوێت شانازی بە یەکێکیان بکەم. شمشێری باوکت لە پشت لێفەکانە. بە لای ڕووبارەکەدا بڕۆ، نەک بە ڕێگاکەدا. | Du kurên min hene. Îşev ez dixwazim bi yekî serbilind bim. Şûrê bavê te li pişt lihêfan e. Di ber çem re here, ne di rê re. | لي ولدان. الليلة أودّ أن أفخر بواحد. سيف أبيك خلف الألحفة. اذهب بمحاذاة النهر، لا من الطريق. | |
+| 1909 | You said that you would come. The mulberry is not ripe yet. | گوتت دێیت. هێشتا توو پێنەگەیشتووە. | Te got tu yê bêyî. Tû hîn negihîştiye. | قلت إنك ستأتي. لم ينضج التوت بعد. | |
+| 1910 | Who is left? | کێ ماوە؟ | Kî maye? | من بقي؟ | |
+| 1911 | Those who hid. My daughter Sêvê, my grandson, two or three more. They do not come out for a voice that they do not know. Go to the doors and say my name. Say it softly. | ئەوانەی خۆیان شاردەوە. سێوێی کچم، نەوەکەم، دوو سێ کەسی تر. بۆ دەنگێک کە نایناسن نایەنە دەرەوە. بچۆ لای دەرگاکان و ناوی من بڵێ. بە هێواشی بیڵێ. | Yên ku xwe veşartin. Keça min Sêvê, neviyê min, du sê kesên din. Ji bo dengekî ku nas nakin dernakevin. Here ber deriyan û navê min bibêje. Hêdî bibêje. | من اختبأوا. ابنتي سيفي، وحفيدي، واثنان أو ثلاثة آخرون. لا يخرجون لصوت لا يعرفونه. اذهب إلى الأبواب وقل اسمي. قله بهدوء. | |
+| 1912 | A voice inside | دەنگێک لە ژوورەوە | Dengek ji hundir | صوت من الداخل | |
+| 1913 | Who is with him? | کێی لەگەڵە؟ | Kî pê re ye? | من معه؟ | |
+| 1914 | Xidir. From the foundry. I am alone. | خدر. لە کارگەی تۆپەوە. تەنیام. | Xidir. Ji kargehê. Ez bi tenê me. | خضر. من المسبك. أنا وحدي. | |
+| 1915 | Then God help us. Then you are not many. | کەواتە خوا یارمەتیمان بدات. کەواتە زۆر نین. | Wê gavê Xwedê alîkariya me bike. Wê gavê hûn ne zêde ne. | إذن أعاننا الله. إذن لستم كثيرين. | |
+| 1916 | It is empty. It is still warm from the fire beside it, that is all. Only from the fire. | بەتاڵە. هێشتا گەرمە لە ئاگرەکەی تەنیشتیەوە، هەر ئەوەندە. تەنها لە ئاگرەکەوە. | Vala ye. Hîn germ e ji agirê li kêleka wê, ew e. Tenê ji agir. | إنه فارغ. ما زال دافئاً من النار بجانبه، هذا كل شيء. من النار فقط. | |
+| 1917 | I know you. You carried the sacks with my father. Is it your people who are coming up the path? | دەتناسم. لەگەڵ باوکمدا گونییەکانت هەڵدەگرت. ئەوانەی بە ڕێگاکەدا دێنە سەرەوە خەڵکی تۆن؟ | Ez te nas dikim. Te bi bavê min re tûr hildigirtin. Yên ku di rê re tên jor xelkê te ne? | أعرفك. كنت تحمل الأكياس مع أبي. هل أهلك هم الصاعدون في الدرب؟ | |
+| 1918 | Yes. | بەڵێ. | Erê. | نعم. | |
+| 1919 | And you stand on this side of the door. | و تۆ لەم دیوی دەرگاکە دەوەستیت. | Û tu li vî aliyê derî disekinî. | وأنت تقف على هذا الجانب من الباب. | |
+| 1920 | Raider | چەتە | Talanker | مُغير | |
+| 1921 | You are from the town! You are one of us! What are you doing? | تۆ خەڵکی شاریت! تۆ یەکێکیت لە ئێمە! چی دەکەیت؟ | Tu ji bajêr î! Tu yek ji me yî! Tu çi dikî? | أنت من البلدة! أنت منا! ماذا تفعل؟ | |
+| 1922 | I came to drink the water. | هاتووم ئاوەکە بخۆمەوە. | Ez hatim ku avê vexwim. | جئت لأشرب الماء. | |
+| 1923 | They will tell others. We have until it is light. | بە کەسانی تر دەڵێن. تا ڕۆژ دەبێتەوە کاتمان هەیە. | Ew ê ji yên din re bibêjin. Heta ronahiyê dema me heye. | سيخبرون غيرهم. أمامنا حتى طلوع الضوء. | |
+| 1924 | There is a cave above the river that my mother knew. After that, the mountain. After that I do not know. | لە سەرووی ڕووبارەکە ئەشکەوتێک هەیە کە دایکم دەیناسی. دوای ئەوە چیا. دوای ئەوە نازانم. | Li ser çem şikeftek heye ku diya min dizanibû. Piştî wê çiya. Piştî wê ez nizanim. | هناك كهف فوق النهر كانت أمي تعرفه. وبعده الجبل. وبعد ذلك لا أدري. | |
+| 1925 | My house, my trees, my dead. All that, and I am still carrying the cup. Look. Here. Give it back to your mother. | ماڵەکەم، دارەکانم، مردووەکانم. هەموو ئەوانە، و من هێشتا پیاڵەکە هەڵدەگرم. سەیر بکە. ها. بیدەرەوە بە دایکت. | Mala min, darên min, miriyên min. Ew hemû, û ez hîn jî fîncanê hildigirim. Binêre. Ha. Vegerîne diya xwe. | بيتي، أشجاري، أمواتي. كل ذلك، وما زلت أحمل الكوب. انظر. خذ. أعده إلى أمك. | |
+| 1926 | Mam Şemo, I made some of those guns. | مام شەمۆ، من هەندێک لەو تۆپانەم دروست کردووە. | Mam Şemo, min hinek ji wan topan çêkirin. | يا عم شمو، أنا صنعت بعض تلك المدافع. | |
+| 1927 | Yes. I brought the charcoal. | بەڵێ. من خەڵووزەکەم هێنا. | Erê. Min komir anî. | نعم. وأنا جلبت الفحم. | |
+| 1928 | You have grown thin. Why does mother not look at me? | لاواز بوویت. بۆچی دایکم سەیرم ناکات؟ | Tu zeîf bûyî. Çima diya min li min nanêre? | لقد نحفت. لماذا لا تنظر إليّ أمي؟ | |
+| 1929 | What did you do there? | لەوێ چیت کرد؟ | Te li wir çi kir? | ماذا فعلت هناك؟ | |
+| 1930 | What I was told. What everybody did. We were told that they were not people of a book, and that it was allowed. I had a horse, and in front of me there was a wall with people behind it. | ئەوەی پێم گوترا. ئەوەی هەموو کەس کردی. پێیان گوتین ئەوانە خاوەن کتێب نین، و ڕێگای پێ دراوە. من ئەسپێکم هەبوو، و لە پێشمدا دیوارێک هەبوو خەڵکی لە پشت بوو. | Ya ku ji min re hat gotin. Ya ku her kesî kir. Ji me re gotin ku ew ne xwedî kitêb in, û destûr heye. Hespekî min hebû, û li pêşiya min dîwarek hebû ku mirov li pişt bûn. | ما أُمرت به. ما فعله الجميع. قيل لنا إنهم ليسوا أهل كتاب، وإن ذلك مباح. كان لي حصان، وأمامي جدار وراءه ناس. | |
+| 1931 | I am not going to tell you the rest. I am telling you that there is a rest. | بەشەکەی تریت پێ ناڵێم. پێت دەڵێم کە بەشێکی تر هەیە. | Ez ê yên mayî ji te re nebêjim. Ez ji te re dibêjim ku yên mayî hene. | لن أخبرك بالبقية. أخبرك أن هناك بقية. | |
+| 1932 | I was in Mam Şemo's village. I stood in front of a door. | من لە گوندەکەی مام شەمۆ بووم. لە بەردەم دەرگایەکدا وەستام. | Ez li gundê Mam Şemo bûm. Ez li ber deriyekî sekinîm. | كنت في قرية العم شمو. وقفت أمام باب. | |
+| 1933 | Then one of us was somewhere where he can say so. | کەواتە یەکێکمان لە شوێنێک بووە کە دەتوانێت بیڵێت. | Wê gavê yek ji me li cihekî bû ku dikare bibêje. | إذن كان أحدنا في مكان يستطيع أن يذكره. | |
+| 1934 | You are late. Do not tell me why. Half this yard has a reason today. | دوا کەوتیت. پێم مەڵێ بۆچی. ئەمڕۆ نیوەی ئەم حەوشەیە بیانوویەکی هەیە. | Tu dereng mayî. Ji min re nebêje çima. Îro sedemeke nîvê vê hewşê heye. | تأخرت. لا تخبرني لماذا. نصف هذا الفناء لديه سبب اليوم. | |
+| 1935 | What if I do not carry charcoal any more? | ئەگەر چیتر خەڵووز هەڵنەگرم چی؟ | Eger ez êdî komirê hilnegirim çi dibe? | وماذا لو لم أعد أحمل الفحم؟ | |
+| 1936 | Then another will, and the ridge in the bore stays in it, and it bursts and kills the four who serve it. I have thought about it longer than you have. I have not found the end of it. Carry it or go home, but do not stand between the pit and the furnace. | ئەوا کەسێکی تر هەڵیدەگرێت، و لێوارەکە لە ناو لوولەکەدا دەمێنێتەوە، و دەتەقێتەوە و ئەو چوارە دەکوژێت کە کاری پێ دەکەن. من لە تۆ زیاتر بیرم لێ کردووەتەوە. کۆتاییەکەیم نەدۆزیوەتەوە. هەڵیبگرە یان بڕۆ ماڵەوە، بەڵام لە نێوان چاڵەکە و کوورەکەدا مەوەستە. | Wê gavê yekî din hildigire, û zengil di lûleyê de dimîne, û diteqe û her çar kesên ku pê dixebitin dikuje. Ez ji te dirêjtir li ser fikirîme. Min dawiya wê nedîtiye. Hilgire an here malê, lê di navbera çalê û firnê de ranewestin. | عندها يحمله غيرك، ويبقى النتوء في السبطانة، فتنفجر وتقتل الأربعة الذين يخدمونها. فكرت في الأمر أطول منك، ولم أجد آخره. احمله أو اذهب إلى بيتك، لكن لا تقف بين الحفرة والفرن. | |
+| 1937 | White. It is white. | سپی. سپییە. | Spî. Spî ye. | أبيض. إنه أبيض. | |
+| 1938 | Not a word now. Listen to it. If it sings, it is whole. | ئێستا یەک وشە مەڵێ. گوێی لێ بگرە. ئەگەر گۆرانی بڵێت، ساغە. | Niha gotinekê jî nebêje. Guh bidê. Eger bistirê, saxlem e. | لا كلمة الآن. أنصت إليه. إن غنّى فهو سليم. | |
+| 1939 | It sings. | گۆرانی دەڵێت. | Distirê. | إنه يغني. | |
+| 1940 | Yes. That is the worst of it. It is good work. | بەڵێ. ئەوە خراپترین بەشیەتی. کارێکی باشە. | Erê. Ya herî xerab ev e. Karekî baş e. | نعم. وهذا أسوأ ما فيه. إنه عمل متقن. | |
+| 1941 | Listen. They all put their feet down at the same time. How do you get so many men to do that? | گوێ بگرە. هەموویان لە یەک کاتدا پێیان دادەنێن. چۆن وا لەو هەموو پیاوە دەکەیت؟ | Guhdarî bike. Hemû di heman demê de lingên xwe datînin. Meriv çawa vê bi ewqas mêran dide kirin? | أنصت. كلهم يضعون أقدامهم في اللحظة نفسها. كيف تجعل هذا العدد من الرجال يفعل ذلك؟ | |
+| 1942 | How many can cross at once? | بە یەکجار چەند کەس دەتوانن بپەڕنەوە؟ | Di carekê de çend kes dikarin derbas bibin? | كم يستطيع أن يعبر دفعة واحدة؟ | |
+| 1943 | Two, side by side. That is why we stand here. There is pitch on the planks in three places. While we hold them on the far half, somebody has to go out and light it. | دوو کەس، شانبەشان. بۆیە لێرە دەوەستین. لە سێ شوێن قیر لە سەر تەختەکانە. کاتێک ئێمە لە نیوەی ئەولا ڕایاندەگرین، دەبێت کەسێک بچێت و دایبگیرسێنێت. | Du kes, mil bi mil. Ji ber vê em li vir disekinin. Li sê cihan qîr li ser depan e. Dema em wan li nîvê din digirin, divê yek here û wê vêxe. | اثنان جنباً إلى جنب. لهذا نقف هنا. على الألواح قار في ثلاثة مواضع. وبينما نوقفهم في النصف البعيد، على أحدنا أن يخرج ويشعله. | |
+| 1944 | Somebody who is not afraid of fire. | کەسێک کە لە ئاگر نەترسێت. | Yekî ku ji agir netirse. | شخص لا يخاف النار. | |
+| 1945 | I thought of you at once. Mind the thing on the end of their guns. They do not swing it, they push. | یەکسەر بیرم لە تۆ کردەوە. ئاگات لەو شتە بێت کە لە سەری تفەنگەکانیانە. نایوەشێنن، پاڵی پێوە دەنێن. | Yekser tu hatî bîra min. Hay ji tiştê li serê tivingên wan hebe. Ew wê bada nakin, pê dixin. | خطرت ببالي فوراً. احذر ذلك الشيء في طرف بنادقهم. لا يلوّحون به، بل يطعنون. | |
+| 1946 | Off it. Off it! It is going! | لێی دەرچۆ. لێی دەرچۆ! خەریکە دەکەوێت! | Jê derkeve. Jê derkeve! Dikeve! | ابتعد عنه. ابتعد! إنه ينهار! | |
+| 1947 | I have crossed that bridge every day of my life. | هەموو ڕۆژێکی ژیانم بە سەر ئەم پردەدا پەڕیومەتەوە. | Her roja jiyana xwe ez di ser vê pirê re derbas bûme. | عبرت هذا الجسر كل يوم من حياتي. | |
+| 1948 | Everybody has. That is what bridges are for, until one day they are for this. | هەموو کەس وایە. پرد بۆ ئەوەیە، تا ڕۆژێک کە بۆ ئەمەیە. | Her kes wisa ye. Pir ji bo wê ne, heta rojekê ku ji bo vê ne. | والجميع كذلك. لهذا تكون الجسور، إلى أن يأتي يوم تكون فيه لهذا. | |
+| 1949 | It has been read out. Whoever lifts a sword against the caliph's army has left the faith, and his wife is no longer his wife. | خوێندرایەوە. هەرکەسێک شمشێر لە سوپای خەلیفە هەڵبکێشێت لە دین دەرچووە، و ژنەکەی چیتر ژنی ئەو نییە. | Hat xwendin. Kî şûr li artêşa xelîfe rake ji dîn derketiye, û jina wî êdî ne jina wî ye. | لقد قُرئت على الناس. من يرفع سيفاً على جيش الخليفة فقد خرج من الدين، ولم تعد زوجته زوجته. | |
+| 1950 | Who says so? | کێ وا دەڵێت؟ | Kî wisa dibêje? | من يقول ذلك؟ | |
+| 1951 | Our own mufti. Some say that he has been frightened, and some that he has been paid. And some have waited for years for anyone at all to say stop. | موفتییەکەی خۆمان. هەندێک دەڵێن ترسێنراوە، و هەندێک دەڵێن پارەی پێ دراوە. و هەندێکیش ساڵانێکە چاوەڕێن کەسێک، هەر کەسێک، بڵێت بەسە. | Miftiyê me bi xwe. Hinek dibêjin hatiye tirsandin, û hinek jî dibêjin pere dane wî. Û hinek bi salan li bendê ne ku kesek, kî dibe bila bibe, bibêje bes e. | مفتينا نفسه. يقول بعضهم إنه خُوّف، وبعضهم إنه قبض مالاً. وبعضهم ينتظر منذ سنين أن يقول أي أحد: كفى. | |
+| 1952 | Dyer | ڕەنگڕێژ | Rengrêj | الصبّاغ | |
+| 1953 | When he took other people's towns, we lit lamps. I lit one too. I am only saying who lit lamps. | کاتێک شاری خەڵکی تری گرت، ئێمە چرامان داگیرساند. منیش یەکێکم داگیرساند. تەنها دەڵێم کێ چرای داگیرساند. | Dema ku wî bajarên xelkê girtin, me çira vêxistin. Min jî yek vêxist. Ez tenê dibêjim ka kê çira vêxistin. | حين أخذ بلدات غيره أضأنا المصابيح. وأنا أضأت واحداً. أقول فقط من أضاء المصابيح. | |
+| 1954 | Last night eleven of us stood here. Tonight, four. They did not run. They went home, and shut the door, and are praying. | دوێنێ شەو یازدە کەس لێرە وەستابووین. ئەمشەو چوار. ڕایان نەکرد. چوونەوە ماڵ، دەرگایان داخست، و نوێژ دەکەن. | Şeva çûyî em yanzdeh kes li vir disekinîn. Îşev çar. Ew nereviyan. Çûn malê, derî girtin, û nimêj dikin. | ليلة أمس وقف هنا أحد عشر منا. والليلة أربعة. لم يهربوا. ذهبوا إلى بيوتهم وأغلقوا الأبواب، وهم يصلّون. | |
+| 1955 | I have flour for nine days, if your brother eats like a guest. Will it be over in nine days? | ئاردم بۆ نۆ ڕۆژ هەیە، ئەگەر براکەت وەک میوان بخوات. لە نۆ ڕۆژدا تەواو دەبێت؟ | Ji bo neh rojan arê min heye, eger birayê te wek mêvanekî bixwe. Ma di neh rojan de xilas dibe? | عندي دقيق لتسعة أيام، إن أكل أخوك كما يأكل الضيف. هل سينتهي الأمر في تسعة أيام؟ | |
+| 1956 | Something will. | شتێک تەواو دەبێت. | Tiştek wê xilas bibe. | شيء ما سينتهي. | |
+| 1957 | They have put four guns on the edge over there. In two days they will have the range, and then they will take this town apart from the top. Can you make a gun be silent? | چوار تۆپیان لەولا لە لێوارەکە داناوە. لە دوو ڕۆژدا دوورییەکە دەدۆزنەوە، و ئەوسا ئەم شارە لە سەرەوە هەڵدەوەشێننەوە. دەتوانیت وا بکەیت تۆپێک بێدەنگ بێت؟ | Çar top danîne ser qiraxa hanê. Di du rojan de dûrahiyê digirin, û wê demê vî bajarî ji jor ve parçe dikin. Tu dikarî topekê bêdeng bikî? | وضعوا أربعة مدافع على الحافة هناك. خلال يومين سيضبطون المدى، ثم يفككون هذه البلدة من أعلاها. هل تستطيع أن تُسكت مدفعاً؟ | |
+| 1958 | A nail in the touch-hole. A hard one, with teeth, broken off short. It takes a week to drill it out again. | بزمارێک لە کونی ئاگرەکەی. یەکێکی ڕەق، بە ددانەوە، و کورت بشکێنرێت. هەفتەیەکی دەوێت تا کون بکرێتەوە. | Bizmarek di qula agir de. Yekî hişk, bi diran, û kurt şikestî. Hefteyek jê re divê ku dîsa bê qulkirin. | مسمار في ثقب الإشعال. مسمار صلب مسنّن يُكسر قصيراً. يحتاج إلى أسبوع لثقبه من جديد. | |
+| 1959 | You know that very quickly. | زۆر بە خێرایی ئەوەت زانی. | Te ew pir zû zanî. | عرفت ذلك بسرعة كبيرة. | |
+| 1960 | I have thought about it since the village. | لە گوندەکەوە بیرم لێ کردووەتەوە. | Ji gund ve ez li ser difikirim. | أفكر في ذلك منذ القرية. | |
+| 1961 | Not so soft. Quench it again. If it bends, you have crossed the river for nothing. | هێندە نەرم نا. دیسان لە ئاوی هەڵبکێشە. ئەگەر بچەمێتەوە، بێهوودە لە ڕووبارەکە پەڕیویتەوە. | Ne ewqas nerm. Dîsa av bidê. Eger xwar bibe, te çem ji bo tiştekî derbas kiriye. | ليس بهذه الليونة. اسقه ثانية. إن انثنى فقد عبرت النهر عبثاً. | |
+| 1962 | Four. All my life I have made them speak. Go on, take them. I have not seen you. | چوار. هەموو ژیانم وام لێ کردوون قسە بکەن. بڕۆ، بیانبە. من تۆم نەدیوە. | Çar. Hemû jiyana xwe min ew dane axaftin. De here, wan bibe. Min tu nedîtî. | أربعة. طوال حياتي جعلتها تتكلم. هيا، خذها. أنا لم أرك. | |
+| 1963 | Two at the fires, the rest are in the tents. They sleep in rows too. | دووانیان لە لای ئاگرەکانن، ئەوانی تر لە چادرەکاندان. بە ڕیزیش دەخەون. | Du li ber agiran in, yên din di konan de ne. Ew bi rêz jî radizên. | اثنان عند النار، والباقون في الخيام. حتى نومهم صفوف. | |
+| 1964 | I need ten breaths at every gun. | لە لای هەر تۆپێک دە هەناسەم پێویستە. | Li cem her topê deh bêhn ji min re divên. | أحتاج إلى عشرة أنفاس عند كل مدفع. | |
+| 1965 | You will have five. When the drum starts, do not stop to be careful. | پێنجت دەبێت. کاتێک تەپڵەکە دەست پێدەکات، مەوەستە بۆ وریایی. | Pênc ê te hebin. Dema def dest pê bike, ji bo baldariyê ranewestin. | ستكون لك خمسة. حين يبدأ الطبل لا تتوقف لتكون حذراً. | |
+| 1966 | Is that all four? | ئەوە هەر چوارەکەیە؟ | Ew her çar in? | هل هذه كل الأربعة؟ | |
+| 1967 | All four. One of them was ours. I knew the bore. | هەر چوارەکە. یەکێکیان هی ئێمە بوو. لوولەکەیم ناسییەوە. | Her çar. Yek ji wan ya me bû. Min lûleya wê nas kir. | كل الأربعة. واحد منها كان لنا. عرفت سبطانته. | |
+| 1968 | You did that without killing anyone who was asleep. I noticed. I notice such things now. | ئەوەت کرد بێ ئەوەی کەسێک بکوژیت کە خەوتبوو. تێبینیم کرد. ئێستا تێبینی شتی وا دەکەم. | Te ew kir bêyî ku yekî razayî bikujî. Min ferq kir. Niha ez tiştên wisa ferq dikim. | فعلت ذلك من غير أن تقتل أحداً نائماً. لاحظت. صرت ألاحظ أشياء كهذه. | |
+| 1969 | They are in the gardens. This gate was built to keep out goats. | ئەوان لە باخەکاندان. ئەم دەروازەیە بۆ ئەوە دروست کرا کە بزن نەیەتە ژوورەوە. | Ew di baxçeyan de ne. Ev derî ji bo ku bizin nekevin hundir hatibû çêkirin. | إنهم في البساتين. بُنيت هذه البوابة لتمنع الماعز. | |
+| 1970 | How many are we? | چەند کەسین؟ | Em çend kes in? | كم نحن؟ | |
+| 1971 | You, me, and those who could not sleep. Up at the court they are talking. If the pasha gets in while they talk, there is nothing to talk about, and you have seen what an army does in a town that was taken. | تۆ، من، و ئەوانەی خەویان لێ نەکەوت. لەسەرەوە لە دیوانەکە قسە دەکەن. ئەگەر پاشا بێتە ژوورەوە کاتێک ئەوان قسە دەکەن، هیچ شتێک نامێنێت قسەی لە سەر بکرێت، و تۆ دیوتە سوپایەک لە شارێکی گیراودا چی دەکات. | Tu, ez, û yên ku xewa wan nehat. Li jor li dîwanê dipeyivin. Eger paşa bikeve hundir dema ew dipeyivin, tiştek namîne ku li ser bê axaftin, û te dît ku artêşek li bajarekî girtî çi dike. | أنت وأنا ومن لم يستطع النوم. هناك في الديوان يتحدثون. إن دخل الباشا وهم يتحدثون فلن يبقى ما يُتحدث عنه، وقد رأيت ما يفعله جيش في بلدة أُخذت. | |
+| 1972 | I have seen it from the other side. That is why I am standing in this gate. Not for him. | من لە لاکەی ترەوە بینیومە. بۆیە لەم دەروازەیەدا وەستاوم. نەک بۆ ئەو. | Min ew ji aliyê din ve dîtiye. Ji ber vê ez di vî deriyî de disekinim. Ne ji bo wî. | رأيته من الجهة الأخرى. لهذا أقف في هذه البوابة. لا من أجله. | |
+| 1973 | Listen. The drum has stopped. | گوێ بگرە. تەپڵەکە وەستا. | Guhdarî bike. Def rawestiya. | أنصت. توقف الطبل. | |
+| 1974 | They are going back through the trees. By God, they are going back. | بە ناو دارەکاندا دەگەڕێنەوە. وەڵڵا دەگەڕێنەوە. | Di nav daran re vedigerin. Bi Xwedê, vedigerin. | إنهم يتراجعون بين الأشجار. والله إنهم يتراجعون. | |
+| 1975 | Xidir. If somebody asks what I did in my life, tell them about this gate. And then tell them the other thing too. | خدر. ئەگەر کەسێک پرسی لە ژیانمدا چیم کرد، باسی ئەم دەروازەیەیان بۆ بکە. و دواتر شتەکەی تریشیان پێ بڵێ. | Xidir. Eger yek bipirse ka min di jiyana xwe de çi kir, behsa vî deriyî bike. Û paşê ya din jî ji wan re bibêje. | خضر. إن سأل أحد ماذا فعلت في حياتي، فحدثه عن هذه البوابة. ثم أخبره بالأمر الآخر أيضاً. | |
+| 1976 | Cold. I have never touched it before. I did not know that it was rough. | ساردە. پێشتر هەرگیز دەستم لێ نەدابوو. نەمدەزانی زبرە. | Sar e. Min berê qet destê xwe nedabûyê. Min nizanibû ku zivr e. | بارد. لم ألمسه من قبل قط. لم أكن أعرف أنه خشن. | |
+| 1977 | Rain water, and a frog. | ئاوی باران، و بۆقێک. | Ava baranê, û beqek. | ماء مطر، وضفدع. | |
+| 1978 | They threw two into the gorge, because they were too heavy to carry. You could hear them all the way down. | دوانیان فڕێدایە ناو گەلییەکە، چونکە زۆر قورس بوون بۆ هەڵگرتن. دەتوانرا تا خوارەوە گوێیان لێ بگیرێت. | Du avêtin gelî, ji ber ku ji bo hilgirtinê pir giran bûn. Meriv dikaribû heta binî dengê wan bibihîze. | ألقوا اثنين في الوادي لأنهما أثقل من أن يُحملا. كنت تسمعهما طوال الطريق إلى الأسفل. | |
+| 1979 | Did they sing? | گۆرانییان گوت؟ | Gelo stiran? | هل غنّيا؟ | |
+| 1980 | The Mir's brother will sit in the court for as long as they let him. There is nothing here that I know how to do. | برای میر لە دیوانەکەدا دادەنیشێت تا ئەوکاتەی ڕێگای پێ دەدەن. لێرە هیچ شتێک نییە کە من بزانم بیکەم. | Birayê Mîr wê li dîwanê rûne heta ku ew destûrê bidin. Li vir tiştekî ku ez zanim bikim tune. | سيجلس أخو الأمير في الديوان ما داموا يسمحون له. لا شيء هنا أعرف كيف أعمله. | |
+| 1981 | Where are you going? | بۆ کوێ دەچیت؟ | Tu diçî ku? | إلى أين تذهب؟ | |
+| 1982 | Into the hills. I heard that some of Mam Şemo's people are living above the river. They need a roof before the snow. Perhaps they will throw stones at me. | بۆ ناو چیاکان. بیستوومە هەندێک لە کەسەکانی مام شەمۆ لە سەرووی ڕووبارەکە دەژین. پێش بەفر سەربانێکیان پێویستە. لەوانەیە بەردم تێبگرن. | Nav çiyan. Min bihîst ku hinek ji kesên Mam Şemo li ser çem dijîn. Berî berfê banek ji wan re divê. Belkî keviran bavêjin min. | إلى الجبال. سمعت أن بعض أهل العم شمو يعيشون فوق النهر. يحتاجون إلى سقف قبل الثلج. ربما يرمونني بالحجارة. | |
+| 1983 | Perhaps. | لەوانەیە. | Belkî. | ربما. | |
+| 1984 | Then I will at least have brought stones. | کەواتە لانیکەم بەردم بردووە. | Wê gavê qet nebe min kevir biribin. | عندها أكون قد جلبت حجارة على الأقل. | |
+| 1985 | He took the cup with him. I gave it to him. He asked how he should say it, and I said: say nothing, fill it first. | پیاڵەکەی لەگەڵ خۆیدا برد. من پێم دا. پرسیی چۆن بیڵێت، و گوتم: هیچ مەڵێ، یەکەم جار پڕی بکە. | Fîncan bi xwe re bir. Min da wî. Pirsî ka çawa bibêje, û min got: tiştekî nebêje, pêşî tijî bike. | أخذ الكوب معه. أنا أعطيته إياه. سأل كيف يقولها، فقلت: لا تقل شيئاً، املأه أولاً. | |
+| 1986 | Come in. It is only us. Tomorrow you will find something to mend. | وەرە ژوورەوە. هەر ئێمەین. سبەی شتێک دەدۆزیتەوە چاکی بکەیتەوە. | Were hundir. Tenê em in. Sibê tu yê tiştekî bibînî ku çêkî. | ادخل. لا أحد غيرنا. غداً ستجد شيئاً تصلحه. | |
+| 1987 | I am looking for Xidir, who was a founder. My grandmother was called Sêvê. She said that he once stood in front of a door. | بەدوای خدردا دەگەڕێم، کە تۆپڕێژ بوو. داپیرم ناوی سێوێ بوو. گوتی جارێک لە بەردەم دەرگایەکدا وەستاوە. | Ez li Xidir digerim, ku toprêj bû. Navê dapîra min Sêvê bû. Wê got ku ew carekê li ber deriyekî sekinî. | أبحث عن خضر الذي كان يصبّ المدافع. جدتي كان اسمها سيفي. قالت إنه وقف ذات مرة أمام باب. | |
+| 1988 | Once. Yes. Is she alive? | جارێک. بەڵێ. لە ژیاندا ماوە؟ | Carekê. Erê. Ew sax e? | مرة. نعم. أهي على قيد الحياة؟ | |
+| 1989 | She died in the spring, in her own bed. She sent you this. It is only a cup. | لە بەهاردا مرد، لە ناو جێگای خۆیدا. ئەمەی بۆ ناردیت. تەنها پیاڵەیەکە. | Ew di biharê de mir, di nav nivînên xwe de. Wê ev ji te re şand. Tenê fîncanek e. | ماتت في الربيع، في فراشها. أرسلت لك هذا. إنه مجرد كوب. | |
+| 1990 | I was proud of them. I knew, the way you know something that you do not look at. I have looked at it since. | شانازیم پێیانەوە دەکرد. دەمزانی، وەک ئەوەی شتێک بزانیت کە سەیری ناکەیت. لەو کاتەوە سەیری دەکەم. | Ez pê serbilind bûm. Min dizanibû, wek ku meriv tiştekî ku lê nanêre dizane. Ji wê demê ve ez lê dinêrim. | كنت فخوراً بها. كنت أعرف، كما يعرف المرء شيئاً لا ينظر إليه. ومنذ ذلك الحين وأنا أنظر إليه. | |
+| 1991 | She said that you would say that. She said that then I could give you the cup. | گوتی وا دەڵێیت. گوتی ئەو کاتە دەتوانم پیاڵەکەت بدەمێ. | Wê got ku tu yê wisa bibêjî. Got wê demê ez dikarim fîncanê bidim te. | قالت إنك ستقول ذلك. وقالت إنني حينها أستطيع أن أعطيك الكوب. | |
+| 1992 | I thought that a gun was a piece of work. Then I saw a cradle beside a burnt wall. | وام دەزانی تۆپ پارچە کارێکە. دواتر لانکەیەکم لە تەنیشت دیوارێکی سووتاوەوە بینی. | Min digot qey top karekî destan e. Paşê min dergûşek li kêleka dîwarekî şewitî dît. | كنت أظن أن المدفع قطعة من الصنعة. ثم رأيت مهداً بجانب جدار محترق. | |
+| 1993 | She said it was my mother's. The cradle. We still have it. | گوتی هی دایکم بووە. لانکەکە. هێشتا هەمانە. | Wê got ew a diya min bû. Dergûş. Hîn jî li cem me ye. | قالت إنه كان لأمي. المهد. ما زال عندنا. | |
+| 1994 | I stood in front of one door. There were so many doors. Do not let anybody tell it as if mine had been the usual one. | لە بەردەم یەک دەرگادا وەستام. دەرگا هێندە زۆر بوون. مەهێڵن کەس وا بیگێڕێتەوە کە هی من ئەوەی ئاسایی بووە. | Ez li ber deriyekî sekinîm. Ewqas derî hebûn. Nehêlin kes wisa bibêje ku ya min ya asayî bû. | وقفت أمام باب واحد. وكانت الأبواب كثيرة جداً. لا تدعوا أحداً يرويها كأن بابي كان هو المعتاد. | |
+| 1995 | We do not. We tell all of it. Yours is in it too, near the end. | ناهێڵین. هەمووی دەگێڕینەوە. هی تۆشی تێدایە، لە نزیک کۆتاییەکەیدا. | Em nahêlin. Em hemûyê dibêjin. Ya te jî tê de ye, nêzî dawiyê. | لا ندع أحداً. نروي كل ذلك. وفيه بابك أيضاً، قرب النهاية. | |
+| 1996 | Sit down. It is a long way back to the hills, and it is hot. Drink first. | دانیشە. ڕێگای گەڕانەوە بۆ چیاکان دوورە، و گەرمە. یەکەم جار بخۆرەوە. | Rûne. Riya vegera çiyan dirêj e, û germ e. Pêşî vexwe. | اجلسي. طريق العودة إلى الجبال طويل، والجو حار. اشربي أولاً. | |
+| 1997 | After you. | دوای تۆ. | Piştî te. | بعدك. | |
+| 1998 | Captain Maunsell's survey of the country round Rawanduz (1888) | ڕووپێوی کاپتن مۆنسێڵ لە ناوچەی دەوروبەری ڕەواندز (١٨٨٨) | Pîvana kaptan Maunsell a welatê dora Rewandizê (1888) | مسح الكابتن مونسل للبلاد حول رواندز (1888) | |
+| 1999 | Qatar Digital Library, qdl.qa | کتێبخانەی دیجیتاڵی قەتەر، qdl.qa | Pirtûkxaneya Dîjîtal a Qeterê, qdl.qa | مكتبة قطر الرقمية، qdl.qa | |
+| 2000 | 1831 to 1836 | ١٨٣١ تا ١٨٣٦ | 1831 heta 1836 | 1831 إلى 1836 | |
+| 2001 | A young founder casts guns for an emir, sees what they are used for, and has to choose which doors to stand in front of. | تۆپڕێژێکی گەنج تۆپ بۆ میرێک دادەڕێژێت، دەبینێت بۆ چی بەکار دەهێنرێن، و دەبێت هەڵبژێرێت لە بەردەم کام دەرگادا بوەستێت. | Toprêjekî ciwan ji bo mîrekî topan dirijîne, dibîne ku ji bo çi tên bikaranîn, û divê hilbijêre ka li ber kîjan deriyî raweste. | شاب يصبّ المدافع لأمير، ويرى لأي شيء تُستعمل، وعليه أن يختار أمام أي الأبواب يقف. | |
+| 2002 | Built from the sources named here. No historian and nobody from the Yazidi community has read it yet. | لە سەر بنەمای ئەو سەرچاوانەی لێرە ناو براون دروست کراوە. هێشتا هیچ مێژوونووسێک و هیچ کەسێک لە کۆمەڵگای ئێزدی نەیخوێندووەتەوە. | Li ser bingeha çavkaniyên ku li vir hatine nivîsîn hatiye çêkirin. Hîn tu dîroknas û tu kes ji civaka Êzidî nexwendiye. | بُني على المصادر المذكورة هنا. لم يقرأه بعد أي مؤرخ ولا أحد من المجتمع الإيزيدي. | |
+| 2003 | A young man goes up a mountain with two mules and a sack of flour, and stays for a battle. Below, a town waits to hear who is coming home. | گەنجێک بە دوو هێستر و جەواڵێک ئاردەوە بە شاخێکدا سەردەکەوێت و بۆ شەڕێک دەمێنێتەوە. لە خوارەوەش شارێک چاوەڕێیە بزانێت کێ دەگەڕێتەوە ماڵ. | Xortek bi du hêstir û çewalekî ard derdikeve çiyayekî û ji bo şerekî dimîne. Li jêr, bajarek li bendê ye ku bizane kî vedigere malê. | يصعد شاب جبلًا ببغلين وكيس طحين، ويبقى لمعركة. وفي الأسفل بلدة تنتظر أن تعرف من سيعود إلى بيته. | |
+| 2004 | Built from the sources named here, which contradict one another on days, numbers and who commanded. No historian and nobody who was there has read it yet. | لەسەر ئەو سەرچاوانە دروست کراوە کە لێرەدا ناویان هاتووە، و لەسەر ڕۆژ و ژمارە و ئەوەی کێ فەرماندە بووە لەگەڵ یەکتر ناکۆکن. هێشتا نە مێژوونووسێک و نە کەسێک کە لەوێ بووبێت نەیخوێندووەتەوە. | Li ser çavkaniyên ku li vir navê wan hatiye ava bûye; ew li ser roj û hejmar û fermandaran li hev nakin. Hêj ne dîroknasekî û ne kesekî ku li wir bû ev nexwendiye. | بُني على المصادر المذكورة هنا، وهي تختلف فيما بينها في الأيام والأعداد ومن كان يقود. لم يقرأه بعد أي مؤرخ ولا أحد ممن كانوا هناك. | |
+| 2005 | The Peshmerga, a study of their organisation, arms and supply, with O'Ballance, McDowall and Schmidt | پێشمەرگە، توێژینەوەیەک لەسەر ڕێکخستن و چەک و ئازووقەیان، لەگەڵ ئۆبالانس و مەکداوڵ و شمیت | Pêşmerge, lêkolînek li ser rêxistin, çek û zexîreya wan, bi O'Ballance, McDowall û Schmidt re | البيشمركة، دراسة عن تنظيمهم وسلاحهم وتموينهم، مع أوبالانس ومكداول وشميت | |
+| 2006 | An Iraqi company commander's memoir of Handren, May 1966 (in Arabic) | بیرەوەری فەرماندەی سرییەکی عێراقی لەسەر هەندرێن، ئایاری ١٩٦٦ (بە عەرەبی) | Bîranînên fermandarekî bölûka Iraqî li ser Handrênê, Gulan 1966 (bi erebî) | مذكرات آمر سرية عراقي عن هندرين، أيار 1966 (بالعربية) | |
+| 2007 | On the battle, from Bahaaddin Nuri's memoir (in Arabic) | لەبارەی شەڕەکەوە، لە بیرەوەرییەکانی بەهائەدین نوورییەوە (بە عەرەبی) | Li ser şer, ji bîranînên Behaedîn Nûrî (bi erebî) | عن المعركة، من مذكرات بهاء الدين نوري (بالعربية) | |
+| 2008 | Battle of Mount Handrin, with the works it rests on | شەڕی چیای هەندرێن، لەگەڵ ئەو کتێبانەی پشتی پێ دەبەستێت | Şerê Çiyayê Handrênê, bi berhemên ku xwe dispêre wan re | معركة جبل هندرين، مع المؤلفات التي تستند إليها | |
+| 2009 | A statement on the battle's fiftieth year, 2016 (in Kurdish) | لێدوانێک لە پەنجاهەمین ساڵی شەڕەکەدا، ٢٠١٦ (بە کوردی) | Daxuyaniyek di salvegera pêncemîn dehsalê şer de, 2016 (bi kurdî) | بيان في الذكرى الخمسين للمعركة، 2016 (بالكردية) | |
+| 2010 | April 1966, under the mountains of Rawanduz | نیسانی ١٩٦٦، لە بن چیاکانی ڕەواندز | Nîsan 1966, di bin çiyayên Rewandizê de | نيسان 1966، تحت جبال راوندوز | |
+| 2011 | There has been war in these mountains for five years, with pauses. In a pause people plant, and mend walls, and marry. | پێنج ساڵە لەم چیایانەدا شەڕە، بە پشوودان. لە پشوودا خەڵک دەچێنن و دیوار چاک دەکەنەوە و ژن دەهێنن. | Pênc sal in li van çiyayan şer heye, bi navber. Di navberê de xelk diçînin, dîwaran çêdikin û dizewicin. | في هذه الجبال حرب منذ خمس سنوات، تتخللها هدنات. وفي الهدنة يزرع الناس ويرممون الجدران ويتزوجون. | |
+| 2012 | Today they marry. | ئەمڕۆ زەماوەندە. | Îro dawet e. | واليوم عرس. | |
+| 2013 | The same evening | هەمان ئێوارە | Heman êvar | مساء اليوم نفسه | |
+| 2014 | A tenth of the flour goes up the mountain. It has gone up every week since the snow went, on two mules, when it is too dark to be seen from the air. | دەیەکی ئاردەکە بۆ سەر شاخ دەچێت. لەو کاتەوە کە بەفر چووە هەموو هەفتەیەک چووە، لەسەر دوو هێستر، کاتێک ئەوەندە تاریکە کە لە ئاسمانەوە نابینرێت. | Ji dehan yek ê ard diçe çiyê. Ji dema ku berf çûye her hefte çûye, li ser du hêstiran, dema ku ewqas tarî ye ku ji ezmên nayê dîtin. | عُشر الطحين يصعد إلى الجبل. يصعد كل أسبوع منذ ذاب الثلج، على بغلين، حين يشتد الظلام فلا يُرى من الجو. | |
+| 2015 | Mam Qadir walks in front, because the mules know him, and the path knows the mules. | مام قادر لە پێشەوە دەڕوات، چونکە هێسترەکان ئەو دەناسن و ڕێگەکەش هێسترەکان دەناسێت. | Mam Qadir li pêş dimeşe, ji ber ku hêstir wî nas dikin û rê hêstiran nas dike. | يمشي مام قادر في المقدمة، لأن البغلين يعرفانه، والدرب يعرف البغلين. | |
+| 2016 | Two hours later | دوو کاتژمێر دواتر | Du saet şûnda | بعد ساعتين | |
+| 2017 | Ten men and a fire that nobody below can see. They call themselves a dasta, a handful. | دە پیاو و ئاگرێک کە کەس لە خوارەوە نایبینێت. خۆیان ناو ناوە دەستە، واتە پڕ بە دەستێک. | Deh mêr û agirek ku kes li jêr nabîne. Ew ji xwe re dibêjin deste, yanî tijî destek. | عشرة رجال ونار لا يراها أحد في الأسفل. يسمون أنفسهم «دَستە»، أي حفنة. | |
+| 2018 | May | ئایار | Gulan | أيار | |
+| 2019 | He was going to stay until the mules had rested. | تەنیا تا پشوودانی هێسترەکان دەمایەوە. | Ew ê tenê heta ku hêstir bêhna xwe vedin bimaya. | كان سيبقى إلى أن يستريح البغلان فقط. | |
+| 2020 | Then the army came through the gorge, with lorries and guns, and put its tents in the valley between Handren and Zozik. It is a good valley. There is water, and a mountain on either side that looks into every tent. | ئینجا سوپا بە گەلییەکەدا هات، بە لۆری و تۆپەوە، و چادرەکانی لەو دۆڵەدا هەڵدا کە لە نێوان هەندرێن و زۆزکدایە. دۆڵێکی باشە. ئاوی هەیە، و لە هەر لایەکەوە شاخێک کە بەسەر هەموو چادرێکدا دەڕوانێت. | Paşê artêş di gelî re hat, bi lorî û topan, û konên xwe li newala di navbera Handrên û Zozikê de vedan. Newaleke baş e. Av lê heye, û li her alî çiyayek ku li hundirê her konî dinêre. | ثم جاء الجيش عبر المضيق بشاحنات ومدافع، ونصب خيامه في الوادي بين هندرين وزوزك. وادٍ جيد. فيه ماء، وعلى كل جانب جبل يطل على كل خيمة. | |
+| 2021 | So the army has to have the mountain. | کەواتە سوپا دەبێت شاخەکەی هەبێت. | Ji ber vê yekê divê çiya di destê artêşê de be. | إذن لا بد للجيش من أن يأخذ الجبل. | |
+| 2022 | Noon | نیوەڕۆ | Nîvro | الظهر | |
+| 2023 | It is so quiet that a bird begins. | ئەوەندە بێدەنگە کە باڵندەیەک دەست پێ دەکات. | Ewqas bêdeng e ku çûkek dest pê dike. | السكون عميق حتى إن طائرًا بدأ يغرد. | |
+| 2024 | The third evening | ئێوارەی سێیەم | Êvara sêyem | المساء الثالث | |
+| 2025 | They have come up every day, and every day they have gone down again. Every day there are fewer cartridges. | هەموو ڕۆژێک هاتوونەتە سەرەوە و هەموو ڕۆژێکیش گەڕاونەتەوە خوارەوە. هەموو ڕۆژێک فیشەک کەمتر دەبێتەوە. | Her roj hatine jor û her roj vegeriyane jêr. Her roj fîşek kêmtir dibin. | يصعدون كل يوم، وكل يوم ينزلون من جديد. وكل يوم تقل الخراطيش. | |
+| 2026 | After midnight | دوای نیوەشەو | Piştî nîvê şevê | بعد منتصف الليل | |
+| 2027 | Below them the army sits in the empty walls, and lights cigarettes, and thinks that it has won. | لە خواریانەوە سوپا لە دیوارە چۆڵەکاندا دانیشتووە و جگەرە دادەگیرسێنێت و وا دەزانێت بردوویەتییەوە. | Li binê wan artêş li nav dîwarên vala rûniştiye, cixareyan pêdixe û wisa dizane ku bi ser ketiye. | تحتهم يجلس الجيش خلف الجدران الخالية ويشعل السجائر ويظن أنه انتصر. | |
+| 2028 | On every side of the valley men are walking without a sound. Nobody has told Hêmin how many they are. He asks Selam. Selam says: enough, or not enough. | لە هەموو لایەکی دۆڵەکەوە پیاوان بێ دەنگ دەڕۆن. کەس بە هێمنی نەگوتووە چەندن. لە سەلام دەپرسێت. سەلام دەڵێت: بەس، یان نابەس. | Li her aliyê newalê mêr bêdeng dimeşin. Kesî ji Hêmin re negotiye ku çend in. Ew ji Selam dipirse. Selam dibêje: bes, an ne bes. | على كل جوانب الوادي يمشي رجال بلا صوت. لم يخبر أحد هيمن كم عددهم. يسأل سلام. فيقول سلام: ما يكفي، أو ما لا يكفي. | |
+| 2029 | 12 May, before the sun | ١٢ی ئایار، پێش خۆرهەڵاتن | 12ê Gulanê, berî rojê | 12 أيار، قبل الشمس | |
+| 2030 | They come down through the oaks to the side of the walls, not over them. | بە ناو دار بەڕووەکاندا بە تەنیشت دیوارەکانەوە دێنە خوارەوە، نەک بەسەریاندا. | Ew di nav darên berûyê re, ji kêleka dîwaran tên xwarê, ne di ser wan re. | ينزلون بين أشجار البلوط إلى جانب الجدران، لا من فوقها. | |
+| 2031 | On the other slope, from Zozik and from the west, it has begun as well. You cannot see it. You can only hear that the valley has become small. | لەو بەرەوەش، لە زۆزکەوە و لە ڕۆژاواوە، دەستی پێ کردووە. نایبینیت. تەنیا گوێت لێیە کە دۆڵەکە بچووک بووەتەوە. | Li pesarê din jî, ji Zozikê û ji rojava, dest pê kiriye. Tu nikarî bibînî. Tu tenê dibihîzî ku newal biçûk bûye. | وعلى السفح الآخر، من زوزك ومن الغرب، بدأ الأمر أيضًا. لا تستطيع أن تراه. تسمع فقط أن الوادي صار صغيرًا. | |
+| 2032 | At the end of the camp are three tents with wires going into them. | لە کۆتایی ئۆردووگاکەدا سێ چادر هەن و تەلیان بۆ دەچێت. | Li dawiya kampê sê kon hene ku têl diçin wan. | في آخر المعسكر ثلاث خيام تدخلها الأسلاك. | |
+| 2033 | In the middle of the morning two cars come along the road, slowly, in first gear. Each of them has a white cloth on a stick. | لە ناوەڕاستی بەیانیدا دوو ئۆتۆمبێل بە هێواشی، بە گێڕی یەک، بە ڕێگەکەدا دێن. هەر یەکەیان پەڕۆیەکی سپی بە دارێکەوەیە. | Di nîvê sibehê de du erebe hêdî, bi vîtesa yekem, di rê re tên. Li ser her yekê caweke spî bi darekî ve ye. | في منتصف الصباح تأتي سيارتان على الطريق ببطء شديد. وعلى كل منهما قماشة بيضاء على عصا. | |
+| 2034 | Kak Rizgar walks along the line and pushes the barrels down with his hand, one after the other. | کاک ڕزگار بە درێژایی ڕیزەکە دەڕوات و لوولەکان یەک لە دوای یەک بە دەستی دادەگرێت. | Kak Rizgar li dirêjahiya rêzê dimeşe û lûleyan yek bi yek bi destê xwe dadixe. | يمشي كاك رزكار على طول الصف ويخفض السبطانات بيده واحدة بعد أخرى. | |
+| 2035 | 29 June 1966 | ٢٩ی حوزەیرانی ١٩٦٦ | 29ê Hezîrana 1966 | 29 حزيران 1966 | |
+| 2036 | In Baghdad the prime minister reads twelve points on the wireless. Among them are the Kurdish language, and schools, and that nobody will be punished for what they did on either side. | لە بەغدا سەرۆکوەزیران لە ڕادیۆوە دوازدە خاڵ دەخوێنێتەوە. لەناویاندا زمانی کوردی هەیە، و قوتابخانە، و ئەوەی کەس لەسەر ئەوەی لە هیچ لایەک کردوویەتی سزا نادرێت. | Li Bexdayê serokwezîr di radyoyê de diwazdeh xalan dixwîne. Di nav wan de zimanê kurdî heye, û dibistan, û ku kes ji ber tiştê ku li her du aliyan kiriye nayê cezakirin. | في بغداد يقرأ رئيس الوزراء اثنتي عشرة نقطة من المذياع. منها اللغة الكردية، والمدارس، وألا يُعاقب أحد على ما فعله في أي من الجانبين. | |
+| 2037 | The first week of July, in Rawanduz | یەکەم هەفتەی تەمموز، لە ڕەواندز | Hefteya yekem a Tîrmehê, li Rewandizê | الأسبوع الأول من تموز، في راوندوز | |
+| 2038 | Not all of it was kept. But that week the road was open, and people went to the tea house to hear who was coming home. | هەمووی جێبەجێ نەکرا. بەڵام ئەو هەفتەیە ڕێگە کراوە بوو، و خەڵک دەچوونە چایخانە بۆ ئەوەی گوێیان لێ بێت کێ دەگەڕێتەوە. | Hemû pêk nehat. Lê wê heftiyê rê vekirî bû, û xelk diçûn çayxaneyê da ku bibihîzin kî vedigere malê. | لم يُنفَّذ كل ذلك. لكن الطريق كانت مفتوحة ذلك الأسبوع، وكان الناس يذهبون إلى المقهى ليسمعوا من الذي سيعود. | |
+| 2039 | August | ئاب | Tebax | آب | |
+| 2040 | The army sent men up without rifles to look for their dead on Handren. People from the villages showed them the places. | سوپا پیاوی بێ تفەنگی نارد بۆ سەرەوە تا بەدوای مردووەکانیاندا بگەڕێن لە هەندرێن. خەڵکی گوندەکان شوێنەکانیان پیشان دان. | Artêşê mêrên bê tifing şandin jor da ku li miriyên xwe yên li Handrênê bigerin. Xelkê gundan cih nîşanî wan dan. | أرسل الجيش رجالًا بلا بنادق ليبحثوا عن موتاهم على هندرين. ودلّهم أهل القرى على المواضع. | |
+| 2041 | Dayê Nesrîn | دایە نەسرین | Dayê Nesrîn | الأم نسرين | |
+| 2042 | You have your good jacket on, and you have already been in the mule yard with it. I can smell that. | چاکەتە جوانەکەت لەبەردایە و هەر بەوەشەوە چوویتە حەوشەی هێسترەکان. بۆنی دەکەم. | Te çakêtê xwe yê baş li xwe kiriye, û jixwe pê çûyî hewşa hêstiran. Ez bêhnê dikim. | لبستَ سترتك الجيدة، وذهبت بها إلى حظيرة البغال. أشم ذلك. | |
+| 2043 | Hêmin | هێمن | Hêmin | هيمن | |
+| 2044 | Mam Qadir wanted a strap mended. | مام قادر دەیویست قایشێکی بۆ چاک بکەمەوە. | Mam Qadir dixwest qayîşek were çêkirin. | أراد مام قادر أن أصلح له سيرًا. | |
+| 2045 | Mam Qadir always wants a strap mended. Take the bread from the oven to the guests, before they start to eat the bride's father. | مام قادر هەمیشە دەیەوێت قایشێک چاک بکرێتەوە. نانەکە لە تەنوورەکەوە بۆ میوانەکان ببە، پێش ئەوەی دەست بە خواردنی باوکی بووک بکەن. | Mam Qadir her tim dixwaze qayîşek were çêkirin. Nên ji tenûrê ji mêvanan re bibe, berî ku ew dest bi xwarina bavê bûkê bikin. | مام قادر يريد دائمًا إصلاح سير. خذ الخبز من التنور إلى الضيوف، قبل أن يبدؤوا بأكل والد العروس. | |
+| 2046 | Take the bread from the oven | نانەکە لە تەنوورەکە هەڵگرە | Nên ji tenûrê hilde | خذ الخبز من التنور | |
+| 2047 | Carry the bread to the guests in the square | نانەکە بۆ میوانەکان ببە بۆ مەیدانەکە | Nên ji mêvanên li meydanê re bibe | احمل الخبز إلى الضيوف في الساحة | |
+| 2048 | Take the bread | نانەکە هەڵگرە | Nên hilde | خذ الخبز | |
+| 2049 | Put the bread on the cloth | نانەکە لەسەر سفرەکە دابنێ | Nên deyne ser sifrê | ضع الخبز على السفرة | |
+| 2050 | Kak Rizgar | کاک ڕزگار | Kak Rizgar | كاك رزكار | |
+| 2051 | Bless the hands. Sit, sit. In my cave we have bread too. We use it for building. | دەست خۆش. دانیشە، دانیشە. لە ئەشکەوتەکەی منیشدا نان هەیە. بۆ دیوار بەکاری دەهێنین. | Dest xweş. Rûne, rûne. Di şikefta min de jî nan heye. Em wî ji bo avakirinê bi kar tînin. | سلمت الأيدي. اجلس، اجلس. في كهفي خبز أيضًا. نستعمله للبناء. | |
+| 2052 | Are you staying the night, Kak Rizgar? | کاک ڕزگار، ئەمشەو دەمێنیتەوە؟ | Kak Rizgar, tu şev dimînî? | هل ستبيت الليلة يا كاك رزكار؟ | |
+| 2053 | A guest who carries a rifle stays until the tea is finished. It is better for the house. | میوانێک کە تفەنگی پێ بێت تا چایەکە تەواو دەبێت دەمێنێتەوە. بۆ ماڵەکە باشترە. | Mêvanê ku tifing pê re ye heta çay diqede dimîne. Ji bo malê çêtir e. | الضيف الذي يحمل بندقية يبقى حتى ينتهي الشاي. هذا أفضل للبيت. | |
+| 2054 | See to the wedding (%d of %d) | ئاگات لە زەماوەندەکە بێت ({0} لە {1}) | Li dawetê binêre ({0} ji {1}) | اعتنِ بالعرس ({0} من {1}) | |
+| 2055 | Fill the jars for the guests | گۆزەکان بۆ میوانەکان پڕ بکە | Cêran ji bo mêvanan tijî bike | املأ الجرار للضيوف | |
+| 2056 | A girl at the spring | کچێک لەسەر کانییەکە | Keçek li ser kaniyê | فتاة عند النبع | |
+| 2057 | They say that Handren gives water to whoever is polite to it. My brother shouted at it once. For a week, only mud. | دەڵێن هەندرێن ئاو بەو کەسە دەدات کە لەگەڵیدا بەڕێز بێت. براکەم جارێک هاواری لێ کرد. هەفتەیەک، تەنیا قوڕ. | Dibêjin Handrên avê dide yê ku pê re bi edeb be. Birayê min carekê lê qîriya. Hefteyek, tenê herî. | يقولون إن هندرين يعطي الماء لمن يكون مهذبًا معه. صرخ أخي في وجهه مرة. فكان الطين وحده أسبوعًا كاملًا. | |
+| 2058 | Your brother fell into it. That was the mud. | براکەت کەوتە ناویەوە. قوڕەکە ئەوە بوو. | Birayê te ketibû nav. Herî ew bû. | أخوك وقع فيه. ذلك كان سبب الطين. | |
+| 2059 | Ask the drummer for a slower one | داوا لە دەهۆڵژەنەکە بکە هێواشتر لێ بدات | Ji defçî re bêje ya hêdîtir lêxe | اطلب من الطبّال لحنًا أبطأ | |
+| 2060 | Drummer | دەهۆڵژەن | Defçî | الطبّال | |
+| 2061 | Slower? There are grandmothers in that line who have been waiting for this since the last war. | هێواشتر؟ لەو ڕیزەدا نەنک هەن لە شەڕی پێشووەوە چاوەڕێی ئەمەن. | Hêdîtir? Di wê rêzê de dapîr hene ku ji şerê berê ve li benda vê ne. | أبطأ؟ في ذلك الصف جدات ينتظرن هذا منذ الحرب الماضية. | |
+| 2062 | Good. One slow one. For the bridegroom's feet. He has been stepping on her since noon. | باشە. یەکێکی هێواش. لەبەر قاچی زاوا. لە نیوەڕۆوە پێ دەنێت بە قاچی بووکدا. | Baş e. Yeke hêdî. Ji bo lingên zavê. Ji nîvro ve ew pê li bûkê dike. | حسنًا. واحدة بطيئة. من أجل قدمي العريس. فهو يدوس قدميها منذ الظهر. | |
+| 2063 | Put the stones back on the wall | بەردەکان بخەرەوە سەر دیوارەکە | Keviran dîsa deyne ser dîwêr | أعد الحجارة إلى الجدار | |
+| 2064 | Every spring the same ones fall. My father knew them by name. | هەموو بەهارێک هەر ئەوانە دەکەون. باوکم بە ناو دەیناسین. | Her biharê heman kevir dikevin. Bavê min bi nav ew nas dikirin. | كل ربيع تسقط الحجارة نفسها. كان أبي يعرفها بأسمائها. | |
+| 2065 | Take a hand, and dance | دەستێک بگرە و هەڵپەڕە | Destekî bigire û bireqse | أمسك يدًا وارقص | |
+| 2066 | Sabir | سابیر | Sabir | صابر | |
+| 2067 | Left foot. The other left. Hêmin, you walk over that mountain in the dark, and you cannot walk in a circle? | پێی چەپ. ئەو چەپەی تر. هێمن، بە تاریکی بەسەر ئەو شاخەدا دەڕۆیت و ناتوانیت لە بازنەیەکدا بڕۆیت؟ | Lingê çepê. Yê din ê çepê. Hêmin, tu di tariyê de di ser wî çiyayî re dimeşî û nikarî di çemberekê de bimeşî? | القدم اليسرى. اليسرى الأخرى. يا هيمن، تمشي على ذلك الجبل في الظلام ولا تستطيع أن تمشي في دائرة؟ | |
+| 2068 | The mountain does not hold my hand. | شاخەکە دەستم ناگرێت. | Çiya destê min nagire. | الجبل لا يمسك يدي. | |
+| 2069 | Wish Sabir and Şîrîn luck | پیرۆزبایی لە سابیر و شیرین بکە | Li Sabir û Şîrînê pîroz bike | هنئ صابر وشيرين | |
+| 2070 | May you grow old on one pillow. | لەسەر یەک سەرین پیر بن. | Li ser balîfekî pîr bibin. | عسى أن تشيخا على وسادة واحدة. | |
+| 2071 | Şîrîn | شیرین | Şîrîn | شيرين | |
+| 2072 | He snores already. I heard it through two walls when we were ten. | هەر لە ئێستاوە دەپرخێنێت. کە تەمەنمان دە ساڵ بوو، بە دوو دیواردا گوێم لێی بوو. | Ew jixwe dixurxure. Dema em deh salî bûn min di du dîwaran re dibihîst. | إنه يشخر منذ الآن. سمعته من خلف جدارين حين كنا في العاشرة. | |
+| 2073 | I have asked Kak Rizgar for forty days at home. He said yes, he said thirty, and he looked at the mountain when he said it. | داوای چل ڕۆژم لە کاک ڕزگار کردووە لە ماڵەوە بم. گوتی بەڵێ، گوتی سی، و کە گوتی سەیری شاخەکەی کرد. | Min ji Kak Rizgar çil roj li malê xwestin. Got erê, got sî, û dema got li çiyê nihêrî. | طلبتُ من كاك رزكار أربعين يومًا في البيت. قال نعم، قال ثلاثين، ونظر إلى الجبل وهو يقولها. | |
+| 2074 | I also looked at it. I told it: forty. | منیش سەیرم کرد. پێم گوت: چل. | Min jî lê nihêrî. Min jê re got: çil. | وأنا أيضًا نظرت إليه. قلت له: أربعين. | |
+| 2075 | Yûsif has put tins on the wall behind the houses | یوسف لە پشت ماڵەکانەوە قوتووی لەسەر دیوارەکە داناوە | Yûsif li pişt malan qutî danîne ser dîwêr | وضع يوسف علبًا على الجدار خلف البيوت | |
+| 2076 | Yûsif | یوسف | Yûsif | يوسف | |
+| 2077 | At a wedding in Diana we shoot into the air. Kak Rizgar says that a cartridge costs as much as a hen, so here we shoot at something. | لە زەماوەندی دیانادا تەقە بۆ ئاسمان دەکەین. کاک ڕزگار دەڵێت فیشەکێک بە نرخی مریشکێکە، بۆیە لێرە تەقە لە شتێک دەکەین. | Di daweta li Diyanayê de em gule berdidin ezmên. Kak Rizgar dibêje fîşekek bi qasî mirîşkekê ye, loma li vir em berdidin tiştekî. | في أعراس ديانا نطلق النار في الهواء. يقول كاك رزكار إن الخرطوشة بثمن دجاجة، لذلك نطلق هنا على شيء. | |
+| 2078 | I have never held one. | هەرگیز یەکێکم بە دەستەوە نەگرتووە. | Min qet yek negirtiye destê xwe. | لم أمسك واحدة قط. | |
+| 2079 | Good. Then you have no bad habits. It pushes. Let it. Look along the top until there is nothing in the world but the tin. | باشە. کەواتە خووی خراپت نییە. پاڵت پێوە دەنێت. لێی گەڕێ. بەسەر سەریدا بڕوانە تا لە دنیادا هیچ نامێنێت جگە لە قوتووەکە. | Baş e. Wê demê adetên te yên xirab tune ne. Ew paldide. Bila palde. Di ser re binêre heta ku li dinyayê ji bilî qutiyê tiştek nemîne. | جيد. إذن ليست لديك عادات سيئة. إنها تدفعك. دعها. انظر على امتدادها حتى لا يبقى في الدنيا غير العلبة. | |
+| 2080 | Shoot the tins off the wall (%d of %d) | بە تەقە قوتووەکان لە دیوارەکە بخە خوارەوە ({0} لە {1}) | Qutiyan bi guleyan ji dîwêr bixe ({0} ji {1}) | أسقط العلب عن الجدار بالرصاص ({0} من {1}) | |
+| 2081 | Four hens. The village will never forgive you. | چوار مریشک. گوندەکە هەرگیز لێت خۆش نابێت. | Çar mirîşk. Gund qet te nabexşîne. | أربع دجاجات. لن تسامحك القرية أبدًا. | |
+| 2082 | It is easy, when they stand still. | ئاسانە، کاتێک لە شوێنی خۆیان وەستاون. | Hêsan e, dema ku li cihê xwe radiwestin. | الأمر سهل حين تبقى ثابتة. | |
+| 2083 | Yes. And when they do not look at you. | بەڵێ. و کاتێک سەیرت ناکەن. | Erê. Û dema ku li te nanêrin. | نعم. وحين لا تنظر إليك. | |
+| 2084 | Mam Qadir is loading in the mule yard | مام قادر لە حەوشەی هێسترەکان بار دەکات | Mam Qadir li hewşa hêstiran bar dike | مام قادر يحمّل في حظيرة البغال | |
+| 2085 | Mam Qadir | مام قادر | Mam Qadir | مام قادر | |
+| 2086 | My nephew was going to come with me tonight. He has danced until he is lame. I need somebody with two feet. | برازاکەم بڕیار بوو ئەمشەو لەگەڵم بێت. ئەوەندە هەڵپەڕیوە تا شەل بووە. کەسێکم دەوێت دوو قاچی هەبێت. | Birazîyê min wê îşev bi min re bihata. Ewqas reqisiya ku kulek bû. Kesekî bi du lingan ji min re lazim e. | كان ابن أخي سيأتي معي الليلة. رقص حتى صار يعرج. أحتاج إلى شخص له قدمان. | |
+| 2087 | Tonight? They are still dancing. | ئەمشەو؟ هێشتا هەڵدەپەڕن. | Îşev? Hêj direqisin. | الليلة؟ ما زالوا يرقصون. | |
+| 2088 | The music is why it is tonight. Whoever listens for us down there hears a drum. Tell your mother that I will bring you back before the bread is cold. | هەر لەبەر مۆسیقاکەیە کە ئەمشەوە. ئەوەی لەوێ خوارەوە گوێمان بۆ هەڵدەخات گوێی لە دەهۆڵە. بە دایکت بڵێ پێش ئەوەی نانەکە سارد بێتەوە دەتهێنمەوە. | Ji ber muzîkê îşev e. Yê ku li jêr guhê xwe dide me dengê defê dibihîze. Ji diya xwe re bêje ku ez ê te berî ku nan sar bibe vegerînim. | من أجل الموسيقى اخترنا الليلة. من يتنصت علينا هناك يسمع طبلًا. قل لأمك إنني سأعيدك قبل أن يبرد الخبز. | |
+| 2089 | He told your father the same about the bread. | هەمان شتی لەبارەی نانەکەوە بە باوکیشت گوتبوو. | Wî heman tişt li ser nên ji bavê te re jî gotibû. | قال لأبيك الشيء نفسه عن الخبز. | |
+| 2090 | I am only leading a mule. | من تەنیا هێسترێک ڕادەکێشم. | Ez tenê hêstirekê dikişînim. | أنا أقود بغلًا فحسب. | |
+| 2091 | Take his coat. It is too large for you. That is a good thing in a coat, there is room in it for you to come back. | پاڵتۆکەی ئەو ببە. بۆ تۆ گەورەیە. ئەوە بۆ پاڵتۆ شتێکی باشە، شوێنی تێدایە بۆ ئەوەی بگەڕێیتەوە. | Çakêtê wî bibe. Ji te re mezin e. Ev ji bo çakêtekî tiştekî baş e, cih tê de heye ku tu vegerî. | خذ معطفه. إنه أكبر منك. وهذا شيء حسن في المعطف، ففيه متسع لكي تعود. | |
+| 2092 | Catch up with Mam Qadir on the mule path | لە ڕێگەی هێسترەکاندا بگە بە مام قادر | Li ser riya hêstiran xwe bigihîne Mam Qadir | الحق بمام قادر على درب البغال | |
+| 2093 | Slowly. If you hurry a mule at night, it begins to think. | لەسەرخۆ. ئەگەر بە شەو پەلە لە هێستر بکەیت، دەست دەکات بە بیرکردنەوە. | Hêdî. Ger tu bi şev lez li hêstirê bikî, ew dest bi fikirînê dike. | على مهل. إن استعجلت البغل ليلًا بدأ يفكر. | |
+| 2094 | Quiet. Listen. Down in the gully, that is not a goat. Goats do not whisper. | بێدەنگ. گوێ بگرە. لە خوارەوە لە شیوەکەدا، ئەوە بزن نییە. بزن چرپە ناکات. | Bêdeng. Guhdarî bike. Li jêr di newalê de, ew ne bizin e. Bizin napistînin. | صمتًا. اسمع. في الأخدود تحت، ليست تلك عنزة. العنزات لا تهمس. | |
+| 2095 | Go to Yûsif | بڕۆ لای یوسف | Here ba Yûsif | اذهب إلى يوسف | |
+| 2096 | A patrol. Somebody has told them which night there is music. Here, take mine from this afternoon. I have another. | دەورییەیەک. کەسێک پێی گوتوون کام شەو مۆسیقا هەیە. ها، هی من ببە، ئەوەی دوانیوەڕۆ. یەکێکی ترم هەیە. | Dewriyeyek. Kesekî ji wan re gotiye kîjan şevê muzîk heye. Ha, ya min ji piştî nîvro bigire. Yeke min a din heye. | دورية. أخبرهم أحد في أي ليلة تكون الموسيقى. خذ بندقيتي التي جربتها بعد الظهر. عندي أخرى. | |
+| 2097 | Yûsif, those were tins. | یوسف، ئەوانە قوتوو بوون. | Yûsif, ew qutî bûn. | يا يوسف، تلك كانت علبًا. | |
+| 2098 | Lie behind something. Come up, fire, go down. Never twice from the same stone. And stay between them and the flour, there are forty people up there who have not eaten. | لە پشت شتێکەوە ڕاکشێ. هەستە، تەقە بکە، دانیشەوە. هەرگیز دوو جار لە هەمان بەردەوە نا. و لە نێوان ئەوان و ئاردەکەدا بمێنەوە، چل کەس لەوێ سەرەوەن نانیان نەخواردووە. | Li pişt tiştekî dirêj bibe. Rabe, gule berde, dakeve. Qet du caran ji heman kevirî. Û di navbera wan û ard de bimîne, li jor çil kes hene ku nan nexwarine. | انبطح خلف شيء. انهض، أطلق، انزل. لا تطلق مرتين من الحجر نفسه. وابقَ بينهم وبين الطحين، ففي الأعلى أربعون شخصًا لم يأكلوا. | |
+| 2099 | Keep the patrol from the mules (%d of %d) | دەورییەکە لە هێسترەکان دوور بخەرەوە ({0} لە {1}) | Dewriyeyê ji hêstiran dûr bixe ({0} ji {1}) | أبعد الدورية عن البغال ({0} من {1}) | |
+| 2100 | Yûsif drags you behind the rock by your father's coat. They are still coming | یوسف بە پاڵتۆکەی باوکتەوە ڕاتدەکێشێتە پشت بەردەکە. هێشتا دێن | Yûsif te bi çakêtê bavê te dikişîne pişt zinêr. Ew hêj tên | يجرّك يوسف من معطف أبيك إلى خلف الصخرة. ما زالوا قادمين | |
+| 2101 | Get down behind a stone. When one of them comes up to aim, he can be hit | لە پشت بەردێکەوە دابنەوێ. کاتێک یەکێکیان بۆ نیشانگرتن هەڵدەستێت، دەتوانرێت لێی بدرێت | Li pişt kevirekî dakeve. Dema yek ji wan radibe ku nîşan bigire, dikare were lêdan | انخفض خلف حجر. حين ينهض أحدهم ليسدد يمكن إصابته | |
+| 2102 | A round that goes close by makes them keep their heads down | گوللەیەک کە بە نزیکیاندا بڕوات وا دەکات سەریان دابنەوێنن | Guleya ku ji nêz ve derbas dibe serê wan dadixe | الطلقة التي تمر قريبًا تجعلهم يخفضون رؤوسهم | |
+| 2103 | The sergeant fires in bursts. Move while he loads | عەریفەکە بە دەستڕێژ تەقە دەکات. کاتێک پڕی دەکاتەوە بجووڵێ | Çawîş bi rêz gule berdide. Dema ew tije dike bilive | العريف يطلق رشقات. تحرك وهو يلقّم | |
+| 2104 | They are at the mules | گەیشتوونەتە لای هێسترەکان | Ew gihîştine hêstiran | وصلوا إلى البغال | |
+| 2105 | The mules are gone, and the flour with them | هێسترەکان ڕۆیشتن، ئاردەکەش لەگەڵیان | Hêstir çûn, ard jî bi wan re | ذهب البغلان، والطحين معهما | |
+| 2106 | They are going. Do you hear? They are falling over everything. They are as frightened as you are. | دەڕۆن. گوێت لێیە؟ بەسەر هەموو شتێکدا دەکەون. ئەوانیش هێندەی تۆ ترساون. | Ew diçin. Tu dibihîzî? Ew di ser her tiştî re dikevin. Ew jî bi qasî te tirsiyane. | إنهم يذهبون. أتسمع؟ يتعثرون بكل شيء. هم خائفون مثلك. | |
+| 2107 | How do you know how frightened I am? | چۆن دەزانیت من چەند ترساوم؟ | Tu çawa dizanî ez çiqas tirsiyame? | كيف تعرف كم أنا خائف؟ | |
+| 2108 | You are holding my sleeve. | قۆڵت گرتووم. | Te bi milê min girtiye. | أنت تمسك بكمّي. | |
+| 2109 | Bring them up to the top of the path | بیانبە سەرەوە بۆ سەری ڕێگەکە | Wan bibe serê rê | اصعد بهما إلى أعلى الدرب | |
+| 2110 | Thirty years I have gone over this mountain. First with tobacco, then with sugar, now with flour. The mule thinks that it is all the same thing. | سی ساڵە بەسەر ئەم شاخەدا دەڕۆم. سەرەتا بە تووتن، دواتر بە شەکر، ئێستا بە ئارد. هێسترەکە پێی وایە هەمووی هەر یەک شتە. | Sî sal in ez di ser vî çiyayî re diçim. Berê bi titûnê, paşê bi şekir, niha bi ard. Hêstir wisa dizane ku hemû heman tişt e. | منذ ثلاثين سنة وأنا أعبر هذا الجبل. أولًا بالتبغ، ثم بالسكر، والآن بالطحين. يظن البغل أنه كله شيء واحد. | |
+| 2111 | Is it? | وایە؟ | Wisa ye? | وهل هو كذلك؟ | |
+| 2112 | Somebody always shoots at you for it. So, yes. | هەمیشە یەکێک لەسەری تەقەت لێ دەکات. کەواتە بەڵێ. | Her tim yek ji bo wê gule berdide te. Yanî erê. | دائمًا يطلق أحدهم النار عليك بسببه. إذن نعم. | |
+| 2113 | Give Kak Rizgar the flour | ئاردەکە بدە بە کاک ڕزگار | Ard bide Kak Rizgar | أعطِ كاك رزكار الطحين | |
+| 2114 | Two sacks, and one hole in the second. You have paid a toll on the way. | دوو جەواڵ، و کونێک لە دووەمیاندا. لە ڕێگەدا باجت داوە. | Du çewal, û qulek di ya duyem de. Te di rê de bac daye. | كيسان، وثقب في الثاني. لقد دفعتَ مكسًا في الطريق. | |
+| 2115 | He stood. He did not even fire at me. | خۆی ڕاگرت. تەنانەت تەقەشی لە من نەکرد. | Ew li ber xwe da. Wî hetta gule berneda min jî. | ثبت في مكانه. حتى إنه لم يطلق النار عليّ. | |
+| 2116 | Then drink tea. The path down is watched now, until they are tired of it. Two nights, or three. Your mother will curse me, and she is right. | کەواتە چا بخۆرەوە. ئێستا ڕێگەی خوارەوە چاودێری دەکرێت، تا لێی ماندوو دەبن. دوو شەو، یان سێ. دایکت نەفرەتم لێ دەکات، و هەقیەتی. | Wê demê çayê vexwe. Riya jêr niha tê çavdêrîkirin, heta ku jê biwestin. Du şev, an sê. Diya te wê nifiran li min bike, û ew mafdar e. | إذن اشرب الشاي. الدرب إلى الأسفل مراقب الآن حتى يملّوا. ليلتان أو ثلاث. ستلعنني أمك، ومعها حق. | |
+| 2117 | Meet those round the fire (%d of %d) | چاوت بەوانە بکەوێت کە بە دەوری ئاگرەکەوەن ({0} لە {1}) | Yên li dora êgir nas bike ({0} ji {1}) | تعرّف إلى من حول النار ({0} من {1}) | |
+| 2118 | Sit down by Sabir | لای سابیر دابنیشە | Li ba Sabir rûne | اجلس بجانب صابر | |
+| 2119 | Sabir! You are married. Since noon! | سابیر! تۆ ژنت هێناوە. لە نیوەڕۆوە! | Sabir! Tu zewicî yî. Ji nîvro ve! | صابر! أنت متزوج. منذ الظهر! | |
+| 2120 | Kak Rizgar came to the door in the evening with his cap in his hand. He did not say a word. Şîrîn gave me the rifle herself, and then she shut the door so that I should not hear her. | کاک ڕزگار ئێوارە هاتە بەر دەرگا، کڵاوەکەی بە دەستەوە. یەک وشەی نەگوت. شیرین خۆی تفەنگەکەی دایە دەستم، ئینجا دەرگاکەی داخست بۆ ئەوەی گوێم لێی نەبێت. | Kak Rizgar êvarê hat ber derî, kumê wî di dest de. Wî peyvek negot. Şîrînê bi xwe tifing da min, û paşê derî girt da ku ez wê nebihîzim. | جاء كاك رزكار إلى الباب مساءً وقبعته في يده. لم يقل كلمة. شيرين أعطتني البندقية بنفسها، ثم أغلقت الباب كي لا أسمعها. | |
+| 2121 | Speak with the one who reads | لەگەڵ ئەوەی دەخوێنێتەوە قسە بکە | Bi yê ku dixwîne re biaxive | تحدث إلى الذي يقرأ | |
+| 2122 | Selam | سەلام | Selam | سلام | |
+| 2123 | I am from Baghdad. I was a printer. My city is twelve hundred years old, and I was put out of it for a sheet of paper. | من خەڵکی بەغدام. چاپچی بووم. شارەکەم هەزار و دوو سەد ساڵی تەمەنە، و لەبەر پەڕەیەک کاغەز لێی دەرکرام. | Ez ji Bexdayê me. Ez çapger bûm. Bajarê min hezar û du sed salî ye, û ez ji ber pelek kaxez jê hatim derxistin. | أنا من بغداد. كنت طبّاعًا. مدينتي عمرها ألف ومئتا سنة، وأُخرجت منها بسبب ورقة. | |
+| 2124 | Then why do you not hate it? | ئەی بۆ ڕقت لێی نییە؟ | Wê demê tu çima jê nefret nakî? | فلماذا لا تكرهها إذن؟ | |
+| 2125 | Who? The city? My mother lives in it. One day I will go home and print something so dull that nobody is arrested. | کێ؟ شارەکە؟ دایکم تێیدا دەژی. ڕۆژێک دەچمەوە ماڵ و شتێک چاپ دەکەم ئەوەندە بێزارکەر بێت کەس نەگیرێت. | Kê? Bajêr? Diya min tê de dijî. Rojekê ez ê vegerim malê û tiştekî ewqas acizker çap bikim ku kes neyê girtin. | من؟ المدينة؟ أمي تعيش فيها. سأعود يومًا وأطبع شيئًا مملًّا إلى حد ألا يُعتقل أحد. | |
+| 2126 | Look at the wall of the cave | سەیری دیواری ئەشکەوتەکە بکە | Li dîwarê şikeftê binêre | انظر إلى جدار الكهف | |
+| 2127 | There are names scratched in the rock. And under them small lines, in fives. Some of them stop in the middle of a five. | ناوی لەسەر بەردەکە هەڵکەنراون. و لەژێریاندا هێڵی بچووک، پێنج پێنج. هەندێکیان لە ناوەڕاستی پێنجێکدا دەوەستن. | Nav li ser zinêr hatine kolan. Û di bin wan de xêzên biçûk, pênc bi pênc. Hin ji wan di nîvê pêncekê de radiwestin. | أسماء محفورة في الصخر. وتحتها خطوط صغيرة، خمسة خمسة. بعضها يتوقف في منتصف الخمسة. | |
+| 2128 | Go to Kak Rizgar behind the walls | بڕۆ لای کاک ڕزگار لە پشت دیوارەکان | Here ba Kak Rizgar li pişt dîwaran | اذهب إلى كاك رزكار خلف الجدران | |
+| 2129 | They will come up between the oaks, because there is shade there. They are boys from places where the highest thing is a palm tree. Do not think about that until the evening. | لە نێوان دار بەڕووەکانەوە دێنە سەرەوە، چونکە سێبەری لێیە. کوڕی ئەو شوێنانەن کە بەرزترین شتیان دارخورمایە. تا ئێوارە بیر لەوە مەکەرەوە. | Ew ê di navbera darên berûyê re bên jor, ji ber ku li wir sî heye. Ew kurên cihên wisa ne ku tiştê herî bilind dara xurmeyê ye. Heta êvarê li ser vê nefikire. | سيصعدون بين أشجار البلوط لأن فيها ظلًا. إنهم فتيان من أماكن أعلى ما فيها نخلة. لا تفكر في ذلك حتى المساء. | |
+| 2130 | We have forty cartridges each. It sounds like many. In front of the wall there are stones that Sabir has loosened with a bar. When they stand close together on the steep part, push. | هەر یەکەمان چل فیشەکمان هەیە. زۆر دیارە. لەبەردەم دیوارەکەدا بەرد هەن کە سابیر بە لۆستە شلی کردوون. کە لە شوێنە لێژەکەدا لە یەکتر نزیک بوونەوە، پاڵیان پێوە بنێ. | Her yekê ji me çil fîşek hene. Pir xuya dike. Li ber dîwêr kevir hene ku Sabir bi lîwanê sist kirine. Dema li cihê asê nêzî hev sekinîn, palde. | لكل منا أربعون خرطوشة. يبدو العدد كبيرًا. أمام الجدار حجارة أرخاها صابر بالعتلة. حين يتقاربون في الموضع الشديد الانحدار، ادفع. | |
+| 2131 | And if they come over the wall? | ئەی ئەگەر بەسەر دیوارەکەدا بێن؟ | Û ger ew di ser dîwêr re bên? | وإن تجاوزوا الجدار؟ | |
+| 2132 | Then we have been talking for too long. | ئەو کاتە زۆر درێژەمان بە قسە داوە. | Wê demê me pir dirêj axaftiye. | عندها نكون قد أطلنا الكلام. | |
+| 2133 | Get the wall ready (%d of %d) | دیوارەکە ئامادە بکە ({0} لە {1}) | Dîwêr amade bike ({0} ji {1}) | جهّز الجدار ({0} من {1}) | |
+| 2134 | Build the wall up | دیوارەکە بەرز بکەرەوە | Dîwêr bilind bike | ارفع الجدار | |
+| 2135 | Leave that gap. A wall without a gap is only a grave standing up. | ئەو کەلێنە بهێڵەوە. دیواری بێ کەلێن تەنیا گۆڕێکی بەپێوە وەستاوە. | Wê valahiyê bihêle. Dîwarê bê valahî tenê goreke li ser piyan e. | اترك تلك الفجوة. جدار بلا فجوة ليس إلا قبرًا واقفًا. | |
+| 2136 | Leave water by Yûsif | ئاو لای یوسف دابنێ | Avê li ba Yûsif deyne | ضع الماء عند يوسف | |
+| 2137 | Put it in the shade. At noon it will be worth more than the rifle. | لە سێبەردا دایبنێ. نیوەڕۆ لە تفەنگەکە بەنرخترە. | Deyne ber siyê. Nîvro wê ji tifingê hêjatir be. | ضعه في الظل. عند الظهر سيكون أثمن من البندقية. | |
+| 2138 | Count the tents | چادرەکان بژمێرە | Konan bijmêre | عُدّ الخيام | |
+| 2139 | I have counted three times, and each time there were more. | سێ جار ژماردوومن، و هەر جارێک زیاتر بوون. | Min sê caran jimartiye, û her carê zêdetir bûn. | عددتها ثلاث مرات، وفي كل مرة كانت أكثر. | |
+| 2140 | They are close together, so that they can hear each other. Look at that. It is a town. It has a street already. | لە یەکتر نزیکن، بۆ ئەوەی گوێیان لە یەکتر بێت. سەیری ئەوە بکە. شارێکە. هەر لە ئێستاوە کۆڵانێکی هەیە. | Ew nêzî hev in, da ku hev bibihîzin. Li wê binêre. Bajarek e. Jixwe kolaneke wê heye. | هي متقاربة كي يسمع بعضهم بعضًا. انظر. إنها بلدة. صار لها شارع. | |
+| 2141 | Hold the wall (%d of %d) | بەرگری لە دیوارەکە بکە ({0} لە {1}) | Dîwêr biparêze ({0} ji {1}) | دافع عن الجدار ({0} من {1}) | |
+| 2142 | Sabir pulls you down behind the stones. You are bleeding and you have not noticed. They are still coming up | سابیر ڕاتدەکێشێتە پشت بەردەکان. خوێنت لێ دێت و هەستت پێ نەکردووە. هێشتا دێنە سەرەوە | Sabir te dikişîne pişt keviran. Xwîn ji te diherike û te ferq nekiriye. Ew hêj tên jor | يسحبك صابر إلى خلف الحجارة. أنت تنزف ولم تنتبه. ما زالوا يصعدون | |
+| 2143 | They are far. Breathe out before you fire, and count what is left | دوورن. پێش تەقەکردن هەناسەت بدەرەوە، و ئەوەی ماوە بیژمێرە | Ew dûr in. Berî ku gule berdî bêhna xwe berde, û yên mane bijmêre | إنهم بعيدون. ازفر قبل أن تطلق، وعُدّ ما بقي | |
+| 2144 | They stand close together on the steep part. The loosened stones lie in front of the wall | لە شوێنە لێژەکەدا لە یەکتر نزیک وەستاون. بەردە شلکراوەکان لەبەردەم دیوارەکەدان | Li cihê asê nêzî hev radiwestin. Kevirên sistkirî li ber dîwêr in | يقفون متقاربين في الموضع المنحدر. الحجارة المرخاة أمام الجدار | |
+| 2145 | Something shines among the trees. He has a glass on his rifle: do not come up twice in the same place | شتێک لە نێوان دارەکاندا دەدرەوشێتەوە. دووربینی لەسەر تفەنگەکەیەتی: دوو جار لە هەمان شوێن هەڵمەستە | Tiştek di nav daran de dibiriqe. Dûrbîn li ser tifinga wî ye: du caran li heman cihî ranebe | شيء يلمع بين الأشجار. على بندقيته منظار: لا تنهض مرتين في الموضع نفسه | |
+| 2146 | They have brought a machine gun. Stay low when it speaks, and move when it stops | ڕەشاشێکیان هێناوە. کە قسە دەکات نزم بە، و کە وەستا بجووڵێ | Wan mîtralyozek aniye. Dema ew diaxive nizm bimîne, û dema radiweste bilive | جلبوا رشاشًا. ابقَ منخفضًا حين يتكلم، وتحرك حين يسكت | |
+| 2147 | They are at the wall | گەیشتوونەتە دیوارەکە | Ew li ber dîwêr in | وصلوا إلى الجدار | |
+| 2148 | They are over the wall. Throw them back down | بەسەر دیوارەکەدا هاتوون. فڕێیان بدەرەوە خوارەوە | Ew di ser dîwêr re hatin. Wan vegerîne jêr | تجاوزوا الجدار. ردّوهم إلى الأسفل | |
+| 2149 | Push the stones over | پاڵ بە بەردەکانەوە بنێ | Keviran palde | ادفع الحجارة | |
+| 2150 | They have stopped. Why have they stopped? | وەستاون. بۆچی وەستاون؟ | Ew rawestiyan. Çima rawestiyan? | توقفوا. لماذا توقفوا؟ | |
+| 2151 | It is noon. Somebody has remembered that they have not eaten. | نیوەڕۆیە. یەکێک بیری کەوتەوە کە نانیان نەخواردووە. | Nîvro ye. Kesekî bi bîr aniye ku wan nan nexwariye. | إنه الظهر. تذكّر أحدهم أنهم لم يأكلوا. | |
+| 2152 | Nine. I have nine left. I had a wife and forty cartridges, and now I have a wife. | نۆ. نۆم ماوە. ژنێک و چل فیشەکم هەبوو، ئێستا ژنێکم هەیە. | Neh. Neh ji min re mane. Jinek û çil fîşekên min hebûn, û niha jineke min heye. | تسع. بقيت لي تسع. كانت لي زوجة وأربعون خرطوشة، والآن لي زوجة. | |
+| 2153 | Somebody is lying in front of the wall, and he is not dead | یەکێک لەبەردەم دیوارەکەدا کەوتووە، و نەمردووە | Yek li ber dîwêr dirêjkirî ye, û ew nemiriye | أحدهم ممدد أمام الجدار، وليس ميتًا | |
+| 2154 | Jasim | جاسم | Casim | جاسم | |
+| 2155 | Don't. Please. I have thrown it away. Look, it is over there. I have thrown it away. | مەکە. تکایە. فڕێم داوە. سەیر بکە، لەوێیە. فڕێم داوە. | Neke. Ji kerema xwe. Min avêtiye. Binêre, li wir e. Min avêtiye. | لا تفعل. أرجوك. لقد رميتها. انظر، إنها هناك. لقد رميتها. | |
+| 2156 | What does he say? Selam! What does he say? | چی دەڵێت؟ سەلام! چی دەڵێت؟ | Ew çi dibêje? Selam! Ew çi dibêje? | ماذا يقول؟ سلام! ماذا يقول؟ | |
+| 2157 | He says that his name is Jasim, and that he is from Amara, and that he would like his mother not to be told. | دەڵێت ناوی جاسمە، و خەڵکی عەمارەیە، و حەز دەکات بە دایکی نەڵێن. | Ew dibêje navê wî Casim e, ji Emareyê ye, û dixwaze ku ji diya wî re neyê gotin. | يقول إن اسمه جاسم، وإنه من العمارة، وإنه يود ألا تُخبر أمه. | |
+| 2158 | Fetch the water from behind the wall | ئاوەکە لە پشت دیوارەکەوە بهێنە | Avê ji pişt dîwêr bîne | أحضر الماء من خلف الجدار | |
+| 2159 | Take the water to him | ئاوەکەی بۆ ببە | Avê jê re bibe | احمل الماء إليه | |
+| 2160 | Take the water | ئاوەکە هەڵگرە | Avê hilde | خذ الماء | |
+| 2161 | Give him the water | ئاوەکەی بدەرێ | Avê bide wî | أعطه الماء | |
+| 2162 | Is it yours? All of it? | هی تۆیە؟ هەمووی؟ | Ya te ye? Hemû? | هل هو لك؟ كله؟ | |
+| 2163 | He asks if there is enough. What shall I tell him? | دەپرسێت ئاخۆ بەشی هەیە. چی پێ بڵێم؟ | Ew dipirse ka bes heye. Ez çi jê re bêjim? | يسأل إن كان هناك ما يكفي. ماذا أقول له؟ | |
+| 2164 | Tell him to drink it all | پێی بڵێ هەمووی بخواتەوە | Jê re bêje bila hemûyî vexwe | قل له أن يشربه كله | |
+| 2165 | I have told him that you are a rich man. | پێم گوت تۆ پیاوێکی دەوڵەمەندیت. | Min jê re got ku tu mêrekî dewlemend î. | قلت له إنك رجل غني. | |
+| 2166 | He does not look like a rich man. | لە پیاوێکی دەوڵەمەند ناچێت. | Ew naşibe mêrekî dewlemend. | لا يبدو كرجل غني. | |
+| 2167 | Tell him to leave half for Yûsif | پێی بڵێ نیوەی بۆ یوسف بهێڵێتەوە | Jê re bêje bila nîvî ji Yûsif re bihêle | قل له أن يترك نصفه ليوسف | |
+| 2168 | He has left more than half. He has also said thank you to Yûsif, who shot him. | لە نیوە زیاتری هێشتووەتەوە. سوپاسی یوسفیشی کرد، کە تەقەی لێ کرد. | Wî ji nîvî zêdetir hiştiye. Wî spasiya Yûsif jî kir, yê ku gule berdabû wî. | ترك أكثر من النصف. وشكر يوسف أيضًا، وهو الذي أصابه. | |
+| 2169 | Tell him that I was aiming at the tree. | پێی بڵێ نیشانەم لە دارەکە گرتبوو. | Jê re bêje ku min nîşan li darê girtibû. | قل له إنني كنت أصوّب نحو الشجرة. | |
+| 2170 | Bring Jasim behind the wall | جاسم ببە پشت دیوارەکە | Casim bîne pişt dîwêr | انقل جاسم إلى خلف الجدار | |
+| 2171 | At home it is all water. You step out of the door into a boat. When they brought us here at night I put out my hand and there was stone in front of my face, and I thought: this is the end of the world, they have built a wall there. | لای ئێمە هەمووی ئاوە. لە دەرگاوە دەچیتە ناو بەلەمێک. کە بە شەو هێنایانین بۆ ئێرە دەستم درێژ کرد و بەرد لەبەردەم ڕوومدا بوو، و گوتم: ئەمە کۆتایی دنیایە، دیوارێکیان لەوێدا دروست کردووە. | Li ba me hemû av e. Tu ji derî derdikevî û dikevî belemekê. Dema bi şev em anîn vir min destê xwe dirêj kir û li ber rûyê min kevir hebû, û min got: ev dawiya dinyayê ye, wan li wir dîwarek ava kiriye. | عندنا كل شيء ماء. تخرج من الباب إلى قارب. حين جاؤوا بنا ليلًا مددت يدي فكان أمام وجهي حجر، فقلت: هذه نهاية الدنيا، بنوا هناك جدارًا. | |
+| 2172 | What does he say? | چی دەڵێت؟ | Ew çi dibêje? | ماذا يقول؟ | |
+| 2173 | He says that you have too much mountain. | دەڵێت شاختان زۆرە. | Ew dibêje ku çiyayê we pir zêde ye. | يقول إن عندكم جبلًا أكثر من اللازم. | |
+| 2174 | Kak Rizgar has come from the command | کاک ڕزگار لە فەرماندەییەوە گەڕاوەتەوە | Kak Rizgar ji fermandariyê hatiye | عاد كاك رزكار من القيادة | |
+| 2175 | We are leaving the wall. | دیوارەکە چۆڵ دەکەین. | Em ji dîwêr derdikevin. | سنترك الجدار. | |
+| 2176 | Three days! We have held it for three days! | سێ ڕۆژ! سێ ڕۆژە ڕامانگرتووە! | Sê roj! Me sê rojan ew parast! | ثلاثة أيام! صمدنا فيه ثلاثة أيام! | |
+| 2177 | And tonight they shall have it. They shall write home that they have it. They shall sleep in it with their boots off. That is all that I may tell you, and it is more than I was told. | ئەمشەویش با هی ئەوان بێت. با بۆ ماڵەوە بنووسن کە گرتوویانە. با بە پێی پەتی تێیدا بخەون. هەر ئەوەندە بۆم هەیە پێتان بڵێم، و لەوەش زیاترە کە بە منیان گوتووە. | Û îşev bila ya wan be. Bila ji malê re binivîsin ku ew girtine. Bila tê de bê çekme razên. Ez tenê dikarim vê ji we re bêjim, û ev ji ya ku ji min re gotine zêdetir e. | والليلة فليكن لهم. فليكتبوا إلى أهلهم أنهم أخذوه. فليناموا فيه حفاة. هذا كل ما يُسمح لي أن أقوله لكم، وهو أكثر مما قيل لي. | |
+| 2178 | Those who cannot walk go first. Somebody has to stay until they are at the cave, and make as much noise as ten. | ئەوانەی ناتوانن بڕۆن سەرەتا دەچن. دەبێت یەکێک بمێنێتەوە تا دەگەنە ئەشکەوتەکە، و هێندەی دە کەس دەنگەدەنگ بکات. | Yên ku nikarin bimeşin pêşî diçin. Divê yek bimîne heta ku ew digihîjin şikeftê, û bi qasî dehan deng derxe. | الذين لا يستطيعون المشي يذهبون أولًا. وعلى أحد أن يبقى حتى يصلوا إلى الكهف، وأن يُحدث ضجيج عشرة. | |
+| 2179 | I can make noise. | من دەتوانم دەنگەدەنگ بکەم. | Ez dikarim deng derxim. | أستطيع أن أُحدث ضجيجًا. | |
+| 2180 | Hold until the wounded are away (%d of %d) | بەرگری بکە تا بریندارەکان دوور دەکەونەوە ({0} لە {1}) | Li ber xwe bide heta ku birîndar dûr bikevin ({0} ji {1}) | اصمد حتى يبتعد الجرحى ({0} من {1}) | |
+| 2181 | Sabir has you by the belt, behind the second wall. Not yet. They are not at the cave yet | سابیر لە پشت دیواری دووەمەوە پشتێنەکەتی گرتووە. هێشتا نا. هێشتا نەگەیشتوونەتە ئەشکەوتەکە | Sabir li pişt dîwarê duyem bi qayîşa te girtiye. Hêj na. Ew hêj negihîştine şikeftê | صابر يمسك بحزامك خلف الجدار الثاني. ليس بعد. لم يصلوا إلى الكهف بعد | |
+| 2182 | Behind you is a second wall. Use it when the first one is lost | لە پشتتەوە دیوارێکی دووەم هەیە. کە یەکەم لە دەست چوو بەکاری بهێنە | Li pişt te dîwarekî duyem heye. Dema yê yekem çû, wî bi kar bîne | خلفك جدار ثانٍ. استعمله حين يضيع الأول | |
+| 2183 | They are coming from both sides now | ئێستا لە هەردوو لاوە دێن | Niha ji her du aliyan ve tên | يأتون الآن من الجهتين | |
+| 2184 | One more time. Then run for the path | جارێکی تر. ئینجا بەرەو ڕێگەکە ڕابکە | Careke din. Paşê ber bi rê ve bireve | مرة أخرى. ثم اركض نحو الدرب | |
+| 2185 | They are behind the first wall | لە پشت دیواری یەکەمن | Ew li pişt dîwarê yekem in | إنهم خلف الجدار الأول | |
+| 2186 | They are on the path to the cave. Not that. Back | لەسەر ڕێگەی ئەشکەوتەکەن. ئەوە نا. بگەڕێنەوە | Ew li ser riya şikeftê ne. Ne ew. Paş ve | إنهم على درب الكهف. ليس ذلك. إلى الخلف | |
+| 2187 | That was the whistle. They are up. Run, Hêmin, run! | ئەوە فیکەکە بوو. گەیشتنە سەرەوە. ڕابکە، هێمن، ڕابکە! | Ew fîtik bû. Ew gihîştin jor. Bireve, Hêmin, bireve! | تلك كانت الصافرة. وصلوا إلى فوق. اركض يا هيمن، اركض! | |
+| 2188 | I have never in my life been so happy to lose something. | لە ژیانمدا هەرگیز بە لەدەستدانی شتێک ئەوەندە دڵخۆش نەبووم. | Di jiyana xwe de ez qet bi windakirina tiştekî ewqas kêfxweş nebûme. | لم أفرح في حياتي بخسارة شيء كما فرحت الآن. | |
+| 2189 | Up the path to the cave, and do not look back | بە ڕێگەکەدا بۆ ئەشکەوتەکە، و ئاوڕ مەدەرەوە | Di rê re ber bi şikeftê ve, û li paş xwe nenêre | اصعد الدرب إلى الكهف، ولا تلتفت | |
+| 2190 | You came. I had begun to divide your things. | هاتیت. دەستم کردبوو بە دابەشکردنی کەلوپەلەکانت. | Tu hatî. Min dest bi parvekirina tiştên te kiribû. | جئت. كنت قد بدأت أقسم أغراضك. | |
+| 2191 | Sabir is sitting outside, in the dark | سابیر لە دەرەوە لە تاریکیدا دانیشتووە | Sabir li derve, di tariyê de rûniştiye | صابر جالس في الخارج، في الظلام | |
+| 2192 | Listen. In the village somebody has lit an oven. I can smell it. That is not possible, is it? It is two hours. | گوێ بگرە. لە گوندەکە یەکێک تەنوورێکی داگیرساندووە. بۆنی دەکەم. ئەوە ناشێت، وا نییە؟ دوو کاتژمێر دوورە. | Guhdarî bike. Li gund kesekî tenûrek vêxistiye. Ez bêhna wê dikim. Ev ne mimkun e, ne wisa? Du saet dûr e. | اسمع. أشعل أحدهم في القرية تنورًا. أشم رائحته. هذا غير ممكن، أليس كذلك؟ المسافة ساعتان. | |
+| 2193 | It is the wind from there. | بایەکە لەوێوە دێت. | Ba ji wir tê. | الريح تأتي من هناك. | |
+| 2194 | I have been married for twenty days, and I have been at home for half of one. If I am late, tell her that I counted. She will understand. Forty, tell her. I was counting. | بیست ڕۆژە ژنم هێناوە، و نیو ڕۆژیان لە ماڵەوە بووم. ئەگەر دوا کەوتم، پێی بڵێ دەمژمارد. تێدەگات. چل، پێی بڵێ. دەمژمارد. | Bîst roj in ez zewicî me, û nîv rojê li malê bûm. Ger ez dereng bimînim, jê re bêje ku min dijimart. Ew ê fêm bike. Çil, jê re bêje. Min dijimart. | أنا متزوج منذ عشرين يومًا، وكنت في البيت نصف يوم منها. إن تأخرت فقل لها إنني كنت أعدّ. ستفهم. أربعون، قل لها. كنت أعدّ. | |
+| 2195 | Tell her yourself. | خۆت پێی بڵێ. | Tu bi xwe jê re bêje. | قل لها أنت. | |
+| 2196 | Yes. Of course. That is the plan. | بەڵێ. بێگومان. پلانەکە ئەوەیە. | Erê. Helbet. Plan ew e. | نعم. طبعًا. تلك هي الخطة. | |
+| 2197 | Before they go (%d of %d) | پێش ئەوەی بڕۆن ({0} لە {1}) | Berî ku biçin ({0} ji {1}) | قبل أن يذهبوا ({0} من {1}) | |
+| 2198 | Take your share of the cartridges | بەشی خۆت لە فیشەکەکان هەڵگرە | Para xwe ya fîşekan hilde | خذ نصيبك من الخراطيش | |
+| 2199 | Their own, from the lorry that took the wrong road. Look at the stamp. We could have been friends, this box and I, in Baghdad. | هی خۆیانە، لەو لۆرییەوە کە ڕێگەکەی هەڵە کرد. سەیری مۆرەکە بکە. ئەم سندووقە و من دەمانتوانی لە بەغدا هاوڕێ بین. | Yên wan bi xwe ne, ji loriya ku rê şaş kir. Li morê binêre. Ev sindoq û ez, me dikarî li Bexdayê bibin heval. | خراطيشهم هم، من الشاحنة التي أخطأت الطريق. انظر إلى الختم. كان يمكن أن نكون صديقين، أنا وهذا الصندوق، في بغداد. | |
+| 2200 | Give Jasim the blanket | بەتانییەکە بدە بە جاسم | Betaniyê bide Casim | أعطِ جاسم البطانية | |
+| 2201 | You are going down there. | دەچنە ئەوێ خوارەوە. | Hûn diçin wir jêr. | أنتم نازلون إلى هناك. | |
+| 2202 | The second tent from the stream, with the patch. There is one called Abbas in it. He is fat, and he sings. If you see him. I am only saying. | چادری دووەم لە جۆگەکەوە، ئەوەی پینەی پێوەیە. یەکێکی تێدایە ناوی عەباسە. قەڵەوە، و گۆرانی دەڵێت. ئەگەر بینیت. تەنیا دەیڵێم. | Konê duyem ji çem, yê bi pîne. Yek tê de heye navê wî Ebas e. Ew qelew e, û stranan dibêje. Ger tu wî bibînî. Ez tenê dibêjim. | الخيمة الثانية من الجدول، ذات الرقعة. فيها واحد اسمه عباس. سمين، ويغني. إن رأيته. أقول فقط. | |
+| 2203 | Say goodbye to Yûsif | ماڵئاوایی لە یوسف بکە | Xatir ji Yûsif bixwaze | ودّع يوسف | |
+| 2204 | I cannot walk, so I will guard the prisoner. The prisoner cannot walk either. We are both very dangerous. | ناتوانم بڕۆم، بۆیە پاسەوانی دیلەکە دەکەم. دیلەکەش ناتوانێت بڕوات. هەردووکمان زۆر مەترسیدارین. | Ez nikarim bimeşim, loma ez ê nobeta girtî bigirim. Girtî jî nikare bimeşe. Em her du pir xeternak in. | لا أستطيع المشي، لذلك سأحرس الأسير. والأسير لا يستطيع المشي أيضًا. نحن الاثنان خطيران جدًا. | |
+| 2205 | My mother's cross. Give it back to me tomorrow. I am lending it, do you hear? Lending. | خاچەکەی دایکم. سبەی بۆم بگەڕێنەوە. بە ئەمانەت دەتدەمێ، گوێت لێیە؟ بە ئەمانەت. | Xaça diya min. Sibê li min vegerîne. Ez emanet didim te, dibihîzî? Emanet. | صليب أمي. أعده إليّ غدًا. أعيرك إياه، أتسمع؟ أعيرك إياه. | |
+| 2206 | Stay close to Sabir | لە نزیک سابیر بمێنەوە | Nêzî Sabir bimîne | ابقَ قريبًا من صابر | |
+| 2207 | There, on the shoulder. Sacks, two tents, and a pipe that throws shells. While it stands there nobody gets into the valley. | لەوێ، لەسەر شانی شاخەکە. تووریەکی لم، دوو چادر، و لوولەیەک کە گوللە دەهاوێژێت. تا ئەوە لەوێ بێت کەس ناچێتە ناو دۆڵەکە. | Li wir, li ser milê çiyê. Kîsên xweliyê, du kon, û lûleyek ku topan davêje. Heta ku ew li wir be kes nakeve newalê. | هناك، على كتف الجبل. أكياس رمل وخيمتان وأنبوب يرمي القذائف. ما دام قائمًا هناك فلن يدخل أحد الوادي. | |
+| 2208 | It has a wire down to the tents. Cut that first. Then it can shout as much as it likes. | تەلێکی هەیە تا چادرەکانی خوارەوە. یەکەم جار ئەوە ببڕە. ئینجا با چەندی دەیەوێت هاوار بکات. | Têleke wî heye heta konan. Pêşî wê bibire. Paşê bila çiqas dixwaze biqîre. | له سلك يصل إلى الخيام. اقطع ذلك أولًا. ثم فليصرخ كما يشاء. | |
+| 2209 | They are asleep. | خەوتوون. | Ew razayî ne. | إنهم نائمون. | |
+| 2210 | Not all of them. One is making tea. | هەموویان نا. یەکێکیان چا لێ دەنێت. | Ne hemû. Yek çayê çêdike. | ليس كلهم. أحدهم يعدّ الشاي. | |
+| 2211 | Go down and take the outpost: the wire, and the mortar (%d of %d) | بڕۆ خوارەوە و پێگەکە بگرە: تەلەکە و هاوەنەکە ({0} لە {1}) | Here jêr û baregehê bigire: têl û hawan ({0} ji {1}) | انزل وخذ المخفر: السلك والهاون ({0} من {1}) | |
+| 2212 | You wake with leaves in your mouth. Sabir is lying beside you and firing. Up | بە گەڵا لە دەمتدا بەئاگا دێیت. سابیر لە تەنیشتت ڕاکشاوە و تەقە دەکات. هەستە | Tu bi pelan di devê xwe de şiyar dibî. Sabir li kêleka te dirêjkirî ye û gule berdide. Rabe | تستيقظ وفي فمك أوراق شجر. صابر ممدد بجانبك يطلق النار. انهض | |
+| 2213 | Go from stone to stone. The others fire while you run | لە بەردێکەوە بۆ بەردێک بڕۆ. کاتێک ڕادەکەیت ئەوانی تر تەقە دەکەن | Ji kevirekî here yê din. Dema tu direvî yên din gule berdidin | انتقل من حجر إلى حجر. الآخرون يطلقون بينما تركض | |
+| 2214 | Go round the sacks. From the side there is nothing in front of them | بە دەوری توورەکەکاندا بسووڕێوە. لە تەنیشتەوە هیچیان لەبەردەمدا نییە | Li dora kîsan bizivire. Ji kêlekê tiştek li ber wan tune ye | التفّ حول الأكياس. من الجانب لا شيء أمامهم | |
+| 2215 | They are waking up in the tents | لە چادرەکاندا خەبەریان دەبێتەوە | Ew di konan de şiyar dibin | بدؤوا يستيقظون في الخيام | |
+| 2216 | Cut the wire | تەلەکە ببڕە | Têlê bibire | اقطع السلك | |
+| 2217 | Push the mortar over | هاوەنەکە سەرەوخوار بکە | Hawanê wergerîne | اقلب الهاون | |
+| 2218 | Sabir? Where is... There you are. Say something when I call you. | سابیر؟ کوا... ئا لێرەیت. کە بانگت دەکەم شتێک بڵێ. | Sabir? Li ku... Tu li vir î. Dema ez gazî te dikim tiştekî bêje. | صابر؟ أين... ها أنت. قل شيئًا حين أناديك. | |
+| 2219 | I was looking at the tea. It is still hot. | سەیری چاکەم دەکرد. هێشتا گەرمە. | Min li çayê dinihêrî. Hêj germ e. | كنت أنظر إلى الشاي. ما زال ساخنًا. | |
+| 2220 | Look down there. God, look. They are running into one another. | سەیری ئەوێ خوارەوە بکە. خودایە، سەیر بکە. دەدەن بە یەکدا. | Li wir jêr binêre. Xwedêyo, binêre. Ew li hev dikevin. | انظر إلى هناك تحت. يا إلهي، انظر. يصطدم بعضهم ببعض. | |
+| 2221 | Look at the valley with Sabir | لەگەڵ سابیر سەیری دۆڵەکە بکە | Bi Sabir re li newalê binêre | انظر إلى الوادي مع صابر | |
+| 2222 | Three tents. When there is nobody left in there who says stand, nobody will stand. Then it is over, Hêmin. Then we go home. | سێ چادر. کە کەس لەوێدا نەما بڵێت بوەستن، کەس ناوەستێت. ئیتر تەواو، هێمن. ئیتر دەچینەوە ماڵ. | Sê kon. Dema li wir kes nema ku bibêje rawestin, kes nasekine. Wê demê qediya, Hêmin. Wê demê em diçin malê. | ثلاث خيام. حين لا يبقى هناك من يقول اثبتوا، فلن يثبت أحد. عندها ينتهي الأمر يا هيمن. عندها نعود إلى البيت. | |
+| 2223 | You go to the left of the stream? | تۆ بەلای چەپی جۆگەکەدا دەڕۆیت؟ | Tu ber bi çepê çem ve diçî? | هل تذهب إلى يسار الجدول؟ | |
+| 2224 | To the left. You to the right. Whoever is there first makes tea. | بەلای چەپدا. تۆش بەلای ڕاستدا. کێ یەکەم جار گەیشت چا لێ دەنێت. | Ber bi çepê ve. Tu ber bi rastê ve. Kî pêşî bigihîje çayê çêdike. | إلى اليسار. وأنت إلى اليمين. من يصل أولًا يعدّ الشاي. | |
+| 2225 | Down through the camp to the three tents | بە ناو ئۆردووگاکەدا بۆ سێ چادرەکە | Di nav kampê re ber bi sê konan ve | عبر المعسكر إلى الخيام الثلاث | |
+| 2226 | Somebody turns you on your back, and says that you are not dead. It is Selam. He is annoyed. Up | یەکێک هەڵتدەگێڕێتەوە سەر پشت و دەڵێت نەمردوویت. سەلامە. بێزارە. هەستە | Yek te li ser piştê dizivirîne û dibêje tu nemirî yî. Selam e. Ew aciz e. Rabe | يقلبك أحدهم على ظهرك ويقول إنك لم تمت. إنه سلام. وهو منزعج. انهض | |
+| 2227 | Do not stay in the lane between the tents. They can see down it | لە ڕێڕەوی نێوان چادرەکاندا مەمێنەوە. بە درێژاییەکەیدا دەبینن | Di kolana navbera konan de nemîne. Ew dikarin tê de bibînin | لا تبقَ في الممر بين الخيام. إنهم يرون على امتداده | |
+| 2228 | The gun is behind the sacks by the stream. Go wide of it | ڕەشاشەکە لە پشت توورەکەکانی لای جۆگەکەیە. لێی دوور بسووڕێوە | Mîtralyoz li pişt kîsên li ber çem e. Ji dûr ve lê bizivire | الرشاش خلف الأكياس عند الجدول. التفّ حوله من بعيد | |
+| 2229 | Someone with a glass, near the lorries | یەکێکی دووربیندار، لە نزیک لۆرییەکان | Yekî bi dûrbîn, li nêzî loriyan | واحد معه منظار، قرب الشاحنات | |
+| 2230 | These are the last who still stand. They know what they are doing | ئەمانە دوایین کەسن کە هێشتا بەرگری دەکەن. دەزانن چی دەکەن | Ev yên dawî ne ku hêj li ber xwe didin. Ew dizanin çi dikin | هؤلاء آخر من ما زالوا صامدين. يعرفون ما يفعلون | |
+| 2231 | It has stopped. Do you hear it? It has stopped. I can hear the stream. | وەستا. گوێت لێیە؟ وەستا. گوێم لە جۆگەکەیە. | Rawestiya. Tu dibihîzî? Rawestiya. Ez dengê çem dibihîzim. | توقف. أتسمع؟ توقف. أسمع الجدول. | |
+| 2232 | I am here first. Where is Sabir? | من یەکەم گەیشتم. سابیر لە کوێیە؟ | Ez pêşî gihîştim. Sabir li ku ye? | وصلت أولًا. أين صابر؟ | |
+| 2233 | Walk to the cars, with the rifle on your back | بەرەو ئۆتۆمبێلەکان بڕۆ، تفەنگەکەت لە پشت بێت | Ber bi erebeyan ve here, tifing li pişta te | امشِ إلى السيارتين والبندقية على ظهرك | |
+| 2234 | Army doctor | پزیشکی سوپا | Bijîşkê artêşê | طبيب الجيش | |
+| 2235 | I am a doctor. I have no weapon. I was told to ask for our dead and our wounded, and I was not told what to offer for them. I have cigarettes. | من پزیشکم. چەکم پێ نییە. پێیان گوتم داوای مردوو و بریندارەکانمان بکەم، و پێیان نەگوتم لە بەرامبەردا چی بدەم. جگەرەم پێیە. | Ez bijîşk im. Çeka min tune ye. Ji min re gotin ku mirî û birîndarên me bixwazim, û negotin li hemberê çi bidim. Cixareyên min hene. | أنا طبيب. لا سلاح معي. قيل لي أن أطلب موتانا وجرحانا، ولم يُقل لي ماذا أعرض مقابلهم. معي سجائر. | |
+| 2236 | He says that he has cigarettes. | دەڵێت جگەرەی پێیە. | Ew dibêje cixareyên wî hene. | يقول إن معه سجائر. | |
+| 2237 | There are men lying up there who can still be saved. I need people who know the slope. Will one of you go up with me? | لەو سەرەوە پیاو کەوتوون کە هێشتا دەتوانرێت ڕزگار بکرێن. پێویستم بە کەسانێکە لێژاییەکە بناسن. یەکێکتان لەگەڵم دێتە سەرەوە؟ | Li wir jor mêr hene ku hêj dikarin bên rizgarkirin. Ji min re kesên ku pal nas dikin lazim in. Yek ji we wê bi min re bê jor? | هناك في الأعلى رجال ما زال يمكن إنقاذهم. أحتاج إلى من يعرف السفح. هل يصعد أحدكم معي؟ | |
+| 2238 | I know the slope | من لێژاییەکە دەناسم | Ez palê nas dikim | أنا أعرف السفح | |
+| 2239 | I will go. I am looking for somebody too. | من دێم. منیش بەدوای کەسێکدا دەگەڕێم. | Ez ê bêm. Ez jî li kesekî digerim. | سأذهب. أنا أيضًا أبحث عن شخص. | |
+| 2240 | Then we will both look at every face. You at mine, and I at yours. | کەواتە هەردووکمان سەیری هەموو ڕوویەک دەکەین. تۆ هی من، و من هی تۆ. | Wê demê em ê herdu li her rûyî binêrin. Tu li yên min, û ez li yên te. | إذن سننظر كلانا في كل وجه. أنت في وجوه أصحابي، وأنا في وجوه أصحابك. | |
+| 2241 | First I have to find my friend | سەرەتا دەبێت هاوڕێکەم بدۆزمەوە | Pêşî divê ez hevalê xwe bibînim | عليّ أولًا أن أجد صديقي | |
+| 2242 | First I look for Sabir. | سەرەتا بەدوای سابیردا دەگەڕێم. | Pêşî ez li Sabir digerim. | سأبحث أولًا عن صابر. | |
+| 2243 | Where did you see him last? Good. I have eleven who I saw last in the same place. Come. | دواجار لە کوێ بینیت؟ باشە. من یازدە کەسم هەیە کە دواجار لە هەمان شوێن بینیمن. وەرە. | Te wî herî dawî li ku dît? Baş e. Yanzdeh kesên min hene ku min herî dawî li heman cihî dîtin. Were. | أين رأيته آخر مرة؟ حسنًا. لدي أحد عشر رأيتهم آخر مرة في المكان نفسه. تعال. | |
+| 2244 | Look for Sabir on the left of the stream (%d of %d) | لەلای چەپی جۆگەکە بەدوای سابیردا بگەڕێ ({0} لە {1}) | Li çepê çem li Sabir bigere ({0} ji {1}) | ابحث عن صابر على يسار الجدول ({0} من {1}) | |
+| 2245 | Look into the tent with the patch | سەیری ناو چادرە پینەکراوەکە بکە | Li hundirê konê bi pîne binêre | انظر داخل الخيمة ذات الرقعة | |
+| 2246 | There are two blankets, folded. Nobody. Somebody has left a mouth organ on the pillow. | دوو بەتانیی قەدکراو هەن. کەس نییە. یەکێک هارمۆنیکایەکی لەسەر سەرینەکە جێ هێشتووە. | Du betaniyên qatkirî hene. Kes tune. Kesekî armonîkayek li ser balîfê hiştiye. | بطانيتان مطويتان. لا أحد. ترك أحدهم هارمونيكا على الوسادة. | |
+| 2247 | Go down to the stream | بڕۆ خوارەوە بۆ جۆگەکە | Here jêr ba çem | انزل إلى الجدول | |
+| 2248 | This one is breathing. Hold his head. Not like that. Like something that belongs to somebody. | ئەمە هەناسە دەدات. سەری بگرە. وا نا. وەک شتێک کە هی کەسێک بێت. | Ev bêhnê distîne. Serê wî bigire. Ne wisa. Wek tiştekî ku yê kesekî be. | هذا يتنفس. أمسك رأسه. ليس هكذا. كشيء يخص أحدًا. | |
+| 2249 | Pick up what is lying there | ئەوەی لەوێ کەوتووە هەڵیبگرەوە | Tiştê ku li wir ketiye hilde | التقط ما هو ملقى هناك | |
+| 2250 | It is his cap. The one she sewed. It is dry. There is nothing on it. It is only lying here. | کڵاوەکەیەتی. ئەوەی ئەو دووریویەتی. وشکە. هیچی پێوە نییە. تەنیا لێرە کەوتووە. | Kumê wî ye. Yê ku wê dirûtiye. Hişk e. Tiştek pê ve nîne. Tenê li vir ketiye. | إنها قبعته. التي خاطتها هي. جافة. لا شيء عليها. ملقاة هنا فحسب. | |
+| 2251 | Then he has lost his cap. A man can lose his cap, Hêmin. | کەواتە کڵاوەکەی ون کردووە. پیاو دەتوانێت کڵاوەکەی ون بکات، هێمن. | Wê demê wî kumê xwe winda kiriye. Mêr dikare kumê xwe winda bike, Hêmin. | إذن فقد قبعته. يمكن للرجل أن يفقد قبعته يا هيمن. | |
+| 2252 | Call for him | بانگی بکە | Gazî wî bike | نادِه | |
+| 2253 | Sabir! | سابیر! | Sabir! | صابر! | |
+| 2254 | Again. Only the mountain has answered. | دیسان. تەنیا شاخەکە وەڵامی داوەتەوە. | Dîsa. Tenê çiya bersiv daye. | مرة أخرى. لم يجب إلا الجبل. | |
+| 2255 | Go back to Kak Rizgar | بگەڕێوە لای کاک ڕزگار | Vegere ba Kak Rizgar | عُد إلى كاك رزكار | |
+| 2256 | Some were carried over to the other side of the mountain before it was light. Some were taken down the wrong way. There was nobody who wrote it down. I should have had somebody who writes it down. | هەندێکیان پێش ڕووناکبوونەوە بۆ ئەو بەری شاخەکە هەڵگیران. هەندێکیان بە ڕێگەی هەڵەدا بردرانە خوارەوە. کەس نەبوو بینووسێت. دەبوو کەسێکم هەبێت بینووسێت. | Hin berî ronahiyê ber bi aliyê din ê çiyê ve hatin birin. Hin di riya şaş re hatin birin jêr. Kes tunebû ku binivîse. Diviyabû kesekî min hebe ku binivîse. | حُمل بعضهم إلى الجانب الآخر من الجبل قبل الضوء. وأُنزل بعضهم في الطريق الخطأ. لم يكن هناك من يكتب ذلك. كان يجب أن يكون لدي من يكتب. | |
+| 2257 | What do I say to her? | چی پێ بڵێم؟ | Ez çi ji wê re bêjim? | ماذا أقول لها؟ | |
+| 2258 | What you know. Not one word more. And not one less. | ئەوەی دەیزانیت. نە وشەیەک زیاتر. و نە یەکێک کەمتر. | Tiştê ku tu dizanî. Ne peyvek zêde. Û ne yek kêm. | ما تعرفه. لا كلمة أكثر. ولا كلمة أقل. | |
+| 2259 | Jasim goes home with the cars. He has asked if he may keep the blanket. I said that it belongs to the mountain, and that the mountain has plenty. | جاسم لەگەڵ ئۆتۆمبێلەکان دەچێتەوە ماڵ. پرسیویەتی ئاخۆ دەتوانێت بەتانییەکە بۆ خۆی بهێڵێتەوە. گوتم هی شاخەکەیە، و شاخەکە زۆری هەیە. | Casim bi erebeyan re diçe malê. Wî pirsî ka ew dikare betaniyê ji xwe re bihêle. Min got ew ya çiyê ye, û çiya pir hene. | سيعود جاسم إلى بيته مع السيارتين. سأل إن كان له أن يحتفظ بالبطانية. قلت إنها ملك الجبل، وعند الجبل منها الكثير. | |
+| 2260 | Go up the street to the tea house | بە شەقامەکەدا بڕۆ بۆ چایخانەکە | Di kolanê re here çayxaneyê | اصعد الشارع إلى المقهى | |
+| 2261 | Here he is. He limps less than I do. I have told them all that you ran away with my cross. | ئەوەتا. لە من کەمتر دەشەلێت. بە هەموویانم گوتووە کە بە خاچەکەمەوە ڕات کرد. | Va ye. Ew ji min kêmtir dikule. Min ji hemûyan re got ku tu bi xaça min re reviyayî. | ها هو. يعرج أقل مني. أخبرتهم جميعًا أنك هربت بصليبي. | |
+| 2262 | Here. I was only lending it back to you. | ها. تەنیا بە ئەمانەت لام بوو. | Ha. Ew tenê li ba min emanet bû. | خذ. كان عندي أمانة فقط. | |
+| 2263 | Mamosta Ezîz has a paper. It is not a list. It is what people have told him on the road. When the wireless has finished, he reads it. He has done it every evening since Sunday. | مامۆستا عەزیز کاغەزێکی پێیە. لیست نییە. ئەوەیە کە خەڵک لە ڕێگەدا پێیان گوتووە. کە ڕادیۆکە تەواو بوو دەیخوێنێتەوە. لە یەکشەممەوە هەموو ئێوارەیەک کردوویەتی. | Li ba Mamosta Ezîz kaxezek heye. Ew ne lîste ye. Ew tiştê ku xelkê li rê jê re gotine ye. Dema radyo diqede, ew dixwîne. Ji Yekşemê ve her êvar kiriye. | عند ماموستا عزيز ورقة. ليست قائمة. إنها ما قاله له الناس في الطريق. حين ينتهي المذياع يقرؤها. فعل ذلك كل مساء منذ الأحد. | |
+| 2264 | Your mother is standing with the others outside | دایکت لەگەڵ ئەوانی تر لە دەرەوە وەستاوە | Diya te bi yên din re li derve radiweste | أمك واقفة مع الأخريات في الخارج | |
+| 2265 | The coat fits you. I do not know when that happened. | پاڵتۆکە بە بەرتە. نازانم کەی وای لێ هات. | Çakêt li te tê. Ez nizanim ev kengî çêbû. | المعطف على مقاسك. لا أدري متى حدث ذلك. | |
+| 2266 | I am sorry about the bread. | ببوورە لەسەر نانەکە. | Ji bo nên bibore. | آسف على الخبز. | |
+| 2267 | It was cold. We ate it anyway. Go to her. She will not ask you. That is why you have to go. | سارد بوو. هەر خواردمان. بڕۆ لای ئەو. ئەو لێت ناپرسێت. هەر لەبەر ئەوە دەبێت بچیت. | Sar bû. Me dîsa jî xwar. Here ba wê. Ew ê ji te nepirse. Ji ber vê yekê divê tu biçî. | كان باردًا. أكلناه مع ذلك. اذهب إليها. لن تسألك. لهذا يجب أن تذهب. | |
+| 2268 | Speak with Şîrîn | لەگەڵ شیرین قسە بکە | Bi Şîrînê re biaxive | تحدث مع شيرين | |
+| 2269 | You have his cap in your hand. You have been holding it behind your back since the corner. | کڵاوەکەی بە دەستتەوەیە. لە گۆشەکەوە لە پشت خۆتەوە شاردووتەتەوە. | Kumê wî di destê te de ye. Ji quncikê ve tu wî li pişt xwe digirî. | قبعته في يدك. أنت تخفيها خلف ظهرك منذ الزاوية. | |
+| 2270 | It was dry. I have looked at every face, Şîrîn. He was not there. I do not know more than that. I went to the left of the stream, and there was only the cap. | وشک بوو. سەیری هەموو ڕوویەکم کرد، شیرین. لەوێ نەبوو. لەوە زیاتر نازانم. چووم بۆ لای چەپی جۆگەکە، و تەنیا کڵاوەکە لەوێ بوو. | Hişk bû. Min li her rûyî nihêrî, Şîrîn. Ew ne li wir bû. Ez ji vê zêdetir nizanim. Ez çûm çepê çem, û tenê kum li wir bû. | كانت جافة. نظرت في كل وجه يا شيرين. لم يكن هناك. لا أعرف أكثر من ذلك. ذهبت إلى يسار الجدول، ولم يكن هناك غير القبعة. | |
+| 2271 | Then I also know exactly that much. Give it to me. The seam has come open. | کەواتە منیش ڕێک هێندە دەزانم. بمدەرێ. دوورمانەکەی هەڵوەشاوەتەوە. | Wê demê ez jî tam ewqas dizanim. Bide min. Dirûna wê vebûye. | إذن أنا أيضًا أعرف هذا القدر تمامًا. أعطني إياها. انفتقت خياطتها. | |
+| 2272 | Did he say anything? | هیچی گوت؟ | Wî tiştek got? | هل قال شيئًا؟ | |
+| 2273 | He said that he was counting to forty | گوتی تا چل دەژمێرێت | Wî got ku ew heta çilî dijmêre | قال إنه يعدّ إلى الأربعين | |
+| 2274 | Forty. Yes. I told the mountain forty. | چل. بەڵێ. من بە شاخەکەم گوت چل. | Çil. Erê. Min ji çiyê re got çil. | أربعون. نعم. قلت للجبل أربعين. | |
+| 2275 | It has been sixty. He never could count. | شەست ڕۆژی پێ چوو. هەرگیز ژماردنی نەدەزانی. | Bûye şêst. Wî qet nizanibû bijmêre. | صارت ستين. لم يعرف العدّ قط. | |
+| 2276 | He said that he could smell your oven | گوتی بۆنی تەنوورەکەت دەکات | Wî got ku ew bêhna tenûra te dike | قال إنه يشم رائحة تنورك | |
+| 2277 | That night? I had lit it. At two in the morning. I had nothing to bake. I only wanted it to be warm. | ئەو شەوە؟ دامگیرساندبوو. لە دووی شەودا. هیچم نەبوو بیکەم بە نان. تەنیا دەمویست گەرم بێت. | Wê şevê? Min ew vêxistibû. Di saet duduyê şevê de. Tiştekî min tunebû ku bipêjim. Min tenê dixwest ew germ be. | تلك الليلة؟ كنت قد أشعلته. في الثانية ليلًا. لم يكن عندي ما أخبزه. أردت فقط أن يكون دافئًا. | |
+| 2278 | The news is over. Turn the wireless down, so that they can hear the names | هەواڵەکان تەواو بوون. دەنگی ڕادیۆکە کەم بکەرەوە، بۆ ئەوەی گوێیان لە ناوەکان بێت | Nûçe qediyan. Dengê radyoyê kêm bike, da ku navan bibihîzin | انتهت الأخبار. اخفض صوت المذياع كي يسمعوا الأسماء | |
+| 2279 | Turn the wireless down | دەنگی ڕادیۆکە کەم بکەرەوە | Dengê radyoyê kêm bike | اخفض صوت المذياع | |
+| 2280 | Mamosta Ezîz | مامۆستا عەزیز | Mamosta Ezîz | ماموستا عزيز | |
+| 2281 | Be quiet, all of you. I read slowly, because the ink has run. | هەمووتان بێدەنگ بن. بە هێواشی دەیخوێنمەوە، چونکە مەرەکەبەکە بڵاو بووەتەوە. | Hemû bêdeng bin. Ez hêdî dixwînim, ji ber ku mirekeb belav bûye. | اسكتوا جميعًا. أقرأ ببطء لأن الحبر سال. | |
+| 2282 | Hesen the miller's son, seen in Diana, with a bandage. Rehman from the upper street, he is home, he is sitting there, we can all see him. Ismaîl. Ismaîl's father, please come to me afterwards. | حەسەنی کوڕی ئاشەوان، لە دیانا بینراوە، بە پێچراوەوە. ڕەحمانی کۆڵانی سەرەوە، لە ماڵەوەیە، لەوێ دانیشتووە، هەموومان دەیبینین. ئیسماعیل. باوکی ئیسماعیل، تکایە دواتر وەرە لام. | Hesenê kurê aşvan, li Diyanayê hatiye dîtin, bi pêçanê. Rehmanê kolana jor, ew li mal e, li wir rûniştiye, em hemû wî dibînin. Îsmaîl. Bavê Îsmaîl, ji kerema xwe paşê were ba min. | حسن ابن الطحان، شوهد في ديانا وعليه ضماد. رحمان من الشارع الأعلى، هو في بيته، جالس هناك، كلنا نراه. إسماعيل. يا أبا إسماعيل، تعال إليّ بعد قليل من فضلك. | |
+| 2283 | Of those who went to the left of the stream. Four were carried over the mountain to Choman. One of them has a broken leg and a fever and talks without stopping about numbers. Nobody knew his name. | لەوانەی چوون بۆ لای چەپی جۆگەکە. چواریان بەسەر شاخەکەدا بۆ چۆمان هەڵگیران. یەکێکیان قاچی شکاوە و تای هەیە و بێ وەستان باسی ژمارە دەکات. کەس ناوی نەزانیوە. | Ji yên ku ber bi çepê çem ve çûn. Çar di ser çiyê re birin Çomanê. Lingê yekî ji wan şikestiye, ta lê ye û bê rawestan behsa hejmaran dike. Kesî navê wî nizanibû. | من الذين ذهبوا إلى يسار الجدول. حُمل أربعة عبر الجبل إلى جومان. أحدهم مكسور الساق ومحموم ويتكلم بلا توقف عن أرقام. لم يعرف أحد اسمه. | |
+| 2284 | What numbers? | چ ژمارەیەک؟ | Kîjan hejmar? | أي أرقام؟ | |
+| 2285 | Somebody is coming up the street with a mule | یەکێک بە هێسترێکەوە بە شەقامەکەدا دێتە سەرەوە | Yek bi hêstirekê re di kolanê re tê jor | أحدهم يصعد الشارع ومعه بغل | |
+| 2286 | I said before the bread is cold. I did not say which bread. | گوتم پێش ئەوەی نانەکە سارد بێتەوە. نەمگوت کام نان. | Min got berî ku nan sar bibe. Min negot kîjan nan. | قلت قبل أن يبرد الخبز. لم أقل أي خبز. | |
+| 2287 | This is the worst load that I have ever had. Tobacco lies still. Sugar lies still. This one tells the mule how to walk, and he counts every stone aloud. | ئەمە خراپترین بارە کە هەمبووە. تووتن بێدەنگ دەمێنێتەوە. شەکر بێدەنگ دەمێنێتەوە. ئەمە فێری هێسترەکە دەکات چۆن بڕوات، و هەموو بەردێک بە دەنگی بەرز دەژمێرێت. | Ev barê herî xirab e ku min heta niha biriye. Titûn bêdeng dimîne. Şekir bêdeng dimîne. Ev ji hêstirê re dibêje çawa bimeşe, û her kevirî bi dengê bilind dijmêre. | هذه أسوأ حمولة حملتها في حياتي. التبغ يبقى ساكنًا. والسكر يبقى ساكنًا. أما هذه فتعلّم البغل كيف يمشي، وتعدّ كل حجر بصوت عالٍ. | |
+| 2288 | Sabir. | سابیر. | Sabir. | صابر. | |
+| 2289 | Is she there? Do not say anything. Tell me only what day it is. No, do not tell me. I know it. I know it exactly. | لێرەیە؟ هیچ مەڵێ. تەنیا پێم بڵێ ئەمڕۆ چ ڕۆژێکە. نا، پێم مەڵێ. دەیزانم. بە تەواوی دەیزانم. | Ew li vir e? Tiştekî nebêje. Tenê ji min re bêje îro kîjan roj e. Na, nebêje. Ez dizanim. Ez tam dizanim. | هل هي هناك؟ لا تقل شيئًا. قل لي فقط أي يوم هذا. لا، لا تقل. أعرفه. أعرفه تمامًا. | |
+| 2290 | Go to the spring | بڕۆ بۆ کانییەکە | Here kaniyê | اذهب إلى النبع | |
+| 2291 | The doctor's letter has come. Jasim is home. He sleeps in a boat again. He writes that he puts the blanket under him, and that it smells of goats, and that his mother wants to know what kind of people live there. | نامەی پزیشکەکە هات. جاسم لە ماڵەوەیە. دیسان لە بەلەمدا دەخەوێت. دەنووسێت بەتانییەکە لەژێر خۆیدا ڕادەخات، و بۆنی بزنی لێ دێت، و دایکی دەیەوێت بزانێت چ جۆرە خەڵکێک لەوێ دەژین. | Nameya bijîşk hat. Casim li mal e. Ew dîsa di belemê de radizê. Ew dinivîse ku betaniyê dixe bin xwe, û bêhna bizinan jê tê, û diya wî dixwaze bizane ka çi celeb mirov li wir dijîn. | وصلت رسالة الطبيب. جاسم في بيته. ينام في قارب من جديد. يكتب أنه يفرش البطانية تحته، وأن فيها رائحة الماعز، وأن أمه تريد أن تعرف أي ناس يعيشون هناك. | |
+| 2292 | What did you write? | چیت نووسی؟ | Te çi nivîsand? | ماذا كتبتَ؟ | |
+| 2293 | I wrote it. I wrote: people who have too much mountain. If there is ever a road, come and take some of it with you. | نووسیمەوە. نووسیم: خەڵکێک کە شاخیان زۆرە. ئەگەر ڕۆژێک ڕێگەیەک هەبوو، وەرە و هەندێکی لەگەڵ خۆت ببە. | Min nivîsand. Min nivîsand: mirovên ku çiyayê wan pir zêde ye. Ger rojekê rê hebe, were û hinekî jê bi xwe re bibe. | كتبتها. كتبت: ناس عندهم جبل أكثر من اللازم. إن وُجد طريق يومًا، فتعال وخذ بعضه معك. | |
+| 2294 | The village | گوندەکە | Gund | القرية | |
+| 2295 | The village on Handren's lower step, everybody in it and everybody who speaks in this chapter are made up. Distances are shortened so that they can be walked: Rawanduz lies hours away in truth, and the mountain is many times higher. | گوندەکەی سەر پلەی خوارەوەی هەندرێن، و هەموو کەسێک تێیدا و هەموو ئەوانەی لەم بەشەدا قسە دەکەن خەیاڵین. دووری کورت کراوەتەوە بۆ ئەوەی بە پێ ببڕدرێت: لە ڕاستیدا ڕەواندز چەند کاتژمێرێک دوورە، و شاخەکە چەندین جار بەرزترە. | Gundê li ser pêpeloka jêrîn a Handrênê, her kesê tê de û her kesê ku di vê beşê de diaxive ji xeyalê ne. Dûrî hatine kurtkirin da ku bi meşê werin birîn: bi rastî Rewandiz bi saetan dûr e, û çiya gelek caran bilindtir e. | القرية على الدرجة السفلى من هندرين، وكل من فيها وكل من يتكلم في هذا الفصل، من نسج الخيال. قُصّرت المسافات لتُقطع مشيًا: راوندوز في الحقيقة على بعد ساعات، والجبل أعلى بمرات كثيرة. | |
+| 2296 | Handren and Zozik | هەندرێن و زۆزک | Handrên û Zozik | هندرين وزوزك | |
+| 2297 | Two mountains by the plain of Diana, near Rawanduz, with a valley between them. Handren is the higher and has woods on it. Whoever stood on them looked down on the road from the gorge of Gali Ali Beg toward Iran. | دوو چیا لە لای دەشتی دیانا، نزیک ڕەواندز، دۆڵێکیان لە نێواندایە. هەندرێن بەرزترە و دارستانی لەسەرە. ئەوەی لەسەریان بووایە بەسەر ئەو ڕێگەیەدا دەیڕوانی کە لە گەلی عەلی بەگەوە بەرەو ئێران دەچێت. | Du çiya li ber deşta Diyanayê, nêzî Rewandizê, newalek di navbera wan de. Handrên bilindtir e û daristan li ser heye. Yê ku li ser wan bû, li riya ji Geliyê Elî Begê ber bi Îranê ve dinihêrî. | جبلان عند سهل ديانا قرب راوندوز، بينهما وادٍ. هندرين أعلاهما وعليه غابات. ومن كان عليهما أشرف على الطريق من مضيق كلي علي بك نحو إيران. | |
+| 2298 | Bread for the mountain | نان بۆ شاخ | Nan ji bo çiyê | خبز للجبل | |
+| 2299 | The Peshmerga lived from what the villages gave them. Studies speak of a share of the harvest, of loads carried by people and animals at night, and of caves in which flour, sugar and cheese were kept. | پێشمەرگە لەسەر ئەوە دەژیان کە گوندەکان دەیاندانێ. توێژینەوەکان باسی بەشێک لە بەروبووم دەکەن، و باری کە خەڵک و ئاژەڵ بە شەو هەڵیدەگرت، و ئەشکەوت کە ئارد و شەکر و پەنیری تێدا هەڵدەگیرا. | Pêşmerge bi tiştê ku gundan didan wan dijiyan. Lêkolîn behsa parek ji dexlê dikin, barên ku mirov û heywanan bi şev dibirin, û şikeftên ku ard, şekir û penîr tê de dihatin parastin. | عاش البيشمركة على ما أعطتهم القرى. تتحدث الدراسات عن حصة من المحصول، وعن أحمال ينقلها الناس والدواب ليلًا، وعن كهوف حُفظ فيها الطحين والسكر والجبن. | |
+| 2300 | A handful of men | دەستێک پیاو | Destek mêr | حفنة رجال | |
+| 2301 | The smallest group was the dasta, about ten. Five of them made a pal. They had old British and German rifles, Czech ones when there were rounds for them, and what they took from the army. | بچووکترین کۆمەڵ دەستە بوو، نزیکەی دە کەس. پێنجیان پەلێکیان پێک دەهێنا. تفەنگی کۆنی بەریتانی و ئەڵمانییان هەبوو، و چیکی کاتێک فیشەکی هەبووایە، و ئەوەی لە سوپا دەیانگرت. | Koma herî biçûk deste bû, nêzî dehan. Pênc ji wan palek çêdikir. Tifingên kevn ên Brîtanî û Almanî, yên Çekî dema fîşekên wan hebûn, û yên ku ji artêşê distandin li ba wan hebûn. | أصغر مجموعة كانت «الدستة»، نحو عشرة. وخمس منها تؤلف «پەل». كانت لديهم بنادق بريطانية وألمانية قديمة، وتشيكية حين توفر عتادها، وما غنموه من الجيش. | |
+| 2302 | Who was on the mountain | کێ لەسەر شاخەکە بوو | Kî li ser çiyê bû | من كان على الجبل | |
+| 2303 | Members of the Iraqi Communist Party had their own partisans in these mountains and fought beside the Kurdish forces at Handren. Assyrians from the villages of this country fought among the Peshmerga in those years too. Yûsif and Selam are made up and stand for them. | ئەندامانی حزبی شیوعیی عێراقی پارتیزانی خۆیان لەم چیایانەدا هەبوو و لە هەندرێن شانبەشانی هێزە کوردییەکان جەنگان. ئاشوورییەکانی گوندەکانی ئەم ناوچەیەش لەو ساڵانەدا لە ڕیزی پێشمەرگەدا جەنگان. یوسف و سەلام خەیاڵین و نوێنەری ئەوانن. | Endamên Partiya Komunîst a Iraqê li van çiyayan partîzanên xwe hebûn û li Handrênê li kêleka hêzên kurdî şer kirin. Aşûriyên gundên vê herêmê jî di wan salan de di nav Pêşmergeyan de şer kirin. Yûsif û Selam ji xeyalê ne û wan temsîl dikin. | كان لأعضاء الحزب الشيوعي العراقي أنصارهم في هذه الجبال، وقاتلوا إلى جانب القوات الكردية في هندرين. وقاتل آشوريون من قرى هذه المنطقة أيضًا في صفوف البيشمركة في تلك السنوات. يوسف وسلام شخصيتان خياليتان تمثلانهم. | |
+| 2304 | The patrol on the path | دەورییەکەی سەر ڕێگەکە | Dewriyeya li ser rê | الدورية على الدرب | |
+| 2305 | The fight on the mule path is made up. That bread went up by night, and that patrols looked for it, is told in many accounts of the war. | شەڕەکەی سەر ڕێگەی هێسترەکان خەیاڵییە. ئەوەی کە نان بە شەو دەچووە سەرەوە و دەورییەکان بەدوایدا دەگەڕان، لە زۆر گێڕانەوەی جەنگەکەدا هاتووە. | Şerê li ser riya hêstiran ji xeyalê ye. Ku nan bi şev diçû jor û dewriye lê digeriyan, di gelek vegotinên şer de tê gotin. | القتال على درب البغال من نسج الخيال. أما أن الخبز كان يصعد ليلًا وأن الدوريات كانت تبحث عنه، فمذكور في روايات كثيرة عن الحرب. | |
+| 2306 | Those who came up | ئەوانەی هاتنە سەرەوە | Yên ku hatin jor | الذين صعدوا | |
+| 2307 | Many of the soldiers were conscripts, some of them from the marshes and plains of the far south, who had never seen a mountain. A company commander's memoir tells of low walls of stone, of cold nights and of mule trains that stopped coming. | زۆرێک لە سەربازەکان سەربازی زۆرەملێ بوون، هەندێکیان خەڵکی هۆر و دەشتەکانی باشووری دوور، کە هەرگیز شاخیان نەدیبوو. بیرەوەریی فەرماندەی سرییەیەک باسی دیواری نزمی بەرد و شەوی سارد و کاروانی هێستر دەکات کە چیتر نەدەهاتن. | Gelek leşker bi zorê hatibûn birin, hin ji wan ji çirav û deştên başûrê dûr, ku qet çiya nedîtibûn. Bîranînên fermandarekî bölûkê behsa dîwarên nizm ên keviran, şevên sar û karwanên hêstiran ên ku êdî nedihatin dikin. | كان كثير من الجنود مجندين إلزاميًا، بعضهم من أهوار الجنوب البعيد وسهوله، ولم يروا جبلًا قط. تروي مذكرات آمر سرية عن جدران واطئة من الحجر، وليالٍ باردة، وقوافل بغال كفّت عن المجيء. | |
+| 2308 | The days before | ڕۆژانی پێشتر | Rojên berê | الأيام السابقة | |
+| 2309 | Iraqi, Kurdish and other accounts do not agree on which day which height was taken, lost or given up on purpose between 2 and 12 May. The game tells one made up piece of it, at one made up row of walls. | گێڕانەوەی عێراقی و کوردی و ئەوانی تر لەسەر ئەوە ڕێک ناکەون کە لە نێوان ٢ و ١٢ی ئایاردا کام بەرزایی لە کام ڕۆژدا گیراوە یان لەدەست چووە یان بە ئەنقەست چۆڵ کراوە. یارییەکە پارچەیەکی خەیاڵی لێ دەگێڕێتەوە، لە ڕیزە دیوارێکی خەیاڵیدا. | Vegotinên Iraqî, kurdî û yên din li ser wê li hev nakin ku di navbera 2 û 12ê Gulanê de kîjan bilindahî kîjan rojê hatiye girtin, windakirin an bi zanebûn hatiye berdan. Lîstik perçeyekî xeyalî jê vedibêje, li rêzeke dîwaran a xeyalî. | لا تتفق الروايات العراقية والكردية وغيرها على أي مرتفع أُخذ أو فُقد أو تُرك عمدًا في أي يوم بين 2 و12 أيار. تروي اللعبة قطعة متخيلة منها، عند صف متخيل من الجدران. | |
+| 2310 | Who commanded | کێ فەرماندە بوو | Kî fermandar bû | من كان يقود | |
+| 2311 | Mustafa Barzani led the Kurdish movement, and his son Idris is named by many as the commander at Handren. A captain, Kamal Naaman, is named for the communist partisans. Who planned the attack is told differently by each side, and an Israeli officer's account claims a part in it that others reject. None of them is shown here. | مستەفا بارزانی سەرکردایەتی بزووتنەوەی کوردی دەکرد، و زۆر کەس ناوی ئیدریسی کوڕی وەک فەرماندەی هەندرێن دەهێنن. ناوی نەقیبێک، کەمال نەعمان، بۆ پارتیزانە شیوعییەکان دەهێنرێت. ئەوەی کێ پلانی هێرشەکەی داناوە هەر لایەک بە جۆرێک دەیگێڕێتەوە، و گێڕانەوەی ئەفسەرێکی ئیسرائیلی بەشێکی تێدا بۆ خۆی دادەنێت کە ئەوانی تر ڕەتی دەکەنەوە. هیچیان لێرەدا پیشان نادرێن. | Mistefa Barzanî serokatiya tevgera kurdî dikir, û gelek kes navê Îdrîsê kurê wî wek fermandarê Handrênê didin. Navê kaptanekî, Kemal Neman, ji bo partîzanên komunîst tê dayîn. Kê êrîş plan kiriye, her alî bi awayekî vedibêje, û vegotina efserekî Îsraîlî parekê jê ji xwe re dibîne ku yên din red dikin. Kes ji wan li vir nayê nîşandan. | قاد مصطفى بارزاني الحركة الكردية، ويذكر كثيرون ابنه إدريس قائدًا في هندرين. ويُذكر نقيب اسمه كمال نعمان للأنصار الشيوعيين. أما من خطط للهجوم فيرويه كل طرف على نحو مختلف، وتنسب رواية ضابط إسرائيلي لنفسها دورًا يرفضه آخرون. لا يظهر أحد منهم هنا. | |
+| 2312 | 12 May 1966 | ١٢ی ئایاری ١٩٦٦ | 12ê Gulana 1966 | 12 أيار 1966 | |
+| 2313 | On the morning of 11 or 12 May the Kurdish forces attacked the army's camp in the valley from the heights, and a mountain brigade was broken within hours. The army left weapons and stores behind and went back toward Rawanduz. | بەیانیی ١١ یان ١٢ی ئایار هێزە کوردییەکان لە بەرزاییەکانەوە هێرشیان کردە سەر ئۆردووگای سوپا لە دۆڵەکەدا، و لیوایەکی شاخاوی لە چەند کاتژمێرێکدا تێکشکا. سوپا چەک و پێداویستیی جێ هێشت و بەرەو ڕەواندز گەڕایەوە. | Sibeha 11 an 12ê Gulanê hêzên kurdî ji bilindahiyan êrîşî kampa artêşê ya li newalê kirin, û lîwayeke çiyayî di çend saetan de şikest. Artêşê çek û embar li pey xwe hiştin û ber bi Rewandizê ve vegeriya. | في صباح 11 أو 12 أيار هاجمت القوات الكردية معسكر الجيش في الوادي من المرتفعات، وانكسر لواء جبلي خلال ساعات. ترك الجيش وراءه أسلحة ومؤنًا وعاد نحو راوندوز. | |
+| 2314 | How many died | چەند کەس مردن | Çend kes mirin | كم مات | |
+| 2315 | The numbers given for the soldiers killed at Handren lie between some hundreds and some thousands. For the Peshmerga they are much smaller and just as uncertain. No number is given in play. | ژمارەی سەربازە کوژراوەکانی هەندرێن لە نێوان چەند سەد و چەند هەزاردا دەهێنرێت. بۆ پێشمەرگە زۆر کەمترە و هەر بەو ئەندازەیە نادڵنیایە. لە یارییەکەدا هیچ ژمارەیەک نادرێت. | Hejmarên ku ji bo leşkerên li Handrênê kuştî tên dayîn di navbera çend sedan û çend hezaran de ne. Ji bo Pêşmergeyan pir kêmtir in û heman qasî nediyar in. Di lîstikê de hejmar nayê dayîn. | تتراوح الأعداد المذكورة للجنود الذين قُتلوا في هندرين بين بضع مئات وبضعة آلاف. وهي للبيشمركة أقل بكثير وغير مؤكدة بالقدر نفسه. لا يُعطى أي عدد أثناء اللعب. | |
+| 2316 | White cloths | پەڕۆی سپی | Cawên spî | أقمشة بيضاء | |
+| 2317 | One account tells of two army cars that came under white flags after the battle. What was said to them, and the doctor in this chapter, are made up. | گێڕانەوەیەک باسی دوو ئۆتۆمبێلی سوپا دەکات کە دوای شەڕەکە بە ئاڵای سپییەوە هاتوون. ئەوەی پێیان گوترا، و پزیشکەکەی ئەم بەشە، خەیاڵین. | Vegotinek behsa du erebeyên artêşê dike ku piştî şer di bin alên spî de hatine. Tiştê ku ji wan re hat gotin, û bijîşkê vê beşê, ji xeyalê ne. | تذكر إحدى الروايات سيارتين للجيش جاءتا تحت أعلام بيضاء بعد المعركة. أما ما قيل لهما، والطبيب في هذا الفصل، فمن نسج الخيال. | |
+| 2318 | The declaration of June | بەیاننامەی حوزەیران | Daxuyaniya Hezîranê | بيان حزيران | |
+| 2319 | On 29 June 1966 Prime Minister Abd al-Rahman al-Bazzaz announced a programme of twelve points that recognised Kurdish national rights within Iraq. He was out of office within weeks. Much of it was never carried out, and the war came back before the end of the decade. | لە ٢٩ی حوزەیرانی ١٩٦٦ سەرۆکوەزیران عەبدولڕەحمان بەزاز بەرنامەیەکی دوازدە خاڵی ڕاگەیاند کە دانی بە مافە نەتەوەییەکانی کورددا لە ناو عێراقدا دەنا. لە ماوەی چەند هەفتەیەکدا لە پۆستەکەی نەما. زۆربەی جێبەجێ نەکرا، و جەنگ پێش کۆتایی دەیەکە گەڕایەوە. | Di 29ê Hezîrana 1966an de Serokwezîr Ebdulrehman Bezaz bernameyeke diwazdeh xalî ragihand ku mafên neteweyî yên kurdan di nav Iraqê de nas dikir. Di nav çend hefteyan de ew ne li ser kar bû. Piraniya wê pêk nehat, û şer berî dawiya dehsalê vegeriya. | في 29 حزيران 1966 أعلن رئيس الوزراء عبد الرحمن البزاز برنامجًا من اثنتي عشرة نقطة يعترف بالحقوق القومية الكردية داخل العراق. وخرج من منصبه خلال أسابيع. لم يُنفذ معظمه، وعادت الحرب قبل نهاية العقد. | |
+| 2320 | Waiting for news | چاوەڕوانیی هەواڵ | Li benda nûçeyan | انتظار الأخبار | |
+| 2321 | The tea house and the reading of the names are made up. There was no list. Families learned it from whoever came down first, and many never learned it. | چایخانەکە و خوێندنەوەی ناوەکان خەیاڵین. لیست نەبوو. خێزانەکان لە یەکەم کەسەوە دەیانزانی کە دەهاتە خوارەوە، و زۆریان هەرگیز نەیانزانی. | Çayxane û xwendina navan ji xeyalê ne. Lîste tunebû. Malbatan ji yê ku pêşî dihat jêr dizanîn, û gelekan qet nezanî. | المقهى وقراءة الأسماء من نسج الخيال. لم تكن هناك قائمة. كانت العائلات تعرف ممن ينزل أولًا، وكثير منها لم يعرف أبدًا. | |
+| 2322 | The dead of both sides | مردووەکانی هەردوو لا | Miriyên her du aliyan | قتلى الجانبين | |
+| 2323 | Soldiers were buried on the mountain and by the plain of Diana. Bones were still being found on Handren decades later. The names of most who lie there are not written anywhere near it. | سەربازەکان لەسەر شاخەکە و لەلای دەشتی دیانا نێژران. دەیان ساڵ دواتریش هێشتا ئێسک لەسەر هەندرێن دەدۆزرایەوە. ناوی زۆربەی ئەوانەی لەوێن لە هیچ شوێنێکی نزیکی نەنووسراوە. | Leşker li ser çiyê û li ber deşta Diyanayê hatin veşartin. Bi dehan sal şûnda jî hêj hestî li Handrênê dihatin dîtin. Navên piraniya yên li wir li tu cihê nêzî wê nehatine nivîsandin. | دُفن جنود على الجبل وعند سهل ديانا. وظلت العظام تُكتشف على هندرين بعد عقود. ولا تُكتب أسماء معظم الراقدين هناك في أي مكان قريب منه. | |
+| 2324 | Jackets, wide trousers, long sashes, small turbans and cartridge belts follow photographs from the 1960s. The soldiers wear plain khaki without any mark of a unit. Colours and details are a careful guess. | چاکەت، شەڕواڵی پان، پشتێنی درێژ، مێزەری بچووک و قایشی فیشەک بەپێی وێنەکانی شەستەکانن. سەربازەکان خاکیی سادە لەبەر دەکەن بێ هیچ نیشانەیەکی یەکە. ڕەنگ و وردەکارییەکان خەمڵاندنێکی بەئاگان. | Çakêt, şalwarên fireh, şalên dirêj ên piştê, şaşikên biçûk û rextên fîşekan li gorî wêneyên salên 1960î ne. Leşker xakiyê sade li xwe dikin bê nîşana yekîneyê. Reng û hûrgilî texmîneke bi baldarî ne. | السترات والسراويل العريضة والأحزمة الطويلة والعمائم الصغيرة وأحزمة الخراطيش مأخوذة عن صور من الستينيات. يرتدي الجنود الكاكي البسيط بلا أي علامة وحدة. الألوان والتفاصيل تخمين متأنٍ. | |

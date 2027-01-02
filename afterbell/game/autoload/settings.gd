@@ -61,6 +61,7 @@ const SCHEMA := {
 	"gameplay/aim_assist": [1.0, 0.0, 1.0],
 	"gameplay/damage_numbers": [true],
 	"gameplay/first_person": [false],   # Rojan: through the player's own eyes
+	"gameplay/quick_travel": [false],   # history chapters: the pause menu may set you down near the next step
 	"gameplay/difficulty": ["normal", ["easy", "normal", "hard"]],
 	"net/profile": [{}],          # co-op name and look (net/net.gd)
 	"net/clans": [{}],            # the clan server used last (ClansPanel)

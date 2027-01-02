@@ -12,6 +12,8 @@ signal perf_requested
 var rojan: Rojan
 ## The performance test's button: "" for none.
 var perf_text := ""
+## More rows, for a scene that is not Rojan's map: [words, icon, what to call]
+var extra: Array = []
 
 var _main: VBoxContainer
 var _list: GridContainer      ## everything under Resume: two abreast sideways
@@ -57,6 +59,8 @@ func _ready() -> void:
 		_add_button("Clan", open_clan, UIButton.Variant.SECONDARY, "guard")
 	if rojan and rojan.land and rojan.land.claimed and rojan.land.here():
 		_add_button("Your land", _open_land, UIButton.Variant.SECONDARY, "map")
+	for row: Array in extra:
+		_add_button(row[0], row[2], UIButton.Variant.SECONDARY, row[1])
 	_add_button("Settings", _open_settings, UIButton.Variant.SECONDARY, "settings")
 	if rojan and rojan.commander and RojanOwner.allowed():
 		_add_button("Owner", func() -> void: _open_page(RojanOwnerPanel.new().setup(rojan)), UIButton.Variant.SECONDARY, "guard")

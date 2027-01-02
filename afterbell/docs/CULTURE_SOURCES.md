@@ -25,6 +25,10 @@ below rests on an excerpt and should be checked against the page.
    sourced greeting greets in English.
 6. Kurdish words need a fluent speaker of that variety before release.
 
+The history chapters (`docs/HISTORY.md`) are the exception to rule 3: the
+owner's document sets them in real places and events (F121). Their sources, and
+what in them is invented, are listed there.
+
 ## The places
 
 | Place in the game | Part | Modelled on | Sourced | Filled in |

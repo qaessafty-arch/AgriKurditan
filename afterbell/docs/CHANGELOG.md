@@ -4,6 +4,51 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## Mount Handren (2026-12-31, its own draft PR)
+
+- **The third chapter of the history archive can be played**: Handren, spring 1966. You are Hemin, who carries flour up a mountain for one night and stays
+  for a battle. It begins at a wedding in a village on the slope and ends in a tea house in Rawanduz, where families wait to hear who is coming home.
+- The valley with its two mountains, the village, the mule path, the cave, the walls among the oaks, the army's camp in its tents, a street of the town.
+- **Five fights with old bolt rifles**: the patrol on the path, holding the wall and rolling its stones down, the last hour before the wall is given up, the
+  outpost at dawn, the camp down to the three tents. New to meet: conscripts, regulars, sergeants, marksmen, a machine gun. They take cover, come up to
+  aim, keep their heads down when a round goes by, and find the range of whoever stays in one place.
+- A wounded soldier in front of the wall, two cars with white cloths, and a search for a friend whom nobody has written down.
+- Clothes, tents, sacks, field telephones, a wireless and tea glasses of the 1960s.
+
+## The Emir of Rawanduz (2026-12-30, its own draft PR)
+
+- **The second chapter of the history archive can be played**: Rawanduz, 1831 to 1836. You are Xidir, a young founder who helps to cast the Mir's
+  guns, and who sees what they are used for.
+- The town on its rock between two gorges: the foundry, the mint, the bazaar, the mosque, the court, the bridges, the zigzag road, the fort on its hill.
+- **Five hard fights and a practice bout**: robbers on the gorge road, raiders at a Yazidi village, the wooden bridge that has to burn, a night
+  among the enemy's guns, the garden gate at dawn. New to meet: riflemen of the hills, the sultan's infantry with bayonets, grenadiers, an officer.
+- What was done to the Yazidis is told plainly, and is never played from the side of those who did it.
+- Real beds of rock stand out of the gorge walls. Whoever falls into the gorge comes to himself at the last place he was needed.
+
+
+## Twelve chapters of Kurdish history: the Fortress of Dimdim (2026-12-29, its own draft PR)
+
+- **A new entry on the title screen, History**: an archive you walk through, with a place for each of twelve chapters. One is built.
+- **The Fortress of Dimdim, 1609 to 1610.** You are Hesen, who carries water. A morning in the village, the climb, the castle; the gates shut, the
+  snow store is packed, the guns come; the diggers under the wall, the smoke in the cistern, a month of rain, the last night, the road, and the song.
+- The whole place is there to walk: the rock above the lake, the upper and lower castle, the cistern, the snow store, the mosque, the village, the camp.
+- What is known, what the sources disagree on and what we made up are told apart, page by page.
+- **Lived in** (30 December): huts of rough stone and clay with timber in their walls and hay on their roofs, no two alike; yards full of the
+  day's work; the shelters of those who fled up the hill; the army's baggage, kitchens and lines; trodden ways, spilt straw and dirt at the
+  foot of walls; snow that lies on roofs, tents and carts and is trampled where people walk; robes that hang in folds, felt caps, darker wool.
+- Those sent away now walk on the road. Before, they and the player were led across the fields beside it.
+- **Five hard fights in the story** (30 December), and a practice bout to learn on: the valley road held against riders, four attacks on the
+  east gate, a winter night outside the walls to burn the screens, the stair above the smoke, and the last night with their captain. Sabre and
+  shield: quick cuts, the full blow that beats a shield down, a guard that turns a blow if it goes up as the blow falls. Swordsmen, spearmen,
+  gunners, veterans, riders and a captain, each beaten another way. Who loses gets up and goes on from the same attack. The castle still falls.
+- **Harder** (31 December, after "too easy"): a fourth attack on the east gate and more people in three of the others; quicker blows, held blows, veterans who
+  strike a man drawing back for a full blow. Tapping the shield turns nothing any more: it goes up once, as the blow falls. No red cloud where a blow lands.
+- Nobody can slide off the end of the ridge in the winter raid any more: below the last screen it was too steep to come back up.
+- Hesen is a young man now, not a boy.
+- A guard no longer lets a stopped blow take the last of your health (everywhere in the game).
+- It has its own save. Rojan and What Remains are as they were.
+- All its words are in Sorani, Kurmanji and Arabic as drafts that nobody fluent has read.
+
 ## Fewer freezes (2026-12-30, its own draft PR)
 
 From the owner's phone (Galaxy S25 Ultra): 53 to 56 fps, but single frames of up to 345 ms at Pasture Hamlet and the starting base.

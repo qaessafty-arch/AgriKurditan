@@ -25,6 +25,9 @@ row is filled in by that person.
 | Eastern | South, Lodge; Mukriyani and Hawrami, customs | | | | not reviewed |
 | Western | Pasture, Riverside; dress, traditions | | | | not reviewed |
 | Any, on the Peshmerga name and conduct | Questions 6 and 8, the commander's lines | | | | not reviewed |
+| The history chapters: Dimdim, 1609 to 1610 (`docs/HISTORY.md`) | Every page of the codex, the three accounts of the end, the story of the family; the clothes, turbans, felt caps and arms; the huts, yards and shelters; the way the ballad is spoken of; Kurmanji names with -ê | | a reader of the Dimdim ballads; a historian of the Safavids; someone from the Urmia or Bradost region | | not reviewed |
+| The history chapters: Rawanduz, 1831 to 1836 (`docs/HISTORY.md`) | Everything said of the Yazidis and of the campaign against them, first of all; the Mir, the mufti's ruling, Wasta Rajab; dress, the plan of the town, the foundry and the mint; Soranî names | | **somebody from the Yazidi community, before it is shown to the public**; a historian of the emirate; someone from Rawanduz | | not reviewed |
+| The history chapters: Handren, May 1966 (`docs/HISTORY.md`) | Which height was held on which day, the walls, the camp, who fought beside whom; the wedding and its dances; dress of both sides; what the prisoner from the marshes says of his home; every line that Peshmerga and soldiers speak | | somebody who was there on either side, or their families; a historian of 1961 to 1970; someone from the villages under Handren; an Assyrian reader for Yusif | | not reviewed |
 
 ## Questions
 

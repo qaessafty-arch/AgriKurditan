@@ -79,11 +79,11 @@ static func prewarm(sides: Array) -> void:
 
 
 static func is_field(outfit: String) -> bool:
-	return DYES.has(outfit) or RegionalDress.DYES.has(outfit)
+	return DYES.has(outfit) or RegionalDress.DYES.has(outfit) or PeriodDress.DYES.has(outfit)
 
 
 static func dyes(side: String) -> Array:
-	return DYES[side] if DYES.has(side) else RegionalDress.DYES[side]
+	return DYES[side] if DYES.has(side) else (PeriodDress.DYES[side] if PeriodDress.DYES.has(side) else RegionalDress.DYES[side])
 
 
 static func cloth_material() -> StandardMaterial3D:
@@ -95,6 +95,9 @@ static func cloth_material() -> StandardMaterial3D:
 ## `person`: the head, headwear and dyes chosen in the fitting room, if any.
 static func wear(sk: Skeleton3D, side: String, look: int, head := "", person: PersonLook = null) -> void:
 	look = posmod(look, LOOKS)
+	if PeriodDress.DYES.has(side):          # the history chapters
+		PeriodDress.wear(sk, side, look, head)
+		return
 	var dye: Array = dyes(side)[look]
 	if person and side == "peshmerga":      # the other side keeps its own colours, to be told apart by
 		dye = FaceKit.dyed(dye, person)
@@ -167,7 +170,7 @@ static func others_head(side: String, look: int) -> String:
 
 
 static func man_of(side: String, look: int) -> String:
-	return (HEADS[side] if HEADS.has(side) else RegionalDress.HEADS[side])[posmod(look, LOOKS)]
+	return (HEADS[side] if HEADS.has(side) else (PeriodDress.HEADS[side] if PeriodDress.HEADS.has(side) else RegionalDress.HEADS[side]))[posmod(look, LOOKS)]
 
 
 const HEAD_C := Vector3(0.0, 1.69, -0.012)

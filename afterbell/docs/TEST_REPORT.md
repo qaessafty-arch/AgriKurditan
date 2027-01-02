@@ -5,6 +5,84 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The history chapters, Handren (2027-01-01, branch `claude/history-handren`)
+
+- TESTED: the whole suite in 32 parts, four at a time, 1,095 tests, of which 4 failed. All four were real faults of this work, and each is mended:
+  - `test_what_the_packages_leave_out_is_not_used`: the cave was built of two rock scans that the packages leave out, so it would have had holes on a phone.
+  - `test_every_thing_can_be_made_and_is_light`: a wall of sacks, a lorry and a car had more triangles than a thing may have. They have a third now.
+  - `test_every_gun_has_a_real_model_hands_and_numbers`: the old rifle of this story was not known to the list of guns. It is marked as the story's own.
+  - `test_every_row_is_whole`: ten goals with a count in them had their Kurdish and Arabic written so that the count could not be put where the language wants it.
+  The parts that held them (5, 7, 25, 30) were run again and pass. The whole suite was not run a second time.
+- `test_zz_history_handren` plays the chapter from its first step to its last and looks at everybody and every goal in every state;
+  `test_zz_history_fight_handren` plays each of its five fights with rifles: the careful hand wins each within three goes on Normal. No hand that only
+  stands and fires was tried.
+- Played by the careful hand apart from the tests, Normal: the wall and the last hour were each won in one of two first goes. NOT RUN: a person on any difficulty.
+- Counts with a phone's settings for all twelve states: `HISTORY.md`, "Measured". The valley at dawn stood at 562k triangles, over the budget; with fewer
+  trees, drawn to 175 m instead of 220 m, it is inside it.
+- Every place looked at in pictures as on a PC, in the container only.
+- NOT RUN: any phone, Windows PC or gamepad, a real frame rate; anybody who was at Handren or their families; a historian; a fluent reader of the three languages.
+
+## The history chapters, the Emir of Rawanduz (2026-12-31, branch `claude/history-rawanduz`)
+
+- TESTED: the whole suite in 32 parts, 1,053 tests, 1 failed: `test_zz_history:test_every_word_is_in_every_language` found eight lines of this
+  chapter (three sources, five hints of its fights) without their Kurdish and Arabic. They are written now and that test passes; the whole suite was
+  not run a second time.
+- `test_zz_history_rawanduz` plays the chapter from its first step to its last and looks at everybody and every goal in every state;
+  `test_zz_history_fight_rawanduz` plays each fight: the careful hand wins all six within three goes on Normal, the hammering one loses the five real ones.
+- Played by the careful hand apart from the tests, on Hard: it won three of its ten first goes. NOT RUN: a person on any difficulty.
+- Counts with a phone's settings for all eleven states: `HISTORY.md`, "Measured". All are inside 300 draws and 500k triangles, two of them barely.
+- Every place looked at in pictures as on a PC, in the container only.
+- NOT RUN: any phone, Windows PC or gamepad, a real frame rate; a reader from the Yazidi community; a historian; a fluent reader of the three languages.
+
+## The history chapters, Dimdim made harder (2026-12-31, branch `claude/history-dimdim`)
+
+- TESTED: the whole suite in 32 parts, 1,073 tests, of which 2 failed at first, and part 22 ran out of its 900 s while the machine did other work. What became of each:
+  - `test_zz_clans_panel:test_buttons_follow_the_rank` passes when run alone. Nothing here touches it; its cause was not looked for.
+  - `test_zz_history_fight:test_whoever_looks_can_win_every_fight`: a real fault. In the winter raid a player could slide off the end of the ridge, where
+    it is too steep to come back up, with screens still to burn. The ground now ends before it, and a new test holds that all of it can be walked up again.
+  - Part 22 was run by itself with more time: 30 tests, 0 failed, in 798 s.
+- That test was changed too: a lost fight is taken up at the attack that was lost, up to three goes in all, as the game itself does. It used to ask for
+  a win at the first go, which the harder fights no longer give every time.
+- After the mend `test_zz_history_fight` was run again: 17 tests, 0 failed. The whole suite was not run a second time.
+- Played by the machine's careful hand apart from the tests. Normal: each fight won, some at the second or third go. Hard: it lost eight of its ten first
+  goes (the raid was won twice). NOT RUN: whether a person finds Normal fair or Hard possible.
+- NOT RUN: any phone, Windows PC or gamepad; a historian; a fluent reader.
+
+## The history chapters, Dimdim fought in (2026-12-30, branch `claude/history-dimdim`)
+
+- TESTED: the whole suite in 32 parts, four at a time, 1,069 tests, 0 failed. Part 22 ran out of its 900 s while the machine was also drawing pictures; run again it took 752 s and all its 30 tests pass.
+- New: `test_zz_history_fight` (14): the duel's rules; every blow can be seen coming on every difficulty; a hand that looks wins each fight and one
+  that hammers loses each; a lost fight is taken up at the same attack; the gate can be taken; the raid ends when the screens burn; a rider is
+  struck out of the saddle and his horse is not hurt; a stopped blow does not kill, a ball goes through a shield; the shield's button.
+- The hands are a machine's (`fight_bot.gd`). NOT RUN: any person, phone, Windows PC or gamepad; a historian; a fluent reader.
+- Played by the machine's two hands apart from the tests. Easy: the careful hand won all five (32 to 48 s), the hammering one lost four of the four
+  it was given. Normal: careful wins all six, hammering loses the five real ones (the test file). Hard: careful won all five (44 to 74 s, one to two
+  tries each and no loss), hammering lost the last night twice in 9 s. That a person finds Hard fair is NOT RUN.
+
+## The history chapters, Dimdim lived in (2026-12-30, branch `claude/history-dimdim`)
+
+- **TESTED**: the whole suite, 1054 tests in 32 parts, 0 failed, headless on Linux, with the cliffs of `main` merged in.
+- New tests in `test_zz_history_things` (now 9): yards leave the places of the story free; a hut has a door to stand at and is light; snow lies on
+  things and not on a fire; those sent away walk on the road.
+- A real fault found while looking: the chapter's last walk led across the fields beside the road. The road's people, the goal and the film are on it now.
+- Looked at in pictures, eighteen places before and after with the same cameras, as on a PC.
+- Counts: `HISTORY.md`. NOT RUN: any phone, Windows PC, gamepad, a historian, a fluent reader.
+
+## The history chapters, Dimdim (2026-12-29, branch `claude/history-dimdim`)
+
+- TESTED: the whole suite in sixteen parts, 1,032 tests, 2 failed. One was a real fault of this work: the chapter used two boulder scans that
+  the packages leave out, so they would have been missing on a phone. Mended, and the test passes. The other,
+  `test_zz_rojan_map:test_the_page_on_the_running_map`, failed in the full run with four parts going at once and passed when run alone; nothing in this
+  branch touches it. Its cause was not looked for.
+- Changed after that run, with their own tests run again: the rocks, the far towers and the far walls' colour. The whole suite was not run again.
+- New tests: `test_zz_history` (10: the rules, the save, every word in three languages), `test_zz_history_dimdim` (5: everyone and every goal on the
+  ground in every state, the whole chapter played from its first step to its last, the stair, the water run, the smoke), `test_zz_history_archive` (3),
+  `test_zz_history_things` (5: every thing and animal, and that what the chapter's list names is put out).
+- Added last: the speed test in the pause menu of test builds, with its own test (`test_zz_history_dimdim` now 6). It passes with the rest of that file.
+- Looked at in pictures, eighteen places, as on a PC and with a phone's settings.
+- Counts: `HISTORY.md`.
+- NOT RUN: any phone, Windows PC, gamepad; the two-player smoke (nothing in co-op is changed); a historian; a fluent reader.
+
 ## Fewer freezes (2026-12-30, F118)
 
 - TESTED: 1,029 unit tests, 0 failed (248 + 295 + 238 + 248), then one more with the fix below. New: a long frame says what it was busy with; the body's file is kept with nobody there.
