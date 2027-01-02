@@ -70,8 +70,8 @@ func _on_foot() -> bool:
 ## A soldier near by is after the player: nobody watches a film then.
 func hunted() -> bool:
 	var g := rojan.player.global_position
-	return rojan.forces.soldiers.any(func(s: RojanSoldier) -> bool:
-		return s.side == "militia" and s.state in [RojanSoldier.State.ALERT, RojanSoldier.State.FIGHT, RojanSoldier.State.SEARCH] and s.global_position.distance_to(g) < RojanAtlas.DANGER)
+	return rojan.forces.soldiers.any(func(s: Variant) -> bool:      # a typed one stops at the first who was cleared away
+		return is_instance_valid(s) and s.side == "militia" and s.state in [RojanSoldier.State.ALERT, RojanSoldier.State.FIGHT, RojanSoldier.State.SEARCH] and s.global_position.distance_to(g) < RojanAtlas.DANGER)
 
 
 func put_away() -> void:

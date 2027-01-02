@@ -15,7 +15,10 @@ are not merged yet.
 - **On a phone hillsides have their scrub and worn places**, as on a computer, for no extra reading of pictures.
 - **Village paths are worn flat stones**, no two alike, trodden into the ground. The citadel's ramp and the door steps are walled in stone.
 - **Windows:** shadow edges are read more often on medium, high and ultra. Phones keep theirs.
-- Nothing in how the game plays, saves or connects has changed.
+- The light changes nothing in how the game plays, saves or connects.
+- **Fixed:** once a fighter had fallen and been cleared away, the game could think nobody was hunting you: the drone tour was offered in a
+  fight, and the camp let you sleep with enemies near.
+- **Fixed, playing together:** after a dropped line the host could keep a stranger's name and face for the rest of the game.
 
 ## 0.15.0zze (2026-12-29): the board, a guide to every place, an eagle to be won
 

@@ -104,3 +104,25 @@ func test_a_wound_ends_the_tour() -> void:
 		await frames(1)
 	assert_false(rj.film.playing, "nobody watches a film while being shot at")
 	assert_true(rj.hud.visible and rj.player.input_enabled)
+
+
+## A fighter who fell and was cleared away must not hide the ones still there.
+func test_the_fallen_do_not_hide_the_living() -> void:
+	await _stand(_far())
+	var had: Array[RojanSoldier] = rj.forces.soldiers.duplicate()
+	var foe := rj.forces._man({"side": "militia", "role": "rifleman", "level": "regular", "at": rj.player.global_position + Vector3(10, 0, 0), "look": Vector3.FORWARD, "seed": 1, "place": "", "squad": 1, "patrol": [] as Array[Vector3]})
+	foe.set_physics_process(false)
+	foe.state = RojanSoldier.State.FIGHT
+	var gone := RojanSoldier.new()
+	var both: Array[RojanSoldier] = [gone, foe]
+	rj.forces.soldiers = both
+	gone.free()
+	var seen := rj.guide.hunted()
+	var camp := RojanBase.new()
+	camp.rojan = rj
+	var near := camp._foes_near()
+	camp.free()
+	rj.forces.soldiers = had
+	foe.queue_free()
+	assert_true(seen, "the living one is seen")
+	assert_true(near, "and there is no sleep at the camp")

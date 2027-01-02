@@ -545,11 +545,14 @@ func send_state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: floa
 
 @rpc("any_peer", "unreliable_ordered")
 func _state(pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, health: float, region: String, warp_count := 0) -> void:
-	var id := multiplayer.get_remote_sender_id()
-	if not peers.has(id) and id != 1:
-		return
+	take_state(multiplayer.get_remote_sender_id(), pos, yaw, speed, grounded, vy, health, region, warp_count)
+
+
+## Nobody is taken in before the list of who plays has named them, the host
+## neither: made up here, they kept a stranger's name and face all session.
+func take_state(id: int, pos: Vector3, yaw: float, speed: float, grounded: bool, vy: float, health: float, region: String, warp_count := 0) -> void:
 	if not peers.has(id):
-		peers[id] = _sanitize({"name": "Host"})
+		return
 	var p: Dictionary = peers[id]
 	if not MoveGuard.sane(pos):
 		return
