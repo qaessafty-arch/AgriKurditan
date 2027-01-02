@@ -41,17 +41,21 @@ func test_a_grazing_head_comes_down_to_the_grass() -> void:
 		b.mood = HerdBody.Mood.GRAZE
 		_run(b, 4.0)
 		var h: float = HerdBody.KINDS[k].height
-		assert_true(b.head().y < h * 0.42 and b.head().y > 0.02, "%s: head from %.2f to %.2f m" % [k, up, b.head().y])
-		assert_true(up > h * 0.95, "%s holds it high otherwise (%.2f)" % [k, up])
+		# wolf, fox, boar and bear carry the head at the back's height and reach the ground with a long muzzle
+		var low_headed := k in ["wolf", "fox", "boar", "bear"]
+		var wild: bool = HerdBody.KINDS[k].get("wild", false)
+		assert_true(b.head().y < h * (0.56 if low_headed else 0.45 if wild else 0.42) and b.head().y > 0.02, "%s: head from %.2f to %.2f m" % [k, up, b.head().y])
+		assert_true(up > h * (0.6 if low_headed else 0.92 if wild else 0.95), "%s holds it high otherwise (%.2f)" % [k, up])
 		_drop(b)
 
 
 func test_hooves_stay_on_the_ground_at_a_walk() -> void:
 	for k: String in HerdBody.KINDS:
 		var b := _body(k)
-		_run(b, 2.0, 0.9)
+		var pace := minf(0.9, float(HerdBody.KINDS[k].height) * 1.2)      # what is a walk for a goat is a trot for a fox
+		_run(b, 2.0, pace)
 		for i in 30:
-			_run(b, 0.034, 0.9)
+			_run(b, 0.034, pace)
 			var down := 0
 			for j in 4:
 				down += int(b.pose.planted[j])

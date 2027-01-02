@@ -16,13 +16,13 @@ const KINDS := {
 	"sheep": {"height": 0.76, "coats": [""], "bow": 0.8, "low": 0.66},
 	"doe": {"height": 1.0, "coats": [""], "bow": 0.78, "low": 0.80, "hold": -0.62, "wild": true},
 	"stag": {"height": 1.16, "coats": [""], "bow": 0.72, "low": 0.80, "hold": -0.55, "wild": true},
-	"billy": {"height": 0.92, "coats": [""], "bow": 0.72, "low": 0.74, "hold": -0.5, "wild": true},
+	"billy": {"height": 0.92, "coats": [""], "bow": 0.77, "low": 0.74, "hold": -0.6, "wild": true},
 	"nanny": {"height": 0.74, "coats": [""], "bow": 0.72, "low": 0.74, "hold": -0.55, "wild": true},
 	"ram": {"height": 0.88, "coats": [""], "bow": 0.66, "low": 0.74, "hold": -0.4, "wild": true},
 	"boar": {"height": 0.86, "coats": [""], "bow": 0.42, "low": 0.56, "hold": 0.0, "wild": true},
 	"wolf": {"height": 0.76, "coats": [""], "bow": 0.66, "low": 0.68, "hold": -0.22, "wild": true},
 	"fox": {"height": 0.40, "coats": [""], "bow": 0.6, "low": 0.68, "hold": -0.35, "wild": true},
-	"bear": {"height": 1.04, "coats": [""], "bow": 0.55, "low": 0.5, "hold": 0.0, "wild": true},
+	"bear": {"height": 1.04, "coats": [""], "bow": 0.55, "low": 0.58, "hold": 0.0, "wild": true},
 }
 const CHILD := 0.56               ## a young one's height to its mother's
 const NEAR := 45.0                ## every frame within this of the camera
