@@ -30,6 +30,8 @@ var _version: Label
 
 ## Which entries the title screen shows. Pure, for tests.
 static func menu_items() -> Array[String]:
+	if Demo.on():
+		return Demo.MENU
 	return ["rojan", "saga", "history", "coop", "clans", "settings", "credits"]
 
 
@@ -79,7 +81,7 @@ func _ready() -> void:
 	column.add_child(_menu)
 	_build_menu()
 
-	_version = UITheme.label("v%s" % ProjectSettings.get_setting("application/config/version", "dev"),
+	_version = UITheme.label(("Demo v%s" if Demo.on() else "v%s") % ProjectSettings.get_setting("application/config/version", "dev"),
 		UITheme.FONT_SMALL, UITheme.MUTED)
 	column.add_child(_version)
 
@@ -218,12 +220,12 @@ static func rojan_line(saved: Dictionary) -> String:
 	var log := QuestLog.new()
 	if not saved.is_empty():
 		log.from_dict(saved.get("mission", {}))
-	for id in QuestsRojan.ORDER:
+	for id in MissionBook.order():
 		if log.is_done(id):
 			continue
 		var q := QuestDB.quest(id)
 		return "Rojan: %s\n%s" % [q.title, log.objective_text(id) if log.is_active(id) else str(q.summary)]
-	return "Rojan: the road is open and the missions are done."
+	return "Rojan: the demo's mission is done. The full game goes on." if Demo.on() else "Rojan: the road is open and the missions are done."
 
 
 func _tracked_font(spacing: int) -> FontVariation:

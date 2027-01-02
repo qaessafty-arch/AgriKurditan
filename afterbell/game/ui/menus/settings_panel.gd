@@ -211,6 +211,8 @@ func _build_rows() -> void:
 			_list.add_child(HudOwnList.new())
 			continue
 		if str(row[2]) == "code":
+			if Demo.on():
+				continue
 			_list.add_child(_code_row(str(row[1])))
 			continue
 		var hb := HBoxContainer.new()

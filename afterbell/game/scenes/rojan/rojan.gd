@@ -318,7 +318,7 @@ func _ready() -> void:
 		hud.toast("Handed in. %d head of game at the lodge." % wildlife.delivered_count(), 3.0))
 	for a in wildlife.animals:
 		a.taken.connect(func(an: RojanAnimal, _by: Node3D) -> void:
-			hud.toast("Took the %s. Hand it in at the Hunting Lodge." % an.display_name().to_lower(), 2.6))
+			hud.toast(("Took the %s." if Demo.on() else "Took the %s. Hand it in at the Hunting Lodge.") % an.display_name().to_lower(), 2.6))
 	Events.pause_requested.connect(_toggle_pause)
 
 	_park_car(terrain.place_point(home()))
@@ -372,6 +372,8 @@ func _ready() -> void:
 		saga.changed.connect(_update_objective)
 	guide = RojanGuide.new().setup(self)
 	add_child(guide)
+	if Demo.on():
+		add_child(DemoGuard.new().setup(self))
 	_update_objective()
 	chunks.focus = player
 	scatter.focus = player
@@ -779,6 +781,9 @@ func _update_objective() -> void:
 	if hosts and mission.done():
 		goal = hosts.objective()   # with the road open, the country is yours
 		to = hosts.target(here)
+		if Demo.on():
+			goal = "Walk, ride and drive where you like"
+			to = Vector2.INF
 	if commander and commander.base.word() != "":
 		lines.push_front(commander.base.word())
 	if saga:

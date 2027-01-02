@@ -199,6 +199,8 @@ func _finish() -> void:
 	if kind == "side":
 		rojan.hud.toast("%s: told" % t.title, 3.5)
 	rest(kind == "chapter")
+	if Demo.on():
+		DemoGuard.say_goodbye(rojan, "Aras has come home, and the radio will not be quiet. Eleven more chapters, the side stories and four endings are in the full game.")
 
 
 ## Between two tales: those with something to tell stand about, and the next

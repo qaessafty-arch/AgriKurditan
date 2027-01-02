@@ -4,8 +4,10 @@ config_version=5
 [application]
 
 config/name="Afsanay Chiakan"
+config/name.demo="Afsanay Chiakan Demo"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/null-mythology"
+config/custom_user_dir_name.demo="Godot/app_userdata/afsanay-chiakan-demo"
 config/description="Open-world action in a Kurdish-inspired mountain country."
 config/version="0.15.0"
 run/main_scene="res://scenes/title/title.tscn"

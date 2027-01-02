@@ -3,6 +3,13 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## A demo for the public (2027-01-02)
+
+- A package of its own, "Afsanay Chiakan Demo", for Android and Windows, with its own name, package id and saves. In it: the western valley with the first
+  mission from beginning to end, the first chapter of What Remains, and the Emir of Rawanduz from the archive.
+- At the edge of its land one is told, and turned round, on foot, on a horse or at the wheel. The rest says that it is in the full game.
+- Without co-op, clans, the owner's code and the performance test. The full game is as it was.
+
 ## Kobanê (2027-01-02)
 
 - The eleventh history chapter can be played: a young baker in a surrounded town, September 2014 to the spring of 2016. Fourteen parts, five fights

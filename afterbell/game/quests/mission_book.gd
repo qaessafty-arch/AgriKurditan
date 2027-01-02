@@ -7,6 +7,8 @@ extends RefCounted
 
 ## The missions there are, one after another.
 static func order() -> Array[String]:
+	if Demo.on():
+		return [QuestsRojan.ROAD] as Array[String]
 	return QuestsRojan.ORDER + QuestsEcho.ORDER if Net.active() else QuestsRojan.ORDER
 
 

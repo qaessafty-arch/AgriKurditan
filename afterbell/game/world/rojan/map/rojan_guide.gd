@@ -83,6 +83,8 @@ func put_away() -> void:
 func refusal(id: String) -> String:
 	if id not in PlaceGuide.all():
 		return "Nothing is known of it"
+	if id != "land" and not Demo.has_place(id):
+		return Demo.FULL
 	if not rojan.atlas.seen.has_been(id) and id not in ["land", here]:
 		return "You have not been there yet"
 	if _elsewhere():

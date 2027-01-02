@@ -58,7 +58,7 @@ static func kind_of(id: String) -> String:
 static func next_chapter(state: Dictionary) -> String:
 	for c: Dictionary in chapters():
 		if not state.done.has(c.id):
-			return c.id
+			return c.id if Demo.has_tale(c.id) else ""
 	return ""
 
 
@@ -69,7 +69,7 @@ static func chapters_done(state: Dictionary) -> int:
 ## A side story or a legend waits until the chapter before it is told.
 static func is_open(id: String, state: Dictionary) -> bool:
 	var t := tale(id)
-	if t.is_empty():
+	if t.is_empty() or not Demo.has_tale(id):
 		return false
 	if t.has("number"):
 		return state.done.has(id) or id == next_chapter(state)

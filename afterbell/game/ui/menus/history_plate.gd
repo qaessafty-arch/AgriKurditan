@@ -46,6 +46,9 @@ func _ready() -> void:
 	_say(box, "%s\n%s" % [r[2], r[3]], UITheme.FONT_SMALL, UITheme.MUTED)
 	if c == null:
 		_say(box, HistoryBook.waits_for(id), UITheme.FONT_BODY, UITheme.TEXT)
+	elif not Demo.has_history(id):
+		_say(box, c.summary, UITheme.FONT_BODY, UITheme.TEXT)
+		_say(box, Demo.FULL, UITheme.FONT_BODY, UITheme.ACCENT)
 	else:
 		_say(box, c.summary, UITheme.FONT_BODY, UITheme.TEXT)
 		_say(box, standing(c, saved), UITheme.FONT_SMALL, UITheme.ACCENT)

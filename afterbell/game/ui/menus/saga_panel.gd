@@ -72,6 +72,9 @@ func fill() -> void:
 		_card(c, "Chapter %d: %s" % [c.number, c.title])
 	var open := func(t: Dictionary) -> bool: return state_of(st, t.id) != "later"
 	var sides := SagaRules.sides().filter(open)
+	if Demo.on():
+		_line(_list, "The other chapters, the side stories and the endings are in the full game.", UITheme.ACCENT)
+		return
 	_head(_list, "Side stories")
 	if sides.is_empty():
 		_line(_list, "People will tell you theirs after the first chapter.", UITheme.MUTED)

@@ -14,6 +14,8 @@ static var _known := -1
 
 
 static func on() -> bool:
+	if Demo.on():
+		return false            # the demo is for everybody
 	if _known < 0:
 		var f := ConfigFile.new()
 		_known = int(f.load(path) == OK and str(f.get_value("owner", "mark", "")) == MARK)
@@ -26,7 +28,7 @@ static func fits(code: String) -> bool:
 
 ## True when it was the code.
 static func enter(code: String) -> bool:
-	if not fits(code):
+	if Demo.on() or not fits(code):
 		return false
 	var f := ConfigFile.new()
 	f.set_value("owner", "mark", MARK)

@@ -207,6 +207,8 @@ func refusal(id: String) -> String:
 	var m: Dictionary = marks.all.get(id, {})
 	if m.is_empty() or not RojanTerrain.PLACES.has(id):
 		return "There is no road there"
+	if not Demo.has_place(id):
+		return Demo.FULL
 	if not seen.has_been(id):      # to have heard of it is not enough
 		return "You have not been there yet"
 	if Net.active():

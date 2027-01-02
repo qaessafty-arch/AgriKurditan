@@ -56,7 +56,8 @@ func _ready() -> void:
 		_add_button("Equipment", open_gear, UIButton.Variant.SECONDARY, "shoot")
 		if rojan.commander:
 			_add_button("Commander", open_profile, UIButton.Variant.SECONDARY, "character")
-		_add_button("Clan", open_clan, UIButton.Variant.SECONDARY, "guard")
+		if not Demo.on():
+			_add_button("Clan", open_clan, UIButton.Variant.SECONDARY, "guard")
 	if rojan and rojan.land and rojan.land.claimed and rojan.land.here():
 		_add_button("Your land", _open_land, UIButton.Variant.SECONDARY, "map")
 	for row: Array in extra:
@@ -227,7 +228,7 @@ func open_profile() -> void:
 ## The performance test (RojanPerfTest) is for the owner's test packages: they
 ## are exported with the feature "testing", a build for players without it.
 static func perf_allowed() -> bool:
-	return (OS.is_debug_build() or OS.has_feature("testing")) and not Net.active()
+	return (OS.is_debug_build() or OS.has_feature("testing")) and not Net.active() and not Demo.on()
 
 
 func _open_land() -> void:

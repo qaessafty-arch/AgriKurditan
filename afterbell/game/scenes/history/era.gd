@@ -184,7 +184,7 @@ func learned(fresh: bool, page: String) -> void:
 
 ## The last step is behind the player.
 func told() -> void:
-	question("This chapter is told", "The land stays open. You can walk here as long as you like, and leave from the pause menu.",
+	question("This chapter is told", "Thank you for playing the demo. The other chapters of the archive are in the full game. You can walk here as long as you like." if Demo.on() else "The land stays open. You can walk here as long as you like, and leave from the pause menu.",
 		"Back to the archive", "Stay here", leave)
 
 
