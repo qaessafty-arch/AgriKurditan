@@ -128,8 +128,8 @@ func _ready() -> void:
 	SagaSave.on = false
 	SagaSave.begin = {}
 	HistorySave.keeps = false
-	_rojan_ask = _ask("Rojan", "You have a saved game on this map. Starting again erases it.", _enter_rojan)
-	_saga_ask = _ask("What Remains", "You have begun this story. Starting again erases how far you are and what you chose.", _enter_saga)
+	_rojan_ask = _ask("Open World", "You have a saved game on this map. Starting again erases it.", _enter_rojan)
+	_saga_ask = _ask("Story: What Remains", "You have begun this story. Starting again erases how far you are and what you chose.", _enter_saga)
 
 	_root.layout_direction = Control.LAYOUT_DIRECTION_LTR   # the menu stays clear of the fighter
 	for p: Control in [_side, _card, _settings, _credits, _coop, _clans, _rojan_ask, _saga_ask]:
@@ -286,11 +286,14 @@ func _build_menu() -> void:
 	for item in menu_items():
 		match item:
 			"rojan":
-				_add(UIButton.new("Rojan", UIButton.Variant.PRIMARY), "map", _on_rojan)
+				_add(UIButton.new("Open World", UIButton.Variant.PRIMARY), "map", _on_rojan)
+				_about("Roam Rojan freely: missions, hunting, riding, your own land")
 			"saga":
-				_add(UIButton.new("What Remains"), "journal", _on_saga)
+				_add(UIButton.new("Story"), "journal", _on_saga)
+				_about("What Remains: Aras and Sherko, two friends and one secret")
 			"history":
 				_add(UIButton.new("History"), "quests", _enter_history)
+				_about("Live through the great chapters of Kurdish history")
 			"coop":
 				_add(UIButton.new("Online Co-op"), "talk", func() -> void: _show(_coop))
 			"clans":
@@ -307,6 +310,14 @@ func _add(b: UIButton, icon_id: String, cb: Callable) -> void:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(cb)
 	_menu.add_child(b)
+
+
+## One line under a game type's button: what it is.
+func _about(text: String) -> void:
+	var l := UITheme.label(text, UITheme.FONT_SMALL, UITheme.MUTED)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_menu.add_child(l)
 
 
 func _spacer(h: int) -> Control:
@@ -439,7 +450,7 @@ func _enter_rojan(resume: bool) -> void:
 	RojanSave.on = true
 	RojanSave.resume = resume
 	RojanFilm.on = true
-	SceneLoader.go(Rojan.SCENE_PATH, "Rojan")
+	SceneLoader.go(Rojan.SCENE_PATH, "Open World")
 
 
 ## While a question is open the menu behind it cannot take focus, so a

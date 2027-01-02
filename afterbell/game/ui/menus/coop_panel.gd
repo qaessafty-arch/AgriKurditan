@@ -68,7 +68,7 @@ func _ready() -> void:
 	host.custom_minimum_size = Vector2(220, 64)
 	host.pressed.connect(_on_host)
 	host_row.add_child(host)
-	_start_rojan = UIButton.new("Enter Rojan")
+	_start_rojan = UIButton.new("Enter the open world")
 	_start_rojan.custom_minimum_size = Vector2(220, 64)
 	_start_rojan.visible = false
 	_start_rojan.pressed.connect(_enter_rojan)
@@ -162,7 +162,7 @@ func _tell_codes() -> void:
 	var far := Net.far_code()
 	_host_info.text = Lang.words("Code for the same Wi-Fi: %s" % Net.join_code()) + "\n" \
 			+ (Lang.words("Code for friends far away: %s" % far) if far != "" else Net.door.says()) + "\n" \
-			+ Lang.words("Share the code, then enter Rojan. Friends can join any time.")
+			+ Lang.words("Share the code, then enter the open world. Friends can join any time.")
 
 
 ## Host: the session goes to the Rojan map; friends follow (RojanNet).

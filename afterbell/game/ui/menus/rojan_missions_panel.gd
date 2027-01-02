@@ -81,7 +81,7 @@ func fill() -> void:
 	else:
 		for id: String in MissionBook.order():
 			_mission(m, id)
-	_side.add_child(UITheme.label("Rojan", UITheme.FONT_BODY, UITheme.ACCENT))
+	_side.add_child(UITheme.label("Open World", UITheme.FONT_BODY, UITheme.ACCENT))
 	if m.playing():
 		var all := RojanSettlements.HAMLET_IDS.size()
 		_line(_side, "Communities met: %d of %d" % [rojan.hosts.count(RojanHosts.MET), all])
