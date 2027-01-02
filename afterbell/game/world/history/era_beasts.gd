@@ -1,7 +1,7 @@
 class_name EraBeast
 extends Node3D
 ## The animals of a history chapter that are nobody's flock: a mule with or
-## without its pack, the shepherd's dog, a hen. The mule is the game's horse
+## without its pack, a rider's horse at its rope, the shepherd's dog, a hen. The mule is the game's horse
 ## made smaller and longer in the ear; the dog is the wolf's body in a
 ## shepherd dog's coat; the hen is made here. They stand about and keep to
 ## their place: nothing in a chapter depends on them.
@@ -9,7 +9,7 @@ extends Node3D
 const HORSE := "res://assets/mounts/horse"
 const BARE := HORSE + "/bare.res"        ## the horse without its saddle and bridle (tools/bake_bare_horse.gd)
 const WOLF := "res://assets/creatures/Wolf_UAA.glb"
-const KINDS := ["mule", "dog", "hen"]
+const KINDS := ["mule", "horse", "dog", "hen"]
 ## Hens' colours: back, breast, tail.
 const HENS := [[Color("6f4527"), Color("8c5f35"), Color("2a2320")], [Color("b5ab98"), Color("c4bca9"), Color("8d8475")], [Color("35302c"), Color("4a3f35"), Color("1c1a19")]]
 const COMB := Color("8a2c24")
@@ -29,6 +29,7 @@ var _floor := Callable()
 
 static var _hide: StandardMaterial3D
 static var _mane: StandardMaterial3D
+static var _coats := {}
 static var _dog_mesh: ArrayMesh
 static var _hens := {}
 static var _feather: StandardMaterial3D
@@ -47,6 +48,7 @@ func setup(p_kind: String, at: Vector3, yaw: float, number: int, laden := false,
 	_wait = _rng.randf_range(1.0, 5.0)
 	match kind:
 		"mule": _mule(number, laden)
+		"horse": _horse(number, laden)
 		"dog": _dog()
 		"hen": _hen(number)
 	return self
@@ -60,21 +62,7 @@ func _mule(number: int, laden: bool) -> void:
 	add_child(model)
 	_body = model
 	var sk: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
-	if _hide == null:
-		_hide = StandardMaterial3D.new()
-		_hide.albedo_texture = load(HORSE + "/T_Horse_Grey.webp")
-		_hide.albedo_color = Color(0.50, 0.40, 0.31)       # dun brown, no shine
-		_hide.normal_enabled = true
-		_hide.normal_texture = load(HORSE + "/T_Horse_Normal.webp")
-		_hide.roughness = 1.0
-		_hide.metallic_specular = 0.2
-		_mane = StandardMaterial3D.new()
-		_mane.albedo_texture = load(HORSE + "/T_Horse_Hair.webp")
-		_mane.albedo_color = Color(0.7, 0.7, 0.72)
-		_mane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		_mane.alpha_scissor_threshold = 0.32
-		_mane.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_mane.roughness = 0.8
+	_mule_hide()
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mi.material_override = _mane if String(mi.name).begins_with("Hair") else _hide
 		if mi.name == "Horse":
@@ -84,13 +72,61 @@ func _mule(number: int, laden: bool) -> void:
 		mi.extra_cull_margin = 1.0
 	for e in ["earL", "earR"]:
 		sk.set_bone_pose_scale(sk.find_bone(e), Vector3(1.25, 1.85, 1.25))
+	_stand(sk, number)
+	if laden:
+		_strap(sk, "mule_pack", "spine1", Vector3(0.0, 1.44, -0.06))
+
+
+## The coat without shine and the mane, made once for all of them.
+static func _mule_hide() -> void:
+	if _hide != null:
+		return
+	_hide = StandardMaterial3D.new()
+	_hide.albedo_texture = load(HORSE + "/T_Horse_Grey.webp")
+	_hide.albedo_color = Color(0.50, 0.40, 0.31)       # dun brown, no shine
+	_hide.normal_enabled = true
+	_hide.normal_texture = load(HORSE + "/T_Horse_Normal.webp")
+	_hide.roughness = 1.0
+	_hide.metallic_specular = 0.2
+	_mane = StandardMaterial3D.new()
+	_mane.albedo_texture = load(HORSE + "/T_Horse_Hair.webp")
+	_mane.albedo_color = Color(0.7, 0.7, 0.72)
+	_mane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	_mane.alpha_scissor_threshold = 0.32
+	_mane.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mane.roughness = 0.8
+
+
+func _stand(sk: Skeleton3D, number: int) -> void:
 	_pose = HorsePose.new()
 	_pose.setup(sk, 77 + number)
 	_pose.neck = 0.12
 	_pose.step(0.016, 0.0, 0.0, Callable(), 0.0)
 	_strap(sk, "halter", "head", Vector3.ZERO)
-	if laden:
-		_strap(sk, "mule_pack", "spine1", Vector3(0.0, 1.44, -0.06))
+
+
+## A rider's horse that waits at a rope, no two in a row of one colour.
+func _horse(number: int, saddled: bool) -> void:
+	var model := (load(HORSE + "/horse.glb") as PackedScene).instantiate() as Node3D
+	model.scale = Vector3.ONE * (0.97 + 0.02 * (number % 4))
+	add_child(model)
+	_body = model
+	_mule_hide()
+	var hue: Color = [Color(0.62, 0.42, 0.28), Color(0.86, 0.84, 0.80), Color(0.34, 0.25, 0.20), Color(0.70, 0.52, 0.36)][number % 4]
+	if not _coats.has(number % 4):
+		_coats[number % 4] = _hide.duplicate()
+		(_coats[number % 4] as StandardMaterial3D).albedo_color = hue
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mi.material_override = _mane if String(mi.name).begins_with("Hair") else _coats[number % 4]
+		if mi.name == "Horse":
+			mi.mesh = load(BARE)
+		mi.visibility_range_end = float(Settings.phone_value(90.0, 220.0))
+		mi.lod_bias = float(Settings.phone_value(0.15, 1.0))
+		mi.extra_cull_margin = 1.0
+	var sk: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
+	_stand(sk, number)
+	if saddled:
+		_strap(sk, "high_saddle", "spine1", Vector3(0.0, 1.44, -0.02))
 
 
 ## Something tied to a bone, placed as the animal stands at rest.
@@ -275,7 +311,7 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	match kind:
-		"mule":
+		"mule", "horse":
 			_pose.look = Vector2(sin(_t * 0.23) * 0.22, 0.0)
 			_pose.neck = 0.12 + 0.10 * sin(_t * 0.17)
 			_pose.step(delta, 0.0, 0.0, Callable(), 0.0)

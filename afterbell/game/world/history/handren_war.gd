@@ -94,7 +94,7 @@ func loose_wall(m: EraMason, line: Array, high := 0.98) -> void:
 
 
 ## The same on any chapter's land.
-static func loose_wall_of(m: EraMason, land: EraLand, line: Array, high := 0.98) -> void:
+static func loose_wall_of(m: EraMason, land: EraLand, line: Array, high := 0.98, tint := Color.WHITE) -> void:
 	for i in line.size() - 1:
 		var a: Vector2 = line[i]
 		var b: Vector2 = line[i + 1]
@@ -110,7 +110,7 @@ static func loose_wall_of(m: EraMason, land: EraLand, line: Array, high := 0.98)
 			var left_h := h + 0.18
 			while left_h > 0.05:
 				var one := minf(left_h, 0.30 + 0.09 * sin(up * 7.0 + k * 2.3))
-				m.box("stone", Vector3(p.x + 0.05 * sin(up * 9.0 + k), up + one * 0.5, p.y + 0.05 * cos(up * 8.0 + k)), Vector3(0.52 + 0.10 * sin(k * 1.9 + up * 5.0), one, a.distance_to(b) / n + 0.07 * sin(up * 11.0 + k * 3.0) + 0.05), yaw + 0.13 * sin(up * 13.0 + k * 1.3), false, Color.WHITE * (0.94 + 0.10 * sin(k * 2.7 + up * 6.0)))
+				m.box("stone", Vector3(p.x + 0.05 * sin(up * 9.0 + k), up + one * 0.5, p.y + 0.05 * cos(up * 8.0 + k)), Vector3(0.52 + 0.10 * sin(k * 1.9 + up * 5.0), one, a.distance_to(b) / n + 0.07 * sin(up * 11.0 + k * 3.0) + 0.05), yaw + 0.13 * sin(up * 13.0 + k * 1.3), false, tint * (0.94 + 0.10 * sin(k * 2.7 + up * 6.0)))
 				up += one
 				left_h -= one
 		var mid := (a + b) * 0.5

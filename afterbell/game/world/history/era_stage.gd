@@ -18,6 +18,11 @@ const ARMS := {
 	"barzani32": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
 	"iraq32": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
 	"turk32": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
+	"rider25": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
+	"band30": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
+	"soldier25": ["slung_rifle", "slung_rifle", "slung_rifle", "slung_rifle"],
+	"frank87": ["spear", "spear", "spear", "spear"],
+	"horse87": ["spear", "slung_bow", "spear", "slung_shield"],
 	"nizam": ["slung_musket", "slung_musket", "slung_musket", "slung_musket"],
 }
 

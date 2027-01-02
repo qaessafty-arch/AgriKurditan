@@ -28,6 +28,14 @@ const KINDS := {
 	"bayonet": {"name": "Infantryman", "health": 66.0, "damage": 22.0, "raise": 0.54, "rest": 0.76, "reach": 2.55, "guard": 0.25, "poise": 24.0, "chain": 1, "steady": false, "speed": 4.0, "hand": "musket", "arm": "", "thrusts": true},
 	"grenadier": {"name": "Grenadier", "health": 106.0, "damage": 22.0, "raise": 0.47, "rest": 0.58, "reach": 2.6, "guard": 0.5, "poise": 48.0, "chain": 2, "steady": true, "speed": 4.2, "hand": "musket", "arm": "", "thrusts": true, "feints": 0.15},
 	"officer": {"name": "Officer", "health": 295.0, "damage": 24.0, "raise": 0.44, "rest": 0.66, "reach": 2.05, "guard": 0.75, "poise": 70.0, "chain": 3, "steady": true, "speed": 4.6, "hand": "sabre", "arm": "", "feints": 0.35, "alone": true},
+	# 1187: the Franks' foot behind long shields, the crossbow (silent, and slower
+	# still), and riders in mail, whom light blows do not stop
+	"serjeant": {"name": "Serjeant", "health": 64.0, "damage": 17.0, "raise": 0.66, "rest": 0.95, "reach": 2.6, "guard": 0.42, "poise": 34.0, "chain": 1, "steady": false, "speed": 3.6, "hand": "levelled_spear", "arm": "long_shield", "thrusts": true},
+	"swordsman": {"name": "Man-at-arms", "health": 74.0, "damage": 19.0, "raise": 0.54, "rest": 0.64, "reach": 1.95, "guard": 0.58, "poise": 40.0, "chain": 1, "steady": false, "speed": 4.0, "hand": "straight_sword", "arm": "long_shield", "feints": 0.12},
+	"crossbowman": {"name": "Crossbowman", "health": 44.0, "damage": 28.0, "raise": 0.70, "rest": 1.0, "reach": 1.7, "guard": 0.0, "poise": 1.0, "chain": 1, "steady": false, "speed": 3.2, "hand": "crossbow", "arm": "", "aim": 2.0, "load": 8.5, "far": 26.0, "near": 7.0, "butt": 11.0, "quiet": true},
+	"charger": {"name": "Knight", "health": 88.0, "damage": 20.0, "raise": 0.52, "rest": 0.66, "reach": 2.0, "guard": 0.55, "poise": 46.0, "chain": 1, "steady": true, "speed": 3.8, "hand": "straight_sword", "arm": "long_shield", "mounted": true},
+	"knight": {"name": "Knight", "health": 112.0, "damage": 21.0, "raise": 0.47, "rest": 0.56, "reach": 2.0, "guard": 0.7, "poise": 58.0, "chain": 2, "steady": true, "speed": 4.0, "hand": "straight_sword", "arm": "long_shield", "feints": 0.2},
+	"baron": {"name": "Knight of the tent", "health": 265.0, "damage": 23.0, "raise": 0.45, "rest": 0.68, "reach": 2.1, "guard": 0.72, "poise": 84.0, "chain": 3, "steady": true, "speed": 4.2, "hand": "straight_sword", "arm": "long_shield", "feints": 0.3, "alone": true},
 	"friend": {"name": "Defender", "health": 120.0, "damage": 11.0, "raise": 0.6, "rest": 0.9, "reach": 1.95, "guard": 0.5, "poise": 60.0, "chain": 1, "steady": false, "speed": 4.0, "hand": "sabre", "arm": "shield"},
 	"partner": {"name": "Partner", "health": 130.0, "damage": 12.0, "raise": 0.66, "rest": 0.95, "reach": 1.95, "guard": 0.85, "poise": 34.0, "chain": 1, "steady": false, "speed": 3.4, "hand": "practice_stick", "arm": "shield"},
 }

@@ -23,7 +23,7 @@ extends RefCounted
 ##   mir             three men seen from afar: the Mir (0), the pasha (1) in the
 ##                   new army's coat, the mufti (2)
 ##   peshmerga66 ... the 1960s: SixtiesDress says what they are; barzan32 ... the
-##                   1930s: ThirtiesDress
+##                   1930s: ThirtiesDress; camp87 ... 1187: TwelfthDress
 ##   yazidi          neighbours: pale homespun, kept plain until somebody who knows
 ##
 ## No picture of the people of Dimdim is known to us. The cut follows Persian
@@ -50,6 +50,8 @@ static func wear(sk: Skeleton3D, side: String, look: int, head: String) -> void:
 		SixtiesDress.wear(sk, side, look, c)
 	elif ThirtiesDress.MEN.has(side) and RealMen.has(who):
 		ThirtiesDress.wear(sk, side, look, c)
+	elif TwelfthDress.MEN.has(side) and RealMen.has(who):
+		TwelfthDress.wear(sk, side, look, c)
 	elif not RealMen.has(who):
 		FieldClothes._dress_woman(sk, dye, false, {})
 		PeopleKit.put(sk, FieldClothes.scarf_part(c.call(3), c.call(4), false), c.call(3), c.call(4))

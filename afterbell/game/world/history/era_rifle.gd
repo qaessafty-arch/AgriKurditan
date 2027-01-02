@@ -285,7 +285,7 @@ func _shoot() -> void:
 	if v is Vector3:
 		across = absf(_flat(v).dot(facing.cross(Vector3.UP)))
 	var bent: bool = target.get(&"crouching") == true or target.get(&"low") is bool and target.get(&"low")
-	var dir := Firearm.spread_dir((at - muzzle).normalized(), RifleRules.stray(n, across, bent, _turn_is_mine, _times), _dice)
+	var dir := Firearm.spread_dir((at - muzzle).normalized(), RifleRules.stray(n, across, bent, _turn_is_mine, _times) * float(fight.beat.get("dark", 1.0)), _dice)
 	var speed := Bullets.speed_of(n.gun)
 	var volley := Bullets.Volley.new()
 	volley.shooter = self

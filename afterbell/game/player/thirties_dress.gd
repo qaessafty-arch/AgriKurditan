@@ -13,12 +13,30 @@ extends RefCounted
 ##   town32          a town's jacket with the folded cap in black; look 1 a hat
 ##   turk32          soldiers on the other side of the border: a peaked cap
 ##
+## and of 1925, further north, for the chapter of Sheikh Said:
+##
+##   zaza25          people of the hill villages: a white felt cap with a dark
+##                   cloth wound low round it, a wool jacket
+##   rider25         those who ride with the rising: cartridges over it
+##   soldier25       the army: field green, legs wound in cloth, a soft cap
+##                   drawn up at the sides; look 3 a gendarme, in blue grey
+##   officer25       a belt, a strap, a cap of black lambskin
+##   city25          the city: a jacket and a fez; look 1 a tall lambskin cap,
+##                   as teachers and officials wore it. The hat came by law in
+##                   November, and is not here yet
+##
+## and of 1929 and 1930 between the two Ararats:
+##
+##   herder30        herding people: the felt cap and wool of their neighbours,
+##                   the women in strong reds and blues, as travellers wrote
+##   band30          those who fight there, cartridges over it; look 1 a woman
+##
 ## The red and white turban is Barzan's mark today. Whether it was in 1931 no
 ## source read for this chapter says (docs/CULTURE_REVIEW.md). No badge, flag
 ## or number of a unit is shown.
 
-const MEN := ["barzan32", "barzani32", "iraq32", "iraq32_officer", "airman32", "town32", "turk32"]
-const KURDISH := ["barzan32", "barzani32"]
+const MEN := ["barzan32", "barzani32", "iraq32", "iraq32_officer", "airman32", "town32", "turk32", "zaza25", "rider25", "soldier25", "officer25", "city25", "herder30", "band30"]
+const KURDISH := ["barzan32", "barzani32", "zaza25", "rider25", "herder30", "band30"]
 
 
 static func wear(sk: Skeleton3D, side: String, look: int, c: Callable) -> void:
@@ -26,9 +44,12 @@ static func wear(sk: Skeleton3D, side: String, look: int, c: Callable) -> void:
 	if KURDISH.has(side):
 		RealMen.dress(sk, [0, 1, 2, 3, 4, 5].map(func(i: int) -> String: return (c.call(i) as Color).to_html(false) if i < 5 else ""), false, false, {})
 		PeriodDress._sash_end(m, c.call(2))
-		if side == "barzani32":
+		if side in ["barzani32", "rider25", "band30"]:
 			SixtiesDress._cartridges(m, Color("4f3d2c"))
-		PeriodDress._turban(m, c.call(3), c.call(4), 0.92 if look % 2 else 1.0)
+		if side in ["zaza25", "rider25", "herder30", "band30"]:
+			_felt_cap(m, c.call(3), c.call(4))
+		else:
+			PeriodDress._turban(m, c.call(3), c.call(4), 0.92 if look % 2 else 1.0)
 		sk.add_child(m.finish())
 		return
 	RealMen.put(sk, "Coat", c.call(0))
@@ -48,6 +69,19 @@ static func wear(sk: Skeleton3D, side: String, look: int, c: Callable) -> void:
 			_strap(m, c.call(2))
 			_wound(m, sk, c.call(4))
 			_folded_cap(m, c.call(3))
+		"soldier25":
+			_belt(m, c.call(2), true)
+			_wound(m, sk, c.call(4))
+			_soft_cap(m, c.call(3))
+		"officer25":
+			_belt(m, c.call(2), false)
+			_strap(m, c.call(2))
+			_lambskin(m, c.call(3), 0.105)
+		"city25":
+			if look == 1:
+				_lambskin(m, c.call(3), 0.125)
+			else:
+				PeriodDress._fez(m, c.call(3))
 		"airman32":
 			_belt(m, c.call(2), false)
 			_flying_helmet(m, c.call(3))
@@ -134,3 +168,45 @@ static func _hat(m: FieldClothes._Made, felt: Color) -> void:
 		var rows: Array = [[0.158, 0.036], [0.150, 0.030], [0.104, 0.030], [0.098, 0.034], [0.097, 0.062], [0.096, 0.064], [0.092, 0.112], [0.070, 0.128], [0.002, 0.112]]
 		var r: Array = rows[roundi(t * 8.0)]
 		return [Vector3(cos(a) * float(r[0]), h.y + float(r[1]) - 0.010 * sin(a) + (0.012 * absf(cos(a)) if t < 0.2 else 0.0), h.z + sin(a) * float(r[0]) * 1.18), felt * (0.55 if t > 0.36 and t < 0.6 else 0.95), "Head"])
+
+
+## A cap of white felt, a dark cloth wound twice round its foot.
+static func _felt_cap(m: FieldClothes._Made, felt: Color, cloth: Color) -> void:
+	var h := FieldClothes.HEAD_C
+	m.tube(28, 8, func(u: float, t: float) -> Array:
+		var a := u * TAU
+		var k := sqrt(maxf(0.0, 1.0 - pow(t, 3.2)))
+		return [Vector3(cos(a) * (0.100 * k + 0.002), h.y + 0.012 + 0.132 * t - 0.012 * sin(a) * (1.0 - t), h.z - 0.002 + sin(a) * (0.120 * k + 0.002)), felt * (0.90 + 0.08 * sin(a * 3.0 + t * 5.0)), "Head"])
+	for turn in 2:
+		m.tube(30, 6, func(u: float, t: float) -> Array:
+			var a := u * TAU
+			var round_ := t * TAU
+			var fold := 1.0 + 0.10 * sin(a * 5.0 + turn * 2.0)
+			var out := 0.010 * cos(round_) * fold
+			return [Vector3(cos(a) * (0.107 - 0.003 * turn + out), h.y + 0.022 + 0.022 * turn + 0.015 * sin(round_) * fold - 0.014 * sin(a) + 0.005 * sin(a * 2.0 + turn), h.z - 0.002 + sin(a) * (0.127 - 0.003 * turn + out)), cloth * (0.78 + 0.26 * absf(sin(a * 4.0 + round_ + turn))), "Head"])
+
+
+## The army's cap of those years: cloth drawn up at both sides, higher before
+## and behind, with no mark on it.
+static func _soft_cap(m: FieldClothes._Made, cloth: Color) -> void:
+	var h := FieldClothes.HEAD_C
+	m.tube(30, 9, func(u: float, t: float) -> Array:
+		var a := u * TAU
+		if t < 0.12:
+			return [Vector3(cos(a) * 0.095, h.y + 0.024 + 0.05 * t - 0.010 * sin(a), h.z + sin(a) * 0.116), cloth * 0.55, "Head"]
+		var k := (t - 0.12) / 0.88
+		var r := sqrt(maxf(0.0, 1.0 - pow(k, 3.0)))
+		var ends := absf(sin(a))
+		return [Vector3(cos(a) * (0.106 * r + 0.002), h.y + 0.030 + (0.088 + 0.018 * ends) * k - 0.010 * sin(a) * (1.0 - k), h.z - 0.002 + sin(a) * (0.126 * r + 0.002)), cloth * (0.84 + 0.14 * ends + (0.10 if k > 0.34 and k < 0.42 else 0.0)), "Head"])
+
+
+## Curled black lambskin, straight up, flat on top.
+static func _lambskin(m: FieldClothes._Made, fleece: Color, high: float) -> void:
+	var h := FieldClothes.HEAD_C
+	m.tube(30, 10, func(u: float, t: float) -> Array:
+		var a := u * TAU
+		var up := minf(t / 0.82, 1.0)
+		var in_ := clampf((t - 0.82) / 0.18, 0.0, 1.0)
+		var curl := 0.0030 * sin(a * 17.0 + up * 23.0) * (1.0 - in_)
+		var r := lerpf(1.0, 0.03, in_)
+		return [Vector3(cos(a) * (0.101 + 0.006 * up + curl) * r, h.y + 0.026 + high * up - 0.010 * sin(a) * (1.0 - up), h.z - 0.002 + sin(a) * (0.120 + 0.006 * up + curl) * r), fleece * (0.80 + 0.45 * absf(sin(a * 17.0 + up * 23.0))), "Head"])

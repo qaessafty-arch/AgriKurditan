@@ -65,6 +65,9 @@ func _physics_process(delta: float) -> void:
 	if near == null:
 		_walk(to if to.length() > 2.0 else Vector3.ZERO)
 		c.set_guard(false)
+		# whoever still draws back for the full blow when the last one falls lets go
+		if c.charging or c.attack_held:
+			c.release_attack()
 		return
 	if hand == "hammer":
 		_walk(to if to.length() > 1.5 else Vector3.ZERO)

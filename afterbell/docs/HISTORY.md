@@ -5,8 +5,9 @@ Twelve chapters of Kurdish history, from the owner's document
 stand beside Rojan and What Remains and change neither: their own entry on the
 title screen (**History**), their own land for each era, their own save file.
 
-**Built: 4 of 12:** Dimdim (1609), Rawanduz (1831), Barzan (1931) and Handren (1966).
-The other eight have a place in the archive that says they are not built yet.
+**Built: 6 of 12:** Hattin (1187), Dimdim (1609), Rawanduz (1831), Sheikh Said (1925),
+Barzan (1931) and Handren (1966). The other six have a place in the archive that says
+they are not built yet.
 
 **No historian has read any of it, and no fluent speaker has read its words.**
 Do not call it accurate until that has happened.
@@ -267,6 +268,82 @@ off, and so does leaving its line. In one fight it can be brought down by aiming
 ahead of it. **The raft** (`EraRaft`) is steered across a current that carries it
 past the landing; then it is hauled up and tried again.
 
+## Hattin: what it is built on
+
+The first chapter of the owner's list, May 1187 to summer 1188. The player is
+Behram, a young rider of the Mihrani. It is told as a story about water.
+
+| Item | In the game | History |
+|---|---|---|
+| The plateau with its two horns, the spring of Tur'an, the spring by the village of Hattin | Built. A day's march is drawn in to some minutes' ride, and the camp in the Hauran is moved near | The shape of the hill and the order of the springs are documented |
+| The camp at Ashtara: tents, horse lines, mess, the sultan's tent | Built | The gathering in May and June 1187 is documented. The plan is ours |
+| Kurds of the Mihrani, Hakkari, Humaydi and Zarzari under their own commanders | The player's people; the others are named | Documented. That Turks were the larger part of the army is said in the codex |
+| The march past the spring on 3 July, the night without water, the drums | Built | Documented by both sides |
+| The camels with arrows, the water from the lake | Built, and carried by the player | Documented |
+| The burnt grass and the smoke | Built | Documented; who lit it, and when, is disputed, and the codex says so |
+| The knights' charges and the line that opened for Raymond | The charge is fought; the opening is only seen | Documented; what Raymond meant by it is disputed |
+| The red tent and its fall | Built, fought up to. Nobody is shown cutting its ropes | Documented by a son of the sultan, through Ibn al-Athir |
+| The two hosts seen from afar | Built as simple figures, some hundreds | The real numbers are disputed. No number is given in play |
+| Prisoners on the hill, and water for one of them | Built | That captives drank is documented. This one is ours |
+| What was done to the prisoners two days later | Told in the codex and in the story, not shown | Documented |
+| The dead, and the graves by the spring | Built, plainly | Ours |
+| The bones a year later, the foundations on the hill | Built | Documented by Ibn al-Athir, who crossed the field |
+| The village at the spring, its people | Built. Salim and Zeyneb live there | That such villages had Muslims, Christians of the East and Jews in them is documented. This one's houses are ours |
+| Saladin, King Guy, Renaud, Raymond, Dirbas, Ibrahim of the Mihrani | Named in the codex. Never shown near, never quoted | Real |
+| Mail, helmets, long shields, crossbows, padded coats | Built | After finds and pictures of the twelfth and thirteenth centuries. How Kurdish riders in this army dressed is written nowhere. Nobody wears a cross or another sign |
+| Behram, Mûsek, Togan, Ferec, Salim, Yûnus, Renier, Zeyneb | Built | Invented |
+| Four fights and a bout with sticks | The spring, the water camels, the line before the banner, the way up to the tent | The charge and the hill stand for what is told. The fight at the spring and the one at the camels are invented |
+
+**How its hard parts are told**
+
+- Nobody in it fights for a faith against another. The player's friends are a Turk, an
+  Egyptian and a man of the lake; on the other side there is a boy who is thirsty.
+- Winning the hill is not the end. The prisoners, the graves and the field a year later
+  come after it, and the last thing carried home is a friend's cup.
+- The killing and selling of prisoners is said in the same plain voice as the sultan's mercy.
+
+**Not built, and why:** the siege of Tiberias and the sultan's own tent from inside
+(no Kurd of the sources is placed there); the relic that the Franks carried is
+not mentioned, because it is holy to people who may play this; music and voices.
+
+## Sheikh Said: what it is built on
+
+Chapter 6 of the owner's list, January to July 1925. The player is Selîm, a young
+village teacher. It is told as a story about three books and one page.
+
+| Item | In the game | History |
+|---|---|---|
+| Zinar, thirteen houses on a slope near Piran | Built, whole and burnt | Invented. That villages here were burnt in April 1925 is documented |
+| The schoolroom: board, benches, stove, a teacher's table | Built, one walks into it | The law of 1924 is documented, this room is ours |
+| The closed religious school with its book room and a niche in the wall | Built, one walks into it | The closing in spring 1924 is documented. Hidden books are told of by many families |
+| Diyarbekir: walls of black basalt with round and square towers, a white band of writing, the Mardin gate, the Mountain gate | Built. Two of four gates, and a small part of more than five kilometres of wall | Shape, stone and height are documented. The writing on the band cannot be read, because it is not copied |
+| The street, houses of black stone with white joints, a minaret on four pillars, a tea house | Built | The manner of building is documented, the plan is ours |
+| The gardens going down to the Tigris in terraces, the bridge of ten arches | Built | Documented. The bridge lies nearer than it does |
+| The night of 6 to 7 March: all gates at once, machine guns on the wall | Built and fought, from garden wall to garden wall | Documented |
+| Those who got in by the Mardin gate | Told by one who was inside | Told by two later accounts, which give different nights |
+| The army in April, its aeroplanes, burnt villages | Built and fought above the village | Documented |
+| The capture at the bridge near Varto, the court, the hangings on 29 June | Said on a card and in the codex. Never shown | Documented |
+| Families sent west | Built: three carts before the Mountain gate | That families were sent is documented |
+| The Armenians of the city | One of them is met. 1915 is named, and that Kurds had a part in it | Documented. Şuşan is invented |
+| Sheikh Said | Named in the codex and on one card. Never shown, never quoted | Real |
+| Faith or nation | Three men at three fires give three reasons; the codex gives both readings and chooses none | Disputed |
+| Felt caps, wool, soft army caps, lambskin, fez; no hat yet | Built | After photographs. The hat law came in November. No historian of dress has seen them |
+| Selîm, Zerîfe, Hesen, Xalo Bekir, Şêro, Nihat Bey, Riza, the old rider, Dilan | Built | Invented |
+| Five fights and a bout with sticks | The cutting, the garden walls, the way to the bridge, the gap, the burnt village | The garden walls stand for what is documented. The other four are invented |
+
+**How its hard parts are told**
+
+- No fight changes how it ends. The city is not taken, the village burns, the brother is
+  sent away. What the player brings home is paper.
+- On the other side there is an inspector who keeps his word, and a soldier of the village
+  who was made to carry the straw.
+- The seamstress says who took her family's books, and that some of them wore caps like his.
+
+**Not built, and why:** the sermon at Piran (the recorded words would need a page
+number and a reader of Zazaki); the other two gates; the bridge at Varto; the
+court; Zazaki itself: the game has no Zazaki, and the chapter says so by what
+its people do. Music and voices.
+
 ## Sources
 
 - Encyclopaedia Iranica, *Dimdim* (iranicaonline.org).
@@ -323,6 +400,38 @@ For Barzan:
 To be checked first by a reader: somebody of Barzan, on what was worn and believed in
 1931, the lodge, and whether the families of those who lived it would have it told
 otherwise.
+
+For Hattin:
+
+- Benjamin Kedar, "The Battle of Hattin Revisited", at deremilitari.org: the ground,
+  the springs and how much they give, the two days hour by hour.
+- Ibn al-Athir's account, in Gabrieli's collection of Arab historians: the night, the
+  fire, the son's words on the tent, the bones.
+- The article on the battle at worldhistory.org, which the owner's document names.
+- An article in the journals of sanad.iau.ir on Kurds outside the sultan's own house:
+  which peoples served, and under whom.
+
+To be checked first by a reader: a historian of the period on the Kurdish contingents,
+on dress, and on the order of fire, charge and hill; a Christian and a Muslim reader on
+how both sides are spoken of.
+
+For Sheikh Said:
+
+- Uğur Ümit Üngör, "Young Turk social engineering, mass violence and the nation state
+  in eastern Turkey, 1913 to 1950", thesis at pure.uva.nl, chapters 4 and 6: the siege,
+  the burning of villages, the courts, the schools, the medreses.
+- The article on the rebellion at wikipedia.org, which rests on Olson, van Bruinessen
+  and Özoğlu. Their books were not read.
+- A chronology at bianet.org and an article at rudaw.net (both in Turkish): the Mardin
+  gate, with a night that differs from the siege's.
+- Cihat Kar at zazaki.de: Piran, and the bridge near Varto.
+- The evaluation of Diyarbakır fortress and the Hevsel gardens for the world heritage
+  list: length, height, stone and towers, terraces, bridge.
+- The Cambridge history that the owner's document names could not be read in full.
+
+To be checked first by a reader: somebody from Dicle (Piran) and a speaker of Zazaki; a
+historian of the early republic; an Armenian reader of Diyarbekir for Şuşan, before it is
+shown to the public.
 
 ## Measured
 
@@ -428,3 +537,45 @@ trees now and are drawn to 175 m. Places between those points were not counted.
 | Later | 98 | 155k | 248 MB |
 
 Places between those points were not counted, nor were the fights themselves.
+
+**Hattin**, the same way:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| Muster | 178 | 282k | 228 MB |
+| Evening | 171 | 344k | 211 MB |
+| Turan | 96 | 379k | 212 MB |
+| Drink | 132 | 363k | 213 MB |
+| Night | 147 | 340k | 211 MB |
+| Fire | 117 | 392k | 225 MB |
+| After charge | 104 | 412k | 225 MB |
+| Hill | 99 | 388k | 224 MB |
+| Silence | 110 | 326k | 230 MB |
+| Grave | 87 | 233k | 228 MB |
+| Bones | 91 | 358k | 234 MB |
+| Later | 112 | 315k | 234 MB |
+
+The two hosts cost little: a man far off is a few triangles. Places between those
+points were not counted, nor were the fights themselves.
+
+**Sheikh Said**, the same way:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| School | 111 | 238k | 206 MB |
+| Evening | 102 | 248k | 194 MB |
+| News | 123 | 286k | 206 MB |
+| Road | 111 | 232k | 217 MB |
+| Camp | 174 | 283k | 225 MB |
+| Night | 128 | 297k | 220 MB |
+| Dawn | 121 | 273k | 198 MB |
+| April | 126 | 327k | 206 MB |
+| High | 135 | 189k | 206 MB |
+| Burnt | 116 | 255k | 237 MB |
+| City | 133 | 199k | 230 MB |
+| Carts | 129 | 178k | 241 MB |
+| Home | 124 | 243k | 197 MB |
+| Later | 124 | 250k | 198 MB |
+
+The city's roofs are joined into one piece to a quarter. Places between those points
+were not counted, nor were the fights themselves.

@@ -1,7 +1,7 @@
 class_name PeriodDyes
 extends RefCounted
 ## What everybody in the history chapters wears, in colours, and whose head
-## each look has. PeriodDress, SixtiesDress and ThirtiesDress cut the clothes.
+## each look has. PeriodDress, SixtiesDress, ThirtiesDress and TwelfthDress cut the clothes.
 
 ## As FieldClothes.DYES: robe, trousers, sash, headwear, its second colour, "".
 const DYES := {
@@ -149,6 +149,78 @@ const DYES := {
 		["636455", "5c5d4f", "4a3626", "5f6052", "4c4d42", ""],
 		["5a5b4e", "57584b", "4a3626", "5a5b4e", "4c4d42", ""],
 	],
+	"zaza25": [
+		["4f4436", "6b5f4b", "6b3a30", "d2c8b2", "2f2b2a", ""],
+		["3f4658", "4a3a3a", "8a7a58", "cfc6b0", "5a3436", ""],
+		["5d5443", "544a3a", "3c4b57", "cbc1aa", "353a44", ""],
+		["5f3a3a", "3c3c4a", "8d7c58", "c4b9a0", "3a2f3a", ""],
+	],
+	"rider25": [
+		["544a38", "6b5f4b", "5a4a3a", "d2c8b2", "2f2b2a", ""],
+		["46423a", "4c473e", "7a4a36", "cbc1aa", "4a2f2c", ""],
+		["635a46", "574d3c", "3c4b57", "d2c8b2", "353a44", ""],
+		["4f4a3f", "615744", "6b3a30", "c8bea6", "2f2b2a", ""],
+	],
+	"herder30": [
+		["5a4a36", "6a5d48", "7a2e26", "d6ccb6", "3a2c2c", ""],
+		["7a2a2c", "2f4060", "b08a3a", "a83a34", "26324a", ""],
+		["4c4640", "544c3e", "33485c", "cfc5ae", "2b2a30", ""],
+		["2f4a66", "7e2f38", "a8863e", "c9b074", "7a2a2c", ""],
+	],
+	"band30": [
+		["4e4536", "655a47", "5f2f28", "d6ccb6", "2f2b2a", ""],
+		["3a3f4c", "6e2a2a", "8a6a34", "b0603a", "2c2e38", ""],
+		["5c5342", "52493a", "35465a", "cfc5ae", "3a2c2c", ""],
+		["46443a", "5f5644", "6e4630", "d0c6b0", "33363f", ""],
+	],
+	"soldier25": [
+		["615f50", "5c5a4b", "4a3626", "615f50", "625e4e", ""],
+		["5b594a", "565446", "4a3626", "5b594a", "5c5849", ""],
+		["676454", "5c5a4b", "4a3626", "615f50", "625e4e", ""],
+		["535c66", "4c545e", "33281f", "535c66", "4f5459", ""],
+	],
+	"officer25": [
+		["5f5d4e", "585647", "4a3322", "1d1c1d", "625e4e", ""],
+		["636152", "5b594a", "4a3322", "1d1c1d", "625e4e", ""],
+		["5f5d4e", "585647", "4a3322", "242122", "625e4e", ""],
+		["636152", "5b594a", "4a3322", "1d1c1d", "625e4e", ""],
+	],
+	"city25": [
+		["46423f", "4c4844", "2f2b28", "7a2a24", "2f2b28", ""],
+		["3a3c44", "3c3d42", "2f2b28", "1e1d1f", "2f2b28", ""],
+		["5d5443", "564e40", "2f2b28", "742822", "2f2b28", ""],
+		["3c3540", "35323c", "2f2b28", "b8ad98", "4a4450", ""],
+	],
+	"camp87": [
+		["5f4a3a", "7d6a4c", "7a3b30", "c9bda2", "5f4a3a", ""],
+		["3f4c58", "5b4a3c", "8a6a34", "c2b595", "7a5148", ""],
+		["6e5a34", "6a5a46", "4a3a34", "bfae8a", "3f4c58", ""],
+		["7a6c56", "4a4038", "6b3a30", "cfc4ab", "6e5a34", ""],
+	],
+	"horse87": [
+		["66645f", "6a5a46", "4f3a28", "c9bda2", "5f4a3a", ""],
+		["62605b", "5b4a3c", "5a4230", "b9a987", "7a5148", ""],
+		["5f5d59", "7d6a4c", "4f3a28", "8a6a34", "3f4c58", ""],
+		["66645f", "4a4038", "5a4230", "cfc4ab", "6e5a34", ""],
+	],
+	"frank87": [
+		["9a8a6a", "5d5243", "4f3a28", "7a6a50", "9a8a6a", ""],
+		["8a7656", "4a4038", "5a4230", "7a6a50", "8a7656", ""],
+		["a39478", "6a5a46", "4f3a28", "7a6a50", "a39478", ""],
+		["7d6c54", "52483a", "5a4230", "7a6a50", "7d6c54", ""],
+	],
+	"knight87": [
+		["5e5d5b", "55544f", "4f3a28", "5e5d5b", "b8ac90", ""],
+		["5e5d5b", "55544f", "5a4230", "5e5d5b", "b3a688", ""],
+		["62615e", "55544f", "4f3a28", "5e5d5b", "9a8a6a", ""],
+		["5e5d5b", "55544f", "5a4230", "5e5d5b", "8a5a48", ""],
+	],
+	"lake87": [
+		["8d7f66", "85775e", "6a5a46", "bdb096", "8d7f66", ""],
+		["5a4a44", "6a5a46", "7a5a3a", "b5a68a", "5a4a44", ""],
+		["7a6a54", "7d6f58", "5a4a3a", "a89a7e", "7a6a54", ""],
+		["95876c", "6f624e", "6b4a3a", "c4b79c", "95876c", ""],
+	],
 }
 ## Whose head: a man's, or "" for the women.
 const HEADS := {
@@ -176,4 +248,16 @@ const HEADS := {
 	"airman32": ["young", "adult", "young", "adult"],
 	"town32": ["adult", "bearded", "adult", "elder"],
 	"turk32": ["adult", "bearded", "adult", "young"],
+	"zaza25": ["elder", "", "bearded", ""],
+	"rider25": ["bearded", "adult", "elder", "bearded"],
+	"herder30": ["elder", "", "bearded", ""],
+	"band30": ["bearded", "", "elder", "adult"],
+	"soldier25": ["adult", "bearded", "young", "bearded"],
+	"officer25": ["bearded", "adult", "bearded", "adult"],
+	"city25": ["bearded", "adult", "elder", ""],
+	"camp87": ["bearded", "adult", "elder", "young"],
+	"horse87": ["bearded", "adult", "bearded", "young"],
+	"frank87": ["bearded", "adult", "bearded", "young"],
+	"knight87": ["bearded", "adult", "bearded", "adult"],
+	"lake87": ["elder", "", "bearded", "adult"],
 }

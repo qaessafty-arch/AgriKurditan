@@ -25,6 +25,7 @@ const PAINT := {
 	"canvas": [Color("b09b74"), 1.0, 0.0],
 	"red_cloth": [Color("5c2b25"), 1.0, 0.0],
 	"blue_cloth": [Color("323d4d"), 1.0, 0.0],
+	"green_cloth": [Color("3f5a3c"), 1.0, 0.0],
 	"ochre_cloth": [Color("99763a"), 1.0, 0.0],
 	"white_cloth": [Color("b9ad94"), 1.0, 0.0],
 	"straw": [Color("9c8450"), 1.0, 0.0],
@@ -40,10 +41,12 @@ const PAINT := {
 	"khaki": [Color("5d5a41"), 0.62, 0.1],
 	"dope": [Color("8b8e8a"), 0.48, 0.30],
 	"khaki_cloth": [Color("7d7452"), 1.0, 0.0],
+	"yellow_cloth": [Color("a8863a"), 1.0, 0.0],
+	"camel": [Color("8a6c48"), 0.95, 0.0],
 }
 
 ## More things, kept apart so that this file stays readable.
-const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd", "res://world/history/era_works.gd", "res://world/history/era_sixties.gd", "res://world/history/era_thirties.gd"]
+const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd", "res://world/history/era_works.gd", "res://world/history/era_sixties.gd", "res://world/history/era_thirties.gd", "res://world/history/era_twelfth.gd", "res://world/history/era_herders.gd"]
 
 static var _clean := {}               ## a surface -> the same, in a hand
 static var _paint := {}

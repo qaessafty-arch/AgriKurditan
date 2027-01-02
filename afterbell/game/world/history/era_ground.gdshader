@@ -19,6 +19,9 @@ uniform float dryness = 0.4;
 uniform float dormant = 0.0;
 uniform float snow = 0.0;
 uniform float scorch = 0.0;
+uniform float lava = 0.0;              // 1: the rock is black basalt, not limestone
+uniform float green_line = 100000.0;   // metres: over it nothing grows
+uniform float snow_line = 100000.0;    // metres: over it snow lies all the year
 global uniform float wetness;
 global uniform float puddles;
 global uniform vec4 air_colour;
@@ -60,9 +63,12 @@ void fragment() {
 	float gold = clamp(dryness + (mid - 0.5) * 0.7 + (broad - 0.5) * 0.4, 0.0, 1.0);
 	vec3 col = mix(mix(green, straw, gold), dull, dormant * 0.8);
 	vec3 dry = layer(dry_alb, uv * 0.9, far) * vec3(1.15, 1.12, 1.1);
+	// ash and basalt dust are grey, where the other lands' earth is red
+	dry = mix(dry, vec3(dot(dry, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.93, 0.80), lava * 0.85);
 	col = mix(col, dry, smoothstep(0.48, 0.72, broad * 0.6 + small * 0.4) * 0.55);
 
 	vec3 bare = layer(bare_alb, uv * 0.8, far) * vec3(0.62, 0.68, 0.76);
+	bare = mix(bare, vec3(dot(bare, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 0.98, 0.88), lava * 0.8);
 	float w_bare = max(smoothstep(0.12, 0.27, slope + (mid - 0.5) * 0.12), COLOR.b);
 	col = mix(col, bare, w_bare * 0.9);
 
@@ -73,16 +79,23 @@ void fragment() {
 	vec2 rv = wpos.xy * 0.085;
 	vec3 rock = mix(texture(rock_alb, rv).rgb, texture(rock_alb, ru).rgb, sx);
 	rock = mix(rock, mix(texture(rock_alb, rv * 0.23).rgb, texture(rock_alb, ru * 0.23).rgb, sx), 0.45);
+	// broken lava lies on easy ground too: seen from above there, not from the side
+	if (lava > 0.0) {
+		rock = mix(rock, layer(rock_alb, wpos.xz * 0.11, far), smoothstep(0.42, 0.22, slope) * lava);
+	}
 	// limestone: the red is taken out of the photo, the beds are kept
 	float rl = dot(rock, vec3(0.3, 0.59, 0.11));
 	rock = mix(vec3(rl) * vec3(1.32, 1.24, 1.10), rock * vec3(0.72, 0.98, 1.3), 0.28) * 1.32;
 	float bed = vnoise(vec2(wpos.y * 0.42 + broad * 3.0, broad * 9.0));
 	rock *= 0.78 + bed * 0.42;
+	rock = mix(rock, vec3(0.088, 0.083, 0.080) * (0.35 + rl * 2.6) * (0.8 + 0.4 * small), lava);
 	float w_rock = max(smoothstep(0.30, 0.46, slope + (mid - 0.5) * 0.10), smoothstep(0.55, 0.9, COLOR.b));
 	// a far range is drawn in big flat pieces: its rock is a tone there, not a picture
 	float away = smoothstep(350.0, 1300.0, dist);
-	rock = mix(rock, vec3(0.34, 0.32, 0.285) * (0.80 + 0.40 * broad), away * 0.85);
+	rock = mix(rock, mix(vec3(0.34, 0.32, 0.285), vec3(0.135, 0.122, 0.115), lava) * (0.80 + 0.40 * broad), away * 0.85);
 	w_rock *= 1.0 - away * 0.55 * smoothstep(0.35, 0.7, broad);
+	float barren = smoothstep(-60.0, 90.0, wpos.y - green_line + (broad - 0.5) * 220.0 + (mid - 0.5) * 120.0);
+	w_rock = max(w_rock, barren * (0.72 + 0.28 * smoothstep(0.35, 0.6, mid)));
 	col = mix(col, rock, w_rock);
 
 	vec3 trod = layer(path_alb, uv * 1.7, far);
@@ -111,6 +124,8 @@ void fragment() {
 	col = mix(col, col * vec3(0.34, 0.31, 0.29), scorch * w_yard * smoothstep(0.4, 0.7, small));
 
 	float lying = snow * smoothstep(0.55, 0.30, slope + (small - 0.5) * 0.16) * smoothstep(0.10, 0.34, snow + (mid - 0.5) * 0.5 + (small - 0.5) * 0.25);
+	float ice = smoothstep(-70.0, 60.0, wpos.y - snow_line + (broad - 0.5) * 260.0 + (mid - 0.5) * 120.0);
+	lying = max(lying, ice * smoothstep(0.80, 0.52, slope + (mid - 0.5) * 0.2));
 	lying *= 1.0 - max(way * 0.92, dirt * 0.75);
 	// feet: the yards' snow is pocked and grey, only the open ground is clean
 	float feet = max(w_yard, w_path) * smoothstep(0.30, 0.62, vnoise(wpos.xz * 3.1) * 0.55 + small * 0.6);

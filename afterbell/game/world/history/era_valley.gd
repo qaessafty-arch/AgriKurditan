@@ -28,6 +28,7 @@ var ridges: Array = []
 var river := Vector2.ZERO
 var stream := 2.6                   ## half the width of the water when there is no river
 var sway := 13.0                    ## metres the steps of a side lean and wander
+var beyond := 260.0                 ## metres the country past the edge goes up and down
 var ribs := 5.0                     ## metres the ribs of rock stand out
 var seed_of := 1
 var ways := {}                      ## name -> the line as laid
@@ -115,7 +116,7 @@ func _wild(x: float, z: float) -> float:
 	var out := maxf(absf(x), absf(z))
 	var away := smoothstep(half - 82.0, 2300.0, out)
 	var ridge := 1.0 - absf(_range.get_noise_2d(x, z)) * 2.4
-	y += away * (30.0 + 260.0 * maxf(ridge, 0.0) * maxf(ridge, 0.0)) * smoothstep(40.0, 240.0, v.x)
+	y += away * (30.0 + beyond * maxf(ridge, 0.0) * maxf(ridge, 0.0)) * smoothstep(40.0, 240.0, v.x)
 	for m: Array in ridges:
 		var q := Vector2(x - m[0], z - m[1]).rotated(-0.28)
 		var over := maxf(0.0, 1.0 - Vector2(q.x / float(m[3]), q.y / float(m[4])).length())

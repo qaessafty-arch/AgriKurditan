@@ -4,6 +4,28 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## The Sheikh Said Uprising (2027-01-01, its own draft PR)
+
+- **The sixth chapter of the history archive can be played**: 1925. You are Selîm, a village teacher near Piran. It begins with wood for the school
+  stove and a law that forbids his language, and ends decades later on the wall of that school, with a coat that has pages sewn into it.
+- A hill village in snow, in spring and burnt; a schoolroom and a book room to walk into; Diyarbekir behind its black walls, with two gates, a street, a
+  court and the gardens down to the Tigris; the bridge of ten arches.
+- **Five hard fights and a bout with sticks**: robbers in a cutting, up the garden walls by night to a brother who lies at the ditch, the last wall before
+  the bridge while the wounded go over, a gap in the hills under an aeroplane, and the burnt village by night.
+- Three men at three fires give three reasons for the uprising, and the archive gives both readings without choosing.
+- Clothes of 1925: felt caps, riders, soldiers in soft caps, gendarmes, officials in lambskin, townsmen in a fez, townswomen.
+
+## The Horns of Hattin (2027-01-01, its own draft PR)
+
+- **The fifth chapter of the history archive can be played**: Hattin, 1187. You are Behram, a young rider of the Mihrani in Saladin's army. It begins
+  in a camp in spring with a mare that bites, and ends a year later on the same plateau, on the way home. It is a story about water.
+- The camp, the dry plateau with its two horns, the spring, the village by the lake road, the night camp, the burnt ground, the red tent on the hill.
+- **Four hard fights and a bout with sticks**: the spring, the water camels at night, the line before the banner when the knights charge, the way up to
+  the tent. New to meet: serjeants with long shields, crossbowmen, knights on foot, riders with lances, a baron who does not give way.
+- Both hosts can be seen from afar, standing and riding, without a number being named.
+- Clothes and mail of the twelfth century for both sides, long shields, a crossbow, camels with skins and arrows. Nobody wears a cross or another sign.
+- What is done to the prisoners afterwards is told.
+
 ## Barzan (2027-01-01, its own draft PR)
 
 - **The fourth chapter of the history archive can be played**: Barzan, 1931 and 1932. You are Tahir, a raftsman's son on the Great Zab. It begins with a

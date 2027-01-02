@@ -26,7 +26,9 @@ var _aside := false
 var _quiet := 0.0
 var _looked := 0                   ## the attack for which it last looked for a stone
 var _mark: EraRifle = null
-var _lost := 0                 ## how often something stood in the way with nobody left
+var _lost := 0                     ## how often something stood in the way with nobody left
+var _stood := 0.0                  ## how long it has been walking without getting on
+var _was := Vector3.ZERO
 
 
 func setup(p_era: EraScene, p_hand: String, seed_value: int) -> Node:
@@ -66,8 +68,7 @@ func _physics_process(delta: float) -> void:
 			_aside = false
 			_goal_t = 4.0
 			_lost += 1                       # wider each time, round whatever it is
-			var wide := 5.0 + 3.0 * mini(_lost, 5)
-			_goal = p.global_position + Vector3(rng.randf_range(-wide, wide), 0, rng.randf_range(-wide, wide))
+			_goal = p.global_position + _along_it() * (4.0 + 2.0 * (_lost % 6))
 		elif _quiet > (1.2 if f.foes.is_empty() else HURRY * 0.5):
 			_move_on(f)
 		return
@@ -202,12 +203,26 @@ func _notices(o: EraRifle) -> bool:
 
 # --- going -------------------------------------------------------------------------
 
+## Along whatever stands in the way, as one walks along a wall to its end: some
+## way to the one side, and when that was no good, farther to the other.
+func _along_it() -> Vector3:
+	var to := Vector3.FORWARD
+	for g: Vector3 in era.story.goals():
+		to = ((g - era.player.global_position) * Vector3(1, 0, 1)).normalized()
+	var side := 1.0 if (_lost / 6) % 2 == 0 else -1.0
+	return to.rotated(Vector3.UP, side * rng.randf_range(1.3, 1.8))
+
+
 func _go(p: Player, delta: float) -> void:
 	_goal_t += delta
 	var to := (_goal - p.global_position) * Vector3(1, 0, 1)
-	if to.length() < 0.8 or _goal_t > 9.0:
+	_stood = 0.0 if p.global_position.distance_to(_was) > 0.5 else _stood + delta
+	if _stood == 0.0:
+		_was = p.global_position
+	if to.length() < 0.8 or _goal_t > 9.0 or _stood > 1.5:
 		# something is in the way: a few steps aside, and again
-		_aside = _goal_t > 9.0
+		_aside = to.length() >= 0.8
+		_stood = 0.0
 		_goal = Vector3.INF
 		_here = 0.0
 		_quiet = 0.0
