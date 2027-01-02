@@ -1,20 +1,27 @@
-real_men.glb, T_Cloth*.webp, T_Head_*.webp: Rojan's men.
+real_men.glb, real_women.glb, T_Cloth*.webp, T_Head_*.webp: Rojan's people.
 
 From the Microsoft Rocketbox Avatar Library
 (https://github.com/microsoft/Microsoft-Rocketbox), Copyright (c) 2020
 Microsoft, MIT licence: see LICENSE.txt, which must stay with these files.
 Heads: Police_Male_07 (hero), Gardener_Male_01 (bearded), Male_Adult_20 (young),
-Business_Male_06 (adult), Medical_Male_03 (elder). Jacket, shirt and work
+Business_Male_06 (adult), Medical_Male_03 (elder),
+Sports_Male_01 (herder), Military_Male_04 (driver), Military_Male_05 (mason),
+Police_Male_01 (smith), Security_Male_01 (grandfather). Jacket, shirt and work
 trousers: Gardener_Male_01. Hands: Wood_Male_01. Boots and magazine pouches:
 Military_Male_01. Cap: Military_Male_02.
 
+Women: heads Business_Female_04 (woman), Female_Adult_07 (matron),
+Female_Adult_09 (widow); hands, blouse and stockings Female_Adult_15; boots and
+pouches Military_Female_01. Their hair made darker, their eyes brown.
+
 Changed: hung on this game's skeleton (UAL, Quaternius, CC0); the jacket tucked
 in, its sleeves longer; cloth made grey, to be dyed in the game; camouflage,
-badges, flags, the name tape and logos removed; boots brown and lower; brown
+badges, flags, the name tape and logos removed; boots brown; brown
 eyes; necks fitted to the collar; blinking, talking and looking aside made from
 the library's face bones; pictures packed and made smaller.
 Made for this game (wound_cloth.py, build_real_men.py): the gathered trousers,
-the sash, the straps. The trousers were turned right way out on 2026-12-27
+the sashes, the straps, the women's dress (build_real_women.py). The trousers were turned right way out on 2026-12-27
 (turn_trousers.py).
-Made by: tools/assets/real_men/dump_rocketbox.py, then build_real_men.py.
+Made by: tools/assets/real_men/dump_rocketbox.py, then build_real_men.py and
+build_real_women.py (kit.py is what they share).
 The game's figures are nobody in particular; no real unit's dress is meant.

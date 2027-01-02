@@ -110,11 +110,11 @@ void fragment() {
 	float dirt = smoothstep(0.12, 0.85, wear.g + (small - 0.5) * 0.45 + (tiny - 0.5) * 0.3);
 	float w_trod = max(max(w_path, w_yard * 0.85), max(way, dirt * 0.8));
 	// beaten earth in the yards, stones only where many feet or wheels go
-	vec3 earth = layer(yard_alb, uv * 0.8, far);
+	vec3 earth = layer(yard_alb, uv * 0.8, far) * 0.44;     // the photo is of pale sand
 	earth = mix(vec3(dot(earth, vec3(0.3, 0.59, 0.11))) * vec3(1.20, 1.0, 0.78), earth, 0.2) * mix(1.10, 1.62, smoothstep(0.25, 0.75, mid * 0.6 + tiny * 0.4));
 	trod = mix(earth, trod, clamp(max(w_path * 0.75, smoothstep(0.55, 0.8, mid * 0.5 + small * 0.5) * 0.7), 0.06, 0.62) * (1.0 - way * 0.8) * (1.0 - dirt * 0.5));
 	// packed smooth and pale by feet, the stones trodden in or kicked aside
-	vec3 packed = textureLod(yard_alb, uv * 0.8, 5.5).rgb;
+	vec3 packed = textureLod(yard_alb, uv * 0.8, 5.5).rgb * 0.44;
 	packed = vec3(dot(packed, vec3(0.3, 0.59, 0.11))) * vec3(1.24, 1.0, 0.74) * (1.45 + 0.5 * (tiny - 0.5) + 0.35 * (small - 0.5));
 	trod = mix(trod, mix(packed, trod, 0.22), way * 0.92);
 	trod = mix(trod, trod * vec3(0.52, 0.46, 0.40), dirt * (0.6 + 0.4 * tiny));   // ash, dung and slops

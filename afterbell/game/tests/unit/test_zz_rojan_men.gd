@@ -19,6 +19,20 @@ func test_every_look_has_a_head_and_both_sexes_are_there() -> void:
 	assert_false((FieldClothes.HEADS.militia as Array).has(""), "the militia are men")
 
 
+## A village was four people over and over (owner, 2027-01-02: "fake
+## maniquies").
+func test_a_village_is_eight_different_people() -> void:
+	for side: String in FieldClothes.MORE_HEADS:
+		var met := {}
+		for look in FieldClothes.MANY:
+			var who := FieldClothes.head_of(side, look)
+			assert_true(RealMen.has(who), "%s %d: %s" % [side, look, who])
+			met["%s %s" % [who, FieldClothes.dye_of(side, look)[0]]] = true
+			assert_eq(FieldClothes.dye_of(side, look).size(), 6)
+		assert_eq(met.size(), FieldClothes.MANY, "%s: nobody is seen twice" % side)
+		assert_false(range(FieldClothes.LOOKS, FieldClothes.MANY).any(func(l: int) -> bool: return FieldClothes.man_of(side, l) == "hero"), "the player's face stays the player's")
+
+
 func test_a_man_is_dressed_with_a_mans_head_and_few_draws() -> void:
 	var m := _model("militia", 0)
 	await frames(2)

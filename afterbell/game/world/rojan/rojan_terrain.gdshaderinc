@@ -129,7 +129,7 @@ const vec3 cliff_mean = vec3(0.2127, 0.0917, 0.0341);
 const vec3 snow_mean = vec3(0.3790, 0.3786, 0.3886);
 const vec3 road_mean = vec3(0.0797, 0.0484, 0.0270);
 const vec3 litter_mean = vec3(0.1733, 0.0766, 0.0355);
-const vec3 yard_mean = vec3(0.1941, 0.1206, 0.0576);
+const vec3 yard_mean = vec3(0.4735, 0.2635, 0.1291);
 
 // A layer read near and far, blended by distance; very far it is its mean
 // colour, so a texture's grain does not shimmer on a ridge 2 km off.
@@ -360,18 +360,19 @@ void fragment() {
 	vec3 road = layer(road_alb, road_mean, uv * 1.1, far, quiet);
 	// the photo is of red gravel: greyed toward the limestone round it
 	road = mix(vec3(dot(road, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.9), road, 0.5);
-	vec3 yard = layer(yard_alb, yard_mean, uv * 0.75, far, quiet);
+	// earth beaten flat by feet, not a ploughed field (owner, 2027-01-02: "bad graphics")
+	vec3 yard = layer(yard_alb, yard_mean, uv * 0.75, far, quiet) * 0.56;
 	// tan, as trodden earth on limestone is, not the photo's red
 	yard = mix(vec3(dot(yard, vec3(0.3, 0.59, 0.11))) * vec3(1.10, 1.0, 0.82), yard, 0.35) * mix(0.90, 1.16, n2);
 	// on the limestone the ways are pale and grey, not red earth
 	yard = mix(yard, vec3(dot(yard, vec3(0.3, 0.59, 0.11))) * vec3(1.12, 1.0, 0.82), crag * 0.8);
 	road = mix(road, vec3(dot(road, vec3(0.3, 0.59, 0.11))) * vec3(1.10, 1.0, 0.84) * 1.25, crag * 0.85);
 	float under = dot(alb, vec3(0.33)) * 1.6;
-	float stones = smoothstep(0.5, 0.85, P(wpos.xz / 6.0, mid_p) * 0.7 + n2 * 0.4) * 0.75;
+	float stones = smoothstep(0.58, 0.92, P(wpos.xz / 6.0, mid_p) * 0.7 + n2 * 0.4) * 0.45;
 	vec3 ground = mix(yard, road * 1.35, stones);
 	float w_yard = smoothstep(0.3, 0.7, trod + (dot(yard, vec3(0.33)) - under) * 0.8 * (1.0 - vfar));
 	alb = mix(alb, ground, w_yard);
-	nrm = mix(nrm, mix(vec3(0.5, 0.5, 1.0), texture(road_nor, uv * 1.1).rgb, 0.35 + stones * 0.65), w_yard);
+	nrm = mix(nrm, mix(vec3(0.5, 0.5, 1.0), texture(road_nor, uv * 1.1).rgb, 0.12 + stones * 0.75), w_yard);
 	// a road: stony, with pale dust trodden into it
 	float w_road = smoothstep(0.3, 0.75, mask.r + (dot(road, vec3(0.33)) - under) * 0.9 * (1.0 - vfar));
 	alb = mix(alb, mix(road * 1.5, yard, 0.45), w_road);

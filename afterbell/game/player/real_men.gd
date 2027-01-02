@@ -1,6 +1,6 @@
 class_name RealMen
 extends RefCounted
-## Rojan's people. The men: five photographed heads, hands and work clothes from the
+## Rojan's people. The men: ten photographed heads, hands and work clothes from the
 ## Microsoft Rocketbox Avatar Library (MIT), on the game's skeleton, with full
 ## gathered trousers and a sash made for this game
 ## (assets/characters/real, tools/assets/real_men/build_real_men.py).
@@ -20,6 +20,11 @@ const TONES := {
 	"young": Vector3(0.892, 0.933, 1.082),
 	"adult": Vector3(0.902, 0.809, 0.721),
 	"elder": Vector3(1.094, 0.921, 0.952),
+	"herder": Vector3(0.901, 0.950, 0.952),
+	"driver": Vector3(0.687, 0.564, 0.383),
+	"mason": Vector3(0.980, 0.933, 0.775),
+	"smith": Vector3(0.660, 0.564, 0.426),
+	"grandfather": Vector3(0.931, 0.809, 0.846),
 }
 const WOMENS_TONES := {
 	"woman": Vector3(1.000, 1.000, 1.000),

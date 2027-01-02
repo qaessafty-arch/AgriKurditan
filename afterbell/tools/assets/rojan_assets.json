@@ -53,6 +53,11 @@
     },
     {
       "repo": "polyhaven",
+      "asset": "dirt_floor",
+      "use": "the trodden ground of villages and yards, and the floors of rooms"
+    },
+    {
+      "repo": "polyhaven",
       "asset": "weathered_planks",
       "use": "doors, shutters and roof beams (Stage 5)"
     },

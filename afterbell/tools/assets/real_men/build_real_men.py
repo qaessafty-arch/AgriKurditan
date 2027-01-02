@@ -13,7 +13,9 @@ import json
 import numpy as np
 from kit import *
 import wound_cloth as W
-HEADS = {'hero': 'Police_Male_07', 'bearded': 'Gardener_Male_01', 'young': 'Male_Adult_20', 'adult': 'Business_Male_06', 'elder': 'Medical_Male_03'}
+HEADS = {'hero': 'Police_Male_07', 'bearded': 'Gardener_Male_01', 'young': 'Male_Adult_20', 'adult': 'Business_Male_06', 'elder': 'Medical_Male_03',
+         'herder': 'Sports_Male_01', 'driver': 'Military_Male_04', 'mason': 'Military_Male_05', 'smith': 'Police_Male_01', 'grandfather': 'Security_Male_01'}
+CROWD = ('herder', 'driver', 'mason', 'smith', 'grandfather')      # seen from further off: smaller pictures
 SH, MI, GA, CA = 'Wood_Male_01', 'Military_Male_01', 'Gardener_Male_01', 'Military_Male_02'
 start(GA)
 
@@ -37,7 +39,8 @@ def to_the_wrist(v, d):
 
 
 FACE = {'bearded': (.40, .60, .78, .85)}
-SKIN = {k: skin(n, 'head_color', FACE.get(k, (.42, .58, .76, .83))) for k, n in HEADS.items()}
+PALER = {'driver': 1.13, 'smith': 1.13, 'herder': .88}
+SKIN = {k: skin(n, 'head_color', FACE.get(k, (.42, .58, .76, .83))) * PALER.get(k, 1) for k, n in HEADS.items()}
 take('Jacket', 'cloth', GA, 0, 'body', JACKET, 'photo', shape=tucked, y=(.97 * K, 9), but=[FRONT])
 take('Coat', 'cloth', GA, 0, 'body', JACKET, 'photo', shape=to_the_wrist, y=(.3, 9), but=[FRONT])
 take('Slacks', 'cloth', GA, 0, 'body', [(.0, .285, .565, .995), (.715, 1., .565, .995)], 'photo', y=(.05, 9))
@@ -98,7 +101,7 @@ def leg_w(side):
     return f
 for name, close in (('Trousers', 0.), ('Fitted', 1.)):      # full to the ankle, or close below the knee
     for side in (0, 1):
-        H, at = leg(0, close); at = [at, lambda U, V, h, f=at: f(U, V, h) * [-1, 1, 1]][side]; first = not side and not close; got = wrap_part(name + 'LR'[side], at, H, 42, 34, (8, 5), lambda sh: np.clip(.64 * sh ** .8, 0, 1), leg_w(side), (1024, 1024) if first else (4, 4))
+        H, at = leg(0, close); at = [at, lambda U, V, h, f=at: f(U, V, h) * [-1, 1, 1]][side]; first = not side and not close; got = wrap_part(name + 'LR'[side], at, H, 42, 34, (8, 5), lambda sh: np.clip(.27 + .36 * sh ** .8, 0, 1), leg_w(side), (1024, 1024) if first else (4, 4))
         if first: made.append(got)
         if side: p = parts[name + 'R']; p['t'][0] = p['t'][0][:, ::-1]; p['n'][0] = -p['n'][0]
         p = parts[name + 'LR'[side]]; p['t'][0] = p['t'][0][:, ::-1]; p['n'][0] = -p['n'][0]      # wound from the waist down, so bake's outside is the inside
@@ -210,16 +213,29 @@ def widened(v, d):
     f = sum(k[i0 + di, (a0 + da) % 24] * (fi if di else 1 - fi) * (fa if da else 1 - fa) for di in (0, 1) for da in (0, 1)); f = 1 + (f - 1) * sm(1.555, 1.515, q[:, 1]); o = v.copy(); o[:, 0] *= f; o[:, 1] -= .035 * sm(1.545, 1.49, q[:, 1]); o[:, 2] = (q[:, 2] + .03) * f * K - .03 * K; return o
 
 
+def without_hat(d, t):
+    '''The head itself, and the eyes and mouth; not the cap and collar pieces some have on the same picture.'''
+    at = d['vi'][t]; root = np.arange(len(d['W']))
+    for _ in range(60):
+        low = root[at].min(1); new = root.copy(); np.minimum.at(new, at.ravel(), np.repeat(low, 3)); new = new[new]
+        if (new == root).all(): break
+        root = new
+    piece = root[at[:, 0]]; keep = np.zeros(len(t), bool); most = max(np.unique(piece), key=lambda k: (piece == k).sum())
+    for k in np.unique(piece):
+        m = piece == k; c = d['uv'][t[m]].reshape(-1, 2).mean(0); keep |= m & ((k == most) | ((c[0] < .36) & (1 - c[1] > .58) & (np.abs(d['co'][t[m]].reshape(-1, 3)[:, 0]).max() < .065)))
+    return t[keep]
+
+
 for name, who in HEADS.items():
-    d = person(who); t = d['tri'][d['mat'] == [i for i, m in enumerate(d['mats']) if 'head' in str(m)][0]]; use = np.unique(t); at = np.full(len(d['co']), -1); at[use] = np.arange(len(use)); uv = d['uv'][use].copy(); uv[:, 1] = 1 - uv[:, 1]
+    d = person(who); t = d['tri'][d['mat'] == [i for i, m in enumerate(d['mats']) if 'head' in str(m)][0]]; t = without_hat(d, t) if name in CROWD else t; use = np.unique(t); at = np.full(len(d['co']), -1); at[use] = np.arange(len(use)); uv = d['uv'][use].copy(); uv[:, 1] = 1 - uv[:, 1]
     v = d['co'][use] if who == GA else widened(d['co'][use], d); J = lambda n: d['head'][list(d['bones']).index(n)] * K; blink, look = v.copy(), v.copy()
     for s in 'RL':
         blink += (turn(v, J(s + 'Eye'), 0, .52) - v) * share(d, use, s + 'EyeBlinkTop') + (turn(v, J(s + 'Eye'), 0, -.12) - v) * share(d, use, s + 'EyeBlinkBottom'); look += (turn(v, J(s + 'Eye'), 1, .24) - v) * share(d, use, s + 'Eye')
     talk = v + (turn(v, J('MJaw'), 0, .13) - v) * share(d, use, 'MJaw', 'MBottomLip', 'MTongue', 'LMouthBottom', 'RMouthBottom')
     parts['Head_' + name] = dict(v=[v], n=[d['no'][use]], uv=[uv], G=[d['G'][d['vi'][use]]], t=[at[t]], who=who, sheet=None, count=len(use), moves=[blink - v, talk - v, look - v])
-    col = pic(who, 'head_color').copy(); eye = pic(HEADS['adult'], 'head_color'); yy, xx = np.mgrid[:SIZE, :SIZE] / SIZE; m = sm(.0190, .0178, np.hypot(xx - .2639, yy - .9325))[..., None]; col = col * (1 - m) + eye * m      # brown eyes
-    save(halved(col, 1024), f'T_Head_{name}'); save(halved(pic(who, 'head_normal'), 1024), f'T_Head_{name}_Normal', 88)
-    sp = pic(who, 'head_specular'); save(halved(np.clip(.80 - .55 * lum(sp), .32, 1) if sp is not None else np.full((SIZE, SIZE), .62), 512), f'T_Head_{name}_Rough', 85)
+    col = (pic(who, 'head_color') * PALER.get(name, 1)).clip(0, 1); eye = pic(HEADS['adult'], 'head_color'); yy, xx = np.mgrid[:SIZE, :SIZE] / SIZE; m = sm(.0190, .0178, np.hypot(xx - .2639, yy - .9325))[..., None]; col = col * (1 - m) + eye * m      # brown eyes
+    big = 512 if name in CROWD else 1024; print(name, len(t), 'triangles'); save(halved(col, big), f'T_Head_{name}'); save(halved(pic(who, 'head_normal'), big), f'T_Head_{name}_Normal', 88)
+    sp = pic(who, 'head_specular'); save(halved(np.clip(.80 - .55 * lum(sp), .32, 1) if sp is not None else np.full((SIZE, SIZE), .62), big // 2), f'T_Head_{name}_Rough', 85)
 a = sheet['cloth']; save(a.col, 'T_Cloth'); save(a.nor, 'T_Cloth_Normal', 88); save(halved(a.rough, 512), 'T_Cloth_Rough', 85)
 lin = lambda c: ((np.asarray(c) + .055) / 1.055) ** 2.4
 print('the hero\'s skin, linear', lin(SKIN['hero']).round(4))

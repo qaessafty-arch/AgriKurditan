@@ -26,7 +26,7 @@ const TEX := "res://assets/rojan/textures/%s/%s_%s_1k.jpg"
 const LAYERS := {
 	"meadow": "rocky_terrain_02", "dry": "sparse_grass", "high": "withered_grass",
 	"bare": "dry_ground_rocks", "cliff": "cliff_side", "snow": "snow_02", "road": "stony_dirt_path",
-	"litter": "dry_decay_leaves", "yard": "brown_mud_dry",
+	"litter": "dry_decay_leaves", "yard": "dirt_floor",
 }
 ## layers read for colour only
 const COLOUR_ONLY := ["high", "snow", "litter", "yard"]
@@ -786,6 +786,8 @@ func _update_objective() -> void:
 			to = Vector2.INF
 	if commander and commander.base.word() != "":
 		lines.push_front(commander.base.word())
+	if goal != "" and lines[0] == war:
+		lines.pop_front()       # one thing to do at a time; the count is for who has none
 	if saga:
 		lines.clear()           # no war, no hunt: the story's step alone
 		goal = saga.objective()

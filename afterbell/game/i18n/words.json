@@ -4522,5 +4522,6 @@
 "Go there on foot, on a horse or by car": ["بە پێ، بە ئەسپ یان بە ئۆتۆمبێل بڕۆ بۆ ئەوێ", "Bi peyatî, bi hespê an bi tirimbêlê here wir", "اذهب إلى هناك سيرًا أو على حصان أو بالسيارة"],
 "Go to where \"%s\" begins": ["بڕۆ بۆ ئەو شوێنەی «{0}» لێی دەست پێ دەکات", "Here cihê ku \"{0}\" lê dest pê dike", "اذهب إلى حيث تبدأ \"{0}\""],
 "They have seen you. Get out of their sight": ["بینیویانیت. لە بەرچاویان ون ببە", "Wan tu dîtî. Ji ber çavên wan winda bibe", "لقد رأوك. ابتعد عن أنظارهم"],
-"They have caught you. You are let go further back": ["گرتوویانیت. لە دوواوە بەرت دەدەن", "Wan tu girtî. Li paş te berdidin", "أمسكوا بك. يُطلق سراحك في الخلف"]
+"They have caught you. You are let go further back": ["گرتوویانیت. لە دوواوە بەرت دەدەن", "Wan tu girtî. Li paş te berdidin", "أمسكوا بك. يُطلق سراحك في الخلف"],
+"Yes": ["بەڵێ", "Erê", "نعم"]
 }

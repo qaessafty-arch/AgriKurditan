@@ -249,10 +249,9 @@ func fit_plate(l: Label, max_w: float, centre_x := NAN) -> void:
 	var inner := max_w - 24.0
 	var words := Lang.words(l.text)   # as it is shown, not as it is written in the code
 	var w := font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, inner, fs).x if words != "" else 0.0
-	if l == toast_label:
-		# wrapped only when it must be: a wrapped label keeps the height of its
-		# last text for a while, and the card stood half empty
-		l.autowrap_mode = TextServer.AUTOWRAP_OFF if font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= inner else TextServer.AUTOWRAP_WORD_SMART
+	# wrapped only when it must be: a wrapped label keeps the height of its
+	# last text for a while, and the card stood half empty
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF if font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= inner else TextServer.AUTOWRAP_WORD_SMART
 	l.size = Vector2(minf(max_w, ceilf(w) + 28.0), 0)
 	if not is_nan(centre_x):
 		l.position.x = centre_x - l.size.x * 0.5
@@ -616,6 +615,11 @@ func set_grenades(left: int) -> void:
 	director.tell("equipment")
 	btn_grenade.dimmed = left <= 0
 	btn_grenade.queue_redraw()
+
+
+## Nothing is being said in the middle of the screen.
+func middle_free() -> bool:
+	return _toast_t <= 0.0 and not notices.is_up() and notices.waiting() == 0
 
 
 func toast(text: String, seconds := 1.6) -> void:

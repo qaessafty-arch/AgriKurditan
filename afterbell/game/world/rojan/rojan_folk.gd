@@ -180,7 +180,7 @@ func _go_back(p: Node3D, delta: float) -> void:
 ## Cuts one of this place's looks a step while someone is still on the way
 ## here, so that nobody waits for clothes on arrival.
 func _dress_next() -> void:
-	var need := mini(_count, FieldClothes.LOOKS)
+	var need := mini(_count, FieldClothes.MANY)
 	CharacterModel.prewarm(dress, str(_cut))
 	_cut += 1
 	_dressed = _cut >= need
@@ -192,7 +192,8 @@ func _add(i: int) -> void:
 	var model := CharacterModel.new()
 	model.outfit = dress
 	model.crowd = true
-	model.outfit_variant = str(i % FieldClothes.LOOKS)
+	model.outfit_variant = str(i % FieldClothes.MANY)
+	model.scale = Vector3.ONE * lerpf(0.955, 1.035, fposmod(i * 0.618 + 0.4, 1.0))      # nobody is as tall as the next
 	p.add_child(model)
 	add_child(p)
 	var an := PlayerAnimator.new()

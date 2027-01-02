@@ -37,7 +37,7 @@ func held(id: String) -> bool:
 func _physics_process(delta: float) -> void:
 	if asked != "":
 		_left -= delta
-		if _left <= 0.0 or here != asked or _elsewhere():
+		if _left <= 0.0 or here != asked or _elsewhere() or _busy():
 			put_away()
 	_t -= delta
 	if _t > 0.0 or rojan.player == null:
@@ -50,7 +50,7 @@ func _physics_process(delta: float) -> void:
 		if asked != "":
 			put_away()
 		_answered.clear()
-	if here != "" and asked == "" and not _answered.has(here) and not rojan.atlas.seen.is_told(here) and not _elsewhere() and _on_foot() and not hunted():
+	if here != "" and asked == "" and not _answered.has(here) and not rojan.atlas.seen.is_told(here) and not _elsewhere() and _on_foot() and not _busy() and rojan.hud.middle_free() and not hunted():
 		asked = here
 		_left = STAY
 		_answered[here] = true
@@ -60,6 +60,11 @@ func _physics_process(delta: float) -> void:
 ## No moment to ask: a film, a talk, a wound, the story's own business.
 func _elsewhere() -> bool:
 	return rojan.is_down() or (rojan.mission and rojan.mission.talking) or (rojan.film and rojan.film.playing) or (rojan.saga and rojan.saga.busy) or not rojan.player.input_enabled
+
+
+## The eye along the gun, or a fight going on: nothing may stand in the way.
+func _busy() -> bool:
+	return rojan.player.firearm.scoped or rojan.hud.director.fighting()
 
 
 func _on_foot() -> bool:
@@ -75,6 +80,8 @@ func hunted() -> bool:
 
 
 func put_away() -> void:
+	if _busy():
+		_answered.erase(asked)     # it was cut short, not answered
 	asked = ""
 	card.put_away()
 

@@ -131,7 +131,7 @@ static func ground_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load(SHADER)
 	for l: Array in [["grass_alb", "rocky_terrain_02", "diff"], ["dry_alb", "sparse_grass", "diff"], ["bare_alb", "dry_ground_rocks", "diff"],
-			["bare_nor", "dry_ground_rocks", "nor_gl"], ["rock_alb", "cliff_side", "diff"], ["rock_nor", "cliff_side", "nor_gl"], ["path_alb", "stony_dirt_path", "diff"], ["yard_alb", "brown_mud_dry", "diff"]]:
+			["bare_nor", "dry_ground_rocks", "nor_gl"], ["rock_alb", "cliff_side", "diff"], ["rock_nor", "cliff_side", "nor_gl"], ["path_alb", "stony_dirt_path", "diff"], ["yard_alb", "dirt_floor", "diff"]]:
 		m.set_shader_parameter(l[0], load(TEX % [l[1], l[1], l[2]]))
 	m.set_shader_parameter("noise_map", load(RojanGrass.NOISE))
 	return m

@@ -61,7 +61,7 @@ func test_every_file_is_there_and_every_part_weighted() -> void:
 
 func test_everybody_the_looks_name_is_there() -> void:
 	for side: String in FieldClothes.DYES.keys() + RegionalDress.DYES.keys():
-		for look in FieldClothes.LOOKS:
+		for look in FieldClothes.MANY:
 			var who := FieldClothes.man_of(side, look)
 			assert_true(who == "" or RealMen.has(who), "%s %d: %s" % [side, look, who])
 	assert_true(RealMen.has(FieldClothes.NOT_HERO), "and the hero's stand-in")
@@ -196,7 +196,7 @@ func test_the_men_stay_light() -> void:
 		var file := FileAccess.open(f, FileAccess.READ)
 		if file:
 			bytes += file.get_length()
-	assert_true(bytes < 7500000, "%.1f MB" % (bytes / 1e6))      # men 4.3, women 2.6
+	assert_true(bytes < 8600000, "%.1f MB" % (bytes / 1e6))      # men 5.6, women 2.6
 	var tris := 0
 	for mi in _model("peshmerga", 0, true).meshes():
 		for s in mi.mesh.get_surface_count():

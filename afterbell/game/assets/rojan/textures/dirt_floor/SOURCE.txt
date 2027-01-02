@@ -1,0 +1,10 @@
+Dirt Floor
+by eye-candy.xyz
+https://polyhaven.com/a/dirt_floor
+Licence: CC0 1.0 (https://polyhaven.com/license). Fetched from Poly Haven itself (dl.polyhaven.org), checked against the MD5 in api.polyhaven.com/files.
+Used for: the trodden ground of villages and yards, and the floors of rooms
+Resolution: 1k
+Files:
+  dirt_floor_diff_1k.jpg  md5 8cc8bfdfb74fd7761c6d518d13dc4e45  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_floor/dirt_floor_diff_1k.jpg
+  dirt_floor_arm_1k.jpg  md5 ee5692e68b10f9851f07bfc8785fcf93  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_floor/dirt_floor_arm_1k.jpg
+  dirt_floor_nor_gl_1k.jpg  md5 c0af23552b3c47498bec6ee9ff9fe194  from https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_floor/dirt_floor_nor_gl_1k.jpg

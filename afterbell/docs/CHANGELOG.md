@@ -3,6 +3,19 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## The people rebuilt, and no more being carried about (2027-01-02)
+
+- **One body for everybody.** Clothes and movements were made for one skeleton and hung on another: shoulders too narrow, shins too long, hips too far
+  back. Men and women now stand on the movements' own skeleton with the lengths of a real man and a real woman.
+- **Women from real scanned people**: three faces, hands, a blouse, and a long gathered dress that hangs in folds; the fighters full trousers.
+- Trousers taper and fold finer, straps lie on the jacket, boots keep their height, every hand closes round every gun again.
+- **Villages of eight different people**, not four over and over: five more men's faces, other colours, each his own height.
+- **The horse is heard from recordings of real horses**: five hooves on hard ground, five on soft, two neighs, two snorts, four breaths.
+- Village ground of beaten earth; rooms with an earth floor; softer folds in the trousers.
+- Nothing stands in the middle of the screen while one aims or fights, and never two messages on each other.
+- **The story no longer carries you about.** A chapter begins where its people are, and you go there yourself; only the first chapter, and one told by
+  another hero, open at their place. Seen by a watcher, you can still get out of sight; only who is caught is put back.
+
 ## A demo for the public (2027-01-02)
 
 - A package of its own, "Afsanay Chiakan Demo", for Android and Windows, with its own name, package id and saves. In it: the western valley with the first

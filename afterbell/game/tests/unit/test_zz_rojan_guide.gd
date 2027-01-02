@@ -34,6 +34,14 @@ func _stand(p: Vector2) -> void:
 	await physics_frames(45)
 
 
+## The card waits its turn behind what else is being said.
+func _until_asked() -> void:
+	for i in 900:
+		if rj.guide.asked != "":
+			return
+		await physics_frames(1)
+
+
 func _far() -> Vector2:
 	for i in 4000:
 		var p := Vector2.from_angle(i * 2.4) * (60.0 + i * 0.5)
@@ -47,7 +55,10 @@ func test_a_place_offers_itself_and_the_drone_shows_it() -> void:
 	await _stand(_far())
 	assert_false(g.card.visible, "nothing to ask in the open land")
 	await _stand((RojanTerrain.PLACES.hunting_lodge.at as Vector2) + Vector2(5, 5))
+	await _until_asked()
 	assert_true(g.card.visible, "the card is up")
+	assert_true(rj.hud.middle_free(), "and nothing else is being said")
+	assert_true(g.card.size.y < 126.0, "a small card, not a wall: %s" % g.card.size)
 	assert_eq(g.asked, "hunting_lodge")
 	assert_true(g.card._do.text.contains("lodge"), "with what can be done here")
 	assert_true(Rect2(Vector2.ZERO, g.card.get_viewport_rect().size).encloses(g.card.get_global_rect()), "whole on the screen")
@@ -79,6 +90,7 @@ func test_a_place_offers_itself_and_the_drone_shows_it() -> void:
 func test_the_card_goes_away() -> void:
 	var g := rj.guide
 	await _stand((RojanTerrain.PLACES.north_hamlet.at as Vector2) + Vector2(6, 6))
+	await _until_asked()
 	assert_eq(g.asked, "north_hamlet")
 	g.card.no.pressed.emit()
 	await physics_frames(45)
@@ -86,7 +98,16 @@ func test_the_card_goes_away() -> void:
 	assert_false(rj.atlas.seen.is_told("north_hamlet"))
 	await _stand(_far())
 	await _stand((RojanTerrain.PLACES.north_hamlet.at as Vector2) + Vector2(6, 6))
+	await _until_asked()
 	assert_true(g.card.visible, "on the next visit it asks again")
+	rj.player.firearm.scoped = true
+	await physics_frames(3)
+	assert_false(g.card.visible, "never before the eye along the gun")
+	await physics_frames(60)
+	assert_eq(g.asked, "", "nor does it come back while one aims")
+	rj.player.firearm.scoped = false
+	await _until_asked()
+	assert_eq(g.asked, "north_hamlet", "but it was not answered: it asks when the gun is down")
 	await _stand(_far())
 	assert_false(g.card.visible, "walking away puts it down")
 

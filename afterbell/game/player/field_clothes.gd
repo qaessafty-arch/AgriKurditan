@@ -18,6 +18,19 @@ extends RefCounted
 ## builds each look once and shares it.
 
 const LOOKS := 4
+## Looks there are for everybody but the player: after LOOKS the same clothes
+## come again mixed otherwise, on other heads, so that a village is not four
+## people over and over.
+const MANY := 8
+const MORE_HEADS := {
+	"peshmerga": ["smith", "driver", "", "herder"],
+	"militia": ["mason", "grandfather", "herder", "adult"],
+	"villager": ["grandfather", "", "herder", ""],
+	"villager_badinan": ["smith", "", "driver", ""],
+	"villager_north": ["herder", "", "grandfather", ""],
+	"villager_east": ["mason", "", "smith", ""],
+	"villager_west": ["driver", "", "grandfather", ""],
+}
 
 ## jacket, trousers, sash or belt, headwear, headwear's second colour, scarf.
 ## Written as seen (sRGB); worn, dyed cloth: nothing bright.
@@ -72,7 +85,7 @@ static func files() -> Array:
 ## here, simplified for distance on a worker (CharacterModel.prewarm).
 static func prewarm(sides: Array) -> void:
 	for side: String in sides:
-		for look in LOOKS:
+		for look in MANY:
 			for head: String in ["", others_head(side, look)] if others_head(side, look) != "" else [""]:
 				CharacterModel.prewarm(side, str(look), head)
 				await LoadPacer.breathe()
@@ -86,19 +99,30 @@ static func dyes(side: String) -> Array:
 	return DYES[side] if DYES.has(side) else (PeriodDress.DYES[side] if PeriodDress.DYES.has(side) else RegionalDress.DYES[side])
 
 
+## The dyes of one look (0 .. MANY - 1).
+static func dye_of(side: String, look: int) -> Array:
+	var all := dyes(side)
+	var own: Array = all[posmod(look, LOOKS)]
+	if posmod(look, MANY) < LOOKS:
+		return own
+	var other: Array = all[posmod(look + 2, LOOKS)]
+	var coat := Color(str(other[0])).lerp(Color(str(own[1])), 0.4)
+	return [coat.to_html(false), other[1], own[2], own[3], other[4], ""]
+
+
 static func cloth_material() -> StandardMaterial3D:
 	return PeopleKit.cloth_material()
 
 
-## Dresses a base body. `look` picks the colours, 0 .. LOOKS - 1.
+## Dresses a base body. `look` picks the colours, 0 .. MANY - 1.
 ## `head`: whose head instead of the look's own (RojanMen).
 ## `person`: the head, headwear and dyes chosen in the fitting room, if any.
 static func wear(sk: Skeleton3D, side: String, look: int, head := "", person: PersonLook = null) -> void:
-	look = posmod(look, LOOKS)
 	if PeriodDress.DYES.has(side):          # the history chapters
-		PeriodDress.wear(sk, side, look, head)
+		PeriodDress.wear(sk, side, posmod(look, LOOKS), head)
 		return
-	var dye: Array = dyes(side)[look]
+	look = posmod(look, MANY)
+	var dye := dye_of(side, look)
 	if person and side == "peshmerga":      # the other side keeps its own colours, to be told apart by
 		dye = FaceKit.dyed(dye, person)
 	var cut := RegionalDress.cut(side)
@@ -110,7 +134,7 @@ static func wear(sk: Skeleton3D, side: String, look: int, head := "", person: Pe
 		RealMen.dress_woman(sk, dye, fighter)
 	else:
 		RealMen.dress(sk, dye, fighter, not sash, cut)
-	if fighter and look in (PACKS.get(side, []) as Array):
+	if fighter and look % LOOKS in (PACKS.get(side, []) as Array):
 		PeopleKit.put(sk, "Pack")
 	# a man wears his own hair, unless a scarf was picked for him in the fitting room
 	var scarf := person.bare == 0 and (woman or person.face > 0) if person else woman
@@ -150,6 +174,8 @@ static func others_head(side: String, look: int) -> String:
 
 
 static func man_of(side: String, look: int) -> String:
+	if MORE_HEADS.has(side) and posmod(look, MANY) >= LOOKS:
+		return MORE_HEADS[side][posmod(look, LOOKS)]
 	return (HEADS[side] if HEADS.has(side) else (PeriodDress.HEADS[side] if PeriodDress.HEADS.has(side) else RegionalDress.HEADS[side]))[posmod(look, LOOKS)]
 
 

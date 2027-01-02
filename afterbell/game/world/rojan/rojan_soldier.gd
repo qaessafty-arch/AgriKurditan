@@ -162,7 +162,7 @@ func _ready() -> void:
 	model.name = "Model"
 	model.outfit = side
 	# by its post, so every machine in co-op dresses it the same
-	model.outfit_variant = str(absi(hash(Vector2i(roundi(post.x), roundi(post.z)))) % FieldClothes.LOOKS)
+	model.outfit_variant = str(absi(hash(Vector2i(roundi(post.x), roundi(post.z)))) % FieldClothes.MANY)
 	model.head = FieldClothes.others_head(side, int(model.outfit_variant))
 	add_child(model)
 	model.rotation.y = atan2(facing.x, facing.z)   # turned before its first step
