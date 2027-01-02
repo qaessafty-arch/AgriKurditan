@@ -10,33 +10,53 @@ extends RefCounted
 ##   town66          a mountain town: jackets of the city over the same trousers
 ##   iraq66          soldiers: khaki drill, web belt, a steel helmet, a beret or
 ##                   a soft cap
+##   peshmerga91, town91, iraq91, amn91   the same a generation later: no
+##                   cartridge belts but pouches, jackets of the city, olive drill
+##                   and a beret, and men of the security in plain clothes
+##   heval14, peshmerga14, daesh14   2014: jackets and trousers of drill, a
+##                   web belt with pouches, a cloth round the head, a cap or a
+##                   helmet. The women who fight wear what the men wear
 ##   iraq66_officer  a peaked cap or a beret, a leather belt
 ##
 ## Photographs of the time show all of these mixed. No badge, flag or mark of a
 ## unit or a party is shown (docs/HISTORY.md, docs/CULTURE_REVIEW.md).
 
-const MEN := ["peshmerga66", "hills66", "town66", "iraq66", "iraq66_officer"]
+const MEN := ["peshmerga66", "hills66", "town66", "iraq66", "iraq66_officer", "peshmerga91", "town91", "iraq91", "amn91", "heval14", "peshmerga14", "daesh14"]
 ## Which hat each look has.
 const HATS := {
 	"iraq66": ["helmet", "helmet", "beret", "cap"],
 	"iraq66_officer": ["peaked", "beret", "peaked", "beret"],
 	"town66": ["", "turban", "felt", "turban"],
+	"iraq91": ["helmet", "helmet", "beret", "beret"],
+	"amn91": ["", "", "", ""],
+	"heval14": ["", "", "turban", ""],
+	"peshmerga14": ["helmet", "beret", "cap", "helmet"],
+	"daesh14": ["turban", "turban", "cap", "turban"],
+	"town91": ["", "turban", "turban", "turban"],
 }
 
 
 static func wear(sk: Skeleton3D, side: String, look: int, c: Callable) -> void:
 	var m := FieldClothes._Made.new(sk)
-	if side.begins_with("iraq66"):
+	# whoever lives in a town in 1991 and is not old wears what one buys there
+	if side.begins_with("iraq") or side == "amn91" or side.ends_with("14") or (side == "town91" and look != 2):
 		RealMen.put(sk, "Coat", c.call(0))
 		RealMen.put(sk, "Shirt", RealMen.OWN_COLOR, Color.TRANSPARENT, true)
 		RealMen.put(sk, "Boots")
-		RealMen.put(sk, "Slacks", c.call(1))
-		_web(m, c.call(2), side == "iraq66")
+		if not side.contains("66"):          # trousers down to the boot; those of 1966 end in puttees
+			RealMen.put(sk, "FittedL", c.call(1))
+			RealMen.put(sk, "FittedR", c.call(1))
+		else:
+			RealMen.put(sk, "Slacks", c.call(1))
+		if side.begins_with("iraq") or side.ends_with("14"):
+			_web(m, c.call(2), not side.ends_with("officer"))
 	else:
 		RealMen.dress(sk, [0, 1, 2, 3, 4, 5].map(func(i: int) -> String: return (c.call(i) as Color).to_html(false) if i < 5 else ""), false, false, {})
 		PeriodDress._sash_end(m, c.call(2))
 		if side == "peshmerga66":
 			_cartridges(m, c.call(4))
+		elif side == "peshmerga91":
+			_web(m, c.call(4), true)
 	match str((HATS.get(side, []) + ["turban", "turban", "turban", "turban"])[look] if HATS.has(side) else "turban"):
 		"turban":
 			PeriodDress._turban(m, c.call(3), c.call(4), 0.86 if look % 2 else 0.94)
@@ -50,7 +70,8 @@ static func wear(sk: Skeleton3D, side: String, look: int, c: Callable) -> void:
 			RealMen.put(sk, "Cap", c.call(3))
 		"peaked":
 			_peaked(m, c.call(3), c.call(4))
-	sk.add_child(m.finish())
+	if not m.v.is_empty():                # a cap of the library, and nothing more
+		sk.add_child(m.finish())
 
 
 ## Belts of leather with a row of small pouches, each with its clip.

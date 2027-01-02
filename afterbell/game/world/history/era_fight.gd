@@ -15,6 +15,8 @@ signal changed
 const PLAYER_RIM := 3.4                ## how far off those stand who wait their turn
 const FRIEND_RIM := 2.6
 const MOUTHFUL := 0.5                 ## of what is missing, got back between two attacks
+const ALONE := 14.0                   ## seconds
+const ASTRAY := 40.0                  ## seconds in which none of the last ones has seen anybody
 
 var scene: EraScene
 var beat := {}
@@ -32,6 +34,7 @@ var _slots := {}
 var _slot_t := 0.0
 var _warned := 0.0
 var _count := 0
+var _alone := 0.0                      ## how long only those who stay where they are have been left
 
 
 func setup(p_scene: EraScene, p_beat: Dictionary, from_wave := 0) -> EraFight:
@@ -59,7 +62,7 @@ func _ready() -> void:
 	scene.hud.director.press("vitals", true)
 	for f: Array in beat.get("friends", []):
 		var looks: Array = f[0] if f[0] is Array else scene.chapter.characters[f[0]].looks
-		var one := _make("comrade" if rifles else "friend", looks, scene.stage.settled(_at(f[1])), &"player")
+		var one := _make(("comrade91" if beat.get("with", "") == "kalash" else "comrade") if rifles else "friend", looks, scene.stage.settled(_at(f[1])), &"player")
 		friends.append(one)
 	_doubles(true)
 	_come()
@@ -157,6 +160,7 @@ func _physics_process(delta: float) -> void:
 	_keep(delta)
 	if over:
 		return
+	_last_ones(delta)
 	if foes.is_empty():
 		_gap += delta
 		if wave >= waves().size():
@@ -172,6 +176,26 @@ func _physics_process(delta: float) -> void:
 		if _gap > float(beat.within) and _come_far_enough():
 			_gap = 0.0
 			_come()
+
+
+## Whoever holds a place has won it when nobody comes any more: a machine
+## gunner far down the slope does not stay behind when all the others are gone,
+## nor does somebody who has lost his way among the houses.
+func _last_ones(delta: float) -> void:
+	if not rifles or not beat.has("keep") or wave < waves().size() or foes.is_empty():
+		_alone = 0.0
+		return
+	var only_far := foes.all(func(f: EraFighter) -> bool: return f.n.get("stays", false))
+	if not only_far and foes.any(func(f: EraFighter) -> bool: return (f as EraRifle)._sees):
+		_alone = 0.0
+		return
+	_alone += delta
+	if _alone < (ALONE if only_far else ASTRAY):
+		return
+	scene.hud.toast("The last of them are going", 3.0)
+	for f in foes:
+		f.leave(f.global_position + (f.global_position - _at(beat.keep.at)).normalized() * 40.0)
+	foes.clear()
 
 
 ## Where the player has to have come before the next attack, or the end, of a

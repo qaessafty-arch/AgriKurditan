@@ -17,8 +17,12 @@ const HOLDS := {
 	"slung_flintlock": ["spine_03", Vector3(0.0, 0.0, -0.225), Vector3.ZERO, 1.0],
 	"slung_musket": ["spine_03", Vector3(0.0, 0.0, -0.235), Vector3.ZERO, 1.0],
 	"slung_rifle": ["spine_03", Vector3(0.0, 0.0, -0.225), Vector3.ZERO, 1.0],
+	"slung_automatic": ["spine_03", Vector3(0.0, 0.0, -0.215), Vector3.ZERO, 1.0],
 	"slung_bow": ["spine_03", Vector3(0.0, 0.0, -0.225), Vector3.ZERO, 1.0],
 	"slung_shield": ["spine_03", Vector3(0.0, 0.0, -0.205), Vector3.ZERO, 1.0],
+	"cassette_radio": ["spine_03", Vector3(0.0, -0.20, 0.30), Vector3.ZERO, 1.0],
+	"amplifier": ["spine_03", Vector3(0.0, -0.20, 0.33), Vector3.ZERO, 1.0],
+	"grain_sack": ["spine_03", Vector3(0.0, -0.28, -0.32), Vector3.ZERO, 0.75],
 	"snow_block": ["spine_03", Vector3(0.0, -0.30, -0.30), Vector3.ZERO, 0.8],
 	"water_jar": ["spine_03", Vector3(0.27, -0.10, 0.06), Vector3(0.0, 0.0, -0.12), 0.8],
 }

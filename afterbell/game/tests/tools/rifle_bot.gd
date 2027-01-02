@@ -25,6 +25,7 @@ var _seen := {}
 var _aside := false
 var _way := PackedVector3Array()       ## found on foot, round what stood in the way
 var _quiet := 0.0
+var _blind := 0.0                  ## how long nobody of them has been in sight
 var _looked := 0                   ## the attack for which it last looked for a stone
 var _mark: EraRifle = null
 var _lost := 0                     ## how often something stood in the way with nobody left
@@ -74,6 +75,16 @@ func _physics_process(delta: float) -> void:
 			return
 	if _mark == null:
 		_quiet += delta
+		_blind += delta
+		if _blind > 5.0 and not f.foes.is_empty() and not f.beat.has("keep") and hand != "hammer":
+			# a wall between: on foot round it, by the gap, as anybody would
+			_blind = 0.0
+			_way = _route(f, [_nearest(f).global_position])
+			if not _way.is_empty():
+				_goal_t = 0.0
+				_goal = _way[0]
+				_way.remove_at(0)
+				return
 		if _aside and f.foes.is_empty():
 			_aside = false
 			_goal_t = 4.0
@@ -89,6 +100,7 @@ func _physics_process(delta: float) -> void:
 			_move_on(f)
 		return
 	_quiet = 0.0
+	_blind = 0.0
 	_way.clear()
 	# in the open: to the nearest stone first
 	if hand != "hammer" and _looked != f.wave and _far(_mark) > 14.0:
@@ -235,6 +247,14 @@ func _route(f: EraFight, goals: Array) -> PackedVector3Array:
 		if not out.is_empty():
 			return out
 	return PackedVector3Array()
+
+
+func _nearest(f: EraFight) -> EraFighter:
+	var foe: EraFighter = f.foes[0]
+	for o in f.foes:
+		if _far(o) < _far(foe):
+			foe = o
+	return foe
 
 
 func _astray(f: EraFight, at: Vector3) -> bool:

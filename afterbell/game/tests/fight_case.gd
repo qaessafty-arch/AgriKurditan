@@ -113,3 +113,42 @@ func hammering_loses(from: int, to: int) -> void:
 		assert_true(await _play(f, "hammer") in ["down", "taken"], "fight %d" % n)
 		await _leave()
 	await _shut()
+
+
+## A wall that is whole while the fight is on the other side of it stops a
+## player and no machine's hand sees why: there must be a way on foot from
+## where the fight begins to everybody who comes in it, or to where they can be hit.
+func all_can_be_reached() -> void:
+	await _open()
+	var fights := era.chapter.beats.filter(func(b: Dictionary) -> bool: return b["do"] == "fight").size()
+	assert_true(fights > 0, chapter_id + " has fights")
+	for n in fights:
+		var f := await _go(n)
+		var find := RouteFinder.new(era.get_world_3d().direct_space_state, [era.player.get_rid()], 0.34)
+		find.bounds = era.stage.state.get("bounds")
+		find.lost = era.place.lost_in
+		for o: EraFighter in f.foes + f.friends:            # they are not what stands in the way
+			find.spare.append(o.get_rid())
+		var start := _with_room(find, era.player.global_position)
+		for w in f.waves().size():
+			for m: Array in f.waves()[w]:
+				var to := era.stage.settled(era.place.spot(m[1]))
+				assert_true(not find.find(start, to, 2.5).is_empty() or _seen_from(find.nearest, to, find.spare), "fight %d, attack %d: no way on foot from %s to the %s at %s, nearest %s" % [n, w + 1, start.round(), m[0], to.round(), find.nearest.round()])
+		await _leave()
+	await _shut()
+
+
+func _seen_from(a: Vector3, b: Vector3, spare: Array[RID]) -> bool:
+	return a.distance_to(b) < 30.0 and era.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a + Vector3.UP * 1.5, b + Vector3.UP * 1.4, 1, spare)).is_empty()
+
+
+## `p`, or the nearest place beside it with room for a body: the step names the
+## wall one fights at, and nobody begins inside its stones.
+func _with_room(find: RouteFinder, p: Vector3) -> Vector3:
+	for r: float in [0.0, 0.6, 1.2, 1.8, 2.4]:
+		for k in 8:
+			var q := p + Vector3(cos(k * TAU / 8.0), 0, sin(k * TAU / 8.0)) * r
+			var g := find._ground(q.x, q.y, q.z)
+			if not g.is_empty() and find._room(g.position) and not find.find(g.position, g.position + Vector3(3.0, 0, 0), 2.2).is_empty():
+				return g.position
+	return p

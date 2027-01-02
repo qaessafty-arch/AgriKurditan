@@ -4,16 +4,17 @@ The plan and what each chapter is built on is `docs/HISTORY.md`. Nothing is merg
 
 ## Done
 
-- **Every way in the seven chapters is walked by a test** (`test_zz_history_walk_<chapter>`), with the player's own body, from where a step begins to where it
+- **Every way in the nine chapters is walked by a test** (`test_zz_history_walk_<chapter>`), with the player's own body, from where a step begins to where it
   sends the player. Rawanduz's road past the west bridge, and what else the walk found, is mended (BUGS B49 to B53).
+- **Everybody who comes in a fight can be reached on foot** from where it begins (`test_zz_history_fight_reach`, all nine chapters). It is for walls that are whole while the
+  fight is on the other side of them: the Red Security had one.
 - Rawanduz: nobody stands in the ground in the town; the loose slabs by the gorge's river are gone.
 - Hattin, Sheikh Said, Ararat: finished; their fights are won by the test's careful hand on Normal within three goes.
 
 | Chapter | State |
 | --- | --- |
-| Hattin, Dimdim, Rawanduz, Sheikh Said, Ararat, Barzan, Handren | Built, TESTED. See TEST_REPORT |
-| The March Uprising, Kobanê | Not begun. Their sources have to be read first; the sites that hold them were not allowed by this environment's network |
-| Botan, Dersim, Sinjar | Wait for the owner's choice on how much is fought, and for the communities |
+| Hattin, Dimdim, Rawanduz, Sheikh Said, Ararat, Barzan, Handren, The March Uprising, Kobanê | Built, TESTED. See TEST_REPORT |
+| Botan, Dersim, Sinjar | The owner chose on 2027-01-02: protect and escape; the player holds off attackers only at a few moments (DECISIONS F148). Still open, from the owner's document: that the communities are asked first |
 
 ## NOT RUN
 

@@ -5,6 +5,19 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The March Uprising and Kobanê (2027-01-02)
+
+- TESTED, on the history branch, each by itself: story, walk, fights and reach of both chapters.
+  `test_zz_history_march` 5, `_walk_march` 2, `_fight_march` 6; `test_zz_history_kobane` 5, `_walk_kobane` 2, `_fight_kobane` 6: 0 failed.
+  The book, the archive and the things: 11, 3 and 9, 0 failed.
+- New: `test_zz_history_fight_reach`, one test for each of nine chapters: everybody who comes in a fight can be reached on foot. It found that the wall of the
+  Red Security was whole while one fought to get through it. Every sound a chapter names must exist: one did not.
+- Mended: a fight in which something is held stayed open when the last ones left were a machine gunner and a marksman far down a slope. They go now.
+- The test's hand aims as no person does: it kills at 70 m with three rounds, often before anybody has fired. That it wins Kobanê's street, box and gate in
+  30 to 50 seconds says that they can be won, **not how hard they are for a person**. A person has to say that.
+- The whole suite with both chapters: see the entry of the joined branch.
+- NOT RUN: a person; any phone, Windows PC or gamepad; a historian; a fluent reader; anybody who was there.
+
 ## The history chapters: every way walked, and Hattin, Sheikh Said and Ararat (2027-01-02)
 
 - TESTED: the whole suite in three parts, 1,156 tests, of which 3 failed, all of them fights with rifles (one of Barzan, two of Sheikh Said). The fault was the

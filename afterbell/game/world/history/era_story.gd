@@ -360,7 +360,7 @@ func _sky(id: String) -> void:
 	if air == null:
 		if every <= 0.0 and not chapter.beats.any(func(b: Dictionary) -> bool: return b.has("air")):
 			return
-		air = EraAir.new().setup(scene)
+		air = (EraHelicopter.new() if chapter.flies == "helicopter" else EraAir.new()).setup(scene)
 		stage.add_child(air)
 	if every <= 0.0:
 		air.still()
