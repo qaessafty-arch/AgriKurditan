@@ -5,6 +5,18 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## 0.15.0zze (2026-12-29): the board, a guide to every place, an eagle to be won (commit 2115df8)
+
+- TESTED: 1,030 unit tests, 0 failed (327 + 394 + 309), the whole suite on 2115df8. New: `test_eagle_trust` (4), `test_place_guide` (3),
+  `test_zz_rojan_guide` (3), `test_zz_rojan_wild_eagle` (2), `test_zz_chalk_board` (2), one for the river, one for a tap on "use".
+- Two-player smoke: 0 failed on either side, both rounds.
+- Scripted playthrough, nine parts: all pass, run alone after the suite. Runs on a busy machine had failed at mounting the eagle. That was a
+  real fault: a tap on "use" was lost while the feet were not quite on the ground. It now counts on landing, as a jump does. Afterwards
+  five of five runs under the same load passed.
+- Found in the pictures and fixed: 240 m of river buried beside the Old Village; a saddle on the wild eagle; its bill a metre above its food.
+- The apps: the Android signature verifies; the Windows package opens without errors under Linux.
+- NOT RUN: any phone, Windows PC, gamepad, two real devices, a fluent reader of the new Kurdish and Arabic lines. Graphics card time not measured.
+
 ## 0.15.0zzd (2026-12-29): a way back on the first screen, the family 4x4 (commit d66cc9f)
 
 - TESTED: 1,014 unit tests, 0 failed (346 + 358 + 310), the whole suite on this commit. New: `test_zz_family_4x4` (8) and one for the first
