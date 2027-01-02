@@ -269,7 +269,7 @@ const BEATS := [
 		[["askar", Vector2(-334, 138)], ["askar", Vector2(-314, 136)], ["askar", Vector2(-352, 140)]],
 		[["askar", Vector2(-330, 117)], ["askar", Vector2(-308, 116)], ["askar", Vector2(-350, 118)], ["askar", Vector2(-322, 112)]],
 		[["drum", Vector2(-337, 86)], ["askar", Vector2(-316, 99)], ["askar", Vector2(-346, 99)], ["askar", Vector2(-328, 98)]],
-		[["corporal", Vector2(-322, 86), "", ["soldier25", "2", "bearded"]], ["askar", Vector2(-344, 86)], ["askar", Vector2(-315, 86)], ["askar", Vector2(-334, 84)]]], "lines": [
+		[["corporal", Vector2(-322, 86), "", ["soldier25", "2", "bearded"]], ["askar", Vector2(-315, 86)], ["askar", Vector2(-334, 84)]]], "lines": [
 		["Selîm", "Hesen. Hesen, say something."],
 		["Hesen", "We were inside. There is a street behind the gate, with a tea house. I was in the tea house, Selîm. Then they came from both sides."],
 		["Selîm", "Can you walk?"],
