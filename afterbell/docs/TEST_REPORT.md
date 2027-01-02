@@ -15,7 +15,8 @@ nothing was played by a person.
 - Mended: a fight in which something is held stayed open when the last ones left were a machine gunner and a marksman far down a slope. They go now.
 - The test's hand aims as no person does: it kills at 70 m with three rounds, often before anybody has fired. That it wins Kobanê's street, box and gate in
   30 to 50 seconds says that they can be won, **not how hard they are for a person**. A person has to say that.
-- The whole suite with both chapters: see the entry of the joined branch.
+- The whole game with #99's work joined in: 1,215 tests, 1 failed; two players on one machine 0 faults; the playthrough reached every place it walks to.
+  The one: goals of Kobanê in Kurdish and Arabic had their numbers' places written the wrong way, so that no number would have shown. All mended; the language tests run again after it: see the commit.
 - NOT RUN: a person; any phone, Windows PC or gamepad; a historian; a fluent reader; anybody who was there.
 
 ## The history chapters: every way walked, and Hattin, Sheikh Said and Ararat (2027-01-02)
