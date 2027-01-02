@@ -122,7 +122,9 @@ func _cave() -> void:
 		mi.mesh = mesh
 		var flat := Vector3(1.0, 1.0 if r[5] == 0.0 else 0.42, 1.0)
 		mi.basis = Basis(Vector3.UP, r[4]).scaled(flat * s)
-		mi.position = c + Vector3(r[1], float(r[5]) - (a.position.y + (a.size.y * 0.12 if r[5] == 0.0 else 0.0)) * s * flat.y, r[2])
+		# each on its own ground: the hill falls away beside the mouth
+		var foot := c.y if r[5] > 0.0 else minf(c.y, at(CAVE + Vector2(r[1], r[2])).y)
+		mi.position = Vector3(c.x, foot, c.z) + Vector3(r[1], float(r[5]) - (a.position.y + (a.size.y * 0.12 if r[5] == 0.0 else 0.0)) * s * flat.y, r[2])
 		root.add_child(mi)
 		mi.create_trimesh_collision()
 	var m := EraMason.new(self, "CaveWork")

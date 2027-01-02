@@ -122,13 +122,15 @@ func _main_castle() -> void:
 	var b := MAIN_RING[0]
 	_gate(m, a, b, Vector2(2, 2), y - 1.2, 1.18)
 	# stairs up to the walls' walk
-	m.stairs("stone", Vector3(86.6, MAIN, 28.4), Vector3(98, MAIN + 6.7, 33.0), 1.8)
+	m.stairs("stone", Vector3(86.6, MAIN, 28.4), Vector3(98, MAIN + 6.9, 33.0), 1.8)
 	m.stairs("stone", Vector3(146.4, MAIN, 6), Vector3(150.6, MAIN + 6.7, 16.6), 1.8)
 	# the tall tower over the eastern gate
 	m.tower(Vector3(146, MAIN - 1.5, -13.5), 0.60, 1.62)
 	spots.south_gate = Vector3(52, MAIN, 29)
 	spots.east_gate = Vector3(147, MAIN, 0)
-	spots.wall_top = Vector3(101, MAIN + 6.75, 34.0)
+	# planks over the broken top of the wall, for those who fight from it
+	m.box("wood", Vector3(102.4, MAIN + 6.86, 33.6), Vector3(8.4, 0.12, 3.4), 0.0, true, Color(0.62, 0.55, 0.48))
+	spots.wall_top = Vector3(101, MAIN + 6.92, 34.0)
 	spots.inner_gate = Vector3(5, MAIN, 2)
 	m.done()
 
@@ -147,7 +149,7 @@ func _gate(m: EraMason, a: Vector2, b: Vector2, g: Vector2, y: float, tall := 1.
 		m.curtain(Vector3(r.x, y, r.y), Vector3(b.x, y, b.y))
 	var yaw := atan2(dir.x, dir.y)
 	var basis := Basis(Vector3.UP, yaw).scaled_local(Vector3(1.35, tall, 1.0))
-	m.piece(piece, Transform3D(basis, Vector3(l.x, ground + 0.02, l.y) - basis * Vector3(1.25, 0, 0)))
+	m.piece(piece, Transform3D(basis, Vector3(l.x, ground - 0.2, l.y) - basis * Vector3(1.25, 0, 0)))
 	# two leaves of planks, iron-bound, standing open
 	var inward := Vector2(-dir.y, dir.x)
 	if inward.dot(Vector2(76, 0) - g if a.x > -50.0 else Vector2(-95, 0) - g) < 0.0:

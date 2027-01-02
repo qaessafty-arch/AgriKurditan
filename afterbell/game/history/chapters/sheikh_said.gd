@@ -65,7 +65,7 @@ const STATES := {
 	"april": {"enter": [["home", 1.0, 1.4], 0], "hour": 9.4, "weather": "clear", "season": APRIL, "army": true, "air": 14.0, "bounds": Rect2(150, -260, 180, 220), "sound": ["birds", "wind"],
 		"beasts": [["hen", ["home", 2.0, 1.0], 30], ["mule", ["stable", 1.0, 1.6], 200, true]],
 		"people": {"zerife": [["home", -1.4, 0.4], 30], "hesen": [["home", 2.6, 0.5], 330, "Sitting_Idle"], "bekir": [["medrese_gate", 1.0, 0.6], 150]},
-		"folk": [["zaza25", 1, ["village_top", 1.0, 1.0], 180, "carry", ["village_top", -6.0, -12.0]], ["zaza25", 0, ["gap_behind", 2.0, -2.0], 180, "carry", ["gap_behind", 6.0, -14.0]], ["zaza25", 2, ["square", 3.4, 1.6], 250]]},
+		"folk": [["zaza25", 1, ["village_top", 1.0, 1.0], 180, "carry", Vector2(239.0, -148.0), Vector2(238.0, -151.0)], ["zaza25", 0, ["gap_behind", 2.0, -2.0], 180, "carry", ["gap_behind", 6.0, -14.0]], ["zaza25", 2, ["square", 3.4, 1.6], 250]]},
 	"high": {"enter": [["high", 2.0, 2.0], 180], "hour": 19.6, "weather": "clear", "snow": 0.85, "season": {"dryness": 0.5, "leaves": 0.0, "dormant": 0.8, "snow": 0.85}, "high": true, "burnt": true, "bounds": Rect2(170, -476, 110, 90), "sound": ["wind"], "fires": ["high_fire"],
 		"people": {"zerife": [["high_fire", -1.5, 0.2], 90, "Fixing_Kneeling"], "hesen": [["high", -5.0, -1.6], 60, "Sitting_Idle"], "bekir": [["high_edge", -1.0, 0.4], 0]},
 		"folk": HIGH_PEOPLE},

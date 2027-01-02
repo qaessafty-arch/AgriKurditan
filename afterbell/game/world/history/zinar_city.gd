@@ -374,9 +374,11 @@ func _bridge() -> void:
 	for i in n:
 		var z := b.y - half + (i + 0.5) * half * 2.0 / n
 		var top := deck(z)
-		m.box("stone", Vector3(b.x, top - 0.45, z), Vector3(6.0, 0.9, half * 2.0 / n + 0.12), 0.0, true, _shade(i))
+		# each length lies as steep as the bridge is there: level lengths made steps nobody could walk up
+		var lean := Vector2(-atan2(deck(z + half / n) - deck(z - half / n), half * 2.0 / n), 0.0)
+		m.box("stone", Vector3(b.x, top - 0.45, z), Vector3(6.0, 0.9, half * 2.0 / n + 0.12), 0.0, true, _shade(i), lean)
 		for s: float in [-1.0, 1.0]:
-			m.box("stone", Vector3(b.x + s * 2.75, top + 0.42, z), Vector3(0.5, 0.95, half * 2.0 / n + 0.1), 0.0, true, _shade(i + 2))
+			m.box("stone", Vector3(b.x + s * 2.75, top + 0.42, z), Vector3(0.5, 0.95, half * 2.0 / n + 0.1), 0.0, true, _shade(i + 2), lean)
 	for i in 11:
 		var z := b.y - half + i * half * 0.2
 		var top := deck(clampf(z, b.y - half + 0.1, b.y + half - 0.1)) - 0.8

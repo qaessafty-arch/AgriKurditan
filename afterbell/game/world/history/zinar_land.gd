@@ -45,6 +45,7 @@ func lay() -> void:
 		[PackedVector2Array([Vector2(200, -500), Vector2(192, -380), Vector2(212, -270), Vector2(218, -200)]), 7.0, 17.0]]
 	levels = [
 		[VILLAGE, 90.0, 34.0, 70.0, -0.12], [SCHOOL, 86.4, 12.0, 26.0, -0.05], [MEDRESE, 94.0, 13.0, 28.0, -0.06],
+		[CUT, 72.0, 9.0, 21.0, 0.0],                # where the road goes down through the ravine
 		[HIGH, 262.0, 15.0, 40.0, -0.05], [GARDENS, 55.0, 12.0, 34.0, -0.10], [Vector2(-222, 218), 44.6, 5.0, 16.0, 0.0], [Vector2(-222, 297), 44.4, 5.0, 16.0, 0.0]]
 	trodden = [[CITY, 88.0, 100.0], [CITY + Vector2(-68, 0), 86.0, 98.0], [CITY + Vector2(68, 0), 86.0, 98.0], [VILLAGE, 14.0, 40.0], [SCHOOL, 9.0, 17.0], [MEDRESE, 8.0, 17.0], [HIGH, 6.0, 18.0], [Vector2(-330, 82), 5.0, 16.0], [Vector2(-330, -112), 6.0, 20.0], [GARDENS, 4.0, 14.0]]
 	clear = [[VILLAGE, 56.0], [SCHOOL, 22.0], [MEDRESE, 24.0], [HIGH, 26.0], [CITY, 184.0], [Vector2(-330, 130), 84.0], [GARDENS, 70.0], [CUT, 20.0], [GAP, 14.0], [Vector2(-222, 257), 60.0]]

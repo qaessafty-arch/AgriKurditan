@@ -20,7 +20,7 @@ func build() -> void:
 	progressed.emit(0.15)
 	await ground.build()
 	ground.water()
-	add_child(await EraLedges.over(ground, Rect2(-470, -490, 940, 960), ground.ledge_room))
+	add_child(await EraLedges.over(ground, Rect2(-470, -490, 940, 960), ground.ledge_room, 1.0))
 	progressed.emit(0.4)
 	tents = AraratTents.new(ground)
 	add_child(tents)

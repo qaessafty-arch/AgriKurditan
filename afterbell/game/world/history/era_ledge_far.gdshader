@@ -62,7 +62,7 @@ void fragment() {
 	alb *= 1.0 - 0.30 * wetness;
 	ROUGHNESS = mix(0.93, 0.45, wetness * 0.5);
 	// the open sky turns a shaded wall blue; the slopes about it throw back brown
-	ALBEDO = alb * mix(0.62, 1.0, COLOR.b) * vec3(1.14, 1.0, 0.80);
+	ALBEDO = as_lava(alb * vec3(1.14, 1.0, 0.80)) * mix(0.62, 1.0, COLOR.b);
 	SPECULAR = 0.2;
 	AO = COLOR.b;
 	AO_LIGHT_AFFECT = 0.25;

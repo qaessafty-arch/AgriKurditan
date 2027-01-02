@@ -292,10 +292,10 @@ func _parapets() -> void:
 func _bridges() -> void:
 	_parapets()
 	west_deck = _bridge("WestBridge", Vector2(-111.5, 6), Vector2(-88.5, 6), RawanduzLand.BRIDGE_Y, 3.0)
-	_bridge("EastBridge", Vector2(100, -24), Vector2(125, -24), 46.0, 2.6)
+	_bridge("EastBridge", Vector2(100, -24), Vector2(125, -24), RawanduzLand.EAST_Y, 2.6)
 	spots.west_bridge = Vector3(-88.0, RawanduzLand.BRIDGE_Y, 6)
 	spots.bridge_far = Vector3(-113.0, RawanduzLand.BRIDGE_Y, 6)
-	spots.east_bridge = Vector3(99.0, 46.0, -24)
+	spots.east_bridge = Vector3(99.0, RawanduzLand.EAST_Y, -24)
 
 
 func _bridge(called: String, a: Vector2, b: Vector2, y: float, wide: float) -> Node3D:

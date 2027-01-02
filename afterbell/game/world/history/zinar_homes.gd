@@ -103,6 +103,7 @@ func room(m: EraMason, c: Vector3, size: Vector3, tint := Color.WHITE) -> void:
 	var d := size.z * 0.5
 	m.box("stone", c + Vector3(0, -0.7, 0), Vector3(size.x + 1.0, 1.36, size.z + 1.0), 0.0, true, tint)
 	m.box("stone", c + Vector3(0, -0.45, d + 1.0), Vector3(2.4, 0.9, 1.3), 0.0, true, tint)
+	m.box("stone", c + Vector3(0, -0.74, d + 1.7), Vector3(2.9, 0.9, 1.0), 0.0, true, tint)
 	m.box("stone", c + Vector3(0, size.y * 0.5, -d - 0.25), Vector3(size.x + 1.0, size.y, 0.5), 0.0, true, tint)
 	for s: float in [-1.0, 1.0]:
 		m.box("stone", c + Vector3(s * (w + 0.25), size.y * 0.5, 0), Vector3(0.5, size.y, size.z), 0.0, true, tint)

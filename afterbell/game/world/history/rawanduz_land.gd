@@ -19,6 +19,7 @@ extends EraLand
 const TIP := 57.0                   ## the town's ground at the end of the spur
 const HEAD := 80.0                  ## and at its upper edge
 const BRIDGE_Y := 40.0
+const EAST_Y := 46.0
 ## The beds of the two gorges: (x, height, z), downstream.
 const GREAT: Array[Vector3] = [
 	Vector3(760, 22, -270), Vector3(512, 18, -262), Vector3(330, 15, -232), Vector3(205, 13.5, -246), Vector3(110, 12.5, -214), Vector3(20, 11.5, -205),
@@ -28,14 +29,17 @@ const LESSER: Array[Vector3] = [
 	Vector3(330, 88, 760), Vector3(270, 62, 512), Vector3(226, 47, 372), Vector3(176, 36, 250), Vector3(136, 27, 140), Vector3(122, 21, 40), Vector3(108, 16.5, -58),
 	Vector3(76, 13.5, -146), Vector3(38, 11.8, -200)]
 const WEST_BRIDGE := Vector2(-98, 6)
+## Where one comes off the west bridge on the town's side.
+const LANDING := Vector2(-85.5, 5)
 const EAST_BRIDGE := Vector2(113, -24)
-## The zigzag from the west bridge to the gateway, cut in the cliff.
-const ZIGZAG: Array[Vector3] = [Vector3(-90, 40, 6), Vector3(-84, 41, 3), Vector3(-80, 48.5, -44), Vector3(-73, 50, -48), Vector3(-70, 57, -4), Vector3(-66, 61, 22), Vector3(-58, 64.5, 34), Vector3(-46, 66.5, 36)]
+## The zigzag from the west bridge to the gateway, cut in the cliff: one even
+## climb, and at its top as high as the street behind the gate.
+const ZIGZAG: Array[Vector3] = [Vector3(-90, 40, 6), Vector3(-84, 40.5, 3), Vector3(-80, 51.0, -44), Vector3(-73, 52.8, -48), Vector3(-70, 62.7, -4), Vector3(-66, 68.6, 22), Vector3(-58, 71.8, 34), Vector3(-46, 74.6, 36)]
 ## The gorge road: from the bridge up the west bank, away to the plain.
 const GORGE_ROAD: Array[Vector2] = [Vector2(-110, 6), Vector2(-124, 26), Vector2(-150, 74), Vector2(-176, 128), Vector2(-226, 158), Vector2(-300, 152), Vector2(-372, 146), Vector2(-512, 128)]
 ## Off it, north along the bank and up to the fort.
 const FORT_ROAD: Array[Vector2] = [Vector2(-124, 26), Vector2(-140, -30), Vector2(-138, -96), Vector2(-112, -166), Vector2(-66, -222), Vector2(-20, -262), Vector2(34, -288), Vector2(52, -318), Vector2(30, -340)]
-const EAST_ROAD: Array[Vector2] = [Vector2(98, -24), Vector2(124, -24), Vector2(160, -40), Vector2(214, -20), Vector2(300, 20), Vector2(512, 40)]
+const EAST_ROAD: Array[Vector2] = [Vector2(125, -24), Vector2(160, -40), Vector2(214, -20), Vector2(300, 20), Vector2(512, 40)]
 ## The town's own spine: from the gateway up to the court and the gardens.
 const HIGH_STREET: Array[Vector2] = [Vector2(-46, 36), Vector2(-20, 30), Vector2(6, 22), Vector2(10, 52), Vector2(18, 92), Vector2(30, 128), Vector2(56, 190), Vector2(92, 280)]
 const LOW_STREET: Array[Vector2] = [Vector2(6, 22), Vector2(4, -20), Vector2(0, -62), Vector2(6, -104), Vector2(22, -132)]
@@ -81,13 +85,15 @@ func _init() -> void:
 	gorge_road = laid(GORGE_ROAD, 4, _wild)
 	fort_road = laid(FORT_ROAD, 4, _wild)
 	east_road = laid(EAST_ROAD, 4, _wild)
-	gorge_road[0].y = BRIDGE_Y
-	gorge_road[1].y = BRIDGE_Y + 0.6
-	east_road[0].y = 46.0
+	# a way starts at the height of what it leaves, and climbs as a mule can
+	gorge_road = eased(gorge_road, {0: BRIDGE_Y, 1: BRIDGE_Y + 0.6}, 0.22)
+	fort_road = eased(fort_road, {0: along(gorge_road, fort_road[0].x, fort_road[0].z).y}, 0.3)
+	east_road = eased(east_road, {0: EAST_Y}, 0.4)
 	for s: Array in [HIGH_STREET, LOW_STREET, CROSS_STREET]:
 		var at: Array[Vector2] = []
 		at.assign(s)
 		streets.append(laid(at, 2, _wild))
+	streets[2] = eased(streets[2], {streets[2].size() - 1: EAST_Y}, 0.35)
 	_ways = [[zigzag, 2.4, 4.6], [gorge_road, 3.2, 10.0], [fort_road, 2.8, 9.0], [east_road, 2.8, 9.0]]
 	for s in streets:
 		_ways.append([s, 2.2, 6.0])
@@ -180,8 +186,7 @@ func _gorge(y: float, at: Vector3, wide: float, steep: float, sheer: float, rock
 func _cut(x: float, z: float, y: float) -> float:
 	for w: int in _by_way.get(Vector2i(floori(x / 32.0), floori(z / 32.0)), []):
 		var on := along(_ways[w][0], x, z)
-		if on.x < float(_ways[w][2]):
-			y = lerpf(on.y, y, smoothstep(float(_ways[w][1]), float(_ways[w][2]), on.x))
+		y = cut(y, on.y, on.x, float(_ways[w][1]), float(_ways[w][2]))
 	return y
 
 
@@ -192,6 +197,7 @@ func _levelled(x: float, z: float, y: float) -> float:
 	y = lerpf(HEAD + 4.0, y, smoothstep(26.0, 40.0, p.distance_to(COURT)))
 	y = lerpf(76.0 + (x - CAMP.x) * -0.02, y, smoothstep(46.0, 84.0, p.distance_to(CAMP)))
 	y = lerpf(66.0, y, smoothstep(10.0, 20.0, p.distance_to(BATTERY)))
+	y = lerpf(BRIDGE_Y + 0.2, y, smoothstep(7.2, 11.0, p.distance_to(LANDING)))
 	y = lerpf(56.0, y, smoothstep(24.0, 56.0, p.distance_to(VILLAGE)))
 	return y
 

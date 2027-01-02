@@ -9,7 +9,9 @@ const OPEN := [
 	[[Vector2(300, 190), Vector2(310, 60)], 34.0], [[Vector2(124, -322), Vector2(66, -210)], 26.0], [[Vector2(-20, -400), Vector2(150, -412)], 30.0],
 	[[Vector2(74, 8), Vector2(130, 30)], 24.0], [[Vector2(16, -140), Vector2(-20, -170)], 30.0]]
 ## The scans are limestone: what lies here is black and brown.
-const LAVA := Color(0.36, 0.35, 0.36)
+const LAVA := Color(0.74, 0.78, 0.84)
+## No block lies on ground steeper than this: it hung in the wall like a picture.
+const LIES := 0.26
 const ROCKS := ["rock_07", "rock_09", "boulder_01"]
 
 var land: AraratLand
@@ -83,7 +85,7 @@ func _plants() -> void:
 			for k in int(a.distance_to(b) * 0.62 * share):
 				var p := a.lerp(b, rng.randf()) + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * float(l[1]) * 1.15
 				var on := AraratLand.lava(p)
-				if absf(p.x) > 500.0 or absf(p.y) > 500.0 or not _free(p, 1.2):
+				if absf(p.x) > 500.0 or absf(p.y) > 500.0 or not _free(p, 1.2) or land.slope(p.x, p.y) > LIES + 0.06:
 					continue
 				if on > 0.3:
 					stones.append([ROCKS[rng.randi() % 3], at(p, -0.3), rng.randf_range(2.2, 6.5), rng.randf() * TAU])
@@ -92,7 +94,7 @@ func _plants() -> void:
 	# what has rolled down lies about in the grass, more of it higher up
 	for i in int(2300 * share):
 		var p := Vector2(rng.randf_range(-496, 496), rng.randf_range(-496, 496))
-		if not _free(p, 1.2) or AraratLand.lava(p) > 0.1:
+		if not _free(p, 1.2) or AraratLand.lava(p) > 0.1 or land.slope(p.x, p.y) > LIES:
 			continue
 		var up := EraLand.along(land.valley, p.x, p.y).x
 		if rng.randf() < 0.10 + 0.30 * smoothstep(300.0, 800.0, up) + 0.2 * open(p):

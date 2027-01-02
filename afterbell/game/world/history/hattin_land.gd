@@ -82,8 +82,7 @@ func shape(x: float, z: float) -> float:
 		for id: String in ways:
 			var on := along(ways[id], x, z)
 			var w := 2.6 if id == "road" else 1.5
-			if on.x < w + 7.0:
-				y = lerpf(on.y, y, smoothstep(w, w + 7.0, on.x))
+			y = cut(y, on.y, on.x, w, w + 7.0)
 	for l: Array in [[CAMP, 40.0, 74.0], [SPRING, 11.0, 26.0], [NIGHT, 30.0, 58.0], [WATER, 12.0, 30.0], [FRANKS, 26.0, 56.0], [WELL + Vector2(0, 20), 40.0, 74.0]]:
 		var d := Vector2(x, z).distance_to(l[0])
 		if d < float(l[2]):

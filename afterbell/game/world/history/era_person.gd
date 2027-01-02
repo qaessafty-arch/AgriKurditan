@@ -24,6 +24,9 @@ const HOLDS := {
 }
 
 var seen := SEEN
+var _corner := 1                  ## of a way with corners: the one walked to
+var _out := true
+var _feet: Array[PackedFloat32Array] = []   ## the height every metre, one row from corner to corner
 var floor_at := Callable()        ## (x, z) -> the height to walk at, while on a round
 var _held: Node3D
 var _flees := Vector3.INF
@@ -63,8 +66,35 @@ static func give(body: CharacterModel, kind: String) -> Node3D:
 	return at
 
 
-func walk_between(a: Vector3, b: Vector3) -> void:
-	keep_round(a, b)
+## Up and down a way, round each of its corners. `settled`: a point -> the same
+## on what one sees there (EraStage.settled): a yard or a step stands higher
+## than the land under it, and whoever crosses it does too.
+func walk_along(way: Array[Vector3], settled: Callable) -> void:
+	keep_round(way[0], way[-1])
+	round_of = way
+	_feet.clear()
+	var y := way[0].y
+	for k in way.size() - 1:
+		var n := maxi(1, ceili(way[k].distance_to(way[k + 1])))
+		var row := PackedFloat32Array()
+		for i in n + 1:
+			var q := way[k].lerp(way[k + 1], float(i) / n)
+			if floor_at.is_valid():
+				q.y = floor_at.call(q.x, q.z)
+			y = (settled.call(q) as Vector3).y
+			row.append(y)
+		_feet.append(row)
+
+
+## The height on the part of the way from corner `k` to the next, `p` being on it.
+func feet_at(k: int, p: Vector3) -> float:
+	var row: PackedFloat32Array = _feet[k]
+	var a: Vector3 = round_of[k]
+	var b: Vector3 = round_of[k + 1]
+	var t := Vector2(p.x - a.x, p.z - a.z).length() / maxf(Vector2(b.x - a.x, b.z - a.z).length(), 0.01)
+	var at := clampf(t, 0.0, 1.0) * (row.size() - 1)
+	var i := mini(int(at), row.size() - 2)
+	return lerpf(row[i], row[i + 1], at - i)
 
 
 func _process(delta: float) -> void:
@@ -91,11 +121,35 @@ func flee(to: Vector3) -> void:
 
 func _go_round(delta: float) -> void:
 	if _flees == Vector3.INF:
-		super(delta)
+		if not _feet.is_empty():
+			_go_on(delta)
+		else:
+			super(delta)
 		return
 	_step_to(_flees, 5.2, delta)
 	if Vector2(global_position.x - _flees.x, global_position.z - _flees.z).length() < 0.8:
 		queue_free()
+
+
+## On a way with corners: on to the next of them, and back from either end.
+func _go_on(delta: float) -> void:
+	visible = true
+	talk.enabled = false
+	var to: Vector3 = round_of[_corner]
+	if Vector2(global_position.x - to.x, global_position.z - to.z).length() > 0.4:
+		_step_to(to, WALK, delta)
+		global_position.y = feet_at(clampi(_corner - 1 if _out else _corner, 0, _feet.size() - 1), global_position)
+		return
+	if _corner != (round_of.size() - 1 if _out else 0):
+		_corner += 1 if _out else -1
+		return
+	# at an end: wait, look about, and go back the way they came
+	animator.update_locomotion(0.0, true, 0.0)
+	_wait += delta
+	model.rotation.y += sin(_wait * 1.6) * delta * 0.7
+	if _wait > PAUSE:
+		_wait = 0.0
+		_out = not _out
 
 
 func _step_to(to: Vector3, speed: float, delta: float) -> void:

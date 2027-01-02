@@ -36,3 +36,10 @@ vec3 stone(vec3 bed, float grain, float iron, float streak) {
 	c *= 1.0 - bed.b * 0.30;
 	return c * mix(1.0, 0.72, smoothstep(0.62, 0.90, streak));
 }
+
+// Black basalt in the same beds, for a history chapter's mountain of lava.
+uniform float lava = 0.0;
+
+vec3 as_lava(vec3 c) {
+	return mix(c, vec3(0.088, 0.083, 0.080) * (0.35 + dot(c, vec3(0.3, 0.59, 0.11)) * 4.0), lava);
+}

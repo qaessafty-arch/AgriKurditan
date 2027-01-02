@@ -32,7 +32,7 @@ const BY_THE_RIVER := Rect2(-290, 20, 340, 270)
 const BROOK := Rect2(-96, -6, 192, 142)
 const TO_THE_CAVE := Rect2(-300, -236, 400, 350)
 
-const VILLAGERS := [["barzan32", 1, ["spring", 2.0, 0.6], -90, "carry", ["spring", 12.0, 8.0]], ["barzan32", 0, ["square", 2.0, 2.4], 200], ["barzan32", 2, ["square", 3.4, 1.6], 250], ["barzan32", 3, ["oven", 0.8, -1.2], 40, "Fixing_Kneeling"], ["barzan32", 2, ["mule_yard", -2.4, 1.4], 90], ["barzan32", 1, ["village_top", 1.0, 1.0], 180], ["barzan32", 0, ["rice", 6.0, 2.0], 30, "Fixing_Kneeling"], ["barzan32", 2, ["rice", -9.0, 6.0], 80]]
+const VILLAGERS := [["barzan32", 1, ["spring", 2.0, 0.6], -90, "carry", Vector2(-71.5, 95.1), Vector2(-68.0, 94.1), Vector2(-67.0, 90.1)], ["barzan32", 0, ["square", 2.0, 2.4], 200], ["barzan32", 2, ["square", 3.4, 1.6], 250], ["barzan32", 3, ["oven", 0.8, -1.2], 40, "Fixing_Kneeling"], ["barzan32", 2, ["mule_yard", -2.4, 1.4], 90], ["barzan32", 1, ["village_top", 1.0, 1.0], 180], ["barzan32", 0, ["rice", 6.0, 2.0], 30, "Fixing_Kneeling"], ["barzan32", 2, ["rice", -9.0, 6.0], 80]]
 const GUESTS := [["barzan32", 0, ["guests", -1.8, -1.4], 0, "Sitting_Idle"], ["barzan32", 2, ["guests", 0.4, -1.5], 0, "Sitting_Idle"], ["barzan32", 0, ["guests", 2.6, -1.3], 0, "Sitting_Idle"], ["barzan32", 2, ["court", 3.0, -1.0], 250], ["barzan32", 2, ["gate", 1.2, 1.4], 200]]
 const RIFLES := [["barzani32", 0, ["wall_high", -0.6, 1.0], 90, "Fixing_Kneeling"], ["barzani32", 2, ["wall_mill", -0.8, 0.0], 90, "Fixing_Kneeling"], ["barzani32", 3, ["wall_back", -3.0, 1.0], 80], ["barzani32", 0, ["wall_back", -2.0, -3.0], 110, "carry", ["wall_back", -14.0, -9.0]]]
 const IN_THE_CAVE := [["barzan32", 1, ["cave_in", -1.9, 0.6], 60, "Fixing_Kneeling"], ["barzan32", 0, ["cave", 3.0, 1.4], 200], ["barzani32", 2, ["cave_side", 1.0, 1.0], 150]]
@@ -297,7 +297,7 @@ const BEATS := [
 		["Tahir", "Can one hit it?"],
 		["Reşo", "I have fired five times, and five times it was no longer there. You have to fire at where it is going to be. Like at my brother, when he owed you money."]]},
 	{"do": "fight", "at": Vector2(-198, -98), "near": 9.0, "deep": 60.0, "with": "bolt", "rounds": 90, "air": {"every": 21.0, "first": 18.0, "down": 3}, "text": "Keep them from the cave (%d of %d)", "fell": "You cannot hear anything. Then you can hear again. Reşo is shaking you. They are still coming up the gully",
-		"dress": "iraq32", "keep": {"at": ["cave_side", 0.0, 4.0], "near": 12.0, "time": 18.0, "warn": "They are on the path to the cave", "gone": "They are at the cave. There are children in it. Back"},
+		"dress": "iraq32", "keep": {"at": Vector2(-160, -118), "near": 10.0, "time": 22.0, "warn": "They are on the path to the cave", "gone": "They are at the cave. There are children in it. Back"},
 		"friends": [["reso", Vector2(-187, -94)]], "between": 5.0, "within": 46.0,
 		"tips": ["When you hear it, leave the place where you are", "It comes straight on, and it cannot turn. Run to the side, not away from it", "It flies slowly when it climbs. Aim three lengths ahead of it", "The last of them. They are as tired as you are"], "waves": [
 		[["askar", Vector2(-206, -34)], ["askar", Vector2(-190, -30)], ["askar", Vector2(-222, -44)]],
@@ -378,13 +378,13 @@ const BEATS := [
 		["Derwêş", "We hold until it is light. Not longer. I want no heroes, I have nowhere to put them."],
 		["Dapîr Gulê", "Tahir. Keep your head down. You have your mother's head, there is no second one."]]},
 	{"do": "fight", "at": ["pass_wall", 0.0, 0.6], "near": 9.0, "deep": 60.0, "with": "bolt", "rounds": 90, "air": {"every": 34.0, "first": 48.0}, "text": "Hold the pass until the families are over (%d of %d)", "fell": "Derwêş has sat down in front of you with his rifle, as if he were waiting for tea. Up. There are still people on the path",
-		"dress": "iraq32", "keep": {"at": ["pass", 0.0, -3.0], "near": 9.0, "time": 26.0, "warn": "They are at the cairn", "gone": "They are through, behind the families. Turn them back"},
+		"dress": "iraq32", "keep": {"at": ["pass", 0.0, -3.0], "near": 9.0, "time": 34.0, "warn": "They are at the cairn", "gone": "They are through, behind the families. Turn them back"},
 		"friends": [["reso", ["pass_right", 0.0, 0.0]], ["derwes", ["pass_left", 0.0, 0.0]]], "hides": ["xezal", "dapir"], "between": 5.0, "within": 50.0,
 		"tips": ["They come up in the turns of the path. Wait until they are in the open", "More, on the left, over the scree", "It is getting light. Listen for the aeroplane", "The last time. Everything they have left"], "waves": [
 		[["askar", Vector2(-8, -346)], ["askar", Vector2(12, -342)], ["askar", Vector2(36, -340)]],
 		[["askar", Vector2(-34, -352), "take"], ["askar", Vector2(0, -340)], ["askar", Vector2(24, -338)], ["askar", Vector2(48, -352)]],
-		[["drum", Vector2(14, -346)], ["askar", Vector2(-30, -350)], ["askar", Vector2(46, -350), "take"], ["askar", Vector2(30, -340)]],
-		[["corporal", Vector2(4, -340), "take", ["iraq32", "2", "bearded"]], ["askar", Vector2(-38, -358), "take"], ["askar", Vector2(54, -360), "take"], ["askar", Vector2(4, -336)]]], "lines": [
+		[["drum", Vector2(14, -346)], ["askar", Vector2(-30, -350)], ["askar", Vector2(46, -350), "take"]],
+		[["corporal", Vector2(4, -340), "take", ["iraq32", "2", "bearded"]], ["askar", Vector2(-38, -358), "take"], ["askar", Vector2(54, -360)]]], "lines": [
 		["Reşo", "They have stopped. They are sitting down. One of them is waving. Is he waving?"],
 		["Derwêş", "He is waving. Wave back. Then come."]]},
 	{"do": "reach", "at": Vector2(6, -432), "near": 7.0, "text": "Go past the cairn, and down the other side", "lines": [

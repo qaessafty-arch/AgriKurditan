@@ -80,7 +80,7 @@ void fragment() {
 #endif
 	alb *= 1.0 - 0.30 * wetness;
 	ROUGHNESS = mix(rough, 0.45, wetness * (1.0 - top * 0.6));
-	ALBEDO = alb * mix(0.62, 1.0, shade);
+	ALBEDO = as_lava(alb) * mix(0.62, 1.0, shade);
 	SPECULAR = 0.28;
 	AO = shade * mix(0.45, 1.0, smoothstep(0.35, 0.95, rel.a));
 	AO_LIGHT_AFFECT = 0.25;

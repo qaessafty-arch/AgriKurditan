@@ -3,6 +3,24 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## The Mount Ararat Uprising (2027-01-02)
+
+- **The seventh chapter of the history archive can be played**: 1929 to 1930 and much later. You are Mîran, from a family that takes its herd up between
+  Great and Little Ararat every summer. It begins with two bells and ends with one of them.
+- A mountain of black lava with a saddle and a spring, black tents one can walk into, the fighters' camp with its cave, press and flag.
+- **Five hard fights**: robbers at the pool, the end of the lava under an aeroplane, the upper grass, from wall to wall up to the spring, the saddle by night.
+- What was done in the valley of Zilan is told by one who comes from there. It is never shown, and no number is named in play.
+
+## The history chapters can be walked from end to end (2027-01-02)
+
+- **Rawanduz goes on past the west bridge.** The gorge road was a wall of eight metres there. The climb to the town gate and the street down to the east
+  bridge are evened out as well.
+- **Every way in all seven chapters is now walked by a test**, from where a step begins to its goal. That found more: a cave path and a river way in
+  Barzan, doorsteps too high to enter and a bridge of steps near Diyarbekir, gate sills and the wall's broken top at Dimdim, a wall in Handren. All fixed.
+- One walks up a doorstep without jumping, in the chapters.
+- Townspeople no longer stand in the ground to the waist or go through walls.
+- The ledges beside Rawanduz's river are whole blocks of rock, not loose slabs.
+
 
 ## The Sheikh Said Uprising (2027-01-01, its own draft PR)
 

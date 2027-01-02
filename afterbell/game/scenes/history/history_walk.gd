@@ -4,6 +4,9 @@ extends Node3D
 ## the HUD without weapons, the pause menu and the questions. The archive
 ## (HistoryArchive) and every chapter (EraScene) are made on it. Alone only.
 
+## Old doorsteps and the edges of yards are walked on to, not jumped.
+const DOORSTEP := 0.45
+
 var building := true
 var progress := 0.0
 var load_ms := {}
@@ -57,6 +60,7 @@ func _body(looks: Array, person := "") -> void:
 	player.person = person
 	add_child(player)
 	player.peaceful = true
+	player.step_height = DOORSTEP
 	arms = PlayerArms.new().setup(player)
 	player.add_child(arms)
 	RojanHouse.light_people(player.model)

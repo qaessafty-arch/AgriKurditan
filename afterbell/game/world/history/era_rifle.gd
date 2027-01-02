@@ -210,6 +210,11 @@ func _wait() -> void:
 		return
 	var far := _to().length() if is_instance_valid(target) else INF
 	var sent := goes_to != Vector3.INF and _flat(goes_to - global_position).length() > 2.0
+	if goes_to != Vector3.INF and not sent and (not _sees or far > float(n.far)):
+		# whoever takes what is held is on his feet there, not out of sight behind a stone
+		_bend(false)
+		_next = 0.4
+		return
 	var done_here := _fired_here >= 2 or _here > 6.5 or not _sees
 	var stays: bool = n.has("stays") and not (fight.last_one(self) and _here > 9.0 and (not _sees or far > float(n.far)))
 	if not stays and done_here and (sent or far > float(n.near) or not _sees):

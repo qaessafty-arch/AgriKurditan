@@ -12,6 +12,12 @@ extends Node3D
 ## above or under what is drawn.
 
 const STEP := 4.0
+## A way is level at least this far from its middle, however narrow it is drawn:
+## the ground has a point every STEP metres, and a narrower cutting is lost
+## between two of them, so that nobody can walk where the path is painted.
+const LEVEL := 3.2
+## No way climbs steeper than this where the land leaves it a choice.
+const CLIMB := 0.42
 const CHUNK := 32                   ## cells along a chunk
 const SKIRT := 9.0                  ## the chunks' edges hang this far down, to close the seams between levels of detail
 const TEX := "res://assets/rojan/textures/%s/%s_%s_1k.jpg"
@@ -318,6 +324,56 @@ static func laid(at: Array[Vector2], mean: int, wild: Callable) -> PackedVector3
 			sum += raw[k].y
 			count += 1
 		out[i].y = sum / count
+	return evened(out, CLIMB)
+
+
+## `line` without the places where it climbs steeper than `steep`: what is too
+## steep is shared out to both sides. Its ends stay where they are.
+static func evened(line: PackedVector3Array, steep: float) -> PackedVector3Array:
+	var out := line.duplicate()
+	for round in 60:
+		var worst := 0.0
+		for i in out.size() - 1:
+			var most := Vector2(out[i + 1].x - out[i].x, out[i + 1].z - out[i].z).length() * steep
+			var rise := out[i + 1].y - out[i].y
+			var over := absf(rise) - most
+			if over <= 0.01:
+				continue
+			worst = maxf(worst, over)
+			var fixed := int(i == 0) + int(i == out.size() - 2)
+			if fixed == 2:
+				break
+			var part := over * signf(rise) / (2 - fixed)
+			if i > 0:
+				out[i].y += part
+			if i < out.size() - 2:
+				out[i + 1].y -= part
+		if worst < 0.05:
+			break
+	return out
+
+
+## The height of a way's cutting at `off` metres from its middle: level, then
+## easing into `y`, the slope it is cut from.
+static func cut(y: float, way: float, off: float, wide: float, reach: float) -> float:
+	var level := maxf(wide, LEVEL)
+	return lerpf(way, y, smoothstep(level, maxf(reach, level + 2.6), off))
+
+
+## `line` with the height of some points given (index -> height), and the rest
+## raised or lowered only as far as it takes to climb no steeper than `steep`
+## from there. A way that leaves a bridge has to start at the bridge.
+static func eased(line: PackedVector3Array, given: Dictionary, steep: float) -> PackedVector3Array:
+	var out := line.duplicate()
+	for i: int in given:
+		out[i].y = given[i]
+	for i: int in given:
+		for way: int in [1, -1]:
+			var k := i + way
+			while k >= 0 and k < out.size() and not given.has(k):
+				var run := Vector2(out[k].x - out[k - way].x, out[k].z - out[k - way].z).length() * steep
+				out[k].y = clampf(out[k].y, out[k - way].y - run, out[k - way].y + run)
+				k += way
 	return out
 
 

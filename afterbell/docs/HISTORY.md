@@ -5,9 +5,9 @@ Twelve chapters of Kurdish history, from the owner's document
 stand beside Rojan and What Remains and change neither: their own entry on the
 title screen (**History**), their own land for each era, their own save file.
 
-**Built: 6 of 12:** Hattin (1187), Dimdim (1609), Rawanduz (1831), Sheikh Said (1925),
-Barzan (1931) and Handren (1966). The other six have a place in the archive that says
-they are not built yet.
+**Built:** Hattin (1187), Dimdim (1609), Rawanduz (1831), Sheikh Said (1925), Ararat
+(1930), Barzan (1931) and Handren (1966). The others have a place in the archive that
+says they are not built yet.
 
 **No historian has read any of it, and no fluent speaker has read its words.**
 Do not call it accurate until that has happened.
@@ -55,6 +55,20 @@ Do not call it accurate until that has happened.
 A new chapter is one file in `history/chapters/`, one land, and what it is
 built of. `test_zz_history` holds every built chapter to the rules above, and to
 having all its words in Sorani, Kurmanji and Arabic.
+
+**No chapter counts as done before every way in it has been walked.**
+`test_zz_history_walk_<chapter>` starts where a step begins, looks for a way on
+foot to where the step sends the player, and then really walks it with the
+player's own body: over 380 ways and some 17 km in the seven chapters. It also follows every
+townsman who goes up and down, for walls in their way and ground over their
+feet. The other tests put the player at each goal, and so nobody saw that
+Rawanduz ended at its west bridge. Three rules for a new land came of it:
+
+- cut a way into the ground with `EraLand.cut`: the ground has a point every
+  four metres, and a narrow path is lost between two of them;
+- a way that leaves a bridge, a gate or a square starts at its height
+  (`EraLand.eased`, `evened`);
+- a doorstep is at most 45 cm (`Player.step_height`, in the chapters only).
 
 ## Fights
 
@@ -344,6 +358,38 @@ number and a reader of Zazaki); the other two gates; the bridge at Varto; the
 court; Zazaki itself: the game has no Zazaki, and the chapter says so by what
 its people do. Music and voices.
 
+## Ararat: what it is built on
+
+Chapter 7 of the owner's list, June 1929 to September 1930 and much later. The player is
+Mîran, the son of a herding family. It is told by two bells, one high and one low: when
+both can be heard, everybody is at home.
+
+| Item | In the game | History |
+|---|---|---|
+| Great and Little Ararat, the saddle, the spring Serdarbulak | Built, drawn in: the way up takes most of a day in truth | Documented |
+| Lava over the slopes, streams that are lost in it, a pool of snow water | Built, black basalt in beds and blocks | Documented. Thirst in sight of the snow is told by travellers and by those who remembered 1930 |
+| The black tents, woven in strips, reed fences, butter swung in a skin | Built, one walks in | Documented by travellers of the 19th century |
+| The fighters' camp, a cave lived in, a small copying press, the flag | Built | Documented. How the sun on the flag looked is disputed: here it is a plain disc |
+| Ihsan Nuri, Ibrahim Heski, Yaşar Hanım | Named in the codex. Two people far off by a flag are all that is shown. No words | Real |
+| A woman who fights (Zerê) | Built | Invented. That women carried cartridges and some fought is documented |
+| Aeroplanes from June 1930, one of them down in the upper grass | Built and fought under | The bombing is documented. Two lost in July are told of; the crew, and Cemal, are invented |
+| The valley of Zilan, July 1930 | Told at the fire by one who comes from there. Later a stone beside the road. Nothing of it is shown | A massacre of unarmed villagers is not in doubt; the number is disputed and not named in play |
+| The ring of September 1930, the way out by night over the saddle | Built and fought, from wall to wall | Documented |
+| The list of the families sent west | One clerk with a list, who is glad when it is simple | That families were sent is documented |
+| The border that moved in 1932, the closed mountain, the return after 1950 | Told, and played in the last part | Documented |
+| Clothes: felt caps with a cloth wound round, wool, strong reds and blues for women | Built | After descriptions and photographs, some of them older than 1930 |
+| Five fights | Robbers at the pool, the end of the lava, the upper grass, up to the spring, the saddle | The last two stand for what is documented. The other three are invented |
+
+**How its hard parts are told**
+
+- No fight changes how it ends. The family is parted in a cloud, and one of them comes back.
+- What is found again is small: a pool, cartridge cases, one of two bells, a tent with a strip
+  missing. It is not explained.
+- An airman on the other side is met alive and given water.
+
+**Not built, and why:** the camps lower down and the Persian side (the chapter stays with one
+family); any picture of Zilan; the number of anybody; music and voices.
+
 ## Sources
 
 - Encyclopaedia Iranica, *Dimdim* (iranicaonline.org).
@@ -579,3 +625,26 @@ points were not counted, nor were the fights themselves.
 
 The city's roofs are joined into one piece to a quarter. Places between those points
 were not counted, nor were the fights themselves.
+
+**Ararat**, the same way:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| Arrive | 106 | 177k | 259 MB |
+| Pasture | 121 | 264k | 250 MB |
+| Evening | 130 | 421k | 250 MB |
+| Raid | 99 | 182k | 248 MB |
+| Camp | 113 | 304k | 256 MB |
+| Air | 110 | 290k | 252 MB |
+| Lava | 72 | 266k | 249 MB |
+| Wreck | 76 | 230k | 249 MB |
+| Zilan | 114 | 347k | 251 MB |
+| Ring | 81 | 314k | 251 MB |
+| Spring | 85 | 282k | 250 MB |
+| Saddle | 97 | 315k | 251 MB |
+| Alone | 84 | 211k | 251 MB |
+| Return | 71 | 95k | 252 MB |
+| Again | 113 | 235k | 254 MB |
+| Later | 119 | 316k | 254 MB |
+
+Places between those points were not counted, nor were the fights themselves.

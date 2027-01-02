@@ -152,8 +152,7 @@ func _rock(x: float, z: float, f: float) -> float:
 func _ways(x: float, z: float, y: float) -> float:
 	for w: Array in [] if not _by_way.has(Vector2i(floori(x / 32.0), floori(z / 32.0))) else [[path, 2.8, 9.0], [east_way, 5.0, 17.0], [road, 3.6, 12.0]]:
 		var on := along(w[0], x, z)
-		if on.x < float(w[2]):
-			y = lerpf(on.y, y, smoothstep(float(w[1]), float(w[2]), on.x))
+		y = cut(y, on.y, on.x, float(w[1]), float(w[2]))
 	# levelled ground: the village, the camp
 	var v := Vector2(x, z).distance_to(VILLAGE)
 	y = lerpf(11.0, y, smoothstep(34.0, 62.0, v))

@@ -86,6 +86,7 @@ static func shaded(m: Mesh, by: Color) -> Mesh:
 		if own:
 			var dark := own.duplicate() as BaseMaterial3D
 			dark.albedo_color = own.albedo_color * by
+			dark.metallic_specular = 0.2         # a dark stone with a bright rim looks cut out
 			out.surface_set_material(i, dark)
 	_shaded[key] = out
 	return out

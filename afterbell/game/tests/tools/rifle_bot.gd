@@ -23,6 +23,7 @@ var _here := 0.0
 var _off := Vector2.ZERO           ## how far its aim is off, degrees
 var _seen := {}
 var _aside := false
+var _way := PackedVector3Array()       ## found on foot, round what stood in the way
 var _quiet := 0.0
 var _looked := 0                   ## the attack for which it last looked for a stone
 var _mark: EraRifle = null
@@ -62,17 +63,33 @@ func _physics_process(delta: float) -> void:
 		return
 	_walk(Vector3.ZERO)
 	_pick(f)
+	# whoever is taking what is held goes before all others
+	var taker := _taker(f)
+	if taker and hand != "hammer":
+		if _line(taker):
+			_mark = taker
+		elif _threat(f) == null and _here > 1.0:
+			_goal_t = 0.0
+			_goal = _post(f, taker)
+			return
 	if _mark == null:
 		_quiet += delta
 		if _aside and f.foes.is_empty():
 			_aside = false
 			_goal_t = 4.0
 			_lost += 1                       # wider each time, round whatever it is
-			_goal = p.global_position + _along_it() * (4.0 + 2.0 * (_lost % 6))
-		elif _quiet > (1.2 if f.foes.is_empty() else HURRY * 0.5):
+			_way = _route(f, era.story.goals()) if _lost % 4 != 0 else PackedVector3Array()
+			if _way.is_empty():
+				_goal = p.global_position + _along_it() * (4.0 + 2.0 * (_lost % 6))
+		if not _way.is_empty() and f.foes.is_empty():
+			_goal_t = 0.0
+			_goal = _way[0]
+			_way.remove_at(0)
+		elif _goal == Vector3.INF and _quiet > (1.2 if f.foes.is_empty() else HURRY * 0.5):
 			_move_on(f)
 		return
 	_quiet = 0.0
+	_way.clear()
 	# in the open: to the nearest stone first
 	if hand != "hammer" and _looked != f.wave and _far(_mark) > 14.0:
 		_looked = f.wave
@@ -81,7 +98,7 @@ func _physics_process(delta: float) -> void:
 			if _goal != Vector3.INF:
 				return
 	# one lies behind a stone close by: round it
-	if _mark.low and hand != "hammer" and _far(_mark) < 16.0 and _here > 2.5 and not _open(_mark):
+	if _mark.low and hand != "hammer" and _far(_mark) < 16.0 and _here > 2.5 and not _open(_mark) and not _astray(f, _mark.global_position):
 		_goal = _mark.global_position + (p.global_position - _mark.global_position).rotated(Vector3.UP, rng.randf_range(-1.2, 1.2)).normalized() * 3.0
 		_goal_t = 0.0
 		return
@@ -203,6 +220,38 @@ func _notices(o: EraRifle) -> bool:
 
 # --- going -------------------------------------------------------------------------
 
+## Nobody left to hide from, and something in the way: as a player who sees it
+## goes round it.
+func _route(f: EraFight, goals: Array) -> PackedVector3Array:
+	for g: Vector3 in goals:
+		var find := RouteFinder.new(era.get_world_3d().direct_space_state, [era.player.get_rid()], 0.4)
+		find.bounds = era.stage.state.get("bounds")
+		find.lost = era.place.lost_in
+		var way := find.find(era.player.global_position, g, 2.0)
+		var out := PackedVector3Array()
+		for i in way.size():
+			if (i % 2 == 1 or i == way.size() - 1) and f.within(way[i]):
+				out.append(way[i])
+		if not out.is_empty():
+			return out
+	return PackedVector3Array()
+
+
+func _astray(f: EraFight, at: Vector3) -> bool:
+	return f.beat.has("keep") and at.distance_to(era.place.spot(f.beat.at)) > 24.0
+
+
+## Whoever stands where he must not ("They are on the path to the cave").
+func _taker(f: EraFight) -> EraRifle:
+	if not f.beat.has("keep"):
+		return null
+	var at := era.place.spot(f.beat.keep.at)
+	for o: EraFighter in f.foes:
+		if o is EraRifle and o.is_alive() and Vector2(o.global_position.x - at.x, o.global_position.z - at.z).length() < float(f.beat.keep.near):
+			return o
+	return null
+
+
 ## Along whatever stands in the way, as one walks along a wall to its end: some
 ## way to the one side, and when that was no good, farther to the other.
 func _along_it() -> Vector3:
@@ -219,7 +268,12 @@ func _go(p: Player, delta: float) -> void:
 	_stood = 0.0 if p.global_position.distance_to(_was) > 0.5 else _stood + delta
 	if _stood == 0.0:
 		_was = p.global_position
-	if to.length() < 0.8 or _goal_t > 9.0 or _stood > 1.5:
+	if to.length() < 0.5 and not _way.is_empty():
+		_goal = _way[0]                      # on along the way, without stopping
+		_way.remove_at(0)
+		_goal_t = 0.0
+		return
+	if to.length() < (0.5 if not _way.is_empty() else 0.8) or _goal_t > 9.0 or _stood > 1.5:
 		# something is in the way: a few steps aside, and again
 		_aside = to.length() >= 0.8
 		_stood = 0.0

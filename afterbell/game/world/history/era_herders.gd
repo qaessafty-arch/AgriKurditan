@@ -89,10 +89,10 @@ func _reed_screen() -> void:
 func _tent_ring() -> void:
 	for i in 19:
 		var a := i * TAU / 20.0 + 0.1
-		lump("pale_stone", Vector3(cos(a) * 3.1, 0.07, sin(a) * 2.1), Vector3(0.20 + 0.07 * sin(i * 2.3), 0.13, 0.17 + 0.05 * cos(i * 1.7)), 0.12, i * 3, 0.55 + 0.10 * sin(i * 1.9))
+		lump("pale_stone", Vector3(cos(a) * 3.1, 0.07, sin(a) * 2.1), Vector3(0.20 + 0.07 * sin(i * 2.3), 0.13, 0.17 + 0.05 * cos(i * 1.7)), 0.12, i * 3, 0.55 + 0.10 * sin(i * 1.9), 14)
 	for i in 7:
 		var a := i * TAU / 7.0
-		lump("pale_stone", Vector3(0.4 + cos(a) * 0.36, 0.06, 0.3 + sin(a) * 0.36), Vector3(0.13, 0.10, 0.11), 0.12, i + 30, 0.40)
+		lump("pale_stone", Vector3(0.4 + cos(a) * 0.36, 0.06, 0.3 + sin(a) * 0.36), Vector3(0.13, 0.10, 0.11), 0.12, i + 30, 0.40, 14)
 	lump("dark", Vector3(0.4, 0.015, 0.3), Vector3(0.28, 0.03, 0.28), 0.1, 4)
 
 

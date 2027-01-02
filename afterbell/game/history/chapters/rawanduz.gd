@@ -30,7 +30,7 @@ const SPRING := {"dryness": 0.12, "leaves": 1.0}
 const LATE := {"dryness": 0.7, "turn": 0.55, "leaves": 0.8}
 const DRY := {"dryness": 0.75, "leaves": 1.0, "turn": 0.1}
 
-const STREET_FOLK := [["soran_more", 0, ["saddler", 0.6, 0.6], 200], ["soran_more", 1, ["dyer", -0.6, -0.4], 20], ["soran_more", 2, ["serai", 5.0, 4.0], 120, "carry", ["mosque", -8.0, 4.0]], ["soran_more", 3, ["bazaar", 1.0, 5.0], 180, "walk", ["bazaar", -1.0, -9.0]], ["soran", 0, ["mosque", 4.0, 2.4], 240], ["soran_more", 0, ["west_gate", 5.0, 2.4], 90, "carry", ["mosque", -22.0, -14.0]], ["soran", 3, ["mint_door", 3.0, 2.0], 30], ["soran_more", 2, ["serai", -4.0, 2.0], 80, "Fixing_Kneeling"]]
+const STREET_FOLK := [["soran_more", 0, ["saddler", 0.6, 0.6], 200], ["soran_more", 1, ["dyer", -0.6, -0.4], 20], ["soran_more", 2, ["serai", 5.0, 4.0], 120, "carry", Vector2(-24.0, 53.5), Vector2(-12.5, 53.0), Vector2(-7.5, 56.0), Vector2(0.5, 56.0), Vector2(3.0, 59.0), Vector2(19.0, 59.0), Vector2(23.0, 55.0)], ["soran_more", 3, ["bazaar", 1.0, 5.0], 180, "walk", ["bazaar", -1.0, -9.0]], ["soran", 0, ["mosque", 4.0, 2.4], 240], ["soran_more", 0, ["west_gate", 5.0, 2.4], 90, "carry", Vector2(-31.0, 32.4), Vector2(-25.0, 29.9), Vector2(-21.0, 30.9), Vector2(2.5, 23.4), Vector2(9.5, 35.4)], ["soran", 3, ["mint_door", 3.0, 2.0], 30], ["soran_more", 2, ["serai", -4.0, 2.0], 80, "Fixing_Kneeling"]]
 const FOUNDERS := [["soran", 0, ["pit", 2.2, -1.4], -60], ["soran_more", 2, ["furnace", 3.0, 1.0], -90, "carry", ["charcoal", 1.6, 1.4]], ["soran_more", 0, ["borer", 2.0, 0.4], 200, "Fixing_Kneeling"], ["soran", 2, ["anvil", 1.6, 0.4], -80]]
 
 const STATES := {
@@ -63,7 +63,7 @@ const STATES := {
 	"siege": {"enter": [["home", -1.0, 2.0], -90], "hour": 11.0, "weather": "clear", "army": true, "bridge_down": true, "season": DRY, "bounds": TOWN, "lanes": true, "shells": 24.0, "sound": ["wind"],
 		"beasts": [["mule", ["serai", -5.0, 3.0], 70], ["dog", ["home", -3.0, 5.0], 160]],
 		"people": {"emine": [["home", -1.4, -1.4], -90], "naze": [["home", -2.4, 1.0], 10], "selim": [["anvil", 1.4, 1.0], -100], "ehmed": [["guns", 1.6, 0.6], -60], "mela": [["mosque", 1.6, 0.4], 180], "guard": [["west_gate", 0.0, 2.2], -90, "Idle", "spear"]},
-		"crowd_folk": [["soran_more", 0, ["mosque", 3.2, 1.6], 240], ["soran", 0, ["mosque", 5.0, 1.8], 270], ["soran_more", 2, ["mosque", -2.6, 2.4], 200], ["soran_more", 3, ["bazaar", 1.0, 3.0], 90], ["soran_more", 1, ["bazaar", 2.2, 3.4], 270], ["soran_more", 2, ["serai", 5.0, 4.0], 120, "carry", ["mosque", -8.0, 4.0]]],
+		"crowd_folk": [["soran_more", 0, ["mosque", 3.2, 1.6], 240], ["soran", 0, ["mosque", 5.0, 1.8], 270], ["soran_more", 2, ["mosque", -2.6, 2.4], 200], ["soran_more", 3, ["bazaar", 1.0, 3.0], 90], ["soran_more", 1, ["bazaar", 2.2, 3.4], 270], ["soran_more", 2, ["serai", 5.0, 4.0], 120, "carry", Vector2(-24.0, 53.5), Vector2(-12.5, 53.0), Vector2(-7.5, 56.0), Vector2(0.5, 56.0), Vector2(3.0, 59.0), Vector2(19.0, 59.0), Vector2(23.0, 55.0)]],
 		"folk": [["soran", 0, ["pit", 2.2, -1.4], -60], ["soran_guard", 0, ["west_gate", 2.0, 1.0], 270], ["soran_guard", 2, ["court_gate", 1.6, -2.6], 90]]},
 	"raid": {"enter": [Vector2(-139, -72), 210], "hour": 23.4, "weather": "clear", "army": true, "bridge_down": true, "season": DRY, "bounds": Rect2(-200, -104, 84, 110), "sound": ["insects"], "fires": [["battery", -5.0, -7.0], ["battery", -6.0, 8.0]],
 		"people": {"ehmed": [Vector2(-141, -70), 210]},
@@ -76,7 +76,7 @@ const STATES := {
 		"beasts": [["dog", ["foundry", 2.0, 3.0], 160]],
 		"people": {"emine": [["home", -1.4, -1.4], -90], "naze": [["home", -2.4, 1.0], 10], "ehmed": [["serai", 1.0, 1.0], 120], "selim": [["yard", -1.6, -2.0], -110]},
 		"crowd_folk": [["soran_more", 1, ["bazaar", 1.0, 3.0], 90], ["soran_more", 0, ["mosque", 3.2, 1.6], 240]],
-		"folk": [["nizam", 0, ["west_gate", 1.0, 2.4], 90], ["nizam", 1, ["west_gate", 1.0, -1.4], 90], ["nizam", 2, ["court_gate", 1.6, 2.6], 90], ["nizam", 3, ["court_gate", 1.6, -2.6], 90], ["nizam_officer", 0, ["court_gate", 4.6, 0.4], 100], ["soran_more", 2, ["bazaar", 0.0, 9.0], 180, "carry", ["bazaar", -1.0, -9.0]]]},
+		"folk": [["nizam", 0, ["west_gate", 1.0, 2.4], 90], ["nizam", 1, ["west_gate", 1.0, -1.4], 90], ["nizam", 2, ["court_gate", 1.6, 2.6], 90], ["nizam", 3, ["court_gate", 1.6, -2.6], 90], ["nizam_officer", 0, ["court_gate", 4.6, 0.4], 100], ["soran_more", 2, ["bazaar", 0.0, 9.0], 180, "carry", Vector2(5.0, 31.2), Vector2(4.5, 25.2), Vector2(-10.0, 27.2), Vector2(-14.0, 26.2), Vector2(-17.5, 20.2)]]},
 	"later": {"enter": [["foundry", 3.0, 3.0], -90], "hour": 9.4, "weather": "clear", "taken": true, "season": SPRING, "bounds": Rect2(-300, -400, 450, 680), "lanes": true, "horse": ["serai", 5, -4], "sound": ["birds"], "hero": ["soran", "0", "elder"],
 		"things": [["seat", ["yard", -4.0, 2.0], 90, 1.0]],
 		"beasts": [["mule", ["foundry", 1.4, -3.6], 30, true], ["mule", ["serai", -5.0, 3.0], 70, true], ["dog", ["home", -3.0, 5.0], 160], ["hen", ["yard", -2.0, 5.0], 20], ["hen", ["yard", -3.4, 6.0], 200]],

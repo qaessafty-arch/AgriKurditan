@@ -95,8 +95,7 @@ func shape(x: float, z: float) -> float:
 	if absf(x) < half + 28.0 and absf(z) < half + 28.0:
 		for w: int in _by_way.get(Vector2i(floori(x / 32.0), floori(z / 32.0)), []):
 			var on := along(_ways[w][0], x, z)
-			if on.x < float(_ways[w][2]):
-				y = lerpf(on.y, y, smoothstep(float(_ways[w][1]), float(_ways[w][2]), on.x))
+			y = cut(y, on.y, on.x, float(_ways[w][1]), float(_ways[w][2]))
 	return maxf(y, 0.02)
 
 

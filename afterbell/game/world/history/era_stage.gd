@@ -155,7 +155,8 @@ func _behind_houses(p: EraPerson) -> void:
 		p.seen = Settings.phone_value(44.0, p.seen)
 
 
-## [outfit, look, where, yaw, what they do, the other end of a walk]
+## [outfit, look, where, yaw, what they do, the other end of a walk]. A walk
+## round a corner names each corner, the far end last.
 func _folk(f: Array) -> void:
 	var p := EraPerson.new()
 	var at := settled(place.spot(f[2]))
@@ -173,7 +174,10 @@ func _folk(f: Array) -> void:
 		p.hold(ARMS[f[0]][int(f[1])])
 	if f.size() > 5:
 		p.floor_at = place.floor_at
-		p.walk_between(at, place.spot(f[5]))
+		var way: Array[Vector3] = [at]
+		for k in range(5, f.size()):
+			way.append(place.spot(f[k]))
+		p.walk_along(way, settled)
 	elif doing.begins_with("Sitting") or doing.begins_with("Fixing"):
 		p.animator.set_idle(StringName(doing))
 	elif doing == "" and folk.size() % 3 == 0:
