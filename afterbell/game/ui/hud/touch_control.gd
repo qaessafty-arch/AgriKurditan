@@ -27,6 +27,16 @@ var snap_targets: Callable
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(&"touch_controls")
+
+
+## A button is shown here (or so close that a sign with a line of text
+## under it would lie on one): a mark in the world is not drawn over it.
+static func any_at(tree: SceneTree, at: Vector2) -> bool:
+	for c: TouchControl in tree.get_nodes_in_group(&"touch_controls"):
+		if c.is_visible_in_tree() and c.get_global_rect().grow(12.0).intersects(Rect2(at - Vector2(26, 9), Vector2(52, 40))):
+			return true
+	return false
 
 
 ## Positions the control around default_center + the saved offset.

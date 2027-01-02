@@ -140,7 +140,7 @@ func _ready() -> void:
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	prompt_label = HudParts.make("prompt") as PromptChip
 	_root.add_child(prompt_label)
-	toast_label = _make_label(22, HudStyle.SOFT)
+	toast_label = _make_label(18, HudStyle.SOFT)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.modulate.a = 0.0
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

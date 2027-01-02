@@ -52,6 +52,8 @@ func _draw() -> void:
 	var quiet := clampf(at.distance_to(view.get_center()) / 90.0, 0.25, 1.0) * (0.95 if off == null else 0.6)
 	if hud.toast_label.modulate.a > 0.05 and hud.toast_label.get_global_rect().grow(20.0).has_point(at):
 		quiet = 0.0
+	if TouchControl.any_at(get_tree(), at):
+		quiet = 0.0
 	modulate.a = quiet
 	draw_set_transform(at, 0.0, Vector2.ONE)
 	RojanMap.diamond(self, Vector2.ZERO, 7.0, HudStyle.GOLD)

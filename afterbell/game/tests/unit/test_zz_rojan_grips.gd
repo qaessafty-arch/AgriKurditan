@@ -133,3 +133,17 @@ func test_the_mesh_list_outlives_what_it_lists() -> void:
 	extra.free()
 	assert_eq(m.meshes().size(), n - 1, "and dropped once it is gone")
 	m.queue_free()
+
+
+## Lowered, the butt is at the shoulder: out beside the elbow the arm looked
+## cut off from behind (B64).
+func test_lowered_the_stock_stays_at_the_shoulder() -> void:
+	var m := _fighter()
+	var b := await _bones(m)
+	var gun: Transform3D = b.gun
+	var box := ((RojanKit.hold_of(m).get("_rifle") as MeshInstance3D).mesh as Mesh).get_aabb()
+	var butt := gun * Vector3(box.position.x, box.get_center().y, box.get_center().z)
+	var shoulder: Vector3 = b.upperarm_r
+	assert_true(butt.distance_to(shoulder) < 0.3, "%.2f m from it" % butt.distance_to(shoulder))
+	assert_true(butt.x > (b.lowerarm_r as Vector3).x, "inside the elbow, not out past it")
+	m.queue_free()

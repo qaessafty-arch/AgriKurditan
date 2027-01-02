@@ -31,7 +31,7 @@ func _process(_d: float) -> void:
 	var k := _n % _every
 	# a few frames, so that what fades has settled; and now and then one, or what
 	# is built piles up in memory unsent
-	RenderingServer.render_loop_enabled = k >= _every - 3 or _n % 15 == 0
+	RenderingServer.render_loop_enabled = k >= _every - 2 or _n % 37 == 0
 	if k == 0:
 		_take()
 

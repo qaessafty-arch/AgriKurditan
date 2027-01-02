@@ -82,3 +82,6 @@ Move to GitHub Issues once the project has its own repository.
 | B60 | Fixed | 2027-01-02, owner ("fake maniquies") | A village was four people over and over, all equally tall | Eight looks, five more men's heads, each his own height. `test_zz_rojan_men.gd` |
 | B61 | Fixed | 2027-01-02, owner | The horse's sounds were made of noise | Recordings of real horses (CC0), several of each. `test_zz_horse_sounds.gd` |
 | B62 | Fixed | 2027-01-02, pictures | With one line to do, the task card stayed two lines high | The label is only wrapped when it must be |
+| B63 | Fixed | 2027-01-02, pictures | The goal's sign at the screen's edge was drawn over the fire button | Not drawn where a button is shown; the compass has it. `test_zz_touch_marks.gd` |
+| B64 | Fixed | 2027-01-02, owner ("poor character arms") | Lowered, the rifle's butt stood out beside the elbow: from behind, where the player always looks, the arm seemed cut off | The stock stays at the shoulder, the forearm over it. `test_zz_rojan_grips.gd` |
+| B65 | Fixed | 2027-01-02, pictures | The camps' tents were plain boxes with a black patch for a door, and solid | `RojanTent`: canvas that hangs and folds, ropes and pegs, a bed inside, and a way in. `test_zz_rojan_village.gd` |

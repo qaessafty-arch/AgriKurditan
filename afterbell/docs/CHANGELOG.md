@@ -11,6 +11,8 @@ are not merged yet.
 - Trousers taper and fold finer, straps lie on the jacket, boots keep their height, every hand closes round every gun again.
 - **Villages of eight different people**, not four over and over: five more men's faces, other colours, each his own height.
 - **The horse is heard from recordings of real horses**: five hooves on hard ground, five on soft, two neighs, two snorts, four breaths.
+- **Real tents in the camps**: canvas that sags between its poles, ropes and pegs, a bed inside; you can walk in.
+- **The rifle is carried as it should be**: the stock at the shoulder, both arms whole from behind.
 - Village ground of beaten earth; rooms with an earth floor; softer folds in the trousers.
 - Nothing stands in the middle of the screen while one aims or fights, and never two messages on each other.
 - **The story no longer carries you about.** A chapter begins where its people are, and you go there yourself; only the first chapter, and one told by

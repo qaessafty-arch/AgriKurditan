@@ -13,7 +13,10 @@ extends SkeletonModifier3D
 const TURN := 1.25                 ## furthest the chest and arms follow, radians
 const SADDLE_TURN := 1.75          ## on a horse, where the hips stay put
 const RAISE_RATE := 6.0
-const READY_DIR := Vector3(0.68, -0.48, 0.55)
+const READY_DIR := Vector3(0.68, -0.52, 0.56)
+## Lowered, the butt stays at the shoulder's hollow (from the joint): out
+## beside the elbow it made the arm look cut off from behind.
+const READY_BUTT := Vector3(0.065, -0.10, 0.145)
 ## At a sprint: up across the chest, the muzzle over the left shoulder.
 const RUN_DIR := Vector3(0.68, 0.52, 0.36)
 const RUN_FROM := 5.2              ## m/s
@@ -310,6 +313,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	var butt := shoulder + Vector3(0.035, 0.075 - 0.065 * lying, 0.03)
 	var at_aim := butt + aim * (_length * 0.5 - 0.05 * _kick)
 	var at_ready := chest.origin + Vector3(-0.02, (-0.22 if reloading <= 0.0 else -0.02) + breath * 0.004, 0.25)
+	if not short and reloading <= 0.0:
+		at_ready = (shoulder + READY_BUTT + READY_DIR.normalized() * _length * 0.5 + Vector3.UP * breath * 0.004).lerp(at_ready + Vector3(0.05, 0.0, 0.0), _run)
 	if short:
 		# out in front of the eyes, both arms a little bent; low when not
 		var other := sk.get_bone_global_pose(_b["upperarm_l"]).origin
@@ -343,6 +348,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	var r_fingers := (d * 0.86 - side * 0.32 - top * 0.38).normalized().slerp(r_lie.basis.y, r_on).normalized()
 	var r_back := side.slerp(r_lie.basis.x, r_on).normalized()
 	var r_pole := Vector3(-0.55, -1.0, -0.35).lerp(Vector3(-1.0, -0.42, -0.1), lying)
+	if not short and reloading <= 0.0:
+		r_pole = r_pole.lerp(Vector3(-1.0, -0.35, -0.15), (1.0 - u) * (1.0 - _run))     # the stock lies between this arm and the chest
 	if _toss < 1.0:
 		var free := smoothstep(0.0, TOSS_TAKES, _toss) * (1.0 - smoothstep(0.82, 1.0, _toss))
 		r_at = r_at.lerp(shoulder + toss_at(_toss), free)
