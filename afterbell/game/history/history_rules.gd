@@ -10,6 +10,7 @@ extends RefCounted
 ##   talk    speak with `who`: `lines`
 ##   use     one thing done at `at`: `prompt`, `lines`
 ##   gather  several, in any order: `marks` [{id, at, prompt, lines, page}]
+##           `ends` names the one mark that is asked for; the others are free
 ##   fetch   take up `load` at `at`, set it down at `to`
 ##   lead    `who` walk behind the player to `to`
 ##   drop    let `count` stones go over the wall at `at`
@@ -69,7 +70,7 @@ static func gather(c: HistoryChapter, s: Dictionary, mark: String) -> bool:
 	if b["do"] in ["gather", "fight", "shoot"] and not _marks(b).any(func(m: Dictionary) -> bool: return m.id == mark):
 		return false
 	s.got.append(mark)
-	return s.got.size() >= asked(b)
+	return mark == str(b.ends) if b.has("ends") else s.got.size() >= asked(b)
 
 
 static func asked(b: Dictionary) -> int:

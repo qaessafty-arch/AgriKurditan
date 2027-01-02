@@ -161,6 +161,18 @@ const DYES := {
 		["635a46", "574d3c", "3c4b57", "d2c8b2", "353a44", ""],
 		["4f4a3f", "615744", "6b3a30", "c8bea6", "2f2b2a", ""],
 	],
+	"herder30": [
+		["5a4a36", "6a5d48", "7a2e26", "d6ccb6", "3a2c2c", ""],
+		["7a2a2c", "2f4060", "b08a3a", "a83a34", "26324a", ""],
+		["4c4640", "544c3e", "33485c", "cfc5ae", "2b2a30", ""],
+		["2f4a66", "7e2f38", "a8863e", "c9b074", "7a2a2c", ""],
+	],
+	"band30": [
+		["4e4536", "655a47", "5f2f28", "d6ccb6", "2f2b2a", ""],
+		["3a3f4c", "6e2a2a", "8a6a34", "b0603a", "2c2e38", ""],
+		["5c5342", "52493a", "35465a", "cfc5ae", "3a2c2c", ""],
+		["46443a", "5f5644", "6e4630", "d0c6b0", "33363f", ""],
+	],
 	"soldier25": [
 		["615f50", "5c5a4b", "4a3626", "615f50", "625e4e", ""],
 		["5b594a", "565446", "4a3626", "5b594a", "5c5849", ""],
@@ -238,6 +250,8 @@ const HEADS := {
 	"turk32": ["adult", "bearded", "adult", "young"],
 	"zaza25": ["elder", "", "bearded", ""],
 	"rider25": ["bearded", "adult", "elder", "bearded"],
+	"herder30": ["elder", "", "bearded", ""],
+	"band30": ["bearded", "", "elder", "adult"],
 	"soldier25": ["adult", "bearded", "young", "bearded"],
 	"officer25": ["bearded", "adult", "bearded", "adult"],
 	"city25": ["bearded", "adult", "elder", ""],

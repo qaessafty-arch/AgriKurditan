@@ -36,6 +36,7 @@ static func chapter(id: String) -> HistoryChapter:
 			"rawanduz": _made[id] = RawanduzChapter.make()
 			"barzan": _made[id] = BarzanChapter.make()
 			"sheikh_said": _made[id] = SheikhSaidChapter.make()
+			"ararat": _made[id] = AraratChapter.make()
 			"handren": _made[id] = HandrenChapter.make()
 			_: return null
 	return _made[id]

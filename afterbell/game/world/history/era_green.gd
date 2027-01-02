@@ -12,6 +12,9 @@ var _tufts: Array[MultiMesh] = []
 var trees := 0
 ## How far trees are drawn on a phone. A place with thick woods sets it nearer.
 var phone_reach := 220.0
+## What the rocks' own pictures are darkened by (`shaded`).
+var rock_shade := Color.WHITE
+static var _shaded := {}
 var _grass: ShaderMaterial
 
 
@@ -70,6 +73,24 @@ func _batch(mesh: Mesh, xfs: Array, centre: Vector3, seen: float, shadow: bool, 
 	return mi
 
 
+## A scan's own pictures, darker: lava where the others have limestone.
+static func shaded(m: Mesh, by: Color) -> Mesh:
+	if by == Color.WHITE:
+		return m
+	var key := [m, by]
+	if _shaded.has(key):
+		return _shaded[key]
+	var out := m.duplicate() as Mesh
+	for i in out.get_surface_count():
+		var own := out.surface_get_material(i) as BaseMaterial3D
+		if own:
+			var dark := own.duplicate() as BaseMaterial3D
+			dark.albedo_color = own.albedo_color * by
+			out.surface_set_material(i, dark)
+	_shaded[key] = out
+	return out
+
+
 ## Scanned rocks: [asset, Vector3 at, size, turn], sunk a little.
 func rocks(list: Array) -> void:
 	var cells := {}
@@ -88,7 +109,7 @@ func rocks(list: Array) -> void:
 			var s := by * float(t[2])
 			xfs.append(Transform3D(Basis(Vector3.UP, t[3]).scaled(Vector3.ONE * s), (t[1] as Vector3) - Vector3(0, (a.position.y + a.size.y * 0.22) * s, 0)))
 		var c := Vector3(((key[0] as Vector2i).x + 0.5) * CELL, 0, ((key[0] as Vector2i).y + 0.5) * CELL)
-		_batch(EraMason.lite(m), xfs, c, Settings.phone_value(135.0, 420.0), true)      # each costs what a tree does
+		_batch(shaded(EraMason.lite(m), rock_shade), xfs, c, Settings.phone_value(135.0, 420.0), true)      # each costs what a tree does
 
 
 ## Grass where people walk, gone past `reach`. `where`: p -> 0..1, how much of

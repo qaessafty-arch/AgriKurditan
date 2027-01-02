@@ -25,12 +25,18 @@ extends RefCounted
 ##                   as teachers and officials wore it. The hat came by law in
 ##                   November, and is not here yet
 ##
+## and of 1929 and 1930 between the two Ararats:
+##
+##   herder30        herding people: the felt cap and wool of their neighbours,
+##                   the women in strong reds and blues, as travellers wrote
+##   band30          those who fight there, cartridges over it; look 1 a woman
+##
 ## The red and white turban is Barzan's mark today. Whether it was in 1931 no
 ## source read for this chapter says (docs/CULTURE_REVIEW.md). No badge, flag
 ## or number of a unit is shown.
 
-const MEN := ["barzan32", "barzani32", "iraq32", "iraq32_officer", "airman32", "town32", "turk32", "zaza25", "rider25", "soldier25", "officer25", "city25"]
-const KURDISH := ["barzan32", "barzani32", "zaza25", "rider25"]
+const MEN := ["barzan32", "barzani32", "iraq32", "iraq32_officer", "airman32", "town32", "turk32", "zaza25", "rider25", "soldier25", "officer25", "city25", "herder30", "band30"]
+const KURDISH := ["barzan32", "barzani32", "zaza25", "rider25", "herder30", "band30"]
 
 
 static func wear(sk: Skeleton3D, side: String, look: int, c: Callable) -> void:
@@ -38,9 +44,9 @@ static func wear(sk: Skeleton3D, side: String, look: int, c: Callable) -> void:
 	if KURDISH.has(side):
 		RealMen.dress(sk, [0, 1, 2, 3, 4, 5].map(func(i: int) -> String: return (c.call(i) as Color).to_html(false) if i < 5 else ""), false, false, {})
 		PeriodDress._sash_end(m, c.call(2))
-		if side in ["barzani32", "rider25"]:
+		if side in ["barzani32", "rider25", "band30"]:
 			SixtiesDress._cartridges(m, Color("4f3d2c"))
-		if side in ["zaza25", "rider25"]:
+		if side in ["zaza25", "rider25", "herder30", "band30"]:
 			_felt_cap(m, c.call(3), c.call(4))
 		else:
 			PeriodDress._turban(m, c.call(3), c.call(4), 0.92 if look % 2 else 1.0)
