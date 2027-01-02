@@ -24,3 +24,19 @@ func test_model_textures_are_compressed_with_mipmaps() -> void:
 					bad.append(f)
 	assert_true(seen > 50, "the models' textures were found (%d)" % seen)
 	assert_eq(bad, [] as Array[String], "every one compressed, with mipmaps")
+
+
+## The women's faces and clothes were shipped whole: memory on a phone, and
+## cloth that flickered far off (B72).
+func test_peoples_and_animals_textures_are_too() -> void:
+	for dir: String in ["res://assets/characters/real", "res://assets/rojan/wild"]:
+		var seen := 0
+		for f in DirAccess.get_files_at(dir):
+			if not f.ends_with(".webp.import"):
+				continue
+			var cfg := ConfigFile.new()
+			assert_eq(cfg.load(dir + "/" + f), OK, f)
+			seen += 1
+			assert_eq(int(cfg.get_value("params", "compress/mode", 0)), 2, f)
+			assert_true(bool(cfg.get_value("params", "mipmaps/generate", false)), f + " has mipmaps")
+		assert_true(seen > 9, dir)

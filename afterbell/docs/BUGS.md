@@ -91,3 +91,4 @@ Move to GitHub Issues once the project has its own repository.
 | B69 | Fixed | 2027-01-02, pictures of Ararat, Kobanê | History's quilts were balls, rugs stacked plates, logs six-sided planks, army lorries clean flat boxes | Stuffed bedding, a woven rug, bark on round logs, eased edges, dust and wear on paint (`EraShapes`, `era_thing.gdshader`) |
 | B70 | Fixed | 2027-01-02, pictures of Kobanê | People lying down had their feet in the air and a hip through the ground | `RestPose`, last modifier on the skeleton; `test_zz_rojan_living` checks the heels |
 | B71 | Fixed | 2027-01-02, pictures | A hole in the trousers when a man sat | The seat is closed in `build_real_men.py` (`seat()`) |
+| B72 | Fixed | 2027-01-02, size of the app | The women's clothes and faces used textures never compressed, without smaller copies: more memory on a phone, cloth that flickers far off | Compressed with mipmaps; `test_zz_rojan_textures` checks people and animals too |

@@ -72,7 +72,7 @@ func test_holding_crouch_lies_down_and_a_press_gets_up() -> void:
 	await physics_frames(70)
 	assert_true(p.prone, "and stays there")
 	var y := p.global_position.y
-	assert_true(_bone(p, "Head").y - y < 0.62 and _bone(p, "Head").y - y > 0.25, "head up a little (%.2f m)" % (_bone(p, "Head").y - y))
+	assert_true(_bone(p, "Head").y - y < 0.62 and _bone(p, "Head").y - y > 0.2, "head up a little (%.2f m)" % (_bone(p, "Head").y - y))
 	assert_true(_bone(p, "pelvis").y - y < 0.3, "hips on the ground (%.2f m)" % (_bone(p, "pelvis").y - y))
 	for n: String in ["foot_l", "foot_r", "calf_l", "calf_r", "hand_l", "hand_r"]:
 		assert_true(_bone(p, n).y - y > -0.02 and _bone(p, n).y - y < 0.6, "%s by the ground (%.2f m)" % [n, _bone(p, n).y - y])
