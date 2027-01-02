@@ -196,7 +196,7 @@ func take_hit(hit: Hit) -> bool:
 		return true
 	# wounded: it bleeds until it drops (a light wound bleeds slowly)
 	bleeding += float(def.bleed) * clampf(hit.amount / max_health * 3.0, 0.5, 3.0)
-	_drop_blood()
+	WildBlood.trail(self)
 	var from: Vector3 = hit.source.global_position if hit.source and is_instance_valid(hit.source) else global_position - facing
 	if (is_predator() or is_proud()) and not young and health > max_health * 0.3 and hit.source is Node3D:
 		threat = hit.source
@@ -443,7 +443,7 @@ func _move(want: Vector3, delta: float) -> void:
 	if _hv.length() > 0.2:
 		_turn_to(_hv, delta, 5.0)
 	if bleeding > 0.0 and (_last_blood == Vector3.INF or global_position.distance_to(_last_blood) > BLOOD_EVERY):
-		_drop_blood()
+		WildBlood.trail(self)
 
 
 func _turn_to(dir: Vector3, delta: float, rate: float) -> void:
@@ -452,17 +452,6 @@ func _turn_to(dir: Vector3, delta: float, rate: float) -> void:
 		return
 	facing = facing.slerp(flat.normalized(), clampf(rate * delta, 0.0, 1.0)).normalized()
 	body.rotation.y = atan2(facing.x, facing.z)
-
-
-func _drop_blood() -> void:
-	if blood_marks >= BLOOD_MAX or not is_inside_tree():
-		return
-	blood_marks += 1
-	_last_blood = global_position
-	var p := global_position + Vector3(rng.randf_range(-0.2, 0.2), 0.03, rng.randf_range(-0.2, 0.2))
-	if terrain:
-		p.y = terrain.height(p.x, p.z) + 0.03
-	WildBlood.drop(get_parent(), p, rng.randf_range(0.12, 0.22) * (1.0 if species != "hare" else 0.6), rng.randf() * TAU)
 
 
 func _die() -> void:
@@ -475,7 +464,7 @@ func _die() -> void:
 	remove_from_group(PlayerCombat.COMBATANT_GROUP)
 	remove_from_group(&"rojan_ears")
 	_play("death")
-	_drop_blood()
+	WildBlood.trail(self)
 	carcass = Interactable.create("Take %s" % display_name().to_lower(), maxf(1.4, float(def.radius) * 3.0), 1.6)
 	carcass.name = "Carcass"
 	add_child(carcass)

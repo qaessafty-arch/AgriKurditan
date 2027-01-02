@@ -24,3 +24,15 @@ static func drop(under: Node, at: Vector3, size: float, turn: float) -> void:
 	under.add_child(m)
 	m.global_position = at
 	under.get_tree().create_timer(LASTS, false).timeout.connect(m.queue_free)
+
+
+## A wounded animal leaves one more drop where it goes.
+static func trail(a: RojanAnimal) -> void:
+	if a.blood_marks >= RojanAnimal.BLOOD_MAX or not a.is_inside_tree():
+		return
+	a.blood_marks += 1
+	a._last_blood = a.global_position
+	var p := a.global_position + Vector3(a.rng.randf_range(-0.2, 0.2), 0.03, a.rng.randf_range(-0.2, 0.2))
+	if a.terrain:
+		p.y = a.terrain.height(p.x, p.z) + 0.03
+	drop(a.get_parent(), p, a.rng.randf_range(0.12, 0.22) * (1.0 if a.species != "hare" else 0.6), a.rng.randf() * TAU)

@@ -211,6 +211,12 @@ void fragment() {
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(growth, 0));
 	vec3 c = tex.rgb;
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));
+	if (tile > 3.5 && tile < 4.5 || tile > 7.5) {
+		// the painted herbs are far brighter and greener than anything round them
+		float calm = min(1.0, 0.15 / max(lum, 0.01));
+		c = mix(vec3(lum), c, 0.5) * calm;
+		lum *= calm;
+	}
 	// petals keep their colour: they are the only strong ones in the picture
 	float petal = tile > 4.5 && tile < 7.5 ? smoothstep(0.06, 0.14, max(max(c.r - c.g * 1.3, c.b - 0.2), min(c.r, c.g) * 1.4 - 0.4)) * smoothstep(0.35, 0.5, UV2.y) : 0.0;
 	// the picture gives the light; how green comes from the land

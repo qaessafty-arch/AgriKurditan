@@ -35,12 +35,14 @@ func _ready() -> void:
 func _shoot(shot: String) -> void:
 	var w: Array = SHOTS[shot]
 	var at := str(args.get("at", w[0]))
-	rj.shot_setup({"at": at, "yaw": str(args.get("yaw", w[1])), "weather": "clear", "day": "11", "hour": str(args.get("hour", "10"))})
+	rj.shot_setup({"at": at, "yaw": str(args.get("yaw", w[1])), "weather": str(args.get("weather", "clear")), "day": str(args.get("day", "11")), "hour": str(args.get("hour", "10"))})
 	for c in rj.get_children():
 		if c is Camera3D:
 			(c as Camera3D).current = false
 	rj.rig.camera.current = true
 	rj.hud.visible = true
+	if args.has("snow"):
+		rj.snow.lying = float(args.snow)
 	var p := rj.player
 	var yaw := deg_to_rad(float(args.get("yaw", w[1])))
 	p.facing = Vector3(-sin(yaw), 0, -cos(yaw))
