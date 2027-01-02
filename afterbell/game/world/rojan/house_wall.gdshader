@@ -33,11 +33,14 @@ global uniform float wetness;
 // half the house's width and depth, its wall height, the corners' radius
 instance uniform vec4 house = vec4(0.0);
 
+#include "res://shaders/mountain_sun.gdshaderinc"
+
 varying vec3 at;
 varying vec2 lay;
 varying float face_up;
 varying vec3 flat_n;                 // the wall's own way out, before a corner rounds it
 varying vec3 flat_t;
+varying float v_sun;                 // 0 while a mountain stands before the sun
 varying float outside;               // a ledge outside the walls: the lamp indoors does not reach it
 
 vec2 stray(vec3 p) {
@@ -51,6 +54,7 @@ vec3 stony(vec3 c, float k) {
 }
 
 void vertex() {
+	v_sun = sun_lit((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz);
 	at = VERTEX;
 	vec3 n = NORMAL;
 	face_up = abs(n.y);
@@ -152,6 +156,6 @@ void fragment() {
 }
 
 void light() {
-	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : 1.0 - outside;
+	float reach = LIGHT_IS_DIRECTIONAL ? v_sun : 1.0 - outside;
 	DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * reach * ATTENUATION * LIGHT_COLOR / PI;
 }

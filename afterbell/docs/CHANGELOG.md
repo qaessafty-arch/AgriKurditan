@@ -4,6 +4,19 @@ Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
 
+## 0.15.0zzf (2027-01-02): one light for everything
+
+- **The mountains' shadows move with the sun.** They had been painted for one hour. In the morning and evening valleys now lie in shade
+  while the heights glow. Ground, rock, grass, trees, houses, people and cars all stand in the same shadow: before, grass on a shaded slope
+  shone as in full sun.
+- **Stones are stone.** Boulders and stones were nearly black, from afar most of all. They are grey limestone now.
+- **Shade is no longer purple.** By day it was lit with the dusk's blue.
+- **Earth, roads and squares are tan**, not orange.
+- **On a phone hillsides have their scrub and worn places**, as on a computer, for no extra reading of pictures.
+- **Village paths are worn flat stones**, no two alike, trodden into the ground. The citadel's ramp and the door steps are walled in stone.
+- **Windows:** shadow edges are read more often on medium, high and ultra. Phones keep theirs.
+- Nothing in how the game plays, saves or connects has changed.
+
 ## 0.15.0zze (2026-12-29): the board, a guide to every place, an eagle to be won
 
 - **The school board in Chapter 2 asks 2 + 2 = ?** in real chalk strokes. In the chapter's last film Aras rubs the question mark out and

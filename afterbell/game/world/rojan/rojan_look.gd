@@ -6,6 +6,8 @@ extends RefCounted
 ## SETTLES, so neither a border nor a shower is seen as a cut. Cosmetic: every
 ## machine keeps its own from the shared clock and weather; nothing is sent.
 
+## When each spot has the sun (tools/assets/build_sun_hours.py).
+const SUN_HOURS := "res://assets/rojan/relief/sun_hours.png"
 const TURNS := 14.0             ## seconds from one weather's light to the next
 const SETTLES := 5.0            ## and for most of the way to another place's grade
 const EVERY := 0.1              ## seconds between touches of the environment while it changes
@@ -28,6 +30,8 @@ var light := {}                 ## the numbers last used (RojanLight.at)
 var grade := LookGrade.new()    ## the grade last used
 var place := {}                 ## preset -> weight where the camera is
 var _tex := LookGrade.texture()
+var _hours: Texture2D
+var _ridges: RidgeShade         ## null where the sun casts no shadow (low)
 var _hour := -1.0
 var _was := ""                  ## the weather before, and now
 var _now := ""
@@ -43,6 +47,19 @@ func _init(p_env: Environment, p_sun: DirectionalLight3D) -> void:
 	sun = p_sun
 	env.adjustment_enabled = true
 	env.adjustment_color_correction = _tex
+	_hours = load(SUN_HOURS)
+	RenderingServer.global_shader_parameter_set(&"sun_hours", _hours.get_rid())
+
+
+## Another land has no such bake: everything there is in the sun.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		RenderingServer.global_shader_parameter_set(&"sun_now", Vector4(0.5, 0.0, 0.02, 0.0))
+
+
+## What the shaders ask of the hour (mountain_sun.gdshaderinc).
+static func sun_now(hour: float) -> Vector4:
+	return Vector4(clampf((hour - 5.0) / 14.0, 0.0, 1.0), 1.0 if RojanLight.height(hour) < RojanLight.MOON_UNDER else 0.0, 0.03, 1.0)
 
 
 static func preset(id: String) -> LookGrade:
@@ -98,6 +115,10 @@ func step(delta: float, hour: float, weather: String, eye: Vector3, snow: float,
 	if _wait > 0.0 and not at_once:
 		return false
 	_wait = EVERY
+	if _ridges == null and terrain and terrain.seed == Rojan.RELIEF_SEED and sun.shadow_enabled and sun.is_inside_tree():
+		_ridges = RidgeShade.new(terrain, sun.get_world_3d().scenario)
+	if _ridges:
+		_ridges.look_from(Vector2(eye.x, eye.z))
 	_turn = minf(_turn + EVERY / TURNS, 1.0)
 	var going := places_at(Vector2(eye.x, eye.z), eye.y)
 	var k := 1.0 if at_once or place.is_empty() else 1.0 - exp(-EVERY * 2.0 / SETTLES)
@@ -146,6 +167,8 @@ func _apply(hour: float) -> void:
 	var from := RojanLight.where(hour, Rojan.SKY_SUN_ELEVATION)
 	sun.basis = Basis.looking_at(-Rojan.sun_direction(from.x, from.y), Vector3.UP)
 	sun.light_color = l.sun_color
+	if terrain and terrain.seed == Rojan.RELIEF_SEED:
+		RenderingServer.global_shader_parameter_set(&"sun_now", sun_now(hour))
 	sun.light_energy = l.sun_energy
 	sun.shadow_opacity = l.shadow
 	env.ambient_light_energy = l.ambient

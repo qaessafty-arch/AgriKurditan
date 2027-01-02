@@ -20,7 +20,10 @@ const WET_HAZE := Color(0.53, 0.555, 0.575)
 const LOW_HAZE := Color(0.61, 0.51, 0.42)
 const MIST_HAZE := Color(0.56, 0.60, 0.64)
 const NIGHT_HAZE := Color(0.115, 0.150, 0.225)
-const DUSK_AMBIENT := Color(0.46, 0.52, 0.70)
+## In daylight shade has the sky's blue and the sunlit ground's warmth in it; with
+## the dusk's blue all day, stone, soil and clay in the shade were purple (F145).
+const DAY_AMBIENT := Color(0.56, 0.58, 0.61)
+const DUSK_AMBIENT := Color(0.49, 0.53, 0.65)
 const GREY_AMBIENT := Color(0.56, 0.575, 0.59)      # under cloud the light has no colour of its own
 const NIGHT_AMBIENT := Color(0.40, 0.47, 0.60)
 const MOON := Color(0.74, 0.80, 0.90)
@@ -30,6 +33,8 @@ const HIGH_SUN := Color(1.0, 0.94, 0.85)
 ## then gone from where it is in the photo.
 const LOWEST := 9.0
 const ROUND := 58.0
+## Under this height of the sun (`height`) the moon gives the light.
+const MOON_UNDER := -0.08
 
 
 ## How far the sun is above (or below) the horizon: 1 at noon, -1 at midnight.
@@ -43,7 +48,7 @@ static func height(hour: float) -> float:
 ## moon stands where the sun did.
 static func where(hour: float, photo_height: float) -> Vector2:
 	var e := height(hour)
-	if e < -0.08:
+	if e < MOON_UNDER:
 		return Vector2(-24.0, photo_height + 6.0)
 	var side := -1.0 if hour < 12.0 else 1.0
 	return Vector2(side * ROUND * (1.0 - smoothstep(0.2, 0.8, e)), lerpf(LOWEST, photo_height, smoothstep(0.0, 0.72, e)))
@@ -81,7 +86,7 @@ static func at(hour: float, weather: String, clear_noon := false) -> Dictionary:
 		"sun_color": MOON if night else HIGH_SUN.lerp(LOW_SUN, low * (1.0 - grey * 0.7) * (1.0 - fog * 0.35)),
 		"sun_energy": (0.78 if night else lerpf(1.0, 2.05, smoothstep(0.0, 0.7, e))) * WorldSky.sun_scale(weather) * up,
 		"ambient": lerpf(lerpf(1.6, 0.85, dark), 2.2, day) * (1.25 if rainy else 1.0),
-		"ambient_color": DUSK_AMBIENT.lerp(GREY_AMBIENT, grey).lerp(NIGHT_AMBIENT, dark),
+		"ambient_color": DUSK_AMBIENT.lerp(DAY_AMBIENT, day).lerp(GREY_AMBIENT, grey).lerp(NIGHT_AMBIENT, dark),
 		# by day a part of it stays a plain sky blue: the photo's own light left
 		# the shade under the trees nearly black
 		"sky_share": day * 0.45,

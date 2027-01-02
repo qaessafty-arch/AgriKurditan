@@ -12,7 +12,7 @@ const SURFACES := {
 	"wood": ["weathered_planks", 1.6],
 	"block": ["concrete_block_wall", 2.4],
 	"floor": ["stony_dirt_path", 2.0],
-	"flag": ["cliff_side", 5.0],
+	"flag": ["withered_grass", 2.6]      # its fine pale grain is worn limestone's,
 }
 
 ## The woven floor rugs: two colourways, drawn in code (no textile scan is
@@ -58,7 +58,7 @@ static func material(key: String) -> StandardMaterial3D:
 	if key == "stone":
 		m.albedo_color = Color(0.92, 1.05, 1.2)
 	elif key == "flag":
-		m.albedo_color = Color(0.62, 0.74, 0.92)
+		m.albedo_color = Color(0.64, 0.70, 0.76)      # grey limestone, not sand
 	_mats[key] = m
 	return m
 

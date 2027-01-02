@@ -39,7 +39,7 @@ static func _switch_for_preset() -> float:
 ## the painted kit's rocks are mint: most of their colour
 ## is taken out, toward this country's grey-tan limestone, near and far alike.
 const GREY := Vector3(1.04, 0.99, 0.9)   ## what the grey leans to
-const PAINTED := 0.46                    ## the painted rocks stand dark on the grass (F63)
+const PAINTED := 1.0                     ## the painted rocks: as light as the scans
 const GREYED := 0.8                      ## how much of the colour goes
 const ROCK := """
 shader_type spatial;
@@ -96,9 +96,9 @@ static func _greyed_lite(m: Mesh) -> Mesh:
 	var grey := grey_of(m)
 	var greyed := 0.96 if m.resource_path.contains("/painted/") else GREYED
 	for i in cols.size():
-		var c := cols[i]
+		var c := cols[i].srgb_to_linear()      # as the near rock's shader does it: greyed as sRGB the far ones were black
 		var l := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
-		cols[i] = Color(lerpf(c.r, l * grey.x, greyed), lerpf(c.g, l * grey.y, greyed), lerpf(c.b, l * grey.z, greyed), c.a)
+		cols[i] = Color(lerpf(c.r, l * grey.x, greyed), lerpf(c.g, l * grey.y, greyed), lerpf(c.b, l * grey.z, greyed), c.a).linear_to_srgb()
 	arr[Mesh.ARRAY_COLOR] = cols
 	var out := ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)

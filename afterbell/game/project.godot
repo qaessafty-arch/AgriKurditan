@@ -117,6 +117,14 @@ bend_at={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+sun_hours={
+"type": "sampler2D",
+"value": ""
+}
+sun_now={
+"type": "vec4",
+"value": Vector4(0.5, 0, 0.02, 0)
+}
 jolt={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

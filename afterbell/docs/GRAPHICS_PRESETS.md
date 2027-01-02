@@ -16,6 +16,7 @@ describes what the code does (`Settings.quality_value`, `phone_value`,
 | Crop fields | 50 m | 80 m | 80 m | 120 m | 170 m |
 | Cloud shadows on the land | no | no | yes | yes | yes |
 | Edge smoothing | 2x | 2x | 2x | 2x | 4x |
+| Reads of a shadow's edge (Windows, advanced mode) | 1st step | - | 2nd | 3rd | 4th |
 | Windows' advanced mode adds | - | - | contact shade | contact shade | contact shade and bounced light |
 
 The render scale and the frame limit are their own settings. A preset is chosen in Settings and takes
