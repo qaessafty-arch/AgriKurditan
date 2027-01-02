@@ -13,7 +13,7 @@ extends SkeletonModifier3D
 const TURN := 1.25                 ## furthest the chest and arms follow, radians
 const SADDLE_TURN := 1.75          ## on a horse, where the hips stay put
 const RAISE_RATE := 6.0
-const READY_DIR := Vector3(0.74, -0.46, 0.49)
+const READY_DIR := Vector3(0.68, -0.48, 0.55)
 ## At a sprint: up across the chest, the muzzle over the left shoulder.
 const RUN_DIR := Vector3(0.68, 0.52, 0.36)
 const RUN_FROM := 5.2              ## m/s
@@ -309,7 +309,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var top := side.cross(d).normalized()
 	var butt := shoulder + Vector3(0.035, 0.075 - 0.065 * lying, 0.03)
 	var at_aim := butt + aim * (_length * 0.5 - 0.05 * _kick)
-	var at_ready := chest.origin + Vector3(-0.01, (-0.13 if reloading <= 0.0 else -0.02) + breath * 0.004, 0.25)
+	var at_ready := chest.origin + Vector3(-0.02, (-0.22 if reloading <= 0.0 else -0.02) + breath * 0.004, 0.25)
 	if short:
 		# out in front of the eyes, both arms a little bent; low when not
 		var other := sk.get_bone_global_pose(_b["upperarm_l"]).origin

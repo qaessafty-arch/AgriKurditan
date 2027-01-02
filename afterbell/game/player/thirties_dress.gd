@@ -119,8 +119,8 @@ static func _strap(m: FieldClothes._Made, leather: Color) -> void:
 ## Strips of cloth wound from the boot to under the knee, each turn over the last.
 static func _wound(m: FieldClothes._Made, sk: Skeleton3D, cloth: Color) -> void:
 	for side in ["l", "r"]:
-		var knee := sk.get_bone_global_rest(sk.find_bone("calf_" + side)).origin
-		var foot := sk.get_bone_global_rest(sk.find_bone("foot_" + side)).origin
+		var knee := RojanMen.cut_rest(sk, "calf_" + side).origin
+		var foot := RojanMen.cut_rest(sk, "foot_" + side).origin
 		m.tube(18, 22, func(u: float, t: float) -> Array:
 			var a := u * TAU
 			var mid := foot.lerp(knee, lerpf(0.02, 0.90, t))

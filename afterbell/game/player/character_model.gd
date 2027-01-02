@@ -37,6 +37,7 @@ const NEAR_FADE_START := 1.35   # camera this close to the body starts the fade
 const NEAR_FADE_END := 0.6      # and this close hides the body
 
 static var _anim_cache: AnimationLibrary
+static var _mans_cache: AnimationLibrary
 static var _trimmed_body_cache: Dictionary = {}
 ## Merged meshes and skins by look (see _merge_parts).
 static var _merged_cache: Dictionary = {}
@@ -241,7 +242,7 @@ func meshes() -> Array[MeshInstance3D]:
 
 ## The clips for this character's skeleton.
 func anim_library() -> AnimationLibrary:
-	return Gaits.library(animation_library(), outfit) if FieldClothes.is_field(outfit) else animation_library()
+	return Gaits.library(animation_library(RojanMen.is_man(skeleton)), outfit, RojanMen.is_man(skeleton)) if FieldClothes.is_field(outfit) else animation_library()
 
 
 ## Replaces the separate part meshes 
@@ -548,7 +549,12 @@ func _build_trimmed(src: ArrayMesh) -> ArrayMesh:
 ## The shared animation library, loaded once. Godot's glTF importer strips
 ## the "_Loop" suffix and sets looping itself; the list below re-asserts it
 ## so behaviour does not depend on importer details.
-static func animation_library() -> AnimationLibrary:
+## `man`: as recorded, for RojanMen's skeleton, which has the clips' own legs.
+static func animation_library(man := false) -> AnimationLibrary:
+	if man:
+		if _mans_cache == null:
+			_mans_cache = _library_from(ANIM_LIBRARY)
+		return _mans_cache
 	if _anim_cache:
 		return _anim_cache
 	_anim_cache = Footing.raise(_library_from(ANIM_LIBRARY))

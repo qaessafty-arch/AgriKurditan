@@ -109,6 +109,7 @@ func _do_step(pick := 0) -> bool:
 
 func _play(id: String, pick := 0) -> void:
 	var s := rj.saga
+	await _go()
 	var n: int = (SagaRules.tale(id).beats as Array).size()
 	for i in n + 1:
 		if s.state.tale != id:
@@ -120,6 +121,79 @@ func _play(id: String, pick := 0) -> void:
 			return
 	await _wait()
 	assert_true(s.state.done.has(id), "%s is told" % id)
+
+
+## Goes to where the tale begins: nobody is carried there.
+func _go() -> void:
+	var s := rj.saga
+	if not s.state.going:
+		return
+	assert_eq(s.target(), SagaRules.start(s.state.tale), "%s: the way is shown" % s.state.tale)
+	assert_true(s.objective() != "")
+	await _stand(s.stage.clear_ground(SagaRules.start(s.state.tale)))
+	s._t = 0.0
+	await physics_frames(3)
+	assert_false(s.state.going, "%s begins there" % s.state.tale)
+	await _wait()
+
+
+func test_the_next_chapter_waits_where_it_begins() -> void:
+	await _open(_after(3))
+	await _wait()
+	var s := rj.saga
+	var id := SagaRules.next_chapter(s.state)
+	s.stage.clear()
+	s.state.tale = ""
+	await _stand(SagaRules.start(id) + Vector2(-400, 0))
+	var was := rj.player.global_position
+	s.begin(id)
+	await physics_frames(30)
+	assert_true(s.state.going and not s.busy)
+	assert_true(rj.player.global_position.distance_to(was) < 3.0, "nobody is carried there")
+	assert_true(SagaRules.parse(JSON.parse_string(JSON.stringify(s.state))).going, "and the save knows it")
+	assert_false(SagaRules.parse({"tale": "", "beat": 0, "got": [], "chose": {}, "found": [], "done": [], "endings": []}).going, "an older save is read")
+	await _go()
+	assert_eq(s.state.tale, id)
+
+
+func test_seen_from_afar_one_can_still_get_away() -> void:
+	await _open(_after(12))
+	await _wait()
+	var s := rj.saga
+	for t: Dictionary in SagaRules.chapters() + SagaRules.sides():
+		for i in (t.beats as Array).size():
+			if t.beats[i]["do"] != "sneak":
+				continue
+			s.stage.clear()
+			s.state.tale = t.id
+			s.state.beat = i
+			s.state.going = false
+			await rj.build_round(rj.terrain.ground(SagaRules.spot(t.beats[i].at)))
+			s.stage.people_for(s.state)
+			s._enter()
+			var w: SagaPerson = s.stage.watchers[0]
+			w.round_of = []
+			var at := Vector3.INF
+			for far: float in [9.0, 8.0, 10.0, 12.0]:
+				for turn in 12:
+					w.model.rotation.y = turn * TAU / 12.0
+					var p := w.global_position + Vector3(sin(w.model.rotation.y), 0, cos(w.model.rotation.y)) * far
+					rj.player.teleport_to(rj.terrain.ground(Vector2(p.x, p.z)) + Vector3.UP * 0.1)
+					await physics_frames(2)
+					if s.stage.sees(w):
+						at = rj.player.global_position
+						break
+				if at != Vector3.INF:
+					break
+			if at == Vector3.INF:
+				continue
+			s._t = 0.0
+			await physics_frames(20)
+			assert_eq(s.caught, 0, "%s: seen, not caught" % t.id)
+			assert_true(s._alarm > 0.0)
+			assert_true(rj.player.global_position.distance_to(at) < 2.0, "and still there")
+			return
+	fail("no watcher could see")
 
 
 ## Lets a scene of the story come to rest.
@@ -156,6 +230,7 @@ func test_every_chapter_can_be_played_to_its_end() -> void:
 			if rj.saga.state.tale != id:
 				rj.saga.begin(id)
 				await _wait()
+				await _go()
 			assert_eq(rj.player.outfit, "peshmerga" if i == 7 else "villager")
 			if i == 7:
 				# played up to its last step: the scene is loaded anew after it

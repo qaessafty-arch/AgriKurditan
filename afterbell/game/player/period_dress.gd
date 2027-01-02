@@ -162,8 +162,8 @@ static func belt_at(side: float, t: float, across: float, off: float) -> Array:
 static func _take_in(sk: Skeleton3D, hem: float) -> void:
 	for part: MeshInstance3D in sk.find_children("Trousers*", "MeshInstance3D", false, false):
 		var left := String(part.name).ends_with("L")
-		var hip := sk.get_bone_global_rest(sk.find_bone("thigh_l" if left else "thigh_r")).origin
-		var knee := sk.get_bone_global_rest(sk.find_bone("calf_l" if left else "calf_r")).origin
+		var hip := RojanMen.cut_rest(sk, "thigh_l" if left else "thigh_r").origin
+		var knee := RojanMen.cut_rest(sk, "calf_l" if left else "calf_r").origin
 		var out := ArrayMesh.new()
 		for s in part.mesh.get_surface_count():
 			var arr := part.mesh.surface_get_arrays(s)
@@ -379,7 +379,7 @@ static func _skirt(sk: Skeleton3D, cloth: Color, edge: Color, hem: float) -> Mes
 	mi.mesh = mesh
 	var skin := Skin.new()
 	for bone: String in BONES:
-		skin.add_named_bind(bone, sk.get_bone_global_rest(sk.find_bone(bone)).affine_inverse())
+		skin.add_named_bind(bone, RojanMen.cut_rest(sk, bone).affine_inverse())
 	mi.skin = skin
 	mi.skeleton = NodePath("..")
 	return mi

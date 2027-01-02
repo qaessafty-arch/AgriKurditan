@@ -285,7 +285,7 @@ static func ending_lines(answer: String, state: Dictionary) -> Array:
 # --- the save -------------------------------------------------------------------
 
 static func fresh() -> Dictionary:
-	return {"tale": "", "beat": 0, "got": [], "chose": {}, "found": [], "done": [], "endings": []}
+	return {"tale": "", "beat": 0, "got": [], "chose": {}, "found": [], "done": [], "endings": [], "going": false}
 
 
 ## Checks a raw state (untrusted): a whole and sensible one, or {}.
@@ -324,6 +324,7 @@ static func parse(v: Variant) -> Dictionary:
 		out.beat = int(beat)
 		var marks: Array = (tale(at).beats[out.beat] as Dictionary).get("marks", [])
 		out.got = out.got.filter(func(x: String) -> bool: return marks.any(func(m: Dictionary) -> bool: return m.id == x))
+		out.going = d.get("going") is bool and d.going and out.beat == 0      # not in older saves
 	else:
 		out.got = []
 	return out

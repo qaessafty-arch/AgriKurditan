@@ -273,7 +273,7 @@ class _Made:
 		mi.mesh = am
 		var skin := Skin.new()
 		for bone: String in BONES:
-			skin.add_named_bind(bone, sk.get_bone_global_rest(sk.find_bone(bone)).affine_inverse())
+			skin.add_named_bind(bone, RojanMen.cut_rest(sk, bone).affine_inverse())
 		mi.skin = skin
 		mi.skeleton = NodePath("..")
 		return mi

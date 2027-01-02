@@ -537,7 +537,7 @@ static func add_hair(sk: Skeleton3D, p: PersonLook) -> MeshInstance3D:
 static func _bind(sk: Skeleton3D, mi: MeshInstance3D, bones: Array) -> void:
 	var s := Skin.new()
 	for b: String in bones:
-		s.add_named_bind(b, sk.get_bone_global_rest(sk.find_bone(b)).affine_inverse())
+		s.add_named_bind(b, RojanMen.cut_rest(sk, b).affine_inverse())
 	mi.skin = s
 	sk.add_child(mi)
 	mi.skeleton = NodePath("..")

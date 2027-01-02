@@ -15,10 +15,11 @@ from PIL import Image
 from rocketbox_rig import Rig, BONES, game_bone, unit
 import wound_cloth as W
 RAW, TEX, UAL, OUT = sys.argv[1:5]; os.makedirs(OUT, exist_ok=True)
-rig = Rig(UAL); K = 1.02; SIZE = 2048; TAU = 2 * np.pi
+rig = Rig(UAL); K = 1.01; SIZE = 2048; TAU = 2 * np.pi
 HEADS = {'hero': 'Police_Male_07', 'bearded': 'Gardener_Male_01', 'young': 'Male_Adult_20', 'adult': 'Business_Male_06', 'elder': 'Medical_Male_03'}
 SH, MI, GA, CA = 'Wood_Male_01', 'Military_Male_01', 'Gardener_Male_01', 'Military_Male_02'
 people = {}
+his = np.load(f'{RAW}/{GA}.npz'); rig.measure(his['bones'], his['head'] * K)      # all the library's men share one set of bones
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 
 
@@ -212,12 +213,7 @@ take('Slacks', 'cloth', GA, 0, 'body', [(.0, .285, .565, .995), (.715, 1., .565,
 take('Shirt', 'cloth', GA, 0, 'body', [(.345, .655, .195, .27)])
 take('Shirt', 'cloth', GA, 0, 'body', [FRONT])
 take('Hands', 'cloth', SH, 0, 'body', [(.0, .23, .0, .168), (.77, 1., .0, .168)], y=(.3, 9), tint=SKIN['hero'] / skin(SH, 'body_color', (.06, .18, .03, .10)))
-def on_the_ground(v, d):
-    """The game's ankles are lower than theirs: the boot is as much less high under them."""
-    ankle = d['head'][list(d['bones']).index('L Foot')][1] * K; low = v[:, 1].min(); q = v.copy(); q[:, 1] = np.where(v[:, 1] < ankle, ankle - (ankle - v[:, 1]) * (1 - .029 / (ankle - low)), v[:, 1]); print('ankle %.3f sole %.3f' % (ankle, low)); return q
-
-
-take('Boots', 'cloth', MI, 0, 'body', [(.21, .39, .01, .14), (.61, .79, .01, .14), (.25, .30, .145, .27), (.70, .75, .145, .27), (.06, .22, .52, .56), (.78, .94, .52, .56)], tint=np.array([.52, .43, .35]), y=(-1, .3), shape=on_the_ground)
+take('Boots', 'cloth', MI, 0, 'body', [(.21, .39, .01, .14), (.61, .79, .01, .14), (.25, .30, .145, .27), (.70, .75, .145, .27), (.06, .22, .52, .56), (.78, .94, .52, .56)], tint=np.array([.52, .43, .35]), y=(-1, .3))
 
 
 def on_the_chest(v, d):
@@ -256,7 +252,7 @@ def leg(side, close=0.):
     sag = np.sin(v * 34 + 1.9 * np.sin(c + side) + 1.6 * W.smooth(nu, 6, 21 + side)); H = H + (.34 * (.5 + .5 * W.smooth(nu, 5, 60 + side)) * (1 - np.abs(sag)) ** .7) * sm(.62, .84, v) * sm(1.0, .93, v)
     y = np.interp(v, [0, .03, .97, 1], [1.02, .99, .165, .155]); sx = 1 if side == 0 else -1
     ax = np.interp(y, [.15, .5, .75, .92, 1.02], [.121, .118, .108, .078, .070]); az = np.interp(y, [.15, .5, .92], [-.012, .010, -.004])
-    rx = np.interp(y, [.155, .175, .22, .34, .50, .66, .80, .90, 1.02], [.050, .064, .086, .108, .118, .122, .116, .098, .092]); rz = np.interp(y, [.155, .175, .22, .34, .50, .66, .80, .90, 1.02], [.060, .074, .096, .120, .134, .146, .150, .138, .122])
+    rx = np.interp(y, [.155, .175, .22, .34, .50, .66, .80, .90, 1.02], [.050, .060, .073, .089, .106, .119, .117, .100, .092]); rz = np.interp(y, [.155, .175, .22, .34, .50, .66, .80, .90, 1.02], [.060, .070, .083, .102, .122, .142, .149, .138, .122])
     fit = 1 - close * np.interp(y, [.155, .20, .42, .72], [0, .28, .36, 0]); rx = rx * fit; rz = rz * fit
     def at(U, V, h):
         i = V * (nv - 1); g = lambda q: np.interp(i.ravel(), np.arange(nv), q.ravel()).reshape(i.shape); a = U * TAU; amp = .030 * (h - .45) * g(sm(0, .04, v) * sm(1, .985, v))
@@ -271,7 +267,7 @@ def leg_w(side):
     return f
 for name, close in (('Trousers', 0.), ('Fitted', 1.)):      # full to the ankle, or close below the knee
     for side in (0, 1):
-        H, at = leg(0, close); at = [at, lambda U, V, h, f=at: f(U, V, h) * [-1, 1, 1]][side]; first = not side and not close; got = wrap_part(name + 'LR'[side], at, H, 40, 34, (9, 5), lambda sh: np.clip(.62 * sh ** .42, 0, 1), leg_w(side), (1024, 1024) if first else (4, 4))
+        H, at = leg(0, close); at = [at, lambda U, V, h, f=at: f(U, V, h) * [-1, 1, 1]][side]; first = not side and not close; got = wrap_part(name + 'LR'[side], at, H, 42, 34, (8, 5), lambda sh: np.clip(.64 * sh ** .8, 0, 1), leg_w(side), (1024, 1024) if first else (4, 4))
         if first: made.append(got)
         if side: p = parts[name + 'R']; p['t'][0] = p['t'][0][:, ::-1]; p['n'][0] = -p['n'][0]
         p = parts[name + 'LR'[side]]; p['t'][0] = p['t'][0][:, ::-1]; p['n'][0] = -p['n'][0]      # wound from the waist down, so bake's outside is the inside
@@ -288,23 +284,39 @@ def shell(x, n=72):
     ok = ~np.isnan(e); e = np.interp(g, g[ok], e[ok]); e = np.array([e[max(0, i - 3):i + 4].max() for i in range(n)]); e = np.convolve(np.pad(e, 3, 'edge'), np.ones(7) / 7, 'valid'); return g, e + .003, c
 
 
-def strip(points, across, width, thick):
-    """A flat strap along the points."""
-    p = np.asarray(points); a = unit(np.asarray(across, float)); t = unit(np.gradient(p, axis=0)); n = unit(np.cross(t, a)); v, nn, uv, T = [], [], [], []
-    if (n * (p - [0, 1.24 * K, -.005]) * [abs(a[0, 1]), 1, 1]).sum() < 0: n = -n      # outwards
-    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]); k = len(p)
-    for s0, s1, lift0, lift1, side in ((-1, 1, thick, thick, n), (1, 1, thick, 0, a), (-1, -1, 0, thick, -a)):
-        base = sum(len(x) for x in v); v.append(np.stack([p + a * s0 * width + n * lift0, p + a * s1 * width + n * lift1], 1).reshape(-1, 3)); nn.append(np.repeat(side, 2, 0)); uv.append(np.stack([np.tile([0., 1.], k), np.repeat(L / L[-1], 2)], -1))
-        q = np.arange(k - 1) * 2 + base; tri = np.concatenate([np.stack([q, q + 1, q + 3], -1), np.stack([q, q + 3, q + 2], -1)]); V = np.concatenate(v); N_ = np.concatenate(nn); f = np.cross(V[tri[:, 1]] - V[tri[:, 0]], V[tri[:, 2]] - V[tri[:, 0]]); flip = (f * N_[tri[:, 0]]).sum(1) < 0; tri[flip] = tri[flip][:, ::-1]; T.append(tri)
+def strip(points, outwards, width, thick):
+    """A flat strap along the points, lying on the jacket with both its edges."""
+    p = np.asarray(points); t = unit(np.gradient(p, axis=0)); n = unit(np.asarray(outwards, float)); a = unit(np.cross(n, t)); k = len(p); edge = []
+    for s in (-1, 0, 1):
+        q, m = on_jacket(p + a * s * width); edge.append(eased(q + unit(m + n) * thick, 5))
+    edge[1] = np.where((((edge[0] + edge[2]) / 2 - edge[1]) * n).sum(1, keepdims=True) > 0, (edge[0] + edge[2]) / 2, edge[1])
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]) / 1.9; v, nn, uv, T = [], [], [], []
+    def side(x, y, normal, u0, u1):
+        base = sum(len(i) for i in v); v.append(np.stack([x, y], 1).reshape(-1, 3)); nn.append(np.repeat(normal, 2, 0)); uv.append(np.stack([np.tile([u0, u1], k), np.repeat(L, 2)], -1)); q = np.arange(k - 1) * 2 + base
+        tri = np.concatenate([np.stack([q, q + 1, q + 3], -1), np.stack([q, q + 3, q + 2], -1)]); V = np.concatenate(v); f = np.cross(V[tri[:, 1]] - V[tri[:, 0]], V[tri[:, 2]] - V[tri[:, 0]]); flip = (f * np.concatenate(nn)[tri[:, 0]]).sum(1) < 0; tri[flip] = tri[flip][:, ::-1]; T.append(tri)
+    side(edge[0], edge[1], n, 0., .5); side(edge[1], edge[2], n, .5, 1.); down = n * (thick + .006); side(edge[0], edge[0] - down, -a, 0., .08); side(edge[2], edge[2] - down, a, .92, 1.)
     return np.concatenate(v), np.concatenate(nn), np.concatenate(uv), np.concatenate(T)
 
 
-def path_on_jacket(p):
-    '''Each point brought down onto the cloth below it.'''
-    P = np.concatenate(parts['Jacket']['v']); T = np.concatenate(parts['Jacket']['t']); w = np.random.default_rng(8).dirichlet([1, 1, 1], (len(T), 120)); Q = np.einsum('tki,tij->tkj', w, P[T]).reshape(-1, 3); o = []
+def on_jacket(p):
+    """Each point brought down onto the cloth, and which way the cloth faces there."""
+    if not hasattr(on_jacket, 'Q'):
+        P = np.concatenate(parts['Jacket']['v']); N_ = np.concatenate(parts['Jacket']['n']); T = np.concatenate(parts['Jacket']['t']); w = np.random.default_rng(8).dirichlet([1, 1, 1], (len(T), 160)); on_jacket.Q = np.einsum('tki,tij->tkj', w, P[T]).reshape(-1, 3); on_jacket.N = np.einsum('tki,tij->tkj', w, N_[T]).reshape(-1, 3)
+    o, m = [], []
     for q in p:
-        d = Q - q; d = d[(d ** 2).sum(1).argmin()]; o.append(q + d * (1 - .006 / max(np.linalg.norm(d), .006)))
-    return np.array(o)
+        i = np.argpartition(((on_jacket.Q - q) ** 2).sum(1), 12)[:12]; o.append(on_jacket.Q[i].mean(0)); m.append(unit(on_jacket.N[i].mean(0)))
+    return np.array(o), np.array(m)
+
+
+def eased(x, n=3):
+    x = np.array(x, float)
+    for _ in range(n): x[1:-1] = (x[:-2] + 2 * x[1:-1] + x[2:]) / 4
+    return x
+
+
+def laid(path, k=32):
+    """The way of a strap, even steps, smooth and on the cloth."""
+    p = eased(path, 6); d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]); p = np.stack([np.interp(np.linspace(0, d[-1], k), d, p[:, i]) for i in range(3)], -1); p, n = on_jacket(p); return eased(p, 3), unit(eased(n, 6))
 
 
 def nearest_weights(v):
@@ -316,8 +328,8 @@ def nearest_weights(v):
 
 
 straps = []; far = []
-def strap(points, across, width):
-    v, n, uv, t = strip(points, across, width, .004); straps.append((v, n, uv, t))
+def strap(points, outwards, width):
+    v, n, uv, t = strip(points, outwards, width, .010); straps.append((v, n, uv, t))
 
 
 for s in (1, -1):
@@ -325,9 +337,9 @@ for s in (1, -1):
     front, back = .118 * s, -.045 * s                                # they cross behind
     for i, a in enumerate(np.linspace(-.42, np.pi + .42, 40)):
         x = front + (back - front) * sm(np.pi * .68, np.pi * 1.05, a); g, e, c = shell(x) if i % 3 == 0 or i < 2 else (g, e, c); r = np.interp(a, g, e); path.append([x, c[0] + np.sin(a) * r, c[1] + np.cos(a) * r])
-    path = np.array(path); path = path_on_jacket(path); path[1:-1] = (path[:-2] + 2 * path[1:-1] + path[2:]) / 4; strap(path, np.tile([1., 0, 0], (len(path), 1)), .017)
+    strap(*laid(np.array(path)), .017)
 yb = 1.155 * K; band = ring_of(['Jacket'], [yb - .02, yb, yb + .02], n=64, more=.009).max(0); band = .6 * band + .4 * W.blur(band[None], 6, 0)[0]; a = np.arange(65) * TAU / 64
-strap(np.stack([np.sin(a) * band[np.arange(65) % 64], np.full(65, yb), np.cos(a) * band[np.arange(65) % 64]], -1), np.tile([0, 1., 0], (65, 1)), .019)
+round_ = np.stack([np.sin(a), 0 * a, np.cos(a)], -1); strap(round_ * band[np.arange(65) % 64][:, None] + [0, yb, 0], round_, .019)
 web = sheet['cloth'].want(64, 512)
 at = 0; V_ = np.concatenate([x[0] for x in straps]); parts['Strap'] = dict(v=[V_], n=[np.concatenate([x[1] for x in straps])], uv=[np.concatenate([x[2] for x in straps])], G=[nearest_weights(V_)], t=[], who=GA, sheet='cloth', count=len(V_))
 for x in straps: parts['Strap']['t'].append(x[3] + at); at += len(x[0])

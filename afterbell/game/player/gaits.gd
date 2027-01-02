@@ -30,12 +30,13 @@ static var _libs := {}
 
 ## The animation library with the recorded clips in it, made once for the
 ## fighters and once for the villagers.
-static func library(from: AnimationLibrary, outfit: String) -> AnimationLibrary:
+static func library(from: AnimationLibrary, outfit: String, man := false) -> AnimationLibrary:
 	var village := outfit.begins_with("villager")
-	if _libs.has(village):
-		return _libs[village]
+	var key := [village, man]
+	if _libs.has(key):
+		return _libs[key]
 	var lib := AnimationLibrary.new()
-	_libs[village] = lib
+	_libs[key] = lib
 	for n in from.get_animation_list():
 		lib.add_animation(FIST if n == &"Idle" else n, from.get_animation(n))
 	var scene := (load(MOVES) as PackedScene).instantiate()
@@ -43,7 +44,7 @@ static func library(from: AnimationLibrary, outfit: String) -> AnimationLibrary:
 	for n in ap.get_animation_list():
 		var a := ap.get_animation(n)
 		a.loop_mode = Animation.LOOP_LINEAR
-		lib.add_animation(n, a)
+		lib.add_animation(n, Footing.settle(a) if man else a)
 	scene.free()
 	var instead := INSTEAD_VILLAGE if village else INSTEAD
 	for n: StringName in instead:

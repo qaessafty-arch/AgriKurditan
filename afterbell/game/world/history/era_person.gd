@@ -62,7 +62,7 @@ static func give(body: CharacterModel, kind: String) -> Node3D:
 	at.name = "Load"
 	at.bone_name = how[0]
 	sk.add_child(at)
-	var rest := sk.get_bone_global_rest(sk.find_bone(how[0]))
+	var rest := RojanMen.cut_rest(sk, how[0])
 	var mi := EraThings.make(kind, 90.0)
 	var up := Transform3D(Basis.from_euler(how[2]).scaled(Vector3.ONE * float(how[3])), rest.origin + (how[1] as Vector3))
 	mi.transform = rest.affine_inverse() * up

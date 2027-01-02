@@ -135,7 +135,7 @@ static func _strap(sk: Skeleton3D, thing: String, bone: String, at: Vector3) -> 
 	tie.bone_name = bone
 	sk.add_child(tie)
 	var mi := EraThings.make(thing, 90.0)
-	mi.transform = sk.get_bone_global_rest(sk.find_bone(bone)).affine_inverse() * Transform3D(Basis.IDENTITY, at)
+	mi.transform = RojanMen.cut_rest(sk, bone).affine_inverse() * Transform3D(Basis.IDENTITY, at)
 	tie.add_child(mi)
 
 
