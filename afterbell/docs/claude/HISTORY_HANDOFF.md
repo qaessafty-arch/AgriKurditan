@@ -12,8 +12,9 @@ The plan and what each chapter is built on is `docs/HISTORY.md`. Nothing is merg
 | Chapter | State |
 | --- | --- |
 | Hattin, Dimdim, Rawanduz, Sheikh Said, Ararat, Barzan, Handren | Built, TESTED. See TEST_REPORT |
-| The March Uprising, Kobanê | Not begun. Their sources have to be read first; the sites that hold them were not allowed by this environment's network |
-| Botan, Dersim, Sinjar | Wait for the owner's choice on how much is fought, and for the communities |
+| The March Uprising | Being planned. Sources read: Middle East Watch, "Endless Torment" (June 1992); Peregraf on Ranya (5 March 2025) |
+| Kobanê | Not begun. Its sources have to be read first |
+| Botan, Dersim, Sinjar | The owner chose on 2027-01-02: protect and escape; the player holds off attackers only at a few moments (DECISIONS F148). Still open, from the owner's document: that the communities are asked first |
 
 ## NOT RUN
 
