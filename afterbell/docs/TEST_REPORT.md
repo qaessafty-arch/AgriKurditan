@@ -5,6 +5,19 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## The history chapters: every way walked, and Hattin, Sheikh Said and Ararat (2027-01-02)
+
+- TESTED: the whole suite in three parts, 1,156 tests, of which 3 failed, all of them fights with rifles (one of Barzan, two of Sheikh Said). The fault was the
+  machine's hand, not the game: `RifleBot` pushed the stick by the map's directions while the game reads it from the camera, so once it had turned to aim it
+  walked off the wrong way and circled its goal. Mended in `tests/tools/rifle_bot.gd`. After that every fight with rifles was run again: Barzan 6, Sheikh Said 5,
+  Hattin 5, Ararat 4, Handren 10, 0 failed. Nothing in the game was changed for it. **Fights tuned before this were tuned against a clumsy hand.**
+- `test_zz_history_walk_<chapter>` walks every way of every step, from where it begins to its goal, with the player's own body:
+  Rawanduz 49 ways (2,441 m), Hattin 51 (1,534 m), Handren 52 (1,568 m), Barzan 66 (2,427 m), Sheikh Said 57 (1,194 m), Ararat 58 (2,885 m),
+  Dimdim 52 (3,681 m), and 1,546 m of Rawanduz's roads. All arrive. What it found is in `BUGS.md`, B49 to B55.
+- Playthrough of Rojan: every walk reached its goal. Two players over the network: one check of the second player failed (the stronghold's snipers) while
+  the playthrough ran beside it; see the entry of the joined branch for the run by itself.
+- NOT RUN: a person on any difficulty; any phone, Windows PC or gamepad; a historian; a fluent reader of the three languages.
+
 ## The history chapters, Barzan (2027-01-01, branch `claude/history-barzan`)
 
 - TESTED: the whole suite in 32 parts, three at a time, 1,108 tests, of which 3 failed. All three were real faults of this work, and each is mended:

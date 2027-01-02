@@ -290,8 +290,10 @@ func _go(p: Player, delta: float) -> void:
 	_walk(to)
 
 
+## The stick is pushed from where the camera looks, as a player's is.
 func _walk(way: Vector3) -> void:
-	era.player.move_override = Vector2.ZERO if way == Vector3.ZERO else Vector2(way.x, way.z).normalized()
+	var to := way.rotated(Vector3.UP, -era.player.camera_yaw)
+	era.player.move_override = Vector2(to.x, to.z).normalized()
 
 
 ## To what is to be done, or nearer to whoever is left: behind stone if there is any.
