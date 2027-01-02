@@ -29,6 +29,8 @@ const WIDE := 2.7                  ## metres off its middle a round may go and s
 var scene: EraScene
 var every := 0.0                   ## seconds from one pass to the next; 0: none
 var hunting := false
+var speed := SPEED
+var warning := "An aeroplane. Get behind a wall, or run across its way"
 var down := 0                      ## rounds that bring it down; 0: it cannot be
 var struck := 0
 var passes := 0
@@ -138,7 +140,7 @@ func _process(delta: float) -> void:
 			come()
 		return
 	var was := _s
-	_s += SPEED * delta
+	_s += speed * delta
 	if was < LOCKS and _s >= LOCKS:
 		_settle()
 	_place(delta)
@@ -166,7 +168,7 @@ func come() -> void:
 	_engine.play(_rng.randf() * 0.5)
 	if hunting and not _told:
 		_told = true
-		scene.hud.toast("An aeroplane. Get behind a wall, or run across its way", 4.5)
+		scene.hud.toast(warning, 4.5)
 
 
 ## Chooses the place, and works out a way over the land to it and on.
@@ -229,7 +231,7 @@ func _place(delta: float) -> void:
 	var to := where(_s)
 	var was := body.global_position
 	# a new place to one side: it slides over to it, and leans
-	var p := to if _s < -FAR + 5.0 else Vector3(move_toward(was.x + _way.x * SPEED * delta, to.x, 9.0 * delta), to.y, move_toward(was.z + _way.y * SPEED * delta, to.z, 9.0 * delta))
+	var p := to if _s < -FAR + 5.0 else Vector3(move_toward(was.x + _way.x * speed * delta, to.x, 9.0 * delta), to.y, move_toward(was.z + _way.y * speed * delta, to.z, 9.0 * delta))
 	var ahead := where(_s + 14.0) - where(_s)
 	var lean := clampf((Vector2(to.x - p.x, to.z - p.z).dot(_way.orthogonal())) * 0.05, -0.5, 0.5) + 0.04 * sin(_s * 0.02)
 	body.global_position = p
@@ -279,7 +281,7 @@ func _let_go(s: float) -> void:
 	add_child(b)
 	b.global_position = body.global_position - Vector3.UP * 0.7
 	var side := _way.orthogonal() * _rng.randf_range(-2.6, 2.6)
-	var q := _at + _way * (s + SPEED * FALLS + 1.5) + side
+	var q := _at + _way * (s + speed * FALLS + 1.5) + side
 	_bombs.append([b, b.global_position, Vector3(q.x, scene.place.floor_at(q.x, q.y), q.y), 0.0, hunting])
 	Sfx.play_at(&"whistle", b.global_position, -2.0, 0.55)
 
@@ -357,12 +359,12 @@ func shot_passed(_who: Node3D, _from: Vector3, _to: Vector3) -> void:
 
 
 func _velocity() -> Vector3:
-	return (where(_s + 5.0) - where(_s)).normalized() * SPEED
+	return (where(_s + 5.0) - where(_s)).normalized() * speed
 
 
 ## Whether a round fired along `way` meets something there that flies so.
-static func tells(muzzle: Vector3, way: Vector3, speed: float, at: Vector3, v: Vector3) -> bool:
-	var t := muzzle.distance_to(at) / speed
+static func tells(muzzle: Vector3, way: Vector3, fast: float, at: Vector3, v: Vector3) -> bool:
+	var t := muzzle.distance_to(at) / fast
 	var then := at + v * t
 	var along := (then - muzzle).dot(way)
 	return along > 0.0 and (muzzle + way * along).distance_to(then) < WIDE
@@ -386,7 +388,7 @@ func take_round() -> void:
 func _go_down(delta: float) -> void:
 	_falling += delta
 	var on := Vector3(_way.x, 0.0, _way.y)
-	var p := body.global_position + (on * SPEED + Vector3.UP * (7.0 - 5.5 * _falling)) * delta
+	var p := body.global_position + (on * speed + Vector3.UP * (7.0 - 5.5 * _falling)) * delta
 	var floor_ := scene.place.land.height(p.x, p.z) + 11.0
 	p.y = maxf(p.y, floor_)
 	body.global_position = p

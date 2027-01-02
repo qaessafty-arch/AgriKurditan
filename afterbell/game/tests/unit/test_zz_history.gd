@@ -40,6 +40,20 @@ func test_no_chapter_has_a_fault() -> void:
 		assert_eq(HistoryRules.faults(c), [] as Array[String], c.id)
 
 
+## A sound that is not there is heard by nobody, and nobody says so.
+func test_every_sound_of_a_chapter_is_there() -> void:
+	var n := 0
+	for r: Array in HistoryBook.ORDER:
+		var c := HistoryBook.chapter(r[0])
+		if c == null:
+			continue
+		for id: String in c.states:
+			for h: Array in c.states[id].get("heard", []):
+				n += 1
+				assert_true(ResourceLoader.exists("res://assets/audio/%s.wav" % h[0]), "%s in %s of %s" % [h[0], id, c.id])
+	assert_true(n > 10, "and there are some")
+
+
 func test_a_fault_is_found() -> void:
 	var c := HistoryChapter.new()
 	c.beats = [{"do": "fly"}, {"do": "talk", "text": "x", "who": "nobody", "lines": [["Shah Abbas", "I speak"]], "state": "s"}]

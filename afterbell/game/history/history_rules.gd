@@ -223,6 +223,8 @@ static func _beat_faults(c: HistoryChapter, i: int, out: Array[String]) -> void:
 	for w: String in who:
 		if not there.has(w):
 			out.append(here + "%s is not there" % w)
+	if b["do"] == "lead" and not b.has("near"):
+		out.append(here + "how near they have to be")
 	for l: Variant in _lines_of(b):
 		var said: String = l[0] if l is Array else l.speaker
 		if c.real_people.has(said):

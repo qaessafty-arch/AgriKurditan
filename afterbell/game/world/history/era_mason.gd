@@ -322,6 +322,10 @@ const FACED := {
 	"roof": {"shade": Vector3(0.98, 1.04, 1.16), "grey": 0.25, "relief": 0.8},
 	"wood": {"timber": true, "shade": Vector3(1.0, 1.0, 1.0)},
 	"floor": {"shade": Vector3(1.5, 1.45, 1.35), "grey": 0.5},
+	# a town of about 1990: cement plastered smooth and painted
+	"coat": {"of": "plaster", "shade": Vector3(2.5, 2.75, 3.15), "worn": 0.05, "grey": 0.75, "relief": 0.45},
+	"cement_floor": {"of": "plaster", "shade": Vector3(1.35, 1.48, 1.72), "grey": 0.9, "relief": 0.6},
+	"red_wall": {"of": "plaster", "shade": Vector3(1.62, 0.52, 0.42), "worn": 0.10, "grey": 0.75, "relief": 0.45},
 }
 
 
@@ -331,7 +335,7 @@ static func surface(key: String) -> Material:
 	if not _surfaces.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = load("res://world/history/era_wall.gdshader")
-		var spec: Array = RojanSurfaces.SURFACES[key]
+		var spec: Array = RojanSurfaces.SURFACES[FACED[key].get("of", key)]
 		for part: Array in [["albedo_tex", "diff"], ["normal_tex", "nor_gl"], ["arm_tex", "arm"]]:
 			m.set_shader_parameter(part[0], load(RojanSurfaces.TEX % [spec[0], spec[0], part[1]]))
 		m.set_shader_parameter("under_tex", load(RojanSurfaces.TEX % ["stacked_stone_wall", "stacked_stone_wall", "diff"]))
@@ -339,7 +343,8 @@ static func surface(key: String) -> Material:
 		m.set_shader_parameter("wear_tex", load(RojanSurfaces.WEAR))
 		m.set_shader_parameter("metres", float(spec[1]))
 		for p: String in FACED[key]:
-			m.set_shader_parameter(p, FACED[key][p])
+			if p != "of":
+				m.set_shader_parameter(p, FACED[key][p])
 		_surfaces[key] = m
 	return _surfaces[key]
 

@@ -23,10 +23,15 @@ const KINDS := {
 	"corporal": {"name": "Corporal", "health": 95.0, "damage": 19.0, "aim": 0.75, "burst": 1, "gap": 0.0, "pause": 1.0, "magazine": 10, "reload": 3.2, "spread": 0.6, "near": 11.0, "far": 90.0, "speed": 4.4, "gun": "old_rifle"},
 	"raider": {"name": "Raider", "health": 58.0, "damage": 15.0, "aim": 0.95, "burst": 1, "gap": 0.0, "pause": 1.2, "magazine": 5, "reload": 3.0, "spread": 0.9, "near": 9.0, "far": 70.0, "speed": 4.7, "gun": "old_rifle"},
 	"drum": {"name": "Machine gunner", "health": 84.0, "damage": 8.0, "aim": 1.0, "burst": 13, "gap": 0.11, "pause": 2.3, "magazine": 47, "reload": 4.8, "spread": 1.2, "near": 40.0, "far": 110.0, "speed": 3.0, "gun": "drum_gun", "stays": true},
+	"comrade91": {"name": "Comrade", "health": 130.0, "damage": 11.0, "aim": 1.3, "burst": 3, "gap": 0.14, "pause": 2.3, "magazine": 24, "reload": 3.0, "spread": 1.7, "near": 9.0, "far": 90.0, "speed": 4.2, "gun": "automatic"},
+	# 2014: the same automatic on every side; those in the town have less to fire with
+	"fighter14": {"name": "Attacker", "health": 82.0, "damage": 11.0, "aim": 0.82, "burst": 3, "gap": 0.13, "pause": 1.5, "magazine": 18, "reload": 2.9, "spread": 1.0, "near": 15.0, "far": 80.0, "speed": 4.1, "gun": "automatic"},
+	"rusher14": {"name": "Attacker", "health": 72.0, "damage": 11.0, "aim": 0.8, "burst": 3, "gap": 0.13, "pause": 1.3, "magazine": 15, "reload": 2.9, "spread": 1.1, "near": 8.0, "far": 60.0, "speed": 4.8, "gun": "automatic"},
+	"emir14": {"name": "Leader", "health": 110.0, "damage": 11.0, "aim": 0.85, "burst": 4, "gap": 0.13, "pause": 1.2, "magazine": 24, "reload": 2.6, "spread": 0.85, "near": 12.0, "far": 80.0, "speed": 4.4, "gun": "automatic"},
 	"comrade": {"name": "Comrade", "health": 130.0, "damage": 15.0, "aim": 1.4, "burst": 1, "gap": 0.0, "pause": 2.2, "magazine": 5, "reload": 3.2, "spread": 1.6, "near": 9.0, "far": 90.0, "speed": 4.0, "gun": "old_rifle"},
 }
 ## What the player may be handed for one: a gun of Firearm.
-const GUNS := {"carbine": "carbine", "bolt": "old_rifle"}
+const GUNS := {"carbine": "carbine", "bolt": "old_rifle", "kalash": "automatic"}
 const COWED := 1.0             ## seconds a round that goes by keeps a man down
 const NEAR_MISS := 1.5         ## metres that count as going by
 const WILD := 2.4              ## how much wider they fire whose turn it is not to hit the player
@@ -43,7 +48,7 @@ static func numbers(kind: String) -> Dictionary:
 	var n: Dictionary = KINDS[kind].duplicate()
 	# what EraFighter's body asks of everybody
 	n.merge({"guard": 0.0, "poise": 1.0, "chain": 1, "steady": false, "reach": 1.4, "raise": n.aim, "rest": n.pause, "hand": "", "arm": ""})
-	if kind == "comrade":
+	if kind.begins_with("comrade"):
 		return n
 	n.health *= Difficulty.value("health")
 	n.damage *= Difficulty.value("damage")

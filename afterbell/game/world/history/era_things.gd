@@ -43,10 +43,23 @@ const PAINT := {
 	"khaki_cloth": [Color("7d7452"), 1.0, 0.0],
 	"yellow_cloth": [Color("a8863a"), 1.0, 0.0],
 	"camel": [Color("8a6c48"), 0.95, 0.0],
+	# about 1990: cement, painted sheet iron, window glass, plastic sheeting
+	"cement": [Color("8b8982"), 0.93, 0.0],
+	"blue_iron": [Color("3c5a68"), 0.55, 0.25],
+	"green_iron": [Color("42584a"), 0.55, 0.25],
+	"brown_iron": [Color("5a4334"), 0.58, 0.25],
+	"grey_iron": [Color("6d6f6e"), 0.50, 0.35],
+	"red_coat": [Color("7c3b30"), 0.92, 0.0],
+	"pale_wood": [Color("a39b88"), 0.75, 0.0],
+	"pane": [Color("232a2e"), 0.10, 0.25],
+	"blue_sheet": [Color("2f5878"), 0.45, 0.0],
+	"olive": [Color("4b4d38"), 0.66, 0.15],
+	"rust": [Color("3b2c25"), 0.95, 0.1],
+	"rubber": [Color("1d1c1b"), 0.92, 0.0],
 }
 
 ## More things, kept apart so that this file stays readable.
-const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd", "res://world/history/era_works.gd", "res://world/history/era_sixties.gd", "res://world/history/era_thirties.gd", "res://world/history/era_twelfth.gd", "res://world/history/era_herders.gd"]
+const MORE := ["res://world/history/era_arms.gd", "res://world/history/era_gear.gd", "res://world/history/era_household.gd", "res://world/history/era_works.gd", "res://world/history/era_sixties.gd", "res://world/history/era_thirties.gd", "res://world/history/era_twelfth.gd", "res://world/history/era_herders.gd", "res://world/history/era_nineties.gd"]
 
 static var _clean := {}               ## a surface -> the same, in a hand
 static var _paint := {}
@@ -62,7 +75,7 @@ const LOOKS := {
 	"walnut": ["weathered_planks", "weathered_planks", 0.9, 1.0, Color(0.62, 0.48, 0.36)],
 	"straw": ["withered_grass", "withered_grass", 0.9, 1.0, Color(0.72, 0.64, 0.45)],
 	"clay": ["", "clay_plaster", 1.1, 0.8], "dark_clay": ["", "clay_plaster", 1.1, 0.8], "hide": ["", "clay_plaster", 1.1, 0.8], "bread": ["", "clay_plaster", 1.1, 0.8],
-	"concrete": ["", "clay_plaster", 0.42, 0.55], "pale_stone": ["", "clay_plaster", 0.8, 0.8],
+	"concrete": ["", "clay_plaster", 0.42, 0.55], "cement": ["", "clay_plaster", 0.5, 0.5], "red_coat": ["", "clay_plaster", 0.4, 0.6], "pale_stone": ["", "clay_plaster", 0.8, 0.8],
 	"wicker": ["", "weave", 2.2, 1.0],
 }
 static var _snow := 0.0

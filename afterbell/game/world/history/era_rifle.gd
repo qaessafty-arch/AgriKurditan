@@ -364,10 +364,14 @@ func _choose() -> Vector3:
 	var eye := _point(target) + Vector3.UP * 0.35 if is_instance_valid(target) else to + Vector3.UP * 1.5
 	var best := Vector3.INF
 	var most := -INF
+	# a house is held from inside its walls
+	var theirs: Rect2 = fight.beat.get("theirs", Rect2()) if team != &"player" else Rect2()
 	_side = -_side
 	for i in LOOKS:
 		var a := (there - here).angle() + _side * (0.0 if i == 0 else randf_range(0.1, 1.15) * (1.0 if i % 3 else -1.0))
 		var p := here + Vector2.from_angle(a) * randf_range(RifleRules.BOUND.x, RifleRules.BOUND.y)
+		if theirs.has_area() and not theirs.has_point(p):
+			continue
 		var y := _ground_far(p)
 		if y == -INF or not fight.within(Vector3(p.x, y, p.y)) or (_deep(p) and not _deep(here)):
 			continue
@@ -382,6 +386,8 @@ func _choose() -> Vector3:
 		if v > most:
 			most = v
 			best = q
+	if best == Vector3.INF and theirs.has_area() and not theirs.has_point(there):
+		return global_position
 	return best if best != Vector3.INF else to
 
 

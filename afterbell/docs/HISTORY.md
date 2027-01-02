@@ -6,8 +6,8 @@ stand beside Rojan and What Remains and change neither: their own entry on the
 title screen (**History**), their own land for each era, their own save file.
 
 **Built:** Hattin (1187), Dimdim (1609), Rawanduz (1831), Sheikh Said (1925), Ararat
-(1930), Barzan (1931) and Handren (1966). The others have a place in the archive that
-says they are not built yet.
+(1930), Barzan (1931), Handren (1966), the March Uprising (1991) and Kobanê (2014). Botan,
+Dersim and Sinjar have a place in the archive that says they are not built yet.
 
 **No historian has read any of it, and no fluent speaker has read its words.**
 Do not call it accurate until that has happened.
@@ -59,7 +59,7 @@ having all its words in Sorani, Kurmanji and Arabic.
 **No chapter counts as done before every way in it has been walked.**
 `test_zz_history_walk_<chapter>` starts where a step begins, looks for a way on
 foot to where the step sends the player, and then really walks it with the
-player's own body: over 380 ways and some 17 km in the seven chapters. It also follows every
+player's own body: over 480 ways in the nine chapters. It also follows every
 townsman who goes up and down, for walls in their way and ground over their
 feet. The other tests put the player at each goal, and so nobody saw that
 Rawanduz ended at its west bridge. Three rules for a new land came of it:
@@ -390,6 +390,77 @@ both can be heard, everybody is at home.
 **Not built, and why:** the camps lower down and the Persian side (the chapter stays with one
 family); any picture of Zilan; the number of anybody; music and voices.
 
+## The March Uprising: what it is built on
+
+Chapter 10 of the owner's list, March to October 1991 and many years later. The player is
+Rêbîn, who mends radios in Ranya. It is told by what comes out of a loudspeaker. He looks for
+his brother Dilşad, who was taken away three years before.
+
+Many people who lived through this are alive. None of them has read it. It is to be shown to
+them before it is shown to anybody.
+
+| Item | In the game | History |
+|---|---|---|
+| Ranya: one street with its mosque, tea house, workshop and station, barracks before the town | Built, its plan ours | That it began here is documented. 5 March, a Tuesday, is the town's date; Middle East Watch writes on or about 4 March. Both are said |
+| The story of a dead man who was not dead, mud on a picture | Played: the player chooses what to tell the street | Told by one who took part (Peregraf, 2025) |
+| The mosque's loudspeakers, in Kurdish to the people and in Arabic to the soldiers; prisoners fed at the mosque | Played | Told by the same |
+| Bands on the government's pay, who changed sides | Kamaran, a cousin, and his men turn round in the field | Documented; most changed within days, after secret talks |
+| The sixth of March: a column from Koya turned away, three tanks left | Built and fought. Ditch and walls are ours | Told; the details are invented |
+| The Red Security in Sulaymaniyah | Built, its plan ours. Fought from the gap in the wall to the corridor | Documented: one or two days of resistance, cells, the marks in its walls, a museum since 2003. **Nothing that was done to people in it is shown** |
+| What was done to those who were taken there | Told in the codex as killing without trial. In play one prisoner is led out past the crowd; that is the step, and it cannot be refused | Documented; the number is disputed, and both ends are given |
+| The papers | Drawers by village are found and read | Documented: about eighteen tons taken out of the country |
+| Kirkuk | Heard on the radio | Taken about 20 March, lost on 28 and 29 March |
+| Helicopters over the roads | One flies over people who walk; the player gets them behind rocks. It is never brought down | Documented |
+| The flight, the pass, nine nights on the border | Built and played. The fight at the pass is invented, and the codex says so | Documented. No number of dead is named in play |
+| Boxes from aeroplanes, some in minefields | Played: a boy is stopped, and the way goes in somebody's footprints | Documented |
+| October 1991, the museum | Told, and played in the last part | Documented |
+| Clothes: jackets and trousers of the town, Kurdish dress with a sash, olive drill | Built | After photographs of 1991. No badge, flag or party sign; the picture has no face |
+| Four fights | The street, the ditch, the Red Security, the pass | The first three stand for what is documented |
+
+**How its hard parts are told**
+
+- A crowd is never an enemy, and nobody unarmed is a target. No step is against prisoners (`test_no_step_is_against_prisoners`).
+- The brother is not found. What is found is a drawing of the house on a cell's wall.
+- At the end a schoolgirl has to write down ten things before twelve.
+
+**Not built, and why:** Kirkuk and Halabja as places; the parties and their leaders (named in
+the codex at most); any picture of torture or of the killing in the yard; who died on the
+mountain, which is told in one line by a nurse.
+
+## Kobanê: what it is built on
+
+Chapter 11 of the owner's list, September 2014 to the spring of 2016. The player is Baran, a
+baker's apprentice of nineteen. Those who stay in a town that is being shot to pieces have to eat.
+
+Almost everybody who lived through this is alive, and the war it belongs to is not long over.
+None of them has read it. It is to be shown to them before it is shown to anybody.
+
+| Item | In the game | History |
+|---|---|---|
+| The town on the railway, the border along the rails, the gate | Built, its plan ours; only the railway in the north, the hill in the south and the east that was destroyed most are its real places | Documented. The hill stands much nearer to the houses here |
+| The villages, those who fled | Told on the street and at the fence, with what had to stay behind | Documented; the numbers grew for weeks, and two of them are given |
+| The hill Mishtenur, lost and taken back | Fought on one evening, walked up again in January | Documented: 5 to 6 October 2014 and 19 January 2015 |
+| Arîn Mîrkan | Named in the codex, neither shown nor speaking | Documented |
+| Cloths across the streets | The player hangs them | Documented by photographs of many reporters |
+| An old bakery put in order during the siege | Played. Its people are invented | Reported from the town in November 2014. For how many it baked is disputed: over 3,600 or about 2,000 |
+| Bundles from aeroplanes | One is fetched and held | 27 in the night to 20 October 2014, at least one lost. The fight for this one is invented |
+| The Peshmerga, the Free Syrian Army | One of each among the friends | Documented: about 150 on 31 October, about fifty two days before |
+| The gate, 29 November | Fought | Attacks on it and four car bombs on that day are documented; the course is ours |
+| Holes from house to house | Fought from room to room as far as a school | Documented |
+| 26 and 27 January 2015 | The town can be walked through, the east in ruins | Documented; about seven tenths destroyed |
+| 25 June 2015 | Told in a film and in the codex. One invented man of the chapter is among the dead | Documented: more than 220, the counts differ. **Not shown** |
+| The ruins left as a museum | Said by one of the people | Planned and begun; how far it is today was not looked up |
+
+**How its hard parts are told**
+
+- What was done to people in the villages is named in the codex and never shown.
+- The attackers wear dark and earth colours. No flag, sign, song or word of any side is shown, theirs least of all.
+- That several states call the defenders' mother party terrorist is said once, in the codex, and not judged.
+- A friend dies between two parts. It is a pinch of salt that says so.
+
+**Not built, and why:** tanks that drive, car bombs and air strikes as things one sees (they are
+told); the camps beyond the border; any known commander.
+
 ## Sources
 
 - Encyclopaedia Iranica, *Dimdim* (iranicaonline.org).
@@ -478,6 +549,31 @@ For Sheikh Said:
 To be checked first by a reader: somebody from Dicle (Piran) and a speaker of Zazaki; a
 historian of the early republic; an Armenian reader of Diyarbekir for Şuşan, before it is
 shown to the public.
+
+For the March Uprising:
+
+- Middle East Watch, "Endless Torment: The 1991 Uprising in Iraq and Its Aftermath", June
+  1992 (hrw.org): the days, Sulaymaniyah, Kirkuk, the helicopters, the flight.
+- Niyazi Hama Aziz on 5 March 1991 in Ranya, told to Peregraf, 2025 (peregraf.com). One
+  man's memory, marked as that.
+- An article for the anniversary at rudaw.net.
+- The articles on Amna Suraka and on the battle of Kirkuk at wikipedia.org, which rest on
+  works that were not read.
+
+To be checked first by a reader: people of Ranya and Sulaymaniyah who were there; somebody
+whose family was held in the house; a historian of 1991; an Arabic reader from the south for
+Kadhim and Selman.
+
+For Kobanê:
+
+- The articles on the siege of Kobanî, on the town, on its canton, on Arîn Mîrkan and on the
+  massacre of June 2015 at wikipedia.org, with the works they rest on. The works themselves were not read.
+- Reporters of the Associated Press in the town, November 2014 (newsinfo.inquirer.net and gulfnews.com):
+  the bakery, how many it baked for, how people lived.
+- PUKmedia, "Only one bakery can operate", 2014.
+
+To be checked first by a reader: where the bakeries stood and when the last one stopped; how
+many had stayed; the days on which the hill was lost; whether the June night may be told like this.
 
 ## Measured
 
@@ -648,3 +744,42 @@ were not counted, nor were the fights themselves.
 | Later | 119 | 316k | 254 MB |
 
 Places between those points were not counted, nor were the fights themselves.
+
+**The March Uprising**, a full turn where each state begins, the same phone settings:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| Rain | 123 | 247k | 231 MB |
+| Bars | 132 | 413k | 219 MB |
+| Fired | 115 | 370k | 217 MB |
+| Voice | 139 | 473k | 225 MB |
+| Road | 109 | 304k | 225 MB |
+| Over | 109 | 309k | 228 MB |
+| City | 87 | 338k | 227 MB |
+| Opened | 114 | 458k | 229 MB |
+| Fire | 103 | 280k | 230 MB |
+| Leaving | 106 | 329k | 230 MB |
+| Pass | 111 | 251k | 229 MB |
+| High | 132 | 362k | 230 MB |
+| Boxes | 133 | 306k | 230 MB |
+| May | 83 | 225k | 229 MB |
+| Later | 95 | 363k | 229 MB |
+
+**Kobanê**, a full turn where each state begins, the same phone settings:
+
+| State | Draw calls (≤ 300) | Triangles (≤ 500k) | Video memory |
+|---|---|---|---|
+| Queue | 124 | 349k | 242 MB |
+| Tractors | 111 | 300k | 230 MB |
+| Fence | 99 | 287k | 231 MB |
+| Hill | 79 | 201k | 234 MB |
+| Sheets | 91 | 256k | 234 MB |
+| Oven | 112 | 449k | 235 MB |
+| Fired | 105 | 438k | 234 MB |
+| Guests | 116 | 499k | 239 MB |
+| Gate | 104 | 331k | 238 MB |
+| Walls | 90 | 303k | 238 MB |
+| Board | 97 | 393k | 238 MB |
+| Top | 82 | 187k | 238 MB |
+| Free | 93 | 294k | 239 MB |
+| Later | 126 | 386k | 240 MB |

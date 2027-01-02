@@ -38,7 +38,13 @@ func _init(p_space: PhysicsDirectSpaceState3D, p_spare: Array[RID], wide := 0.31
 func _ground(x: float, y: float, z: float, up := 1.1, down := 1.5) -> Dictionary:
 	_ray.from = Vector3(x, y + up, z)
 	_ray.to = Vector3(x, y - down, z)
-	return space.intersect_ray(_ray)
+	var hit := space.intersect_ray(_ray)
+	if not hit.is_empty() and absf((hit.normal as Vector3).y) < 0.05:
+		# straight down along the face of a step: what is beside it counts
+		_ray.from += Vector3(0.011, 0, 0.013)
+		_ray.to += Vector3(0.011, 0, 0.013)
+		hit = space.intersect_ray(_ray)
+	return hit
 
 
 func _room(p: Vector3) -> bool:

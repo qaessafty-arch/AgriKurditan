@@ -23,6 +23,8 @@ extends Resource
 @export var hero := ""
 ## what the army that comes is dressed in (PeriodDress)
 @export var army := "safavid"
+## what flies over it where a state or a step has `air`: "biplane" or "helicopter"
+@export var flies := "biplane"
 ## state -> what the place is like then: hour, weather, snow, season, army ...
 @export var states := {}
 ## the state it opens in, and the one its place is left in, to walk about in

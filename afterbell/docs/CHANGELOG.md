@@ -3,6 +3,27 @@
 Summarised from the git history of `afterbell/`. Newest first. Draft PRs
 are not merged yet.
 
+## Kobanê (2027-01-02)
+
+- The eleventh history chapter can be played: a young baker in a surrounded town, September 2014 to the spring of 2016. Fourteen parts, five fights
+  (the hill at dusk, a street hung with cloths, a box from the sky, the border gate, from room to room to a school).
+- A town of straight streets whose east is whole at first and a ruin later; an old bakery that the player puts in order; the border, its railway and its gate.
+- Fights in which something is held are over when only a machine gunner or a marksman far off is left: they go. Before, one could wait for ever.
+- The house of the Red Security (The March Uprising) has fewer men in its yard, and the pass has longer breaks.
+- All of it in Sorani, Kurmanji and Arabic, as drafts.
+
+## The March Uprising (2027-01-02)
+
+- **The tenth chapter of the history archive can be played**: 1991 and much later. You are Rêbîn, who mends radios in Ranya and looks for his brother.
+- A town of about 1990 with a street to barricade, a mosque whose roof one climbs to turn the loudspeakers, a tea house that becomes a radio station; the
+  Red Security of Sulaymaniyah to walk through, room by room; a road up a mountain full of cars, tractors and people; a camp in the snow.
+- **Four hard fights**: up the street, at the ditch against tanks one blinds with smoke, through the broken wall into the house of many doors, and a pass
+  in the snow while people cross it.
+- **A helicopter** that flies low over the road. One does not fight it; one gets people behind a rock.
+- A minefield one crosses in somebody else's footprints. Boxes from the sky, and one has to find out how they are opened.
+- Clothes, weapons and things of 1991. An automatic rifle in the chapters for the first time.
+- What was done to people in that house, and what was done to those who were taken there, is told and not shown.
+
 ## The Mount Ararat Uprising (2027-01-02)
 
 - **The seventh chapter of the history archive can be played**: 1929 to 1930 and much later. You are Mîran, from a family that takes its herd up between

@@ -53,12 +53,15 @@ static func wear(sk: Skeleton3D, side: String, look: int, head: String) -> void:
 	elif TwelfthDress.MEN.has(side) and RealMen.has(who):
 		TwelfthDress.wear(sk, side, look, c)
 	elif not RealMen.has(who):
-		FieldClothes._dress_woman(sk, dye, false, {})
+		# who carries a rifle in 2014 has trousers, not the long dress
+		var fights := side == "heval14"
+		FieldClothes._dress_woman(sk, dye, fights, {"fitted": true} if fights else {})
 		PeopleKit.put(sk, FieldClothes.scarf_part(c.call(3), c.call(4), false), c.call(3), c.call(4))
 		PeopleKit.put(sk, "Crown", c.call(3))
 		PeopleKit.put(sk, "Tail", c.call(3))
 		var w := FieldClothes._Made.new(sk)
-		_vest(w, c.call(4), c.call(2), true)
+		if not fights:
+			_vest(w, c.call(4), c.call(2), true)
 		_drape(w, c.call(3))
 		sk.add_child(w.finish())
 	else:
