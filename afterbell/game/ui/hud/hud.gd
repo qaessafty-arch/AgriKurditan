@@ -759,6 +759,19 @@ func show_track_button() -> TouchButton:
 	return btn_track
 
 
+## The binoculars' button (Rojan, touch only), above the one for tracks.
+var btn_glasses: TouchButton
+
+
+func show_glasses_button() -> TouchButton:
+	btn_glasses = _button("glasses", &"", "tap", "BINOCULARS")
+	btn_glasses.icon_name = "glasses"
+	_root.add_child(btn_glasses)
+	director.adopt("buttons", btn_glasses)
+	_layout()
+	return btn_glasses
+
+
 ## The button that sits the player down where they are (Rojan, touch only).
 var btn_sit: TouchButton
 
@@ -782,6 +795,9 @@ func _place_call() -> void:
 		# beside the view's button, towards the middle: the row below is the gun's
 		btn_track.place(Vector2(by.get_center().x - R_UTILITY * 2.0 - 14.0, by.end.y + 30.0 + R_UTILITY * 3.0) if Screen.is_portrait() else Vector2(by.position.x - 30.0 - R_UTILITY * 3.0, by.position.y + R_UTILITY * 3.0 + 14.0), R_UTILITY)
 		btn_track.visible = Settings.touch_controls_visible() and not editing and not dialogue.visible and ride_words.is_empty() and not ride_hud.visible
+	if btn_glasses and btn_track:
+		btn_glasses.place(btn_track.center() + Vector2(-R_UTILITY * 2.0 - 14.0, 0.0), R_UTILITY)
+		btn_glasses.visible = btn_track.visible
 	if btn_view:
 		var by := Rect2(minimap.position, minimap.size)
 		btn_view.place(Vector2(by.get_center().x, by.end.y + 30.0 + R_UTILITY * 3.0) if Screen.is_portrait() else Vector2(by.position.x - 16.0 - R_UTILITY, by.position.y + R_UTILITY * 3.0 + 14.0), R_UTILITY)

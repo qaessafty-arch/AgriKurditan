@@ -27,9 +27,11 @@ const SEE_VIEW := 1.5         ## times as far with the tracking view on
 const SHOW := 45.0            ## the view shows noticed signs up to here
 const READ := 5.5             ## and reads one this near
 const CELL := 16.0
-const KINDS := ["deer", "hare", "wolf", "dung", "twig"]
-const PRINT_OF := {"stag": "deer", "doe": "deer", "hare": "hare", "wolf": "wolf"}
-const PRINT_SIZE := {"deer": Vector2(0.42, 1.0), "hare": Vector2(0.3, 0.55), "wolf": Vector2(0.4, 1.1)}
+const KINDS := ["deer", "hare", "wolf", "goat", "boar", "fox", "bear", "dung", "twig", "hair", "dug", "bed", "blood"]
+const PRINT_OF := {"stag": "deer", "doe": "deer", "hare": "hare", "wolf": "wolf", "billy": "goat", "nanny": "goat", "ram": "goat", "boar": "boar", "fox": "fox", "bear": "bear"}
+const PRINT_SIZE := {"deer": Vector2(0.42, 1.0), "hare": Vector2(0.3, 0.55), "wolf": Vector2(0.4, 1.1), "goat": Vector2(0.36, 0.85),
+	"boar": Vector2(0.38, 0.8), "fox": Vector2(0.2, 0.8), "bear": Vector2(0.7, 1.35), "bed": Vector2(1.1, 1.5), "dug": Vector2(1.2, 1.2), "blood": Vector2(0.16, 0.14), "hair": Vector2(0.16, 0.16)}
+const SOFT := ["deer", "hare", "wolf", "goat", "boar", "fox", "bear", "blood"]   ## what rain washes out
 const MARKS := 60
 const RING_UP := 0.62
 
@@ -49,6 +51,10 @@ var _marks: MultiMeshInstance3D
 var _t := 0.0
 var _lay_t := 0.0
 var _told := false
+var _worn := Vector2.ZERO           ## hours the weather has added: to what rain washes out, to the rest
+var _hour := -1.0
+var _tint_t := 0.0
+var _trail := {}                    ## herd -> [first place read, when]: to know when a trail has been followed
 var rng := RandomNumberGenerator.new()
 
 
@@ -107,6 +113,7 @@ func _process(delta: float) -> void:
 		_lay_t = 0.5
 		wind = Hunting.wind(int(Campaign.world.day), float(Campaign.world.hour), rojan._weather)
 		RojanAnimal.wind = wind
+		_weather_them()
 		_lay_near()
 	if _t <= 0.0:
 		_t = 0.15
@@ -114,6 +121,31 @@ func _process(delta: float) -> void:
 		_notice()
 		if view:
 			_show_marks()
+
+
+## The weather wears the signs: rain washes prints away, and lying snow
+## keeps them (WildAir.wear). Those about are paled as they go.
+func _weather_them() -> void:
+	var now := now_hours()
+	if _hour >= 0.0 and now > _hour and now - _hour < 2.0:
+		_worn += Vector2(WildAir.wear("deer") - 1.0, WildAir.wear("twig") - 1.0) * (now - _hour)
+	_hour = now
+	_tint_t -= 0.5
+	if _tint_t <= 0.0:
+		_tint_t = 3.0
+		for s: Dictionary in near(_flat(rojan.player.global_position), SHOW):
+			_tint(s, now)
+
+
+## How old a sign looks: its hours, and what the weather did to it.
+func looks(s: Dictionary, now: float) -> float:
+	var w: Vector2 = _worn - s.get("worn", Vector2.ZERO)
+	return now - float(s.born) + (w.x if s.kind in SOFT else w.y)
+
+
+func _tint(s: Dictionary, now: float) -> void:
+	var left := clampf(1.0 - looks(s, now) / STALE * 1.6, 0.22, 1.0) * float(s.get("clear", 1.0))
+	(_draw[s.kind] as MultiMeshInstance3D).multimesh.set_instance_color(s.slot, Color(1, 1, 1, left))
 
 
 ## One herd's trail at a time, as the player comes near its ground.
@@ -159,11 +191,17 @@ func lay_trail(a: RojanAnimal, now: float) -> void:
 			if a.herd.begins_with("herd"):
 				who = "stag" if rng.randf() < 0.3 else "doe"
 			var kind := str(PRINT_OF[who])
-			if i % 9 == 5:
+			if i == 2 and a.def.get("digs", false):
+				kind = "dug"
+			elif i == 1 and who != "fox" and who != "hare":
+				kind = "bed"
+			elif i % 9 == 5:
 				kind = "dung"
+			elif i % 13 == 8 and who != "hare":
+				kind = "hair"
 			elif i % 11 == 7 and who != "hare":
 				kind = "twig"
-			put(next + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 0.7), kind, who, (at - next).normalized(), now - 0.3 - TRAIL_HOURS * float(i) / n)
+			put(next + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 0.7), kind, who, (at - next).normalized(), now - 0.3 - TRAIL_HOURS * float(i) / n, a.herd if a.herd != "" else String(a.name))
 		at = next
 
 
@@ -177,15 +215,24 @@ func _follow_walkers() -> void:
 		if not _walked.has(a):
 			_walked[a] = at
 		elif at.distance_to(_walked[a]) > STEP:
-			put(at, str(PRINT_OF[a.species]), a.species, (at - (_walked[a] as Vector2)).normalized(), now)
+			put(at, "blood" if a.bleeding > 0.0 and rng.randf() < 0.5 else str(PRINT_OF[a.species]), a.species, (at - (_walked[a] as Vector2)).normalized(), now, a.herd if a.herd != "" else String(a.name), a.state == RojanAnimal.State.FLEE)
 			_walked[a] = at
+		elif a.activity == "feed" and a.def.get("digs", false) and a.state == RojanAnimal.State.GRAZE and rng.randf() < 0.004:
+			put(at, "dug", a.species, Vector2(a.facing.x, a.facing.z), now, a.herd)
 	for a: Variant in _walked.keys():
 		if not is_instance_valid(a):
 			_walked.erase(a)
 
 
 ## One sign on the ground.
-func put(at: Vector2, kind: String, species: String, way: Vector2, born: float) -> void:
+func put(at: Vector2, kind: String, species: String, way: Vector2, born: float, of := "", ran := false) -> void:
+	var clear := 1.0
+	if kind in SOFT and kind != "blood":
+		var g := rojan.terrain.ground(at)
+		var steep := 1.0 - rojan.terrain.normal(at.x, at.y).y
+		clear = WildAir.print_in(steep * 2.2, g.y, rojan.terrain.river_distance(at), WildAir.snow, WorldSky.is_rainy(WildAir.weather))
+		if clear <= 0.05:
+			return                      # bare rock takes no print
 	while signs.size() >= MOST:
 		_drop(signs[0])
 	var slot := -1
@@ -198,10 +245,9 @@ func put(at: Vector2, kind: String, species: String, way: Vector2, born: float) 
 		mm.visible_instance_count = slot + 1
 	else:
 		return
-	var s := {"at": rojan.terrain.ground(at), "kind": kind, "species": species, "way": way, "born": born, "seen": false, "slot": slot}
-	mm.set_instance_transform(slot, _lying(at, way, 1.25 if species == "stag" else 1.0))
-	var fresh := clampf(1.0 - (now_hours() - born) / 14.0, 0.25, 1.0)
-	mm.set_instance_color(slot, Color(1, 1, 1, fresh))
+	var s := {"at": rojan.terrain.ground(at), "kind": kind, "species": species, "way": way, "born": born, "seen": false, "slot": slot, "of": of, "ran": ran, "clear": clear, "worn": _worn, "told": false}
+	mm.set_instance_transform(slot, _lying(at, way, {"stag": 1.25, "ram": 1.15, "nanny": 0.85}.get(species, 1.0)))
+	_tint(s, now_hours())
 	signs.append(s)
 	var cell := _cell(at)
 	if not _cells.has(cell):
@@ -265,7 +311,7 @@ func _notice() -> void:
 	reading = []
 	var best := READ
 	for s: Dictionary in near(p, maxf(reach, READ)):
-		if now - float(s.born) > STALE:
+		if looks(s, now) > STALE:
 			_drop(s)
 			continue
 		var d := _flat(s.at).distance_to(p)
@@ -277,7 +323,43 @@ func _notice() -> void:
 				rojan.hud.toast("You notice tracks. %s to read them" % ("Tap Track" if Settings.touch_controls_visible() else "Hold %s" % KeyBinds.word(InputActions.TRACK)), 4.0)
 		if view and s.seen and d < best:
 			best = d
-			reading = Hunting.read(s, now, str(rojan.land_now.get("name", "spring")))
+			reading = Hunting.read(s, now, str(rojan.land_now.get("name", "spring")), journal().skill() + (1 if has_book() else 0))
+			_learn(s, now)
+
+
+func journal() -> HuntJournal:
+	return rojan.wildlife.journal
+
+
+## The field book in the pack: prints drawn to compare with, and a measure.
+func has_book() -> bool:
+	return rojan.pack != null and rojan.pack.stores and rojan.pack.pack.count("field_book") > 0
+
+
+## A sign read for the first time teaches; where they drink, lie or den is
+## kept in the journal, and the trail is remembered until its maker is seen.
+func _learn(s: Dictionary, now: float) -> void:
+	if s.told:
+		return
+	s.told = true
+	journal().read_sign(s.species, s.kind)
+	var at := _flat(s.at)
+	if s.kind == "bed":
+		journal().place("den" if s.species in ["wolf", "fox", "bear"] else "bed", s.species, at)
+	elif rojan.terrain.river_distance(at) < 12.0 or absf(RojanLake.off(at)) < 12.0:
+		journal().place("water", s.species, at)
+	if s.of != "" and not _trail.has(s.of):
+		_trail[s.of] = [at, now]
+
+
+## The animal is in sight: was it found by its tracks? (RojanGlasses tells.)
+func seen_one(a: RojanAnimal) -> void:
+	var id := a.herd if a.herd != "" else String(a.name)
+	if _trail.has(id):
+		var t: Array = _trail[id]
+		_trail.erase(id)
+		if now_hours() - float(t[1]) < 12.0:
+			journal().found(a.species, (t[0] as Vector2).distance_to(_flat(a.global_position)))
 
 
 func toggle() -> void:

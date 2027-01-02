@@ -1,0 +1,26 @@
+Wild animals of the Rojan map: wolf, fox, bear, boar, ram, stag, doe, billy, nanny.
+
+Made by WildMesh_3D, published on Sketchfab under Creative Commons
+Attribution-NonCommercial 4.0 (CC BY-NC 4.0):
+https://creativecommons.org/licenses/by-nc/4.0/
+
+NONCOMMERCIAL. They may be used only while the game earns no money. Before it
+is sold, shows advertising or earns in any other way they must be bought from
+their maker or replaced (docs/claude/DECISIONS.md, 2027-01-02).
+
+Changed here (tools/assets/import_wild.py): one mesh and one picture each, the
+bones renamed and reduced to those the game moves, scaled, their own clips left
+out (the game moves them, HorsePose), coats of the bear and the mountain goat
+recoloured, the goat's horns lengthened, the doe made from the stag without its
+antlers, small normal maps made from the pictures.
+
+Files (sketchfab.com/3d-models/<id>):
+  a432fd38a899498e9a2abcc4d3027d87
+  2c90be8416c740b1a26e9b698b6491e8
+  1718874ccea2434787a2d86dd5a7fab8
+  3997d669818c4e0d8c8bcafb0a1ae2ee
+  83b1b144712c43d282d90c2fb15ba450
+  8c3efd00e3bb429db79a705b6dcc45b1
+  8ba2b39b31474ddd96d95d47119250b1
+  8840b859a566485c874a27b1731e1db8
+  d70284ea0d7644988bdcd327c3ffb59a

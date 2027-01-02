@@ -2,11 +2,12 @@ class_name RojanWildlife
 extends Node3D
 ## Rojan's animals and its hunting (docs/ROJAN.md, Stage 3): deer herds
 ## (a stag and three does), hares on the open ground, two wolf packs and
-## eagles circling overhead, kept away from the soldiers' places; and the
+## eagles circling overhead, wild goats and mountain sheep on the heights,
+## wild boar, foxes and bears (WildKinds.MORE), kept away from the soldiers' places; and the
 ## Hunting Lodge, where a hunter hands in what they have taken.
 ##
-## The tally lives here for the session only: Rojan is a separate mode and
-## the story save is not touched. Animals further than ACTIVE metres from
+## It also keeps what every animal's senses need: the hour, the weather, the
+## noise the player makes (WildAir), and who is near whom (a grid). Animals further than ACTIVE metres from
 ## the focus sleep (no thinking, hidden), like the soldiers.
 ##
 ## Placement is seeded, so the same map has the same herds.
@@ -33,7 +34,10 @@ const LODGE_PROPS := [
 	["wooden_crate_02", Vector2(5.2, 4.9), 40.0],
 	["wooden_axe", Vector2(-3.0, -4.0), 0.0],
 ]
-const PLURAL := {"stag": "stags", "doe": "does", "hare": "hares", "wolf": "wolves"}
+const PLURAL := {"stag": "stags", "doe": "does", "hare": "hares", "wolf": "wolves", "billy": "wild goats", "nanny": "wild goat nannies", "ram": "mountain sheep", "boar": "wild boars"}
+const CELL := 40.0
+const KILL_EVERY := 240.0      ## seconds between two kills by wolves and foxes near the player
+const LEFT_LYING := 300.0      ## and how long what they left is there to be found
 const EAGLE_COLORS := {"Wings": Color(0.27, 0.16, 0.1), "Head": Color(0.94, 0.93, 0.9),
 	"Beak": Color(0.96, 0.72, 0.18), "Claws": Color(0.93, 0.7, 0.2)}
 
@@ -53,6 +57,11 @@ var delivered := {}             ## species -> count handed in at the lodge
 var taken: Array[int] = []       ## animals taken, by the order they were built (the save)
 var lodge: Interactable
 var lodge_props: Node3D
+var journal := HuntJournal.new()
+var _grid := {}
+var _was_at := Vector3.INF
+var _kill_t := 60.0
+var _eaten := {}                 ## what was hunted down -> seconds it has lain
 var _check := 0.0
 var _eagle_t := 0.0
 
@@ -88,6 +97,7 @@ func build(t: RojanTerrain) -> void:
 		var c := _open_spot(rng, Vector2.INF, true)
 		for k in 3:
 			_add("wolf", c + Vector2(rng.randf_range(-5, 5), rng.randf_range(-5, 5)), rng, "pack_%d" % (PACKS + i))
+	await _add_more()
 	for i in EAGLES:
 		_add_eagle(_open_spot(rng, Vector2.INF), rng)
 	await LoadPacer.breathe()
@@ -128,9 +138,49 @@ func _ok(p: Vector2) -> bool:
 	return Vector2(dx, dz).length() < 4.0   # under about 27 degrees
 
 
-func _add(sp: String, p: Vector2, rng: RandomNumberGenerator, herd: String) -> RojanAnimal:
+## The rest of what lives here (WildKinds.MORE), with its own dice: the first
+## herds stand where they always did, and keep their places in old saves.
+func _add_more() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("rojan_wildlife_more")
+	for g: Array in WildKinds.MORE:
+		for i in int(g[1]):
+			await LoadPacer.breathe()
+			var id := "%s_%d" % [g[0], i]
+			var mother: RojanAnimal = null
+			var c := Vector2.ZERO
+			if g[0] == "fawns":
+				id = "herd_%d" % (i * 2)
+				for a in animals:
+					if a.herd == id and a.species == "doe":
+						mother = a
+				c = Vector2(mother.position.x, mother.position.z)
+			else:
+				c = _spot_for(rng, str(WildKinds.of(g[2][0]).home))
+			for sp: String in g[2]:
+				mother = _add(sp, c + Vector2(rng.randf_range(-7, 7), rng.randf_range(-7, 7)), rng, id)
+			for sp: String in g[3]:
+				var y := _add(sp, c + Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3)), rng, id, true)
+				y.mother = mother
+
+
+## Of a few open spots the one most like the ground it keeps to.
+func _spot_for(rng: RandomNumberGenerator, ground: String) -> Vector2:
+	var best := Vector2.ZERO
+	var most := -INF
+	for i in 14:
+		var p := _open_spot(rng, Vector2.INF, i % 3 == 2)
+		var fit := terrain.height(p.x, p.y) if ground == "rock" else (RojanForest.grove(p) if ground == "wood" else rng.randf())
+		if fit > most:
+			most = fit
+			best = p
+	return best
+
+
+func _add(sp: String, p: Vector2, rng: RandomNumberGenerator, herd: String, young := false) -> RojanAnimal:
 	var a := RojanAnimal.new()
-	a.setup(sp, Vector3(p.x, terrain.height(p.x, p.y), p.y), rng.randi(), herd)
+	a.setup(sp, Vector3(p.x, terrain.height(p.x, p.y), p.y), rng.randi(), herd, young)
+	a.wildlife = self
 	add_child(a)
 	a.set_meta(&"index", animals.size())
 	a.taken.connect(_on_taken)
@@ -278,7 +328,8 @@ func share(species: String) -> bool:
 
 
 func _on_taken(a: RojanAnimal, _by: Node3D) -> void:
-	carried[a.species] = int(carried.get(a.species, 0)) + 1
+	if a.def.game and not a.young:
+		carried[a.species] = int(carried.get(a.species, 0)) + 1
 	animals.erase(a)
 	if a.has_meta(&"index"):   # not one of the map's own: nothing to remember
 		taken.append(int(a.get_meta(&"index")))
@@ -298,10 +349,11 @@ func restore(p_carried: Dictionary, p_delivered: Dictionary, gone: Array) -> voi
 	tally_changed.emit()
 
 
+## How many live; of one species, the grown ones.
 func alive(sp := "") -> int:
 	var n := 0
 	for a in animals:
-		if is_instance_valid(a) and a.is_alive() and (sp == "" or a.species == sp):
+		if is_instance_valid(a) and a.is_alive() and (sp == "" or (a.species == sp and not a.young)):
 			n += 1
 	return n
 
@@ -309,7 +361,7 @@ func alive(sp := "") -> int:
 ## A line for the HUD: what the hunter carries and has handed in.
 func summary() -> String:
 	var parts: Array[String] = []
-	for sp: String in ["stag", "doe", "hare", "wolf"]:
+	for sp: String in PLURAL:
 		var c := int(carried.get(sp, 0))
 		if c > 0:
 			parts.append("%d %s" % [c, PLURAL[sp] if c > 1 else str(RojanAnimal.SPECIES[sp].name).to_lower()])
@@ -327,6 +379,8 @@ func _process(delta: float) -> void:
 		return
 	_check = CHECK_EVERY
 	var f := focus.global_position
+	_listen(f)
+	_grid.clear()
 	for a in animals:
 		if not is_instance_valid(a):
 			continue
@@ -335,5 +389,64 @@ func _process(delta: float) -> void:
 		if a.process_mode != mode:
 			a.process_mode = mode
 			a.visible = near
+		if near and a.is_alive():
+			var c := _cell(a.global_position)
+			if not _grid.has(c):
+				_grid[c] = []
+			_grid[c].append(a)
 	for e in eagles:
 		e.visible = Vector2(e.position.x - f.x, e.position.z - f.z).length() < 900.0
+
+
+static func _cell(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+
+
+## The living animals awake within `reach` of `at`.
+func near(at: Vector3, reach: float) -> Array[RojanAnimal]:
+	var out: Array[RojanAnimal] = []
+	var c := _cell(at)
+	var n := ceili(reach / CELL)
+	for x in range(c.x - n, c.x + n + 1):
+		for y in range(c.y - n, c.y + n + 1):
+			for a: Variant in _grid.get(Vector2i(x, y), []):
+				if is_instance_valid(a) and a.is_alive() and a.global_position.distance_to(at) <= reach:
+					out.append(a)
+	return out
+
+
+## How loud the player is just now: steps, hooves, an engine.
+func _listen(f: Vector3) -> void:
+	_kill_t = maxf(0.0, _kill_t - CHECK_EVERY)
+	var speed := 0.0 if _was_at == Vector3.INF else Vector2(f.x - _was_at.x, f.z - _was_at.z).length() / CHECK_EVERY
+	_was_at = f
+	var p := focus as Player
+	if p == null or speed > 60.0:
+		WildAir.made = 0.0
+	elif p.vehicle:
+		WildAir.made = 110.0 + minf(speed, 30.0) * 3.0
+	else:
+		WildAir.made = WildAir.noise(speed, p.crouching, WildAir.weather, RojanAnimal.wind.length()) * (1.5 if p.saddle.on else (0.8 if WildAir.cloak else 1.0))
+	for a: Variant in _eaten.keys():
+		if not is_instance_valid(a):
+			_eaten.erase(a)
+			continue
+		_eaten[a] += CHECK_EVERY
+		if _eaten[a] > LEFT_LYING and a.global_position.distance_to(f) > 60.0:
+			_eaten.erase(a)
+			animals.erase(a)
+			a.queue_free()
+
+
+## Wolves and foxes may not empty the land while the player is about.
+func may_hunt() -> bool:
+	return _kill_t <= 0.0
+
+
+func killed(prey: RojanAnimal) -> void:
+	_kill_t = KILL_EVERY
+	_eaten[prey] = 0.0
+
+
+func _exit_tree() -> void:
+	WildAir.made = 0.0

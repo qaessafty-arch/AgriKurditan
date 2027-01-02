@@ -169,6 +169,7 @@ func go(tab: String) -> void:
 		"gear": open_gear()
 		"commander": open_profile()
 		"clan": open_clan()
+		"journal": _open_page(JournalPanel.new().setup(rojan), "journal")
 		"settings":
 			var page := SettingsPanel.new()
 			page.allow_layout_edit = true

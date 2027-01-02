@@ -1,9 +1,8 @@
 class_name TrackShapes
 extends RefCounted
 ## The look of the signs RojanTracks lays: hoof, hare and wolf prints drawn
-## into a small picture, droppings, a broken twig and the ring round a sign
-## that has been noticed. All made here in code; placeholders until an artist
-## makes better ones.
+## into a small picture, droppings, a broken twig, hair, dug ground, a bed in
+## the grass and the ring round a sign that has been noticed. All made here.
 
 static var _made := {}
 
@@ -13,6 +12,10 @@ static func mesh(kind: String, size: Vector2) -> Mesh:
 		match kind:
 			"dung": _made[kind] = _dung()
 			"twig": _made[kind] = _twig()
+			"hair": _made[kind] = _flat(_hair(), size, Color(0.45, 0.36, 0.26))
+			"bed": _made[kind] = _flat(_patch(3, 0.5), size, Color(0.30, 0.26, 0.15))
+			"dug": _made[kind] = _flat(_patch(8, 0.95), size, Color(0.13, 0.085, 0.05))
+			"blood": _made[kind] = _flat(_patch(5, 0.95), size, Color(0.3, 0.025, 0.025))
 			_: _made[kind] = _flat(_prints(kind), size, Color(0.1, 0.07, 0.045))
 	return _made[kind]
 
@@ -69,11 +72,29 @@ static func _prints(kind: String) -> Image:
 				spots.append([f + Vector2(0, 6), Vector2(8, 7)])
 				for k: Vector2 in [Vector2(-8, -4), Vector2(-3, -10), Vector2(4, -10), Vector2(9, -4)]:
 					spots.append([f + k, Vector2(3, 4.5)])
+		"fox":
+			# small, one foot before the other in a line
+			for f: Vector2 in [Vector2(30, 26), Vector2(34, 62), Vector2(30, 98), Vector2(34, 132)]:
+				spots.append([f + Vector2(0, 5), Vector2(8, 5)])
+				for k: Vector2 in [Vector2(-9, -3), Vector2(-4, -8), Vector2(4, -8), Vector2(9, -3)]:
+					spots.append([f + k, Vector2(3.5, 4)])
+		"bear":
+			# a broad pad, five toes in a row and the claws ahead of them
+			for f: Vector2 in [Vector2(19, 40), Vector2(45, 108)]:
+				spots.append([f + Vector2(0, 8), Vector2(13, 12)])
+				for k in 5:
+					spots.append([f + Vector2(-12 + k * 6, -8 - 3 * (1.0 - absf(k - 2.0) * 0.5)), Vector2(2.8, 3.4)])
+					spots.append([f + Vector2(-12 + k * 6, -18 - 3 * (1.0 - absf(k - 2.0) * 0.5)), Vector2(1.0, 2.6)])
 		_:
-			# cloven: two slim halves, pointed ahead
+			# cloven: two slim halves, pointed ahead; a goat's are blunt and
+			# spread, a boar's wide with the dewclaws behind
 			for f: Vector2 in [Vector2(20, 30), Vector2(44, 62), Vector2(20, 94), Vector2(44, 124)]:
-				spots.append([f + Vector2(-5, 0), Vector2(4, 12)])
-				spots.append([f + Vector2(5, 0), Vector2(4, 12)])
+				var wide := 7.0 if kind != "deer" else 5.0
+				spots.append([f + Vector2(-wide, 0), Vector2(5 if kind == "boar" else 4, 10 if kind != "deer" else 12)])
+				spots.append([f + Vector2(wide, 0), Vector2(5 if kind == "boar" else 4, 10 if kind != "deer" else 12)])
+				if kind == "boar":
+					spots.append([f + Vector2(-11, 14), Vector2(2.5, 3.5)])
+					spots.append([f + Vector2(11, 14), Vector2(2.5, 3.5)])
 	for y in h:
 		for x in w:
 			var a := 0.0
@@ -82,6 +103,40 @@ static func _prints(kind: String) -> Image:
 				a = maxf(a, 1.0 - smoothstep(0.7, 1.15, d.length()))
 			if a > 0.0:
 				img.set_pixel(x, y, Color(1, 1, 1, a * 0.85))
+	img.generate_mipmaps()
+	return img
+
+
+## A ragged patch: a bed in the grass, turned earth, a drop of blood.
+static func _patch(lobes: int, strong: float) -> Image:
+	var n := 96
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var noise := FastNoiseLite.new()
+	noise.seed = lobes
+	noise.frequency = 0.07
+	for y in n:
+		for x in n:
+			var d := Vector2(x - n * 0.5, y - n * 0.5) / (n * 0.5)
+			var edge := 0.72 + 0.12 * sin(d.angle() * lobes + 1.3) + noise.get_noise_2d(x, y) * 0.35
+			var a := (1.0 - smoothstep(edge - 0.22, edge, d.length())) * strong * (0.75 + noise.get_noise_2d(x * 3.0, y * 3.0) * 0.5)
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(a, 0.0, 1.0)))
+	img.generate_mipmaps()
+	return img
+
+
+static func _hair() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color(1, 1, 1, 0))
+	var r := RandomNumberGenerator.new()
+	r.seed = 4
+	for i in 46:
+		var p := Vector2(r.randf_range(22, 42), r.randf_range(22, 42))
+		var d := Vector2.from_angle(r.randf_range(-0.7, 0.7) + (PI if i % 2 else 0.0))
+		for k in 22:
+			d = d.rotated(0.05)
+			p += d
+			if p.x > 1 and p.y > 1 and p.x < 62 and p.y < 62:
+				img.set_pixel(int(p.x), int(p.y), Color(1, 1, 1, 0.9))
 	img.generate_mipmaps()
 	return img
 

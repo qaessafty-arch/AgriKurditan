@@ -130,6 +130,7 @@ func refresh() -> void:
 			rides.append("ride_boat_%d" % i)
 	marks.only(["car", "horse", "eagle", "boat"], rides)
 	if rojan.land:
+		_wild_places()
 		marks.put("land", "land", HomesteadRules.AT, "Your land" if rojan.land.claimed else "Free land", {"secret": false, "about": "Build, sow and raise animals here."})
 	if rojan.race:
 		marks.put("race", "race", rojan.race.gates[0].at, "Horse race", {"secret": false, "about": "Five riders, one road. Ride through the first gate."})
@@ -302,3 +303,11 @@ func _veil() -> CanvasLayer:
 	rojan.add_child(l)
 	l.create_tween().tween_property(r, "modulate:a", 1.0, 0.35)
 	return l
+
+
+## The places wild animals use that the hunter found (HuntJournal).
+func _wild_places() -> void:
+	var n := 0
+	for w: Dictionary in rojan.wildlife.journal.places:
+		marks.put("wild_%d" % n, {"water": "drinking"}.get(w.kind, str(w.kind)), Vector2(w.x, w.y), "", {"secret": false, "about": str(WildKinds.of(str(w.species)).name)})
+		n += 1

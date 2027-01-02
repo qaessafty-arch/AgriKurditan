@@ -126,6 +126,7 @@ func test_a_trail_leads_to_its_animal_and_is_read_on_the_way() -> void:
 
 func test_the_view_is_held_on_q_and_a_short_press_does_nothing() -> void:
 	await _load()
+	rj.wildlife.journal.xp = 200.0        # a master reads it all (test_hunting_rules: what a beginner sees)
 	var t := rj.tracks
 	var p := RojanTracks._flat(rj.player.global_position) + Vector2(2, 0)
 	t.put(p, "deer", "stag", Vector2(0, -1), RojanTracks.now_hours() - 2.0)

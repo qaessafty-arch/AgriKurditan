@@ -116,11 +116,12 @@ func _fell(a: RojanAnimal) -> void:
 	if a.killer != rojan.player:
 		return
 	var season := str(rojan.land_now.get("name", "spring"))
-	var bad := Hunting.wrong(a.species, season, a.attacked)
+	var bad := "young" if a.young else Hunting.wrong(a.species, season, a.attacked)
 	if bad != "":
 		deed(bad)
-		rojan.hud.toast(Hunting.why_not(a.species, season), 3.0)
-	if a.species != "wolf":
+		rojan.hud.toast("A young one. It should have been left" if a.young else Hunting.why_not(a.species, season), 3.0)
+	rojan.wildlife.journal.shot(a.blood_marks <= 1)
+	if a.def.game and not a.young and not a.is_predator():
 		_lying[a] = RojanTracks.now_hours()
 
 

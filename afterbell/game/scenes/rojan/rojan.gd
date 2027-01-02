@@ -104,6 +104,7 @@ var grenades: RojanGrenades
 var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
 var commander: RojanCommander    ## alone only: what people think of the player
+var glasses: RojanGlasses   ## alone only: binoculars, and what is watched
 var tracks: RojanTracks      ## alone only: signs on the ground, and the wind
 var pack: RojanPack          ## what is carried; empty of supplies in co-op and in the story
 var market: RojanMarket     ## alone, not in the story: money, buying and selling
@@ -354,6 +355,9 @@ func _ready() -> void:
 			add_child(tracks)
 			minimap.get_parent().add_child(TrackCard.new().setup(tracks))
 			hud.show_track_button().pressed.connect(tracks.toggle)
+			glasses = RojanGlasses.new().setup(self)
+			add_child(glasses)
+			hud.show_glasses_button().pressed.connect(glasses.press)
 			film = RojanFilm.new().setup(self)
 			add_child(film)
 	Events.settings_changed.connect(func() -> void: _applied_h = -1.0)     # the air may have been changed
@@ -594,6 +598,9 @@ func _apply_time(delta := 0.0) -> void:
 	var was := _phase
 	_applied_h = h
 	_weather = w
+	WildAir.weather = w
+	WildAir.hour = h
+	WildAir.snow = maxf(snow.lying, 0.0)
 	if ambience:
 		ambience.rainy = WorldSky.is_rainy(w)
 		ambience.hour = h

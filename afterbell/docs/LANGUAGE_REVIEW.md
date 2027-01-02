@@ -4530,3 +4530,123 @@ player chooses a language.
 | 4507 | Only one bakery can operate in Kobanê, 2014 | تەنها یەک فڕن دەتوانێت لە کۆبانێ کار بکات، ٢٠١٤ | Tenê firinek dikare li Kobanê bixebite, 2014 | فرن واحد فقط يستطيع العمل في كوباني، 2014 | |
 | 4508 | Arîn Mîrkan, with the works it rests on | ئارین میرکان، لەگەڵ ئەو کارانەی پشتی پێ دەبەستێت | Arîn Mîrkan, bi berhemên ku xwe dispêre wan | آرين ميركان، مع المؤلفات التي يستند إليها | |
 | 4509 | Kobanî massacre, June 2015, with the works it rests on | کۆمەڵکوژی کۆبانێ، حوزەیرانی ٢٠١٥، لەگەڵ ئەو کارانەی پشتی پێ دەبەستێت | Komkujiya Kobanî, Hezîrana 2015an, bi berhemên ku xwe dispêre wan | مجزرة كوباني، حزيران 2015، مع المؤلفات التي يستند إليها | |
+| 4510 | In the full game | لە یارییە تەواوەکەدا | Di lîstika tevahî de | في اللعبة الكاملة | |
+| 4511 | The demo's land ends near here. What lies beyond is in the full game | خاکی دیمۆکە لێرە نزیک کۆتایی دێت. ئەوەی لەودیوە لە یارییە تەواوەکەدایە | Erdê demoyê li nêzî vir diqede. Yê li wêdetir di lîstika tevahî de ye | تنتهي أرض النسخة التجريبية قرب هذا المكان. وما وراءها في اللعبة الكاملة | |
+| 4512 | Thank you for playing the demo | سوپاس کە دیمۆکەت یاری کرد | Spas ku te demo lîst | شكرًا لأنك لعبت النسخة التجريبية | |
+| 4513 | The road to the village is open. The full game goes on from here: more missions, the whole country, and friends beside you. | ڕێگای گوندەکە کراوەیە. یارییە تەواوەکە لێرەوە بەردەوام دەبێت: ئەرکی زیاتر، هەموو وڵاتەکە، و هاوڕێکانت لە تەنیشتت. | Rêya gund vekirî ye. Lîstika tevahî ji vir berdewam dike: erkên zêdetir, tevahiya welêt, û heval li kêleka te. | طريق القرية مفتوح. تستمر اللعبة الكاملة من هنا: مهمات أكثر، والبلاد كلها، وأصدقاء إلى جانبك. | |
+| 4514 | Aras has come home, and the radio will not be quiet. Eleven more chapters, the side stories and four endings are in the full game. | ئاراس گەڕاوەتەوە ماڵەوە، و ڕادیۆکە بێدەنگ نابێت. یازدە بەشی تر، چیرۆکە لاوەکییەکان و چوار کۆتایی لە یارییە تەواوەکەدان. | Aras vegeriya malê, û radyo bêdeng nabe. Yazdeh beşên din, çîrokên kêlekê û çar dawî di lîstika tevahî de ne. | عاد آراس إلى البيت، والمذياع لا يسكت. أحد عشر فصلًا آخر والقصص الجانبية وأربع نهايات في اللعبة الكاملة. | |
+| 4515 | Stay in this country a while | ماوەیەک لەم وڵاتە بمێنەرەوە | Hinekî li vî welatî bimîne | ابقَ في هذه البلاد قليلًا | |
+| 4516 | Walk, ride and drive where you like | بە پێ، بە ئەسپ یان بە ئۆتۆمبێل بڕۆ بۆ هەر شوێنێک کە دەتەوێت | Bi pê, bi hesp an bi erebeyê here ku derê ku tu dixwazî | امشِ أو اركب أو قد السيارة حيث تشاء | |
+| 4517 | Took the %s. | {0}ت برد. | Te {0} bir. | أخذت {0}. | |
+| 4518 | Rojan: the demo's mission is done. The full game goes on. | ڕۆژان: ئەرکی دیمۆکە تەواو بوو. یارییە تەواوەکە بەردەوامە. | Rojan: erka demoyê qediya. Lîstika tevahî berdewam dike. | روجان: انتهت مهمة النسخة التجريبية. اللعبة الكاملة تستمر. | |
+| 4519 | Thank you for playing the demo. The other chapters of the archive are in the full game. You can walk here as long as you like. | سوپاس کە دیمۆکەت یاری کرد. بەشەکانی تری ئەرشیفەکە لە یارییە تەواوەکەدان. دەتوانیت چەندت بوێت لێرە بگەڕێیت. | Spas ku te demo lîst. Beşên din ên arşîvê di lîstika tevahî de ne. Tu dikarî çiqasî bixwazî li vir bigerî. | شكرًا لأنك لعبت النسخة التجريبية. بقية فصول الأرشيف في اللعبة الكاملة. يمكنك أن تتجول هنا ما شئت. | |
+| 4520 | The other chapters, the side stories and the endings are in the full game. | بەشەکانی تر، چیرۆکە لاوەکییەکان و کۆتاییەکان لە یارییە تەواوەکەدان. | Beşên din, çîrokên kêlekê û dawî di lîstika tevahî de ne. | بقية الفصول والقصص الجانبية والنهايات في اللعبة الكاملة. | |
+| 4521 | Go there on foot, on a horse or by car | بە پێ، بە ئەسپ یان بە ئۆتۆمبێل بڕۆ بۆ ئەوێ | Bi peyatî, bi hespê an bi tirimbêlê here wir | اذهب إلى هناك سيرًا أو على حصان أو بالسيارة | |
+| 4522 | Go to where "%s" begins | بڕۆ بۆ ئەو شوێنەی «{0}» لێی دەست پێ دەکات | Here cihê ku "{0}" lê dest pê dike | اذهب إلى حيث تبدأ "{0}" | |
+| 4523 | They have seen you. Get out of their sight | بینیویانیت. لە بەرچاویان ون ببە | Wan tu dîtî. Ji ber çavên wan winda bibe | لقد رأوك. ابتعد عن أنظارهم | |
+| 4524 | They have caught you. You are let go further back | گرتوویانیت. لە دوواوە بەرت دەدەن | Wan tu girtî. Li paş te berdidin | أمسكوا بك. يُطلق سراحك في الخلف | |
+| 4525 | Yes | بەڵێ | Erê | نعم | |
+| 4526 | Open World | جیهانی کراوە | Cîhana Vekirî | العالم المفتوح | |
+| 4527 | Story: What Remains | چیرۆک: ئەوەی دەمێنێتەوە | Çîrok: Ya ku dimîne | القصة: ما يبقى | |
+| 4528 | Roam Rojan freely: missions, hunting, riding, your own land | بە ئازادی بەناو ڕۆژاندا بگەڕێ: ئەرک، ڕاو، سواری، زەوی خۆت | Li Rojanê bi azadî bigere: erk, nêçîr, siwarî, erdê te | تجول بحرية في روجان: مهمات وصيد وركوب وأرضك الخاصة | |
+| 4529 | What Remains: Aras and Sherko, two friends and one secret | ئەوەی دەمێنێتەوە: ئاراس و شێرکۆ، دوو هاوڕێ و یەک نهێنی | Ya ku dimîne: Aras û Şêrko, du heval û sirek | ما يبقى: آراس وشيركو، صديقان وسر واحد | |
+| 4530 | Live through the great chapters of Kurdish history | بە بەشە گەورەکانی مێژووی کورددا بژی | Di beşên mezin ên dîroka Kurdan de bijî | عش الفصول الكبرى من تاريخ الكرد | |
+| 4531 | Enter the open world | بچۆ ناو جیهانی کراوە | Têkeve cîhana vekirî | ادخل العالم المفتوح | |
+| 4532 | Share the code, then enter the open world. Friends can join any time. | کۆدەکە بدە هاوڕێکانت، پاشان بچۆ ناو جیهانی کراوە. هاوڕێیان هەر کاتێک دەتوانن بێن. | Kodê parve bike, paşê têkeve cîhana vekirî. Heval kengî bixwazin dikarin bên. | شارك الرمز ثم ادخل العالم المفتوح. يمكن للأصدقاء الانضمام في أي وقت. | |
+| 4533 | Journal | دەفتەر | Defter | الدفتر | |
+| 4534 | Hunting journal | دەفتەری ڕاو | Deftera nêçîrê | دفتر الصيد | |
+| 4535 | Binoculars | دووربین | Dûrbîn | منظار | |
+| 4536 | BINOCULARS | دووربین | DÛRBÎN | منظار | |
+| 4537 | Field book | دەفتەری دەشت | Pirtûka çolê | دليل الميدان | |
+| 4538 | Felt hunting cloak | پەستەکی ڕاو | Kulavê nêçîrê | عباءة صيد من اللباد | |
+| 4539 | Animals | ئاژەڵەکان | Ajal | الحيوانات | |
+| 4540 | Tracking | شوێنهەڵگرتن | Şopandin | تتبع الأثر | |
+| 4541 | Tasks from the lodge | ئەرکەکانی خانووی ڕاو | Erkên mala nêçîrê | مهام بيت الصيد | |
+| 4542 | So far | تا ئێستا | Heta niha | حتى الآن | |
+| 4543 | Beginner | سەرەتایی | Destpêker | مبتدئ | |
+| 4544 | Tracker | شوێنهەڵگر | Şopger | متتبع | |
+| 4545 | Skilled tracker | شوێنهەڵگری شارەزا | Şopgerê jêhatî | متتبع ماهر | |
+| 4546 | Master tracker | وەستای شوێنهەڵگرتن | Hosteyê şopê | خبير الأثر | |
+| 4547 | Seen | بینراوە | Hatiye dîtin | شوهد | |
+| 4548 | Known | ناسراوە | Tê nasîn | معروف | |
+| 4549 | Well known | باش ناسراوە | Baş tê nasîn | معروف جيدا | |
+| 4550 | Wild goat | بزنە کێوی | Bizina kovî | ماعز بري | |
+| 4551 | Wild goat nanny | بزنە کێوی مێ | Bizina kovî ya mê | أنثى الماعز البري | |
+| 4552 | Mountain sheep | مەڕی کێوی | Pezê kovî | خروف جبلي | |
+| 4553 | Wild boar | بەرازی کێوی | Berazê kovî | خنزير بري | |
+| 4554 | Fox | ڕێوی | Rovî | ثعلب | |
+| 4555 | Bear | ورچ | Hirç | دب | |
+| 4556 | Keeps to the woods | لە دارستاندا دەمێنێتەوە | Di daristanê de dimîne | يلازم الغابة | |
+| 4557 | Keeps to the high rocks | لەسەر بەردە بەرزەکان دەمێنێتەوە | Li ser zinarên bilind dimîne | يلازم الصخور العالية | |
+| 4558 | Lives in the open land | لە دەشتی کراوە دەژی | Li deşta vekirî dijî | يعيش في الأرض المفتوحة | |
+| 4559 | About at dawn and in the evening | بەیانی زوو و ئێوارە دەردەکەوێت | Berbang û êvarê digere | ينشط فجرا ومساء | |
+| 4560 | About from dusk to morning | لە ئێوارەوە تا بەیانی دەگەڕێت | Ji êvarê heta sibê digere | ينشط من الغسق حتى الصباح | |
+| 4561 | Sees far | دوور دەبینێت | Dûr dibîne | يرى بعيدا | |
+| 4562 | Sees well | باش دەبینێت | Baş dibîne | يرى جيدا | |
+| 4563 | Sees badly | خراپ دەبینێت | Kêm dibîne | بصره ضعيف | |
+| 4564 | Smells you from far off | لە دوورەوە بۆنت دەکات | Ji dûr ve bêhna te digire | يشمك من بعيد | |
+| 4565 | Smells you when the wind is behind you | کاتێک با لە پشتتەوە بێت بۆنت دەکات | Gava ba li pişt te be bêhna te digire | يشمك حين تكون الريح خلفك | |
+| 4566 | Warns before it charges. Step back and it lets you go | پێش هێرش ئاگادارت دەکاتەوە. بکشێرەوە، وازت لێ دەهێنێت | Berî êrîşê hişyar dike. Paş ve here, dê te berde | ينذر قبل أن يهجم. تراجع فيتركك | |
+| 4567 | Hunts when it is hungry, and hides before it runs | کاتێک برسییە ڕاو دەکات، پێش ڕاکردن خۆی دەشارێتەوە | Gava birçî be nêçîrê dike, berî bazdanê xwe vedişêre | يصيد حين يجوع ويتخفى قبل أن يعدو | |
+| 4568 | Runs out of breath soon, then lies low | زوو ماندوو دەبێت، پاشان خۆی مات دەکات | Zû diweste, paşê xwe vedişêre | يتعب سريعا ثم يختبئ | |
+| 4569 | Runs with its herd and tires late | لەگەڵ ڕانەکەی ڕادەکات و درەنگ ماندوو دەبێت | Bi garanê re baz dide û dereng diweste | يعدو مع قطيعه ويتعب متأخرا | |
+| 4570 | Watch it longer and read more of its tracks to know more | زیاتر تەماشای بکە و شوێنی زیاتری بخوێنەوە تا باشتر بیناسیت | Ji bo zêdetir bizanî, dirêjtir lê binêre û bêtir şopên wî bixwîne | راقبه أطول واقرأ آثاره أكثر لتعرف المزيد | |
+| 4571 | You learn by reading signs, following them and watching. Never by killing. | بە خوێندنەوەی شوێن و دواکەوتنی و تەماشاکردن فێر دەبیت. هەرگیز بە کوشتن نا. | Tu bi xwendina şopan, şopandin û temaşekirinê hîn dibî. Qet ne bi kuştinê. | تتعلم بقراءة الآثار وتتبعها والمراقبة، لا بالقتل أبدا. | |
+| 4572 | Yours if you like. The lodge pays when you come by. | ئەگەر حەزت لێیە. خانووی ڕاو کاتێک بێیت پارەت دەداتێ. | Heke bixwazî. Mala nêçîrê gava tu werî dide. | إن شئت. يدفع بيت الصيد حين تمر به. | |
+| 4573 | Ready: go to the lodge | ئامادەیە: بچۆ خانووی ڕاو | Amade ye: here mala nêçîrê | جاهز: اذهب إلى بيت الصيد | |
+| 4574 | Read the ground | زەوی بخوێنەوە | Erdê bixwîne | اقرأ الأرض | |
+| 4575 | Read ten signs in the tracking view. | دە شوێن لە دیمەنی شوێنهەڵگرتندا بخوێنەوە. | Di dîtina şopandinê de deh şopan bixwîne. | اقرأ عشر علامات في وضع التتبع. | |
+| 4576 | To the end of the trail | تا کۆتایی شوێنەکە | Heta dawiya şopê | إلى نهاية الأثر | |
+| 4577 | Follow tracks until you see the animal that made them. | دوای شوێن بکەوە تا ئەو ئاژەڵە دەبینیت کە دروستی کردووە. | Li pey şopan here heta tu ajalê wan bibînî. | اتبع الآثار حتى ترى الحيوان الذي تركها. | |
+| 4578 | At the water | لەسەر ئاو | Li ser avê | عند الماء | |
+| 4579 | Watch an animal drink without frightening it. | تەماشای ئاژەڵێک بکە ئاو دەخواتەوە بێ ئەوەی بیترسێنیت. | Li ajalekî binêre ku avê vedixwe bêyî ku bitirsînî. | راقب حيوانا يشرب دون أن تخيفه. | |
+| 4580 | High ground | زەوی بەرز | Erdê bilind | الأرض العالية | |
+| 4581 | Watch wild goats for half a minute. | نیو خولەک تەماشای بزنە کێوی بکە. | Nîv deqe li bizinên kovî binêre. | راقب الماعز البري نصف دقيقة. | |
+| 4582 | The flock on the ridge | ڕانەکەی سەر لوتکە | Keriyê li ser milê çiyê | القطيع على الحافة | |
+| 4583 | Watch mountain sheep for half a minute. | نیو خولەک تەماشای مەڕی کێوی بکە. | Nîv deqe li pezê kovî binêre. | راقب الخراف الجبلية نصف دقيقة. | |
+| 4584 | Who digs the fields? | کێ کێڵگەکان هەڵدەکەنێت؟ | Kî zeviyan dikole? | من يحفر الحقول؟ | |
+| 4585 | Find where wild boar have been digging. | ئەو شوێنە بدۆزەرەوە کە بەرازی کێوی هەڵیکەندووە. | Cihê ku berazên kovî lê kolaye bibîne. | اعثر على مكان حفرت فيه الخنازير البرية. | |
+| 4586 | After dark | دوای تاریکی | Piştî tarîbûnê | بعد الظلام | |
+| 4587 | Watch a fox. | تەماشای ڕێوییەک بکە. | Li rovîyekî binêre. | راقب ثعلبا. | |
+| 4588 | Let it be | وازی لێ بهێنە | Jê bigere | دعه وشأنه | |
+| 4589 | Watch a bear for twenty seconds and walk away unharmed. | بیست چرکە تەماشای ورچێک بکە و بە سەلامەتی دوور بکەوەرەوە. | Bîst çirkeyan li hirçekî binêre û bi silametî dûr bikeve. | راقب دبا عشرين ثانية وابتعد سالما. | |
+| 4590 | The pack | گەلە | Refê guran | القطيع المفترس | |
+| 4591 | See wolves hunt or feed. | گورگ ببینە ڕاو دەکات یان دەخوات. | Guran bibîne ku nêçîrê dikin an dixwin. | شاهد الذئاب تصيد أو تأكل. | |
+| 4592 | A full book | دەفتەرێکی پڕ | Defterek tijî | دفتر ممتلئ | |
+| 4593 | Know six species well. | شەش جۆر باش بناسە. | Şeş cureyan baş nas bike. | اعرف ستة أنواع جيدا. | |
+| 4594 | Signs read | شوێنی خوێندراوە | Şopên xwendî | علامات مقروءة | |
+| 4595 | Trails followed to the end | شوێنی تا کۆتایی دواکەوتوو | Şopên heta dawî | آثار تبعت إلى نهايتها | |
+| 4596 | Metres followed | مەتری دواکەوتوو | Metreyên şopandî | أمتار متبعة | |
+| 4597 | Clean shots | گولەی پاک | Guleyên paqij | طلقات نظيفة | |
+| 4598 | Animals wounded first | ئاژەڵی بریندارکراو | Ajalên birîndar | حيوانات جرحت أولا | |
+| 4599 | An animal you have not met before | ئاژەڵێک پێشتر نەتبینیوە | Ajalek ku te berê nedîtiye | حيوان لم تصادفه من قبل | |
+| 4600 | Look for animals at the wood's edge, by water and on the ridges | لە لێواری دارستان و لای ئاو و لەسەر لوتکەکان بۆ ئاژەڵ بگەڕێ | Li qeraxa daristanê, li ber avê û li ser milan li ajalan bigere | ابحث عن الحيوانات عند حافة الغابة وقرب الماء وعلى الحواف | |
+| 4601 | You have no binoculars. The market sells them | دووربینت نییە. بازاڕ دەیفرۆشێت | Dûrbîna te tune. Li sûkê tê firotin | ليس لديك منظار. يباع في السوق | |
+| 4602 | It helps you while it is in the pack | تا لە جانتاکەدایە یارمەتیت دەدات | Heta di çente de be alîkariya te dike | يفيدك ما دام في الحقيبة | |
+| 4603 | You followed the trail to its end | تا کۆتایی دوای شوێنەکە کەوتیت | Tu heta dawiyê li pey şopê çûyî | تبعت الأثر إلى نهايته | |
+| 4604 | You found where they drink | ئەو شوێنەت دۆزییەوە کە ئاوی لێ دەخۆنەوە | Te cihê ku lê avê vedixwin dît | وجدت مكان شربها | |
+| 4605 | You found where they lie | ئەو شوێنەت دۆزییەوە کە لێی ڕادەکشێن | Te cihê ku lê radikevin dît | وجدت مكان رقودها | |
+| 4606 | You found a den | کونێکت دۆزییەوە | Te qulek dît | وجدت وجارا | |
+| 4607 | Where animals drink | شوێنی ئاوخواردنەوەی ئاژەڵ | Cihê ava ajalan | مكان شرب الحيوانات | |
+| 4608 | Where animals lie | شوێنی ڕاکشانی ئاژەڵ | Cihê razana ajalan | مكان رقود الحيوانات | |
+| 4609 | Den | کون | Qul | وجار | |
+| 4610 | Bears are left alone unless they attack | واز لە ورچ دەهێنرێت مەگەر هێرش بکات | Hirç tê berdan heta ku êrîş neke | تترك الدببة ما لم تهاجم | |
+| 4611 | Foxes are left alone, they keep the fields free of mice | واز لە ڕێوی دەهێنرێت، کێڵگەکان لە مشک پاک دەکاتەوە | Rovî tên berdan, zeviyan ji mişkan paqij dikin | تترك الثعالب فهي تنظف الحقول من الفئران | |
+| 4612 | Wild goat nannies are left alone, the flock lives by them | واز لە بزنە کێوی مێ دەهێنرێت، ڕانەکە بەوان دەژی | Bizinên kovî yên mê tên berdan, kerî bi wan dijî | تترك إناث الماعز البري فبها يعيش القطيع | |
+| 4613 | Mountain game is left alone until autumn | تا پاییز واز لە نێچیری چیا دەهێنرێت | Nêçîra çiyê heta payîzê tê berdan | يترك صيد الجبل حتى الخريف | |
+| 4614 | A young one. It should have been left | بێچووێک بوو. دەبوو وازی لێ بهێنرایە | Têjikek bû. Divê bihata berdan | صغير. كان يجب تركه | |
+| 4615 | For what you learned | بۆ ئەوەی فێری بوویت | Ji bo tiştê ku tu hîn bûyî | لقاء ما تعلمته | |
+| 4616 | Hoofed animal | ئاژەڵی سمدار | Ajalê bisim | حيوان ذو حافر | |
+| 4617 | Large paws | پەنجەی گەورە | Lepên mezin | مخالب كبيرة | |
+| 4618 | Small paws | پەنجەی بچووک | Lepên biçûk | مخالب صغيرة | |
+| 4619 | Small feet | پێی بچووک | Lingên biçûk | أقدام صغيرة | |
+| 4620 | Feeding | دەخوات | Dixwe | يأكل | |
+| 4621 | Drinking | ئاو دەخواتەوە | Avê vedixwe | يشرب | |
+| 4622 | Lying down | ڕاکشاوە | Raketî ye | راقد | |
+| 4623 | Keeping watch | چاودێری دەکات | Nobetê digire | يراقب | |
+| 4624 | Running | ڕادەکات | Baz dide | يعدو | |
+| 4625 | Warning someone off | ئاگاداری دەدات | Hişyar dike | ينذر | |
+| 4626 | Hunting | ڕاو دەکات | Nêçîrê dike | يصيد | |
+| 4627 | Watch animals from far off. What you watch goes into your hunting journal. | لە دوورەوە تەماشای ئاژەڵ بکە. ئەوەی دەیبینیت دەچێتە دەفتەری ڕاوەکەت. | Ji dûr ve li ajalan binêre. Tiştê ku tu dibînî dikeve deftera nêçîrê. | راقب الحيوانات من بعيد. ما تراقبه يسجل في دفتر صيدك. | |
+| 4628 | Drawings of tracks and a measure. You read every sign better with it in the pack. | وێنەی شوێنەکان و پێوەرێک. لەگەڵ ئەمە هەموو شوێنێک باشتر دەخوێنیتەوە. | Wêneyên şopan û pîvanek. Bi wê re tu her şopê çêtir dixwînî. | رسوم للآثار ومقياس. تقرأ كل علامة أفضل وهو في حقيبتك. | |
+| 4629 | Dull and quiet. With it in the pack animals see and hear you from nearer only. | کاڵ و بێدەنگ. لەگەڵیدا ئاژەڵ تەنها لە نزیکەوە دەتبینن و گوێیان لێت دەبێت. | Bêreng û bêdeng. Bi wê re ajal te tenê ji nêz ve dibînin û dibihîzin. | باهتة وهادئة. معها لا تراك الحيوانات ولا تسمعك إلا من قرب. | |

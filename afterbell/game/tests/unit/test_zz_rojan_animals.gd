@@ -77,6 +77,8 @@ func test_a_deer_sees_a_standing_hunter_further_than_a_crouching_one() -> void:
 	d.set_physics_process(false)
 	await frames(2)
 	rj.player.crouching = false
+	WildAir.hour = 12.0
+	WildAir.weather = "clear"     # by night or in mist it is nearer (test_hunting_rules)
 	assert_true(d.sees(rj.player), "a hunter standing 70 m off is seen")
 	rj.player.crouching = true
 	assert_false(d.sees(rj.player), "crouching, the same hunter is not")

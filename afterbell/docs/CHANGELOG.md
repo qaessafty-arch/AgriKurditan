@@ -12,6 +12,7 @@ are not merged yet.
 - **Villages of eight different people**, not four over and over: five more men's faces, other colours, each his own height.
 - **The horse is heard from recordings of real horses**: five hooves on hard ground, five on soft, two neighs, two snorts, four breaths.
 - **Real fire**: flames from a simulation of burning gas, over round logs with bark, ash and live embers, on the first screen and everywhere.
+- **History's things**: bedding, rugs, logs, carts, lorries and the shepherd's dog rebuilt with soft shapes, bark, hair, dust and wear.
 - **Real tents in the camps**: canvas that sags between its poles, ropes and pegs, a bed inside; you can walk in.
 - **The rifle is carried as it should be**: the stock at the shoulder, both arms whole from behind.
 - Village ground of beaten earth; rooms with an earth floor; softer folds in the trousers.

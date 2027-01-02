@@ -13,7 +13,7 @@ const VERSION := 1
 const PATH := "user://rojan_save.json"
 const EVERY := 60.0
 const MAX_COUNT := 999
-const SPECIES := ["stag", "doe", "hare", "wolf"]
+const SPECIES := RojanWildlife.PLURAL
 
 static var path := PATH
 ## Set by the title screen: this visit is saved, and starts from the save.
@@ -108,7 +108,7 @@ static func capture(rj: Rojan) -> Dictionary:
 		"eagle": rj.rides.wild.trust.to_dict() if rj.rides else {},
 		"fallen": rj.forces.fallen(),
 		"hunt": {"carried": rj.wildlife.carried.duplicate(), "delivered": rj.wildlife.delivered.duplicate(),
-			"taken": rj.wildlife.taken.duplicate()},
+			"taken": rj.wildlife.taken.duplicate(), "journal": rj.wildlife.journal.to_dict()},
 		"mission": rj.mission.to_dict() if rj.mission else {},
 		"friends": rj.hosts.to_dict() if rj.hosts else {},
 		"commander": rj.commander.to_dict() if rj.commander else {},
@@ -125,6 +125,7 @@ static func capture(rj: Rojan) -> Dictionary:
 static func apply(rj: Rojan, d: Dictionary) -> void:
 	rj.forces.lay_down(d.fallen)
 	rj.wildlife.restore(d.hunt.carried, d.hunt.delivered, d.hunt.taken)
+	rj.wildlife.journal.from_dict(d.hunt.journal)
 	var p := rj.player
 	rj.minimap.own = Vector2(d.mark[0], d.mark[1]) if d.mark.size() == 2 else Vector2.INF
 	p.stats.health = maxf(1.0, float(d.health) * p.stats.max_health)
@@ -197,6 +198,10 @@ static func parse(v: Variant) -> Dictionary:
 	var taken: Variant = hunt.get("taken")
 	if carried == null or delivered == null or typeof(taken) != TYPE_ARRAY or (taken as Array).size() > MAX_COUNT:
 		return {}
+	# saves from before the journal have none: it starts empty
+	var journal: Variant = HuntJournal.parse(hunt.get("journal", {}))
+	if journal == null:
+		return {}
 	var gone: Array[int] = []
 	for i: Variant in taken:
 		if not _num(i, 0, MAX_COUNT):
@@ -264,7 +269,7 @@ static func parse(v: Variant) -> Dictionary:
 		left[id] = int(rounds[id])
 	return {"version": VERSION, "gun": gun, "rounds": left, "hour": minf(float(d.hour), 23.99), "day": int(d.day), "yaw": float(d.yaw),
 		"health": float(d.health), "ammo": int(d.ammo), "at": _floats(d.at), "car": _floats(d.car),
-		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone},
+		"fallen": fallen, "hunt": {"carried": carried, "delivered": delivered, "taken": gone, "journal": journal},
 		"mission": mission, "friends": friends, "rides": rides, "eagle": eagle, "commander": commander, "land": land, "race": race, "purse": purse, "pack": pack,
 		"mark": _floats(mark), "atlas": atlas}
 

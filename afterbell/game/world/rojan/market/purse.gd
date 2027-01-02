@@ -8,7 +8,7 @@ const START := 60
 const MOST := 999999
 ## good or game -> what a trader pays, and asks.
 const GOODS := {"wood": [2, 4], "stone": [2, 4], "wheat": [5, 9], "greens": [4, 8], "wool": [12, 20], "milk": [6, 10], "fish": [8, 14]}
-const GAME := {"hare": 10, "doe": 35, "stag": 50, "wolf": 25}
+const GAME := {"hare": 10, "doe": 35, "stag": 50, "wolf": 25, "billy": 45, "nanny": 30, "ram": 50, "boar": 30}
 const STOCK := {"sheep": 60, "goat": 45}
 const LOT := 5                           ## goods bought and sold five at a time
 const MEAL := 8

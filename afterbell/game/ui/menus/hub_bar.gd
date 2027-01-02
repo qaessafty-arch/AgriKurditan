@@ -7,7 +7,7 @@ extends PanelContainer
 signal asked(tab: String)
 signal closed
 
-const TABS := [["map", "Map"], ["missions", "Missions"], ["gear", "Equipment"], ["commander", "Commander"], ["clan", "Clan"], ["settings", "Settings"]]
+const TABS := [["map", "Map"], ["missions", "Missions"], ["gear", "Equipment"], ["journal", "Journal"], ["commander", "Commander"], ["clan", "Clan"], ["settings", "Settings"]]
 
 var rojan: Rojan
 var tabs := {}
