@@ -5,6 +5,18 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## Hunting, graphics profiles, three game types: 0.15.0zzi and the demo (2027-01-02)
+
+- TESTED, whole suite in three parts. Parts 1 and 2: 818 tests, 7 failed. Part 3: see the last line here. Every failure was looked into and its test
+  run again by itself, 0 failed: gamepad button for the binoculars, pictures of three pack items, the billy's head, the bear at rest (faults, mended);
+  howl length, fighter's triangles (18,000 to 18,500), low-headed animals, a fox's pace, a lying man's head, the fighters' count (rules of the tests
+  that no longer fitted, changed). Two came from a file edited while the suite ran.
+- TESTED, two players on one machine (`rojan_net_smoke.sh`): both sides 0 failed.
+- TESTED, the Windows packs of both start headless without script errors; both apks verify, same certificate as before.
+- Looked at, software-drawn pictures (Mobile renderer): stag, goats, boar, bear, snowy drive.
+- NOT RUN: any phone, any Windows PC, frame times on a graphics card, Forward+ pictures of the blur, rays and skin; pictures of binoculars, tracks
+  and journal; `rojan_playthrough.sh`.
+
 ## The March Uprising and Kobanê (2027-01-02)
 
 - TESTED, on the history branch, each by itself: story, walk, fights and reach of both chapters.
