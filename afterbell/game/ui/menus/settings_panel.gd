@@ -44,6 +44,7 @@ const ROWS := [
 	["Keys"],
 	["controls/bindings", "Keys and gamepad", "keys"],
 	["Graphics"],
+	["graphics/profile", "Graphics profile", "choice", ["auto", "ultra", "high", "medium", "low", "mobile", "own"]],
 	["graphics/quality", "Quality", "choice", ["low", "medium", "high", "ultra"]],
 	["graphics/window", "Screen", "choice", ["window", "full"]],
 	["graphics/mode", "Graphics mode (after a restart)", "choice", ["advanced", "standard"]],
@@ -54,6 +55,9 @@ const ROWS := [
 	["graphics/grading", "Colours of each place", "toggle"],
 	["graphics/glow", "Glow of lamps at night", "choice", ["auto", "off", "soft", "strong"]],
 	["graphics/water", "Puddles and reflections", "choice", ["auto", "low", "balanced", "high"]],
+	["graphics/motion_blur", "Motion blur", "choice", ["auto", "off", "on"]],
+	["graphics/sun_rays", "Sun rays", "choice", ["auto", "off", "on"]],
+	["graphics/keep_cool", "Keep the phone cool", "toggle"],
 	["graphics/clear_air", "Clear air at midday", "toggle"],
 	["Sound"],
 	["audio/master", "Master volume", "slider"],
@@ -65,7 +69,7 @@ const ROWS := [
 	["ui/reduced_motion", "Reduced motion", "toggle"],
 ]
 ## What a stored value is called where its own word will not do.
-const WORDS := {"auto": "Automatic", "window": "In a window", "full": "Full screen", "wheel": "Wheel", "arrows": "Arrows", "tilt": "Tilt the phone", "stick": "Stick"}
+const WORDS := {"auto": "Automatic", "mobile": "Mobile optimized", "own": "Your own", "window": "In a window", "full": "Full screen", "wheel": "Wheel", "arrows": "Arrows", "tilt": "Tilt the phone", "stick": "Stick"}
 
 var allow_layout_edit := false
 
@@ -296,6 +300,8 @@ func _editor(key: String, row: Array) -> Control:
 				o.add_item(str(Lang.ALL[options[i]][0] if key == "ui/language" else WORDS.get(options[i], str(options[i]).capitalize())) if typeof(options[i]) == TYPE_STRING else "%d FPS" % options[i], i)
 			o.selected = options.find(current)
 			o.item_selected.connect(func(i: int):
-				Settings.set_value(key, options[i]))
+				Settings.set_value(key, options[i])
+				if key == "graphics/profile":
+					_rebuild.call_deferred())        # the rows below show what it set
 			return o
 	return Control.new()

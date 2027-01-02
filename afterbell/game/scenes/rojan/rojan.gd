@@ -105,6 +105,7 @@ var recover: RojanRecover    ## alone only
 var hosts: RojanHosts
 var commander: RojanCommander    ## alone only: what people think of the player
 var glasses: RojanGlasses   ## alone only: binoculars, and what is watched
+var pace: FramePace         ## keeps a phone from running hot
 var tracks: RojanTracks      ## alone only: signs on the ground, and the wind
 var pack: RojanPack          ## what is carried; empty of supplies in co-op and in the story
 var market: RojanMarket     ## alone, not in the story: money, buying and selling
@@ -362,6 +363,9 @@ func _ready() -> void:
 			add_child(film)
 	Events.settings_changed.connect(func() -> void: _applied_h = -1.0)     # the air may have been changed
 	add_child(RojanLamps.new().setup(self))
+	add_child(RojanLens.new().setup(self))
+	pace = FramePace.new()
+	add_child(pace)
 	indoors = RojanIndoors.new().setup(self)
 	add_child(indoors)
 	hud.show_sit_button()

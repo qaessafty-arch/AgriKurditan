@@ -4650,3 +4650,9 @@ player chooses a language.
 | 4627 | Watch animals from far off. What you watch goes into your hunting journal. | لە دوورەوە تەماشای ئاژەڵ بکە. ئەوەی دەیبینیت دەچێتە دەفتەری ڕاوەکەت. | Ji dûr ve li ajalan binêre. Tiştê ku tu dibînî dikeve deftera nêçîrê. | راقب الحيوانات من بعيد. ما تراقبه يسجل في دفتر صيدك. | |
 | 4628 | Drawings of tracks and a measure. You read every sign better with it in the pack. | وێنەی شوێنەکان و پێوەرێک. لەگەڵ ئەمە هەموو شوێنێک باشتر دەخوێنیتەوە. | Wêneyên şopan û pîvanek. Bi wê re tu her şopê çêtir dixwînî. | رسوم للآثار ومقياس. تقرأ كل علامة أفضل وهو في حقيبتك. | |
 | 4629 | Dull and quiet. With it in the pack animals see and hear you from nearer only. | کاڵ و بێدەنگ. لەگەڵیدا ئاژەڵ تەنها لە نزیکەوە دەتبینن و گوێیان لێت دەبێت. | Bêreng û bêdeng. Bi wê re ajal te tenê ji nêz ve dibînin û dibihîzin. | باهتة وهادئة. معها لا تراك الحيوانات ولا تسمعك إلا من قرب. | |
+| 4630 | Graphics profile | پرۆفایلی گرافیک | Profîla grafîkê | ملف الرسوميات | |
+| 4631 | Mobile optimized | گونجاو بۆ مۆبایل | Ji bo mobîlê guncandî | محسن للهاتف | |
+| 4632 | Your own | هی خۆت | Ya te | خاص بك | |
+| 4633 | Motion blur | لێڵی جووڵە | Şêlûbûna tevgerê | ضبابية الحركة | |
+| 4634 | Sun rays | تیشکی خۆر | Tîrêjên rojê | أشعة الشمس | |
+| 4635 | Keep the phone cool | مۆبایلەکە سارد ڕابگرە | Telefonê sar bihêle | أبق الهاتف باردا | |

@@ -317,6 +317,8 @@ func _about(text: String) -> void:
 	var l := UITheme.label(text, UITheme.FONT_SMALL, UITheme.MUTED)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# with large letters there is room for the buttons alone
+	l.visible = float(Settings.get_value("ui/text_scale")) < 1.1
 	_menu.add_child(l)
 
 

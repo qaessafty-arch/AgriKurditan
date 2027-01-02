@@ -14,13 +14,27 @@ extends RefCounted
 ## Profile -> starting values for the settings it covers.
 const PRESETS := {
 	"android_low": {"graphics/quality": "low", "graphics/resolution_scale": 0.7, "graphics/fps_cap": 30},
-	"android_mid": {"graphics/quality": "medium", "graphics/resolution_scale": 0.8, "graphics/fps_cap": 60},
-	"android_high": {"graphics/quality": "high", "graphics/resolution_scale": 0.9, "graphics/fps_cap": 60},
+	"android_mid": {"graphics/quality": "medium", "graphics/resolution_scale": 0.8, "graphics/fps_cap": 60, "graphics/keep_cool": true},
+	"android_high": {"graphics/quality": "high", "graphics/resolution_scale": 0.9, "graphics/fps_cap": 60, "graphics/keep_cool": true},
 	"pc_low": {"graphics/quality": "low", "graphics/mode": "standard", "graphics/resolution_scale": 1.0, "graphics/fps_cap": 60},
 	"pc_mid": {"graphics/quality": "medium", "graphics/resolution_scale": 1.0, "graphics/fps_cap": 60},
 	"pc_high": {"graphics/quality": "high", "graphics/resolution_scale": 1.0, "graphics/fps_cap": 60},
 	"pc_ultra": {"graphics/quality": "ultra", "graphics/resolution_scale": 1.0, "graphics/fps_cap": 60},
 }
+
+## The sets a player can pick by name (Settings, "Graphics profile"). The land,
+## the animals and the rules are the same in all of them; what differs is how
+## far and how finely it is drawn. "mobile" is for strong phones of the Galaxy
+## S25's kind: high quality, a slightly smaller picture, no blur or rays, and
+## FramePace to keep it from running hot.
+const PROFILES := {
+	"ultra": {"graphics/quality": "ultra", "graphics/resolution_scale": 1.0, "graphics/fps_cap": 60, "graphics/motion_blur": "auto", "graphics/sun_rays": "auto", "graphics/keep_cool": false},
+	"high": {"graphics/quality": "high", "graphics/resolution_scale": 1.0, "graphics/fps_cap": 60, "graphics/motion_blur": "auto", "graphics/sun_rays": "auto", "graphics/keep_cool": false},
+	"medium": {"graphics/quality": "medium", "graphics/resolution_scale": 0.9, "graphics/fps_cap": 60, "graphics/motion_blur": "off", "graphics/sun_rays": "off", "graphics/keep_cool": true},
+	"low": {"graphics/quality": "low", "graphics/resolution_scale": 0.7, "graphics/fps_cap": 30, "graphics/motion_blur": "off", "graphics/sun_rays": "off", "graphics/keep_cool": true},
+	"mobile": {"graphics/quality": "high", "graphics/resolution_scale": 0.85, "graphics/fps_cap": 60, "graphics/motion_blur": "off", "graphics/sun_rays": "off", "graphics/keep_cool": true},
+}
+const IN_PROFILE := ["graphics/quality", "graphics/resolution_scale", "graphics/fps_cap", "graphics/motion_blur", "graphics/sun_rays", "graphics/keep_cool"]
 
 ## Readable names for the log and the settings screen.
 const NAMES := {
