@@ -42,7 +42,7 @@ Each is rendering only: no gameplay, physics, camera, net, save or node changes;
 2. **Rock:** #93 (another session's), then a check that both go together.
 3. **Plants:** cards that read as cut-outs on slopes, flowers as bright dashes, grass the ground's own colour.
 4. **Water:** lake and river from a distance are one flat blue; shore and depth.
-5. **People and houses in a mountain's shadow** still get the sun (they are drawn by the engine's own material).
+5. **What is first seen without sun** for some frames (last row above).
 6. **Measure on the owner's phone** (pause menu, performance test) before anything that costs more.
 
 ## 4. The four other briefs: what exists, what is missing
@@ -58,3 +58,46 @@ Each is rendering only: no gameplay, physics, camera, net, save or node changes;
 merged would be the same work twice, and would conflict. They come first.
 
 Kept from the documents: no invented history; real people never speak; licensed assets only; the host decides.
+
+## 5. Stage 1, final audit
+
+**New:** `shaders/mountain_sun.gdshaderinc`, `world/rojan/ridge_shade.gd`, `assets/rojan/relief/sun_hours.png`,
+`tools/assets/build_sun_hours.py`, `tests/unit/test_zz_sun_hours.gd`, this file.
+
+**Changed:** `project.godot` (two global shader values only), `core/advanced_graphics.gd`; in `world/rojan/`: `rojan_look.gd`,
+`rojan_light.gd`, `rojan_lite.gd`, `rojan_paths.gd`, `rojan_surfaces.gd`, `rojan_leaves.gd`, `rojan_grass.gd`, `rojan_tussock.gd`,
+`rojan_terrain.gdshaderinc`, `rojan_crag.gdshaderinc`, `house_wall.gdshader`; `relief.png` baked again for the opened river (F144).
+Scenes: none. Nothing removed.
+
+| Value | Before | After |
+|---|---|---|
+| Mountains' shadow | one picture, for one sun | the hour each spot gains and loses the sun, 768 x 768, one read |
+| Shade by day (ambient) | 0.46, 0.52, 0.70 | 0.56, 0.58, 0.61 |
+| Shade at dusk | 0.46, 0.52, 0.70 | 0.49, 0.53, 0.65 |
+| Painted stones, share of their light | 0.46 | 1.0 |
+| Reads of a shadow's edge, Windows low / medium / high / ultra | 1st step for all | 1st / 2nd / 3rd / 4th step |
+| Ridges in the sun's shadow map | none | 65 x 65 points, 8,192 triangles, one draw, not on low |
+
+**Cost**, same views, old and new (counts are exact; the container's own times are too uneven to compare):
+
+| View | Phone medium: draws | triangles | Windows high: draws | triangles |
+|---|---|---|---|---|
+| forest | 163 > 164 | 487k > 495k | 809 > 811 | 1732k > 1749k |
+| valley | 206 > 207 | 348k > 360k | 739 > 742 | 1638k > 1658k |
+| town | 277 > 278 | 522k > 548k | 1213 > 1215 | 2894k > 2929k |
+| village | 191 > 192 | 388k > 400k | 844 > 845 | 1863k > 1884k |
+
+The phone's town is over the plan's 500,000 triangles, as it was before (522,000). GPU time on a phone or a graphics card: **NOT RUN**.
+
+**Limits.**
+- The ridges have a point every 96 m and start 160 m from the eye. Somebody on the very edge of a mountain's shadow can be lit a few
+  metres sooner or later than the ground under them.
+- On low the sun casts no shadow: people and cars there stay lit in a mountain's shade.
+- The shadow belongs to Rojan's own land. The History lands and any other seed have none, as before.
+- What comes into sight for the first time is still drawn without sun for some frames (section 2, last row).
+
+**To look at in the editor or the game** (a person, on a real screen): the Old Village's square at 7:00, 12:00 and 18:30; a car driven
+from sun into a mountain's shade; the citadel's ramp from below; stones beside a road at 5, 50 and 200 m; Windows high against low:
+a tree's shadow on a wall.
+
+**To undo:** revert the commit "One light for everything ... (F145)". Nothing in saves or the network knows of it.

@@ -5,6 +5,17 @@ container. Status words as in `IMPLEMENTATION_ROADMAP.md`: **TESTED**
 means the automated tests pass; nothing here is **VERIFIED**, because
 nothing was played by a person.
 
+## 0.15.0zzf (2027-01-02): one light for everything, the board, the guide, the wild eagle (commit 8b8d948)
+
+- TESTED: 1,052 unit tests, 0 failed (332 + 347 + 373), the whole suite on 8b8d948. New since 0.15.0zze: `test_zz_sun_hours` (5), the two
+  faults B47 and B48.
+- Two-player smoke: 0 failed on either side, both rounds, run alone. A run before it, with ten other processes on four cores, lost the client half
+  way; the connection timed out and the rest of that round failed with it.
+- Scripted playthrough, nine parts: all pass.
+- Pictures before and after from the same places, phone and Windows settings, in the software renderer. Draws and triangles for both:
+  `docs/PERFORMANCE_REPORT.md`; what was changed: `docs/quality/RENDERING_PIPELINE.md`.
+- NOT RUN: any phone, Windows PC, gamepad, two real devices, a fluent reader of the new lines. Graphics card time not measured.
+
 ## 0.15.0zze (2026-12-29): the board, a guide to every place, an eagle to be won (commit 2115df8)
 
 - TESTED: 1,030 unit tests, 0 failed (327 + 394 + 309), the whole suite on 2115df8. New: `test_eagle_trust` (4), `test_place_guide` (3),
