@@ -17,6 +17,24 @@ nothing was played by a person.
 - The apps: the Android signature verifies; the Windows package opens without errors under Linux.
 - NOT RUN: any phone, Windows PC, gamepad, two real devices, a fluent reader of the new Kurdish and Arabic lines. Graphics card time not measured.
 
+## Fewer freezes (2026-12-30, F118)
+
+- TESTED: 1,029 unit tests, 0 failed (248 + 295 + 238 + 248), then one more with the fix below. New: a long frame says what it was busy with; the body's file is kept with nobody there.
+- `tests/tools/hitches`, old and new game on the same machine: villagers coming into sight no longer make the driver prepare anything.
+- The two-player smoke found a fault of this change's first version: showing things held the map back some frames, and the stronghold's marksmen were
+  not put on their towers. It is shown earlier now, with a test that starts behind the loading screen; both rounds of the smoke: 0 failed.
+- Left: in 8 pictures of a walk past the four stops something is still prepared (one or two pipelines each), at the first sight of a face among others.
+- NOT RUN: a phone. That these were its 345 and 328 ms frames is inferred until the performance test's next run names them.
+
+## The Cliff Country (2026-12-29, F117)
+
+- TESTED: 1,026 unit tests, 0 failed (245 + 295 + 238 + 248), the whole suite on the final code. New: `test_zz_crags` (12): the same rock
+  for everybody and on every preset, off roads, camps and patrols, faces turned outward, the shader and the ledges agree, heights unchanged.
+- Two-player smoke: 0 failed on either side in both rounds. Scripted playthrough, nine parts: passes. Neither goes to the cliffs.
+- Pictures of the same five views before and after: `quality/cliffs/`. Counts for five tiers: `PERFORMANCE_REPORT.md`.
+- Looked at in the container only. Weak: rock is soft right up close, the line where grass meets a ledge is hard, nothing grows on the ledges yet.
+- NOT RUN: any phone, Windows PC, two devices at the cliffs, a person climbing them, a new Android or Windows package.
+
 ## 0.15.0zzd (2026-12-29): a way back on the first screen, the family 4x4 (commit d66cc9f)
 
 - TESTED: 1,014 unit tests, 0 failed (346 + 358 + 310), the whole suite on this commit. New: `test_zz_family_4x4` (8) and one for the first

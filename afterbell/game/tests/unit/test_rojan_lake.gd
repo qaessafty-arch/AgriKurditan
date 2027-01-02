@@ -85,7 +85,7 @@ func test_a_swimmer_is_not_put_on_the_bed() -> void:
 
 
 ## The level ground round the Old Village had been laid over the river: 240 m
-## of it lay dry under up to 17 m of earth (F120).
+## of it lay dry under up to 17 m of earth (F144).
 func test_the_river_is_never_buried() -> void:
 	var t := RojanTerrain.new()
 	var line := RojanTerrain.river_line()

@@ -1,6 +1,6 @@
 extends TestCase
 ## The giant eagle on the running map: wild at first, and won with game and
-## patience (F117).
+## patience (F141).
 
 var rj: Rojan
 

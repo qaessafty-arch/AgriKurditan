@@ -88,7 +88,7 @@ func play() -> void:
 	await _press(hud.btn_interact)
 	await _wait(1.6)
 	_say("touch: off the horse", not pl.saddle.on)
-	_rj.rides.wild.befriend()          # it is wild until it is won (F117)
+	_rj.rides.wild.befriend()          # it is wild until it is won (F141)
 	var e := _rj.rides.eagle
 	await _get_on(e)
 	var from := e.global_position

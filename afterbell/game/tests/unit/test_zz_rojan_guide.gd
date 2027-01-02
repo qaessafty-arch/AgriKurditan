@@ -1,6 +1,6 @@
 extends TestCase
 ## On the running map: coming to a place brings the card and its button, the
-## drone tour tells of it and gives the game back (F119).
+## drone tour tells of it and gives the game back (F143).
 
 var rj: Rojan
 

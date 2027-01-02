@@ -3,6 +3,51 @@
 Phase 1, 2026-12-19. The targets and the method are in `PERFORMANCE.md`.
 This report holds the measurements taken now, and what is still missing.
 
+## Freezes in play, 2026-12-30 (F118)
+
+The owner's phone (Galaxy S25 Ultra, high, 60 fps limit): 53.0 to 56.2 fps in the mean, longest frame 120 ms at the Old Village, 345 at
+Pasture Hamlet, 328 at the starting base, 84 at the cliffs. `tests/tools/hitches` (cloud machine, 9 s at each stop, a picture every 15 frames)
+counts pictures that had to wait for the driver to prepare something: at least 28 at the first two stops before (that run was cut short in the second), 24 of them as
+villagers appeared; now 5 there, 8 at all four, none for a villager. That this was the phone's longest frame is INFERRED: the performance test names the cause on its next run.
+
+## The Cliff Country, 2026-12-29 (F117)
+
+`tools/env_benchmark.sh`, 960 x 540, the same five views before (main, db4191e) and after. A cloud machine with no graphics card draws the
+picture on its processor: its frame times only compare with each other, and are no guide to any phone's or PC's speed. Real phone, real
+PC, processor and graphics card time apart: NOT MEASURED.
+
+| Tier | View | Draws | Triangles | Frame, ms (cloud, no graphics card) | Video memory, MB |
+|---|---|---|---|---|---|
+| Mobile Low | cliffs | 132 to 102 | 323k to 285k | 315 to 324 | 718 to 753 |
+| Mobile Low | cliff_foot | 141 to 108 | 403k to 376k | 552 to 594 | 719 to 754 |
+| Mobile Low | cliff_post | 96 to 74 | 278k to 234k | 313 to 322 | 719 to 753 |
+| Mobile Low | gorge | 134 to 106 | 286k to 269k | 360 to 374 | 719 to 755 |
+| Mobile Low | scree | 99 to 67 | 256k to 259k | 515 to 571 | 719 to 755 |
+| Mobile Medium | cliffs | 118 to 112 | 238k to 260k | 319 to 353 | 884 to 906 |
+| Mobile Medium | cliff_foot | 133 to 131 | 336k to 356k | 636 to 666 | 885 to 906 |
+| Mobile Medium | cliff_post | 95 to 94 | 226k to 225k | 337 to 367 | 885 to 906 |
+| Mobile Medium | gorge | 130 to 132 | 246k to 312k | 405 to 448 | 885 to 910 |
+| Mobile Medium | scree | 85 to 82 | 219k to 275k | 524 to 695 | 885 to 908 |
+| Mobile High | cliffs | 304 to 261 | 912k to 1011k | 892 to 994 | 755 to 769 |
+| Mobile High | cliff_foot | 346 to 311 | 1232k to 1353k | 1174 to 1387 | 755 to 768 |
+| Mobile High | cliff_post | 243 to 210 | 830k to 929k | 966 to 1120 | 756 to 769 |
+| Mobile High | gorge | 311 to 287 | 969k to 1216k | 1227 to 1316 | 755 to 774 |
+| Mobile High | scree | 191 to 171 | 607k to 931k | 1053 to 1265 | 756 to 774 |
+| PC High | cliffs | 514 to 511 | 1018k to 1307k | 2766 to 2884 | 821 to 853 |
+| PC High | cliff_foot | 665 to 680 | 1406k to 1763k | 3853 to 3680 | 822 to 851 |
+| PC High | cliff_post | 422 to 423 | 987k to 1313k | 3160 to 3183 | 822 to 859 |
+| PC High | gorge | 547 to 575 | 1036k to 1566k | 3809 to 3929 | 822 to 857 |
+| PC High | scree | 302 to 329 | 607k to 1175k | 3616 to 3594 | 822 to 862 |
+| PC Ultra | cliffs | 585 to 666 | 1333k to 2150k | 3351 to 3896 | 931 to 1024 |
+| PC Ultra | cliff_foot | 843 to 932 | 1729k to 2427k | 4351 to 4451 | 933 to 1013 |
+| PC Ultra | cliff_post | 474 to 553 | 1365k to 2232k | 3705 to 4261 | 934 to 1028 |
+| PC Ultra | gorge | 997 to 1102 | 1539k to 2394k | 4834 to 5460 | 932 to 1000 |
+| PC Ultra | scree | 352 to 467 | 706k to 1800k | 4016 to 4405 | 932 to 1013 |
+
+The first version cost Mobile High up to 1.6M triangles; light copies of the fallen blocks and fewer of them brought it to 1.35M at most.
+Limits: phone 300 draws and 500k at medium, PC 1,500 and 3M at high. Mobile High still carries the PC's counts for everything else on
+the map (it did before this change too).
+
 ## Towns and crowds, 2026-12-28 (0.15.0zzc)
 
 Cloud container. Draws and triangles are counts of what is drawn, from the same cameras. Graphics card time and any phone: NOT MEASURED.

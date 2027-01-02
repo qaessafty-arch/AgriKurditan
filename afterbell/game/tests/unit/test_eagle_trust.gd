@@ -1,5 +1,5 @@
 extends TestCase
-## The rules of winning the wild eagle (EagleTrust, F117), without a scene.
+## The rules of winning the wild eagle (EagleTrust, F141), without a scene.
 
 
 func test_it_cannot_be_won_in_one_visit() -> void:

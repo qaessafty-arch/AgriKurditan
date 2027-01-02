@@ -20,6 +20,27 @@ are not merged yet.
 - Everybody who plays together needs this version.
 - New key: Y (gamepad: the touchpad button) answers the card; it can be changed in Settings.
 
+## Fewer freezes (2026-12-30, its own draft PR)
+
+From the owner's phone (Galaxy S25 Ultra): 53 to 56 fps, but single frames of up to 345 ms at Pasture Hamlet and the starting base.
+
+- **A villager coming into sight no longer has the body's file read from storage again.** Nothing held on to it, so each arrival loaded
+  it, its pictures and its shaders anew. Dressing a known look: 9 to 13 ms before, under 1 ms now (cloud machine, no graphics card).
+- Plants, fallen blocks, ledges, the full trees and the moving head are shown once behind the loading screen, not first in play.
+- The performance test names its four longest frames in each place and what they were busy with, and tells the game's memory on a phone.
+
+## The device test goes to the cliffs too (2026-12-30, its own draft PR)
+
+- The performance test in the pause menu of test apps has a fourth stop, under the new cliffs, a minute like the others. Four minutes in all.
+
+## The Cliff Country (2026-12-29, its own draft PR)
+
+- **Real cliffs round Cliff Post and the Dry Gorge.** The steep ground there has beds of pale limestone and dark marl with ledges you can
+  see from the side and stand on, buttresses and gullies, stains where water runs, and fallen blocks at the foot. It was a smooth slope with one stretched photo.
+- The painted boulders and stones are gone from that area; photographed ones lie there. The rest of the map is as it was.
+- The heights of the ground, roads, camps, saves and online play have not changed. Everybody sees and stands on the same rock.
+- Graphics settings decide how far the ledges are drawn, with values of their own for five kinds of machine.
+
 ## A family 4x4 (2026-12-29, its own draft PR on top of 0.15.0zzc)
 
 - **A new vehicle: the Family 4x4**, asked for by players. Long, tall and square, with four doors, three rows of seats, square lamps, a

@@ -1,6 +1,6 @@
 class_name EagleTrust
 extends RefCounted
-## How the wild giant eagle is won over (F117): the rules alone. It lives in
+## How the wild giant eagle is won over (F141): the rules alone. It lives in
 ## the hunting country round the lodge, and is nobody's until it has been fed
 ## with game often enough to trust the hunter, and has let itself be touched.
 ## It eats once and is then full for hours, so it cannot be won in one visit.

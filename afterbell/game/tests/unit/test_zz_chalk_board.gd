@@ -1,5 +1,5 @@
 extends TestCase
-## The school board (F118): it asks 2 + 2, and in the last film of its
+## The school board (F142): it asks 2 + 2, and in the last film of its
 ## chapter somebody writes 1 on it.
 
 

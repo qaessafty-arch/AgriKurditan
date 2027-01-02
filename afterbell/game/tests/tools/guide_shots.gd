@@ -1,6 +1,6 @@
 extends Node3D
-## Pictures of the guide to the places (F119), the school board (F118) and
-## the wild eagle (F117), each as the game itself shows it.
+## Pictures of the guide to the places (F143), the school board (F142) and
+## the wild eagle (F141), each as the game itself shows it.
 ##   xvfb-run godot --fixed-fps 30 --path game res://tests/tools/guide_shots.tscn -- --out=DIR --only=board,chalk,card,tour,eagle,feed [--place=ID] [--quality=high] [--lang=ckb]
 
 var rj: Rojan

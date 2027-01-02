@@ -1,6 +1,6 @@
 class_name PlaceGuide
 extends RefCounted
-## What every place of the Rojan map has to tell whoever comes there (F119):
+## What every place of the Rojan map has to tell whoever comes there (F143):
 ## what it is, what is special about it, and what can be done there. Only
 ## what the game really holds is said: it is put together from the same data
 ## the map is built from. And the way a drone flies round it to show it.

@@ -1,5 +1,5 @@
 extends TestCase
-## The device test: its sums, and that it visits the three places, writes a
+## The device test: its sums, and that it visits its places, writes a
 ## report and leaves the game as it found it.
 
 var rj: Rojan
@@ -27,7 +27,7 @@ func test_the_sums() -> void:
 	assert_true(s.first > s.last, "it got slower at the end")
 
 
-func test_it_visits_all_three_and_leaves_no_trace() -> void:
+func test_it_visits_them_all_and_leaves_no_trace() -> void:
 	Campaign.new_campaign()
 	RojanSave.on = false
 	RojanSave.resume = false
@@ -46,16 +46,20 @@ func test_it_visits_all_three_and_leaves_no_trace() -> void:
 	rj.add_child(t)
 	assert_false(saver.save(), "nothing is saved while it runs")
 	var been := {}
+	var near_cliffs := INF
+	var foot := rj.terrain.ground(RojanPerfTest.WILD.cliffs[0])
 	for i in 600:
 		if t.report != "":
 			break
 		been[RojanRegions.at(Vector2(rj.player.global_position.x, rj.player.global_position.z))] = true
+		near_cliffs = minf(near_cliffs, rj.player.global_position.distance_to(foot))
 		await frames(1)
 	assert_true(been.has("old_village") and been.has("pasture_hamlet"), "it went to the villages")
-	assert_eq(t.results.size(), 3, "three places")
+	assert_true(near_cliffs < 40.0, "and under the cliffs (%.0f m)" % near_cliffs)
+	assert_eq(t.results.size(), 4, "four places")
 	for r: Array in t.results:
 		assert_true(r[1].frames > 0, "%s has frames" % r[0])
-	assert_true(t.report.contains("Starting base") and t.report.contains("Heat is not measured"), "the report")
+	assert_true(t.report.contains("Starting base") and t.report.contains("Cliffs above") and t.report.contains("Heat is not measured"), "the report")
 	assert_eq(FileAccess.get_file_as_string(t.path), t.report, "written to a file")
 	assert_near(float(Campaign.world.hour), 15.0, 0.1, "the hour is put back")
 	assert_eq(Campaign.world.day, day, "and the day")
@@ -80,6 +84,63 @@ func test_it_visits_all_three_and_leaves_no_trace() -> void:
 	saver.queue_free()
 
 
+## The phone's report said a frame took 345 ms and not why, and "game memory 0 MB".
+func test_a_long_frame_says_what_it_was_busy_with() -> void:
+	assert_true(RojanPerfTest.memory_mb() > 50.0, "%.0f MB" % RojanPerfTest.memory_mb())
+	var t := RojanPerfTest.new()
+	t._at = 1
+	t._t = 23.0
+	t._ms = PackedFloat32Array([16.0, 345.0, 90.0])
+	t._began = 1000000
+	t._drew = 1200000
+	t._handed = 1240000
+	t._explain(345.0, 1345000)
+	assert_true(str(t._slow[0][1]).begins_with("345 ms at 23 s: game 200, drawing 40, waiting 105;"), str(t._slow))
+	for i in 6:
+		t._explain(60.0 + i, 1345000)
+	t._keep()
+	assert_eq((t.results[0][1].slow as Array).size(), 4, "the four longest")
+	assert_true(t.text().contains("  long: 345 ms at 23 s"), "in the report")
+	t.free()
+
+
+## Each villager who came into sight had the body's file read again (F118).
+func test_the_body_is_read_once() -> void:
+	var first := CharacterModel.new()
+	first.outfit = "villager"
+	add_child(first)
+	first.free()
+	await frames(2)
+	assert_true(ResourceLoader.has_cached(CharacterModel.BODY), "kept with nobody there")
+	var m := CharacterModel.new()
+	m.outfit = "villager"
+	add_child(m)
+	assert_true(m.skeleton.has_node(^"Merged"), "dressed")
+	assert_true(not m.skeleton.has_node(^"Superhero_Female") and not m.skeleton.has_node(^"Eyes"), "without the parts under the clothes")
+	m.free()
+
+
+## What is shown behind the loading screen held the map back for some frames, and the
+## stronghold's marksmen, sent to their towers meanwhile, found none (F118).
+func test_the_map_is_whole_after_a_loading_screen() -> void:
+	RojanSave.on = false
+	LoadPacer.begin()
+	var rj: Rojan = (load(Rojan.SCENE_PATH) as PackedScene).instantiate()
+	add_child(rj)
+	while rj.building:
+		await frames(1)
+	LoadPacer.end()
+	await physics_frames(10)
+	assert_true(rj.get_node_or_null(^"Lookout/FirstSight") == null, "nothing of it is left")
+	var up := 0
+	for s in rj.forces.soldiers:
+		if s.place == "militia_stronghold" and s.role == "sniper":
+			up += int(s.global_position.y > rj.terrain.height(s.global_position.x, s.global_position.z) + 5.0)
+	assert_eq(up, 2, "both marksmen stand on their towers")
+	rj.free()
+	RojanSave.on = true
+
+
 ## The touch HUD cost 127 draw calls, one a circle and one a ring.
 func test_a_button_is_one_shape_whatever_is_on_it() -> void:
 	var b := DiscBatch.new()
@@ -100,3 +161,14 @@ func test_a_button_is_one_shape_whatever_is_on_it() -> void:
 	for path: String in ["touch_button", "touch_joystick", "rojan_minimap", "vitals_bar"]:
 		var code := FileAccess.get_file_as_string("res://ui/hud/%s.gd" % path)
 		assert_false(code.contains("draw_circle(") or code.contains("draw_arc("), "%s draws its circles together" % path)
+
+
+## A minute there is only fair if nobody hostile is near enough to start a
+## fight, and the rock is there to be looked at.
+func test_the_cliff_stop_is_quiet_and_has_cliffs() -> void:
+	var at: Vector2 = RojanPerfTest.WILD.cliffs[0]
+	for id: String in RojanTerrain.PLACES:
+		if RojanTerrain.PLACES[id].get("side", "") == "militia":
+			var d := at.distance_to(RojanTerrain.PLACES[id].at) - float(RojanTerrain.PLACES[id].radius)
+			assert_true(d > 250.0, "%s is %.0f m away" % [id, d])
+	assert_true(at.distance_to(RojanBeds.AT) < RojanBeds.FULL, "inside the Cliff Country")

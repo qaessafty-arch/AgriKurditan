@@ -1,5 +1,5 @@
 extends TestCase
-## What the guide tells of each place (PlaceGuide, F119), and the way the
+## What the guide tells of each place (PlaceGuide, F143), and the way the
 ## drone flies there: every place has its words, and no flight meets the land.
 
 

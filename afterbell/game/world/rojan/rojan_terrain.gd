@@ -562,7 +562,7 @@ func height(x: float, z: float) -> float:
 		if dl < LAKE_RADIUS + 40.0 and h > lake_floor:
 			h = minf(h, lerpf(lake_floor, h, smoothstep(LAKE_RADIUS * 0.7, LAKE_RADIUS + 40.0, dl)))
 	# places: level ground, eased into the land around it, but never over the
-	# river: the Old Village's had buried a hundred metres of it (F120)
+	# river: the Old Village's had buried a hundred metres of it (F144)
 	var stream := 0.0
 	if not _bed.is_empty():
 		stream = (1.0 - smoothstep(BED_HALF + 4.0, BED_HALF + STREAM_ROOM, _river_hit(p).x)) * smoothstep(ROAD_HALF, ROAD_HALF + 16.0, off_road)

@@ -1,7 +1,7 @@
 class_name ChalkBoard
 extends Node3D
 ## The school board of Gundê Bêdeng: "2 + 2 = ?" in chalk, stroke by stroke,
-## and the answer the last picture of the chapter gives it (F118): the
+## and the answer the last picture of the chapter gives it (F142): the
 ## question mark is rubbed out and a 1 is written in its place. The strokes
 ## are drawn as far as they have been written, so the writing can be watched.
 
